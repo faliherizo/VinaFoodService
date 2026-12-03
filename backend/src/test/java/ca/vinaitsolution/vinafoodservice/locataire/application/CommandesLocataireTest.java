@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.locataire.application;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.evenement.EvenementDomaine;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -9,13 +10,17 @@ import ca.vinaitsolution.vinafoodservice.locataire.application.commande.Suspendr
 import ca.vinaitsolution.vinafoodservice.locataire.application.commande.gestionnaire.InscrireLocataireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.locataire.application.commande.gestionnaire.ReactiverLocataireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.locataire.application.commande.gestionnaire.SuspendreLocataireGestionnaire;
+import ca.vinaitsolution.vinafoodservice.locataire.application.port.TransactionPlateforme;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.entite.Locataire;
+import ca.vinaitsolution.vinafoodservice.locataire.domaine.evenement.LocataireInscrit;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.exception.LocataireIntrouvable;
 import ca.vinaitsolution.vinafoodservice.locataire.doublure.DestructionMemoire;
 import ca.vinaitsolution.vinafoodservice.locataire.doublure.LocataireRepositoryMemoire;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,22 +31,50 @@ class CommandesLocataireTest {
 
     private static final String MOTIF = "Contrat résilié par l'établissement";
     private final LocataireRepositoryMemoire memoire = new LocataireRepositoryMemoire();
-    private final InscrireLocataireGestionnaire inscription = new InscrireLocataireGestionnaire(memoire, UUID::randomUUID);
+    private final List<String> deroulement = new ArrayList<>();
+    private final List<EvenementDomaine> publies = new ArrayList<>();
+    private final InscrireLocataireGestionnaire inscription = new InscrireLocataireGestionnaire(memoire, UUID::randomUUID,
+            new InscrireLocataireGestionnaire.Services(new TransactionTracee(), evenement -> {
+                deroulement.add("publication");
+                publies.add(evenement);
+            }));
     private final SuspendreLocataireGestionnaire suspension = new SuspendreLocataireGestionnaire(memoire);
     private final ReactiverLocataireGestionnaire reactivation = new ReactiverLocataireGestionnaire(memoire, new DestructionMemoire());
 
     @Test
     void doitInscrireUnTenantActif() {
         // Act
-        LocataireId id = inscription.traiter(new InscrireLocataireCommande("cisss-outaouais", "CISSS de l'Outaouais",
-                List.of("fr-CA", "en-CA"), "America/Toronto", "admin@cisss"));
+        LocataireId id = inscription.traiter(new InscrireLocataireCommande("camps-nord", "Camps du Nord",
+                List.of("fr-CA", "en-CA"), "America/Toronto", "admin@camps-nord"));
 
         // Assert
         assertThat(memoire.charger(id)).get().satisfies(locataire -> {
             assertThat(locataire.estActif()).isTrue();
-            assertThat(locataire.profil().code().valeur()).isEqualTo("cisss-outaouais");
-            assertThat(locataire.administrateurInitial().valeur()).isEqualTo("admin@cisss");
+            assertThat(locataire.profil().code().valeur()).isEqualTo("camps-nord");
+            assertThat(locataire.administrateurInitial().valeur()).isEqualTo("admin@camps-nord");
         });
+    }
+
+    @Test
+    void doitAnnoncerLInscriptionDansLaMemeUniteDeTravail() {
+        // Act
+        LocataireId id = inscrit();
+
+        // Assert
+        assertThat(publies).containsExactly(new LocataireInscrit(id));
+        assertThat(deroulement).containsExactly("debut", "publication", "fin");
+    }
+
+    /** Unité de travail qui consigne son début et sa fin autour du traitement. */
+    private final class TransactionTracee implements TransactionPlateforme {
+
+        @Override
+        public <T> T executer(Supplier<T> traitement) {
+            deroulement.add("debut");
+            T resultat = traitement.get();
+            deroulement.add("fin");
+            return resultat;
+        }
     }
 
     @Test
@@ -53,6 +86,8 @@ class CommandesLocataireTest {
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> inscription.traiter(commande))
                 .extracting(ValidationEchouee::erreurs).asList().extracting(erreur -> ((ErreurChamp) erreur).champ())
                 .containsExactly("code", "nom", "languesActives", "fuseauHoraire", "administrateurInitial");
+        assertThat(deroulement).isEmpty();
+        assertThat(publies).isEmpty();
     }
 
     @Test
@@ -96,7 +131,7 @@ class CommandesLocataireTest {
     }
 
     private LocataireId inscrit() {
-        return inscription.traiter(new InscrireLocataireCommande("cisss-outaouais", "CISSS de l'Outaouais",
-                List.of("fr-CA"), "America/Toronto", "admin@cisss"));
+        return inscription.traiter(new InscrireLocataireCommande("camps-sud", "Camps du Sud",
+                List.of("fr-CA"), "America/Toronto", "admin@camps-sud"));
     }
 }

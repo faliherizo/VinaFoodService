@@ -1,0 +1,15 @@
+{
+  "_description": "VF-00b — gabarit de référentiels appliqué à l'inscription d'un donneur d'ordre (ENF-35, EF-61).",
+  "inscription": {
+    "nom": "Camps du Nord",
+    "languesActives": ["fr-CA", "en-CA"],
+    "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin@camps-nord"
+  },
+  "nombreDeTypes": 23,
+  "catalogues": {
+    "type-repas": ["DEJEUNER", "DINER", "SOUPER", "COLLATION_NUIT"],
+    "cause-perte": ["ERREUR_PREVISION", "SURPRODUCTION", "MAUVAISE_ROTATION", "PEREMPTION", "REFUS_USAGERS", "ERREUR_COMMANDE",
+      "PROBLEME_QUALITE"]
+  }
+}

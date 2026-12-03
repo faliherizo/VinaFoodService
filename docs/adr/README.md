@@ -54,3 +54,4 @@ appliqués tels que décrits dans les normes §3.4 et dans l'[architecture logic
 | [0104](0104-recommandations-explicables-par-strategies.md) | Recommandations explicables par stratégies paramétrées par le tenant | Accepté |
 | [0105](0105-categories-de-conservation-du-socle-alimentaire.md) | Catégories de conservation du socle alimentaire (familles SECURITE, ADMINISTRATIVE, AUDIT) | Accepté |
 
+| [0106](0106-gabarit-de-referentiels-applique-a-l-inscription.md) | Gabarit de référentiels appliqué à l'inscription d'un tenant (ressource versionnée, événement LocataireInscrit) | Accepté |

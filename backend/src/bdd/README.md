@@ -88,3 +88,4 @@ Rapports : `target/bdd/rapport.html` (lisible) et `target/bdd/rapport.json`.
 | [08-configuration-multitenant](scenarios/08-configuration-multitenant.md) | Isolation des donneurs d'ordre, console de l'éditeur, correspondances, aide | ENF-05, ENF-24, ENF-34, ENF-35 | VF-00a |
 | [14-authentification](scenarios/14-authentification.md) | Connexion locale ou par l'annuaire, mot de passe, révocation par groupe, second facteur | ENF-08 à ENF-10 | VF-00a |
 | [15-edition-concurrente](scenarios/15-edition-concurrente.md) | Lecture libre, version lue, seconde écriture refusée nommant l'auteur | ENF-05 | VF-00a |
+| [16-gabarit-tenant](scenarios/16-gabarit-tenant.md) | Le tenant inscrit naît avec les 23 référentiels des services alimentaires ; isolation et refus | ENF-35, EF-61, ENF-24 | VF-00b |

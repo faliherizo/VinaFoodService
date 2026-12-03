@@ -18,15 +18,15 @@ sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou 
 | Architecture | Faite : solution et modules, C4 C1-C3, MCD, séquences, 7 BPMN 2.0 générés, déploiement, CI/CD, référentiels dynamiques, intégrations, sécurité ; ADR 0100 à 0104 |
 | Roadmap, stories | Faites : lots 0 à F ; carnet VF-00a à VF-36 |
 | Socle de code (VF-00a) | **Stabilisé**. Socle VinaMedic copié et renommé, modules de santé retirés. Serveur : tous les essais et les 61 scénarios BDD passent, ArchUnit vert, OpenAPI régénéré ; portes JaCoCo par classe à rejouer au prochain `mvn verify`. Client : `npm run verifier` vert (663 essais). E2E : compile, non joué. Conservation recalée sur le socle ([ADR 0105](adr/0105-categories-de-conservation-du-socle-alimentaire.md)) |
+| VF-00b | **Fait** ([fiche](stories/VF-00b.md), [ADR 0106](adr/0106-gabarit-de-referentiels-applique-a-l-inscription.md)) : gabarit `services-alimentaires` (23 types, 113 valeurs) appliqué à l'inscription ; démonstration générée par `scripts/generer_demo_gabarit.py` ; BDD 16 |
 | Dépôt | `main` et `develop` sur https://github.com/faliherizo/VinaFoodService (**public**). L'appel, le dossier d'analyse, les rapports de sécurité et tout PDF ou fichier Office sont exclus (`.gitignore`) et retirés de l'historique : ils restent sur le poste seulement |
 
 ## Prochaines étapes, dans l'ordre
 
-1. **VF-00b** : gabarit de tenant alimentaire (référentiels du §2 de `08_referentiels_dynamiques.md`), tenant de démonstration.
-2. Puis le lot A : VF-01 à VF-10. Au plus 2 agents à la fois, sur des stories indépendantes. Chaque story a sa branche
+1. Le lot A : VF-01 à VF-10. Au plus 2 agents à la fois, sur des stories indépendantes. Chaque story a sa branche
    `feature/VF-xx`, passe la revue `gardien-architecture`, puis se fusionne dans `develop`.
-3. Tests : essais ciblés et BDD par story ; `mvn verify`, `npm run verifier` et les e2e en fin de série ou avant une livraison.
-4. Dettes héritées ([ADR 0100](adr/0100-socle-repris-de-vinamedic.md)) :
+2. Tests : essais ciblés et BDD par story ; `mvn verify`, `npm run verifier` et les e2e en fin de série ou avant une livraison.
+3. Dettes héritées ([ADR 0100](adr/0100-socle-repris-de-vinamedic.md)) :
    - `referentiel` garde les « types d'identifiant » de patient ;
    - `audit.consultation_sensible.patient_id` et la détection par démasquage n'ont plus d'émetteur (ST-12 a) ;
    - `IndicateurTableau` cite des permissions de santé (VF-25) ;
@@ -36,7 +36,9 @@ sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou 
    - `pentest/` (9 suites utilisent des patients comme données témoins) et `perf/outils/generer-plans` à recaler ;
    - specs e2e retirées (notifications MT-08, sécurité ST-12 a) à réécrire avec des déclencheurs alimentaires ;
    - environ 44 fichiers citent encore SQCN, l'antibiogouvernance ou un CISSS (docs, `infra/`, exemples) ;
-   - `docs/README.md` renvoie à des rapports de sécurité exclus du dépôt public.
+   - `docs/README.md` renvoie à des rapports de sécurité exclus du dépôt public ;
+   - `referentiel/volume.sql` (catalogues de santé du jeu de mesure) et `e2e/donnees/mt04-catalogues.json` (exemples de santé) ;
+   - les attributs de valeur et la hiérarchie des catégories, reportés à VF-02, VF-06 et VF-07 (ADR 0106).
 
 ## Pile locale
 

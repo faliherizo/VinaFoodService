@@ -1,0 +1,1004 @@
+{
+  "code": "services-alimentaires",
+  "version": 1,
+  "catalogues": [
+    {
+      "code": "type-site",
+      "libelles": {
+        "fr-CA": "Types de site",
+        "en-CA": "Site types"
+      },
+      "valeurs": [
+        {
+          "code": "RESIDENCE_ELOIGNEE",
+          "libelles": {
+            "fr-CA": "Résidence en territoire éloigné",
+            "en-CA": "Remote-area residence"
+          }
+        },
+        {
+          "code": "CAMP",
+          "libelles": {
+            "fr-CA": "Camp de travailleurs",
+            "en-CA": "Workers' camp"
+          }
+        },
+        {
+          "code": "CHANTIER",
+          "libelles": {
+            "fr-CA": "Chantier",
+            "en-CA": "Construction site"
+          }
+        },
+        {
+          "code": "CAFETERIA",
+          "libelles": {
+            "fr-CA": "Cafétéria urbaine",
+            "en-CA": "Urban cafeteria"
+          }
+        },
+        {
+          "code": "CUISINE_CENTRALE",
+          "libelles": {
+            "fr-CA": "Cuisine centrale",
+            "en-CA": "Central kitchen"
+          }
+        }
+      ]
+    },
+    {
+      "code": "type-lieu-stockage",
+      "libelles": {
+        "fr-CA": "Types de lieu de stockage",
+        "en-CA": "Storage location types"
+      },
+      "valeurs": [
+        {
+          "code": "SEC",
+          "libelles": {
+            "fr-CA": "Sec",
+            "en-CA": "Dry"
+          }
+        },
+        {
+          "code": "REFRIGERE",
+          "libelles": {
+            "fr-CA": "Réfrigéré",
+            "en-CA": "Refrigerated"
+          }
+        },
+        {
+          "code": "CONGELATEUR",
+          "libelles": {
+            "fr-CA": "Congélateur",
+            "en-CA": "Freezer"
+          }
+        }
+      ]
+    },
+    {
+      "code": "categorie-denree",
+      "libelles": {
+        "fr-CA": "Catégories de denrées",
+        "en-CA": "Food categories"
+      },
+      "valeurs": [
+        {
+          "code": "PROTEINES",
+          "libelles": {
+            "fr-CA": "Protéines",
+            "en-CA": "Proteins"
+          }
+        },
+        {
+          "code": "LEGUMES",
+          "libelles": {
+            "fr-CA": "Légumes",
+            "en-CA": "Vegetables"
+          }
+        },
+        {
+          "code": "FRUITS",
+          "libelles": {
+            "fr-CA": "Fruits",
+            "en-CA": "Fruit"
+          }
+        },
+        {
+          "code": "FECULENTS",
+          "libelles": {
+            "fr-CA": "Féculents",
+            "en-CA": "Starches"
+          }
+        },
+        {
+          "code": "PRODUITS_LAITIERS",
+          "libelles": {
+            "fr-CA": "Produits laitiers",
+            "en-CA": "Dairy products"
+          }
+        },
+        {
+          "code": "BOULANGERIE",
+          "libelles": {
+            "fr-CA": "Boulangerie",
+            "en-CA": "Bakery"
+          }
+        },
+        {
+          "code": "EPICERIE",
+          "libelles": {
+            "fr-CA": "Épicerie",
+            "en-CA": "Grocery"
+          }
+        },
+        {
+          "code": "BOISSONS",
+          "libelles": {
+            "fr-CA": "Boissons",
+            "en-CA": "Beverages"
+          }
+        }
+      ]
+    },
+    {
+      "code": "unite-mesure",
+      "libelles": {
+        "fr-CA": "Unités de mesure",
+        "en-CA": "Units of measure"
+      },
+      "valeurs": [
+        {
+          "code": "G",
+          "libelles": {
+            "fr-CA": "g",
+            "en-CA": "g"
+          }
+        },
+        {
+          "code": "KG",
+          "libelles": {
+            "fr-CA": "kg",
+            "en-CA": "kg"
+          }
+        },
+        {
+          "code": "ML",
+          "libelles": {
+            "fr-CA": "ml",
+            "en-CA": "ml"
+          }
+        },
+        {
+          "code": "L",
+          "libelles": {
+            "fr-CA": "l",
+            "en-CA": "l"
+          }
+        },
+        {
+          "code": "UNITE",
+          "libelles": {
+            "fr-CA": "Unité",
+            "en-CA": "Unit"
+          }
+        },
+        {
+          "code": "CAISSE",
+          "libelles": {
+            "fr-CA": "Caisse",
+            "en-CA": "Case"
+          }
+        }
+      ]
+    },
+    {
+      "code": "allergene",
+      "libelles": {
+        "fr-CA": "Allergènes",
+        "en-CA": "Allergens"
+      },
+      "valeurs": [
+        {
+          "code": "ARACHIDES",
+          "libelles": {
+            "fr-CA": "Arachides",
+            "en-CA": "Peanuts"
+          }
+        },
+        {
+          "code": "NOIX",
+          "libelles": {
+            "fr-CA": "Noix",
+            "en-CA": "Tree nuts"
+          }
+        },
+        {
+          "code": "SESAME",
+          "libelles": {
+            "fr-CA": "Graines de sésame",
+            "en-CA": "Sesame seeds"
+          }
+        },
+        {
+          "code": "LAIT",
+          "libelles": {
+            "fr-CA": "Lait",
+            "en-CA": "Milk"
+          }
+        },
+        {
+          "code": "OEUFS",
+          "libelles": {
+            "fr-CA": "Œufs",
+            "en-CA": "Eggs"
+          }
+        },
+        {
+          "code": "POISSON",
+          "libelles": {
+            "fr-CA": "Poisson",
+            "en-CA": "Fish"
+          }
+        },
+        {
+          "code": "CRUSTACES_MOLLUSQUES",
+          "libelles": {
+            "fr-CA": "Crustacés et mollusques",
+            "en-CA": "Crustaceans and molluscs"
+          }
+        },
+        {
+          "code": "SOJA",
+          "libelles": {
+            "fr-CA": "Soja",
+            "en-CA": "Soy"
+          }
+        },
+        {
+          "code": "BLE_TRITICALE",
+          "libelles": {
+            "fr-CA": "Blé et triticale",
+            "en-CA": "Wheat and triticale"
+          }
+        },
+        {
+          "code": "MOUTARDE",
+          "libelles": {
+            "fr-CA": "Moutarde",
+            "en-CA": "Mustard"
+          }
+        },
+        {
+          "code": "SULFITES",
+          "libelles": {
+            "fr-CA": "Sulfites",
+            "en-CA": "Sulphites"
+          }
+        },
+        {
+          "code": "GLUTEN",
+          "libelles": {
+            "fr-CA": "Sources de gluten",
+            "en-CA": "Gluten sources"
+          }
+        }
+      ]
+    },
+    {
+      "code": "type-repas",
+      "libelles": {
+        "fr-CA": "Types de repas",
+        "en-CA": "Meal types"
+      },
+      "valeurs": [
+        {
+          "code": "DEJEUNER",
+          "libelles": {
+            "fr-CA": "Déjeuner",
+            "en-CA": "Breakfast"
+          }
+        },
+        {
+          "code": "DINER",
+          "libelles": {
+            "fr-CA": "Dîner",
+            "en-CA": "Lunch"
+          }
+        },
+        {
+          "code": "SOUPER",
+          "libelles": {
+            "fr-CA": "Souper",
+            "en-CA": "Supper"
+          }
+        },
+        {
+          "code": "COLLATION_NUIT",
+          "libelles": {
+            "fr-CA": "Collation de nuit",
+            "en-CA": "Night snack"
+          }
+        }
+      ]
+    },
+    {
+      "code": "type-plat",
+      "libelles": {
+        "fr-CA": "Types de plat",
+        "en-CA": "Dish types"
+      },
+      "valeurs": [
+        {
+          "code": "GRILLADE",
+          "libelles": {
+            "fr-CA": "Grillade",
+            "en-CA": "Grill"
+          }
+        },
+        {
+          "code": "CASSEROLE",
+          "libelles": {
+            "fr-CA": "Casserole",
+            "en-CA": "Casserole"
+          }
+        },
+        {
+          "code": "SANTE",
+          "libelles": {
+            "fr-CA": "Santé",
+            "en-CA": "Healthy choice"
+          }
+        },
+        {
+          "code": "VEGETARIEN",
+          "libelles": {
+            "fr-CA": "Végétarien",
+            "en-CA": "Vegetarian"
+          }
+        }
+      ]
+    },
+    {
+      "code": "famille-aliment",
+      "libelles": {
+        "fr-CA": "Familles d'aliments",
+        "en-CA": "Food families"
+      },
+      "valeurs": [
+        {
+          "code": "POULET",
+          "libelles": {
+            "fr-CA": "Poulet",
+            "en-CA": "Chicken"
+          }
+        },
+        {
+          "code": "BOEUF",
+          "libelles": {
+            "fr-CA": "Bœuf",
+            "en-CA": "Beef"
+          }
+        },
+        {
+          "code": "PORC",
+          "libelles": {
+            "fr-CA": "Porc",
+            "en-CA": "Pork"
+          }
+        },
+        {
+          "code": "POISSON",
+          "libelles": {
+            "fr-CA": "Poisson",
+            "en-CA": "Fish"
+          }
+        },
+        {
+          "code": "FRUITS_DE_MER",
+          "libelles": {
+            "fr-CA": "Fruits de mer",
+            "en-CA": "Seafood"
+          }
+        },
+        {
+          "code": "LEGUMINEUSES",
+          "libelles": {
+            "fr-CA": "Légumineuses",
+            "en-CA": "Legumes"
+          }
+        }
+      ]
+    },
+    {
+      "code": "accord-accompagnement",
+      "libelles": {
+        "fr-CA": "Accords d'accompagnement",
+        "en-CA": "Side-dish pairings"
+      },
+      "valeurs": [
+        {
+          "code": "ACCEPTE",
+          "libelles": {
+            "fr-CA": "Accord accepté",
+            "en-CA": "Accepted pairing"
+          }
+        },
+        {
+          "code": "PROSCRIT",
+          "libelles": {
+            "fr-CA": "Accord proscrit",
+            "en-CA": "Prohibited pairing"
+          }
+        }
+      ]
+    },
+    {
+      "code": "intervalle-cout",
+      "libelles": {
+        "fr-CA": "Intervalles de coût",
+        "en-CA": "Cost ranges"
+      },
+      "valeurs": [
+        {
+          "code": "MOINS_CHER",
+          "libelles": {
+            "fr-CA": "Moins cher",
+            "en-CA": "Lower cost"
+          }
+        },
+        {
+          "code": "NEUTRE",
+          "libelles": {
+            "fr-CA": "Neutre",
+            "en-CA": "Neutral"
+          }
+        },
+        {
+          "code": "PLUS_CHER",
+          "libelles": {
+            "fr-CA": "Plus cher",
+            "en-CA": "Higher cost"
+          }
+        }
+      ]
+    },
+    {
+      "code": "journee-thematique",
+      "libelles": {
+        "fr-CA": "Journées thématiques",
+        "en-CA": "Theme days"
+      },
+      "valeurs": [
+        {
+          "code": "BAR_A_PATES",
+          "libelles": {
+            "fr-CA": "Bar à pâtes",
+            "en-CA": "Pasta bar"
+          }
+        },
+        {
+          "code": "PIZZA_POUTINE",
+          "libelles": {
+            "fr-CA": "Pizza-poutine",
+            "en-CA": "Pizza and poutine"
+          }
+        },
+        {
+          "code": "BBQ",
+          "libelles": {
+            "fr-CA": "BBQ",
+            "en-CA": "Barbecue"
+          }
+        }
+      ]
+    },
+    {
+      "code": "saison",
+      "libelles": {
+        "fr-CA": "Saisons",
+        "en-CA": "Seasons"
+      },
+      "valeurs": [
+        {
+          "code": "HIVER",
+          "libelles": {
+            "fr-CA": "Hiver",
+            "en-CA": "Winter"
+          }
+        },
+        {
+          "code": "PRINTEMPS",
+          "libelles": {
+            "fr-CA": "Printemps",
+            "en-CA": "Spring"
+          }
+        },
+        {
+          "code": "ETE",
+          "libelles": {
+            "fr-CA": "Été",
+            "en-CA": "Summer"
+          }
+        },
+        {
+          "code": "AUTOMNE",
+          "libelles": {
+            "fr-CA": "Automne",
+            "en-CA": "Fall"
+          }
+        }
+      ]
+    },
+    {
+      "code": "type-travaux",
+      "libelles": {
+        "fr-CA": "Types de travaux",
+        "en-CA": "Work types"
+      },
+      "valeurs": [
+        {
+          "code": "CONSTRUCTION",
+          "libelles": {
+            "fr-CA": "Construction",
+            "en-CA": "Construction"
+          }
+        },
+        {
+          "code": "ENTRETIEN",
+          "libelles": {
+            "fr-CA": "Entretien",
+            "en-CA": "Maintenance"
+          }
+        },
+        {
+          "code": "ARRET_PLANIFIE",
+          "libelles": {
+            "fr-CA": "Arrêt planifié",
+            "en-CA": "Planned shutdown"
+          }
+        },
+        {
+          "code": "URGENCE",
+          "libelles": {
+            "fr-CA": "Urgence",
+            "en-CA": "Emergency"
+          }
+        }
+      ]
+    },
+    {
+      "code": "type-evenement",
+      "libelles": {
+        "fr-CA": "Types d'événement",
+        "en-CA": "Event types"
+      },
+      "valeurs": [
+        {
+          "code": "FEU_DE_FORET",
+          "libelles": {
+            "fr-CA": "Feu de forêt",
+            "en-CA": "Forest fire"
+          }
+        },
+        {
+          "code": "EVACUATION",
+          "libelles": {
+            "fr-CA": "Évacuation",
+            "en-CA": "Evacuation"
+          }
+        },
+        {
+          "code": "VISITE",
+          "libelles": {
+            "fr-CA": "Visite",
+            "en-CA": "Visit"
+          }
+        },
+        {
+          "code": "FETE",
+          "libelles": {
+            "fr-CA": "Fête",
+            "en-CA": "Celebration"
+          }
+        }
+      ]
+    },
+    {
+      "code": "etat-qualite-reception",
+      "libelles": {
+        "fr-CA": "États de qualité à la réception",
+        "en-CA": "Receiving quality states"
+      },
+      "valeurs": [
+        {
+          "code": "CONFORME",
+          "libelles": {
+            "fr-CA": "Conforme",
+            "en-CA": "Compliant"
+          }
+        },
+        {
+          "code": "ENDOMMAGE",
+          "libelles": {
+            "fr-CA": "Endommagé",
+            "en-CA": "Damaged"
+          }
+        },
+        {
+          "code": "TEMPERATURE_NON_CONFORME",
+          "libelles": {
+            "fr-CA": "Température non conforme",
+            "en-CA": "Temperature out of range"
+          }
+        },
+        {
+          "code": "PERIME",
+          "libelles": {
+            "fr-CA": "Périmé",
+            "en-CA": "Expired"
+          }
+        }
+      ]
+    },
+    {
+      "code": "motif-retour",
+      "libelles": {
+        "fr-CA": "Motifs de retour",
+        "en-CA": "Return reasons"
+      },
+      "valeurs": [
+        {
+          "code": "ERREUR",
+          "libelles": {
+            "fr-CA": "Erreur",
+            "en-CA": "Error"
+          }
+        },
+        {
+          "code": "MAUVAISE_QUALITE",
+          "libelles": {
+            "fr-CA": "Mauvaise qualité",
+            "en-CA": "Poor quality"
+          }
+        },
+        {
+          "code": "SUBSTITUTION_INADEQUATE",
+          "libelles": {
+            "fr-CA": "Substitution inadéquate",
+            "en-CA": "Unsuitable substitution"
+          }
+        },
+        {
+          "code": "PEREMPTION",
+          "libelles": {
+            "fr-CA": "Péremption",
+            "en-CA": "Expiry"
+          }
+        }
+      ]
+    },
+    {
+      "code": "categorie-perte",
+      "libelles": {
+        "fr-CA": "Catégories de pertes",
+        "en-CA": "Loss categories"
+      },
+      "valeurs": [
+        {
+          "code": "PREPARATION",
+          "libelles": {
+            "fr-CA": "Préparation",
+            "en-CA": "Preparation"
+          }
+        },
+        {
+          "code": "PRODUCTION",
+          "libelles": {
+            "fr-CA": "Production",
+            "en-CA": "Production"
+          }
+        },
+        {
+          "code": "SERVICE",
+          "libelles": {
+            "fr-CA": "Service",
+            "en-CA": "Service"
+          }
+        },
+        {
+          "code": "INVENTAIRE",
+          "libelles": {
+            "fr-CA": "Inventaire",
+            "en-CA": "Inventory"
+          }
+        },
+        {
+          "code": "PEREMPTION",
+          "libelles": {
+            "fr-CA": "Péremption",
+            "en-CA": "Expiry"
+          }
+        },
+        {
+          "code": "RETOURS_CABARETS",
+          "libelles": {
+            "fr-CA": "Retours de cabarets",
+            "en-CA": "Tray returns"
+          }
+        }
+      ]
+    },
+    {
+      "code": "cause-perte",
+      "libelles": {
+        "fr-CA": "Causes de pertes",
+        "en-CA": "Loss causes"
+      },
+      "valeurs": [
+        {
+          "code": "ERREUR_PREVISION",
+          "libelles": {
+            "fr-CA": "Erreur de prévision",
+            "en-CA": "Forecasting error"
+          }
+        },
+        {
+          "code": "SURPRODUCTION",
+          "libelles": {
+            "fr-CA": "Surproduction",
+            "en-CA": "Overproduction"
+          }
+        },
+        {
+          "code": "MAUVAISE_ROTATION",
+          "libelles": {
+            "fr-CA": "Mauvaise rotation",
+            "en-CA": "Poor stock rotation"
+          }
+        },
+        {
+          "code": "PEREMPTION",
+          "libelles": {
+            "fr-CA": "Péremption",
+            "en-CA": "Expiry"
+          }
+        },
+        {
+          "code": "REFUS_USAGERS",
+          "libelles": {
+            "fr-CA": "Refus des usagers",
+            "en-CA": "Refused by diners"
+          }
+        },
+        {
+          "code": "ERREUR_COMMANDE",
+          "libelles": {
+            "fr-CA": "Erreur de commande",
+            "en-CA": "Ordering error"
+          }
+        },
+        {
+          "code": "PROBLEME_QUALITE",
+          "libelles": {
+            "fr-CA": "Problème de qualité",
+            "en-CA": "Quality problem"
+          }
+        }
+      ]
+    },
+    {
+      "code": "type-demande-traiteur",
+      "libelles": {
+        "fr-CA": "Types de demandes de traiteur",
+        "en-CA": "Catering request types"
+      },
+      "valeurs": [
+        {
+          "code": "GATEAU",
+          "libelles": {
+            "fr-CA": "Gâteau",
+            "en-CA": "Cake"
+          }
+        },
+        {
+          "code": "BBQ",
+          "libelles": {
+            "fr-CA": "BBQ",
+            "en-CA": "Barbecue"
+          }
+        },
+        {
+          "code": "CINQ_A_SEPT",
+          "libelles": {
+            "fr-CA": "5 à 7",
+            "en-CA": "Happy hour"
+          }
+        },
+        {
+          "code": "PAUSE_CAFE",
+          "libelles": {
+            "fr-CA": "Pause-café",
+            "en-CA": "Coffee break"
+          }
+        },
+        {
+          "code": "DINER_TRAVAIL",
+          "libelles": {
+            "fr-CA": "Dîner de travail",
+            "en-CA": "Working lunch"
+          }
+        },
+        {
+          "code": "BREUVAGES",
+          "libelles": {
+            "fr-CA": "Breuvages",
+            "en-CA": "Beverages"
+          }
+        },
+        {
+          "code": "DENREES",
+          "libelles": {
+            "fr-CA": "Denrées",
+            "en-CA": "Food supplies"
+          }
+        }
+      ]
+    },
+    {
+      "code": "type-alerte",
+      "libelles": {
+        "fr-CA": "Types d'alertes",
+        "en-CA": "Alert types"
+      },
+      "valeurs": [
+        {
+          "code": "UTILISER_EN_PRIORITE",
+          "libelles": {
+            "fr-CA": "Utiliser en priorité",
+            "en-CA": "Use first"
+          }
+        },
+        {
+          "code": "DATE_LIMITE",
+          "libelles": {
+            "fr-CA": "Date limite",
+            "en-CA": "Expiry date"
+          }
+        },
+        {
+          "code": "SURPLUS_DISPONIBLE",
+          "libelles": {
+            "fr-CA": "Surplus disponible",
+            "en-CA": "Surplus available"
+          }
+        },
+        {
+          "code": "INVENTAIRE_CRITIQUE",
+          "libelles": {
+            "fr-CA": "Inventaire critique",
+            "en-CA": "Critical inventory"
+          }
+        },
+        {
+          "code": "ECART",
+          "libelles": {
+            "fr-CA": "Écart",
+            "en-CA": "Variance"
+          }
+        }
+      ]
+    },
+    {
+      "code": "periodicite",
+      "libelles": {
+        "fr-CA": "Périodicités",
+        "en-CA": "Frequencies"
+      },
+      "valeurs": [
+        {
+          "code": "QUOTIDIENNE",
+          "libelles": {
+            "fr-CA": "Quotidienne",
+            "en-CA": "Daily"
+          }
+        },
+        {
+          "code": "HEBDOMADAIRE",
+          "libelles": {
+            "fr-CA": "Hebdomadaire",
+            "en-CA": "Weekly"
+          }
+        },
+        {
+          "code": "BIMENSUELLE",
+          "libelles": {
+            "fr-CA": "Bimensuelle",
+            "en-CA": "Semi-monthly"
+          }
+        },
+        {
+          "code": "MENSUELLE",
+          "libelles": {
+            "fr-CA": "Mensuelle",
+            "en-CA": "Monthly"
+          }
+        },
+        {
+          "code": "TRIMESTRIELLE",
+          "libelles": {
+            "fr-CA": "Trimestrielle",
+            "en-CA": "Quarterly"
+          }
+        },
+        {
+          "code": "ANNUELLE",
+          "libelles": {
+            "fr-CA": "Annuelle",
+            "en-CA": "Yearly"
+          }
+        },
+        {
+          "code": "PAR_QUART",
+          "libelles": {
+            "fr-CA": "Par quart de travail",
+            "en-CA": "Per shift"
+          }
+        }
+      ]
+    },
+    {
+      "code": "ustensile-service",
+      "libelles": {
+        "fr-CA": "Ustensiles de service",
+        "en-CA": "Serving utensils"
+      },
+      "valeurs": [
+        {
+          "code": "LOUCHE_6",
+          "libelles": {
+            "fr-CA": "Louche n° 6",
+            "en-CA": "No. 6 ladle"
+          }
+        },
+        {
+          "code": "CUILLERE_CREME_GLACEE_12",
+          "libelles": {
+            "fr-CA": "Cuillère à crème glacée n° 12",
+            "en-CA": "No. 12 ice cream scoop"
+          }
+        },
+        {
+          "code": "CONTENANT_500_ML",
+          "libelles": {
+            "fr-CA": "Contenant de 500 ml",
+            "en-CA": "500 ml container"
+          }
+        }
+      ]
+    },
+    {
+      "code": "type-charge-interne",
+      "libelles": {
+        "fr-CA": "Types de charges internes",
+        "en-CA": "Internal charge types"
+      },
+      "valeurs": [
+        {
+          "code": "TRANSFERT_DENREES",
+          "libelles": {
+            "fr-CA": "Transfert de denrées",
+            "en-CA": "Food transfer"
+          }
+        },
+        {
+          "code": "PRODUCTION_CENTRALISEE",
+          "libelles": {
+            "fr-CA": "Production centralisée",
+            "en-CA": "Centralized production"
+          }
+        }
+      ]
+    }
+  ]
+}

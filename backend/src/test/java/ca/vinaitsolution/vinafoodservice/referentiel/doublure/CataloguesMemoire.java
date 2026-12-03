@@ -16,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.referentiel.domaine.valeur.CatalogueId;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.valeur.CorrespondanceId;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.valeur.ValeurCatalogueId;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +54,18 @@ public final class CataloguesMemoire implements CatalogueRepository, ValeurCatal
     @Override
     public Optional<Catalogue> charger(LocataireId locataire, CatalogueId id) {
         return Optional.ofNullable(catalogues.get(List.of(locataire, id)));
+    }
+
+    /** Catalogues d'un tenant, par code : pour vérifier ce qu'un traitement a créé. */
+    public List<Catalogue> catalogues(LocataireId locataire) {
+        return catalogues.values().stream().filter(catalogue -> catalogue.locataire().equals(locataire))
+                .sorted(Comparator.comparing(catalogue -> catalogue.code().valeur())).toList();
+    }
+
+    /** Valeurs d'un catalogue, dans leur ordre d'affichage. */
+    public List<ValeurCatalogue> valeurs(Catalogue catalogue) {
+        return valeurs.values().stream().filter(valeur -> valeur.identite().catalogue().equals(catalogue.id()))
+                .sorted(Comparator.comparingInt(valeur -> valeur.presentation().ordre().valeur())).toList();
     }
 
     @Override
