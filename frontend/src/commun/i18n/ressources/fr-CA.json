@@ -1,6 +1,6 @@
 {
   "application": {
-    "titre": "VinaFoodService — plateforme d'antibiogouvernance",
+    "titre": "VinaFoodService — gestion des services alimentaires",
     "navigation": "Navigation principale",
     "patients": "Recherche patient",
     "typesIdentifiant": "Types d'identifiant",
@@ -20,10 +20,10 @@
       "configuration": "Configuration VinaFoodService",
       "plateforme": "Console de la plateforme",
       "compte": "Mon compte",
-      "antibiogouvernance": "Antibiogouvernance"
+      "antibiogouvernance": "Services alimentaires"
     },
     "tableau": {
-      "explication": "Vue consolidée de l'antibiogouvernance dans les installations de votre portée.",
+      "explication": "Vue consolidée des services alimentaires dans les sites de votre portée.",
       "indicateurs": "Indicateurs de la portée",
       "accesRapides": "Accès rapides"
     },
@@ -1457,18 +1457,15 @@
     "titre": "Conservation et archivage",
     "explication": "Fixez, par catégorie, combien de temps les données restent actives puis archivées, selon le calendrier de conservation de votre organisation. Toute opération est consignée au registre.",
     "durees": "Durées de conservation",
-    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite, sauf les deux qui ont une durée par défaut tant que vous n'en fixez pas : messages restés en quarantaine (1 an) et journal des accès (2 ans).",
+    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite, sauf le journal des accès, conservé 2 ans tant que vous ne fixez pas sa durée.",
     "aide": "En jours, de {{minimum}} à {{maximum}}. Laissez vide pour conserver sans limite.",
     "enregistrer": "Enregistrer les durées",
     "enregistrees": "Durées enregistrées.",
     "categorie": {
-      "TRACES_MESSAGES": "Traces des messages HL7 traités",
-      "QUARANTAINE_MESSAGES": "Messages restés en quarantaine (contenu chiffré)",
+      "EVENEMENTS_SECURITE": "Événements de sécurité clos",
       "NOTIFICATIONS": "Notifications envoyées ou en échec",
       "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles",
-      "JOURNAL_ACCES": "Journal des accès (connexions, second facteur)",
-      "SEJOURS_CLOS": "Séjours clos (et leurs mouvements)",
-      "INTERVENTIONS": "Interventions (et leur historique)"
+      "JOURNAL_ACCES": "Journal des accès (connexions, second facteur)"
     },
     "registre": {
       "titre": "Registre des opérations",
@@ -1484,13 +1481,12 @@
     },
     "categorieDeFamille": "{{categorie}} — {{famille}}",
     "famille": {
-      "CLINIQUE": "données cliniques",
-      "SURVEILLANCE": "Surveillance et antibiogouvernance",
+      "SECURITE": "preuves de sécurité",
       "ADMINISTRATIVE": "données administratives",
       "AUDIT": "journaux d'audit",
       "INCONNUE": "famille inconnue"
     },
-    "protegee": "Toujours archivée au terme de la durée active ; l'archive n'est détruite que par une disposition approuvée par une autre personne. Les taux et les patients-jours ne tiennent plus compte des données archivées : choisissez une durée active qui couvre vos périodes d'analyse.",
+    "protegee": "Toujours archivée au terme de la durée active ; l'archive n'est détruite que par une disposition approuvée par une autre personne.",
     "dureeActive": "Durée active (jours)",
     "dureeArchivage": "Durée d'archivage (jours)",
     "aideArchivage": "En jours, de {{minimum}} à {{maximum}}. Vide : sans archivage (destruction directe), ou archive jamais échue pour une famille protégée.",
@@ -2009,7 +2005,7 @@
     },
     "tableauDeBord": {
       "titre": "Tableau de bord",
-      "objet": "Vue d'ensemble de l'activité d'antibiogouvernance de votre portée : indicateurs configurés par votre organisation et accès rapides aux vues de travail.",
+      "objet": "Vue d'ensemble de l'activité des services alimentaires de votre portée : indicateurs configurés par votre organisation et accès rapides aux vues de travail.",
       "etapes": [
         "Parcourez les cartes d'indicateurs pour repérer ce qui demande votre attention.",
         "Activez une carte pour ouvrir l'écran détaillé correspondant."
@@ -2503,7 +2499,7 @@
     },
     "rapports": {
       "titre": "Rapports",
-      "objet": "Obtenir en temps réel les rapports d'antibiogouvernance et les exporter.",
+      "objet": "Obtenir en temps réel les rapports des services alimentaires et les exporter.",
       "etapes": [
         "Exécutez un rapport préconfiguré de votre organisme, ou choisissez un type de rapport.",
         "Précisez la période, le regroupement et, au besoin, plusieurs valeurs par filtre, séparées par des virgules.",
@@ -2544,7 +2540,7 @@
   },
   "vitrine": {
     "marque": "VinaFoodService",
-    "titreDocument": "VinaFoodService — Antibiogouvernance",
+    "titreDocument": "VinaFoodService — Services alimentaires",
     "navigation": "Navigation de la présentation",
     "acceder": "Accéder à l'application",
     "decouvrir": "Découvrir les fonctions",
@@ -2554,8 +2550,8 @@
       "confiance": "Sécurité et conformité"
     },
     "heros": {
-      "titre": "VinaFoodService — l'antibiogouvernance, au quotidien",
-      "chapeau": "Les données de la pharmacie, du laboratoire et des admissions réunies en temps réel ; les traitements qui méritent une intervention, repérés selon vos règles ; l'intervention, sa note signée et ses indicateurs, au même endroit."
+      "titre": "VinaFoodService — les services alimentaires, au quotidien",
+      "chapeau": "Recettes standardisées, menus, prévisions, commandes, inventaire et coûts réunis au même endroit, pour chacun de vos sites."
     },
     "fonctions": {
       "titre": "Ce que fait VinaFoodService",

@@ -56,7 +56,7 @@ class PreuvesAdaptateursTest extends IntegrationPostgres {
         List<TableIsolementVue> tables = inspection.tables();
 
         // Assert
-        assertThat(tables).extracting(TableIsolementVue::table).contains("patient.patient", "audit.consultation_sensible", "locataire.locataire");
+        assertThat(tables).extracting(TableIsolementVue::table).contains("identite.utilisateur", "audit.consultation_sensible", "locataire.locataire");
         assertThat(tables).allSatisfy(table -> assertThat(table.estIsolee()).as(table.table()).isTrue());
         assertThat(tables).filteredOn(table -> table.table().equals("audit.consultation_sensible"))
                 .singleElement().extracting(TableIsolementVue::suppression).isEqualTo(false);

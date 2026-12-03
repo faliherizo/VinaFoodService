@@ -1,28 +1,14 @@
 {
-  "_description": "Profils des scénarios BDD : rôles VinaFoodService du devis (licences par rôle) et leurs permissions. Chaque profil reçoit un rôle portant exactement ces permissions dans le tenant du scénario (MT-07 : permissions résolues côté serveur).",
-  "pharmacienne ATB": [
-    "patient.lire",
-    "patient.creer",
-    "parcours.lire",
-    "laboratoire.lire",
-    "referentiel.lire",
+  "_description": "Profils des scénarios BDD : rôles du donneur d'ordre (matrice des opérations par rôle) réduits aux permissions du socle. Chaque profil reçoit un rôle portant exactement ces permissions dans le tenant du scénario (permissions résolues côté serveur). Les modules alimentaires ajoutent leurs permissions avec leur story.",
+  "gestionnaire de contrats": [
     "organisation.lire",
-    "integration.lire"
+    "referentiel.lire"
   ],
   "pilote": [
-    "patient.lire",
-    "patient.creer",
-    "patient.identifiant.demasquer",
-    "parcours.lire",
-    "laboratoire.lire",
-    "laboratoire.administrer",
     "referentiel.lire",
     "referentiel.administrer",
     "organisation.lire",
     "organisation.administrer",
-    "integration.lire",
-    "integration.administrer",
-    "integration.migrer",
     "identite.lire",
     "identite.administrer",
     "configuration.administrer",
@@ -36,126 +22,16 @@
     "portabilite.exporter",
     "securite.evenements.gerer"
   ],
-  "approbatrice": [
-    "configuration.formulaire.publier",
-    "referentiel.lire"
-  ],
-  "microbiologiste": [
-    "laboratoire.lire",
-    "patient.lire"
-  ],
-  "gestionnaire": [
-    "parcours.lire",
-    "organisation.lire"
-  ],
-  "moteur d'interface": [
-    "integration.recevoir"
-  ],
-  "pilote-approbatrice": [
-    "referentiel.lire"
-  ],
-  "pharmacienne prophylaxie": [
-    "decision.prophylaxie.lire",
-    "decision.prophylaxie.saisir",
-    "decision.alertes.lire",
-    "decision.regles.administrer"
-  ],
-  "approbatrice prophylaxie": [
-    "decision.regles.approuver"
-  ],
-  "lectrice prophylaxie": [
-    "decision.prophylaxie.lire"
-  ],
-  "administratrice pharmacie": [
-    "pharmacie.lire",
-    "pharmacie.administrer",
+  "administratrice des référentiels": [
     "referentiel.lire",
     "referentiel.administrer"
   ],
-  "lectrice pharmacie": [
-    "pharmacie.lire"
+  "lectrice des référentiels": [
+    "referentiel.lire"
   ],
-  "collègue pharmacie": [
-    "pharmacie.lire",
-    "pharmacie.administrer",
+  "collègue des référentiels": [
+    "referentiel.lire",
+    "referentiel.administrer",
     "identite.lire"
-  ],
-  "administratrice interfaces": [
-    "integration.lire",
-    "integration.administrer",
-    "referentiel.lire",
-    "referentiel.administrer",
-    "organisation.lire",
-    "organisation.administrer",
-    "patient.lire",
-    "patient.creer",
-    "pharmacie.lire",
-    "pharmacie.administrer",
-    "pharmacie.administration.lire"
-  ],
-  "pharmacienne administrations": [
-    "pharmacie.lire",
-    "pharmacie.administration.lire"
-  ],
-  "administratrice laboratoire": [
-    "integration.lire",
-    "integration.administrer",
-    "referentiel.lire",
-    "referentiel.administrer",
-    "organisation.lire",
-    "organisation.administrer",
-    "patient.lire",
-    "patient.creer",
-    "parcours.lire",
-    "laboratoire.lire",
-    "laboratoire.administrer",
-    "pharmacie.lire",
-    "pharmacie.administrer",
-    "microbiologie.lire"
-  ],
-  "microbiologiste antibiogrammes": [
-    "patient.lire",
-    "microbiologie.lire"
-  ],
-  "pharmacienne cumul": [
-    "pharmacie.lire",
-    "pharmacie.administrer",
-    "microbiologie.lire",
-    "microbiologie.cumul.lire",
-    "microbiologie.cumul.exporter",
-    "microbiologie.cumul.parametrer"
-  ],
-  "lectrice cumul": [
-    "microbiologie.cumul.lire"
-  ],
-  "pharmacienne consommation": [
-    "consommation.lire",
-    "consommation.usager.lire"
-  ],
-  "lectrice consommation": [
-    "consommation.lire"
-  ],
-  "pharmacienne ligne du temps": [
-    "suivi.ligne-temps.lire"
-  ],
-  "pharmacienne dépistage": [
-    "decision.alertes.lire",
-    "decision.alertes.traiter",
-    "decision.regles.administrer"
-  ],
-  "lectrice alertes": [
-    "decision.alertes.lire"
-  ],
-  "pharmacienne rédactrice et approbatrice": [
-    "decision.regles.administrer",
-    "decision.regles.approuver",
-    "decision.alertes.lire"
-  ],
-  "pharmacienne reprise": [
-    "pharmacie.lire",
-    "pharmacie.administrer",
-    "pharmacie.reprendre",
-    "referentiel.lire",
-    "referentiel.administrer"
   ]
 }

@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Étapes communes à toutes les fonctionnalités : tenant du scénario, tenant de référence, appels génériques et vérification des
- * réponses. Les identifiants créés sont retenus sous un nom lisible (« installation HULL », « unité HULL URG »…).
+ * réponses. Les identifiants créés sont retenus sous un nom lisible (« installation CAMP-NORD », « unité CAMP-NORD CAF »…).
  */
 public class EtapesCommunes {
 
@@ -48,7 +48,6 @@ public class EtapesCommunes {
     @Étantdonné("le tenant de référence configuré par la pilote")
     public void leTenantDeReference() {
         String pilote = profils.jeton("pilote");
-        REFERENCE.noeud("/typesIdentifiant").forEach(type -> creer(pilote, "/api/v1/referentiels/types-identifiant", type.toString()));
         for (JsonNode installation : REFERENCE.noeud("/installations")) {
             String code = installation.get("code").asString();
             String id = creer(pilote, "/api/v1/installations", "{\"code\": \"" + code + "\", \"nom\": \"" + installation.get("nom").asString()
@@ -59,17 +58,6 @@ public class EtapesCommunes {
                         unite.toString()));
             }
         }
-        for (JsonNode connecteur : REFERENCE.noeud("/connecteurs")) {
-            monde.retenir("connecteur " + connecteur.get("code").asString(), creer(pilote, "/api/v1/integration/connecteurs",
-                    connecteurAvecInstallation(connecteur)));
-        }
-    }
-
-    private String connecteurAvecInstallation(JsonNode connecteur) {
-        return "{\"code\": \"" + connecteur.get("code").asString() + "\", \"nom\": \"" + connecteur.get("nom").asString()
-                + "\", \"systemeSource\": \"" + connecteur.get("systemeSource").asString() + "\", \"installationId\": \""
-                + monde.identifiant("installation " + connecteur.get("installation").asString()) + "\", \"typeDossier\": \""
-                + connecteur.get("typeDossier").asString() + "\", \"typeProvincial\": \"" + connecteur.get("typeProvincial").asString() + "\"}";
     }
 
     /** Création attendue (201) : rend l'identifiant créé. */

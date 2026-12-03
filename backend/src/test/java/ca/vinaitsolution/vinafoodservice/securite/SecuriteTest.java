@@ -19,13 +19,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Refus par défaut, tenant obligatoire dans le jeton, erreurs RFC 9457 corrélées (normes §8, OWASP API1/API5/API8). */
 class SecuriteTest extends IntegrationPostgres {
 
-    private static final String PATIENT = "/api/v1/patients/" + UUID.randomUUID();
-    private final String lecteur = Jetons.porteur(UUID.randomUUID(), "patient.lire", "patient.creer");
+    private static final String UNITES = "/api/v1/installations/" + UUID.randomUUID() + "/unites";
+    private final String lecteur = Jetons.porteur(UUID.randomUUID(), "organisation.lire", "organisation.administrer");
 
     @Test
     void doitExigerUnJetonEtRepondreEnProbleme() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(get(PATIENT));
+        ResultActions reponse = mvc.perform(get(UNITES));
 
         // Assert
         reponse.andExpect(status().isUnauthorized())
@@ -37,7 +37,7 @@ class SecuriteTest extends IntegrationPostgres {
     @Test
     void doitIsolerChaqueReponseParOrigine() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(get(PATIENT));
+        ResultActions reponse = mvc.perform(get(UNITES));
 
         // Assert
         reponse.andExpect(header().string("Cross-Origin-Opener-Policy", "same-origin"))
@@ -51,7 +51,7 @@ class SecuriteTest extends IntegrationPostgres {
     @Test
     void doitRejeterUnJetonSansTenant() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(get(PATIENT).header(HttpHeaders.AUTHORIZATION,
+        ResultActions reponse = mvc.perform(get(UNITES).header(HttpHeaders.AUTHORIZATION,
                 Jetons.porteurSansLocataire("patient.lire")));
 
         // Assert
@@ -61,7 +61,7 @@ class SecuriteTest extends IntegrationPostgres {
     @Test
     void doitRejeterUnJetonSansSujet() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(get(PATIENT).header(HttpHeaders.AUTHORIZATION,
+        ResultActions reponse = mvc.perform(get(UNITES).header(HttpHeaders.AUTHORIZATION,
                 Jetons.porteurSansSujet(UUID.randomUUID(), "patient.lire")));
 
         // Assert
@@ -71,7 +71,7 @@ class SecuriteTest extends IntegrationPostgres {
     @Test
     void doitRejeterUnJetonFalsifie() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(get(PATIENT).header(HttpHeaders.AUTHORIZATION, lecteur + "x"));
+        ResultActions reponse = mvc.perform(get(UNITES).header(HttpHeaders.AUTHORIZATION, lecteur + "x"));
 
         // Assert
         reponse.andExpect(status().isUnauthorized());
@@ -89,7 +89,7 @@ class SecuriteTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnIdentifiantMalFormeDansLeChemin() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(get("/api/v1/patients/pas-un-uuid").header(HttpHeaders.AUTHORIZATION,
+        ResultActions reponse = mvc.perform(get("/api/v1/installations/pas-un-uuid/unites").header(HttpHeaders.AUTHORIZATION,
                 lecteur));
 
         // Assert
@@ -99,8 +99,8 @@ class SecuriteTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnCaractereNulDansUnTexteSansErreurServeur() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(post("/api/v1/patients").header(HttpHeaders.AUTHORIZATION, lecteur)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"nom\": \"Trem\\u0000blay\", \"prenom\": \"Jeanne\", \"dateNaissance\": \"1985-04-12\"}"));
+        ResultActions reponse = mvc.perform(post("/api/v1/installations").header(HttpHeaders.AUTHORIZATION, lecteur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"code\": \"CAMP-NORD\", \"nom\": \"Camp\\u0000Nord\"}"));
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("commun.requete.illisible"));
@@ -119,7 +119,7 @@ class SecuriteTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnCorpsIllisible() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(post("/api/v1/patients").header(HttpHeaders.AUTHORIZATION, lecteur)
+        ResultActions reponse = mvc.perform(post("/api/v1/installations").header(HttpHeaders.AUTHORIZATION, lecteur)
                 .contentType(MediaType.APPLICATION_JSON).content("{pas du json"));
 
         // Assert
@@ -129,8 +129,8 @@ class SecuriteTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnFormatDeContenuNonPrisEnCharge() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(post("/api/v1/patients").header(HttpHeaders.AUTHORIZATION, lecteur)
-                .contentType(MediaType.TEXT_PLAIN).content("nom=Tremblay"));
+        ResultActions reponse = mvc.perform(post("/api/v1/installations").header(HttpHeaders.AUTHORIZATION, lecteur)
+                .contentType(MediaType.TEXT_PLAIN).content("nom=Camp Nord"));
 
         // Assert
         reponse.andExpect(status().isUnsupportedMediaType()).andExpect(jsonPath("$.code").value("commun.http.415"));

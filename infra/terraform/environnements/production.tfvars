@@ -1,5 +1,5 @@
 # Dimensionnement : 06_deploiement.md § 4 (hypothèses à confirmer, Q-03).
-organisme          = "cisss-cote-nord"
+organisme          = "donneur-ordre-demo"
 environnement      = "production"
 domaine            = "vinafood.example"
 certificat_arn     = "arn:aws:acm:ca-central-1:000000000000:certificate/a-remplacer"

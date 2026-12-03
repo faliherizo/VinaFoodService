@@ -9,7 +9,7 @@ variable "region" {
 
 variable "organisme" {
   type        = string
-  description = "Organisme desservi (ex. cisss-cote-nord)"
+  description = "Organisme desservi (ex. donneur-ordre-demo)"
   validation {
     condition     = can(regex("^[a-z0-9-]{3,30}$", var.organisme))
     error_message = "Minuscules, chiffres et tirets, 3 à 30 caractères."
@@ -45,7 +45,7 @@ variable "nombre_zones" {
 
 variable "domaine" {
   type        = string
-  description = "Nom d'hôte servi (ex. vinafood.cisss-cote-nord.example)"
+  description = "Nom d'hôte servi (ex. vinafood.donneur-ordre-demo.example)"
 }
 
 variable "certificat_arn" {

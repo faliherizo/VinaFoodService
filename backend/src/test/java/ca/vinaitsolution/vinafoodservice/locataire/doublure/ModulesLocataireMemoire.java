@@ -13,14 +13,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Doublure de l'accès fonctionnel : un tenant n'existe qu'une fois inscrit (comme une ligne du registre), avec les modules
- * inactifs par défaut du registre (microbiologie, VM-05 : à activer par la console). */
+/** Doublure de l'accès fonctionnel : un tenant n'existe qu'une fois inscrit (comme une ligne du registre), avec tous ses
+ * modules actifs, comme le registre. */
 public class ModulesLocataireMemoire implements ModulesLocataireRepository, ModulesLocataireLecture {
 
     private final Map<LocataireId, ModulesLocataire> registre = new HashMap<>();
 
     public void inscrire(LocataireId locataire) {
-        registre.put(locataire, new ModulesLocataire(locataire, Set.of(new CodeModule("microbiologie"))));
+        registre.put(locataire, new ModulesLocataire(locataire, Set.of()));
     }
 
     /** Vrai si un tenant inscrit a cette offre. */

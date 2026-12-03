@@ -62,37 +62,6 @@ springdoc:
 vinafood:
   # Fuseau de la plateforme ; le fuseau propre à chaque tenant arrive avec MT-01.
   fuseau-horaire: America/Toronto
-  # Sceau des notes évolutives (VM-13, ADR 0054) : clé privée Ed25519 (PKCS#8, Base64) du coffre ; démarrage refusé sans elle hors
-  # profils local et test. Clés publiques retirées (32 octets, Base64) gardées pour vérifier les notes scellées avant une rotation.
-  notes:
-    signature:
-      cle-privee: ${VINAFOOD_NOTES_CLE_SIGNATURE:}
-      cles-retirees: ${VINAFOOD_NOTES_CLES_RETIREES:}
-    # VM-13d (ADR 0061) : certificats des établissements (PKCS#12) qui scellent les notes des tenants qui l'ont choisi, au coffre :
-    # JSON {"<tenant>": {"pkcs12": "<Base64>", "motDePasse": "…", "retires": ["<certificat DER Base64>"]}} ; vide : aucun.
-    certificats: ${VINAFOOD_NOTES_CERTIFICATS:}
-    # VM-13e (ADR 0062) : cachet VinaSign (empreinte seule, horodatée). Applications des tenants au coffre : JSON {"<tenant>":
-    # {"clientId": "…", "kid": "…", "clePrivee": "<PKCS#8 Base64>"}} ; ancres : certificats PEM des cachets ; vide : aucun tenant.
-    vinasign:
-      serveur: ${VINAFOOD_NOTES_VINASIGN_SERVEUR:}
-      emetteur: ${VINAFOOD_NOTES_VINASIGN_EMETTEUR:}
-      applications: ${VINAFOOD_NOTES_VINASIGN_APPLICATIONS:}
-      ancres: ${VINAFOOD_NOTES_VINASIGN_ANCRES:}
-      delai: ${VINAFOOD_NOTES_VINASIGN_DELAI:PT10S}
-    # VM-13c (ADR 0060) : dépôt des notes signées au dossier de l'usager. Réseaux des moteurs d'interface joints par le tunnel de
-    # l'exploitation (CIDR, séparés par des virgules) ; aucun : aucun envoi HL7 ne part (refus par défaut, SSRF).
-    depots:
-      envoi-actif: ${VINAFOOD_DEPOTS_ENVOI_ACTIF:true}
-      intervalle: ${VINAFOOD_DEPOTS_INTERVALLE:PT1M}
-      reseaux-permis: ${VINAFOOD_DEPOTS_RESEAUX_PERMIS:}
-      delai-connexion: ${VINAFOOD_DEPOTS_DELAI_CONNEXION:PT5S}
-      delai-accuse: ${VINAFOOD_DEPOTS_DELAI_ACCUSE:PT15S}
-      octets-maximum: ${VINAFOOD_DEPOTS_OCTETS_MAXIMUM:5242880}
-  integration:
-    reception:
-      # VM-04b : attente maximale du verrou d'une trace MSH-10 tenue par une réception concurrente ; au-delà, refus temporaire
-      # (503 / ACK AR) que la source rejoue. Bornée à [100 ms, 30 s].
-      attente-verrou-maximale: ${VINAFOOD_RECEPTION_ATTENTE_VERROU:2s}
   securite:
     jeton:
       # Émetteur de la console de l'éditeur (ADR 0036) : aucune valeur dans le dépôt. Le fournisseur de chaque tenant est au registre.
@@ -169,42 +138,13 @@ vinafood:
     purge-active: ${VINAFOOD_RETENTION_PURGE_ACTIVE:true}
     intervalle: ${VINAFOOD_RETENTION_INTERVALLE:PT1H}
   # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
-  # MT-10 a (ADR 0019) : modules jamais désactivables par la console, et modules dont chacun a besoin pour rester actif.
-  # Les modules connus sont déduits des ReglesAcces : pharmacie (VM-01, référentiel des antimicrobiens) est activable par tenant,
-  # hors socle et sans dépendance ; decision en dépendra (VM-10). microbiologie (VM-05) dépend du laboratoire (résultats,
-  # organismes) et de la pharmacie (référentiel des antimicrobiens) ; inactive par défaut (ADR 0043). consommation (VM-07, ADR
-  # 0047) calcule DDD, DOT et LOT à partir des administrations et des DDD (pharmacie) et des présences (parcours) ; active par défaut.
-  # suivi (VM-08) lit les ports publiés sans en dépendre pour son activation : chaque famille montre ce que son module a reçu (ADR 0049).
-  # decision (VM-10) dépend de la pharmacie (administrations, référentiel) ; active par défaut.
-  # intervention (VM-12, ADR 0052) n'a pas de dépendance déclarée : une intervention peut ne répondre à aucune alerte ; active par défaut.
-  modules:
-    socle: [identite, patient, referentiel, organisation, audit, configuration, portabilite, retention, incident]
-    dependances:
-      laboratoire: [integration]
-      consommation: [pharmacie, parcours]
-      microbiologie: [laboratoire, pharmacie]
-      parcours: [integration]
-      decision: [pharmacie]
-  # Dépistage (VM-10, ADR 0048). Passage quotidien : usagers suivis et reports échus inscrits à la boîte du dépistage ; cron Spring
-  # dans le fuseau de la PLATEFORME (vinafood.fuseau-horaire), le même pour tous les tenants. Boîte : consommée à intervalle court
-  # sur un exécuteur dédié, chaque usager dans sa transaction ; un usager en échec est réessayé (délai × rang de l'essai), puis
-  # signalé après essais-maximum. Idempotent : un passage de plus ne crée aucun doublon.
-  decision:
-    passage-actif: ${VINAFOOD_DECISION_PASSAGE_ACTIF:true}
-    cron: ${VINAFOOD_DECISION_CRON:0 15 0 * * *}
-    boite:
-      active: ${VINAFOOD_DECISION_BOITE_ACTIVE:true}
-      intervalle: ${VINAFOOD_DECISION_BOITE_INTERVALLE:PT5S}
-      lot: ${VINAFOOD_DECISION_BOITE_LOT:100}
-      essais-maximum: ${VINAFOOD_DECISION_BOITE_ESSAIS:5}
-      delai-reessai: ${VINAFOOD_DECISION_BOITE_DELAI_REESSAI:PT1M}
-      reservation: ${VINAFOOD_DECISION_BOITE_RESERVATION:PT2M}
   sauvegardes:
     retention: ${VINAFOOD_SAUVEGARDES_RETENTION:P35D}
-  # Ligne du temps (VM-08, ADR 0049) : jours sans administration qui ne rompent pas un antibiotique (0 à 3).
-  suivi:
-    ligne-temps:
-      jours-sans-administration-toleres: ${VINAFOOD_SUIVI_JOURS_SANS_ADMINISTRATION_TOLERES:1}
+  # MT-10 a (ADR 0019) : modules jamais désactivables par la console, et modules dont chacun a besoin pour rester actif. Les modules
+  # connus sont déduits des ReglesAcces ; les dépendances des modules alimentaires s'ajoutent avec leur story (lot A).
+  modules:
+    socle: [identite, referentiel, organisation, audit, configuration, portabilite, retention, incident]
+    dependances: {}
 
 # Journal applicatif (MT-02 bis, règle 5) : JSON structuré ECS avec le contexte (correlation, locataire, utilisateur, operation).
 logging:

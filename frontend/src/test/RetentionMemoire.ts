@@ -5,13 +5,10 @@ import type {
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 const CATEGORIES: readonly CategorieRetention[] = [
-  { nom: "TRACES_MESSAGES", famille: "ADMINISTRATIVE", estProtegee: false, minimum: 30, maximum: 3650 },
-  { nom: "QUARANTAINE_MESSAGES", famille: "ADMINISTRATIVE", estProtegee: false, minimum: 30, maximum: 3650 },
+  { nom: "EVENEMENTS_SECURITE", famille: "SECURITE", estProtegee: true, minimum: 365, maximum: 3650 },
   { nom: "NOTIFICATIONS", famille: "ADMINISTRATIVE", estProtegee: false, minimum: 30, maximum: 3650 },
   { nom: "CONSULTATIONS_SENSIBLES", famille: "AUDIT", estProtegee: false, minimum: 365, maximum: 3650 },
-  { nom: "JOURNAL_ACCES", famille: "AUDIT", estProtegee: false, minimum: 365, maximum: 3650 },
-  { nom: "SEJOURS_CLOS", famille: "CLINIQUE", estProtegee: true, minimum: 365, maximum: 36_500 },
-  { nom: "INTERVENTIONS", famille: "CLINIQUE", estProtegee: true, minimum: 365, maximum: 36_500 }];
+  { nom: "JOURNAL_ACCES", famille: "AUDIT", estProtegee: false, minimum: 365, maximum: 3650 }];
 const REFUS = new ErreurApi(403, "commun.securite.acces-refuse", []);
 
 /** Une page de la liste, comme l'API (20 par page). */
@@ -75,7 +72,7 @@ export class RetentionMemoire implements RetentionGateway {
 
   demanderDisposition(categorie: string): Promise<string> {
     const id = `dis-${String(this.dispositions.length + 1)}`;
-    this.dispositions = [{ id, categorie, famille: "CLINIQUE", demandeePar: this.sujet, demandeeLe: "2026-11-20T10:00:00Z",
+    this.dispositions = [{ id, categorie, famille: "SECURITE", demandeePar: this.sujet, demandeeLe: "2026-11-20T10:00:00Z",
       approuveePar: null, approuveeLe: null, volume: null }, ...this.dispositions];
     return Promise.resolve(id);
   }

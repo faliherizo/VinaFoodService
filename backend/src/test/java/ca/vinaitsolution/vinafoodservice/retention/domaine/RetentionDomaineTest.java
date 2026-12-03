@@ -28,8 +28,8 @@ class RetentionDomaineTest {
     private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
 
     @ParameterizedTest
-    @CsvSource({"TRACES_MESSAGES, 30, true", "TRACES_MESSAGES, 29, false", "TRACES_MESSAGES, 3650, true", "TRACES_MESSAGES, 3651, false",
-        "CONSULTATIONS_SENSIBLES, 364, false", "CONSULTATIONS_SENSIBLES, 365, true", "NOTIFICATIONS, 30, true"})
+    @CsvSource({"NOTIFICATIONS, 30, true", "NOTIFICATIONS, 29, false", "NOTIFICATIONS, 3650, true", "NOTIFICATIONS, 3651, false",
+        "CONSULTATIONS_SENSIBLES, 364, false", "CONSULTATIONS_SENSIBLES, 365, true", "EVENEMENTS_SECURITE, 364, false"})
     void doitBornerLaDureeParCategorie(CategorieRetention categorie, int jours, boolean admise) {
         // Act
         boolean resultat = categorie.admet(jours);
@@ -45,7 +45,7 @@ class RetentionDomaineTest {
 
         // Assert
         assertThat(categorie).contains(CategorieRetention.NOTIFICATIONS);
-        assertThat(CategorieRetention.parNom("PATIENTS")).isEmpty();
+        assertThat(CategorieRetention.parNom("RECETTES")).isEmpty();
         assertThat(CategorieRetention.CONSULTATIONS_SENSIBLES.minimum()).isEqualTo(365);
         assertThat(CategorieRetention.CONSULTATIONS_SENSIBLES.maximum()).isEqualTo(3650);
         assertThat(PermissionRetention.ADMINISTRER.code()).isEqualTo("retention.administrer");
@@ -54,14 +54,14 @@ class RetentionDomaineTest {
     @Test
     void doitCalculerLaDateLimiteDUneCategorieDotee() {
         // Arrange
-        DureesRetention politique = new DureesRetention(LOCATAIRE, Map.of(CategorieRetention.TRACES_MESSAGES, 30));
+        DureesRetention politique = new DureesRetention(LOCATAIRE, Map.of(CategorieRetention.NOTIFICATIONS, 30));
 
         // Act
-        Optional<Instant> limite = politique.limite(CategorieRetention.TRACES_MESSAGES, MAINTENANT);
+        Optional<Instant> limite = politique.limite(CategorieRetention.NOTIFICATIONS, MAINTENANT);
 
         // Assert
         assertThat(limite).contains(Instant.parse("2026-10-13T03:00:00Z"));
-        assertThat(politique.limite(CategorieRetention.NOTIFICATIONS, MAINTENANT)).isEmpty();
+        assertThat(politique.limite(CategorieRetention.CONSULTATIONS_SENSIBLES, MAINTENANT)).isEmpty();
         assertThat(DureesRetention.aucune(LOCATAIRE).durees()).isEmpty();
     }
 
@@ -105,29 +105,16 @@ class RetentionDomaineTest {
     }
 
     @Test
-    void doitAppliquerUnAnAuxMessagesEnQuarantaineTantQueLeTenantNAFixeAucuneDuree() {
-        // Arrange
-        DureesRetention politique = DureesRetention.aucune(LOCATAIRE);
-
-        // Act
-        Optional<Instant> limite = politique.limite(CategorieRetention.QUARANTAINE_MESSAGES, MAINTENANT);
-
-        // Assert
-        assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(365)));
-        assertThat(politique.limite(CategorieRetention.TRACES_MESSAGES, MAINTENANT)).isEmpty();
-    }
-
-    @Test
     void doitPrefererLaDureeDuTenantALaDureeParDefaut() {
         // Arrange
-        DureesRetention politique = new DureesRetention(LOCATAIRE, Map.of(CategorieRetention.QUARANTAINE_MESSAGES, 30));
+        DureesRetention politique = new DureesRetention(LOCATAIRE, Map.of(CategorieRetention.JOURNAL_ACCES, 400));
 
         // Act
-        Optional<Instant> limite = politique.limite(CategorieRetention.QUARANTAINE_MESSAGES, MAINTENANT);
+        Optional<Instant> limite = politique.limite(CategorieRetention.JOURNAL_ACCES, MAINTENANT);
 
         // Assert
-        assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(30)));
-        assertThat(CategorieRetention.QUARANTAINE_MESSAGES.parDefaut()).contains(365);
+        assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(400)));
+        assertThat(CategorieRetention.NOTIFICATIONS.parDefaut()).isEmpty();
     }
 
     @Test

@@ -38,17 +38,20 @@ class DerivationClesTest {
                 .isEqualTo("b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7");
     }
 
-    /** Sortie figée, calculée par le code d'avant la factorisation (commit b8ef1da) : une clé dérivée ne change jamais. */
+    /**
+     * Sortie figée, calculée hors de la JVM (HKDF-SHA-256 de la RFC 5869, Python {@code hmac}) pour le contexte réel du second facteur :
+     * une clé dérivée ne change jamais, les secrets chiffrés en dépendent.
+     */
     @Test
     void doitDeriverLaCleDeReferenceDUneEntreeConnue() {
         // Arrange
         byte[] maitresse = HexFormat.of().parseHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
 
         // Act
-        byte[] cle = DerivationCles.deriver(maitresse, TENANT, "vinafood/identifiant-patient/chiffrement/v1");
+        byte[] cle = DerivationCles.deriver(maitresse, TENANT, "vinafood/second-facteur/secret/v1");
 
         // Assert
-        assertThat(HexFormat.of().formatHex(cle)).isEqualTo("cb5256d53f72d51802373578755b7cd761e58dd48c28e4131bb3da59d103e540");
+        assertThat(HexFormat.of().formatHex(cle)).isEqualTo("64b3ae97f02dde16e016b07457c3ae4387afd09845f60cbb30aa599a58258036");
     }
 
     @Test

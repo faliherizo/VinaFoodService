@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * MT-08 b de bout en bout sur PostgreSQL réel : politique journalisée (MT-05), purge consignée et visible au registre (CA-1, CA-3),
- * durée hors bornes refusée sur son champ (CA-4), refus et tenants isolés (CA-T) ; MT-08 c : séjours clos archivés (CA-1), disposition
+ * durée hors bornes refusée sur son champ (CA-4), refus et tenants isolés (CA-T) ; MT-08 c : événements de sécurité clos archivés (CA-1), disposition
  * approuvée par une autre personne (CA-2), registre avec famille et opération (CA-3), archive réservée à sa permission.
  */
 class RetentionControllerTest extends IntegrationPostgres {
@@ -50,10 +50,11 @@ class RetentionControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isNoContent());
         lire(administrateur, POLITIQUE).andExpect(jsonPath("$.durees.NOTIFICATIONS").value(90))
-                .andExpect(jsonPath("$.durees.TRACES_MESSAGES").doesNotExist()).andExpect(jsonPath("$.categories", hasSize(7)))
-                .andExpect(jsonPath("$.categories[3].minimum").value(365)).andExpect(jsonPath("$.categories[4].nom").value("JOURNAL_ACCES"))
-                .andExpect(jsonPath("$.categories[4].famille").value("AUDIT")).andExpect(jsonPath("$.categories[5].famille").value("CLINIQUE"))
-                .andExpect(jsonPath("$.categories[5].estProtegee").value(true)).andExpect(jsonPath("$.categories[6].nom").value("INTERVENTIONS")).andExpect(jsonPath("$.archivageMinimum").value(30));
+                .andExpect(jsonPath("$.durees.JOURNAL_ACCES").doesNotExist()).andExpect(jsonPath("$.categories", hasSize(4)))
+                .andExpect(jsonPath("$.categories[0].nom").value("EVENEMENTS_SECURITE")).andExpect(jsonPath("$.categories[0].famille").value("SECURITE"))
+                .andExpect(jsonPath("$.categories[0].estProtegee").value(true)).andExpect(jsonPath("$.categories[2].minimum").value(365))
+                .andExpect(jsonPath("$.categories[3].nom").value("JOURNAL_ACCES")).andExpect(jsonPath("$.categories[3].famille").value("AUDIT"))
+                .andExpect(jsonPath("$.archivageMinimum").value(30));
         lire(administrateur, "/api/v1/audit/configuration?famille=retention.politique").andExpect(jsonPath("$.total").value(1));
         lire(Jetons.porteur(UUID.randomUUID(), "retention.administrer"), POLITIQUE).andExpect(jsonPath("$.durees").isEmpty());
     }
@@ -63,7 +64,7 @@ class RetentionControllerTest extends IntegrationPostgres {
         // Arrange
         envoyer(administrateur, "{\"durees\": {\"NOTIFICATIONS\": 30}}").andExpect(status().isNoContent());
         proprietaire().sql("INSERT INTO notification.notification (locataire_id, id, type, destinataire, statut, tentatives, preparee) "
-                + "VALUES (:l, :id, 'ALERTE_PORTEUR', 'a@exemple.ca', 'ENVOYEE', 1, now() - interval '40 days')").param("l", locataire)
+                + "VALUES (:l, :id, 'EVENEMENT_SECURITE', 'a@exemple.ca', 'ENVOYEE', 1, now() - interval '40 days')").param("l", locataire)
                 .param("id", UUID.randomUUID()).update();
 
         // Act
@@ -84,23 +85,20 @@ class RetentionControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("durees.CONSULTATIONS_SENSIBLES"))
                 .andExpect(jsonPath("$.erreurs[1].champ").value("durees.NOTIFICATIONS"));
         envoyer(administrateur, "{}").andExpect(status().isNoContent());
-        String autre = Jetons.porteur(locataire, "integration.lire");
+        String autre = Jetons.porteur(locataire, "organisation.lire");
         envoyer(autre, "{}").andExpect(status().isForbidden());
         lire(autre, "/api/v1/retention/purges").andExpect(status().isForbidden());
     }
 
     @Test
-    void doitArchiverUnSejourClosPuisLeDisposerApresApprobationDUneAutrePersonne() throws Exception {
+    void doitArchiverUnEvenementClosPuisLeDisposerApresApprobationDUneAutrePersonne() throws Exception {
         // Arrange
-        envoyer(administrateur, "{\"durees\": {\"SEJOURS_CLOS\": 365}, \"archivages\": {\"SEJOURS_CLOS\": 30}}").andExpect(status().isNoContent());
-        UUID sejour = UUID.randomUUID();
-        proprietaire().sql("INSERT INTO parcours.sejour (locataire_id, id, patient_id, installation_id, numero_visite, admis_le, sorti_le) "
-                + "VALUES (?, ?, ?, ?, 'V-1', now() - interval '800 days', now() - interval '790 days')")
-                .params(locataire, sejour, UUID.randomUUID(), UUID.randomUUID()).update();
+        envoyer(administrateur, "{\"durees\": {\"EVENEMENTS_SECURITE\": 365}, \"archivages\": {\"EVENEMENTS_SECURITE\": 30}}").andExpect(status().isNoContent());
+        evenementClos("sans suite");
         transaction.executeWithoutResult(etat -> purge.traiter(new PurgerCommande(new LocataireId(locataire))));
         proprietaire().sql("UPDATE archive.document SET archive_le = now() - interval '40 days' WHERE locataire_id = ?").param(locataire).update();
         String demande = JsonPath.read(mvc.perform(post(DISPOSITIONS).header(HttpHeaders.AUTHORIZATION, administrateur)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"categorie\": \"SEJOURS_CLOS\"}")).andExpect(status().isCreated())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"categorie\": \"EVENEMENTS_SECURITE\"}")).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString(), "$.id");
 
         // Act
@@ -110,7 +108,7 @@ class RetentionControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.volume").value(1));
         lire(administrateur, "/api/v1/retention/purges").andExpect(jsonPath("$.total").value(2))
                 .andExpect(jsonPath("$.elements[*].operation", containsInAnyOrder("ARCHIVAGE", "DISPOSITION")))
-                .andExpect(jsonPath("$.elements[*].famille", containsInAnyOrder("CLINIQUE", "CLINIQUE")));
+                .andExpect(jsonPath("$.elements[*].famille", containsInAnyOrder("SECURITE", "SECURITE")));
         lire(administrateur, DISPOSITIONS).andExpect(jsonPath("$.elements[0].volume").value(1))
                 .andExpect(jsonPath("$.elements[0].approuveePar").isNotEmpty());
         lire(approbatrice, "/api/v1/retention/archives").andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
@@ -120,7 +118,7 @@ class RetentionControllerTest extends IntegrationPostgres {
     void doitRefuserLApprobationParLeDemandeurEtUneDispositionNonRequise() throws Exception {
         // Arrange
         String demande = JsonPath.read(mvc.perform(post(DISPOSITIONS).header(HttpHeaders.AUTHORIZATION, administrateur)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"categorie\": \"SEJOURS_CLOS\"}")).andReturn().getResponse()
+                .contentType(MediaType.APPLICATION_JSON).content("{\"categorie\": \"EVENEMENTS_SECURITE\"}")).andReturn().getResponse()
                 .getContentAsString(), "$.id");
 
         // Act
@@ -135,23 +133,21 @@ class RetentionControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitListerEtConsulterUnSejourArchive() throws Exception {
+    void doitListerEtConsulterUnEvenementArchive() throws Exception {
         // Arrange
-        envoyer(administrateur, "{\"durees\": {\"SEJOURS_CLOS\": 365}}").andExpect(status().isNoContent());
-        proprietaire().sql("INSERT INTO parcours.sejour (locataire_id, id, patient_id, installation_id, numero_visite, admis_le, sorti_le) "
-                + "VALUES (?, ?, ?, ?, 'V-ARCH', now() - interval '800 days', now() - interval '790 days')")
-                .params(locataire, UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()).update();
+        envoyer(administrateur, "{\"durees\": {\"EVENEMENTS_SECURITE\": 365}}").andExpect(status().isNoContent());
+        evenementClos("RAPPORT-ARCHIVE");
         transaction.executeWithoutResult(etat -> purge.traiter(new PurgerCommande(new LocataireId(locataire))));
-        String document = JsonPath.read(lire(approbatrice, "/api/v1/retention/archives?categorie=SEJOURS_CLOS").andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.elements[0].famille").value("CLINIQUE"))
+        String document = JsonPath.read(lire(approbatrice, "/api/v1/retention/archives?categorie=EVENEMENTS_SECURITE").andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.elements[0].famille").value("SECURITE"))
                 .andReturn().getResponse().getContentAsString(), "$.elements[0].id");
 
         // Act
         ResultActions reponse = lire(approbatrice, "/api/v1/retention/archives/" + document);
 
         // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.document.categorie").value("SEJOURS_CLOS"))
-                .andExpect(jsonPath("$.contenu").value(containsString("V-ARCH")));
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.document.categorie").value("EVENEMENTS_SECURITE"))
+                .andExpect(jsonPath("$.contenu").value(containsString("RAPPORT-ARCHIVE")));
     }
 
     @Test
@@ -161,8 +157,15 @@ class RetentionControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isForbidden());
-        lire(approbatrice, "/api/v1/retention/archives?categorie=SEJOURS_CLOS").andExpect(status().isOk());
+        lire(approbatrice, "/api/v1/retention/archives?categorie=EVENEMENTS_SECURITE").andExpect(status().isOk());
         lire(approbatrice, "/api/v1/retention/archives/" + UUID.randomUUID()).andExpect(status().isNotFound());
+    }
+
+    private void evenementClos(String conclusion) {
+        proprietaire().sql("INSERT INTO incident.evenement_securite (locataire_id, id, nature, acteur_en_cause, signale_le, rubriques, "
+                + "rapport, clos_le) VALUES (?, ?, 'ACCES_ANORMAL', 'jtremblay', now() - interval '800 days', '{}'::jsonb, "
+                + "jsonb_build_object('conclusion', ?::text), now() - interval '790 days')").params(locataire, UUID.randomUUID(), conclusion)
+                .update();
     }
 
     private ResultActions lire(String jeton, String chemin) throws Exception {

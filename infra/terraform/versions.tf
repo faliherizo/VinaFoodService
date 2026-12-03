@@ -1,5 +1,5 @@
 /**
- * Infrastructure AWS de VinaFoodService — AO SQCN-SRI-2026-5126-01 (Santé Québec, CISSS de la Côte-Nord).
+ * Infrastructure AWS de VinaFoodService (SaaS multi-tenant, ca-central-1).
  *
  * Région ca-central-1 (Montréal) : hébergement au Canada, de préférence au Québec (DV-4.2) ; trois zones de
  * disponibilité dans la province. Conception : docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/06_deploiement.md.

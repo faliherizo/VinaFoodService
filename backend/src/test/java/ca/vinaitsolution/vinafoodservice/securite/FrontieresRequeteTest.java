@@ -25,7 +25,7 @@ class FrontieresRequeteTest extends IntegrationPostgres {
 
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "identite.lire", "identite.administrer");
-    private final String conseillere = Jetons.porteur(locataire, "patient.lire", "patient.creer", "parcours.lire");
+    private final String gestionnaire = Jetons.porteur(locataire, "organisation.lire", "organisation.administrer", "audit.consultations.lire");
 
     private ResultActions lire(String chemin, String jeton) throws Exception {
         return mvc.perform(get(chemin).header(HttpHeaders.AUTHORIZATION, jeton));
@@ -57,7 +57,7 @@ class FrontieresRequeteTest extends IntegrationPostgres {
     @ValueSource(strings = {"+999999999-12-31", "-999999999-01-01", "1799-12-31", "2201-01-01"})
     void doitRefuserUneDateInvraisemblableEnParametre(String date) throws Exception {
         // Act
-        ResultActions reponse = lire("/api/v1/parcours/readmissions?installationId=" + UUID.randomUUID() + "&debut=" + date + "&fin=2026-10-31", conseillere);
+        ResultActions reponse = lire("/api/v1/audit/consultations?debut=" + date + "&fin=2026-10-31", gestionnaire);
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
@@ -65,10 +65,10 @@ class FrontieresRequeteTest extends IntegrationPostgres {
 
     @ParameterizedTest
     @ValueSource(strings = {"-999999999-01-01", "1799-12-31"})
-    void doitRefuserUneDateDeNaissanceInvraisemblable(String date) throws Exception {
+    void doitRefuserUneDateInvraisemblableDansUnCorps(String date) throws Exception {
         // Act
-        ResultActions reponse = envoyer("/api/v1/patients", conseillere, MediaType.APPLICATION_JSON, "{\"nom\": \"Tremblay\", "
-                + "\"prenom\": \"Jeanne\", \"dateNaissance\": \"" + date + "\", \"identifiants\": []}");
+        ResultActions reponse = envoyer("/api/v1/installations", gestionnaire, MediaType.APPLICATION_JSON, "{\"code\": \"CAMP-NORD\", "
+                + "\"nom\": \"Camp Nord\", \"activeDu\": \"" + date + "\"}");
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("commun.requete.illisible"));

@@ -8,8 +8,8 @@ import java.security.GeneralSecurityException;
 import java.util.UUID;
 
 /**
- * Dérivation de clés HKDF-SHA-256 (RFC 5869) commune aux chiffrements de la plateforme (identifiants patient, ADR 0006 ; contenu
- * en quarantaine, ADR 0042) : extraction avec le tenant pour sel, expansion d'un bloc avec le contexte d'usage. Une seule
+ * Dérivation de clés HKDF-SHA-256 (RFC 5869) commune aux chiffrements de la plateforme (secrets du second facteur, empreintes) :
+ * extraction avec le tenant pour sel, expansion d'un bloc avec le contexte d'usage. Une seule
  * implémentation, pour que deux usages ne dérivent jamais différemment ; les clés produites ne doivent jamais changer (les
  * valeurs chiffrées et les empreintes enregistrées en dépendent).
  */

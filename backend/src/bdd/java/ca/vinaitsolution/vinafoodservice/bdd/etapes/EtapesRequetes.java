@@ -3,7 +3,6 @@ package ca.vinaitsolution.vinafoodservice.bdd.etapes;
 import ca.vinaitsolution.vinafoodservice.bdd.socle.Api;
 import ca.vinaitsolution.vinafoodservice.bdd.socle.ContexteBdd;
 import ca.vinaitsolution.vinafoodservice.bdd.socle.JeuDeDonnees;
-import ca.vinaitsolution.vinafoodservice.bdd.socle.MessagesDeReference;
 import ca.vinaitsolution.vinafoodservice.bdd.socle.Monde;
 import ca.vinaitsolution.vinafoodservice.bdd.socle.Profils;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
@@ -95,26 +94,14 @@ public class EtapesRequetes {
             requete.get("entetes").properties().forEach(entete -> entetes.put(entete.getKey(), entete.getValue().asString()));
         }
         Monde.Reponse reponse = api.executer(jeton, new Api.Requete(requete.get("methode").asString(), requete.get("chemin").asString(),
-                corps(requete, entetes), entetes));
+                corps(requete), entetes));
         if (requete.has("retenir") && reponse.statut() >= 200 && reponse.statut() < 300) {
             retenir(requete.get("retenir"), reponse);
         }
         return reponse;
     }
 
-    /**
-     * Corps JSON ({@code corps}) ou message HL7 en texte brut : {@code segments} joints par CR, ou {@code fichier} du chemin de classes
-     * (jeu de messages de référence d'un système source, partagé avec les essais d'intégration).
-     */
-    private static String corps(JsonNode requete, Map<String, String> entetes) {
-        if (requete.has("fichier")) {
-            entetes.put("Content-Type", "text/plain");
-            return MessagesDeReference.lire(requete.get("fichier").asString());
-        }
-        if (requete.has("segments")) {
-            entetes.put("Content-Type", "text/plain");
-            return String.join("\r", requete.get("segments").valueStream().map(JsonNode::asString).toList());
-        }
+    private static String corps(JsonNode requete) {
         return requete.has("corps") ? requete.get("corps").toString() : "";
     }
 

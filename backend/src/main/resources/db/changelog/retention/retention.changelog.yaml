@@ -17,3 +17,6 @@ databaseChangeLog:
   - include:
       file: schema-006-notes-evolutives.sql
       relativeToChangelogFile: true
+  - include:
+      file: schema-007-socle-alimentaire.sql
+      relativeToChangelogFile: true

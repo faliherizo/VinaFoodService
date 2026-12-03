@@ -1,8 +1,0 @@
-MSH|^~\&|SOFTMIC|HULL|VinaFoodService|SQO|20261102130000||ORU^R01|SFT-0004|P|2.5
-PID|1||H-123^^^HULL^MR~TREJ85041299^^^RAMQ^JHN||Tremblay^Jeanne||19850412|F
-ORC|RE
-OBR|1||L-2^SIL|600-7^Culture sanguine^LN|||202611020700||||||||BC||||||||||F
-OBX|1|CWE|11475-1^Microorganisme^LN|1|MRSA^Organisme^L||||||F
-OBR|1||L-2-ATB^SIL|600-7^Culture sanguine^LN|||202611020700||||||||BC||||||||||F|11475-1^1^MRSA|||^L-2&SIL
-OBX|1|SN|PTZ^Antibiotique^L||<=^8|mg/L||S|||F||||||MIC
-OBX|2|SN|VAN^Antibiotique^L||=^1|mg/L||S|||F||||||KB

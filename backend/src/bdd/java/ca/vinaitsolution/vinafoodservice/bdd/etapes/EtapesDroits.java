@@ -14,7 +14,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Droits, sécurité et traçabilité (EF-014, EF-017, EF-018 ; B.6, B.8, B.9, B.10, B.12, B.14). Jeu : {@code droits.json}. */
+/** Droits, sécurité, traçabilité et cycle de vie des données (ENF-09, ENF-11, ENF-18, ENF-32). Jeu : {@code droits.json}. */
 public class EtapesDroits {
 
     private static final JeuDeDonnees JEU = JeuDeDonnees.charger("droits");
@@ -40,8 +40,6 @@ public class EtapesDroits {
         String chemin = jeu.get("chemin").asString();
         if ("GET".equals(jeu.get("methode").asString())) {
             api.lire(jeton, chemin);
-        } else if (jeu.has("texte")) {
-            api.envoyerTexte(jeton, chemin, jeu.get("texte").asString());
         } else {
             api.envoyer(jeton, chemin, jeu.get("corps").toString());
         }
@@ -102,36 +100,6 @@ public class EtapesDroits {
         api.lire(profils.jeton("pilote"), "/api/v1/audit/configuration/verification");
         assertThat(monde.derniere().statut()).as(monde.derniere().corps()).isEqualTo(200);
         assertThat(monde.derniere().corps()).contains("true");
-    }
-
-    @Étantdonné("la pilote fixe le seuil d'accès anormal du jeu")
-    public void fixerLeSeuil() {
-        assertThat(api.envoyer(profils.jeton("pilote"), "/api/v1/securite/seuils", "{\"seuil\": " + JEU.texte("/seuilsSecurite/seuil")
-                + ", \"fenetreMinutes\": " + JEU.texte("/seuilsSecurite/fenetreMinutes") + "}").statut()).isEqualTo(204);
-    }
-
-    @Quand("un même utilisateur démasque des identifiants au-delà du seuil")
-    public void demasquerAuDelaDuSeuil() {
-        JsonNode patient = JEU.noeud("/patient");
-        String id = communes.creer(profils.jeton("pharmacienne ATB"), "/api/v1/patients", "{\"nom\": \"" + patient.get("nom").asString()
-                + "\", \"prenom\": \"" + patient.get("prenom").asString() + "\", \"dateNaissance\": \"" + patient.get("dateNaissance").asString()
-                + "\", \"identifiants\": [{\"codeType\": \"NAM\", \"valeur\": \"" + patient.get("nam").asString() + "\"}]}");
-        api.lire(profils.jeton("pilote"), "/api/v1/patients/" + id);
-        String identifiant = JsonPath.read(monde.derniere().corps(), "$.identifiants[0].id");
-        for (int rang = 0; rang < JEU.noeud("/seuilsSecurite/demasquages").asInt(); rang++) {
-            api.envoyer(profils.jeton("pilote"), "/api/v1/patients/" + id + "/identifiants/" + identifiant + "/demasquage", "{\"motif\": \""
-                    + JEU.texte("/motifDemasquage") + "\"}");
-        }
-    }
-
-    @Alors("un événement de sécurité ouvert est consigné, l'utilisateur en cause nommé")
-    public void unEvenementDeSecurite() {
-        api.lire(profils.jeton("pilote"), "/api/v1/securite/evenements");
-        String corps = monde.derniere().corps();
-        assertThat(monde.derniere().statut()).as(corps).isEqualTo(200);
-        assertThat(JsonPath.<Integer>read(corps, "$.total")).isEqualTo(1);
-        assertThat(JsonPath.<String>read(corps, "$.elements[0].statut")).isEqualTo("OUVERT");
-        assertThat(JsonPath.<String>read(corps, "$.elements[0].acteurEnCause")).isNotBlank();
     }
 
     @Quand("la pilote fixe les durées de conservation du jeu")

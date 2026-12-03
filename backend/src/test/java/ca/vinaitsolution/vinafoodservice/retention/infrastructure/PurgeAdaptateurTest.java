@@ -44,59 +44,6 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     private JdbcClient applicatif;
 
     @Test
-    void doitDetruireLesTracesTermineesAnterieuresSeulement() {
-        // Arrange
-        UUID connecteur = connecteur(locataire);
-        message(locataire, connecteur, "TRAITE", "2026-09-01T00:00:00Z");
-        message(locataire, connecteur, "SANS_EFFET", "2026-09-02T00:00:00Z");
-        message(locataire, connecteur, "EXCEPTION", "2026-09-03T00:00:00Z");
-        message(locataire, connecteur, "TRAITE", "2026-10-05T00:00:00Z");
-        message(autre, connecteur(autre), "TRAITE", "2026-09-01T00:00:00Z");
-
-        // Act
-        int detruites = destruction.detruire(new LocataireId(locataire), "TRACES_MESSAGES", LIMITE, 1000);
-
-        // Assert
-        assertThat(detruites).isEqualTo(2);
-        assertThat(compter("integration.message", locataire)).isEqualTo(2);
-        assertThat(compter("integration.message", autre)).isEqualTo(1);
-    }
-
-    @Test
-    void doitDetruireLesMessagesRestesEnQuarantaineEtLeurContenuChiffre() {
-        // Arrange
-        UUID connecteur = connecteur(locataire);
-        UUID ancien = message(locataire, connecteur, "EXCEPTION", "2026-09-03T00:00:00Z");
-        proprietaire().sql("INSERT INTO integration.quarantaine (locataire_id, message_id, contenu_chiffre, conserve_le) "
-                + "VALUES (:l, :m, 'v1:AAAA', now())").param("l", locataire).param("m", ancien).update();
-        message(locataire, connecteur, "TRAITE", "2026-09-01T00:00:00Z");
-        message(locataire, connecteur, "EXCEPTION", "2026-10-05T00:00:00Z");
-
-        // Act
-        int detruites = destruction.detruire(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
-
-        // Assert
-        assertThat(detruites).isEqualTo(1);
-        assertThat(compter("integration.message", locataire)).isEqualTo(2);
-        assertThat(compter("integration.quarantaine", locataire)).isZero();
-    }
-
-    @Test
-    void doitDetruireAvecLaQuarantaineUneTraceReserveeOrpheline() {
-        // Arrange
-        UUID connecteur = connecteur(locataire);
-        message(locataire, connecteur, "RECU", "2026-09-04T00:00:00Z");
-        message(locataire, connecteur, "RECU", "2026-10-05T00:00:00Z");
-
-        // Act
-        int detruites = destruction.detruire(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
-
-        // Assert
-        assertThat(detruites).isEqualTo(1);
-        assertThat(compter("integration.message", locataire)).isEqualTo(1);
-    }
-
-    @Test
     void doitDetruireParLotsLesNotificationsTermineesEtGarderLesAttentes() {
         // Arrange
         notification(locataire, "ENVOYEE", "2026-09-01T00:00:00Z");
@@ -142,25 +89,6 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
         assertThat(compter("identite.journal_acces", autre)).isEqualTo(1);
     }
 
-    /** retention:007 reprend les fonctions de retention:006 (VM-04b) : la quarantaine étendue aux traces RECU et le journal des accès. */
-    @Test
-    void doitPurgerLaQuarantaineReserveeEtLeJournalDesAccesApresLaDerniereMigration() {
-        // Arrange
-        UUID connecteur = connecteur(locataire);
-        message(locataire, connecteur, "RECU", "2026-09-04T00:00:00Z");
-        message(locataire, connecteur, "EXCEPTION", "2026-09-05T00:00:00Z");
-        acces(locataire, "2024-06-01T00:00:00Z");
-
-        // Act
-        int quarantaine = destruction.detruire(new LocataireId(locataire), "QUARANTAINE_MESSAGES", LIMITE, 1000);
-
-        // Assert
-        assertThat(quarantaine).isEqualTo(2);
-        assertThat(destruction.detruire(new LocataireId(locataire), "JOURNAL_ACCES", LIMITE, 1000)).isEqualTo(1);
-        assertThat(compter("integration.message", locataire)).isZero();
-        assertThat(compter("identite.journal_acces", locataire)).isZero();
-    }
-
     @Test
     void doitRefuserAuRoleApplicatifToutDeleteDirectDuJournalDesAcces() {
         // Act & Assert
@@ -171,10 +99,17 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRefuserDeDetruireDirectementUneCategorieProtegee() {
+        // Act & Assert
+        assertThatExceptionOfType(DataAccessException.class).isThrownBy(() -> destruction.detruire(new LocataireId(locataire),
+                "EVENEMENTS_SECURITE", LIMITE, 10));
+    }
+
+    @Test
     void doitRefuserUneCategorieHorsListeBlanche() {
         // Act & Assert
         assertThatExceptionOfType(DataAccessException.class).isThrownBy(() -> destruction.detruire(new LocataireId(locataire),
-                "PATIENTS; DROP TABLE patient.patient", LIMITE, 10));
+                "RECETTES; DROP TABLE identite.utilisateur", LIMITE, 10));
     }
 
     @Test
@@ -208,26 +143,9 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
                 .getSingleResult();
     }
 
-    private UUID connecteur(UUID tenant) {
-        UUID id = UUID.randomUUID();
-        proprietaire().sql("INSERT INTO integration.connecteur (locataire_id, id, code, nom, systeme_source, installation_id, type_dossier, "
-                + "actif) VALUES (:l, :id, :code, 'Essai', 'CLINIBASE', :i, 'DOSSIER', true)").param("l", tenant).param("id", id)
-                .param("code", "C-" + id.toString().substring(0, 8)).param("i", UUID.randomUUID()).update();
-        return id;
-    }
-
-    private UUID message(UUID tenant, UUID connecteur, String statut, String recu) {
-        UUID id = UUID.randomUUID();
-        proprietaire().sql("INSERT INTO integration.message (locataire_id, id, connecteur_id, controle, evenement, statut, recu_le) "
-                + "VALUES (:l, :id, :c, :controle, 'A01', :s, CAST(:r AS timestamptz))").param("l", tenant).param("id", id)
-                .param("c", connecteur).param("controle", UUID.randomUUID().toString().substring(0, 20)).param("s", statut).param("r", recu)
-                .update();
-        return id;
-    }
-
     private void notification(UUID tenant, String statut, String preparee) {
         proprietaire().sql("INSERT INTO notification.notification (locataire_id, id, type, destinataire, statut, tentatives, preparee) "
-                + "VALUES (:l, :id, 'ALERTE_PORTEUR', 'a@exemple.ca', :s, 1, CAST(:p AS timestamptz))").param("l", tenant)
+                + "VALUES (:l, :id, 'EVENEMENT_SECURITE', 'a@exemple.ca', :s, 1, CAST(:p AS timestamptz))").param("l", tenant)
                 .param("id", UUID.randomUUID()).param("s", statut).param("p", preparee).update();
     }
 

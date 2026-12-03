@@ -11,14 +11,14 @@ describe("Site vitrine (route publique /vitrine)", () => {
     const { container } = rendreRoute("/vitrine", { session: sessionOnglet("") });
 
     // Act
-    const titre = await screen.findByRole("heading", { level: 1, name: "VinaFoodService — l'antibiogouvernance, au quotidien" });
+    const titre = await screen.findByRole("heading", { level: 1, name: "VinaFoodService — les services alimentaires, au quotidien" });
 
     // Assert
     expect(titre).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(6);
     expect(screen.getByRole("navigation", { name: "Navigation de la présentation" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Aller au contenu" })).toHaveAttribute("href", "#contenu-vitrine");
-    expect(document.title).toBe("VinaFoodService — Antibiogouvernance");
+    expect(document.title).toBe("VinaFoodService — Services alimentaires");
     expect(await violations(container)).toEqual([]);
   });
 
@@ -44,7 +44,7 @@ describe("Site vitrine (route publique /vitrine)", () => {
     // Assert
     expect(within(confiance).getAllByRole("listitem")).toHaveLength(6);
     expect(within(confiance).getByText("Hosted in Canada")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "VinaFoodService — antimicrobial stewardship, every day" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "VinaFoodService — food services, every day" })).toBeInTheDocument();
   });
 
   it("est atteinte depuis la page de connexion", async () => {

@@ -31,23 +31,23 @@ class AccesControllerTest extends IntegrationPostgres {
     @Test
     void doitCreerUnRoleEtLeLister() throws Exception {
         // Arrange
-        String role = idCree(role("pharmacienne-atb", "\"patient.lire\", \"organisation.lire\""));
+        String role = idCree(role("gestionnaire-site", "\"referentiel.lire\", \"organisation.lire\""));
 
         // Act
         ResultActions reponse = lire(ACCES + "/roles");
 
         // Assert
         reponse.andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.code == 'pharmacienne-atb')].id").value(hasItem(role)))
-                .andExpect(jsonPath("$[?(@.code == 'pharmacienne-atb')].nom").value(hasItem("Rôle pharmacienne-atb")))
-                .andExpect(jsonPath("$[?(@.code == 'pharmacienne-atb')].permissions[0]").value(hasItem("organisation.lire")))
-                .andExpect(jsonPath("$[?(@.code == 'pharmacienne-atb')].permissions[1]").value(hasItem("patient.lire")));
+                .andExpect(jsonPath("$[?(@.code == 'gestionnaire-site')].id").value(hasItem(role)))
+                .andExpect(jsonPath("$[?(@.code == 'gestionnaire-site')].nom").value(hasItem("Rôle gestionnaire-site")))
+                .andExpect(jsonPath("$[?(@.code == 'gestionnaire-site')].permissions[0]").value(hasItem("organisation.lire")))
+                .andExpect(jsonPath("$[?(@.code == 'gestionnaire-site')].permissions[1]").value(hasItem("referentiel.lire")));
     }
 
     @Test
     void doitIndiquerLEmplacementDuRoleCree() throws Exception {
         // Act
-        ResultActions reponse = role("pharmacienne-atb", "\"patient.lire\"");
+        ResultActions reponse = role("gestionnaire-site", "\"referentiel.lire\"");
 
         // Assert
         reponse.andExpect(status().isCreated()).andExpect(header().string(HttpHeaders.LOCATION,
@@ -61,7 +61,7 @@ class AccesControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasItems("patient.identifiant.demasquer", "identite.administrer",
+                .andExpect(jsonPath("$", hasItems("notification.administrer", "identite.administrer",
                         "organisation.lire", "referentiel.administrer")))
                 .andExpect(jsonPath("$", not(hasItem("plateforme.locataires.lire"))));
     }
@@ -69,7 +69,7 @@ class AccesControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnePermissionInconnue() throws Exception {
         // Act
-        ResultActions reponse = role("pharmacienne-atb", "\"patient.tout\"");
+        ResultActions reponse = role("gestionnaire-site", "\"patient.tout\"");
 
         // Assert
         reponse.andExpect(status().isBadRequest())
@@ -90,10 +90,10 @@ class AccesControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnCodeDeRoleDejaUtilise() throws Exception {
         // Arrange
-        idCree(role("pharmacienne-atb", "\"patient.lire\""));
+        idCree(role("gestionnaire-site", "\"referentiel.lire\""));
 
         // Act
-        ResultActions reponse = role("pharmacienne-atb", "\"patient.lire\"");
+        ResultActions reponse = role("gestionnaire-site", "\"referentiel.lire\"");
 
         // Assert
         reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("identite.role.code-deja-utilise"));
@@ -128,14 +128,13 @@ class AccesControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserLeDemasquageAUnRoleQuiNeLePermetPas() throws Exception {
+    void doitRefuserUneRouteQueLeRoleNePermetPas() throws Exception {
         // Arrange
-        attribuer(idCree(utilisateur("jtremblay")), idCree(role("pharmacienne-atb", "\"patient.lire\"")), null);
+        attribuer(idCree(utilisateur("jtremblay")), idCree(role("gestionnaire-site", "\"referentiel.lire\"")), null);
 
         // Act
-        ResultActions reponse = mvc.perform(post("/api/v1/patients/" + UUID.randomUUID() + "/identifiants/"
-                + UUID.randomUUID() + "/demasquage").header(HttpHeaders.AUTHORIZATION, Jetons.porteurSujet(locataire,
-                "jtremblay")).contentType(MediaType.APPLICATION_JSON).content("{\"motif\": \"Suivi du cas\"}"));
+        ResultActions reponse = mvc.perform(post("/api/v1/installations").header(HttpHeaders.AUTHORIZATION, Jetons.porteurSujet(locataire,
+                "jtremblay")).contentType(MediaType.APPLICATION_JSON).content("{\"code\": \"CAMP-NORD\", \"nom\": \"Camp Nord\"}"));
 
         // Assert
         reponse.andExpect(status().isForbidden());

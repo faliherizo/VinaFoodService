@@ -6,21 +6,21 @@ import { violations } from "../../../test/accessibilite";
 import { RetentionMemoire } from "../../../test/RetentionMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
-const TRACES = "Traces des messages HL7 traités — données administratives";
+const NOTIFICATIONS = "Notifications envoyées ou en échec — données administratives";
 const CONSULTATIONS = "Journal des consultations sensibles — journaux d'audit";
-const SEJOURS = "Séjours clos (et leurs mouvements) — données cliniques";
+const EVENEMENTS = "Événements de sécurité clos — preuves de sécurité";
 
-const purge = (rang: number): PurgeConsignee => ({ id: `p-${String(rang)}`, categorie: rang === 21 ? "NOTIFICATIONS" : "TRACES_MESSAGES",
+const purge = (rang: number): PurgeConsignee => ({ id: `p-${String(rang)}`, categorie: rang === 21 ? "NOTIFICATIONS" : "JOURNAL_ACCES",
   famille: "ADMINISTRATIVE", operation: rang === 21 ? "ARCHIVAGE" : "DESTRUCTION", avant: "2026-10-13T03:00:00Z", detruites: rang * 10,
   executeeLe: "2026-11-12T03:00:00Z", acteur: rang === 21 ? "archiviste-2" : "tache-planifiee" });
 
-const enAttente: Disposition = { id: "dis-9", categorie: "SEJOURS_CLOS", famille: "CLINIQUE", demandeePar: "archiviste-9",
+const enAttente: Disposition = { id: "dis-9", categorie: "EVENEMENTS_SECURITE", famille: "SECURITE", demandeePar: "archiviste-9",
   demandeeLe: "2026-11-19T10:00:00Z", approuveePar: null, approuveeLe: null, volume: null };
 
 function memoire(): RetentionMemoire {
   const retention = new RetentionMemoire();
-  retention.durees = { TRACES_MESSAGES: 30, SEJOURS_CLOS: 3650 };
-  retention.archivages = { SEJOURS_CLOS: 7300 };
+  retention.durees = { NOTIFICATIONS: 30, EVENEMENTS_SECURITE: 3650 };
+  retention.archivages = { EVENEMENTS_SECURITE: 7300 };
   retention.purges = Array.from({ length: 21 }, (_valeur, indice) => purge(21 - indice));
   return retention;
 }
@@ -39,9 +39,9 @@ describe("PageRetention", () => {
 
     // Assert
     expect(await screen.findByRole("cell", { name: "10" })).toBeInTheDocument();
-    expect(within(await groupe(TRACES)).getByLabelText("Durée active (jours)")).toHaveValue("30");
-    expect(within(await groupe(SEJOURS)).getByLabelText("Durée d'archivage (jours)")).toHaveValue("7300");
-    expect(within(await groupe(SEJOURS)).getByText(/Toujours archivée/)).toBeInTheDocument();
+    expect(within(await groupe(NOTIFICATIONS)).getByLabelText("Durée active (jours)")).toHaveValue("30");
+    expect(within(await groupe(EVENEMENTS)).getByLabelText("Durée d'archivage (jours)")).toHaveValue("7300");
+    expect(within(await groupe(EVENEMENTS)).getByText(/Toujours archivée/)).toBeInTheDocument();
     expect(within(await groupe(CONSULTATIONS)).getByText("En jours, de 365 à 3650. Laissez vide pour conserver sans limite."))
       .toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
@@ -63,7 +63,7 @@ describe("PageRetention", () => {
     const retention = memoire();
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/retention", { retention });
-    await utilisateur.clear(within(await groupe(TRACES)).getByLabelText("Durée active (jours)"));
+    await utilisateur.clear(within(await groupe(NOTIFICATIONS)).getByLabelText("Durée active (jours)"));
     await utilisateur.type(within(await groupe(CONSULTATIONS)).getByLabelText("Durée active (jours)"), " 730 ");
     await utilisateur.type(within(await groupe(CONSULTATIONS)).getByLabelText("Durée d'archivage (jours)"), "365");
 
@@ -72,23 +72,23 @@ describe("PageRetention", () => {
 
     // Assert
     expect(await screen.findByText("Durées enregistrées.")).toBeInTheDocument();
-    expect(retention.durees).toEqual({ CONSULTATIONS_SENSIBLES: 730, SEJOURS_CLOS: 3650 });
-    expect(retention.archivages).toEqual({ CONSULTATIONS_SENSIBLES: 365, SEJOURS_CLOS: 7300 });
+    expect(retention.durees).toEqual({ CONSULTATIONS_SENSIBLES: 730, EVENEMENTS_SECURITE: 3650 });
+    expect(retention.archivages).toEqual({ CONSULTATIONS_SENSIBLES: 365, EVENEMENTS_SECURITE: 7300 });
   });
 
   it("signale sous le champ une durée d'archivage hors bornes", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/administration/retention", { retention: memoire() });
-    await utilisateur.type(within(await groupe(TRACES)).getByLabelText("Durée d'archivage (jours)"), "10");
+    await utilisateur.type(within(await groupe(NOTIFICATIONS)).getByLabelText("Durée d'archivage (jours)"), "10");
 
     // Act
     await utilisateur.click(screen.getByRole("button", { name: "Enregistrer les durées" }));
 
     // Assert
-    expect(await within(await groupe(TRACES)).findByText(/compris dans les bornes/)).toBeInTheDocument();
-    expect(within(await groupe(TRACES)).getByLabelText("Durée d'archivage (jours)")).toHaveAttribute("aria-invalid", "true");
-    expect(within(await groupe(TRACES)).getByLabelText("Durée active (jours)")).toHaveAttribute("aria-invalid", "false");
+    expect(await within(await groupe(NOTIFICATIONS)).findByText(/compris dans les bornes/)).toBeInTheDocument();
+    expect(within(await groupe(NOTIFICATIONS)).getByLabelText("Durée d'archivage (jours)")).toHaveAttribute("aria-invalid", "true");
+    expect(within(await groupe(NOTIFICATIONS)).getByLabelText("Durée active (jours)")).toHaveAttribute("aria-invalid", "false");
     expect(await violations(container)).toEqual([]);
   });
 
@@ -97,7 +97,7 @@ describe("PageRetention", () => {
     const retention = memoire();
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/administration/retention", { retention });
-    await utilisateur.click(await screen.findByRole("button", { name: "Demander la disposition — Séjours clos (et leurs mouvements)" },
+    await utilisateur.click(await screen.findByRole("button", { name: "Demander la disposition — Événements de sécurité clos" },
       { timeout: 5000 }));
     const modale = await screen.findByRole("dialog");
     expect(await violations(container)).toEqual([]);
@@ -116,7 +116,7 @@ describe("PageRetention", () => {
     retention.dispositions = [enAttente];
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/retention", { retention });
-    await utilisateur.click(await screen.findByRole("button", { name: "Approuver la disposition — Séjours clos (et leurs mouvements)" },
+    await utilisateur.click(await screen.findByRole("button", { name: "Approuver la disposition — Événements de sécurité clos" },
       { timeout: 5000 }));
 
     // Act
@@ -148,7 +148,7 @@ describe("PageRetention", () => {
     const retention = memoire();
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/retention", { retention });
-    await utilisateur.click(await screen.findByRole("button", { name: /Demander la disposition — Séjours clos/ }, { timeout: 5000 }));
+    await utilisateur.click(await screen.findByRole("button", { name: /Demander la disposition — Événements de sécurité clos/ }, { timeout: 5000 }));
 
     // Act
     await utilisateur.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Annuler" }));

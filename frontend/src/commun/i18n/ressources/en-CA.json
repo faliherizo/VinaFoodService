@@ -1,6 +1,6 @@
 {
   "application": {
-    "titre": "VinaFoodService — antimicrobial stewardship platform",
+    "titre": "VinaFoodService — food service management",
     "navigation": "Main navigation",
     "patients": "Patient search",
     "typesIdentifiant": "Identifier types",
@@ -20,10 +20,10 @@
       "configuration": "VinaFoodService configuration",
       "plateforme": "Platform console",
       "compte": "My account",
-      "antibiogouvernance": "Antimicrobial stewardship"
+      "antibiogouvernance": "Food services"
     },
     "tableau": {
-      "explication": "Consolidated view of antimicrobial stewardship in the facilities within your scope.",
+      "explication": "Consolidated view of food services at the sites within your scope.",
       "indicateurs": "Indicators within your scope",
       "accesRapides": "Quick access"
     },
@@ -1457,18 +1457,15 @@
     "titre": "Retention and archiving",
     "explication": "Set, for each category, how long data stays active and then archived, according to your organization's retention schedule. Every operation is recorded in the register.",
     "durees": "Retention periods",
-    "sansDuree": "A category with no active period is never archived or destroyed, except the two with a default period until you set one: messages left in quarantine (1 year) and the access log (2 years).",
+    "sansDuree": "A category with no active period is never archived or destroyed, except the access log, kept 2 years until you set its period.",
     "aide": "In days, from {{minimum}} to {{maximum}}. Leave empty to keep indefinitely.",
     "enregistrer": "Save retention periods",
     "enregistrees": "Retention periods saved.",
     "categorie": {
-      "TRACES_MESSAGES": "Processed HL7 message traces",
-      "QUARANTAINE_MESSAGES": "Messages left in quarantine (encrypted content)",
+      "EVENEMENTS_SECURITE": "Closed security events",
       "NOTIFICATIONS": "Sent or failed notifications",
       "CONSULTATIONS_SENSIBLES": "Sensitive access log",
-      "JOURNAL_ACCES": "Access log (sign-ins, second factor)",
-      "SEJOURS_CLOS": "Closed stays (and their movements)",
-      "INTERVENTIONS": "Interventions (and their history)"
+      "JOURNAL_ACCES": "Access log (sign-ins, second factor)"
     },
     "registre": {
       "titre": "Operations register",
@@ -1484,13 +1481,12 @@
     },
     "categorieDeFamille": "{{categorie}} — {{famille}}",
     "famille": {
-      "CLINIQUE": "clinical data",
-      "SURVEILLANCE": "Surveillance and antimicrobial stewardship",
+      "SECURITE": "security evidence",
       "ADMINISTRATIVE": "administrative data",
       "AUDIT": "audit logs",
       "INCONNUE": "unknown family"
     },
-    "protegee": "Always archived at the end of the active period; the archive is destroyed only through a disposition approved by another person. Rates and patient-days no longer include archived data: choose an active period that covers your analysis periods.",
+    "protegee": "Always archived at the end of the active period; the archive is destroyed only through a disposition approved by another person.",
     "dureeActive": "Active period (days)",
     "dureeArchivage": "Archiving period (days)",
     "aideArchivage": "In days, from {{minimum}} to {{maximum}}. Empty: no archiving (direct destruction), or archive never expires for a protected family.",
@@ -2009,7 +2005,7 @@
     },
     "tableauDeBord": {
       "titre": "Dashboard",
-      "objet": "Overview of antimicrobial stewardship activity in your scope: indicators configured by your organization and quick links to work views.",
+      "objet": "Overview of food service activity in your scope: indicators configured by your organization and quick links to work views.",
       "etapes": [
         "Review the indicator cards to spot what needs your attention.",
         "Activate a card to open the corresponding detailed screen."
@@ -2503,7 +2499,7 @@
     },
     "rapports": {
       "titre": "Reports",
-      "objet": "Get antimicrobial stewardship reports in real time and export them.",
+      "objet": "Get food service reports in real time and export them.",
       "etapes": [
         "Run one of your organization's preset reports, or choose a report type.",
         "Set the period, the grouping and, if needed, several values per filter, separated by commas.",
@@ -2544,7 +2540,7 @@
   },
   "vitrine": {
     "marque": "VinaFoodService",
-    "titreDocument": "VinaFoodService — Antimicrobial stewardship",
+    "titreDocument": "VinaFoodService — Food services",
     "navigation": "Presentation navigation",
     "acceder": "Go to the application",
     "decouvrir": "Explore the features",
@@ -2554,8 +2550,8 @@
       "confiance": "Security and compliance"
     },
     "heros": {
-      "titre": "VinaFoodService — antimicrobial stewardship, every day",
-      "chapeau": "Pharmacy, laboratory and admission data brought together in real time; the treatments that warrant an intervention, flagged by your own rules; the intervention, its signed note and its indicators, in one place."
+      "titre": "VinaFoodService — food services, every day",
+      "chapeau": "Standardized recipes, menus, forecasts, orders, inventory and costs in one place, for each of your sites."
     },
     "fonctions": {
       "titre": "What VinaFoodService does",

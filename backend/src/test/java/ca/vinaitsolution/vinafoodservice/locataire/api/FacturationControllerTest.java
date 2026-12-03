@@ -32,7 +32,7 @@ class FacturationControllerTest extends IntegrationPostgres {
     private static final String PERIODE = "2026-11";
 
     private final UUID locataire = UUID.randomUUID();
-    private final String utilisateur = Jetons.porteur(locataire, "integration.lire");
+    private final String utilisateur = Jetons.porteur(locataire, "organisation.lire");
     private final String operateur = Jetons.porteurPlateforme("plateforme.locataires.lire", "plateforme.locataires.administrer",
             "plateforme.offres.lire", "plateforme.offres.administrer", "plateforme.facturation.lire", "plateforme.facturation.administrer");
     private final String codeTaxe = "T" + UUID.randomUUID().toString().substring(0, 8);
@@ -44,9 +44,9 @@ class FacturationControllerTest extends IntegrationPostgres {
 
     private String abonnerLeTenant() throws Exception {
         String offre = JsonPath.read(envoyer("/offres", "{\"code\": \"" + LocataireFabrique.codeUnique() + "\", \"nom\": \"Essentielle\", "
-                + "\"modulesInclus\": [\"integration\"], \"modulesOptionnels\": [\"laboratoire\"], \"licencesIncluses\": 0}")
+                + "\"modulesOptionnels\": [\"notification\"], \"licencesIncluses\": 0}")
                 .andReturn().getResponse().getContentAsString(), "$.id");
-        envoyer("/offres/" + offre + "/tarif", "{\"abonnement\": 1000, \"licenceEnSus\": 12.5, \"modules\": {\"laboratoire\": 100}}")
+        envoyer("/offres/" + offre + "/tarif", "{\"abonnement\": 1000, \"licenceEnSus\": 12.5, \"modules\": {\"notification\": 100}}")
                 .andExpect(status().isNoContent());
         envoyer("/locataires/" + locataire + "/abonnement", "{\"offre\": \"" + offre + "\"}").andExpect(status().isNoContent());
         envoyer("/taxes", "{\"code\": \"" + codeTaxe + "\", \"libelle\": \"Taxe d'essai\", \"taux\": 5, \"ordre\": 1, \"estActive\": true}")

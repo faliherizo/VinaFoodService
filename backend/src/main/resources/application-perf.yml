@@ -13,8 +13,8 @@ vinafood:
     par-organisation:
       maximum: 1000000
       fenetre: PT1M
-    # VM-13b : un tir signe des notes au nom d'une seule personne de mesure ; la borne des ressaisies (VM-06b) est levée ici pour
-    # mesurer le coût de la signature (la borne elle-même est éprouvée par les essais de ReauthentifierGestionnaire).
+    # VM-06b : un tir ressaisit le mot de passe au nom d'une seule personne de mesure ; la borne des ressaisies est levée ici (elle
+    # est éprouvée par les essais de ReauthentifierGestionnaire).
     reauthentifications:
       maximum: 1000000
       fenetre: PT15M

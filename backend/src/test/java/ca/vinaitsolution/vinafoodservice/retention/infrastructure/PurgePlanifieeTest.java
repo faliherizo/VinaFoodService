@@ -80,9 +80,8 @@ class PurgePlanifieeTest {
         planifiee.purger();
 
         // Assert
-        // Par tenant : les messages restés en quarantaine (un an par défaut, VM-04), les notifications, puis le journal des accès
-        // (deux ans par défaut, VM-06).
-        assertThat(purges).containsExactly(premier, premier, premier, second, second, second);
+        // Par tenant : les notifications, puis le journal des accès (deux ans par défaut, VM-06).
+        assertThat(purges).containsExactly(premier, premier, second, second);
         assertThat(transactions.validees).isEqualTo(2);
     }
 
@@ -116,7 +115,7 @@ class PurgePlanifieeTest {
 
         // Assert
         capture.close();
-        assertThat(purges).containsExactly(second, second, second);
+        assertThat(purges).containsExactly(second, second);
         assertThat(capture.lignes()).singleElement().satisfies(ligne -> {
             assertThat(ligne.getLevel()).isEqualTo(Level.ERROR);
             assertThat(ligne.getFormattedMessage()).isEqualTo("Purge en échec pour ce tenant");

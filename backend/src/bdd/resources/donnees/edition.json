@@ -1,0 +1,30 @@
+{
+  "_description": "Édition concurrente d'un catalogue du référentiel (verrou optimiste, ADR 0040). Le catalogue est créé à la version 0 ; ${catalogue} est retenu à sa création.",
+  "requetes": {
+    "l'ajout du catalogue des types de repas": {
+      "methode": "POST", "chemin": "/api/v1/referentiels/catalogues",
+      "corps": { "code": "types-repas", "libelles": { "fr-CA": "Types de repas" } }, "retenir": "catalogue"
+    },
+    "la lecture du catalogue": { "methode": "GET", "chemin": "/api/v1/referentiels/catalogues/${catalogue}" },
+    "le nouveau libellé sur la version lue": {
+      "methode": "PUT", "chemin": "/api/v1/referentiels/catalogues/${catalogue}", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "libelles": { "fr-CA": "Types de repas servis" } }
+    },
+    "un autre libellé sur la version lue": {
+      "methode": "PUT", "chemin": "/api/v1/referentiels/catalogues/${catalogue}", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "libelles": { "fr-CA": "Repas" } }
+    },
+    "le nouveau libellé sur la version relue": {
+      "methode": "PUT", "chemin": "/api/v1/referentiels/catalogues/${catalogue}", "entetes": { "If-Match": "\"1\"" },
+      "corps": { "libelles": { "fr-CA": "Types de repas servis" } }
+    },
+    "le nouveau libellé sans version lue": {
+      "methode": "PUT", "chemin": "/api/v1/referentiels/catalogues/${catalogue}",
+      "corps": { "libelles": { "fr-CA": "Types de repas servis" } }
+    },
+    "le nouveau libellé sur une étiquette faible": {
+      "methode": "PUT", "chemin": "/api/v1/referentiels/catalogues/${catalogue}", "entetes": { "If-Match": "W/\"0\"" },
+      "corps": { "libelles": { "fr-CA": "Types de repas servis" } }
+    }
+  }
+}

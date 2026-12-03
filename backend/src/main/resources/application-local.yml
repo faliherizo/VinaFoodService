@@ -12,14 +12,6 @@ springdoc:
     enabled: true
 
 vinafood:
-  # Clé Ed25519 de DÉVELOPPEMENT, non confidentielle (VM-13, ADR 0054) : une note de démonstration reste vérifiable après un
-  # redémarrage. Jamais utilisée hors du profil local : ailleurs, VINAFOOD_NOTES_CLE_SIGNATURE vient du coffre.
-  notes:
-    signature:
-      cle-privee: MC4CAQAwBQYDK2VwBCIEIP7EtOVbNzLS8iYjw8ZtmU3eq3XH+iq/FsunAnkjXeQH
-    # VM-13c : un moteur d'interface de démonstration sur la machine ou dans la pile conteneurisée.
-    depots:
-      reseaux-permis: 127.0.0.0/8,172.16.0.0/12
   securite:
     jeton:
       # Secret HS256 de développement : jetons produits par outils/jeton-dev.sh.

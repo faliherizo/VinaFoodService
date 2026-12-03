@@ -26,8 +26,8 @@ public interface RegistrePurgesContrat {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         registre().consigner(RetentionFabrique.purge(locataire, CategorieRetention.NOTIFICATIONS, MAINTENANT.minusSeconds(3600)));
-        registre().consigner(RetentionFabrique.purge(locataire, CategorieRetention.TRACES_MESSAGES, MAINTENANT));
-        registre().consigner(RetentionFabrique.purge(new LocataireId(UUID.randomUUID()), CategorieRetention.TRACES_MESSAGES, MAINTENANT));
+        registre().consigner(RetentionFabrique.purge(locataire, CategorieRetention.JOURNAL_ACCES, MAINTENANT));
+        registre().consigner(RetentionFabrique.purge(new LocataireId(UUID.randomUUID()), CategorieRetention.JOURNAL_ACCES, MAINTENANT));
 
         // Act
         Page<PurgeVue> page = lecture().lister(locataire, new Pagination(1, 1));
@@ -35,7 +35,7 @@ public interface RegistrePurgesContrat {
         // Assert
         assertThat(page.total()).isEqualTo(2);
         assertThat(page.elements()).singleElement().satisfies(vue -> {
-            assertThat(vue.cible()).isEqualTo(new PurgeVue.Cible("TRACES_MESSAGES", "ADMINISTRATIVE", "DESTRUCTION"));
+            assertThat(vue.cible()).isEqualTo(new PurgeVue.Cible("JOURNAL_ACCES", "AUDIT", "DESTRUCTION"));
             assertThat(vue.acteur()).isEqualTo("tache-planifiee");
             assertThat(vue.detruites()).isEqualTo(12);
             assertThat(vue.executeeLe()).isEqualTo(MAINTENANT);

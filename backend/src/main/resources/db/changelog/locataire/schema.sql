@@ -189,14 +189,3 @@ GRANT SELECT, INSERT, UPDATE ON plateforme.taxe, plateforme.prefacture TO ${role
 ALTER TABLE locataire.locataire ADD COLUMN fournisseur_identite JSONB;
 CREATE UNIQUE INDEX locataire_emetteur_uk ON locataire.locataire ((fournisseur_identite ->> 'emetteur'));
 --rollback ALTER TABLE locataire.locataire DROP COLUMN fournisseur_identite;
-
---changeset vinafood:locataire:009-vm05-microbiologie-inactive-par-defaut
--- VM-05 (ADR 0043) : la microbiologie est inactive pour chaque tenant tant que l'opérateur ne l'active pas dans la console
--- (MT-10 a) : un tenant existant reçoit ses cultures exactement comme avant VM-05 ; un tenant créé ensuite naît sans elle.
-SELECT set_config('app.portee', 'plateforme', true);
-ALTER TABLE locataire.locataire ALTER COLUMN modules_inactifs SET DEFAULT '{microbiologie}';
-UPDATE locataire.locataire SET modules_inactifs = array_append(modules_inactifs, 'microbiologie')
-WHERE NOT ('microbiologie' = ANY (modules_inactifs));
---rollback SELECT set_config('app.portee', 'plateforme', true);
---rollback UPDATE locataire.locataire SET modules_inactifs = array_remove(modules_inactifs, 'microbiologie');
---rollback ALTER TABLE locataire.locataire ALTER COLUMN modules_inactifs SET DEFAULT '{}';

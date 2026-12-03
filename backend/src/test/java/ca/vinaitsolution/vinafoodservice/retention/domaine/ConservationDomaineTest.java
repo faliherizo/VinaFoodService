@@ -43,7 +43,7 @@ class ConservationDomaineTest {
     }
 
     @ParameterizedTest(name = "{0} → {1}, protégée : {2}")
-    @CsvSource({"SEJOURS_CLOS, CLINIQUE, true", "TRACES_MESSAGES, ADMINISTRATIVE, false", "CONSULTATIONS_SENSIBLES, AUDIT, false",
+    @CsvSource({"EVENEMENTS_SECURITE, SECURITE, true", "NOTIFICATIONS, ADMINISTRATIVE, false", "CONSULTATIONS_SENSIBLES, AUDIT, false",
             "JOURNAL_ACCES, AUDIT, false"})
     void doitRattacherChaqueCategorieASaFamille(CategorieRetention categorie, FamilleConservation famille, boolean estProtegee) {
         // Act
@@ -52,15 +52,6 @@ class ConservationDomaineTest {
         // Assert
         assertThat(rattachee).isEqualTo(famille);
         assertThat(rattachee.estProtegee()).isEqualTo(estProtegee);
-    }
-
-    @Test
-    void doitProtegerLaFamilleSurveillance() {
-        // Act
-        boolean estProtegee = FamilleConservation.SURVEILLANCE.estProtegee();
-
-        // Assert
-        assertThat(estProtegee).isTrue();
     }
 
     @ParameterizedTest
@@ -82,21 +73,21 @@ class ConservationDomaineTest {
     @Test
     void doitCalculerLaLimiteDesArchivesEtDireCeQuiEstArchive() {
         // Act
-        DureesRetention politique = new DureesRetention(LOCATAIRE, Map.of(CategorieRetention.TRACES_MESSAGES, 30),
-                Map.of(CategorieRetention.TRACES_MESSAGES, 90));
+        DureesRetention politique = new DureesRetention(LOCATAIRE, Map.of(CategorieRetention.NOTIFICATIONS, 30),
+                Map.of(CategorieRetention.NOTIFICATIONS, 90));
 
         // Assert
-        assertThat(politique.limiteArchive(CategorieRetention.TRACES_MESSAGES, MAINTENANT)).contains(Instant.parse("2026-08-14T03:00:00Z"));
-        assertThat(politique.limiteArchive(CategorieRetention.NOTIFICATIONS, MAINTENANT)).isEmpty();
-        assertThat(politique.archive(CategorieRetention.TRACES_MESSAGES)).isTrue();
-        assertThat(politique.archive(CategorieRetention.NOTIFICATIONS)).isFalse();
-        assertThat(politique.archive(CategorieRetention.SEJOURS_CLOS)).isTrue();
+        assertThat(politique.limiteArchive(CategorieRetention.NOTIFICATIONS, MAINTENANT)).contains(Instant.parse("2026-08-14T03:00:00Z"));
+        assertThat(politique.limiteArchive(CategorieRetention.JOURNAL_ACCES, MAINTENANT)).isEmpty();
+        assertThat(politique.archive(CategorieRetention.NOTIFICATIONS)).isTrue();
+        assertThat(politique.archive(CategorieRetention.JOURNAL_ACCES)).isFalse();
+        assertThat(politique.archive(CategorieRetention.EVENEMENTS_SECURITE)).isTrue();
     }
 
     @Test
-    void doitDemanderPuisApprouverUneDispositionClinique() {
+    void doitDemanderPuisApprouverUneDispositionProtegee() {
         // Arrange
-        Disposition disposition = Disposition.demander(demande(CategorieRetention.SEJOURS_CLOS));
+        Disposition disposition = Disposition.demander(demande(CategorieRetention.EVENEMENTS_SECURITE));
 
         // Act
         disposition.approuver(new Disposition.Approbation(new Acteur("archiviste-2"), MAINTENANT, 12));
@@ -118,7 +109,7 @@ class ConservationDomaineTest {
     @Test
     void doitRefuserLApprobationParLeDemandeur() {
         // Arrange
-        Disposition disposition = Disposition.demander(demande(CategorieRetention.SEJOURS_CLOS));
+        Disposition disposition = Disposition.demander(demande(CategorieRetention.EVENEMENTS_SECURITE));
 
         // Act & Assert
         assertThatExceptionOfType(DispositionRefusee.class).isThrownBy(() -> disposition.exigerApprobationPar(DEMANDEUR))
@@ -128,7 +119,7 @@ class ConservationDomaineTest {
     @Test
     void doitRefuserUneSecondeApprobation() {
         // Arrange
-        Disposition disposition = new Disposition(demande(CategorieRetention.SEJOURS_CLOS),
+        Disposition disposition = new Disposition(demande(CategorieRetention.EVENEMENTS_SECURITE),
                 Optional.of(new Disposition.Approbation(new Acteur("archiviste-2"), MAINTENANT, 1)));
 
         // Act & Assert
@@ -140,7 +131,7 @@ class ConservationDomaineTest {
                 Arguments.of("demande sans catégorie", (Runnable) () -> new Disposition.Demande(new DispositionId(UUID.randomUUID()), LOCATAIRE,
                         null, DEMANDEUR, MAINTENANT)),
                 Arguments.of("approbation sans approbateur", (Runnable) () -> new Disposition.Approbation(null, MAINTENANT, 1)),
-                Arguments.of("disposition sans approbation", (Runnable) () -> new Disposition(demande(CategorieRetention.SEJOURS_CLOS), null)),
+                Arguments.of("disposition sans approbation", (Runnable) () -> new Disposition(demande(CategorieRetention.EVENEMENTS_SECURITE), null)),
                 Arguments.of("identifiant absent", (Runnable) () -> new DispositionId(null)),
                 Arguments.of("origine sans acteur", (Runnable) () -> new OrigineOperation(OperationConservation.ARCHIVAGE, null)));
     }

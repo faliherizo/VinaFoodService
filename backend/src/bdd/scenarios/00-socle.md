@@ -10,7 +10,7 @@ Fonctionnalité: Socle des scénarios BDD
 
   Scénario: La session d'un utilisateur d'un tenant inscrit est servie
     Étant donné un tenant inscrit
-    Quand « pharmacienne ATB » consulte « /api/v1/configuration/session »
+    Quand « gestionnaire de contrats » consulte « /api/v1/configuration/session »
     Alors la réponse a le statut 200
 
   Scénario: Le tenant de référence est configuré par l'API

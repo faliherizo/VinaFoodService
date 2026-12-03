@@ -52,4 +52,5 @@ appliqués tels que décrits dans les normes §3.4 et dans l'[architecture logic
 | [0102](0102-tablette-hors-ligne-pwa-file-de-synchronisation.md) | Tablette hors ligne : PWA et file de synchronisation idempotente | Accepté |
 | [0103](0103-quantites-unites-et-conversions.md) | Quantités, unités et conversions (BigDecimal, conversions par denrée) | Accepté |
 | [0104](0104-recommandations-explicables-par-strategies.md) | Recommandations explicables par stratégies paramétrées par le tenant | Accepté |
+| [0105](0105-categories-de-conservation-du-socle-alimentaire.md) | Catégories de conservation du socle alimentaire (familles SECURITE, ADMINISTRATIVE, AUDIT) | Accepté |
 

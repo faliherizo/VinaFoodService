@@ -1,95 +1,22 @@
 {
-  "_description": "Tenant de référence des scénarios : configuration minimale d'un CISSS (deux installations, unités de soins, types d'identifiant, connecteur ADT/ORU), créée par l'API au nom de la pilote. Valeurs fictives.",
-  "typesIdentifiant": [
-    {
-      "code": "DOSSIER",
-      "libelles": {
-        "fr-CA": "Numéro de dossier"
-      },
-      "portee": "INSTALLATION",
-      "algorithmeValidation": "AUCUNE",
-      "sensibilite": "MODEREE",
-      "caracteresVisibles": 2,
-      "estUnique": true,
-      "exigeMotifDemasquage": false
-    },
-    {
-      "code": "NAM",
-      "libelles": {
-        "fr-CA": "NAM"
-      },
-      "portee": "LOCATAIRE",
-      "algorithmeValidation": "AUCUNE",
-      "sensibilite": "MODEREE",
-      "caracteresVisibles": 4,
-      "estUnique": false,
-      "exigeMotifDemasquage": false
-    }
-  ],
+  "_description": "Tenant de référence des scénarios : un donneur d'ordre et deux sites d'hébergement de travailleurs, avec leurs lieux de service, créés par l'API au nom de la pilote. Valeurs fictives.",
   "installations": [
     {
-      "code": "HULL",
-      "nom": "Hôpital de Hull",
+      "code": "CAMP-NORD",
+      "nom": "Camp Nord",
       "activeDu": "2020-01-01",
       "unites": [
-        {
-          "code": "URG",
-          "nom": "Urgence"
-        },
-        {
-          "code": "MED",
-          "nom": "Médecine"
-        },
-        {
-          "code": "SI",
-          "nom": "Soins intensifs"
-        },
-        {
-          "code": "HEMO",
-          "nom": "Hémodialyse"
-        }
+        { "code": "CAF", "nom": "Cafétéria" },
+        { "code": "CUI", "nom": "Cuisine centrale" }
       ]
     },
     {
-      "code": "GATINEAU",
-      "nom": "Hôpital de Gatineau",
+      "code": "CHANTIER-EST",
+      "nom": "Chantier Est",
       "activeDu": "2020-01-01",
       "unites": [
-        {
-          "code": "URG",
-          "nom": "Urgence"
-        },
-        {
-          "code": "CHIR",
-          "nom": "Chirurgie"
-        }
+        { "code": "CAF", "nom": "Cafétéria" }
       ]
-    }
-  ],
-  "connecteurs": [
-    {
-      "code": "CLINIBASE-HULL",
-      "nom": "Clinibase CI Hull",
-      "systemeSource": "CLINIBASE",
-      "installation": "HULL",
-      "typeDossier": "DOSSIER",
-      "typeProvincial": "NAM"
-    },
-    {
-      "code": "CLINIBASE-GATINEAU",
-      "nom": "Clinibase CI Gatineau",
-      "systemeSource": "CLINIBASE",
-      "installation": "GATINEAU",
-      "typeDossier": "DOSSIER",
-      "typeProvincial": "NAM"
-    },
-    {
-      "code": "SILP-HULL",
-      "nom": "SIL-P (laboratoire) Hull",
-      "systemeSource": "SIL-P",
-      "installation": "HULL",
-      "typeDossier": "DOSSIER",
-      "typeProvincial": "NAM"
     }
   ]
 }

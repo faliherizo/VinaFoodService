@@ -27,13 +27,6 @@ vinafood:
   notification:
     adresse-application: https://vinafood.exemple.test
     expedition-active: false
-  # VM-13c : les essais déclenchent l'envoi des dépôts eux-mêmes ; boucle locale permise (moteur d'interface simulé).
-  notes:
-    depots:
-      envoi-actif: false
-      reseaux-permis: 127.0.0.0/8
-      delai-connexion: PT2S
-      delai-accuse: PT2S
   # VM-02 : toutes les requêtes MockMvc partagent l'origine 127.0.0.1 ; chaque essai a son organisation, dont le quota est bas pour
   # que ConnexionLocaleControllerTest atteigne le 429.
   connexion-locale:
@@ -46,14 +39,6 @@ vinafood:
   # Purge planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 b).
   retention:
     purge-active: false
-  # Passage quotidien du dépistage coupé : les tests le déclenchent eux-mêmes (VM-10).
-  decision:
-    passage-actif: false
-    boite:
-      active: false
-  # Distribution planifiée coupée : les tests la déclenchent eux-mêmes (ST-07 a).
-  transmission:
-    distribution-active: false
   # Connexion de démonstration (ADR 0018) : un profil de tenant et un profil de plateforme, pour SessionDemonstrationControllerTest.
   developpement:
     connexion:

@@ -6,14 +6,14 @@ import { violations } from "../../../test/accessibilite";
 import { RetentionMemoire } from "../../../test/RetentionMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
-const sejour: ContenuArchive = { document: { id: "doc-1", famille: "CLINIQUE", categorie: "SEJOURS_CLOS", sourceId: "s-1",
-  referenceLe: "2024-01-20T10:00:00Z", archiveLe: "2026-11-12T03:00:00Z" }, contenu: "{\"sejour\":{\"numero_visite\":\"V-1\"}}" };
-const notification: ContenuArchive = { document: { ...sejour.document, id: "doc-2", famille: "ADMINISTRATIVE", categorie: "NOTIFICATIONS" },
+const evenement: ContenuArchive = { document: { id: "doc-1", famille: "SECURITE", categorie: "EVENEMENTS_SECURITE", sourceId: "s-1",
+  referenceLe: "2024-01-20T10:00:00Z", archiveLe: "2026-11-12T03:00:00Z" }, contenu: "{\"evenement\":{\"nature\":\"ACCES_ANORMAL\"}}" };
+const notification: ContenuArchive = { document: { ...evenement.document, id: "doc-2", famille: "ADMINISTRATIVE", categorie: "NOTIFICATIONS" },
   contenu: "texte brut" };
 
 function memoire(): RetentionMemoire {
   const retention = new RetentionMemoire();
-  retention.archives = [sejour, notification];
+  retention.archives = [evenement, notification];
   return retention;
 }
 
@@ -22,14 +22,14 @@ describe("PageArchives", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/administration/archives", { retention: memoire() });
-    const ligne = await screen.findByRole("row", { name: /Séjours clos/ }, { timeout: 5000 });
+    const ligne = await screen.findByRole("row", { name: /Événements de sécurité clos/ }, { timeout: 5000 });
 
     // Act
     await utilisateur.click(within(ligne).getByRole("button", { name: /Consulter le document du/ }));
 
     // Assert
-    const modale = await screen.findByRole("dialog", { name: "Document archivé — Séjours clos (et leurs mouvements)" });
-    expect(await within(modale).findByRole("textbox", { name: "Contenu tel qu'archivé" })).toHaveDisplayValue(/"numero_visite": "V-1"/);
+    const modale = await screen.findByRole("dialog", { name: "Document archivé — Événements de sécurité clos" });
+    expect(await within(modale).findByRole("textbox", { name: "Contenu tel qu'archivé" })).toHaveDisplayValue(/"nature": "ACCES_ANORMAL"/);
     expect(await violations(container)).toEqual([]);
   });
 
@@ -44,7 +44,7 @@ describe("PageArchives", () => {
 
     // Assert
     await screen.findByRole("row", { name: /Notifications envoyées/ });
-    expect(screen.queryByRole("row", { name: /Séjours clos/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("row", { name: /Événements de sécurité clos/ })).not.toBeInTheDocument();
     await utilisateur.click(screen.getByRole("button", { name: /Consulter le document du/ }));
     expect(await screen.findByRole("textbox", { name: "Contenu tel qu'archivé" })).toHaveValue("texte brut");
   });
@@ -74,7 +74,7 @@ describe("PageArchives", () => {
     const retention = memoire();
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/archives", { retention });
-    const ligne = await screen.findByRole("row", { name: /Séjours clos/ }, { timeout: 5000 });
+    const ligne = await screen.findByRole("row", { name: /Événements de sécurité clos/ }, { timeout: 5000 });
     retention.archives = [];
 
     // Act
@@ -88,7 +88,7 @@ describe("PageArchives", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/archives", { retention: memoire() });
-    const ligne = await screen.findByRole("row", { name: /Séjours clos/ }, { timeout: 5000 });
+    const ligne = await screen.findByRole("row", { name: /Événements de sécurité clos/ }, { timeout: 5000 });
     await utilisateur.click(within(ligne).getByRole("button", { name: /Consulter le document du/ }));
 
     // Act

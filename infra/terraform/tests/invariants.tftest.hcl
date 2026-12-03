@@ -54,7 +54,7 @@ mock_provider "aws" {
 mock_provider "random" {}
 
 variables {
-  organisme          = "cisss-cote-nord"
+  organisme          = "donneur-ordre-demo"
   environnement      = "production"
   domaine            = "vinafood.example"
   certificat_arn     = "arn:aws:acm:ca-central-1:123456789012:certificate/essai"

@@ -1,4 +1,4 @@
-organisme      = "cisss-cote-nord"
+organisme      = "donneur-ordre-demo"
 environnement  = "recette"
 domaine        = "recette.vinafood.example"
 certificat_arn = "arn:aws:acm:ca-central-1:000000000000:certificate/a-remplacer"

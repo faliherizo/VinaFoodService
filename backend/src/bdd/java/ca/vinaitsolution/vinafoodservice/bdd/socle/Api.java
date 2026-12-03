@@ -35,13 +35,9 @@ public class Api {
         return executer(post(monde.remplir(chemin)).contentType(MediaType.APPLICATION_JSON).content(monde.remplir(corpsJson)), jeton);
     }
 
-    public Monde.Reponse envoyerTexte(String jeton, String chemin, String texte) {
-        return executer(post(monde.remplir(chemin)).contentType(MediaType.TEXT_PLAIN).content(texte), jeton);
-    }
-
     /**
      * Requête quelconque : méthode, chemin et corps (gabarits remplis), en-têtes ajoutés tels quels ({@code If-Match}…). Le corps est
-     * du JSON, sauf si les en-têtes nomment un autre {@code Content-Type} (message HL7 en texte brut).
+     * du JSON, sauf si les en-têtes nomment un autre {@code Content-Type}.
      */
     public Monde.Reponse executer(String jeton, Requete requete) {
         MockHttpServletRequestBuilder construite = request(org.springframework.http.HttpMethod.valueOf(requete.methode()),

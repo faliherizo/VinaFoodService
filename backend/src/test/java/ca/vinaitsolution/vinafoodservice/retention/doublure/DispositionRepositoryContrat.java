@@ -27,7 +27,7 @@ public interface DispositionRepositoryContrat {
     DispositionLecture lecture();
 
     private static Disposition demandee(LocataireId locataire) {
-        return Disposition.demander(new Disposition.Demande(new DispositionId(UUID.randomUUID()), locataire, CategorieRetention.SEJOURS_CLOS,
+        return Disposition.demander(new Disposition.Demande(new DispositionId(UUID.randomUUID()), locataire, CategorieRetention.EVENEMENTS_SECURITE,
                 new Acteur("archiviste-1"), MAINTENANT));
     }
 
@@ -58,7 +58,7 @@ public interface DispositionRepositoryContrat {
 
         // Assert
         assertThat(lecture().lister(locataire, new Pagination(1, 20)).elements()).singleElement().satisfies(vue -> {
-            assertThat(vue.famille()).isEqualTo("CLINIQUE");
+            assertThat(vue.famille()).isEqualTo("SECURITE");
             assertThat(vue.demande().par()).isEqualTo("archiviste-1");
             assertThat(vue.approbation()).contains(new DispositionVue.Approbation("archiviste-2", MAINTENANT.plusSeconds(60), 42));
         });
@@ -69,7 +69,7 @@ public interface DispositionRepositoryContrat {
     default void doitRefuserDeMettreAJourUneDemandeAbsente() {
         // Arrange
         Disposition absente = new Disposition(new Disposition.Demande(new DispositionId(UUID.randomUUID()),
-                new LocataireId(UUID.randomUUID()), CategorieRetention.SEJOURS_CLOS, new Acteur("archiviste-1"), MAINTENANT), Optional.empty());
+                new LocataireId(UUID.randomUUID()), CategorieRetention.EVENEMENTS_SECURITE, new Acteur("archiviste-1"), MAINTENANT), Optional.empty());
 
         // Act & Assert
         assertThatExceptionOfType(DispositionIntrouvable.class).isThrownBy(() -> dispositions().mettreAJour(absente));

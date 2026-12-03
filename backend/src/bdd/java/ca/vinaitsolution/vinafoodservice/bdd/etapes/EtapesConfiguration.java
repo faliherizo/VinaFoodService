@@ -15,11 +15,12 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Configuration du tenant et multi-tenant (EFT-001 à EFT-008 ; EF-016, EF-022 ; B.1.11, B.1.16, B.7.6). Jeu : {@code configuration.json}. */
+/** Configuration du tenant et multi-tenant (ENF-05, ENF-24, ENF-34, ENF-35 ; ADR 0004, 0005, 0011). Jeu : {@code configuration.json}. */
 public class EtapesConfiguration {
 
     private static final JeuDeDonnees JEU = JeuDeDonnees.charger("configuration");
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
+    private static final String GESTIONNAIRE = "gestionnaire de contrats";
     private final Monde monde;
     private final Api api;
     private final Profils profils;
@@ -33,34 +34,32 @@ public class EtapesConfiguration {
         this.communes = communes;
     }
 
-    @Étantdonné("la conseillère crée la fiche d'un patient")
-    public void creerUnPatient() {
-        JsonNode patient = JEU.noeud("/patient");
-        monde.retenir("patient", communes.creer(profils.jeton("pharmacienne ATB"), "/api/v1/patients", "{\"nom\": \"" + patient.get("nom").asString()
-                + "\", \"prenom\": \"" + patient.get("prenom").asString() + "\", \"dateNaissance\": \"" + patient.get("dateNaissance").asString()
-                + "\", \"identifiants\": []}"));
+    @Étantdonné("la gestionnaire de contrats lit un site du tenant de référence")
+    public void lireUnSite() {
+        api.lire(profils.jeton(GESTIONNAIRE), "/api/v1/installations/${installation CAMP-NORD}/unites");
+        assertThat(monde.derniere().statut()).as(monde.derniere().corps()).isEqualTo(200);
     }
 
-    @Quand("la même conseillère, affectée aussi à un autre tenant, ouvre la fiche avec son jeton de cet autre tenant")
+    @Quand("la même gestionnaire, affectée aussi à un autre tenant, ouvre ce site avec son jeton de cet autre tenant")
     public void ouvrirDepuisLAutreTenant() {
-        api.lire(profils.jetonAilleurs("pharmacienne ATB", autreTenant), "/api/v1/patients/${patient}");
+        api.lire(profils.jetonAilleurs(GESTIONNAIRE, autreTenant), "/api/v1/installations/${installation CAMP-NORD}/unites");
     }
 
-    @Quand("la même conseillère consulte les installations depuis l'autre tenant")
-    public void installationsDepuisLAutreTenant() {
-        api.lire(profils.jetonAilleurs("pharmacienne ATB", autreTenant), "/api/v1/installations");
+    @Quand("la même gestionnaire consulte les sites depuis l'autre tenant")
+    public void sitesDepuisLAutreTenant() {
+        api.lire(profils.jetonAilleurs(GESTIONNAIRE, autreTenant), "/api/v1/installations");
     }
 
-    @Alors("elle ne voit aucune installation du premier tenant")
-    public void aucuneInstallation() {
+    @Alors("elle ne voit aucun site du premier tenant")
+    public void aucunSite() {
         assertThat(monde.derniere().statut()).isEqualTo(200);
-        assertThat(JsonPath.<List<String>>read(monde.derniere().corps(), "$[*].id")).doesNotContain(monde.identifiant("installation HULL"),
-                monde.identifiant("installation GATINEAU"));
+        assertThat(JsonPath.<List<String>>read(monde.derniere().corps(), "$[*].id")).doesNotContain(monde.identifiant("installation CAMP-NORD"),
+                monde.identifiant("installation CHANTIER-EST"));
     }
 
-    @Quand("une conseillère d'un tenant jamais inscrit consulte les écouteurs HL7")
+    @Quand("une gestionnaire d'un tenant jamais inscrit consulte les sites")
     public void tenantNonInscrit() {
-        api.lire(profils.jetonNonInscrit("pharmacienne ATB"), "/api/v1/integration/ecouteurs");
+        api.lire(profils.jetonNonInscrit(GESTIONNAIRE), "/api/v1/installations");
     }
 
     @Quand("l'opératrice de la plateforme consulte le registre des tenants")
@@ -68,9 +67,9 @@ public class EtapesConfiguration {
         api.lire(profils.jetonOperatrice(), "/api/v1/plateforme/locataires");
     }
 
-    @Quand("l'opératrice de la plateforme tente de consulter les écouteurs HL7")
-    public void operatriceConsulteLesCas() {
-        api.lire(profils.jetonOperatrice(), "/api/v1/integration/ecouteurs");
+    @Quand("l'opératrice de la plateforme tente de consulter les sites d'un tenant")
+    public void operatriceConsulteLesSites() {
+        api.lire(profils.jetonOperatrice(), "/api/v1/installations");
     }
 
     @Alors("l'accès lui est refusé")
@@ -111,19 +110,6 @@ public class EtapesConfiguration {
                 + "\"date\": \"" + JEU.texte("/catalogue/dateRemplacement") + "\"}");
     }
 
-    @Quand("la pilote compose le tableau de bord du tenant avec les indicateurs du jeu")
-    public void composerLeTableauDeBord() {
-        api.envoyer(pilote(), "/api/v1/configuration/tableau-de-bord", "{\"indicateurs\": " + JEU.json("/tableauDeBord") + "}");
-    }
-
-    @Alors("la session de {texte} présente ces indicateurs, dans l'ordre choisi par le tenant")
-    public void laSessionPresente(String profil) {
-        api.lire(profils.jeton(profil), "/api/v1/configuration/session");
-        List<String> attendus = new java.util.ArrayList<>();
-        JEU.noeud("/tableauDeBord").forEach(indicateur -> attendus.add(indicateur.asString()));
-        assertThat(JsonPath.<List<String>>read(monde.derniere().corps(), "$.indicateurs")).containsExactlyElementsOf(attendus);
-    }
-
     @Quand("la pilote ajoute la consigne du jeu à l'aide de l'écran du jeu")
     public void ajouterUneConsigne() {
         api.envoyer(pilote(), "/api/v1/configuration/aides/" + JEU.texte("/aide/ecran"), "{\"blocs\": {\"fr-CA\": [{\"type\": \"PARAGRAPHE\", "
@@ -139,7 +125,7 @@ public class EtapesConfiguration {
 
     @Alors("un autre tenant n'a aucune consigne pour cet écran")
     public void aucuneConsigneAilleurs() {
-        api.lire(profils.jetonAilleurs("pharmacienne ATB", autreTenant), "/api/v1/configuration/aides/" + JEU.texte("/aide/ecran"));
+        api.lire(profils.jetonAilleurs(GESTIONNAIRE, autreTenant), "/api/v1/configuration/aides/" + JEU.texte("/aide/ecran"));
         assertThat(monde.derniere().statut()).isEqualTo(404);
     }
 

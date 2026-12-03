@@ -14,7 +14,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @Import({Monde.class, Api.class, Profils.class, AnnuaireDeLOrganisme.class})
 public class ContexteBdd extends IntegrationPostgres {
 
-    /** Connexion du propriétaire, hors RLS : retrouver ce que l'API ne publie pas (identifiant interne d'un patient admis par ADT). */
+    /** Connexion du propriétaire, hors RLS : préparer ou retrouver ce que l'API ne publie pas (nom affiché d'un utilisateur inscrit). */
     public static JdbcClient base() {
         return proprietaire();
     }

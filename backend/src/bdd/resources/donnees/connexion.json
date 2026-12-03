@@ -1,5 +1,5 @@
 {
-  "_description": "Connexion locale, politique de mot de passe, réinitialisation en libre-service, annuaire et second facteur (VM-02, VM-02b, VM-06 : EF-30 à EF-33). Identifiants et mots de passe fictifs.",
+  "_description": "Connexion locale, politique de mot de passe, réinitialisation en libre-service, annuaire et second facteur (ENF-08 à ENF-10). Identifiants et mots de passe fictifs.",
   "motsDePasse": {
     "bon": "Hopital-2026",
     "mauvais": "Mauvais-2026",
@@ -28,7 +28,7 @@
   },
   "annuaire": {
     "motDePasse": "Annuaire-2026",
-    "groupe": "cn=pharmaciens,ou=groupes,dc=demo,dc=local",
+    "groupe": "cn=gestionnaires-contrats,ou=groupes,dc=demo,dc=local",
     "url": "ldaps://annuaire.cisss.local",
     "urlEnClair": "ldap://annuaire.cisss.local",
     "attributIdentifiant": "uid"

@@ -17,29 +17,26 @@ sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou 
 | Analyse, exigences | Faites : synthèse, acteurs, validation ; EF-01 à 64, ENF-01 à 35, ES, EC ; matrice de traçabilité générée (aucune exigence sans story) ; opérations par rôle ; 14 questions au client |
 | Architecture | Faite : solution et modules, C4 C1-C3, MCD, séquences, 7 BPMN 2.0 générés, déploiement, CI/CD, référentiels dynamiques, intégrations, sécurité ; ADR 0100 à 0104 |
 | Roadmap, stories | Faites : lots 0 à F ; carnet VF-00a à VF-36 |
-| Socle de code (VF-00a) | **En cours**. Socle VinaMedic copié et renommé, modules de santé retirés. Serveur : compile, essais compilés, **non exécutés** (Docker figé, disque plein). Client : `npm run verifier` **vert** (663 essais, 100 % des lignes). E2E : compile et passe le lint, **non joué** |
+| Socle de code (VF-00a) | **Stabilisé**. Socle VinaMedic copié et renommé, modules de santé retirés. Serveur : tous les essais et les 61 scénarios BDD passent, ArchUnit vert, OpenAPI régénéré ; portes JaCoCo par classe à rejouer au prochain `mvn verify`. Client : `npm run verifier` vert (663 essais). E2E : compile, non joué. Conservation recalée sur le socle ([ADR 0105](adr/0105-categories-de-conservation-du-socle-alimentaire.md)) |
+| Dépôt | `main` et `develop` sur https://github.com/faliherizo/VinaFoodService (**public**). L'appel, le dossier d'analyse, les rapports de sécurité et tout PDF ou fichier Office sont exclus (`.gitignore`) et retirés de l'historique : ils restent sur le poste seulement |
 
 ## Prochaines étapes, dans l'ordre
 
-1. **Libérer de l'espace disque** (le disque était à 100 %) et rétablir Docker. Il occupe 28 Gio ; Docker Desktop ne répondait
-   plus.
-2. Jouer `cd backend && ./mvnw verify -Dopenapi.regenerer=true`, puis corriger un à un. On attend des essais d'intégration et
-   des scénarios BDD qui citent encore des données de santé, notamment :
-   - `backend/src/bdd/resources/donnees/*.json` ;
-   - `EtapesConfiguration` et `ContexteBdd` ;
-   - les scénarios 00 et 08.
-3. Dettes héritées ([ADR 0100](adr/0100-socle-repris-de-vinamedic.md)) :
+1. **VF-00b** : gabarit de tenant alimentaire (référentiels du §2 de `08_referentiels_dynamiques.md`), tenant de démonstration.
+2. Puis le lot A : VF-01 à VF-10. Au plus 2 agents à la fois, sur des stories indépendantes. Chaque story a sa branche
+   `feature/VF-xx`, passe la revue `gardien-architecture`, puis se fusionne dans `develop`.
+3. Tests : essais ciblés et BDD par story ; `mvn verify`, `npm run verifier` et les e2e en fin de série ou avant une livraison.
+4. Dettes héritées ([ADR 0100](adr/0100-socle-repris-de-vinamedic.md)) :
    - `referentiel` garde les « types d'identifiant » de patient ;
-   - la notification `MESSAGE_EN_EXCEPTION` n'a plus d'émetteur ;
-   - textes i18n et messages serveur des écrans retirés ;
+   - `audit.consultation_sensible.patient_id` et la détection par démasquage n'ont plus d'émetteur (ST-12 a) ;
+   - `IndicateurTableau` cite des permissions de santé (VF-25) ;
+   - `TypeNotification` garde `ALERTE_PORTEUR`, `MESSAGE_EN_EXCEPTION` et `COMPLICATION` (VF-14) ;
+   - messages serveur (`microbiologie.*`…) et textes i18n des écrans retirés, dont le corps de la page vitrine ;
+   - permissions `microbiologie.*` dans `identite/demo.sql` et `identite/volume.sql` ;
    - `pentest/` (9 suites utilisent des patients comme données témoins) et `perf/outils/generer-plans` à recaler ;
    - specs e2e retirées (notifications MT-08, sécurité ST-12 a) à réécrire avec des déclencheurs alimentaires ;
-   - indicateurs du tableau de bord à définir (lot D) ;
-   - exemples de santé à remplacer dans `docs/architecture/` (guide DDD, architecture logicielle), `docs/performance/sli-slo-sla.md`
-     (routes retirées) et `docs/securite/` (rapports d'intrusion de VinaMedic).
-4. `git init`, premier commit, dépôt distant, CI ; indexation GitNexus.
-5. **VF-00b** : gabarit de tenant alimentaire (référentiels du §2 de `08_referentiels_dynamiques.md`), tenant de démonstration.
-6. Puis le lot A, story par story : VF-01 à VF-10.
+   - environ 44 fichiers citent encore SQCN, l'antibiogouvernance ou un CISSS (docs, `infra/`, exemples) ;
+   - `docs/README.md` renvoie à des rapports de sécurité exclus du dépôt public.
 
 ## Pile locale
 

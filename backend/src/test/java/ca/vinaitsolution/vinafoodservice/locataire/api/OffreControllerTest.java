@@ -27,8 +27,8 @@ class OffreControllerTest extends IntegrationPostgres {
     private static final String OFFRES = "/api/v1/plateforme/offres";
 
     private final UUID locataire = UUID.randomUUID();
-    private final String administrateur = Jetons.porteur(locataire, "identite.lire", "identite.administrer", "laboratoire.lire",
-            "integration.lire");
+    private final String administrateur = Jetons.porteur(locataire, "identite.lire", "identite.administrer",
+            "notification.administrer");
     private final String operateur = Jetons.porteurPlateforme("plateforme.locataires.lire", "plateforme.locataires.administrer",
             "plateforme.offres.lire", "plateforme.offres.administrer");
     private final String code = LocataireFabrique.codeUnique();
@@ -38,9 +38,13 @@ class OffreControllerTest extends IntegrationPostgres {
     }
 
     private String creerOffre(int licences, int plafond) throws Exception {
-        String corps = creer("{\"code\": \"" + code + "\", \"nom\": \"Offre essentielle\", \"modulesInclus\": [\"integration\"], "
-                + "\"modulesOptionnels\": [\"laboratoire\"], \"licencesIncluses\": " + licences + ", \"plafondLicences\": " + plafond + "}")
-                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return creerOffre("\"modulesOptionnels\": [\"notification\"]", licences, plafond);
+    }
+
+    private String creerOffre(String modules, int licences, int plafond) throws Exception {
+        String corps = creer("{\"code\": \"" + code + "\", \"nom\": \"Offre essentielle\", " + modules + ", \"licencesIncluses\": "
+                + licences + ", \"plafondLicences\": " + plafond + "}").andExpect(status().isCreated()).andReturn().getResponse()
+                .getContentAsString();
         return JsonPath.read(corps, "$.id");
     }
 
@@ -58,7 +62,7 @@ class OffreControllerTest extends IntegrationPostgres {
         ResultActions reponse = mvc.perform(get(OFFRES).header(HttpHeaders.AUTHORIZATION, operateur));
 
         // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$[?(@.code == '" + code + "')].modulesOptionnels[0]").value("laboratoire"))
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$[?(@.code == '" + code + "')].modulesOptionnels[0]").value("notification"))
                 .andExpect(jsonPath("$[?(@.code == '" + code + "')].plafondLicences").value(20));
     }
 
@@ -68,12 +72,12 @@ class OffreControllerTest extends IntegrationPostgres {
         creerOffre(10, 20);
 
         // Act
-        ResultActions reponse = creer("{\"code\": \"" + code + "\", \"nom\": \"Alertes\", \"modulesInclus\": [\"laboratoire\", \"identite\"], "
+        ResultActions reponse = creer("{\"code\": \"" + code + "\", \"nom\": \"Alertes\", \"modulesInclus\": [\"inconnu\", \"identite\"], "
                 + "\"licencesIncluses\": 5}");
 
         // Assert
         reponse.andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erreurs[*].code", hasItem("locataire.offre.dependance-hors-offre")))
+                .andExpect(jsonPath("$.erreurs[*].code", hasItem("locataire.module-inconnu")))
                 .andExpect(jsonPath("$.erreurs[*].code", hasItem("locataire.module-socle")));
         creer("{\"code\": \"" + code + "\", \"nom\": \"Copie\", \"licencesIncluses\": 5}").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("locataire.offre.code-deja-utilise"));
@@ -82,7 +86,7 @@ class OffreControllerTest extends IntegrationPostgres {
     @Test
     void doitBornerLesModulesDuTenantParSonOffre() throws Exception {
         // Arrange
-        attribuer(creerOffre(10, 20)).andExpect(status().isNoContent());
+        attribuer(creerOffre("\"modulesInclus\": []", 10, 20)).andExpect(status().isNoContent());
 
         // Act
         ResultActions reponse = mvc.perform(post("/api/v1/plateforme/locataires/" + locataire + "/modules")
@@ -91,8 +95,8 @@ class OffreControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("locataire.module-hors-offre"));
         mvc.perform(get("/api/v1/configuration/session").header(HttpHeaders.AUTHORIZATION, administrateur))
-                .andExpect(jsonPath("$.permissions", not(hasItem("laboratoire.lire"))))
-                .andExpect(jsonPath("$.permissions", hasItem("integration.lire")));
+                .andExpect(jsonPath("$.permissions", not(hasItem("notification.administrer"))))
+                .andExpect(jsonPath("$.permissions", hasItem("identite.lire")));
     }
 
     @Test
@@ -138,13 +142,13 @@ class OffreControllerTest extends IntegrationPostgres {
 
         // Act
         ResultActions reponse = mvc.perform(post(OFFRES + "/" + offre).header(HttpHeaders.AUTHORIZATION, operateur)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"nom\": \"Offre essentielle 2028\", \"modulesInclus\": [\"integration\"], "
-                        + "\"modulesOptionnels\": [\"laboratoire\"], \"licencesIncluses\": 12}"));
+                .contentType(MediaType.APPLICATION_JSON).content("{\"nom\": \"Offre essentielle 2028\", \"modulesOptionnels\": [\"notification\"], "
+                        + "\"licencesIncluses\": 12}"));
 
         // Assert
         reponse.andExpect(status().isNoContent());
         mvc.perform(post(OFFRES + "/" + offre).header(HttpHeaders.AUTHORIZATION, operateur).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"nom\": \"Réduite\", \"modulesInclus\": [\"integration\"], \"licencesIncluses\": 12}"))
+                .content("{\"nom\": \"Réduite\", \"licencesIncluses\": 12}"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("locataire.offre.en-usage"));
     }
 
@@ -155,7 +159,7 @@ class OffreControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$[?(@.code == 'identite')].estSocle").value(true))
-                .andExpect(jsonPath("$[?(@.code == 'laboratoire')].dependances[0]").value("integration"));
+                .andExpect(jsonPath("$[?(@.code == 'notification')].estSocle").value(false));
     }
 
     @Test

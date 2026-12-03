@@ -1,12 +1,12 @@
 package ca.vinaitsolution.vinafoodservice.retention.domaine.valeur;
 
 /**
- * Famille de conservation (MT-08 c, A-4) : clinique, surveillance VinaFoodService, administrative, audit. Les familles clinique et surveillance sont
- * toujours archivées au terme de leur durée active, et leur disposition exige l'approbation d'une autre personne (ADR 0031).
+ * Famille de conservation (ADR 0031, ADR 0105). Une famille protégée est toujours archivée au terme de sa durée active, et sa
+ * disposition exige l'approbation d'une autre personne : c'est le cas des preuves d'incident de sécurité. Les familles des modules
+ * alimentaires (traçabilité des denrées, pièces financières) s'ajoutent avec leur story.
  */
 public enum FamilleConservation {
-    CLINIQUE(true),
-    SURVEILLANCE(true),
+    SECURITE(true),
     ADMINISTRATIVE(false),
     AUDIT(false);
 

@@ -42,40 +42,39 @@ class CommandesRetentionTest {
     private final RegistrePurgesMemoire registre = new RegistrePurgesMemoire();
     private final List<String> demandes = new ArrayList<>();
 
-    /** Destruction simulée : 7 lignes de traces, rien ailleurs ; retient chaque demande. */
+    /** Destruction simulée : 7 notifications, rien ailleurs ; retient chaque demande. */
     private final Destruction destruction = (tenant, categorie, avant, limite) -> {
         demandes.add(categorie + "<" + avant + "#" + limite);
-        return "TRACES_MESSAGES".equals(categorie) ? 7 : 0;
+        return "NOTIFICATIONS".equals(categorie) ? 7 : 0;
     };
 
     @Test
     void doitPurgerEtConsignerSeulementLesCategoriesDotees() {
         // Arrange
-        definir(Map.of("TRACES_MESSAGES", 30, "NOTIFICATIONS", 90));
+        definir(Map.of("NOTIFICATIONS", 30, "CONSULTATIONS_SENSIBLES", 400));
 
         // Act
         int detruites = purge().traiter(new PurgerCommande(locataire));
 
         // Assert
         assertThat(detruites).isEqualTo(7);
-        assertThat(demandes).containsExactly("TRACES_MESSAGES<2026-10-13T03:00:00Z#1000",
-                "QUARANTAINE_MESSAGES<2025-11-12T03:00:00Z#1000", "NOTIFICATIONS<2026-08-14T03:00:00Z#1000",
-                "JOURNAL_ACCES<2024-11-12T03:00:00Z#1000");
+        assertThat(demandes).containsExactly("NOTIFICATIONS<2026-10-13T03:00:00Z#1000",
+                "CONSULTATIONS_SENSIBLES<2025-10-08T03:00:00Z#1000", "JOURNAL_ACCES<2024-11-12T03:00:00Z#1000");
         assertThat(lister()).singleElement().satisfies(vue -> {
-            assertThat(vue.cible()).isEqualTo(new PurgeVue.Cible("TRACES_MESSAGES", "ADMINISTRATIVE", "DESTRUCTION"));
+            assertThat(vue.cible()).isEqualTo(new PurgeVue.Cible("NOTIFICATIONS", "ADMINISTRATIVE", "DESTRUCTION"));
             assertThat(vue.detruites()).isEqualTo(7);
             assertThat(vue.avant()).isEqualTo(Instant.parse("2026-10-13T03:00:00Z"));
         });
     }
 
     @Test
-    void doitNeDetruireSansPolitiqueQueLaQuarantaineDepuisUnAnEtLeJournalDesAccesDepuisDeuxAns() {
+    void doitNeDetruireSansPolitiqueQueLeJournalDesAccesDepuisDeuxAns() {
         // Act
         int detruites = purge().traiter(new PurgerCommande(locataire));
 
         // Assert
         assertThat(detruites).isZero();
-        assertThat(demandes).containsExactly("QUARANTAINE_MESSAGES<2025-11-12T03:00:00Z#1000", "JOURNAL_ACCES<2024-11-12T03:00:00Z#1000");
+        assertThat(demandes).containsExactly("JOURNAL_ACCES<2024-11-12T03:00:00Z#1000");
         assertThat(lister()).isEmpty();
     }
 
@@ -91,13 +90,10 @@ class CommandesRetentionTest {
         assertThat(vue).get().satisfies(politique -> {
             assertThat(politique.durees()).isEqualTo(Map.of("CONSULTATIONS_SENSIBLES", 730));
             assertThat(politique.categories()).containsExactly(
-                    new CategorieVue("TRACES_MESSAGES", "ADMINISTRATIVE", false, new CategorieVue.Bornes(30, 3650)),
-                    new CategorieVue("QUARANTAINE_MESSAGES", "ADMINISTRATIVE", false, new CategorieVue.Bornes(30, 3650)),
+                    new CategorieVue("EVENEMENTS_SECURITE", "SECURITE", true, new CategorieVue.Bornes(365, 3650)),
                     new CategorieVue("NOTIFICATIONS", "ADMINISTRATIVE", false, new CategorieVue.Bornes(30, 3650)),
                     new CategorieVue("CONSULTATIONS_SENSIBLES", "AUDIT", false, new CategorieVue.Bornes(365, 3650)),
-                    new CategorieVue("JOURNAL_ACCES", "AUDIT", false, new CategorieVue.Bornes(365, 3650)),
-                    new CategorieVue("SEJOURS_CLOS", "CLINIQUE", true, new CategorieVue.Bornes(365, 36_500)),
-                    new CategorieVue("INTERVENTIONS", "CLINIQUE", true, new CategorieVue.Bornes(365, 36_500)));
+                    new CategorieVue("JOURNAL_ACCES", "AUDIT", false, new CategorieVue.Bornes(365, 3650)));
             assertThat(politique.archivage()).isEqualTo(new CategorieVue.Bornes(30, 36_500));
         });
     }
@@ -105,14 +101,14 @@ class CommandesRetentionTest {
     @Test
     void doitRefuserParChampUneCategorieInconnueEtDesDureesHorsBornesOuAbsentes() {
         // Arrange
-        Map<String, Integer> durees = new HashMap<>(Map.of("PATIENTS", 365, "CONSULTATIONS_SENSIBLES", 10));
+        Map<String, Integer> durees = new HashMap<>(Map.of("RECETTES", 365, "CONSULTATIONS_SENSIBLES", 10));
         durees.put("NOTIFICATIONS", null);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definir(durees)).extracting(ValidationEchouee::erreurs)
                 .isEqualTo(List.of(new ErreurChamp("durees.CONSULTATIONS_SENSIBLES", "retention.duree-hors-bornes"),
                         new ErreurChamp("durees.NOTIFICATIONS", "retention.duree-hors-bornes"),
-                        new ErreurChamp("durees.PATIENTS", "retention.categorie-inconnue")));
+                        new ErreurChamp("durees.RECETTES", "retention.categorie-inconnue")));
     }
 
     private void definir(Map<String, Integer> durees) {

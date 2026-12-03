@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Disposition } from "../modele/Retention";
 import { approbationDe } from "./approbation";
 
-const approuvee: Disposition = { id: "d", categorie: "SEJOURS_CLOS", famille: "CLINIQUE", demandeePar: "a", demandeeLe: "2026-11-19",
+const approuvee: Disposition = { id: "d", categorie: "EVENEMENTS_SECURITE", famille: "SECURITE", demandeePar: "a", demandeeLe: "2026-11-19",
   approuveePar: "b", approuveeLe: "2026-11-20", volume: 3 };
 
 describe("approbationDe", () => {

@@ -23,13 +23,13 @@ public interface ModulesLocataireContrat {
     LocataireId tenantInscrit();
 
     @Test
-    default void doitRendreLesModulesInactifsParDefautPourUnTenantInscrit() {
+    default void doitRendreTousLesModulesActifsParDefautPourUnTenantInscrit() {
         // Act
         LocataireId locataire = tenantInscrit();
 
         // Assert
-        assertThat(modules().charger(locataire)).contains(new ModulesLocataire(locataire, Set.of(new CodeModule("microbiologie"))));
-        assertThat(lecture().inactifs(locataire)).contains(Set.of("microbiologie"));
+        assertThat(modules().charger(locataire)).contains(new ModulesLocataire(locataire, Set.of()));
+        assertThat(lecture().inactifs(locataire)).contains(Set.of());
     }
 
     @Test

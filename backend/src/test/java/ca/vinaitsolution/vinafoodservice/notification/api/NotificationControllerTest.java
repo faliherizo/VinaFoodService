@@ -2,17 +2,13 @@ package ca.vinaitsolution.vinafoodservice.notification.api;
 
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
-import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.UUID;
 
-import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -20,8 +16,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * MT-08 a de bout en bout sur PostgreSQL réel : destinataires journalisés (MT-05), notification préparée à l'émission d'une alerte
- * (CA-1) et à la mise en exception d'un message HL7 réel (CA-3), échec motivé sans canal SMTP, refus et tenants isolés (CA-T).
+ * Destinataires des notifications de bout en bout sur PostgreSQL réel : désignation journalisée, validation des adresses et refus
+ * d'un utilisateur sans la permission d'administration.
  */
 class NotificationControllerTest extends IntegrationPostgres {
 
@@ -30,9 +26,7 @@ class NotificationControllerTest extends IntegrationPostgres {
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "notification.administrer", "audit.configuration.lire",
             "integration.administrer", "referentiel.administrer", "organisation.administrer");
-
-    @Autowired
-    private TransactionTemplate transaction;
+    private final String sansDroit = Jetons.porteur(locataire, "referentiel.lire");
 
     @Test
     void doitDesignerLesDestinatairesEtLesJournaliser() throws Exception {
@@ -57,11 +51,9 @@ class NotificationControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("destinataires.ALERTE_PORTEUR"));
         envoyer(administrateur, DESTINATAIRES, "{\"destinataires\": {\"ALERTE_PORTEUR\": null}}").andExpect(status().isNoContent());
         envoyer(administrateur, DESTINATAIRES, "{}").andExpect(status().isNoContent());
-        envoyer(moteur, DESTINATAIRES, "{}").andExpect(status().isForbidden());
-        lire(moteur, BOITE).andExpect(status().isForbidden());
+        envoyer(sansDroit, DESTINATAIRES, "{}").andExpect(status().isForbidden());
+        lire(sansDroit, BOITE).andExpect(status().isForbidden());
     }
-
-    /** Types d'identifiant, installation (sans unité ICU) et connecteur CLINIBASE-HULL du tenant. */
 
     private ResultActions lire(String jeton, String chemin) throws Exception {
         return mvc.perform(get(chemin).header(HttpHeaders.AUTHORIZATION, jeton));

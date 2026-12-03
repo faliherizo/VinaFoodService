@@ -38,12 +38,12 @@ class PorteeLocataireTest extends IntegrationPostgres {
     void doitNeRienMontrerAuRoleApplicatifSansPortee() {
         // Arrange
         UUID locataire = UUID.randomUUID();
-        proprietaire().sql("INSERT INTO patient.patient (locataire_id, id, nom, prenom, nom_normalise, date_naissance, "
-                + "etat_identite) VALUES (?, ?, 'Côté', 'Ève', 'COTE', DATE '1990-01-01', 'PROVISOIRE')")
+        proprietaire().sql("INSERT INTO organisation.installation (locataire_id, id, code, nom, active_du) "
+                + "VALUES (?, ?, 'CAMP-NORD', 'Camp Nord', DATE '2026-01-01')")
                 .params(locataire, UUID.randomUUID()).update();
 
         // Act
-        Long visibles = transaction.execute(statut -> jdbc.sql("SELECT count(*) FROM patient.patient "
+        Long visibles = transaction.execute(statut -> jdbc.sql("SELECT count(*) FROM organisation.installation "
                 + "WHERE locataire_id = :locataire").param("locataire", locataire).query(Long.class).single());
 
         // Assert

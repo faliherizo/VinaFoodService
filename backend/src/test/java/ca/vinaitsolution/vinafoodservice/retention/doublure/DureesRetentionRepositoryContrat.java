@@ -23,11 +23,11 @@ public interface DureesRetentionRepositoryContrat {
         politiques().enregistrer(new DureesRetention(locataire, Map.of(CategorieRetention.NOTIFICATIONS, 90)));
 
         // Act
-        politiques().enregistrer(new DureesRetention(locataire, Map.of(CategorieRetention.TRACES_MESSAGES, 30,
+        politiques().enregistrer(new DureesRetention(locataire, Map.of(CategorieRetention.NOTIFICATIONS, 30,
                 CategorieRetention.CONSULTATIONS_SENSIBLES, 730)));
 
         // Assert
-        assertThat(politiques().charger(locataire).durees()).isEqualTo(Map.of(CategorieRetention.TRACES_MESSAGES, 30,
+        assertThat(politiques().charger(locataire).durees()).isEqualTo(Map.of(CategorieRetention.NOTIFICATIONS, 30,
                 CategorieRetention.CONSULTATIONS_SENSIBLES, 730));
         assertThat(politiques().charger(new LocataireId(UUID.randomUUID())).durees()).isEmpty();
     }

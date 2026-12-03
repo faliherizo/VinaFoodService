@@ -9,11 +9,3 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'demo', 'Organisation de démons
        ('0f3c2b1a-0000-4000-8000-00000000e2e9', 'demo-voisin', 'Organisation voisine (isolation)', 'fr-CA',
         'America/Toronto', 'developpeur-local');
 --rollback DELETE FROM locataire.locataire WHERE code IN ('demo', 'demo-voisin');
-
---changeset vinafood:locataire:demo-002-microbiologie-active context:demo
--- VM-05 : la microbiologie est activée pour les tenants fictifs de démonstration et d'e2e (consultation des antibiogrammes).
-SELECT set_config('app.portee', 'plateforme', true);
-UPDATE locataire.locataire SET modules_inactifs = array_remove(modules_inactifs, 'microbiologie')
-WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
---rollback SELECT set_config('app.portee', 'plateforme', true);
---rollback UPDATE locataire.locataire SET modules_inactifs = array_append(modules_inactifs, 'microbiologie') WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
