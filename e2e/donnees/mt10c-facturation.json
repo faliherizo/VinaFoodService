@@ -1,0 +1,48 @@
+{
+  "locataire": {
+    "gabaritCode": "e2e-factu-######",
+    "gabaritNom": "Organisation facturée E2E",
+    "languesActives": [
+      "fr-CA"
+    ],
+    "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin@facturation-e2e"
+  },
+  "operateur": {
+    "sujet": "operatrice-facturation-e2e",
+    "permissions": [
+      "plateforme.locataires.lire",
+      "plateforme.locataires.administrer",
+      "plateforme.offres.lire",
+      "plateforme.offres.administrer",
+      "plateforme.facturation.lire",
+      "plateforme.facturation.administrer"
+    ]
+  },
+  "offre": {
+    "gabaritCode": "e2e-factu-offre-######",
+    "nom": "Offre facturée E2E",
+    "modulesInclus": [
+      "integration"
+    ],
+    "licencesIncluses": 0,
+    "tarif": {
+      "abonnement": 1000,
+      "licenceEnSus": 0,
+      "modules": {}
+    }
+  },
+  "taxe": {
+    "gabaritCode": "E2E-######",
+    "libelle": "Taxe E2E",
+    "taux": "5",
+    "ordre": "50"
+  },
+  "periode": "2026-10",
+  "attendus": {
+    "abonnement": "Abonnement — ",
+    "brouillon": "Brouillon",
+    "fichierXlsx": "prefactures-2026-10.xlsx",
+    "dejaValidee": "locataire.prefacture.deja-validee"
+  }
+}

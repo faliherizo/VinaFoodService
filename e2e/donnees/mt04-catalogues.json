@@ -1,0 +1,22 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "tenantVoisin": "0f3c2b1a-0000-4000-8000-00000000e2e9",
+  "catalogue": { "gabaritCode": "e2e-pathogene-######", "libelle": "Pathogènes (E2E)" },
+  "valeurs": [
+    { "cas": "SARM", "gabaritCode": "SARM-######", "libelle": "Staphylococcus aureus résistant" },
+    { "cas": "ERV", "gabaritCode": "ERV-######", "libelle": "Entérocoque résistant à la vancomycine" }
+  ],
+  "correspondance": { "systemeSource": "SIL-P", "gabaritCodeSource": "MRSA-######" },
+  "retrait": { "date": "2026-01-01" },
+  "remplacement": { "date": "2026-06-01" },
+  "typeInstallation": { "gabaritCode": "HTYP-######", "nom": "Hôpital typé", "type": "Centre hospitalier" },
+  "donneesReference": { "libelleCatalogue": "Organismes surveillés (E2E)", "libelleValeur": "Staphylocoque doré résistant (E2E)", "ordreValeur": "7" },
+  "attendus": {
+    "enVigueur": "En vigueur",
+    "horsVigueur": "Hors vigueur",
+    "valeurDejaUtilisee": "Ce code de valeur est déjà utilisé dans le catalogue.",
+    "cibleRequise": "Choisissez la valeur du catalogue.",
+    "suspendue": "Suspendue",
+    "dejaSuspendue": "referentiel.valeur.deja-suspendue"
+  }
+}

@@ -1,0 +1,435 @@
+import ecrans from "../donnees/ecrans.json" with { type: "json" };
+import mt01 from "../donnees/mt01-locataires.json" with { type: "json" };
+import mt03 from "../donnees/mt03-installations.json" with { type: "json" };
+import mt04 from "../donnees/mt04-catalogues.json" with { type: "json" };
+import mt07 from "../donnees/mt07-acces.json" with { type: "json" };
+import st14 from "../donnees/st14-authentification.json" with { type: "json" };
+import mt05 from "../donnees/mt05-journal.json" with { type: "json" };
+import mt06 from "../donnees/mt06-tableau-de-bord.json" with { type: "json" };
+import mt06b from "../donnees/mt06b-formulaires.json" with { type: "json" };
+import mt08 from "../donnees/mt08-notifications.json" with { type: "json" };
+import mt08b from "../donnees/mt08b-retention.json" with { type: "json" };
+import mt08c from "../donnees/mt08c-archivage.json" with { type: "json" };
+import mt11 from "../donnees/mt11-aide.json" with { type: "json" };
+import eft006 from "../donnees/eft006-multi-tenant.json" with { type: "json" };
+import mt09 from "../donnees/mt09-export.json" with { type: "json" };
+import mt09b from "../donnees/mt09b-destruction.json" with { type: "json" };
+import mt09c from "../donnees/mt09c-preuves.json" with { type: "json" };
+import mt01bis from "../donnees/mt01bis-console.json" with { type: "json" };
+import st12a from "../donnees/st12a-securite.json" with { type: "json" };
+import mt02ter from "../donnees/mt02ter-connexion.json" with { type: "json" };
+import ef014 from "../donnees/ef014-droits.json" with { type: "json" };
+import mt10a from "../donnees/mt10a-modules.json" with { type: "json" };
+import mt10b from "../donnees/mt10b-offres.json" with { type: "json" };
+import mt12a from "../donnees/mt12a-fournisseur.json" with { type: "json" };
+import mt10c from "../donnees/mt10c-facturation.json" with { type: "json" };
+import ef012r from "../donnees/ef012-referentiels-refus.json" with { type: "json" };
+import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json" };
+import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
+import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
+
+/** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
+/** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
+export interface Ecran { readonly nom: string; readonly chemin: string; readonly titre: string; readonly estAvecAide: boolean }
+export interface IdentifiantGabarit {
+  readonly codeType: string; readonly libelle: string; readonly gabaritValeur: string; readonly visibles: number;
+  readonly installationId?: string;
+}
+export interface PatientGabarit {
+  readonly cas: string; readonly gabaritNom: string; readonly prenom: string; readonly dateNaissance: string;
+  readonly identifiants: readonly IdentifiantGabarit[];
+}
+export interface TypeAttendu { readonly code: string; readonly libelle: string; readonly sensibilite: string; readonly etat: string }
+
+function exiger(condition: boolean, message: string): void {
+  if (!condition) throw new Error(`Données E2E invalides : ${message}`);
+}
+
+function texte(valeur: unknown, champ: string): string {
+  exiger(typeof valeur === "string" && valeur.length > 0, `${champ} doit être un texte non vide`);
+  return valeur as string;
+}
+
+function valeursAuGabarit(gabarit: string): void {
+  exiger(/#/.test(gabarit), `le gabarit « ${gabarit} » doit contenir des # (chiffres générés au tir)`);
+}
+
+export const ECRANS: readonly Ecran[] = ecrans.ecrans.map((ecran) => ({
+  nom: texte(ecran.nom, "ecrans[].nom"), chemin: texte(ecran.chemin, "ecrans[].chemin"), titre: texte(ecran.titre, "ecrans[].titre"),
+  estAvecAide: ecran.aide !== false,
+}));
+
+export interface InstallationGabarit { readonly cas: string; readonly gabaritCode: string; readonly nom: string }
+
+
+function structure(gabarit: { gabaritCode: string; nom: string }, champ: string): void {
+  valeursAuGabarit(gabarit.gabaritCode);
+  exiger(/^[A-Z0-9][A-Z0-9_#-]{0,29}$/.test(gabarit.gabaritCode), `${champ}.gabaritCode conforme au code de structure`);
+  exiger(gabarit.nom.trim().length >= 2, `${champ}.nom d'au moins deux caractères`);
+}
+
+const INSTALLATIONS_MT03 = mt03.installations.map((installation): InstallationGabarit => {
+  structure(installation, "installations[]");
+  return { ...installation, cas: texte(installation.cas, "installations[].cas") };
+});
+const [CREATION, DOUBLON, FERMETURE] = INSTALLATIONS_MT03;
+exiger(FERMETURE !== undefined, "au moins trois installations MT-03 (création, doublon, fermeture)");
+structure(mt03.unite, "unite");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(mt03.fermeture.date), "fermeture.date au format AAAA-MM-JJ");
+
+export const MT03 = {
+  tenant: texte(mt03.tenant, "tenant"),
+  tenantVoisin: texte(mt03.tenantVoisin, "tenantVoisin"),
+  creation: CREATION as InstallationGabarit,
+  doublon: DOUBLON as InstallationGabarit,
+  fermeture: FERMETURE as InstallationGabarit,
+  unite: mt03.unite,
+  dateFermeture: mt03.fermeture.date,
+  attendus: {
+    active: texte(mt03.attendus.active, "attendus.active"),
+    inactive: texte(mt03.attendus.inactive, "attendus.inactive"),
+    codeDejaUtilise: texte(mt03.attendus.codeDejaUtilise, "attendus.codeDejaUtilise"),
+    installationFermee: texte(mt03.attendus.installationFermee, "attendus.installationFermee"),
+  },
+};
+
+export interface ValeurGabarit { readonly cas: string; readonly gabaritCode: string; readonly libelle: string }
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+valeursAuGabarit(mt04.catalogue.gabaritCode);
+exiger(/^[a-z0-9][a-z0-9#-]{0,39}$/.test(mt04.catalogue.gabaritCode), "catalogue.gabaritCode conforme au code de catalogue");
+const VALEURS_MT04 = mt04.valeurs.map((valeur): ValeurGabarit => {
+  valeursAuGabarit(valeur.gabaritCode);
+  exiger(/^[A-Z0-9][A-Z0-9_.#-]{0,39}$/.test(valeur.gabaritCode), `valeurs[].gabaritCode de « ${valeur.cas} »`);
+  return { cas: texte(valeur.cas, "valeurs[].cas"), gabaritCode: valeur.gabaritCode, libelle: texte(valeur.libelle, "valeurs[].libelle") };
+});
+const [PREMIERE_VALEUR, SECONDE_VALEUR] = VALEURS_MT04;
+exiger(SECONDE_VALEUR !== undefined, "au moins deux valeurs MT-04 (cible, puis cible de remplacement)");
+valeursAuGabarit(mt04.correspondance.gabaritCodeSource);
+valeursAuGabarit(mt04.typeInstallation.gabaritCode);
+exiger(DATE.test(mt04.retrait.date) && DATE.test(mt04.remplacement.date), "dates de retrait et de remplacement au format AAAA-MM-JJ");
+exiger(/^\d{1,4}$/.test(mt04.donneesReference.ordreValeur), "donneesReference.ordreValeur de 0 à 9999");
+
+export const MT04 = {
+  tenant: texte(mt04.tenant, "tenant"),
+  tenantVoisin: texte(mt04.tenantVoisin, "tenantVoisin"),
+  catalogue: { gabaritCode: mt04.catalogue.gabaritCode, libelle: texte(mt04.catalogue.libelle, "catalogue.libelle") },
+  premiereValeur: PREMIERE_VALEUR as ValeurGabarit,
+  secondeValeur: SECONDE_VALEUR as ValeurGabarit,
+  systemeSource: texte(mt04.correspondance.systemeSource, "correspondance.systemeSource"),
+  gabaritCodeSource: mt04.correspondance.gabaritCodeSource,
+  dateRetrait: mt04.retrait.date,
+  dateRemplacement: mt04.remplacement.date,
+  typeInstallation: {
+    gabaritCode: mt04.typeInstallation.gabaritCode,
+    nom: texte(mt04.typeInstallation.nom, "typeInstallation.nom"),
+    type: texte(mt04.typeInstallation.type, "typeInstallation.type"),
+  },
+  donneesReference: {
+    libelleCatalogue: texte(mt04.donneesReference.libelleCatalogue, "donneesReference.libelleCatalogue"),
+    libelleValeur: texte(mt04.donneesReference.libelleValeur, "donneesReference.libelleValeur"),
+    ordreValeur: mt04.donneesReference.ordreValeur,
+  },
+  attendus: {
+    enVigueur: texte(mt04.attendus.enVigueur, "attendus.enVigueur"),
+    horsVigueur: texte(mt04.attendus.horsVigueur, "attendus.horsVigueur"),
+    valeurDejaUtilisee: texte(mt04.attendus.valeurDejaUtilisee, "attendus.valeurDejaUtilisee"),
+    cibleRequise: texte(mt04.attendus.cibleRequise, "attendus.cibleRequise"),
+    suspendue: texte(mt04.attendus.suspendue, "attendus.suspendue"),
+    dejaSuspendue: texte(mt04.attendus.dejaSuspendue, "attendus.dejaSuspendue"),
+  },
+};
+
+valeursAuGabarit(mt01.locataire.gabaritCode);
+exiger(/^[a-z0-9][a-z0-9#-]{1,39}$/.test(mt01.locataire.gabaritCode), "locataire.gabaritCode conforme au code de tenant");
+exiger(mt01.locataire.languesActives.includes("fr-CA"), "locataire.languesActives contient fr-CA");
+exiger(mt01.motifSuspension.trim().length >= 10, "motifSuspension d'au moins 10 caractères");
+
+export const MT01 = {
+  tenantDemo: texte(mt01.tenantDemo, "tenantDemo"),
+  locataire: {
+    gabaritCode: mt01.locataire.gabaritCode,
+    nom: texte(mt01.locataire.nom, "locataire.nom"),
+    languesActives: mt01.locataire.languesActives,
+    fuseauHoraire: texte(mt01.locataire.fuseauHoraire, "locataire.fuseauHoraire"),
+    administrateurInitial: texte(mt01.locataire.administrateurInitial, "locataire.administrateurInitial"),
+  },
+  motifSuspension: mt01.motifSuspension,
+};
+
+valeursAuGabarit(mt07.role.gabaritCode);
+valeursAuGabarit(mt07.utilisateur.gabaritSujet);
+exiger(/^[a-z0-9][a-z0-9#-]{1,39}$/.test(mt07.role.gabaritCode), "role.gabaritCode conforme au code de rôle");
+
+export const MT07 = {
+  tenant: texte(mt07.tenant, "tenant"),
+  role: { gabaritCode: mt07.role.gabaritCode, nom: texte(mt07.role.nom, "role.nom"),
+    permission: texte(mt07.role.permission, "role.permission") },
+  utilisateur: { gabaritSujet: mt07.utilisateur.gabaritSujet, nomAffiche: texte(mt07.utilisateur.nomAffiche, "utilisateur.nomAffiche") },
+  attendus: { actif: texte(mt07.attendus.actif, "attendus.actif"), toutLeTenant: texte(mt07.attendus.toutLeTenant, "attendus.toutLeTenant") },
+};
+
+export interface GabaritHl7 { readonly evenement: string; readonly segments: readonly string[] }
+
+
+exiger(st14.utilisatrice.identifiant !== st14.refus.identifiant, "st14 : l'utilisatrice refusée est distincte (le verrouillage d'un compte ne gêne pas l'autre)");
+exiger(Object.values(st14.fournisseur).every((selecteur) => selecteur.startsWith("#")), "st14 : sélecteurs d'identifiant de la page du fournisseur");
+
+/** ST-14 — connexion par le compte de l'organisation : Keycloak de la pile, fédéré à l'annuaire LDAP fictif (ADR 0026). */
+export const ST14 = { ...st14, utilisatrice: { identifiant: texte(st14.utilisatrice.identifiant, "utilisatrice.identifiant"),
+  motDePasse: texte(st14.utilisatrice.motDePasse, "utilisatrice.motDePasse") } };
+
+valeursAuGabarit(mt05.valeur.gabaritCode);
+exiger(/^[a-z][a-z-]*\.[a-z][a-z-]*$/.test(mt05.famille), "famille : « module.famille »");
+exiger(mt05.attendus.domaine.startsWith(`${mt05.famille}.`), "le domaine attendu appartient à la famille filtrée");
+
+/** MT-05 — journal de configuration : modification journalisée, versions, intégrité, export de preuve. */
+export const MT05 = { ...mt05, tenant: texte(mt05.tenant, "tenant") };
+
+exiger(new Set(mt06.composition).size === mt06.composition.length && mt06.composition.length >= 1 && mt06.composition.length <= 12,
+  "composition : 1 à 12 indicateurs sans doublon");
+
+/** MT-06 a — tableau de bord composé par le tenant, menus filtrés par les permissions. */
+export const MT06 = { ...mt06, tenant: texte(mt06.tenant, "tenant") };
+
+valeursAuGabarit(mt06b.formulaire.gabaritCode);
+exiger(/^[a-z0-9-]{1,40}$/.test(mt06b.formulaire.gabaritCode.replace(/#/g, "0")), "formulaire : code de 1 à 40 minuscules, chiffres, -");
+
+/** MT-06 b — formulaire rédigé dans l'interface, publication refusée à son auteur. */
+export const MT06B = { ...mt06b, tenant: texte(mt06b.tenant, "tenant") };
+
+exiger(Object.values(mt08.destinataires).every((adresses) => adresses.length >= 1 && adresses.length <= 20
+  && adresses.every((adresse) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(adresse))), "destinataires : 1 à 20 adresses courriel valides par type");
+exiger(Object.keys(mt08.destinataires).every((type) => type in mt08.libelles), "libellé de chaque type désigné");
+
+/** MT-08 a — destinataires désignés dans l'interface, notification préparée à la mise en exception d'un message HL7 fictif. */
+export const MT08 = { ...mt08, tenant: texte(mt08.tenant, "tenant"),
+  premierDestinataire: texte(mt08.destinataires.MESSAGE_EN_EXCEPTION[0], "destinataires.MESSAGE_EN_EXCEPTION[0]") };
+
+exiger(Object.values(mt08b.durees).every((jours) => /^\d+$/.test(jours) && Number(jours) >= 30 && Number(jours) <= 3650),
+  "durees : nombres entiers de jours dans les bornes de la plateforme");
+exiger(Object.keys({ ...mt08b.durees, ...mt08b.horsBornes }).every((categorie) => categorie in mt08b.libelles), "libellé de chaque catégorie");
+
+/** MT-08 b — durée de conservation fixée dans l'interface ; durée hors bornes refusée sur son champ. */
+export const MT08B = { ...mt08b, tenant: texte(mt08b.tenant, "tenant"),
+  duree: texte(mt08b.durees.NOTIFICATIONS, "durees.NOTIFICATIONS"), horsBornesConsultations: texte(mt08b.horsBornes.CONSULTATIONS_SENSIBLES,
+    "horsBornes.CONSULTATIONS_SENSIBLES") };
+
+exiger(mt08c.categorie.trim() !== "", "mt08c-archivage : catégorie protégée");
+
+export const MT08C = { ...mt08c, tenant: texte(mt08c.tenant, "tenant") };
+
+exiger(/^https:\/\/[^\s/]+/.test(mt11.ajout.lienValide) && !mt11.ajout.lienInvalide.startsWith("https://")
+  && !mt11.ajout.lienInvalide.startsWith("/"), "mt11-aide : un lien sûr et un lien refusé (https:// ou chemin interne)");
+exiger(mt11.ecranConsigne.toLocaleLowerCase().includes(mt11.recherche), "mt11-aide : la recherche retrouve l'écran de la consigne");
+exiger(mt11.cheminConsigne.startsWith("/") && mt11.cleConsigne.length > 0, "mt11-aide : écran de la consigne (clé d'aide et chemin interne)");
+
+const ECRANS_MT11 = [...Object.values(mt11.ajout.parLargeur), mt11.ajout.refus];
+exiger(new Set([...ECRANS_MT11.map((ecran) => ecran.cle), mt11.cleConsigne]).size === ECRANS_MT11.length + 1,
+  "mt11-aide : un écran distinct par largeur, pour le refus et pour la consigne (les largeurs tournent en parallèle)");
+
+/** MT-11 — aide contextuelle de l'écran (consigne de démonstration), index des aides, complément ajouté par l'organisation. */
+export const MT11 = { ...mt11, tenant: texte(mt11.tenant, "tenant") };
+
+/** Écran du complément ajouté par la largeur (projet Playwright) en cours : aucune autre largeur n'y touche. */
+export function ecranAjoutMt11(projet: string): { readonly cle: string; readonly ecran: string } {
+  const ecran = (mt11.ajout.parLargeur as Readonly<Record<string, { cle: string; ecran: string } | undefined>>)[projet];
+  exiger(ecran !== undefined, `mt11-aide : aucun écran d'ajout pour ${projet}`);
+  return ecran as { cle: string; ecran: string };
+}
+
+exiger(mt09.motifTropCourt.trim().length < 5 && mt09.gabaritMotif.length >= 5 && mt09.gabaritMotif.includes("#"),
+  "motifs : un trop court, un gabarit valide et unique");
+
+/** MT-09 a — export complet demandé dans l'interface, archive téléchargée, demande consignée au registre. */
+export const MT09 = { ...mt09, tenant: texte(mt09.tenant, "tenant") };
+
+exiger(mt09b.demandeur !== mt09b.approbateur, "demandeur et approbateur distincts (double validation)");
+exiger(mt09b.motifDestruction.trim().length >= 10 && mt09b.motifSuspension.trim().length >= 10, "motifs de 10 caractères au moins");
+
+/** MT-09 b — tenant fictif inscrit, suspendu, détruit après double validation, attesté (API ; écran avec MT-01 bis). */
+export const MT09B = mt09b;
+
+exiger(mt09c.periodeInversee.fin < mt09c.periodeInversee.debut, "période inversée : fin antérieure au début");
+
+/** MT-09 c — isolement vérifié, journal des consultations filtré, dossier de preuves téléchargé. */
+export const MT09C = { ...mt09c, tenant: texte(mt09c.tenant, "tenant") };
+
+exiger(mt01bis.demandeur !== mt01bis.approbateur, "console : demandeur et approbateur distincts");
+exiger(mt01bis.motifSuspension.length >= 10 && mt01bis.motifDestruction.length >= 10, "console : motifs de 10 caractères au moins");
+
+/** MT-01 bis — console de la plateforme dans l'interface : inscription, suspension, destruction à deux personnes. */
+export const MT01BIS = mt01bis;
+
+exiger(st12a.demasquages > Number(st12a.seuil), "ST-12 a : plus de démasquages que le seuil, pour franchir le seuil");
+
+/** ST-12 a — seuil fixé dans l'interface, démasquages répétés par l'API, événement ouvert au registre et sa fiche. */
+export const ST12A = { ...st12a, tenant: texte(st12a.tenant, "tenant") };
+
+exiger(mt02ter.pageProtegee.startsWith("/") && !mt02ter.pageProtegee.startsWith("/connexion"), "MT-02 ter : page protégée interne");
+
+/** MT-02 ter — aucune page sans session : connexion par un profil de démonstration, expiration, déconnexion. */
+export const MT02TER = { ...mt02ter, profil: texte(mt02ter.profil, "profil") };
+
+/** Message HL7 du gabarit, champs remplacés ; segments séparés par CR (HL7 v2). */
+export function messageHl7(gabarit: GabaritHl7, champs: Readonly<Record<string, string>>): string {
+  return gabarit.segments.join("\r").replace(/\{(\w+)\}/g, (_tout, champ: string) => {
+    const valeur = champs[champ];
+    exiger(valeur !== undefined, `champ HL7 {${champ}} non fourni`);
+    return valeur as string;
+  });
+}
+
+exiger(eft006.profils.demonstration !== eft006.profils.voisine, "eft006 : deux profils de connexion distincts (un même sujet, deux tenants)");
+exiger(eft006.patient.gabaritNom.includes("Isolement") && /#/.test(eft006.patient.gabaritNam), "eft006 : gabarits du patient");
+
+/** EFT-006 — un même utilisateur affecté à deux tenants ne voit, dans chacun, que les données de ce tenant (profils MT-02 ter). */
+export const EFT006 = { ...eft006, tenant: texte(eft006.tenant, "tenant") };
+
+/* ---- Exigences fonctionnelles du devis (scénarios : docs/SQO-2627-034-L_Dossier_Analyse/04_roadmap/03_scenarios_e2e_exigences.md) ---- */
+
+
+exiger(ef014.acces.every((acces) => ["GET", "POST"].includes(acces.methode) && acces.chemin.startsWith("/api/v1/")),
+  "EF-014 : accès GET ou POST vers l'API");
+
+/** EF-014 — créer, modifier et valider selon les droits accordés : refus côté serveur hors du rôle. */
+export const EF014 = { ...ef014, tenant: texte(ef014.tenant, "tenant") };
+
+valeursAuGabarit(mt10a.locataire.gabaritCode);
+valeursAuGabarit(mt10a.role.gabaritCode);
+exiger(mt10a.role.permissions.includes(mt10a.module.permission) && mt10a.role.permissions.includes(mt10a.moduleRequis.permission),
+  "MT-10 a : le rôle porte les permissions du module et du module requis");
+exiger(mt10a.operateur.permissions.every((permission) => permission.startsWith("plateforme.")), "MT-10 a : permissions de plateforme");
+
+/** MT-10 a — modules activables par tenant depuis la console ; refus côté serveur d'un module désactivé. */
+export const MT10A = mt10a;
+
+valeursAuGabarit(mt10b.locataire.gabaritCode);
+valeursAuGabarit(mt10b.role.gabaritCode);
+valeursAuGabarit(mt10b.offre.gabaritCode);
+valeursAuGabarit(mt10b.offrePlafonnee.gabaritCode);
+valeursAuGabarit(mt10b.nouvelUtilisateur.gabaritSujet);
+exiger(mt10b.operateur.permissions.every((permission) => permission.startsWith("plateforme.")), "MT-10 b : permissions de plateforme");
+exiger(mt10b.role.permissions.includes(mt10b.offre.optionnel.permission), "MT-10 b : le rôle porte la permission du module optionnel");
+exiger(mt10b.offrePlafonnee.plafondLicences >= mt10b.offrePlafonnee.licencesIncluses, "MT-10 b : plafond au moins égal aux licences incluses");
+
+/** MT-10 b — offres de la plateforme, attribution à un tenant, plafond de licences nommées. */
+export const MT10B = mt10b;
+
+valeursAuGabarit(mt10c.locataire.gabaritCode);
+valeursAuGabarit(mt10c.offre.gabaritCode);
+valeursAuGabarit(mt10c.taxe.gabaritCode);
+exiger(/^\d{4}-\d{2}$/.test(mt10c.periode), "MT-10 c : période AAAA-MM");
+exiger(mt10c.operateur.permissions.includes("plateforme.facturation.administrer"), "MT-10 c : permission de facturation");
+
+/** MT-10 c — taxes, calcul, validation et export des préfactures. */
+export const MT10C = mt10c;
+
+/* ---- Scénarios E2E ajoutés le 22 novembre 2026 (e2e/scenarios/*.md) ---- */
+
+valeursAuGabarit(mt12a.locataire.gabaritCode);
+valeursAuGabarit(mt12a.role.gabaritCode);
+exiger(mt12a.operateur.permissions.every((permission) => permission.startsWith("plateforme.")), "MT-12 a : permissions de plateforme");
+exiger(mt12a.rattachee.oid !== mt12a.sansCompte.oid, "MT-12 a : la personne rattachée et celle sans compte sont distinctes");
+exiger(mt12a.repertoire.etendue.startsWith(`api://${mt12a.repertoire.audience}/`), "MT-12 a : l'étendue désigne l'API dont l'audience est attendue");
+
+/** MT-12 a — fournisseur d'identité du tenant joué par le bac à sable Entra ID ; adresses selon le lieu d'exécution. */
+export const MT12A = { ...mt12a, bacASable: { navigateur: process.env["VINAFOOD_E2E_ENTRA"] ?? "http://localhost:8106",
+  api: process.env["VINAFOOD_E2E_ENTRA_API"] ?? "http://entra-bac-a-sable:8080" } };
+
+/* ---- Refus et cas limites par exigence fonctionnelle (26 novembre 2026, e2e/scenarios/refus-par-exigence.md) ---- */
+
+/** Demande refusée par le serveur : qui l'envoie (organisation, sujet), quoi (méthode, chemin, corps) et la réponse RFC 9457 attendue. */
+export interface Refus {
+  readonly exigence: string; readonly action: string; readonly organisation: "proprietaire" | "voisine"; readonly sujet: string;
+  readonly methode: "GET" | "POST"; readonly chemin: string; readonly corps?: unknown; readonly statut: number;
+  readonly attendu: Readonly<Record<string, unknown>>;
+}
+
+interface RefusBrut {
+  readonly exigence: string; readonly action: string; readonly organisation: string; readonly sujet: string; readonly methode: string;
+  readonly chemin: string; readonly corps?: unknown; readonly statut: number; readonly attendu: { readonly code?: string;
+    readonly erreurs?: readonly { readonly champ: string; readonly code: string }[] };
+}
+
+const STATUTS_REFUS = [400, 403, 404, 409, 422];
+
+/** Un refus 400 nomme ses champs fautifs ; un 403 est le refus de droit ; un 404 dit l'élément introuvable (jamais « interdit »). */
+function attenduCoherent(refus: RefusBrut): boolean {
+  const code = refus.attendu.code ?? "";
+  if (refus.statut === 400) return (refus.attendu.erreurs?.length ?? 0) > 0 || code === "commun.requete.illisible";
+  if (refus.statut === 403) return code === "commun.securite.acces-refuse";
+  if (refus.statut === 404) return code.endsWith("introuvable");
+  return code.length > 0;
+}
+
+function refusValides(liste: readonly RefusBrut[], jeu: string): readonly Refus[] {
+  exiger(liste.length > 0, `${jeu} : au moins un refus`);
+  exiger(new Set(liste.map((refus) => refus.action)).size === liste.length, `${jeu} : actions en double`);
+  return liste.map((refus): Refus => {
+    const champ = `${jeu} « ${refus.action} »`;
+    exiger(/^EF-0\d{2}$/.test(refus.exigence), `${champ} : exigence EF-0nn`);
+    exiger(["proprietaire", "voisine"].includes(refus.organisation), `${champ} : organisation proprietaire ou voisine`);
+    exiger(["GET", "POST"].includes(refus.methode) && refus.chemin.startsWith("/api/v1/"), `${champ} : GET ou POST vers l'API`);
+    exiger(STATUTS_REFUS.includes(refus.statut) && attenduCoherent(refus), `${champ} : statut et réponse attendue cohérents`);
+    return { ...refus, organisation: refus.organisation as Refus["organisation"], methode: refus.methode as Refus["methode"],
+      sujet: texte(refus.sujet, `${champ}.sujet`) };
+  });
+}
+
+/** Organisation propriétaire des données et organisation voisine (isolation) d'un jeu de refus. */
+function organisations(jeu: { readonly tenant: string; readonly tenantVoisin: string }) {
+  exiger(jeu.tenant !== jeu.tenantVoisin, "deux organisations distinctes");
+  return { proprietaire: texte(jeu.tenant, "tenant"), voisine: texte(jeu.tenantVoisin, "tenantVoisin") };
+}
+
+/** EF-007, EF-012, EF-016 — structure, connecteurs et catalogues : refus et isolement. */
+export const EF012R = { ...ef012r, organisations: organisations(ef012r), refus: refusValides(ef012r.refus, "EF-012") };
+
+valeursAuGabarit(ef003.catalogue.gabaritCode);
+exiger(ef003.attendus.versionCourante.includes(ef003.autreSession.libelle), "EF-003 : le rappel montre le libellé de l'autre session");
+
+/** EF-003 — édition concurrente : l'autre session enregistre pendant que la modale est ouverte (VM-03, ADR 0040). */
+export const EF003 = { ...ef003, tenant: texte(ef003.tenant, "tenant") };
+
+exiger(/^[a-z0-9-]+$/.test(vm02.organisation), "VM-02 : code d'organisation (minuscules, chiffres, -)");
+exiger(/^[A-Za-z0-9_-]{43}$/.test(vm02.jetonBidon), "VM-02 : jeton bidon au format d'un vrai lien (43 caractères Base64 URL), refusé en 422 et non en 400");
+exiger(vm02.identifiantInexistant !== vm02.compte.identifiant,
+  "VM-02 : le refus vise un compte inexistant, jamais le compte de démonstration (un échec lui imposerait un délai progressif)");
+exiger(vm02.reglesNonRespectees.erreurs.length === vm02.reglesNonRespectees.messages.length
+  && vm02.reglesNonRespectees.erreurs.every((erreur) => erreur.champ === "motDePasse" && erreur.code.startsWith("identite.mot-de-passe.")),
+"VM-02 : un message attendu par règle non respectée, toutes sur le champ motDePasse");
+
+exiger(/^[0-9]{6}$/.test(vm06.codeFaux) && /^[0-9]{6}$/.test(vm06.codeJuste) && vm06.codeFaux !== vm06.codeJuste,
+  "VM-06 : deux codes TOTP distincts de 6 chiffres (faux, juste)");
+exiger(/^[A-Za-z0-9_-]{43,}$/.test(vm06.defi.defi), "VM-06 : défi simulé au format d'un vrai défi (256 bits en Base64 URL)");
+exiger(vm06.enrolement.uri.startsWith("otpauth://totp/") && /^([A-Z2-7]{4} )*[A-Z2-7]{1,4}$/.test(vm06.enrolement.cle),
+  "VM-06 : URL otpauth et clé Base32 groupée par 4");
+exiger(vm06.enrolement.cote >= 21 && vm06.enrolement.cote <= 57 && (vm06.enrolement.cote - 17) % 4 === 0,
+  "VM-06 : côté d'un code QR de version 1 à 10 (21 à 57 modules)");
+exiger(vm06.codesSecours.length === 10 && new Set(vm06.codesSecours).size === 10, "VM-06 : dix codes de secours distincts");
+exiger(vm06.annuaire.urlNonChiffree.startsWith("ldap://"), "VM-06 : URL non chiffrée (ldap://) refusée à la saisie");
+valeursAuGabarit(vm06.annuaire.gabaritGroupe);
+valeursAuGabarit(vm06.annuaire.gabaritPlage);
+Object.entries(vm06.attendus).forEach(([cle, valeur]) => { texte(valeur, `attendus.${cle}`); });
+
+/**
+ * Matrice du code QR simulé : damier de `cote` modules (une chaîne de « 0 » et « 1 » par rangée, sans zone de silence), comme la
+ * rend l'API à l'enrôlement.
+ */
+function matriceQr(cote: number): readonly string[] {
+  return Array.from({ length: cote }, (_, rangee) => Array.from({ length: cote }, (_, colonne) => String((rangee + colonne) % 2)).join(""));
+}
+
+/**
+ * VM-02 — connexion par compte local, mot de passe oublié et définition du mot de passe. Compte de démonstration créé par le
+ * changeset `demo` (mot de passe de démonstration documenté comme tel, jamais un secret réel).
+ */
+export const VM02 = { ...vm02, compte: { identifiant: texte(vm02.compte.identifiant, "compte.identifiant"),
+  motDePasse: texte(vm02.compte.motDePasse, "compte.motDePasse") } };
+
+/**
+ * VM-06 — annuaire LDAPS et second facteur hors réseau : réponses du serveur simulées au format du contrat, session réelle
+ * ouverte par le compte local de VM-02.
+ */
+export const VM06 = { ...vm06, enrolement: { ...vm06.enrolement, qr: matriceQr(vm06.enrolement.cote) } };

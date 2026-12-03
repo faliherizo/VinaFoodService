@@ -1,0 +1,68 @@
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+
+# Secrets et surcharges locales — aucun secret dans le dépôt (CLAUDE.md, définition de « terminé »)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+*.pem
+*.key
+*.p12
+*.jks
+
+# Claude Code : copies de travail des agents et réglages personnels (settings.json, agents et skills restent versionnés)
+/.claude/worktrees/
+/.claude/settings.local.json
+
+# Java / Maven
+/backend/target*/
+*.class
+/backend/.mvn/wrapper/maven-wrapper.jar
+
+# JavaScript / TypeScript : dépendances et sorties générées
+**/node_modules/
+**/dist/
+**/coverage/
+/frontend/reports/
+**/.stryker-tmp/
+**/playwright-report/
+**/test-results/
+**/blob-report/
+/e2e/rapport/
+*.tsbuildinfo
+
+# Journaux
+*.log
+npm-debug.log*
+
+# Performance (JMeter) : seuls les verdicts sont versionnés, ils prouvent le statut de docs/performance/sli-slo-sla.md
+*.jtl
+/perf/rapports/**/tableau-de-bord/
+
+# Index locaux d'exploration du code
+/.gitnexus/
+/.gitnexus-backup*/
+/graphify-out/
+
+# Python (outils de perf/)
+__pycache__/
+*.pyc
+.venv/
+
+
+
+# Terraform : fournisseurs téléchargés, plans et états locaux (l'état vit dans le seau S3 chiffré)
+.terraform/
+*.tfplan
+*.tfstate
+*.tfstate.*
+rapports-tls/
+.DS_Store

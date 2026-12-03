@@ -1,0 +1,91 @@
+# VinaFoodService — portes de qualité bloquantes, à chaque poussée et chaque demande de fusion.
+#
+#   serveur   : mvn verify (ArchUnit, Checkstyle, BDD, JaCoCo ≥ 96 % par classe, Testcontainers PostgreSQL 17)
+#   interface : lint, tsc, Vitest avec couverture, construction
+#   écrans    : Playwright (axe-core WCAG 2.2 AA, géométrie à quatre largeurs)
+#   pentest   : la suite d'intrusion contre la pile docker compose construite dans l'exécuteur
+#   infra     : terraform fmt, validate et test (fournisseurs simulés)
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+  JAVA_VERSION: "25"
+
+permissions:
+  contents: read
+
+jobs:
+  serveur:
+    name: Serveur Java (mvn verify)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: maven }
+      - run: mvn -B verify
+        working-directory: backend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: couverture-java, path: backend/target/site/jacoco, if-no-files-found: ignore }
+
+  interface:
+    name: Interface (lint, tsc, Vitest, construction)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:couverture
+      - run: npm run build
+
+  ecrans:
+    name: Écrans et parcours (Playwright, WCAG 2.2 AA)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: [serveur, interface]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pile locale
+        run: docker compose up -d --build --wait
+      - name: Playwright (conteneur e2e, ENTRYPOINT « npx playwright test »)
+        # L'exécuteur tourne sous pwuser : le dossier de rapport monté doit lui être inscriptible.
+        run: mkdir -p e2e/rapport && chmod 0777 e2e/rapport && docker compose --profile e2e run --rm e2e
+      - if: failure()
+        run: docker compose logs --no-color api web | tail -300
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: rapport-e2e, path: e2e/playwright-report, if-no-files-found: ignore }
+
+  infra:
+    name: Infrastructure (terraform fmt, validate, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run: { working-directory: infra/terraform }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: "1.12.0" }
+      - run: terraform fmt -check -recursive
+      # Sans dorsale : la CI n'a pas accès à l'état, et n'en a pas besoin pour valider ni tester.
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - run: terraform test

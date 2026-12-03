@@ -1,0 +1,48 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "approbateur": "approbateur-surveillance",
+  "acces": [
+    {
+      "action": "consulter sa session",
+      "sujet": "approbateur-surveillance",
+      "methode": "GET",
+      "chemin": "/api/v1/configuration/session",
+      "statut": 200
+    },
+    {
+      "action": "créer un formulaire",
+      "sujet": "approbateur-surveillance",
+      "methode": "POST",
+      "chemin": "/api/v1/configuration/formulaires",
+      "statut": 403,
+      "corps": {}
+    },
+    {
+      "action": "consulter les séjours d'une installation",
+      "sujet": "approbateur-surveillance",
+      "methode": "GET",
+      "chemin": "/api/v1/parcours/sejours?page=1&taille=20",
+      "statut": 403
+    },
+    {
+      "action": "consulter un patient",
+      "sujet": "approbateur-surveillance",
+      "methode": "POST",
+      "chemin": "/api/v1/patients/recherches",
+      "statut": 403,
+      "corps": {}
+    },
+    {
+      "action": "créer un formulaire (demande incomplète, droit accordé)",
+      "sujet": "developpeur-local",
+      "methode": "POST",
+      "chemin": "/api/v1/configuration/formulaires",
+      "statut": 400,
+      "corps": {}
+    }
+  ],
+  "navigation": {
+    "lienPermis": "Aide",
+    "lienRefuse": "Utilisateurs et rôles"
+  }
+}

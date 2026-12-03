@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - include:
+      file: schema.sql
+      relativeToChangelogFile: true
+  - include:
+      file: schema-002-quarantaine-messages.sql
+      relativeToChangelogFile: true
+  - include:
+      file: schema-003-traces-reservees.sql
+      relativeToChangelogFile: true
+  - include:
+      file: schema-004-journal-acces.sql
+      relativeToChangelogFile: true
+  - include:
+      file: schema-005-interventions.sql
+      relativeToChangelogFile: true
+  - include:
+      file: schema-006-notes-evolutives.sql
+      relativeToChangelogFile: true

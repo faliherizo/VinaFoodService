@@ -1,0 +1,7 @@
+# Contexte « racine » : seule l'image E2E l'utilise (backend et frontend ont leur propre contexte et .dockerignore).
+*
+!e2e/
+!backend/outils/jeton-dev.sh
+e2e/node_modules/
+e2e/rapport/
+e2e/test-results/

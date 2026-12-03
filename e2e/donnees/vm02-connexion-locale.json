@@ -1,0 +1,41 @@
+{
+  "organisation": "demo",
+  "compte": { "identifiant": "developpeur-local", "motDePasse": "Demo-VinaFoodService-2026!" },
+  "identifiantInexistant": "e2e-vm02-compte-inexistant",
+  "jetonBidon": "e2eVm02LienBidonQuiNeCorrespondAAucunLien00",
+  "motDePasseConforme": "Nouveau-Secret-2026!",
+  "routeDefinition": "**/api/v1/connexion/locale/mot-de-passe",
+  "reglesNonRespectees": {
+    "saisie": "nouveausecret",
+    "erreurs": [
+      { "champ": "motDePasse", "code": "identite.mot-de-passe.majuscule" },
+      { "champ": "motDePasse", "code": "identite.mot-de-passe.chiffre" }
+    ],
+    "messages": ["Ajoutez au moins une lettre majuscule.", "Ajoutez au moins un chiffre."]
+  },
+  "attendus": {
+    "titreConnexion": "Connexion",
+    "sectionLocale": "Compte local",
+    "champOrganisation": "Code de l'organisation",
+    "champIdentifiant": "Identifiant",
+    "champMotDePasse": "Mot de passe",
+    "boutonConnexion": "Se connecter avec le compte local",
+    "refus": "Connexion refusée : vérifiez l'organisation, l'identifiant et le mot de passe.",
+    "accueil": "Tableau de bord",
+    "deconnexion": "Se déconnecter",
+    "deconnectee": "Vous êtes déconnecté.",
+    "titreOublie": "Mot de passe oublié",
+    "boutonOublie": "Recevoir un lien",
+    "envoye": "Si un compte local correspond, un courriel contenant un lien valide quelques minutes a été envoyé.",
+    "titreReinitialisation": "Nouveau mot de passe",
+    "regles": "Votre nouveau mot de passe doit :",
+    "champNouveau": "Nouveau mot de passe",
+    "champConfirmation": "Confirmation du nouveau mot de passe",
+    "boutonDefinition": "Enregistrer le mot de passe",
+    "nonConforme": "Le mot de passe ne respecte pas ces règles :",
+    "lienInvalide": "Ce lien a expiré ou a déjà été utilisé.",
+    "nouveauLien": "Demander un nouveau lien",
+    "succes": "Votre mot de passe est enregistré. Vous pouvez maintenant vous connecter.",
+    "allerConnexion": "Aller à la connexion"
+  }
+}

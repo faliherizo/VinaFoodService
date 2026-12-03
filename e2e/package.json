@@ -1,0 +1,29 @@
+{
+  "name": "vinafood-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tests de bout en bout Playwright de la plateforme VinaFoodService (projet indépendant) : parcours, accessibilité, mise en page.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "rapport": "playwright show-report rapport/html",
+    "navigateurs": "playwright install chromium",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc -p .",
+    "verifier": "npm run lint && npm run typecheck"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.4",
+    "eslint": "9.39.5",
+    "eslint-plugin-playwright": "2.12.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.0"
+  }
+}

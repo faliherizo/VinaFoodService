@@ -1,0 +1,64 @@
+{
+  "locataire": {
+    "gabaritCode": "e2e-offres-######",
+    "nom": "Organisation E2E (offres)",
+    "languesActives": [
+      "fr-CA"
+    ],
+    "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin@offres-e2e"
+  },
+  "role": {
+    "gabaritCode": "e2e-offre-role-######",
+    "nom": "Administration et laboratoire (E2E)",
+    "permissions": [
+      "identite.lire",
+      "identite.administrer",
+      "laboratoire.lire",
+      "integration.lire"
+    ]
+  },
+  "operateur": {
+    "sujet": "operatrice-offres-e2e",
+    "permissions": [
+      "plateforme.locataires.lire",
+      "plateforme.locataires.administrer",
+      "plateforme.offres.lire",
+      "plateforme.offres.administrer"
+    ]
+  },
+  "offre": {
+    "gabaritCode": "e2e-offre-######",
+    "nom": "Offre essentielle E2E",
+    "inclus": {
+      "code": "integration",
+      "libelle": "Interfaces HL7 (ADT)"
+    },
+    "optionnel": {
+      "code": "laboratoire",
+      "libelle": "Résultats de laboratoire",
+      "permission": "laboratoire.lire"
+    },
+    "licencesIncluses": 5
+  },
+  "offrePlafonnee": {
+    "gabaritCode": "e2e-plafond-######",
+    "nom": "Offre plafonnée E2E",
+    "licencesIncluses": 1,
+    "plafondLicences": 1
+  },
+  "nouvelUtilisateur": {
+    "gabaritSujet": "e2e-licence-######",
+    "nomAffiche": "Utilisateur au-delà du plafond"
+  },
+  "attendus": {
+    "inclus": "Inclus",
+    "optionnel": "Optionnel",
+    "desactive": "Désactivé",
+    "plafondAtteint": "identite.licences.plafond-atteint",
+    "horsOffre": "L'offre du tenant ne comprend pas un des modules à activer : désactivez-le, ou attribuez une offre qui le comprend."
+  },
+  "moduleHorsOffre": {
+    "libelle": "Notifications courriel"
+  }
+}

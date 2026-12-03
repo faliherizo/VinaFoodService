@@ -1,0 +1,46 @@
+# Tests d'intrusion de VinaFoodService — suite pentest/ (12 familles d'attaques) et ZAP, contre une pile ÉPHÉMÈRE construite
+# dans l'exécuteur puis détruite. Aucune cible réelle n'est touchée : la suite refuse toute adresse hors de la boucle
+# locale (pentest/README.md § Garde-fou). Un environnement d'un client ne se teste qu'avec son autorisation écrite.
+name: Tests d'intrusion
+
+on:
+  workflow_dispatch:
+    inputs:
+      zap:
+        description: "Balayage ZAP"
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      zap: { type: boolean, default: true }
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  ephemere:
+    name: Intrusion — pile éphémère
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Pile locale
+        run: docker compose up -d --build --wait
+      - name: Suite d'intrusion
+        run: npm test
+        working-directory: pentest
+      - name: ZAP
+        if: inputs.zap != false
+        run: npm run zap
+        working-directory: pentest
+      - if: failure()
+        run: docker compose logs --no-color api web | tail -300
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: intrusion, path: pentest/rapports, if-no-files-found: ignore }
+      - if: always()
+        run: docker compose down -v

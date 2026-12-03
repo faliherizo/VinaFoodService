@@ -1,0 +1,34 @@
+# Changelog maître (ADR 0008) : un changelog par module, dans l'ordre de dépendance. Un changeset publié n'est jamais
+# modifié : toute évolution est un nouveau changeset. Contextes de données : « demo » (profil local), « test ». Sans
+# contexte, seul le schéma s'applique. Aucune donnée propre à un client n'est versionnée ici (ADR 0005).
+databaseChangeLog:
+  - include:
+      file: locataire/locataire.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: organisation/organisation.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: identite/identite.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: referentiel/referentiel.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: audit/audit.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: configuration/configuration.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: notification/notification.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: retention/retention.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: portabilite/portabilite.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: incident/incident.changelog.yaml
+      relativeToChangelogFile: true

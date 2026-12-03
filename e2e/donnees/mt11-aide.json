@@ -1,0 +1,39 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "cleConsigne": "readmissions",
+  "cheminConsigne": "/parcours/readmissions",
+  "ecranConsigne": "Réadmissions",
+  "consigneDemonstration": "Joindre l'équipe d'antibiogouvernance au poste 1234 avant de réviser une antibiothérapie au départ.",
+  "recherche": "réadmission",
+  "ajout": {
+    "parLargeur": {
+      "largeur-390": {
+        "cle": "patients",
+        "ecran": "Patients"
+      },
+      "largeur-768": {
+        "cle": "sejours",
+        "ecran": "Séjours"
+      },
+      "largeur-1280": {
+        "cle": "laboratoire",
+        "ecran": "Laboratoire"
+      },
+      "largeur-1680": {
+        "cle": "catalogues",
+        "ecran": "Catalogues et correspondances"
+      }
+    },
+    "refus": {
+      "cle": "journal",
+      "ecran": "Journal de configuration"
+    },
+    "texte": "Vérifier l'identité du patient avec deux identifiants avant toute consultation.",
+    "libelleLien": "Procédure d'identification",
+    "lienInvalide": "http://intranet.exemple.ca/identification",
+    "lienValide": "https://intranet.exemple.ca/identification"
+  },
+  "attendus": {
+    "lienInvalide": "Indiquez une adresse https:// ou un chemin de l'application commençant par /."
+  }
+}

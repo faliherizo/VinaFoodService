@@ -1,0 +1,9 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "seuil": "2",
+  "fenetreMinutes": "60",
+  "demasquages": 3,
+  "motif": "Vérification d'identité E2E",
+  "acteur": "developpeur-local",
+  "attendus": { "enregistres": "Seuils enregistrés.", "ouvert": "Ouvert", "nature": "Accès anormal" }
+}

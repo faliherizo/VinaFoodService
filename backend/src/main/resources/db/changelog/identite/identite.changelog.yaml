@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - include:
+      file: schema.sql
+      relativeToChangelogFile: true
+  - include:
+      file: demo.sql
+      relativeToChangelogFile: true
+  - include:
+      file: volume.sql
+      relativeToChangelogFile: true
+  - include:
+      file: connexion-locale.sql
+      relativeToChangelogFile: true
+  - include:
+      file: annuaire-second-facteur.sql
+      relativeToChangelogFile: true
+  - include:
+      file: defis-echus.sql
+      relativeToChangelogFile: true
+  - include:
+      file: listes-de-travail-vm09.sql
+      relativeToChangelogFile: true
+  - include:
+      file: reprise-referentiel-vm01r.sql
+      relativeToChangelogFile: true

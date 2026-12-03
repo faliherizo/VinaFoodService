@@ -1,0 +1,11 @@
+{
+  "gabaritCode": "e2e-console-######",
+  "nom": "Tenant E2E de la console",
+  "administrateurInitial": "admin-console@exemple.ca",
+  "motifSuspension": "Fin du contrat de démonstration E2E",
+  "motifDestruction": "Destruction au terme du contrat E2E",
+  "demandeur": "operateur-console-a",
+  "approbateur": "operateur-console-b",
+  "permissions": ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire"],
+  "attendus": { "titre": "Tenants de la plateforme", "suspendu": "Suspendu", "memePersonne": "La destruction doit être approuvée par une autre personne que le demandeur." }
+}

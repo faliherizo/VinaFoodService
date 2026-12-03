@@ -1,0 +1,9 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "periodeInversee": { "debut": "2026-11-12", "fin": "2026-11-01" },
+  "attendus": {
+    "conforme": "Conforme :",
+    "periodeInvalide": "La période va du début à la fin et compte au plus 366 jours.",
+    "pieces": ["journal-configuration.csv", "consultations-sensibles.csv", "attestation-isolement.json", "manifeste.json"]
+  }
+}

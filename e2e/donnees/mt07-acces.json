@@ -1,0 +1,6 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "role": { "gabaritCode": "e2e-lecteur-######", "nom": "Lecteur de la structure (E2E)", "permission": "organisation.lire" },
+  "utilisateur": { "gabaritSujet": "e2e-utilisateur-######", "nomAffiche": "Utilisatrice E2E" },
+  "attendus": { "actif": "Actif", "toutLeTenant": "Toute l'organisation" }
+}

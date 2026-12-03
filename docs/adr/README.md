@@ -1,0 +1,55 @@
+# Registre des décisions d'architecture (ADR)
+
+Format **MADR** : contexte, options considérées, décision, conséquences. Un ADR accepté n'est jamais réécrit : une décision
+qui change produit un nouvel ADR qui **remplace** l'ancien (statut « Remplacé par ADR NNNN »).
+
+**Héritage du socle.** Les ADR numérotés sous 0100 viennent du socle de VinaMedic, dont VinaFoodService est issu le 3 décembre
+2026 ([ADR 0100](0100-socle-repris-de-vinamedic.md)). Ils gardent leur numéro d'origine pour la traçabilité ; ceux des modules de
+santé non repris ont été retirés et leurs numéros ne sont pas réattribués. Les décisions propres à VinaFoodService commencent à
+**0100**.
+
+| N° | Décision | Statut |
+|---|---|---|
+| [0001](0001-monolithe-modulaire.md) | Monolithe modulaire Java / React, un module par contexte métier | Accepté |
+| [0002](0002-ddd-clean-architecture-paquets.md) | DDD + Clean Architecture ; une responsabilité = un paquet | Accepté |
+| [0003](0003-cqrs-sans-event-sourcing.md) | CQRS sans event sourcing | Accepté |
+| [0004](0004-multi-locataire-base-partagee-rls.md) | Multi-tenant : base partagée, schéma par module, RLS forcée | Accepté |
+| [0005](0005-configuration-dynamique-par-catalogues.md) | Aucune référence fonctionnelle figée : catalogues et configurations versionnés par tenant | Accepté |
+| [0007](0007-permissions-codees-roles-configurables.md) | Permissions définies par le code, rôles et portées définis par le tenant | Accepté |
+| [0008](0008-persistance-jdbc-liquibase.md) | Persistance `JdbcClient` + Liquibase, sans ORM | Accepté |
+| [0009](0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md) | Spring Data JPA (Hibernate 7) pour les nouveaux adaptateurs (entités `…Jpa`, dépôts `…Depot`) | Accepté |
+| [0010](0010-images-conteneurs.md) | Images de conteneur : API, client (production / démo), E2E, performance | Accepté |
+| [0011](0011-portee-plateforme-et-registre-des-tenants.md) | Portée « plateforme », registre des tenants sous RLS forcée, contrôle du tenant actif | Accepté |
+| [0012](0012-unite-de-travail-pour-les-commandes-inter-modules.md) | Unité de travail (port d'application) pour une commande qui écrit dans plusieurs modules | Accepté |
+| [0013](0013-journal-de-configuration-par-interception.md) | Journal de configuration : annotation des commandes, aspect transactionnel, chaîne d'empreintes par tenant | Accepté |
+| [0014](0014-notifications-par-boite-d-envoi.md) | Notifications courriel : boîte d'envoi préparée dans la transaction de l'événement, expédition planifiée verrouillée, SMTP de l'exploitation | Accepté |
+| [0015](0015-purge-par-fonction-de-base-a-liste-blanche.md) | Rétention : purge par fonction `SECURITY DEFINER` à liste blanche, registre des purges en ajout seul | Accepté |
+| [0016](0016-export-de-portabilite-par-catalogue.md) | Export de portabilité : lecture générique du catalogue sous la RLS du tenant, identifiants en clair par le module patient | Accepté |
+| [0017](0017-destruction-d-un-tenant-par-fonction-de-plateforme.md) | Destruction d'un tenant : fonction de plateforme à double validation, attestation, sauvegardes en rotation bornée | Accepté |
+| [0018](0018-connexion-de-demonstration-en-profil-local.md) | Connexion de démonstration en profil local (profils configurés), garde de session côté client | Accepté |
+| [0019](0019-modules-activables-par-tenant.md) | Modules activables par tenant : permissions du module retirées à la résolution | Accepté |
+| [0020](0020-catalogue-commercial-de-la-plateforme.md) | Catalogue commercial de la plateforme : schéma `plateforme`, offres, licences nommées | Accepté |
+| [0021](0021-prefacturation-des-tenants.md) | Préfacturation des tenants : utilisation relevée au calcul, pièce conservée hors des données du tenant | Accepté |
+| [0024](0024-modes-d-installation.md) | Deux modes d'installation (SaaS au Québec ou installation dédiée) ; choix ouvert pour SQCN (D-03, Q-07) | Accepté |
+| [0026](0026-authentification-par-annuaire-ldap.md) | Authentification par l'annuaire Active Directory via Keycloak fédéré en LDAP (OIDC) | Remplacé en partie par [0045](0045-annuaire-ldaps-direct-et-second-facteur-hors-reseau.md) |
+| [0029](0029-aide-contextuelle-contenu-editeur-et-complement-du-tenant.md) | Aide contextuelle : contenu de l'éditeur dans les ressources du client, complément du tenant en configuration | Accepté |
+| [0031](0031-archivage-dans-un-schema-dedie.md) | Archivage des données échues dans un schéma dédié, disposition clinique approuvée | Accepté |
+| [0036](0036-fournisseur-identite-par-tenant.md) | Fournisseur d'identité OIDC par tenant, tenant déduit de l'émetteur | Accepté |
+| [0037](0037-attribution-par-une-autre-personne.md) | Un rôle est attribué par une autre personne, sauf au démarrage du tenant | Accepté |
+| [0039](0039-session-locale-signee-par-la-plateforme.md) | Connexion par compte local : session RS256 signée par la plateforme, révoquée par génération ; Argon2id | Accepté |
+| [0040](0040-edition-concurrente-verrou-optimiste.md) | Édition concurrente : verrou optimiste versionné, `ETag` / `If-Match`, 428 sans version, 409 nommant l'auteur | Accepté |
+| [0044](0044-connexion-locale-nat-duree-absolue-garde-demarrage.md) | Connexion locale derrière le NAT des établissements (quotas, pare-feu), durée absolue de session, garde de démarrage en liste blanche ; complète 0039 | Accepté |
+| [0045](0045-annuaire-ldaps-direct-et-second-facteur-hors-reseau.md) | Annuaire Active Directory joint en LDAPS par l'API, rôles par groupe relus à chaque connexion ; second facteur TOTP hors des plages internes ; journal des accès ; remplace en partie 0026 | Accepté |
+| [0050](0050-lecture-composee-bornee.md) | Lecture composée bornée : annotation `@LectureComposeeBornee` qui énonce la borne réelle, admise par la règle de pagination ; composants hors des gestionnaires de requête | Accepté |
+| [0058](0058-durcissement-annuaire-avant-production.md) | Durcissement de l'annuaire avant production : ressaisies du mot de passe limitées et comptées, démarrage refusé sans mandataires de confiance ni réseau de la plateforme, réseaux d'annuaire hors boucle locale, métadonnées et VPC, écart de temps nommé | Accepté |
+
+**Correspondance avec les normes de l'équipe.** Les [normes de développement](../normes/04-normes-de-developpement.md) sont communes
+aux produits Vina et citent des ADR de la plateforme d'origine : « ADR 0025 » (une responsabilité = un paquet) correspond ici à
+l'[ADR 0002](0002-ddd-clean-architecture-paquets.md) ; « ADR 0048 » (journalisation) et « ADR 0011 » (journal d'audit) sont
+appliqués tels que décrits dans les normes §3.4 et dans l'[architecture logicielle §8](../architecture/02-architecture-logicielle.md#8-journalisation-audit-et-erreurs).
+| [0100](0100-socle-repris-de-vinamedic.md) | Socle repris de VinaMedic, modules de santé exclus, numérotation conservée | Accepté |
+| [0101](0101-portee-d-organisation-donneur-prestataire-fournisseur.md) | Portée d'organisation : donneur d'ordre, prestataire, fournisseur | Accepté |
+| [0102](0102-tablette-hors-ligne-pwa-file-de-synchronisation.md) | Tablette hors ligne : PWA et file de synchronisation idempotente | Accepté |
+| [0103](0103-quantites-unites-et-conversions.md) | Quantités, unités et conversions (BigDecimal, conversions par denrée) | Accepté |
+| [0104](0104-recommandations-explicables-par-strategies.md) | Recommandations explicables par stratégies paramétrées par le tenant | Accepté |
+

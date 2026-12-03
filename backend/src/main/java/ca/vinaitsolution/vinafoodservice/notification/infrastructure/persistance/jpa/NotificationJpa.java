@@ -1,0 +1,88 @@
+package ca.vinaitsolution.vinafoodservice.notification.infrastructure.persistance.jpa;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
+import jakarta.persistence.Table;
+
+import java.io.Serializable;
+import java.time.Instant;
+import java.util.UUID;
+
+/** Notification de la boîte d'envoi : clé (tenant, identifiant). */
+@Entity
+@Table(schema = "notification", name = "notification")
+@IdClass(NotificationJpa.Cle.class)
+public class NotificationJpa {
+
+    @Id
+    @Column(name = "locataire_id")
+    private UUID locataireId;
+
+    @Id
+    private UUID id;
+
+    @Column(nullable = false)
+    private String type;
+
+    @Column(nullable = false)
+    private String destinataire;
+
+    @Column(nullable = false)
+    private Instant preparee;
+
+    @Embedded
+    private Suivi suivi;
+
+    /** Clé composée. */
+    public record Cle(UUID locataireId, UUID id) implements Serializable {
+    }
+
+    /** Statut, tentatives, motif du dernier échec, moment du dernier traitement. */
+    @Embeddable
+    public record Suivi(@Column(nullable = false) String statut, @Column(nullable = false) int tentatives, String motif, Instant traitee) {
+    }
+
+    /** Tenant, type et destinataire. */
+    public record Entete(UUID locataireId, String type, String destinataire) {
+    }
+
+    protected NotificationJpa() {
+    }
+
+    public NotificationJpa(UUID id, Entete entete, Instant preparee, Suivi suivi) {
+        this.id = id;
+        this.locataireId = entete.locataireId();
+        this.type = entete.type();
+        this.destinataire = entete.destinataire();
+        this.preparee = preparee;
+        this.suivi = suivi;
+    }
+
+    public UUID id() {
+        return id;
+    }
+
+    public UUID locataireId() {
+        return locataireId;
+    }
+
+    public String type() {
+        return type;
+    }
+
+    public String destinataire() {
+        return destinataire;
+    }
+
+    public Instant preparee() {
+        return preparee;
+    }
+
+    public Suivi suivi() {
+        return suivi;
+    }
+}

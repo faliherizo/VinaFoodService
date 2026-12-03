@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Verdict SLO d'un tir JMeter. Cibles lues dans docs/performance/sli-slo-sla.md (§2 classes, §3 opérations), jamais recopiées.
+Usage : verifier-slo <resultats.jtl> <verdict.md>. Code de sortie 1 si une opération dépasse son p95, le p99 de sa classe,
+le taux de 5xx (0,1 %) ou si une assertion échoue (code inattendu)."""
+import csv
+import math
+import pathlib
+import re
+import sys
+
+DOCUMENT = pathlib.Path(__file__).resolve().parents[2] / "docs" / "performance" / "sli-slo-sla.md"
+TAUX_5XX_MAXIMAL = 0.001
+
+
+def millisecondes(texte):
+    valeur, unite = re.match(r"([\d,]+)\s*(ms|s)", texte.strip()).groups()
+    nombre = float(valeur.replace(",", "."))
+    return nombre * 1000 if unite == "s" else nombre
+
+
+def cibles():
+    texte = DOCUMENT.read_text(encoding="utf-8")
+    classes = {ligne[1]: millisecondes(ligne[4]) for ligne in
+               (re.split(r"\s*\|\s*", l) for l in texte.splitlines() if re.match(r"\|\s*(L1|L2|L3|E1|T1|X1)\s*\|", l))}
+    operations = {}
+    for operation, classe, p95 in re.findall(r"\|\s*`([A-Z]+ [^`]+)`\s*\|\s*(L1|L2|L3|E1|T1|X1)\s*\|\s*(?:premier octet )?([\d,]+ m?s)\b", texte):
+        operations[operation] = (classe, millisecondes(p95), classes[classe])
+    return operations
+
+
+def centile(valeurs, rang):
+    triees = sorted(valeurs)
+    return triees[max(0, math.ceil(rang * len(triees)) - 1)]
+
+
+def main(jtl, verdict):
+    attendues = cibles()
+    mesures = {}
+    with open(jtl, encoding="utf-8") as fichier:
+        for ligne in csv.DictReader(fichier):
+            # Un libellé peut préciser une variante entre parenthèses (« GET /x (7 jours) ») : l'engagement est celui de l'opération.
+            mesures.setdefault(re.sub(r" \(.*\)$", "", ligne["label"]), []).append(ligne)
+    lignes, echec = [], False
+    for operation, echantillons in sorted(mesures.items()):
+        if operation not in attendues:
+            lignes.append(f"| `{operation}` | — | {len(echantillons)} | — | — | — | — | **ÉCHEC : opération sans engagement** |")
+            echec = True
+            continue
+        classe, slo_p95, slo_p99 = attendues[operation]
+        durees = [int(e["elapsed"]) for e in echantillons]
+        p95, p99 = centile(durees, 0.95), centile(durees, 0.99)
+        taux_5xx = sum(e["responseCode"].startswith("5") for e in echantillons) / len(echantillons)
+        refus = sum(e["success"] != "true" for e in echantillons)
+        problemes = [m for m, faux in [(f"p95 > {slo_p95:.0f} ms", p95 > slo_p95), (f"p99 > {slo_p99:.0f} ms", p99 > slo_p99),
+                                        ("5xx > 0,1 %", taux_5xx > TAUX_5XX_MAXIMAL), (f"{refus} assertions", refus > 0)] if faux]
+        echec |= bool(problemes)
+        statut = "**ÉCHEC : " + ", ".join(problemes) + "**" if problemes else "Tenu"
+        lignes.append(f"| `{operation}` | {classe} | {len(durees)} | {p95} ms | {p99} ms | {slo_p95:.0f} ms | "
+                      f"{taux_5xx:.2%} | {statut} |")
+    absentes = sorted(set(attendues) - set(mesures))
+    rapport = ["# Verdict SLO", "", "| Opération | Classe | Échantillons | p95 | p99 | SLO p95 | 5xx | Statut |",
+               "|---|---|---:|---:|---:|---:|---:|---|", *lignes, "",
+               "Opérations engagées non exercées par ce tir : " + (", ".join(f"`{a}`" for a in absentes) or "aucune"), "",
+               "**Verdict : " + ("ÉCHEC" if echec else "SLO TENUS") + "**", ""]
+    pathlib.Path(verdict).write_text("\n".join(rapport), encoding="utf-8")
+    print("\n".join(rapport))
+    return 1 if echec else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1], sys.argv[2]))

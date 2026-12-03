@@ -1,0 +1,32 @@
+# Annuaire FICTIF de démonstration (ST-14, ADR 0026) : stand-in de l'Active Directory de l'organisme. Mots de passe de
+# développement publics par nature, à ne jamais réutiliser ; les sujets sont ceux des données de démonstration (identite/demo.sql).
+dn: ou=utilisateurs,dc=demo,dc=local
+objectClass: organizationalUnit
+ou: utilisateurs
+
+dn: uid=developpeur-local,ou=utilisateurs,dc=demo,dc=local
+objectClass: inetOrgPerson
+uid: developpeur-local
+cn: Developpeur Local
+givenName: Developpeur
+sn: Local
+mail: developpeur-local@demo.local
+userPassword: Annuaire-Demo-2026
+
+dn: uid=approbateur-surveillance,ou=utilisateurs,dc=demo,dc=local
+objectClass: inetOrgPerson
+uid: approbateur-surveillance
+cn: Approbateur Surveillance
+givenName: Approbateur
+sn: Surveillance
+mail: approbateur-surveillance@demo.local
+userPassword: Annuaire-Demo-2026
+
+dn: uid=e2e-refus,ou=utilisateurs,dc=demo,dc=local
+objectClass: inetOrgPerson
+uid: e2e-refus
+cn: E2E Refus
+givenName: E2E
+sn: Refus
+mail: e2e-refus@demo.local
+userPassword: Annuaire-Demo-2026

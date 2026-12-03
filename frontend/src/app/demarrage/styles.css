@@ -1,0 +1,380 @@
+/*
+ * Jetons de design, alignés sur les maquettes (docs/SQO-2627-034-L_Dossier_Analyse/07_maquettes_UI/svg) : bandeau foncé, page
+ * gris-bleu, cartes blanches, bleu primaire. Seules couleurs admises ; contrastes calculés dans
+ * docs/architecture/03-design-ux-accessibilite.md §2.
+ */
+:root {
+  --texte: #1f2d3d;
+  --titre: #10243a;
+  --fond: #ffffff;
+  --page: #f4f6fa;
+  --surface: #f4f6fa;
+  --entete: #10243a;
+  --sur-entete: #ffffff;
+  --primaire: #1d5fa8;
+  --sur-primaire: #ffffff;
+  --bordure: #6b7c89;
+  --carte: #c9d3df;
+  --secondaire: #3d4f63;
+  --actif: #24476e;
+  --survol-entete: #1a3550;
+  --accent-entete: #8cc0f5;
+  --erreur: #a4262c;
+  --espace: 1rem;
+  --cible: 44px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --texte: #e6edf3;
+    --titre: #e6edf3;
+    --fond: #1b252e;
+    --page: #11181f;
+    --surface: #1b252e;
+    --entete: #0b1a2a;
+    --sur-entete: #e6edf3;
+    --primaire: #8cc0f5;
+    --sur-primaire: #11181f;
+    --bordure: #8a99a6;
+    --carte: #3a4a58;
+    --secondaire: #b8c4cf;
+    --actif: #1f3d5e;
+    --survol-entete: #16283b;
+    --accent-entete: #8cc0f5;
+    --erreur: #ff9c9c;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--texte);
+  background: var(--page);
+}
+
+/* Lien d'évitement (2.4.1) : hors de la vue jusqu'à ce qu'il reçoive le focus, puis en tête de page, dans le flux. */
+.lien-evitement { position: absolute; left: -10000px; }
+.lien-evitement:focus { position: static; display: flex; padding: 0.5rem var(--espace); background: var(--fond); }
+
+/* Bandeau des maquettes (60 px, foncé), dans le flux : jamais fixe ni collant, rien n'est recouvert. */
+header.bandeau { background: var(--entete); color: var(--sur-entete); padding: 0.5rem var(--espace); display: flex;
+  align-items: center; gap: var(--espace); min-height: 60px; }
+header.bandeau p { margin: 0; font-weight: 700; font-size: clamp(1rem, 2.5vw, 1.25rem); }
+.bascule-menu { display: inline-flex; align-items: center; gap: 0.5rem; flex-shrink: 0; background: transparent;
+  color: var(--sur-entete); border: 2px solid var(--sur-entete); font-weight: 600; }
+.bascule-menu:hover { background: var(--survol-entete); }
+/* Icône « hamburger » décorative : trois traits de la couleur du texte. */
+.icone-menu { display: inline-block; width: 1.125rem; height: 2px; background: currentColor;
+  box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor; }
+.bascule-menu[aria-expanded="true"] .icone-menu { box-shadow: none; transform: rotate(45deg); }
+.bascule-menu[aria-expanded="true"] .icone-menu::after { content: ""; display: block; height: 2px; background: currentColor;
+  transform: rotate(-90deg); }
+
+/* Barre latérale des maquettes : colonne de 16 rem dès 1024 px, au-dessus du contenu en deçà (aucun défilement horizontal). */
+.cadre { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .cadre:not(.cadre-replie) { grid-template-columns: 16rem minmax(0, 1fr); } }
+.navigation-laterale { background: var(--entete); color: var(--sur-entete); padding: 0.5rem 0.75rem var(--espace); }
+.groupes-navigation, .groupes-navigation ul { list-style: none; margin: 0; padding: 0; }
+.groupe-navigation + .groupe-navigation { margin-top: 0.25rem; }
+/* Sous-menu repliable : le bouton porte le libellé du groupe ; le chevron suit l'état (aria-expanded), jamais la seule couleur. */
+.bascule-groupe { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0 0.5rem;
+  background: transparent; border: 0; border-radius: 6px; color: var(--sur-entete); font-size: 0.8125rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; text-align: start; }
+.bascule-groupe:hover { background: var(--survol-entete); }
+.chevron { width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform 0.15s; flex-shrink: 0; }
+.bascule-groupe[aria-expanded="false"] .chevron { transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
+.groupe-courant > .bascule-groupe { text-decoration: underline; text-underline-offset: 0.3em; }
+.navigation-laterale a { display: flex; color: var(--sur-entete); text-decoration: none; padding: 0 0.75rem; border-radius: 6px;
+  border-inline-start: 4px solid transparent; }
+.navigation-laterale a:hover { background: var(--survol-entete); text-decoration: underline; text-underline-offset: 0.3em; }
+.navigation-laterale a[aria-current="page"] { font-weight: 700; background: var(--actif); border-inline-start-color: var(--accent-entete); }
+/* Le bleu primaire n'atteint pas 3:1 sur le bandeau : le contour de focus y est de la couleur du texte (2.4.7, 1.4.11). */
+.bandeau :focus-visible, .navigation-laterale :focus-visible { outline-color: var(--sur-entete); outline-offset: -3px; }
+.contenu { min-width: 0; }
+.fil-ariane { padding: 0.75rem var(--espace) 0; color: var(--secondaire); font-size: 0.875rem; }
+.fil-ariane ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; }
+.fil-ariane li + li::before { content: "/"; padding: 0 0.5rem; }
+
+/* Cartes d'indicateurs des maquettes : rangée qui passe à la ligne, aucune largeur fixe. */
+.indicateurs { list-style: none; padding: 0; margin: 0 0 var(--espace); display: grid; gap: var(--espace);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.indicateur { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace);
+  display: grid; gap: 0.25rem; }
+.indicateur-libelle { font-weight: 600; }
+.indicateur-valeur { font-size: 2rem; line-height: 1.1; color: var(--titre); }
+main { padding: var(--espace); max-width: 1400px; overflow-wrap: anywhere; }
+h1, h2, h3 { color: var(--titre); }
+h1 { margin-top: 0.25rem; font-size: clamp(1.375rem, 3vw, 1.625rem); }
+h1 + p { color: var(--secondaire); margin-top: -0.25rem; }
+
+/* Cartes des maquettes : chaque section, figure et tableau se détache de la page. */
+main section, main figure, main > table, main > dl, main > ul:not(.indicateurs) {
+  background: var(--fond);
+  border: 1px solid var(--carte);
+  border-radius: 10px;
+  padding: var(--espace);
+  margin: 0 0 var(--espace);
+}
+main section table, main figure table { background: transparent; }
+th { background: var(--surface); font-weight: 700; }
+
+a { color: var(--primaire); }
+a, button, input, textarea, select {
+  min-height: var(--cible);
+  font: inherit;
+}
+a { display: inline-flex; align-items: center; }
+button {
+  min-width: var(--cible);
+  padding: 0 var(--espace);
+  border: 2px solid var(--primaire);
+  border-radius: 6px;
+  background: var(--fond);
+  color: var(--primaire);
+  cursor: pointer;
+}
+button[type="submit"] { background: var(--primaire); color: var(--sur-primaire); font-weight: 600; }
+button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+input, textarea, select {
+  width: 100%;
+  max-width: 28rem;
+  padding: 0.5rem;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  color: var(--texte);
+  background: var(--fond);
+}
+:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; }
+
+form { display: grid; gap: 0.5rem; margin-bottom: var(--espace); }
+label { font-weight: 600; }
+
+/* Tableaux : colonnes de largeur fixe et retour à la ligne, aucun défilement horizontal à 390 px. */
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { text-align: start; padding: 0.5rem; border-bottom: 1px solid var(--bordure); overflow-wrap: anywhere; }
+
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); margin-top: var(--espace); }
+.alerte-erreur { border: 2px solid var(--erreur); color: var(--texte); padding: var(--espace); border-radius: 6px; }
+.identifiants div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); padding: 0.5rem 0; }
+.identifiants dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace); }
+
+dialog.modale {
+  width: min(40rem, 100vw - 2rem);
+  border: 1px solid var(--bordure);
+  border-radius: 8px;
+  color: var(--texte);
+  background: var(--fond);
+}
+@media (max-width: 767px) {
+  dialog.modale { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+}
+dialog.modale::backdrop { background: rgb(0 0 0 / 50%); }
+output { font-weight: 700; font-size: 1.25rem; }
+.champ { display: grid; gap: 0.25rem; }
+.champ p { margin: 0; }
+.erreur-champ { color: var(--erreur); font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.liste-actions { list-style: none; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+
+/* Case à cocher libellée (MT-07) : la case elle-même est une cible de 44 px (WCAG 2.5.8, public élargi). */
+.case { display: flex; align-items: center; gap: 0.5rem; min-height: var(--cible); }
+.case input { width: var(--cible); height: var(--cible); margin: 0; }
+
+/* ST-06 : courbe épidémique (barres de la couleur primaire, doublées d'un tableau), ligne du temps et signaux en cartes. */
+.courbe-graphique { display: block; width: 100%; height: 8rem; }
+.courbe-graphique rect { fill: var(--primaire); }
+.ligne-du-temps { padding-inline-start: 1.5rem; }
+.ligne-du-temps li { padding: 0.25rem 0; }
+.signaux { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--espace); }
+.signaux li { border-inline-start: 4px solid var(--primaire); padding-inline-start: var(--espace); }
+.signaux p { margin: 0 0 0.5rem; }
+
+/* MT-05 : résultat de la vérification — le texte dit l'état, la bordure le double (jamais la seule couleur). */
+.statut-integre, .statut-altere { padding: 0.5rem var(--espace); border-radius: 6px; border-inline-start: 4px solid var(--primaire); }
+.statut-altere { border-inline-start-color: var(--erreur); font-weight: 700; }
+
+/* MT-06 a : bouton principal hors formulaire, liste ordonnée de la composition du tableau de bord. */
+button.principal { background: var(--primaire); color: var(--sur-primaire); font-weight: 600; }
+.composition { display: grid; gap: 0.5rem; padding-inline-start: 1.5rem; }
+.composition li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+
+/* MT-06 b : un groupe bordé par champ de formulaire, dans le flux (aucune superposition). */
+fieldset.champ-formulaire { border: 1px solid var(--carte); border-radius: 8px; padding: var(--espace); display: grid; gap: 0.5rem; margin: 0; }
+fieldset.champ-formulaire legend { font-weight: 700; padding: 0 0.25rem; }
+
+/* Bandeau : la déconnexion se range à droite, et passe sous le titre plutôt que de le recouvrir sur un écran étroit (MT-02 ter). */
+header.bandeau { flex-wrap: wrap; }
+.deconnexion { margin-left: auto; flex-shrink: 0; background: transparent; color: var(--sur-entete); border: 2px solid var(--sur-entete);
+  font-weight: 600; }
+.deconnexion:hover { background: var(--survol-entete); }
+/* MT-11 : « Aide » au même endroit sur chaque écran (3.2.6), juste avant la déconnexion. */
+.bouton-aide { margin-left: auto; flex-shrink: 0; background: transparent; color: var(--sur-entete); border: 2px solid var(--sur-entete);
+  font-weight: 600; }
+.bouton-aide:hover { background: var(--survol-entete); }
+.bouton-aide + .deconnexion { margin-left: 0.5rem; }
+.contenu-aide h3 { margin-top: 1rem; }
+.liste-aides { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* Connexion (UI-53) : colonne lisible, un bouton pleine largeur par profil de démonstration. */
+main.connexion { max-width: 40rem; margin: 0 auto; padding: var(--espace); }
+.profils-connexion { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.profils-connexion button { width: 100%; text-align: left; }
+.connexion .avis { border-left: 4px solid currentColor; padding: 0.5rem 0.75rem; }
+
+/* VM-06 : code QR net, modules foncés sur fond clair quel que soit le thème, jamais plus large que l'écran ; la clé lisible
+   l'accompagne. Codes de secours en grille qui passe à la ligne, aucun défilement horizontal à 390 px. */
+.code-qr { display: block; max-width: 100%; height: auto; border: 1px solid var(--carte); }
+.cle-second-facteur code, .codes-secours code, .texte-pem { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.cle-second-facteur code { font-size: 1.25rem; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+.etapes-enrolement { display: grid; gap: var(--espace); padding-inline-start: 1.5rem; }
+.codes-secours { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  padding-inline-start: 1.5rem; }
+.avertissement { border-inline-start: 4px solid var(--erreur); padding: 0.5rem 0.75rem; }
+
+/* MT-08 c : contenu d'un document archivé, lisible sans défilement horizontal de la page. */
+.contenu-archive {
+  width: 100%;
+  max-height: 60vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+/* ST-27 : tableau croisé valeurs × périodes, défilable dans sa région (focalisable au clavier) ; la page ne défile jamais. */
+.defilement-horizontal { max-width: 100%; overflow-x: auto; }
+.defilement-horizontal table { min-width: 64rem; }
+
+/*
+ * VM-05 : antibiogramme d'une culture — antibiotique × isolat, défilant dans sa région focalisable (la page ne défile jamais).
+ * L'interprétation est toujours écrite (« S — Sensible ») ; la graisse d'un « R » la double sans la remplacer (1.4.1). Textes
+ * secondaires en --secondaire : ≥ 7:1 sur --fond et --surface, clair comme sombre ; résumé en --primaire : ≥ 6:1 sur --fond.
+ */
+.defilement-horizontal table.tableau-antibiogramme { min-width: 36rem; table-layout: auto; }
+.tableau-antibiogramme caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.ligne-entete, .libelle-complet, .detail-mesure, .interpretation { display: block; }
+.detail-entete, .libelle-complet, .detail-mesure { font-weight: 400; font-size: 0.875rem; color: var(--secondaire); }
+.interpretation-R { font-weight: 700; }
+.culture + .culture { margin-top: calc(var(--espace) * 1.5); }
+.versions-anterieures { margin-top: var(--espace); }
+.versions-anterieures summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+
+/*
+ * VM-14 : antibiogramme cumulé — période côte à côte qui passe à la ligne, filtres multiples en cases de 44 px réparties en
+ * colonnes souples (aucune largeur fixe), tableau organisme × antibiotique défilant dans sa région focalisable. Le % S et la mention
+ * « Moins de N isolats » sont écrits en --texte ; le nombre d'isolats testés reprend --secondaire (≥ 7:1, clair comme sombre).
+ */
+.periode-cumul { display: flex; flex-wrap: wrap; gap: 0.5rem var(--espace); }
+.periode-cumul .champ { flex: 1 1 14rem; }
+.precisions-perimetre { display: grid; gap: 0.5rem; }
+.precisions-perimetre summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+.cases-filtre { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.cases-filtre .case { font-weight: 400; }
+.cases-filtre .case[hidden] { display: none; }
+.rappels-cumul { padding-inline-start: 1.25rem; }
+.pourcentage-sensible, .mention-seuil { display: block; font-weight: 700; }
+.mention-seuil { font-style: italic; }
+/*
+ * VM-07 : consommation des antimicrobiens. Filtres repliables (cases de 44 px en grille, ≥ 8 px entre elles), tableaux défilant dans
+ * leur région focalisable, nombres alignés à droite, total en pied de tableau ; l'avertissement des non calculables est écrit
+ * (« Attention : … »), sa bordure le double (1.4.1). Un tiret absent est doublé d'un texte réservé aux technologies d'assistance.
+ */
+.visuellement-masque { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap; border: 0; }
+.periode-consommation { display: flex; flex-wrap: wrap; gap: 0.5rem var(--espace); }
+.periode-consommation .champ { flex: 1 1 14rem; }
+.filtres-affines { display: grid; gap: 0.5rem; }
+.filtres-affines summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+.filtres-affines[open] summary { margin-bottom: 0.5rem; }
+.cases { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.defilement-horizontal table.tableau-consommation { min-width: 60rem; table-layout: auto; }
+.tableau-consommation caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.tableau-consommation .nombre { text-align: end; font-variant-numeric: tabular-nums; }
+.tableau-consommation tfoot th, .tableau-consommation tfoot td { font-weight: 700; border-top: 2px solid var(--bordure); }
+main section.avertissement { border-inline-start: 6px solid var(--erreur); }
+.fenetre-infection + .fenetre-infection { margin-top: calc(var(--espace) * 1.5); }
+
+/*
+ * VM-08 : ligne du temps — graphique de type Gantt (un jour par colonne, chaque case dit en texte ce que sa couleur montre, 1.4.1)
+ * puis tableau jour par jour, chacun défilant dans sa région focalisable (la page ne défile jamais). Case active : --surface sous
+ * --texte (≥ 12:1 clair comme sombre) ; bord gauche --primaire (≥ 3:1 sur --fond, 1.4.11) ; boutons ≥ 44 px, jamais collés.
+ */
+.navigation-fenetre { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem var(--espace); }
+.navigation-fenetre p { margin: 0; font-weight: 600; }
+.navigation-fenetre button { min-height: var(--cible); }
+.legende-ligne-temps { color: var(--secondaire); font-size: 0.875rem; max-width: 72rem; }
+.defilement-horizontal table.ligne-temps-gantt { min-width: 0; width: max-content; table-layout: auto; }
+.ligne-temps-gantt caption, .ligne-temps-jours caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.ligne-temps-gantt th[scope="row"] { min-width: 10rem; max-width: 16rem; }
+.ligne-temps-gantt thead th[scope="col"], .ligne-temps-gantt td { min-width: 3rem; text-align: center; font-size: 0.875rem;
+  white-space: nowrap; overflow-wrap: normal; }
+.ligne-temps-gantt td.jour-actif { background: var(--surface); box-shadow: inset 3px 0 0 var(--primaire); font-weight: 700; }
+.defilement-horizontal table.ligne-temps-jours { min-width: 40rem; }
+.liste-jour { margin: 0; padding-inline-start: 1rem; }
+.ligne-temps-jours + .ligne-temps-jours, .defilement-horizontal + .defilement-horizontal { margin-top: var(--espace); }
+
+/* Vitrine (route publique /vitrine) : mêmes jetons que l'application, clair et sombre ; rien de collé (gap ≥ 8 px), cibles ≥ 44 px. */
+.vitrine { min-height: 100vh; display: flex; flex-direction: column; background: var(--page); }
+.vitrine main { max-width: 72rem; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.vitrine-bandeau { gap: 0.5rem var(--espace); align-items: center; }
+.vitrine-bandeau nav { margin-left: auto; }
+.vitrine-liens { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem var(--espace); }
+.vitrine-liens a { color: var(--sur-entete); text-underline-offset: 3px; }
+.vitrine-liens a:hover { background: var(--survol-entete); }
+.vitrine-heros { padding-block: calc(var(--espace) * 2); }
+.vitrine-heros h1 { font-size: clamp(1.625rem, 4vw, 2.25rem); color: var(--titre); }
+.vitrine-chapeau { max-width: 48rem; font-size: clamp(1.0625rem, 2vw, 1.1875rem); line-height: 1.55; }
+.vitrine-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--espace); }
+.vitrine a.bouton { padding: 0 var(--espace); border: 2px solid var(--primaire); border-radius: 6px; background: var(--fond);
+  color: var(--primaire); font-weight: 600; text-decoration: none; }
+.vitrine a.bouton.principal { background: var(--primaire); color: var(--sur-primaire); }
+.vitrine a.bouton:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.vitrine-cartes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espace);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.vitrine-cartes li { background: var(--fond); border: 1px solid var(--carte); border-radius: 8px; padding: var(--espace); }
+.vitrine-cartes h3 { margin: 0 0 0.5rem; color: var(--titre); }
+.vitrine-cartes p { margin: 0; line-height: 1.5; }
+.vitrine-preuves { display: grid; gap: 0.5rem; padding-inline-start: 1.25rem; line-height: 1.5; }
+.vitrine-pied { background: var(--entete); color: var(--sur-entete); padding: var(--espace); margin-top: auto; }
+.vitrine-pied p { margin: 0; max-width: 72rem; margin-inline: auto; }
+
+/* VM-09 : listes de travail — tableau large défilant dans sa région, en-têtes de tri en boutons pleine cellule (cible 44 px). */
+.defilement-horizontal table.tableau-liste-travail { min-width: 84rem; }
+th button.bouton-tri { width: 100%; padding: 0 0.25rem; text-align: start; font-weight: 700; }
+.choix-listes { list-style: none; padding: 0; margin: 0 0 var(--espace); display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choix-listes button[aria-pressed="true"] { background: var(--primaire); color: var(--sur-primaire); }
+dialog.modale fieldset { border: 1px solid var(--bordure); border-radius: 6px; padding: var(--espace); display: grid; gap: 0.5rem; }
+dialog.modale textarea { min-height: 6rem; }
+th[aria-sort="ascending"] .bouton-tri::after { content: " \25B2"; }
+th[aria-sort="descending"] .bouton-tri::after { content: " \25BC"; }
+
+/*
+ * VM-15 : rapports. Période en deux champs qui passent à la ligne ; graphique en barres horizontales sur une grille à trois
+ * colonnes (libellé, piste, valeur) qui s'empile sous 36rem, chaque barre doublée de son libellé et de sa valeur en texte (1.4.1) ;
+ * la barre (--primaire) contraste à plus de 3:1 sur la carte (1.4.11) ; tableau défilant dans sa région, nombres alignés à droite.
+ */
+.periode-rapport { display: flex; flex-wrap: wrap; gap: 0.5rem var(--espace); }
+.periode-rapport .champ { flex: 1 1 12rem; }
+.graphique-rapport { margin: 0 0 var(--espace); padding: var(--espace); background: var(--fond); border: 1px solid var(--carte);
+  border-radius: 8px; }
+.graphique-rapport figcaption { font-weight: 600; margin-bottom: 0.5rem; }
+.graphique-rapport ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.graphique-rapport li { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) max-content; gap: 0.5rem; align-items: center; }
+.graphique-rapport .libelle-barre { overflow-wrap: anywhere; }
+.graphique-rapport .piste-barre { display: block; inline-size: 100%; block-size: 1rem; }
+.graphique-rapport .piste-barre rect { fill: var(--primaire); }
+.graphique-rapport .valeur-barre { font-variant-numeric: tabular-nums; text-align: end; }
+@media (max-width: 36rem) {
+  .graphique-rapport li { grid-template-columns: minmax(0, 1fr) max-content; }
+  .graphique-rapport .libelle-barre { grid-column: 1 / -1; }
+}
+.defilement-horizontal table.tableau-rapport { min-width: 40rem; table-layout: auto; }
+.tableau-rapport caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.tableau-rapport .nombre { text-align: end; font-variant-numeric: tabular-nums; }

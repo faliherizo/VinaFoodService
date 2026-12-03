@@ -1,0 +1,1160 @@
+#!/usr/bin/env python3
+"""Plans JMeter générés depuis un catalogue déclaratif (une entrée par opération de l'API). Le nom de chaque échantillon est
+l'opération telle qu'écrite dans docs/performance/sli-slo-sla.md §3 (« METHODE /chemin/{param} ») : verifier-slo l'y retrouve."""
+import pathlib
+from xml.sax.saxutils import escape
+
+PLANS = pathlib.Path(__file__).resolve().parent.parent / "plans"
+HOTE = "${__P(hote,localhost)}"
+PORT = "${__P(port,8121)}"
+
+
+def chaine(nom, valeur):
+    return f'<stringProp name="{nom}">{escape(valeur)}</stringProp>'
+
+
+def code_attendu(code):
+    return (f'<ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Code {code}" enabled="true">'
+            f'<collectionProp name="Asserion.test_strings"><stringProp name="0">{code}</stringProp></collectionProp>'
+            f'{chaine("Assertion.custom_message", "")}{chaine("Assertion.test_field", "Assertion.response_code")}'
+            '<boolProp name="Assertion.assume_success">false</boolProp><intProp name="Assertion.test_type">8</intProp>'
+            '</ResponseAssertion><hashTree/>')
+
+
+def extraire(variable, expression):
+    return (f'<JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="{variable}" '
+            f'enabled="true">{chaine("JSONPostProcessor.referenceNames", variable)}'
+            f'{chaine("JSONPostProcessor.jsonPathExprs", expression)}{chaine("JSONPostProcessor.match_numbers", "1")}'
+            f'{chaine("JSONPostProcessor.defaultValues", "AUCUN")}</JSONPostProcessor><hashTree/>')
+
+
+def extraire_entete(variable, entete):
+    """Valeur d'un en-tête de réponse (ex. ETag, ADR 0040) dans une variable du fil."""
+    return (f'<RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="{variable}" enabled="true">'
+            f'{chaine("RegexExtractor.useHeaders", "true")}{chaine("RegexExtractor.refname", variable)}'
+            f'{chaine("RegexExtractor.regex", "(?i)" + entete + r":\s*(\S+)")}{chaine("RegexExtractor.template", "$1$")}'
+            f'{chaine("RegexExtractor.default", "AUCUN")}{chaine("RegexExtractor.match_number", "1")}</RegexExtractor><hashTree/>')
+
+
+def entete(nom, valeur):
+    """En-tête propre à une requête (ex. If-Match), ajouté aux en-têtes communs du plan."""
+    return (f'<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="{nom}" enabled="true">'
+            '<collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header">'
+            f'{chaine("Header.name", nom)}{chaine("Header.value", valeur)}'
+            '</elementProp></collectionProp></HeaderManager><hashTree/>')
+
+
+def script(nom, code):
+    return (f'<JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="{nom}" enabled="true">'
+            f'{chaine("scriptLanguage", "groovy")}{chaine("parameters", "")}{chaine("filename", "")}'
+            f'{chaine("cacheKey", "true")}{chaine("script", code)}</JSR223PreProcessor><hashTree/>')
+
+
+def echantillon_script(nom, code):
+    """Échantillonneur JSR223 (Groovy) : un protocole sans échantillonneur natif adapté (trame MLLP, ST-15)."""
+    return (f'<JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="{escape(nom)}" enabled="true">'
+            f'{chaine("scriptLanguage", "groovy")}{chaine("parameters", "")}{chaine("filename", "")}'
+            f'{chaine("cacheKey", "true")}{chaine("script", code)}</JSR223Sampler><hashTree/>')
+
+
+def requete(operation, chemin, code, corps=None, enfants=""):
+    methode = operation.split(" ")[0]
+    arguments = ""
+    if corps is not None:
+        arguments = ('<boolProp name="HTTPSampler.postBodyRaw">true</boolProp><elementProp name="HTTPsampler.Arguments" '
+                     'elementType="Arguments"><collectionProp name="Arguments.arguments"><elementProp name="" '
+                     'elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">false</boolProp>'
+                     f'{chaine("Argument.value", corps)}{chaine("Argument.metadata", "=")}</elementProp>'
+                     '</collectionProp></elementProp>')
+    return (f'<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="{escape(operation)}" '
+            f'enabled="true">{arguments}{chaine("HTTPSampler.domain", HOTE)}{chaine("HTTPSampler.port", PORT)}'
+            f'{chaine("HTTPSampler.protocol", "http")}{chaine("HTTPSampler.path", chemin)}'
+            f'{chaine("HTTPSampler.method", methode)}<boolProp name="HTTPSampler.follow_redirects">false</boolProp>'
+            '<boolProp name="HTTPSampler.use_keepalive">true</boolProp></HTTPSamplerProxy>'
+            f'<hashTree>{code_attendu(code)}{enfants}</hashTree>')
+
+
+def csv(nom, fichier):
+    return (f'<CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="{nom}" enabled="true">'
+            f'{chaine("filename", "${__P(donnees,donnees)}/" + fichier)}{chaine("fileEncoding", "UTF-8")}'
+            f'{chaine("variableNames", "")}<boolProp name="ignoreFirstLine">false</boolProp>{chaine("delimiter", ";")}'
+            '<boolProp name="quotedData">false</boolProp><boolProp name="recycle">true</boolProp>'
+            f'<boolProp name="stopThread">false</boolProp>{chaine("shareMode", "shareMode.all")}</CSVDataSet><hashTree/>')
+
+
+def compteur(nom):
+    return (f'<CounterConfig guiclass="CounterConfigGui" testclass="CounterConfig" testname="{nom}" enabled="true">'
+            f'{chaine("CounterConfig.start", "1")}{chaine("CounterConfig.end", "")}{chaine("CounterConfig.incr", "1")}'
+            f'{chaine("CounterConfig.name", nom)}{chaine("CounterConfig.format", "")}'
+            '<boolProp name="CounterConfig.per_user">false</boolProp></CounterConfig><hashTree/>')
+
+
+def entetes(paires):
+    return ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="En-têtes" enabled="true">'
+            '<collectionProp name="HeaderManager.headers">' + "".join(
+                f'<elementProp name="" elementType="Header">{chaine("Header.name", nom)}{chaine("Header.value", valeur)}'
+                '</elementProp>' for nom, valeur in paires) + '</collectionProp></HeaderManager><hashTree/>')
+
+
+ENTETES_ANONYMES = entetes([("Content-Type", "application/json"), ("Accept-Language", "fr-CA")])
+ENTETES = entetes([("Authorization", "Bearer ${__P(jeton)}"), ("Content-Type", "application/json"), ("Accept-Language", "fr-CA")])
+
+
+def jeton_plateforme():
+    """En-tête d'un groupe d'opérateurs de la console : prime sur le jeton de tenant du plan (ADR 0011)."""
+    return ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Jeton plateforme" enabled="true">'
+            '<collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header">'
+            f'{chaine("Header.name", "Authorization")}{chaine("Header.value", "Bearer ${__P(jetonPlateforme)}")}'
+            '</elementProp></collectionProp></HeaderManager><hashTree/>')
+
+
+def groupe(nom, fils, duree, contenu, montee="10"):
+    return (f'<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="{nom}" enabled="true">'
+            f'{chaine("ThreadGroup.on_sample_error", "continue")}<elementProp name="ThreadGroup.main_controller" '
+            'elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">'
+            '<boolProp name="LoopController.continue_forever">false</boolProp>'
+            f'{chaine("LoopController.loops", "-1")}</elementProp>{chaine("ThreadGroup.num_threads", fils)}'
+            f'{chaine("ThreadGroup.ramp_time", montee)}<boolProp name="ThreadGroup.scheduler">true</boolProp>'
+            f'{chaine("ThreadGroup.duration", duree)}{chaine("ThreadGroup.delay", "")}</ThreadGroup>'
+            f'<hashTree>{contenu}</hashTree>')
+
+
+def plan(nom, groupes, en_tetes=ENTETES):
+    """Plan de mesure ; en_tetes=ENTETES_ANONYMES pour un plan qui n'appelle que des routes publiques (aucun jeton envoyé)."""
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">'
+            f'<hashTree><TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="{nom}" enabled="true">'
+            '<boolProp name="TestPlan.functional_mode">false</boolProp><boolProp name="TestPlan.serialize_threadgroups">'
+            'false</boolProp></TestPlan><hashTree>' + en_tetes + "".join(groupes) + '</hashTree></hashTree></jmeterTestPlan>\n')
+
+
+TYPES = "/api/v1/referentiels/types-identifiant"
+PATIENTS = "/api/v1/patients"
+NAM_UNIQUE = "vars.put('nam', 'PERF' + props.get('tir') + String.format('%06d', vars.get('compteurPatient') as int))"
+NOUVEAU_PATIENT = ('{"nom": "${nom}", "prenom": "${prenom}", "dateNaissance": "${naissance}", '
+                   '"identifiants": [{"codeType": "NAM", "valeur": "${nam}"}]}')
+NOUVEAU_TYPE = ('{"code": "PERF-${__P(tir)}-${compteurType}", "libelles": {"fr-CA": "Type de mesure"}, '
+                '"portee": "LOCATAIRE", "algorithmeValidation": "AUCUNE", "sensibilite": "MODEREE", '
+                '"caracteresVisibles": 2, "estUnique": false, "exigeMotifDemasquage": false}')
+
+ST13 = plan("ST-13 — identifiants patient", [
+    groupe("Pharmaciennes ATB", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Nouveaux patients", "st13-nouveaux-patients.csv") + csv("Recherches", "st13-recherches.csv")
+           + compteur("compteurPatient")
+           + requete("POST /api/v1/patients", PATIENTS, "201", NOUVEAU_PATIENT,
+                     script("NAM unique du tir", NAM_UNIQUE) + extraire("patientId", "$.id"))
+           + requete("GET /api/v1/patients/{id}", PATIENTS + "/${patientId}", "200",
+                     enfants=extraire("identifiantId", "$.identifiants[0].id"))
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"nom": "${prefixe}", "taille": 20, "tri": "nom"}')
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"identifiant": {"codeType": "NAM", "valeur": "${nam}"}}')
+           + requete("POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage",
+                     PATIENTS + "/${patientId}/identifiants/${identifiantId}/demasquage", "200",
+                     '{"motif": "Mesure de performance PERF-01"}')
+           + requete("GET /api/v1/referentiels/types-identifiant", TYPES, "200")),
+    groupe("Administrateur du tenant", "1", "${__P(duree,120)}",
+           compteur("compteurType")
+           + requete("POST /api/v1/referentiels/types-identifiant", TYPES, "201", NOUVEAU_TYPE,
+                     extraire("typeId", "$.id"))
+           + requete("POST /api/v1/referentiels/types-identifiant/{id}/desactivation",
+                     TYPES + "/${typeId}/desactivation", "204")
+           + requete("POST /api/v1/referentiels/types-identifiant/{id}/activation",
+                     TYPES + "/${typeId}/activation", "204", "{}")),
+])
+
+INSTALLATIONS = "/api/v1/installations"
+NOUVELLE_INSTALLATION = '{"code": "PERF-${__P(tir)}-${compteurInstallation}", "nom": "Installation de mesure"}'
+
+MT03 = plan("MT-03 — installations et unités", [
+    groupe("Utilisateurs (référentiels de structure)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Installations du jeu volume", "mt03-installations.csv")
+           + requete("GET /api/v1/installations", INSTALLATIONS, "200")
+           + requete("GET /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationId}/unites", "200")),
+    groupe("Administrateur du tenant", "1", "${__P(duree,120)}",
+           compteur("compteurInstallation")
+           + requete("POST /api/v1/installations", INSTALLATIONS, "201", NOUVELLE_INSTALLATION,
+                     extraire("nouvelleId", "$.id"))
+           + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${nouvelleId}/unites", "201",
+                     '{"code": "MED-4E", "nom": "Médecine 4e est"}')
+           + requete("POST /api/v1/installations/{id}/fermeture", INSTALLATIONS + "/${nouvelleId}/fermeture", "204",
+                     '{"date": "2099-01-01"}')),
+])
+
+CATALOGUES = "/api/v1/referentiels/catalogues"
+RESOLUTIONS = "/api/v1/referentiels/resolutions"
+NOUVELLE_VALEUR = '{"code": "PERF-${__P(tir)}-${compteurValeur}", "libelles": {"fr-CA": "Valeur de mesure"}, "ordre": 9999}'
+NOUVELLE_CORRESPONDANCE = ('{"systemeSource": "PERF", "codeSource": "PERF-${__P(tir)}-${compteurValeur}", '
+                           '"valeurId": "${nouvelleValeur}"}')
+
+MT04 = plan("MT-04 — catalogues et correspondances", [
+    groupe("Intégration (ST-01) : traduction des codes reçus", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Codes source du jeu volume", "mt04-resolutions.csv")
+           + requete("GET /api/v1/referentiels/resolutions",
+                     RESOLUTIONS + "?systemeSource=SIL-P&catalogue=pathogene&codeSource=${codeSource}", "200")),
+    groupe("Utilisateurs (catalogues)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Catalogue et cibles du jeu volume", "mt04-cibles.csv")
+           + requete("GET /api/v1/referentiels/catalogues", CATALOGUES, "200")
+           + requete("GET /api/v1/referentiels/catalogues/{id}/valeurs",
+                     CATALOGUES + "/${catalogueId}/valeurs?enVigueurLe=2026-06-01&taille=50", "200")
+           + requete("GET /api/v1/referentiels/catalogues/{id}/correspondances",
+                     CATALOGUES + "/${catalogueId}/correspondances?page=${__Random(1,100)}&taille=50", "200")
+           + requete("GET /api/v1/installations/types", INSTALLATIONS + "/types", "200")
+           + requete("GET /api/v1/installations/parametres", INSTALLATIONS + "/parametres", "200")),
+    groupe("Administrateur du tenant", "1", "${__P(duree,120)}",
+           csv("Catalogue et cibles du jeu volume", "mt04-cibles.csv") + compteur("compteurValeur")
+           + requete("GET /api/v1/installations/parametres", INSTALLATIONS + "/parametres", "200",
+                     enfants=extraire("catalogueTypes", "$.catalogueTypesInstallationId"))
+           + requete("POST /api/v1/installations/parametres", INSTALLATIONS + "/parametres", "204",
+                     '{"catalogueTypesInstallationId": "${catalogueTypes}"}')
+           + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                     '{"code": "perf-${__P(tir)}-${compteurValeur}", "libelles": {"fr-CA": "Catalogue de mesure"}}',
+                     extraire("nouveauCatalogue", "$.id"))
+           # VM-03 (ADR 0040) : version lue en ETag, renvoyée en If-Match ; 204 attendu (aucune écriture concurrente).
+           + requete("GET /api/v1/referentiels/catalogues/{id}", CATALOGUES + "/${nouveauCatalogue}", "200",
+                     enfants=extraire_entete("versionCatalogue", "ETag"))
+           + requete("PUT /api/v1/referentiels/catalogues/{id}", CATALOGUES + "/${nouveauCatalogue}", "204",
+                     '{"libelles": {"fr-CA": "Catalogue de mesure modifié"}}', entete("If-Match", "${versionCatalogue}"))
+           + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${catalogueId}/valeurs", "201",
+                     NOUVELLE_VALEUR, extraire("nouvelleValeur", "$.id"))
+           + requete("PUT /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}",
+                     CATALOGUES + "/${catalogueId}/valeurs/${nouvelleValeur}", "204",
+                     '{"libelles": {"fr-CA": "Valeur de mesure modifiée"}, "ordre": 9999}')
+           + requete("POST /api/v1/referentiels/catalogues/{id}/correspondances",
+                     CATALOGUES + "/${catalogueId}/correspondances", "201", NOUVELLE_CORRESPONDANCE,
+                     extraire("nouvelleCorrespondance", "$.id"))
+           + requete("POST /api/v1/referentiels/catalogues/{id}/correspondances/{correspondanceId}/remplacement",
+                     CATALOGUES + "/${catalogueId}/correspondances/${nouvelleCorrespondance}/remplacement", "201",
+                     '{"valeurId": "${valeurId}", "date": "2099-01-01"}')
+           + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/retrait",
+                     CATALOGUES + "/${catalogueId}/valeurs/${nouvelleValeur}/retrait", "204", '{"date": "2099-12-31"}')),
+])
+
+LOCATAIRES = "/api/v1/plateforme/locataires"
+NOUVEAU_LOCATAIRE = ('{"code": "perf-${__P(tir)}-${compteurLocataire}", "nom": "Tenant de mesure", '
+                     '"languesActives": ["fr-CA"], "fuseauHoraire": "America/Toronto", "administrateurInitial": "perf"}')
+
+MT01 = plan("MT-01 — tenants (console plateforme, contrôle du tenant actif)", [
+    groupe("Utilisateurs du tenant (contrôle du tenant actif à chaque requête)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/installations", INSTALLATIONS, "200")),
+    groupe("Opérateur plateforme", "1", "${__P(duree,120)}",
+           jeton_plateforme() + compteur("compteurLocataire")
+           + requete("POST /api/v1/plateforme/locataires", LOCATAIRES, "201", NOUVEAU_LOCATAIRE,
+                     extraire("nouveauLocataire", "$.id"))
+           + requete("GET /api/v1/plateforme/locataires", LOCATAIRES + "?taille=50", "200")
+           + requete("GET /api/v1/plateforme/locataires/{id}", LOCATAIRES + "/${nouveauLocataire}", "200")
+           + requete("POST /api/v1/plateforme/locataires/{id}/suspension", LOCATAIRES + "/${nouveauLocataire}/suspension",
+                     "204", '{"motif": "Mesure de performance PERF-01"}')
+           + requete("POST /api/v1/plateforme/locataires/{id}/reactivation",
+                     LOCATAIRES + "/${nouveauLocataire}/reactivation", "204", "{}")),
+])
+
+ACCES = "/api/v1/acces"
+
+MT07 = plan("MT-07 — accès (résolution des permissions à chaque requête, administration)", [
+    groupe("Utilisateurs (permissions résolues côté serveur à chaque requête)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/installations", INSTALLATIONS, "200")
+           + requete("GET /api/v1/acces/roles", ACCES + "/roles", "200")
+           + requete("GET /api/v1/acces/utilisateurs", ACCES + "/utilisateurs?taille=50", "200")
+           + requete("GET /api/v1/acces/permissions", ACCES + "/permissions", "200")),
+    groupe("Administrateur des accès", "1", "${__P(duree,120)}",
+           compteur("compteurAcces")
+           + requete("POST /api/v1/acces/roles", ACCES + "/roles", "201",
+                     '{"code": "perf-${__P(tir)}-${compteurAcces}", "nom": "Rôle de mesure", "permissions": ["organisation.lire"]}',
+                     extraire("nouveauRole", "$.id"))
+           + requete("POST /api/v1/acces/utilisateurs", ACCES + "/utilisateurs", "201",
+                     '{"sujet": "perf-${__P(tir)}-${compteurAcces}", "nomAffiche": "Utilisateur de mesure"}',
+                     extraire("nouvelUtilisateur", "$.id"))
+           + requete("POST /api/v1/acces/utilisateurs/{id}/attributions", ACCES + "/utilisateurs/${nouvelUtilisateur}/attributions",
+                     "201", '{"roleId": "${nouveauRole}"}', extraire("nouvelleAttribution", "$.id"))
+           + requete("GET /api/v1/acces/utilisateurs/{id}/attributions",
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/attributions", "200")
+           + requete("POST /api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait",
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/attributions/${nouvelleAttribution}/retrait", "204", "{}")
+           + requete("POST /api/v1/acces/utilisateurs/{id}/desactivation",
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/desactivation", "204", "{}")
+           + requete("POST /api/v1/acces/utilisateurs/{id}/reactivation",
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/reactivation", "204", "{}")),
+])
+
+def une_fois(nom, contenu):
+    """Contrôleur « une seule fois » par fil : préparation propre à chaque utilisateur simulé."""
+    return (f'<OnceOnlyController guiclass="OnceOnlyControllerGui" testclass="OnceOnlyController" testname="{nom}" '
+            f'enabled="true"/><hashTree>{contenu}</hashTree>')
+
+
+TEXTE_HL7 = ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HL7 en texte" enabled="true">'
+             '<collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header">'
+             f'{chaine("Header.name", "Content-Type")}{chaine("Header.value", "text/plain")}'
+             '</elementProp></collectionProp></HeaderManager><hashTree/>')
+
+INTEGRATION = "/api/v1/integration"
+CODE_FIL = "PERF-${__P(tir)}-${__threadNum}"
+NUMERO = "${__P(tir)}${__threadNum}-${compteurMessage}"
+MSH = "MSH|^~\\&|PERF|PERF|VinaFoodService|SQCN|20261102083000||ADT^{evenement}|{evenement}-" + NUMERO + "|P|2.5"
+PID = "PID|1||H-" + NUMERO + "^^^PERF^MR||${nom}^${prenom}||${naissanceHl7}|F"
+VIDES = "|" * 15
+ADMISSION = "\r".join([MSH.replace("{evenement}", "A01"), "EVN|A01|202611020830", PID,
+                        "PV1|1|I|URG^^^PERF" + VIDES + "|V-" + NUMERO + "|" * 24 + "|202611020830"])
+SORTIE = "\r".join([MSH.replace("{evenement}", "A03"), PID,
+                     "PV1|1|I|" + VIDES + "|V-" + NUMERO + "|" * 25 + "|202611051130"])
+
+ST01 = plan("ST-01 — réception des messages ADT (chemin chaud de l'interface)", [
+    groupe("Moteur d'interface (un connecteur par fil)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Démographie ADT", "st01-messages.csv") + compteur("compteurMessage")
+           + une_fois("Préparation du connecteur du fil",
+                      requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                              '{"code": "' + CODE_FIL + '", "nom": "Installation de mesure ADT", "activeDu": "2020-01-01"}',
+                              extraire("installationAdt", "$.id"))
+                      + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationAdt}/unites", "201",
+                                '{"code": "URG", "nom": "Urgence"}')
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL + '", "nom": "Connecteur de mesure", "systemeSource": "PERF", '
+                                '"installationId": "${installationAdt}", "typeDossier": "DOSSIER"}',
+                                extraire("connecteurAdt", "$.id")))
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200", ADMISSION, TEXTE_HL7)
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200", SORTIE, TEXTE_HL7)),
+    groupe("Équipe d'intégration (consultation)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "200")
+           + requete("GET /api/v1/integration/exceptions", INTEGRATION + "/exceptions?taille=50", "200")),
+])
+
+LABORATOIRE = "/api/v1/laboratoire"
+
+
+def preparation(nom, contenu):
+    """Groupe de préparation (setUp) : un fil, une boucle, joué avant les groupes mesurés ; arrêt du tir en cas d'échec."""
+    return (f'<SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="{nom}" enabled="true">'
+            f'{chaine("ThreadGroup.on_sample_error", "stoptest")}<elementProp name="ThreadGroup.main_controller" '
+            'elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController">'
+            '<boolProp name="LoopController.continue_forever">false</boolProp>'
+            f'{chaine("LoopController.loops", "1")}</elementProp>{chaine("ThreadGroup.num_threads", "1")}'
+            f'{chaine("ThreadGroup.ramp_time", "1")}<boolProp name="ThreadGroup.scheduler">false</boolProp>'
+            f'{chaine("ThreadGroup.duration", "")}{chaine("ThreadGroup.delay", "")}</SetupThreadGroup>'
+            f'<hashTree>{contenu}</hashTree>')
+
+
+def valeur_traduite(catalogue, code, code_source):
+    """Valeur d'un catalogue du tir et sa correspondance depuis le système source PERF."""
+    return (requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${" + catalogue + "}/valeurs", "201",
+                    '{"code": "' + code + '", "libelles": {"fr-CA": "' + code + '"}, "effetDu": "2020-01-01"}',
+                    extraire("valeur" + code, "$.id"))
+            + requete("POST /api/v1/referentiels/catalogues/{id}/correspondances",
+                      CATALOGUES + "/${" + catalogue + "}/correspondances", "201",
+                      '{"systemeSource": "PERF", "codeSource": "' + code_source + '", "valeurId": "${valeur' + code
+                      + '}", "effetDu": "2020-01-01"}'))
+
+
+NUMERO_ORU = "${__P(tir)}${__threadNum}-${compteurResultat}"
+MSH_ORU = "MSH|^~\\&|PERF|PERF|VinaFoodService|SQCN|20261102130000||ORU^R01|{statut}-" + NUMERO_ORU + "|P|2.5"
+PID_ORU = "PID|1||L-" + NUMERO_ORU + "^^^PERF^MR||${nom}^${prenom}||${naissanceHl7}|F"
+OBR_ORU = ("OBR|1||R-" + NUMERO_ORU + "^SIL|600-7^Culture sanguine^LN|||202611020700" + "|" * 8 + "BC" + "|" * 10
+           + "{statut}")
+OBX_ORU = "OBX|1|CWE|11475-1^Microorganisme^LN||${organisme}^Organisme^L||||||F"
+RESULTAT_PRELIMINAIRE = "\r".join([MSH_ORU, PID_ORU, "ORC|RE", OBR_ORU, OBX_ORU]).replace("{statut}", "P")
+RESULTAT_CORRIGE = "\r".join([MSH_ORU, PID_ORU, "ORC|RE", OBR_ORU, OBX_ORU]).replace("{statut}", "C")
+
+ST01BIS = plan("ST-01 bis — réception des résultats de laboratoire (ORU^R01)", [
+    preparation("Paramètres du laboratoire du tir (catalogues, correspondances PERF, désignation)",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-specimens", "libelles": {"fr-CA": "Spécimens de mesure"}}',
+                        extraire("catalogueSpecimens", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                          '{"code": "perf-${__P(tir)}-organismes", "libelles": {"fr-CA": "Organismes de mesure"}}',
+                          extraire("catalogueOrganismes", "$.id"))
+                + valeur_traduite("catalogueSpecimens", "HEMOC", "BC")
+                + valeur_traduite("catalogueOrganismes", "SARM", "MRSA")
+                + valeur_traduite("catalogueOrganismes", "ERV", "VRE")
+                + valeur_traduite("catalogueOrganismes", "ECOLI", "ESCO")
+                + requete("POST /api/v1/laboratoire/parametres", LABORATOIRE + "/parametres", "204",
+                          '{"catalogueSpecimensId": "${catalogueSpecimens}", "catalogueOrganismesId": '
+                          '"${catalogueOrganismes}", "codesObservationOrganisme": ["11475-1"]}')),
+    groupe("Moteur d'interface du SIL (un connecteur par fil)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Démographie et organismes ORU", "st01bis-resultats.csv") + compteur("compteurResultat")
+           + une_fois("Préparation du connecteur du fil",
+                      requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                              '{"code": "' + CODE_FIL + '", "nom": "Installation de mesure ORU", "activeDu": "2020-01-01"}',
+                              extraire("installationOru", "$.id"))
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL + '", "nom": "SIL de mesure", "systemeSource": "PERF", '
+                                '"installationId": "${installationOru}", "typeDossier": "DOSSIER"}'))
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200", RESULTAT_PRELIMINAIRE, TEXTE_HL7)
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200", RESULTAT_CORRIGE, TEXTE_HL7)
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"identifiant": {"codeType": "DOSSIER", "valeur": "L-' + NUMERO_ORU + '"}}',
+                     extraire("patientOru", "$.elements[0].id"))
+           + requete("GET /api/v1/patients/{id}/resultats", PATIENTS + "/${patientOru}/resultats", "200")),
+    groupe("Équipe VinaFoodService (paramètres du laboratoire)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/laboratoire/parametres", LABORATOIRE + "/parametres", "200")),
+])
+
+
+JOURNAL = "/api/v1/audit/configuration"
+MT05 = plan("MT-05 — écritures de configuration journalisées (tête de chaîne verrouillée), journal, vérification, export", [
+    preparation("Catalogue du tir",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-mt05", "libelles": {"fr-CA": "Catalogue de mesure MT-05"}}',
+                        extraire("catalogueMt05", "$.id") + script("Partage du catalogue du tir",
+                                                                    "props.put('catalogueMt05', vars.get('catalogueMt05'))"))),
+    groupe("Administrateurs (une valeur ajoutée puis renommée par itération)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Codes et libellés des valeurs", "mt05-valeurs.csv") + compteur("compteurValeur")
+           + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${__P(catalogueMt05)}/valeurs", "201",
+                     '{"code": "${code}-${__threadNum}-${compteurValeur}", "libelles": {"fr-CA": "${libelle}"}, "effetDu": "2020-01-01"}',
+                     extraire("valeurMt05", "$.id"))
+           + requete("GET /api/v1/audit/configuration", JOURNAL + "?famille=referentiel.valeur&taille=20", "200")
+           + requete("GET /api/v1/audit/configuration/versions", JOURNAL + "/versions?famille=referentiel.valeur&objet=${valeurMt05}", "200")),
+    groupe("Responsable de la sécurité (vérification, export de preuve)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/audit/configuration/verification", JOURNAL + "/verification", "200")
+           + requete("POST /api/v1/audit/configuration/exports", JOURNAL + "/exports", "200",
+                     '{"debut": "${__time(yyyy-MM-dd)}", "fin": "${__time(yyyy-MM-dd)}", "format": "CSV"}')),
+])
+
+
+CONFIGURATION = "/api/v1/configuration"
+MT06 = plan("MT-06 a — session lue à chaque ouverture de l'application ; composition du tableau de bord", [
+    groupe("Utilisateurs (ouverture de l'application : session, puis tableau de bord)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/configuration/session", CONFIGURATION + "/session", "200")),
+    groupe("Administrateur (lecture et définition de la composition)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/configuration/tableau-de-bord", CONFIGURATION + "/tableau-de-bord", "200")
+           + requete("POST /api/v1/configuration/tableau-de-bord", CONFIGURATION + "/tableau-de-bord", "204",
+                     '{"indicateurs": ["EXCEPTIONS", "CONNECTEURS_ACTIFS"]}')),
+])
+
+
+MT08 = plan("MT-08 a — destinataires des notifications et boîte d'envoi paginée", [
+    groupe("Administrateurs (désignation des destinataires, consultation de la boîte d'envoi)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Adresses désignées et page consultée", "mt08-destinataires.csv")
+           + requete("GET /api/v1/notifications/destinataires", "/api/v1/notifications/destinataires", "200")
+           + requete("POST /api/v1/notifications/destinataires", "/api/v1/notifications/destinataires", "204",
+                     '{"destinataires": {"MESSAGE_EN_EXCEPTION": ["${exception}", "${pilote}"], "EVENEMENT_SECURITE": ["${securite}"]}}')
+           + requete("GET /api/v1/notifications", "/api/v1/notifications?page=${page}&taille=20", "200")),
+])
+
+
+MT08B = plan("MT-08 b — durées de conservation par catégorie et registre des purges paginé", [
+    groupe("Administrateurs (durées de conservation, registre des purges)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Durées et page consultée", "mt08b-durees.csv")
+           + requete("GET /api/v1/retention/politique", "/api/v1/retention/politique", "200")
+           + requete("POST /api/v1/retention/politique", "/api/v1/retention/politique", "204",
+                     '{"durees": {"TRACES_MESSAGES": ${traces}, "NOTIFICATIONS": ${notifications}, "CONSULTATIONS_SENSIBLES": ${consultations}}}')
+           + requete("GET /api/v1/retention/purges", "/api/v1/retention/purges?page=${page}&taille=20", "200")),
+])
+
+
+MT11 = plan("MT-11 — aide contextuelle : complément d'un écran défini, lu par toute session, listé puis retiré", [
+    groupe("Administratrice et sessions du tenant (complément propre à chaque fil)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Textes des compléments de mesure", "mt11-aides.csv")
+           + requete("POST /api/v1/configuration/aides/{cle}", "/api/v1/configuration/aides/perf-${__threadNum}", "204",
+                     '{"blocs": {"fr-CA": [{"type": "PARAGRAPHE", "texte": "${texte}"}, {"type": "LIEN", "libelle": "Aide", "adresse": "/aide"}]}}')
+           + requete("GET /api/v1/configuration/aides/{cle}", "/api/v1/configuration/aides/perf-${__threadNum}", "200")
+           + requete("GET /api/v1/configuration/aides", "/api/v1/configuration/aides", "200")
+           + requete("POST /api/v1/configuration/aides/{cle}/retrait", "/api/v1/configuration/aides/perf-${__threadNum}/retrait", "204")),
+])
+
+
+MT09 = plan("MT-09 a — export complet d'un tenant en flux (premier octet, durée totale) et registre des exports", [
+    groupe("Administratrice (un export complet motivé à la fois)", "1", "${__P(duree,120)}",
+           csv("Motifs des exports", "mt09-motifs.csv")
+           + requete("POST /api/v1/portabilite/exports", "/api/v1/portabilite/exports", "200", '{"motif": "${motif}"}')),
+    groupe("Administrateurs (registre des exports)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("GET /api/v1/portabilite/exports", "/api/v1/portabilite/exports?page=1&taille=20", "200")),
+])
+
+
+MT09C = plan("MT-09 c — journal des consultations, attestation d'isolement et dossier de preuves", [
+    groupe("Responsables de la sécurité (journal des consultations, isolement)", "${__P(fils,5)}", "${__P(duree,120)}",
+           csv("Acteurs et pages consultés", "mt09c-consultations.csv")
+           + requete("GET /api/v1/audit/consultations", "/api/v1/audit/consultations?acteur=${acteur}&page=${page}&taille=20", "200")
+           + requete("GET /api/v1/audit/isolement", "/api/v1/audit/isolement", "200")),
+    groupe("Vérificateur (un dossier de preuves à la fois)", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/audit/preuves", "/api/v1/audit/preuves", "200", '{"debut": "2026-10-01", "fin": "2026-11-12"}')),
+])
+
+
+ST12A = plan("ST-12 a — registre des événements de sécurité et seuils de détection", [
+    groupe("Responsables de la sécurité (seuils, registre)", "${__P(fils,5)}", "${__P(duree,120)}",
+           csv("Seuils et pages consultés", "st12a-seuils.csv")
+           + requete("GET /api/v1/securite/seuils", "/api/v1/securite/seuils", "200")
+           + requete("POST /api/v1/securite/seuils", "/api/v1/securite/seuils", "204", '{"seuil": ${seuil}, "fenetreMinutes": ${fenetre}}')
+           + requete("GET /api/v1/securite/evenements", "/api/v1/securite/evenements?page=${page}&taille=20", "200")),
+])
+
+
+MT10A = plan("MT-10 a — modules par tenant : console de la plateforme et coût de la résolution par requête", [
+    groupe("Utilisateurs des tenants (permissions résolues, modules désactivés retirés à chaque requête)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           requete("GET /api/v1/configuration/session", "/api/v1/configuration/session", "200")),
+    groupe("Opératrice de la plateforme (modules des tenants de mesure)", "1", "${__P(duree,120)}",
+           jeton_plateforme() + csv("Tenants de mesure et modules désactivés", "mt10a-modules.csv")
+           + requete("GET /api/v1/plateforme/locataires/{id}/modules", LOCATAIRES + "/${locataire}/modules", "200")
+           + requete("POST /api/v1/plateforme/locataires/{id}/modules", LOCATAIRES + "/${locataire}/modules", "204",
+                     '{"inactifs": []}')),
+])
+
+MT10B = plan("MT-10 b — offres de la plateforme : catalogue, modules et abonnement des tenants (lecture seule)", [
+    groupe("Opératrice de la plateforme (catalogue et abonnements des tenants de mesure)", "${__P(fils,5)}", "${__P(duree,120)}",
+           jeton_plateforme() + csv("Tenants de mesure", "mt10b-abonnements.csv")
+           + requete("GET /api/v1/plateforme/offres", "/api/v1/plateforme/offres", "200")
+           + requete("GET /api/v1/plateforme/modules", "/api/v1/plateforme/modules", "200")
+           + requete("GET /api/v1/plateforme/locataires/{id}/abonnement", LOCATAIRES + "/${locataire}/abonnement", "200")),
+])
+
+MT10C = plan("MT-10 c — préfacturation : taxes et préfactures d'une période (lecture seule ; le calcul se mesure à part)", [
+    groupe("Opératrice de la plateforme (taxes et préfactures de la période)", "${__P(fils,5)}", "${__P(duree,120)}",
+           jeton_plateforme() + csv("Périodes consultées", "mt10c-periodes.csv")
+           + requete("GET /api/v1/plateforme/taxes", "/api/v1/plateforme/taxes", "200")
+           + requete("GET /api/v1/plateforme/prefactures", "/api/v1/plateforme/prefactures?periode=${periode}", "200")),
+])
+
+ST10 = plan("ST-10 — migration : historique des rapports de lots (le chargement d'un lot se mesure avec les volumes de Q-05)", [
+    groupe("Administratrice du tenant (rapports de migration)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/lots", "/api/v1/integration/lots?page=1&taille=20", "200")),
+])
+
+ENVOI_MLLP = """import java.net.Socket
+def socket = vars.getObject('mllp')
+if (socket == null || socket.isClosed()) {
+    socket = new Socket(props.getProperty('hoteMllp', 'localhost'), props.getProperty('portMllp', '25763') as int)
+    socket.soTimeout = 10000
+    vars.putObject('mllp', socket)
+}
+def controle = 'PERF-' + ctx.threadNum + '-' + System.nanoTime()
+def message = ['MSH|^~\\\\&|CLINIBASE|PERF|VinaFoodService|SQCN|20261102083000||ADT^A01|' + controle + '|P|2.5', 'EVN|A01|202611020830',
+    'PID|1||D' + controle + '^^^PERF^MR||Mesure^Perf||19800101|F',
+    'PV1|1|I|URG^^^PERF||||||||||||||||V' + controle + '|||||||||||||||||||||||||202611020830'].join('\\r')
+def sortie = socket.outputStream
+sortie.write(0x0B); sortie.write(message.getBytes('ISO-8859-1')); sortie.write(0x1C); sortie.write(0x0D); sortie.flush()
+def entree = socket.inputStream
+def accuse = new ByteArrayOutputStream()
+int octet = entree.read()
+while (octet != -1 && octet != 0x1C) { if (octet != 0x0B) { accuse.write(octet) }; octet = entree.read() }
+entree.read()
+def texte = accuse.toString('ISO-8859-1')
+SampleResult.setResponseData(texte, 'ISO-8859-1')
+SampleResult.setResponseCode(texte.contains('MSA|AA|') ? 'AA' : 'AR')
+SampleResult.setSuccessful(texte.contains('MSA|AA|'))
+"""
+
+ST15 = plan("ST-15 — réception HL7 par MLLP : A01 en trame sur une connexion persistante par fil, accusé AA attendu (p95 ≤ 500 ms) ; "
+            "écouteur de la pile déclaré pour le tenant mesuré, connecteur et unité URG configurés", [
+    groupe("Moteur d'interface (une connexion MLLP par fil, messages un à un)", "${__P(fils,1)}", "${__P(duree,120)}",
+           echantillon_script("MLLP A01 → accusé", ENVOI_MLLP)
+           + requete("GET /api/v1/integration/ecouteurs", "/api/v1/integration/ecouteurs", "200")),
+])
+
+
+ST18 = plan("ST-18 — taux de réadmission d'une installation (A.4.11) : période de sortie d'un mois, délais de 30 et 7 jours ; propriété "
+            "installation = installation mesurée du tenant", [
+    groupe("Gestionnaires et pharmaciennes ATB (taux de réadmission)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/parcours/readmissions (30 jours)", "/api/v1/parcours/readmissions?installationId=${__P(installation)}"
+                   "&debut=2026-10-01&fin=2026-10-31", "200")
+           + requete("GET /api/v1/parcours/readmissions (7 jours)", "/api/v1/parcours/readmissions?installationId=${__P(installation)}"
+                     "&debut=2026-10-01&fin=2026-10-31&delaiJours=7", "200")),
+])
+
+
+LOCALE = "/api/v1/connexion/locale"
+ORGANISATION = "${__P(organisation,demo)}"
+
+VM02 = plan("VM-02 — connexion par compte local (Argon2id), lien de réinitialisation, administration du mode local", [
+    groupe("Personnes non connectées (refus unique : vérification factice Argon2id, coût d'un vrai essai)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           requete("POST /api/v1/connexion/locale/sessions", LOCALE + "/sessions", "401",
+                   '{"organisation": "' + ORGANISATION + '", "identifiant": "perf-${__threadNum}", "motDePasse": "Mesure-2026!"}')
+           + requete("POST /api/v1/connexion/locale/reinitialisations", LOCALE + "/reinitialisations", "202",
+                     '{"organisation": "' + ORGANISATION + '", "identifiant": "perf-${__threadNum}"}')
+           + requete("GET /api/v1/connexion/locale/politique", LOCALE + "/politique?organisation=" + ORGANISATION, "200")
+           + requete("POST /api/v1/connexion/locale/mot-de-passe", LOCALE + "/mot-de-passe", "422",
+                     '{"organisation": "' + ORGANISATION + '", "jeton": "' + "0" * 43 + '", "motDePasse": "Mesure-2026!"}')),
+    groupe("Administrateur des accès", "1", "${__P(duree,120)}",
+           compteur("compteurLocal")
+           + requete("POST /api/v1/acces/connexion-locale", ACCES + "/connexion-locale", "204",
+                     '{"estActive": true, "essaisMaximum": 5, "verrouillageMinutes": 15, "validiteLienMinutes": 15, '
+                     '"longueurMinimale": 8}')
+           + requete("GET /api/v1/acces/connexion-locale", ACCES + "/connexion-locale", "200")
+           + requete("POST /api/v1/acces/utilisateurs", ACCES + "/utilisateurs", "201",
+                     '{"sujet": "perf-local-${__P(tir)}-${compteurLocal}", "nomAffiche": "Compte local de mesure"}',
+                     extraire("compteLocal", "$.id"))
+           + requete("POST /api/v1/acces/utilisateurs/{id}/compte-local", ACCES + "/utilisateurs/${compteLocal}/compte-local", "202",
+                     '{"courriel": "mesure@exemple.invalid"}')),
+])
+
+
+# VM-02b, ADR 0044 : changement de quart derrière le NAT d'un établissement — toutes les requêtes partent d'une même origine (celle
+# de l'injecteur), chaque fil est une personne distincte (identifiant propre) qui consulte la politique puis ouvre sa session, sans
+# jeton (routes publiques). Les quotas de production (300/min par origine, 10/min par couple origine-identifiant, 3 000/min par
+# organisation) ne doivent refuser personne (aucun 429) : ~200 personnes arrivant sur 5 minutes font ~80 requêtes/min. 401 attendu
+# (comptes inexistants : coût Argon2id factice identique à celui d'un vrai compte). Tir avec les quotas de production (profil local,
+# sans « perf ») :
+#   perf/outils/executer.sh vm02b-quart 200 900
+VM02B_QUART = plan("VM-02b — changement de quart derrière un NAT (une origine, ~200 personnes distinctes, quotas de production)", [
+    groupe("Personnel du quart (une personne par fil, une connexion chacune, même adresse de sortie)", "${__P(fils,200)}",
+           "${__P(duree,900)}",
+           une_fois("Arrivée de la personne",
+                    requete("GET /api/v1/connexion/locale/politique", LOCALE + "/politique?organisation=" + ORGANISATION, "200")
+                    + requete("POST /api/v1/connexion/locale/sessions", LOCALE + "/sessions", "401",
+                              '{"organisation": "' + ORGANISATION + '", "identifiant": "quart-${__threadNum}", '
+                              '"motDePasse": "Mesure-2026!"}')), montee="${__P(montee,300)}"),
+], en_tetes=ENTETES_ANONYMES)
+
+
+# VM-06, ADR 0045 : connexion par l'annuaire LDAPS (personne inconnue : refus unique après une vérification factice Argon2id, sans
+# solliciter l'annuaire), modes de connexion, second facteur (défi inconnu : refus), lectures de l'administration et du journal.
+CONNEXION = "/api/v1/connexion"
+VM06 = plan("VM-06 — annuaire LDAPS et second facteur : modes, connexion refusée, défi inconnu, administration et journal des accès", [
+    groupe("Personnes non connectées (refus unique, coût d'un vrai essai)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/connexion/modes", CONNEXION + "/modes?organisation=" + ORGANISATION, "200")
+           + requete("POST /api/v1/connexion/annuaire/sessions", CONNEXION + "/annuaire/sessions", "401",
+                     '{"organisation": "' + ORGANISATION + '", "identifiant": "perf-ad-${__threadNum}", "motDePasse": "Mesure-2026!"}')
+           + requete("POST /api/v1/connexion/second-facteur", CONNEXION + "/second-facteur", "401",
+                     '{"organisation": "' + ORGANISATION + '", "defi": "' + "0" * 43 + '", "code": "123456"}')),
+    groupe("Administrateur des accès (annuaire, plages internes, journal)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/acces/annuaire", ACCES + "/annuaire", "200")
+           + requete("GET /api/v1/acces/annuaire/groupes", ACCES + "/annuaire/groupes?page=1&taille=20", "200")
+           + requete("GET /api/v1/acces/reseaux-internes", ACCES + "/reseaux-internes?page=1&taille=20", "200")
+           + requete("GET /api/v1/acces/journal-acces", ACCES + "/journal-acces?page=1&taille=20", "200")),
+], en_tetes=ENTETES)
+
+ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens"
+PARAMETRES_PHARMACIE = "/api/v1/pharmacie/parametres"
+NOUVEL_ANTIMICROBIEN = ('{"code": "PERF-${__P(tir)}-${compteurAntimicrobien}", "libelles": {"fr-CA": "Antimicrobien de mesure"}, '
+                        '"abreviation": "${abreviation}", "codeAtc": "${codeAtc}"}')
+
+VM01 = plan("VM-01 — référentiel des antimicrobiens : liste paginée (état et DDD du jour), paramètres, écritures en ajout seul", [
+    groupe("Pharmaciennes ATB (lecture du référentiel)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Pages et saisies du jeu volume", "vm01-antimicrobiens.csv")
+           + requete("GET /api/v1/pharmacie/antimicrobiens", ANTIMICROBIENS + "?page=${page}&taille=20", "200")
+           + requete("GET /api/v1/pharmacie/parametres", PARAMETRES_PHARMACIE, "200")),
+    groupe("Administrateur du référentiel", "1", "${__P(duree,120)}",
+           csv("Pages et saisies du jeu volume", "vm01-antimicrobiens.csv") + compteur("compteurAntimicrobien")
+           # ADR 0040 : version lue en ETag, renvoyée en If-Match ; 204 attendu (un seul administrateur, aucune écriture concurrente).
+           + requete("GET /api/v1/pharmacie/parametres", PARAMETRES_PHARMACIE, "200",
+                     enfants=extraire("catalogueVoies", "$.catalogueVoiesId") + extraire("catalogueUnites", "$.catalogueUnitesId")
+                     + extraire_entete("versionParametres", "ETag"))
+           + requete("PUT /api/v1/pharmacie/parametres", PARAMETRES_PHARMACIE, "204",
+                     '{"catalogueVoiesId": "${catalogueVoies}", "catalogueUnitesId": "${catalogueUnites}"}',
+                     entete("If-Match", "${versionParametres}"))
+           + requete("POST /api/v1/pharmacie/antimicrobiens", ANTIMICROBIENS, "201", NOUVEL_ANTIMICROBIEN,
+                     extraire("antimicrobienId", "$.id"))
+           + requete("GET /api/v1/pharmacie/antimicrobiens/{id}", ANTIMICROBIENS + "/${antimicrobienId}", "200",
+                     enfants=extraire_entete("versionAntimicrobien", "ETag"))
+           + requete("PUT /api/v1/pharmacie/antimicrobiens/{id}", ANTIMICROBIENS + "/${antimicrobienId}", "204",
+                     '{"libelles": {"fr-CA": "Antimicrobien de mesure", "en-CA": "Measurement antimicrobial"}, '
+                     '"abreviation": "${abreviation}", "codeAtc": "${codeAtc}"}', entete("If-Match", "${versionAntimicrobien}"))
+           + requete("POST /api/v1/pharmacie/antimicrobiens/{id}/ddd", ANTIMICROBIENS + "/${antimicrobienId}/ddd", "204",
+                     '{"voie": "IV", "quantite": 2, "unite": "G", "effetDu": "2099-01-01"}')
+           + requete("POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance",
+                     ANTIMICROBIENS + "/${antimicrobienId}/surveillance", "204", '{"effetDu": "2099-01-01"}')
+           + requete("POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait",
+                     ANTIMICROBIENS + "/${antimicrobienId}/surveillance/retrait", "204", '{"effetDu": "2099-06-01"}')),
+])
+
+
+# VM-04 : RAS^O17 de GespharX déposé après l'admission (A01) qui inscrit l'usager ; codes GX-ATB-… traduits par les
+# correspondances du jeu « volume » (referentiel volume-004) ; lecture de la section « antibiotiques administrés » de l'usager.
+MSH_RAS = "MSH|^~\\&|GESPHARX|PERF|VinaFoodService|SQCN|20261127101500||RAS^O17|RAS-" + NUMERO + "|P|2.5.1"
+RXA_RAS = "RXA|0|1|202611270800||${medicament}^Mesure|${quantite}|g" + "|" * 13 + "CP|A"
+ADMINISTRATION = "\r".join([MSH_RAS, PID, "PV1|1|I", "ORC|RE|ORD-" + NUMERO + "|EXE-" + NUMERO, "TQ1|1||Q8H", RXA_RAS,
+                             "RXR|IV"])
+CODE_FIL_GX = CODE_FIL + "-GX"
+NUMERO_REJEU = "${__P(tir)}${__threadNum}-R${compteurRejeu}"
+A_REJOUER = "\r".join(["MSH|^~\\&|GESPHARX|PERF|VinaFoodService|SQCN|20261127101500||RAS^O17|RJ-" + NUMERO_REJEU + "|P|2.5.1",
+                        "PID|1||INCONNU-" + NUMERO_REJEU + "^^^PERF^MR||Mesure^Rejeu||19500101", "PV1|1|I",
+                        "ORC|RE|ORD-" + NUMERO_REJEU + "|EXE-" + NUMERO_REJEU, "RXA|0|1|202611270800||GX-ATB-001^Mesure|1|g"
+                        + "|" * 13 + "CP|A", "RXR|IV"])
+
+VM04 = plan("VM-04 — administrations reçues de GespharX (RAS^O17) et lecture par usager", [
+    groupe("Moteur d'interface (ADT puis GespharX, un connecteur de chaque par fil)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Démographie ADT", "st01-messages.csv") + csv("Doses GespharX", "vm04-administrations.csv")
+           + compteur("compteurMessage")
+           + une_fois("Préparation des connecteurs du fil",
+                      requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                              '{"code": "' + CODE_FIL + '", "nom": "Installation de mesure RAS", "activeDu": "2020-01-01"}',
+                              extraire("installationRas", "$.id"))
+                      + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationRas}/unites", "201",
+                                '{"code": "URG", "nom": "Urgence"}')
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL + '", "nom": "ADT de mesure", "systemeSource": "PERF", '
+                                '"installationId": "${installationRas}", "typeDossier": "DOSSIER"}')
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL_GX + '", "nom": "GespharX de mesure", "systemeSource": "GESPHARX", '
+                                '"installationId": "${installationRas}", "typeDossier": "DOSSIER"}'))
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200", ADMISSION, TEXTE_HL7)
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL_GX + "/messages", "200", ADMINISTRATION, TEXTE_HL7)
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"identifiant": {"codeType": "DOSSIER", "valeur": "H-' + NUMERO + '"}}', extraire("usager", "$.elements[0].id"))
+           + requete("GET /api/v1/patients/{id}/administrations", PATIENTS + "/${usager}/administrations?taille=20", "200")),
+    groupe("Administrateur des interfaces (file des exceptions et rejeu)", "1", "${__P(duree,120)}",
+           compteur("compteurRejeu")
+           + une_fois("Connecteur GespharX de l'administrateur",
+                      requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                              '{"code": "' + CODE_FIL + '-RJ", "nom": "Installation de mesure du rejeu", "activeDu": "2020-01-01"}',
+                              extraire("installationRejeu", "$.id"))
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL + '-RJ", "nom": "GespharX du rejeu", "systemeSource": "GESPHARX", '
+                                '"installationId": "${installationRejeu}", "typeDossier": "DOSSIER"}'))
+           # Usager inconnu de l'installation : le message reste en quarantaine et chaque rejeu répond 200 (toujours en exception).
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL + "-RJ/messages", "200", A_REJOUER, TEXTE_HL7)
+           + requete("GET /api/v1/integration/exceptions", INTEGRATION + "/exceptions?taille=1", "200",
+                     enfants=extraire("messageARejouer", "$.elements[0].id"))
+           + requete("POST /api/v1/integration/exceptions/{id}/rejeu", INTEGRATION + "/exceptions/${messageARejouer}/rejeu", "200")),
+])
+
+
+def contenu_attendu(texte):
+    """Assertion sur le corps de la réponse (sous-chaîne) : l'issue métier, pas seulement le code HTTP."""
+    nom = escape(texte, {'"': '&quot;'})
+    return (f'<ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Contient {nom}" '
+            f'enabled="true"><collectionProp name="Asserion.test_strings"><stringProp name="0">{escape(texte)}</stringProp>'
+            f'</collectionProp>{chaine("Assertion.custom_message", "")}{chaine("Assertion.test_field", "Assertion.response_data")}'
+            '<boolProp name="Assertion.assume_success">false</boolProp><intProp name="Assertion.test_type">16</intProp>'
+            '</ResponseAssertion><hashTree/>')
+
+
+def antibiotique_traduit(suffixe, code_source, code_atc):
+    """Antimicrobien du tir (VM-01), sa valeur au catalogue des antibiotiques (même code) et la correspondance PERF → valeur."""
+    code = "VM05-${__P(tir)}-" + suffixe
+    return (requete("POST /api/v1/pharmacie/antimicrobiens", ANTIMICROBIENS, "201",
+                    '{"code": "' + code + '", "libelles": {"fr-CA": "Antibiotique de mesure ' + suffixe + '"}, '
+                    '"abreviation": "' + suffixe + '", "codeAtc": "' + code_atc + '"}')
+            + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${catalogueAntibiotiques}/valeurs", "201",
+                      '{"code": "' + code + '", "libelles": {"fr-CA": "' + suffixe + '"}, "effetDu": "2020-01-01"}',
+                      extraire("valeurAtb" + suffixe, "$.id"))
+            + requete("POST /api/v1/referentiels/catalogues/{id}/correspondances",
+                      CATALOGUES + "/${catalogueAntibiotiques}/correspondances", "201",
+                      '{"systemeSource": "PERF", "codeSource": "' + code_source + '", "valeurId": "${valeurAtb' + suffixe
+                      + '}", "effetDu": "2020-01-01"}'))
+
+
+NUMERO_ATB = "${__P(tir)}${__threadNum}-${compteurAntibiogramme}"
+MSH_ATB = "MSH|^~\\&|PERF|PERF|VinaFoodService|SQCN|20261102130000||ORU^R01|ATB{statut}-" + NUMERO_ATB + "|P|2.5"
+PID_ATB = "PID|1||M-" + NUMERO_ATB + "^^^PERF^MR||${nom}^${prenom}||${naissanceHl7}|F"
+OBR_ATB = ("OBR|1||A-" + NUMERO_ATB + "^SIL|600-7^Culture sanguine^LN|||202611020700" + "|" * 8 + "BC" + "|" * 10
+           + "{statut}")
+OBX_ISOLAT = "OBX|1|CWE|11475-1^Microorganisme^LN|1|${organisme}^Organisme^L||||||{statut}"
+ANTIBIOTIQUES_VM05 = ["A%02d" % rang for rang in range(1, 21)]
+# Vingt antibiotiques distincts (un couple antimicrobien × méthode ne figure qu'une fois par isolat, VM-05).
+OBX_SENSIBILITES = ["OBX|" + str(rang + 2) + "|SN|" + source + "^Antibiotique^L|1|<=^" + str(rang + 1) + "|mg/L||"
+                    + ("S" if rang % 3 else "R") + "|||{statut}" + "|" * 6 + "MIC"
+                    for rang, source in enumerate(ANTIBIOTIQUES_VM05)]
+ANTIBIOGRAMME = "\r".join([MSH_ATB, PID_ATB, "ORC|RE", OBR_ATB, OBX_ISOLAT] + OBX_SENSIBILITES)
+ANTIBIOGRAMME_PRELIMINAIRE = ANTIBIOGRAMME.replace("{statut}", "P")
+ANTIBIOGRAMME_FINAL = ANTIBIOGRAMME.replace("{statut}", "F").replace("||R|||F", "||I|||F")
+
+VM05 = plan("VM-05 — antibiogrammes Softmic : ORU^R01 à 20 sensibilités, préliminaire puis final, lecture de la fiche", [
+    preparation("Paramètres du tir (laboratoire, antimicrobiens, catalogue des antibiotiques désigné)",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-vm05-specimens", "libelles": {"fr-CA": "Spécimens de mesure"}}',
+                        extraire("catalogueSpecimens", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                          '{"code": "perf-${__P(tir)}-vm05-organismes", "libelles": {"fr-CA": "Organismes de mesure"}}',
+                          extraire("catalogueOrganismes", "$.id"))
+                + valeur_traduite("catalogueSpecimens", "HEMOC", "BC")
+                + valeur_traduite("catalogueOrganismes", "SARM", "MRSA")
+                + valeur_traduite("catalogueOrganismes", "ERV", "VRE")
+                + valeur_traduite("catalogueOrganismes", "ECOLI", "ESCO")
+                + requete("POST /api/v1/laboratoire/parametres", LABORATOIRE + "/parametres", "204",
+                          '{"catalogueSpecimensId": "${catalogueSpecimens}", "catalogueOrganismesId": '
+                          '"${catalogueOrganismes}", "codesObservationOrganisme": ["11475-1"]}')
+                + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                          '{"code": "perf-${__P(tir)}-vm05-antibiotiques", "libelles": {"fr-CA": "Antibiotiques de mesure"}}',
+                          extraire("catalogueAntibiotiques", "$.id"))
+                + "".join(antibiotique_traduit(code, code, "J01XX%s" % code[1:]) for code in ANTIBIOTIQUES_VM05)
+                + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
+                          '{"role": "microbiologie.antibiotiques", "catalogueId": "${catalogueAntibiotiques}"}')),
+    groupe("Moteur d'interface de Softmic (un connecteur par fil)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Démographie et organismes ORU", "st01bis-resultats.csv") + compteur("compteurAntibiogramme")
+           + une_fois("Préparation du connecteur du fil",
+                      requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                              '{"code": "' + CODE_FIL + '", "nom": "Installation de mesure Softmic", "activeDu": "2020-01-01"}',
+                              extraire("installationAtb", "$.id"))
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL + '", "nom": "Softmic de mesure", "systemeSource": "PERF", '
+                                '"installationId": "${installationAtb}", "typeDossier": "DOSSIER"}'))
+           # Réception HTTP : la réponse porte l'issue que l'ACK MLLP rendrait (TRAITE ⇔ MSA|AA, EXCEPTION ⇔ MSA|AE, ST-15).
+           + requete("ORU^R01 avec antibiogramme → accusé", INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200",
+                     ANTIBIOGRAMME_PRELIMINAIRE, TEXTE_HL7 + contenu_attendu('"statut":"TRAITE"'))
+           + requete("ORU^R01 avec antibiogramme → accusé", INTEGRATION + "/connecteurs/" + CODE_FIL + "/messages", "200",
+                     ANTIBIOGRAMME_FINAL, TEXTE_HL7 + contenu_attendu('"statut":"TRAITE"'))
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"identifiant": {"codeType": "DOSSIER", "valeur": "M-' + NUMERO_ATB + '"}}',
+                     extraire("patientAtb", "$.elements[0].id"))
+           + requete("GET /api/v1/patients/{id}/antibiogrammes", PATIENTS + "/${patientAtb}/antibiogrammes", "200")),
+])
+
+
+DECISION = "/api/v1/decision"
+REGLES_DECISION = DECISION + "/regles"
+APPROBATEUR = entete("Authorization", "Bearer ${__P(jetonApprobateur)}")
+CODE_FIL_DEPISTAGE = CODE_FIL + "-D10"
+EFFET_AUJOURDHUI = "${__time(yyyy-MM-dd)}"
+CONTENU_REGLE = ('"strategie": "MOLECULE_SURVEILLEE", "parametres": {"fenetreJours": "1"}, "priorite": "URGENTE", '
+                 '"effetDu": "' + EFFET_AUJOURDHUI + '", "suggestion": {"fr-CA": "Réévaluer"}, "delaiRearmementJours": 7, '
+                 '"estActive": true')
+
+
+def attente(millisecondes):
+    """Minuterie constante : borne le rythme d'un groupe qui accumule des données (versions d'une règle, au plus 100)."""
+    return (f'<ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Attente" enabled="true">'
+            f'{chaine("ConstantTimer.delay", millisecondes)}</ConstantTimer><hashTree/>')
+
+
+# Dépistage (ADR 0048) : l'accusé du RAS^O17 n'attend pas l'évaluation ; l'échantillon mesure le délai entre l'accusé et l'alerte
+# lisible (boîte consommée toutes les 5 s, un usager par transaction). Molécules sous surveillance du jeu « volume » (une sur
+# quatre, pharmacie volume-001) : les 20 règles « molécule sous surveillance » du jeu decision volume-001 se vérifient.
+ATTENTE_ALERTE = """import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+def adresse = 'http://' + props.getProperty('hote', 'localhost') + ':' + props.getProperty('port', '8121')
+def requete = HttpRequest.newBuilder(URI.create(adresse + '/api/v1/decision/alertes?patientId=' + vars.get('usager')
+        + '&page=1&taille=1')).header('Authorization', 'Bearer ' + props.getProperty('jeton'))
+        .header('Accept-Language', 'fr-CA').build()
+def client = HttpClient.newHttpClient()
+def debut = System.currentTimeMillis()
+def emise = false
+while (!emise && System.currentTimeMillis() - debut < 15000) {
+    def reponse = client.send(requete, HttpResponse.BodyHandlers.ofString())
+    emise = reponse.statusCode() == 200 && !reponse.body().contains('"total":0')
+    if (!emise) {
+        Thread.sleep(100)
+    }
+}
+SampleResult.setSuccessful(emise)
+SampleResult.setResponseCode(emise ? '200' : '504')
+SampleResult.setResponseMessage(emise ? 'alerte emise' : 'aucune alerte en 15 s')
+"""
+
+VM10 = plan("VM-10 — dépistage (réception → alerte), liste de travail, actions sur les alertes, règles à quatre yeux", [
+    groupe("Pharmaciens (liste de travail paginée et filtrée, fiche d'une alerte)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Pages consultées", "vm10-pages.csv")
+           + requete("GET /api/v1/decision/priorites", DECISION + "/priorites", "200")
+           + requete("GET /api/v1/decision/alertes", DECISION + "/alertes?page=${page}&taille=20", "200",
+                     enfants=extraire("alerte", "$.elements[0].id"))
+           + requete("GET /api/v1/decision/alertes", DECISION + "/alertes?etat=NOUVELLE&priorite=URGENTE&page=1&taille=20", "200")
+           + requete("GET /api/v1/decision/alertes", DECISION + "/alertes?nouvellesDuJour=true&page=1&taille=20", "200")
+           + requete("GET /api/v1/decision/alertes/{id}", DECISION + "/alertes/${alerte}", "200")),
+    # Un seul fil : chaque action prend la première alerte de l'état qui la permet, sur la version lue (ETag → If-Match, 204).
+    groupe("Pharmacienne ATB (vue, report, impertinence)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/decision/alertes", DECISION + "/alertes?etat=NOUVELLE&page=1&taille=1", "200",
+                   enfants=extraire("aVoir", "$.elements[0].id"))
+           + requete("GET /api/v1/decision/alertes/{id}", DECISION + "/alertes/${aVoir}", "200",
+                     enfants=extraire_entete("versionAVoir", "ETag"))
+           + requete("POST /api/v1/decision/alertes/{id}/vue", DECISION + "/alertes/${aVoir}/vue", "204", "{}",
+                     entete("If-Match", "${versionAVoir}"))
+           + requete("GET /api/v1/decision/alertes", DECISION + "/alertes?etat=VUE&page=1&taille=1", "200",
+                     enfants=extraire("aReporter", "$.elements[0].id"))
+           + requete("GET /api/v1/decision/alertes/{id}", DECISION + "/alertes/${aReporter}", "200",
+                     enfants=extraire_entete("versionAReporter", "ETag"))
+           + requete("POST /api/v1/decision/alertes/{id}/report", DECISION + "/alertes/${aReporter}/report", "204",
+                     '{"jusquAu": "${__timeShift(yyyy-MM-dd,,P7D,,)}"}', entete("If-Match", "${versionAReporter}"))
+           + requete("GET /api/v1/decision/alertes", DECISION + "/alertes?etat=REPORTEE&page=1&taille=1", "200",
+                     enfants=extraire("impertinente", "$.elements[0].id"))
+           + requete("GET /api/v1/decision/alertes/{id}", DECISION + "/alertes/${impertinente}", "200",
+                     enfants=extraire_entete("versionImpertinente", "ETag"))
+           + requete("POST /api/v1/decision/alertes/{id}/impertinence", DECISION + "/alertes/${impertinente}/impertinence", "204",
+                     '{"motif": "Indication documentée (mesure)"}', entete("If-Match", "${versionImpertinente}"))),
+    # Quatre yeux (EF-23) : l'administratrice rédige (jeton du plan), l'approbatrice décide (jetonApprobateur, autre personne).
+    # Une règle par fil et par tir ; une version rédigée puis refusée toutes les 2 s (au plus 100 versions : tir de 3 min au plus).
+    groupe("Administratrice et approbatrice des règles de dépistage", "1", "${__P(duree,120)}",
+           attente("2000")
+           + une_fois("Règle du tir, approuvée par une autre personne",
+                      requete("POST /api/v1/decision/regles", REGLES_DECISION, "201",
+                              '{"code": "PERF-${__P(tir)}-${__threadNum}", "libelles": {"fr-CA": "Règle de mesure"}, '
+                              + CONTENU_REGLE + "}", extraire("regle", "$.id"))
+                      + requete("GET /api/v1/decision/regles/{id}", REGLES_DECISION + "/${regle}", "200",
+                                enfants=extraire_entete("versionRegle", "ETag"))
+                      + requete("POST /api/v1/decision/regles/{id}/versions/{numero}/approbation",
+                                REGLES_DECISION + "/${regle}/versions/1/approbation", "204", "{}",
+                                APPROBATEUR + entete("If-Match", "${versionRegle}")))
+           + requete("GET /api/v1/decision/strategies", DECISION + "/strategies", "200")
+           + requete("GET /api/v1/decision/regles", REGLES_DECISION + "?page=1&taille=20", "200")
+           + requete("GET /api/v1/decision/regles/{id}", REGLES_DECISION + "/${regle}", "200",
+                     enfants=extraire_entete("versionRegle", "ETag"))
+           + requete("POST /api/v1/decision/regles/{id}/versions", REGLES_DECISION + "/${regle}/versions", "201",
+                     "{" + CONTENU_REGLE + "}", entete("If-Match", "${versionRegle}") + extraire("numero", "$.numero"))
+           + requete("GET /api/v1/decision/regles/{id}", REGLES_DECISION + "/${regle}", "200",
+                     enfants=extraire_entete("versionRegle", "ETag"))
+           + requete("POST /api/v1/decision/regles/{id}/versions/{numero}/refus",
+                     REGLES_DECISION + "/${regle}/versions/${numero}/refus", "204", '{"motif": "Seuil à revoir (mesure)"}',
+                     APPROBATEUR + entete("If-Match", "${versionRegle}"))),
+    groupe("Moteur d'interface (ADT puis GespharX) et délai jusqu'à l'alerte", "${__P(fils_depistage,2)}", "${__P(duree,120)}",
+           csv("Démographie ADT", "st01-messages.csv") + csv("Doses de molécules sous surveillance", "vm10-depistage.csv")
+           + compteur("compteurMessage")
+           + une_fois("Préparation des connecteurs du fil",
+                      requete("POST /api/v1/installations", INSTALLATIONS, "201",
+                              '{"code": "' + CODE_FIL_DEPISTAGE + '", "nom": "Installation de mesure du dépistage", '
+                              '"activeDu": "2020-01-01"}', extraire("installationDepistage", "$.id"))
+                      + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationDepistage}/unites", "201",
+                                '{"code": "URG", "nom": "Urgence"}')
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL_DEPISTAGE + '", "nom": "ADT du dépistage", "systemeSource": "PERF", '
+                                '"installationId": "${installationDepistage}", "typeDossier": "DOSSIER"}')
+                      + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
+                                '{"code": "' + CODE_FIL_DEPISTAGE + '-GX", "nom": "GespharX du dépistage", '
+                                '"systemeSource": "GESPHARX", "installationId": "${installationDepistage}", '
+                                '"typeDossier": "DOSSIER"}'))
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL_DEPISTAGE + "/messages", "200", ADMISSION, TEXTE_HL7)
+           + requete("POST /api/v1/integration/connecteurs/{code}/messages",
+                     INTEGRATION + "/connecteurs/" + CODE_FIL_DEPISTAGE + "-GX/messages", "200", ADMINISTRATION, TEXTE_HL7)
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"identifiant": {"codeType": "DOSSIER", "valeur": "H-' + NUMERO + '"}}', extraire("usager", "$.elements[0].id"))
+           + echantillon_script("Dépistage d'un usager après validation de l'événement", ATTENTE_ALERTE)),
+])
+
+
+CUMULS = "/api/v1/microbiologie/antibiogrammes-cumules"
+PARAMETRES_CUMUL = "/api/v1/microbiologie/parametres-cumul"
+# Un an complet du jeu « volume » (microbiologie volume-001 : 5 000 cultures prélevées du 2025-11-01 au 2026-10-31).
+ANNEE_VOLUME = "?du=2025-11-01&au=2026-10-31"
+
+INTERVENTIONS = "/api/v1/intervention/interventions"
+
+# VM-12 : lecture des interventions du jeu « volume » (intervention volume-vm12-001 : 10 000 interventions par tenant, deux entrées
+# chacune, un tiers en attente). Écritures : chaque itération consigne une intervention neuve pour un usager du jeu (recherche
+# st13), puis la suit et la corrige sur les versions qu'elle vient d'écrire (0 puis 1) : aucun fil n'écrit l'intervention d'un
+# autre, un 409 signale donc une anomalie et non une collision du tir.
+VM12 = plan("VM-12 — interventions : liste paginée et filtrée, fiche et historique, catalogues désignés", [
+    groupe("Pharmaciens (liste et fiche des interventions)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Pages consultées", "vm12-pages.csv")
+           + requete("GET /api/v1/intervention/catalogues", "/api/v1/intervention/catalogues", "200")
+           + requete("GET /api/v1/intervention/interventions", INTERVENTIONS + "?page=${page}&taille=20", "200",
+                     enfants=extraire("intervention", "$.elements[0].id"))
+           + requete("GET /api/v1/intervention/interventions", INTERVENTIONS + "?enAttente=true&type=DESESCALADE&page=1&taille=20",
+                     "200")
+           + requete("GET /api/v1/intervention/interventions/{id}", INTERVENTIONS + "/${intervention}", "200")),
+    groupe("Pharmaciens ATB (consignation, suivi daté, correction)", "${__P(fils_ecriture,4)}", "${__P(duree,120)}",
+           csv("Recherches", "st13-recherches.csv")
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"nom": "${prefixe}", "taille": 1, "tri": "nom"}', extraire("usager", "$.elements[0].id"))
+           + requete("POST /api/v1/intervention/interventions", INTERVENTIONS, "201",
+                     '{"patientId": "${usager}", "type": "DESESCALADE", '
+                     '"recommandation": "Passer à la ceftriaxone au vu de l\'antibiogramme (tir ${__P(tir)})"}',
+                     extraire("consignee", "$.id"))
+           + requete("POST /api/v1/intervention/interventions/{id}/suivis", INTERVENTIONS + "/${consignee}/suivis", "204",
+                     '{"date": "${__time(yyyy-MM-dd)}", "commentaire": "Prescripteur joint à l\'unité", "resultat": "ACCEPTEE"}',
+                     entete("If-Match", '"0"'))
+           + requete("POST /api/v1/intervention/interventions/{id}/corrections", INTERVENTIONS + "/${consignee}/corrections", "204",
+                     '{"motif": "Type mal choisi à la saisie", "type": "ARRET"}', entete("If-Match", '"1"'))),
+])
+
+
+# VM-13, ADR 0054 : notes évolutives. Chaque itération consigne une intervention pour un usager du jeu (recherche st13), en
+# génère une note du modèle de volume (volume-vm13-001), la reprend sur la version 0 qu'elle vient d'écrire, la relit, la signe sur
+# la version 1 (ressaisie du mot de passe de démonstration du compte local du jeu, identite volume-vm13b-signature : Argon2id, puis
+# SHA-256 et Ed25519), la vérifie et la télécharge en PDF (divulgation consignée).
+VM13 = plan("VM-13 — notes évolutives : génération d'un modèle, version, lecture, signature, vérification, PDF/A", [
+    groupe("Pharmaciens ATB (rédaction et impression)", "${__P(fils_ecriture,4)}", "${__P(duree,120)}",
+           csv("Recherches", "st13-recherches.csv")
+           + requete("GET /api/v1/intervention/modeles-notes", "/api/v1/intervention/modeles-notes", "200",
+                     enfants=extraire("modele", "$[0].id"))
+           + requete("GET /api/v1/intervention/types-documents", "/api/v1/intervention/types-documents", "200")
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"nom": "${prefixe}", "taille": 1, "tri": "nom"}', extraire("usager", "$.elements[0].id"))
+           + requete("POST /api/v1/intervention/interventions", INTERVENTIONS, "201",
+                     '{"patientId": "${usager}", "type": "DESESCALADE", "recommandation": "Note de mesure (tir ${__P(tir)})"}',
+                     extraire("consignee", "$.id"))
+           + requete("POST /api/v1/intervention/interventions/{id}/notes", INTERVENTIONS + "/${consignee}/notes", "201",
+                     '{"modeleId": "${modele}"}', extraire_entete("note", "Location"))
+           + requete("GET /api/v1/intervention/interventions/{id}/notes", INTERVENTIONS + "/${consignee}/notes", "200")
+           + requete("PUT /api/v1/intervention/notes/{id}", "${note}", "204", '{"contenu": "Note reprise (tir ${__P(tir)})"}',
+                     entete("If-Match", '"0"'))
+           + requete("GET /api/v1/intervention/notes/{id}", "${note}", "200")
+           + requete("POST /api/v1/intervention/notes/{id}/signature", "${note}/signature", "204",
+                     '{"motDePasse": "Demo-VinaFoodService-2026!"}', entete("If-Match", '"1"'))
+           + requete("GET /api/v1/intervention/notes/{id}/verification", "${note}/verification", "200")
+           + requete("GET /api/v1/intervention/notes/{id}/pdf", "${note}/pdf", "200")),
+])
+
+
+# VM-14, ADR 0046 : antibiogramme cumulé calculé à la lecture (une requête agrégée), sur une année du jeu volume ; export CSV et XLSX
+# du même calcul ; paramètres lus (ETag) puis redéfinis sur la version lue (If-Match, un seul administrateur : 204).
+VM14 = plan("VM-14 — antibiogramme cumulé : calcul d'une année (premier isolat, seuil), options, export CSV / XLSX, paramètres", [
+    groupe("Pharmaciennes et microbiologistes (lecture du cumul)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/microbiologie/antibiogrammes-cumules", CUMULS + ANNEE_VOLUME, "200",
+                   enfants=contenu_attendu('"premiersIsolats"'))
+           + requete("GET /api/v1/microbiologie/antibiogrammes-cumules", CUMULS + ANNEE_VOLUME + "&classeAtc=J01", "200")
+           + requete("GET /api/v1/microbiologie/antibiogrammes-cumules/options", CUMULS + "/options", "200")
+           + requete("GET /api/v1/microbiologie/parametres-cumul", PARAMETRES_CUMUL, "200")),
+    groupe("Exports du cumul", "${__P(fils_export,2)}", "${__P(duree,120)}",
+           requete("GET /api/v1/microbiologie/antibiogrammes-cumules/export", CUMULS + "/export" + ANNEE_VOLUME + "&format=csv",
+                   "200")
+           + requete("GET /api/v1/microbiologie/antibiogrammes-cumules/export", CUMULS + "/export" + ANNEE_VOLUME + "&format=xlsx",
+                     "200")),
+    groupe("Administrateur du programme (paramètres)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/microbiologie/parametres-cumul", PARAMETRES_CUMUL, "200",
+                   enfants=extraire_entete("versionCumul", "ETag"))
+           + requete("PUT /api/v1/microbiologie/parametres-cumul", PARAMETRES_CUMUL, "204",
+                     '{"seuilMinimal": 30, "specimensDepistage": []}', entete("If-Match", "${versionCumul}"))),
+])
+
+
+# VM-15, ADR 0055 : rapports composés à la lecture par les sources publiées, sur le jeu volume. Les lectrices exécutent le rapport
+# préconfiguré de volume (rapport volume-vm15-001 : consommation d'octobre 2026 par antimicrobien), puis des rapports ad hoc des
+# quatre types sur la même période, après avoir lu les valeurs proposées aux filtres (VM-15b) ; un fil exporte en CSV, XLSX et PDF/A,
+# puis le rapport préconfiguré par son identifiant (VM-15b) ; le superutilisateur revoit le modèle sur la version lue
+# (ETag → If-Match, un seul fil : 204).
+RAPPORT = "/api/v1/rapport"
+OCTOBRE_RAPPORT = '"du": "2026-10-01", "au": "2026-10-31"'
+
+VM15 = plan("VM-15 — rapports : valeurs des filtres, préconfiguré, ad hoc des quatre types, exports CSV / XLSX / PDF, révision d'un modèle", [
+    groupe("Pharmaciennes et gestionnaire du programme (rapports en temps réel)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/rapport/types", RAPPORT + "/types", "200")
+           + requete("GET /api/v1/rapport/filtres/{filtre}/valeurs", RAPPORT + "/filtres/molecules/valeurs", "200")
+           + requete("GET /api/v1/rapport/filtres/{filtre}/valeurs", RAPPORT + "/filtres/unites/valeurs", "200")
+           + requete("GET /api/v1/rapport/modeles", RAPPORT + "/modeles", "200", enfants=extraire("modeleRapport", "$[0].id"))
+           + requete("GET /api/v1/rapport/modeles/{id}/execution", RAPPORT + "/modeles/${modeleRapport}/execution", "200",
+                     enfants=contenu_attendu('"lignes"'))
+           + requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                     '{"type": "CONSOMMATION", "regroupement": "UNITE", "filtres": {"classesAtc": ["J01"]}, ' + OCTOBRE_RAPPORT + '}')
+           + requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                     '{"type": "INTERVENTIONS", "filtres": {}, "joursGlissants": 30}')
+           + requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                     '{"type": "ALERTES", "filtres": {}, "joursGlissants": 30}')
+           + requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                     '{"type": "RESISTANCE", "filtres": {}, "du": "2026-01-01", "au": "2026-10-31"}')),
+    groupe("Exports des rapports", "${__P(fils_export,2)}", "${__P(duree,120)}",
+           requete("POST /api/v1/rapport/exports", RAPPORT + "/exports?format=csv", "200",
+                   '{"type": "CONSOMMATION", "regroupement": "MOLECULE", "filtres": {}, ' + OCTOBRE_RAPPORT + '}')
+           + requete("POST /api/v1/rapport/exports", RAPPORT + "/exports?format=xlsx", "200",
+                     '{"type": "CONSOMMATION", "regroupement": "MOLECULE", "filtres": {}, ' + OCTOBRE_RAPPORT + '}')
+           + requete("POST /api/v1/rapport/exports", RAPPORT + "/exports?format=pdf", "200",
+                     '{"type": "CONSOMMATION", "regroupement": "MOLECULE", "filtres": {}, ' + OCTOBRE_RAPPORT + '}')
+           + requete("GET /api/v1/rapport/modeles", RAPPORT + "/modeles", "200", enfants=extraire("modeleExporte", "$[0].id"))
+           + requete("GET /api/v1/rapport/modeles/{id}/export", RAPPORT + "/modeles/${modeleExporte}/export?format=xlsx", "200")),
+    groupe("Superutilisateur (révision du rapport préconfiguré)", "1", "${__P(duree,120)}",
+           attente("2000")
+           + requete("GET /api/v1/rapport/modeles", RAPPORT + "/modeles", "200",
+                     enfants=extraire("modeleRevu", "$[0].id") + extraire("versionRapport", "$[0].version"))
+           + requete("PUT /api/v1/rapport/modeles/{id}", RAPPORT + "/modeles/${modeleRevu}", "204",
+                     '{"libelles": {"fr-CA": "Consommation d\'octobre (mesure)"}, "type": "CONSOMMATION", "regroupement": "MOLECULE", '
+                     '"filtres": {}, ' + OCTOBRE_RAPPORT + '}', entete("If-Match", '"${versionRapport}"'))),
+])
+
+# VM-16, ADR 0056 : corrélations sur le jeu volume : consommation d'octobre 2026 par installation (une tranche mensuelle), puis par
+# installation et trimestre de janvier à octobre (quatre tranches, autant de calculs d'antibiogramme cumulé par installation).
+VM16 = plan("VM-16 — corrélations consommation, résistance et événements par niveau et période", [
+    groupe("Pharmaciennes et microbiologistes (corrélations)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                   '{"type": "CORRELATION", "regroupement": "INSTALLATION_MOIS", "filtres": {"classesAtc": ["J01"]}, '
+                   + OCTOBRE_RAPPORT + '}', contenu_attendu('"syntheses"'))
+           + requete("POST /api/v1/rapport/executions", RAPPORT + "/executions", "200",
+                     '{"type": "CORRELATION", "regroupement": "INSTALLATION_TRIMESTRE", "filtres": {}, "du": "2026-01-01", '
+                     '"au": "2026-10-31"}')),
+])
+
+# VM-07 : consommation calculée à la lecture (ADR 0047) sur le jeu « volume » : octobre 2026 entier (60 000 administrations de
+# pharmacie volume-002, 2 000 séjours de parcours volume-001), ventilé par unité puis par molécule ; valeurs proposées aux
+# filtres ; conversions du tenant. L'administrateur ajoute une conversion propre au tir (paire inédite : 201, jamais 409).
+CONSOMMATION = "/api/v1/consommation"
+OCTOBRE = "?du=2026-10-01&au=2026-10-31"
+
+VM07 = plan("VM-07 — consommation des antimicrobiens : DDD, DOT, LOT pour 1 000 jours-présence d'un mois du jeu volume", [
+    groupe("Pharmaciennes et gestionnaire du programme (indicateurs)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/consommation/indicateurs", CONSOMMATION + "/indicateurs" + OCTOBRE + "&regrouperPar=UNITE&taille=20",
+                   "200")
+           + requete("GET /api/v1/consommation/indicateurs", CONSOMMATION + "/indicateurs" + OCTOBRE
+                     + "&regrouperPar=MOLECULE&classeAtc=J01&taille=20", "200")
+           + requete("GET /api/v1/consommation/dimensions", CONSOMMATION + "/dimensions", "200")),
+    groupe("Administrateur des conversions d'unités", "1", "${__P(duree,120)}",
+           compteur("compteurConversion")
+           + requete("GET /api/v1/consommation/conversions", CONSOMMATION + "/conversions?page=1&taille=20", "200")
+           + requete("POST /api/v1/consommation/conversions", CONSOMMATION + "/conversions", "201",
+                     '{"uniteSource": "PERF-${__P(tir)}-${compteurConversion}", "uniteCible": "G", "facteur": 0.5}')),
+])
+
+
+# VM-08 : ligne du temps d'usagers du jeu « volume » (administrations de pharmacie volume-002 du 1er au 10 octobre 2026),
+# composée à la lecture (ADR 0049) et consignée à chaque consultation (EF-34) ; fenêtre de 14 jours, puis la fenêtre par défaut.
+VM08 = plan("VM-08 — ligne du temps de l'usager : composition des quatre familles, consultation consignée", [
+    groupe("Pharmaciennes ATB (revue de la ligne du temps)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Recherches", "st13-recherches.csv")
+           + requete("POST /api/v1/patients/recherches", PATIENTS + "/recherches", "200",
+                     '{"nom": "${prefixe}", "taille": 1, "tri": "nom"}', extraire("usager", "$.elements[0].id"))
+           + requete("GET /api/v1/patients/{id}/ligne-temps", PATIENTS + "/${usager}/ligne-temps?du=2026-10-01&au=2026-10-14",
+                     "200", enfants=contenu_attendu('"antibiotiques"'))
+           + requete("GET /api/v1/patients/{id}/ligne-temps", PATIENTS + "/${usager}/ligne-temps", "200")),
+])
+
+# VM-11 : antibioprophylaxie chirurgicale sur le jeu « volume » (decision volume-vm11-001 : 400 cas sur les 30 derniers jours).
+# La conformité d'un mois juge ≈ 400 chirurgies à la lecture (ADR 0051, borne 500) ; un fil saisit puis annule un cas sur la
+# version lue (ETag → If-Match), l'usager étant celui du premier cas de la liste.
+VM11 = plan("VM-11 — antibioprophylaxie : cas chirurgicaux, conformité d'une période, saisie et annulation", [
+    groupe("Pharmaciennes ATB (cas de la période, conformité du mois)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/decision/types-chirurgie", DECISION + "/types-chirurgie", "200")
+           + requete("GET /api/v1/decision/chirurgies", DECISION + "/chirurgies?du=${__timeShift(yyyy-MM-dd,,-P30D,,)}"
+                     + "&au=${__time(yyyy-MM-dd,)}&page=1&taille=20", "200", enfants=extraire("cas", "$.elements[0].id"))
+           + requete("GET /api/v1/decision/chirurgies/{id}", DECISION + "/chirurgies/${cas}", "200")
+           + requete("GET /api/v1/decision/antibioprophylaxie/conformite", DECISION + "/antibioprophylaxie/conformite?du="
+                     + "${__timeShift(yyyy-MM-dd,,-P30D,,)}&au=${__time(yyyy-MM-dd,)}", "200")),
+    groupe("Pharmacienne ATB (saisie puis annulation d'un cas)", "1", "${__P(duree,120)}",
+           attente("2000")
+           + requete("GET /api/v1/decision/chirurgies", DECISION + "/chirurgies?page=1&taille=1", "200",
+                     enfants=extraire("usagerOpere", "$.elements[0].patientId"))
+           + requete("POST /api/v1/decision/chirurgies", DECISION + "/chirurgies", "201",
+                     '{"patientId": "${usagerOpere}", "typeChirurgie": "TYPE-A", "incisionLe": "${__time(yyyy-MM-dd,)}T00:05", '
+                     '"finLe": "${__time(yyyy-MM-dd,)}T00:35"}', extraire("saisi", "$.id"))
+           + requete("POST /api/v1/decision/chirurgies/{id}/annulation", DECISION + "/chirurgies/${saisi}/annulation", "204",
+                     '{"motif": "Annulation de mesure"}', entete("If-Match", '"0"'))),
+])
+
+
+LISTES_TRAVAIL = "/api/v1/listes-travail"
+
+VM09 = plan("VM-09 — listes de travail : usagers composés (ADT, alertes, suivi), tri, export Excel", [
+    groupe("Pharmaciennes d'unité (revue de la liste de l'unité)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/listes-travail", LISTES_TRAVAIL + "?page=1&taille=1", "200",
+                   enfants=extraire("liste", "$.elements[0].id"))
+           + requete("GET /api/v1/listes-travail/{id}/usagers", LISTES_TRAVAIL + "/${liste}/usagers?tri=PRIORITE&page=1&taille=20",
+                     "200", enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/listes-travail/{id}/usagers", LISTES_TRAVAIL + "/${liste}/usagers?tri=AGE&ordre=desc&page=2&taille=20",
+                     "200")
+           + requete("GET /api/v1/listes-travail/{id}/export", LISTES_TRAVAIL + "/${liste}/export?format=xlsx", "200")),
+])
+
+
+if __name__ == "__main__":
+    (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
+    (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
+    (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")
+    (PLANS / "vm12.jmx").write_text(VM12, encoding="utf-8")
+    (PLANS / "vm13.jmx").write_text(VM13, encoding="utf-8")
+    (PLANS / "vm14.jmx").write_text(VM14, encoding="utf-8")
+    (PLANS / "vm15.jmx").write_text(VM15, encoding="utf-8")
+    (PLANS / "vm16.jmx").write_text(VM16, encoding="utf-8")
+    (PLANS / "vm07.jmx").write_text(VM07, encoding="utf-8")
+    (PLANS / "vm08.jmx").write_text(VM08, encoding="utf-8")
+    (PLANS / "vm04.jmx").write_text(VM04, encoding="utf-8")
+    (PLANS / "vm05.jmx").write_text(VM05, encoding="utf-8")
+    (PLANS / "vm06.jmx").write_text(VM06, encoding="utf-8")
+    (PLANS / "vm02b-quart.jmx").write_text(VM02B_QUART, encoding="utf-8")
+    (PLANS / "vm02.jmx").write_text(VM02, encoding="utf-8")
+    (PLANS / "vm01.jmx").write_text(VM01, encoding="utf-8")
+    (PLANS / "st10.jmx").write_text(ST10, encoding="utf-8")
+    (PLANS / "mt10c.jmx").write_text(MT10C, encoding="utf-8")
+    (PLANS / "mt10b.jmx").write_text(MT10B, encoding="utf-8")
+    (PLANS / "mt10a.jmx").write_text(MT10A, encoding="utf-8")
+    (PLANS / "st12a.jmx").write_text(ST12A, encoding="utf-8")
+    (PLANS / "mt09c.jmx").write_text(MT09C, encoding="utf-8")
+    (PLANS / "mt09.jmx").write_text(MT09, encoding="utf-8")
+    (PLANS / "mt08b.jmx").write_text(MT08B, encoding="utf-8")
+    (PLANS / "mt11.jmx").write_text(MT11, encoding="utf-8")
+    (PLANS / "st15.jmx").write_text(ST15, encoding="utf-8")
+    (PLANS / "st18.jmx").write_text(ST18, encoding="utf-8")
+    (PLANS / "mt08.jmx").write_text(MT08, encoding="utf-8")
+    (PLANS / "mt06.jmx").write_text(MT06, encoding="utf-8")
+    (PLANS / "mt05.jmx").write_text(MT05, encoding="utf-8")
+    (PLANS / "st01bis.jmx").write_text(ST01BIS, encoding="utf-8")
+    (PLANS / "st01.jmx").write_text(ST01, encoding="utf-8")
+    (PLANS / "mt07.jmx").write_text(MT07, encoding="utf-8")
+    (PLANS / "mt01.jmx").write_text(MT01, encoding="utf-8")
+    (PLANS / "st13.jmx").write_text(ST13, encoding="utf-8")
+    (PLANS / "mt03.jmx").write_text(MT03, encoding="utf-8")
+    (PLANS / "mt04.jmx").write_text(MT04, encoding="utf-8")

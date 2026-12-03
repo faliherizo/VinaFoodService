@@ -1,0 +1,78 @@
+# Profil des tests d'intégration : base fournie par Testcontainers (IntegrationPostgres), jetons HS256 signés par les tests.
+# Les secrets ci-dessous sont des valeurs de TEST, publiques par nature.
+spring:
+  liquibase:
+    contexts: test
+
+springdoc:
+  api-docs:
+    enabled: true
+
+vinafood:
+  securite:
+    jeton:
+      secret-developpement: secret-de-test-vinafood-non-confidentiel-de-32-octets
+    fournisseurs:
+      reseau-interne-admis: true
+  chiffrement:
+    cle-maitresse: dGVzdC1jbGUtbWFpdHJlc3NlLTMyLW9jdGV0cy0wMDA=
+    cle-empreinte: dGVzdC1jbGUtZW1wcmVpbnRlLTMyLW9jdGV0cy0wMDA=
+  # VM-06 : clé de TEST du second facteur ; l'annuaire d'essai (Testcontainers) écoute sur la machine locale.
+  second-facteur:
+    cle-maitresse: dGVzdC1jbGUtc2Vjb25kLWZhY3RldXItMzItb2N0ZXQ=
+    purge-defis: false
+  annuaire:
+    reseaux-permis: 127.0.0.0/8,::1/128
+  # Expédition planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 a).
+  notification:
+    adresse-application: https://vinafood.exemple.test
+    expedition-active: false
+  # VM-13c : les essais déclenchent l'envoi des dépôts eux-mêmes ; boucle locale permise (moteur d'interface simulé).
+  notes:
+    depots:
+      envoi-actif: false
+      reseaux-permis: 127.0.0.0/8
+      delai-connexion: PT2S
+      delai-accuse: PT2S
+  # VM-02 : toutes les requêtes MockMvc partagent l'origine 127.0.0.1 ; chaque essai a son organisation, dont le quota est bas pour
+  # que ConnexionLocaleControllerTest atteigne le 429.
+  connexion-locale:
+    par-origine:
+      maximum: 1000000
+      fenetre: PT1M
+    par-organisation:
+      maximum: 40
+      fenetre: PT1M
+  # Purge planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 b).
+  retention:
+    purge-active: false
+  # Passage quotidien du dépistage coupé : les tests le déclenchent eux-mêmes (VM-10).
+  decision:
+    passage-actif: false
+    boite:
+      active: false
+  # Distribution planifiée coupée : les tests la déclenchent eux-mêmes (ST-07 a).
+  transmission:
+    distribution-active: false
+  # Connexion de démonstration (ADR 0018) : un profil de tenant et un profil de plateforme, pour SessionDemonstrationControllerTest.
+  developpement:
+    connexion:
+      duree: PT1H
+      profils:
+        - code: tenant-test
+          sujet: demo-test
+          locataire: 0f3c2b1a-0000-4000-8000-0000000000de
+          libelles:
+            fr-CA: Utilisatrice de test
+            en-CA: Test user
+        - code: plateforme-test
+          sujet: operateur-demo-test
+          permissions-plateforme: [plateforme.locataires.lire]
+          libelles:
+            fr-CA: Opérateur de test
+
+# Journal en texte, lisible dans les rapports de test (le JSON structuré reste celui des environnements déployés).
+logging:
+  structured:
+    format:
+      console: ${VINAFOOD_JOURNAL_FORMAT:}

@@ -1,0 +1,42 @@
+package ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton;
+
+/** Noms des revendications du jeton d'accès lues par la plateforme. */
+public final class RevendicationsJeton {
+
+    /** Tenant de la session, UUID ; établi par l'émetteur, jamais par le client. */
+    public static final String LOCATAIRE = "locataire";
+    /** Permissions effectives (ADR 0007) ; remplacées par la résolution côté serveur avec le module identite (MT-07). */
+    public static final String PERMISSIONS = "permissions";
+
+    /** Portée du jeton : absente pour un utilisateur de tenant, {@value #PORTEE_PLATEFORME} pour un opérateur (ADR 0011). */
+    public static final String PORTEE = "portee";
+    public static final String PORTEE_PLATEFORME = "plateforme";
+    /** Préfixe des permissions de la console plateforme, jamais accordées à un jeton de tenant (et réciproquement). */
+    public static final String PREFIXE_PLATEFORME = "plateforme.";
+
+    /** Émetteur du jeton, vérifié. */
+    public static final String EMETTEUR = "iss";
+
+    /** Identifiant externe de la personne, établi par {@code DecodeurFournisseurs} (ADR 0036) ; jamais repris d'un autre jeton. */
+    public static final String SUJET_EXTERNE = "vinafood_sujet_externe";
+
+    /** Génération du compte local à l'ouverture de la session (ADR 0039) : un changement de mot de passe la périme. */
+    public static final String GENERATION = "generation";
+
+    /** Méthode de la session de la plateforme (ADR 0045) : {@code locale} ou {@code annuaire} ; absente = {@code locale}. */
+    public static final String METHODE = "methode";
+
+    /** Méthodes d'authentification vérifiées (RFC 8176) : {@code pwd}, et {@code otp} après le second facteur (ADR 0045). */
+    public static final String METHODES_VERIFIEES = "amr";
+    public static final String AMR_MOT_DE_PASSE = "pwd";
+    public static final String AMR_SECOND_FACTEUR = "otp";
+
+    /** Instant de l'authentification qui a ouvert la session (OIDC {@code auth_time}, secondes) : borne sa durée absolue. */
+    public static final String AUTHENTIFIE_LE = "auth_time";
+
+    /** Sujet d'une personne authentifiée sans compte : l'espace, interdit dans un sujet, exclut toute confusion avec un compte. */
+    public static final String PREFIXE_NON_RATTACHE = "non rattache ";
+
+    private RevendicationsJeton() {
+    }
+}

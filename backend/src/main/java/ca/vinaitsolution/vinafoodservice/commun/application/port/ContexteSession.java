@@ -1,0 +1,19 @@
+package ca.vinaitsolution.vinafoodservice.commun.application.port;
+
+import java.time.Instant;
+import java.util.Optional;
+
+/**
+ * Session de la requête en cours : instant de l'authentification qui l'a ouverte, s'il est connu (ASVS V3.3.2) ; méthode d'une
+ * session de la plateforme ({@code locale} ou {@code annuaire}) et second facteur vérifié (ADR 0045).
+ */
+public interface ContexteSession {
+
+    Optional<Instant> authentifieLe();
+
+    /** Méthode de la session de la plateforme ; absente du jeton : {@code locale} (sessions émises avant ADR 0045). */
+    String methode();
+
+    /** Le second facteur a-t-il été vérifié à l'ouverture de la session ({@code amr} contient {@code otp}) ? */
+    boolean avecSecondFacteur();
+}

@@ -1,0 +1,50 @@
+package ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire;
+
+import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.notification.application.commande.ExpedierNotificationsCommande;
+import ca.vinaitsolution.vinafoodservice.notification.application.port.ExpediteurCourriel;
+import ca.vinaitsolution.vinafoodservice.notification.application.port.RedactionNotification;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.entite.Notification;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.port.NotificationRepository;
+
+import java.util.List;
+
+/**
+ * Expédie un lot de notifications en attente du tenant (MT-08 a, règles 3 et 4) : rédigées sans renseignement de santé ; échec
+ * passager retenté au plus 3 fois ; canal non configuré : échec motivé, sans nouvelle tentative.
+ */
+public class ExpedierNotificationsGestionnaire {
+
+    public static final int LOT = 50;
+    static final String ECHEC_PASSAGER = "echec-passager";
+    static final String CANAL_NON_CONFIGURE = "canal-non-configure";
+
+    private final NotificationRepository notifications;
+    private final RedactionNotification redaction;
+    private final ExpediteurCourriel expediteur;
+    private final Horloge horloge;
+
+    public ExpedierNotificationsGestionnaire(NotificationRepository notifications, RedactionNotification redaction, ExpediteurCourriel expediteur,
+                                             Horloge horloge) {
+        this.notifications = notifications;
+        this.redaction = redaction;
+        this.expediteur = expediteur;
+        this.horloge = horloge;
+    }
+
+    public int traiter(ExpedierNotificationsCommande commande) {
+        List<Notification> lot = notifications.enAttente(commande.locataire(), LOT);
+        lot.forEach(this::expedier);
+        return lot.size();
+    }
+
+    private void expedier(Notification notification) {
+        Notification.Identite identite = notification.identite();
+        switch (expediteur.expedier(redaction.rediger(identite.type().name(), identite.type().chemin(), identite.destinataire().valeur()))) {
+            case ENVOYE -> notification.envoyee(horloge.maintenant());
+            case ECHEC_PASSAGER -> notification.echouee(ECHEC_PASSAGER, horloge.maintenant());
+            case CANAL_NON_CONFIGURE -> notification.abandonnee(CANAL_NON_CONFIGURE, horloge.maintenant());
+        }
+        notifications.mettreAJour(notification);
+    }
+}

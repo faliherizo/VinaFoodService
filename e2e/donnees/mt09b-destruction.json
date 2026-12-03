@@ -1,0 +1,11 @@
+{
+  "gabaritCode": "e2e-detruit-######",
+  "locataire": { "nom": "Tenant E2E à détruire", "languesActives": ["fr-CA"], "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin-e2e@exemple.ca" },
+  "motifSuspension": "Fin du contrat de démonstration E2E",
+  "motifDestruction": "Destruction demandée au terme du contrat E2E",
+  "demandeur": "operateur-e2e-a",
+  "approbateur": "operateur-e2e-b",
+  "permissions": ["plateforme.locataires.lire", "plateforme.locataires.administrer", "plateforme.locataires.detruire"],
+  "attendus": { "memePersonne": "locataire.destruction-meme-personne", "detruit": "locataire.detruit" }
+}

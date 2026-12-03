@@ -1,0 +1,404 @@
+# SLI, SLO et SLA — plateforme VinaFoodService
+
+> **Statut : proposition de l'éditeur, à valider par Santé Québec — CISSS de la Côte-Nord** (appel d'offres SQCN-SRI-2026-5126-01).
+> Le Devis fixe les délais du soutien (DV-3.4 à DV-3.7) et l'usage sur un réseau étendu à 25 ms de latence (DV-5.11, ENF-17 du
+> [dossier d'analyse](../SQCN-SRI-2026-5126-01_Dossier_Analyse/02_exigences/02_exigences_non_fonctionnelles.md)), mais aucun
+> objectif chiffré de temps de réponse ni de disponibilité : ceux-ci sont proposés par l'éditeur.
+>
+> Le tableau §3 couvre les opérations du **socle** hérité de la plateforme (modules conservés). Les opérations des modules
+> d'antibiogouvernance (`pharmacie`, `microbiologie`, `consommation`, `decision`, `suivi`, `intervention`, `rapport`) y entreront
+> avec leur code : `ContratApiDocumentationTest` exige une ligne par opération de l'OpenAPI. Les mesures consignées ont été
+> prises sur le socle avant la séparation ; les plans JMeter (`st13`, `mt03`…) sont décrits dans [`perf/`](../../perf/README.md).
+
+## 1. Indicateurs (SLI)
+
+| SLI | Mesure | Source |
+|---|---|---|
+| Latence | p95 et p99 de `http.server.requests` par route et par tenant | Micrometer (actuator, non exposé publiquement) |
+| Erreurs | Taux de réponses 5xx par route | Micrometer |
+| Disponibilité | Part des minutes où la sonde `/actuator/health` répond 200 | Supervision externe |
+
+## 2. Classes d'opération
+
+| Classe | Nature | SLO p95 | SLO p99 | SLA (contractuel proposé) |
+|---|---|---:|---:|---|
+| L1 | Lecture unitaire (fiche, démasquage) | 150 ms | 400 ms | p95 ≤ 300 ms |
+| L2 | Liste, recherche paginée, référentiel borné | 300 ms | 800 ms | p95 ≤ 600 ms |
+| L3 | Lecture composée bornée (ligne du temps, ENF-24, ADR 0050) | 1 s | 2 s | p95 ≤ 1 s |
+| E1 | Écriture (création, activation) | 500 ms | 1 s | p95 ≤ 1 s |
+| T1 | Traitement analytique borné (dossier de preuves, rapport ad hoc) | 5 s | 10 s | p95 ≤ 10 s |
+| T1 | Traitement lourd (export, calcul d'indicateurs) | 2 s | 5 s | p95 ≤ 4 s |
+| X1 | Export complet en flux (portabilité, plan `mt09`) : premier octet, puis débit proportionnel au volume | 2 s | 5 s | archive d'un tenant de 500 000 patients ≤ 15 min (à mesurer) |
+
+Disponibilité : SLO 99,9 % mensuel (heures 7 h–19 h), SLA proposé 99,5 %. Erreurs 5xx < 0,1 %.
+Les SLO s'évaluent sur un jeu de données de **volume** (≥ 500 000 patients par tenant, 3 tenants), jamais sur une base vide.
+
+## 3. Engagements par opération
+
+Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (backend) échoue sinon.
+
+| Opération | Classe | SLO p95 | Statut de mesure (p95 mesuré) |
+|---|---|---:|---|
+| `GET /api/v1/referentiels/types-identifiant` | L2 | 300 ms | 1 util. : 180 ms ✔ · nominal : 515 ms ✘ (poste saturé) |
+| `POST /api/v1/referentiels/types-identifiant` | E1 | 500 ms | 1 util. : 186 ms ✔ · nominal : 950 ms ✘ (poste saturé) |
+| `POST /api/v1/referentiels/types-identifiant/{id}/activation` | E1 | 500 ms | 1 util. : 241 ms ✔ · nominal : 910 ms ✘ (poste saturé) |
+| `POST /api/v1/referentiels/types-identifiant/{id}/desactivation` | E1 | 500 ms | 1 util. : 210 ms ✔ · nominal : 960 ms ✘ (poste saturé) |
+| `POST /api/v1/patients` | E1 | 500 ms | 1 util. : 266 ms ✔ · nominal : 1 387 ms ✘ (poste saturé) |
+| `GET /api/v1/patients/{id}` | L1 | 150 ms | 1 util. : 146 ms ✔ · nominal : 552 ms ✘ (poste saturé) |
+| `POST /api/v1/patients/recherches` | L2 | 300 ms | 1 util. : 172 ms ✔ · nominal : 642 ms ✘ (poste saturé) — était 22 s avant correctif |
+| `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | E1 | 500 ms | 1 util. : 265 ms ✔ · nominal : 982 ms ✘ (poste saturé) |
+| `GET /api/v1/parcours/sejours` | L2 | 300 ms | à mesurer (fin de semaine) — séjours d'une installation, filtres et tri par durée |
+| `GET /api/v1/patients/parametres` | L2 | 300 ms | à mesurer (fin de semaine) — catalogue des sexes et ses valeurs |
+| `POST /api/v1/referentiels/designations` | E1 | 500 ms | à mesurer (fin de semaine) — catalogue désigné pour un rôle d'un module |
+| `GET /api/v1/plateforme/locataires` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/suspension` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/permissions` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/roles` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/roles` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/utilisateurs` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/desactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/utilisateurs/{id}/attributions` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/attributions` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/attributions/{attributionId}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/utilisateurs/{id}/identites` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/identites` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/identites/{identiteId}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs/{id}/invitation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/session` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/session` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/connexion/session` | L1 | 150 ms | à mesurer (fin de semaine) — à chaque ouverture de session |
+| `GET /api/v1/connexion/compte` | L1 | 150 ms | à mesurer (fin de semaine) — au retour du fournisseur d'identité |
+| `POST /api/v1/connexion/invitation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/connexion/organisations` | L1 | 150 ms | à mesurer (fin de semaine) — public, débit limité par le client Web |
+| `GET /api/v1/connexion/organisations/{code}` | L1 | 150 ms | à mesurer (fin de semaine) — public, débit limité par le client Web |
+| `GET /api/v1/acces/connexion-locale` | L1 | 150 ms | à mesurer (fin de semaine) — VM-02 |
+| `POST /api/v1/acces/connexion-locale` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02 |
+| `POST /api/v1/acces/utilisateurs/{id}/compte-local` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, courriel envoyé hors requête |
+| `POST /api/v1/connexion/locale/sessions` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, public ; coût dominé par Argon2id (≈ 50 ms, voulu) ; débit limité par le WAF |
+| `POST /api/v1/connexion/locale/reinitialisations` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, public, 202 toujours ; courriel envoyé hors requête |
+| `POST /api/v1/connexion/locale/mot-de-passe` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, public ; Argon2id |
+| `GET /api/v1/connexion/locale/politique` | L1 | 150 ms | à mesurer (fin de semaine) — VM-02, public |
+| `POST /api/v1/connexion/locale/renouvellement` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, session locale ; aucun Argon2id |
+| `POST /api/v1/connexion/locale/deconnexion` | E1 | 500 ms | à mesurer (fin de semaine) — VM-02, session locale ; ferme toutes les sessions du compte |
+| `GET /api/v1/connexion/modes` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, public ; deux lectures par tenant |
+| `POST /api/v1/connexion/annuaire/sessions` | E1 | 800 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, public ; trois liaisons LDAPS (service, personne, groupes) par le tunnel, délais 3 s / 5 s, liaisons bornées par instance ; refus : Argon2id factice |
+| `POST /api/v1/connexion/second-facteur` | E1 | 300 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, public ; défi et second facteur relus verrouillés, HMAC-SHA-1, AES-GCM |
+| `POST /api/v1/connexion/second-facteur/enrolement` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, session de la plateforme ; QR produit par l'API (version ≤ 10) |
+| `POST /api/v1/connexion/second-facteur/enrolement/confirmation` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, session de la plateforme ; 10 codes de secours hachés |
+| `GET /api/v1/connexion/second-facteur` | L1 | 150 ms | à mesurer (fin de semaine) — VM-06, session de la plateforme |
+| `GET /api/v1/acces/annuaire` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, `ETag` |
+| `PUT /api/v1/acces/annuaire` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, `If-Match`, journal de configuration |
+| `GET /api/v1/acces/annuaire/groupes` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé |
+| `POST /api/v1/acces/annuaire/groupes` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
+| `DELETE /api/v1/acces/annuaire/groupes/{id}` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
+| `GET /api/v1/acces/reseaux-internes` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé |
+| `POST /api/v1/acces/reseaux-internes` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
+| `DELETE /api/v1/acces/reseaux-internes/{id}` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
+| `DELETE /api/v1/acces/utilisateurs/{id}/second-facteur` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal des accès |
+| `GET /api/v1/acces/journal-acces` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé, du plus récent au plus ancien |
+| `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
+| `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
+| `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ |
+| `GET /api/v1/installations/{id}/unites` | L2 | 300 ms | 1 util. : 27 ms ✔ · nominal : 68 ms ✔ |
+| `POST /api/v1/installations/{id}/unites` | E1 | 500 ms | 1 util. : 31 ms ✔ · nominal : 76 ms ✔ |
+| `GET /api/v1/installations/types` | L2 | 300 ms | 1 util. : 17 ms ✔ · nominal : 58 ms ✔ |
+| `GET /api/v1/installations/parametres` | L2 | 300 ms | 1 util. : 26 ms ✔ · nominal : 76 ms ✔ |
+| `POST /api/v1/installations/parametres` | E1 | 500 ms | 1 util. : 24 ms ✔ · nominal : 81 ms ✔ |
+| `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
+| `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
+| `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |
+| `PUT /api/v1/referentiels/catalogues/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — libellés d'un catalogue sous `If-Match` (VM-03) |
+| `GET /api/v1/referentiels/catalogues/{id}/valeurs` | L2 | 300 ms | 1 util. : 21 ms ✔ · nominal : 63 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 66 ms ✔ |
+| `PUT /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}` | E1 | 500 ms | 1 util. : 21 ms ✔ · nominal : 63 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/retrait` | E1 | 500 ms | 1 util. : 19 ms ✔ · nominal : 65 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/suspension` | E1 | 500 ms | à mesurer (fin de semaine) — suspension d'une valeur |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) — réactivation d'une valeur |
+| `GET /api/v1/referentiels/catalogues/{id}/correspondances` | L2 | 300 ms | 1 util. : 94 ms ✔ · nominal : 157 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/correspondances` | E1 | 500 ms | 1 util. : 27 ms ✔ · nominal : 85 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/correspondances/{correspondanceId}/remplacement` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 85 ms ✔ |
+| `GET /api/v1/referentiels/resolutions` | L1 | 150 ms | 1 util. : 11 ms ✔ · nominal : 37 ms ✔ |
+| `POST /api/v1/integration/connecteurs/{code}/messages` | E1 | 500 ms | à mesurer (fin de semaine) — chemin chaud de l’interface |
+| `GET /api/v1/integration/connecteurs` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/integration/connecteurs` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/integration/connecteurs/{id}/desactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/integration/connecteurs/{id}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/integration/ecouteurs` | L1 | 150 ms | à mesurer (fin de semaine) — état en mémoire des écouteurs du tenant |
+| `GET /api/v1/parcours/readmissions` | L2 | 300 ms | à mesurer (fin de semaine) — séjours sortis d'une période d'au plus 366 jours, détail paginé |
+| `MLLP A01 → accusé` | E1 | 500 ms | à mesurer (plan `st15`) — réception MLLP, trame → accusé par écouteur ; métriques `vinafood.mllp.messages` et `vinafood.mllp.connexions` |
+| `GET /api/v1/integration/exceptions` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/patients/{id}/sejours` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/patients/{id}/antibiogrammes` | L2 | 300 ms | à mesurer (plan `vm05`, fin de semaine) — antibiogrammes de l'usager paginés par culture, toutes versions, libellés en vigueur (VM-05) |
+| `GET /api/v1/patients/{id}/ligne-temps` | L3 | 1 s | à mesurer (plan `vm08`, fin de semaine) — ENF-24 (ligne du temps ≤ 1 s) : composition à la lecture de ports bornés et consignation de la consultation dans la même requête (VM-08, ADR 0049, ADR 0050) |
+| `GET /api/v1/listes-travail` | L1 | 150 ms | à mesurer (plan `vm09`, fin de semaine) — listes visibles du tenant paginées en base, listes d'unité restreintes à la portée d'installation (VM-09) |
+| `POST /api/v1/listes-travail` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une liste : unité vérifiée dans la portée, nom unique (VM-09) |
+| `GET /api/v1/listes-travail/options` | L1 | 150 ms | à mesurer (fin de semaine) — unités de la portée et spécialités des séjours en cours, deux référentiels bornés (VM-09) |
+| `GET /api/v1/listes-travail/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — une liste et son ETag (VM-09) |
+| `PUT /api/v1/listes-travail/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — renommage, écriture conditionnelle (ADR 0040) |
+| `GET /api/v1/patients/{id}/suivi` | L1 | 150 ms | à mesurer (fin de semaine) — responsable du suivi et son ETag (VM-09) |
+| `POST /api/v1/patients/{id}/suivi` | E1 | 500 ms | à mesurer (fin de semaine) — prise en charge et entrée du journal chaîné dans la même transaction (VM-09) |
+| `GET /api/v1/suivi/destinataires` | L2 | 300 ms | à mesurer (fin de semaine) — comptes actifs habilités, paginés en base (VM-09) |
+| `GET /api/v1/listes-travail/{id}/usagers` | L3 | 1 s | à mesurer (plan `vm09`, fin de semaine) — ENF-24 : usagers composés à la lecture (séjours en cours de la portée ≤ 500, entrées ≤ 500, résumé groupé des alertes, suivis de la page), tri puis page (VM-09, ADR 0053) |
+| `GET /api/v1/listes-travail/{id}/export` | L3 | 1 s | à mesurer (plan `vm09`, fin de semaine) — même composition, toutes les pages, classeur XLSX (VM-09) |
+| `POST /api/v1/listes-travail/{id}/usagers` | E1 | 500 ms | à mesurer (fin de semaine) — ajout, retrait ou réinscription d'un usager (VM-09) |
+| `PUT /api/v1/listes-travail/{id}/usagers/{patientId}` | E1 | 500 ms | à mesurer (fin de semaine) — annotation ou retrait, écriture conditionnelle (ADR 0040) |
+| `PUT /api/v1/patients/{id}/suivi` | E1 | 500 ms | à mesurer (fin de semaine) — transfert du suivi et entrée du journal chaîné dans la même transaction (VM-09) |
+| `ORU^R01 avec antibiogramme → accusé` | E1 | 500 ms | à mesurer (plan `vm05`, issue `TRAITE` ⇔ ACK AA vérifiée) — résultat, isolats et sensibilités traduits et versionnés dans l'unité de travail du message (VM-05) |
+| `GET /api/v1/decision/alertes` | L2 | 300 ms | à mesurer (plan `vm10`, fin de semaine) — alertes paginées par rang de priorité puis dernier constat, filtres état, priorité, nouvelles du jour, usager (VM-10) |
+| `GET /api/v1/decision/alertes/{id}` | L1 | 150 ms | à mesurer (plan `vm10`, fin de semaine) — une alerte et son ETag |
+| `POST /api/v1/decision/alertes/{id}/vue` | E1 | 500 ms | à mesurer (plan `vm10`, fin de semaine) — écriture conditionnelle et ligne d'historique |
+| `POST /api/v1/decision/alertes/{id}/report` | E1 | 500 ms | à mesurer (plan `vm10`, fin de semaine) |
+| `POST /api/v1/decision/alertes/{id}/impertinence` | E1 | 500 ms | à mesurer (plan `vm10`, fin de semaine) |
+| `GET /api/v1/decision/priorites` | L1 | 150 ms | à mesurer (plan `vm10`, fin de semaine) — échelle désignée au référentiel |
+| `GET /api/v1/decision/strategies` | L1 | 150 ms | à mesurer (plan `vm10`, fin de semaine) — stratégies livrées, en mémoire |
+| `GET /api/v1/decision/regles` | L2 | 300 ms | à mesurer (plan `vm10`, fin de semaine) — règles paginées par code et leurs versions, auteurs nommés |
+| `GET /api/v1/decision/regles/{id}` | L1 | 150 ms | à mesurer (plan `vm10`, fin de semaine) |
+| `POST /api/v1/decision/regles` | E1 | 500 ms | à mesurer (fin de semaine) — règle et premier brouillon, paramètres validés par la stratégie |
+| `POST /api/v1/decision/regles/{id}/versions` | E1 | 500 ms | à mesurer (fin de semaine) — brouillon sur la version lue |
+| `POST /api/v1/decision/regles/{id}/versions/{numero}/approbation` | E1 | 500 ms | à mesurer (fin de semaine) — quatre yeux |
+| `POST /api/v1/decision/regles/{id}/versions/{numero}/refus` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `Dépistage d'un usager après validation de l'événement` | E1 | 500 ms | à mesurer (plan `vm10`, fin de semaine) — un usager de la boîte d'envoi évalué dans sa transaction (règles en vigueur, contexte borné à 90 j) ; l'alerte paraît au plus un intervalle de boîte (5 s) après l'accusé, que le dépistage ne retarde pas (VM-10, ADR 0048) |
+| `GET /api/v1/decision/chirurgies` | L2 | 300 ms | à mesurer (plan `vm11`, fin de semaine) — cas chirurgicaux d'un usager ou d'une période, paginés (index `chirurgie_patient_ix`, `chirurgie_incision_ix`), auteurs nommés, types libellés (VM-11) |
+| `GET /api/v1/decision/chirurgies/{id}` | L1 | 150 ms | à mesurer (plan `vm11`) — un cas et son ETag |
+| `POST /api/v1/decision/chirurgies` | E1 | 500 ms | à mesurer (plan `vm11`) — usager vérifié, type du catalogue désigné, cas et inscription à la boîte du dépistage dans une transaction (ADR 0051) |
+| `POST /api/v1/decision/chirurgies/{id}/annulation` | E1 | 500 ms | à mesurer (plan `vm11`) — écriture conditionnelle sur la version lue, réinscription au dépistage |
+| `GET /api/v1/decision/types-chirurgie` | L1 | 150 ms | à mesurer (plan `vm11`) — catalogue désigné au référentiel |
+| `GET /api/v1/decision/antibioprophylaxie/conformite` | T1 | 2 s | à mesurer (plan `vm11`, fin de semaine) — conformité d'un mois du jeu volume (≈ 400 chirurgies, borne 500) : un contexte clinique par usager opéré, chaque règle de prophylaxie en vigueur au jour de l'incision (ADR 0051) |
+| `GET /api/v1/intervention/interventions` | L2 | 300 ms | à mesurer (plan `vm12`, fin de semaine) — interventions paginées de la plus récente à la plus ancienne, filtres usager, type, résultat, en attente ; libellés et auteurs habillés (VM-12) |
+| `GET /api/v1/intervention/interventions/{id}` | L1 | 150 ms | à mesurer (plan `vm12`, fin de semaine) — une intervention, son historique (≤ 100 entrées) et son ETag |
+| `GET /api/v1/intervention/catalogues` | L1 | 150 ms | à mesurer (plan `vm12`, fin de semaine) — types et résultats des catalogues désignés |
+| `POST /api/v1/intervention/interventions` | E1 | 500 ms | à mesurer (plan `vm12`, groupe d'écriture, fin de semaine) — usager du jeu volume par recherche, intervention neuve par itération — consignation et, en réponse à une alerte, sa clôture « traitée » sur la version lue, dans une transaction avec la piste d'audit (VM-12, ADR 0052) |
+| `POST /api/v1/intervention/interventions/{id}/suivis` | E1 | 500 ms | à mesurer (plan `vm12`, groupe d'écriture, fin de semaine) — sur la version 0 que le fil vient d'écrire (If-Match) — écriture conditionnelle de la projection et entrée ajoutée |
+| `POST /api/v1/intervention/interventions/{id}/corrections` | E1 | 500 ms | à mesurer (plan `vm12`, groupe d'écriture, fin de semaine) — sur la version 1 laissée par le suivi (If-Match) — entrée motivée, même écriture |
+| `GET /api/v1/intervention/modeles-notes` | L2 | 300 ms | à mesurer (plan `vm13`, fin de semaine) — modèles de note du tenant (≤ 200), par code (VM-13) |
+| `GET /api/v1/intervention/types-documents` | L2 | 300 ms | à mesurer (plan `vm13`) — types de document du catalogue désigné, par ordre puis code (référentiel borné), proposés à la saisie d'un modèle (VM-13b) |
+| `PUT /api/v1/intervention/parametres-notes/depot` | E1 | 500 ms | hors tir — stratégie de dépôt du tenant, écriture d'administration rare, journalisée (VM-13c, ADR 0060) |
+| `PUT /api/v1/intervention/parametres-notes/signature` | E1 | 500 ms | hors tir — stratégie de signature du tenant, écriture d'administration rare, journalisée (VM-13d, ADR 0061) |
+| `GET /api/v1/intervention/depots` | L2 | 300 ms | à mesurer (plan `vm13`) — dépôts du tenant, page indexée (tenant, création) pour les en attente ; interrogée par le système de dossier (VM-13c) |
+| `GET /api/v1/intervention/depots/{id}/document` | T1 | 5 s | à mesurer (plan `vm13`) — PDF/A de la version déposée, rendu à la demande, divulgation consignée d'abord (VM-13c) |
+| `POST /api/v1/intervention/depots/{id}/accuse` | E1 | 500 ms | à mesurer (plan `vm13`) — accusé de récupération sous verrou de ligne (VM-13c) |
+| `POST /api/v1/intervention/depots/{id}/rejeu` | E1 | 500 ms | hors tir — rejeu d'un dépôt en échec par l'administration des interfaces (VM-13c) |
+| `GET /api/v1/intervention/notes/{id}/depots` | L1 | 150 ms | à mesurer (plan `vm13`) — dépôts d'une note, au plus un par version signée (VM-13c) |
+| `POST /api/v1/intervention/modeles-notes` | E1 | 500 ms | à mesurer (plan `vm13`, groupe d'écriture) — validation du corps (variables fermées) et du type de document au catalogue désigné, borne de 200 sous verrou du tenant |
+| `PUT /api/v1/intervention/modeles-notes/{id}` | E1 | 500 ms | à mesurer (plan `vm13`) — écriture conditionnelle sur la version lue (If-Match) |
+| `GET /api/v1/intervention/parametres-notes` | L1 | 150 ms | à mesurer (plan `vm13`) — type d'identifiant imprimé comme NAM |
+| `PUT /api/v1/intervention/parametres-notes` | E1 | 500 ms | à mesurer (plan `vm13`) — une ligne par tenant |
+| `GET /api/v1/intervention/interventions/{id}/notes` | L1 | 150 ms | à mesurer (plan `vm13`) — notes d'une intervention (≤ 20), résumé de chacune |
+| `POST /api/v1/intervention/interventions/{id}/notes` | E1 | 500 ms | à mesurer (plan `vm13`, groupe d'écriture) — rendu du modèle avec l'intervention habillée, version 1 et piste d'audit dans une transaction (VM-13, ADR 0054) |
+| `GET /api/v1/intervention/notes/{id}` | L1 | 150 ms | à mesurer (plan `vm13`) — note, versions (≤ 50) et signatures, auteurs nommés, ETag |
+| `PUT /api/v1/intervention/notes/{id}` | E1 | 500 ms | à mesurer (plan `vm13`, groupe d'écriture) — version ajoutée sur la version lue (If-Match) |
+| `POST /api/v1/intervention/notes/{id}/signature` | E1 | 800 ms | à mesurer (plan `vm13`, compte local du jeu volume, VM-13b) — comprend la vérification Argon2id du mot de passe ressaisi (≈ 300 ms, ADR 0039) puis SHA-256 et Ed25519 (ADR 0054) ; sous la stratégie `VINASIGN` (VM-13e, ADR 0062), un aller-retour vers VinaSign s'y ajoute (jeton gardé, délai borné à 10 s, au-delà 503) : budget à mesurer contre le bac à sable de VinaSign |
+| `GET /api/v1/intervention/notes/{id}/verification` | L1 | 150 ms | à mesurer (plan `vm13`) — empreinte recalculée sur la version signée et contrôle du sceau |
+| `GET /api/v1/intervention/notes/{id}/pdf` | T1 | 2 s | à mesurer (plan `vm13`) — consignation de la divulgation, lecture de l'usager et de l'admission, rendu PDF/A-2b balisé avec trois Code 128 (VM-13) ; sous `ETABLISSEMENT` ou `VINASIGN`, cachet PAdES (VM-13d, VM-13e : aller-retour VinaSign borné à 10 s) |
+| `GET /api/v1/microbiologie/antibiogrammes-cumules` | T1 | 2 s | requête relevée à 994 ms sur le volume (1 373 ms avec filtre d'unité, VM-14b) ; tir `vm14` à mesurer (fin de semaine) — antibiogramme cumulé d'une année du jeu volume : une requête agrégée (premier isolat, interprétation retenue, comptes), seuil et libellés en vigueur (VM-14, ADR 0046) |
+| `GET /api/v1/microbiologie/antibiogrammes-cumules/export` | T1 | 2 s | à mesurer (plan `vm14`) — même calcul, fichier CSV ou XLSX portant période, périmètre, seuil et version des paramètres (VM-14, VM-14b) |
+| `GET /api/v1/microbiologie/antibiogrammes-cumules/options` | L2 | 300 ms | à mesurer (plan `vm14`) — installations, unités, valeurs des catalogues désignés, antimicrobiens de l'antibiogramme (VM-14) |
+| `GET /api/v1/microbiologie/parametres-cumul` | L1 | 150 ms | à mesurer (plan `vm14`) — paramètres en vigueur et ETag (VM-14) |
+| `PUT /api/v1/microbiologie/parametres-cumul` | E1 | 500 ms | à mesurer (plan `vm14`) — nouvelle version en ajout seul, sur la version lue (VM-14) |
+| `GET /api/v1/rapport/types` | L1 | 150 ms | à mesurer (plan `vm15`, fin de semaine) — catalogue des quatre types, filtres et regroupements (stratégies du code, VM-15) |
+| `GET /api/v1/rapport/modeles` | L2 | 300 ms | à mesurer (plan `vm15`) — rapports préconfigurés du tenant (≤ 200), par code |
+| `POST /api/v1/rapport/modeles` | E1 | 500 ms | à mesurer (plan `vm15`, groupe d'écriture) — critères validés par la source du type, borne de 200 sous verrou du tenant (ADR 0055) |
+| `PUT /api/v1/rapport/modeles/{id}` | E1 | 500 ms | à mesurer (plan `vm15`) — écriture conditionnelle sur la version lue (If-Match) |
+| `POST /api/v1/rapport/executions` | T1 | 5 s | à mesurer (plan `vm15`) — rapport ad hoc en temps réel (classe « rapport ad hoc ») : calcul de la source par son port publié, période ≤ 366 jours, ≤ 2 000 lignes (VM-15, ADR 0055) ; type `CORRELATION` mesuré par le plan `vm16` : ≤ 12 tranches × ≤ 10 niveaux × 2 calculs d'antibiogramme cumulé (VM-16, ADR 0056), plus, avec un filtre d'événements, un compte des toxines positives par niveau × tranche (≤ 10 000 événements et ≤ 10 000 présences, VM-16b, ADR 0059) |
+| `GET /api/v1/rapport/modeles/{id}/execution` | T1 | 5 s | à mesurer (plan `vm15`) — rapport préconfiguré, période résolue au jour ; mêmes bornes que l'ad hoc |
+| `GET /api/v1/rapport/filtres/{filtre}/valeurs` | L2 | 300 ms | à mesurer (plan `vm15`) — valeurs proposées à un filtre : référentiel du tenant lu par le port publié de la dimension (installations, unités, molécules, classes ATC, organismes, règles, types d'intervention), libellés par langue (VM-15b) |
+| `GET /api/v1/rapport/modeles/{id}/export` | T1 | 5 s | à mesurer (plan `vm15`) — rapport préconfiguré exporté, période résolue par le serveur au jour de l'export ; mêmes bornes et formats que l'export ad hoc (VM-15b) |
+| `POST /api/v1/rapport/exports` | T1 | 5 s | à mesurer (plan `vm15`) — même calcul rendu en CSV, XLSX ou PDF/A-2b balisé (EF-06) |
+| `GET /api/v1/laboratoire/parametres` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/laboratoire/parametres` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/pharmacie/antimicrobiens` | L2 | 300 ms | à mesurer (fin de semaine) — référentiel paginé, état et DDD en vigueur calculés au jour (VM-01) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/ddd/annulation` | E1 | 500 ms | hors tir — reprise motivée d'une saisie erronée, écriture d'administration rare (quelques par an) : révision conditionnelle, entrée du journal, réparation d'une ligne, dans une transaction (VM-01-R, ADR 0057) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/ddd/correction` | E1 | 500 ms | hors tir — reprise motivée d'une saisie erronée, écriture d'administration rare (quelques par an) : révision conditionnelle, entrée du journal, réparation d'une ligne, dans une transaction (VM-01-R, ADR 0057) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait/annulation` | E1 | 500 ms | hors tir — reprise motivée d'une saisie erronée, écriture d'administration rare (quelques par an) : révision conditionnelle, entrée du journal, réparation d'une ligne, dans une transaction (VM-01-R, ADR 0057) |
+| `GET /api/v1/pharmacie/antimicrobiens/{id}/reprises` | L2 | 300 ms | hors tir — journal des reprises d'un antimicrobien, page indexée (tenant, antimicrobien, instant) (VM-01-R) |
+| `POST /api/v1/pharmacie/antimicrobiens` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/pharmacie/antimicrobiens/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — un antimicrobien et sa version (`ETag`), relu après un conflit (ADR 0040) |
+| `PUT /api/v1/pharmacie/antimicrobiens/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — `If-Match` exigé (ADR 0040) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/ddd` | E1 | 500 ms | à mesurer (fin de semaine) — DDD datée par voie (EF-19) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/pharmacie/antimicrobiens/{id}/surveillance/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/pharmacie/parametres` | L2 | 300 ms | à mesurer (fin de semaine) — désignations et valeurs proposées (référentiels bornés, ≤ 200) |
+| `PUT /api/v1/pharmacie/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — `If-Match` exigé (ADR 0040) |
+| `GET /api/v1/patients/{id}/administrations` | L2 | 300 ms | à mesurer (fin de semaine) — antibiotiques administrés à un usager, paginés, état calculé (VM-04) |
+| `POST /api/v1/integration/exceptions/{id}/rejeu` | E1 | 500 ms | à mesurer (fin de semaine) — rejeu d'un message en quarantaine, journalisé (VM-04) |
+| `RAS^O17 → administration` | E1 | 500 ms | à mesurer (plan `vm04`) — dépôt `POST …/connecteurs/{code}/messages` d'une dose GespharX : traduction, ajout, accusé (VM-04) |
+| `GET /api/v1/consommation/indicateurs` | T1 | 2 s | à mesurer (plan `vm07`, fin de semaine) — DDD, DOT, LOT pour 1 000 jours-présence calculés à la lecture (ADR 0047) : un mois du jeu volume, 60 000 administrations et 2 000 présences, au plus 200 000 de chaque (422 au-delà) (VM-07) |
+| `GET /api/v1/consommation/dimensions` | L2 | 300 ms | à mesurer (plan `vm07`) — installations, unités, molécules, classes ATC et voies proposées aux filtres (référentiels bornés) (VM-07) |
+| `GET /api/v1/consommation/conversions` | L2 | 300 ms | à mesurer (plan `vm07`) — conversions d'unités du tenant, paginées (VM-07) |
+| `POST /api/v1/consommation/conversions` | E1 | 500 ms | à mesurer (plan `vm07`) — conversion en ajout seul, paire non orientée unique, journal de configuration (VM-07) |
+| `GET /api/v1/patients/{id}/antibiotiques-infection` | L2 | 300 ms | à mesurer (fin de semaine) — antibiotiques d'un usager avant et pendant un épisode, au plus 365 + 365 jours et 5 000 administrations (VM-07, EF-26) |
+| `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |
+| `POST /api/v1/audit/configuration/exports` | T1 | 2 s | à mesurer (fin de semaine) — au plus 10 000 entrées |
+| `GET /api/v1/configuration/session` | L1 | 150 ms | à mesurer (fin de semaine) — à chaque ouverture de l'application |
+| `GET /api/v1/configuration/aides/{cle}` | L1 | 150 ms | à mesurer (fin de semaine) — un complément par écran |
+| `GET /api/v1/configuration/aides` | L2 | 300 ms | à mesurer (fin de semaine) — au plus 200 compléments |
+| `POST /api/v1/configuration/aides/{cle}` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/configuration/aides/{cle}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/configuration/tableau-de-bord` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/configuration/tableau-de-bord` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/configuration/formulaires` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/configuration/formulaires` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/configuration/formulaires/{id}/brouillon` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/configuration/formulaires/{id}/publication` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/notifications` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/notifications/destinataires` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/notifications/destinataires` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/retention/politique` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/retention/politique` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/retention/purges` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/retention/dispositions` | L2 | 300 ms | à mesurer (fin de semaine) — page de demandes |
+| `POST /api/v1/retention/dispositions` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/retention/dispositions/{id}/approbation` | T1 | 2 s | à mesurer (fin de semaine) — au plus 20 lots de 1 000 archives |
+| `GET /api/v1/retention/archives` | L2 | 300 ms | à mesurer (fin de semaine) — page sans contenu |
+| `GET /api/v1/retention/archives/{id}` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/portabilite/exports` | X1 | premier octet 2 s ; débit à mesurer | à mesurer (fin de semaine) |
+| `GET /api/v1/portabilite/exports` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/destruction` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/destruction/approbation` | X1 | transaction proportionnelle au volume du tenant | à mesurer hors heures |
+| `GET /api/v1/plateforme/locataires/{id}/destruction` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/audit/consultations` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/audit/isolement` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/audit/preuves` | T1 | 5 s | à mesurer (fin de semaine) |
+| `GET /api/v1/securite/seuils` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/securite/seuils` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/securite/evenements` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/securite/evenements/{id}` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/securite/evenements/{id}/rubriques` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/securite/evenements/{id}/cloture` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}/modules` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/modules` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}/fournisseur-identite` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/fournisseur-identite` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/offres` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/offres` · `POST /api/v1/plateforme/offres/{id}` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/modules` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/locataires/{id}/abonnement` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/abonnement` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/acces/utilisateurs` (plafond de licences contrôlé) | E1 | 500 ms | à mesurer (MT-10 b : deux lectures de plus) |
+| `GET /api/v1/plateforme/taxes` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/plateforme/prefactures` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/taxes` · `POST /api/v1/plateforme/taxes/{id}` · `POST /api/v1/plateforme/offres/{id}/tarif` | E1 | 500 ms | à mesurer |
+| `POST /api/v1/plateforme/prefactures/{id}/validation` | E1 | 500 ms | à mesurer |
+| `POST /api/v1/plateforme/prefactures/calcul` | Traitement | 30 s pour 200 tenants | à mesurer (MT-10 c : une lecture d'accès, d'offre et de licences par tenant) |
+| `GET /api/v1/plateforme/prefactures/export` | Export | 5 s | à mesurer |
+| `GET /api/v1/integration/lots` | L1 | 150 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/integration/connecteurs/{code}/lots` | Traitement | 5 000 messages en 10 min | à mesurer avec les volumes de Q-05 (ADR 0023) |
+| `GET /api/v1/developpement/profils` | L1 | 150 ms | profil local seulement (ADR 0018) : hors engagement de service |
+| `POST /api/v1/developpement/sessions` | E1 | 500 ms | profil local seulement (ADR 0018) : hors engagement de service |
+
+### Mesures du socle, 10 novembre 2026 (plan `st13`, jeu « volume » : 400 000 patients, 3 tenants)
+
+- **Correctif trouvé par le tir** : la recherche de patients durait 22 s au p95. En plan générique (requête préparée), les filtres
+  optionnels « `:x IS NULL OR …` » empêchaient tout usage d'index (16 s, `EXPLAIN ANALYZE`). Filtres assemblés selon les critères
+  présents et préfixe en bornes `~>=~`/`~<~` servies par l'index `text_pattern_ops`, ordre fourni par l'index : 0,3 ms (page),
+  5,5 ms (total).
+- **Démasquage reclassé de L1 en E1** : l'opération écrit de façon synchrone au journal de consultation avant de répondre
+  (traçabilité des consultations) ; ce n'est pas une lecture. Mesuré à 265 ms au p95 à 1 utilisateur. Piste : une seule transaction pour la lecture,
+  la vérification du type et la consignation (trois aujourd'hui).
+- **Profil nominal (10 utilisateurs, 120 s) non concluant** : le poste de mesure était saturé (charge moyenne 370 à 450, dont
+  l'indexation Java de l'IDE à 500 % de CPU) ; même la lecture triviale du référentiel dépassait 500 ms. Le verdict nominal
+  doit être refait sur un poste ou un environnement dédié avant d'être présenté au client. Aucune erreur 5xx, aucune assertion
+  en échec sur 6 000 requêtes.
+- Rapports : `perf/rapports/` (verdict, tableau de bord JMeter, résultats bruts).
+
+## 4. Projet de performance
+
+Projet séparé [`perf/`](../../perf/README.md) : plans JMeter par lot d'opérations, données CSV, `verifier-slo` qui lit ce document.
+
+### 4.1 Volumétrie de référence
+
+Jeu « volume » (contexte Liquibase `volume`, profil `perf`) : trois tenants qui partagent les tables (le tenant mesuré et deux
+voisins), pour mesurer avec la RLS et des index réellement partagés.
+
+| Domaine | Par tenant | Ordre de grandeur visé (CISSS de la Côte-Nord) | Lot JMeter |
+|---|---|---|---|
+| Patients | ≈ 133 000 (400 000 au total) | population desservie | `st13` |
+| Catalogues `pathogene` / correspondances SIL-P | 300 valeurs / 5 000 correspondances | table de codes d'un laboratoire | `mt04` |
+| Antimicrobiens (VM-01) | 400 molécules, 3 DDD datées chacune (2 voies, une révision), 1 sur 4 sous surveillance (période close + période en cours) | formulaire d'un établissement : 150 à 300 molécules, révisions OMS annuelles | `vm01` |
+| Voies et unités (VM-01) | catalogues désignés de 4 voies et 4 unités | catalogues du tenant | `vm01` |
+| Administrations (VM-04) | 2 000 usagers × 30 doses sur 10 jours (60 000 lignes, dont 2 % annulées et 2 % remplacées) ; correspondances GESPHARX de 400 médicaments, 4 voies, 4 unités | 3 sites, ≈ 300 lits : 1 000 à 2 000 doses d'antibiotiques par jour | `vm04` |
+
+La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
+plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.
+Les administrations d'un usager se lisent en deux requêtes par page (total, page) par l'index
+`(locataire_id, patient_id, administree_le DESC, id DESC)` ; l'état de chaque ligne par l'index unique de clôture (VM-04).
+| Antibiogrammes (VM-05) | jeu Liquibase `microbiologie volume-001` : 5 000 cultures positives sur un an (une sur quatre à deux isolats, ≈ 6 250 antibiogrammes), versions préliminaire puis finale, 20 lignes chacune (≈ 250 000 lignes) ; le plan y ajoute ses ORU^R01 à 20 antibiotiques distincts | ≈ 15 000 cultures positives par an, 3 à 4 versions chacune ; 20 lignes par isolat | `vm05` |
+| Règles et alertes (VM-10) | jeu Liquibase `decision volume-001` : échelle de 4 priorités, 20 règles approuvées, 20 000 alertes sur 10 000 usagers réparties sur les cinq états, une ligne d'historique chacune | ≈ 50 règles ; 50 à 200 alertes ouvertes par jour pour ≈ 300 lits | `vm10` |
+| Antibioprophylaxie (VM-11) | jeu Liquibase `decision volume-vm11-001` : 3 types de chirurgie désignés, 400 cas chirurgicaux sur les 400 premiers usagers, incisions réparties sur les 30 jours précédant le chargement ; les administrations de `pharmacie volume-002` forment le contexte | ≈ 300 à 500 chirurgies par mois pour un CISSS régional | `vm11` |
+| Interventions (VM-12) | jeu Liquibase `intervention volume-vm12-001` : catalogues désignés, 10 000 interventions sur 10 000 usagers, deux entrées chacune (consignation, suivi), un tiers en attente | ≈ 20 à 60 interventions par jour pour ≈ 300 lits | `vm12` |
+| Antibiogrammes cumulés (VM-14) | même jeu `microbiologie volume-001` lu sur une année (2025-11-01 → 2026-10-31) : ≈ 5 000 premiers isolats (3 organismes × usager), 20 molécules ; paramètres du tenant en ajout seul, aucune donnée supplémentaire | antibiogramme annuel d'un CISSS : ≈ 15 000 cultures positives, 30 à 60 molécules testées | `vm14` |
+| Consommation (VM-07) | aucune table de volume propre (indicateurs calculés à la lecture, ADR 0047) : les 60 000 administrations de VM-04 et 2 000 séjours (jeu Liquibase `parcours volume-001` : admission le 2026-09-28 dans une unité des 22 installations de mesure, un sur trois transféré le 2026-10-05, un sur deux sorti le 2026-10-20) ; 3 conversions d'unités (`consommation volume-001`) | 3 sites, ≈ 300 lits : ≈ 9 000 jours-présence et 30 000 à 60 000 doses par mois | `vm07` |
+| Ligne du temps (VM-08) | aucune donnée propre (composition à la lecture, ADR 0049) : administrations de `pharmacie volume-002` (2 000 usagers, 10 jours), cultures de `microbiologie volume-001` ; mesures suivies : aucun jeu `volume` (reste à faire : les résultats du jeu n'ont pas de mesures) | par usager hospitalisé : 1 à 3 antibiotiques, 2 à 6 cultures et 20 à 60 mesures sur 14 jours ; fenêtre ≤ 92 jours | `vm08` |
+| Listes de travail (VM-09) | jeu Liquibase `suivi volume-vm09-listes` : une liste de l'unité U-01 de l'installation de mesure 1 par tenant de mesure ; ses membres sont les séjours en cours du jeu `parcours volume-001` dans cette unité, les alertes celles de `decision volume-001` | une unité de 20 à 60 lits ; 5 à 50 usagers ajoutés ou retirés par liste ; une page de 20 usagers | `vm09` |
+
+La liste paginée des antimicrobiens lit quatre requêtes par page quel que soit le volume (total, page, DDD et périodes de la page,
+plans dans la [fiche VM-01](../stories/VM-01.md#7-plans-dexécution-explain)) ; le port publié répond par une requête indexée.
+Les antibiogrammes d'un usager se lisent en quatre requêtes par page (total des cultures, page des cultures par `antibiogramme_patient_ix`, versions et lignes
+de la page par clé primaire) ; le port publié parcourt `version_antibiogramme_preleve_ix` ([fiche VM-05](../stories/VM-05.md), §8).
+Les alertes se lisent en deux requêtes par page (total, page) par `alerte_liste_ix (locataire_id, priorite_rang, constate_le DESC, id)` ;
+les alertes d'un usager par `alerte_patient_ix` ; le dépistage d'un usager lit au plus 20 pages d'administrations, ses antibiogrammes
+et les règles du tenant (≤ 200), puis verrouille chaque clé usager × règle constatée ([fiche VM-10](../stories/VM-10.md), ADR 0048).
+Les interventions se lisent en deux requêtes par page (total, page) par `intervention_liste_ix (locataire_id, consignee_le DESC, id)` (ou l'index de l'usager, du type, du résultat selon le filtre) ; une intervention en deux requêtes par clé primaire (ligne, entrées) ; l'habillage lit une fois les deux catalogues et chaque nom d'auteur ([fiche VM-12](../stories/VM-12.md)).
+L'antibiogramme cumulé se calcule en une seule requête agrégée (versions courantes de la période par
+`version_antibiogramme_preleve_ix`, premier isolat par `DISTINCT ON`, lignes des premiers isolats par clé primaire) : seuls des
+compteurs remontent ([fiche VM-14](../stories/VM-14.md), §7, ADR 0046).
+
+### 4.2 Pool de connexions et réception HL7 (VM-04b)
+
+| Paramètre | Valeur par défaut | Variable | Raison |
+|---|---|---|---|
+| `spring.datasource.hikari.maximum-pool-size` | 20 | `VINAFOOD_DB_POOL_MAXIMUM` | Chaque message HL7 tient une connexion le temps de son unité de travail ; la réception MLLP traite chaque connexion dans un fil virtuel (ADR 0030) : le nombre de fils n'est pas une borne, le pool l'est. 20 couvre 4 écouteurs × 4 connexions MLLP (16) et le trafic HTTP courant. |
+| `spring.datasource.hikari.minimum-idle` | 5 | `VINAFOOD_DB_POOL_MINIMUM` | Connexions prêtes pour les rafales de messages. |
+| `spring.datasource.hikari.connection-timeout` | 10 000 ms | `VINAFOOD_DB_POOL_ATTENTE_MS` | Au-delà, la requête échoue au lieu d'attendre indéfiniment. |
+| `vinafood.integration.reception.attente-verrou-maximale` | 2 s (100 ms à 30 s) | `VINAFOOD_RECEPTION_ATTENTE_VERROU` | `lock_timeout` de la réservation MSH-10 : un doublon concurrent qui attend plus longtemps reçoit un refus temporaire (503 + `Retry-After`, ACK AR) que la source rejoue ; il ne retient jamais une connexion plus de 2 s. |
+
+Dimensionnement : connexions nécessaires ≈ messages par seconde × durée d'une unité de travail (p95 de `RAS^O17 → administration`)
++ trafic HTTP ; à revoir au tir `vm04` (en fin de semaine) et si le nombre d'écouteurs MLLP augmente. Le nombre d'écouteurs MLLP
+n'est pas borné par le code (`vinafood.integration.mllp.ecouteurs` en accepte autant que de ports distincts) : chaque écouteur
+ajouté exige de revoir ce dimensionnement. Le hachage Argon2 de la connexion locale ne retient aucune connexion : la
+vérification du mot de passe se fait hors transaction, seule la consignation de l'issue en ouvre une (ADR 0039).
+
+Dépistage (VM-10, ADR 0048) : la réception d'une administration ou d'un antibiogramme ne tient **qu'une** connexion — l'usager
+est inscrit à la boîte du dépistage dans sa transaction (deux écritures indexées), sans évaluation ni transaction propre ; le
+budget ci-dessus est donc inchangé par VM-10. La consommation de la boîte tourne sur deux fils dédiés (`decision-`), un usager
+par transaction : elle occupe **au plus une** connexion à la fois par instance (le passage quotidien, sur le second fil, une
+connexion le temps de deux `INSERT … SELECT` par tenant). Total par instance : 16 (MLLP) + 1 (dépistage) + 1 (passage, la nuit)
+≤ 20, le reste au trafic HTTP. La profondeur de la boîte (`vinafood.decision.boite.profondeur`) et les dépistages en échec
+(`vinafood.decision.depistage.echecs`, `.signales`) se surveillent avec le pool : une profondeur qui croît signale une
+consommation trop lente pour le débit reçu (augmenter `vinafood.decision.boite.lot` ou réduire l'intervalle, sans dépasser une
+connexion par fil).
+
+Lectures composées de VM-07 (consommation, ADR 0047) et VM-08 (ligne du temps, ADR 0049, 0050) : chaque requête HTTP lit ses
+ports publiés **l'un après l'autre**, chacun dans sa transaction en lecture seule — une connexion à la fois par requête, tenue au
+plus le temps d'une lecture bornée (T1, 2 s). Elles relèvent donc de la part HTTP du budget. Au pire cumul par instance —
+16 connexions MLLP occupées, 1 dépistage, 1 passage quotidien —, il reste **2** connexions au trafic HTTP : une rafale de
+tableaux de consommation ou de lignes du temps attendrait alors jusqu'à `connection-timeout` (10 s). Ce cumul n'est pas le
+régime normal (le passage quotidien tourne la nuit, la réception MLLP plafonne rarement), mais un établissement qui sature ses
+écouteurs MLLP pendant les heures de consultation porte `VINAFOOD_DB_POOL_MAXIMUM` à 24 (4 connexions HTTP garanties), dans la
+limite de `max_connections` de PostgreSQL divisée par le nombre d'instances. À confirmer aux tirs `vm07`, `vm08` et `vm10`
+joués ensemble (en fin de semaine).
+
+## 5. SLI par tenant
+
+Les requêtes HTTP sont mesurées par Micrometer (`http.server.requests`) avec l'étiquette `locataire` (identifiant du tenant, `plateforme`
+pour la console, `aucun` avant authentification) et le gabarit de route (`uri`). Les seaux d'histogramme suivent les classes de SLO
+(150 ms, 300 ms, 500 ms, 1 s, 2 s, 5 s). Le collecteur de l'exploitation lit `/actuator/prometheus` avec un jeton de plateforme muni de
+`plateforme.sli.lire` ; toute autre demande est refusée.
+
+| SLI | Requête PromQL (fenêtre de 5 min, par tenant) |
+|---|---|
+| Latence p95 | `histogram_quantile(0.95, sum by (le, locataire) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m])))` |
+| Part sous le SLO L2 (300 ms) | `sum by (locataire) (rate(http_server_requests_seconds_bucket{le="0.3"}[5m])) / sum by (locataire) (rate(http_server_requests_seconds_count[5m]))` |
+| Disponibilité (hors 5xx) | `1 - sum by (locataire) (rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / sum by (locataire) (rate(http_server_requests_seconds_count[5m]))` |
+| Volume | `sum by (locataire) (rate(http_server_requests_seconds_count[5m]))` |
+
+Un tenant est **dégradé** si sa disponibilité passe sous 99,9 % sur la plage 7 h – 19 h, ou si son p95 dépasse le SLO de la classe de
+l'opération (tableau §3) ; l'alerte et le tableau de bord relèvent de l'exploitation (outil de supervision du fournisseur).

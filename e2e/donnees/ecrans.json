@@ -1,0 +1,118 @@
+{
+  "ecrans": [
+    {
+      "nom": "Tableau de bord",
+      "chemin": "/",
+      "titre": "Tableau de bord"
+    },
+    {
+      "nom": "Types d'identifiant",
+      "chemin": "/administration/types-identifiant",
+      "titre": "Types d'identifiant patient"
+    },
+    {
+      "nom": "Installations et unités",
+      "chemin": "/administration/installations",
+      "titre": "Installations et unités"
+    },
+    {
+      "nom": "Catalogues et correspondances",
+      "chemin": "/administration/catalogues",
+      "titre": "Catalogues et correspondances"
+    },
+    {
+      "nom": "Accès et rôles",
+      "chemin": "/administration/acces",
+      "titre": "Accès et rôles"
+    },
+    {
+      "nom": "Annuaire et second facteur",
+      "chemin": "/administration/annuaire",
+      "titre": "Annuaire et second facteur"
+    },
+    {
+      "nom": "Second facteur du compte",
+      "chemin": "/compte/second-facteur",
+      "titre": "Second facteur d'authentification"
+    },
+    {
+      "nom": "Journal de configuration",
+      "chemin": "/administration/journal",
+      "titre": "Journal de configuration"
+    },
+    {
+      "nom": "Tableau de bord de l'organisation",
+      "chemin": "/administration/tableau-de-bord",
+      "titre": "Tableau de bord de l'organisation"
+    },
+    {
+      "nom": "Formulaires d'événement",
+      "chemin": "/administration/formulaires",
+      "titre": "Formulaires d'événement"
+    },
+    {
+      "nom": "Notifications courriel",
+      "chemin": "/administration/notifications",
+      "titre": "Notifications courriel"
+    },
+    {
+      "nom": "Conservation et archivage",
+      "chemin": "/administration/retention",
+      "titre": "Conservation et archivage"
+    },
+    {
+      "nom": "Archives",
+      "chemin": "/administration/archives",
+      "titre": "Archives"
+    },
+    {
+      "nom": "Export complet des données",
+      "chemin": "/administration/portabilite",
+      "titre": "Export complet des données"
+    },
+    {
+      "nom": "Preuves de vérification",
+      "chemin": "/administration/preuves",
+      "titre": "Preuves de vérification"
+    },
+    {
+      "nom": "Événements de sécurité",
+      "chemin": "/administration/securite",
+      "titre": "Événements de sécurité"
+    },
+    {
+      "nom": "Connexion",
+      "chemin": "/connexion",
+      "titre": "Connexion",
+      "aide": false
+    },
+    {
+      "nom": "Mot de passe oublié",
+      "chemin": "/connexion/mot-de-passe-oublie",
+      "titre": "Mot de passe oublié",
+      "aide": false
+    },
+    {
+      "nom": "Réinitialisation du mot de passe",
+      "chemin": "/connexion/reinitialisation",
+      "titre": "Nouveau mot de passe",
+      "aide": false
+    },
+    {
+      "nom": "Vitrine",
+      "chemin": "/vitrine",
+      "titre": "VinaFoodService — l'antibiogouvernance, au quotidien",
+      "aide": false
+    },
+    {
+      "nom": "Aide",
+      "chemin": "/aide",
+      "titre": "Aide"
+    },
+    {
+      "nom": "Aides de l'organisation",
+      "chemin": "/administration/aides",
+      "titre": "Aides de l'organisation"
+    }
+  ]
+}

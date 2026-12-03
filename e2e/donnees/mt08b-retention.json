@@ -1,0 +1,18 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "durees": {
+    "NOTIFICATIONS": "180"
+  },
+  "horsBornes": {
+    "CONSULTATIONS_SENSIBLES": "30"
+  },
+  "libelles": {
+    "NOTIFICATIONS": "Notifications envoyées ou en échec — données administratives",
+    "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles — journaux d'audit"
+  },
+  "attendus": {
+    "enregistrees": "Durées enregistrées.",
+    "horsBornes": "Indiquez un nombre entier de jours compris dans les bornes de la catégorie."
+  },
+  "champActive": "Durée active (jours)"
+}

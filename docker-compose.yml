@@ -1,0 +1,175 @@
+# Pile locale de la plateforme VinaFoodService. Identifiants : valeurs de développement uniquement (profil « local » de l'API).
+# - vinafood_proprietaire : propriétaire des schémas (migrations Liquibase) ;
+# - vinafood_application  : rôle de connexion de l'API, non propriétaire, soumis à la RLS (créé par docker/postgres/initdb).
+# Ports choisis pour ne pas entrer en conflit avec les autres projets du poste, dont la plateforme PCI (55433, 8093, 5182, 25751, 8095, 8096) ; 8121, 8122 et
+# 5191 servent à l'API de mesure, aux E2E et au client Vite lancés hors conteneur).
+#
+#   docker compose up -d --build                        application complète : base + API (8123) + client de démonstration (5196)
+#   docker compose up -d postgres                       base seule (développement avec mvnw / npm run dev, inchangé)
+#   docker compose --profile e2e run --rm e2e           tests Playwright contre la pile conteneurisée
+#   VINAFOOD_BASE=vinafood_e2e docker compose --profile e2e run --rm e2e   mêmes tests sur une base neuve (créée avant : createdb vinafood_e2e) ;
+#                                                        exporter VINAFOOD_BASE pour toute la séquence, sinon « run » recrée l'API sur vinafood
+#   docker compose --profile perf run --rm perf st13 10 120   tir JMeter (outils/executer.sh) contre l'API conteneurisée
+#   docker compose --profile e2e --profile perf build   construit toutes les images, outillage compris (chaîne d'intégration)
+services:
+  postgres:
+    image: postgres:17
+    container_name: vinafood-postgres
+    environment:
+      POSTGRES_DB: vinafood
+      POSTGRES_USER: vinafood_proprietaire
+      POSTGRES_PASSWORD: vinafood_proprietaire
+    ports:
+      - "55446:5432"
+    volumes:
+      - vinafood-postgres-donnees:/var/lib/postgresql/data
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vinafood_proprietaire -d vinafood"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ST-14 (ADR 0026) : annuaire LDAP FICTIF, stand-in de l'Active Directory de l'organisme (mots de passe de développement publics).
+  annuaire:
+    image: osixia/openldap:1.5.0
+    container_name: vinafood-annuaire
+    command: --copy-service
+    environment:
+      LDAP_ORGANISATION: Organisation de demonstration
+      LDAP_DOMAIN: demo.local
+      LDAP_ADMIN_PASSWORD: admin-annuaire-demo
+      LDAP_TLS: "false"
+    volumes:
+      - ./docker/annuaire/utilisatrices.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/50-utilisatrices.ldif:ro
+    healthcheck:
+      test: ["CMD-SHELL", "ldapsearch -x -H ldap://127.0.0.1 -b ou=utilisateurs,dc=demo,dc=local -D cn=admin,dc=demo,dc=local -w admin-annuaire-demo uid=developpeur-local | grep -q numEntries"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ST-14 (ADR 0026) : fournisseur d'identité de démonstration (Keycloak), fédéré à l'annuaire ; servi sous /oidc par le client web
+  # (même origine : l'émetteur suit l'origine du navigateur). Administration : http://localhost:8125/oidc/ (compte de développement).
+  identite-oidc:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: vinafood-identite-oidc
+    command: start-dev --import-realm
+    depends_on:
+      annuaire:
+        condition: service_healthy
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-keycloak-demo
+      KC_HTTP_RELATIVE_PATH: /oidc
+      KC_HOSTNAME_STRICT: "false"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./docker/keycloak/vinafood-demo-realm.json:/opt/keycloak/data/import/vinafood-demo-realm.json:ro
+    ports:
+      - "8125:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /oidc/health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 360s
+
+  # MT-12 (ADR 0036) : simulateur local d'Entra ID (répertoires et comptes fictifs, aucun mot de passe) ; démarré à la demande.
+  entra-bac-a-sable:
+    profiles: ["entra"]
+    image: vinafood-entra-bac-a-sable:local
+    build: ./docker/entra-bac-a-sable
+    container_name: vinafood-entra-bac-a-sable
+    environment:
+      ENTRA_HOTES: localhost:8126,127.0.0.1:8080,entra-bac-a-sable:8080
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:8126:8080"
+
+  api:
+    build:
+      context: ./backend
+    image: vinafood-api:local
+    container_name: vinafood-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Profil « local » : secrets de développement publics, données d'exemple (contexte Liquibase demo).
+      SPRING_PROFILES_ACTIVE: ${VINAFOOD_PROFILS:-local}
+      VINAFOOD_DB_URL: jdbc:postgresql://postgres:5432/${VINAFOOD_BASE:-vinafood}
+      VINAFOOD_OIDC_EMETTEURS: http://localhost:5196/oidc/realms/vinafood-demo,http://web:8080/oidc/realms/vinafood-demo,http://localhost:5191/oidc/realms/vinafood-demo
+      VINAFOOD_OIDC_CLES: http://identite-oidc:8080/oidc/realms/vinafood-demo/protocol/openid-connect/certs
+      # ST-15 (ADR 0030) : écouteur MLLP de démonstration du tenant local, en clair, publié sur le seul poste (127.0.0.1) et restreint
+      # aux réseaux privés de la pile (la passerelle Docker en fait partie : ne jamais le publier sur toutes les interfaces) ;
+      # une installation réelle déclare ses écouteurs en TLS (magasins et mots de passe fournis par l'exploitation).
+      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_PORT: "2575"
+      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_LOCATAIRE: 0f3c2b1a-0000-4000-8000-00000000d3a0
+      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_CONNECTEUR: E2E-MLLP
+      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_TLS_ACTIF: "false"
+      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_0: 10.0.0.0/8
+      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_1: 172.16.0.0/12
+      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_2: 192.168.0.0/16
+      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_3: 127.0.0.0/8
+    ports:
+      - "8123:8121"
+      - "127.0.0.1:25763:2575"
+
+  web:
+    build:
+      context: ./frontend
+      target: demo
+    image: vinafood-web-demo:local
+    container_name: vinafood-web
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      VINAFOOD_API_AMONT: http://api:8121
+      VINAFOOD_OIDC_AMONT: http://identite-oidc:8080
+      # MT-12 a : bac à sable Entra ID local (profil entra), joint directement par le navigateur.
+      VINAFOOD_CSP_CONNEXION: http://localhost:8126 http://entra-bac-a-sable:8080
+    ports:
+      - "5196:8080"
+
+  e2e:
+    profiles: ["e2e"]
+    build:
+      context: .
+      dockerfile: e2e/Dockerfile
+    image: vinafood-e2e:local
+    depends_on:
+      web:
+        condition: service_healthy
+      identite-oidc:
+        condition: service_healthy
+    environment:
+      VINAFOOD_E2E_API: http://api:8121
+      VINAFOOD_E2E_CLIENT: http://web:8080
+      VINAFOOD_E2E_MLLP: api:2575
+      VINAFOOD_E2E_ENTRA: http://entra-bac-a-sable:8080
+      VINAFOOD_E2E_ENTRA_API: http://entra-bac-a-sable:8080
+    volumes:
+      - ./e2e/rapport:/depot/e2e/rapport
+
+  perf:
+    profiles: ["perf"]
+    build:
+      context: ./perf
+    image: vinafood-perf:local
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      HOTE: api
+      PORT: "8121"
+    # Dépôt monté : plans, CSV, outils de jeton et document des SLO ; les rapports restent dans perf/rapports.
+    volumes:
+      - .:/depot
+    working_dir: /depot/perf
+
+volumes:
+  vinafood-postgres-donnees:

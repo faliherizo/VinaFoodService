@@ -1,0 +1,13 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "catalogue": { "gabaritCode": "e2e-concurrent-######", "libelle": "Catalogue édité à deux (E2E)" },
+  "autreSession": { "libelle": "Libellé enregistré par l'autre session (E2E)" },
+  "saisie": { "libelleAnglais": "Labels typed in the open window (E2E)" },
+  "attendus": {
+    "titre": "Modifié entre-temps par une autre personne",
+    "auteur": "Développeur local a enregistré une autre version le",
+    "saisieConservee": "Votre saisie est conservée.",
+    "recharger": "Recharger la version courante",
+    "versionCourante": "Version courante — libellé français : Libellé enregistré par l'autre session (E2E)"
+  }
+}

@@ -1,0 +1,18 @@
+# Détection de secrets (gitleaks 8.21) — gabarit .github/workflows/_gabarit-secrets.yml.
+#
+# Règles par défaut, plus des exemptions de CHEMIN, chacune justifiée : des fixtures d'essai qui doivent contenir un jeton
+# ou un mot de passe pour éprouver le code qui les refuse, et le secret de développement PUBLIC du profil local (le
+# pentest signe ses jetons avec lui ; il n'existe pas en production). Aucune exemption par motif.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixtures d'essai et secret de développement public du profil local"
+paths = [
+  '''backend/src/test/''',
+  '''backend/src/bdd/''',
+  '''e2e/tests/''',
+  '''pentest/''',
+  '''docker/keycloak/''',
+  '''docker/annuaire/''',
+]

@@ -1,0 +1,82 @@
+{
+  "routes": {
+    "modes": "**/api/v1/connexion/modes?**",
+    "sessionsLocales": "**/api/v1/connexion/locale/sessions",
+    "sessionsAnnuaire": "**/api/v1/connexion/annuaire/sessions",
+    "secondFacteur": "**/api/v1/connexion/second-facteur",
+    "enrolement": "**/api/v1/connexion/second-facteur/enrolement",
+    "confirmation": "**/api/v1/connexion/second-facteur/enrolement/confirmation"
+  },
+  "defi": {
+    "defi": "e2eVm06DefiSimuleQuiNOuvreAucuneRouteProtegee0",
+    "expireLe": "2099-01-01T00:05:00Z"
+  },
+  "codeFaux": "000000",
+  "codeJuste": "123456",
+  "enrolement": {
+    "cle": "JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP",
+    "uri": "otpauth://totp/VinaFoodService:developpeur-local?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=VinaFoodService",
+    "cote": 21
+  },
+  "codesSecours": [
+    "e2e-01",
+    "e2e-02",
+    "e2e-03",
+    "e2e-04",
+    "e2e-05",
+    "e2e-06",
+    "e2e-07",
+    "e2e-08",
+    "e2e-09",
+    "e2e-10"
+  ],
+  "annuaire": {
+    "urlNonChiffree": "ldap://ad.demo.local",
+    "gabaritGroupe": "CN=E2E-VM06-######,OU=Groupes,DC=demo,DC=local",
+    "gabaritPlage": "10.1##.1##.0/24",
+    "libellePlage": "Réseau E2E VM-06"
+  },
+  "attendus": {
+    "sectionDeuxModes": "Identifiant et mot de passe",
+    "sectionAnnuaire": "Compte de l'établissement",
+    "groupeModes": "Type de compte",
+    "modeAnnuaire": "Compte de l'établissement (Active Directory)",
+    "modeLocal": "Compte local",
+    "boutonAnnuaire": "Se connecter avec le compte de l'établissement",
+    "annuaireIndisponible": "Annuaire de l'établissement indisponible, réessayez plus tard.",
+    "enrolementRequis": "Le second facteur est exigé hors du réseau de l'établissement ; activez-le depuis le réseau de l'établissement ou demandez à l'administrateur.",
+    "titreSecondFacteur": "Code de vérification requis",
+    "champCode": "Code de vérification",
+    "aideCode": "6 chiffres de votre application d'authentification, ou un code de secours.",
+    "boutonVerifier": "Vérifier",
+    "codeInvalide": "Code invalide : vérifiez le code affiché par votre application, ou utilisez un code de secours.",
+    "defiExpire": "Le délai de vérification est écoulé ou le nombre d'essais est atteint : saisissez de nouveau votre mot de passe.",
+    "titreCompte": "Second facteur d'authentification",
+    "boutonActiver": "Activer le second facteur",
+    "champMotDePasseCompte": "Mot de passe de votre compte",
+    "codeQr": "Code QR à balayer avec votre application d'authentification",
+    "boutonConfirmer": "Confirmer l'activation",
+    "titreCodesSecours": "Codes de secours",
+    "titreAdministration": "Annuaire et second facteur",
+    "modifierParametres": "Modifier les paramètres de l'annuaire",
+    "modaleParametres": "Modification des paramètres de l'annuaire",
+    "champUrl": "Adresse de l'annuaire",
+    "enregistrerParametres": "Enregistrer les paramètres",
+    "urlNonChiffree": "Seule une adresse ldaps:// est acceptée : ldap:// et StartTLS sont refusés.",
+    "fermer": "Fermer",
+    "ajouterCorrespondance": "Ajouter une correspondance",
+    "modaleCorrespondance": "Nouvelle correspondance",
+    "champGroupe": "Groupe (DN)",
+    "champRole": "Rôle",
+    "enregistrerCorrespondance": "Ajouter la correspondance",
+    "retirerCorrespondance": "Retirer la correspondance",
+    "ajouterPlage": "Ajouter une plage",
+    "modalePlage": "Nouvelle plage interne",
+    "champPlage": "Plage (CIDR)",
+    "champLibelle": "Libellé",
+    "enregistrerPlage": "Ajouter la plage",
+    "plageExistante": "Cette plage est déjà déclarée.",
+    "retirerPlage": "Retirer la plage",
+    "regionSecondFacteur": "Second facteur"
+  }
+}

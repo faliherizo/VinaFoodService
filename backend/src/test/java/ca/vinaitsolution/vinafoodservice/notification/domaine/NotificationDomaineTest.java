@@ -1,0 +1,201 @@
+package ca.vinaitsolution.vinafoodservice.notification.domaine;
+
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.entite.Destinataires;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.entite.Notification;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCourriel;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.PermissionNotification;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.StatutNotification;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.TypeNotification;
+import ca.vinaitsolution.vinafoodservice.notification.doublure.NotificationFabrique;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import static ca.vinaitsolution.vinafoodservice.notification.doublure.NotificationFabrique.MAINTENANT;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
+
+/** Règles du domaine des notifications (MT-08 a) : adresses, destinataires par type, tentatives et échecs (CA-4). */
+class NotificationDomaineTest {
+
+    private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
+
+    @Test
+    void doitAccepterUneAdresseCourrielSimple() {
+        // Act
+        AdresseCourriel adresse = new AdresseCourriel("vinafood.equipe@cisss-outaouais.gouv.qc.ca");
+
+        // Assert
+        assertThat(adresse.valeur()).isEqualTo("vinafood.equipe@cisss-outaouais.gouv.qc.ca");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "sans-arobase", "a@b", "a b@exemple.ca", "a@exemple.ca\nBcc: x@y.ca", "<a@exemple.ca>", "a@exemple.c"})
+    void doitRefuserUneAdresseMalFormeeOuPorteuseDEnTete(String texte) {
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new AdresseCourriel(texte));
+    }
+
+    @Test
+    void doitRefuserUneAdresseTropLongue() {
+        // Arrange
+        String longue = "a@" + "b".repeat(250) + ".ca";
+
+        // Act
+        boolean valide = AdresseCourriel.estValide(longue);
+
+        // Assert
+        assertThat(valide).isFalse();
+    }
+
+    @Test
+    void doitRefuserUneAdresseAbsente() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new AdresseCourriel(null));
+    }
+
+    @Test
+    void doitTrouverUnTypeParSonNomEtSaVue() {
+        // Act
+        Optional<TypeNotification> type = TypeNotification.parNom("MESSAGE_EN_EXCEPTION");
+
+        // Assert
+        assertThat(type).contains(TypeNotification.MESSAGE_EN_EXCEPTION);
+        assertThat(type.orElseThrow().chemin()).isEqualTo("/administration/integration");
+        assertThat(TypeNotification.ALERTE_PORTEUR.chemin()).isEqualTo("/alertes");
+        assertThat(TypeNotification.parNom("INCONNU")).isEmpty();
+    }
+
+    @Test
+    void doitExposerLaPermissionEtLIdentifiant() {
+        // Act
+        String code = PermissionNotification.ADMINISTRER.code();
+
+        // Assert
+        assertThat(code).isEqualTo("notification.administrer");
+        assertThatNullPointerException().isThrownBy(() -> new NotificationId(null));
+    }
+
+    @Test
+    void doitRendreLesAdressesDUnTypeOuAucune() {
+        // Arrange
+        Destinataires destinataires = new Destinataires(LOCATAIRE, Map.of(TypeNotification.ALERTE_PORTEUR,
+                Set.of(new AdresseCourriel("a@exemple.ca"))));
+
+        // Act
+        Set<AdresseCourriel> pourAlerte = destinataires.pour(TypeNotification.ALERTE_PORTEUR);
+
+        // Assert
+        assertThat(pourAlerte).extracting(AdresseCourriel::valeur).containsExactly("a@exemple.ca");
+        assertThat(destinataires.pour(TypeNotification.MESSAGE_EN_EXCEPTION)).isEmpty();
+        assertThat(Destinataires.aucun(LOCATAIRE).parType()).isEmpty();
+    }
+
+    @Test
+    void doitRefuserPlusDeVingtDestinatairesPourUnType() {
+        // Arrange
+        Set<AdresseCourriel> adresses = IntStream.rangeClosed(1, 21).mapToObj(i -> new AdresseCourriel("a" + i + "@exemple.ca"))
+                .collect(Collectors.toSet());
+
+        // Act & Assert
+        assertThatIllegalArgumentException().isThrownBy(() -> new Destinataires(LOCATAIRE, Map.of(TypeNotification.ALERTE_PORTEUR, adresses)));
+    }
+
+    @Test
+    void doitRefuserDesDestinatairesSansTenant() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> Destinataires.aucun(null));
+    }
+
+    @Test
+    void doitPreparerUneNotificationEnAttenteSansTentative() {
+        // Act
+        Notification notification = NotificationFabrique.preparee(LOCATAIRE, "a@exemple.ca", MAINTENANT);
+
+        // Assert
+        assertThat(notification.suivi()).isEqualTo(Notification.Suivi.INITIAL);
+        assertThat(notification.identite().type()).isEqualTo(TypeNotification.ALERTE_PORTEUR);
+        assertThat(notification.id()).isEqualTo(notification.identite().id());
+    }
+
+    @Test
+    void doitMarquerUneNotificationEnvoyee() {
+        // Arrange
+        Notification notification = NotificationFabrique.preparee(LOCATAIRE, "a@exemple.ca", MAINTENANT);
+
+        // Act
+        notification.envoyee(MAINTENANT.plusSeconds(5));
+
+        // Assert
+        assertThat(notification.suivi()).isEqualTo(new Notification.Suivi(StatutNotification.ENVOYEE, 1, Optional.empty(),
+                Optional.of(MAINTENANT.plusSeconds(5))));
+    }
+
+    @Test
+    void doitGarderEnAttenteApresUnEchecPassagerAvantLaTroisiemeTentative() {
+        // Arrange
+        Notification notification = NotificationFabrique.preparee(LOCATAIRE, "a@exemple.ca", MAINTENANT);
+        notification.echouee("echec-passager", MAINTENANT);
+
+        // Act
+        notification.echouee("echec-passager", MAINTENANT.plusSeconds(60));
+
+        // Assert
+        assertThat(notification.suivi()).isEqualTo(new Notification.Suivi(StatutNotification.EN_ATTENTE, 2, Optional.of("echec-passager"),
+                Optional.of(MAINTENANT.plusSeconds(60))));
+    }
+
+    @Test
+    void doitMarquerEnEchecALaTroisiemeTentativeManquee() {
+        // Arrange
+        Notification notification = NotificationFabrique.preparee(LOCATAIRE, "a@exemple.ca", MAINTENANT);
+        notification.echouee("echec-passager", MAINTENANT);
+        notification.echouee("echec-passager", MAINTENANT);
+
+        // Act
+        notification.echouee("echec-passager", MAINTENANT);
+
+        // Assert
+        assertThat(notification.suivi().statut()).isEqualTo(StatutNotification.ECHEC);
+        assertThat(notification.suivi().tentatives()).isEqualTo(Notification.TENTATIVES_MAXIMALES);
+    }
+
+    @Test
+    void doitAbandonnerSansNouvelleTentativeQuandLeCanalNEstPasConfigure() {
+        // Arrange
+        Notification notification = NotificationFabrique.preparee(LOCATAIRE, "a@exemple.ca", MAINTENANT);
+
+        // Act
+        notification.abandonnee("canal-non-configure", MAINTENANT);
+
+        // Assert
+        assertThat(notification.suivi()).isEqualTo(new Notification.Suivi(StatutNotification.ECHEC, 1, Optional.of("canal-non-configure"),
+                Optional.of(MAINTENANT)));
+    }
+
+    @Test
+    void doitRefuserUneIdentiteIncomplete() {
+        // Arrange
+        NotificationId id = new NotificationId(UUID.randomUUID());
+        AdresseCourriel adresse = new AdresseCourriel("a@exemple.ca");
+
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new Notification.Identite(id, LOCATAIRE, TypeNotification.ALERTE_PORTEUR, adresse, null));
+    }
+
+    @Test
+    void doitRefuserUnSuiviIncomplet() {
+        // Act & Assert
+        assertThatNullPointerException().isThrownBy(() -> new Notification.Suivi(StatutNotification.EN_ATTENTE, 0, Optional.empty(), null));
+    }
+}

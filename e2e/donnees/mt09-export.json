@@ -1,0 +1,10 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "motifTropCourt": "abc",
+  "gabaritMotif": "Réversibilité E2E ######",
+  "attendus": {
+    "motifInvalide": "Indiquez le motif de l'export, de 5 à 500 caractères.",
+    "prefixeFichier": "export-vinafood-",
+    "fichiersObligatoires": ["manifeste.json", "patient.patient.csv", "patient.identifiant_patient.csv"]
+  }
+}

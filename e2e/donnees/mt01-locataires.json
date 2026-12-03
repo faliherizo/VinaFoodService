@@ -1,0 +1,11 @@
+{
+  "tenantDemo": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "locataire": {
+    "gabaritCode": "e2e-cisss-######",
+    "nom": "CISSS de l'Outaouais (E2E)",
+    "languesActives": ["fr-CA", "en-CA"],
+    "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin@cisss-e2e"
+  },
+  "motifSuspension": "Suspension de vérification E2E (MT-01)"
+}

@@ -1,0 +1,31 @@
+# Glossaire — VinaFoodService
+
+| Terme | Définition | Dans le code |
+|---|---|---|
+| Tenant (donneur d'ordre) | Organisation cliente qui fait nourrir des travailleurs (ex. Hydro-Québec) ; ses données sont isolées | `LocataireId` |
+| Site | Lieu de service : résidence en territoire éloigné, cafétéria, cuisine centrale | `organisation` |
+| Lieu de stockage | Réserve sèche, chambre froide, congélateur d'un site | `organisation`, `inventaire` |
+| Prestataire | Entreprise de services alimentaires affectée à des sites ; ses chefs et gérants n'en voient que les données | portée d'organisation (ADR 0101) |
+| Fournisseur | Entreprise qui vend les denrées ; ne voit que ses articles, ses prix et ses commandes | portée d'organisation |
+| Contingent | Groupe de travailleurs présent sur un site selon une cédule | `prevision` |
+| Cédule | Horaire d'un contingent en jours (ex. 14 jours présents, 7 absents) | `prevision` |
+| Denrée | Ingrédient pur ou produit consommable du catalogue centralisé | `catalogue` |
+| Article fournisseur | Une denrée telle qu'un fournisseur la vend (code, format, prix) | `catalogue`, `tarification` |
+| Contrat d'approvisionnement | Prix convenus avec un fournisseur, pour des sites et une période | `tarification` |
+| Mets | Plat offert ; une seule recette active par mets | `recette` |
+| Recette standardisée | Ingrédients, étapes, cuisson, maintien de la qualité, allergènes, portions, rendement, ustensiles, photos | `recette` |
+| Gabarit / composante substituable | Recette dont une composante est une catégorie (protéine, légume) remplaçable sans créer de recette | `recette` |
+| Rendement | Quantité utilisable obtenue d'une recette, pertes de préparation et de cuisson déduites | `recette` |
+| Coût de revient | Coût d'une recette ou d'une portion selon les prix du fournisseur du site | `cout` |
+| Intervalle de coût | Classement « moins cher / neutre / plus cher » d'un plat principal ; bornes du tenant | `cout`, `menu` |
+| Cycle de menus | Suite de jours de menus d'un site, calée sur les cédules, puis répétée | `menu` |
+| Journée d'exception | Journée thématique convenue d'un site (bar à pâtes, pizza-poutine) | `menu` |
+| Règle de composition | Stratégie codée et paramétrée par le tenant : non-redondance, harmonie, équilibre de coût, répétition, couverture | `menu` |
+| Popularité relative | Part attendue d'un choix de plat selon les autres choix, le contingent, la saison et le site | `prevision` |
+| Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |
+| Inventaire théorique | Stock calculé : prises d'inventaire + entrées − sorties estimées par les recettes produites | `inventaire` |
+| Prise d'inventaire | Comptage physique périodique d'un site ; l'écart corrige le théorique | `inventaire` |
+| Surplus | Production non servie, réemployable ou congelée | `production` |
+| Perte | Denrée ou production jetée, valorisée, avec sa catégorie et sa cause | `production` |
+| Transaction intersites | Transfert de denrées ou production centralisée, imputée au site bénéficiaire | `finance` |
+| Tablette hors ligne | Client PWA qui saisit sans réseau et synchronise par commandes idempotentes | ADR 0102 |

@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: schema.sql
+      relativeToChangelogFile: true
+  - include:
+      file: demo.sql
+      relativeToChangelogFile: true
+  - include:
+      file: volume.sql
+      relativeToChangelogFile: true
+  - include:
+      file: demo-vm08-analyses-suivies.sql
+      relativeToChangelogFile: true

@@ -1,0 +1,20 @@
+{
+  "_description": "Droits, sécurité et traçabilité (EF-014, EF-017, EF-018 ; B.6.5 à B.6.7, B.8.2, B.8.6 à B.8.8, B.9.1 à B.9.3, B.10.13, B.10.14, B.12.1, B.14.1 ; ENF-001, ENF-010, ENF-023, ENF-027, ENF-028). Utilisateurs et adresses fictifs.",
+  "operations": {
+    "consulter les écouteurs HL7":    { "methode": "GET",  "chemin": "/api/v1/integration/ecouteurs" },
+    "consulter les patients":         { "methode": "POST", "chemin": "/api/v1/patients/recherches", "corps": { "nom": "Gag" } },
+    "créer un catalogue":             { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues", "corps": { "code": "essai-droits", "libelles": { "fr-CA": "Essai" } } },
+    "consulter le journal":           { "methode": "GET",  "chemin": "/api/v1/audit/configuration?famille=referentiel.catalogue" },
+    "créer un rôle":                  { "methode": "POST", "chemin": "/api/v1/acces/roles", "corps": { "code": "essai", "nom": "Essai", "permissions": ["integration.lire"] } },
+    "consulter les réadmissions":     { "methode": "GET",  "chemin": "/api/v1/parcours/readmissions?installationId=0f3c2b1a-0000-4000-8000-0000000000ff" },
+    "déposer un message HL7":         { "methode": "POST", "chemin": "/api/v1/integration/connecteurs/CLINIBASE-HULL/messages", "texte": "illisible" }
+  },
+  "role": { "code": "pharmacienne-atb", "nom": "Pharmacienne ATB", "permissions": ["organisation.lire", "integration.lire"] },
+  "utilisateur": { "sujet": "jtremblay", "nomAffiche": "Julie Tremblay" },
+  "seuilsSecurite": { "seuil": 3, "fenetreMinutes": 60, "demasquages": 5 },
+  "patient": { "nom": "Gagnon", "prenom": "Rosalie", "dateNaissance": "1972-06-15", "nam": "GAGR72561599" },
+  "motifDemasquage": "Vérification d'identité",
+  "durees": { "TRACES_MESSAGES": 365, "NOTIFICATIONS": 180, "CONSULTATIONS_SENSIBLES": 1825 },
+  "dureeHorsBornes": { "TRACES_MESSAGES": 10 },
+  "motifExportComplet": "Demande de l'organisme : extraction complète de ses données (B.6.5)"
+}

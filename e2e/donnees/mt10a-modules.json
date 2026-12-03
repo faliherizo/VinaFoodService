@@ -1,0 +1,39 @@
+{
+  "locataire": {
+    "gabaritCode": "e2e-modules-######",
+    "nom": "Organisation E2E (modules)",
+    "languesActives": [
+      "fr-CA"
+    ],
+    "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin@modules-e2e"
+  },
+  "role": {
+    "gabaritCode": "e2e-laboratoire-######",
+    "nom": "Laboratoire (E2E)",
+    "permissions": [
+      "laboratoire.lire",
+      "integration.lire"
+    ]
+  },
+  "operateur": {
+    "sujet": "operatrice-modules-e2e",
+    "permissions": [
+      "plateforme.locataires.lire",
+      "plateforme.locataires.administrer"
+    ]
+  },
+  "module": {
+    "libelle": "Résultats de laboratoire",
+    "permission": "laboratoire.lire",
+    "route": "/api/v1/laboratoire/parametres"
+  },
+  "moduleRequis": {
+    "libelle": "Interfaces HL7 (ADT)",
+    "permission": "integration.lire"
+  },
+  "attendus": {
+    "desactive": "Désactivé",
+    "dependance": "Un module actif a besoin d'un module que vous désactivez : désactivez-le aussi, ou gardez le module requis."
+  }
+}

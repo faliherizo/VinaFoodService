@@ -1,0 +1,9 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "patient": { "gabaritNom": "Isolement", "prenom": "Camille", "dateNaissance": "1981-09-03", "gabaritNam": "ISOL########" },
+  "profils": {
+    "demonstration": "Administratrice — Organisation de démonstration (tous les droits)",
+    "voisine": "Administratrice — Organisation voisine (vérifier l'isolation)"
+  },
+  "attendus": { "aucun": "Aucun patient ne correspond à ces critères.", "titreConnexion": "Connexion", "titrePatients": "Patients" }
+}

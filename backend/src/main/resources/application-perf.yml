@@ -1,0 +1,20 @@
+# Profil de MESURE (avec « local ») : ajoute le jeu de données « volume » (contexte Liquibase) sur lequel les SLO s'évaluent
+# (docs/performance/sli-slo-sla.md §2). Base dédiée recommandée : VINAFOOD_DB_URL=jdbc:postgresql://localhost:55446/vinafood_perf
+spring:
+  liquibase:
+    contexts: demo,volume
+# VM-02 : un tir JMeter part d'une seule origine ; les quotas de la connexion locale sont levés pour mesurer le coût d'Argon2id (le
+# quota lui-même est éprouvé par ConnexionLocaleControllerTest), la borne des calculs simultanés restant celle de la production.
+vinafood:
+  connexion-locale:
+    par-origine:
+      maximum: 1000000
+      fenetre: PT1M
+    par-organisation:
+      maximum: 1000000
+      fenetre: PT1M
+    # VM-13b : un tir signe des notes au nom d'une seule personne de mesure ; la borne des ressaisies (VM-06b) est levée ici pour
+    # mesurer le coût de la signature (la borne elle-même est éprouvée par les essais de ReauthentifierGestionnaire).
+    reauthentifications:
+      maximum: 1000000
+      fenetre: PT15M

@@ -1,0 +1,14 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "destinataires": {
+    "MESSAGE_EN_EXCEPTION": ["integration-e2e@exemple.ca", "pilote-e2e@exemple.ca"]
+  },
+  "libelles": {
+    "MESSAGE_EN_EXCEPTION": "Message d'interface en exception"
+  },
+  "attendus": {
+    "enregistres": "Destinataires enregistrés.",
+    "echec": "Échec",
+    "motif": "Canal courriel non configuré"
+  }
+}

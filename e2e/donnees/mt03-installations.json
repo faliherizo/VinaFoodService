@@ -1,0 +1,17 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "tenantVoisin": "0f3c2b1a-0000-4000-8000-00000000e2e9",
+  "installations": [
+    { "cas": "Hôpital de Gatineau", "gabaritCode": "HGAT-######", "nom": "Hôpital de Gatineau" },
+    { "cas": "Hôpital de Hull", "gabaritCode": "HHUL-######", "nom": "Hôpital de Hull" },
+    { "cas": "Hôpital de Papineau", "gabaritCode": "HPAP-######", "nom": "Hôpital de Papineau" }
+  ],
+  "unite": { "gabaritCode": "MED4E-######", "nom": "Médecine 4e est" },
+  "fermeture": { "date": "2026-01-01" },
+  "attendus": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "codeDejaUtilise": "Ce code d'installation est déjà utilisé. Choisissez-en un autre.",
+    "installationFermee": "Cette installation est fermée : aucune unité ne peut y être ajoutée."
+  }
+}

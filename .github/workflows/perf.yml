@@ -1,0 +1,38 @@
+# Performance — un plan JMeter contre la pile docker compose de l'exécuteur, verdict par les SLO de
+# docs/performance/sli-slo-sla.md (perf/outils/verifier-slo). Lancé à la main ou la nuit du samedi : un tir de charge
+# n'a rien à faire dans la chaîne d'une demande de fusion (budget < 20 min).
+name: Performance
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan: { description: "Plan (perf/plans/<plan>.jmx)", type: string, default: st13 }
+      utilisateurs: { description: "Utilisateurs simultanés", type: string, default: "10" }
+      duree: { description: "Durée (s)", type: string, default: "120" }
+  schedule:
+    - cron: "17 4 * * 6"
+
+permissions:
+  contents: read
+
+jobs:
+  tir:
+    name: JMeter — ${{ inputs.plan || 'st13' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PLAN: ${{ inputs.plan || 'st13' }}
+      UTILISATEURS: ${{ inputs.utilisateurs || '10' }}
+      DUREE: ${{ inputs.duree || '120' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pile locale
+        run: docker compose up -d --build --wait
+      - name: Tir (conteneur perf)
+        # L'outillage tourne sous un compte sans privilège : le dossier de rapports monté doit lui être inscriptible.
+        run: mkdir -p perf/rapports && chmod 0777 perf/rapports && docker compose --profile perf run --rm perf outils/executer.sh "$PLAN" "$UTILISATEURS" "$DUREE"
+      - if: always()
+        run: cat perf/rapports/*/verdict.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "perf-${{ env.PLAN }}", path: perf/rapports, if-no-files-found: ignore }

@@ -1,0 +1,83 @@
+# Profil de DÉVELOPPEMENT LOCAL uniquement. Les secrets ci-dessous sont des valeurs de développement, publiques par nature,
+# et ne doivent jamais servir ailleurs (normes §8).
+spring:
+  datasource:
+    password: vinafood_application
+  liquibase:
+    password: vinafood_proprietaire
+    contexts: demo
+
+springdoc:
+  api-docs:
+    enabled: true
+
+vinafood:
+  # Clé Ed25519 de DÉVELOPPEMENT, non confidentielle (VM-13, ADR 0054) : une note de démonstration reste vérifiable après un
+  # redémarrage. Jamais utilisée hors du profil local : ailleurs, VINAFOOD_NOTES_CLE_SIGNATURE vient du coffre.
+  notes:
+    signature:
+      cle-privee: MC4CAQAwBQYDK2VwBCIEIP7EtOVbNzLS8iYjw8ZtmU3eq3XH+iq/FsunAnkjXeQH
+    # VM-13c : un moteur d'interface de démonstration sur la machine ou dans la pile conteneurisée.
+    depots:
+      reseaux-permis: 127.0.0.0/8,172.16.0.0/12
+  securite:
+    jeton:
+      # Secret HS256 de développement : jetons produits par outils/jeton-dev.sh.
+      secret-developpement: secret-de-developpement-vinafood-local-non-confidentiel-32o
+      # ST-14 (ADR 0026) : royaume Keycloak de démonstration fédéré à l'annuaire LDAP fictif de la pile ; vide = désactivé.
+      # Une origine par contexte (client de démonstration 5196, conteneur E2E, serveur Vite 5191) donne son propre émetteur.
+      oidc:
+        emetteurs: ${VINAFOOD_OIDC_EMETTEURS:}
+        cles-publiques: ${VINAFOOD_OIDC_CLES:}
+        revendication-sujet: preferred_username
+    # Bac à sable Entra ID local (docker/entra-bac-a-sable), en HTTP sur le réseau de la pile.
+    fournisseurs:
+      reseau-interne-admis: true
+  # Connexion de démonstration (ADR 0018) : profils proposés par la page /connexion. Les sujets sont ceux des données de
+  # démonstration (identite/demo.sql) ; leurs permissions viennent de leurs rôles dans le tenant (MT-07).
+  developpement:
+    connexion:
+      duree: PT8H
+      profils:
+        - code: administratrice-demo
+          sujet: developpeur-local
+          locataire: 0f3c2b1a-0000-4000-8000-00000000d3a0
+          libelles:
+            fr-CA: Administratrice — Organisation de démonstration (tous les droits)
+            en-CA: Administrator — Demonstration organization (all permissions)
+        - code: administratrice-voisine
+          sujet: developpeur-local
+          locataire: 0f3c2b1a-0000-4000-8000-00000000e2e9
+          libelles:
+            fr-CA: Administratrice — Organisation voisine (vérifier l'isolation)
+            en-CA: Administrator — Neighbouring organization (check isolation)
+        - code: operateur-plateforme
+          sujet: operateur-plateforme
+          permissions-plateforme: [plateforme.locataires.lire, plateforme.locataires.administrer, plateforme.locataires.detruire, plateforme.sli.lire, plateforme.offres.lire, plateforme.offres.administrer, plateforme.facturation.lire, plateforme.facturation.administrer]
+          libelles:
+            fr-CA: Opérateur de la plateforme — console des tenants
+            en-CA: Platform operator — tenant console
+        - code: approbatrice-plateforme
+          sujet: approbatrice-plateforme
+          permissions-plateforme: [plateforme.locataires.lire, plateforme.locataires.administrer, plateforme.locataires.detruire]
+          libelles:
+            fr-CA: Approbatrice de la plateforme — seconde validation d'une destruction
+            en-CA: Platform approver — second approval of a destruction
+  chiffrement:
+    cle-maitresse: ZGV2LWxvY2FsLWNsZS1tYWl0cmVzc2UtMzItb2N0ZXQ=
+    cle-empreinte: ZGV2LWxvY2FsLWNsZS1lbXByZWludGUtMzItb2N0ZXQ=
+  # VM-06 : clé de DÉVELOPPEMENT du second facteur (publique par nature) ; annuaires de la machine et du réseau des conteneurs.
+  second-facteur:
+    cle-maitresse: ZGV2LWxvY2FsLWNsZS1zZWNvbmQtZmFjdGV1ci0zMm8=
+  annuaire:
+    reseaux-permis: 127.0.0.0/8,::1/128,172.16.0.0/12
+  # Expédition fréquente pour les essais ; sans spring.mail.host, les notifications échouent « canal-non-configure » (MT-08 a).
+  notification:
+    adresse-application: http://localhost:5191
+    intervalle: PT10S
+
+# Journal en texte, lisible en développement (le JSON structuré reste celui des environnements déployés).
+logging:
+  structured:
+    format:
+      console: ${VINAFOOD_JOURNAL_FORMAT:}

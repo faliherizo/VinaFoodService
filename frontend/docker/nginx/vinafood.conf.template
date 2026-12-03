@@ -1,0 +1,104 @@
+# Gabarit nginx du client VinaFoodService (envsubst au démarrage : ${VINAFOOD_API_AMONT}, ${VINAFOOD_OIDC_AMONT}, ${VINAFOOD_OIDC_ROYAUME} et ${VINAFOOD_CSP_CONNEXION}).
+
+# Origines des fournisseurs d'identité des organisations (MT-12 a, ADR 0036), séparées par des espaces : la CSP les autorise en
+# connect-src, sans quoi le navigateur ne pourrait pas échanger le code de connexion. Vide : la seule origine du client.
+map $host $vinafood_connect_src {
+    default "'self' ${VINAFOOD_CSP_CONNEXION}";
+}
+
+# Lecture publique des organisations (MT-12, règle 7) : débit limité par adresse.
+limit_req_zone $binary_remote_addr zone=vinafood_connexion:1m rate=30r/m;
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    client_max_body_size 1m;
+
+    # En-têtes de sécurité (vinafood-en-tetes-securite.conf), repris dans chaque location qui ajoute ses propres en-têtes.
+    include /etc/nginx/snippets/vinafood-en-tetes-securite.conf;
+
+    location = /sante {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Relais vers l'API : le navigateur ne parle qu'à cette origine (aucun CORS à ouvrir).
+    location /api/ {
+        proxy_pass ${VINAFOOD_API_AMONT};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+        # Ces en-têtes viennent déjà du serveur (vinafood-en-tetes-securite.conf, hérité ici) : la copie de l'API est retirée pour n'en
+        # émettre qu'un exemplaire, une seule politique (un en-tête structuré en double peut être ignoré par le navigateur).
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header Permissions-Policy;
+        proxy_hide_header Cross-Origin-Opener-Policy;
+        proxy_hide_header Cross-Origin-Resource-Policy;
+        proxy_hide_header Cross-Origin-Embedder-Policy;
+    }
+
+    # Liste (MT-12 b) et lecture par code (MT-12 a) des organisations, publiques : même débit limité par adresse.
+    location ~ ^/api/v1/connexion/organisations(/[^/]+)?$ {
+        limit_req zone=vinafood_connexion burst=10 nodelay;
+        limit_req_status 429;
+        proxy_pass ${VINAFOOD_API_AMONT};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header Permissions-Policy;
+        proxy_hide_header Cross-Origin-Opener-Policy;
+        proxy_hide_header Cross-Origin-Resource-Policy;
+        proxy_hide_header Cross-Origin-Embedder-Policy;
+    }
+
+    # Relais vers le fournisseur d'identité de démonstration (ST-14, ADR 0026) : même origine que le client, l'émetteur du jeton suit
+    # l'origine du navigateur. Seuls le royaume de l'application et les ressources de ses pages sont relayés (écart E-14) : ni console
+    # d'administration, ni royaume « master », ni métriques. Résolu à la requête : l'absence du fournisseur n'empêche pas le client de
+    # démarrer. Ses pages gardent leurs en-têtes ; une erreur du relais lui-même reçoit ceux du client (écart E-15).
+    location /oidc/ {
+        include /etc/nginx/snippets/vinafood-en-tetes-securite.conf;
+        return 404;
+    }
+
+    location ~ ^/oidc/(realms/${VINAFOOD_OIDC_ROYAUME}|resources)/ {
+        resolver 127.0.0.11 valid=30s;
+        set $amont_oidc ${VINAFOOD_OIDC_AMONT};
+        proxy_pass $amont_oidc;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffer_size 16k;
+        proxy_buffers 8 16k;
+        add_header X-Content-Type-Options "nosniff" always;
+        proxy_intercept_errors off;
+        error_page 502 503 504 = @oidc_indisponible;
+    }
+
+    location @oidc_indisponible {
+        include /etc/nginx/snippets/vinafood-en-tetes-securite.conf;
+        default_type text/plain;
+        return 503 "Fournisseur d'identité indisponible\n";
+    }
+
+    # Fichiers fingerprintés par Vite : immuables.
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        include /etc/nginx/snippets/vinafood-en-tetes-securite.conf;
+        try_files $uri =404;
+    }
+
+    # Routes du client (React Router) : toujours la dernière version de index.html.
+    location / {
+        add_header Cache-Control "no-cache" always;
+        include /etc/nginx/snippets/vinafood-en-tetes-securite.conf;
+        try_files $uri /index.html;
+    }
+}

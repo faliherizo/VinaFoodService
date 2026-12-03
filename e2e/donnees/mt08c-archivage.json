@@ -1,0 +1,9 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "categorie": "Séjours clos (et leurs mouvements)",
+  "attendus": {
+    "enAttente": "En attente d'approbation",
+    "memePersonne": "La disposition doit être approuvée par une autre personne que celle qui l'a demandée.",
+    "archiveVide": "Aucun document archivé."
+  }
+}

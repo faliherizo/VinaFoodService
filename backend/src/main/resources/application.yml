@@ -1,0 +1,237 @@
+spring:
+  application:
+    name: vinafood-api
+  threads:
+    virtual:
+      enabled: true
+  # L'API se connecte avec un rôle non propriétaire (RLS appliquée) ; Liquibase migre avec le propriétaire (ADR 0004, 0008).
+  datasource:
+    url: ${VINAFOOD_DB_URL:jdbc:postgresql://localhost:55446/vinafood}
+    username: ${VINAFOOD_DB_UTILISATEUR:vinafood_application}
+    password: ${VINAFOOD_DB_MOT_DE_PASSE:}
+    # Pool dimensionné explicitement (VM-04b, sli-slo-sla.md §4.2) : la réception MLLP traite chaque connexion dans un fil virtuel,
+    # et chaque message tient une connexion le temps de son unité de travail ; l'attente d'un verrou de trace est bornée
+    # (vinafood.integration.reception), l'attente d'une connexion aussi.
+    hikari:
+      maximum-pool-size: ${VINAFOOD_DB_POOL_MAXIMUM:20}
+      minimum-idle: ${VINAFOOD_DB_POOL_MINIMUM:5}
+      connection-timeout: ${VINAFOOD_DB_POOL_ATTENTE_MS:10000}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    user: ${VINAFOOD_DB_PROPRIETAIRE:vinafood_proprietaire}
+    password: ${VINAFOOD_DB_PROPRIETAIRE_MOT_DE_PASSE:}
+    # Le contexte par défaut ne sélectionne aucune donnée d'exemple : seul le schéma s'applique.
+    contexts: ${VINAFOOD_LIQUIBASE_CONTEXTES:production}
+    parameters:
+      role_application: ${VINAFOOD_DB_UTILISATEUR:vinafood_application}
+  # ADR 0009 : Hibernate ne crée ni ne modifie jamais le schéma (Liquibase en est seul maître) ; aucune session ouverte
+  # pendant le rendu de la réponse (chargements paresseux limités à la transaction de l'adaptateur).
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+server:
+  port: 8121
+  # Derrière le répartiteur (ALB) : l'origine réseau d'une requête (quotas de la connexion locale, VM-02 ; second facteur, VM-06) est
+  # lue dans X-Forwarded-For, que Tomcat n'accepte que des mandataires déclarés (RemoteIpValve). En production, les seuls sous-réseaux
+  # du répartiteur et du client web (VINAFOOD_MANDATAIRES_INTERNES, fixé par Terraform) : un poste du réseau privé de l'établissement
+  # (tunnel) ne peut pas usurper une plage interne. Par défaut (poste de développement, pile conteneurisée) : boucle locale et réseau
+  # des conteneurs. « [.] » plutôt qu'une barre oblique inverse, que la résolution des propriétés interpréterait.
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      internal-proxies: '${VINAFOOD_MANDATAIRES_INTERNES:127[.]0[.]0[.]1|0:0:0:0:0:0:0:1|::1|172[.](1[6-9]|2[0-9]|3[01])[.][0-9]+[.][0-9]+}'
+  error:
+    include-stacktrace: never
+    include-message: never
+
+springdoc:
+  api-docs:
+    enabled: false
+  writer-with-order-by-keys: true
+  # Page d'erreur du conteneur (ErreurConteneurController, répartition ERROR seulement) : pas une opération de l'API.
+  paths-to-exclude: /error
+
+vinafood:
+  # Fuseau de la plateforme ; le fuseau propre à chaque tenant arrive avec MT-01.
+  fuseau-horaire: America/Toronto
+  # Sceau des notes évolutives (VM-13, ADR 0054) : clé privée Ed25519 (PKCS#8, Base64) du coffre ; démarrage refusé sans elle hors
+  # profils local et test. Clés publiques retirées (32 octets, Base64) gardées pour vérifier les notes scellées avant une rotation.
+  notes:
+    signature:
+      cle-privee: ${VINAFOOD_NOTES_CLE_SIGNATURE:}
+      cles-retirees: ${VINAFOOD_NOTES_CLES_RETIREES:}
+    # VM-13d (ADR 0061) : certificats des établissements (PKCS#12) qui scellent les notes des tenants qui l'ont choisi, au coffre :
+    # JSON {"<tenant>": {"pkcs12": "<Base64>", "motDePasse": "…", "retires": ["<certificat DER Base64>"]}} ; vide : aucun.
+    certificats: ${VINAFOOD_NOTES_CERTIFICATS:}
+    # VM-13e (ADR 0062) : cachet VinaSign (empreinte seule, horodatée). Applications des tenants au coffre : JSON {"<tenant>":
+    # {"clientId": "…", "kid": "…", "clePrivee": "<PKCS#8 Base64>"}} ; ancres : certificats PEM des cachets ; vide : aucun tenant.
+    vinasign:
+      serveur: ${VINAFOOD_NOTES_VINASIGN_SERVEUR:}
+      emetteur: ${VINAFOOD_NOTES_VINASIGN_EMETTEUR:}
+      applications: ${VINAFOOD_NOTES_VINASIGN_APPLICATIONS:}
+      ancres: ${VINAFOOD_NOTES_VINASIGN_ANCRES:}
+      delai: ${VINAFOOD_NOTES_VINASIGN_DELAI:PT10S}
+    # VM-13c (ADR 0060) : dépôt des notes signées au dossier de l'usager. Réseaux des moteurs d'interface joints par le tunnel de
+    # l'exploitation (CIDR, séparés par des virgules) ; aucun : aucun envoi HL7 ne part (refus par défaut, SSRF).
+    depots:
+      envoi-actif: ${VINAFOOD_DEPOTS_ENVOI_ACTIF:true}
+      intervalle: ${VINAFOOD_DEPOTS_INTERVALLE:PT1M}
+      reseaux-permis: ${VINAFOOD_DEPOTS_RESEAUX_PERMIS:}
+      delai-connexion: ${VINAFOOD_DEPOTS_DELAI_CONNEXION:PT5S}
+      delai-accuse: ${VINAFOOD_DEPOTS_DELAI_ACCUSE:PT15S}
+      octets-maximum: ${VINAFOOD_DEPOTS_OCTETS_MAXIMUM:5242880}
+  integration:
+    reception:
+      # VM-04b : attente maximale du verrou d'une trace MSH-10 tenue par une réception concurrente ; au-delà, refus temporaire
+      # (503 / ACK AR) que la source rejoue. Bornée à [100 ms, 30 s].
+      attente-verrou-maximale: ${VINAFOOD_RECEPTION_ATTENTE_VERROU:2s}
+  securite:
+    jeton:
+      # Émetteur de la console de l'éditeur (ADR 0036) : aucune valeur dans le dépôt. Le fournisseur de chaque tenant est au registre.
+      emetteur: ${VINAFOOD_JETON_EMETTEUR:}
+      cles-publiques: ${VINAFOOD_JETON_CLES_PUBLIQUES:}
+      audience: ${VINAFOOD_JETON_AUDIENCE:}
+      # Revendication portant le sujet de l'opérateur : sub par défaut.
+      revendication-sujet: ${VINAFOOD_JETON_REVENDICATION_SUJET:sub}
+    # Réseau interne refusé aux fournisseurs d'identité (SSRF) ; admis seulement en profil local et de test.
+    fournisseurs:
+      reseau-interne-admis: false
+    # Sessions par compte local (VM-02, ADR 0039) : signées RS256 par l'API. Clé privée PKCS#8 (PEM) fournie par le coffre ; absente,
+    # une paire éphémère est générée au démarrage (une seule instance). Plusieurs instances : la clé est obligatoire.
+    session-locale:
+      emetteur: ${VINAFOOD_SESSION_LOCALE_EMETTEUR:urn:vinafood:session-locale}
+      audience: ${VINAFOOD_SESSION_LOCALE_AUDIENCE:vinafood-api}
+      duree: ${VINAFOOD_SESSION_LOCALE_DUREE:PT8H}
+      cle-privee: ${VINAFOOD_SESSION_LOCALE_CLE_PRIVEE:}
+  # Connexion par compte local (VM-02) : adresse publique du client Web, base du lien de réinitialisation envoyé par courriel.
+  # Calculs Argon2id simultanés bornés (19 Mio chacun ; au-delà, 503) et quotas des routes anonymes (au-delà, 429), par instance.
+  connexion-locale:
+    adresse-application: ${VINAFOOD_ADRESSE_APPLICATION:}
+    calculs-simultanes: ${VINAFOOD_CONNEXION_LOCALE_CALCULS_SIMULTANES:8}
+    attente-calcul: PT0.2S
+    # VM-02b (NAT des établissements) : une tentative visant un compte compte par couple (origine, identifiant) ; l'origine seule ne
+    # compte que les routes sans identifiant ; le quota de l'organisation absorbe un changement de quart (ADR 0039).
+    par-origine-identifiant:
+      maximum: ${VINAFOOD_CONNEXION_LOCALE_PAR_ORIGINE_IDENTIFIANT:10}
+      fenetre: PT1M
+    par-origine:
+      maximum: ${VINAFOOD_CONNEXION_LOCALE_PAR_ORIGINE:300}
+      fenetre: PT1M
+    par-organisation:
+      maximum: ${VINAFOOD_CONNEXION_LOCALE_PAR_ORGANISATION:3000}
+      fenetre: PT1M
+    liens-par-compte:
+      maximum: 5
+      fenetre: PT1H
+    # VM-06b : ressaisies du mot de passe d'une personne connectée (enrôlement du second facteur, signature d'une note), par personne.
+    reauthentifications:
+      maximum: ${VINAFOOD_REAUTHENTIFICATIONS_PAR_PERSONNE:10}
+      fenetre: PT15M
+  # VM-06 (ADR 0045) : annuaires LDAPS des organismes. Secrets des comptes de service au coffre (JSON {"<tenant>": "<secret>"}),
+  # jamais en base ; hôtes d'annuaire limités aux réseaux déclarés par l'exploitation (destinations du tunnel IPsec, SSRF).
+  annuaire:
+    comptes-service: ${VINAFOOD_ANNUAIRE_COMPTES_SERVICE:}
+    reseaux-permis: ${VINAFOOD_ANNUAIRE_RESEAUX_PERMIS:}
+    # VM-06b : réseau privé de la plateforme (VPC), posé par Terraform ; aucun réseau d'annuaire ne peut le recouvrir (SSRF).
+    reseau-plateforme: ${VINAFOOD_RESEAU_PLATEFORME:}
+    # Ports LDAPS permis (636 : LDAPS, 3269 : catalogue global) ; l'exploitation peut en déclarer d'autres.
+    ports-permis: ${VINAFOOD_ANNUAIRE_PORTS_PERMIS:636,3269}
+    delai-connexion: PT3S
+    delai-reponse: PT5S
+    liaisons-simultanees: ${VINAFOOD_ANNUAIRE_LIAISONS_SIMULTANEES:8}
+    attente-liaison: PT0.2S
+  # VM-06 (ADR 0045) : clé maîtresse du chiffrement des secrets TOTP, fournie par le coffre. Absente = démarrage refusé.
+  second-facteur:
+    cle-maitresse: ${VINAFOOD_SECOND_FACTEUR_CLE:}
+    # Défis expirés ou épuisés retirés toutes les 15 minutes, tenant par tenant.
+    purge-defis: ${VINAFOOD_SECOND_FACTEUR_PURGE_DEFIS:true}
+  # Clés maîtresses des identifiants patient (ADR 0006) : fournies par le coffre de secrets. Absentes = démarrage refusé.
+  chiffrement:
+    cle-maitresse: ${VINAFOOD_CHIFFREMENT_CLE_MAITRESSE:}
+    cle-empreinte: ${VINAFOOD_CHIFFREMENT_CLE_EMPREINTE:}
+  # Notifications courriel (MT-08 a) : adresse publique de l'application (liens des courriels), expéditeur, cadence. Le canal SMTP
+  # s'active par spring.mail.host (fourni par l'exploitation, secrets au coffre) ; sans hôte, les notifications échouent motivées.
+  notification:
+    adresse-application: ${VINAFOOD_ADRESSE_APPLICATION:}
+    expediteur: ${VINAFOOD_COURRIEL_EXPEDITEUR:}
+    expedition-active: ${VINAFOOD_NOTIFICATION_EXPEDITION_ACTIVE:true}
+    intervalle: ${VINAFOOD_NOTIFICATION_INTERVALLE:PT1M}
+  # Purge des catégories dont le tenant a fixé la durée (MT-08 b, ADR 0015) ; sans durée, rien n'est détruit.
+  retention:
+    purge-active: ${VINAFOOD_RETENTION_PURGE_ACTIVE:true}
+    intervalle: ${VINAFOOD_RETENTION_INTERVALLE:PT1H}
+  # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
+  # MT-10 a (ADR 0019) : modules jamais désactivables par la console, et modules dont chacun a besoin pour rester actif.
+  # Les modules connus sont déduits des ReglesAcces : pharmacie (VM-01, référentiel des antimicrobiens) est activable par tenant,
+  # hors socle et sans dépendance ; decision en dépendra (VM-10). microbiologie (VM-05) dépend du laboratoire (résultats,
+  # organismes) et de la pharmacie (référentiel des antimicrobiens) ; inactive par défaut (ADR 0043). consommation (VM-07, ADR
+  # 0047) calcule DDD, DOT et LOT à partir des administrations et des DDD (pharmacie) et des présences (parcours) ; active par défaut.
+  # suivi (VM-08) lit les ports publiés sans en dépendre pour son activation : chaque famille montre ce que son module a reçu (ADR 0049).
+  # decision (VM-10) dépend de la pharmacie (administrations, référentiel) ; active par défaut.
+  # intervention (VM-12, ADR 0052) n'a pas de dépendance déclarée : une intervention peut ne répondre à aucune alerte ; active par défaut.
+  modules:
+    socle: [identite, patient, referentiel, organisation, audit, configuration, portabilite, retention, incident]
+    dependances:
+      laboratoire: [integration]
+      consommation: [pharmacie, parcours]
+      microbiologie: [laboratoire, pharmacie]
+      parcours: [integration]
+      decision: [pharmacie]
+  # Dépistage (VM-10, ADR 0048). Passage quotidien : usagers suivis et reports échus inscrits à la boîte du dépistage ; cron Spring
+  # dans le fuseau de la PLATEFORME (vinafood.fuseau-horaire), le même pour tous les tenants. Boîte : consommée à intervalle court
+  # sur un exécuteur dédié, chaque usager dans sa transaction ; un usager en échec est réessayé (délai × rang de l'essai), puis
+  # signalé après essais-maximum. Idempotent : un passage de plus ne crée aucun doublon.
+  decision:
+    passage-actif: ${VINAFOOD_DECISION_PASSAGE_ACTIF:true}
+    cron: ${VINAFOOD_DECISION_CRON:0 15 0 * * *}
+    boite:
+      active: ${VINAFOOD_DECISION_BOITE_ACTIVE:true}
+      intervalle: ${VINAFOOD_DECISION_BOITE_INTERVALLE:PT5S}
+      lot: ${VINAFOOD_DECISION_BOITE_LOT:100}
+      essais-maximum: ${VINAFOOD_DECISION_BOITE_ESSAIS:5}
+      delai-reessai: ${VINAFOOD_DECISION_BOITE_DELAI_REESSAI:PT1M}
+      reservation: ${VINAFOOD_DECISION_BOITE_RESERVATION:PT2M}
+  sauvegardes:
+    retention: ${VINAFOOD_SAUVEGARDES_RETENTION:P35D}
+  # Ligne du temps (VM-08, ADR 0049) : jours sans administration qui ne rompent pas un antibiotique (0 à 3).
+  suivi:
+    ligne-temps:
+      jours-sans-administration-toleres: ${VINAFOOD_SUIVI_JOURS_SANS_ADMINISTRATION_TOLERES:1}
+
+# Journal applicatif (MT-02 bis, règle 5) : JSON structuré ECS avec le contexte (correlation, locataire, utilisateur, operation).
+logging:
+  structured:
+    format:
+      console: ${VINAFOOD_JOURNAL_FORMAT:ecs}
+
+# Détection d'accès anormal (ST-12 a) : seuils de la plateforme, remplacés par ceux que fixe le tenant.
+vinafood.securite.detection:
+  seuil: ${VINAFOOD_DETECTION_SEUIL:20}
+  fenetre: ${VINAFOOD_DETECTION_FENETRE:PT1H}
+
+# SLI par tenant (ST-12 b) : métriques HTTP étiquetées par tenant, seaux alignés sur les classes de SLO, exposition Prometheus réservée
+# au jeton de plateforme muni de plateforme.sli.lire (ReglesAccesTechniques).
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      slo:
+        http.server.requests: 150ms,300ms,500ms,1s,2s,5s
+    # SLI par route (ST-12 b) : l'étiquette uri prend une valeur par gabarit de route de l'OpenAPI (192 à VM-16b) ; au-delà du
+    # plafond, Micrometer refuse silencieusement les mesures des routes suivantes. Plafond tenu au-dessus du nombre de routes par
+    # SliParLocataireTest (une requête hors gabarit est étiquetée NOT_FOUND ou UNKNOWN : la cardinalité reste bornée).
+    web:
+      server:
+        max-uri-tags: 500
+

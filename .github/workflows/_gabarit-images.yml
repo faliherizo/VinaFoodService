@@ -1,0 +1,45 @@
+# Gabarit DevSecOps — IMAGES. Les deux images telles qu'elles seront livrées : vulnérabilités du système et des
+# bibliothèques embarquées (élevées ou critiques corrigeables : bloquant), et leur liste des composants (SBOM CycloneDX),
+# conservée en artefact — c'est elle qu'on interroge le jour où un nouvel avis paraît (DV-4.13, 4.14).
+name: "Gabarit — images"
+
+on:
+  workflow_call:
+    inputs:
+      etiquette:
+        description: "Étiquette des images construites"
+        type: string
+        default: analyse
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    name: Images (Trivy, SBOM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: backend/Dockerfile
+          load: true
+          tags: vinafood/api:${{ inputs.etiquette }}
+          cache-from: type=gha,scope=vinafood-api
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: frontend/Dockerfile
+          load: true
+          tags: vinafood/web:${{ inputs.etiquette }}
+          cache-from: type=gha,scope=vinafood-web
+      - uses: ./.github/actions/trivy
+        with: { commande: image, cible: "vinafood/api:${{ inputs.etiquette }}", sbom: sbom-api.cdx.json, rapport: trivy-image-api.sarif }
+      - uses: ./.github/actions/trivy
+        with: { commande: image, cible: "vinafood/web:${{ inputs.etiquette }}", sbom: sbom-web.cdx.json, rapport: trivy-image-web.sarif }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sbom-et-sarif-images, path: "*.cdx.json\n*.sarif", if-no-files-found: ignore }

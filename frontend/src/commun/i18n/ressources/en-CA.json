@@ -1,0 +1,3774 @@
+{
+  "application": {
+    "titre": "VinaFoodService — antimicrobial stewardship platform",
+    "navigation": "Main navigation",
+    "patients": "Patient search",
+    "typesIdentifiant": "Identifier types",
+    "installations": "Facilities and units",
+    "catalogues": "Catalogues and mappings",
+    "acces": "Users and roles",
+    "integration": "Feeds and exceptions",
+    "laboratoire": "Laboratory",
+    "tableauDeBord": "Dashboard",
+    "accueil": "Home",
+    "filAriane": "Breadcrumb",
+    "groupe": {
+      "ensemble": "Overview",
+      "patients": "Patients",
+      "interoperabilite": "Interoperability",
+      "administration": "Administration",
+      "configuration": "VinaFoodService configuration",
+      "plateforme": "Platform console",
+      "compte": "My account",
+      "antibiogouvernance": "Antimicrobial stewardship"
+    },
+    "tableau": {
+      "explication": "Consolidated view of antimicrobial stewardship in the facilities within your scope.",
+      "indicateurs": "Indicators within your scope",
+      "accesRapides": "Quick access"
+    },
+    "introuvable": {
+      "titre": "Page not found",
+      "explication": "This address matches no view of the platform.",
+      "retour": "Back to the dashboard"
+    },
+    "menu": "Menu",
+    "allerAuContenu": "Skip to content",
+    "journal": "Configuration log",
+    "tableauDeBordTenant": "Organization dashboard",
+    "formulaires": "Event forms",
+    "notifications": "Email notifications",
+    "retention": "Record retention",
+    "portabilite": "Full data export",
+    "preuves": "Verification evidence",
+    "erreurInattendue": {
+      "titre": "An unexpected error occurred",
+      "explication": "This page failed to display. Your data was not changed. Return to the home page; if the problem persists, report it to support with the time of the incident.",
+      "retour": "Back to the dashboard"
+    },
+    "locataires": "Platform tenants",
+    "securite": "Security events",
+    "deconnexion": "Sign out",
+    "offres": "Platform plans",
+    "facturation": "Tenant billing",
+    "migration": "Data migration",
+    "parametresPatients": "Patient settings",
+    "sejours": "Stays",
+    "archives": "Archives",
+    "aide": "Help",
+    "aidesTenant": "Organization help",
+    "readmissions": "Readmissions",
+    "antimicrobiens": "Antimicrobials",
+    "alertes": "Alerts",
+    "reglesDepistage": "Screening rules",
+    "secondFacteur": "Second factor",
+    "annuaire": "Directory and second factor",
+    "antibiogrammeCumule": "Cumulative antibiogram",
+    "consommation": "Antimicrobial use",
+    "listesTravail": "Work lists",
+    "antibioprophylaxie": "Surgical prophylaxis",
+    "interventions": "Interventions",
+    "modelesNotes": "Note templates",
+    "notesIntervention": "Progress notes",
+    "rapports": "Reports",
+    "modelesRapport": "Preset reports",
+    "depotsNotes": "Note deposit to the record"
+  },
+  "commun": {
+    "chargement": "Loading…",
+    "pagination": {
+      "libelle": "Pagination",
+      "precedente": "Previous page",
+      "suivante": "Next page",
+      "position": "Page {{page}} of {{total}}"
+    },
+    "fermer": "Close",
+    "annuler": "Cancel",
+    "erreur": {
+      "titre": "The operation did not complete",
+      "commun.securite.acces-refuse": "You do not have permission for this action.",
+      "commun.securite.non-authentifie": "Your session has expired. Please sign in again.",
+      "commun.validation.invalide": "Some values are invalid.",
+      "commun.validation.requis": "This field is required.",
+      "commun.validation.format-invalide": "This value has an invalid format.",
+      "commun.erreur-interne": "An unexpected error occurred. Please try again later.",
+      "patient.introuvable": "This patient cannot be found.",
+      "patient.demasquage.motif-requis": "Enter the reason for this access.",
+      "patient.demasquage.motif-invalide": "The reason must be 5 to 500 characters long.",
+      "patient.recherche.nom-trop-court": "Enter at least two characters of the name.",
+      "organisation.code-invalide": "Enter a code of 1 to 30 characters: letters, digits, hyphen or underscore, without spaces.",
+      "organisation.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "organisation.installation.introuvable": "This facility cannot be found.",
+      "organisation.installation.code-deja-utilise": "This facility code is already in use. Choose another one.",
+      "organisation.unite.code-deja-utilise": "This unit code is already in use in the facility. Choose another one.",
+      "organisation.installation.fermee": "This facility is closed: no unit can be added to it.",
+      "organisation.installation.fermeture-invalide": "The closing date must follow the facility's start of activity.",
+      "organisation.installation.date-requise": "Enter the closing date.",
+      "patient.identifiant.installation-inconnue": "Choose an active facility of your organization.",
+      "organisation.installation.type-inconnu": "Choose a facility type that is in effect.",
+      "referentiel.libelles.francais-requis": "Enter the French label.",
+      "referentiel.libelles.invalide": "Each label has 1 to 120 characters.",
+      "referentiel.catalogue.code-invalide": "Enter a code of 1 to 40 characters: lowercase letters, digits and hyphen.",
+      "referentiel.catalogue.code-deja-utilise": "This catalogue code is already in use.",
+      "referentiel.catalogue.introuvable": "This catalogue cannot be found.",
+      "referentiel.valeur.code-invalide": "Enter a code of 1 to 40 characters: uppercase letters, digits, period, hyphen or underscore.",
+      "referentiel.valeur.code-deja-utilise": "This value code is already used in the catalogue.",
+      "referentiel.valeur.ordre-invalide": "Enter an order from 0 to 9999.",
+      "referentiel.valeur.retiree": "This value is already retired.",
+      "referentiel.valeur.deja-suspendue": "This value is already suspended.",
+      "referentiel.valeur.non-suspendue": "This value is not suspended: it is already offered.",
+      "referentiel.valeur.date-requise": "Enter the retirement date.",
+      "referentiel.date-effet-invalide": "The date precedes the effective date.",
+      "referentiel.correspondance.systeme-invalide": "Enter a system of 1 to 30 characters: uppercase letters, digits, hyphen or underscore.",
+      "referentiel.correspondance.code-source-invalide": "Enter the source code as sent (1 to 100 printable characters).",
+      "referentiel.correspondance.cible-invalide": "Choose a value of this catalogue that is in effect.",
+      "referentiel.correspondance.valeur-requise": "Choose the catalogue value.",
+      "referentiel.correspondance.collision": "A mapping is already in effect for this source code.",
+      "referentiel.correspondance.remplacee": "This mapping has already been replaced.",
+      "organisation.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "identite.role.code-invalide": "Enter a code of 2 to 40 characters: lowercase letters, digits and hyphen.",
+      "identite.role.nom-invalide": "Enter a name of 2 to 100 characters.",
+      "identite.role.permissions-invalides": "Check at least one permission.",
+      "identite.role.permission-inconnue": "A chosen permission does not exist.",
+      "identite.role.code-deja-utilise": "This role code is already in use.",
+      "identite.utilisateur.sujet-invalide": "Enter the sign-in identifier, without spaces.",
+      "identite.utilisateur.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "identite.utilisateur.sujet-deja-inscrit": "This user is already registered.",
+      "identite.attribution.role-requis": "Choose a role.",
+      "identite.attribution.role-inconnu": "Choose a role of your organization.",
+      "identite.attribution.installation-inconnue": "Choose an active facility of your organization.",
+      "identite.attribution.deja-existante": "This role is already assigned with this scope.",
+      "integration.connecteur.code-invalide": "Enter a code of 1 to 30 characters: uppercase letters, digits, _ and -.",
+      "integration.connecteur.nom-invalide": "Enter a name of 2 to 100 characters.",
+      "integration.connecteur.systeme-invalide": "Enter the source system code: uppercase letters, digits, _ and -, 1 to 30 characters.",
+      "integration.connecteur.type-invalide": "Choose an identifier type.",
+      "integration.connecteur.type-inconnu": "Choose an active identifier type of your organization.",
+      "integration.connecteur.installation-inconnue": "Choose an active facility of your organization.",
+      "integration.connecteur.code-deja-utilise": "This connector code is already in use.",
+      "integration.connecteur.introuvable": "Connector not found.",
+      "integration.connecteur.desactive": "The connector is deactivated.",
+      "integration.connecteur.deja-actif": "The connector is already active.",
+      "integration.message.illisible": "Unreadable HL7 message.",
+      "integration.unite-inconnue": "The unit code received matches no unit of the facility: create the unit, then have the message resent.",
+      "integration.identifiant-absent": "The message carries no identifier configured for this connector.",
+      "integration.fusion-a-valider": "Record merge to be validated manually.",
+      "integration.evenement-non-pris-en-charge": "Unsupported HL7 event.",
+      "integration.motif-inconnu": "Unspecified reason.",
+      "patient.identite.ambigue": "Several patients have this identifier: match them manually.",
+      "parcours.sejour.numero-invalide": "Invalid visit number.",
+      "parcours.sejour.deja-existant": "A stay with this visit number already exists in the facility.",
+      "parcours.sejour.introuvable": "No stay with this visit number in the facility.",
+      "parcours.sejour.clos": "The stay is already closed.",
+      "parcours.mouvement.chronologie-invalide": "The movement precedes the last movement of the stay.",
+      "integration.sejour.inconnu": "No stay with this visit number in the connector's facility: receive the admission first, then resend the message.",
+      "integration.sejour.autre-patient": "The stay belongs to another patient: manual review required.",
+      "integration.resultat.statut-non-pris-en-charge": "Unsupported result status (P, F or C expected).",
+      "laboratoire.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "laboratoire.parametres.codes-invalides": "Invalid codes: at most 20 distinct codes made of letters, digits, period, hyphen or underscore.",
+      "laboratoire.parametres.incomplets": "Designate the required catalogue in the laboratory settings, then resend the message.",
+      "laboratoire.correspondance.specimen-absente": "Specimen type without mapping for this source system: add the mapping, then resend the message.",
+      "laboratoire.correspondance.organisme-absente": "Organism without mapping for this source system: add the mapping, then resend the message.",
+      "laboratoire.resultat.introuvable": "Correction of a result the platform never received.",
+      "laboratoire.resultat.correction-attendue": "The result is final: only a correction (status C) is accepted.",
+      "laboratoire.resultat.patient-different": "The result belongs to another patient: manual review required.",
+      "laboratoire.resultat.versions-epuisees": "Maximum number of versions reached for this result.",
+      "laboratoire.resultat.reception-concurrente": "Result received at the same time by another message: resend the message.",
+      "laboratoire.resultat.origine-invalide": "Invalid source identifier of the result.",
+      "microbiologie.parametres.incomplets": "No catalogue is designated for susceptibility test antibiotics: designate one (role microbiologie.antibiotiques), then resend the message.",
+      "microbiologie.correspondance.antibiotique-absente": "Antibiotic without mapping for this source system: add the mapping in the antibiotics catalogue, then resend the message.",
+      "microbiologie.correspondance.organisme-absente": "Organism without mapping for this source system: add the mapping in the organisms catalogue, then resend the message.",
+      "microbiologie.antimicrobien.inconnu": "The antibiotics catalogue value designates no antimicrobial of the reference list: give it an antimicrobial code, then resend the message.",
+      "microbiologie.isolat.organisme-inconnu": "A susceptibility refers to an isolate with no organism in the message: have the laboratory correct the message, then resend it.",
+      "microbiologie.sensibilite.interpretation-illisible": "Unreadable interpretation (S, I or R expected): have the laboratory correct the message, then resend it.",
+      "microbiologie.resultat.introuvable": "The culture result of this susceptibility test cannot be found: have the result received first, then resend the message.",
+      "microbiologie.antibiogramme.correction-attendue": "The susceptibility test is final: only a correction (status C) is accepted.",
+      "microbiologie.antibiogramme.versions-epuisees": "Maximum number of versions reached for this susceptibility test.",
+      "microbiologie.antibiogramme.reception-concurrente": "Susceptibility test received at the same time by another message: resend the message.",
+      "microbiologie.isolat.numero-illisible": "Unreadable isolate number (OBX-4): have the laboratory correct the message, then resend it.",
+      "microbiologie.antimicrobien.code-invalide": "Invalid antimicrobial code in the antibiotics catalogue: correct the value, then resend the message.",
+      "microbiologie.antibiogramme.origine-invalide": "Invalid source identifier of the result.",
+      "microbiologie.antibiogramme.statut-invalide": "Invalid susceptibility test status.",
+      "microbiologie.antibiogramme.installation-invalide": "Invalid connector facility.",
+      "microbiologie.sensibilite.en-double": "The same antibiotic appears twice, by the same method, in an isolate: have the laboratory correct the message, then resend it.",
+      "microbiologie.historique.limite-depassee": "Too many susceptibility tests for the requested period: reduce it.",
+      "microbiologie.patient-introuvable": "This patient cannot be found.",
+      "parcours.annulation-impossible": "The stay's last movement is not the one the cancellation targets: check the message order, then resend the message.",
+      "audit.journal.contenu-trop-volumineux": "This change is too large to be logged; it was not saved.",
+      "audit.journal.export-trop-volumineux": "The period has more than 10,000 entries: shorten it.",
+      "audit.journal.periode-invalide": "The period runs from start to end and spans at most 366 days.",
+      "audit.journal.famille-requise": "Enter the configuration family.",
+      "audit.journal.objet-requis": "Enter the configured object.",
+      "audit.journal.debut-requis": "Enter the start of the period.",
+      "audit.journal.fin-requise": "Enter the end of the period.",
+      "audit.journal.format-inconnu": "Choose the CSV or JSON format.",
+      "configuration.tableau.indicateur-inconnu": "Choose indicators offered by the platform.",
+      "configuration.tableau.nombre-invalide": "Keep 1 to 12 indicators.",
+      "configuration.tableau.indicateur-en-double": "An indicator appears only once on the dashboard.",
+      "configuration.formulaire.introuvable": "Form not found.",
+      "configuration.formulaire.code-deja-utilise": "This code is already used by another form.",
+      "configuration.formulaire.code-invalide": "The code has 1 to 40 characters: lowercase letters, digits or hyphens.",
+      "configuration.formulaire.libelle-requis": "Enter the French label.",
+      "configuration.formulaire.aucun-brouillon": "The latest version is already published: draft a new version.",
+      "configuration.formulaire.publication-par-auteur": "Someone other than the draft author must publish it.",
+      "configuration.formulaire.champs-nombre-invalide": "A form has 1 to 30 fields.",
+      "configuration.formulaire.champ-code-invalide": "The field code has 1 to 40 lowercase letters, digits or hyphens.",
+      "configuration.formulaire.champ-code-en-double": "Two fields cannot share the same code.",
+      "configuration.formulaire.champ-libelle-requis": "Enter the French field label.",
+      "configuration.formulaire.champ-type-inconnu": "Choose the field type.",
+      "configuration.formulaire.champ-contraintes-invalides": "The constraints do not fit the field type.",
+      "configuration.formulaire.champ-catalogue-inconnu": "Choose a catalogue of your organization.",
+      "notification.type-inconnu": "Choose a notification type offered by the platform.",
+      "notification.adresse-invalide": "Enter valid email addresses, one per line (e.g. name@domain.ca).",
+      "notification.destinataires-trop-nombreux": "Designate at most 20 recipients per notification type.",
+      "retention.categorie-inconnue": "Choose a category offered by the platform.",
+      "retention.duree-hors-bornes": "Enter a whole number of days within the category bounds.",
+      "portabilite.motif-invalide": "State the reason for the export, 5 to 500 characters.",
+      "audit.preuves.trop-volumineux": "The period has more than 10,000 accesses: shorten it.",
+      "locataire.code-invalide": "Enter a code of 2 to 40 characters: lowercase letters, digits and hyphens.",
+      "locataire.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "locataire.langues-invalides": "Select French (fr-CA), which is required, and English if needed.",
+      "locataire.fuseau-invalide": "Enter a known time zone (e.g. America/Toronto).",
+      "locataire.administrateur-invalide": "Enter the initial administrator identifier (1 to 200 characters).",
+      "locataire.motif-invalide": "Enter a reason of 10 to 500 characters.",
+      "locataire.code-deja-utilise": "This tenant code is already registered: choose another one.",
+      "locataire.introuvable": "This tenant cannot be found.",
+      "locataire.deja-suspendu": "This tenant is already suspended.",
+      "locataire.deja-actif": "This tenant is already active.",
+      "locataire.code-confirmation-incorrect": "Type the tenant code exactly to confirm its destruction.",
+      "locataire.destruction-deja-demandee": "A destruction request already exists for this tenant.",
+      "locataire.destruction-introuvable": "No destruction request for this tenant.",
+      "locataire.destruction-deja-executee": "This tenant has already been destroyed.",
+      "locataire.destruction-meme-personne": "The destruction must be approved by someone other than the requester.",
+      "locataire.non-suspendu": "Suspend the tenant before requesting its destruction.",
+      "locataire.detruit": "This tenant's data has been destroyed: it cannot be reactivated.",
+      "incident.evenement-clos": "This event is closed by its post-event report: it can no longer be changed.",
+      "incident.evenement-introuvable": "This security event cannot be found.",
+      "incident.rubriques-invalides": "Complete the six sections: non-empty texts, period in order, consistent numbers of people.",
+      "incident.rapport-requis": "Complete this part of the post-event report.",
+      "incident.seuil-invalide": "Enter a threshold of 1 to 1,000 unmaskings.",
+      "incident.fenetre-invalide": "Enter a window of 1 to 1,440 minutes.",
+      "identite.demonstration.profil-inconnu": "This demonstration profile no longer exists. Choose another one.",
+      "locataire.module-inconnu": "This module does not exist on the platform.",
+      "locataire.module-socle": "A core module cannot be deactivated.",
+      "locataire.module-dependance": "An active module needs a module you are deactivating: deactivate it too, or keep the required module.",
+      "locataire.module-hors-offre": "The tenant's plan does not include one of the modules to enable: deactivate it, or assign a plan that includes it.",
+      "locataire.offre.code-invalide": "Enter a code of 2 to 40 characters: lowercase letters, digits and hyphens.",
+      "locataire.offre.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "locataire.offre.licences-invalides": "Enter a whole number of licences, zero or more.",
+      "locataire.offre.plafond-invalide": "The cap must be a whole number at least equal to the included licences, or empty.",
+      "locataire.offre.module-en-double": "A module cannot be both included and optional.",
+      "locataire.offre.dependance-hors-offre": "A module of the plan needs a module it does not contain: add the required module.",
+      "locataire.offre.code-deja-utilise": "This plan code already exists: choose another one.",
+      "locataire.offre.introuvable": "This plan cannot be found.",
+      "locataire.offre.en-usage": "This plan is assigned to a tenant: its modules no longer change. Create a new plan.",
+      "locataire.offre.plafond-depasse": "The tenant has more active users than this plan's cap: deactivate some first, or choose a larger plan.",
+      "locataire.offre.obligatoire": "Choose a plan.",
+      "identite.licences.plafond-atteint": "The plan's licence cap is reached: deactivate a user, or ask the vendor for a larger plan.",
+      "locataire.tarif.montant-invalide": "Enter a zero or positive amount, to the cent.",
+      "locataire.tarif.module-non-optionnel": "A module price applies only to an optional module of the plan.",
+      "locataire.taxe.code-invalide": "Enter a code of 2 to 20 characters: letters, digits and hyphens.",
+      "locataire.taxe.libelle-invalide": "Enter a label of 2 to 100 characters.",
+      "locataire.taxe.taux-invalide": "Enter a rate from 0 to 100, to the thousandth.",
+      "locataire.taxe.ordre-invalide": "Enter a whole rank from 0 to 999.",
+      "locataire.taxe.code-deja-utilise": "This tax code already exists.",
+      "locataire.taxe.introuvable": "This tax cannot be found.",
+      "locataire.prefacture.periode-invalide": "Enter a period as YYYY-MM.",
+      "locataire.prefacture.format-invalide": "Choose CSV or XLSX.",
+      "locataire.prefacture.deja-validee": "This pre-invoice is already approved: it no longer changes.",
+      "locataire.prefacture.introuvable": "This pre-invoice cannot be found.",
+      "integration.lot.vide": "The file contains no HL7 message: choose the batch file.",
+      "integration.lot.trop-volumineux": "The batch exceeds 5,000 messages: split it into several files.",
+      "integration.lot.cause-inconnue": "Rejection without a stated cause.",
+      "patient.sexe-inconnu": "Choose a sex in effect in the designated catalogue.",
+      "patient.sexe-sans-correspondance": "The transmitted sex code has no mapping for this source system.",
+      "referentiel.designation.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "referentiel.designation.role-invalide": "This catalogue role does not exist.",
+      "parcours.sejours.periode-invalide": "Enter an admission period of at most 366 days, the end after the start.",
+      "parcours.sejours.duree-invalide": "Enter positive durations, the minimum no greater than the maximum.",
+      "retention.disposition.non-requise": "This category needs no disposition: its expired archives are destroyed by the scheduled task.",
+      "retention.disposition.meme-personne": "The disposition must be approved by someone other than the requester.",
+      "retention.disposition.sans-archivage": "Set this category's archiving period first.",
+      "retention.disposition.introuvable": "Disposition request not found.",
+      "retention.disposition.deja-approuvee": "This disposition request has already been approved.",
+      "retention.archive.introuvable": "Archive document not found.",
+      "configuration.aide.cle-invalide": "The screen key starts with a letter and has at most 60 letters, digits, dots or hyphens.",
+      "configuration.aide.francais-requis": "Add at least one block in French.",
+      "configuration.aide.langue-inconnue": "Only French (fr-CA) and English (en-CA) are offered.",
+      "configuration.aide.trop-de-blocs": "At most 20 blocks per language.",
+      "configuration.aide.texte-invalide": "Enter a text of at most 2,000 characters.",
+      "configuration.aide.libelle-invalide": "Enter a link label of at most 120 characters.",
+      "configuration.aide.lien-invalide": "Enter an https:// address or an application path starting with /.",
+      "configuration.aide.trop-de-complements": "Your organization already has help additions for 200 screens: edit or remove one.",
+      "configuration.aide.type-inconnu": "Choose a paragraph or a link.",
+      "configuration.aide.introuvable": "No help complement for this screen.",
+      "parcours.readmissions.periode-invalide": "Enter a discharge period of at most 366 days, start before end.",
+      "parcours.readmissions.delai-invalide": "Enter a readmission delay from 1 to 365 days.",
+      "parcours.patient-introuvable": "Patient not found.",
+      "parcours.sejours.age-invalide": "Enter ages from 0 to 150, the minimum no greater than the maximum.",
+      "locataire.fournisseur.adresse-invalide": "Enter a public HTTPS address, without parameters",
+      "locataire.fournisseur.revendication-invalide": "Choose “oid” (Entra ID) or “sub”",
+      "locataire.fournisseur.client-invalide": "Enter the client identifier, without spaces",
+      "locataire.fournisseur.audience-invalide": "Enter the API token audience, without spaces",
+      "locataire.fournisseur.etendue-invalide": "Enter the API scope to request, without spaces",
+      "locataire.fournisseur.emetteur-deja-utilise": "This issuer already belongs to another organization",
+      "locataire.organisation-introuvable": "Organization not found: check the link you received",
+      "identite.externe.sujet-invalide": "Enter the person's external identifier, without spaces",
+      "identite.externe.deja-rattachee": "This identity is already linked to an account",
+      "identite.externe.introuvable": "Link not found",
+      "identite.externe.fournisseur-absent": "No active identity provider for your organization: contact the publisher",
+      "identite.externe.absente": "Sign in with your organization account to use an invitation",
+      "identite.invitation.invalide": "Invalid, used or expired invitation: ask for a new one",
+      "identite.attribution.auto-attribution": "You cannot assign a role to yourself: ask another access administrator",
+      "identite.session.inactivite-invalide": "Enter an inactivity timeout from 5 to 480 minutes",
+      "identite.session.duree-absolue-invalide": "Enter an absolute session duration from 60 to 1440 minutes, or leave the field empty",
+      "identite.connexion.refusee": "Sign-in refused: check the organization, user name and password. After several failed attempts, the account is locked for a few minutes.",
+      "identite.reinitialisation.lien-invalide": "This link has expired or has already been used. Request a new one.",
+      "identite.mot-de-passe.longueur-minimale": "The password must be at least {{longueur}} characters long.",
+      "identite.mot-de-passe.majuscule": "Add at least one uppercase letter.",
+      "identite.mot-de-passe.minuscule": "Add at least one lowercase letter.",
+      "identite.mot-de-passe.chiffre": "Add at least one digit.",
+      "identite.mot-de-passe.caractere-special": "Add at least one special character (for example ! ? - _ #).",
+      "identite.mot-de-passe.identifiant": "Remove your user name from the password.",
+      "identite.mot-de-passe.longueur-maximale": "The password must be at most 128 characters long.",
+      "pharmacie.antimicrobien.introuvable": "This antimicrobial cannot be found.",
+      "pharmacie.antimicrobien.code-invalide": "Enter a code of 1 to 40 characters: capitals, digits, period, hyphen or underscore.",
+      "pharmacie.antimicrobien.code-deja-utilise": "This antimicrobial code is already in use. Choose another one.",
+      "pharmacie.antimicrobien.abreviation-invalide": "Enter an abbreviation of 1 to 20 characters, without a line break.",
+      "pharmacie.antimicrobien.atc-invalide": "Enter a level 5 ATC code: a letter, two digits, two letters, two digits (e.g. J01CR05).",
+      "pharmacie.libelles.francais-requis": "Enter the French label.",
+      "pharmacie.libelles.invalide": "Each label has 1 to 120 characters.",
+      "pharmacie.ddd.voie-invalide": "Choose a route of administration.",
+      "pharmacie.ddd.quantite-invalide": "Enter a quantity greater than 0, at most 1,000,000, with at most 4 decimals.",
+      "pharmacie.ddd.unite-invalide": "Choose a unit.",
+      "pharmacie.ddd.deja-definie": "A DDD already exists for this route on this date. A revision takes another effective date.",
+      "pharmacie.surveillance.deja-active": "This antimicrobial is already under surveillance.",
+      "pharmacie.surveillance.absente": "This antimicrobial is not under surveillance.",
+      "pharmacie.surveillance.chevauchement": "Choose a date that does not precede the end of the previous surveillance period.",
+      "pharmacie.surveillance.fin-avant-debut": "Choose a removal date after the date surveillance began.",
+      "pharmacie.libelles.langue-non-prise-en-charge": "Only French and English labels are accepted.",
+      "pharmacie.date-effet.passee": "Choose today or a future date: an entry never rewrites the past.",
+      "pharmacie.parametres.incomplets": "First designate the route and unit catalogues in the pharmacy settings.",
+      "pharmacie.parametres.catalogue-inconnu": "Choose a catalogue of your organization.",
+      "pharmacie.ddd.voie-inconnue": "Choose a current route of the designated catalogue.",
+      "pharmacie.ddd.unite-inconnue": "Choose a current unit of the designated catalogue.",
+      "commun.conflit.modification-concurrente": "This content was modified in the meantime by someone else.",
+      "commun.conflit.version-requise": "The version read is unknown. Close and reopen the window before saving.",
+      "identite.connexion.organisation-invalide": "Enter your organization code: lowercase letters, digits and hyphen.",
+      "identite.mot-de-passe.requis": "Enter a password.",
+      "identite.reinitialisation.jeton-invalide": "This link is incomplete: open the link received by email as is, or request a new one.",
+      "identite.compte-local.courriel-invalide": "Enter a valid email address.",
+      "identite.connexion-locale.inactive": "First enable local account sign-in for your organization.",
+      "identite.connexion-locale.essaisMaximum-invalide": "Enter a number of attempts from 3 to 10.",
+      "identite.connexion-locale.verrouillageMinutes-invalide": "Enter a lockout duration from 1 to 1440 minutes.",
+      "identite.connexion-locale.validiteLienMinutes-invalide": "Enter a link validity from 5 to 60 minutes.",
+      "identite.connexion-locale.longueurMinimale-invalide": "Enter a minimum length from 8 to 64 characters.",
+      "identite.connexion.debit-depasse": "Too many attempts: try again in a few moments.",
+      "identite.connexion.capacite-depassee": "Service temporarily overloaded: try again in a few moments.",
+      "identite.second-facteur.enrolement-requis": "The second factor is required outside the facility network; activate it from the facility network or ask the administrator.",
+      "identite.annuaire.indisponible": "Facility directory unavailable, try again later.",
+      "identite.second-facteur.code-invalide": "Invalid code: check the code shown by your app, or use a backup code.",
+      "identite.second-facteur.code-format": "Enter the 6 digits from your app, or a backup code.",
+      "identite.second-facteur.defi-invalide": "The verification time has run out or the number of attempts was reached: enter your password again.",
+      "identite.second-facteur.deja-actif": "The second factor is already active.",
+      "identite.second-facteur.enrolement-introuvable": "No activation in progress: start the second factor activation again.",
+      "identite.annuaire.url-non-chiffree": "Only an ldaps:// address is accepted: ldap:// and StartTLS are refused.",
+      "identite.annuaire.url-invalide": "Enter an address ldaps://host or ldaps://host:port, without path or credentials.",
+      "identite.annuaire.dn-invalide": "Enter a valid distinguished name, for example OU=Staff,DC=facility,DC=local.",
+      "identite.annuaire.attribut-invalide": "Enter an attribute name: a letter, then letters, digits or hyphens (64 characters at most).",
+      "identite.annuaire.certificat-invalide": "Paste one or more X.509 certificate authority certificates in PEM format (64 KiB at most).",
+      "identite.annuaire.champ-obligatoire": "This field is required.",
+      "identite.annuaire.correspondance-existante": "This group already maps to this role.",
+      "identite.annuaire.correspondance-introuvable": "This mapping no longer exists.",
+      "identite.role.introuvable": "This role no longer exists: choose another one.",
+      "identite.reseau.plage-invalide": "Enter a valid CIDR range on its network address, for example 10.20.0.0/16.",
+      "identite.reseau.plage-trop-large": "Range too wide: at widest /8 for IPv4 and /16 for IPv6.",
+      "identite.reseau.plage-existante": "This range is already declared.",
+      "identite.reseau.plage-introuvable": "This range no longer exists.",
+      "identite.second-facteur.introuvable": "This user has no second factor to reset.",
+      "identite.second-facteur.reauthentification-refusee": "Incorrect password: enter your account password to enable the second factor.",
+      "identite.annuaire.trop-de-groupes": "Your account belongs to more than 500 directory groups: your roles cannot be established. Ask the directory administrator to reduce your groups.",
+      "identite.reseau.plage-publique": "Declare a private range (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 or fc00::/7): a public address does not designate the facility network.",
+      "identite.reseau.plage-interne-trop-large": "Internal range too wide: at widest /16 for IPv4 and /48 for IPv6.",
+      "commun.validation.obligatoire": "This field is required.",
+      "microbiologie.cumul.periode-invalide": "The end date must be on or after the start date.",
+      "microbiologie.cumul.periode-trop-longue": "The period cannot exceed 5 years (1,827 days): bring the two dates closer.",
+      "microbiologie.cumul.trop-de-valeurs": "Choose at most 50 values in this filter.",
+      "microbiologie.cumul.antimicrobien-invalide": "Unreadable antibiotic code: choose one of the listed antibiotics.",
+      "microbiologie.cumul.classe-atc-invalide": "Unreadable ATC class: choose one of the listed classes.",
+      "microbiologie.cumul.format-invalide": "Unknown export format: choose CSV or Excel.",
+      "microbiologie.cumul.perimetre-trop-large": "The scope is too broad for the unit filter: shorten the period or select fewer units, then recalculate.",
+      "microbiologie.cumul.seuil-invalide": "Enter a whole number from 1 to 1,000.",
+      "microbiologie.cumul.specimen-inconnu": "This specimen type is not in the laboratory specimen catalogue.",
+      "microbiologie.cumul.trop-de-specimens": "Choose at most 50 screening specimen types.",
+      "pharmacie.administration.medicament-sans-correspondance": "Medication code with no mapping for this source system: add the mapping to the designated medication catalogue, then replay the message.",
+      "pharmacie.administration.antimicrobien-inconnu": "The value mapped from the medication code carries no antimicrobial code of the reference list: add the antimicrobial or fix the mapping, then replay the message.",
+      "pharmacie.administration.voie-sans-correspondance": "Route of administration with no mapping for this source system: add the mapping to the designated route catalogue, then replay the message.",
+      "pharmacie.administration.unite-sans-correspondance": "Dose unit with no mapping for this source system: add the mapping to the designated unit catalogue, then replay the message.",
+      "pharmacie.administration.quantite-invalide": "Invalid administered quantity (zero, negative or out of range): the source must correct and resend the message.",
+      "pharmacie.administration.originale-inconnue": "Correction of an unknown administration: receive the original administration first, then replay the message.",
+      "integration.patient.non-rapproche": "No patient carries the transmitted identifiers: admit the patient, then replay the message.",
+      "integration.message.rejeu-non-journalise": "The configuration log refused the replay entry: the replay is cancelled.",
+      "integration.pharmacie.identifiant-source-invalide": "Invalid administration identifier (non-numeric RXA-2 or key too long): the source must correct and resend the message.",
+      "integration.message.reception-occupee": "A reception of the same message is in progress: retry in a moment.",
+      "integration.message.contenu-indechiffrable": "The kept content of this message can no longer be decrypted: ask the source to resend it.",
+      "integration.message.segment-obligatoire-absent": "A mandatory segment or field is missing or malformed in the message.",
+      "pharmacie.administration.historique-incoherent": "Several current administrations under the same source identifier: history to check.",
+      "pharmacie.administration.deja-annulee": "This administration was already received then cancelled: a new addition under the same identifier is refused.",
+      "pharmacie.administration.reception-concurrente": "Another reception of the same administration was just recorded; replay the message.",
+      "integration.pharmacie.statut-non-pris-en-charge": "Unsupported administration status (CP, PA, RE or NA expected).",
+      "integration.pharmacie.action-non-prise-en-charge": "Unsupported correction action (A, U or D expected).",
+      "integration.message.introuvable": "This message cannot be found.",
+      "integration.message.non-rejouable": "This message is no longer in exception: it cannot be replayed.",
+      "integration.message.contenu-non-conserve": "This message's content was not retained: have the source system resend it.",
+      "pharmacie.patient.introuvable": "This patient cannot be found.",
+      "pharmacie.administration.periode-invalide": "Choose an end date on or after the start date.",
+      "suivi.patient-introuvable": "This patient cannot be found.",
+      "suivi.ligne-temps.periode-invalide": "Enter a period of at most 92 days, ending on or after its first day.",
+      "suivi.ligne-temps.trop-volumineuse": "Too many administrations for this period: reduce it.",
+      "laboratoire.historique.limite-depassee": "Too many laboratory results for this period: reduce it.",
+      "consommation.patient.introuvable": "This patient cannot be found.",
+      "consommation.volume.depasse": "The calculation covers too many administrations or stays: shorten the period or narrow the population.",
+      "decision.regle.introuvable": "This screening rule cannot be found.",
+      "decision.regle.version-introuvable": "This rule version cannot be found.",
+      "decision.regle.code-deja-utilise": "Another rule already uses this code.",
+      "decision.regle.brouillon-en-cours": "A draft is already awaiting a decision: approve or reject it first.",
+      "decision.regle.version-non-brouillon": "Only a draft can be approved or rejected.",
+      "decision.regle.approbation-par-l-auteur": "You wrote this draft: another person must approve it.",
+      "decision.regle.date-effet-depassee": "The draft's effective date has passed: write a new draft.",
+      "decision.regle.versions-epuisees": "Maximum number of versions reached for this rule.",
+      "decision.regle.trop-nombreuses": "Maximum number of screening rules reached.",
+      "decision.regle.code-invalide": "Enter a code of 2 to 40 capital letters, digits, hyphens or underscores.",
+      "decision.regle.priorite-invalide": "Choose a priority.",
+      "decision.regle.priorite-inconnue": "This priority is not part of the priority scale.",
+      "decision.regle.delai-invalide": "Enter a delay of 0 to 365 days.",
+      "decision.regle.date-effet-passee": "The effective date cannot precede today.",
+      "decision.regle.motif-invalide": "Enter a reason of 1 to 500 characters.",
+      "decision.regle.strategie-inconnue": "Choose a screening strategy.",
+      "decision.texte.invalide": "Enter the text in French (English is optional).",
+      "decision.parametre.obligatoire": "This parameter is required.",
+      "decision.parametre.format-invalide": "This parameter's value is malformed.",
+      "decision.parametre.hors-bornes": "This parameter's value is out of the allowed range.",
+      "decision.parametre.inconnu": "This parameter does not belong to the strategy.",
+      "decision.parametre.trop-nombreux": "Too many parameters.",
+      "decision.parametre.dose-attendue": "Provide a maximum or minimum dose.",
+      "decision.parametre.molecule-inconnue": "A molecule is missing from the antimicrobial reference list.",
+      "decision.parametres.priorites-non-designees": "First designate the alert priority scale (role decision.priorites) in the catalogues.",
+      "decision.alerte.introuvable": "This alert cannot be found.",
+      "decision.alerte.etat-incompatible": "This action does not apply to the alert's current state.",
+      "decision.alerte.report-invalide": "Choose a postponement date from tomorrow to one year ahead.",
+      "decision.alerte.motif-invalide": "Enter a reason of 1 to 500 characters.",
+      "suivi.liste-travail-introuvable": "This work list cannot be found.",
+      "suivi.liste-travail.nom-deja-utilise": "A list already has this name: choose another one.",
+      "suivi.liste-travail.nom-invalide": "Enter a name of 1 to 120 characters.",
+      "suivi.liste-travail.portee-invalide": "Choose the unit or specialty that defines the list.",
+      "suivi.liste-travail.unite-inconnue": "This unit does not exist in your organization: choose one from the list.",
+      "suivi.liste-travail.specialite-invalide": "Enter a specialty code of 1 to 20 letters, digits, dots, hyphens or underscores.",
+      "suivi.liste-travail.trop-nombreuses": "Your organization has reached the maximum number of work lists (200).",
+      "suivi.liste-travail.trop-volumineuse": "This list has more than 500 patients: narrow its scope.",
+      "suivi.liste-travail.pleine": "This list already has 500 added or removed patients.",
+      "suivi.liste-travail.usager-deja-inscrit": "This patient is already on this list.",
+      "suivi.liste-travail.entree-introuvable": "This patient is no longer on the list: reload it.",
+      "suivi.liste-travail.annotation-trop-longue": "The note exceeds 1,000 characters: shorten it.",
+      "suivi.liste-travail.tri-invalide": "This sort order is not offered.",
+      "suivi.suivi-introuvable": "Nobody follows this patient yet: take charge first.",
+      "suivi.suivi.deja-pris-en-charge": "Someone already follows this patient: transfer the follow-up instead.",
+      "suivi.suivi.destinataire-non-habilite": "This person cannot receive the follow-up: choose an authorized person.",
+      "suivi.suivi.destinataire-identique": "This person already follows the patient: choose someone else.",
+      "decision.chirurgie.introuvable": "This surgical case cannot be found.",
+      "decision.chirurgie.deja-annulee": "This surgical case is already cancelled.",
+      "decision.chirurgie.type-inconnu": "Choose a surgery type from the list.",
+      "decision.chirurgie.incision-invalide": "Enter an incision time within the last 60 days, never after today.",
+      "decision.chirurgie.fin-invalide": "Enter an end time after the incision, at most 24 h later, never after today.",
+      "decision.chirurgie.motif-invalide": "Enter a reason of 1 to 500 characters.",
+      "decision.chirurgie.patient-introuvable": "This patient cannot be found.",
+      "decision.prophylaxie.periode-invalide": "Choose a period whose end follows its start, 92 days at most.",
+      "decision.prophylaxie.volume-depasse": "The period has more than 500 surgeries: shorten it.",
+      "intervention.introuvable": "This intervention cannot be found.",
+      "intervention.patient.inconnu": "This patient is unknown to your organization.",
+      "intervention.type.inconnu": "Choose an intervention type in effect.",
+      "intervention.resultat.inconnu": "Choose an outcome in effect.",
+      "intervention.parametres.catalogues-non-designes": "First designate the intervention type and outcome catalogues (roles intervention.types and intervention.resultats).",
+      "intervention.recommandation.invalide": "Enter a recommendation of 1 to 2,000 characters.",
+      "intervention.commentaire.invalide": "Enter a comment of 1 to 2,000 characters.",
+      "intervention.motif.invalide": "Enter a reason of 1 to 500 characters.",
+      "intervention.suivi.date-invalide": "Choose a date between the intervention day and today.",
+      "intervention.correction.sans-effet": "Correct at least one value: type, outcome or recommendation.",
+      "intervention.historique.complet": "This intervention has reached the maximum number of entries.",
+      "decision.alerte.traitement-interdit": "Closing an alert with an intervention also requires the permission to handle alerts.",
+      "intervention.alerte.deja-traitee": "An intervention already answers this alert.",
+      "intervention.modele.code-invalide": "Invalid code: capital letters, digits, \"_\", \".\" or \"-\", 1 to 40 characters.",
+      "intervention.modele.libelles-invalides": "The French label is required; each label has 1 to 120 characters.",
+      "intervention.modele.corps-invalide": "The preset text is required (at most 8,000 characters).",
+      "intervention.modele.variable-inconnue": "The text cites an unknown variable: only {{type}}, {{recommandation}}, {{resultat}} and {{date}} are allowed.",
+      "intervention.modele.type-document-inconnu": "This code is not a current document type of the designated catalogue.",
+      "intervention.modele.introuvable": "Note template not found.",
+      "intervention.modele.inactif": "This template is deactivated: no note can be generated from it.",
+      "intervention.modele.code-existant": "Another template already has this code.",
+      "intervention.modele.limite-atteinte": "Maximum number of templates reached (200).",
+      "intervention.note.types-documents-non-designes": "First designate the document type catalogue (role intervention.types-documents).",
+      "intervention.note.contenu-invalide": "The note text is required (at most 8,000 characters).",
+      "intervention.note.sans-effet": "The text is identical to the current version.",
+      "intervention.note.modele-inconnu": "Choose one of your organization's note templates.",
+      "intervention.note.introuvable": "Note not found.",
+      "intervention.note.deja-signee": "The current version of the note is already signed.",
+      "intervention.note.versions-completes": "Maximum number of versions reached for this note (50).",
+      "intervention.note.limite-atteinte": "Maximum number of notes reached for this intervention (20).",
+      "intervention.note.signature-refusee": "Password refused: the note is not signed.",
+      "intervention.note.reauthentification-indisponible": "Your session cannot re-enter a password (external sign-in or outside the organization's network): signing is not possible.",
+      "intervention.parametres-notes.type-invalide": "Invalid identifier type.",
+      "rapport.type.inconnu": "Unknown report type.",
+      "rapport.type.indisponible": "This report type is not available.",
+      "rapport.periode.invalide": "Invalid period: from ≤ to, at most 366 days, or 1 to 366 rolling days.",
+      "rapport.filtres.invalides": "Invalid filters: at most 200 non-empty values per filter.",
+      "rapport.filtre.inconnu": "A filter is not allowed for this report type.",
+      "rapport.regroupement.inconnu": "This grouping is not offered for this report type.",
+      "rapport.format.inconnu": "Unknown export format: CSV, Excel or PDF.",
+      "rapport.modele.code-invalide": "Invalid code: capital letters, digits, \"_\", \".\", \"-\"; at most 40 characters.",
+      "rapport.modele.libelles-invalides": "The French label is required; each label has 1 to 120 characters.",
+      "rapport.modele.introuvable": "This preset report cannot be found.",
+      "rapport.modele.code-existant": "Another preset report already has this code.",
+      "rapport.modele.limite-atteinte": "Maximum number of preset reports reached (200).",
+      "rapport.volume-depasse": "The report would have more than 2,000 rows: narrow the filters or the period.",
+      "microbiologie.cumul.organisme-invalide": "Invalid organism identifier.",
+      "microbiologie.cumul.lieu-invalide": "Invalid facility or unit identifier.",
+      "pharmacie.ddd.introuvable": "No DDD for this route on this effective date.",
+      "pharmacie.reprise.deja-en-vigueur": "The DDD is already in effect: correct it instead of cancelling it.",
+      "pharmacie.reprise.pas-encore-en-vigueur": "The DDD has not taken effect yet: cancel it, then define it again.",
+      "pharmacie.reprise.aucun-retrait-programme": "No scheduled surveillance withdrawal to cancel.",
+      "pharmacie.reprise.motif-invalide": "The reason must be 10 to 500 characters long.",
+      "identite.reauthentification.debit-depasse": "Too many password re-entries: try again in a few minutes.",
+      "intervention.depot.introuvable": "Deposit not found.",
+      "intervention.depot.non-rejouable": "Only a failed deposit can be replayed.",
+      "intervention.depot.non-recuperable": "This deposit cannot be retrieved: it was already acknowledged, or it is sent by HL7.",
+      "intervention.depot.destination-invalide": "Invalid interface engine host (letters, digits, dots, hyphens) or port (1 to 65,535).",
+      "intervention.depot.destination-requise": "HL7 deposit requires the host and port of the facility's interface engine.",
+      "intervention.depot.strategie-inconnue": "Choose one of the offered deposit strategies.",
+      "intervention.depot.filtre-invalide": "Unknown filter value.",
+      "intervention.note.certificat-invalide": "No valid institution certificate is declared for your organization: the note cannot be sealed by the institution.",
+      "intervention.signature.strategie-inconnue": "Choose one of the proposed signing strategies.",
+      "intervention.note.vinasign-indisponible": "VinaSign could not seal the note: it is not signed. Try again in a moment.",
+      "intervention.signature.vinasign-non-configure": "No VinaSign application is declared for your organization: the note cannot be sealed by VinaSign."
+    },
+    "liste": {
+      "filtrer": "Filter the list",
+      "aucunResultat": "No item matches the filter."
+    },
+    "indicateur": {
+      "chargement": "…",
+      "indisponible": "Not available"
+    },
+    "conflit": {
+      "titre": "Modified in the meantime by someone else",
+      "message": "{{auteur}} saved another version on {{instant}}.",
+      "messageSansInstant": "{{auteur}} saved another version.",
+      "saisieConservee": "Your input is kept. Reload the current version, compare it, then save again.",
+      "recharger": "Reload the current version",
+      "recharge": "Current version reloaded. Your input is kept: save again to apply it."
+    }
+  },
+  "patient": {
+    "recherche": {
+      "titre": "Patient search",
+      "nom": "Name (starts with)",
+      "dateNaissance": "Date of birth",
+      "lancer": "Search",
+      "aucun": "No patient matches these criteria.",
+      "nomTropCourt": "Enter at least two characters of the name.",
+      "resultats": "Search results",
+      "identifiant": {
+        "titre": "Search by identifier",
+        "type": "Identifier type",
+        "choisir": "Choose a type",
+        "valeur": "Exact identifier value",
+        "lancer": "Search by identifier",
+        "incomplet": "Choose an identifier type and enter its exact value.",
+        "resultats": "Identifier search results"
+      }
+    },
+    "colonne": {
+      "nom": "Last name",
+      "prenom": "First name",
+      "dateNaissance": "Date of birth",
+      "etat": "Identity"
+    },
+    "etat": {
+      "PROVISOIRE": "Provisional",
+      "CONFIRMEE": "Confirmed",
+      "FUSIONNEE": "Merged"
+    },
+    "fiche": {
+      "titre": "Patient record",
+      "identifiants": "Identifiers",
+      "aucunIdentifiant": "No identifier recorded.",
+      "typeInconnu": "Retired identifier type",
+      "afficher": "Show {{type}}",
+      "sexe": "Sex",
+      "sexeAbsent": "not provided"
+    },
+    "demasquage": {
+      "titre": "Show identifier {{type}}",
+      "avertissement": "This access is recorded in the log with your name and reason.",
+      "motif": "Reason for access",
+      "confirmer": "Show value",
+      "valeur": "Clear value"
+    },
+    "parametres": {
+      "titre": "Patient settings",
+      "modification": "Patient settings",
+      "modifier": "Change the settings",
+      "enregistrer": "Save the settings",
+      "catalogueSexes": "Sex catalogue",
+      "aucun": "None",
+      "explication": "A patient's sex is a value of the catalogue you designate. Codes received from source systems (PID-8) are translated by this catalogue's mappings; a code without a mapping puts the message in exception. Designating requires the permission to administer reference data.",
+      "valeurs": "Values of the designated catalogue",
+      "enVigueur": "In effect",
+      "retire": "Retired",
+      "colonne": {
+        "code": "Code",
+        "libelle": "Label",
+        "vigueur": "Status"
+      }
+    }
+  },
+  "referentiel": {
+    "typesIdentifiant": {
+      "titre": "Patient identifier types",
+      "code": "Code",
+      "libelle": "Label",
+      "sensibilite": "Sensitivity",
+      "etat": "Status",
+      "actif": "Active",
+      "inactif": "Inactive",
+      "aucun": "No identifier type is configured for your organization."
+    },
+    "sensibilite": {
+      "FAIBLE": "Low",
+      "MODEREE": "Moderate",
+      "ELEVEE": "High"
+    },
+    "periode": {
+      "depuis": "Since {{debut}}",
+      "bornee": "From {{debut}} until {{fin}} (excluded)"
+    },
+    "etat": {
+      "enVigueur": "In effect",
+      "horsVigueur": "Not in effect",
+      "suspendue": "Suspended"
+    },
+    "champ": {
+      "code": "Code",
+      "libelleFrancais": "French label",
+      "libelleAnglais": "English label (optional)",
+      "effetDu": "Effective date (optional)",
+      "aideEffetDu": "Left empty, today's date applies."
+    },
+    "catalogues": {
+      "titre": "Catalogues and mappings",
+      "nouveau": "New catalogue",
+      "aucun": "No catalogue is configured for your organization.",
+      "colonne": {
+        "catalogue": "Catalogue",
+        "actions": "Actions"
+      },
+      "action": {
+        "valeurs": "Values of {{code}}",
+        "correspondances": "Mappings of {{code}}",
+        "modifier": "Edit {{code}}"
+      },
+      "creation": {
+        "titre": "New catalogue",
+        "aideCode": "Lowercase letters, digits and hyphen (e.g. antibiotic-class).",
+        "enregistrer": "Save the catalogue"
+      },
+      "modification": {
+        "titre": "Edit catalogue {{code}}",
+        "explication": "The code {{code}} does not change: only the labels can be edited.",
+        "enregistrer": "Save the labels",
+        "versionCourante": "Current version — French label: {{francais}}; English label: {{anglais}}",
+        "aucunLibelle": "(none)"
+      }
+    },
+    "valeurs": {
+      "titre": "Values of {{code}}",
+      "aucune": "No value in this catalogue.",
+      "aideCode": "Uppercase letters, digits, period, hyphen or underscore (e.g. AMOX, PIP.TAZO).",
+      "ordre": "Display order (optional)",
+      "aideOrdre": "From 0 to 9999; smaller numbers are shown first.",
+      "ajouter": "Add the value",
+      "colonne": {
+        "valeur": "Value",
+        "ordre": "Order",
+        "periode": "Effective period",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "action": {
+        "retirer": "Retire {{code}}",
+        "modifier": "Edit {{code}}",
+        "suspendre": "Suspend {{code}}",
+        "reactiver": "Reactivate {{code}}"
+      },
+      "modification": {
+        "titre": "Edit value {{code}}",
+        "explication": "The code {{code}} and the effective period do not change.",
+        "enregistrer": "Save the value"
+      }
+    },
+    "retrait": {
+      "titre": "Retire the value {{code}}",
+      "explication": "The value stays in effect until the day before this date and remains in the history.",
+      "date": "Retirement date",
+      "confirmer": "Retire the value"
+    },
+    "correspondances": {
+      "titre": "Mappings of {{code}}",
+      "aucune": "No mapping in this catalogue.",
+      "systemeSource": "Source system",
+      "aideSysteme": "Uppercase (e.g. SIL-P, ECLINIBASE).",
+      "codeSource": "Source code",
+      "aideCodeSource": "As sent by the system (case matters).",
+      "cible": "Catalogue value",
+      "choisir": "Choose a value in effect",
+      "ajouter": "Add the mapping",
+      "colonne": {
+        "origine": "Source code",
+        "valeur": "Value",
+        "periode": "Effective period",
+        "etat": "Status"
+      }
+    },
+    "disponibilite": {
+      "suspension": {
+        "titre": "Suspend value {{code}}",
+        "explication": "The value will no longer be offered in choice lists or as the target of a new mapping. Data that already uses it stays unchanged and received codes are still translated. You can reactivate it.",
+        "confirmer": "Suspend {{code}}"
+      },
+      "reactivation": {
+        "titre": "Reactivate value {{code}}",
+        "explication": "The value will be offered again in choice lists while it is within its effective period.",
+        "confirmer": "Reactivate {{code}}"
+      }
+    }
+  },
+  "organisation": {
+    "titre": "Facilities and units",
+    "nouvelle": "New facility",
+    "aucune": "No facility is configured for your organization.",
+    "colonne": {
+      "installation": "Facility",
+      "periode": "Period of activity",
+      "etat": "Status",
+      "actions": "Actions",
+      "type": "Type"
+    },
+    "periode": {
+      "depuis": "Since {{debut}}",
+      "bornee": "From {{debut}} until {{fin}} (excluded)"
+    },
+    "etat": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "action": {
+      "unites": "Units of {{code}}",
+      "fermer": "Close {{code}}"
+    },
+    "champ": {
+      "code": "Code",
+      "aideCode": "Capital letters, digits, hyphen or underscore (e.g. HGAT, MED-4E).",
+      "nom": "Name"
+    },
+    "creation": {
+      "titre": "New facility",
+      "activeDu": "Start of activity (optional)",
+      "aideActiveDu": "If left empty, the facility is active from today.",
+      "enregistrer": "Save the facility",
+      "type": "Facility type (optional)"
+    },
+    "fermeture": {
+      "titre": "Close facility {{code}}",
+      "explication": "The facility remains active until the day before this date. No unit can be added to it afterwards.",
+      "date": "Closing date",
+      "confirmer": "Close the facility"
+    },
+    "unites": {
+      "titre": "Units of {{code}}",
+      "liste": "Units of the facility",
+      "aucune": "No unit is attached to this facility.",
+      "ajouter": "Add the unit",
+      "fermee": "This facility is closed: no unit can be added to it."
+    },
+    "type": {
+      "aucun": "No type"
+    },
+    "parametres": {
+      "ouvrir": "Settings",
+      "titre": "Structure settings",
+      "explication": "Choose which of your catalogues provides the facility types. Without a designated catalogue, facilities have no type.",
+      "catalogue": "Facility type catalogue",
+      "aucun": "None (facilities without type)",
+      "enregistrer": "Save the settings"
+    }
+  },
+  "identite": {
+    "titre": "Access and roles",
+    "etat": {
+      "actif": "Active",
+      "desactive": "Deactivated"
+    },
+    "champ": {
+      "code": "Code",
+      "nom": "Name",
+      "sujet": "Sign-in identifier",
+      "nomAffiche": "Display name"
+    },
+    "roles": {
+      "titre": "Roles",
+      "nouveau": "New role",
+      "aucun": "No role is defined for your organization.",
+      "creation": {
+        "titre": "New role",
+        "aideCode": "Lowercase letters, digits and hyphen (e.g. stewardship-pharmacist).",
+        "permissions": "Granted permissions",
+        "enregistrer": "Save the role"
+      }
+    },
+    "utilisateurs": {
+      "titre": "Users",
+      "nouveau": "New user",
+      "aucun": "No user is registered.",
+      "colonne": {
+        "utilisateur": "User",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "action": {
+        "acces": "Access of {{nom}}",
+        "desactiver": "Deactivate {{nom}}",
+        "reactiver": "Reactivate {{nom}}",
+        "identites": "Identities of {{nom}}",
+        "secondFacteur": "Reset the second factor of {{nom}}"
+      },
+      "creation": {
+        "titre": "New user",
+        "aideSujet": "Identifier assigned by your identity provider (no spaces).",
+        "enregistrer": "Register the user"
+      }
+    },
+    "attributions": {
+      "titre": "Access of {{nom}}",
+      "liste": "Assigned roles",
+      "aucune": "No role is assigned to this user.",
+      "toutLeTenant": "Whole organization",
+      "retirer": "Remove the role {{role}}",
+      "role": "Role",
+      "choisirRole": "Choose a role",
+      "portee": "Scope",
+      "attribuer": "Assign the role"
+    },
+    "identites": {
+      "titre": "Sign-in identities — {{nom}}",
+      "explication": "An identity is the person's immutable identifier at your organization's provider (Entra ID: “oid”). Never their email.",
+      "aucune": "No linked identity: this person cannot sign in yet.",
+      "liste": "Linked identities",
+      "detacher": "Unlink {{sujet}}",
+      "sujetExterne": "External identifier",
+      "aideSujet": "Copied from the organization's directory (Entra ID: object ID).",
+      "rattacher": "Link the identity",
+      "invitation": "Invitation",
+      "aideInvitation": "The person signs in with their organization account, then enters this code. A new invitation replaces the previous one.",
+      "codeEmis": "Code to send: {{code}} (valid until {{expiration}}). It will not be shown again.",
+      "inviter": "Issue an invitation"
+    },
+    "session": {
+      "titre": "Session timeout",
+      "explication": "A session without activity closes after the inactivity timeout, whatever the sign-in method. A local session also closes at the end of its absolute duration, even when active.",
+      "inactivite": "Inactivity timeout (minutes)",
+      "aide": "From 5 to 480 minutes; 30 by default.",
+      "dureeAbsolue": "Absolute session duration (minutes, optional)",
+      "aideDureeAbsolue": "From 60 to 1440 minutes after sign-in, renewals included. Leave empty to apply the platform duration; a longer duration remains capped by it.",
+      "enregistrer": "Save the session timeout",
+      "enregistre": "Session timeout saved. It applies to open sessions."
+    },
+    "secondFacteur": {
+      "titre": "Second factor reset",
+      "message": "{{nom}} will have to activate the second factor again from the facility network; the backup codes will no longer work.",
+      "confirmer": "Reset the second factor",
+      "reinitialise": "Second factor of {{nom}} reset."
+    }
+  },
+  "integration": {
+    "titre": "Source system integration",
+    "choisir": "Choose",
+    "etat": {
+      "actif": "Active",
+      "desactive": "Deactivated"
+    },
+    "champ": {
+      "code": "Code",
+      "nom": "Name",
+      "systemeSource": "Source system",
+      "installation": "Sending facility",
+      "typeDossier": "Record identifier type (MR)",
+      "typeProvincial": "Provincial identifier type (JHN)"
+    },
+    "connecteurs": {
+      "titre": "Connectors",
+      "nouveau": "New connector",
+      "aucun": "No connector is configured.",
+      "colonne": {
+        "connecteur": "Connector",
+        "systeme": "Source system",
+        "types": "Identifier types",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "action": {
+        "desactiver": "Deactivate {{code}}",
+        "reactiver": "Reactivate {{code}}"
+      },
+      "creation": {
+        "titre": "New connector",
+        "aideCode": "Uppercase letters, digits, _ and - (e.g. CLINIBASE-HULL); it appears in the receiving address.",
+        "aideSysteme": "Key of the code mappings (e.g. CLINIBASE).",
+        "aucunProvincial": "None",
+        "enregistrer": "Save the connector"
+      }
+    },
+    "exceptions": {
+      "titre": "Messages in exception",
+      "aide": "Correct the configuration shown, then have the source system resend the message.",
+      "aucune": "No message in exception.",
+      "colonne": {
+        "recuLe": "Received",
+        "connecteur": "Connector",
+        "message": "Message",
+        "motif": "Reason",
+        "actions": "Actions"
+      },
+      "aideRejeu": "Correct the configuration shown, then replay the retained message; a message that was not retained must be resent by the source system.",
+      "rejouer": "Replay {{controle}}",
+      "nonRejouable": "To be resent by the source"
+    },
+    "indicateur": {
+      "titre": "Feed indicators",
+      "exceptions": "Messages in exception",
+      "exceptionsPrecision": "To handle",
+      "connecteurs": "Monitored feeds",
+      "connecteursPrecision": "Active connectors"
+    },
+    "migration": {
+      "titre": "Data migration",
+      "explication": "Load a batch of HL7 messages (ADT, ORU) extracted from history: each message goes through the same reception as the live feed, with its validations and mappings. A message already processed is counted as a duplicate: a batch can be replayed safely. Message content is never kept.",
+      "connecteur": "Connector",
+      "fichier": "Batch file",
+      "aideFichier": "Text file of HL7 v2 messages (at most 5,000 messages); FHS, BHS, BTS and FTS envelope segments are ignored.",
+      "charger": "Load the batch",
+      "rapport": "Reconciliation report — {{connecteur}}",
+      "lus": "Messages read",
+      "traites": "Processed",
+      "sansEffet": "No effect",
+      "doublons": "Duplicates",
+      "rejetes": "Rejected",
+      "tauxRejet": "Rejection rate",
+      "causes": "Rejections by cause",
+      "cause": "Cause",
+      "nombre": "Count",
+      "echantillons": "Control identifiers (sample)",
+      "historique": "Loaded batches",
+      "chargeLe": "Loaded on",
+      "aucun": "No batch loaded."
+    },
+    "ecouteurs": {
+      "titre": "MLLP listeners",
+      "aide": "TCP/IP ports where the interface engine sends its HL7 messages; operations declare them in the installation configuration.",
+      "aucun": "No MLLP listener: messages arrive over HTTPS.",
+      "tableau": "Connector MLLP listeners",
+      "colonne": {
+        "connecteur": "Connector",
+        "port": "Port",
+        "chiffrement": "Encryption",
+        "etat": "Status",
+        "connexions": "Active connections",
+        "dernierMessage": "Last message"
+      },
+      "chiffrement": {
+        "clair": "Plain (allowed addresses)",
+        "tls": "TLS",
+        "mutuel": "Mutual TLS"
+      },
+      "etat": {
+        "aLEcoute": "Listening",
+        "arrete": "Stopped"
+      },
+      "jamais": "None since startup"
+    },
+    "rejeu": {
+      "titre": "Replay message {{controle}}",
+      "explication": "The retained message is processed again exactly as received, with today's configuration. Once processed, its retained content is erased.",
+      "confirmer": "Replay the message",
+      "resultat": {
+        "TRAITE": "Message {{controle}} replayed: processed.",
+        "SANS_EFFET": "Message {{controle}} replayed: accepted, no effect.",
+        "EXCEPTION": "Message {{controle}} replayed: still in exception. {{motif}}",
+        "doublon": "Message {{controle}} replayed: already processed, nothing new was recorded."
+      }
+    }
+  },
+  "laboratoire": {
+    "titre": "Laboratory settings",
+    "aucun": "None",
+    "champ": {
+      "specimens": "Specimen type catalogue",
+      "organismes": "Organism catalogue",
+      "codes": "Organism observation codes (OBX-3)"
+    },
+    "parametres": {
+      "titre": "Translation of received results",
+      "explication": "Codes received from laboratories are translated by the mappings of each connector's source system, in the catalogues designated here. A code without a mapping puts the message in exception.",
+      "modifier": "Edit settings",
+      "modification": "Laboratory settings",
+      "aideCodes": "LOINC or local codes of the observations that carry an organism (e.g. 11475-1), separated by commas or one per line; at most 20.",
+      "enregistrer": "Save settings"
+    }
+  },
+  "parcours": {
+    "titre": "Patient journey",
+    "aucun": "No visible stay for this patient.",
+    "visite": "visit {{numero}}",
+    "present": "Present: {{unite}}",
+    "sorti": "Discharged",
+    "annule": "cancelled on {{moment}}",
+    "nature": {
+      "ADMISSION": "Admission",
+      "TRANSFERT": "Transfer",
+      "SORTIE": "Discharge"
+    },
+    "nonTraduit": "Not translated ({{code}})",
+    "clinique": {
+      "medecin": "Attending physician",
+      "specialite": "Specialty",
+      "raison": "Admission reason",
+      "diagnostic": "Admission diagnosis"
+    },
+    "liste": {
+      "titre": "Stays",
+      "explication": "Stays of a facility admitted during the period, filtered and sorted; specialty and admission reason translated by your organization's mappings.",
+      "criteres": "Stay search criteria",
+      "installation": "Facility",
+      "choisir": "Choose",
+      "debut": "Admitted from",
+      "fin": "Admitted until (inclusive)",
+      "specialite": "Specialty code",
+      "medecin": "Attending physician code",
+      "aideCode": "Source system code; leave empty to keep all.",
+      "dureeMin": "Minimum length (days)",
+      "dureeMax": "Maximum length (days)",
+      "tri": "Sort by",
+      "afficher": "Show stays",
+      "installationRequise": "Choose a facility.",
+      "aucun": "No stay matches these criteria.",
+      "trouves_one": "{{count}} stay found.",
+      "trouves_other": "{{count}} stays found.",
+      "tableau": "Facility stays",
+      "jours_one": "{{count}} day",
+      "jours_other": "{{count}} days",
+      "enCours": "ongoing",
+      "fiche": "Patient record",
+      "colonne": {
+        "admission": "Admission",
+        "duree": "Length",
+        "actions": "Actions",
+        "age": "Age",
+        "sexe": "Sex"
+      },
+      "tris": {
+        "-admission": "Admission (newest first)",
+        "admission": "Admission (oldest first)",
+        "-duree": "Length (longest first)",
+        "duree": "Length (shortest first)",
+        "specialite": "Specialty",
+        "medecin": "Attending physician",
+        "-age": "Age (oldest first)",
+        "age": "Age (youngest first)"
+      },
+      "sexe": "Sex code",
+      "ageMin": "Minimum age at admission (years)",
+      "ageMax": "Maximum age at admission (years)",
+      "ans_one": "{{count}} year",
+      "ans_other": "{{count}} years"
+    },
+    "readmissions": {
+      "titre": "Readmissions",
+      "explication": "Share of stays followed by a readmission of the same patient within the delay, in any facility of the organization (A.4.11).",
+      "criteres": "Calculation criteria",
+      "debut": "Discharged from",
+      "fin": "Discharged to",
+      "delai": "Readmission delay (days)",
+      "aideDelai": "From 1 to 365 days; 30 days by default.",
+      "calculer": "Compute the rate",
+      "resultat": "Result",
+      "taux": "Readmission rate: {{taux}} %",
+      "sansSortie": "No stay discharged in the period: no rate to compute.",
+      "comptes": "{{readmissions}} readmission(s) within {{delaiJours}} days, out of {{sejoursIndex}} discharged stay(s).",
+      "tableau": "Readmission details",
+      "colonne": {
+        "visite": "Index stay",
+        "sortie": "Discharge",
+        "installation": "Readmission facility",
+        "readmission": "Readmission",
+        "ecart": "Gap"
+      },
+      "jours_one": "{{count}} day",
+      "jours_other": "{{count}} days",
+      "horsPortee": "Outside your scope"
+    }
+  },
+  "microbiologie": {
+    "titre": "Susceptibility tests",
+    "aucun": "No susceptibility test received.",
+    "culture": "Culture {{culture}}",
+    "preleveLe": "Collected on {{moment}}",
+    "tableau": "Susceptibility test of culture {{culture}}: susceptibility of each isolate (columns) to each antibiotic (rows), current version",
+    "antibiotique": "Antibiotic",
+    "isolat": "Isolate {{numero}}",
+    "version": "version {{numero}} of {{total}}",
+    "versionNumero": "Version {{numero}}",
+    "recuLe": "received on {{moment}}",
+    "nonTeste": "Not tested",
+    "organismeRetire": "Organism removed from the catalogue",
+    "versionsAnterieures": "Previous versions of isolate {{isolat}} — {{organisme}} ({{nombre}})",
+    "statut": {
+      "PRELIMINAIRE": "Preliminary",
+      "FINAL": "Final",
+      "CORRIGE": "Corrected",
+      "RETIRE": "Withdrawn"
+    },
+    "interpretation": {
+      "S": "Susceptible",
+      "I": "Intermediate",
+      "R": "Resistant"
+    },
+    "cumul": {
+      "titre": "Cumulative antibiogram",
+      "explication": "Percentage of susceptible isolates of each organism to each antibiotic over a period, computed according to CLSI M39.",
+      "filtres": {
+        "titre": "Scope of the calculation",
+        "du": "From",
+        "au": "To",
+        "aidePeriode": "Both dates included; at most 5 years (1,827 days).",
+        "precisions_one": "Refine the scope ({{count}} active filter)",
+        "precisions_other": "Refine the scope ({{count}} active filters)",
+        "indication": "No box checked in a group: all its values are kept. Several boxes checked: any of them.",
+        "installation": "Facilities",
+        "unite": "Units (at collection)",
+        "typeSpecimen": "Specimen types",
+        "organisme": "Organisms",
+        "antimicrobien": "Antibiotics",
+        "classeAtc": "ATC classes",
+        "aucuneOption": "No value available.",
+        "calculer": "Calculate the cumulative antibiogram",
+        "rechercher": "Search: {{filtre}}",
+        "affichees_one": "{{count}} of {{total}} shown",
+        "affichees_other": "{{count}} of {{total}} shown"
+      },
+      "refus": {
+        "titre": "The calculation was refused: correct the scope.",
+        "filtre": "{{filtre}}: {{message}}"
+      },
+      "resultat": "Result",
+      "resume_one": "From {{du}} to {{au}}: {{count}} first isolate.",
+      "resume_other": "From {{du}} to {{au}}: {{count}} first isolates.",
+      "rappel": {
+        "seuil_one": "Minimum threshold: {{count}} tested isolate. A cell with fewer is masked: its percentage is not shown.",
+        "seuil_other": "Minimum threshold: {{count}} tested isolates. A cell with fewer is masked: its percentage is not shown.",
+        "premierIsolat": "First-isolate rule (CLSI M39): for each patient and each organism, only the first isolate of the period is counted, whatever its susceptibility profile; screening specimens are excluded."
+      },
+      "vide": "No isolate in this scope: widen the period or remove filters.",
+      "tableau": "Cumulative antibiogram from {{du}} to {{au}}: percentage of susceptible isolates of each organism (rows) to each antibiotic (columns)",
+      "organisme": "Organism",
+      "classe": "Class {{classe}}",
+      "premiersIsolats_one": "{{count}} first isolate",
+      "premiersIsolats_other": "{{count}} first isolates",
+      "pourcentage": "{{pourcentage}} susceptible",
+      "testes_one": "{{count}} isolate tested",
+      "testes_other": "{{count}} isolates tested",
+      "sousSeuil_one": "Fewer than {{count}} isolate",
+      "sousSeuil_other": "Fewer than {{count}} isolates",
+      "export": {
+        "csv": "Export CSV",
+        "xlsx": "Export Excel"
+      },
+      "parametres": {
+        "ouvrir": "Settings",
+        "titre": "Cumulative antibiogram settings",
+        "explication": "The minimum threshold masks cells with too few isolates; screening specimens are excluded from the calculation.",
+        "seuil": "Minimum number of tested isolates",
+        "aideSeuil": "Whole number from 1 to 1,000; CLSI M39 recommends 30.",
+        "depistage": "Screening specimen types",
+        "aideDepistage": "Isolates from these specimens (e.g. rectal swab) are excluded before the first isolate is selected.",
+        "aucunSpecimen": "No specimen type in the laboratory catalogue.",
+        "enregistrer": "Save the settings",
+        "versionCourante_one": "Current version: threshold {{seuil}}, {{count}} screening specimen type.",
+        "versionCourante_other": "Current version: threshold {{seuil}}, {{count}} screening specimen types."
+      }
+    }
+  },
+  "suivi": {
+    "titre": "Timeline",
+    "navigation": "Timeline period",
+    "precedente": "Previous period",
+    "suivante": "Next period",
+    "fenetre": "From {{du}} to {{au}}",
+    "aucune": "No antibiotic, culture or monitored test for this period.",
+    "legende": "Reading the chart: each column is a day. Stay: A admission, H in hospital, S discharge. Antibiotic: number of doses that day (0: day of the course without a dose). Culture: Pr collection, P preliminary result, F final, C corrected. Tests: value of the day. The table that follows gives the day-by-day detail.",
+    "graphique": "Timeline from {{du}} to {{au}}: one day per column",
+    "tableau": "Day-by-day timeline, from {{du}} to {{au}}",
+    "serie": "Series",
+    "sejour": "Stay (admitted on {{jour}})",
+    "culture": "Culture — {{specimen}}",
+    "specimenInconnu": "unnamed specimen",
+    "organismeInconnu": "unnamed organism",
+    "analyseRetiree": "Test removed from the catalogue",
+    "antibiotiqueRetire": "antibiotic unknown to the formulary",
+    "aucunOrganisme": "no organism",
+    "rien": "—",
+    "colonnes": {
+      "jour": "Day",
+      "sejour": "Stay",
+      "antibiotiques": "Antibiotics",
+      "cultures": "Cultures",
+      "analyses": "Monitored tests"
+    },
+    "marqueur": {
+      "ADMISSION": "A",
+      "PRESENT": "H",
+      "SORTIE": "S",
+      "PRELEVEMENT": "Pr",
+      "PRELIMINAIRE": "P",
+      "FINAL": "F",
+      "CORRIGE": "C"
+    },
+    "statut": {
+      "PRELIMINAIRE": "preliminary",
+      "FINAL": "final",
+      "CORRIGE": "corrected"
+    },
+    "texte": {
+      "ADMISSION": "Admission",
+      "PRESENT": "In hospital",
+      "SORTIE": "Discharge",
+      "doses_one": "{{antibiotique}}: {{count}} dose, {{quantite}} {{unite}}",
+      "doses_other": "{{antibiotique}}: {{count}} doses, {{quantite}} {{unite}}",
+      "sansDose": "{{antibiotique}}: no dose this day (course continued)",
+      "debut": "start",
+      "fin": "end",
+      "commenceAvant": "started before the period",
+      "continueApres": "continues after the period",
+      "prelevement": "Culture collected ({{specimen}})",
+      "version": "Culture ({{specimen}}): {{statut}} result received — {{organismes}}",
+      "isolat": "Susceptibility of {{organisme}}: {{sensibilites}}",
+      "mesure": "{{analyse}}: {{valeur}} ({{statut}} result)"
+    }
+  },
+  "audit": {
+    "journal": {
+      "titre": "Configuration log",
+      "explication": "Every configuration change of your organization is recorded tamper-evidently: who, when, what and the object version. Every earlier version remains available.",
+      "filtres": "Filter the log",
+      "famille": "Family",
+      "familleAide": "For example \"referentiel\" or \"analytique.indicateur\".",
+      "acteur": "Actor",
+      "debut": "First day",
+      "fin": "Last day",
+      "filtrer": "Filter",
+      "tableau": "Configuration changes, newest first",
+      "rang": "Rank",
+      "moment": "Time",
+      "domaine": "Change",
+      "objetVersion": "Object and version",
+      "versionDe": "{{objet}} — version {{version}}",
+      "actions": "Actions",
+      "voirVersions": "Versions (entry {{rang}})",
+      "aucune": "No change matches."
+    },
+    "versions": {
+      "titre": "Versions of {{objet}}",
+      "version": "Version {{version}}",
+      "entete": "Version {{version}} — {{domaine}}, by {{acteur}}",
+      "premiere": "First version: no difference.",
+      "ecarts": "Differences of version {{version}} from the previous one",
+      "chemin": "Field",
+      "nature": "Kind",
+      "avant": "Before",
+      "apres": "After",
+      "natures": {
+        "AJOUT": "Added",
+        "RETRAIT": "Removed",
+        "MODIFICATION": "Changed"
+      }
+    },
+    "verification": {
+      "titre": "Log integrity",
+      "explication": "Each entry is chained to the previous one by a SHA-256 hash: any tampering is detected.",
+      "verifier": "Check integrity",
+      "integre": "Chain intact: {{entrees}} entries checked.",
+      "altere": "Chain tampered from entry {{rang}}."
+    },
+    "export": {
+      "titre": "Export the log",
+      "format": "Format",
+      "formats": {
+        "CSV": "CSV (.csv)",
+        "JSON": "JSON (.json)"
+      },
+      "exporter": "Export"
+    },
+    "preuves": {
+      "page": "Verification evidence",
+      "explication": "Check the isolation of your data, review who unmasked or exported information, and hand an evidence package to an auditor.",
+      "titre": "Produce an evidence package",
+      "contenu": "The package gathers the configuration log and its chain verification, the sensitive access log, the isolation attestation and a manifest of SHA-256 checksums. Producing it is logged.",
+      "produire": "Produce the package"
+    },
+    "consultations": {
+      "titre": "Sensitive access log",
+      "filtres": "Filter accesses",
+      "tableau": "Sensitive accesses, most recent first",
+      "aucune": "No sensitive access for these criteria.",
+      "nature": "Type",
+      "motif": "Reason",
+      "patient": "Patient (internal identifier)",
+      "natures": {
+        "DEMASQUAGE_IDENTIFIANT": "Identifier unmasked",
+        "EXPORT_NOMINATIF": "Named export",
+        "TRANSMISSION_EXTERNE": "External transmission",
+        "LIGNE_TEMPS": "Timeline consultation",
+        "INTERVENTION_CONSIGNEE": "Intervention recorded",
+        "INTERVENTION_SUIVIE": "Intervention follow-up",
+        "INTERVENTION_CORRIGEE": "Intervention correction"
+      }
+    },
+    "isolement": {
+      "titre": "Data isolation",
+      "explication": "The platform inspects its own database: every table holding your data must enforce forced row-level security, and the application role must not be able to bypass it.",
+      "verifier": "Check isolation",
+      "conforme": "Compliant: {{tables}} isolated tables, no bypass possible.",
+      "nonConforme": "Not compliant: some tables are not isolated.",
+      "contournement": "The application role can bypass row-level security.",
+      "nonIsolees": "Non-isolated tables"
+    }
+  },
+  "configuration": {
+    "tableau": {
+      "titre": "Organization dashboard",
+      "explication": "Choose the dashboard indicators and their order. Each person only sees those their role allows them to consult.",
+      "composition": "Selected indicators",
+      "parDefaut": "Platform default: every indicator.",
+      "propre": "Composition specific to your organization.",
+      "monter": "Move \"{{nom}}\" up",
+      "descendre": "Move \"{{nom}}\" down",
+      "enregistrer": "Save the dashboard"
+    },
+    "indicateur": {
+      "EXCEPTIONS": "Messages in exception",
+      "CONNECTEURS_ACTIFS": "Active connectors"
+    },
+    "formulaire": {
+      "titre": "Event forms",
+      "explication": "Define the forms recorded in the patient record. Each version is published by someone other than its author; events keep the version they were recorded with.",
+      "nouveau": "New form",
+      "aucun": "No form is defined yet.",
+      "liste": "Forms of your organization",
+      "formulaire": "Form",
+      "etat": "Status",
+      "actions": "Actions",
+      "brouillon": "Version {{version}} draft",
+      "publiee": "Version {{version}} published",
+      "rediger": "Draft {{code}}",
+      "publier": "Publish {{code}}",
+      "code": "Code",
+      "libelle": "Label (French)",
+      "champ": "Field {{rang}}",
+      "codeChamp": "Field code",
+      "libelleChamp": "Field label",
+      "type": "Type",
+      "choisir": "Choose",
+      "types": {
+        "TEXTE": "Text",
+        "NOMBRE": "Number",
+        "DATE": "Date",
+        "BOOLEEN": "Yes / no",
+        "LISTE": "Value list"
+      },
+      "obligatoire": "Required",
+      "longueur": "Maximum length (text)",
+      "minimum": "Minimum (number)",
+      "maximum": "Maximum (number)",
+      "catalogue": "Catalogue (list)",
+      "retirerChamp": "Remove field {{rang}}",
+      "ajouterChamp": "Add a field",
+      "enregistrer": "Save the form",
+      "enregistrerBrouillon": "Save the draft",
+      "aucunCatalogue": "None"
+    }
+  },
+  "notification": {
+    "titre": "Email notifications",
+    "explication": "Designate who is notified by email of events to handle. The email only contains a link to the platform, where authentication and permissions apply.",
+    "destinataires": "Recipients by type",
+    "contenu": "No health information is sent: no name, no file number, no health insurance number.",
+    "enregistrer": "Save recipients",
+    "enregistres": "Recipients saved.",
+    "type": {
+      "ALERTE_PORTEUR": "New clinical alert",
+      "MESSAGE_EN_EXCEPTION": "Interface message in exception",
+      "EVENEMENT_SECURITE": "Security event detected",
+      "COMPLICATION": "Complication recorded"
+    },
+    "aide": {
+      "ALERTE_PORTEUR": "One address per line, at most 20. Notified of each clinical alert issued.",
+      "MESSAGE_EN_EXCEPTION": "One address per line, at most 20. Notified of each HL7 message placed in exception.",
+      "EVENEMENT_SECURITE": "One address per line, at most 20. Notified immediately of abnormal access (CT-10.15.04).",
+      "COMPLICATION": "One address per line, at most 20. Notified of each complication entered."
+    },
+    "statut": {
+      "EN_ATTENTE": "Pending",
+      "ENVOYEE": "Sent",
+      "ECHEC": "Failed"
+    },
+    "motif": {
+      "canal-non-configure": "Email channel not configured",
+      "echec-passager": "Email server unavailable"
+    },
+    "boite": {
+      "titre": "Outbox",
+      "tableau": "Notifications, most recent first",
+      "aucune": "No notification prepared.",
+      "preparee": "Prepared on",
+      "type": "Type",
+      "destinataire": "Recipient",
+      "statut": "Status",
+      "tentatives": "Attempts",
+      "motif": "Last failure reason"
+    }
+  },
+  "retention": {
+    "titre": "Retention and archiving",
+    "explication": "Set, for each category, how long data stays active and then archived, according to your organization's retention schedule. Every operation is recorded in the register.",
+    "durees": "Retention periods",
+    "sansDuree": "A category with no active period is never archived or destroyed, except the two with a default period until you set one: messages left in quarantine (1 year) and the access log (2 years).",
+    "aide": "In days, from {{minimum}} to {{maximum}}. Leave empty to keep indefinitely.",
+    "enregistrer": "Save retention periods",
+    "enregistrees": "Retention periods saved.",
+    "categorie": {
+      "TRACES_MESSAGES": "Processed HL7 message traces",
+      "QUARANTAINE_MESSAGES": "Messages left in quarantine (encrypted content)",
+      "NOTIFICATIONS": "Sent or failed notifications",
+      "CONSULTATIONS_SENSIBLES": "Sensitive access log",
+      "JOURNAL_ACCES": "Access log (sign-ins, second factor)",
+      "SEJOURS_CLOS": "Closed stays (and their movements)",
+      "INTERVENTIONS": "Interventions (and their history)"
+    },
+    "registre": {
+      "titre": "Operations register",
+      "tableau": "Operations, most recent first",
+      "aucune": "No operation performed.",
+      "executeeLe": "Performed on",
+      "categorie": "Category",
+      "avant": "Data before",
+      "detruites": "Volume",
+      "operation": "Operation",
+      "acteur": "Performed by",
+      "tache": "Scheduled task"
+    },
+    "categorieDeFamille": "{{categorie}} — {{famille}}",
+    "famille": {
+      "CLINIQUE": "clinical data",
+      "SURVEILLANCE": "Surveillance and antimicrobial stewardship",
+      "ADMINISTRATIVE": "administrative data",
+      "AUDIT": "audit logs",
+      "INCONNUE": "unknown family"
+    },
+    "protegee": "Always archived at the end of the active period; the archive is destroyed only through a disposition approved by another person. Rates and patient-days no longer include archived data: choose an active period that covers your analysis periods.",
+    "dureeActive": "Active period (days)",
+    "dureeArchivage": "Archiving period (days)",
+    "aideArchivage": "In days, from {{minimum}} to {{maximum}}. Empty: no archiving (direct destruction), or archive never expires for a protected family.",
+    "operation": {
+      "ARCHIVAGE": "Archiving",
+      "DESTRUCTION": "Destruction",
+      "DISPOSITION": "Approved disposition"
+    },
+    "disposition": {
+      "titre": "Dispositions",
+      "explication": "Expired clinical and surveillance archives are destroyed only after one person requests it and another approves.",
+      "demander": "Request disposition — {{categorie}}",
+      "approuver": "Approve disposition — {{categorie}}",
+      "explicationDemande": "The request destroys nothing: another person must approve it.",
+      "explicationApprobation": "Approval permanently destroys the expired archives of this category and records it in the register.",
+      "confirmerDemande": "Request",
+      "confirmerApprobation": "Approve and destroy",
+      "annuler": "Cancel",
+      "tableau": "Disposition requests, most recent first",
+      "aucune": "No disposition request.",
+      "demandeeLe": "Requested on",
+      "demandeePar": "Requested by",
+      "etat": "Status",
+      "actions": "Actions",
+      "enAttente": "Awaiting approval",
+      "approuvee": "Approved by {{par}} on {{le}}: {{volume}} archives destroyed"
+    },
+    "archive": {
+      "titre": "Archives",
+      "explication": "Data removed from the current screens at the end of its active period. It remains viewable until its disposition.",
+      "filtre": "Filter the archive",
+      "toutes": "All categories",
+      "afficher": "Show",
+      "tableau": "Archived documents, most recent first",
+      "aucun": "No archived document.",
+      "referenceLe": "Reference date",
+      "archiveLe": "Archived on",
+      "consulter": "View",
+      "consulterDu": "View the document of {{date}}",
+      "document": "Archived document — {{categorie}}",
+      "contenu": "Content as archived"
+    }
+  },
+  "portabilite": {
+    "titre": "Full data export",
+    "explication": "Obtain all of your organization's data in open formats: one CSV file per table and a manifest of SHA-256 checksums, bundled in a ZIP archive.",
+    "demande": {
+      "titre": "Export all data",
+      "avertissement": "The archive contains health information and patient identifiers in clear text. Store it in a protected location. Your request is logged before the archive is sent.",
+      "motif": "Reason for the export",
+      "aideMotif": "5 to 500 characters; it is recorded in the export register.",
+      "exporter": "Export the archive",
+      "enCours": "Preparing the archive…"
+    },
+    "registre": {
+      "titre": "Export register",
+      "tableau": "Exports, most recent first",
+      "aucun": "No export requested.",
+      "demandeeLe": "Requested on",
+      "acteur": "Requested by",
+      "motif": "Reason"
+    }
+  },
+  "plateforme": {
+    "registre": {
+      "titre": "Platform tenants",
+      "explication": "Register client organizations, suspend or reactivate their access and, at the end of a contract, have their data destroyed with an attestation.",
+      "tableau": "Registered tenants",
+      "aucun": "No tenant registered."
+    },
+    "retourRegistre": "Back to tenants",
+    "inscription": {
+      "titre": "Register a tenant",
+      "inscrire": "Register the tenant",
+      "aideCode": "Lowercase letters, digits and hyphens; it can never be reused.",
+      "aideAdministrateur": "Identifier (subject) of the first person who will administer the tenant."
+    },
+    "champs": {
+      "code": "Code",
+      "nom": "Name",
+      "langues": "Active languages",
+      "fuseau": "Time zone",
+      "administrateur": "Initial administrator",
+      "statut": "Status",
+      "motifSuspension": "Suspension reason",
+      "motif": "Reason",
+      "codeConfirmation": "Tenant code (confirmation)"
+    },
+    "langues": {
+      "fr-CA": "French (Canada)",
+      "en-CA": "English (Canada)"
+    },
+    "statuts": {
+      "ACTIF": "Active",
+      "SUSPENDU": "Suspended"
+    },
+    "aideMotif": "10 to 500 characters; it is kept.",
+    "suspension": {
+      "titre": "Suspend the tenant",
+      "avertissement": "Its users will be refused from their next request; its data stays intact.",
+      "action": "Suspend"
+    },
+    "reactivation": {
+      "titre": "Reactivate the tenant",
+      "message": "Its users will regain access from their next request.",
+      "action": "Reactivate"
+    },
+    "destruction": {
+      "titre": "Data destruction",
+      "aucune": "No destruction requested.",
+      "suspendreDabord": "Suspend the tenant before requesting the destruction of its data.",
+      "demander": "Request destruction",
+      "approuver": "Approve destruction",
+      "detruire": "Destroy permanently",
+      "avertissementDemande": "Destruction is irreversible and must be approved by someone else. Type the code “{{code}}” to confirm.",
+      "avertissementApprobation": "All of the tenant's data will be permanently destroyed. This action cannot be undone.",
+      "demandee": "Requested by {{demandeur}}: {{motif}}",
+      "executee": "Destruction executed: {{total}} rows destroyed.",
+      "approbateur": "Approved by",
+      "executeeLe": "Executed on",
+      "sauvegardes": "Backups expire on",
+      "empreinte": "Attestation SHA-256 checksum",
+      "decompte": "Rows destroyed per table",
+      "table": "Table",
+      "lignes": "Rows"
+    },
+    "modules": {
+      "titre": "Modules",
+      "explication": "Enable the modules subscribed by this tenant. A deactivated module disappears from its users' menus and its functions are refused; its data is kept and returns when it is reactivated.",
+      "tableau": "Tenant modules and their state",
+      "module": "Module",
+      "etat": "State",
+      "requiert": "Requires",
+      "actif": "Active",
+      "inactif": "Deactivated",
+      "socle": "Core, always active",
+      "modifier": "Edit modules",
+      "actifs": "Active modules",
+      "enregistrer": "Save modules"
+    },
+    "module": {
+      "audit": "Logs and evidence",
+      "configuration": "Dashboards and forms",
+      "identite": "Users and roles",
+      "incident": "Security events",
+      "integration": "HL7 interfaces (ADT)",
+      "laboratoire": "Laboratory results",
+      "notification": "Email notifications",
+      "organisation": "Facilities and units",
+      "parcours": "Regional patient journey",
+      "patient": "Patients and identifiers",
+      "portabilite": "Full data export",
+      "referentiel": "Catalogues and identifier types",
+      "retention": "Trace retention"
+    },
+    "offres": {
+      "titre": "Platform plans",
+      "explication": "Compose the plans tenants subscribe to: modules included in the subscription, optional modules that can be enabled at extra cost, included named licences and an optional cap. A named licence is an active user of the tenant.",
+      "tableau": "Plans in the catalogue",
+      "code": "Plan code",
+      "nom": "Plan name",
+      "inclus": "Included modules",
+      "optionnels": "Optional modules",
+      "licencesIncluses": "Included licences",
+      "plafond": "Licence cap",
+      "actions": "Actions",
+      "sansPlafond": "No cap",
+      "modifier": "Edit",
+      "modifierNommee": "Edit plan {{nom}}",
+      "nouvelle": "New plan",
+      "aideCode": "Lowercase letters, digits and hyphens, 2 to 40 characters; it cannot change afterwards.",
+      "aidePlafond": "Leave empty for no limit: licences beyond the included ones will be billed as extras.",
+      "composition": "Plan modules",
+      "aideComposition": "Core modules are always included. An optional module can be enabled from the console, at extra cost. Once the plan is assigned, its modules no longer change.",
+      "place": {
+        "aucune": "Not included",
+        "inclus": "Included",
+        "optionnel": "Optional"
+      },
+      "enregistrer": "Save the plan",
+      "aucune": "No plan in the catalogue."
+    },
+    "abonnement": {
+      "titre": "Subscription",
+      "offre": "Plan",
+      "aucune": "No plan: every module is allowed, with no licence limit.",
+      "licencesActives": "Active licences (active users)",
+      "enSus": "Licences above the quota",
+      "attribuer": "Assign a plan",
+      "avertissement": "Modules that are neither core nor included in the plan will be deactivated; optional modules are then enabled in the Modules section. Assignment is refused if the tenant has more active users than the plan's cap.",
+      "choisir": "Choose a plan"
+    },
+    "tarif": {
+      "abonnement": "Monthly subscription",
+      "licenceEnSus": "Price of a licence above the quota",
+      "prixModule": "Price of the optional module “{{module}}”",
+      "aideMontant": "In Canadian dollars, to the cent (e.g. 1250.00).",
+      "tarifer": "Pricing",
+      "titreNomme": "Pricing of plan {{nom}}",
+      "enregistrer": "Save the pricing"
+    },
+    "taxes": {
+      "titre": "Taxes",
+      "explication": "Each active tax applies to the subtotal of every pre-invoice, in rank order. No rate is predefined: enter, for example, the current GST and QST.",
+      "nouvelle": "New tax",
+      "modifierNommee": "Edit tax {{code}}",
+      "code": "Tax code",
+      "aideCode": "Letters, digits and hyphens, 2 to 20 characters (e.g. GST); it cannot change afterwards.",
+      "libelle": "Printed label",
+      "taux": "Rate (%)",
+      "aideTaux": "From 0 to 100, to the thousandth (e.g. 9.975).",
+      "ordre": "Application rank",
+      "active": "Active",
+      "inactive": "Inactive",
+      "enregistrer": "Save the tax",
+      "aucune": "No tax entered: pre-invoices will be calculated without tax.",
+      "tableau": "Platform taxes",
+      "colonne": {
+        "code": "Code",
+        "libelle": "Label",
+        "taux": "Rate",
+        "ordre": "Rank",
+        "etat": "Status",
+        "actions": "Actions"
+      }
+    },
+    "prefactures": {
+      "titre": "Pre-invoices",
+      "explication": "Calculate the pre-invoices of a month: one per active tenant with a plan, from its subscription, active licences and active optional modules. Recalculating replaces drafts; an approved pre-invoice no longer changes and only approved pre-invoices are exported to the accounting software.",
+      "periode": "Period",
+      "aidePeriode": "Month as YYYY-MM (e.g. 2026-11).",
+      "calculer": "Calculate the period",
+      "calculees_one": "{{count}} pre-invoice calculated.",
+      "calculees_other": "{{count}} pre-invoices calculated.",
+      "aucune": "No pre-invoice for this period.",
+      "tableau": "Pre-invoices of the period",
+      "colonne": {
+        "tenant": "Tenant",
+        "detail": "Details",
+        "sousTotal": "Subtotal",
+        "total": "Total",
+        "statut": "Status",
+        "actions": "Actions"
+      },
+      "nature": {
+        "ABONNEMENT": "Subscription",
+        "LICENCES_EN_SUS": "Extra licences",
+        "MODULE_OPTIONNEL": "Optional module"
+      },
+      "brouillon": "Draft",
+      "validee": "Approved by {{par}}",
+      "valider": "Approve the pre-invoice",
+      "validerNommee": "Approve the pre-invoice of {{nom}}",
+      "avertissement": "Once approved, the pre-invoice of {{nom}} no longer changes and is included in the period export.",
+      "exporter": {
+        "csv": "Export approved pre-invoices (CSV)",
+        "xlsx": "Export approved pre-invoices (XLSX)"
+      }
+    },
+    "facturation": {
+      "titre": "Tenant billing",
+      "explication": "Prepare the tenants' pre-invoices each month from the plan pricing and the taxes entered; the accounting software then issues the official invoices."
+    },
+    "fournisseur": {
+      "titre": "Identity provider",
+      "explication": "This tenant's users sign in through this provider; the tenant is deduced from its issuer.",
+      "aucun": "No provider: this tenant's users cannot sign in.",
+      "emetteur": "Issuer",
+      "adresseCles": "Public keys address",
+      "clientId": "Client identifier",
+      "audience": "API audience",
+      "etendue": "API scope",
+      "revendicationSujet": "Subject claim",
+      "etat": "Status",
+      "actif": "Active",
+      "inactif": "Inactive",
+      "modifier": "Set the identity provider",
+      "titreModale": "Tenant identity provider",
+      "aideEmetteur": "Exact HTTPS address of the token issuer (Entra ID: https://login.microsoftonline.com/<directory>/v2.0).",
+      "aideCles": "Public HTTPS address of the signing keys (jwks_uri).",
+      "aideAudience": "“aud” value of tokens issued for the API (Entra ID: the API's client ID).",
+      "aideEtendue": "Scope requested at sign-in, e.g. api://<API>/acces_application.",
+      "oid": "oid — object ID (Entra ID)",
+      "sub": "sub — subject",
+      "enregistrer": "Save",
+      "visibleAuChoix": "Offered in the sign-in page list (otherwise, direct link only)",
+      "liste": "Sign-in page",
+      "visible": "Offered in the list",
+      "masquee": "Direct link only"
+    }
+  },
+  "incident": {
+    "titre": "Security events",
+    "explication": "The platform detects unusual access to health information and notifies you immediately. Follow each event through to its post-event report, as the contract requires (10.15.04).",
+    "seuils": {
+      "titre": "Abnormal access detection",
+      "plateforme": "Platform thresholds: set your own according to your organization's policy.",
+      "propres": "Thresholds specific to your organization.",
+      "seuil": "Number of unmaskings",
+      "aideSeuil": "Beyond this, the same user triggers an event (1 to 1,000).",
+      "fenetre": "Window (minutes)",
+      "aideFenetre": "Sliding period of 1 to 1,440 minutes.",
+      "enregistrer": "Save thresholds",
+      "enregistres": "Thresholds saved."
+    },
+    "registre": {
+      "titre": "Event register",
+      "tableau": "Security events, most recent first",
+      "aucun": "No security event.",
+      "signaleLe": "Reported on",
+      "nature": "Type",
+      "acteur": "User involved",
+      "personnes": "People affected",
+      "statut": "Status"
+    },
+    "natures": {
+      "ACCES_ANORMAL": "Abnormal access"
+    },
+    "statuts": {
+      "OUVERT": "Open",
+      "CLOS": "Closed"
+    },
+    "rubriques": {
+      "titre": "Report sections",
+      "renseignementsVises": "Information involved",
+      "circonstances": "Circumstances and cause",
+      "periode": "Event period",
+      "periodeDebut": "Event start",
+      "periodeFin": "Event end",
+      "priseConnaissance": "Awareness",
+      "personnes": "People affected",
+      "personnesConcernees": "People affected",
+      "personnesAuQuebec": "Of whom residing in Québec",
+      "mesures": "Measures taken or planned",
+      "duAu": "From {{debut}} to {{fin}}",
+      "dontQuebec": "{{concernees}}, of whom {{quebec}} in Québec"
+    },
+    "rapport": {
+      "titre": "Post-event report",
+      "causes": "Causes",
+      "actions": "Actions taken",
+      "mesuresPreventives": "Measures to prevent a recurrence"
+    },
+    "fiche": {
+      "titre": "Security event: {{nature}}",
+      "origine": "User involved: {{acteur}} — status: {{statut}}",
+      "retour": "Back to events",
+      "completer": "Complete the sections",
+      "enregistrer": "Save the sections",
+      "clore": "Close with the post-event report",
+      "avertissementCloture": "Closing is final: the event can no longer be changed."
+    }
+  },
+  "connexion": {
+    "titre": "Sign in",
+    "profils": "Demonstration users",
+    "explication": "Choose which fictitious user to sign in as. Their permissions are those of their roles in the organization.",
+    "expiree": "Your session has expired. Sign in again to continue.",
+    "deconnectee": "You are signed out.",
+    "fournisseur": "Sign-in goes through your organization's identity provider. Contact your administrator if you do not have access.",
+    "organisation": {
+      "titre": "Organization account",
+      "explication": "Use the user name and password of your organization's directory (Active Directory).",
+      "bouton": "Sign in with the organization account",
+      "retour": "Opening the session…",
+      "refus": "Signing in with the organization account failed.",
+      "reessayer": "Back to sign-in",
+      "explicationFournisseur": "You will be taken to your organization's sign-in page, then brought back here.",
+      "indisponible": "Your organization's identity provider is not responding. Try again in a few minutes.",
+      "introuvable": "Organization not found: check the link you received from your administrator."
+    },
+    "compte": {
+      "titre": "No account in the application",
+      "explication": "Your organization recognized you, but no application account is linked to you: you have no access. Enter the invitation code you received from your administrator, or contact them.",
+      "code": "Invitation code",
+      "aideCode": "43 characters, valid for 72 hours and only once.",
+      "utiliser": "Use the invitation"
+    },
+    "choix": {
+      "titre": "Your organization",
+      "explication": "Choose your organization to sign in with its account. Not in the list? Use the link you received from your administrator.",
+      "organisation": "Organization",
+      "vide": "Choose an organization",
+      "continuer": "Continue"
+    },
+    "vitrine": "Discover VinaFoodService",
+    "locale": {
+      "titre": "Local account",
+      "explication": "Use the user name and password your organization assigned to you in the application.",
+      "organisation": "Organization code",
+      "identifiant": "User name",
+      "motDePasse": "Password",
+      "bouton": "Sign in with the local account",
+      "oublie": "Forgot your password?"
+    },
+    "oublie": {
+      "titre": "Forgot password",
+      "explication": "Enter your organization and user name: if a local account matches them, you will receive an email with a link to set a new password.",
+      "bouton": "Send me a link",
+      "envoye": "If a local account matches, an email containing a link valid for a few minutes has been sent.",
+      "retour": "Back to sign-in"
+    },
+    "reinitialisation": {
+      "titre": "New password",
+      "regles": "Your new password must:",
+      "regle": {
+        "longueur-minimale": "be at least {{longueur}} characters long;",
+        "longueur-maximale": "be at most 128 characters long;",
+        "majuscule": "contain an uppercase letter;",
+        "minuscule": "contain a lowercase letter;",
+        "chiffre": "contain a digit;",
+        "caractere-special": "contain a special character (for example ! ? - _ #);",
+        "identifiant": "not contain your user name."
+      },
+      "motDePasse": "New password",
+      "confirmation": "Confirm the new password",
+      "bouton": "Save the password",
+      "differente": "The confirmation does not match the new password: enter it again.",
+      "nonConforme": "The password does not meet these rules:",
+      "lienInvalide": "This link has expired or has already been used.",
+      "sansJeton": "This link is incomplete: open the link received by email as is, or request a new one.",
+      "nouveauLien": "Request a new link",
+      "succes": "Your password is saved. You can now sign in.",
+      "seConnecter": "Go to sign-in"
+    },
+    "motDePasse": {
+      "titre": "User name and password",
+      "explication": "Choose the type of account your organization gave you, then enter its user name and password."
+    },
+    "annuaire": {
+      "titre": "Facility account",
+      "explication": "Use the user name and password of your facility account (Active Directory).",
+      "bouton": "Sign in with the facility account"
+    },
+    "mode": {
+      "legende": "Account type",
+      "annuaire": "Facility account (Active Directory)",
+      "locale": "Local account"
+    },
+    "secondFacteur": {
+      "section": "Second factor",
+      "titre": "Verification code required",
+      "explication": "You are signing in from outside the facility network: enter the code shown by your authenticator app.",
+      "code": "Verification code",
+      "aide": "6 digits from your authenticator app, or a backup code.",
+      "verifier": "Verify",
+      "recommencer": "Start over",
+      "defiExpire": "The verification time has run out or the number of attempts was reached: enter your password again."
+    }
+  },
+  "aide": {
+    "ui": {
+      "bouton": "Help",
+      "nomBouton": "Help on the {{titre}} screen",
+      "titreModale": "Help — {{titre}}",
+      "objet": "What this screen is for",
+      "etapes": "Main steps",
+      "notions": "Concepts",
+      "consignes": "Your organization's instructions",
+      "toutes": "All help",
+      "fermer": "Close",
+      "page": {
+        "titre": "Help",
+        "explication": "Help for the screens available to you, and the application's keyboard commands.",
+        "recherche": "Search for a screen",
+        "chercher": "Search",
+        "aucune": "No screen matches your search.",
+        "ecrans": "Screen help",
+        "lire": "Read the help — {{titre}}",
+        "clavier": "Keyboard commands",
+        "guide": "The user guide details each screen; ask your administration for it.",
+        "touches": {
+          "tab": "Tab: move to the next element",
+          "majTab": "Shift+Tab: go back to the previous element",
+          "entree": "Enter: activate a button or link",
+          "echap": "Escape: close a dialog",
+          "fleches": "Arrows: browse a list or a drop-down menu"
+        }
+      },
+      "tenant": {
+        "titre": "Organization help",
+        "explication": "Add your organization's own instructions to the screens' help: they appear below the publisher's help.",
+        "aucun": "No help complement.",
+        "tableau": "Help complements by screen",
+        "ecran": "Screen",
+        "blocs": "Blocks",
+        "actions": "Actions",
+        "orphelin": "Unknown screen (no effect)",
+        "nouveau": "Add a complement",
+        "modifier": "Edit the complement — {{titre}}",
+        "retirer": "Remove the complement — {{titre}}",
+        "confirmerRetrait": "The complement will be removed; the publisher's help remains.",
+        "confirmer": "Remove",
+        "annuler": "Cancel",
+        "modale": "Help complement",
+        "choixEcran": "Screen",
+        "langue": {
+          "fr-CA": "French (required)",
+          "en-CA": "English (optional)"
+        },
+        "type": "Block type",
+        "types": {
+          "PARAGRAPHE": "Paragraph",
+          "LIEN": "Link"
+        },
+        "texte": "Text of block {{numero}}",
+        "libelle": "Link label {{numero}}",
+        "adresse": "Link address {{numero}}",
+        "aideAdresse": "https:// or an application path starting with /",
+        "ajouterParagraphe": "Add a paragraph",
+        "ajouterLien": "Add a link",
+        "retirerBloc": "Remove block {{numero}}",
+        "enregistrer": "Save the complement"
+      },
+      "nouvelOnglet": "{{libelle}} (new tab)"
+    },
+    "tableauDeBord": {
+      "titre": "Dashboard",
+      "objet": "Overview of antimicrobial stewardship activity in your scope: indicators configured by your organization and quick links to work views.",
+      "etapes": [
+        "Review the indicator cards to spot what needs your attention.",
+        "Activate a card to open the corresponding detailed screen."
+      ],
+      "notions": [
+        "Scope: facilities to which your permissions apply."
+      ]
+    },
+    "patients": {
+      "titre": "Patients",
+      "objet": "Search for a patient of your organization and open their record.",
+      "etapes": [
+        "Enter a name, a date of birth or an identifier.",
+        "Run the search, then open the record from the list."
+      ],
+      "notions": [
+        "Masked identifier: only the last characters are shown; unmasking requires a permission and a reason."
+      ]
+    },
+    "patientsFiche": {
+      "titre": "Patient record",
+      "objet": "Everything about a patient: identity, identifiers and stays.",
+      "etapes": [
+        "Review the sections in page order.",
+        "Use each section's buttons to add or edit; a dialog opens."
+      ],
+      "notions": [
+        "Stay: the patient's time in a facility, with its movements.",
+        "Unmasking: full display of an identifier, recorded in the log."
+      ]
+    },
+    "sejours": {
+      "titre": "Stays",
+      "objet": "List a facility's stays over a period, with their clinical context.",
+      "etapes": [
+        "Choose the facility and the admission period.",
+        "Filter by specialty, physician or length, then sort.",
+        "Open a patient's record from the list."
+      ],
+      "notions": [
+        "Not translated: code received without a mapping in your catalogues."
+      ]
+    },
+    "parametresPatients": {
+      "titre": "Patient settings",
+      "objet": "Choose the sex catalogue used by records and HL7 reception.",
+      "etapes": [
+        "Designate the catalogue in the dialog.",
+        "Check the values in effect."
+      ],
+      "notions": [
+        "Designated catalogue: one of your organization's value lists retained for a use."
+      ]
+    },
+    "typesIdentifiant": {
+      "titre": "Identifier types",
+      "objet": "Define the patient identifiers used by your organization (chart number, health card…).",
+      "etapes": [
+        "Add a type in the dialog.",
+        "Set its scope, validation and sensitivity."
+      ],
+      "notions": [
+        "Scope: one facility or the whole organization."
+      ]
+    },
+    "installations": {
+      "titre": "Facilities and units",
+      "objet": "Manage your organization's facilities and their care units.",
+      "etapes": [
+        "Add a facility, then its units.",
+        "Activate or deactivate a facility according to its active period."
+      ],
+      "notions": [
+        "Unit: a care location within a facility."
+      ]
+    },
+    "catalogues": {
+      "titre": "Catalogues and mappings",
+      "objet": "Manage your organization's value lists and their mappings to received codes.",
+      "etapes": [
+        "Create a catalogue and its values.",
+        "Add mappings to source system codes.",
+        "Designate a catalogue for a use."
+      ],
+      "notions": [
+        "Mapping: link between a received code (HL7) and a value of your catalogue."
+      ]
+    },
+    "acces": {
+      "titre": "Access and roles",
+      "objet": "Manage your organization's roles and the people assigned to them.",
+      "etapes": [
+        "Create a role and choose its permissions.",
+        "Assign users to roles, limited to facilities if needed."
+      ],
+      "notions": [
+        "Permission: right defined by the platform; the role is defined by your organization."
+      ]
+    },
+    "integration": {
+      "titre": "Integration",
+      "objet": "Follow HL7 (ADT) message reception and configure connectors.",
+      "etapes": [
+        "Create one connector per source system and facility.",
+        "Review received messages and handle exceptions."
+      ],
+      "notions": [
+        "Exception: received message that could not be processed.",
+        "MLLP listener: port where the interface engine sends its messages; each one gets an AA (accepted), AE (exception) or AR (rejected) acknowledgement."
+      ]
+    },
+    "laboratoire": {
+      "titre": "Laboratory",
+      "objet": "Configure the reception of laboratory results and their catalogues.",
+      "etapes": [
+        "Designate the test and organism catalogues.",
+        "Check the results received."
+      ],
+      "notions": [
+        "Result: test received from the laboratory, linked to the patient."
+      ]
+    },
+    "formulaires": {
+      "titre": "Forms",
+      "objet": "Design your organization's event forms.",
+      "etapes": [
+        "Create a form and its fields.",
+        "Publish it to make it available."
+      ],
+      "notions": [
+        "Published version: version used for new entries."
+      ]
+    },
+    "journal": {
+      "titre": "Configuration log",
+      "objet": "Review and verify the trail of configuration changes.",
+      "etapes": [
+        "Filter by family or period.",
+        "Verify the chain's integrity and export if needed."
+      ],
+      "notions": [
+        "Chain: each entry seals the previous one."
+      ]
+    },
+    "tableauDeBordTenant": {
+      "titre": "Organization dashboard",
+      "objet": "Choose the indicators shown on the dashboard.",
+      "etapes": [
+        "Select the indicators and their order.",
+        "Save."
+      ],
+      "notions": [
+        "Card: indicator shown on the dashboard."
+      ]
+    },
+    "notifications": {
+      "titre": "Notifications",
+      "objet": "Configure the recipients of email notifications.",
+      "etapes": [
+        "Enter the recipients of each type.",
+        "Save."
+      ],
+      "notions": [
+        "Notification: email without personal information."
+      ]
+    },
+    "retention": {
+      "titre": "Retention and archiving",
+      "objet": "Set retention and archiving periods by category, and dispose of archives.",
+      "etapes": [
+        "Set the active period, then the archiving period, of each category.",
+        "Request a disposition; another person approves it."
+      ],
+      "notions": [
+        "Protected family: clinical or surveillance data, always archived."
+      ]
+    },
+    "archives": {
+      "titre": "Archives",
+      "objet": "View data archived at the end of its active period.",
+      "etapes": [
+        "Filter by category.",
+        "View a document's content."
+      ],
+      "notions": [
+        "Archive: data removed from the current screens, kept until its disposition."
+      ]
+    },
+    "migration": {
+      "titre": "Data migration",
+      "objet": "Load history in HL7 batches and follow their processing.",
+      "etapes": [
+        "Upload a batch.",
+        "Follow its progress and rejections."
+      ],
+      "notions": [
+        "Batch: set of messages replayed in order."
+      ]
+    },
+    "portabilite": {
+      "titre": "Portability",
+      "objet": "Export all of your organization's data, after approval.",
+      "etapes": [
+        "Request the export.",
+        "Another person approves it, then download the archive."
+      ],
+      "notions": [
+        "Approval: validation by a second person."
+      ]
+    },
+    "preuves": {
+      "titre": "Evidence",
+      "objet": "Produce compliance evidence (logs, sensitive consultations).",
+      "etapes": [
+        "Choose the period.",
+        "Download the evidence package."
+      ],
+      "notions": [
+        "Sensitive consultation: recorded unmasking or named export."
+      ]
+    },
+    "securite": {
+      "titre": "Security",
+      "objet": "Follow security events and abnormal access.",
+      "etapes": [
+        "Review open events.",
+        "Open an event to qualify it."
+      ],
+      "notions": [
+        "Abnormal access: unusual volume of unmaskings."
+      ]
+    },
+    "evenementSecurite": {
+      "titre": "Security event",
+      "objet": "Qualify and document a security event.",
+      "etapes": [
+        "Read the timeline.",
+        "Qualify the event and record the measures."
+      ],
+      "notions": [
+        "Qualification: decision on the nature of the event."
+      ]
+    },
+    "locataires": {
+      "titre": "Client organizations",
+      "objet": "Manage the platform's client organizations.",
+      "etapes": [
+        "Register an organization.",
+        "Follow its status and modules."
+      ],
+      "notions": [
+        "Client organization: an isolated tenant of the platform."
+      ]
+    },
+    "locataire": {
+      "titre": "Client organization",
+      "objet": "Organization detail: modules, offer, licences.",
+      "etapes": [
+        "Activate the subscribed modules.",
+        "Manage the offer and licences."
+      ],
+      "notions": [
+        "Named licence: right of use for one person."
+      ]
+    },
+    "offres": {
+      "titre": "Offers",
+      "objet": "Define the platform's commercial offers.",
+      "etapes": [
+        "Create an offer and its modules.",
+        "Set the prices."
+      ],
+      "notions": [
+        "Offer: set of modules sold together."
+      ]
+    },
+    "facturation": {
+      "titre": "Billing",
+      "objet": "Produce the client organizations' pre-invoices.",
+      "etapes": [
+        "Choose the period.",
+        "Produce and export the pre-invoice."
+      ],
+      "notions": [
+        "Pre-invoice: billing basis exported to accounting."
+      ]
+    },
+    "aide": {
+      "titre": "Help",
+      "objet": "Index of the help for the screens available to you, and the application's keyboard commands.",
+      "etapes": [
+        "Search for a screen by a word of its title.",
+        "Open a screen's help to read it."
+      ],
+      "notions": [
+        "Contextual help: the « Help » button in the header, in the same place on every screen."
+      ]
+    },
+    "aidesTenant": {
+      "titre": "Organization help",
+      "objet": "Add your organization's own instructions to the screens' help.",
+      "etapes": [
+        "Choose a screen and write its blocks (paragraphs, links).",
+        "Save: the complement appears in the screen's help."
+      ],
+      "notions": [
+        "Complement: local instructions added to the publisher's help, without replacing it."
+      ]
+    },
+    "readmissions": {
+      "titre": "Readmissions",
+      "objet": "Compute a facility's readmission rate: the share of stays followed by a new admission of the same patient within the chosen delay after discharge.",
+      "etapes": [
+        "Choose the facility and the discharge period.",
+        "Keep 30 days or enter another delay, then compute.",
+        "Browse the readmission details and open a patient's record if needed."
+      ],
+      "notions": [
+        "Index stay: a stay of the facility discharged within the period.",
+        "Readmission: an admission of the same patient, in any facility of the organization, no later than the end of the delay.",
+        "Without a stay discharged in the period, no rate is computed."
+      ]
+    },
+    "antimicrobiens": {
+      "titre": "Antimicrobials",
+      "objet": "Maintain the organization's antimicrobial reference list: names, abbreviations, ATC class, reference DDDs and molecules under surveillance.",
+      "etapes": [
+        "In the pharmacy settings, designate the route and unit catalogues.",
+        "Add an antimicrobial with its local code, labels, abbreviation and ATC code.",
+        "Define its reference DDD for each route, from today or a future date.",
+        "Place the molecule under surveillance, or remove it, on a given date."
+      ],
+      "notions": [
+        "DDD: WHO defined daily dose; a revision is added to the history without rewriting past consumption.",
+        "Under surveillance: the molecule triggers alerts while the period is ongoing."
+      ]
+    },
+    "alertes": {
+      "titre": "Alerts",
+      "objet": "Review the intervention opportunities screened by your organization's rules.",
+      "etapes": [
+        "Filter by status, priority or today's new alerts.",
+        "Open the patient record to review the context.",
+        "Mark the alert as seen, postpone it to a date, or declare it not relevant with a reason."
+      ],
+      "notions": [
+        "Only one open alert per patient and rule: a new finding updates it without duplicating it.",
+        "A postponed alert becomes new again on the chosen date.",
+        "The priority comes from your organization's scale; its rank is shown as text."
+      ]
+    },
+    "reglesDepistage": {
+      "titre": "Screening rules",
+      "objet": "Configure the rules that produce alerts and prescription warnings.",
+      "etapes": [
+        "Create a rule: choose a strategy and enter its parameters.",
+        "Another person approves the draft; it applies from its effective date.",
+        "To change a threshold, write a new version: the history remains available."
+      ],
+      "notions": [
+        "Versions are never modified: each change is a new dated version.",
+        "Only monitored molecules are screened."
+      ]
+    },
+    "annuaire": {
+      "titre": "Directory and second factor",
+      "objet": "Connect the facility Active Directory (LDAPS), grant roles through its groups and declare the internal network.",
+      "etapes": [
+        "Enter the ldaps:// address of the directory, its search bases, the user name attribute and the authority certificate; operations store the service account secret in the vault.",
+        "Map each Active Directory group to the role it grants.",
+        "Declare the facility network ranges: outside these ranges, the second factor is required."
+      ],
+      "notions": [
+        "LDAPS: encrypted connection to the directory; ldap:// and StartTLS are refused.",
+        "Revocation by group: removed from a group in Active Directory, a person loses the role at the next sign-in.",
+        "Second factor: 6-digit code from an authenticator app, required outside the internal network."
+      ]
+    },
+    "secondFacteur": {
+      "titre": "Second factor",
+      "objet": "Activate the verification code requested at sign-in outside the facility network.",
+      "etapes": [
+        "Choose “Activate the second factor”.",
+        "Scan the QR code with your authenticator app, or enter the key shown.",
+        "Enter the first code from the app, then keep the backup codes shown."
+      ],
+      "notions": [
+        "Backup code: replaces the app code once when the device is not available."
+      ]
+    },
+    "antibiogrammeCumule": {
+      "titre": "Cumulative antibiogram",
+      "objet": "Compute the percentage of susceptible isolates of each organism to each antibiotic over a period, according to CLSI M39, and export it.",
+      "etapes": [
+        "Choose the period (at most 5 years); on opening, the last twelve full months are proposed.",
+        "Refine the scope if needed: facilities, units, specimen types, organisms, antibiotics or ATC classes.",
+        "Calculate: the page address carries the filters; share it to replay the same calculation.",
+        "Export the result as CSV or Excel."
+      ],
+      "notions": [
+        "First isolate: for each patient and each organism, only the first isolate of the period is counted.",
+        "Minimum threshold: a cell with fewer tested isolates than the threshold is masked (30 by default).",
+        "Screening specimens: excluded from the calculation, designated in the settings."
+      ]
+    },
+    "consommation": {
+      "titre": "Antimicrobial use",
+      "objet": "Measure the antimicrobial use of a population over a period: DDD, DOT and LOT per 1,000 patient-days, with their numerators and the denominator.",
+      "etapes": [
+        "Choose the period (366 days at most); the previous month is proposed.",
+        "Narrow the population if needed: facilities, units, molecules, ATC classes, routes; several values of the same filter add up.",
+        "Choose the breakdown axes, then display: the page address keeps the filters and can be shared.",
+        "Read the box of non-computable administrations: they are counted separately, never ignored."
+      ],
+      "notions": [
+        "DDD: WHO defined daily dose of the molecule and route, in effect on the day of administration.",
+        "DOT: days of therapy, one per patient, day and molecule; LOT: days with at least one antimicrobial, all molecules combined.",
+        "Patient-days: days spent by patients in the population; the admission day counts, the discharge day does not.",
+        "Indicator per 1,000 patient-days: numerator × 1,000 ÷ patient-days, rounded to the hundredth; absent when there are no patient-days."
+      ]
+    },
+    "listesTravail": {
+      "titre": "Work lists",
+      "objet": "Follow the patients of a unit, an outpatient clinic, a specialty or a personal list, and those with alerts.",
+      "etapes": [
+        "Open a list, or create one by choosing its scope.",
+        "Sort by alert priority, age, sex, specialty, reason or length of stay; check “alerts only” if needed.",
+        "Annotate or remove a patient; add one from their record.",
+        "Export the list to Excel; transfer a patient's follow-up from their record."
+      ],
+      "notions": [
+        "A unit or specialty list is made of the current stays received from the ADT, plus added patients, minus removed ones.",
+        "Follow-up transfers are logged; only an authorized person can receive one.",
+        "A change made meanwhile by another person is reported with their name."
+      ]
+    },
+    "antibioprophylaxie": {
+      "titre": "Surgical antimicrobial prophylaxis",
+      "objet": "Monitor the quality of surgical antimicrobial prophylaxis: antibiotic choice, timing before incision, duration.",
+      "etapes": [
+        "Enter the patient's surgery from their record: type, incision time and end time.",
+        "The prophylaxis rules in effect judge the surgery; a non-compliance raises an alert.",
+        "Choose a period to read each rule's compliance rate."
+      ],
+      "notions": [
+        "Times are the facility's local times, like administration times.",
+        "A surgery entered in error is cancelled with a reason; it is no longer judged.",
+        "The compliance rate covers judged surgeries; a surgery not applicable to a rule is left out."
+      ]
+    },
+    "interventions": {
+      "titre": "Interventions",
+      "objet": "Document each intervention with the prescriber and keep a record of it.",
+      "etapes": [
+        "From an alert, choose \"Intervene\": the alert becomes \"handled\" with the intervention.",
+        "Choose the type, enter the recommendation and, if known, the outcome.",
+        "Add a dated follow-up when the prescriber answers; fix a mistake with a correction and its reason."
+      ],
+      "notions": [
+        "The history never changes: each follow-up and each correction is added to it, named and dated.",
+        "Types and outcomes come from your organization's catalogues.",
+        "Without an outcome, the intervention is \"awaiting response\"."
+      ]
+    },
+    "notesIntervention": {
+      "titre": "Progress notes",
+      "objet": "Write, sign and file the progress note of an intervention in the patient's chart.",
+      "etapes": [
+        "Choose \"Generate a note\" and one of your organization's templates: the note takes its text and suggestions, completed with the intervention.",
+        "Open the note to revise the text: each save adds a version.",
+        "Sign by re-entering your password, then download the PDF for the patient's chart."
+      ],
+      "notions": [
+        "The signature binds your identity, the text, the time and the version; a later change creates an unsigned version.",
+        "The verification states whether the signed text is still intact since it was signed.",
+        "The PDF carries the chart number, the admission number and the document type with their barcodes; downloading it is recorded in the evidence log."
+      ]
+    },
+    "modelesNotes": {
+      "titre": "Note templates",
+      "objet": "Prepare your organization's progress notes and the health insurance number they print.",
+      "etapes": [
+        "Choose \"New template\": code, labels, document type chosen from the list and preset text.",
+        "Insert the variables {{type}}, {{recommandation}}, {{resultat}} and {{date}} in the text: they are filled in from the intervention.",
+        "Designate the identifier type printed as the health insurance number."
+      ],
+      "notions": [
+        "A deactivated template no longer generates notes; notes already generated remain.",
+        "The document type is a value of the catalogue designated for document types; its code is printed with a barcode."
+      ]
+    },
+    "rapports": {
+      "titre": "Reports",
+      "objet": "Get antimicrobial stewardship reports in real time and export them.",
+      "etapes": [
+        "Run one of your organization's preset reports, or choose a report type.",
+        "Set the period, the grouping and, if needed, several values per filter, separated by commas.",
+        "Produce the report: the chart and the table are shown; the page address keeps your criteria.",
+        "Export it to CSV, Excel or PDF."
+      ],
+      "notions": [
+        "The period covers at most 366 days; a report of more than 2,000 rows is refused: narrow the filters.",
+        "A dash marks a value that cannot be computed (e.g. no patient-days), never a zero."
+      ]
+    },
+    "modelesRapport": {
+      "titre": "Preset reports",
+      "objet": "Prepare the reports your team runs often.",
+      "etapes": [
+        "Choose \"New preset report\": code, labels, type, grouping and filters.",
+        "Give a rolling period (the last N days) or a fixed one (from, to).",
+        "Edit a report: your change applies to the version you read."
+      ],
+      "notions": [
+        "A rolling period is computed on the day the report runs.",
+        "If someone changed the report in the meantime, yours is refused and names its author."
+      ]
+    },
+    "depotsNotes": {
+      "titre": "Note deposit to the record",
+      "objet": "Get signed progress notes into the patient record.",
+      "etapes": [
+        "Choose the strategy agreed with the facility: HL7 to its interface engine, or retrieval by its record system.",
+        "For HL7, enter the engine host and port; operations declare the reachable networks.",
+        "Follow the deposits; replay a failed deposit once its cause is fixed."
+      ],
+      "notions": [
+        "Only a signed note is deposited; a new signature deposits a replacement of the previous version.",
+        "Each handover of the document to the record is logged in the evidence journal."
+      ]
+    }
+  },
+  "vitrine": {
+    "marque": "VinaFoodService",
+    "titreDocument": "VinaFoodService — Antimicrobial stewardship",
+    "navigation": "Presentation navigation",
+    "acceder": "Go to the application",
+    "decouvrir": "Explore the features",
+    "liens": {
+      "fonctions": "Features",
+      "indicateurs": "Indicators",
+      "confiance": "Security and compliance"
+    },
+    "heros": {
+      "titre": "VinaFoodService — antimicrobial stewardship, every day",
+      "chapeau": "Pharmacy, laboratory and admission data brought together in real time; the treatments that warrant an intervention, flagged by your own rules; the intervention, its signed note and its indicators, in one place."
+    },
+    "fonctions": {
+      "titre": "What VinaFoodService does",
+      "depistage": {
+        "titre": "Screening",
+        "texte": "Exceeded duration, possible de-escalation, IV-to-PO switch, renal adjustment, out-of-range levels: rules your super users configure, dated and approved."
+      },
+      "alertes": {
+        "titre": "Prioritized alerts",
+        "texte": "Today's new alerts flagged, a priority scale, duplicates set aside, deferral to a chosen date."
+      },
+      "ligneTemps": {
+        "titre": "Patient timeline",
+        "texte": "Antibiotics, preliminary and final cultures, blood count, CRP, creatinine and drug levels on a single axis."
+      },
+      "listes": {
+        "titre": "Work lists",
+        "texte": "By unit, clinic or specialty, for a decentralized model; a patient's follow-up can be handed over to a colleague."
+      },
+      "interventions": {
+        "titre": "Interventions and signed notes",
+        "texte": "Recommendation, acceptance or refusal, follow-up; progress notes from your templates, standard barcodes, electronic signature and PDF."
+      },
+      "rapports": {
+        "titre": "Reports",
+        "texte": "Preconfigured or on-demand reports, charts, combined filters, PDF and Excel exports."
+      }
+    },
+    "indicateurs": {
+      "titre": "Program indicators",
+      "consommation": {
+        "titre": "DDD, DOT, LOT",
+        "texte": "per 1,000 patient-days, by period, unit, molecule or ATC class."
+      },
+      "antibiogrammes": {
+        "titre": "Cumulative antibiograms",
+        "texte": "adjustable by period, first isolate per patient."
+      },
+      "interventions": {
+        "titre": "Interventions",
+        "texte": "by type, with their acceptance rate."
+      },
+      "correlations": {
+        "titre": "Correlations",
+        "texte": "between resistance, consumption and C. difficile infections."
+      }
+    },
+    "confiance": {
+      "titre": "Security and compliance",
+      "hebergement": {
+        "titre": "Hosted in Canada",
+        "texte": "preferably in Québec; encryption in transit and at rest."
+      },
+      "loi25": {
+        "titre": "Law 25",
+        "texte": "and health information: minimization, traced unmasking, immutable log."
+      },
+      "annuaire": {
+        "titre": "Active Directory",
+        "texte": "over LDAPS or local accounts; multi-factor authentication."
+      },
+      "hl7": {
+        "titre": "HL7 interoperability",
+        "texte": "with pharmacy, laboratory, admissions and emergency systems."
+      },
+      "francais": {
+        "titre": "Fully in French",
+        "texte": "accessible to WCAG 2.2 AA."
+      },
+      "terminologie": {
+        "titre": "Your institution's terminology",
+        "texte": "configurable antibiotics, pathogens, sectors and rules, with no hard-coded list."
+      }
+    },
+    "pied": "VinaFoodService, a Vina IT Solution inc. product"
+  },
+  "pharmacie": {
+    "titre": "Antimicrobials",
+    "explication": "Antimicrobial reference list of your organization: local abbreviations, ATC class, reference DDDs dated by route, and selection of the molecules under surveillance. A revised value is added to the history without rewriting the past.",
+    "nouveau": "New antimicrobial",
+    "aucun": "No antimicrobial is configured for your organization yet.",
+    "libelleTableau": "Antimicrobials of the organization",
+    "abreviee": "Abbreviation: {{abreviation}}",
+    "atc": "{{code}} (class {{classe}})",
+    "colonne": {
+      "antimicrobien": "Antimicrobial",
+      "atc": "ATC code",
+      "ddd": "Current DDD",
+      "surveillance": "Surveillance",
+      "actions": "Actions"
+    },
+    "ddd": {
+      "valeur": "{{voie}}: {{quantite}} {{unite}}",
+      "datee": "{{voie}}: {{quantite}} {{unite}}, effective from",
+      "aucune": "None"
+    },
+    "etat": {
+      "surveille": "Under surveillance",
+      "nonSurveille": "Not monitored"
+    },
+    "action": {
+      "modifier": "Edit {{code}}",
+      "ddd": "DDD of {{code}}",
+      "placement": "Place {{code}} under surveillance",
+      "retrait": "Remove {{code}} from surveillance",
+      "reprendre": "Correct an entry of {{code}}"
+    },
+    "champ": {
+      "code": "Code",
+      "aideCode": "Capitals, digits, period, hyphen or underscore (e.g. PIP-TAZO); the code cannot change afterwards.",
+      "libelleFrancais": "French label",
+      "libelleAnglais": "English label (optional)",
+      "abreviation": "Local abbreviation",
+      "aideAbreviation": "1 to 20 characters, as shown in lists and reports.",
+      "codeAtc": "ATC code",
+      "aideCodeAtc": "WHO level 5 (e.g. J01CR05); the class is derived from it.",
+      "voie": "Route of administration",
+      "quantite": "Quantity",
+      "unite": "Unit",
+      "effetDu": "Effective from",
+      "date": "Date",
+      "aideEffetDu": "Today or later: an entry never rewrites the past.",
+      "motif": "Reason",
+      "aideMotif": "10 to 500 characters: why the entry is cancelled or corrected. It is kept in the correction log."
+    },
+    "creation": {
+      "titre": "New antimicrobial",
+      "enregistrer": "Save the antimicrobial"
+    },
+    "modification": {
+      "titre": "Edit {{code}}",
+      "explication": "The code {{code}} does not change: only the labels, the abbreviation and the ATC code can be edited.",
+      "enregistrer": "Save the description",
+      "versionCourante": "Current version: “{{francais}}”, abbreviation {{abreviation}}, ATC code {{codeAtc}}."
+    },
+    "dddModale": {
+      "titre": "Reference DDD of {{code}}",
+      "explication": "A new DDD is added to the history: the previous one remains in effect for dates before the new one.",
+      "historique": "DDD history",
+      "aucune": "No DDD is defined.",
+      "ajouter": "Add the DDD",
+      "parametresIncomplets": "First designate the route and unit catalogues in the pharmacy settings."
+    },
+    "surveillanceModale": {
+      "titrePlacement": "Place {{code}} under surveillance",
+      "titreRetrait": "Remove {{code}} from surveillance",
+      "explicationPlacement": "The molecule is monitored from this date.",
+      "explicationRetrait": "The molecule stops being monitored on this date and no longer triggers alerts; the period stays in the history.",
+      "historique": "Surveillance periods",
+      "aucune": "Never under surveillance.",
+      "depuis": "Since",
+      "confirmerPlacement": "Place under surveillance",
+      "confirmerRetrait": "Remove from surveillance",
+      "du": "From",
+      "au": "until",
+      "exclu": "(excluded)"
+    },
+    "parametres": {
+      "titre": "Pharmacy settings",
+      "voies": "Route of administration catalogue",
+      "unites": "Dose unit catalogue",
+      "aucun": "None",
+      "modifier": "Edit settings",
+      "modification": "Pharmacy settings",
+      "explication": "DDD routes and units are chosen among the current values of the catalogues designated here.",
+      "enregistrer": "Save the settings",
+      "versionCourante": "Current version: routes {{voies}}, units {{unites}}.",
+      "medicaments": "Medication catalogue (source mappings)"
+    },
+    "administrations": {
+      "titre": "Administered antibiotics",
+      "libelleTableau": "Administered antibiotics, most recent first",
+      "aucune": "No antibiotic administration received for this patient.",
+      "quantite": "{{quantite}} {{unite}}",
+      "sansFrequence": "Not provided",
+      "colonne": {
+        "administreeLe": "Administered",
+        "molecule": "Molecule",
+        "quantite": "Quantity",
+        "voie": "Route",
+        "frequence": "Frequency",
+        "etat": "Status"
+      },
+      "etat": {
+        "EN_VIGUEUR": "Current",
+        "REMPLACEE": "Replaced by a correction",
+        "ANNULEE": "Cancelled by the source"
+      }
+    },
+    "repriseModale": {
+      "titre": "Correct an entry of {{code}}",
+      "explication": "A scheduled DDD or withdrawal is cancelled before it takes effect; a DDD in effect is corrected. Nothing is lost: before, after and the reason stay in the correction log.",
+      "aucune": "Nothing to correct: no DDD and no scheduled surveillance withdrawal.",
+      "proposition": {
+        "ANNULATION_DDD": "Cancel the upcoming DDD —",
+        "CORRECTION_DDD": "Correct the DDD —",
+        "ANNULATION_RETRAIT": "Cancel the surveillance withdrawal scheduled on"
+      },
+      "confirmer": {
+        "ANNULATION_DDD": "Cancel the DDD",
+        "CORRECTION_DDD": "Correct the DDD",
+        "ANNULATION_RETRAIT": "Cancel the withdrawal"
+      },
+      "retour": "Choose another correction",
+      "journal": "Correction log",
+      "journalVide": "No correction so far.",
+      "nature": {
+        "ANNULATION_DDD": "DDD cancelled",
+        "CORRECTION_DDD": "DDD corrected",
+        "ANNULATION_RETRAIT": "Surveillance withdrawal cancelled"
+      },
+      "finEffacee": "scheduled end removed:",
+      "motifPar": "Reason: {{motif}} — by {{auteur}}",
+      "auteurInconnu": "a person who no longer has an account"
+    }
+  },
+  "decision": {
+    "alertes": {
+      "titre": "Alerts",
+      "explication": "Intervention opportunities screened by the rules in force, by priority then most recent finding.",
+      "aucune": "No alert matches the filters.",
+      "nouvellesDuJour_one": "{{count}} new alert today on this page.",
+      "nouvellesDuJour_other": "{{count}} new alerts today on this page.",
+      "tableau": "Alerts",
+      "priorite": "Priority",
+      "regle": "Rule",
+      "motif": "Reason",
+      "suggestion": "Suggestion",
+      "etat": "Status",
+      "actions": "Actions",
+      "rang": "{{rang}} — {{libelle}}",
+      "nouvelle": "New",
+      "avertissement": "Prescription warning",
+      "reporteeAu": "Postponed until {{date}}",
+      "ouvrirUsager": "Open the patient record — {{regle}}",
+      "marquerVue": "Mark as seen — {{regle}}",
+      "reporter": "Postpone — {{regle}}",
+      "impertinente": "Declare not relevant — {{regle}}",
+      "intervenir": "Intervene — {{regle}}"
+    },
+    "etat": {
+      "NOUVELLE": "New",
+      "VUE": "Seen",
+      "REPORTEE": "Postponed",
+      "TRAITEE": "Handled",
+      "IMPERTINENTE": "Not relevant"
+    },
+    "filtres": {
+      "titre": "Filter alerts",
+      "etat": "Status",
+      "tousEtats": "All statuses",
+      "priorite": "Priority",
+      "toutesPriorites": "All priorities",
+      "nouvellesDuJour": "Today's new alerts only",
+      "appliquer": "Apply filters"
+    },
+    "action": {
+      "vue": {
+        "titre": "Mark the alert as seen — {{regle}}",
+        "explication": "The alert stays open; it is no longer flagged as new.",
+        "confirmer": "Mark as seen"
+      },
+      "report": {
+        "titre": "Postpone the alert — {{regle}}",
+        "explication": "The alert becomes new again on the chosen date.",
+        "date": "Postpone until",
+        "confirmer": "Postpone the alert"
+      },
+      "impertinence": {
+        "titre": "Declare the alert not relevant — {{regle}}",
+        "explication": "The alert is closed; the same finding only recreates it after the rule's re-arming delay.",
+        "motif": "Reason",
+        "confirmer": "Declare not relevant"
+      }
+    },
+    "motif": {
+      "duree-depassee": "{{molecule}} given for {{jours}} days (threshold: {{seuil}} days).",
+      "desescalade-possible": "{{molecule}} ongoing; the susceptibility test shows {{alternative}} susceptible.",
+      "passage-iv-po": "{{molecule}} by the {{voie}} route for {{jours}} days.",
+      "molecule-surveillee": "Monitored antibiotic given: {{molecules}}.",
+      "prescription-hors-parametres": "{{molecule}}: dose of {{dose}} {{unite}} outside parameter {{parametre}} ({{seuil}} {{unite}}).",
+      "prophylaxie-choix": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} is not a recommended antibiotic.",
+      "prophylaxie-precoce": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} given {{minutes}} min before incision (at most {{seuil}} min).",
+      "prophylaxie-tardive": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} given {{minutes}} min after incision.",
+      "prophylaxie-absente": "{{typeChirurgie}} (incision {{incision}}): no prophylaxis given before the end of surgery.",
+      "prophylaxie-prolongee": "{{typeChirurgie}} (incision {{incision}}): {{molecule}} still given {{heures}} h after surgery (at most {{seuil}} h)."
+    },
+    "strategie": {
+      "DUREE_DEPASSEE": "Treatment duration exceeded",
+      "DESESCALADE_POSSIBLE": "De-escalation possible given the susceptibility test",
+      "PASSAGE_IV_PO": "Switch from parenteral to oral route",
+      "MOLECULE_SURVEILLEE": "Monitored molecule prescribed",
+      "PRESCRIPTION_HORS_PARAMETRES": "Prescription out of parameters (warning)",
+      "PROPHYLAXIE_CHOIX": "Surgical prophylaxis: antibiotic choice",
+      "PROPHYLAXIE_MOMENT": "Surgical prophylaxis: timing before incision",
+      "PROPHYLAXIE_PROLONGEE": "Surgical prophylaxis: duration after surgery"
+    },
+    "parametre": {
+      "molecules": "Targeted molecules (comma-separated codes)",
+      "classesAtc": "Targeted ATC classes (comma-separated prefixes)",
+      "dureeMaxJours": "Maximum duration (days)",
+      "alternatives": "Alternatives (codes, by order of preference)",
+      "fenetreJours": "Window (days)",
+      "voieParenterale": "Parenteral route (code)",
+      "joursMin": "Minimum parenteral days",
+      "unite": "Dose unit (code)",
+      "doseMax": "Maximum dose",
+      "doseMin": "Minimum dose",
+      "voie": "Route (code, optional)",
+      "obligatoire": "{{libelle}} (required)",
+      "moleculesRecommandees": "Recommended molecules (comma-separated codes)",
+      "minutesAvantMax": "Minutes before incision, at most",
+      "dureeMaxHeures": "Duration after surgery, at most (hours)",
+      "typesChirurgie": "Targeted surgery types (comma-separated codes; all if empty)"
+    },
+    "regles": {
+      "titre": "Screening rules",
+      "explication": "Each rule applies a strategy with its parameters. A version written as a draft applies from its effective date, once approved by another person than its author.",
+      "nouvelle": "New rule",
+      "aucune": "No screening rule.",
+      "versions": "Versions of rule {{code}}",
+      "numero": "Version",
+      "strategie": "Strategy",
+      "parametres": "Parameters",
+      "priorite": "Priority",
+      "effetDu": "Effective",
+      "statut": "Status",
+      "redaction": "Written by",
+      "decision": "Decided by",
+      "actions": "Actions",
+      "enVigueur": "In force",
+      "autrePersonne": "Another person",
+      "nouvelleVersion": "New version — {{code}}",
+      "approuver": "Approve version {{numero}} — {{code}}",
+      "refuser": "Reject version {{numero}} — {{code}}",
+      "motifRefus": "Rejection reason: {{motif}}"
+    },
+    "statut": {
+      "BROUILLON": "Draft",
+      "APPROUVEE": "Approved",
+      "REFUSEE": "Rejected"
+    },
+    "redaction": {
+      "titreCreation": "New screening rule",
+      "titreVersion": "New version of rule {{code}}",
+      "explication": "The draft only alerts once approved by another person, from its effective date.",
+      "code": "Code",
+      "libelleFrancais": "Name (French)",
+      "libelleAnglais": "Name (English, optional)",
+      "strategie": "Strategy",
+      "choisirStrategie": "Choose a strategy",
+      "parametres": "Strategy parameters",
+      "priorite": "Priority",
+      "choisirPriorite": "Choose a priority",
+      "effetDu": "Effective date",
+      "suggestionFrancais": "Suggestion (French)",
+      "suggestionAnglais": "Suggestion (English, optional)",
+      "delai": "Re-arming delay after closing (days)",
+      "estActive": "Rule active on this date (unchecked: the rule is withdrawn)",
+      "enregistrer": "Save the draft"
+    },
+    "decisionVersion": {
+      "titreApprobation": "Approve version {{numero}} of rule {{code}}",
+      "titreRefus": "Reject version {{numero}} of rule {{code}}",
+      "explicationApprobation": "The version will apply from its effective date ({{date}}).",
+      "explicationRefus": "The version will never apply; a new draft can be written.",
+      "motif": "Rejection reason",
+      "approuver": "Approve the version",
+      "refuser": "Reject the version"
+    },
+    "prophylaxie": {
+      "section": {
+        "titre": "Surgical antimicrobial prophylaxis",
+        "saisir": "Enter a surgery"
+      },
+      "cas": {
+        "tableau": "Surgical cases",
+        "type": "Surgery type",
+        "incision": "Incision",
+        "fin": "End",
+        "etat": "Status",
+        "saisiePar": "Entered by",
+        "actions": "Actions",
+        "aucun": "No surgical case.",
+        "saisi": "Entered",
+        "annule": "Cancelled — {{motif}}",
+        "auteurInconnu": "Someone else",
+        "annuler": "Cancel — {{type}} on {{incision}}",
+        "ouvrirUsager": "Open the patient's record — {{type}} on {{incision}}"
+      },
+      "saisie": {
+        "titre": "Enter a surgery",
+        "explication": "Facility times, taken from the operative record. The patient's prophylaxis is then judged by the rules in effect.",
+        "type": "Surgery type",
+        "choisirType": "Choose a type",
+        "incision": "Incision time",
+        "fin": "Surgery end time",
+        "enregistrer": "Save the surgery"
+      },
+      "annulation": {
+        "titre": "Cancel the surgery — {{type}} on {{incision}}",
+        "explication": "The surgery entered in error is no longer judged; it remains viewable with its reason.",
+        "motif": "Cancellation reason",
+        "confirmer": "Cancel the surgery"
+      },
+      "page": {
+        "titre": "Surgical antimicrobial prophylaxis",
+        "explication": "Quality monitoring: choice, timing before incision and duration of prophylaxis, judged by the organization's rules.",
+        "periode": "Incision period",
+        "du": "From",
+        "au": "To",
+        "afficher": "Show the period",
+        "casPeriode": "Surgical cases of the period"
+      },
+      "conformite": {
+        "titre": "Compliance by rule",
+        "tableau": "Prophylaxis compliance by rule",
+        "chirurgies_one": "{{count}} surgery in the period.",
+        "chirurgies_other": "{{count}} surgeries in the period.",
+        "aucuneRegle": "No prophylaxis rule judged any surgery in the period.",
+        "regle": "Rule",
+        "strategie": "Criterion",
+        "jugees": "Judged",
+        "conformes": "Compliant",
+        "nonConformes": "Non-compliant",
+        "sansObjet": "Not applicable",
+        "taux": "Compliance rate"
+      }
+    }
+  },
+  "compte": {
+    "secondFacteur": {
+      "titre": "Second authentication factor",
+      "objet": "Outside the facility network, a code from your authenticator app is requested after the password.",
+      "qr": "QR code to scan with your authenticator app",
+      "actif": {
+        "titre": "The second factor is active",
+        "restants": "Backup codes left: {{count}}.",
+        "reinitialisation": "Lost device or no backup codes left: ask the access administrator to reset your second factor."
+      },
+      "inactif": {
+        "titre": "The second factor is not activated",
+        "explication": "Activate it from the facility network with an authenticator app (TOTP): without it, no sign-in is possible from outside.",
+        "activer": "Activate the second factor",
+        "motDePasse": "Your account password",
+        "reauthentification": "For security, enter your password again. Activation is only possible from the facility network."
+      },
+      "enrolement": {
+        "titre": "Second factor activation",
+        "balayer": "Scan this QR code with your authenticator app.",
+        "saisirCle": "Or enter this key in the app:",
+        "confirmer": "Enter the 6-digit code shown by the app to confirm the activation.",
+        "bouton": "Confirm activation"
+      },
+      "codes": {
+        "titre": "Backup codes",
+        "actif": "The second factor is activated.",
+        "avertissement": "Keep these codes in a safe place: they will never be shown again. Each one works once, if your device is not available."
+      },
+      "fournisseur": "Your session was opened by your organization's identity provider, which manages its own second factor: nothing to activate here."
+    }
+  },
+  "annuaire": {
+    "titre": "Directory and second factor",
+    "objet": "Facility Active Directory (LDAPS), roles granted by its groups and internal network ranges.",
+    "colonne": {
+      "actions": "Actions"
+    },
+    "parametres": {
+      "titre": "Facility directory (LDAPS)",
+      "etat": "Status",
+      "actif": "Active",
+      "inactif": "Inactive",
+      "nonRenseigne": "Not set",
+      "certificatFourni": "Provided",
+      "certificatAbsent": "None",
+      "secret": "Service account secret",
+      "secretConfigure": "Configured (stored in the vault by operations)",
+      "secretNonConfigure": "Not configured: provided by operations in the vault",
+      "modifier": "Edit directory settings",
+      "modification": "Edit directory settings",
+      "explication": "Only an encrypted connection (ldaps://) is accepted; the facility certificate authority validates the server.",
+      "activer": "Directory active: sign-in with the facility account is offered",
+      "secretAuCoffre": "The service account secret is not entered here: operations store it in the vault.",
+      "enregistrer": "Save settings"
+    },
+    "champ": {
+      "url": "Directory address",
+      "baseRecherche": "People search base (DN)",
+      "attributIdentifiant": "User name attribute",
+      "baseGroupes": "Groups base (DN)",
+      "compteService": "Service account (DN)",
+      "certificatAutorite": "Certificate authority certificate (PEM)"
+    },
+    "aide": {
+      "url": "ldaps:// only, for example ldaps://ad.facility.local:636",
+      "baseRecherche": "For example OU=Staff,DC=facility,DC=local",
+      "attributIdentifiant": "For example sAMAccountName or uid",
+      "baseGroupes": "For example OU=Groups,DC=facility,DC=local",
+      "compteService": "For example CN=svc-vinafood,OU=Services,DC=facility,DC=local",
+      "certificatAutorite": "Paste one or more certificate authority certificates in PEM format (BEGIN CERTIFICATE)."
+    },
+    "groupes": {
+      "titre": "Directory groups and roles",
+      "explication": "The roles of a directory user are read again at each sign-in: removed from a group in Active Directory, the person loses the matching role at the next sign-in; with no matching group, the person has no access.",
+      "ajouter": "Add a mapping",
+      "aucune": "No mapping: no directory user can sign in.",
+      "colonne": {
+        "groupe": "Group (DN)",
+        "role": "Role"
+      },
+      "retirer": "Remove the mapping {{groupe}}",
+      "creation": {
+        "titre": "New mapping",
+        "aideGroupe": "Distinguished name of the group, for example CN=Pharmacists,OU=Groups,DC=facility,DC=local",
+        "choisirRole": "Choose a role",
+        "enregistrer": "Add the mapping"
+      },
+      "retrait": {
+        "titre": "Remove a mapping",
+        "message": "Members of the group {{groupe}} will lose the matching role at their next sign-in.",
+        "confirmer": "Remove the mapping"
+      }
+    },
+    "reseaux": {
+      "titre": "Internal network ranges",
+      "explication": "Outside these ranges, the second factor is required; with no range declared, it is required everywhere.",
+      "ajouter": "Add a range",
+      "aucune": "No range declared: the second factor is required everywhere.",
+      "colonne": {
+        "plage": "Range (CIDR)",
+        "libelle": "Label"
+      },
+      "retirer": "Remove the range {{plage}}",
+      "creation": {
+        "titre": "New internal range",
+        "aidePlage": "CIDR notation, for example 10.20.0.0/16 (widest: /8 for IPv4, /16 for IPv6).",
+        "enregistrer": "Add the range"
+      },
+      "retrait": {
+        "titre": "Remove a range",
+        "message": "From the range {{plage}}, the second factor will be required at the next sign-in.",
+        "confirmer": "Remove the range"
+      }
+    }
+  },
+  "consommation": {
+    "titre": "Antimicrobial use",
+    "explication": "DDD, DOT and LOT per 1,000 patient-days for the chosen population and period, with their numerators and the denominator.",
+    "resultats": "Antimicrobial use indicators",
+    "tiret": "—",
+    "filtres": {
+      "libelle": "Antimicrobial use filters",
+      "du": "From",
+      "au": "To (inclusive)",
+      "affiner_one": "Narrow the population: facilities, units, molecules, ATC classes, routes ({{count}} active filter)",
+      "affiner_other": "Narrow the population: facilities, units, molecules, ATC classes, routes ({{count}} active filters)",
+      "installations": "Facilities",
+      "unites": "Units",
+      "molecules": "Molecules",
+      "voies": "Routes",
+      "classeAtc": "ATC classes (prefixes)",
+      "aideClasseAtc": "One or more ATC prefixes separated by spaces or commas, for example J01D or J01DD J01XA.",
+      "regrouperPar": "Break down by",
+      "afficher": "Show antimicrobial use",
+      "aucuneValeur": "No value available.",
+      "installationDe": "{{code}} — {{nom}}",
+      "uniteDe": "{{installation}} — {{unite}}"
+    },
+    "axe": {
+      "INSTALLATION": "Facility",
+      "UNITE": "Unit",
+      "MOLECULE": "Molecule",
+      "CLASSE_ATC": "ATC class",
+      "VOIE": "Route"
+    },
+    "colonne": {
+      "population": "Population",
+      "joursPresence": "Patient-days (denominator)",
+      "ddd": "DDD (numerator)",
+      "dddPour1000": "DDD per 1,000 patient-days",
+      "dot": "DOT (days of therapy)",
+      "dotPour1000": "DOT per 1,000 patient-days",
+      "lot": "LOT (length of therapy)",
+      "lotPour1000": "LOT per 1,000 patient-days",
+      "administrations": "Administrations",
+      "administrationsSansDdd": "Administrations without DDD"
+    },
+    "tableau": "Antimicrobial use from {{du}} to {{au}}, {{ventilation}}",
+    "ventilation": "broken down by {{axes}}",
+    "sansVentilation": "population total",
+    "total": "Population total",
+    "indicateurAbsent": "Not computable: no patient-days",
+    "lieuRetire": "Location removed from the organization",
+    "nonPrecise": "Not specified",
+    "aucune": "No antimicrobial use for these filters and this period.",
+    "nonCalculables": {
+      "titre": "Warning: non-computable administrations",
+      "introduction": "These administrations are not ignored: they are counted separately, with their effect on each indicator.",
+      "ligne_one": "{{motif}}: {{count}} administration ({{molecules}}). {{effet}}",
+      "ligne_other": "{{motif}}: {{count}} administrations ({{molecules}}). {{effet}}",
+      "motif": {
+        "DDD_ABSENTE": "No reference DDD in effect for the route on the day of administration",
+        "UNITE_NON_CONVERTIBLE": "Unit without a conversion to the DDD unit",
+        "SEJOUR_INCONNU": "Outside any known stay",
+        "HORS_SEJOUR_NON_ATTRIBUABLE": "Outside any stay, not attributable to the filtered population"
+      },
+      "effet": {
+        "DDD_ABSENTE": "Excluded from the DDD numerator, counted in DOT and LOT.",
+        "UNITE_NON_CONVERTIBLE": "Excluded from the DDD numerator, counted in DOT and LOT.",
+        "SEJOUR_INCONNU": "Excluded from all three indicators (DDD, DOT, LOT): their population is unknown.",
+        "HORS_SEJOUR_NON_ATTRIBUABLE": "Excluded from all three indicators: no known stay links them to the filtered locations; counted for the whole tenant, assigned to no location."
+      }
+    },
+    "erreur": {
+      "dateRequise": "Enter the date in the YYYY-MM-DD format.",
+      "dateInvalide": "This date does not exist: enter a valid date in the YYYY-MM-DD format.",
+      "periodeInversee": "The end date must be the same as or later than the start date.",
+      "periodeTropLongue": "The period cannot exceed 366 days: bring the two dates closer.",
+      "classeAtcInvalide": "Each ATC prefix follows the ATC levels, 1 to 7 characters (J, J01, J01D, J01DD, J01DD04): correct the prefix.",
+      "tropDeValeurs": "Choose at most 50 values for this filter.",
+      "joursHorsBornes": "Enter a whole number of days, from 1 to 365.",
+      "filtreRefuse": "Value rejected: correct this filter."
+    },
+    "infection": {
+      "titre": "Antibiotics before and during the infection",
+      "explication": "Antibiotics received by the patient before an infectious episode and during its treatment, around the date you choose.",
+      "formulaire": "Windows around the infectious episode",
+      "episodeLe": "Date of the infectious episode",
+      "aideEpisode": "Typically the date of the positive specimen that revealed it, in the YYYY-MM-DD format.",
+      "raccourcis": "Collection dates of the patient's susceptibility reports:",
+      "utiliserDate": "Specimen of {{date}}",
+      "joursAvant": "Days before the episode",
+      "joursPendant": "Days of treatment, from the episode",
+      "aideJours": "Whole number from 1 to 365.",
+      "afficher": "Show the antibiotics",
+      "avant": "Before the infection",
+      "pendant": "During the treatment",
+      "periode": "from {{du}} to {{au}}",
+      "titreFenetre": "{{fenetre}}, {{periode}}",
+      "legende_one": "{{fenetre}}: antibiotics received {{periode}} — LOT of the window: {{count}} day",
+      "legende_other": "{{fenetre}}: antibiotics received {{periode}} — LOT of the window: {{count}} days",
+      "aucune": "No antibiotic received during this window.",
+      "dddAbsente": "Not computable: no administration with a DDD",
+      "colonne": {
+        "molecule": "Molecule",
+        "jours": "Days (DOT)",
+        "administrations": "Administrations",
+        "ddd": "DDD",
+        "administrationsSansDdd": "Administrations without DDD",
+        "premierJour": "First day",
+        "dernierJour": "Last day",
+        "voies": "Routes"
+      }
+    },
+    "noteAttribution": "The sum of the unit rows may differ from the total: a dose is attributed to the unit where the patient was at the time of administration, a patient-day to the unit where the patient was at midnight; DOT and LOT of a day split between two units count in each, once in the total."
+  },
+  "listesTravail": {
+    "titre": "Work lists",
+    "explication": "Patients of your units, clinics and specialties, located from the ADT, with their alerts and follow-up owner.",
+    "choix": "Work lists",
+    "ouvrir": "Open the {{nom}} list",
+    "aucuneListe": "No work list is defined in your scope yet.",
+    "aucunUsager": "No patient is on this list.",
+    "nombre_one": "{{count}} patient on this list.",
+    "nombre_other": "{{count}} patients on this list.",
+    "tableau": "Patients on the list",
+    "enAlerte": "Patients with alerts only",
+    "exporter": "Export to Excel",
+    "rien": "—",
+    "ajoute": "Added to the list",
+    "ouvrirFiche": "Record of patient {{usager}}",
+    "sansSejour": "No stay received",
+    "sortiLe": "Discharged on {{date}}",
+    "uniteInconnue": "Unit not specified",
+    "unite": "{{unite}} ({{installation}})",
+    "depuis": "since {{date}}",
+    "duree_one": "{{count}} day",
+    "duree_other": "{{count}} days",
+    "age_one": "{{count}} year",
+    "age_other": "{{count}} years",
+    "sansSuivi": "No owner",
+    "suiviPar": "{{responsable}}, since {{date}}",
+    "annoter": "Annotate patient {{usager}}",
+    "retirer": "Remove patient {{usager}}",
+    "annoterTitre": "Annotate patient {{usager}}",
+    "annoterExplication": "The note is only visible to people who manage this list; it is never logged.",
+    "annoterConfirmer": "Save the note",
+    "retirerTitre": "Remove patient {{usager}}",
+    "retirerExplication": "The patient will no longer appear on this list until added again from their record.",
+    "retirerConfirmer": "Remove from the list",
+    "colonnes": {
+      "usager": "Patient",
+      "lieu": "Location",
+      "duree": "Length of stay",
+      "service": "Service",
+      "medecin": "Physician",
+      "motif": "Reason",
+      "sexe": "Sex",
+      "age": "Age",
+      "alertes": "Alerts",
+      "annotation": "Note",
+      "suivi": "Follow-up",
+      "actions": "Actions"
+    },
+    "tri": {
+      "trier": "(sort ascending)",
+      "inverser": "(sort descending)"
+    },
+    "alertes": {
+      "aucune": "None",
+      "ouvertes_one": "{{count}} open alert",
+      "ouvertes_other": "{{count}} open alerts",
+      "priorite": "Priority rank {{rang}} ({{code}})",
+      "nouvelles_one": "including {{count}} new today",
+      "nouvelles_other": "including {{count}} new today"
+    },
+    "portee": {
+      "UNITE": "Scope: unit or clinic {{cible}}.",
+      "SPECIALITE": "Scope: specialty {{cible}}.",
+      "PERSONNELLE": "Personal list: patients added one by one."
+    },
+    "nature": {
+      "UNITE": "Unit or outpatient clinic",
+      "SPECIALITE": "Medical specialty",
+      "PERSONNELLE": "Personal (added patients)"
+    },
+    "creation": {
+      "ouvrir": "Create a work list",
+      "titre": "New work list",
+      "nom": "List name",
+      "nature": "Scope",
+      "unite": "Unit or outpatient clinic",
+      "specialite": "Medical specialty",
+      "specialiteCode": "Specialty code (ADT)",
+      "specialiteAide": "No specialty is in progress: enter the code received from the admission system.",
+      "personnelleAide": "You will add patients one by one from their record.",
+      "choisir": "Choose…",
+      "confirmer": "Create the list"
+    },
+    "renommer": {
+      "ouvrir": "Rename the {{nom}} list",
+      "titre": "Rename the {{nom}} list",
+      "confirmer": "Rename"
+    },
+    "annotation": {
+      "libelle": "Note",
+      "aide": "Optional, at most {{maximum}} characters."
+    },
+    "ajout": {
+      "ouvrir": "Add to a work list",
+      "titre": "Add the patient to a work list",
+      "liste": "Work list",
+      "confirmer": "Add to the list",
+      "reussi": "The patient was added to the list."
+    },
+    "suivi": {
+      "titre": "Patient follow-up",
+      "personne": "Nobody follows this patient.",
+      "par": "Followed by {{responsable}} since {{date}}.",
+      "parMoi": "You have followed this patient since {{date}}.",
+      "prendre": "Take charge of the follow-up",
+      "confier": "Assign the follow-up to a person",
+      "transferer": "Transfer the follow-up",
+      "transfertTitre": "Transfer the patient's follow-up",
+      "transfertExplication": "Choose an authorized person; the transfer is logged.",
+      "destinataire": "Person who will receive the follow-up",
+      "transfertConfirmer": "Confirm the transfer"
+    }
+  },
+  "intervention": {
+    "autrePersonne": "another person",
+    "page": {
+      "titre": "Interventions",
+      "explication": "Interventions recorded with prescribers, most recent first, with their follow-up.",
+      "aucune": "No intervention matches the filters.",
+      "nombre_one": "{{count}} intervention matches the filters.",
+      "nombre_other": "{{count}} interventions match the filters.",
+      "tableau": "Interventions, most recent first",
+      "usagerFiltre": "Only one patient's interventions are shown.",
+      "tousUsagers": "Show interventions for all patients",
+      "nouvelle": "New intervention for this patient"
+    },
+    "colonnes": {
+      "du": "Date",
+      "type": "Type",
+      "recommandation": "Recommendation",
+      "resultat": "Outcome",
+      "dernierSuivi": "Last follow-up",
+      "par": "Recorded by",
+      "actions": "Actions"
+    },
+    "enAttente": "Awaiting response",
+    "aucunSuivi": "No follow-up",
+    "contexte": "{{type}} of {{date}}",
+    "actions": {
+      "historique": "History — {{contexte}}",
+      "suivre": "Add a follow-up — {{contexte}}",
+      "corriger": "Correct — {{contexte}}",
+      "notes": "Progress notes — {{contexte}}"
+    },
+    "filtres": {
+      "titre": "Filter interventions",
+      "type": "Type",
+      "tousTypes": "All types",
+      "resultat": "Outcome",
+      "tousResultats": "All outcomes",
+      "enAttente": "Awaiting response only",
+      "appliquer": "Apply filters"
+    },
+    "champs": {
+      "type": "Intervention type",
+      "choisirType": "Choose a type",
+      "recommandation": "Recommendation",
+      "resultat": "Outcome",
+      "resultatEnAttente": "Awaiting response",
+      "date": "Follow-up date",
+      "commentaire": "Comment",
+      "resultatSuivi": "Outcome obtained",
+      "aucunResultat": "No outcome at this follow-up",
+      "motif": "Reason for the correction",
+      "typeCorrige": "Corrected type",
+      "resultatCorrige": "Corrected outcome",
+      "inchange": "Unchanged",
+      "recommandationCorrigee": "Corrected recommendation",
+      "aideRecommandationCorrigee": "Leave empty to keep the current recommendation."
+    },
+    "consignation": {
+      "titre": "New intervention",
+      "titreAlerte": "Intervene on the alert — {{regle}}",
+      "explication": "The intervention is recorded under your name, dated today.",
+      "explicationAlerte": "The intervention is recorded under your name, dated today; the alert becomes \"handled\".",
+      "alerte": "Alert handled",
+      "confirmer": "Record the intervention"
+    },
+    "suivi": {
+      "titre": "Add a follow-up — {{contexte}}",
+      "explication": "The follow-up is added to the history; it replaces nothing.",
+      "confirmer": "Add the follow-up"
+    },
+    "correction": {
+      "titre": "Correct the intervention — {{contexte}}",
+      "explication": "The correction is added to the history with its reason; the corrected entry remains readable.",
+      "confirmer": "Save the correction"
+    },
+    "historique": {
+      "titre": "History — {{contexte}}",
+      "liste": "History entries, from first to last",
+      "entete": "{{nature}} — {{date}} — {{par}}",
+      "type": "Type: {{valeur}}",
+      "resultat": "Outcome: {{valeur}}",
+      "motif": "Reason: {{motif}}"
+    },
+    "nature": {
+      "CONSIGNATION": "Recording",
+      "SUIVI": "Follow-up",
+      "CORRECTION": "Correction"
+    },
+    "usager": {
+      "titre": "Interventions",
+      "lien": "Patient's interventions"
+    },
+    "notes": {
+      "titre": "Progress notes for the intervention",
+      "explication": "Generate a note from one of your organization's templates, revise it, sign it by re-entering your password, then download it as a PDF for the patient's chart.",
+      "retour": "Back to interventions",
+      "generer": "Generate a note",
+      "aucune": "No note for this intervention.",
+      "nombre_one": "{{count}} note.",
+      "nombre_other": "{{count}} notes.",
+      "tableau": "Notes for the intervention",
+      "colonnes": {
+        "typeDocument": "Document type",
+        "etat": "Status",
+        "version": "Version",
+        "modifieeLe": "Modified on",
+        "actions": "Actions"
+      },
+      "etat": {
+        "BROUILLON": "Draft (unsigned)",
+        "SIGNEE": "Signed"
+      },
+      "ouvrir": "Open note {{type}}, version {{version}}",
+      "generation": {
+        "titre": "Generate a note",
+        "explication": "The note takes the template's text and suggestions, completed with the intervention; you can revise it before signing.",
+        "modele": "Note template",
+        "choisir": "Choose a template",
+        "confirmer": "Generate"
+      },
+      "note": {
+        "titre": "Note {{type}}"
+      },
+      "signatures": "Signatures of the note",
+      "signee": "Signed by {{signataire}} on {{le}} (version {{version}})",
+      "verification": {
+        "INTACTE": "Intact: signed by {{signataire}} on {{le}} (version {{version}}), content unchanged since.",
+        "ALTEREE": "Altered: the signed content (version {{version}}) was changed outside VinaFoodService after {{signataire}} signed it.",
+        "NON_SIGNEE": "Never signed."
+      },
+      "redaction": {
+        "texte": "Note text (version {{version}})",
+        "enregistrer": "Save a new version"
+      },
+      "signature": {
+        "titre": "Sign",
+        "explication": "Your signature binds your identity, the text, the time and the version. Any later change creates an unsigned version.",
+        "motDePasse": "Your password",
+        "signer": "Sign version {{version}}"
+      },
+      "pdf": "Download the PDF"
+    },
+    "modeles": {
+      "titre": "Note templates",
+      "explication": "Templates hold your organization's preset text and stewardship suggestions; the variables {{type}}, {{recommandation}}, {{resultat}} and {{date}} are filled in from the intervention.",
+      "nouveau": "New template",
+      "nombre_one": "{{count}} template.",
+      "nombre_other": "{{count}} templates.",
+      "tableau": "Your organization's note templates",
+      "colonnes": {
+        "code": "Code",
+        "libelle": "Label",
+        "typeDocument": "Document type",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "actif": "Active",
+      "inactif": "Deactivated",
+      "modifier": "Edit template {{code}}",
+      "creation": "New note template",
+      "modification": "Edit template {{code}}",
+      "champs": {
+        "code": "Code",
+        "libelleFr": "Label (French)",
+        "libelleEn": "Label (English)",
+        "typeDocument": "Document type",
+        "corps": "Preset text",
+        "estActif": "Active template",
+        "choisirTypeDocument": "Choose a document type"
+      },
+      "aide": {
+        "code": "Capital letters, digits, \"_\", \".\" or \"-\"; it cannot change afterwards.",
+        "corps": "Allowed variables: {{type}}, {{recommandation}}, {{resultat}}, {{date}}.",
+        "aucunTypeDocument": "No document type is offered yet: designate the organization's document type catalogue in the reference data."
+      },
+      "enregistrer": "Save",
+      "parametres": {
+        "titre": "Printed health insurance number",
+        "explication": "Choose the identifier type whose value is printed as the health insurance number on notes.",
+        "typeNam": "Identifier type printed as the health insurance number",
+        "aucun": "None (no number printed)",
+        "enregistrer": "Save the setting",
+        "enregistre": "Setting saved."
+      },
+      "typeDocument": "{{libelle}} ({{code}})",
+      "typeDocumentRetire": "{{libelle}} ({{code}}) — removed from the catalogue",
+      "signature": {
+        "titre": "Note signing",
+        "explication": "Choose who seals signed notes: the VinaFoodService platform, your institution's certificate handed to the vendor's vault, or your organization's VinaSign seal, timestamped by an authority (only the note's fingerprint is sent). With the certificate or VinaSign, the PDF carries a signature any PDF reader can verify. A note already signed is always verified under the strategy of its signature.",
+        "strategie": "Who seals signed notes",
+        "strategies": {
+          "PLATEFORME": "The VinaFoodService platform",
+          "ETABLISSEMENT": "The institution's certificate",
+          "VINASIGN": "Your organization's VinaSign seal"
+        },
+        "aucunCertificat": "No institution certificate is declared for your organization: only the platform can seal notes. Provide the certificate to the vendor to use it.",
+        "sujet": "Certificate holder",
+        "emetteur": "Issuing authority",
+        "validite": "Validity",
+        "periode": "From {{du}} to {{au}}",
+        "empreinte": "Fingerprint",
+        "enregistrer": "Save the signing strategy",
+        "enregistre": "Signing strategy saved.",
+        "vinaSign": {
+          "titre": "VinaSign application",
+          "aucune": "No VinaSign application is declared for your organization: ask the vendor for one to have your notes sealed by VinaSign.",
+          "serveur": "VinaSign server",
+          "client": "Application identifier"
+        }
+      }
+    },
+    "depots": {
+      "titre": "Deposit of notes to the patient record",
+      "explication": "Choose how signed progress notes reach the patient record, then follow each deposit.",
+      "strategie": {
+        "titre": "Organization strategy",
+        "libelle": "Deposit strategy",
+        "AUCUN": "No automatic deposit",
+        "HL7_MDM": "HL7 MDM sent to the interface engine",
+        "RECUPERATION": "Retrieval by the record system",
+        "explication": {
+          "AUCUN": "Signed notes are printed or downloaded as PDF/A to be filed by hand.",
+          "HL7_MDM": "Each signed note is sent to the facility's interface engine, which acknowledges it; a failure is retried, then reported here.",
+          "RECUPERATION": "The facility's record system retrieves each signed note through the API, then acknowledges it."
+        },
+        "enregistrer": "Save strategy",
+        "enregistree": "Strategy saved."
+      },
+      "destination": {
+        "titre": "Facility interface engine",
+        "hote": "Host",
+        "aideHote": "Name or address of the engine, reachable through the facility link.",
+        "port": "Port",
+        "tls": "Encrypt the connection (TLS)"
+      },
+      "liste": {
+        "titre": "Deposits",
+        "filtre": "Status",
+        "tous": "All",
+        "tableau": "Note deposits, oldest first",
+        "nombre_one": "{{count}} deposit.",
+        "nombre_other": "{{count}} deposits."
+      },
+      "colonnes": {
+        "version": "Version",
+        "remplacement": "Kind",
+        "strategie": "Strategy",
+        "statut": "Status",
+        "tentatives": "Attempts",
+        "motif": "Last reason",
+        "cree": "Created",
+        "traite": "Processed",
+        "actions": "Actions"
+      },
+      "version": "Version {{version}}",
+      "original": "Original",
+      "remplace": "Replaces version {{version}}",
+      "statut": {
+        "EN_ATTENTE": "Pending",
+        "DEPOSE": "Deposited",
+        "ECHEC": "Failed"
+      },
+      "motif": {
+        "destination-non-permise": "Engine outside permitted networks",
+        "connexion-impossible": "Connection impossible",
+        "delai-depasse": "Acknowledgement timed out",
+        "accuse-illisible": "Unreadable acknowledgement",
+        "document-trop-volumineux": "Document too large",
+        "destination-absente": "No interface engine declared",
+        "accuse-AE": "Refused by the engine (error)",
+        "accuse-AR": "Rejected by the engine",
+        "accuse-CE": "Refused by the engine (error)",
+        "accuse-CR": "Rejected by the engine"
+      },
+      "rejouer": "Replay the deposit of version {{version}}",
+      "note": {
+        "titre": "Deposits to the patient record",
+        "EN_ATTENTE": "Version {{version}}: deposit pending ({{tentatives}} attempt(s)).",
+        "DEPOSE": "Version {{version}}: deposited to the record on {{le}}.",
+        "ECHEC": "Version {{version}}: deposit failed — {{motif}}."
+      }
+    }
+  },
+  "rapport": {
+    "titre": "Reports",
+    "explication": "Run one of your organization's preset reports, or build an ad hoc report: type, period, grouping and multi-value filters. The report is produced in real time and exports to CSV, Excel or PDF.",
+    "type": {
+      "CONSOMMATION": "Antimicrobial use",
+      "ALERTES": "Screening alerts",
+      "INTERVENTIONS": "Interventions and follow-up",
+      "RESISTANCE": "Resistance profiles",
+      "CORRELATION": "Use, resistance and event correlations"
+    },
+    "filtre": {
+      "installations": "Facilities",
+      "unites": "Care units",
+      "molecules": "Administered antimicrobials",
+      "classesAtc": "ATC classes",
+      "regles": "Screening rules",
+      "types": "Intervention types",
+      "organismes": "Organisms",
+      "antimicrobiens": "Tested antimicrobials",
+      "evenements": "Event organisms (e.g. C. difficile)"
+    },
+    "regroupement": {
+      "MOLECULE": "By antimicrobial",
+      "CLASSE_ATC": "By ATC class",
+      "UNITE": "By care unit",
+      "INSTALLATION": "By facility",
+      "REGLE": "By rule",
+      "TYPE_RESULTAT": "By type and outcome",
+      "ORGANISME_ANTIMICROBIEN": "By organism and antimicrobial",
+      "INSTALLATION_TRIMESTRE": "By facility and quarter",
+      "INSTALLATION_MOIS": "By facility and month",
+      "UNITE_TRIMESTRE": "By unit and quarter",
+      "UNITE_MOIS": "By unit and month"
+    },
+    "colonne": {
+      "molecule": "Antimicrobial",
+      "classe_atc": "ATC class",
+      "unite": "Care unit",
+      "installation": "Facility",
+      "ddd": "DDD",
+      "dot": "DOT",
+      "lot": "LOT",
+      "dddPour1000": "DDD / 1,000 patient-days",
+      "dotPour1000": "DOT / 1,000 patient-days",
+      "lotPour1000": "LOT / 1,000 patient-days",
+      "joursPresence": "Patient-days",
+      "regle": "Rule",
+      "etat": {
+        "NOUVELLE": "New",
+        "VUE": "Seen",
+        "REPORTEE": "Postponed",
+        "TRAITEE": "Handled",
+        "IMPERTINENTE": "Not relevant"
+      },
+      "total": "Total",
+      "type": "Intervention type",
+      "resultat": "Outcome",
+      "nombre": "Count",
+      "organisme": "Organism",
+      "antimicrobien": "Antimicrobial",
+      "sensibles": "Susceptible",
+      "intermediaires": "Intermediate",
+      "resistants": "Resistant",
+      "pourcentageSensible": "% susceptible",
+      "niveau": "Level",
+      "periode": "Period",
+      "pourcentageResistant": "% resistant",
+      "incidencePour10000": "Events / 10,000 patient-days"
+    },
+    "formulaire": {
+      "titre": "Ad hoc report",
+      "type": "Report type",
+      "choisirType": "Choose a report type",
+      "du": "From",
+      "au": "To",
+      "regroupement": "Grouping",
+      "filtres": "Filters",
+      "produire": "Produce the report",
+      "rechercher": "Search: {{filtre}}",
+      "affichees_one": "{{count}} of {{total}} shown",
+      "affichees_other": "{{count}} of {{total}} shown",
+      "aucuneValeur": "No value is offered for this filter yet."
+    },
+    "preconfigures": {
+      "titre": "Preset reports",
+      "modele": "Preset report",
+      "executer": "Run the report"
+    },
+    "resultats": {
+      "titre": "Result",
+      "nombre_zero": "No rows for these criteria.",
+      "nombre_one": "{{count}} row.",
+      "nombre_other": "{{count}} rows."
+    },
+    "graphique": {
+      "titre": "{{mesure}} — largest values",
+      "mesure": "Plotted measure"
+    },
+    "tableau": "Report: {{type}}",
+    "tiret": "—",
+    "nonCalculable": "Not computable",
+    "exports": {
+      "titre": "Export",
+      "csv": "Export to CSV",
+      "xlsx": "Export to Excel",
+      "pdf": "Export to PDF"
+    },
+    "erreur": {
+      "typeRequis": "Choose a report type.",
+      "periodeInvalide": "Enter two valid dates: the end is on or after the start.",
+      "periodeTropLongue": "The period cannot exceed 366 days.",
+      "tropDeValeurs": "At most 200 values per filter.",
+      "critereRefuse": "This criterion is refused: correct it."
+    },
+    "modeles": {
+      "titre": "Preset reports",
+      "explication": "Save the reports your team runs often: criteria and a rolling period (the last N days when run) or a fixed one.",
+      "nouveau": "New preset report",
+      "nombre_one": "{{count}} preset report.",
+      "nombre_other": "{{count}} preset reports.",
+      "tableau": "Your organization's preset reports",
+      "colonnes": {
+        "code": "Code",
+        "libelle": "Label",
+        "type": "Type",
+        "periode": "Period",
+        "actions": "Actions"
+      },
+      "glissante_one": "The last day",
+      "glissante_other": "The last {{count}} days",
+      "fixe": "From {{du}} to {{au}}",
+      "modifier": "Edit report {{code}}",
+      "creation": "New preset report",
+      "modification": "Edit report {{code}}",
+      "champs": {
+        "code": "Code",
+        "libelleFr": "Label (French)",
+        "libelleEn": "Label (English)",
+        "periode": "Period",
+        "joursGlissants": "Last days (rolling period)"
+      },
+      "aide": {
+        "code": "Capital letters, digits, \"_\", \".\", \"-\"; at most 40 characters.",
+        "joursGlissants": "From 1 to 366 days. Leave empty for a fixed period (from, to)."
+      },
+      "enregistrer": "Save"
+    },
+    "synthese": {
+      "consommation-resistance_one": "Correlation between use and resistance (Pearson r): {{valeur}} over {{count}} point",
+      "consommation-resistance_other": "Correlation between use and resistance (Pearson r): {{valeur}} over {{count}} points",
+      "consommation-evenements_one": "Correlation between use and events (Pearson r): {{valeur}} over {{count}} point",
+      "consommation-evenements_other": "Correlation between use and events (Pearson r): {{valeur}} over {{count}} points",
+      "consommation-resistance-decalee_one": "Correlation between previous-period use and resistance (Pearson r, one-period lag): {{valeur}} over {{count}} point",
+      "consommation-resistance-decalee_other": "Correlation between previous-period use and resistance (Pearson r, one-period lag): {{valeur}} over {{count}} points",
+      "consommation-evenements-decalee_one": "Correlation between previous-period use and events (Pearson r, one-period lag): {{valeur}} over {{count}} point",
+      "consommation-evenements-decalee_other": "Correlation between previous-period use and events (Pearson r, one-period lag): {{valeur}} over {{count}} points"
+    },
+    "syntheses": {
+      "titre": "Summary",
+      "causalite": "A correlation is not causation: it flags a link to examine. The coefficient needs at least 3 complete points; a percentage below your organization's publication threshold is excluded."
+    }
+  }
+}

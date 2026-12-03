@@ -1,0 +1,56 @@
+{
+  "_description": "MT-12 a — connexion par le fournisseur d'identité inscrit pour le tenant (bac à sable Entra ID, répertoire fictif). Aucune donnée réelle.",
+  "operateur": {
+    "sujet": "e2e-operateur-mt12a",
+    "permissions": [
+      "plateforme.locataires.lire",
+      "plateforme.locataires.administrer"
+    ]
+  },
+  "locataire": {
+    "gabaritCode": "e2e-oidc-######",
+    "nom": "Organisation E2E (OIDC)",
+    "languesActives": [
+      "fr-CA"
+    ],
+    "fuseauHoraire": "America/Toronto",
+    "administrateurInitial": "admin@oidc-e2e"
+  },
+  "repertoire": {
+    "tid": "11111111-aaaa-4aaa-8aaa-000000000001",
+    "clientId": "22222222-aaaa-4aaa-8aaa-000000000001",
+    "audience": "33333333-aaaa-4aaa-8aaa-000000000001",
+    "etendue": "api://33333333-aaaa-4aaa-8aaa-000000000001/acces_application"
+  },
+  "role": {
+    "gabaritCode": "e2e-oidc-role-######",
+    "nom": "Lecture de l'organisation (E2E)",
+    "permissions": [
+      "organisation.lire"
+    ]
+  },
+  "rattachee": {
+    "oid": "44444444-aaaa-4aaa-8aaa-000000000001",
+    "compte": "Conseillère fictive",
+    "sujet": "conseillere-oidc-e2e",
+    "nomAffiche": "Conseillère OIDC (E2E)"
+  },
+  "sansCompte": {
+    "oid": "44444444-aaaa-4aaa-8aaa-000000000002",
+    "compte": "Sans compte applicatif"
+  },
+  "attendus": {
+    "bouton": "Se connecter avec le compte de l'organisation",
+    "accueil": "Tableau de bord",
+    "sansCompte": "Aucun compte dans l'application",
+    "introuvable": "Organisation introuvable",
+    "liste": "Organisation",
+    "continuer": "Continuer"
+  },
+  "repertoireVoisin": {
+    "tid": "11111111-bbbb-4bbb-8bbb-000000000002",
+    "clientId": "22222222-bbbb-4bbb-8bbb-000000000002",
+    "audience": "33333333-bbbb-4bbb-8bbb-000000000002",
+    "etendue": "api://33333333-bbbb-4bbb-8bbb-000000000002/acces_application"
+  }
+}

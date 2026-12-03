@@ -1,0 +1,15 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "composition": [
+    "EXCEPTIONS",
+    "CONNECTEURS_ACTIFS"
+  ],
+  "libelles": {
+    "EXCEPTIONS": "Messages en exception",
+    "CONNECTEURS_ACTIFS": "Connecteurs actifs"
+  },
+  "attendus": {
+    "premier": "Flux surveillés",
+    "propre": "Composition propre à votre organisation."
+  }
+}

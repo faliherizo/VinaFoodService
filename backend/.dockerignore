@@ -1,0 +1,8 @@
+# Contexte minimal : seuls les sources, le POM, le wrapper et la configuration Checkstyle entrent dans l'image.
+target*/
+outils/
+*.iml
+.idea/
+.vscode/
+.DS_Store
+*.log

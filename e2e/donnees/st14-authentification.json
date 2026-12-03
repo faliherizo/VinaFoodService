@@ -1,0 +1,14 @@
+{
+  "utilisatrice": { "identifiant": "developpeur-local", "motDePasse": "Annuaire-Demo-2026" },
+  "refus": { "identifiant": "e2e-refus", "motDePasse": "mot-de-passe-errone" },
+  "fournisseur": {
+    "champIdentifiant": "#username",
+    "champMotDePasse": "#password",
+    "boutonConnexion": "#kc-login",
+    "erreur": "#input-error-username"
+  },
+  "attendus": {
+    "bouton": "Se connecter avec le compte de l'organisation",
+    "accueil": "Tableau de bord"
+  }
+}

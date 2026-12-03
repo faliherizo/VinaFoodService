@@ -1,0 +1,95 @@
+# Tests de performance (JMeter) — plateforme VinaFoodService
+
+Projet **indépendant** (PERF-01) : aucun code applicatif, rien d'importé de `backend/` ni de `frontend/` ; il ne parle à l'API
+que par HTTP. Les cibles (classes, SLO par opération) viennent **uniquement** de
+[`docs/performance/sli-slo-sla.md`](../docs/performance/sli-slo-sla.md) : `verifier-slo` les y lit, rien n'est recopié ici.
+
+```
+perf/
+├── plans/      un plan par lot d'opérations (st13.jmx…) — générés par outils/generer-plans (catalogue déclaratif)
+├── donnees/    CSV d'entrée (séparateur « ; », en-tête) — générés par outils/generer-donnees (graine fixe)
+├── outils/     generer-donnees · generer-plans · executer.sh · verifier-slo
+└── rapports/<date>_<plan>/   verdict.md, tableau-de-bord/ (HTML JMeter), resultats.jtl, jmeter.log
+```
+
+Prérequis : JMeter 5.6 (`jmeter` dans le `PATH`), Python ≥ 3.10, `curl`, `openssl`.
+
+## 1. Environnement de mesure
+
+Base dédiée `vinafood_perf` et API en profils `local,perf` (le profil `perf` ajoute le contexte Liquibase `volume` :
+400 000 patients répartis sur trois tenants qui partagent les tables — le tenant mesuré et deux voisins).
+
+```bash
+docker compose up -d --wait postgres
+docker exec vinafood-postgres psql -U vinafood_proprietaire -d postgres -c "CREATE DATABASE vinafood_perf OWNER vinafood_proprietaire"
+cd backend && ./mvnw -q package -DskipTests
+VINAFOOD_DB_URL=jdbc:postgresql://localhost:55446/vinafood_perf java -Xmx2g -jar target/vinafood-api-0.1.0-SNAPSHOT.jar \
+  --spring.profiles.active=local,perf          # premier démarrage ≈ 13 min (chargement du volume), ensuite ≈ 30 s
+```
+
+## 2. Exécuter
+
+```bash
+perf/outils/generer-donnees                   # si les CSV doivent être régénérés
+perf/outils/generer-plans                     # après toute modification du catalogue
+perf/outils/executer.sh st13 10 120           # plan, utilisateurs simultanés, durée (s) ; code 1 si un SLO échoue
+```
+
+Unicité par tir : les NAM créés valent `PERF` + code de tir (minute courante) + compteur ; les types d'identifiant créés,
+`PERF-<tir>-<n>`. Rejouer le même tir dans la même minute provoquerait des 409 : attendre la minute suivante.
+
+### Variante conteneurisée (sans JMeter ni Python sur le poste — ADR 0010)
+
+```bash
+VINAFOOD_PROFILS=local,perf VINAFOOD_BASE=vinafood_perf docker compose --profile perf run --rm perf mt04 10 120
+```
+
+L'image `perf` (JMeter 5.6.3, empreinte vérifiée) monte le dépôt et vise l'API conteneurisée (`HOTE=api`) ; les rapports
+restent dans `perf/rapports/`.
+
+## 3. Plans disponibles
+
+Les plans couvrent le **socle** conservé de la plateforme ; leurs identifiants (`st13`, `mt03`…) sont hérités du socle et ne
+renvoient à aucun récit de l'appel d'offres SQCN-SRI-2026-5126-01. Les plans des modules d'antibiogouvernance (`pharmacie`,
+`microbiologie`, `consommation`, `decision`, `suivi`, `intervention`, `rapport`) s'ajoutent avec leur code (§4).
+
+| Plan | Module | Opérations mesurées |
+|---|---|---|
+| `mt01` | `locataire` | Console de la plateforme : tenants, suspension, réactivation ; contrôle du tenant actif |
+| `mt03` | `organisation` | Installations et unités |
+| `mt04` | `referentiel`, `organisation` | Catalogues, valeurs, correspondances, résolution des codes source |
+| `mt05` | `audit` | Journal de configuration, versions, vérification de la chaîne, export de preuve |
+| `mt06` | `configuration` | Session et composition du tableau de bord |
+| `mt07` | `identite` | Rôles, utilisateurs, attributions |
+| `mt08`, `mt08b` | `notification`, `retention` | Destinataires et boîte d'envoi ; durées de conservation et registre des purges |
+| `mt09`, `mt09c` | `portabilite`, `audit` | Export complet en flux ; journal des consultations, isolement, dossier de preuves |
+| `mt10a`, `mt10b`, `mt10c` | `locataire` | Modules par tenant ; offres et abonnements ; taxes et préfactures |
+| `mt11` | `configuration` | Aide contextuelle |
+| `st01`, `st01bis`, `st15` | `integration`, `laboratoire` | Réception ADT et ORU^R01 par HTTP ; réception MLLP |
+| `st10` | `integration` | Rapports des lots de migration |
+| `st12a` | `incident` | Seuils de détection et registre des événements de sécurité |
+| `st13` | `patient`, `referentiel` | Patients, recherche, démasquage ; types d'identifiant |
+| `st18` | `parcours` | Taux de réadmission |
+| `vm01` | `pharmacie` | Référentiel des antimicrobiens : liste paginée, paramètres, création, DDD datée, surveillance (VM-01) |
+| `vm04` | `integration`, `pharmacie` | RAS^O17 GespharX après admission : traduction, ajout, accusé ; lecture des administrations de l'usager (VM-04) |
+| `vm05` | `microbiologie`, `integration`, `laboratoire` | Antibiogrammes Softmic : ORU^R01 à 20 sensibilités, préliminaire puis final, fiche de l'usager (VM-05) |
+| `vm07` | `consommation`, `pharmacie`, `parcours` | Consommation d'octobre 2026 du jeu volume : DDD, DOT, LOT par unité et par molécule, dimensions, conversions d'unités (VM-07) |
+| `vm08` | `suivi`, `pharmacie`, `laboratoire`, `microbiologie`, `parcours`, `audit` | Ligne du temps d'usagers du jeu « volume » : composition à la lecture, consultation consignée (VM-08) |
+| `vm10` | `decision`, `integration`, `pharmacie` | Dépistage (RAS^O17 d'une molécule sous surveillance → délai jusqu'à l'alerte, boîte d'envoi), liste de travail (pages en base 1, filtres, fiche), vue / report / impertinence sur la version lue, règle rédigée puis approuvée ou refusée par une autre personne (`jetonApprobateur`, identite volume-031) (VM-10) |
+| `vm11` | `decision`, `referentiel`, `patient` | Antibioprophylaxie : types de chirurgie, cas d'une période (pages, fiche), conformité d'un mois calculée à la lecture (≈ 400 chirurgies), saisie puis annulation d'un cas sur la version lue (VM-11, ADR 0051) |
+| `vm12` | `intervention`, `referentiel`, `identite`, `patient` | Interventions du jeu « volume » : liste paginée et filtrée (en attente, type), fiche et historique, catalogues désignés ; écriture par fil d'une intervention neuve pour un usager du jeu (recherche), suivi puis correction sur les versions qu'il vient d'écrire (VM-12) |
+| `vm13` | `intervention`, `referentiel`, `identite`, `patient` | Notes évolutives : modèle du jeu « volume » (volume-vm13-001), intervention puis note générée par fil, version reprise sur la version 0, lecture, signature sur la version 1 (compte local du jeu, identite volume-vm13b-signature), vérification et PDF/A (VM-13, VM-13b) |
+| `vm15` | `rapport`, `consommation`, `decision`, `intervention`, `microbiologie`, `identite` | Rapports : rapport préconfiguré du jeu « volume » (volume-vm15-001, consommation d'octobre 2026) exécuté, rapports ad hoc des quatre types, exports CSV, XLSX et PDF/A, révision du modèle sur la version lue par un seul fil (VM-15, ADR 0055) |
+| `vm16` | `rapport`, `consommation`, `microbiologie`, `identite` | Corrélations sur le jeu « volume » : octobre 2026 par installation et mois, puis janvier à octobre par installation et trimestre — consommation par tranche, antibiogramme cumulé et isolats par niveau et tranche, coefficients de Pearson (VM-16, ADR 0056) |
+
+Vérification sans API (à faire après toute modification du catalogue) : `outils/generer-donnees && outils/generer-plans`, puis
+s'assurer que chaque échantillon des plans a sa ligne au §3 de `docs/performance/sli-slo-sla.md` (sinon `verifier-slo` rend
+« opération sans engagement »).
+
+## 4. Ajouter un lot d'opérations
+
+1. Ajouter ses opérations au §3 de `docs/performance/sli-slo-sla.md` (`ContratApiDocumentationTest` l'exige pour toute
+   opération de l'OpenAPI).
+2. Ajouter ses CSV dans `outils/generer-donnees` et ses requêtes dans le catalogue de `outils/generer-plans`.
+3. Étendre le contexte Liquibase `volume` si le module crée une table.
+4. Exécuter le profil nominal et consigner le statut dans le document des SLO.

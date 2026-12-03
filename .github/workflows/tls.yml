@@ -1,0 +1,51 @@
+# Balayage TLS d'un environnement en service (DV-4.5, chiffrement en transit) : testssl.sh épinglé ; scripts/tls/juger-tls.mjs
+# refuse TLS < 1.2, une faille MEDIUM et plus, un certificat expiré, non approuvé ou à moins de 14 jours, l'absence de HSTS.
+# Lancé à la main, après un déploiement, ou chaque lundi. Ne vise que l'environnement GitHub nommé (variable APP_URL).
+name: Balayage TLS
+
+on:
+  workflow_dispatch:
+    inputs:
+      environnement:
+        description: "Environnement GitHub visé"
+        type: string
+        default: recette
+  workflow_call:
+    inputs:
+      environnement: { type: string, required: true }
+
+permissions:
+  contents: read
+
+jobs:
+  tls:
+    name: TLS — ${{ inputs.environnement }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environnement }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: testssl.sh
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          [ -n "$APP_URL" ] || { echo "::error::variable APP_URL absente"; exit 2; }
+          h=$(node -e 'console.log(new URL(process.env.APP_URL).host)')
+          # L'image testssl tourne sous son propre utilisateur : sans ces droits, elle n'écrit aucun rapport.
+          mkdir -p rapports-tls && chmod 0777 rapports-tls
+          docker run --rm -v "$PWD/rapports-tls:/out" drwetter/testssl.sh:3.2 --quiet --warnings off --color 0 \
+            --protocols --server-defaults --vulnerable --fs --headers --jsonfile "/out/$h.json" "https://$h" || true
+      - name: Verdict
+        run: |
+          node --test scripts/tls/juger-tls.test.mjs
+          shopt -s nullglob
+          rapports=(rapports-tls/*.json)
+          [ ${#rapports[@]} -gt 0 ] || { echo "::error::testssl n'a écrit aucun rapport"; exit 1; }
+          node scripts/tls/juger-tls.mjs "${rapports[@]}" --sortie rapports-tls/bilan.md
+      - if: always()
+        run: cat rapports-tls/bilan.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: rapports-tls, path: rapports-tls, retention-days: 90 }

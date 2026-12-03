@@ -1,0 +1,8 @@
+{
+  "_description": "Configuration du tenant et multi-tenant (EFT-001 à EFT-008 ; EF-016, EF-022 ; B.1.11, B.1.12, B.1.16, B.7.6). Valeurs fictives.",
+  "catalogue": { "code": "pathogenes", "valeur": "SARM", "valeurRemplacante": "SARM-COMMUNAUTAIRE", "systemeSource": "SIL-P", "codeSource": "MRSA",
+    "dateRemplacement": "2026-01-01" },
+  "tableauDeBord": ["CONNECTEURS_ACTIFS", "EXCEPTIONS"],
+  "aide": { "ecran": "cas", "texte": "Joindre l'équipe d'antibiogouvernance au poste 1234 avant de confirmer un cas." },
+  "patient": { "nom": "Gagnon", "prenom": "Rosalie", "dateNaissance": "1972-06-15" }
+}

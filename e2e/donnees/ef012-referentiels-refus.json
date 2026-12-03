@@ -1,0 +1,84 @@
+{
+  "_description": "EF-007, EF-012, EF-016 — refus et isolement de la structure (installations, unités), des connecteurs et des catalogues. Installation de démonstration de l'organisation propriétaire.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "tenantVoisin": "0f3c2b1a-0000-4000-8000-00000000e2e9",
+  "refus": [
+    {
+      "exigence": "EF-007", "action": "installation créée sans code ni nom",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/installations",
+      "corps": {},
+      "statut": 400,
+      "attendu": { "erreurs": [
+        { "champ": "code", "code": "organisation.code-invalide" },
+        { "champ": "nom", "code": "organisation.nom-invalide" }
+      ] }
+    },
+    {
+      "exigence": "EF-007", "action": "unité créée sans code ni nom",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST",
+      "chemin": "/api/v1/installations/6b2e0d7c-0000-4000-8000-0000000000b1/unites",
+      "corps": {},
+      "statut": 400,
+      "attendu": { "erreurs": [
+        { "champ": "code", "code": "organisation.code-invalide" },
+        { "champ": "nom", "code": "organisation.nom-invalide" }
+      ] }
+    },
+    {
+      "exigence": "EF-007", "action": "unité créée dans une installation inexistante",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST",
+      "chemin": "/api/v1/installations/00000000-0000-4000-8000-0000000ef007/unites",
+      "corps": { "code": "E2E-URG", "nom": "Urgence (E2E)" },
+      "statut": 404,
+      "attendu": { "code": "organisation.installation.introuvable" }
+    },
+    {
+      "exigence": "EF-007", "action": "unité créée depuis l'organisation voisine dans une installation qui n'est pas la sienne",
+      "organisation": "voisine", "sujet": "developpeur-local", "methode": "POST",
+      "chemin": "/api/v1/installations/6b2e0d7c-0000-4000-8000-0000000000b1/unites",
+      "corps": { "code": "E2E-URG", "nom": "Urgence (E2E)" },
+      "statut": 404,
+      "attendu": { "code": "organisation.installation.introuvable" }
+    },
+    {
+      "exigence": "EF-012", "action": "connecteur créé sans code, nom ni installation",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/integration/connecteurs",
+      "corps": {},
+      "statut": 400,
+      "attendu": { "erreurs": [
+        { "champ": "code", "code": "integration.connecteur.code-invalide" },
+        { "champ": "nom", "code": "integration.connecteur.nom-invalide" },
+        { "champ": "installationId", "code": "integration.connecteur.installation-inconnue" }
+      ] }
+    },
+    {
+      "exigence": "EF-012", "action": "connecteur créé par l'approbateur, sans permission d'intégration",
+      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "POST", "chemin": "/api/v1/integration/connecteurs",
+      "corps": {},
+      "statut": 403,
+      "attendu": { "code": "commun.securite.acces-refuse" }
+    },
+    {
+      "exigence": "EF-016", "action": "catalogue créé sans code ni libellé français",
+      "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST", "chemin": "/api/v1/referentiels/catalogues",
+      "corps": {},
+      "statut": 400,
+      "attendu": { "erreurs": [
+        { "champ": "code", "code": "referentiel.catalogue.code-invalide" },
+        { "champ": "libelles", "code": "referentiel.libelles.francais-requis" }
+      ] }
+    },
+    {
+      "exigence": "EF-016", "action": "catalogue créé par l'approbateur, sans permission d'administrer le référentiel",
+      "organisation": "proprietaire", "sujet": "approbateur-surveillance", "methode": "POST", "chemin": "/api/v1/referentiels/catalogues",
+      "corps": {},
+      "statut": 403,
+      "attendu": { "code": "commun.securite.acces-refuse" }
+    }
+  ],
+  "connecteurInconnu": {
+    "code": "E2E-INCONNU",
+    "message": "MSH|^~\\&|CLINIBASE|E2E|VinaFoodService|SQO|20261126080000||ADT^A01|E2E-INCONNU-1|P|2.5",
+    "attendu": { "statut": 404, "code": "integration.connecteur.introuvable" }
+  }
+}

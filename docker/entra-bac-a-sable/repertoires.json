@@ -1,0 +1,24 @@
+{
+  "_description": "Répertoires, applications et comptes FICTIFS du bac à sable Entra ID (MT-12). Aucun mot de passe : le compte se choisit.",
+  "repertoires": [
+    { "tid": "11111111-aaaa-4aaa-8aaa-000000000001", "nom": "Organisation de démonstration (répertoire fictif)",
+      "applications": [
+        { "clientId": "22222222-aaaa-4aaa-8aaa-000000000001", "nom": "Plateforme VinaFoodService (client)", "type": "spa", "affectationRequise": true,
+          "redirections": ["http://localhost:5196/connexion/organisation", "http://localhost:5191/connexion/organisation", "http://web:8080/connexion/organisation"] },
+        { "clientId": "33333333-aaaa-4aaa-8aaa-000000000001", "nom": "Plateforme VinaFoodService (API)", "type": "api", "etendue": "acces_application", "versionJeton": 2 }
+      ],
+      "comptes": [
+        { "oid": "44444444-aaaa-4aaa-8aaa-000000000001", "upn": "conseillere@demo.exemple", "nom": "Conseillère fictive", "affecte": true, "groupes": 2 },
+        { "oid": "44444444-aaaa-4aaa-8aaa-000000000002", "upn": "sans.compte@demo.exemple", "nom": "Sans compte applicatif", "affecte": true, "groupes": 0 },
+        { "oid": "44444444-aaaa-4aaa-8aaa-000000000003", "upn": "non.affectee@demo.exemple", "nom": "Non affectée à l'application", "affecte": false, "groupes": 0 },
+        { "oid": "44444444-aaaa-4aaa-8aaa-000000000004", "upn": "grands.groupes@demo.exemple", "nom": "Plus de 200 groupes", "affecte": true, "groupes": 201 }
+      ] },
+    { "tid": "11111111-bbbb-4bbb-8bbb-000000000002", "nom": "Organisation voisine (répertoire fictif)",
+      "applications": [
+        { "clientId": "22222222-bbbb-4bbb-8bbb-000000000002", "nom": "Plateforme VinaFoodService (client)", "type": "spa", "affectationRequise": false,
+          "redirections": ["http://localhost:5196/connexion/organisation", "http://localhost:5191/connexion/organisation", "http://web:8080/connexion/organisation"] },
+        { "clientId": "33333333-bbbb-4bbb-8bbb-000000000002", "nom": "Plateforme VinaFoodService (API)", "type": "api", "etendue": "acces_application", "versionJeton": 2 }
+      ],
+      "comptes": [ { "oid": "44444444-bbbb-4bbb-8bbb-000000000001", "upn": "voisine@voisin.exemple", "nom": "Utilisatrice voisine", "affecte": true, "groupes": 0 } ] }
+  ]
+}

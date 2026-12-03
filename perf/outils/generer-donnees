@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Données d'entrée CSV des plans JMeter (séparateur « ; », ligne d'en-tête). Tirage à graine fixe : deux générations donnent
+des fichiers identiques. Aucune valeur unique ici : les NAM uniques sont dérivés au tir (code de tir + compteur)."""
+import csv
+import datetime
+import hashlib
+import pathlib
+import random
+
+DONNEES = pathlib.Path(__file__).resolve().parent.parent / "donnees"
+NOMS = ["Tremblay", "Gagnon", "Roy", "Côté", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Gagné", "Ouellet",
+        "Pelletier", "Bélanger", "Lévesque", "Bergeron", "Leblanc", "Paquette", "Girard", "Simard", "Boucher"]
+# Tenant mesuré (même valeur que TENANT_VOLUME dans executer.sh) et nombre d'installations du jeu « volume ».
+TENANT_VOLUME = "0f3c2b1a-0000-4000-8000-0000000001f0"
+INSTALLATIONS_VOLUME = 22
+# Jeu « volume » des catalogues (referentiel/volume.sql) : 300 valeurs « pathogene », 5 000 correspondances SIL-P.
+VALEURS_VOLUME = 300
+CORRESPONDANCES_VOLUME = 5000
+# Codes d'organisme du système source PERF (ST-01 bis), chacun traduit par une correspondance créée au tir.
+ORGANISMES_ORU = ["MRSA", "VRE", "ESCO"]
+# Jeu « volume » du référentiel des antimicrobiens (pharmacie/volume.sql) : molécules par tenant de mesure.
+ANTIMICROBIENS_VOLUME = 400
+PRENOMS = ["Jeanne", "Marc", "Lucie", "Éric", "Sophie", "Louis", "Chloé", "Mathieu", "Émilie", "Gabriel"]
+
+
+def ecrire(nom, entetes, lignes):
+    with open(DONNEES / nom, "w", newline="", encoding="utf-8") as fichier:
+        sortie = csv.writer(fichier, delimiter=";", lineterminator="\n")
+        sortie.writerow(entetes)
+        sortie.writerows(lignes)
+
+
+def main():
+    hasard = random.Random(20261110)
+    origine = datetime.date(1930, 1, 1)
+    patients = [(f"Perf{hasard.choice(NOMS)}", hasard.choice(PRENOMS),
+                 (origine + datetime.timedelta(days=hasard.randrange(0, 33000))).isoformat()) for _ in range(500)]
+    ecrire("st13-nouveaux-patients.csv", ["nom", "prenom", "naissance"], patients)
+    # Préfixes de 3 lettres des noms du jeu « volume » : recherches réalistes (≈ 3 % du tenant chacune).
+    prefixes = [(nom[:3],) for nom in NOMS for _ in range(5)]
+    hasard.shuffle(prefixes)
+    ecrire("st13-recherches.csv", ["prefixe"], prefixes)
+    # Identifiants déterministes du jeu « volume » (organisation/volume.sql : md5(tenant || 'I' || n)::uuid).
+    installations = [(installation_volume(n),) for n in range(1, INSTALLATIONS_VOLUME + 1)]
+    hasard.shuffle(installations)
+    ecrire("mt03-installations.csv", ["installationId"], installations)
+    # Résolutions : 90 % de codes connus, 10 % sans correspondance (chemin « exception » de ST-01).
+    codes = [(f"SRC-{hasard.randint(1, CORRESPONDANCES_VOLUME):05d}",) for _ in range(450)]
+    codes += [(f"INCONNU-{n:03d}",) for n in range(50)]
+    hasard.shuffle(codes)
+    ecrire("mt04-resolutions.csv", ["codeSource"], codes)
+    catalogue = uuid_volume(f"{TENANT_VOLUME}Kpathogene")
+    cibles = [(catalogue, uuid_volume(f"{TENANT_VOLUME}V{hasard.randint(1, VALEURS_VOLUME)}")) for _ in range(200)]
+    ecrire("mt04-cibles.csv", ["catalogueId", "valeurId"], cibles)
+    # ST-01 : démographie des messages ADT (HL7 : naissance AAAAMMJJ) ; tirage distinct pour ne pas changer les fichiers ci-dessus.
+    hasard_adt = random.Random(20261111)
+    adt = [(f"Perf{hasard_adt.choice(NOMS)}", hasard_adt.choice(PRENOMS),
+            (origine + datetime.timedelta(days=hasard_adt.randrange(0, 33000))).strftime("%Y%m%d")) for _ in range(500)]
+    ecrire("st01-messages.csv", ["nom", "prenom", "naissanceHl7"], adt)
+    # ST-01 bis : démographie et organisme des ORU^R01 (codes du système source PERF, traduits par les correspondances du tir).
+    hasard_oru = random.Random(20261112)
+    oru = [(f"Perf{hasard_oru.choice(NOMS)}", hasard_oru.choice(PRENOMS),
+            (origine + datetime.timedelta(days=hasard_oru.randrange(0, 33000))).strftime("%Y%m%d"),
+            hasard_oru.choice(ORGANISMES_ORU)) for _ in range(500)]
+    ecrire("st01bis-resultats.csv", ["nom", "prenom", "naissanceHl7", "organisme"], oru)
+    # MT-05 : préfixes de code (rendus uniques par fil et itération) et libellés des valeurs ajoutées, vocabulaire fictif.
+    hasard_journal = random.Random(20261119)
+    familles = ["CLASSE", "MOLECULE", "MESURE", "ETAT", "MOTIF"]
+    valeurs = [(f"{hasard_journal.choice(familles)}-{rang:04d}", f"Valeur de mesure {rang}") for rang in range(500)]
+    ecrire("mt05-valeurs.csv", ["code", "libelle"], valeurs)
+    # MT-08 a : adresses fictives (domaine réservé exemple.ca) et page de la boîte d'envoi consultée.
+    destinataires = [(f"securite-{rang}@exemple.ca", f"integration-{rang}@exemple.ca", f"pilote-{rang % 7}@exemple.ca", str(1 + rang % 3))
+                     for rang in range(200)]
+    ecrire("mt08-destinataires.csv", ["securite", "exception", "pilote", "page"], destinataires)
+    # MT-08 b : durées dans les bornes (plusieurs années : la mesure ne détruit rien de récent) et page du registre consultée.
+    durees = [(str(3000 + rang % 600), str(2000 + rang % 900), str(3000 + rang % 650), str(1 + rang % 3)) for rang in range(200)]
+    ecrire("mt08b-durees.csv", ["traces", "notifications", "consultations", "page"], durees)
+    # MT-11 : texte fictif des compléments ; chaque fil définit, relit, liste puis retire son propre écran de mesure (« perf-<fil> ») :
+    # au plus un complément par fil, bien sous la borne de 200 par tenant.
+    ecrire("mt11-aides.csv", ["texte"], [(f"Consigne de mesure {rang}",) for rang in range(200)])
+    # MT-09 a : motifs d'export (5 à 500 caractères), consignés au registre à chaque tir.
+    ecrire("mt09-motifs.csv", ["motif"], [(f"Mesure de portabilité {rang}",) for rang in range(50)])
+    # MT-09 c : acteurs filtrés (sujets fictifs) et page du journal des consultations.
+    ecrire("mt09c-consultations.csv", ["acteur", "page"], [(f"perf-acteur-{rang % 10}", str(1 + rang % 3)) for rang in range(100)])
+    # ST-12 a : seuils élevés (la mesure ne déclenche pas de détection) et page du registre consultée.
+    ecrire("st12a-seuils.csv", ["seuil", "fenetre", "page"], [(str(500 + rang), str(60 + rang % 60), str(1 + rang % 3)) for rang in range(100)])
+    # MT-10 a : tenants de mesure dont l'opératrice relit et réenregistre les modules ; liste vide (aucun module retiré pendant la
+    # mesure, pour ne fausser aucun autre plan).
+    ecrire("mt10a-modules.csv", ["locataire"], [(f"0f3c2b1a-0000-4000-8000-0000000001f{rang % 3}",) for rang in range(30)])
+    # MT-10 b : abonnements lus sur les mêmes tenants de mesure (aucune attribution pendant la mesure : modules inchangés).
+    # MT-10 c : périodes consultées (aucun calcul pendant la mesure de lecture).
+    ecrire("mt10c-periodes.csv", ["periode"], [(f"2026-{1 + rang % 12:02d}",) for rang in range(24)])
+    ecrire("mt10b-abonnements.csv", ["locataire"], [(f"0f3c2b1a-0000-4000-8000-0000000001f{rang % 3}",) for rang in range(30)])
+    # VM-01 : pages de la liste (jeu « volume » : ANTIMICROBIENS_VOLUME par tenant, pages de 20) et saisies fictives des
+    # antimicrobiens créés pendant la mesure (abréviation, code ATC de niveau 5 bien formé).
+    hasard_vm01 = random.Random(20261127)
+    pages = (ANTIMICROBIENS_VOLUME + 19) // 20
+    saisies = [(str(1 + hasard_vm01.randrange(pages)), f"MES{rang % 1000:03d}",
+                f"J01{hasard_vm01.choice('ABCDEFGHMX')}{hasard_vm01.choice('ABCDEFGHX')}{1 + rang % 99:02d}") for rang in range(200)]
+    ecrire("vm01-antimicrobiens.csv", ["page", "abreviation", "codeAtc"], saisies)
+    # VM-04 : doses GespharX du tir, codes médicament fictifs GX-ATB-… (correspondances du jeu « volume », referentiel volume-004).
+    hasard_vm04 = random.Random(20261128)
+    doses = [(f"GX-ATB-{1 + hasard_vm04.randrange(ANTIMICROBIENS_VOLUME):03d}", str(hasard_vm04.choice([1, 2, 4.5])))
+             for _ in range(500)]
+    ecrire("vm04-administrations.csv", ["medicament", "quantite"], doses)
+    # VM-10 : pages consultées de la liste de travail (jeu decision volume-001 : 20 000 alertes par tenant, pages de 20) et doses
+    # GespharX de molécules sous surveillance (une sur quatre du jeu pharmacie volume-001) : le dépistage émet une alerte.
+    hasard_vm10 = random.Random(20261129)
+    ecrire("vm10-pages.csv", ["page"], [(str(1 + hasard_vm10.randrange(1000)),) for _ in range(200)])
+    ecrire("vm10-depistage.csv", ["medicament", "quantite"],
+           [(f"GX-ATB-{4 * (1 + hasard_vm10.randrange(ANTIMICROBIENS_VOLUME // 4)):03d}", "1") for _ in range(200)])
+    # VM-12 : pages consultées de la liste des interventions (jeu intervention volume-vm12-001 : 10 000 par tenant, pages de 20).
+    hasard_vm12 = random.Random(20261128)
+    ecrire("vm12-pages.csv", ["page"], [(str(1 + hasard_vm12.randrange(500)),) for _ in range(200)])
+
+
+def installation_volume(rang):
+    return uuid_volume(f"{TENANT_VOLUME}I{rang}")
+
+
+def uuid_volume(graine):
+    """Même dérivation que les jeux « volume » SQL : md5(texte)::uuid."""
+    empreinte = hashlib.md5(graine.encode()).hexdigest()
+    return f"{empreinte[:8]}-{empreinte[8:12]}-{empreinte[12:16]}-{empreinte[16:20]}-{empreinte[20:]}"
+
+
+if __name__ == "__main__":
+    main()

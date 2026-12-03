@@ -1,0 +1,11 @@
+{
+  "pageProtegee": "/parcours/sejours",
+  "titrePageProtegee": "Séjours",
+  "profil": "Administratrice — Organisation de démonstration (tous les droits)",
+  "attendus": {
+    "titreConnexion": "Connexion",
+    "expiree": "Votre session a expiré. Reconnectez-vous pour continuer.",
+    "deconnectee": "Vous êtes déconnecté.",
+    "deconnexion": "Se déconnecter"
+  }
+}

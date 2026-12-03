@@ -1,0 +1,10 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "formulaire": {
+    "gabaritCode": "e2e-revue-######",
+    "libelle": "Revue d'antibiothérapie (E2E)"
+  },
+  "attendus": {
+    "publicationParAuteur": "Une autre personne que l'auteur du brouillon doit le publier."
+  }
+}
