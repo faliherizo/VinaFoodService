@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.recette.doublure.RecetteFabrique;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -61,9 +62,12 @@ final class RecetteDoublures {
     /** Denrées du catalogue, indexées par identifiant. */
     static final class Denrees implements DenreesRecette {
 
+        /** Comme le port publié du catalogue : au plus vingt propositions. */
+        private static final int PROPOSITIONS_MAX = 20;
+
         private final Map<UUID, DenreeIngredientVue> connues = new LinkedHashMap<>();
 
-        void ajouter(DenreeIngredientVue denree) {
+        public void ajouter(DenreeIngredientVue denree) {
             connues.put(denree.id(), denree);
         }
 
@@ -81,8 +85,12 @@ final class RecetteDoublures {
 
         @Override
         public List<DenreeIngredientVue> rechercher(LocataireId locataire, String texte) {
+            String motif = texte.toLowerCase(Locale.ROOT);
             return connues.values().stream().filter(DenreeIngredientVue::estActive)
-                    .filter(denree -> denree.nom().toLowerCase(Locale.ROOT).contains(texte.toLowerCase(Locale.ROOT))).toList();
+                    .filter(denree -> denree.nom().toLowerCase(Locale.ROOT).contains(motif) || denree.code().toLowerCase(Locale.ROOT).contains(motif))
+                    .sorted(Comparator.comparing((DenreeIngredientVue denree) -> denree.nom().toLowerCase(Locale.ROOT))
+                            .thenComparing(DenreeIngredientVue::code))
+                    .limit(PROPOSITIONS_MAX).toList();
         }
     }
 
@@ -96,6 +104,11 @@ final class RecetteDoublures {
                     .map(id -> new ReferenceRecetteVue(id, "V-" + id.toString().substring(32), Map.of("fr-CA", "Valeur"), true)).toList());
             liste.add(new ReferenceRecetteVue(RETIRE, "RETIREE", Map.of("fr-CA", "Retirée"), false));
             valeurs.put(usage, liste);
+        }
+
+        /** Une valeur en vigueur de ce code, ajoutée aux valeurs de l'usage. */
+        void ajouterValeur(Usage usage, UUID id, String code) {
+            valeurs.computeIfAbsent(usage, inconnu -> new ArrayList<>()).add(new ReferenceRecetteVue(id, code, Map.of("fr-CA", code), true));
         }
 
         @Override

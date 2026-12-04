@@ -4,7 +4,6 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.Modificat
 import ca.vinaitsolution.vinafoodservice.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.recette.application.commande.ModifierFicheRecetteCommande;
-import ca.vinaitsolution.vinafoodservice.recette.application.port.ReferencesRecette;
 import ca.vinaitsolution.vinafoodservice.recette.application.validator.FicheValidation;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.entite.Recette;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.PermissionRecette;
@@ -16,9 +15,9 @@ public class ModifierFicheRecetteGestionnaire extends EditionRecetteGestionnaire
 
     private final FicheValidation fiches;
 
-    public ModifierFicheRecetteGestionnaire(Services services, ReferencesRecette references) {
+    public ModifierFicheRecetteGestionnaire(Services services, FicheValidation fiches) {
         super(services);
-        this.fiches = new FicheValidation(references);
+        this.fiches = fiches;
     }
 
     @ModificationConfiguration(domaine = "recette.recette.modifier", objet = "recette")

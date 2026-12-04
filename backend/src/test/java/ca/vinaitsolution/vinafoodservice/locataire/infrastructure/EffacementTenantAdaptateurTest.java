@@ -5,6 +5,10 @@ import ca.vinaitsolution.vinafoodservice.locataire.application.port.EffacementTe
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.empreinte.adaptateur.EmpreinteAttestationAdaptateur;
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.proprietes.ProprietesSauvegardes;
 import ca.vinaitsolution.vinafoodservice.portabilite.support.TenantExporte;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.entite.Recette;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.port.RecetteRepository;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.RecetteId;
+import ca.vinaitsolution.vinafoodservice.recette.doublure.RecetteFabrique;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +40,9 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
     @Autowired
     private TransactionTemplate transaction;
 
+    @Autowired
+    private RecetteRepository recettes;
+
     @Test
     void doitDetruireToutesLesLignesDuTenantSuspenduEtEpargnerLesAutres() throws Exception {
         // Arrange
@@ -56,6 +63,23 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
         assertThat(compter("referentiel.catalogue", epargne)).isEqualTo(1);
         assertThat(proprietaire().sql("SELECT motif_suspension FROM locataire.locataire WHERE locataire_id = :l").param("l", detruit)
                 .query(String.class).single()).isEqualTo("Données détruites (MT-09 b)");
+    }
+
+    @Test
+    void doitDetruireLesRecettesActivesEtRemplaceesMalgreLeurImmuabilite() throws Exception {
+        // Arrange
+        UUID detruit = UUID.randomUUID();
+        TenantExporte.preparer(mvc, detruit, "recd-85041299");
+        recetteRemplaceePuisActive(new LocataireId(detruit));
+        suspendre(detruit);
+
+        // Act
+        Map<String, Long> decompte = effacement.effacer(new LocataireId(detruit));
+
+        // Assert
+        assertThat(decompte).containsEntry("recette.version_recette", 2L).containsKey("recette.ingredient");
+        assertThat(compter("recette.ingredient", detruit)).isZero();
+        assertThat(compter("recette.recette", detruit)).isZero();
     }
 
     @Test
@@ -95,6 +119,19 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
         // Assert
         assertThat(empreinte).isEqualTo("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
         assertThat(new ProprietesSauvegardes(null).retention()).isEqualTo(Duration.ofDays(35));
+    }
+
+    /** Version 1 remplacée puis version 2 active : leurs lignes sont immuables pour le tenant (ADR 0113). */
+    private void recetteRemplaceePuisActive(LocataireId locataire) {
+        Recette nouvelle = RecetteFabrique.nouvelle(locataire, new RecetteId(UUID.randomUUID()), "Poulet");
+        recettes.ajouter(nouvelle);
+        Recette active = nouvelle.modifierBrouillon(RecetteFabrique.complet(), RecetteFabrique.modification(0))
+                .activerBrouillon(RecetteFabrique.modification(1));
+        recettes.mettreAJour(active, nouvelle.revision().version());
+        Recette remplacee = active.ouvrirVersion(RecetteFabrique.modification(2))
+                .modifierBrouillon(RecetteFabrique.complet(), RecetteFabrique.modification(3))
+                .activerBrouillon(RecetteFabrique.modification(4));
+        recettes.mettreAJour(remplacee, active.revision().version());
     }
 
     private static void suspendre(UUID locataire) {

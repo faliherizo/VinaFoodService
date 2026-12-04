@@ -18,6 +18,7 @@ import ca.vinaitsolution.vinafoodservice.recette.application.requete.gestionnair
 import ca.vinaitsolution.vinafoodservice.recette.application.requete.gestionnaire.ListerRecettesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.recette.application.requete.gestionnaire.RechercherDenreesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.recette.application.validator.ContenuValidation;
+import ca.vinaitsolution.vinafoodservice.recette.application.validator.FicheValidation;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.port.RecetteRepository;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.adaptateur.RecetteRepositoryAdaptateur;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.depot.RecetteDepot;
@@ -52,15 +53,20 @@ public class ConfigurationRecette {
     }
 
     @Bean
-    CreerRecetteGestionnaire creerRecetteGestionnaire(EditionRecetteGestionnaire.Services services, ReferencesRecette references,
+    FicheValidation ficheValidation(ReferencesRecette references) {
+        return new FicheValidation(references);
+    }
+
+    @Bean
+    CreerRecetteGestionnaire creerRecetteGestionnaire(EditionRecetteGestionnaire.Services services, FicheValidation fiches,
                                                       GenerateurIdentifiant generateur) {
-        return new CreerRecetteGestionnaire(services, references, generateur);
+        return new CreerRecetteGestionnaire(services, fiches, generateur);
     }
 
     @Bean
     ModifierFicheRecetteGestionnaire modifierFicheRecetteGestionnaire(EditionRecetteGestionnaire.Services services,
-                                                                      ReferencesRecette references) {
-        return new ModifierFicheRecetteGestionnaire(services, references);
+                                                                      FicheValidation fiches) {
+        return new ModifierFicheRecetteGestionnaire(services, fiches);
     }
 
     @Bean

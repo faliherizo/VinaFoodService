@@ -18,6 +18,14 @@ public record NomMets(String valeur) {
 
     /** Clé d'unicité du mets : forme NFC, minuscules, espaces réduits à un seul. */
     public String normalise() {
-        return Normalizer.normalize(valeur, Normalizer.Form.NFC).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+        return cle(valeur);
+    }
+
+    /**
+     * Même forme que {@link #normalise()} pour un texte quelconque (une recherche, par exemple), sans les bornes d'un nom : la
+     * recherche et la clé d'unicité ne peuvent pas diverger.
+     */
+    public static String cle(String texte) {
+        return Normalizer.normalize(texte.strip(), Normalizer.Form.NFC).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
     }
 }

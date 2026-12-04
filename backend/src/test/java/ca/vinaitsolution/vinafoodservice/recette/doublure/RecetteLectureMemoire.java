@@ -11,12 +11,11 @@ import ca.vinaitsolution.vinafoodservice.recette.application.vue.VersionLueVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.VersionResumeVue;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.entite.Recette;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.entite.VersionRecette;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.NomMets;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.RecetteId;
 
-import java.text.Normalizer;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -62,7 +61,7 @@ public final class RecetteLectureMemoire implements RecetteLecture {
     }
 
     private static String normaliser(String texte) {
-        return Normalizer.normalize(texte.strip(), Normalizer.Form.NFC).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+        return NomMets.cle(texte);
     }
 
     private static VersionRecette affichee(Recette recette) {

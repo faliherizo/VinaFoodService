@@ -193,3 +193,33 @@ CREATE TRIGGER etape_immuable BEFORE INSERT OR UPDATE OR DELETE ON recette.etape
 CREATE TRIGGER ustensile_version_immuable BEFORE INSERT OR UPDATE OR DELETE ON recette.ustensile_version
     FOR EACH ROW EXECUTE FUNCTION recette.ligne_version_immuable();
 --rollback DROP TRIGGER ustensile_version_immuable ON recette.ustensile_version; DROP TRIGGER etape_immuable ON recette.etape; DROP TRIGGER ingredient_immuable ON recette.ingredient; DROP TRIGGER version_recette_immuable ON recette.version_recette; DROP FUNCTION recette.ligne_version_immuable(); DROP FUNCTION recette.version_recette_immuable();
+
+--changeset vinafood:recette:003-destruction-du-tenant splitStatements:false
+-- ADR 0017 : seule locataire.detruire_tenant détruit les données d'un tenant, et elle n'agit qu'en portée plateforme. Les lignes
+-- d'une version active ou remplacée restent immuables pour le tenant, mais leur suppression doit céder à cette destruction, sinon
+-- elle échoue (23514 n'est pas une violation de clé étrangère) dès que le tenant a une recette activée.
+CREATE OR REPLACE FUNCTION recette.ligne_version_immuable() RETURNS TRIGGER LANGUAGE plpgsql
+    SET search_path = pg_catalog, pg_temp AS $$
+DECLARE
+    v_ligne RECORD;
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        IF current_setting('app.portee', true) = 'plateforme' THEN
+            RETURN OLD;
+        END IF;
+        v_ligne := OLD;
+    ELSE
+        v_ligne := NEW;
+    END IF;
+    IF EXISTS (SELECT 1 FROM recette.version_recette v WHERE v.locataire_id = v_ligne.locataire_id
+            AND v.recette_id = v_ligne.recette_id AND v.numero = v_ligne.numero_version AND v.etat <> 'BROUILLON') THEN
+        RAISE EXCEPTION 'recette.% : les lignes d''une version qui n''est pas un brouillon sont immuables', TG_TABLE_NAME
+            USING ERRCODE = '23514';
+    END IF;
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+--rollback SELECT 1; -- le retour de 002-versions-immuables supprime la fonction

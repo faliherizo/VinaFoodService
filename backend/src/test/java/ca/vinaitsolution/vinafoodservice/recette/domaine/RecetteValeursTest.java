@@ -61,6 +61,19 @@ class RecetteValeursTest {
         assertThat(normalise).isEqualTo("poulet à la crème");
     }
 
+    @Test
+    void doitDonnerALaRechercheLaMemeCleQueLeNomSansExigerSesBornes() {
+        // Arrange
+        String recherche = " \u0065\u0301   P ";
+
+        // Act
+        String cle = NomMets.cle(recherche);
+
+        // Assert
+        assertThat(cle).isEqualTo("\u00e9 p");
+        assertThat(NomMets.cle("  Poulet   À la CRÈME ")).isEqualTo(new NomMets("Poulet À la crème").normalise());
+    }
+
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"x", " x ", "Poulet\u0007", "Poulet\ncrème"})

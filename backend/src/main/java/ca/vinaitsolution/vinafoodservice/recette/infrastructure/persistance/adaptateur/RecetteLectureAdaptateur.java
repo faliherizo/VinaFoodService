@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.recette.application.vue.RecetteResumeVu
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.RecetteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.VersionLueVue;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.EtatRecette;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.NomMets;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.depot.RecetteDepot;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.depot.VersionRecetteDepot;
@@ -21,9 +22,7 @@ import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.Normalizer;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -114,7 +113,7 @@ public class RecetteLectureAdaptateur implements RecetteLecture {
 
     /** Contient le texte normalisé comme le mets (minuscules, espaces réduits) ; {@code %}, {@code _} et {@code !} échappés. */
     static String motif(String recherche) {
-        String normalise = Normalizer.normalize(recherche.strip(), Normalizer.Form.NFC).toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+        String normalise = NomMets.cle(recherche);
         return "%" + normalise.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
     }
 }

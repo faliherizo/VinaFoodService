@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.recette.application.commande.gestionnaire;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ModificationConfiguration;
-import ca.vinaitsolution.vinafoodservice.recette.application.commande.OuvrirVersionCommande;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinafoodservice.recette.application.commande.OuvrirVersionCommande;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.entite.Recette;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.PermissionRecette;
 

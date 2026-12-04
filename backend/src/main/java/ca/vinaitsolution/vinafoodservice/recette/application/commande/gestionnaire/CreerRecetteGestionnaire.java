@@ -5,7 +5,6 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdent
 import ca.vinaitsolution.vinafoodservice.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinafoodservice.recette.application.commande.CreerRecetteCommande;
-import ca.vinaitsolution.vinafoodservice.recette.application.port.ReferencesRecette;
 import ca.vinaitsolution.vinafoodservice.recette.application.validator.FicheValidation;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.entite.Recette;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.PermissionRecette;
@@ -23,9 +22,9 @@ public class CreerRecetteGestionnaire extends EditionRecetteGestionnaire {
     private final FicheValidation fiches;
     private final GenerateurIdentifiant generateur;
 
-    public CreerRecetteGestionnaire(Services services, ReferencesRecette references, GenerateurIdentifiant generateur) {
+    public CreerRecetteGestionnaire(Services services, FicheValidation fiches, GenerateurIdentifiant generateur) {
         super(services);
-        this.fiches = new FicheValidation(references);
+        this.fiches = fiches;
         this.generateur = generateur;
     }
 

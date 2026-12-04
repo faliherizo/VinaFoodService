@@ -167,15 +167,15 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/tarification/contrats/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — fiche, sites, prix convenus (≤ 500) et `ETag` (VF-03) |
 | `POST /api/v1/tarification/contrats/{id}/prix-convenus` | E1 | 500 ms | à mesurer (fin de semaine) — prix convenu sous `If-Match`, journal de configuration (VF-03) |
 | `GET /api/v1/recette/references` | L2 | 300 ms | à mesurer (plan `vf04-recettes`) — types de plats, modes de cuisson, ustensiles et unités des catalogues désignés (VF-04) |
-| `GET /api/v1/recette/denrees` | L2 | 300 ms | à mesurer (fin de semaine) — denrées actives proposées à la saisie (recherche de 2 à 60 caractères) et leurs unités convertibles (VF-04) |
+| `GET /api/v1/recette/denrees` | L2 | 300 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — denrées actives proposées à la saisie (recherche de 2 à 60 caractères) et leurs unités convertibles (VF-04) |
 | `GET /api/v1/recette/recettes` | L2 | 300 ms | à mesurer (plan `vf04-recettes`) — page du bottin, filtres nom (sans égard à la casse), type de plat, état et allergène exclu ; 1 500 recettes par tenant de mesure (VF-04) |
-| `POST /api/v1/recette/recettes` | E1 | 500 ms | à mesurer (fin de semaine) — fiche et premier brouillon, unicité du mets (VF-04) |
+| `POST /api/v1/recette/recettes` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — fiche et premier brouillon, unicité du mets (VF-04) |
 | `GET /api/v1/recette/recettes/{id}` | L1 | 150 ms | à mesurer (plan `vf04-recettes`) — fiche, historique des versions et `ETag` (VF-04) |
-| `PUT /api/v1/recette/recettes/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — nom et type de plat sous `If-Match` (VF-04) |
-| `POST /api/v1/recette/recettes/{id}/versions` | E1 | 500 ms | à mesurer (fin de semaine) — brouillon copié de la version active sous `If-Match` (VF-04) |
+| `PUT /api/v1/recette/recettes/{id}` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — nom et type de plat sous `If-Match` (VF-04) |
+| `POST /api/v1/recette/recettes/{id}/versions` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — brouillon copié de la version active sous `If-Match` (VF-04) |
 | `GET /api/v1/recette/recettes/{id}/versions/{numero}` | L1 | 150 ms | à mesurer (plan `vf04-recettes`) — version, rendement, allergènes calculés des denrées et mise à l'échelle avec conversion d'unités (≤ 60 ingrédients) (VF-04) |
-| `PUT /api/v1/recette/recettes/{id}/brouillon` | E1 | 500 ms | à mesurer (fin de semaine) — contenu complet du brouillon remplacé sous `If-Match` (≤ 60 ingrédients) (VF-04) |
-| `POST /api/v1/recette/recettes/{id}/brouillon/activation` | E1 | 500 ms | à mesurer (fin de semaine) — brouillon activé, version active remplacée, journal de configuration (VF-04) |
+| `PUT /api/v1/recette/recettes/{id}/brouillon` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — contenu complet du brouillon remplacé sous `If-Match` (≤ 60 ingrédients) (VF-04) |
+| `POST /api/v1/recette/recettes/{id}/brouillon/activation` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — brouillon activé, version active remplacée, journal de configuration (VF-04) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
 | `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |

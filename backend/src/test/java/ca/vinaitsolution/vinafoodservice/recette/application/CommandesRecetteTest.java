@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.recette.application.commande.gestionnai
 import ca.vinaitsolution.vinafoodservice.recette.application.commande.gestionnaire.ModifierFicheRecetteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.recette.application.commande.gestionnaire.OuvrirVersionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.recette.application.validator.ContenuValidation;
+import ca.vinaitsolution.vinafoodservice.recette.application.validator.FicheValidation;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.DenreeIngredientVue;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.entite.Recette;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.entite.VersionRecette;
@@ -58,7 +59,7 @@ class CommandesRecetteTest {
     }
 
     private CreerRecetteGestionnaire creation(RecetteDoublures.Portee portee) {
-        return new CreerRecetteGestionnaire(services(portee), references, () -> NOUVEL_ID);
+        return new CreerRecetteGestionnaire(services(portee), new FicheValidation(references), () -> NOUVEL_ID);
     }
 
     private Recette enregistree(Recette recette) {
@@ -138,7 +139,7 @@ class CommandesRecetteTest {
         Recette recette = enregistree(RecetteFabrique.nouvelle("Crêpes").modifierFiche(new Recette.Fiche(
                 RecetteFabrique.nouvelle("Crêpes").fiche().nom(), new TypePlatId(RecetteDoublures.RETIRE)), RecetteFabrique.modification(0)));
         ModifierFicheRecetteGestionnaire gestionnaire = new ModifierFicheRecetteGestionnaire(services(RecetteDoublures.Portee.complete()),
-                references);
+                new FicheValidation(references));
 
         // Act
         VersionAgregat version = gestionnaire.traiter(new ModifierFicheRecetteCommande(recette.locataire(), recette.id(),
@@ -155,7 +156,7 @@ class CommandesRecetteTest {
         // Arrange
         Recette recette = enregistree(RecetteFabrique.nouvelle("Crêpes"));
         ModifierFicheRecetteGestionnaire gestionnaire = new ModifierFicheRecetteGestionnaire(services(RecetteDoublures.Portee.complete()),
-                references);
+                new FicheValidation(references));
         ModifierFicheRecetteCommande commande = new ModifierFicheRecetteCommande(recette.locataire(), recette.id(),
                 new ModifierFicheRecetteCommande.Saisie("Crêpes", Optional.empty()), VersionAgregat.INITIALE, RecetteFabrique.AUTEUR);
 
