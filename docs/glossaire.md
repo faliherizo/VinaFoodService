@@ -12,8 +12,12 @@
 | Catalogue désigné | Catalogue du tenant choisi pour un usage (types de site, types de lieu de stockage…) ; le logiciel n'en connaît aucun nom (ADR 0005) | `UsageCatalogue`, `ParametresOrganisation` |
 | Prestataire | Entreprise de services alimentaires affectée à des sites ; ses chefs et gérants n'en voient que les données | portée d'organisation (ADR 0101) |
 | Fournisseur | Entreprise qui vend les denrées ; ne voit que ses articles, ses prix et ses commandes | portée d'organisation |
-| Contingent | Groupe de travailleurs présent sur un site selon une cédule | `prevision` |
-| Cédule | Horaire d'un contingent en jours (ex. 14 jours présents, 7 absents) | `prevision` |
+| Contingent | Groupe de travailleurs présent sur un site selon une cédule | `Contingent` (`prevision`) |
+| Effectif | Nombre de travailleurs d'un contingent (1 à 100 000) | `Effectif` |
+| Cédule | Horaire d'un contingent sur un site : une rotation à partir d'une première arrivée ; une cédule plus récente la remplace | `Cedule` |
+| Rotation | Partie répétée d'une cédule : jours présents puis jours absents (ex. 14-7 ; 0 absent = présence continue) | `Rotation` |
+| Première arrivée | Premier jour de présence d'une cédule ; aucun travailleur du contingent n'est présent avant | `Cedule.premiereArrivee` |
+| Séjour | Nombre de jours présents consécutifs d'une rotation, pendant lesquels un travailleur mange au site | `Rotation.joursPresents` |
 | Denrée | Ingrédient pur ou produit consommable du catalogue centralisé | `catalogue` |
 | Article fournisseur | Une denrée telle qu'un fournisseur la vend (code, format, prix) | `catalogue`, `tarification` |
 | Contrat d'approvisionnement | Prix convenus avec un fournisseur, pour des sites et une période | `tarification` |
@@ -24,8 +28,11 @@
 | Rendement | Quantité utilisable obtenue d'une recette, pertes de préparation et de cuisson déduites | `recette` |
 | Coût de revient | Coût d'une recette ou d'une portion selon les prix du fournisseur du site | `cout` |
 | Intervalle de coût | Classement « moins cher / neutre / plus cher » d'un plat principal ; bornes du tenant | `cout`, `menu` |
-| Cycle de menus | Suite de jours de menus d'un site, calée sur les cédules, puis répétée | `menu` |
-| Journée d'exception | Journée thématique convenue d'un site (bar à pâtes, pizza-poutine) | `menu` |
+| Cycle de menus | Suite de jours de menus d'un site, calée sur les cédules, puis répétée | `CycleMenus` (`menu`) |
+| Calage | Règle qui veut qu'un cycle dure au moins le plus long séjour des cédules en vigueur sur le site à son premier jour (EF-17) | `PolitiqueCalage` |
+| Durée proposée | Durée de cycle recommandée par la stratégie de calage, publiée avec ses facteurs (ADR 0104) | `Calage.dureeProposee` |
+| Journée d'exception | Journée thématique convenue d'un site (bar à pâtes, pizza-poutine), placée sur un jour du cycle | `CycleMenus.exceptions` |
+| Journée thématique | Valeur du catalogue que le tenant désigne pour le rôle `menu.journees-thematiques` | `JourneeThematiqueId` |
 | Règle de composition | Stratégie codée et paramétrée par le tenant : non-redondance, harmonie, équilibre de coût, répétition, couverture | `menu` |
 | Popularité relative | Part attendue d'un choix de plat selon les autres choix, le contingent, la saison et le site | `prevision` |
 | Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |

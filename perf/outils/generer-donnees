@@ -20,6 +20,8 @@ CORRESPONDANCES_VOLUME = 5000
 ORGANISMES_ORU = ["MRSA", "VRE", "ESCO"]
 # Jeu « volume » du référentiel des antimicrobiens (pharmacie/volume.sql) : molécules par tenant de mesure.
 ANTIMICROBIENS_VOLUME = 400
+# Jeu « volume » des cycles de menus (menu/volume.sql, volume-002) : cycles par installation.
+CYCLES_PAR_SITE_VOLUME = 4
 PRENOMS = ["Jeanne", "Marc", "Lucie", "Éric", "Sophie", "Louis", "Chloé", "Mathieu", "Émilie", "Gabriel"]
 
 
@@ -112,6 +114,12 @@ def main():
     # VM-12 : pages consultées de la liste des interventions (jeu intervention volume-vm12-001 : 10 000 par tenant, pages de 20).
     hasard_vm12 = random.Random(20261128)
     ecrire("vm12-pages.csv", ["page"], [(str(1 + hasard_vm12.randrange(500)),) for _ in range(200)])
+    # VF-07 : sites et cycles du jeu « volume » (menu volume-002 : md5(tenant || 'VF07-Y' || installation || '-' || cycle)::uuid).
+    hasard_vf07 = random.Random(20261203)
+    cycles = [(installation_volume(i), uuid_volume(f"{TENANT_VOLUME}VF07-Y{i}-{c}"))
+              for i in range(1, INSTALLATIONS_VOLUME + 1) for c in range(1, CYCLES_PAR_SITE_VOLUME + 1)]
+    hasard_vf07.shuffle(cycles)
+    ecrire("vf07-cycles.csv", ["siteId", "cycleId"], cycles)
 
 
 def installation_volume(rang):

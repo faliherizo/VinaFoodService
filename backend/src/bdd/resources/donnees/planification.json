@@ -1,0 +1,53 @@
+{
+  "_description": "Contingents, cédules et cycles de menus (VF-07) : un camp, l'équipe A (120 travailleurs, 14 jours présents, 7 absents, dès le 2 novembre 2026), le catalogue des journées thématiques désigné et un cycle de 14 jours. Les identifiants créés sont retenus (${camp}, ${equipe}, ${journees}, ${pates}, ${cycle}). Valeurs fictives.",
+  "requetes": {
+    "le camp": {
+      "methode": "POST", "chemin": "/api/v1/installations", "corps": { "code": "CAMP-LAC", "nom": "Camp du lac" }, "retenir": "camp"
+    },
+    "l'équipe A": {
+      "methode": "POST", "chemin": "/api/v1/prevision/contingents", "corps": { "nom": "Équipe A", "effectif": 120 },
+      "retenir": "equipe"
+    },
+    "l'équipe sans effectif": {
+      "methode": "POST", "chemin": "/api/v1/prevision/contingents", "corps": { "nom": "Équipe B", "effectif": 0 }
+    },
+    "la cédule 14-7 de l'équipe A au camp": {
+      "methode": "POST", "chemin": "/api/v1/prevision/contingents/${equipe}/cedules",
+      "corps": { "siteId": "${camp}", "joursPresents": 14, "joursAbsents": 7, "premiereArrivee": "2026-11-02" }
+    },
+    "la liste des contingents": { "methode": "GET", "chemin": "/api/v1/prevision/contingents" },
+    "les journées thématiques désignées": [
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/catalogues",
+        "corps": { "code": "journees-thematiques", "libelles": { "fr-CA": "Journées thématiques" } }, "retenir": "journees"
+      },
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${journees}/valeurs",
+        "corps": { "code": "BAR_A_PATES", "libelles": { "fr-CA": "Bar à pâtes" }, "effetDu": "2020-01-01" }, "retenir": "pates"
+      },
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/designations",
+        "corps": { "role": "menu.journees-thematiques", "catalogueId": "${journees}" }
+      }
+    ],
+    "la durée proposée pour le camp au 2 novembre": { "methode": "GET", "chemin": "/api/v1/menu/calage?siteId=${camp}&debut=2026-11-02" },
+    "le cycle de 14 jours du camp": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles",
+      "corps": { "siteId": "${camp}", "nom": "Cycle d'hiver", "dureeJours": 14, "debut": "2026-11-02" }, "retenir": "cycle"
+    },
+    "le cycle de 7 jours du camp": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles",
+      "corps": { "siteId": "${camp}", "nom": "Cycle court", "dureeJours": 7, "debut": "2026-11-02" }
+    },
+    "le bar à pâtes au jour 5": {
+      "methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/exceptions/5", "corps": { "journeeThematiqueId": "${pates}" }
+    },
+    "le bar à pâtes au jour 15": {
+      "methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/exceptions/15", "corps": { "journeeThematiqueId": "${pates}" }
+    },
+    "le retrait du jour 5": { "methode": "DELETE", "chemin": "/api/v1/menu/cycles/${cycle}/exceptions/5" },
+    "la lecture du cycle": { "methode": "GET", "chemin": "/api/v1/menu/cycles/${cycle}" },
+    "la liste des cycles": { "methode": "GET", "chemin": "/api/v1/menu/cycles" },
+    "le calendrier du 6 novembre": { "methode": "GET", "chemin": "/api/v1/menu/cycles/${cycle}/calendrier?du=2026-11-06&au=2026-11-06" }
+  }
+}

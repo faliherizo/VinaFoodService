@@ -1950,6 +1950,267 @@
         "tags" : [ "lieu-stockage-controller" ]
       }
     },
+    "/api/v1/menu/calage" : {
+      "get" : {
+        "operationId" : "proposerCalage",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CalageReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "planification-menu-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles" : {
+      "get" : {
+        "operationId" : "listerCycles",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCycleReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "cycle-menus-controller" ]
+      },
+      "post" : {
+        "operationId" : "creerCycle",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouveauCycleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "cycle-menus-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}" : {
+      "get" : {
+        "operationId" : "lireCycle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CycleDetailReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "cycle-menus-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/calendrier" : {
+      "get" : {
+        "operationId" : "calendrierCycle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CalendrierReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "calendrier-cycle-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/exceptions/{jour}" : {
+      "delete" : {
+        "operationId" : "retirerJourneeException",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "jour",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "journee-exception-controller" ]
+      },
+      "put" : {
+        "operationId" : "prevoirJourneeException",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "jour",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JourneeExceptionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "journee-exception-controller" ]
+      }
+    },
+    "/api/v1/menu/journees-thematiques" : {
+      "get" : {
+        "operationId" : "listerJourneesThematiques",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/JourneeThematiqueReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "planification-menu-controller" ]
+      }
+    },
     "/api/v1/notifications" : {
       "get" : {
         "operationId" : "lister_23",
@@ -2791,6 +3052,90 @@
           }
         },
         "tags" : [ "export-complet-controller" ]
+      }
+    },
+    "/api/v1/prevision/contingents" : {
+      "get" : {
+        "operationId" : "listerContingents",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ContingentReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "contingent-controller" ]
+      },
+      "post" : {
+        "operationId" : "creerContingent",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouveauContingentDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "contingent-controller" ]
+      }
+    },
+    "/api/v1/prevision/contingents/{id}/cedules" : {
+      "post" : {
+        "operationId" : "definirCedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleCeduleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "contingent-controller" ]
       }
     },
     "/api/v1/referentiels/catalogues" : {
@@ -4080,6 +4425,28 @@
           }
         }
       },
+      "CalageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dureeProposee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "regle" : {
+            "type" : "string"
+          },
+          "rotations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RotationReponse"
+            }
+          },
+          "sejourLePlusLong" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "CalculPrefacturesDemande" : {
         "type" : "object",
         "properties" : {
@@ -4094,6 +4461,17 @@
           "calculees" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "CalendrierReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourCalendrierReponse"
+            }
           }
         }
       },
@@ -4156,6 +4534,31 @@
           },
           "nom" : {
             "type" : "string"
+          }
+        }
+      },
+      "CeduleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "joursAbsents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "joursPresents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "premiereArrivee" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -4337,6 +4740,44 @@
           }
         }
       },
+      "ContingentPresentReponse" : {
+        "type" : "object",
+        "properties" : {
+          "effectif" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ContingentReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cedules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CeduleReponse"
+            }
+          },
+          "effectif" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "CorrespondanceGroupeReponse" : {
         "type" : "object",
         "properties" : {
@@ -4385,6 +4826,66 @@
             "type" : "string"
           },
           "valeurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "CycleDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dureeJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "exceptions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/JourneeExceptionReponse"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "CycleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dureeJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "siteId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -5021,6 +5522,76 @@
           }
         }
       },
+      "JourCalendrierReponse" : {
+        "type" : "object",
+        "properties" : {
+          "contingents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContingentPresentReponse"
+            }
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "effectifPrevu" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "jourCycle" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "journeeThematiqueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "JourneeExceptionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "journeeThematiqueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "JourneeExceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "journeeThematiqueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "JourneeThematiqueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "LieuStockageReponse" : {
         "type" : "object",
         "properties" : {
@@ -5235,6 +5806,38 @@
           }
         }
       },
+      "NouveauContingentDemande" : {
+        "type" : "object",
+        "properties" : {
+          "effectif" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NouveauCycleDemande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dureeJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouveauLieuStockageDemande" : {
         "type" : "object",
         "properties" : {
@@ -5360,6 +5963,27 @@
             "format" : "uuid"
           },
           "roleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "NouvelleCeduleDemande" : {
+        "type" : "object",
+        "properties" : {
+          "joursAbsents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "joursPresents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "premiereArrivee" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "siteId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -5640,6 +6264,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/CorrespondanceReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseCycleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CycleReponse"
             }
           },
           "page" : {
@@ -6447,6 +7098,26 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "RotationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "contingentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "joursAbsents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "joursPresents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nom" : {
+            "type" : "string"
           }
         }
       },
