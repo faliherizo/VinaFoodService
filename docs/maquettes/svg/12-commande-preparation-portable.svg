@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="960" viewBox="0 0 1280 960" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Préparation d'une commande (portable 1280 px)</title>
+<desc id="desc">Besoins calculés par denrée (menus × présences − inventaire − commandes en attente), quantité arrondie à l'unité de commande, validation et envoi du bon.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.surface{fill:#f4f6fa}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.btn-i{fill:#ffffff;stroke:#6b7c89;stroke-width:1}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-p{fill:none;stroke:#1d5fa8;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.plein-t{fill:#1f2d3d}.focus{fill:none;stroke:#1d5fa8;stroke-width:3}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.photo{fill:#f4f6fa;stroke:#6b7c89;stroke-dasharray:6 4}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="960" rx="0" class="page"/>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="96" height="44" rx="6" class="btn-e"/>
+<text x="64" y="35.2" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle"></text>
+<line x1="28" y1="24" x2="46" y2="24" class="trait-bl"/>
+<line x1="28" y1="30" x2="46" y2="30" class="trait-bl"/>
+<line x1="28" y1="36" x2="46" y2="36" class="trait-bl"/>
+<text x="56" y="35" class="bl" style="font-size:15px;font-weight:700;">Menu</text>
+<text x="128" y="37" class="bl" style="font-size:20px;font-weight:700;">VinaFoodService</text>
+<rect x="310" y="8" width="209.7" height="44" rx="6" class="btn-e"/>
+<text x="326" y="35" class="bl" style="font-weight:700;">Site : Tous mes sites</text>
+<path d="M492.7 27 L497.7 33 L502.7 27" class="trait-bl"/>
+<rect x="1065.5" y="8" width="64.1" height="44" rx="6" class="btn-e"/>
+<text x="1097.5" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Aide</text>
+<rect x="1141.6" y="8" width="122.4" height="44" rx="6" class="btn-e"/>
+<text x="1202.8" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Déconnexion</text>
+<text x="1049.5" y="35" class="bl" text-anchor="end">Julie Gagnon · Conseillère</text>
+<rect x="0" y="60" width="256" height="900" rx="0" class="entete"/>
+<text x="20" y="99" class="bl" style="font-size:12.5px;font-weight:700;">VUE D'ENSEMBLE</text>
+<path d="M222 91 L227 97 L232 91" class="trait-bl"/>
+<text x="20" y="143" class="bl" style="font-size:12.5px;font-weight:700;">PLANIFICATION</text>
+<path d="M222 135 L227 141 L232 135" class="trait-bl"/>
+<text x="20" y="187" class="bl" style="font-size:12.5px;font-weight:700;">APPROVISIONNEMENT</text>
+<path d="M222 185 L227 179 L232 185" class="trait-bl"/>
+<text x="30" y="231" class="bl" style="font-size:15px;">Catalogue des denrées</text>
+<text x="30" y="275" class="bl" style="font-size:15px;">Prix et contrats</text>
+<rect x="12" y="292" width="232" height="44" rx="6" class="actif"/>
+<rect x="12" y="292" width="4" height="44" rx="0" class="accent"/>
+<text x="30" y="319" class="bl" style="font-size:15px;font-weight:700;">Commandes</text>
+<text x="30" y="363" class="bl" style="font-size:15px;">Réceptions</text>
+<text x="20" y="411" class="bl" style="font-size:12.5px;font-weight:700;">SITE AU QUOTIDIEN</text>
+<path d="M222 403 L227 409 L232 403" class="trait-bl"/>
+<text x="20" y="455" class="bl" style="font-size:12.5px;font-weight:700;">FINANCES</text>
+<path d="M222 447 L227 453 L232 447" class="trait-bl"/>
+<text x="20" y="499" class="bl" style="font-size:12.5px;font-weight:700;">STRUCTURE</text>
+<path d="M222 491 L227 497 L232 491" class="trait-bl"/>
+<text x="20" y="543" class="bl" style="font-size:12.5px;font-weight:700;">MON COMPTE</text>
+<path d="M222 535 L227 541 L232 535" class="trait-bl"/>
+<rect x="903.6" y="100" width="176.9" height="44" rx="6" class="btn-p"/>
+<text x="992" y="127.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Valider et envoyer</text>
+<rect x="1092.4" y="100" width="171.6" height="44" rx="6" class="btn-s"/>
+<text x="1178.2" y="127.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Retourner au chef</text>
+<text x="272" y="88" class="s">Accueil  /  Approvisionnement  /  Commandes  /  C-2026-0142</text>
+<text x="272" y="126" class="ti" style="font-size:26px;font-weight:700;">Commande C-2026-0142</text>
+<text x="272" y="156" class="s" style="font-size:15px;">Distribution Alimentaire Boréal · Camp Lac-Vert · livraison le 2026-12-08</text>
+<rect x="602" y="104" width="77.8" height="24" rx="12" class="f-attention"/>
+<text x="640.9" y="120.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">À valider</text>
+<rect x="272" y="172" width="236" height="104" rx="10" class="carte"/>
+<text x="288" y="200" style="font-weight:700;">Montant estimé</text>
+<text x="288" y="238" class="ti" style="font-size:30px;font-weight:700;">4 812,40 $</text>
+<rect x="524" y="172" width="236" height="104" rx="10" class="carte"/>
+<text x="540" y="200" style="font-weight:700;">Lignes</text>
+<text x="540" y="238" class="ti" style="font-size:30px;font-weight:700;">38</text>
+<rect x="776" y="172" width="236" height="104" rx="10" class="carte"/>
+<text x="792" y="200" style="font-weight:700;">Couvre les menus</text>
+<text x="792" y="238" class="ti" style="font-size:30px;font-weight:700;">jours 6 à 19</text>
+<rect x="1028" y="172" width="236" height="104" rx="10" class="carte"/>
+<text x="1044" y="200" style="font-weight:700;">Préparée par</text>
+<text x="1044" y="238" class="ti" style="font-size:30px;font-weight:700;">M. Tremblay</text>
+<text x="272" y="310" class="s">Besoin = menus prévus × présences prévues − inventaire − commandes en attente</text>
+<text x="272" y="340" style="font-size:15px;font-weight:700;">Lignes de la commande (5 sur 38)</text>
+<rect x="272" y="352" width="992" height="40" rx="0" class="surface"/>
+<text x="280" y="377" style="font-size:13.5px;font-weight:700;">Denrée</text>
+<text x="594" y="377" style="font-size:13.5px;font-weight:700;" text-anchor="end">Besoin (menus)</text>
+<text x="694" y="377" style="font-size:13.5px;font-weight:700;" text-anchor="end">Inventaire</text>
+<text x="794" y="377" style="font-size:13.5px;font-weight:700;" text-anchor="end">En attente</text>
+<text x="914" y="377" style="font-size:13.5px;font-weight:700;" text-anchor="end">À commander</text>
+<text x="1104" y="377" style="font-size:13.5px;font-weight:700;" text-anchor="end">Commandé</text>
+<text x="1256" y="377" style="font-size:13.5px;font-weight:700;" text-anchor="end">Prix convenu</text>
+<line x1="272" y1="392" x2="1264" y2="392" class="sep"/>
+<text x="280" y="424.9">Bœuf haché mi-maigre</text>
+<text x="594" y="424.9" text-anchor="end">68,0 kg</text>
+<text x="694" y="424.9" text-anchor="end">12,5 kg</text>
+<text x="794" y="424.9" text-anchor="end">0</text>
+<text x="914" y="424.9" style="font-weight:700;" text-anchor="end">55,5 kg</text>
+<rect x="930" y="398" width="174" height="44" rx="6" class="champ"/>
+<text x="1094" y="424.9" style="font-size:15px;font-weight:700;" text-anchor="end">6 caisses (60 kg)</text>
+<text x="1256" y="424.9" text-anchor="end">11,32 $ / kg</text>
+<line x1="272" y1="448" x2="1264" y2="448" class="sep"/>
+<text x="280" y="480.9">Pommes de terre</text>
+<text x="594" y="480.9" text-anchor="end">140 kg</text>
+<text x="694" y="480.9" text-anchor="end">35 kg</text>
+<text x="794" y="480.9" text-anchor="end">0</text>
+<text x="914" y="480.9" style="font-weight:700;" text-anchor="end">105 kg</text>
+<rect x="930" y="454" width="174" height="44" rx="6" class="champ"/>
+<text x="1094" y="480.9" style="font-size:15px;font-weight:700;" text-anchor="end">5 sacs (113 kg)</text>
+<text x="1256" y="480.9" text-anchor="end">1,20 $ / kg</text>
+<line x1="272" y1="504" x2="1264" y2="504" class="sep"/>
+<text x="280" y="536.9">Saumon frais</text>
+<text x="594" y="536.9" text-anchor="end">24 kg</text>
+<text x="694" y="536.9" text-anchor="end">4 kg</text>
+<text x="794" y="536.9" text-anchor="end">0</text>
+<text x="914" y="536.9" style="font-weight:700;" text-anchor="end">20 kg</text>
+<rect x="930" y="510" width="174" height="44" rx="6" class="champ"/>
+<text x="1094" y="536.9" style="font-size:15px;font-weight:700;" text-anchor="end">20 kg</text>
+<text x="1256" y="536.9" text-anchor="end">19,80 $ / kg</text>
+<line x1="272" y1="560" x2="1264" y2="560" class="sep"/>
+<text x="280" y="592.9">Farine tout usage</text>
+<text x="594" y="592.9" text-anchor="end">30 kg</text>
+<text x="694" y="592.9" text-anchor="end">3 kg</text>
+<text x="794" y="592.9" text-anchor="end">20 kg</text>
+<text x="914" y="592.9" style="font-weight:700;" text-anchor="end">7 kg</text>
+<rect x="930" y="566" width="174" height="44" rx="6" class="champ"/>
+<text x="1094" y="592.9" style="font-size:15px;font-weight:700;" text-anchor="end">1 sac (20 kg)</text>
+<text x="1256" y="592.9" text-anchor="end">1,18 $ / kg</text>
+<line x1="272" y1="616" x2="1264" y2="616" class="sep"/>
+<text x="280" y="648.9">Lait 2 %</text>
+<text x="594" y="648.9" text-anchor="end">96 L</text>
+<text x="694" y="648.9" text-anchor="end">22 L</text>
+<text x="794" y="648.9" text-anchor="end">0</text>
+<text x="914" y="648.9" style="font-weight:700;" text-anchor="end">74 L</text>
+<rect x="930" y="622" width="174" height="44" rx="6" class="champ"/>
+<text x="1094" y="648.9" style="font-size:15px;font-weight:700;" text-anchor="end">19 × 4 L</text>
+<text x="1256" y="648.9" text-anchor="end">1,90 $ / L</text>
+<line x1="272" y1="672" x2="1264" y2="672" class="sep"/>
+<rect x="272" y="688" width="120" height="44" rx="6" class="btn-s"/>
+<text x="332" y="715.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Précédente</text>
+<text x="408" y="715" style="font-weight:700;">Page 1 de 8</text>
+<rect x="508.5" y="688" width="98.5" height="44" rx="6" class="btn-s"/>
+<text x="557.8" y="715.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Suivante</text>
+<circle cx="1172" cy="322" r="12" class="annot"/>
+<text x="1172" y="326.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+<rect x="272" y="748" width="992" height="64" rx="6" class="f-info"/>
+<rect x="272" y="748" width="5" height="64" rx="0" class="c-info"/>
+<text x="290" y="772" class="c-info" style="font-size:15px;font-weight:700;">Le bon sera envoyé par le canal du fournisseur : portail et courriel</text>
+<text x="290" y="794">Une fois validé, le bon de commande ne se modifie plus ; un changement crée un avenant tracé.</text>
+</svg>

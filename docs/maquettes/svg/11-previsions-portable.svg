@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Prévisions de présence et quantités (portable)</title>
+<desc id="desc">Prévision par jour et repas avec intervalle, réel et écart ; quantités recommandées par mets ; lien vers les facteurs.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.surface{fill:#f4f6fa}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.btn-i{fill:#ffffff;stroke:#6b7c89;stroke-width:1}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-p{fill:none;stroke:#1d5fa8;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.plein-t{fill:#1f2d3d}.focus{fill:none;stroke:#1d5fa8;stroke-width:3}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.photo{fill:#f4f6fa;stroke:#6b7c89;stroke-dasharray:6 4}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="900" rx="0" class="page"/>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="96" height="44" rx="6" class="btn-e"/>
+<text x="64" y="35.2" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle"></text>
+<line x1="28" y1="24" x2="46" y2="24" class="trait-bl"/>
+<line x1="28" y1="30" x2="46" y2="30" class="trait-bl"/>
+<line x1="28" y1="36" x2="46" y2="36" class="trait-bl"/>
+<text x="56" y="35" class="bl" style="font-size:15px;font-weight:700;">Menu</text>
+<text x="128" y="37" class="bl" style="font-size:20px;font-weight:700;">VinaFoodService</text>
+<rect x="310" y="8" width="209.7" height="44" rx="6" class="btn-e"/>
+<text x="326" y="35" class="bl" style="font-weight:700;">Site : Tous mes sites</text>
+<path d="M492.7 27 L497.7 33 L502.7 27" class="trait-bl"/>
+<rect x="1065.5" y="8" width="64.1" height="44" rx="6" class="btn-e"/>
+<text x="1097.5" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Aide</text>
+<rect x="1141.6" y="8" width="122.4" height="44" rx="6" class="btn-e"/>
+<text x="1202.8" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Déconnexion</text>
+<text x="1049.5" y="35" class="bl" text-anchor="end">Julie Gagnon · Conseillère</text>
+<rect x="0" y="60" width="256" height="840" rx="0" class="entete"/>
+<text x="20" y="99" class="bl" style="font-size:12.5px;font-weight:700;">VUE D'ENSEMBLE</text>
+<path d="M222 91 L227 97 L232 91" class="trait-bl"/>
+<text x="20" y="143" class="bl" style="font-size:12.5px;font-weight:700;">PLANIFICATION</text>
+<path d="M222 141 L227 135 L232 141" class="trait-bl"/>
+<text x="30" y="187" class="bl" style="font-size:15px;">Bottin de recettes</text>
+<text x="30" y="231" class="bl" style="font-size:15px;">Coût de revient</text>
+<text x="30" y="275" class="bl" style="font-size:15px;">Cycles et menus</text>
+<text x="30" y="319" class="bl" style="font-size:15px;">Règles de composition</text>
+<text x="30" y="363" class="bl" style="font-size:15px;">Recommandations</text>
+<text x="30" y="407" class="bl" style="font-size:15px;">Contingents et présences</text>
+<rect x="12" y="424" width="232" height="44" rx="6" class="actif"/>
+<rect x="12" y="424" width="4" height="44" rx="0" class="accent"/>
+<text x="30" y="451" class="bl" style="font-size:15px;font-weight:700;">Prévisions</text>
+<text x="20" y="499" class="bl" style="font-size:12.5px;font-weight:700;">APPROVISIONNEMENT</text>
+<path d="M222 491 L227 497 L232 491" class="trait-bl"/>
+<text x="20" y="543" class="bl" style="font-size:12.5px;font-weight:700;">SITE AU QUOTIDIEN</text>
+<path d="M222 535 L227 541 L232 535" class="trait-bl"/>
+<text x="20" y="587" class="bl" style="font-size:12.5px;font-weight:700;">FINANCES</text>
+<path d="M222 579 L227 585 L232 579" class="trait-bl"/>
+<text x="20" y="631" class="bl" style="font-size:12.5px;font-weight:700;">STRUCTURE</text>
+<path d="M222 623 L227 629 L232 623" class="trait-bl"/>
+<text x="20" y="675" class="bl" style="font-size:12.5px;font-weight:700;">MON COMPTE</text>
+<path d="M222 667 L227 673 L232 667" class="trait-bl"/>
+<text x="272" y="88" class="s">Accueil  /  Planification  /  Prévisions</text>
+<text x="272" y="126" class="ti" style="font-size:26px;font-weight:700;">Prévisions — Camp Lac-Vert</text>
+<text x="272" y="156" class="s" style="font-size:15px;">Stratégie : moyenne pondérée corrigée du biais (v2)</text>
+<text x="272" y="186" style="font-weight:700;">Site</text>
+<rect x="272" y="194" width="240" height="44" rx="6" class="champ"/>
+<text x="284" y="221" style="font-size:15px;">Camp Lac-Vert</text>
+<path d="M487 213 L492 219 L497 213" class="trait"/>
+<text x="528" y="186" style="font-weight:700;">Du</text>
+<rect x="528" y="194" width="180" height="44" rx="6" class="champ"/>
+<text x="540" y="221" style="font-size:15px;">2026-12-03</text>
+<rect x="678" y="208" width="18" height="16" rx="2" class="trait"/>
+<line x1="678" y1="213" x2="696" y2="213" class="trait"/>
+<text x="724" y="186" style="font-weight:700;">Au</text>
+<rect x="724" y="194" width="180" height="44" rx="6" class="champ"/>
+<text x="736" y="221" style="font-size:15px;">2026-12-05</text>
+<rect x="874" y="208" width="18" height="16" rx="2" class="trait"/>
+<line x1="874" y1="213" x2="892" y2="213" class="trait"/>
+<text x="272" y="272" style="font-size:15px;font-weight:700;">Présences prévues</text>
+<rect x="272" y="284" width="992" height="40" rx="0" class="surface"/>
+<text x="280" y="309" style="font-size:13.5px;font-weight:700;">Date</text>
+<text x="410" y="309" style="font-size:13.5px;font-weight:700;">Repas</text>
+<text x="614" y="309" style="font-size:13.5px;font-weight:700;" text-anchor="end">Contingents</text>
+<text x="724" y="309" style="font-size:13.5px;font-weight:700;" text-anchor="end">Prévision</text>
+<text x="844" y="309" style="font-size:13.5px;font-weight:700;" text-anchor="end">Intervalle</text>
+<text x="934" y="309" style="font-size:13.5px;font-weight:700;" text-anchor="end">Réel</text>
+<text x="1024" y="309" style="font-size:13.5px;font-weight:700;" text-anchor="end">Écart</text>
+<text x="1040" y="309" style="font-size:13.5px;font-weight:700;"></text>
+<line x1="272" y1="324" x2="1264" y2="324" class="sep"/>
+<text x="280" y="356.9">Jeu. 3 déc.</text>
+<text x="410" y="356.9">Déjeuner</text>
+<text x="614" y="356.9" text-anchor="end">152</text>
+<text x="724" y="356.9" style="font-weight:700;" text-anchor="end">139</text>
+<text x="844" y="356.9" text-anchor="end">131 à 146</text>
+<text x="934" y="356.9" text-anchor="end">141</text>
+<text x="1024" y="356.9" text-anchor="end">+1,4 %</text>
+<rect x="1040" y="330" width="185.4" height="44" rx="6" class="btn-s"/>
+<text x="1132.7" y="356.9" class="pr" style="font-weight:700;" text-anchor="middle">Pourquoi ce chiffre ?</text>
+<line x1="272" y1="380" x2="1264" y2="380" class="sep"/>
+<text x="280" y="412.9">Jeu. 3 déc.</text>
+<text x="410" y="412.9">Dîner</text>
+<text x="614" y="412.9" text-anchor="end">152</text>
+<text x="724" y="412.9" style="font-weight:700;" text-anchor="end">148</text>
+<text x="844" y="412.9" text-anchor="end">140 à 156</text>
+<text x="934" y="412.9" text-anchor="end">—</text>
+<text x="1024" y="412.9" text-anchor="end">—</text>
+<rect x="1040" y="386" width="185.4" height="44" rx="6" class="btn-s"/>
+<text x="1132.7" y="412.9" class="pr" style="font-weight:700;" text-anchor="middle">Pourquoi ce chiffre ?</text>
+<line x1="272" y1="436" x2="1264" y2="436" class="sep"/>
+<text x="280" y="468.9">Jeu. 3 déc.</text>
+<text x="410" y="468.9">Souper</text>
+<text x="614" y="468.9" text-anchor="end">152</text>
+<text x="724" y="468.9" style="font-weight:700;" text-anchor="end">144</text>
+<text x="844" y="468.9" text-anchor="end">136 à 152</text>
+<text x="934" y="468.9" text-anchor="end">—</text>
+<text x="1024" y="468.9" text-anchor="end">—</text>
+<rect x="1040" y="442" width="185.4" height="44" rx="6" class="btn-s"/>
+<text x="1132.7" y="468.9" class="pr" style="font-weight:700;" text-anchor="middle">Pourquoi ce chiffre ?</text>
+<line x1="272" y1="492" x2="1264" y2="492" class="sep"/>
+<text x="280" y="524.9">Ven. 4 déc.</text>
+<text x="410" y="524.9">Dîner</text>
+<text x="614" y="524.9" text-anchor="end">158</text>
+<text x="724" y="524.9" style="font-weight:700;" text-anchor="end">151</text>
+<text x="844" y="524.9" text-anchor="end">143 à 160</text>
+<text x="934" y="524.9" text-anchor="end">—</text>
+<text x="1024" y="524.9" text-anchor="end">—</text>
+<rect x="1040" y="498" width="185.4" height="44" rx="6" class="btn-s"/>
+<text x="1132.7" y="524.9" class="pr" style="font-weight:700;" text-anchor="middle">Pourquoi ce chiffre ?</text>
+<line x1="272" y1="548" x2="1264" y2="548" class="sep"/>
+<text x="272" y="580" style="font-size:15px;font-weight:700;">Quantités recommandées</text>
+<rect x="272" y="592" width="992" height="40" rx="0" class="surface"/>
+<text x="280" y="617" style="font-size:13.5px;font-weight:700;">Mets du dîner du 3 déc.</text>
+<text x="664" y="617" style="font-size:13.5px;font-weight:700;" text-anchor="end">Popularité</text>
+<text x="794" y="617" style="font-size:13.5px;font-weight:700;" text-anchor="end">Recommandé</text>
+<text x="964" y="617" style="font-size:13.5px;font-weight:700;" text-anchor="end">Ajusté par le chef</text>
+<text x="980" y="617" style="font-size:13.5px;font-weight:700;">Motif</text>
+<line x1="272" y1="632" x2="1264" y2="632" class="sep"/>
+<text x="280" y="662.9">Pâté chinois</text>
+<text x="664" y="662.9" text-anchor="end">41 %</text>
+<text x="794" y="662.9" text-anchor="end">62 portions</text>
+<text x="964" y="662.9" text-anchor="end">60 portions</text>
+<text x="980" y="662.9">Surplus de purée disponible</text>
+<line x1="272" y1="684" x2="1264" y2="684" class="sep"/>
+<text x="280" y="714.9">Saumon, sauce à l'aneth</text>
+<text x="664" y="714.9" text-anchor="end">33 %</text>
+<text x="794" y="714.9" text-anchor="end">48 portions</text>
+<text x="964" y="714.9" text-anchor="end">48 portions</text>
+<text x="980" y="714.9">—</text>
+<line x1="272" y1="736" x2="1264" y2="736" class="sep"/>
+<text x="280" y="766.9">Chili végé</text>
+<text x="664" y="766.9" text-anchor="end">26 %</text>
+<text x="794" y="766.9" text-anchor="end">38 portions</text>
+<text x="964" y="766.9" text-anchor="end">30 portions</text>
+<text x="980" y="766.9">Moins de demandes le jeudi</text>
+<line x1="272" y1="788" x2="1264" y2="788" class="sep"/>
+<circle cx="1244" cy="300" r="12" class="annot"/>
+<text x="1244" y="304.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+</svg>

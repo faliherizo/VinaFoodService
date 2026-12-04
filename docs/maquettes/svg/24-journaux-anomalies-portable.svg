@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="880" viewBox="0 0 1280 880" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Journaux et anomalies (portable 1280 px)</title>
+<desc id="desc">Anomalies détectées (corrections répétées, écarts hors norme, saisies incohérentes) et journaux d'audit et de configuration, filtrables et paginés.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.surface{fill:#f4f6fa}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.btn-i{fill:#ffffff;stroke:#6b7c89;stroke-width:1}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-p{fill:none;stroke:#1d5fa8;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.plein-t{fill:#1f2d3d}.focus{fill:none;stroke:#1d5fa8;stroke-width:3}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.photo{fill:#f4f6fa;stroke:#6b7c89;stroke-dasharray:6 4}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="880" rx="0" class="page"/>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="96" height="44" rx="6" class="btn-e"/>
+<text x="64" y="35.2" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle"></text>
+<line x1="28" y1="24" x2="46" y2="24" class="trait-bl"/>
+<line x1="28" y1="30" x2="46" y2="30" class="trait-bl"/>
+<line x1="28" y1="36" x2="46" y2="36" class="trait-bl"/>
+<text x="56" y="35" class="bl" style="font-size:15px;font-weight:700;">Menu</text>
+<text x="128" y="37" class="bl" style="font-size:20px;font-weight:700;">VinaFoodService</text>
+<rect x="1065.5" y="8" width="64.1" height="44" rx="6" class="btn-e"/>
+<text x="1097.5" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Aide</text>
+<rect x="1141.6" y="8" width="122.4" height="44" rx="6" class="btn-e"/>
+<text x="1202.8" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Déconnexion</text>
+<text x="1049.5" y="35" class="bl" text-anchor="end">Nadia Pelletier · Administratrice</text>
+<rect x="0" y="60" width="256" height="820" rx="0" class="entete"/>
+<text x="20" y="99" class="bl" style="font-size:12.5px;font-weight:700;">VUE D'ENSEMBLE</text>
+<path d="M222 91 L227 97 L232 91" class="trait-bl"/>
+<text x="20" y="143" class="bl" style="font-size:12.5px;font-weight:700;">ADMINISTRATION</text>
+<path d="M222 141 L227 135 L232 141" class="trait-bl"/>
+<text x="30" y="187" class="bl" style="font-size:15px;">Référentiels</text>
+<text x="30" y="231" class="bl" style="font-size:15px;">Paramètres</text>
+<text x="30" y="275" class="bl" style="font-size:15px;">Rôles et accès</text>
+<text x="30" y="319" class="bl" style="font-size:15px;">Connecteurs et reprise</text>
+<rect x="12" y="336" width="232" height="44" rx="6" class="actif"/>
+<rect x="12" y="336" width="4" height="44" rx="0" class="accent"/>
+<text x="30" y="363" class="bl" style="font-size:15px;font-weight:700;">Journaux et anomalies</text>
+<text x="20" y="411" class="bl" style="font-size:12.5px;font-weight:700;">STRUCTURE</text>
+<path d="M222 403 L227 409 L232 403" class="trait-bl"/>
+<text x="20" y="455" class="bl" style="font-size:12.5px;font-weight:700;">PLANIFICATION</text>
+<path d="M222 447 L227 453 L232 447" class="trait-bl"/>
+<text x="20" y="499" class="bl" style="font-size:12.5px;font-weight:700;">APPROVISIONNEMENT</text>
+<path d="M222 491 L227 497 L232 491" class="trait-bl"/>
+<text x="20" y="543" class="bl" style="font-size:12.5px;font-weight:700;">MON COMPTE</text>
+<path d="M222 535 L227 541 L232 535" class="trait-bl"/>
+<rect x="1161.9" y="100" width="102.1" height="44" rx="6" class="btn-s"/>
+<text x="1212.9" y="127.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Exporter</text>
+<text x="272" y="88" class="s">Accueil  /  Administration  /  Journaux et anomalies</text>
+<text x="272" y="126" class="ti" style="font-size:26px;font-weight:700;">Journaux et anomalies</text>
+<text x="272" y="156" class="s" style="font-size:15px;">Ce qui pourrait fausser les analyses ou les recommandations</text>
+<line x1="272" y1="216" x2="1264" y2="216" class="sep-l"/>
+<rect x="272" y="213" width="134" height="3" rx="0" class="plein-p"/>
+<text x="339" y="199" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Anomalies (4)</text>
+<text x="483" y="199" style="font-size:15px;" text-anchor="middle">Journal d'audit</text>
+<text x="669.6" y="199" style="font-size:15px;" text-anchor="middle">Journal de configuration</text>
+<text x="272" y="242" style="font-weight:700;">Type</text>
+<rect x="272" y="250" width="220" height="44" rx="6" class="champ"/>
+<text x="284" y="277" style="font-size:15px;">Tous</text>
+<path d="M467 269 L472 275 L477 269" class="trait"/>
+<text x="508" y="242" style="font-weight:700;">Site</text>
+<rect x="508" y="250" width="220" height="44" rx="6" class="champ"/>
+<text x="520" y="277" style="font-size:15px;">Tous</text>
+<path d="M703 269 L708 275 L713 269" class="trait"/>
+<text x="744" y="242" style="font-weight:700;">Depuis</text>
+<rect x="744" y="250" width="200" height="44" rx="6" class="champ"/>
+<text x="756" y="277" style="font-size:15px;">2026-11-26</text>
+<rect x="914" y="264" width="18" height="16" rx="2" class="trait"/>
+<line x1="914" y1="269" x2="932" y2="269" class="trait"/>
+<rect x="272" y="312" width="992" height="40" rx="0" class="surface"/>
+<text x="280" y="337" style="font-size:13.5px;font-weight:700;">Détectée</text>
+<text x="390" y="337" style="font-size:13.5px;font-weight:700;">Type</text>
+<text x="580" y="337" style="font-size:13.5px;font-weight:700;">Objet</text>
+<text x="880" y="337" style="font-size:13.5px;font-weight:700;">Site</text>
+<text x="1020" y="337" style="font-size:13.5px;font-weight:700;">État</text>
+<text x="1140" y="337" style="font-size:13.5px;font-weight:700;"></text>
+<line x1="272" y1="352" x2="1264" y2="352" class="sep"/>
+<text x="280" y="386.9">3 déc. 08:02</text>
+<rect x="390" y="370" width="156.6" height="24" rx="12" class="f-erreur"/>
+<text x="468.3" y="386.5" class="c-erreur" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Corrections répétées</text>
+<text x="580" y="386.9">Prise CF-1 : cheddar corrigé 4 fois</text>
+<text x="880" y="386.9">Camp Lac-Vert</text>
+<rect x="1020" y="370" width="92.7" height="24" rx="12" class="f-attention"/>
+<text x="1066.3" y="386.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">À examiner</text>
+<rect x="1140" y="360" width="102.4" height="44" rx="6" class="btn-s"/>
+<text x="1191.2" y="386.9" class="pr" style="font-weight:700;" text-anchor="middle">Examiner</text>
+<line x1="272" y1="412" x2="1264" y2="412" class="sep"/>
+<text x="280" y="446.9">2 déc. 19:40</text>
+<rect x="390" y="430" width="134.3" height="24" rx="12" class="f-attention"/>
+<text x="457.2" y="446.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Écart hors norme</text>
+<text x="580" y="446.9">Pertes du souper : 18 % produit</text>
+<text x="880" y="446.9">Pointe-Boréale</text>
+<rect x="1020" y="430" width="92.7" height="24" rx="12" class="f-attention"/>
+<text x="1066.3" y="446.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">À examiner</text>
+<rect x="1140" y="420" width="102.4" height="44" rx="6" class="btn-s"/>
+<text x="1191.2" y="446.9" class="pr" style="font-weight:700;" text-anchor="middle">Examiner</text>
+<line x1="272" y1="472" x2="1264" y2="472" class="sep"/>
+<text x="280" y="506.9">2 déc. 11:15</text>
+<rect x="390" y="490" width="138.7" height="24" rx="12" class="f-attention"/>
+<text x="459.4" y="506.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Saisie incohérente</text>
+<text x="580" y="506.9">Présences 410 &gt; capacité 240</text>
+<text x="880" y="506.9">Pointe-Boréale</text>
+<rect x="1020" y="490" width="76.4" height="24" rx="12" class="f-succes"/>
+<text x="1058.2" y="506.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Corrigée</text>
+<rect x="1140" y="480" width="102.4" height="44" rx="6" class="btn-s"/>
+<text x="1191.2" y="506.9" class="pr" style="font-weight:700;" text-anchor="middle">Consulter</text>
+<line x1="272" y1="532" x2="1264" y2="532" class="sep"/>
+<text x="280" y="566.9">1 déc. 07:05</text>
+<rect x="390" y="550" width="138.7" height="24" rx="12" class="f-info"/>
+<text x="459.4" y="566.5" class="c-info" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Exclue des calculs</text>
+<text x="580" y="566.9">Prévision du 30 nov. (panne)</text>
+<text x="880" y="566.9">Camp Lac-Vert</text>
+<rect x="1020" y="550" width="74.8" height="24" rx="12" class="f-neutre"/>
+<text x="1057.4" y="566.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Justifiée</text>
+<rect x="1140" y="540" width="102.4" height="44" rx="6" class="btn-s"/>
+<text x="1191.2" y="566.9" class="pr" style="font-weight:700;" text-anchor="middle">Consulter</text>
+<line x1="272" y1="592" x2="1264" y2="592" class="sep"/>
+<rect x="272" y="608" width="120" height="44" rx="6" class="btn-s"/>
+<text x="332" y="635.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Précédente</text>
+<text x="408" y="635" style="font-weight:700;">Page 1 de 1</text>
+<rect x="508.5" y="608" width="98.5" height="44" rx="6" class="btn-s"/>
+<text x="557.8" y="635.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Suivante</text>
+<circle cx="582" cy="288" r="12" class="annot"/>
+<text x="582" y="292.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+</svg>
