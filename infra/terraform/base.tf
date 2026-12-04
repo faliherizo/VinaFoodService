@@ -67,6 +67,14 @@ resource "random_password" "application" {
 resource "aws_secretsmanager_secret" "db_application" {
   name       = "${local.prefixe}/db-application"
   kms_key_id = aws_kms_key.principale.arn
+  # Relève (VF-33) : le secret est lu par nom dans la région de relève, sans appel à la région principale.
+  dynamic "replica" {
+    for_each = local.releve_active ? [var.region_releve] : []
+    content {
+      region     = replica.value
+      kms_key_id = aws_kms_key.releve.arn
+    }
+  }
 }
 
 resource "aws_secretsmanager_secret_version" "db_application" {

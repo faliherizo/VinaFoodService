@@ -1,6 +1,7 @@
 /**
- * Sauvegardes (RPO 15 min par la restauration à un instant donné de RDS ; RTO 4 h) : coffre AWS Backup chiffré, verrouillé
- * en production (une sauvegarde ne se supprime pas avant son terme, même par un administrateur), au Québec.
+ * Sauvegardes (RPO 5 min par la restauration à un instant donné de RDS ; RTO 4 h) : coffre AWS Backup chiffré, verrouillé
+ * en production (une sauvegarde ne se supprime pas avant son terme, même par un administrateur), dans la région principale.
+ * Relève (VF-33, EC-16) : chaque point de restauration est copié dans le coffre de la région de relève, avec la même rétention.
  */
 resource "aws_backup_vault" "principal" {
   name        = local.prefixe
@@ -23,6 +24,15 @@ resource "aws_backup_plan" "principal" {
     lifecycle {
       delete_after = var.retention_sauvegardes_jours
     }
+    dynamic "copy_action" {
+      for_each = aws_backup_vault.releve[*].arn
+      content {
+        destination_vault_arn = copy_action.value
+        lifecycle {
+          delete_after = var.retention_sauvegardes_jours
+        }
+      }
+    }
   }
   rule {
     rule_name         = "mensuelle"
@@ -30,6 +40,15 @@ resource "aws_backup_plan" "principal" {
     schedule          = "cron(0 9 1 * ? *)"
     lifecycle {
       delete_after = 365
+    }
+    dynamic "copy_action" {
+      for_each = aws_backup_vault.releve[*].arn
+      content {
+        destination_vault_arn = copy_action.value
+        lifecycle {
+          delete_after = 365
+        }
+      }
     }
   }
 }
@@ -52,4 +71,11 @@ resource "aws_backup_selection" "principal" {
   plan_id      = aws_backup_plan.principal.id
   iam_role_arn = aws_iam_role.sauvegarde.arn
   resources    = [aws_db_instance.principale.arn, aws_s3_bucket.documents.arn]
+}
+
+# Échecs de sauvegarde, de copie vers la relève et de restauration : avis au sujet des alertes (catalogue-alertes.md).
+resource "aws_backup_vault_notifications" "principal" {
+  backup_vault_name   = aws_backup_vault.principal.name
+  sns_topic_arn       = aws_sns_topic.alertes.arn
+  backup_vault_events = ["BACKUP_JOB_FAILED", "COPY_JOB_FAILED", "RESTORE_JOB_FAILED", "S3_BACKUP_OBJECT_FAILED"]
 }

@@ -8,8 +8,9 @@ terraform {
   required_version = ">= 1.9"
 
   required_providers {
-    aws    = { source = "hashicorp/aws", version = "~> 5.70" }
-    random = { source = "hashicorp/random", version = "~> 3.6" }
+    aws     = { source = "hashicorp/aws", version = "~> 5.70" }
+    random  = { source = "hashicorp/random", version = "~> 3.6" }
+    archive = { source = "hashicorp/archive", version = "~> 2.4" }
   }
 
   # État chiffré au Québec. Clé par environnement à l'initialisation :
@@ -33,6 +34,23 @@ provider "aws" {
       AppelOffres = "SQCN-SRI-2026-5126-01"
       Environment = var.environnement
       Residence   = "Quebec"
+      GereePar    = "terraform"
+    }
+  }
+}
+
+# Région de relève (VF-33, ADR 0110) : réplique de la base, copies des sauvegardes et des documents, sonde de disponibilité.
+provider "aws" {
+  alias  = "releve"
+  region = var.region_releve
+
+  default_tags {
+    tags = {
+      Produit     = "VinaFoodService"
+      Organisme   = var.organisme
+      Environment = var.environnement
+      Residence   = "Canada"
+      Role        = "releve"
       GereePar    = "terraform"
     }
   }

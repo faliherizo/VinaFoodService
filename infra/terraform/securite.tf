@@ -24,6 +24,16 @@ resource "aws_kms_key" "principale" {
         Principal = { Service = "logs.${var.region}.amazonaws.com" }
         Action    = ["kms:Encrypt*", "kms:Decrypt*", "kms:ReEncrypt*", "kms:GenerateDataKey*", "kms:Describe*"]
         Resource  = "*"
+      },
+      {
+        # VF-33 : le sujet des alertes est chiffré par cette clé ; sans ce droit, une alarme ou un avis d'échec de sauvegarde se
+        # perdrait en silence.
+        Sid       = "Emetteurs des alertes"
+        Effect    = "Allow"
+        Principal = { Service = local.emetteurs_alertes }
+        Action    = ["kms:Decrypt", "kms:GenerateDataKey*"]
+        Resource  = "*"
+        Condition = { StringEquals = { "aws:SourceAccount" = data.aws_caller_identity.courant.account_id } }
       }
     ]
   })

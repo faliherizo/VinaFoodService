@@ -89,3 +89,10 @@ jobs:
       - run: terraform init -backend=false -input=false
       - run: terraform validate
       - run: terraform test
+      # Racine de bascule vers la région de relève (VF-33, ADR 0110) : mêmes portes.
+      - run: terraform init -backend=false -input=false
+        working-directory: infra/terraform/releve
+      - run: terraform validate
+        working-directory: infra/terraform/releve
+      - run: terraform test
+        working-directory: infra/terraform/releve
