@@ -20,7 +20,8 @@
       "configuration": "Configuration VinaFoodService",
       "plateforme": "Console de la plateforme",
       "compte": "Mon compte",
-      "antibiogouvernance": "Services alimentaires"
+      "antibiogouvernance": "Services alimentaires",
+      "planification": "Planification des repas"
     },
     "tableau": {
       "explication": "Vue consolidée des services alimentaires dans les sites de votre portée.",
@@ -72,7 +73,9 @@
     "notesIntervention": "Notes évolutives",
     "rapports": "Rapports",
     "modelesRapport": "Rapports préconfigurés",
-    "depotsNotes": "Dépôt des notes au dossier"
+    "depotsNotes": "Dépôt des notes au dossier",
+    "contingents": "Contingents et cédules",
+    "cycles": "Cycles de menus"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -552,7 +555,28 @@
       "intervention.note.certificat-invalide": "Aucun certificat valide de l'établissement n'est déclaré pour votre organisme : la note ne peut pas être scellée par l'établissement.",
       "intervention.signature.strategie-inconnue": "Choisissez une stratégie de signature proposée.",
       "intervention.note.vinasign-indisponible": "VinaSign n'a pas pu cacheter la note : elle n'est pas signée. Réessayez dans un instant.",
-      "intervention.signature.vinasign-non-configure": "Aucune application VinaSign n'est déclarée pour votre organisme : la note ne peut pas être cachetée par VinaSign."
+      "intervention.signature.vinasign-non-configure": "Aucune application VinaSign n'est déclarée pour votre organisme : la note ne peut pas être cachetée par VinaSign.",
+      "prevision.contingent.nom-invalide": "Saisissez un nom de 2 à 150 caractères.",
+      "prevision.contingent.effectif-invalide": "Saisissez un effectif entier de 1 à 100 000.",
+      "prevision.contingent.nom-deja-utilise": "Ce nom de contingent est déjà utilisé. Choisissez-en un autre.",
+      "prevision.contingent.introuvable": "Ce contingent est introuvable.",
+      "prevision.cedule.site-inconnu": "Choisissez un site actif de votre organisation.",
+      "prevision.cedule.jours-presents-invalides": "Saisissez un nombre entier de jours présents, de 1 à 60.",
+      "prevision.cedule.jours-absents-invalides": "Saisissez un nombre entier de jours absents, de 0 à 60.",
+      "prevision.cedule.premiere-arrivee-requise": "Saisissez la date de première arrivée.",
+      "prevision.cedule.deja-definie": "Ce contingent a déjà une cédule sur ce site à cette date de première arrivée.",
+      "prevision.contingent.plafond-atteint": "Votre organisation a atteint le nombre maximal de 200 contingents.",
+      "prevision.cedule.plafond-atteint": "Votre organisation a atteint le nombre maximal de 1 000 cédules.",
+      "menu.cycle.nom-invalide": "Saisissez un nom de 2 à 150 caractères.",
+      "menu.cycle.duree-invalide": "Saisissez une durée entière de 1 à 120 jours.",
+      "menu.cycle.duree-inferieure-au-sejour": "La durée doit couvrir le séjour le plus long des cédules du site : appliquez la durée proposée ou allongez le cycle.",
+      "menu.cycle.debut-requis": "Saisissez le premier jour du cycle.",
+      "menu.cycle.site-inconnu": "Choisissez un site actif de votre organisation.",
+      "menu.cycle.introuvable": "Ce cycle de menus est introuvable.",
+      "menu.cycle.non-modifiable": "Ce cycle n'est plus en brouillon : il ne se modifie plus.",
+      "menu.exception.jour-hors-cycle": "Choisissez un jour compris dans la durée du cycle.",
+      "menu.exception.journee-inconnue": "Choisissez une journée thématique en vigueur.",
+      "menu.calendrier.periode-invalide": "Choisissez une période de 1 à 62 jours."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2568,6 +2592,34 @@
         "Seule une note signée est déposée ; une nouvelle signature dépose un remplacement de la version précédente.",
         "Chaque remise du document au dossier est consignée au journal de preuve."
       ]
+    },
+    "contingents": {
+      "titre": "Contingents et cédules",
+      "objet": "Décrire les groupes de travailleurs nourris sur vos sites et leurs horaires de présence.",
+      "etapes": [
+        "Créez un contingent avec son nom et son effectif.",
+        "Ajoutez sa cédule sur chaque site : jours présents, jours absents et première arrivée.",
+        "Pour changer d'horaire, ajoutez une nouvelle cédule : elle remplace la précédente à partir de sa première arrivée."
+      ],
+      "notions": [
+        "Contingent : groupe de travailleurs qui arrivent et repartent ensemble.",
+        "Cédule : rotation de travail, par exemple 14-7 (14 jours présents, 7 jours absents).",
+        "Jours absents à 0 : présence continue sur le site."
+      ]
+    },
+    "cycles": {
+      "titre": "Cycles de menus",
+      "objet": "Planifier le cycle de menus de chaque site, calé sur les cédules, et ses journées d'exception.",
+      "etapes": [
+        "Créez un cycle : choisissez le site et le premier jour, puis appliquez la durée proposée ou saisissez la vôtre.",
+        "Prévoyez les journées d'exception convenues avec le site (bar à pâtes, pizza-poutine…).",
+        "Consultez le calendrier pour voir, jour par jour, le jour du cycle et les contingents présents."
+      ],
+      "notions": [
+        "Calage : la durée du cycle couvre le séjour le plus long, pour qu'un travailleur ne revoie pas le même menu pendant son séjour.",
+        "Journée d'exception : journée thématique choisie dans le catalogue désigné par votre organisation.",
+        "Brouillon : seul un cycle en brouillon accepte des journées d'exception."
+      ]
     }
   },
   "vitrine": {
@@ -3797,6 +3849,127 @@
     "syntheses": {
       "titre": "Synthèses",
       "causalite": "Une corrélation n'est pas une causalité : elle signale un lien à examiner. Le coefficient se calcule à partir de 3 points complets ; un pourcentage sous le seuil de publication de l'organisme est exclu."
+    }
+  },
+  "prevision": {
+    "titre": "Contingents et cédules",
+    "explication": "Les contingents et leurs cédules indiquent qui est présent sur chaque site, jour par jour ; les cycles de menus s'y calent.",
+    "nouveau": "Nouveau contingent",
+    "aucun": "Aucun contingent n'est défini pour votre organisation.",
+    "effectif": "{{effectif}} travailleurs",
+    "colonne": {
+      "contingent": "Contingent",
+      "effectif": "Effectif",
+      "cedules": "Cédules",
+      "actions": "Actions"
+    },
+    "action": {
+      "cedule": "Ajouter une cédule à {{nom}}"
+    },
+    "creation": {
+      "titre": "Nouveau contingent",
+      "nom": "Nom",
+      "aideNom": "De 2 à 150 caractères, unique dans votre organisation (ex. Équipe A).",
+      "effectif": "Effectif",
+      "aideEffectif": "Nombre entier de travailleurs, de 1 à 100 000.",
+      "enregistrer": "Enregistrer le contingent"
+    },
+    "cedule": {
+      "titre": "Nouvelle cédule de {{nom}}",
+      "explication": "Une nouvelle cédule sur un site remplace la précédente à partir de sa première arrivée ; l'historique est conservé.",
+      "aucune": "Aucune cédule",
+      "liste": "Cédules de {{nom}}",
+      "element": "{{site}} : {{rotation}}, depuis le {{premiereArrivee}}",
+      "site": "Site",
+      "choisirSite": "Choisissez un site",
+      "joursPresents": "Jours présents",
+      "aideJoursPresents": "De 1 à 60 jours consécutifs sur le site.",
+      "joursAbsents": "Jours absents",
+      "aideJoursAbsents": "De 0 à 60 jours ; 0 signifie une présence continue.",
+      "premiereArrivee": "Première arrivée",
+      "enregistrer": "Enregistrer la cédule"
+    }
+  },
+  "menu": {
+    "titre": "Cycles de menus",
+    "explication": "Chaque site suit un cycle de menus calé sur les cédules de ses contingents, avec ses journées d'exception.",
+    "nouveau": "Nouveau cycle",
+    "aucun": "Aucun cycle de menus n'est planifié.",
+    "filtreSite": "Site affiché",
+    "tousLesSites": "Tous les sites",
+    "duree_one": "{{count}} jour",
+    "duree_other": "{{count}} jours",
+    "colonne": {
+      "cycle": "Cycle",
+      "site": "Site",
+      "duree": "Durée",
+      "debut": "Premier jour",
+      "etat": "État",
+      "actions": "Actions"
+    },
+    "etat": {
+      "BROUILLON": "Brouillon",
+      "VALIDE": "Validé",
+      "PUBLIE": "Publié"
+    },
+    "action": {
+      "exceptions": "Journées d'exception de {{nom}}",
+      "calendrier": "Calendrier de {{nom}}"
+    },
+    "creation": {
+      "titre": "Nouveau cycle de menus",
+      "site": "Site",
+      "choisirSite": "Choisissez un site",
+      "nom": "Nom",
+      "aideNom": "De 2 à 150 caractères (ex. Cycle hiver 2027).",
+      "debut": "Premier jour",
+      "duree": "Durée (jours)",
+      "aideDuree": "De 1 à 120 jours ; elle doit couvrir le séjour le plus long des cédules du site.",
+      "enregistrer": "Enregistrer le cycle"
+    },
+    "calage": {
+      "choisir": "Choisissez le site et le premier jour pour obtenir la durée proposée.",
+      "aucuneCedule": "Aucune cédule n'est en vigueur sur ce site à cette date : toute durée de 1 à 120 jours est admise.",
+      "titre": "Durée proposée",
+      "proposee_one": "Durée proposée : {{count}} jour.",
+      "proposee_other": "Durée proposée : {{count}} jours.",
+      "explication_one": "Le séjour le plus long est de {{count}} jour ; la durée proposée est le plus petit multiple de 7 qui le couvre, pour garder les jours de la semaine alignés.",
+      "explication_other": "Le séjour le plus long est de {{count}} jours ; la durée proposée est le plus petit multiple de 7 qui le couvre, pour garder les jours de la semaine alignés.",
+      "rotations": "Cédules prises en compte",
+      "rotation": "{{nom}} : {{presents}} jours présents, {{absents}} jours absents",
+      "appliquer_one": "Appliquer la durée de {{count}} jour",
+      "appliquer_other": "Appliquer la durée de {{count}} jours"
+    },
+    "exceptions": {
+      "titre": "Journées d'exception de {{nom}}",
+      "explication": "Une journée d'exception remplace le menu habituel d'un jour du cycle par une journée thématique convenue avec le site.",
+      "aucune": "Aucune journée d'exception n'est prévue.",
+      "liste": "Journées d'exception du cycle",
+      "element": "Jour {{jour}} : {{journee}}",
+      "retirer": "Retirer la journée du jour {{jour}}",
+      "jour": "Jour du cycle",
+      "aideJour": "Une journée déjà prévue ce jour-là est remplacée.",
+      "jourN": "Jour {{jour}}",
+      "journee": "Journée thématique",
+      "prevoir": "Prévoir la journée",
+      "aucunCatalogue": "Aucune journée thématique n'est disponible : l'administration de votre organisation doit désigner son catalogue des journées thématiques.",
+      "nonModifiable": "Ce cycle n'est plus en brouillon : ses journées d'exception ne se modifient plus."
+    },
+    "calendrier": {
+      "titre": "Calendrier de {{nom}}",
+      "du": "Premier jour affiché",
+      "afficher": "Afficher",
+      "legende_one": "{{count}} jour à partir du {{du}}",
+      "legende_other": "{{count}} jours à partir du {{du}}",
+      "date": "Date",
+      "jourCycle": "Jour du cycle",
+      "exception": "Journée d'exception",
+      "contingents": "Contingents présents",
+      "effectif": "Effectif prévu",
+      "avantDebut": "Avant le cycle",
+      "aucuneException": "Aucune",
+      "aucunContingent": "Aucun",
+      "contingent": "{{nom}} ({{effectif}})"
     }
   }
 }

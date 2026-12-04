@@ -22,10 +22,11 @@ const TOLERANCE_RECOUVREMENT = 1;
 
 /**
  * Aucun élément visible n'en recouvre un autre de même niveau (frères dans le DOM) : ni texte par-dessus texte, ni champ masqué par
- * un message ; une imbrication n'est pas une collision.
+ * un message ; une imbrication n'est pas une collision. `racine` restreint le contrôle à une zone : une modale ouverte (`dialog[open]`)
+ * recouvre la page par construction, seul son contenu est alors comparé.
  */
-export async function verifierSansSuperposition(page: Page): Promise<void> {
-  const collisions = await page.evaluate((tolerance) => {
+export async function verifierSansSuperposition(page: Page, racine = "body"): Promise<void> {
+  const collisions = await page.evaluate(([tolerance, zone]) => {
     const estVisible = (element: Element) => {
       const cadre = element.getBoundingClientRect();
       return cadre.width > 0 && cadre.height > 0 && getComputedStyle(element).visibility !== "hidden";
@@ -34,12 +35,12 @@ export async function verifierSansSuperposition(page: Page): Promise<void> {
       && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > tolerance;
     // Les primitives d'un dessin SVG (fond, tracé d'un code QR…) s'empilent par construction : seul le <svg> entier est un élément
     // de la page, comparé à ses voisins ; ses descendants ne le sont pas entre eux.
-    return [...document.querySelectorAll("body, body *")].filter((parent) => parent.closest("svg") === null).flatMap((parent) => {
+    return [...document.querySelectorAll(`${zone}, ${zone} *`)].filter((parent) => parent.closest("svg") === null).flatMap((parent) => {
       const enfants = [...parent.children].filter(estVisible);
       return enfants.flatMap((a, rang) => enfants.slice(rang + 1)
         .filter((b) => recouvre(a.getBoundingClientRect(), b.getBoundingClientRect()))
         .map((b) => `${a.outerHTML.slice(0, 60)} ⟷ ${b.outerHTML.slice(0, 60)}`));
     });
-  }, TOLERANCE_RECOUVREMENT);
+  }, [TOLERANCE_RECOUVREMENT, racine] as const);
   expect(collisions).toEqual([]);
 }

@@ -1,0 +1,47 @@
+import type {
+  Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
+} from "../../domaine/modele/Cycle";
+import type { CalageDto, JourCalendrierDto, JourneeThematiqueDto, SiteDto } from "../dto/CalendrierDto";
+import type { CycleDto, CycleResumeDto, PageCyclesDto } from "../dto/CycleDto";
+
+export function versCycleResume(dto: CycleResumeDto): CycleResume {
+  return { id: dto.id, siteId: dto.siteId, nom: dto.nom, dureeJours: dto.dureeJours, debut: dto.debut, etat: dto.etat };
+}
+
+/** Des exceptions absentes du JSON deviennent une liste vide, triée par jour du cycle. */
+export function versCycle(dto: CycleDto): Cycle {
+  return { ...versCycleResume(dto), exceptions: [...(dto.exceptions ?? [])].sort((a, b) => a.jour - b.jour) };
+}
+
+export function versPageCycles(dto: PageCyclesDto): PageListe<CycleResume> {
+  return { elements: dto.elements.map(versCycleResume), page: dto.page, totalPages: dto.totalPages };
+}
+
+/** Un champ facultatif absent du JSON devient `null` ; des listes absentes, des listes vides. */
+export function versCalage(dto: CalageDto): Calage {
+  return { sejourLePlusLong: dto.sejourLePlusLong ?? null, dureeProposee: dto.dureeProposee ?? null, rotations: [...(dto.rotations ?? [])] };
+}
+
+export function versJourCalendrier(dto: JourCalendrierDto): JourCalendrier {
+  return { date: dto.date, jourCycle: dto.jourCycle ?? null, journeeThematiqueId: dto.journeeThematiqueId ?? null,
+    contingents: [...(dto.contingents ?? [])], effectifPrevu: dto.effectifPrevu };
+}
+
+export function versJourneeThematique(dto: JourneeThematiqueDto): JourneeThematique {
+  return { id: dto.id, code: dto.code, libelles: dto.libelles, estEnVigueur: dto.estEnVigueur };
+}
+
+export function versSite(dto: SiteDto): Site {
+  return { id: dto.id, code: dto.code, nom: dto.nom, estActif: dto.estActive };
+}
+
+/** Un nombre saisi vide est envoyé `null` (le serveur le refuse par champ) ; sinon tel quel, sans troncature. */
+export function nombreSaisi(saisie: string): number | null {
+  return saisie.trim() === "" ? null : Number(saisie);
+}
+
+/** Un champ vide est envoyé `null` : le serveur nomme le champ à corriger. */
+export function versDemandeCycle(nouveau: NouveauCycle): Record<string, string | number | null> {
+  return { siteId: nouveau.siteId === "" ? null : nouveau.siteId, nom: nouveau.nom, dureeJours: nombreSaisi(nouveau.dureeJours),
+    debut: nouveau.debut === "" ? null : nouveau.debut };
+}

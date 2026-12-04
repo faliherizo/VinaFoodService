@@ -20,7 +20,8 @@
       "configuration": "VinaFoodService configuration",
       "plateforme": "Platform console",
       "compte": "My account",
-      "antibiogouvernance": "Food services"
+      "antibiogouvernance": "Food services",
+      "planification": "Meal planning"
     },
     "tableau": {
       "explication": "Consolidated view of food services at the sites within your scope.",
@@ -72,7 +73,9 @@
     "notesIntervention": "Progress notes",
     "rapports": "Reports",
     "modelesRapport": "Preset reports",
-    "depotsNotes": "Note deposit to the record"
+    "depotsNotes": "Note deposit to the record",
+    "contingents": "Crews and rotations",
+    "cycles": "Menu cycles"
   },
   "commun": {
     "chargement": "Loading…",
@@ -552,7 +555,28 @@
       "intervention.note.certificat-invalide": "No valid institution certificate is declared for your organization: the note cannot be sealed by the institution.",
       "intervention.signature.strategie-inconnue": "Choose one of the proposed signing strategies.",
       "intervention.note.vinasign-indisponible": "VinaSign could not seal the note: it is not signed. Try again in a moment.",
-      "intervention.signature.vinasign-non-configure": "No VinaSign application is declared for your organization: the note cannot be sealed by VinaSign."
+      "intervention.signature.vinasign-non-configure": "No VinaSign application is declared for your organization: the note cannot be sealed by VinaSign.",
+      "prevision.contingent.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "prevision.contingent.effectif-invalide": "Enter a whole headcount from 1 to 100,000.",
+      "prevision.contingent.nom-deja-utilise": "This crew name is already used. Choose another one.",
+      "prevision.contingent.introuvable": "This crew cannot be found.",
+      "prevision.cedule.site-inconnu": "Choose an active site of your organization.",
+      "prevision.cedule.jours-presents-invalides": "Enter a whole number of days on, from 1 to 60.",
+      "prevision.cedule.jours-absents-invalides": "Enter a whole number of days off, from 0 to 60.",
+      "prevision.cedule.premiere-arrivee-requise": "Enter the first arrival date.",
+      "prevision.cedule.deja-definie": "This crew already has a rotation at this site with this first arrival date.",
+      "prevision.contingent.plafond-atteint": "Your organization has reached the maximum of 200 crews.",
+      "prevision.cedule.plafond-atteint": "Your organization has reached the maximum of 1,000 rotations.",
+      "menu.cycle.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "menu.cycle.duree-invalide": "Enter a whole length from 1 to 120 days.",
+      "menu.cycle.duree-inferieure-au-sejour": "The length must cover the longest stay of the site's rotations: apply the proposed length or lengthen the cycle.",
+      "menu.cycle.debut-requis": "Enter the first day of the cycle.",
+      "menu.cycle.site-inconnu": "Choose an active site of your organization.",
+      "menu.cycle.introuvable": "This menu cycle cannot be found.",
+      "menu.cycle.non-modifiable": "This cycle is no longer a draft: it can no longer be changed.",
+      "menu.exception.jour-hors-cycle": "Choose a day within the cycle length.",
+      "menu.exception.journee-inconnue": "Choose a theme day in effect.",
+      "menu.calendrier.periode-invalide": "Choose a period of 1 to 62 days."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2568,6 +2592,34 @@
         "Only a signed note is deposited; a new signature deposits a replacement of the previous version.",
         "Each handover of the document to the record is logged in the evidence journal."
       ]
+    },
+    "contingents": {
+      "titre": "Crews and rotations",
+      "objet": "Describe the groups of workers fed at your sites and when they are on site.",
+      "etapes": [
+        "Create a crew with its name and headcount.",
+        "Add its rotation at each site: days on, days off and first arrival.",
+        "To change a schedule, add a new rotation: it replaces the previous one from its first arrival."
+      ],
+      "notions": [
+        "Crew: group of workers who arrive and leave together.",
+        "Rotation: work schedule, for example 14-7 (14 days on, 7 days off).",
+        "Zero days off: continuous presence at the site."
+      ]
+    },
+    "cycles": {
+      "titre": "Menu cycles",
+      "objet": "Plan each site's menu cycle, aligned with the rotations, and its exception days.",
+      "etapes": [
+        "Create a cycle: choose the site and the first day, then apply the proposed length or enter your own.",
+        "Plan the exception days agreed with the site (pasta bar, pizza and poutine…).",
+        "Open the calendar to see, day by day, the cycle day and the crews on site."
+      ],
+      "notions": [
+        "Alignment: the cycle covers the longest stay, so a worker never sees the same menu twice during a stay.",
+        "Exception day: theme day chosen from the catalogue designated by your organization.",
+        "Draft: only a draft cycle accepts exception days."
+      ]
     }
   },
   "vitrine": {
@@ -3797,6 +3849,127 @@
     "syntheses": {
       "titre": "Summary",
       "causalite": "A correlation is not causation: it flags a link to examine. The coefficient needs at least 3 complete points; a percentage below your organization's publication threshold is excluded."
+    }
+  },
+  "prevision": {
+    "titre": "Crews and rotations",
+    "explication": "Crews and their rotations tell who is on each site, day by day; menu cycles are aligned with them.",
+    "nouveau": "New crew",
+    "aucun": "No crew is defined for your organization.",
+    "effectif": "{{effectif}} workers",
+    "colonne": {
+      "contingent": "Crew",
+      "effectif": "Headcount",
+      "cedules": "Rotations",
+      "actions": "Actions"
+    },
+    "action": {
+      "cedule": "Add a rotation to {{nom}}"
+    },
+    "creation": {
+      "titre": "New crew",
+      "nom": "Name",
+      "aideNom": "2 to 150 characters, unique in your organization (e.g. Crew A).",
+      "effectif": "Headcount",
+      "aideEffectif": "Whole number of workers, from 1 to 100,000.",
+      "enregistrer": "Save the crew"
+    },
+    "cedule": {
+      "titre": "New rotation for {{nom}}",
+      "explication": "A new rotation at a site replaces the previous one from its first arrival; history is kept.",
+      "aucune": "No rotation",
+      "liste": "Rotations of {{nom}}",
+      "element": "{{site}}: {{rotation}}, since {{premiereArrivee}}",
+      "site": "Site",
+      "choisirSite": "Choose a site",
+      "joursPresents": "Days on",
+      "aideJoursPresents": "1 to 60 consecutive days on site.",
+      "joursAbsents": "Days off",
+      "aideJoursAbsents": "0 to 60 days; 0 means continuous presence.",
+      "premiereArrivee": "First arrival",
+      "enregistrer": "Save the rotation"
+    }
+  },
+  "menu": {
+    "titre": "Menu cycles",
+    "explication": "Each site follows a menu cycle aligned with its crews' rotations, with its exception days.",
+    "nouveau": "New cycle",
+    "aucun": "No menu cycle is planned.",
+    "filtreSite": "Site shown",
+    "tousLesSites": "All sites",
+    "duree_one": "{{count}} day",
+    "duree_other": "{{count}} days",
+    "colonne": {
+      "cycle": "Cycle",
+      "site": "Site",
+      "duree": "Length",
+      "debut": "First day",
+      "etat": "Status",
+      "actions": "Actions"
+    },
+    "etat": {
+      "BROUILLON": "Draft",
+      "VALIDE": "Approved",
+      "PUBLIE": "Published"
+    },
+    "action": {
+      "exceptions": "Exception days of {{nom}}",
+      "calendrier": "Calendar of {{nom}}"
+    },
+    "creation": {
+      "titre": "New menu cycle",
+      "site": "Site",
+      "choisirSite": "Choose a site",
+      "nom": "Name",
+      "aideNom": "2 to 150 characters (e.g. Winter cycle 2027).",
+      "debut": "First day",
+      "duree": "Length (days)",
+      "aideDuree": "1 to 120 days; it must cover the longest stay of the site's rotations.",
+      "enregistrer": "Save the cycle"
+    },
+    "calage": {
+      "choisir": "Choose the site and the first day to get the proposed length.",
+      "aucuneCedule": "No rotation is in effect at this site on that date: any length from 1 to 120 days is accepted.",
+      "titre": "Proposed length",
+      "proposee_one": "Proposed length: {{count}} day.",
+      "proposee_other": "Proposed length: {{count}} days.",
+      "explication_one": "The longest stay is {{count}} day; the proposed length is the smallest multiple of 7 that covers it, to keep weekdays aligned.",
+      "explication_other": "The longest stay is {{count}} days; the proposed length is the smallest multiple of 7 that covers it, to keep weekdays aligned.",
+      "rotations": "Rotations considered",
+      "rotation": "{{nom}}: {{presents}} days on, {{absents}} days off",
+      "appliquer_one": "Apply the {{count}}-day length",
+      "appliquer_other": "Apply the {{count}}-day length"
+    },
+    "exceptions": {
+      "titre": "Exception days of {{nom}}",
+      "explication": "An exception day replaces the usual menu of a cycle day with a theme day agreed with the site.",
+      "aucune": "No exception day is planned.",
+      "liste": "Exception days of the cycle",
+      "element": "Day {{jour}}: {{journee}}",
+      "retirer": "Remove the day {{jour}} exception",
+      "jour": "Cycle day",
+      "aideJour": "A theme day already planned on that day is replaced.",
+      "jourN": "Day {{jour}}",
+      "journee": "Theme day",
+      "prevoir": "Plan the day",
+      "aucunCatalogue": "No theme day is available: your organization's administrator must designate its theme day catalogue.",
+      "nonModifiable": "This cycle is no longer a draft: its exception days can no longer be changed."
+    },
+    "calendrier": {
+      "titre": "Calendar of {{nom}}",
+      "du": "First day shown",
+      "afficher": "Show",
+      "legende_one": "{{count}} day from {{du}}",
+      "legende_other": "{{count}} days from {{du}}",
+      "date": "Date",
+      "jourCycle": "Cycle day",
+      "exception": "Exception day",
+      "contingents": "Crews on site",
+      "effectif": "Expected headcount",
+      "avantDebut": "Before the cycle",
+      "aucuneException": "None",
+      "aucunContingent": "None",
+      "contingent": "{{nom}} ({{effectif}})"
     }
   }
 }
