@@ -20,6 +20,11 @@ public class PorteeUtilisateurJetonAdaptateur implements PorteeUtilisateur {
     }
 
     @Override
+    public boolean detient(String permission) {
+        return effectives().map(effectives -> effectives.detient(permission)).orElse(false);
+    }
+
+    @Override
     public Optional<String> fournisseurRattache() {
         return effectives().flatMap(PermissionsEffectivesVue::fournisseur).map(UUID::toString);
     }

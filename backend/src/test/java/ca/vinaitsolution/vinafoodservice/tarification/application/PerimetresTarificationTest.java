@@ -100,18 +100,31 @@ class PerimetresTarificationTest {
     }
 
     @Test
-    void doitOuvrirSaListeAuFournisseurEtLaFermerAuChefDUnSiteQuIlNeDessertPas() {
-        // Arrange
-        LireListePrixRequete requete = new LireListePrixRequete(LOCATAIRE, new ListePrixId(LectureTarificationFixe.LISTE.id()));
-
+    void doitOuvrirSaListeAuFournisseur() {
         // Act
-        Optional<ListePrixVue> duFournisseur = new LireListePrixGestionnaire(lecture, fournisseurDeLaListe, visibilite).traiter(requete);
+        Optional<ListePrixVue> liste = new LireListePrixGestionnaire(lecture, fournisseurDeLaListe, visibilite).traiter(laListe());
 
         // Assert
-        assertThat(duFournisseur).contains(LectureTarificationFixe.LISTE);
-        assertThat(new LireListePrixGestionnaire(lecture, chefDuCamp, visibilite).traiter(requete)).isEmpty();
-        assertThat(new LireListePrixGestionnaire(lecture, PorteeTarificationFixe.duFournisseur(DISTRIBUTION_NORD), visibilite)
-                .traiter(requete)).isEmpty();
+        assertThat(liste).contains(LectureTarificationFixe.LISTE);
+    }
+
+    @Test
+    void doitFermerLaListeAuChefDUnSiteQueSonFournisseurNeDessertPas() {
+        // Act
+        Optional<ListePrixVue> liste = new LireListePrixGestionnaire(lecture, chefDuCamp, visibilite).traiter(laListe());
+
+        // Assert
+        assertThat(liste).isEmpty();
+    }
+
+    @Test
+    void doitFermerLaListeDUnFournisseurAUnAutreFournisseur() {
+        // Act
+        Optional<ListePrixVue> liste = new LireListePrixGestionnaire(lecture, PorteeTarificationFixe.duFournisseur(DISTRIBUTION_NORD),
+                visibilite).traiter(laListe());
+
+        // Assert
+        assertThat(liste).isEmpty();
     }
 
     @Test
@@ -157,16 +170,21 @@ class PerimetresTarificationTest {
     }
 
     @Test
-    void doitOuvrirLaFicheDUnContratDeSesSitesSeulement() {
-        // Arrange
-        LireContratRequete requete = new LireContratRequete(LOCATAIRE, new ContratId(LectureTarificationFixe.CONTRAT.id()));
-
+    void doitOuvrirLaFicheDUnContratDeSesSites() {
         // Act
-        Optional<ContratDetailVue> duCamp = new LireContratGestionnaire(lecture, chefDuCamp, visibilite, horloge).traiter(requete);
+        Optional<ContratDetailVue> fiche = new LireContratGestionnaire(lecture, chefDuCamp, visibilite, horloge).traiter(leContrat());
 
         // Assert
-        assertThat(duCamp).isPresent();
-        assertThat(new LireContratGestionnaire(lecture, chefDuChantier, visibilite, horloge).traiter(requete)).isEmpty();
+        assertThat(fiche).isPresent();
+    }
+
+    @Test
+    void doitFermerLaFicheDUnContratQuiNeDessertPasSesSites() {
+        // Act
+        Optional<ContratDetailVue> fiche = new LireContratGestionnaire(lecture, chefDuChantier, visibilite, horloge).traiter(leContrat());
+
+        // Assert
+        assertThat(fiche).isEmpty();
     }
 
     @Test
@@ -198,9 +216,16 @@ class PerimetresTarificationTest {
         // Assert
         assertThat(camp).isEqualTo(new ReferencesTarificationVue(List.of(ReferencesTarificationFixes.DISTRIBUTION_NORD),
                 List.of(ReferencesTarificationFixes.CAMP), "SITES"));
-        assertThat(new LireReferencesTarificationGestionnaire(new ReferencesTarificationFixes(), chefDuChantier, visibilite)
-                .traiter(new LireReferencesTarificationRequete(LOCATAIRE))).isEqualTo(new ReferencesTarificationVue(List.of(),
-                List.of(ReferencesTarificationFixes.CHANTIER), "SITES"));
+    }
+
+    @Test
+    void doitNeProposerAucunFournisseurAuChefDUnSiteSansContrat() {
+        // Act
+        ReferencesTarificationVue chantier = new LireReferencesTarificationGestionnaire(new ReferencesTarificationFixes(), chefDuChantier,
+                visibilite).traiter(new LireReferencesTarificationRequete(LOCATAIRE));
+
+        // Assert
+        assertThat(chantier).isEqualTo(new ReferencesTarificationVue(List.of(), List.of(ReferencesTarificationFixes.CHANTIER), "SITES"));
     }
 
     @Test
@@ -223,8 +248,32 @@ class PerimetresTarificationTest {
 
         // Assert
         assertThat(voit).isTrue();
-        assertThat(VisibiliteTarification.voitUnDe(Optional.empty(), List.of())).isTrue();
-        assertThat(VisibiliteTarification.voitUnDe(Optional.of(Set.of(CHANTIER)), List.of(LectureTarificationFixe.CAMP))).isFalse();
+    }
+
+    @Test
+    void doitVoirTousLesContratsAvecLePerimetreDuTenant() {
+        // Act
+        boolean voit = VisibiliteTarification.voitUnDe(Optional.empty(), List.of());
+
+        // Assert
+        assertThat(voit).isTrue();
+    }
+
+    @Test
+    void doitNePasVoirUnContratQuiNeDessertAucunDeSesSites() {
+        // Act
+        boolean voit = VisibiliteTarification.voitUnDe(Optional.of(Set.of(CHANTIER)), List.of(LectureTarificationFixe.CAMP));
+
+        // Assert
+        assertThat(voit).isFalse();
+    }
+
+    private static LireListePrixRequete laListe() {
+        return new LireListePrixRequete(LOCATAIRE, new ListePrixId(LectureTarificationFixe.LISTE.id()));
+    }
+
+    private static LireContratRequete leContrat() {
+        return new LireContratRequete(LOCATAIRE, new ContratId(LectureTarificationFixe.CONTRAT.id()));
     }
 
     private static ListerListesPrixRequete listes() {

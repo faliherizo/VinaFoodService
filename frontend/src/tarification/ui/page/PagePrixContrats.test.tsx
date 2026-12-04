@@ -413,7 +413,7 @@ describe("PagePrixContrats — périmètre (VF-03b)", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute(CHEMIN, { configuration: acheteur(), tarification: perimetre("SITES") });
-    expect(await screen.findByText("Prix des fournisseurs de vos sites, et leurs contrats.")).toBeInTheDocument();
+    await screen.findByText("Prix des fournisseurs de vos sites, et leurs contrats.");
 
     // Act
     await utilisateur.click(screen.getByRole("tab", { name: "Contrats d'approvisionnement" }));
@@ -423,6 +423,15 @@ describe("PagePrixContrats — périmètre (VF-03b)", () => {
     expect(screen.queryByRole("button", { name: "Nouveau contrat" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Charger et contrôler" })).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce la lecture du périmètre en cours, sans onglets", () => {
+    // Act
+    rendreRoute(CHEMIN, { configuration: acheteur() });
+
+    // Assert
+    expect(screen.getByRole("status")).toHaveTextContent("Chargement");
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
   it("annonce une panne de lecture des références, sans onglets", async () => {

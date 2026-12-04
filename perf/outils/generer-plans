@@ -115,6 +115,14 @@ def jeton_plateforme():
             '</elementProp></collectionProp></HeaderManager><hashTree/>')
 
 
+def jeton_de(propriete, nom):
+    """En-tête d'un groupe qui agit sous un autre utilisateur du tenant mesuré (jeton fourni par la propriété nommée)."""
+    return (f'<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="{nom}" enabled="true">'
+            '<collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header">'
+            f'{chaine("Header.name", "Authorization")}{chaine("Header.value", "Bearer ${__P(" + propriete + ")}")}'
+            '</elementProp></collectionProp></HeaderManager><hashTree/>')
+
+
 def groupe(nom, fils, duree, contenu, montee="10"):
     return (f'<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="{nom}" enabled="true">'
             f'{chaine("ThreadGroup.on_sample_error", "continue")}<elementProp name="ThreadGroup.main_controller" '
@@ -1362,6 +1370,24 @@ VF03 = plan("VF-03 — prix et contrats : listes de prix paginées et filtrées,
                      TARIFICATION + "/listes-prix?fournisseurId=${fournisseurChargement}&enVigueurLe=${__time(yyyy-MM-dd,)}", "201",
                      enfants=entete("Content-Type", "text/csv") + contenu_attendu('"etat"'),
                      fichier="vf03-liste-prix-5000.csv")),
+    # VF-03b (ADR 0139) : périmètres résolus à chaque requête — nature de l'organisation, fournisseurs des contrats des sites.
+    groupe("Fournisseur rattaché (ses listes, résumé et références ; jeton de perf-fournisseur, tarification volume-003)",
+           "${__P(filsPerimetre,2)}", "${__P(duree,120)}",
+           jeton_de("jetonFournisseur", "Jeton du fournisseur")
+           + requete("GET /api/v1/tarification/listes-prix", TARIFICATION + "/listes-prix?page=1&taille=10", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/tarification/quarantaine", TARIFICATION + "/quarantaine", "200")
+           + requete("GET /api/v1/tarification/references", TARIFICATION + "/references", "200",
+                     enfants=contenu_attendu('"FOURNISSEUR"'))),
+    groupe("Chef de site d'un prestataire (listes et contrats de ses sites ; jeton de perf-chef-site, tarification volume-003)",
+           "${__P(filsPerimetre,2)}", "${__P(duree,120)}",
+           jeton_de("jetonChefSite", "Jeton du chef de site")
+           + requete("GET /api/v1/tarification/listes-prix", TARIFICATION + "/listes-prix?page=1&taille=10", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/tarification/contrats", TARIFICATION + "/contrats?page=1&taille=10", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/tarification/references", TARIFICATION + "/references", "200",
+                     enfants=contenu_attendu('"SITES"'))),
 ])
 
 

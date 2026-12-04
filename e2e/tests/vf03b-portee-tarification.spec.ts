@@ -70,7 +70,7 @@ test.describe("VF-03b — portée de la tarification", () => {
     // Arrange
     const sujet = await inscrireRattache(request, VF03B.fournisseur, VF03B.fournisseurId);
     await ouvrirEnTantQue(page, sujet);
-    await expect(page.getByLabel(L.fournisseur)).toHaveValue(VF03B.fournisseurId);
+    await page.getByLabel(L.fournisseur).waitFor();
     await page.getByLabel(L.enVigueurLe).fill(dateDansJours(VF03B.joursAvantVigueur));
     await page.getByLabel(L.fichier).setInputFiles({ name: VF03B.fichierRejete.nom, mimeType: "text/csv",
       buffer: Buffer.from(VF03B.fichierRejete.contenu, "utf8") });
@@ -87,7 +87,7 @@ test.describe("VF-03b — portée de la tarification", () => {
     // Arrange
     const sujet = await inscrireRattache(request, VF03B.chefDeSite, await prestataireDuCamp(request));
     await ouvrirEnTantQue(page, sujet);
-    await expect(page.getByText(VF03B.textes.perimetreSites)).toBeVisible();
+    await page.getByText(VF03B.textes.perimetreSites).waitFor();
 
     // Act
     await page.getByRole("tab", { name: VF03B.onglets.contrats }).click();

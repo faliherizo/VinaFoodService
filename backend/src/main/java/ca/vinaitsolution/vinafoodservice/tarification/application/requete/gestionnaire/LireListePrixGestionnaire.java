@@ -5,11 +5,9 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.port.PorteeTar
 import ca.vinaitsolution.vinafoodservice.tarification.application.requete.LireListePrixRequete;
 import ca.vinaitsolution.vinafoodservice.tarification.application.service.VisibiliteTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ListePrixVue;
-import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
 
 import java.util.Optional;
-import java.util.Set;
 
 /** En-tête d'une liste de prix ; vide si elle est inconnue, d'un autre tenant ou hors du périmètre de l'utilisateur (ADR 0139). */
 public class LireListePrixGestionnaire {
@@ -25,8 +23,7 @@ public class LireListePrixGestionnaire {
     }
 
     public Optional<ListePrixVue> traiter(LireListePrixRequete requete) {
-        Optional<Set<FournisseurId>> visibles = visibilite.fournisseurs(requete.locataire(), portee.perimetre(PermissionTarification.LIRE));
-        return lecture.liste(requete.locataire(), requete.liste())
-                .filter(liste -> VisibiliteTarification.voit(visibles, new FournisseurId(liste.fournisseurId())));
+        return visibilite.liste(requete.locataire(), portee.perimetre(PermissionTarification.LIRE),
+                lecture.liste(requete.locataire(), requete.liste()));
     }
 }

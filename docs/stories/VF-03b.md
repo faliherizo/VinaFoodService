@@ -145,7 +145,30 @@ Codes d'erreur inchangés (`tarification.portee.refusee` 403, `tarification.list
 - BDD : 212 scénarios verts, dont les 12 de `27-portee-tarification.md`.
 - Client : 103 essais de la tarification verts, parité fr-CA / en-CA, ESLint et `tsc` à 0.
 - E2E : `vf03b-portee-tarification` et `vf03-prix-contrats` aux 4 largeurs, 44 essais verts (axe-core à 0, sans superposition).
-- Aucune route nouvelle : plan JMeter et SLO inchangés ; la matrice d'accès du pentest (permission par route) est inchangée.
+- Aucune route nouvelle. Plan JMeter `vf03-prix-contrats` : deux groupes « périmètre » (fournisseur, chef de site ; jeu
+  « volume » tarification volume-003) ; SLO des références et des listes complétés. Matrice d'accès du pentest (permission par
+  route) inchangée ; l'isolement par objet (BOLA) est couvert par les essais d'intégration et le BDD 27.
+
+### Plans d'exécution (PostgreSQL 17, 2 000 contrats à 3 sites, 3 000 listes de prix dans le tenant)
+
+| Requête | Plan | Temps |
+|---|---|---|
+| Fournisseurs des contrats non échus de deux sites (`DESSERVANT`) | `Bitmap Index Scan` sur `site_contrat_site_ix`, `Hash Semi Join` sur `contrat` | 0,49 ms |
+| Page des contrats de deux sites (`exists … site_contrat`) | idem, tri des 40 contrats retenus | 0,73 ms |
+| Page des listes de trois fournisseurs (`fournisseur_id IN`) | `Bitmap Index Scan` sur `liste_prix_fournisseur_ix` | 0,46 ms |
+
+### Revue (gardien-architecture) — suites données
+
+- Port `PorteeTarification` : une permission non détenue par un fournisseur rattaché lève `TarificationHorsPortee`
+  (`PorteeUtilisateur.detient`).
+- `ListerLignesPrixGestionnaire` n'instancie plus de gestionnaire : `VisibiliteTarification.liste` ; la portée est exigée avant
+  la validation du statut.
+- Suite de contrat `FournisseursDesservantContrat`, exécutée contre PostgreSQL et contre le double de lecture.
+- Essais scindés : un comportement par essai ; essais d'intégration ajoutés pour la page vide des contrats d'un autre site et
+  le résumé de quarantaine filtré.
+- Écran : la lecture du périmètre est annoncée (`role="status"`).
+- Retenus (mineurs) : périmètre en `String` dans la vue, nature comparée par chaîne dans `identite`, port étroit
+  `FournisseursDesSites`, règle ArchUnit « tout port de lecture d'un module à sites reçoit la portée » (ADR 0107).
 
 ## Points ouverts
 

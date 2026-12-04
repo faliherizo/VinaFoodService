@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Projections d'essai d'un seul tenant : une liste de prix, un contrat, un résumé. Une autre liste, un autre contrat ou un autre
@@ -45,9 +46,16 @@ final class LectureTarificationFixe implements ListePrixLecture, ContratLecture,
 
     private final LocataireId locataire;
     private final List<List<Object>> appels = new ArrayList<>();
+    private final List<Desserte> dessertes = new ArrayList<>();
 
     LectureTarificationFixe(LocataireId locataire) {
         this.locataire = locataire;
+        inscrire(locataire, new FournisseurId(CONTRAT.fournisseurId()), CONTRAT.fin(), CAMP);
+    }
+
+    /** Ajoute un contrat de ce fournisseur, jusqu'à {@code fin}, qui dessert ce site (contrat de {@code fournisseursDesservant}). */
+    void inscrire(LocataireId tenant, FournisseurId fournisseur, LocalDate fin, SiteId site) {
+        dessertes.add(new Desserte(tenant, fournisseur, fin, site));
     }
 
     @Override
@@ -89,10 +97,14 @@ final class LectureTarificationFixe implements ListePrixLecture, ContratLecture,
     @Override
     public Set<FournisseurId> fournisseursDesservant(LocataireId tenant, Set<SiteId> sites, LocalDate aujourdhui) {
         appels.add(List.of("desservant", tenant, sites, aujourdhui));
-        return sites.contains(CAMP) ? Set.of(new FournisseurId(CONTRAT.fournisseurId())) : Set.of();
+        return dessertes.stream().filter(desserte -> desserte.tenant().equals(tenant) && !desserte.fin().isBefore(aujourdhui)
+                && sites.contains(desserte.site())).map(Desserte::fournisseur).collect(Collectors.toSet());
     }
 
     List<List<Object>> appels() {
         return List.copyOf(appels);
+    }
+
+    private record Desserte(LocataireId tenant, FournisseurId fournisseur, LocalDate fin, SiteId site) {
     }
 }
