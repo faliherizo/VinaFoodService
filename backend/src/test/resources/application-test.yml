@@ -39,6 +39,9 @@ vinafood:
   # Purge planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 b).
   retention:
     purge-active: false
+  # Relevé planifié des licences coupé : les tests le déclenchent eux-mêmes (VF-32).
+  licences:
+    releve-actif: false
   # Connexion de démonstration (ADR 0018) : un profil de tenant et un profil de plateforme, pour SessionDemonstrationControllerTest.
   developpement:
     connexion:

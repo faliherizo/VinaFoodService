@@ -1,0 +1,15 @@
+{
+  "chemin": "/administration/licences",
+  "titre": "Licences et utilisation",
+  "periodeVide": { "du": "2001-01-01", "au": "2001-01-31" },
+  "periodeInversee": { "du": "2026-03-31", "au": "2026-03-01" },
+  "attendus": {
+    "tableau": "Relevés quotidiens des licences, du plus récent au plus ancien",
+    "dernier": "Dernier relevé",
+    "du": "Du",
+    "au": "Au",
+    "afficher": "Afficher",
+    "aucun": "Aucun relevé pour cette période.",
+    "inverse": "Le premier jour doit précéder le dernier jour : corrigez « Du » ou « Au »."
+  }
+}

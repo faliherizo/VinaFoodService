@@ -63,6 +63,21 @@ VF-01c (**fait**) ajoute à chaque utilisateur l'action « Organisation de … �
 déroulante « Organisation » dont l'option vide rend l'utilisateur au donneur d'ordre ; « Enregistrer l'organisation ». Un
 utilisateur d'un prestataire ne voit que les sites desservis au jour ; celui d'un fournisseur n'en voit aucun.
 
+## Licences et utilisation
+
+VF-32 (**fait**) : écran dédié `/administration/licences` (groupe Administration, `licences.lire`, fonction administrative),
+en lecture seule ; même gabarit que les autres sections d'administration, pas de SVG dédié.
+
+- **Dernier relevé** : « Dernier relevé : 3 mars 2026 », puis « Utilisateurs actifs » et « Sites actifs » en liste de
+  définitions. Absent tant qu'aucun relevé n'est pris.
+- **Historique des relevés** : formulaire « Du » / « Au » (dates, bornes incluses) et « Afficher » ; tableau paginé
+  (Jour, Utilisateurs actifs, Sites actifs, Relevé à), du plus récent au plus ancien. Le tableau est l'alternative textuelle
+  de la série : aucun graphique n'est seul porteur de l'information.
+- **États** : « Aucun relevé pour cette période. » ; une période inversée affiche, sous « Du », le message qui dit de corriger
+  « Du » ou « Au ».
+- **Console de la plateforme** : la fiche d'un tenant reprend la section « Historique des relevés » (même filtre, même
+  pagination), lue dans la portée de ce tenant.
+
 ## États
 
 Valeur de référentiel employée : fermeture permise, suppression absente. Paramètre invalide : « Erreur : la durée doit être

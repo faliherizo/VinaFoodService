@@ -31,6 +31,7 @@ import { PagePartenaires } from "../../organisation/ui/page/PagePartenaires";
 import { PageEvenementSecurite } from "../../incident/ui/page/PageEvenementSecurite";
 import { PageSecurite } from "../../incident/ui/page/PageSecurite";
 import { PageLocataire } from "../../locataire/ui/page/PageLocataire";
+import { PageLicences } from "../../locataire/ui/page/PageLicences";
 import { PageLocataires } from "../../locataire/ui/page/PageLocataires";
 import { PageFacturation } from "../../locataire/ui/page/PageFacturation";
 import { PageOffres } from "../../locataire/ui/page/PageOffres";
@@ -70,6 +71,7 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces", permission: "identite.lire" },
     { chemin: "/administration/annuaire", libelle: "annuaire", permission: "identite.lire" },
     { chemin: "/administration/federation", libelle: "federation", permission: "identite.lire" },
+    { chemin: "/administration/licences", libelle: "licences", permission: "licences.lire" },
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" },
     { chemin: "/administration/partenaires", libelle: "partenaires", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
@@ -276,6 +278,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
       { path: "/administration/federation", element: <Federation />, handle: reperes("administration", "federation") },
+      { path: "/administration/licences", element: <PageLicences />, handle: reperes("administration", "licences") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
       { path: "/administration/formulaires", element: <PageFormulaires />, handle: reperes("configuration", "formulaires") },

@@ -81,7 +81,8 @@
     "previsions": "Prévisions de présence",
     "cycles": "Cycles de menus",
     "catalogueDenrees": "Catalogue des denrées",
-    "prixContrats": "Prix et contrats"
+    "prixContrats": "Prix et contrats",
+    "licences": "Licences et utilisation"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -698,7 +699,8 @@
       "tarification.prix-convenu.deja-convenu": "Cet article a déjà un prix convenu à ce contrat.",
       "tarification.prix-convenu.tolerance-invalide": "Saisissez une tolérance de 0 à 100 %, à 2 décimales au plus.",
       "tarification.prix.montant-invalide": "Saisissez un prix positif, d'au plus 1 000 000 et 4 décimales.",
-      "tarification.portee.refusee": "Les prix et contrats ne sont ouverts qu'aux utilisateurs dont la permission vaut pour tout le tenant."
+      "tarification.portee.refusee": "Les prix et contrats ne sont ouverts qu'aux utilisateurs dont la permission vaut pour tout le tenant.",
+      "licences.intervalle.inverse": "Le premier jour doit précéder le dernier jour : corrigez « Du » ou « Au »."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2953,6 +2955,20 @@
         "Prix convenu : la référence du contrôle des prix facturés.",
         "Tolérance : écart admis entre le prix facturé et le prix convenu."
       ]
+    },
+    "licences": {
+      "titre": "Licences et utilisation",
+      "objet": "Suivre, jour après jour, le nombre d'utilisateurs actifs et de sites actifs de l'organisation, pour vérifier la facturation des licences.",
+      "etapes": [
+        "Lisez le dernier relevé en tête de l'écran.",
+        "Pour une période, saisissez le premier et le dernier jour, puis choisissez « Afficher ».",
+        "Parcourez l'historique page par page, du plus récent au plus ancien."
+      ],
+      "notions": [
+        "Relevé : décompte pris une fois par jour, dans le fuseau horaire de l'organisation ; il n'est jamais modifié.",
+        "Utilisateur actif : compte actif de l'organisation au moment du relevé, quelle que soit sa source.",
+        "Site actif : site ouvert le jour du relevé."
+      ]
     }
   },
   "vitrine": {
@@ -4805,6 +4821,24 @@
       "motif": "Motif (obligatoire)",
       "aide": "3 à 200 caractères ; aucun prix n'est ajouté.",
       "confirmer": "Rejeter la ligne"
+    }
+  },
+  "licences": {
+    "titre": "Licences et utilisation",
+    "objet": "Chaque jour, la plateforme relève le nombre d'utilisateurs actifs et de sites actifs de votre organisation. Ces relevés sont conservés pendant toute la durée du contrat et ne sont jamais modifiés.",
+    "dernier": "Dernier relevé : {{jour}}",
+    "historique": "Historique des relevés",
+    "filtres": "Jours des relevés",
+    "du": "Du",
+    "au": "Au",
+    "afficher": "Afficher",
+    "tableau": "Relevés quotidiens des licences, du plus récent au plus ancien",
+    "aucun": "Aucun relevé pour cette période.",
+    "colonne": {
+      "jour": "Jour",
+      "utilisateurs": "Utilisateurs actifs",
+      "sites": "Sites actifs",
+      "releveLe": "Relevé à"
     }
   }
 }

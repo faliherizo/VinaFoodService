@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 class RoutesAdministrationProtegeesTest extends IntegrationPostgres {
 
     private static final List<String> PREFIXES = List.of("/api/v1/acces/", "/api/v1/configuration/", "/api/v1/audit/",
-            "/api/v1/retention/", "/api/v1/portabilite/", "/api/v1/securite/");
+            "/api/v1/retention/", "/api/v1/portabilite/", "/api/v1/securite/", "/api/v1/licences/");
     /**
      * Routes ouvertes à toute session du tenant, par conception : la configuration de la session (langue, modules actifs) et l'aide
      * contextuelle d'un écran ne sont pas des fonctions d'administration.

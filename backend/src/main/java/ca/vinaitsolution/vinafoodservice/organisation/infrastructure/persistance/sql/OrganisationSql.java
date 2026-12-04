@@ -28,6 +28,9 @@ public final class OrganisationSql {
             + "version, (active_du <= :jour AND (active_au IS NULL OR :jour < active_au)) AS est_active FROM organisation.installation "
             + "WHERE locataire_id = :locataire";
     public static final String LISTE = VUE + " ORDER BY code LIMIT :limite";
+    /** Sites actifs au jour donné (VF-32) : même période d'activité que la vue, fin exclue. */
+    public static final String NOMBRE_SITES_ACTIFS = "SELECT count(*) FROM organisation.installation WHERE locataire_id = :locataire "
+            + "AND active_du <= :jour AND (active_au IS NULL OR :jour < active_au)";
     public static final String VUE_PAR_IDENTIFIANT = VUE + " AND id = :id";
 
     public static final String INSERTION_LIEU_STOCKAGE = "INSERT INTO organisation.lieu_stockage (locataire_id, id, "

@@ -74,6 +74,10 @@ public final class InstallationRepositoryMemoire implements InstallationReposito
         return regions.stream().anyMatch(existante -> existante.locataire().equals(locataire) && existante.id().equals(region));
     }
 
+    public List<Installation> installations() {
+        return installations.values().stream().map(InstallationRepositoryMemoire::copie).toList();
+    }
+
     public List<LieuStockage> lieux() {
         return List.copyOf(lieux);
     }

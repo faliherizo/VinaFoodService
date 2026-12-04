@@ -123,6 +123,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `PATCH /scim/v2/Groups/{id}` | E1 | 500 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, membres ≤ 10 000 (tir au volume maximal : `perf/donnees/vf26-membres.csv`), au plus 100 opérations, recalcul synchrone des rôles |
 | `DELETE /scim/v2/Groups/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, rôles retirés aux membres |
 | `GET /scim/v2/ServiceProviderConfig` | L1 | 150 ms | à mesurer (fin de semaine) — VF-26, capacités annoncées au client SCIM |
+| `GET /api/v1/licences/releves` | L2 | 300 ms | à mesurer (plan `vf32`, fin de semaine) — VF-32, historique paginé (≤ 100) et filtré par jours, 365 relevés par tenant du jeu « volume » |
+| `GET /api/v1/plateforme/locataires/{id}/licences/releves` | L2 | 300 ms | à mesurer (plan `vf32`, fin de semaine) — VF-32, console : registre puis lecture dans la portée du tenant |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ — termine désormais les affectations ouvertes du site (VF-01d), à remesurer |

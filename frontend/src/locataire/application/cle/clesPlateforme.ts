@@ -1,3 +1,5 @@
+import type { CriteresReleves } from "../../domaine/modele/Licences";
+
 /** Clés de cache de la console : préfixées de la portée plateforme (aucun tenant). */
 export const clesPlateforme = {
   tout: () => ["plateforme"] as const,
@@ -11,4 +13,6 @@ export const clesPlateforme = {
   abonnement: (id: string) => ["plateforme", "abonnement", id] as const,
   taxes: () => ["plateforme", "taxes"] as const,
   prefactures: (periode: string) => ["plateforme", "prefactures", periode] as const,
+  relevesLicences: (id: string, criteres: CriteresReleves, page: number) =>
+    ["plateforme", "releves-licences", id, criteres.du, criteres.au, page] as const,
 };

@@ -19,6 +19,8 @@ import { SecondFacteurMemoire } from "./SecondFacteurMemoire";
 import { AnnuaireMemoire } from "./AnnuaireMemoire";
 import type { FederationGateway } from "../identite/application/port/FederationGateway";
 import { FederationMemoire } from "./FederationMemoire";
+import type { LicencesGateway } from "../locataire/application/port/LicencesGateway";
+import { RelevesLicencesMemoire } from "./RelevesLicencesMemoire";
 import { SessionFactice } from "./SessionFactice";
 import { creerI18n } from "../commun/i18n/configuration/creerI18n";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
@@ -76,6 +78,7 @@ interface Options {
   readonly secondFacteur?: SecondFacteurGateway;
   readonly annuaire?: AnnuaireGateway;
   readonly federation?: FederationGateway;
+  readonly licences?: LicencesGateway;
   readonly fournisseurIdentite?: FournisseurIdentite;
   readonly typesIdentifiant?: TypesIdentifiantGateway;
   readonly organisation?: OrganisationGateway;
@@ -101,7 +104,7 @@ interface Options {
 function defauts() {
   return {
     session: sessionLocataire(), connexion: new ConnexionMemoire(), connexionLocale: new ConnexionLocaleMemoire(),
-    connexionAnnuaire: new ConnexionAnnuaireMemoire(), secondFacteur: new SecondFacteurMemoire(), annuaire: new AnnuaireMemoire(), federation: new FederationMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire(), typesIdentifiant: new TypesIdentifiantMemoire([]),
+    connexionAnnuaire: new ConnexionAnnuaireMemoire(), secondFacteur: new SecondFacteurMemoire(), annuaire: new AnnuaireMemoire(), federation: new FederationMemoire(), licences: new RelevesLicencesMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire(), typesIdentifiant: new TypesIdentifiantMemoire([]),
     organisation: new OrganisationMemoire(), partenaires: new PartenaireMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
     audit: new AuditMemoire(),
     configuration: new ConfigurationMemoire(),

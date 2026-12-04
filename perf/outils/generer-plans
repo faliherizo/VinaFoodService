@@ -1365,8 +1365,25 @@ VF03 = plan("VF-03 — prix et contrats : listes de prix paginées et filtrées,
 ])
 
 
+LICENCES = "/api/v1/licences/releves"
+VF32 = plan("VF-32 — licences historisées : historique paginé et filtré du tenant, lecture par la console dans la portée du tenant "
+            "(365 relevés par tenant, jeu « volume »)", [
+    groupe("Administration du contrat (historique des licences du tenant)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/licences/releves", LICENCES + "?page=${__Random(1,18,)}&taille=20", "200",
+                   enfants=contenu_attendu('"utilisateursActifs"'))
+           + requete("GET /api/v1/licences/releves", LICENCES + "?du=${__timeShift(yyyy-MM-dd,,P-90D,,)}&au=${__timeShift(yyyy-MM-dd,,P-60D,,)}"
+                     "&page=1&taille=100", "200", enfants=contenu_attendu('"sitesActifs"'))),
+    groupe("Opératrice de la plateforme (historique d'un tenant dans la console)", "1", "${__P(duree,120)}",
+           jeton_plateforme()
+           + requete("GET /api/v1/plateforme/locataires/{id}/licences/releves",
+                     "/api/v1/plateforme/locataires/" + TENANT_VOLUME_PLAN + "/licences/releves?page=1&taille=100", "200",
+                     enfants=contenu_attendu('"releveLe"'))),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
+    (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
     (PLANS / "vf03-prix-contrats.jmx").write_text(VF03, encoding="utf-8")

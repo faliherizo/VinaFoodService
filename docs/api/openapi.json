@@ -2694,6 +2694,58 @@
         "tags" : [ "lieu-stockage-controller" ]
       }
     },
+    "/api/v1/licences/releves" : {
+      "get" : {
+        "operationId" : "listerRelevesLicences",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseReleveLicencesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Relevés quotidiens des licences du tenant : utilisateurs actifs et sites actifs, les plus récents d'abord, entre deux jours inclus (ENF-16)",
+        "tags" : [ "releves-licences-controller" ]
+      }
+    },
     "/api/v1/menu/calage" : {
       "get" : {
         "operationId" : "proposerCalage",
@@ -3459,6 +3511,66 @@
           }
         },
         "tags" : [ "fournisseur-identite-controller" ]
+      }
+    },
+    "/api/v1/plateforme/locataires/{id}/licences/releves" : {
+      "get" : {
+        "operationId" : "listerRelevesLicencesLocataire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseReleveLicencesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Relevés quotidiens des licences d'un tenant, lus dans sa portée, les plus récents d'abord (ENF-16)",
+        "tags" : [ "releves-licences-plateforme-controller" ]
       }
     },
     "/api/v1/plateforme/locataires/{id}/modules" : {
@@ -9697,6 +9809,33 @@
           }
         }
       },
+      "PageReponseReleveLicencesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReleveLicencesReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseUtilisateurReponse" : {
         "type" : "object",
         "properties" : {
@@ -10440,6 +10579,27 @@
         "properties" : {
           "motif" : {
             "type" : "string"
+          }
+        }
+      },
+      "ReleveLicencesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "releveLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sitesActifs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "utilisateursActifs" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

@@ -38,3 +38,6 @@ databaseChangeLog:
   - include:
       file: provisionnement-scim-index.sql
       relativeToChangelogFile: true
+  - include:
+      file: permissions-licences.sql
+      relativeToChangelogFile: true
