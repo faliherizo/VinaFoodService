@@ -17,7 +17,7 @@ des services alimentaires déjà remplis. Ainsi son administratrice ajuste des l
 | # | Critère |
 |---|---|
 | CA-1 | À l'inscription, le tenant reçoit chaque type du gabarit configuré (`vinafood.referentiel.gabarit`) comme catalogue, avec ses valeurs initiales, ses libellés `fr-CA` / `en-CA` et leur ordre, en vigueur dès le jour de l'inscription. |
-| CA-2 | Le gabarit `services-alimentaires` couvre les 23 types de [08_referentiels_dynamiques.md §2](../AM011681_Dossier_Analyse/03_architecture/08_referentiels_dynamiques.md). |
+| CA-2 | Le gabarit `services-alimentaires` couvre les 23 types de [08_referentiels_dynamiques.md §2](../dossier-analyse/03_architecture/08_referentiels_dynamiques.md). |
 | CA-3 | Inscription et gabarit forment une seule unité de travail : si le gabarit échoue (gabarit inconnu, valeur invalide), le tenant n'est pas inscrit. |
 | CA-4 | L'application du gabarit est consignée une seule fois au journal de configuration du tenant (domaine `referentiel.gabarit.appliquer`, objet : code et version du gabarit, acteur : l'opératrice). |
 | CA-5 | Le tenant modifie ensuite librement ces catalogues (libellés, ajout, retrait de valeurs) ; aucun autre tenant ne les voit (RLS). |

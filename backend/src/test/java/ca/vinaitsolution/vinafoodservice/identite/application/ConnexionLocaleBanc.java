@@ -62,7 +62,7 @@ import java.util.function.Supplier;
 final class ConnexionLocaleBanc {
 
     static final LocataireId TENANT = new LocataireId(UUID.randomUUID());
-    static final CodeOrganisation ORGANISATION = new CodeOrganisation("cisss-cn");
+    static final CodeOrganisation ORGANISATION = new CodeOrganisation("camp-nord");
     static final String BON = "Hopital-2026";
 
     final IdentiteMemoire identite = new IdentiteMemoire();
@@ -173,7 +173,7 @@ final class ConnexionLocaleBanc {
     Utilisateur compteAvecMotDePasse(String sujet) {
         activer();
         Utilisateur utilisateur = inscrire(sujet);
-        CompteLocal compte = CompteLocal.ouvrir(utilisateur, new CourrielCompte(sujet + "@cisss.qc.ca"));
+        CompteLocal compte = CompteLocal.ouvrir(utilisateur, new CourrielCompte(sujet + "@exemple.qc.ca"));
         compte.definirMotDePasse(hachage.hacher(new MotDePasse(BON)));
         locale.enregistrer(compte);
         return utilisateur;

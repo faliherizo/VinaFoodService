@@ -168,12 +168,12 @@ class AnnuaireDomaineTest {
         RoleId infirmiere = new RoleId(UUID.randomUUID());
         List<CorrespondanceGroupe> correspondances = List.of(
                 new CorrespondanceGroupe(new CorrespondanceGroupeId(UUID.randomUUID()), TENANT,
-                        new NomDistinctif("CN=Pharmaciens,OU=Groupes,DC=cisss"), pharmacien),
+                        new NomDistinctif("CN=Pharmaciens,OU=Groupes,DC=exemple"), pharmacien),
                 new CorrespondanceGroupe(new CorrespondanceGroupeId(UUID.randomUUID()), TENANT,
-                        new NomDistinctif("cn=infirmieres,ou=groupes,dc=cisss"), infirmiere));
+                        new NomDistinctif("cn=infirmieres,ou=groupes,dc=exemple"), infirmiere));
 
         // Act
-        Set<RoleId> roles = PolitiqueRolesParGroupe.roles(correspondances, Set.of(new NomDistinctif("cn=pharmaciens, ou=groupes, dc=cisss")));
+        Set<RoleId> roles = PolitiqueRolesParGroupe.roles(correspondances, Set.of(new NomDistinctif("cn=pharmaciens, ou=groupes, dc=exemple")));
 
         // Assert
         assertThat(roles).containsExactly(pharmacien);

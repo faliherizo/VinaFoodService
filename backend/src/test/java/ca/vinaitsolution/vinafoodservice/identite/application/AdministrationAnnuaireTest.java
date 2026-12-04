@@ -251,7 +251,7 @@ class AdministrationAnnuaireTest {
     @Test
     void doitConfigurerLAnnuaireSurLaVersionLueEtLeRelireSansSecret() {
         // Arrange
-        ConfigurerAnnuaireCommande commande = new ConfigurerAnnuaireCommande(TENANT, true, champs("ldaps://ad.cisss.local"),
+        ConfigurerAnnuaireCommande commande = new ConfigurerAnnuaireCommande(TENANT, true, champs("ldaps://ad.exemple.local"),
                 VersionAgregat.INITIALE, AnnuaireBanc.administrateur());
 
         // Act
@@ -263,7 +263,7 @@ class AdministrationAnnuaireTest {
         assertThat(vue.estActif()).isTrue();
         assertThat(vue.version()).isEqualTo(1);
         assertThat(vue.secretServiceConfigure()).isTrue();
-        assertThat(vue.champs().orElseThrow().url()).isEqualTo("ldaps://ad.cisss.local:636");
+        assertThat(vue.champs().orElseThrow().url()).isEqualTo("ldaps://ad.exemple.local:636");
         assertThat(vue.champs().orElseThrow().attributIdentifiant()).isEqualTo("sAMAccountName");
     }
 
@@ -285,7 +285,7 @@ class AdministrationAnnuaireTest {
     void doitRapporterToutesLesErreursDeSaisieEnUneFois() {
         // Arrange
         ConfigurerAnnuaireCommande commande = new ConfigurerAnnuaireCommande(TENANT, true,
-                new ConfigurerAnnuaireCommande.Champs("ldap://ad.cisss.local", "x", " ", "y", null, "pas un PEM"), VersionAgregat.INITIALE,
+                new ConfigurerAnnuaireCommande.Champs("ldap://ad.exemple.local", "x", " ", "y", null, "pas un PEM"), VersionAgregat.INITIALE,
                 AnnuaireBanc.administrateur());
 
         // Act & Assert
@@ -302,9 +302,9 @@ class AdministrationAnnuaireTest {
     @Test
     void doitRefuserUneConfigurationSurUneVersionPerimee() {
         // Arrange
-        banc.configuration().traiter(new ConfigurerAnnuaireCommande(TENANT, true, champs("ldaps://ad.cisss.local"), VersionAgregat.INITIALE,
+        banc.configuration().traiter(new ConfigurerAnnuaireCommande(TENANT, true, champs("ldaps://ad.exemple.local"), VersionAgregat.INITIALE,
                 AnnuaireBanc.administrateur()));
-        ConfigurerAnnuaireCommande perimee = new ConfigurerAnnuaireCommande(TENANT, false, champs("ldaps://ad.cisss.local"),
+        ConfigurerAnnuaireCommande perimee = new ConfigurerAnnuaireCommande(TENANT, false, champs("ldaps://ad.exemple.local"),
                 VersionAgregat.INITIALE, AnnuaireBanc.administrateur());
 
         // Act & Assert

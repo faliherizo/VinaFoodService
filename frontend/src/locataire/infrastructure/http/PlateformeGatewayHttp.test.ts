@@ -28,7 +28,7 @@ describe("PlateformeGatewayHttp", () => {
     const http = new ClientHttpFactice({
       [`${RACINE}?page=1&taille=20`]: () => ({ elements: [], page: 1, totalPages: 0, total: 0 }),
       [RACINE]: () => ({ id: "t-1" }),
-      [`${RACINE}/t-1`]: () => ({ id: "t-1", code: "cisss" }),
+      [`${RACINE}/t-1`]: () => ({ id: "t-1", code: "camp" }),
       [`${RACINE}/t-1/suspension`]: () => undefined,
       [`${RACINE}/t-1/reactivation`]: () => undefined,
       [`${RACINE}/t-1/destruction`]: (corps) => (corps === undefined ? { demandeur: "a", motif: "m", demandeeLe: "d", attestation: null }
@@ -38,18 +38,18 @@ describe("PlateformeGatewayHttp", () => {
     const plateforme = new PlateformeGatewayHttp(http);
 
     // Act
-    const [registre, id, fiche, destruction] = await Promise.all([plateforme.lister(1), plateforme.inscrire({ code: "cisss", nom: "CISSS",
+    const [registre, id, fiche, destruction] = await Promise.all([plateforme.lister(1), plateforme.inscrire({ code: "camp", nom: "CAMP",
       languesActives: ["fr-CA"], fuseauHoraire: "America/Toronto", administrateurInitial: "admin" }), plateforme.lire("t-1"),
     plateforme.destruction("t-1"), plateforme.suspendre("t-1", "Fin du contrat signé"), plateforme.reactiver("t-1"),
-    plateforme.demanderDestruction("t-1", "Fin du contrat signé", "cisss"), plateforme.approuverDestruction("t-1")]);
+    plateforme.demanderDestruction("t-1", "Fin du contrat signé", "camp"), plateforme.approuverDestruction("t-1")]);
 
     // Assert
     expect(registre.total).toBe(0);
     expect(id).toBe("t-1");
-    expect(fiche.code).toBe("cisss");
+    expect(fiche.code).toBe("camp");
     expect(destruction?.demandeur).toBe("a");
     expect(http.appels.filter((appel) => appel.chemin === `${RACINE}/t-1/destruction` && appel.corps !== undefined)
-      .map((appel) => appel.corps)).toEqual([{ motif: "Fin du contrat signé", codeConfirmation: "cisss" }]);
+      .map((appel) => appel.corps)).toEqual([{ motif: "Fin du contrat signé", codeConfirmation: "camp" }]);
   });
 
   it("rend null tant qu'aucune destruction n'est demandée et propage les autres erreurs", async () => {

@@ -1,9 +1,9 @@
 # Design, UX et accessibilité
 
 > **WCAG 2.2 niveau AA et SGQRI 008 3.0** sur tout écran (norme de l'équipe, et exigences non fonctionnelles du
-> [dossier d'analyse](../SQCN-SRI-2026-5126-01_Dossier_Analyse/02_exigences/02_exigences_non_fonctionnelles.md)). Les écrans
+> [dossier d'analyse](../dossier-analyse/02_exigences/02_exigences_non_fonctionnelles.md)). Les écrans
 > d'antibiogouvernance suivent les opérations par rôle de la
-> [matrice des opérations](../SQCN-SRI-2026-5126-01_Dossier_Analyse/02_exigences/06_matrice_operations_par_role.md).
+> [matrice des opérations](../dossier-analyse/02_exigences/06_matrice_operations_par_role.md).
 
 ## 1. Règles
 

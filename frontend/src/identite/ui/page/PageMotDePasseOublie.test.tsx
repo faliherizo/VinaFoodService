@@ -14,9 +14,9 @@ describe("Mot de passe oublié (VM-02, CA-5, CA-9)", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const connexionLocale = new ConnexionLocaleMemoire();
-    const { container } = rendreRoute("/connexion/mot-de-passe-oublie?organisation=cisss", { session: sessionOnglet(""), connexionLocale });
+    const { container } = rendreRoute("/connexion/mot-de-passe-oublie?organisation=camp", { session: sessionOnglet(""), connexionLocale });
     await screen.findByRole("heading", { level: 1, name: "Mot de passe oublié" }, ATTENTE);
-    expect(screen.getByLabelText("Code de l'organisation")).toHaveValue("cisss");
+    expect(screen.getByLabelText("Code de l'organisation")).toHaveValue("camp");
     expect(screen.getByLabelText("Identifiant")).toHaveAttribute("autocomplete", "username");
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(await violations(container)).toEqual([]);
@@ -28,8 +28,8 @@ describe("Mot de passe oublié (VM-02, CA-5, CA-9)", () => {
     // Assert
     expect(await screen.findByText(ENVOYE)).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(ENVOYE);
-    expect(connexionLocale.demandes).toEqual([{ organisation: "cisss", identifiant: "inconnu" }]);
-    expect(screen.getByRole("link", { name: "Retour à la connexion" })).toHaveAttribute("href", "/connexion?organisation=cisss");
+    expect(connexionLocale.demandes).toEqual([{ organisation: "camp", identifiant: "inconnu" }]);
+    expect(screen.getByRole("link", { name: "Retour à la connexion" })).toHaveAttribute("href", "/connexion?organisation=camp");
     expect(await violations(container)).toEqual([]);
   });
 
@@ -37,7 +37,7 @@ describe("Mot de passe oublié (VM-02, CA-5, CA-9)", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const connexionLocale = new ConnexionLocaleMemoire();
-    const { container } = rendreRoute("/connexion/mot-de-passe-oublie?organisation=cisss", { session: sessionOnglet(""), connexionLocale });
+    const { container } = rendreRoute("/connexion/mot-de-passe-oublie?organisation=camp", { session: sessionOnglet(""), connexionLocale });
     await screen.findByRole("heading", { level: 1, name: "Mot de passe oublié" }, ATTENTE);
 
     // Act

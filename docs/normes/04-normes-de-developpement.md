@@ -262,7 +262,7 @@ Voir [03-design-ux-accessibilite.md](../architecture/03-design-ux-accessibilite.
 ## 8bis. OWASP
 
 - Référentiels : **OWASP ASVS** (version en vigueur, **niveau 2**), **OWASP API Security Top 10 (2023)**, **OWASP Top 10** (édition en vigueur).
-- Chaque récit remplit la **grille OWASP** de sa fiche (ASVS niveau 2, API Top 10, Top 10 ; modèle à établir avec les premiers récits d'antibiogouvernance) : chaque risque est *applicable* (contrôle + test) ou *non applicable* (justification). Les contrôles de sécurité de la solution sont décrits dans l'[architecture de sécurité du dossier d'analyse](../SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/10_securite.md).
+- Chaque récit remplit la **grille OWASP** de sa fiche (ASVS niveau 2, API Top 10, Top 10 ; modèle à établir avec les premiers récits d'antibiogouvernance) : chaque risque est *applicable* (contrôle + test) ou *non applicable* (justification). Les contrôles de sécurité de la solution sont décrits dans l'[architecture de sécurité du dossier d'analyse](../dossier-analyse/03_architecture/10_securite.md).
 - Contrôles systématiques : autorisation objet (API1 : `LocataireId`, RLS, 404), fonction (API5 : matrice route × rôle), propriétés (API3 : DTO explicites), ressources (API4 : pagination, bornes, quotas, débit), injection (SQL paramétré, tri sur liste blanche), en-têtes et CORS (API8), inventaire (API9 : OpenAPI + SLO), dépendances sans vulnérabilité élevée, erreurs RFC 9457 sans détail technique, journalisation sans secret.
 - Tests de sécurité automatisés par récit : refus d'accès (rôle, locataire, cohorte), entrées hostiles (bornes, injection, champs inattendus), limitation de débit si route publique.
 

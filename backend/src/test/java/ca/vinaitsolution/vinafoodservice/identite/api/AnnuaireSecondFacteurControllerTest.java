@@ -79,7 +79,7 @@ class AnnuaireSecondFacteurControllerTest extends IntegrationPostgres {
         base.sql("INSERT INTO identite.permission_role (locataire_id, role_id, permission) VALUES (:t, :r, 'identite.lire')")
                 .param("t", tenant).param("r", role).update();
         AD.inscrire(sujet, BON, GROUPE);
-        configurer("ldaps://annuaire.cisss.local", true, "\"0\"").andExpect(status().isNoContent());
+        configurer("ldaps://annuaire.exemple.local", true, "\"0\"").andExpect(status().isNoContent());
         envoyer(administrateur, "/api/v1/acces/annuaire/groupes", "{\"groupe\": \"" + GROUPE + "\", \"roleId\": \"" + role + "\"}")
                 .andExpect(status().isCreated());
         plageInterne();
@@ -358,20 +358,20 @@ class AnnuaireSecondFacteurControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.ETAG, "\"1\""))
-                .andExpect(jsonPath("$.url").value("ldaps://annuaire.cisss.local:636")).andExpect(jsonPath("$.version").value(1))
+                .andExpect(jsonPath("$.url").value("ldaps://annuaire.exemple.local:636")).andExpect(jsonPath("$.version").value(1))
                 .andExpect(jsonPath("$.secretServiceConfigure").value(false)).andExpect(jsonPath("$.secret").doesNotExist());
     }
 
     @Test
     void doitRefuserLdapEnClairUneVersionPerimeeOuAbsente() throws Exception {
         // Act
-        ResultActions enClair = configurer("ldap://annuaire.cisss.local", true, "\"1\"");
+        ResultActions enClair = configurer("ldap://annuaire.exemple.local", true, "\"1\"");
 
         // Assert
         enClair.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("url"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("identite.annuaire.url-non-chiffree"));
-        configurer("ldaps://annuaire.cisss.local", true, "\"0\"").andExpect(status().isConflict());
-        configurer("ldaps://annuaire.cisss.local", true, null).andExpect(status().isPreconditionRequired());
+        configurer("ldaps://annuaire.exemple.local", true, "\"0\"").andExpect(status().isConflict());
+        configurer("ldaps://annuaire.exemple.local", true, null).andExpect(status().isPreconditionRequired());
         mvc.perform(put("/api/v1/acces/annuaire").header(HttpHeaders.AUTHORIZATION, lecteur).header(HttpHeaders.IF_MATCH, "\"1\"")
                 .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
     }

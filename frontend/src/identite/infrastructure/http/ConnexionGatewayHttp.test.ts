@@ -9,24 +9,24 @@ describe("ConnexionGatewayHttp", () => {
   it("lit une organisation, le compte, accepte une invitation, et tait une organisation introuvable (MT-12 a)", async () => {
     // Arrange
     const http = new ClientHttpFactice({
-      "/api/v1/connexion/organisations/cisss": () => ({ code: "cisss", nom: "CISSS", emetteur: "https://e", clientId: "c", etendue: "s" }),
+      "/api/v1/connexion/organisations/camp": () => ({ code: "camp", nom: "CAMP", emetteur: "https://e", clientId: "c", etendue: "s" }),
       "/api/v1/connexion/organisations/a%2Fb": () => { throw new ErreurApi(404, "locataire.organisation-introuvable", []); },
       "/api/v1/connexion/compte": () => ({ estRattache: false }),
-      "/api/v1/connexion/organisations": () => [{ code: "cisss", nom: "CISSS" }],
+      "/api/v1/connexion/organisations": () => [{ code: "camp", nom: "CAMP" }],
       "/api/v1/connexion/session": () => ({ inactiviteMinutes: 15 }),
       "/api/v1/connexion/invitation": () => undefined,
     });
     const connexion = new ConnexionGatewayHttp(http);
 
     // Act
-    const [organisation, inconnue, rattachee, , liste, delai] = await Promise.all([connexion.organisation("cisss"),
+    const [organisation, inconnue, rattachee, , liste, delai] = await Promise.all([connexion.organisation("camp"),
       connexion.organisation("a/b"), connexion.estRattachee(), connexion.accepterInvitation("code"), connexion.organisations(),
       connexion.delaiInactivite()]);
 
     // Assert
-    expect(organisation).toEqual({ code: "cisss", nom: "CISSS", cible: { emetteur: "https://e", client: "c", etendue: "s" } });
+    expect(organisation).toEqual({ code: "camp", nom: "CAMP", cible: { emetteur: "https://e", client: "c", etendue: "s" } });
     expect(inconnue).toBeNull();
-    expect(liste).toEqual([{ code: "cisss", nom: "CISSS" }]);
+    expect(liste).toEqual([{ code: "camp", nom: "CAMP" }]);
     expect(delai).toBe(15);
     expect(rattachee).toBe(false);
     expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ code: "code" });

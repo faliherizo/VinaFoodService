@@ -63,7 +63,7 @@ class ConnexionLocalePublicationAdaptateursTest extends IntegrationPostgres {
                 return;
             }
             base.sql("INSERT INTO identite.compte_local (locataire_id, utilisateur_id, courriel, generation) VALUES (:t, :u, "
-                    + "'contrat@cisss.qc.ca', :g)").param("t", locataire.valeur()).param("u", utilisateur).param("g", compte.generation()).update();
+                    + "'contrat@exemple.qc.ca', :g)").param("t", locataire.valeur()).param("u", utilisateur).param("g", compte.generation()).update();
             base.sql("INSERT INTO identite.parametres_connexion_locale (locataire_id, est_active, essais_maximum, verrouillage_minutes, "
                     + "validite_lien_minutes, longueur_minimale) VALUES (:t, :m, 5, 15, 15, 8)")
                     .param("t", locataire.valeur()).param("m", compte.etats().estModeActif()).update();

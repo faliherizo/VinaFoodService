@@ -29,7 +29,7 @@ class SecondFacteurDtoTest {
     @Test
     void doitMasquerCodesDefiEtSecretDuSecondFacteur() {
         // Act
-        String texte = String.join(" ", new SecondFacteurDemande("cisss-cn", DEFI, CODE).toString(),
+        String texte = String.join(" ", new SecondFacteurDemande("camp-nord", DEFI, CODE).toString(),
                 new ConfirmationEnrolementDemande(CODE, "Secret-Ressaisi-2026").toString(),
                 new ReauthentificationDemande("Secret-Ressaisi-2026").toString(),
                 new DefiSecondFacteurReponse(DEFI, Instant.EPOCH).toString(),

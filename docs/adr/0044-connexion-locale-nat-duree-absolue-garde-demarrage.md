@@ -7,7 +7,7 @@
 L'ADR 0039 a fixé la session locale (RS256, génération, Argon2id) et des quotas par **origine réseau**. La revue de sécurité de
 VM-02 et celle de VM-02b ont relevé quatre points que l'ADR 0039 ne tranchait pas :
 
-1. **NAT des établissements.** Un CISSS fait sortir tout son personnel par une ou quelques adresses. Au changement de quart, ~200
+1. **NAT des établissements.** Un établissement client fait sortir tout son personnel par une ou quelques adresses. Au changement de quart, ~200
    personnes ouvrent une session en quelques minutes depuis la même adresse : 30 demandes par minute et par origine (ADR 0039) et
    100 requêtes par 5 min au pare-feu applicatif bloqueraient un site entier, et la limite générale du pare-feu (2 000 requêtes /
    5 min / adresse, toutes routes) le bloquerait dès que chacun charge l'application.

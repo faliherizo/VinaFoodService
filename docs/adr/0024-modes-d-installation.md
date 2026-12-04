@@ -25,6 +25,6 @@ installation dédiée : console de la plateforme réservée à l'exploitant dés
 - (−) Les tests de performance doivent couvrir les deux dimensionnements.
 
 ## Reprise dans VinaFoodService (27 novembre 2026)
-L'appel d'offres SQCN-SRI-2026-5126-01 exige la conformité infonuagique ministérielle (DV-4.2), l'accès du fournisseur par la VGTI
+L'appel d'offres de référence exige la conformité infonuagique ministérielle (DV-4.2), l'accès du fournisseur par la VGTI
 de l'établissement (DV-4.12) et l'hébergement au Canada (DV-4.21), sans trancher entre nuage qualifié et centre de données de
-l'établissement : c'est la décision ouverte D-03, liée à [Q-07](../SQCN-SRI-2026-5126-01_Dossier_Analyse/06_questions_client/01_questions_ouvertes.md). Les deux modes restent ouverts jusqu'à la réponse.
+l'établissement : c'est la décision ouverte D-03, liée à [Q-07](../dossier-analyse/06_questions_client/01_questions_ouvertes.md). Les deux modes restent ouverts jusqu'à la réponse.

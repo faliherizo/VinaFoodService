@@ -34,7 +34,7 @@ public final class AnnuaireFabrique {
     /** Annuaire actif du tenant, enregistré une première fois (version 1). */
     public static ParametresAnnuaire actif(LocataireId locataire) {
         ParametresAnnuaire parametres = ParametresAnnuaire.initiaux(locataire);
-        parametres.configurer(configuration("annuaire.cisss.local", 636), true,
+        parametres.configurer(configuration("annuaire.exemple.local", 636), true,
                 new Modification(VersionAgregat.INITIALE, new Acteur("admin-acces"), Instant.parse("2026-11-27T15:00:00Z")));
         return parametres;
     }

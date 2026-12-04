@@ -80,12 +80,12 @@ class ConnexionLocaleDemarrageTest {
 
         // Assert
         assertThat(lignes).singleElement().satisfies(ligne -> assertThat(ligne.getFormattedMessage())
-                .contains("CANAL_NON_CONFIGURE").doesNotContain("j@cisss.qc.ca", "c".repeat(43)));
+                .contains("CANAL_NON_CONFIGURE").doesNotContain("j@exemple.qc.ca", "c".repeat(43)));
     }
 
     private static List<ILoggingEvent> capturer(EnvoiLienReinitialisationAdaptateur envoi) {
         try (JournalCapture capture = JournalCapture.de(EnvoiLienReinitialisationAdaptateur.class)) {
-            envoi.envoyer(new CourrielCompte("j@cisss.qc.ca"), new CodeOrganisation("cisss-cn"), new JetonReinitialisation("c".repeat(43)),
+            envoi.envoyer(new CourrielCompte("j@exemple.qc.ca"), new CodeOrganisation("camp-nord"), new JetonReinitialisation("c".repeat(43)),
                     Duration.ofMinutes(15));
             return capture.lignes();
         }

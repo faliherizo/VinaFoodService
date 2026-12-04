@@ -101,7 +101,7 @@ public interface AnnuaireRepositoriesContrat {
         assertThat(relus.active()).isPresent();
         assertThat(relus.revision().version()).isEqualTo(new VersionAgregat(1));
         assertThat(relus.revision().auteur()).contains(new Acteur("admin-acces"));
-        assertThat(relus.configuration().orElseThrow().url().texte()).isEqualTo("ldaps://annuaire.cisss.local:636");
+        assertThat(relus.configuration().orElseThrow().url().texte()).isEqualTo("ldaps://annuaire.exemple.local:636");
         assertThat(parametres().charger(new LocataireId(UUID.randomUUID())).active()).isEmpty();
     }
 
@@ -111,12 +111,12 @@ public interface AnnuaireRepositoriesContrat {
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         Role role = role(locataire);
         CorrespondanceGroupe correspondance = new CorrespondanceGroupe(new CorrespondanceGroupeId(UUID.randomUUID()), locataire,
-                new NomDistinctif("cn=pharmaciens,dc=cisss"), role.id());
+                new NomDistinctif("cn=pharmaciens,dc=exemple"), role.id());
         correspondances().ajouter(correspondance);
 
         // Act
         Throwable doublon = catchThrowable(() -> correspondances().ajouter(new CorrespondanceGroupe(
-                new CorrespondanceGroupeId(UUID.randomUUID()), locataire, new NomDistinctif("cn=pharmaciens,dc=cisss"), role.id())));
+                new CorrespondanceGroupeId(UUID.randomUUID()), locataire, new NomDistinctif("cn=pharmaciens,dc=exemple"), role.id())));
 
         // Assert
         assertThat(doublon).isInstanceOf(CorrespondanceExistante.class);

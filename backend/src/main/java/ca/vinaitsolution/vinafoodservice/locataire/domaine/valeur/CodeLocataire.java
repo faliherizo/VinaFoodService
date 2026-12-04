@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 
 import java.util.regex.Pattern;
 
-/** Code du tenant, unique sur la plateforme (ex. {@code cisss-outaouais}). */
+/** Code du tenant, unique sur la plateforme (ex. {@code camp-boreal}). */
 public record CodeLocataire(String valeur) {
 
     static final String INVALIDE = "locataire.code-invalide";

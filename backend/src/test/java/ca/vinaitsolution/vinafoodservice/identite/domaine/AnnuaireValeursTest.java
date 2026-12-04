@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 class AnnuaireValeursTest {
 
     @ParameterizedTest(name = "{0} → {1}:{2}")
-    @CsvSource({"ldaps://annuaire.cisss.local, annuaire.cisss.local, 636", "LDAPS://ad.local:3269/, ad.local, 3269",
+    @CsvSource({"ldaps://annuaire.exemple.local, annuaire.exemple.local, 636", "LDAPS://ad.local:3269/, ad.local, 3269",
             "ldaps://10.1.2.3:1636, 10.1.2.3, 1636"})
     void doitLireUneAdresseLdaps(String texte, String hote, int port) {
         // Act
@@ -41,8 +41,8 @@ class AnnuaireValeursTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"ldap://annuaire.cisss.local", "ldap://annuaire:389", "https://annuaire", "annuaire.cisss.local:636",
-            "annuaire.cisss.local", "//annuaire.cisss.local:636"})
+    @ValueSource(strings = {"ldap://annuaire.exemple.local", "ldap://annuaire:389", "https://annuaire", "annuaire.exemple.local:636",
+            "annuaire.exemple.local", "//annuaire.exemple.local:636"})
     void doitRefuserLdapEnClairEtToutAutreSchema(String texte) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> UrlAnnuaire.lire(texte))
@@ -52,7 +52,7 @@ class AnnuaireValeursTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"ldaps://annuaire/dc=demo", "ldaps://admin:secret@annuaire", "ldaps://annuaire?uid", "ldaps://annuaire#x",
-            "ldaps:///", "ldaps://a b", " ", "ldaps:annuaire.cisss.local"})
+            "ldaps:///", "ldaps://a b", " ", "ldaps:annuaire.exemple.local"})
     void doitRefuserUneAdresseLdapsPorteuseDAutreChoseQueLHote(String texte) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> UrlAnnuaire.lire(texte))
@@ -93,15 +93,15 @@ class AnnuaireValeursTest {
     @Test
     void doitComparerLesNomsDistinctifsSansEgardALaCasseNiAuxEspaces() {
         // Arrange
-        NomDistinctif saisi = new NomDistinctif("  CN=Pharmaciens , OU=Groupes,DC=CISSS ,DC=local ");
+        NomDistinctif saisi = new NomDistinctif("  CN=Pharmaciens , OU=Groupes,DC=EXEMPLE ,DC=local ");
 
         // Act
-        boolean memeNom = saisi.designeLeMeme(new NomDistinctif("cn=pharmaciens,ou=groupes,dc=cisss,dc=local"));
+        boolean memeNom = saisi.designeLeMeme(new NomDistinctif("cn=pharmaciens,ou=groupes,dc=exemple,dc=local"));
 
         // Assert
         assertThat(memeNom).isTrue();
-        assertThat(saisi.valeur()).isEqualTo("CN=Pharmaciens , OU=Groupes,DC=CISSS ,DC=local");
-        assertThat(saisi.designeLeMeme(new NomDistinctif("cn=infirmieres,ou=groupes,dc=cisss,dc=local"))).isFalse();
+        assertThat(saisi.valeur()).isEqualTo("CN=Pharmaciens , OU=Groupes,DC=EXEMPLE ,DC=local");
+        assertThat(saisi.designeLeMeme(new NomDistinctif("cn=infirmieres,ou=groupes,dc=exemple,dc=local"))).isFalse();
         assertThat(new NomDistinctif("CN=Doe\\, John,OU=Personnel,DC=x").normalise()).isEqualTo("cn=doe\\, john,ou=personnel,dc=x");
     }
 

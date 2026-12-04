@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Matrice de traçabilité AM011681 : exigence (EF, ENF) → origine dans l'appel → priorité → stories qui la servent.
+Matrice de traçabilité : exigence (EF, ENF) → origine dans l'appel → priorité → stories qui la servent.
 
     python3 scripts/construire_matrice_tracabilite.py
 
@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-EXIGENCES = RACINE / "docs" / "AM011681_Dossier_Analyse" / "02_exigences"
+EXIGENCES = RACINE / "docs" / "dossier-analyse" / "02_exigences"
 STORIES = RACINE / "docs" / "stories" / "README.md"
 
 

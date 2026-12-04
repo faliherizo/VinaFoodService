@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Conversion fidèle des documents de l'appel au marché AM011681 (6500024609) en Markdown.
+Conversion fidèle des documents de l'appel d'offres de référence en Markdown.
 
     python3 scripts/convertir_documents_ao.py
 
-Entrée : docs/6500024609 (AM011681) - Solution de gestion des serv. alim/*  (PDF, DOCX, XLSX : jamais modifiés)
-Sortie : docs/AM011681_Dossier_Analyse/00_sources/NN_<nom>.md
+Entrée : docs/appel-offres/*  (PDF, DOCX, XLSX : jamais modifiés)
+Sortie : docs/dossier-analyse/00_sources/NN_<nom>.md
 
 - PDF : texte page par page (pdfplumber), pieds de page « Page x de y » retirés, tableaux rendus en Markdown.
 - DOCX : pandoc (GFM), tableaux conservés.
@@ -22,8 +22,8 @@ import openpyxl
 import pdfplumber
 
 RACINE = Path(__file__).resolve().parent.parent
-SOURCES = next((RACINE / "docs").glob("6500024609*"))
-SORTIE = RACINE / "docs" / "AM011681_Dossier_Analyse" / "00_sources"
+SOURCES = RACINE / "docs" / "appel-offres"
+SORTIE = RACINE / "docs" / "dossier-analyse" / "00_sources"
 
 # Les noms de fichiers ont été encodés en CP437 par l'archive d'origine (é → ‚, è → Š) : on les rétablit pour les titres.
 REPARATIONS = {"‚": "é", "Š": "è", "…": "à", "ˆ": "ê"}

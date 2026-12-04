@@ -9,11 +9,11 @@ travailleurs sur des sites : résidences en territoire éloigné, camps, chantie
 - l'inventaire, la congélation, les surplus et les pertes ;
 - l'information financière, les rapports et les tableaux de bord.
 
-Premier appel visé : **AM011681**, Hydro-Québec (« solution infonuagique SaaS pour une gestion automatisée des services
+Premier appel visé : un appel d'offres public québécois (« solution infonuagique SaaS pour une gestion automatisée des services
 alimentaires »). Contrat de 5 ans + 5 options ; évaluation pondérée (technique et fonctionnel, puis coût complet, puis
 développement durable).
 - **Bloquant pour un produit neuf** : les exigences minimales 4 (implantation dans les 6 dernières années) et 5 (produits matures).
-  La décision de soumissionner relève de la direction ([validation](docs/AM011681_Dossier_Analyse/01_analyse/03_validation_appel_offres.md)).
+  La décision de soumissionner relève de la direction ([validation](docs/dossier-analyse/01_analyse/03_validation_appel_offres.md)).
 - **Date de dépôt** : absente des documents, à relever sur la plateforme (Q-01).
 
 **Reprendre le travail** : lire d'abord [docs/REPRISE-SESSION.md](docs/REPRISE-SESSION.md).
@@ -36,17 +36,17 @@ En cas de doute, **l'appel fait foi sur le besoin**, **les ADR font foi sur la s
 
 | Sujet | Document |
 |---|---|
-| **Validation de l'appel (à lire en premier)** | [03_validation_appel_offres.md](docs/AM011681_Dossier_Analyse/01_analyse/03_validation_appel_offres.md) |
-| Index du dossier d'analyse | [docs/AM011681_Dossier_Analyse/README.md](docs/AM011681_Dossier_Analyse/README.md) |
-| Exigences et traçabilité | [02_exigences/](docs/AM011681_Dossier_Analyse/02_exigences/) — matrice générée par `scripts/construire_matrice_tracabilite.py` |
-| Architecture de la solution (modules cibles) | [01_architecture_solution.md](docs/AM011681_Dossier_Analyse/03_architecture/01_architecture_solution.md) |
-| **Référentiels dynamiques (aucune référence figée)** | [08_referentiels_dynamiques.md](docs/AM011681_Dossier_Analyse/03_architecture/08_referentiels_dynamiques.md) |
-| MCD, séquences, BPMN 2.0, C4 | [03_architecture/](docs/AM011681_Dossier_Analyse/03_architecture/) |
-| Feuille de route et carnet des stories | [roadmap](docs/AM011681_Dossier_Analyse/04_roadmap/01_roadmap.md) · [docs/stories/README.md](docs/stories/README.md) |
+| **Validation de l'appel (à lire en premier)** | [03_validation_appel_offres.md](docs/dossier-analyse/01_analyse/03_validation_appel_offres.md) |
+| Index du dossier d'analyse | [docs/dossier-analyse/README.md](docs/dossier-analyse/README.md) |
+| Exigences et traçabilité | [02_exigences/](docs/dossier-analyse/02_exigences/) — matrice générée par `scripts/construire_matrice_tracabilite.py` |
+| Architecture de la solution (modules cibles) | [01_architecture_solution.md](docs/dossier-analyse/03_architecture/01_architecture_solution.md) |
+| **Référentiels dynamiques (aucune référence figée)** | [08_referentiels_dynamiques.md](docs/dossier-analyse/03_architecture/08_referentiels_dynamiques.md) |
+| MCD, séquences, BPMN 2.0, C4 | [03_architecture/](docs/dossier-analyse/03_architecture/) |
+| Feuille de route et carnet des stories | [roadmap](docs/dossier-analyse/04_roadmap/01_roadmap.md) · [docs/stories/README.md](docs/stories/README.md) |
 | Architecture logicielle, où va chaque classe, normes | [docs/architecture/](docs/architecture/) · [docs/normes/](docs/normes/) |
 | Décisions | [docs/adr/](docs/adr/README.md) |
 
-Le dossier d'analyse (`docs/AM011681_Dossier_Analyse/`) est la référence du besoin : on ne le modifie pas pour le faire concorder
+Le dossier d'analyse (`docs/dossier-analyse/`) est la référence du besoin : on ne le modifie pas pour le faire concorder
 avec le code. Seules exceptions : l'ajout de lignes à la matrice des opérations par rôle et la régénération de la matrice de
 traçabilité.
 
@@ -137,7 +137,7 @@ Tout test suit **Arrange / Act / Assert**. Cadence :
 - **Cibles ≥ 44 px** (tablette en cuisine).
 - Aucun libellé en dur ; modales `<dialog>`.
 - Listes paginées (sauf hors ligne) ; clés de cache préfixées du tenant.
-- Tout nouvel écran ajoute ses opérations dans la [matrice des opérations par rôle](docs/AM011681_Dossier_Analyse/02_exigences/06_matrice_operations_par_role.md)
+- Tout nouvel écran ajoute ses opérations dans la [matrice des opérations par rôle](docs/dossier-analyse/02_exigences/06_matrice_operations_par_role.md)
   et son entrée dans `e2e/donnees/ecrans.json`.
 
 ## Définition de « terminé »

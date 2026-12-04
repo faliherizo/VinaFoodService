@@ -1,5 +1,5 @@
 # Gabarit DevSecOps — ANALYSE STATIQUE (SAST). Semgrep, règles OWASP Top 10, Java et TypeScript, sur le code de production.
-# Bloque sur la gravité ERROR ; les avertissements sont triés dans docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/07_cicd_devsecops.md (faux positifs justifiés) et
+# Bloque sur la gravité ERROR ; les avertissements sont triés dans docs/dossier-analyse/03_architecture/07_cicd_devsecops.md (faux positifs justifiés) et
 # restent visibles en artefact. Un faux positif s'exempte en ligne (`// nosemgrep: <règle> — raison`), jamais en bloc.
 name: "Gabarit — analyse statique"
 

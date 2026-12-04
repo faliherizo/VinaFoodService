@@ -2,7 +2,7 @@
  * Infrastructure AWS de VinaFoodService (SaaS multi-tenant, ca-central-1).
  *
  * Région ca-central-1 (Montréal) : hébergement au Canada, de préférence au Québec (DV-4.2) ; trois zones de
- * disponibilité dans la province. Conception : docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/06_deploiement.md.
+ * disponibilité dans la province. Conception : docs/dossier-analyse/03_architecture/06_deploiement.md.
  */
 terraform {
   required_version = ">= 1.9"
@@ -31,7 +31,7 @@ provider "aws" {
     tags = {
       Produit     = "VinaFoodService"
       Organisme   = var.organisme
-      AppelOffres = "SQCN-SRI-2026-5126-01"
+      AppelOffres = "reference"
       Environment = var.environnement
       Residence   = "Quebec"
       GereePar    = "terraform"

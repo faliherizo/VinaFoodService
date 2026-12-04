@@ -5,7 +5,7 @@ Camunda Modeler ou bpmn.io, couloirs et formes placés.
 
     python3 scripts/generer_bpmn.py
 
-Sortie : docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/bpmn/P<n>_<nom>.bpmn
+Sortie : docs/dossier-analyse/03_architecture/bpmn/P<n>_<nom>.bpmn
 
 Un processus se décrit par ses couloirs, ses nœuds (dans l'ordre de lecture) et ses flux. La mise en page est calculée :
 colonne = rang du nœud, rangée = couloir. Modifier la description ici, puis régénérer — jamais le XML à la main.
@@ -13,7 +13,7 @@ colonne = rang du nœud, rangée = couloir. Modifier la description ici, puis r�
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-SORTIE = Path(__file__).resolve().parent.parent / "docs" / "AM011681_Dossier_Analyse" / "03_architecture" / "bpmn"
+SORTIE = Path(__file__).resolve().parent.parent / "docs" / "dossier-analyse" / "03_architecture" / "bpmn"
 NS = ('xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" '
       'xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" '
       'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"')

@@ -33,10 +33,10 @@ class NotificationDomaineTest {
     @Test
     void doitAccepterUneAdresseCourrielSimple() {
         // Act
-        AdresseCourriel adresse = new AdresseCourriel("vinafood.equipe@cisss-outaouais.gouv.qc.ca");
+        AdresseCourriel adresse = new AdresseCourriel("vinafood.equipe@camp-boreal.exemple.ca");
 
         // Assert
-        assertThat(adresse.valeur()).isEqualTo("vinafood.equipe@cisss-outaouais.gouv.qc.ca");
+        assertThat(adresse.valeur()).isEqualTo("vinafood.equipe@camp-boreal.exemple.ca");
     }
 
     @ParameterizedTest

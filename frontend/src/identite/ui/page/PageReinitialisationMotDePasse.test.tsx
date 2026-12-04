@@ -24,7 +24,7 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
   it("annonce les règles avant la saisie, puis enregistre le mot de passe et mène à la connexion", async () => {
     // Arrange
     const connexionLocale = new ConnexionLocaleMemoire();
-    const { container } = ouvrir(`/connexion/reinitialisation?organisation=cisss#jeton=${JETON_LIEN_VALIDE}`, connexionLocale);
+    const { container } = ouvrir(`/connexion/reinitialisation?organisation=camp#jeton=${JETON_LIEN_VALIDE}`, connexionLocale);
     const champ = await screen.findByLabelText("Nouveau mot de passe", {}, ATTENTE);
     const regles = document.getElementById(champ.getAttribute("aria-describedby") ?? "");
     expect(regles).toHaveTextContent("compter au moins 10 caractères ;");
@@ -43,8 +43,8 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
 
     // Assert
     expect(await screen.findByText("Votre mot de passe est enregistré. Vous pouvez maintenant vous connecter.")).toBeInTheDocument();
-    expect(connexionLocale.definitions).toEqual([{ organisation: "cisss", jeton: JETON_LIEN_VALIDE, motDePasse: "Nouveau-Secret-42" }]);
-    expect(screen.getByRole("link", { name: "Aller à la connexion" })).toHaveAttribute("href", "/connexion?organisation=cisss");
+    expect(connexionLocale.definitions).toEqual([{ organisation: "camp", jeton: JETON_LIEN_VALIDE, motDePasse: "Nouveau-Secret-42" }]);
+    expect(screen.getByRole("link", { name: "Aller à la connexion" })).toHaveAttribute("href", "/connexion?organisation=camp");
     expect(screen.queryByLabelText("Nouveau mot de passe")).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
@@ -52,7 +52,7 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
   it("refuse une confirmation différente sans rien envoyer", async () => {
     // Arrange
     const connexionLocale = new ConnexionLocaleMemoire();
-    const { container } = ouvrir(`/connexion/reinitialisation?organisation=cisss#jeton=${JETON_LIEN_VALIDE}`, connexionLocale);
+    const { container } = ouvrir(`/connexion/reinitialisation?organisation=camp#jeton=${JETON_LIEN_VALIDE}`, connexionLocale);
     const utilisateur = await saisir("Nouveau-Secret-42", "Nouveau-Secret-43");
 
     // Act
@@ -67,7 +67,7 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
 
   it("nomme chaque règle non respectée", async () => {
     // Arrange
-    const { container } = ouvrir(`/connexion/reinitialisation?organisation=cisss#jeton=${JETON_LIEN_VALIDE}`);
+    const { container } = ouvrir(`/connexion/reinitialisation?organisation=camp#jeton=${JETON_LIEN_VALIDE}`);
     const utilisateur = await saisir("court", "court");
 
     // Act
@@ -88,7 +88,7 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
 
   it("dit un lien mal formé par un message général, sans désigner de champ, et mène à la demande d'un nouveau lien", async () => {
     // Arrange
-    const { container } = ouvrir(`/connexion/reinitialisation?organisation=cisss#jeton=${JETON_MAL_FORME}`);
+    const { container } = ouvrir(`/connexion/reinitialisation?organisation=camp#jeton=${JETON_MAL_FORME}`);
     const utilisateur = await saisir("Nouveau-Secret-42", "Nouveau-Secret-42");
 
     // Act
@@ -98,14 +98,14 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
     const alerte = await screen.findByRole("alert");
     expect(alerte).toHaveTextContent("Ce lien est incomplet : ouvrez tel quel le lien reçu par courriel, ou demandez-en un nouveau.");
     expect(within(alerte).getByRole("link", { name: "Demander un nouveau lien" }))
-      .toHaveAttribute("href", "/connexion/mot-de-passe-oublie?organisation=cisss");
+      .toHaveAttribute("href", "/connexion/mot-de-passe-oublie?organisation=camp");
     expect(screen.getByLabelText("Nouveau mot de passe")).toHaveAttribute("aria-invalid", "false");
     expect(await violations(container)).toEqual([]);
   });
 
   it("remplace le refus précédent par celui de la confirmation différente", async () => {
     // Arrange
-    ouvrir(`/connexion/reinitialisation?organisation=cisss#jeton=${JETON_LIEN_VALIDE}`);
+    ouvrir(`/connexion/reinitialisation?organisation=camp#jeton=${JETON_LIEN_VALIDE}`);
     const utilisateur = await saisir("court", "court");
     await utilisateur.click(screen.getByRole("button", { name: "Enregistrer le mot de passe" }));
     await screen.findByText("Ajoutez au moins un chiffre.", { selector: ".erreur-champ li" });
@@ -122,7 +122,7 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
 
   it("dit qu'un lien a expiré ou déjà servi et mène à la demande d'un nouveau lien", async () => {
     // Arrange
-    const { container } = ouvrir("/connexion/reinitialisation?organisation=cisss#jeton=deja-utilise");
+    const { container } = ouvrir("/connexion/reinitialisation?organisation=camp#jeton=deja-utilise");
     const utilisateur = await saisir("Nouveau-Secret-42", "Nouveau-Secret-42");
 
     // Act
@@ -132,13 +132,13 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
     const alerte = await screen.findByRole("alert");
     expect(alerte).toHaveTextContent("Ce lien a expiré ou a déjà été utilisé.");
     expect(within(alerte).getByRole("link", { name: "Demander un nouveau lien" }))
-      .toHaveAttribute("href", "/connexion/mot-de-passe-oublie?organisation=cisss");
+      .toHaveAttribute("href", "/connexion/mot-de-passe-oublie?organisation=camp");
     expect(await violations(container)).toEqual([]);
   });
 
   it.each(["panne-api", "panne-reseau"])("explique une panne (%s) par un message générique", async (jeton) => {
     // Arrange
-    const { container } = ouvrir(`/connexion/reinitialisation?organisation=cisss#jeton=${jeton}`);
+    const { container } = ouvrir(`/connexion/reinitialisation?organisation=camp#jeton=${jeton}`);
     const utilisateur = await saisir("Nouveau-Secret-42", "Nouveau-Secret-42");
 
     // Act
@@ -149,8 +149,8 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
     expect(await violations(container)).toEqual([]);
   });
 
-  it.each([["/connexion/reinitialisation?organisation=cisss", "/connexion/mot-de-passe-oublie?organisation=cisss"],
-    ["/connexion/reinitialisation?organisation=cisss#jeton=", "/connexion/mot-de-passe-oublie?organisation=cisss"],
+  it.each([["/connexion/reinitialisation?organisation=camp", "/connexion/mot-de-passe-oublie?organisation=camp"],
+    ["/connexion/reinitialisation?organisation=camp#jeton=", "/connexion/mot-de-passe-oublie?organisation=camp"],
     ["/connexion/reinitialisation#jeton=lien-valide", "/connexion/mot-de-passe-oublie"]])(
     "signale le lien incomplet %s et propose d'en demander un nouveau (%s)", async (chemin, demande) => {
     // Act
@@ -175,7 +175,7 @@ describe("Nouveau mot de passe par le lien reçu (VM-02, CA-4, CA-6, CA-9)", () 
 
   it("annonce les règles en anglais (en-CA)", async () => {
     // Act
-    ouvrir(`/connexion/reinitialisation?organisation=cisss#jeton=${JETON_LIEN_VALIDE}`, new ConnexionLocaleMemoire(), "en-CA");
+    ouvrir(`/connexion/reinitialisation?organisation=camp#jeton=${JETON_LIEN_VALIDE}`, new ConnexionLocaleMemoire(), "en-CA");
 
     // Assert
     expect(await screen.findByText("be at least 10 characters long;", {}, ATTENTE)).toBeInTheDocument();

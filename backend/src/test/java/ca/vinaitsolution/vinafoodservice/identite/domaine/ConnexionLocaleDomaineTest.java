@@ -38,7 +38,7 @@ class ConnexionLocaleDomaineTest {
     private static final EmpreinteMotDePasse EMPREINTE = new EmpreinteMotDePasse("$argon2id$x");
 
     private static CompteLocal compteAvecMotDePasse() {
-        CompteLocal compte = CompteLocal.ouvrir(IdentiteFabrique.utilisateur(TENANT, "jtremblay"), new CourrielCompte("j@cisss.qc.ca"));
+        CompteLocal compte = CompteLocal.ouvrir(IdentiteFabrique.utilisateur(TENANT, "jtremblay"), new CourrielCompte("j@exemple.qc.ca"));
         compte.definirMotDePasse(EMPREINTE);
         return compte;
     }
@@ -46,7 +46,7 @@ class ConnexionLocaleDomaineTest {
     @Test
     void doitOuvrirUnCompteSansMotDePasseQuiNAuthentifiePersonne() {
         // Act
-        CompteLocal compte = CompteLocal.ouvrir(IdentiteFabrique.utilisateur(TENANT, "jtremblay"), new CourrielCompte("j@cisss.qc.ca"));
+        CompteLocal compte = CompteLocal.ouvrir(IdentiteFabrique.utilisateur(TENANT, "jtremblay"), new CourrielCompte("j@exemple.qc.ca"));
 
         // Assert
         assertThat(compte.peutSAuthentifier(INSTANT)).isFalse();
@@ -181,10 +181,10 @@ class ConnexionLocaleDomaineTest {
         CompteLocal compte = compteAvecMotDePasse();
 
         // Act
-        compte.changerCourriel(new CourrielCompte("autre@cisss.qc.ca"));
+        compte.changerCourriel(new CourrielCompte("autre@exemple.qc.ca"));
 
         // Assert
-        assertThat(compte.courriel()).isEqualTo(new CourrielCompte("autre@cisss.qc.ca"));
+        assertThat(compte.courriel()).isEqualTo(new CourrielCompte("autre@exemple.qc.ca"));
         assertThatNullPointerException().isThrownBy(() -> compte.changerCourriel(null));
     }
 
@@ -238,7 +238,7 @@ class ConnexionLocaleDomaineTest {
         Monde monde = new Monde();
         Utilisateur utilisateur = monde.inscrire("jtremblay");
         monde.locale.enregistrer(TROIS_ESSAIS);
-        monde.locale.enregistrer(CompteLocal.ouvrir(utilisateur, new CourrielCompte("j@cisss.qc.ca")));
+        monde.locale.enregistrer(CompteLocal.ouvrir(utilisateur, new CourrielCompte("j@exemple.qc.ca")));
 
         // Act
         Optional<CompteTrouve> trouve = monde.recherche().rechercher(TENANT, new SujetUtilisateur("jtremblay"));
@@ -257,7 +257,7 @@ class ConnexionLocaleDomaineTest {
         Monde monde = new Monde();
         Utilisateur utilisateur = monde.inscrire("jtremblay");
         monde.locale.enregistrer(ParametresConnexionLocale.parDefaut(TENANT));
-        monde.locale.enregistrer(CompteLocal.ouvrir(utilisateur, new CourrielCompte("j@cisss.qc.ca")));
+        monde.locale.enregistrer(CompteLocal.ouvrir(utilisateur, new CourrielCompte("j@exemple.qc.ca")));
 
         // Act
         Optional<CompteTrouve> trouve = monde.recherche().rechercher(TENANT, new SujetUtilisateur("jtremblay"));
@@ -273,7 +273,7 @@ class ConnexionLocaleDomaineTest {
         Utilisateur desactive = monde.inscrire("desactive");
         monde.inscrire("sans-compte");
         monde.locale.enregistrer(TROIS_ESSAIS);
-        monde.locale.enregistrer(CompteLocal.ouvrir(desactive, new CourrielCompte("d@cisss.qc.ca")));
+        monde.locale.enregistrer(CompteLocal.ouvrir(desactive, new CourrielCompte("d@exemple.qc.ca")));
         desactive.desactiver();
         monde.identite.mettreAJour(desactive);
 

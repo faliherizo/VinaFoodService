@@ -26,12 +26,12 @@ describe("Connexion par le lien direct d'une organisation (MT-12 a)", () => {
     const utilisateur = userEvent.setup();
     vi.stubGlobal("location", { assign: vi.fn(), origin: "http://localhost" });
     const connexion = new ConnexionMemoire();
-    connexion.organisationsConnues = [{ code: "cisss", nom: "CISSS de l'Outaouais", cible: CIBLE }];
+    connexion.organisationsConnues = [{ code: "camp", nom: "Camp Boréal", cible: CIBLE }];
     const identite = new FournisseurIdentiteMemoire();
-    const { container } = rendreRoute("/connexion?organisation=cisss&retour=%2Falertes", { session: sessionOnglet(""), connexion,
+    const { container } = rendreRoute("/connexion?organisation=camp&retour=%2Falertes", { session: sessionOnglet(""), connexion,
       fournisseurIdentite: identite });
     const bouton = await screen.findByRole("button", { name: "Se connecter avec le compte de l'organisation" }, ATTENTE);
-    expect(screen.getByRole("heading", { level: 2, name: "CISSS de l'Outaouais" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Camp Boréal" })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
 
     // Act
@@ -87,22 +87,22 @@ describe("Connexion par le lien direct d'une organisation (MT-12 a)", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const connexion = new ConnexionMemoire();
-    connexion.organisationsConnues = [{ code: "cisss", nom: "CISSS de l'Outaouais", cible: CIBLE },
+    connexion.organisationsConnues = [{ code: "camp", nom: "Camp Boréal", cible: CIBLE },
       { code: "masquee", nom: "Organisation masquée", cible: CIBLE }];
-    connexion.visibles = ["cisss"];
+    connexion.visibles = ["camp"];
     const { container } = rendreRoute("/connexion?retour=%2Falertes", { session: sessionOnglet(""), connexion,
       fournisseurIdentite: new FournisseurIdentiteMemoire() });
     const liste = await screen.findByLabelText("Organisation", {}, ATTENTE);
     expect(within(liste).queryByRole("option", { name: "Organisation masquée" })).not.toBeInTheDocument();
     await utilisateur.click(screen.getByRole("button", { name: "Continuer" }));
     expect(await violations(container)).toEqual([]);
-    await utilisateur.selectOptions(liste, "CISSS de l'Outaouais");
+    await utilisateur.selectOptions(liste, "Camp Boréal");
 
     // Act
     await utilisateur.click(screen.getByRole("button", { name: "Continuer" }));
 
     // Assert
-    expect(await screen.findByRole("heading", { level: 2, name: "CISSS de l'Outaouais" }, ATTENTE)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "Camp Boréal" }, ATTENTE)).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -119,10 +119,10 @@ describe("Connexion par le lien direct d'une organisation (MT-12 a)", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const connexion = new ConnexionMemoire();
-    connexion.organisationsConnues = [{ code: "cisss", nom: "CISSS de l'Outaouais", cible: CIBLE }];
+    connexion.organisationsConnues = [{ code: "camp", nom: "Camp Boréal", cible: CIBLE }];
     const identite = new FournisseurIdentiteMemoire();
     identite.estAdresseRefusee = true;
-    const { container } = rendreRoute("/connexion?organisation=cisss", { session: sessionOnglet(""), connexion, fournisseurIdentite: identite });
+    const { container } = rendreRoute("/connexion?organisation=camp", { session: sessionOnglet(""), connexion, fournisseurIdentite: identite });
     const bouton = await screen.findByRole("button", { name: "Se connecter avec le compte de l'organisation" }, ATTENTE);
 
     // Act
@@ -157,7 +157,7 @@ describe("Connexion par compte local (VM-02, CA-1, CA-2, CA-9)", () => {
     expect(motDePasse).toHaveAttribute("autocomplete", "current-password");
     expect(within(section).getByLabelText("Identifiant")).toHaveAttribute("autocomplete", "username");
     expect(await violations(container)).toEqual([]);
-    await utilisateur.type(within(section).getByLabelText("Code de l'organisation"), "cisss");
+    await utilisateur.type(within(section).getByLabelText("Code de l'organisation"), "camp");
     await utilisateur.type(within(section).getByLabelText("Identifiant"), "mtremblay");
     await utilisateur.click(motDePasse);
     await utilisateur.paste("Secret-123");
@@ -172,7 +172,7 @@ describe("Connexion par compte local (VM-02, CA-1, CA-2, CA-9)", () => {
   it("refuse d'un message unique, sans dire si le compte existe", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    const { container } = rendreRoute("/connexion?organisation=cisss", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
+    const { container } = rendreRoute("/connexion?organisation=camp", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
       connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire() });
     const section = (await screen.findByRole("heading", { level: 2, name: "Compte local" }, ATTENTE)).closest("section") ?? document.body;
     await utilisateur.type(within(section).getByLabelText("Identifiant"), "mtremblay");
@@ -193,7 +193,7 @@ describe("Connexion par compte local (VM-02, CA-1, CA-2, CA-9)", () => {
     const { container } = rendreRoute("/connexion", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
       connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire() });
     const section = (await screen.findByRole("heading", { level: 2, name: "Compte local" }, ATTENTE)).closest("section") ?? document.body;
-    await utilisateur.type(within(section).getByLabelText("Code de l'organisation"), "CISSS !");
+    await utilisateur.type(within(section).getByLabelText("Code de l'organisation"), "CAMP !");
 
     // Act
     await utilisateur.click(within(section).getByRole("button", { name: "Se connecter avec le compte local" }));
@@ -233,15 +233,15 @@ describe("Connexion par compte local (VM-02, CA-1, CA-2, CA-9)", () => {
   it("reprend l'organisation du lien direct et la conserve vers « Mot de passe oublié ? »", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    rendreRoute("/connexion?organisation=cisss", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
+    rendreRoute("/connexion?organisation=camp", { session: sessionOnglet(""), connexion: new ConnexionMemoire(),
       connexionLocale: new ConnexionLocaleMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire() });
-    expect(await screen.findByLabelText("Code de l'organisation", {}, ATTENTE)).toHaveValue("cisss");
+    expect(await screen.findByLabelText("Code de l'organisation", {}, ATTENTE)).toHaveValue("camp");
 
     // Act
     await utilisateur.click(screen.getByRole("link", { name: "Mot de passe oublié ?" }));
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Mot de passe oublié" }, ATTENTE)).toBeInTheDocument();
-    expect(screen.getByLabelText("Code de l'organisation")).toHaveValue("cisss");
+    expect(screen.getByLabelText("Code de l'organisation")).toHaveValue("camp");
   });
 });

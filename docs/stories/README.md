@@ -1,9 +1,9 @@
 # Carnet des stories — VinaFoodService
 
 Une story = une branche `feature/VF-xx-…` vers `develop`, une fiche `VF-xx.md` écrite **avant** le code : critères
-d'acceptation, conception (séquence, MCD, contrat, grille OWASP), essais. Ordre et lots : [feuille de route](../AM011681_Dossier_Analyse/04_roadmap/01_roadmap.md).
-Exigences : [fonctionnelles](../AM011681_Dossier_Analyse/02_exigences/01_exigences_fonctionnelles.md),
-[non fonctionnelles](../AM011681_Dossier_Analyse/02_exigences/02_exigences_non_fonctionnelles.md).
+d'acceptation, conception (séquence, MCD, contrat, grille OWASP), essais. Ordre et lots : [feuille de route](../dossier-analyse/04_roadmap/01_roadmap.md).
+Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_fonctionnelles.md),
+[non fonctionnelles](../dossier-analyse/02_exigences/02_exigences_non_fonctionnelles.md).
 
 | Story | Titre | Exigences | Modules | Dépend de | Lot | État |
 |---|---|---|---|---|---|---|

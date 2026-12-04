@@ -17,7 +17,7 @@ Option 1. Serveur **Java 25 / Spring Boot 4.1 / Maven**, paquet racine `ca.vinai
 strict / Vite**. E2E **Playwright** et performance **JMeter** dans des projets séparés.
 Modules du socle : `commun`, `locataire`, `identite`, `organisation`, `referentiel`, `configuration`, `audit`, `retention`,
 `portabilite`, `notification`, `incident`, `integration`, `patient`, `parcours`, `laboratoire`. Modules d'antibiogouvernance prévus
-([architecture de la solution §3](../SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/01_architecture_solution.md#3-modules-contextes-métier)) :
+([architecture de la solution §3](../dossier-analyse/03_architecture/01_architecture_solution.md#3-modules-contextes-métier)) :
 `pharmacie`, `microbiologie`, `consommation`, `decision`, `suivi`, `intervention`, `rapport`.
 
 ## Conséquences

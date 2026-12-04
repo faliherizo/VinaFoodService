@@ -3,7 +3,7 @@ import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { ConnexionAnnuaireGatewayHttp } from "./ConnexionAnnuaireGatewayHttp";
 
 const CONNEXION = "/api/v1/connexion";
-const IDENTIFIANTS = { organisation: "cisss", identifiant: "mtremblay", motDePasse: "Secret-AD-1" };
+const IDENTIFIANTS = { organisation: "camp", identifiant: "mtremblay", motDePasse: "Secret-AD-1" };
 
 describe("ConnexionAnnuaireGatewayHttp", () => {
   it("lit les modes de l'organisation, code encodé dans la requête (CA-1)", async () => {

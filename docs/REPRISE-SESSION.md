@@ -4,9 +4,9 @@ Point d'entrée d'une session Claude Code ouverte sur `~/project/VinaFoodService
 
 ## Le produit
 
-SaaS multi-tenant de gestion des services alimentaires. Premier appel visé : **AM011681** (Hydro-Québec). Tout part du
-[dossier d'analyse](AM011681_Dossier_Analyse/README.md) ; lire d'abord
-[la validation de l'appel](AM011681_Dossier_Analyse/01_analyse/03_validation_appel_offres.md). Les exigences minimales 4 et 5
+SaaS multi-tenant de gestion des services alimentaires. Premier appel visé : un appel d'offres public (dossier local, hors du dépôt public). Tout part du
+[dossier d'analyse](dossier-analyse/README.md) ; lire d'abord
+[la validation de l'appel](dossier-analyse/01_analyse/03_validation_appel_offres.md). Les exigences minimales 4 et 5
 sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou premier client en production avant le dépôt.
 
 ## État au 3 décembre 2026
@@ -44,7 +44,7 @@ sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou 
    - permissions `microbiologie.*` dans `identite/demo.sql` et `identite/volume.sql` ;
    - `pentest/` (9 suites utilisent des patients comme données témoins) et `perf/outils/generer-plans` à recaler ;
    - specs e2e retirées (notifications MT-08, sécurité ST-12 a) à réécrire avec des déclencheurs alimentaires ;
-   - environ 44 fichiers citent encore SQCN, l'antibiogouvernance ou un CISSS (docs, `infra/`, exemples) ;
+   - environ 44 fichiers citent encore l'antibiogouvernance ou un établissement de santé (docs, `infra/`, exemples) ;
    - `docs/README.md` renvoie à des rapports de sécurité exclus du dépôt public ;
    - `referentiel/volume.sql` (catalogues de santé du jeu de mesure) et `e2e/donnees/mt04-catalogues.json` (exemples de santé) ;
    - les attributs de valeur et la hiérarchie des catégories, reportés à VF-02, VF-06 et VF-07 (ADR 0106) ;

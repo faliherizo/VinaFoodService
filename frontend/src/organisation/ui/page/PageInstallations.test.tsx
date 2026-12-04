@@ -177,16 +177,16 @@ describe("PageInstallations", () => {
     await utilisateur.click(await screen.findByRole("button", { name: "Régions" }));
     await within(modale()).findByRole("list", { name: "Régions de l'organisation" });
     await utilisateur.type(within(modale()).getByLabelText("Code"), "est");
-    await utilisateur.type(within(modale()).getByLabelText("Nom"), "Côte-Nord");
+    await utilisateur.type(within(modale()).getByLabelText("Nom"), "Haute-Rive");
     expect(await violations(container)).toEqual([]);
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter la région" }));
 
     // Assert
-    await within(modale()).findByText("EST — Côte-Nord");
+    await within(modale()).findByText("EST — Haute-Rive");
     expect(within(within(modale()).getByRole("list")).getAllByRole("listitem").map((element) => element.textContent))
-      .toEqual(["EST — Côte-Nord", "NORD — Nord"]);
+      .toEqual(["EST — Haute-Rive", "NORD — Nord"]);
     expect(within(modale()).getByLabelText("Code")).toHaveValue("");
   });
 

@@ -9,7 +9,7 @@ describe("ConnexionLocaleGatewayHttp", () => {
   it("ouvre une session locale et rend le jeton", async () => {
     // Arrange
     const http = new ClientHttpFactice({ [`${RACINE}/sessions`]: () => ({ jeton: "jeton-local", expireLe: "2026-11-27T20:00:00Z" }) });
-    const identifiants = { organisation: "cisss", identifiant: "mtremblay", motDePasse: "Secret-123" };
+    const identifiants = { organisation: "camp", identifiant: "mtremblay", motDePasse: "Secret-123" };
 
     // Act
     const issue = await new ConnexionLocaleGatewayHttp(http).ouvrirSession(identifiants);
@@ -24,7 +24,7 @@ describe("ConnexionLocaleGatewayHttp", () => {
     const http = new ClientHttpFactice({ [`${RACINE}/sessions`]: () => ({ defi: "d-1", expireLe: "2026-11-27T20:05:00Z" }) });
 
     // Act
-    const issue = await new ConnexionLocaleGatewayHttp(http).ouvrirSession({ organisation: "cisss", identifiant: "m", motDePasse: "s" });
+    const issue = await new ConnexionLocaleGatewayHttp(http).ouvrirSession({ organisation: "camp", identifiant: "m", motDePasse: "s" });
 
     // Assert
     expect(issue).toEqual({ nature: "defi", defi: { defi: "d-1", expireLe: "2026-11-27T20:05:00Z" } });
@@ -36,13 +36,13 @@ describe("ConnexionLocaleGatewayHttp", () => {
     const connexion = new ConnexionLocaleGatewayHttp(http);
 
     // Act
-    await Promise.all([connexion.demanderReinitialisation({ organisation: "cisss", identifiant: "mtremblay" }),
-      connexion.definirMotDePasse({ organisation: "cisss", jeton: "j-1", motDePasse: "Secret-123" })]);
+    await Promise.all([connexion.demanderReinitialisation({ organisation: "camp", identifiant: "mtremblay" }),
+      connexion.definirMotDePasse({ organisation: "camp", jeton: "j-1", motDePasse: "Secret-123" })]);
 
     // Assert
     expect(http.appels).toEqual([
-      { chemin: `${RACINE}/reinitialisations`, corps: { organisation: "cisss", identifiant: "mtremblay" } },
-      { chemin: `${RACINE}/mot-de-passe`, corps: { organisation: "cisss", jeton: "j-1", motDePasse: "Secret-123" } },
+      { chemin: `${RACINE}/reinitialisations`, corps: { organisation: "camp", identifiant: "mtremblay" } },
+      { chemin: `${RACINE}/mot-de-passe`, corps: { organisation: "camp", jeton: "j-1", motDePasse: "Secret-123" } },
     ]);
   });
 

@@ -37,7 +37,7 @@ class ConnexionLocaleValeursTest {
     void doitMasquerLesSecretsDansToString() {
         // Act
         String texte = String.join(" ", new MotDePasse("Secret-2026").toString(), new JetonReinitialisation(JETON).toString(),
-                new EmpreinteMotDePasse("$argon2id$v=19$secret").toString(), new CourrielCompte("j.tremblay@cisss.qc.ca").toString());
+                new EmpreinteMotDePasse("$argon2id$v=19$secret").toString(), new CourrielCompte("j.tremblay@exemple.qc.ca").toString());
 
         // Assert
         assertThat(texte).doesNotContain("Secret-2026", JETON, "argon2id", "tremblay").contains("***");
@@ -47,10 +47,10 @@ class ConnexionLocaleValeursTest {
     void doitRendreLesSecretsAuSeulAppelExplicite() {
         // Act
         String revele = new MotDePasse("Secret-2026").reveler() + new JetonReinitialisation(JETON).reveler()
-                + new CourrielCompte("j.tremblay@cisss.qc.ca").reveler() + new EmpreinteMotDePasse("e").valeur();
+                + new CourrielCompte("j.tremblay@exemple.qc.ca").reveler() + new EmpreinteMotDePasse("e").valeur();
 
         // Assert
-        assertThat(revele).isEqualTo("Secret-2026" + JETON + "j.tremblay@cisss.qc.ca" + "e");
+        assertThat(revele).isEqualTo("Secret-2026" + JETON + "j.tremblay@exemple.qc.ca" + "e");
     }
 
     @ParameterizedTest
@@ -116,10 +116,10 @@ class ConnexionLocaleValeursTest {
     @Test
     void doitNormaliserLeCodeDOrganisation() {
         // Act
-        CodeOrganisation code = new CodeOrganisation("  CISSS-CN ");
+        CodeOrganisation code = new CodeOrganisation("  CAMP-NORD ");
 
         // Assert
-        assertThat(code.valeur()).isEqualTo("cisss-cn");
+        assertThat(code.valeur()).isEqualTo("camp-nord");
     }
 
     @ParameterizedTest
