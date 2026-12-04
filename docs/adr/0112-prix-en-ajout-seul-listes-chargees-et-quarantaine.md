@@ -131,8 +131,13 @@ Chaque semaine, un fournisseur envoie sa liste : un fichier qui vient de l'exté
     VF-28 si les listes par API l'exigent ;
   - un prix convenu est lui aussi en ajout seul : l'**avenant** (modification d'un prix convenu) et le contrôle des factures
     relèvent de VF-21 ;
-  - un code inconnu ne s'apparie pas depuis la quarantaine : la conseillère ajoute l'article à la denrée (VF-02), puis recharge.
-- **Décision en attente (portée)** : le fournisseur (« ses listes »), le prestataire et le chef de site (« prix de son site »)
-  restent exclus. Il faut exposer l'**organisation de l'utilisateur** par un port commun, implémenté par `identite`, après VF-26.
-  `PorteeTarification` ouvrira alors au fournisseur ses seules listes avec `tarification.charger`, sans `tarification.ecrire`.
+  - un code inconnu ne s'apparie pas depuis la quarantaine : la conseillère ajoute l'article à la denrée (VF-02), puis recharge ;
+  - le prix en vigueur est lu pendant le contrôle, puis la liste est ajoutée : deux chargements simultanés du même fournisseur
+    peuvent comparer leurs lignes au même ancien prix. Le verrou consultatif `(tenant, fournisseur)` qui sérialise lecture et
+    ajout relève de **VF-03c**.
+- **Décision en attente (portée) — VF-03b** : le fournisseur (« ses listes »), le prestataire et le chef de site (« prix de ses
+  sites ») restent exclus (403, échec fermé). Il faut exposer l'**organisation de l'utilisateur** par un port commun, implémenté
+  par `identite`, après VF-26. `PorteeTarification` ouvrira alors au fournisseur ses seules listes avec `tarification.charger`,
+  sans `tarification.ecrire`, et au chef de site les prix de ses sites. La story **VF-03b** porte ce changement ; elle dépend de
+  VF-26 et de VF-03.
 - **Devise** : un montant est dans la devise unique du tenant ; plusieurs devises demanderaient un nouvel ADR.

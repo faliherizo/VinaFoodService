@@ -156,7 +156,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/tarification/parametres` | L1 | 150 ms | à mesurer (fin de semaine) — seuil de variation du tenant (25 % par défaut) et `ETag` (VF-03) |
 | `PUT /api/v1/tarification/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — seuil sous `If-Match`, journal de configuration (VF-03) |
 | `GET /api/v1/tarification/quarantaine` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — résumé : lignes en quarantaine, listes en examen et rejetées, compté par `liste_prix_etat_ix` (VF-03) |
-| `POST /api/v1/tarification/listes-prix` | T1 | 2 s | à mesurer (fin de semaine) — fichier CSV de 5 000 lignes (≤ 1 Mio) : contrôle aux frontières, articles du fournisseur, prix en vigueur à la date, liste, lignes et prix dans une transaction (VF-03, ADR 0112) |
+| `POST /api/v1/tarification/listes-prix` | T1 | 2 s | à mesurer (plan `vf03-prix-contrats`, second groupe) — fichier CSV de 5 000 lignes (≤ 1 Mio) : contrôle aux frontières, articles du fournisseur, prix en vigueur à la date, liste, lignes et prix dans une transaction (VF-03, ADR 0112) |
 | `GET /api/v1/tarification/listes-prix` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de listes, filtres fournisseur et quarantaine, fin de période déduite de la liste suivante ; 52 listes par tenant de mesure (VF-03) |
 | `GET /api/v1/tarification/listes-prix/{id}` | L1 | 150 ms | à mesurer (plan `vf03-prix-contrats`) — fiche d'une liste et `ETag` (VF-03) |
 | `GET /api/v1/tarification/listes-prix/{id}/lignes` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de lignes dans l'ordre du fichier, filtre par statut, erreurs par colonne (VF-03) |
