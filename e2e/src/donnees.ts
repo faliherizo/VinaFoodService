@@ -36,6 +36,7 @@ import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
+import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
@@ -626,6 +627,47 @@ exiger(VF03.fichierRejete.contenu.startsWith("code_produit;prix\n"), "vf03.fichi
 exiger(Object.keys(VF03.onglets).length === 3, "vf03.onglets : les trois onglets de l'écran");
 exiger([VF03.titres.accepterLigne, VF03.titres.rejeterLigne, VF03.titres.prixConvenu].every((titre) => titre.includes("{}")),
   "vf03.titres : les titres de ligne et de contrat les nomment par {}");
+
+interface ProfilVf03b {
+  readonly role: { readonly gabaritCode: string; readonly nom: string; readonly permissions: readonly string[] };
+  readonly gabaritSujet: string;
+  readonly nomAffiche: string;
+}
+
+function profilVf03b(profil: ProfilVf03b, champ: string): ProfilVf03b {
+  valeursAuGabarit(profil.gabaritSujet);
+  valeursAuGabarit(profil.role.gabaritCode);
+  exiger(/^[a-z0-9][a-z0-9#-]{1,39}$/.test(profil.role.gabaritCode), `${champ}.role.gabaritCode conforme au code de rôle`);
+  exiger(profil.role.permissions.length > 0 && profil.role.permissions.every((p) => p.startsWith("tarification.")),
+    `${champ}.role.permissions : permissions de la tarification`);
+  return { role: { gabaritCode: profil.role.gabaritCode, nom: texte(profil.role.nom, `${champ}.role.nom`),
+    permissions: profil.role.permissions }, gabaritSujet: profil.gabaritSujet, nomAffiche: texte(profil.nomAffiche, `${champ}.nomAffiche`) };
+}
+
+/** VF-03b — périmètre de la tarification : le fournisseur rattaché, le chef de site d'un prestataire (ADR 0139). */
+export const VF03B = {
+  tenant: texte(vf03b.tenant, "vf03b.tenant"),
+  fournisseurId: texte(vf03b.fournisseurId, "vf03b.fournisseurId"),
+  campId: texte(vf03b.campId, "vf03b.campId"),
+  numeroContrat: texte(vf03b.numeroContrat, "vf03b.numeroContrat"),
+  joursAvantVigueur: vf03b.joursAvantVigueur,
+  fichierRejete: { nom: texte(vf03b.fichierRejete.nom, "vf03b.fichierRejete.nom"),
+    contenu: texte(vf03b.fichierRejete.contenu, "vf03b.fichierRejete.contenu") },
+  fournisseur: profilVf03b(vf03b.fournisseur, "vf03b.fournisseur"),
+  chefDeSite: { ...profilVf03b(vf03b.chefDeSite, "vf03b.chefDeSite"),
+    prestataire: { gabaritCode: vf03b.chefDeSite.prestataire.gabaritCode, nom: texte(vf03b.chefDeSite.prestataire.nom, "vf03b.prestataire.nom") },
+    debutAffectation: texte(vf03b.chefDeSite.debutAffectation, "vf03b.chefDeSite.debutAffectation") },
+  onglets: textes(vf03b.onglets, "vf03b.onglets"),
+  libelles: textes(vf03b.libelles, "vf03b.libelles"),
+  textes: textes(vf03b.textes, "vf03b.textes"),
+} as const;
+
+exiger([VF03B.tenant, VF03B.fournisseurId, VF03B.campId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf03b : identifiants en UUID");
+exiger(Number.isInteger(VF03B.joursAvantVigueur) && VF03B.joursAvantVigueur >= 0 && VF03B.joursAvantVigueur <= 366,
+  "vf03b.joursAvantVigueur : entre 0 et 366 jours (borne du serveur)");
+exiger(VF03B.fichierRejete.contenu.startsWith("code_produit;prix\n"), "vf03b.fichierRejete : en-tête du gabarit CSV");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF03B.chefDeSite.debutAffectation), "vf03b.chefDeSite.debutAffectation au format AAAA-MM-JJ");
+valeursAuGabarit(VF03B.chefDeSite.prestataire.gabaritCode);
 
 /** Titre ou libellé du jeu VF-03, où « {} » est remplacé par le numéro de ligne ou de contrat. */
 export function titreVf03(gabarit: string, valeur: string | number): string {

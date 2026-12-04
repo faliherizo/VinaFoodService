@@ -26,7 +26,7 @@ class OrganisationsPartenairesFixesTest implements OrganisationsPartenairesContr
     @Override
     public OrganisationPartenaireId fournisseur(LocataireId locataire) {
         UUID fournisseur = UUID.randomUUID();
-        fixes.inscrire(locataire, fournisseur, Set.of());
+        fixes.inscrireFournisseur(locataire, fournisseur);
         return new OrganisationPartenaireId(fournisseur);
     }
 

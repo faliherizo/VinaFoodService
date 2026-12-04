@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -10,6 +11,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ContratDet
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ContratVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ContratId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.adaptateur.ContratRepositoryAdaptateur.Depots;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.jpa.ContratJpa;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.jpa.PrixConvenuJpa;
@@ -24,6 +26,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -36,7 +39,12 @@ public class ContratLectureAdaptateur implements ContratLecture {
 
     private static final UUID AUCUN = new UUID(0, 0);
     private static final String FILTRES = " from ContratJpa c where c.locataireId = :locataire"
-            + " and (:tousFournisseurs = true or c.fournisseurId = :fournisseur)";
+            + " and (:tousFournisseurs = true or c.fournisseurId = :fournisseur)"
+            + " and (:tousSites = true or exists (select 1 from SiteContratJpa s where s.locataireId = c.locataireId"
+            + "      and s.contratId = c.id and s.siteId in :sites))";
+    private static final String DESSERVANT = "select distinct c.fournisseurId from ContratJpa c where c.locataireId = :locataire"
+            + " and c.fin >= :jour and exists (select 1 from SiteContratJpa s where s.locataireId = c.locataireId"
+            + " and s.contratId = c.id and s.siteId in :sites)";
     private static final String PAGE = "select c" + FILTRES + " order by c.debut desc, c.numero";
     private static final String TOTAL = "select count(c)" + FILTRES;
     private static final String NOMBRES = "select p.contratId, count(p) from PrixConvenuJpa p where p.locataireId = :locataire"
@@ -82,6 +90,19 @@ public class ContratLectureAdaptateur implements ContratLecture {
         });
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    @ReferentielBorne
+    public Set<FournisseurId> fournisseursDesservant(LocataireId locataire, Set<SiteId> sites, LocalDate aujourdhui) {
+        if (sites.isEmpty()) {
+            return Set.of();
+        }
+        portee.appliquer(locataire);
+        return entites.createQuery(DESSERVANT, UUID.class).setParameter("locataire", locataire.valeur()).setParameter("jour", aujourdhui)
+                .setParameter("sites", sites.stream().map(SiteId::valeur).collect(Collectors.toSet())).getResultStream()
+                .map(FournisseurId::new).collect(Collectors.toSet());
+    }
+
     private Map<UUID, List<UUID>> sites(LocataireId locataire, List<UUID> contrats) {
         if (contrats.isEmpty()) {
             return Map.of();
@@ -94,6 +115,9 @@ public class ContratLectureAdaptateur implements ContratLecture {
     private static <T> TypedQuery<T> parametrer(TypedQuery<T> requete, LocataireId locataire, CriteresContrats criteres) {
         return requete.setParameter("locataire", locataire.valeur())
                 .setParameter("tousFournisseurs", criteres.fournisseur().isEmpty())
-                .setParameter("fournisseur", criteres.fournisseur().map(FournisseurId::valeur).orElse(AUCUN));
+                .setParameter("fournisseur", criteres.fournisseur().map(FournisseurId::valeur).orElse(AUCUN))
+                .setParameter("tousSites", criteres.sites().isEmpty())
+                .setParameter("sites", criteres.sites().filter(sites -> !sites.isEmpty())
+                        .map(sites -> sites.stream().map(SiteId::valeur).collect(Collectors.toSet())).orElse(Set.of(AUCUN)));
     }
 }

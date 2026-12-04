@@ -16,12 +16,10 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ErreurLigne;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.LigneSaisie;
-import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.TarificationFabrique;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.catalogue.adaptateur.ArticlesTarificationAdaptateur;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.integration.adaptateur.FichiersListePrixAdaptateur;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.organisation.adaptateur.ReferencesTarificationAdaptateur;
-import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.portee.adaptateur.PorteeTarificationAdaptateur;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -40,33 +38,6 @@ import static org.assertj.core.api.Assertions.tuple;
 class AnticorruptionTarificationTest {
 
     private static final LocataireId LOCATAIRE = TarificationFabrique.locataire();
-
-    @Test
-    void doitOuvrirLaPorteeSurToutLeTenantSeulement() {
-        // Arrange
-        List<PorteeTarificationAdaptateur> portees = List.of(new PorteeTarificationAdaptateur(permission -> Optional.empty()),
-                new PorteeTarificationAdaptateur(permission -> Optional.of(Set.of(UUID.randomUUID()))),
-                new PorteeTarificationAdaptateur(permission -> Optional.of(Set.of())));
-
-        // Act
-        List<Boolean> ouvertes = portees.stream().map(portee -> portee.estOuverte(PermissionTarification.LIRE)).toList();
-
-        // Assert
-        assertThat(ouvertes).containsExactly(true, false, false);
-    }
-
-    @Test
-    void doitInterrogerLaPorteeDeLaPermissionDemandee() {
-        // Arrange
-        PorteeTarificationAdaptateur portee = new PorteeTarificationAdaptateur(permission -> "tarification.charger".equals(permission)
-                ? Optional.empty() : Optional.of(Set.of()));
-
-        // Act
-        List<Boolean> ouvertes = List.of(PermissionTarification.values()).stream().map(portee::estOuverte).toList();
-
-        // Assert
-        assertThat(ouvertes).containsExactly(false, true, false);
-    }
 
     @Test
     void doitNeProposerQueLesPartenairesDeNatureFournisseur() {

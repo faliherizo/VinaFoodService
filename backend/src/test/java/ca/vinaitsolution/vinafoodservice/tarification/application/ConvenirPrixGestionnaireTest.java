@@ -18,6 +18,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ContratId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.Tolerance;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.ContratRepositoryMemoire;
+import ca.vinaitsolution.vinafoodservice.tarification.doublure.PorteeTarificationFixe;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.TarificationFabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,7 @@ class ConvenirPrixGestionnaireTest {
 
     private final LocataireId locataire = TarificationFabrique.locataire();
     private final ContratRepositoryMemoire contrats = new ContratRepositoryMemoire();
-    private final ConvenirPrixGestionnaire convention = gestionnaire(permission -> permission == PermissionTarification.ECRIRE);
+    private final ConvenirPrixGestionnaire convention = gestionnaire(PorteeTarificationFixe.ouverteA(PermissionTarification.ECRIRE));
     private final Contrat contrat = enregistre();
 
     @Test
@@ -120,7 +121,7 @@ class ConvenirPrixGestionnaireTest {
     @Test
     void doitExigerLaPermissionDEcrire() {
         // Arrange
-        ConvenirPrixGestionnaire horsPortee = gestionnaire(permission -> permission != PermissionTarification.ECRIRE);
+        ConvenirPrixGestionnaire horsPortee = gestionnaire(PorteeTarificationFixe.fermeeA(PermissionTarification.ECRIRE));
         ConvenirPrixCommande commande = commande("DN-2", "18.25", "2.5", V0);
 
         // Act & Assert

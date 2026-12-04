@@ -45,6 +45,19 @@ describe("PageContrat", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("au chef de site, ne propose pas l'ajout d'un prix convenu même avec l'écriture (VF-03b)", async () => {
+    // Arrange
+    const memoire = new TarificationMemoire();
+    memoire.references = { ...memoire.references, perimetre: "SITES" };
+
+    // Act
+    rendreRoute(CHEMIN, { configuration: acheteur(), tarification: memoire });
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Contrat CA-2026-014" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Nouveau prix convenu" })).not.toBeInTheDocument();
+  });
+
   it("sans écriture, ne propose pas l'ajout d'un prix convenu", async () => {
     // Act
     rendreRoute(CHEMIN, { configuration: permissions() });

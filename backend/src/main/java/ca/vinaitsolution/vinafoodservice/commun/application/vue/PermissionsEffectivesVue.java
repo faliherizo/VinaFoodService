@@ -10,13 +10,20 @@ import java.util.stream.Stream;
 
 /**
  * Permissions d'un utilisateur pour la requête en cours (MT-07, ADR 0007) : celles détenues sur tout le tenant, et celles
- * détenues seulement sur certaines installations.
+ * détenues seulement sur certaines installations ; et le fournisseur auquel l'utilisateur est rattaché, s'il l'est (ADR 0139),
+ * résolu en base à chaque requête comme le reste, jamais lu du jeton.
  */
-public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set<UUID>> parInstallation) {
+public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set<UUID>> parInstallation, Optional<UUID> fournisseur) {
 
     public PermissionsEffectivesVue {
         toutLeTenant = Set.copyOf(toutLeTenant);
         parInstallation = Map.copyOf(parInstallation);
+        fournisseur = fournisseur == null ? Optional.empty() : fournisseur;
+    }
+
+    /** Permissions d'un utilisateur qui n'est rattaché à aucun fournisseur. */
+    public PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set<UUID>> parInstallation) {
+        this(toutLeTenant, parInstallation, Optional.empty());
     }
 
     public static PermissionsEffectivesVue aucune() {
@@ -32,7 +39,7 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
     public PermissionsEffectivesVue sans(Predicate<String> estRetiree) {
         return new PermissionsEffectivesVue(toutLeTenant.stream().filter(estRetiree.negate()).collect(Collectors.toSet()),
                 parInstallation.entrySet().stream().filter(entree -> !estRetiree.test(entree.getKey()))
-                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+                        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)), fournisseur);
     }
 
     /**
@@ -42,7 +49,12 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
     public PermissionsEffectivesVue restreintesA(Set<UUID> sites) {
         return new PermissionsEffectivesVue(Set.of(), toutesPortees().stream().collect(Collectors.toMap(permission -> permission,
                 permission -> installationsAutorisees(permission).map(installations -> installations.stream()
-                        .filter(sites::contains).collect(Collectors.toSet())).orElseGet(() -> Set.copyOf(sites)))));
+                        .filter(sites::contains).collect(Collectors.toSet())).orElseGet(() -> Set.copyOf(sites)))), fournisseur);
+    }
+
+    /** Mêmes permissions, l'utilisateur étant rattaché à ce fournisseur (organisation partenaire de nature fournisseur). */
+    public PermissionsEffectivesVue rattacheesAuFournisseur(UUID organisation) {
+        return new PermissionsEffectivesVue(toutLeTenant, parInstallation, Optional.of(organisation));
     }
 
     /** Vide : la permission vaut pour tout le tenant ; sinon, les seules installations où elle vaut. */

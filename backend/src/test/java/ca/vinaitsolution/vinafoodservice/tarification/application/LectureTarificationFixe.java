@@ -14,7 +14,9 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.vue.LignePrixV
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ListePrixVue;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ResumeQuarantaineVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ContratId;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ListePrixId;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.StatutLigne;
 
 import java.time.Instant;
@@ -22,6 +24,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -32,8 +35,10 @@ final class LectureTarificationFixe implements ListePrixLecture, ContratLecture,
 
     static final ListePrixVue LISTE = new ListePrixVue(UUID.randomUUID(), UUID.randomUUID(), LocalDate.of(2026, 12, 1), Optional.empty(),
             "FICHIER", "EN_EXAMEN", 2, 1, 0, Instant.parse("2026-12-01T14:00:00Z"), 0);
-    static final ContratVue CONTRAT = new ContratVue(UUID.randomUUID(), UUID.randomUUID(), "CA-1", LocalDate.of(2026, 1, 1),
-            LocalDate.of(2026, 12, 31), List.of(UUID.randomUUID()), 0, "EN_VIGUEUR", 0);
+    /** Le site que dessert le contrat d'essai. */
+    static final SiteId CAMP = new SiteId(ReferencesTarificationFixes.CAMP.id());
+    static final ContratVue CONTRAT = new ContratVue(UUID.randomUUID(), ReferencesTarificationFixes.DISTRIBUTION_NORD.id(), "CA-1", LocalDate.of(2026, 1, 1),
+            LocalDate.of(2026, 12, 31), List.of(CAMP.valeur()), 0, "EN_VIGUEUR", 0);
     static final LignePrixVue LIGNE = new LignePrixVue(1, "DN-1", "4", Optional.empty(), Optional.empty(), Optional.empty(),
             Optional.empty(), "APPLIQUEE", List.of(), Optional.empty());
     static final ResumeQuarantaineVue RESUME = new ResumeQuarantaineVue(3, 2, 1);
@@ -76,9 +81,15 @@ final class LectureTarificationFixe implements ListePrixLecture, ContratLecture,
     }
 
     @Override
-    public ResumeQuarantaineVue resume(LocataireId tenant) {
-        appels.add(List.of("resume", tenant));
+    public ResumeQuarantaineVue resume(LocataireId tenant, Optional<Set<FournisseurId>> visibles) {
+        appels.add(List.of("resume", tenant, visibles));
         return RESUME;
+    }
+
+    @Override
+    public Set<FournisseurId> fournisseursDesservant(LocataireId tenant, Set<SiteId> sites, LocalDate aujourdhui) {
+        appels.add(List.of("desservant", tenant, sites, aujourdhui));
+        return sites.contains(CAMP) ? Set.of(new FournisseurId(CONTRAT.fournisseurId())) : Set.of();
     }
 
     List<List<Object>> appels() {

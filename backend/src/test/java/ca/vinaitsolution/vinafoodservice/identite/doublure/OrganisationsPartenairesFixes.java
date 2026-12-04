@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.identite.application.port.Organisations
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.OrganisationPartenaireId;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -13,9 +14,21 @@ import java.util.UUID;
 public final class OrganisationsPartenairesFixes implements OrganisationsPartenaires {
 
     private final Map<LocataireId, Map<UUID, Set<UUID>>> sites = new HashMap<>();
+    private final Map<LocataireId, Set<UUID>> fournisseurs = new HashMap<>();
 
     public void inscrire(LocataireId locataire, UUID organisation, Set<UUID> desservis) {
         sites.computeIfAbsent(locataire, cle -> new HashMap<>()).put(organisation, Set.copyOf(desservis));
+    }
+
+    /** Inscrit un fournisseur du tenant : aucun site desservi. */
+    public void inscrireFournisseur(LocataireId locataire, UUID fournisseur) {
+        inscrire(locataire, fournisseur, Set.of());
+        fournisseurs.computeIfAbsent(locataire, cle -> new HashSet<>()).add(fournisseur);
+    }
+
+    @Override
+    public boolean estFournisseur(LocataireId locataire, OrganisationPartenaireId organisation) {
+        return fournisseurs.getOrDefault(locataire, Set.of()).contains(organisation.valeur());
     }
 
     @Override

@@ -4,14 +4,15 @@ import { Link, useParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useAccepterLigne, useLignes, useListe, useReferences } from "../../application/cas-utilisation/useTarification";
-import { STATUTS_LIGNE, type LignePrix, type ListePrixDetail, type StatutLigne } from "../../domaine/modele/Tarification";
+import { AUCUNE_REFERENCE, STATUTS_LIGNE, type LignePrix, type ListePrixDetail, type StatutLigne } from "../../domaine/modele/Tarification";
 import { etatAffiche, nomFournisseur } from "../../domaine/regle/formatage";
+import { capacites } from "../../domaine/regle/perimetre";
 import { AlerteEcriture } from "../composant/AlerteEcriture";
 import { TableauLignes } from "../composant/TableauLignes";
 import { ModaleRejet } from "../modale/ModaleRejet";
 
 interface Proprietes {
-  /** `tarification.ecrire` : acceptation et rejet des lignes en quarantaine proposés. */
+  /** `tarification.ecrire` : acceptation et rejet proposés, sur tout le tenant seulement (VF-03b). */
   readonly peutEcrire: boolean;
 }
 
@@ -72,7 +73,7 @@ export function PageListePrix({ peutEcrire }: Proprietes) {
   const idFiltre = useId();
   const [statut, setStatut] = useState<StatutLigne | "">("");
   const liste = useListe(id);
-  const references = useReferences().data ?? { fournisseurs: [], sites: [] };
+  const references = useReferences().data ?? AUCUNE_REFERENCE;
   return (
     <main>
       <p><Link to="/approvisionnement/prix">{t("tarification.retour")}</Link></p>
@@ -89,7 +90,7 @@ export function PageListePrix({ peutEcrire }: Proprietes) {
               {STATUTS_LIGNE.map((valeur) => <option key={valeur} value={valeur}>{t(`tarification.statut.${valeur}`)}</option>)}
             </select>
           </div>
-          <LignesDeLaListe key={statut} liste={liste.data} statut={statut} peutEcrire={peutEcrire} />
+          <LignesDeLaListe key={statut} liste={liste.data} statut={statut} peutEcrire={capacites(references.perimetre, { peutCharger: false, peutEcrire }).peutEcrire} />
         </>
       )}
     </main>

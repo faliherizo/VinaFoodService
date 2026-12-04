@@ -4666,6 +4666,11 @@
   "tarification": {
     "titre": "Prix et contrats d'approvisionnement",
     "explication": "Un prix s'ajoute pour une période ; il ne s'écrase jamais.",
+    "perimetre": {
+      "TENANT": "Prix et contrats de tous les fournisseurs du tenant.",
+      "FOURNISSEUR": "Vos listes de prix : chargez-les et suivez leur contrôle.",
+      "SITES": "Prix des fournisseurs de vos sites, et leurs contrats."
+    },
     "onglets": "Prix et contrats",
     "onglet": {
       "listes": "Listes de prix",

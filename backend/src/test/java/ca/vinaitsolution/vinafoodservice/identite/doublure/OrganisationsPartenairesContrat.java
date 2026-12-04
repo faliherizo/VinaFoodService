@@ -68,4 +68,33 @@ public interface OrganisationsPartenairesContrat {
         assertThat(organisations().existe(voisin, prestataire)).isFalse();
         assertThat(organisations().existe(locataire, new OrganisationPartenaireId(UUID.randomUUID()))).isFalse();
     }
+
+    @Test
+    default void doitReconnaitreUnFournisseur() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        OrganisationPartenaireId fournisseur = fournisseur(locataire);
+
+        // Act
+        boolean estFournisseur = organisations().estFournisseur(locataire, fournisseur);
+
+        // Assert
+        assertThat(estFournisseur).isTrue();
+    }
+
+    @Test
+    default void doitNePasPrendreUnPrestataireNiUneOrganisationInconnueOuVoisinePourUnFournisseur() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        OrganisationPartenaireId prestataire = prestataireDesservant(locataire, site(locataire));
+        OrganisationPartenaireId fournisseur = fournisseur(locataire);
+
+        // Act
+        boolean prestataireFournisseur = organisations().estFournisseur(locataire, prestataire);
+
+        // Assert
+        assertThat(prestataireFournisseur).isFalse();
+        assertThat(organisations().estFournisseur(new LocataireId(UUID.randomUUID()), fournisseur)).isFalse();
+        assertThat(organisations().estFournisseur(locataire, new OrganisationPartenaireId(UUID.randomUUID()))).isFalse();
+    }
 }

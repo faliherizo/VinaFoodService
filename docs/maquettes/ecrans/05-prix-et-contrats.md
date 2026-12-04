@@ -65,3 +65,17 @@ Livrés avec [VF-03](../../stories/VF-03.md) ; un écart suivi d'une story se re
 - 390 px : chaque tableau s'empile en une carte par rangée, chaque valeur précédée du libellé de sa colonne, au lieu des deux
   niveaux prévus.
 - Fiche du contrat : sans colonne « unité », le format de l'article en tient lieu.
+
+## Périmètre de l'utilisateur (VF-03b)
+
+Ajouté par [VF-03b](../../stories/VF-03b.md) ([ADR 0139](../../adr/0139-perimetre-de-la-tarification-fournisseur-et-sites.md)) ;
+la maquette ne prévoyait que la conseillère du donneur d'ordre. Ce que l'écran propose suit le périmètre rendu par le serveur.
+
+- Sous le titre, une phrase dit le périmètre : « Prix et contrats de tous les fournisseurs du tenant », « Vos listes de prix :
+  chargez-les et suivez leur contrôle » (fournisseur), « Prix des fournisseurs de vos sites, et leurs contrats » (chef de site,
+  prestataire).
+- **Fournisseur** : onglets « Listes de prix » et « Quarantaine (n) » seulement (pas de contrats) ; seuil en lecture ; carte
+  de chargement avec son fournisseur présélectionné ; ni « Accepter » ni « Rejeter » sur la page d'une liste.
+- **Chef de site** : les trois onglets, sans carte de chargement, sans modification du seuil, sans « Nouveau contrat » ni
+  « Nouveau prix convenu ».
+- Tant que le périmètre n'est pas lu, aucun onglet n'est présenté ; une panne de cette lecture est annoncée (`role="alert"`).

@@ -16,4 +16,12 @@ public interface PorteeUtilisateur {
         return installationsAutorisees(permission)
                 .map(installations -> installations.contains(UUID.fromString(installation))).orElse(true);
     }
+
+    /**
+     * Fournisseur (UUID textuel de l'organisation partenaire) auquel l'utilisateur est rattaché (ADR 0139) ; vide pour le donneur
+     * d'ordre, un prestataire, ou faute de permissions résolues (échec fermé).
+     */
+    default Optional<String> fournisseurRattache() {
+        return Optional.empty();
+    }
 }

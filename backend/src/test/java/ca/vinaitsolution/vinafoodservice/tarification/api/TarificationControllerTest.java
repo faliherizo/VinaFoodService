@@ -247,19 +247,86 @@ class TarificationControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserSansPermissionOuAUnePermissionLimiteeADesSites() throws Exception {
+    void doitRefuserLeChargementSansPermissionEtLesEcrituresAUnChefDeSite() throws Exception {
         // Arrange
         String lecteur = Jetons.porteur(locataire, "tarification.lire");
-        String chefDeSite = Jetons.porteurLimite(locataire, site, "tarification.lire");
+        String chefDeSite = Jetons.porteurLimite(locataire, site, "tarification.lire", "tarification.ecrire");
 
         // Act
         ResultActions chargement = envoyer(post(LISTES).contentType(CSV).content(DEUX_ARTICLES), lecteur);
 
         // Assert
         chargement.andExpect(status().isForbidden());
-        envoyer(get(LISTES), chefDeSite).andExpect(status().isForbidden())
+        envoyer(post(CONTRATS), chefDeSite, "{}").andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("tarification.portee.refusee"));
         envoyer(post(CONTRATS), lecteur, "{}").andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitOuvrirAuFournisseurSesSeulesListesEtSonChargement() throws Exception {
+        // Arrange
+        String liste = idCree(charger(DEUX_ARTICLES, AVANT));
+        UUID autreFournisseur = partenaire("AUTRE", "FOURNISSEUR");
+        String duFournisseur = rattache(fournisseur, "tarification.lire", "tarification.charger");
+        String deLAutre = rattache(autreFournisseur, "tarification.lire");
+
+        // Act
+        ResultActions listes = envoyer(get(LISTES), duFournisseur);
+
+        // Assert
+        listes.andExpect(status().isOk()).andExpect(jsonPath("$.elements[*].id").value(contains(liste)));
+        envoyer(get(LISTES), deLAutre).andExpect(jsonPath("$.total").value(0));
+        envoyer(get(LISTES + "/" + liste), deLAutre).andExpect(status().isNotFound());
+        envoyer(get(LISTES + "/" + liste + "/lignes"), deLAutre).andExpect(status().isNotFound());
+        envoyer(get(TARIFICATION + "/references"), duFournisseur).andExpect(jsonPath("$.perimetre").value("FOURNISSEUR"))
+                .andExpect(jsonPath("$.fournisseurs[*].code").value(contains("DIST"))).andExpect(jsonPath("$.sites").isEmpty());
+        envoyer(get(CONTRATS), duFournisseur).andExpect(status().isForbidden());
+        envoyer(post(LISTES + "?fournisseurId=" + fournisseur + "&enVigueurLe=" + APRES).contentType(CSV)
+                .content(DEUX_ARTICLES.getBytes(StandardCharsets.UTF_8)), duFournisseur).andExpect(status().isCreated());
+        envoyer(post(LISTES + "?fournisseurId=" + autreFournisseur + "&enVigueurLe=" + APRES).contentType(CSV)
+                .content(DEUX_ARTICLES.getBytes(StandardCharsets.UTF_8)), duFournisseur).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("tarification.portee.refusee"));
+    }
+
+    @Test
+    void doitOuvrirAuChefDeSiteLesPrixEtContratsDeSesSeulsSites() throws Exception {
+        // Arrange
+        String liste = idCree(charger(DEUX_ARTICLES, AVANT));
+        String contrat = idCree(creerContrat("CA-9"));
+        UUID chantier = UUID.randomUUID();
+        proprietaire().sql("INSERT INTO organisation.installation (locataire_id, id, code, nom, active_du, fuseau) VALUES (:l, :id, "
+                + "'CHANTIER', 'Chantier', DATE '2020-01-01', 'America/Toronto')").param("l", locataire).param("id", chantier).update();
+        String chefDuCamp = Jetons.porteurLimite(locataire, site, "tarification.lire");
+        String chefDuChantier = Jetons.porteurLimite(locataire, chantier, "tarification.lire");
+
+        // Act
+        ResultActions listes = envoyer(get(LISTES), chefDuCamp);
+
+        // Assert
+        listes.andExpect(status().isOk()).andExpect(jsonPath("$.elements[*].id").value(contains(liste)));
+        envoyer(get(CONTRATS), chefDuCamp).andExpect(jsonPath("$.elements[*].id").value(contains(contrat)));
+        envoyer(get(TARIFICATION + "/references"), chefDuCamp).andExpect(jsonPath("$.perimetre").value("SITES"))
+                .andExpect(jsonPath("$.sites[*].code").value(contains("CAMP")));
+        envoyer(get(LISTES), chefDuChantier).andExpect(jsonPath("$.total").value(0));
+        envoyer(get(LISTES + "/" + liste), chefDuChantier).andExpect(status().isNotFound());
+        envoyer(get(CONTRATS + "/" + contrat), chefDuChantier).andExpect(status().isNotFound());
+        envoyer(get(TARIFICATION + "/quarantaine"), chefDuChantier).andExpect(status().isOk());
+    }
+
+    private UUID partenaire(String code, String nature) {
+        UUID id = UUID.randomUUID();
+        proprietaire().sql("INSERT INTO organisation.partenaire (locataire_id, id, nature, code, nom) VALUES (:l, :id, :nature, :code, "
+                + ":code)").param("l", locataire).param("id", id).param("nature", nature).param("code", code).update();
+        return id;
+    }
+
+    /** Jeton d'un utilisateur doté de ces permissions et rattaché à cette organisation partenaire (VF-01c). */
+    private String rattache(UUID organisation, String... permissions) {
+        String jeton = Jetons.porteur(locataire, permissions);
+        proprietaire().sql("INSERT INTO identite.appartenance_organisation (locataire_id, utilisateur_id, partenaire_id) "
+                        + "SELECT locataire_id, id, :p FROM identite.utilisateur WHERE locataire_id = :l AND sujet = :s")
+                .param("l", locataire).param("p", organisation).param("s", Jetons.sujet(permissions)).update();
+        return jeton;
     }
 
     private void article(String code, String nom) {

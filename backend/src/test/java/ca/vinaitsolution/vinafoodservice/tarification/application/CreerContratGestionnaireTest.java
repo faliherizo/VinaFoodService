@@ -17,6 +17,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PeriodeCont
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.ContratRepositoryMemoire;
+import ca.vinaitsolution.vinafoodservice.tarification.doublure.PorteeTarificationFixe;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.TarificationFabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
@@ -40,7 +41,7 @@ class CreerContratGestionnaireTest {
 
     private final LocataireId locataire = TarificationFabrique.locataire();
     private final ContratRepositoryMemoire contrats = new ContratRepositoryMemoire();
-    private final CreerContratGestionnaire creation = gestionnaire(permission -> permission == PermissionTarification.ECRIRE);
+    private final CreerContratGestionnaire creation = gestionnaire(PorteeTarificationFixe.ouverteA(PermissionTarification.ECRIRE));
 
     @Test
     void doitCreerUnContratALaVersionInitiale() {
@@ -141,7 +142,7 @@ class CreerContratGestionnaireTest {
     @Test
     void doitExigerLaPermissionDEcrire() {
         // Arrange
-        CreerContratGestionnaire horsPortee = gestionnaire(permission -> permission != PermissionTarification.ECRIRE);
+        CreerContratGestionnaire horsPortee = gestionnaire(PorteeTarificationFixe.fermeeA(PermissionTarification.ECRIRE));
         CreerContratCommande commande = commande("CA-1", Optional.of(DEBUT), Optional.of(FIN), List.of(sites()));
 
         // Act & Assert

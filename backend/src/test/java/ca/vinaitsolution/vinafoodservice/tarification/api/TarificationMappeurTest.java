@@ -81,14 +81,14 @@ class TarificationMappeurTest {
     void doitReporterLesFournisseursEtLesSites() {
         // Arrange
         ReferencesTarificationVue references = new ReferencesTarificationVue(List.of(new ReferenceVue(ID, "DIST", "Distribution")),
-                List.of(new ReferenceVue(AUTRE, "CAMP", "Camp")));
+                List.of(new ReferenceVue(AUTRE, "CAMP", "Camp")), "SITES");
 
         // Act
         ReferencesTarificationReponse reponse = TarificationMappeur.references(references);
 
         // Assert
         assertThat(reponse).isEqualTo(new ReferencesTarificationReponse(List.of(new OrganisationReferenceReponse(ID, "DIST", "Distribution")),
-                List.of(new OrganisationReferenceReponse(AUTRE, "CAMP", "Camp"))));
+                List.of(new OrganisationReferenceReponse(AUTRE, "CAMP", "Camp")), "SITES"));
     }
 
     @Test

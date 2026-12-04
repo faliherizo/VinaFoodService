@@ -21,7 +21,7 @@ public class LireParametresTarificationGestionnaire {
 
     @ReferentielBorne
     public ParametresTarificationVue traiter(LireParametresTarificationRequete requete) {
-        portee.exiger(PermissionTarification.LIRE);
+        portee.perimetre(PermissionTarification.LIRE);
         ParametresTarification lus = parametres.charger(requete.locataire())
                 .orElseGet(() -> ParametresTarification.parDefaut(requete.locataire()));
         return new ParametresTarificationVue(lus.seuil().pourcentage(), lus.revision().version().numero());

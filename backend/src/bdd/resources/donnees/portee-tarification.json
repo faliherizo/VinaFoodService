@@ -1,0 +1,58 @@
+{
+  "_description": "Portée de la tarification (VF-03b, ADR 0139) : un second fournisseur ${autre}, un prestataire ${prestataire} qui dessert le camp du jeu « prix-contrats » depuis hier, le rattachement de la gestionnaire de contrats (${gestionnaire}) à Distribution Nord (${fournisseur}, jeu « catalogue ») ou au prestataire. Valeurs fictives.",
+  "requetes": {
+    "le second fournisseur Viandes du sud": {
+      "methode": "POST",
+      "chemin": "/api/v1/organisations-partenaires",
+      "corps": {"code": "VSUD", "nom": "Viandes du sud", "nature": "FOURNISSEUR"},
+      "retenir": "autre"
+    },
+    "le prestataire qui dessert le camp": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires",
+        "corps": {"code": "CUISINE-NORD", "nom": "Cuisine du nord", "nature": "PRESTATAIRE"},
+        "retenir": "prestataire"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations",
+        "corps": {"installationId": "${camp}", "debut": "${aujourdhui-1}"}
+      }
+    ],
+    "le rattachement de la gestionnaire à Distribution Nord": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/utilisateurs/${gestionnaire}/organisation",
+      "corps": {"partenaireId": "${fournisseur}"}
+    },
+    "le rattachement de la gestionnaire au prestataire": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/utilisateurs/${gestionnaire}/organisation",
+      "corps": {"partenaireId": "${prestataire}"}
+    },
+    "la liste de prix de Distribution Nord": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/listes-prix?fournisseurId=${fournisseur}&enVigueurLe=${aujourdhui-10}",
+      "entetes": {"Content-Type": "text/csv"},
+      "corps": "code_produit;prix\nDN-44120;89,50\n"
+    },
+    "une liste de prix pour Viandes du sud": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/listes-prix?fournisseurId=${autre}&enVigueurLe=${aujourdhui-10}",
+      "entetes": {"Content-Type": "text/csv"},
+      "corps": "code_produit;prix\nDN-44120;89,50\n"
+    },
+    "les listes de Viandes du sud": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/listes-prix?fournisseurId=${autre}"
+    },
+    "la liste des contrats": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/contrats"
+    },
+    "les références de la tarification": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/references"
+    }
+  }
+}

@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useContrat, useReferences } from "../../application/cas-utilisation/useTarification";
-import type { ContratDetail, References } from "../../domaine/modele/Tarification";
+import { AUCUNE_REFERENCE, type ContratDetail, type References } from "../../domaine/modele/Tarification";
+import { capacites } from "../../domaine/regle/perimetre";
 import { formaterMontant, formaterPourcentage, nomFournisseur, nomSite } from "../../domaine/regle/formatage";
 import { ModaleNouveauPrixConvenu } from "../modale/ModaleNouveauPrixConvenu";
 
@@ -81,13 +82,14 @@ export function PageContrat({ peutEcrire }: Proprietes) {
   const { t } = useTranslation();
   const id = String(useParams()["id"]);
   const contrat = useContrat(id);
-  const references = useReferences().data ?? { fournisseurs: [], sites: [] };
+  const references = useReferences().data ?? AUCUNE_REFERENCE;
   return (
     <main>
       <p><Link to="/approvisionnement/prix">{t("tarification.retour")}</Link></p>
       {contrat.isPending && <p role="status">{t("commun.chargement")}</p>}
       {contrat.isError && <AlerteErreur erreur={contrat.error} />}
-      {contrat.isSuccess && <FicheContrat contrat={contrat.data} references={references} peutEcrire={peutEcrire} />}
+      {contrat.isSuccess && <FicheContrat contrat={contrat.data} references={references}
+        peutEcrire={capacites(references.perimetre, { peutCharger: false, peutEcrire }).peutEcrire} />}
     </main>
   );
 }

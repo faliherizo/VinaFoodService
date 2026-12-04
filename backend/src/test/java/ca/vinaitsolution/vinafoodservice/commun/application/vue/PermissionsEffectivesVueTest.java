@@ -53,4 +53,20 @@ class PermissionsEffectivesVueTest {
         assertThat(restreintes.toutesPortees()).containsExactly("organisation.lire");
         assertThat(restreintes.installationsAutorisees("organisation.lire")).isEqualTo(Optional.of(Set.of()));
     }
+
+    @Test
+    void doitGarderLeFournisseurRattacheAuFilDesRestrictions() {
+        // Arrange
+        UUID fournisseur = UUID.randomUUID();
+        PermissionsEffectivesVue rattachees = new PermissionsEffectivesVue(Set.of("tarification.lire", "identite.lire"), Map.of())
+                .rattacheesAuFournisseur(fournisseur);
+
+        // Act
+        PermissionsEffectivesVue restreintes = rattachees.sans(permission -> permission.startsWith("identite.")).restreintesA(Set.of());
+
+        // Assert
+        assertThat(restreintes.fournisseur()).contains(fournisseur);
+        assertThat(restreintes.installationsAutorisees("tarification.lire")).contains(Set.of());
+        assertThat(new PermissionsEffectivesVue(Set.of(), Map.of(), null).fournisseur()).isEmpty();
+    }
 }

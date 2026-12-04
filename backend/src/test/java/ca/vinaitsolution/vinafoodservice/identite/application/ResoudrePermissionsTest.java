@@ -126,6 +126,41 @@ class ResoudrePermissionsTest {
     }
 
     @Test
+    void doitRattacherLUtilisateurDUnFournisseurASonFournisseurSansAucunSite() {
+        // Arrange
+        UUID fournisseur = rattacher("j");
+        organisations.inscrireFournisseur(LOCATAIRE, fournisseur);
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(false), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().satisfies(effectives -> {
+            assertThat(effectives.fournisseur()).contains(fournisseur);
+            assertThat(effectives.installationsAutorisees("patient.lire")).contains(Set.of());
+        });
+    }
+
+    @Test
+    void doitNeRattacherNiUnPrestataireNiUnUtilisateurDuDonneurDOrdreAUnFournisseur() {
+        // Arrange
+        UUID prestataire = rattacher("j");
+        organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(false), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::fournisseur).isEqualTo(Optional.empty());
+        assertThat(resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k"))).get()
+                .extracting(PermissionsEffectivesVue::fournisseur).isEqualTo(Optional.empty());
+    }
+
+    @Test
     void doitRetirerLAdministrationDesAccesAUnUtilisateurRattache() {
         // Arrange
         UUID prestataire = rattacher("j");

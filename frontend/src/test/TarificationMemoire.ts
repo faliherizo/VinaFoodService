@@ -10,7 +10,7 @@ const TAILLE = 10;
 export const FOURNISSEUR = { id: "f-dn", code: "DISTRIBUTION-NORD", nom: "Distribution Nord" };
 export const CAMP = { id: "s-camp", code: "DEMO-CAMP", nom: "Camp de démonstration" };
 export const CAFETERIA = { id: "s-caf", code: "DEMO-CAF", nom: "Cafétéria de démonstration" };
-export const REFERENCES_TARIFICATION: References = { fournisseurs: [FOURNISSEUR], sites: [CAMP, CAFETERIA] };
+export const REFERENCES_TARIFICATION: References = { fournisseurs: [FOURNISSEUR], sites: [CAMP, CAFETERIA], perimetre: "TENANT" };
 
 export const LISTE_APPLIQUEE: ListePrixDetail = { id: "l-1", fournisseurId: FOURNISSEUR.id, enVigueurLe: "2026-11-02",
   finVigueur: "2026-11-29", source: "FICHIER", etat: "APPLIQUEE", nombreLignes: 2, enQuarantaine: 0, enErreur: 0,
@@ -54,6 +54,10 @@ export class TarificationMemoire implements TarificationGateway {
   private parametres: ParametresTarification = { seuilVariation: 25, version: 0 };
   /** Simule l'enregistrement d'une autre personne entre la lecture et l'écriture (ADR 0040). */
   conflit = false;
+  /** Références rendues, dont le périmètre de l'utilisateur (VF-03b). */
+  references: References = REFERENCES_TARIFICATION;
+  /** Fait échouer la lecture des références. */
+  panneReferences: Error | undefined;
   /** Résultat du prochain chargement (le contrôle du fichier est celui du serveur). */
   resultat: ResultatChargement = { id: "l-3", etat: "REJETEE", nombreLignes: 3, enQuarantaine: 0, enErreur: 1 };
   readonly charges: NouvelleListe[] = [];
@@ -67,7 +71,7 @@ export class TarificationMemoire implements TarificationGateway {
   }
 
   lireReferences(): Promise<References> {
-    return Promise.resolve(REFERENCES_TARIFICATION);
+    return this.panneReferences === undefined ? Promise.resolve(this.references) : Promise.reject(this.panneReferences);
   }
 
   lireParametres(): Promise<ParametresTarification> {

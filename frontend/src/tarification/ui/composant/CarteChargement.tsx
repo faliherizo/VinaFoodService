@@ -22,6 +22,11 @@ function fichierDe(formulaire: HTMLFormElement): Blob {
   return champ.files?.item(0) ?? new Blob([]);
 }
 
+/** Le fournisseur rattaché charge pour lui seul (VF-03b) : son fournisseur, l'unique de ses références, est présélectionné. */
+function fournisseurPreselectionne(references: References): string {
+  return references.perimetre === "FOURNISSEUR" ? references.fournisseurs[0]?.id ?? "" : "";
+}
+
 const TROP_VOLUMINEUX = "integration.fichier.trop-volumineux";
 
 interface ProprietesChampFichier {
@@ -88,7 +93,7 @@ export function CarteChargement({ references }: Proprietes) {
       {chargement.isError && <AlerteErreur erreur={chargement.error} />}
       <form onSubmit={soumettre} noValidate>
         <ChampSelection libelle={t("tarification.chargement.fournisseur")} nom="fournisseurId" options={options}
-          optionVide={t("tarification.choisir")} erreur={chargement.error} />
+          optionVide={t("tarification.choisir")} erreur={chargement.error} valeurInitiale={fournisseurPreselectionne(references)} />
         <ChampFormulaire libelle={t("tarification.chargement.enVigueurLe")} nom="enVigueurLe" type="date" erreur={chargement.error} />
         <ChampFichier erreur={chargement.error} refusLocal={refusLocal} />
         <div className="actions">
