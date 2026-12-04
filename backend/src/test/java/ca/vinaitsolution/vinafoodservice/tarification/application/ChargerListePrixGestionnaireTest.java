@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.port.FichiersL
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PorteeTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ListePrixChargeeVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.ListePrix;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.ChargementEnCours;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.TarificationHorsPortee;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ErreurLigne;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.LigneSaisie;
@@ -22,12 +23,14 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SourcePrix;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.ListePrixRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.ParametresTarificationRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.PorteeTarificationFixe;
+import ca.vinaitsolution.vinafoodservice.tarification.doublure.SerialisationChargementsMemoire;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.TarificationFabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +52,7 @@ class ChargerListePrixGestionnaireTest {
     private final ListePrixRepositoryMemoire listes = new ListePrixRepositoryMemoire();
     private final ParametresTarificationRepositoryMemoire parametres = new ParametresTarificationRepositoryMemoire();
     private final CatalogueTarificationFixe catalogue = new CatalogueTarificationFixe();
+    private SerialisationChargementsMemoire serialisation = new SerialisationChargementsMemoire();
 
     @Test
     void doitAppliquerUneListeSansPrixAnterieur() {
@@ -136,6 +140,48 @@ class ChargerListePrixGestionnaireTest {
         assertThat(catalogue).extracting(CatalogueTarificationFixe::codesDemandes, CatalogueTarificationFixe::articlesDemandes,
                 CatalogueTarificationFixe::jourDemande)
                 .containsExactly(Set.of("DN-1", "DN-9"), Set.of(CatalogueTarificationFixe.DN_1.article()), hier);
+    }
+
+    @Test
+    void doitControlerEtAjouterSousLeVerrouDuFournisseur() {
+        // Arrange
+        ChargerListePrixGestionnaire gestionnaire = gestionnaire(saisie(1, "DN-1", "4,5"));
+
+        // Act
+        gestionnaire.traiter(commande(Optional.of(TarificationFabrique.AUJOURDHUI)));
+
+        // Assert
+        assertThat(serialisation.demandes()).containsExactly(
+                SerialisationChargementsMemoire.couple(locataire, CatalogueTarificationFixe.FOURNISSEUR));
+    }
+
+    @Test
+    void doitRefuserUnFichierSansPrendreLeVerrou() {
+        // Arrange
+        ChargerListePrixGestionnaire gestionnaire = gestionnaire(ouvert(), contenu -> {
+            throw ValidationEchouee.surLeChamp("fichier", "integration.fichier.entete");
+        });
+
+        // Act
+        catchThrowable(() -> gestionnaire.traiter(commande(Optional.of(TarificationFabrique.AUJOURDHUI))));
+
+        // Assert
+        assertThat(serialisation.demandes()).isEmpty();
+    }
+
+    @Test
+    void doitNeRienAjouterQuandUnAutreChargementDuFournisseurTientLeVerrou() {
+        // Arrange
+        serialisation = new SerialisationChargementsMemoire(Duration.ZERO);
+        serialisation.occuper(locataire, CatalogueTarificationFixe.FOURNISSEUR);
+        ChargerListePrixGestionnaire gestionnaire = gestionnaire(saisie(1, "DN-1", "4,5"));
+
+        // Act
+        Throwable leve = catchThrowable(() -> gestionnaire.traiter(commande(Optional.of(TarificationFabrique.AUJOURDHUI))));
+
+        // Assert
+        assertThat(leve).isInstanceOf(ChargementEnCours.class);
+        assertThat(listes.charger(locataire, new ListePrixId(ID))).isEmpty();
     }
 
     @Test
@@ -257,7 +303,8 @@ class ChargerListePrixGestionnaireTest {
     private ChargerListePrixGestionnaire gestionnaire(PorteeTarification portee, FichiersListePrix fichiers) {
         return new ChargerListePrixGestionnaire(portee,
                 new ChargerListePrixGestionnaire.Sources(fichiers, new ReferencesTarificationFixes(), catalogue, catalogue),
-                new ChargerListePrixGestionnaire.Ecriture(listes, parametres, () -> ID, new HorlogeReglable(TarificationFabrique.INSTANT)));
+                new ChargerListePrixGestionnaire.Ecriture(listes, parametres, () -> ID, new HorlogeReglable(TarificationFabrique.INSTANT)),
+                serialisation);
     }
 
     private static PorteeTarification ouvert() {

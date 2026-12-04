@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.tarification.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.commande.gestionnaire.AccepterLignePrixGestionnaire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.commande.gestionnaire.ChargerListePrixGestionnaire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.commande.gestionnaire.ConvenirPrixGestionnaire;
@@ -16,6 +17,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.port.PorteeTar
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PrixEnVigueur;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.ReferencesTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.ResumeQuarantaine;
+import ca.vinaitsolution.vinafoodservice.tarification.application.port.SerialisationChargements;
 import ca.vinaitsolution.vinafoodservice.tarification.application.requete.gestionnaire.LireContratGestionnaire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.requete.gestionnaire.LireListePrixGestionnaire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.requete.gestionnaire.LireParametresTarificationGestionnaire;
@@ -30,14 +32,20 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.port.ListePrixRepo
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.port.ParametresTarificationRepository;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.adaptateur.ContratRepositoryAdaptateur;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.adaptateur.ListePrixRepositoryAdaptateur;
+import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.adaptateur.SerialisationChargementsAdaptateur;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.ContratDepot;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.ErreurLignePrixDepot;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.LignePrixDepot;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.ListePrixDepot;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.PrixConvenuDepot;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.SiteContratDepot;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.Duration;
 
 /** Assemblage du module tarification : gestionnaires (sans Spring) et regroupements de dépendances. */
 @Configuration
@@ -72,8 +80,16 @@ public class ConfigurationTarification {
 
     @Bean
     ChargerListePrixGestionnaire chargerListePrixGestionnaire(PorteeTarification portee, ChargerListePrixGestionnaire.Sources sources,
-                                                              ChargerListePrixGestionnaire.Ecriture ecriture) {
-        return new ChargerListePrixGestionnaire(portee, sources, ecriture);
+                                                              ChargerListePrixGestionnaire.Ecriture ecriture,
+                                                              SerialisationChargements serialisation) {
+        return new ChargerListePrixGestionnaire(portee, sources, ecriture, serialisation);
+    }
+
+    /** Verrou consultatif (tenant, fournisseur) des chargements (VF-03c) ; attente bornée, 15 s par défaut. */
+    @Bean
+    SerialisationChargements serialisationChargements(TransactionTemplate transaction, JdbcClient jdbc, PorteeLocataire portee,
+            @Value("${vinafood.tarification.chargement.attente-maximale:15s}") Duration attente) {
+        return new SerialisationChargementsAdaptateur(transaction, jdbc, portee, attente);
     }
 
     @Bean
