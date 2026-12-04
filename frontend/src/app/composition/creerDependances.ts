@@ -33,7 +33,9 @@ import type { OrganisationGateway } from "../../organisation/application/port/Or
 import { OrganisationGatewayHttp } from "../../organisation/infrastructure/http/OrganisationGatewayHttp";
 import type { PartenaireGateway } from "../../organisation/application/port/PartenaireGateway";
 import { PartenaireGatewayHttp } from "../../organisation/infrastructure/http/PartenaireGatewayHttp";
+import type { PrevisionPresencesGateway } from "../../prevision/application/port/PresencesGateway";
 import type { PrevisionGateway } from "../../prevision/application/port/PrevisionGateway";
+import { PresencesGatewayHttp } from "../../prevision/infrastructure/http/PresencesGatewayHttp";
 import { PrevisionGatewayHttp } from "../../prevision/infrastructure/http/PrevisionGatewayHttp";
 import type { MenuGateway } from "../../menu/application/port/MenuGateway";
 import { MenuGatewayHttp } from "../../menu/infrastructure/http/MenuGatewayHttp";
@@ -71,6 +73,7 @@ export interface Dependances {
   readonly incident: IncidentGateway;
   /** Contingents et cédules (VF-07a). */
   readonly prevision: PrevisionGateway;
+  readonly presences: PrevisionPresencesGateway;
   /** Cycles de menus et journées d'exception (VF-07b). */
   readonly menu: MenuGateway;
 }
@@ -98,6 +101,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     plateforme: new PlateformeGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),
     prevision: new PrevisionGatewayHttp(http),
+    presences: new PresencesGatewayHttp(http),
     menu: new MenuGatewayHttp(http),
   };
 }

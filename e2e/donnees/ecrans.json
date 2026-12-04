@@ -26,6 +26,11 @@
       "titre": "Contingents et cédules"
     },
     {
+      "nom": "Prévisions de présence",
+      "chemin": "/planification/previsions",
+      "titre": "Prévisions de présence"
+    },
+    {
       "nom": "Cycles de menus",
       "chemin": "/planification/cycles",
       "titre": "Cycles de menus"

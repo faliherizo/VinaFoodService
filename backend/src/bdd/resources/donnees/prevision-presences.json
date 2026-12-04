@@ -1,0 +1,223 @@
+{
+  "_description": "Prévision des présences (VF-16) : camp ${camp} où l'équipe A (120 personnes) est présente chaque jour ; types de repas et de travaux désignés par le tenant ; dates relatives au jour d'exécution (${aujourdhui±n}). Valeurs fictives.",
+  "requetes": {
+    "le camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations",
+      "corps": {
+        "code": "CAMP-LAC",
+        "nom": "Camp du lac"
+      },
+      "retenir": "camp"
+    },
+    "l'équipe A": {
+      "methode": "POST",
+      "chemin": "/api/v1/prevision/contingents",
+      "corps": {
+        "nom": "Équipe A",
+        "effectif": 120
+      },
+      "retenir": "equipe"
+    },
+    "la cédule continue de l'équipe A au camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/prevision/contingents/${equipe}/cedules",
+      "corps": {
+        "siteId": "${camp}",
+        "joursPresents": 60,
+        "joursAbsents": 0,
+        "premiereArrivee": "${aujourdhui-40}"
+      }
+    },
+    "le catalogue des types de repas": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues",
+      "corps": {
+        "code": "types-repas",
+        "libelles": {
+          "fr-CA": "Types de repas"
+        }
+      },
+      "retenir": "types de repas"
+    },
+    "le dîner": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues/${types de repas}/valeurs",
+      "corps": {
+        "code": "DINER",
+        "libelles": {
+          "fr-CA": "Dîner"
+        },
+        "effetDu": "2020-01-01"
+      },
+      "retenir": "diner"
+    },
+    "la désignation des types de repas": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/designations",
+      "corps": {
+        "role": "prevision.types-repas",
+        "catalogueId": "${types de repas}"
+      }
+    },
+    "le catalogue des types de travaux": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues",
+      "corps": {
+        "code": "types-travaux",
+        "libelles": {
+          "fr-CA": "Types de travaux"
+        }
+      },
+      "retenir": "types de travaux"
+    },
+    "l'arrêt planifié": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues/${types de travaux}/valeurs",
+      "corps": {
+        "code": "ARRET_PLANIFIE",
+        "libelles": {
+          "fr-CA": "Arrêt planifié"
+        },
+        "effetDu": "2020-01-01"
+      },
+      "retenir": "arret"
+    },
+    "la désignation des types de travaux": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/designations",
+      "corps": {
+        "role": "prevision.types-travaux",
+        "catalogueId": "${types de travaux}"
+      }
+    },
+    "la stratégie des contingents sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "strategie": "contingents",
+        "fenetreJours": 28,
+        "minimumObservations": 5
+      }
+    },
+    "la correction des écarts sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "strategie": "correction-ecarts",
+        "fenetreJours": 28,
+        "minimumObservations": 5
+      }
+    },
+    "la lecture des paramètres": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/parametres"
+    },
+    "le réel de 96 au dîner d'il y a 1 jour": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "nombre": 96
+      }
+    },
+    "le réel de 96 au dîner d'il y a 2 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-2}",
+        "typeRepasId": "${diner}",
+        "nombre": 96
+      }
+    },
+    "le réel de 96 au dîner d'il y a 3 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-3}",
+        "typeRepasId": "${diner}",
+        "nombre": 96
+      }
+    },
+    "le réel de 96 au dîner d'il y a 4 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-4}",
+        "typeRepasId": "${diner}",
+        "nombre": 96
+      }
+    },
+    "le réel de 96 au dîner d'il y a 5 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-5}",
+        "typeRepasId": "${diner}",
+        "nombre": 96
+      }
+    },
+    "le réel de 100 au dîner d'hier": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "nombre": 100
+      }
+    },
+    "le réel de demain": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui+1}",
+        "typeRepasId": "${diner}",
+        "nombre": 96
+      }
+    },
+    "l'arrêt planifié de demain à dans 3 jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/prevision/facteurs",
+      "corps": {
+        "siteId": "${camp}",
+        "nature": "TRAVAUX",
+        "typeId": "${arret}",
+        "du": "${aujourdhui+1}",
+        "au": "${aujourdhui+3}",
+        "effetPourcentage": -40,
+        "description": "Arrêt planifié de l'usine"
+      },
+      "retenir": "facteur"
+    },
+    "le retrait de l'arrêt planifié": {
+      "methode": "DELETE",
+      "chemin": "/api/v1/prevision/facteurs/${facteur}"
+    },
+    "la prévision de demain": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/previsions?siteId=${camp}&du=${aujourdhui+1}&au=${aujourdhui+1}"
+    },
+    "la prévision d'hier": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/previsions?siteId=${camp}&du=${aujourdhui-1}&au=${aujourdhui-1}"
+    },
+    "les types de prévision": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/types"
+    }
+  }
+}

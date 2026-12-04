@@ -76,6 +76,7 @@
     "modelesRapport": "Preset reports",
     "depotsNotes": "Note deposit to the record",
     "contingents": "Crews and rotations",
+    "previsions": "Attendance forecasts",
     "cycles": "Menu cycles"
   },
   "commun": {
@@ -595,7 +596,29 @@
       "identite.organisation.introuvable": "This partner organization cannot be found. Choose one from the list.",
       "identite.organisation.requise": "Choose the user's partner organization.",
       "organisation.installation.affectations-au-dela": "An assignment of this site starts on or after this date, or ends after it. Choose a closing date after the start of every assignment, and no earlier than the day they end.",
-      "organisation.affectation.apres-fermeture": "This site closes before this assignment ends. Set an end no later than its closing day."
+      "organisation.affectation.apres-fermeture": "This site closes before this assignment ends. Set an end no later than its closing day.",
+      "prevision.presence.site-inconnu": "Choose an open site of your organization",
+      "prevision.presence.jour-requis": "The meal day is required",
+      "prevision.presence.jour-futur": "Actual attendance cannot be entered for a future day",
+      "prevision.presence.jour-trop-ancien": "Actual attendance can be entered up to 90 days back",
+      "prevision.presence.type-repas-inconnu": "Choose an active meal type",
+      "prevision.presence.nombre-invalide": "Enter a whole number of people from 0 to 100,000",
+      "prevision.facteur.site-inconnu": "Choose an open site of your organization",
+      "prevision.facteur.nature-inconnue": "Choose work or an event",
+      "prevision.facteur.type-inconnu": "Choose an active type for this nature",
+      "prevision.facteur.du-requis": "The start date is required",
+      "prevision.facteur.au-requis": "The end date is required",
+      "prevision.facteur.periode-invalide": "The end follows the start, for a period of at most 366 days",
+      "prevision.facteur.effet-invalide": "Enter a whole effect from -100% to +200%",
+      "prevision.facteur.description-invalide": "Enter a description of 2 to 200 characters",
+      "prevision.facteur.introuvable": "Factor not found",
+      "prevision.facteur.plafond-atteint": "Your organization has reached the maximum of 1,000 factors",
+      "prevision.parametres.strategie-inconnue": "Choose an available forecasting strategy",
+      "prevision.parametres.fenetre-invalide": "Enter a whole window of 7 to 90 days",
+      "prevision.parametres.minimum-invalide": "Enter a whole minimum of 1 to 60 observations",
+      "prevision.parametres.minimum-superieur-fenetre": "The minimum number of observations cannot exceed the history window",
+      "prevision.periode-invalide": "The end follows the start, for a period of at most 31 days",
+      "prevision.site.introuvable": "Site not found"
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2742,6 +2765,21 @@
         "Zero days off: continuous presence at the site."
       ]
     },
+    "previsions": {
+      "titre": "Attendance forecasts",
+      "objet": "Know how many people will eat at each meal on a site, and why.",
+      "etapes": [
+        "Choose a site and a period, then show the forecast.",
+        "“Why this number?” details the strategy and each of its factors.",
+        "Enter the actual count of each meal; a new entry for the same meal corrects the previous one.",
+        "Declare the work and exceptional events that shift attendance."
+      ],
+      "notions": [
+        "Expected from contingents: total headcount of the contingents on site that day.",
+        "Variance correction: the forecast follows the average ratio between actual and expected over the previous weeks.",
+        "Fallback: without enough history, the forecast equals the contingents."
+      ]
+    },
     "cycles": {
       "titre": "Menu cycles",
       "objet": "Plan each site's menu cycle, aligned with the rotations, and its exception days.",
@@ -4023,6 +4061,103 @@
       "aideJoursAbsents": "0 to 60 days; 0 means continuous presence.",
       "premiereArrivee": "First arrival",
       "enregistrer": "Save the rotation"
+    }
+  },
+  "previsions": {
+    "titre": "Attendance forecasts",
+    "explication": "The forecast starts from the contingents on site, corrects itself by the variances observed between expected and actual, then applies the declared work and events; every number is explained.",
+    "filtres": "Forecast filters",
+    "site": "Site",
+    "choisir": "Choose a site",
+    "du": "From",
+    "au": "To",
+    "afficher": "Show the forecast",
+    "choisirSite": "Choose a site to show its forecast.",
+    "sousTitre": "Strategy: {{strategie}} · settings version {{version}}",
+    "aucunTypeRepas": "No meal type catalogue is designated for forecasting: ask the reference data administrators to designate one.",
+    "legende": "Expected attendance by day and meal",
+    "colonne": {
+      "date": "Date",
+      "repas": "Meal",
+      "prevu": "Expected (contingents)",
+      "prevision": "Forecast",
+      "intervalle": "Range",
+      "reel": "Actual",
+      "ecart": "Variance",
+      "explication": "Explanation"
+    },
+    "intervalle": "{{minimum}} to {{maximum}}",
+    "nonSaisi": "—",
+    "repliCourt": "(contingents)",
+    "pourquoi": "Why this number?",
+    "pourquoiDe": "Why this number? {{repas}}, {{date}}",
+    "pourquoiTitre": "Why this number?",
+    "pourquoiResume": "{{repas}}, {{date}}: {{prevision}} people expected, between {{minimum}} and {{maximum}}.",
+    "strategieLigne": "Strategy applied: {{strategie}}.",
+    "repli": "Not enough history: forecast equals the contingents.",
+    "strategie": {
+      "contingents": "Contingents",
+      "correction-ecarts": "Variance correction"
+    },
+    "source": {
+      "CEDULES": "Contingent schedules",
+      "HISTORIQUE": "Historical variances",
+      "TRAVAUX": "Type of work",
+      "EVENEMENT": "Exceptional event"
+    },
+    "nature": {
+      "TRAVAUX": "Work",
+      "EVENEMENT": "Exceptional event"
+    },
+    "saisirReel": "Enter actual count",
+    "facteursCommande": "Factors",
+    "parametresCommande": "Settings",
+    "saisie": {
+      "titre": "Actual count of a meal — {{site}}",
+      "explication": "A new entry for the same day and meal replaces the previous one.",
+      "jour": "Day",
+      "aideJour": "Today or up to 90 days back.",
+      "repas": "Meal",
+      "choisirRepas": "Choose a meal",
+      "nombre": "People served",
+      "aideNombre": "Whole number from 0 to 100,000.",
+      "enregistrer": "Save actual count"
+    },
+    "facteurs": {
+      "titre": "Factors — {{site}}",
+      "explication": "Work and events that shift attendance over the period shown.",
+      "aucun": "No factor declared over this period.",
+      "resume": "{{type}}, from {{du}} to {{au}}: {{effet}} — {{description}}",
+      "retirer": "Remove",
+      "retirerDe": "Remove: {{resume}}",
+      "declarer": "Declare a factor",
+      "nature": "Nature",
+      "type": "Type",
+      "choisirType": "Choose a type",
+      "du": "From",
+      "au": "To",
+      "effetPourcentage": "Effect (%)",
+      "aideEffet": "Whole number from −100 to +200; −40 lowers attendance by 40%.",
+      "description": "Description",
+      "aideDescription": "2 to 200 characters.",
+      "enregistrer": "Save factor",
+      "legende": "Forecast factors",
+      "facteur": "Factor",
+      "valeur": "Value",
+      "effet": "Effect (people)",
+      "source": "Source"
+    },
+    "parametres": {
+      "titre": "Forecast settings",
+      "explication": "The strategy and its settings apply to every site of your organization.",
+      "strategie": "Strategy",
+      "aideStrategie": "Variance correction: corrects the contingents by the observed variance; Contingents: forecast equals the headcount on site.",
+      "fenetreJours": "History window (days)",
+      "aideFenetre": "7 to 90 days.",
+      "minimumObservations": "Minimum observations",
+      "aideMinimum": "1 to 60, not more than the window; below it, the forecast falls back on the contingents.",
+      "enregistrer": "Save settings",
+      "rappel": "Current version: {{strategie}}, {{fenetre}} days, {{minimum}} observations."
     }
   },
   "menu": {

@@ -31,6 +31,7 @@ import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json
 import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
+import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -518,4 +519,22 @@ export const VF07 = {
   debut: texte(vf07.debut, "vf07.debut"),
   dureeProposee: texte(vf07.dureeProposee, "vf07.dureeProposee"),
   exception: texte(vf07.exception, "vf07.exception"),
+};
+
+/**
+ * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les
+ * modales s'ouvrent sans rien enregistrer.
+ */
+export const VF16 = {
+  chemin: texte(vf16.chemin, "vf16.chemin"),
+  site: texte(vf16.site, "vf16.site"),
+  afficher: texte(vf16.afficher, "vf16.afficher"),
+  pourquoi: texte(vf16.pourquoi, "vf16.pourquoi"),
+  saisirReel: texte(vf16.saisirReel, "vf16.saisirReel"),
+  titreSaisie: texte(vf16.titreSaisie, "vf16.titreSaisie"),
+  facteurs: texte(vf16.facteurs, "vf16.facteurs"),
+  titreFacteurs: texte(vf16.titreFacteurs, "vf16.titreFacteurs"),
+  facteurDeclare: texte(vf16.facteurDeclare, "vf16.facteurDeclare"),
+  parametres: texte(vf16.parametres, "vf16.parametres"),
+  titreParametres: texte(vf16.titreParametres, "vf16.titreParametres"),
 };

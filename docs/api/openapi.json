@@ -3506,6 +3506,364 @@
         "tags" : [ "contingent-controller" ]
       }
     },
+    "/api/v1/prevision/facteurs" : {
+      "get" : {
+        "operationId" : "listerFacteurs",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FacteurReponse"
+                  }
+                }
+              }
+            },
+            "description" : "Facteurs triés par début ; au plus 1 000 par tenant"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Période invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée de lecture"
+          }
+        },
+        "summary" : "Facteurs d'un site qui chevauchent la période (VF-16)",
+        "tags" : [ "facteur-prevision-controller" ]
+      },
+      "post" : {
+        "operationId" : "declarerFacteur",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouveauFacteurDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "Facteur déclaré"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Saisie invalide, nommée par champ"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Plafond de facteurs du tenant atteint"
+          }
+        },
+        "summary" : "Déclare des travaux ou un événement hors norme sur un site (VF-16)",
+        "tags" : [ "facteur-prevision-controller" ]
+      }
+    },
+    "/api/v1/prevision/facteurs/{id}" : {
+      "delete" : {
+        "operationId" : "retirerFacteur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Facteur retiré"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Facteur absent du tenant ou d'un site hors portée"
+          }
+        },
+        "summary" : "Retire un facteur (VF-16)",
+        "tags" : [ "facteur-prevision-controller" ]
+      }
+    },
+    "/api/v1/prevision/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresPrevision",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresPrevisionReponse"
+                }
+              }
+            },
+            "description" : "Paramètres ; ceux par défaut à la version 0 s'ils n'ont jamais été enregistrés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Paramètres de prévision du tenant et leur version (VF-16)",
+        "tags" : [ "parametres-prevision-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresPrevision",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresPrevisionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres remplacés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Réglage invalide (par champ) ou If-Match illisible"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur (nom affiché) et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
+          }
+        },
+        "summary" : "Remplace la stratégie et ses réglages, sur la version lue (VF-16)",
+        "tags" : [ "parametres-prevision-controller" ]
+      }
+    },
+    "/api/v1/prevision/presences-reelles" : {
+      "put" : {
+        "operationId" : "enregistrerPresenceReelle",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PresenceReelleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Présence enregistrée"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Saisie invalide, nommée par champ ; site inconnu, fermé ou hors portée"
+          }
+        },
+        "summary" : "Présence réelle d'un repas ; corrige la saisie précédente (VF-16)",
+        "tags" : [ "presence-reelle-controller" ]
+      }
+    },
+    "/api/v1/prevision/previsions" : {
+      "get" : {
+        "operationId" : "prevoirPresences",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrevisionPresencesReponse"
+                }
+              }
+            },
+            "description" : "Prévision, intervalle, réel, écart, stratégie et facteurs de chaque repas"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Période invalide (1 à 31 jours)"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée de lecture"
+          }
+        },
+        "summary" : "Présences prévues d'un site, par jour et repas, expliquées (VF-16)",
+        "tags" : [ "prevision-presences-controller" ]
+      }
+    },
+    "/api/v1/prevision/types" : {
+      "get" : {
+        "operationId" : "listerTypesPrevision",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TypesPrevisionReponse"
+                }
+              }
+            },
+            "description" : "Valeurs des catalogues désignés, retirées comprises ; liste vide sans désignation"
+          }
+        },
+        "summary" : "Types de repas, de travaux et d'événements désignés (VF-16)",
+        "tags" : [ "prevision-presences-controller" ]
+      }
+    },
     "/api/v1/referentiels/catalogues" : {
       "get" : {
         "operationId" : "lister_3",
@@ -5702,6 +6060,63 @@
           }
         }
       },
+      "Facteur" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "effet" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
+      "FacteurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "effetPourcentage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "FermetureInstallationDemande" : {
         "type" : "object",
         "properties" : {
@@ -6023,6 +6438,55 @@
           }
         }
       },
+      "Ligne" : {
+        "type" : "object",
+        "properties" : {
+          "ecart" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Facteur"
+            }
+          },
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "maximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prevision" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prevu" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reel" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repli" : {
+            "type" : "boolean"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "LignePrefacture" : {
         "type" : "object",
         "properties" : {
@@ -6260,6 +6724,37 @@
             "type" : "string"
           },
           "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "NouveauFacteurDemande" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "effetPourcentage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -7267,6 +7762,42 @@
           }
         }
       },
+      "ParametresPrevisionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimumObservations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ParametresPrevisionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimumObservations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ParametresSessionDemande" : {
         "type" : "object",
         "properties" : {
@@ -7373,6 +7904,48 @@
           },
           "valideePar" : {
             "type" : "string"
+          }
+        }
+      },
+      "PresenceReelleDemande" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "PrevisionPresencesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Ligne"
+            }
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "typesRepasDesignes" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -7921,6 +8494,27 @@
           }
         }
       },
+      "Type" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "TypeIdentifiantCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -7993,6 +8587,29 @@
             "type" : "object",
             "additionalProperties" : {
               "type" : "string"
+            }
+          }
+        }
+      },
+      "TypesPrevisionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "evenements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Type"
+            }
+          },
+          "repas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Type"
+            }
+          },
+          "travaux" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Type"
             }
           }
         }

@@ -19,6 +19,13 @@
 | Contingent | Groupe de travailleurs présent sur un site selon une cédule | `Contingent` (`prevision`) |
 | Effectif | Nombre de travailleurs d'un contingent (1 à 100 000) | `Effectif` |
 | Cédule | Horaire d'un contingent sur un site : une rotation à partir d'une première arrivée ; une cédule plus récente la remplace | `Cedule` |
+| Présence réelle | Nombre de personnes servies à un repas d'un site un jour donné, saisi par le chef ; une nouvelle saisie du même repas la corrige | `PresenceReelle` (`prevision`) |
+| Prévu par les contingents | Effectif total des contingents présents sur le site ce jour-là selon leurs cédules ; point de départ de toute prévision | `ContextePrevision.prevu` |
+| Facteur de prévision | Travaux (`TRAVAUX`) ou événement hors norme (`EVENEMENT`) déclaré sur un site pour une période, avec un effet en pourcentage sur la fréquentation | `FacteurPrevision`, `NatureFacteur`, `EffetPourcentage` |
+| Stratégie de prévision | Règle déterministe choisie par le tenant pour prévoir la fréquentation : `contingents` (prévu tel quel) ou `correction-ecarts` (prévu corrigé du ratio réel / prévu observé) ; elle publie ses facteurs (ADR 0104) | `PolitiquePrevision`, `CodeStrategie` |
+| Repli | Prévision ramenée aux contingents quand l'historique compte moins d'observations que le minimum ; la réponse le signale | `Recommandation.repli` |
+| Intervalle de prévision | Fourchette minimum – maximum autour de la prévision (± un écart type des ratios observés, déplacée par les facteurs) | `Intervalle` |
+| Paramètres de prévision | Réglages versionnés du tenant : stratégie, fenêtre d'historique (7 à 90 jours), minimum d'observations (1 à 60) | `ParametresPrevision`, `FenetreHistorique`, `MinimumObservations` |
 | Rotation | Partie répétée d'une cédule : jours présents puis jours absents (ex. 14-7 ; 0 absent = présence continue) | `Rotation` |
 | Première arrivée | Premier jour de présence d'une cédule ; aucun travailleur du contingent n'est présent avant | `Cedule.premiereArrivee` |
 | Séjour | Nombre de jours présents consécutifs d'une rotation, pendant lesquels un travailleur mange au site | `Rotation.joursPresents` |
