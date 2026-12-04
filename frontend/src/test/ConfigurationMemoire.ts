@@ -11,7 +11,7 @@ const INDICATEURS = ["EXCEPTIONS", "CONNECTEURS_ACTIFS"];
 export const TOUTES_PERMISSIONS = ["patient.lire", "integration.lire", "laboratoire.lire", "referentiel.lire", "identite.lire",
   "organisation.lire", "audit.configuration.lire", "configuration.administrer", "notification.administrer", "retention.administrer",
   "portabilite.exporter", "audit.consultations.lire", "securite.evenements.gerer",
-  "prevision.lire", "menu.lire"];
+  "prevision.lire", "menu.lire", "catalogue.lire"];
 
 /** Doublure de la session et du tableau de bord ; par défaut, un utilisateur qui voit tout, tableau par défaut. */
 export class ConfigurationMemoire implements ConfigurationGateway {

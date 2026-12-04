@@ -2,7 +2,8 @@
   "_description": "Profils des scénarios BDD : rôles du donneur d'ordre (matrice des opérations par rôle) réduits aux permissions du socle. Chaque profil reçoit un rôle portant exactement ces permissions dans le tenant du scénario (permissions résolues côté serveur). Les modules alimentaires ajoutent leurs permissions avec leur story.",
   "gestionnaire de contrats": [
     "organisation.lire",
-    "referentiel.lire"
+    "referentiel.lire",
+    "catalogue.lire"
   ],
   "pilote": [
     "referentiel.lire",
@@ -35,7 +36,9 @@
     "prevision.lire",
     "prevision.ecrire",
     "menu.lire",
-    "menu.ecrire"
+    "menu.ecrire",
+    "catalogue.lire",
+    "catalogue.ecrire"
   ],
   "collègue des référentiels": [
     "referentiel.lire",

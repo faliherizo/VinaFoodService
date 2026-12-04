@@ -29,3 +29,6 @@ databaseChangeLog:
   - include:
       file: permissions-planification.sql
       relativeToChangelogFile: true
+  - include:
+      file: permissions-catalogue.sql
+      relativeToChangelogFile: true

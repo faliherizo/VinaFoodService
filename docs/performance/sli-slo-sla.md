@@ -134,6 +134,16 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `PUT /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | à mesurer (plan `vf07`) — journée d'exception prévue ou remplacée (VF-07b) |
 | `DELETE /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | à mesurer (plan `vf07`) — journée d'exception retirée (VF-07b) |
 | `GET /api/v1/menu/cycles/{id}/calendrier` | L3 | 1 s | à mesurer (plan `vf07`) — calendrier de 1 à 62 jours : jour du cycle, journée d'exception, contingents présents (VF-07b) |
+| `GET /api/v1/catalogue/references` | L2 | 300 ms | à mesurer (plan `vf02`) — catégories, unités et allergènes des catalogues désignés, fournisseurs du tenant (VF-02) |
+| `GET /api/v1/catalogue/denrees` | L2 | 300 ms | à mesurer (plan `vf02`) — page de denrées filtrée en base (recherche, catégorie, allergène), 2 000 denrées par tenant de mesure (VF-02) |
+| `POST /api/v1/catalogue/denrees` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une denrée, journalisée (VF-02) |
+| `GET /api/v1/catalogue/denrees/{id}` | L1 | 150 ms | à mesurer (plan `vf02`) — fiche complète, `ETag` et pourcentages de la valeur quotidienne (VF-02) |
+| `PUT /api/v1/catalogue/denrees/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — fiche et allergènes sous `If-Match` (VF-02) |
+| `PUT /api/v1/catalogue/denrees/{id}/valeurs-nutritives` | E1 | 500 ms | à mesurer (fin de semaine) — valeurs nutritives sous `If-Match` (VF-02) |
+| `PUT /api/v1/catalogue/denrees/{id}/conversions` | E1 | 500 ms | à mesurer (fin de semaine) — conversions vers l'unité principale sous `If-Match` (VF-02) |
+| `POST /api/v1/catalogue/denrees/{id}/articles` | E1 | 500 ms | à mesurer (fin de semaine) — article d'un fournisseur sous `If-Match` (VF-02) |
+| `POST /api/v1/catalogue/denrees/{id}/articles/{articleId}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) — retrait d'un article sous `If-Match` (VF-02) |
+| `POST /api/v1/catalogue/denrees/{id}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) — retrait d'une denrée sous `If-Match` (VF-02) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
 | `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |

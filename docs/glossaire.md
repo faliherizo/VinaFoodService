@@ -22,8 +22,14 @@
 | Rotation | Partie répétée d'une cédule : jours présents puis jours absents (ex. 14-7 ; 0 absent = présence continue) | `Rotation` |
 | Première arrivée | Premier jour de présence d'une cédule ; aucun travailleur du contingent n'est présent avant | `Cedule.premiereArrivee` |
 | Séjour | Nombre de jours présents consécutifs d'une rotation, pendant lesquels un travailleur mange au site | `Rotation.joursPresents` |
-| Denrée | Ingrédient pur ou produit consommable du catalogue centralisé | `catalogue` |
-| Article fournisseur | Une denrée telle qu'un fournisseur la vend (code, format, prix) | `catalogue`, `tarification` |
+| Denrée | Ingrédient pur ou produit consommable du catalogue centralisé du tenant ; retirée, elle n'est plus proposée mais reste lisible | `Denree` (`catalogue`, `/api/v1/catalogue/denrees`) |
+| Code produit (d'une denrée) | Code choisi par le tenant (ex. `PRO-0001`), unique dans le tenant, retirées comprises, conservé en majuscules | `CodeDenree` |
+| Unité principale | Unité dans laquelle une denrée se compte (kg, l, unité) ; fixée à la création, car conversions et articles s'y rapportent | `Denree.Identite.unitePrincipale` |
+| Conversion d'unités | « 1 unité = facteur × unité principale » propre à la denrée (ex. 1 caisse = 18 kg) ; jamais de flottant (ADR 0103) | `FacteurConversion`, `Denree.definirConversions` |
+| Présence d'un allergène | « Contient » (ingrédient) ou « Peut contenir » (traces) : valeur du domaine, reprise de l'étiquetage ; l'allergène lui-même vient du catalogue désigné | `PresenceAllergene` |
+| Valeurs nutritives | Quantités des nutriments du tableau de la valeur nutritive, par 100 g ou par portion déclarée, avec leur source ; un nutriment non déclaré est inconnu, jamais 0 | `ValeursNutritives`, `Nutriment` |
+| Valeur quotidienne | Quantité de référence d'un nutriment selon une norme (Santé Canada) ; le pourcentage publié la nomme | `PolitiqueValeursQuotidiennes`, `PolitiqueValeursQuotidiennesSanteCanada` |
+| Article fournisseur | Une denrée telle qu'un fournisseur la vend : son code produit, son format, son unité de commande et le nombre d'unités principales qu'elle contient ; un produit actif d'un fournisseur ne désigne qu'une denrée du tenant ; jamais supprimé, seulement retiré (ses prix s'y rattachent, VF-03) | `ArticleFournisseur`, `Conditionnement` (`catalogue`), `tarification` |
 | Contrat d'approvisionnement | Prix convenus avec un fournisseur, pour des sites et une période | `tarification` |
 | Mets | Plat offert ; une seule recette active par mets | `recette` |
 | Recette standardisée | Ingrédients, étapes, cuisson, maintien de la qualité, allergènes, portions, rendement, ustensiles, photos | `recette` |

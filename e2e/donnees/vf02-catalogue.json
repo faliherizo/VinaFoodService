@@ -1,0 +1,36 @@
+{
+  "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a1",
+  "denree": "Poitrine de poulet désossée",
+  "codeArticle": "DN-44120",
+  "resultatRecherche": "1 denrée trouvée.",
+  "onglets": {
+    "general": "Général",
+    "valeurs": "Valeurs nutritives",
+    "articles": "Fournisseurs et articles",
+    "conversions": "Conversions d'unités"
+  },
+  "libelles": {
+    "fermer": "Fermer",
+    "rechercher": "Rechercher",
+    "nouvelleDenree": "Nouvelle denrée",
+    "unitePrincipale": "Unité principale",
+    "allergenes": "Allergènes et intolérances",
+    "modifier": "Modifier",
+    "retirerDuCatalogue": "Retirer du catalogue",
+    "retirerLaDenree": "Retirer la denrée",
+    "definirValeurs": "Définir les valeurs nutritives",
+    "baseValeurs": "Base des valeurs",
+    "modifierConversions": "Modifier les conversions",
+    "ajouterConversion": "Ajouter une conversion",
+    "ajouterArticle": "Ajouter un article",
+    "retirerArticle": "Retirer l'article"
+  },
+  "titres": {
+    "modifier": "Modifier {}",
+    "retirer": "Retirer {} du catalogue",
+    "valeurs": "Valeurs nutritives de {}",
+    "conversions": "Conversions d'unités de {}",
+    "nouvelArticle": "Nouvel article pour {}",
+    "retirerArticle": "Retirer l'article {}"
+  }
+}

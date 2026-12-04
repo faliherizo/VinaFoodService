@@ -107,6 +107,19 @@ describe("routes", () => {
       expect(screen.getByRole("navigation", { name: "Fil d'Ariane" })).toHaveTextContent("Planification des repas");
     });
 
+  it("mène au catalogue des denrées depuis le groupe Approvisionnement (VF-02)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/aide");
+
+    // Act
+    await utilisateur.click(await screen.findByRole("link", { name: "Catalogue des denrées" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Catalogue des denrées" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Fil d'Ariane" })).toHaveTextContent("Approvisionnement");
+  });
+
   it("mène à l'administration des accès depuis la navigation", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

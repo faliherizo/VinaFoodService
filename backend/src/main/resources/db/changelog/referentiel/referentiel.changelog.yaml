@@ -14,3 +14,6 @@ databaseChangeLog:
   - include:
       file: designation-planification.sql
       relativeToChangelogFile: true
+  - include:
+      file: designation-catalogue.sql
+      relativeToChangelogFile: true

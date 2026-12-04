@@ -22,7 +22,8 @@
       "plateforme": "Console de la plateforme",
       "compte": "Mon compte",
       "antibiogouvernance": "Services alimentaires",
-      "planification": "Planification des repas"
+      "planification": "Planification des repas",
+      "approvisionnement": "Approvisionnement"
     },
     "tableau": {
       "explication": "Vue consolidée des services alimentaires dans les sites de votre portée.",
@@ -76,7 +77,8 @@
     "modelesRapport": "Rapports préconfigurés",
     "depotsNotes": "Dépôt des notes au dossier",
     "contingents": "Contingents et cédules",
-    "cycles": "Cycles de menus"
+    "cycles": "Cycles de menus",
+    "catalogueDenrees": "Catalogue des denrées"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -594,6 +596,40 @@
       "organisation.affectation.fin-invalide": "Choisissez une date de fin postérieure au premier jour de l'affectation.",
       "identite.organisation.introuvable": "Cette organisation partenaire est introuvable. Choisissez-en une de la liste.",
       "identite.organisation.requise": "Choisissez l'organisation partenaire de l'utilisateur.",
+      "catalogue.denree.code-invalide": "Saisissez un code de 1 à 40 lettres, chiffres, points, traits d'union ou de soulignement.",
+      "catalogue.denree.nom-invalide": "Saisissez un nom de 2 à 150 caractères.",
+      "catalogue.denree.categorie-inconnue": "Choisissez une catégorie en vigueur du catalogue de votre organisation.",
+      "catalogue.denree.unite-inconnue": "Choisissez une unité en vigueur du catalogue de votre organisation.",
+      "catalogue.denree.code-deja-utilise": "Ce code est déjà celui d'une autre denrée : choisissez-en un autre.",
+      "catalogue.denree.introuvable": "Cette denrée est introuvable.",
+      "catalogue.denree.retiree": "Cette denrée est retirée du catalogue : elle ne se modifie plus.",
+      "catalogue.allergene.inconnu": "Choisissez des allergènes en vigueur du catalogue de votre organisation.",
+      "catalogue.allergene.presence-invalide": "Indiquez « Contient » ou « Peut contenir » pour chaque allergène déclaré.",
+      "catalogue.allergene.en-double": "Chaque allergène ne se déclare qu'une fois.",
+      "catalogue.nutrition.base-invalide": "Choisissez une base : par 100 g ou par portion.",
+      "catalogue.nutrition.portion-requise": "Saisissez la taille et l'unité de la portion.",
+      "catalogue.nutrition.portion-invalide": "Saisissez une taille de portion positive, à 3 décimales au plus.",
+      "catalogue.nutrition.unite-inconnue": "Choisissez une unité de portion en vigueur.",
+      "catalogue.nutrition.nutriment-inconnu": "Un nutriment déclaré n'appartient pas au tableau de la valeur nutritive.",
+      "catalogue.nutrition.quantite-invalide": "Saisissez des quantités de 0 à 100 000, à 3 décimales au plus.",
+      "catalogue.nutrition.nutriment-en-double": "Chaque nutriment ne se déclare qu'une fois.",
+      "catalogue.nutrition.source-invalide": "Indiquez une source de 200 caractères au plus.",
+      "catalogue.conversion.unite-inconnue": "Choisissez, pour chaque conversion, une unité en vigueur.",
+      "catalogue.conversion.unite-principale": "L'unité principale ne se convertit pas en elle-même : retirez cette conversion.",
+      "catalogue.conversion.en-double": "Chaque unité ne se convertit qu'une fois.",
+      "catalogue.conversion.facteur-invalide": "Saisissez des facteurs positifs, à 6 décimales au plus.",
+      "catalogue.conversion.trop-nombreuses": "Une denrée compte au plus 20 conversions.",
+      "catalogue.conversion-absente": "Aucune conversion ne relie ces unités pour cette denrée.",
+      "catalogue.article.fournisseur-inconnu": "Choisissez un fournisseur de votre organisation.",
+      "catalogue.article.code-invalide": "Saisissez le code produit du fournisseur (40 caractères au plus).",
+      "catalogue.article.format-invalide": "Décrivez le format en 100 caractères au plus.",
+      "catalogue.article.unite-inconnue": "Choisissez une unité de commande en vigueur.",
+      "catalogue.article.facteur-invalide": "Saisissez un contenu positif, à 6 décimales au plus.",
+      "catalogue.article.deja-reference": "Ce code produit de ce fournisseur est déjà référencé dans le catalogue.",
+      "catalogue.article.introuvable": "Cet article est introuvable.",
+      "catalogue.article.trop-nombreux": "Une denrée compte au plus 50 articles.",
+      "catalogue.recherche.trop-longue": "Raccourcissez la recherche (100 caractères au plus).",
+      "catalogue.portee.refusee": "Le catalogue n'est ouvert qu'aux utilisateurs dont la permission vaut pour au moins un site.",
       "organisation.installation.affectations-au-dela": "Une affectation de ce site commence à cette date ou après, ou se termine après elle. Choisissez une date de fermeture postérieure au début de chaque affectation, et au plus tôt le jour de leur fin.",
       "organisation.affectation.apres-fermeture": "Ce site ferme avant la fin de cette affectation. Fixez une fin au plus tard le jour de sa fermeture."
     },
@@ -2755,6 +2791,34 @@
         "Journée d'exception : journée thématique choisie dans le catalogue désigné par votre organisation.",
         "Brouillon : seul un cycle en brouillon accepte des journées d'exception."
       ]
+    },
+    "catalogueDenrees": {
+      "titre": "Catalogue des denrées",
+      "objet": "Tenir le catalogue centralisé des denrées achetées et cuisinées par votre organisation.",
+      "etapes": [
+        "Cherchez une denrée par son nom, son code ou le code produit d'un fournisseur ; combinez les filtres au besoin.",
+        "Créez une denrée avec son code, son nom, sa catégorie et son unité principale.",
+        "Ouvrez la fiche d'une denrée pour ses valeurs nutritives, ses conversions et les articles des fournisseurs."
+      ],
+      "notions": [
+        "Unité principale : unité de gestion de la denrée ; les conversions et les articles s'y rapportent.",
+        "Catégories, unités et allergènes : catalogues désignés par votre organisation.",
+        "Denrée retirée : elle n'est plus proposée, mais les données qui la citent la conservent."
+      ]
+    },
+    "ficheDenree": {
+      "titre": "Fiche denrée",
+      "objet": "Décrire une denrée : allergènes, valeurs nutritives, conversions d'unités et articles des fournisseurs.",
+      "etapes": [
+        "Modifiez le code, le nom, la catégorie et les allergènes (contient ou peut contenir).",
+        "Définissez les valeurs nutritives par 100 g ou par portion, avec leur source.",
+        "Ajoutez les conversions d'unités et les articles des fournisseurs (format et contenu d'une unité de commande)."
+      ],
+      "notions": [
+        "% de la valeur quotidienne : calculé selon les valeurs quotidiennes de référence de Santé Canada.",
+        "Conversion : « 1 unité = facteur × unité principale ».",
+        "Édition concurrente : si une autre personne a enregistré entre-temps, rechargez la fiche ; votre saisie est conservée."
+      ]
     }
   },
   "vitrine": {
@@ -4105,6 +4169,175 @@
       "aucuneException": "Aucune",
       "aucunContingent": "Aucun",
       "contingent": "{{nom}} ({{effectif}})"
+    }
+  },
+  "catalogue": {
+    "titre": "Catalogue des denrées",
+    "explication": "Les denrées achetées et cuisinées par votre organisation : catégorie, unité principale, allergènes, valeurs nutritives, conversions d'unités et articles des fournisseurs.",
+    "nouvelle": "Nouvelle denrée",
+    "aucune": "Aucune denrée ne correspond.",
+    "resultats_one": "{{count}} denrée trouvée.",
+    "resultats_other": "{{count}} denrées trouvées.",
+    "filtres": {
+      "resume_one": "Filtres ({{count}})",
+      "resume_other": "Filtres ({{count}})",
+      "libelle": "Filtrer les denrées",
+      "recherche": "Rechercher (nom, code ou code du fournisseur)",
+      "categorie": "Catégorie",
+      "allergene": "Allergène",
+      "toutes": "Toutes les catégories",
+      "tous": "Tous les allergènes",
+      "inclureRetirees": "Inclure les denrées retirées",
+      "rechercher": "Rechercher",
+      "effacer": "Effacer les filtres"
+    },
+    "colonne": {
+      "code": "Code",
+      "denree": "Denrée",
+      "categorie": "Catégorie",
+      "unite": "Unité principale",
+      "fournisseurs": "Fournisseurs",
+      "allergenes": "Allergènes",
+      "actions": "Actions"
+    },
+    "etat": {
+      "active": "Active",
+      "retiree": "Retirée",
+      "actif": "Actif",
+      "retire": "Retiré"
+    },
+    "champ": {
+      "code": "Code",
+      "aideCode": "Code produit interne : lettres, chiffres, points ou traits d'union (40 au plus).",
+      "nom": "Nom",
+      "categorie": "Catégorie",
+      "unitePrincipale": "Unité principale",
+      "aideUnitePrincipale": "Unité de gestion de la denrée ; elle ne change plus une fois la denrée créée.",
+      "choisir": "Choisir…",
+      "etat": "État"
+    },
+    "allergenes": {
+      "titre": "Allergènes et intolérances",
+      "aucun": "Aucun allergène déclaré",
+      "aucunCatalogue": "Votre organisation n'a pas encore désigné de catalogue d'allergènes.",
+      "contient": "Contient : {{liste}}",
+      "peutContenir": "Peut contenir : {{liste}}",
+      "presence": {
+        "aucune": "Aucun",
+        "CONTIENT": "Contient",
+        "TRACES": "Peut contenir"
+      }
+    },
+    "creation": {
+      "titre": "Nouvelle denrée",
+      "enregistrer": "Créer la denrée"
+    },
+    "modification": {
+      "bouton": "Modifier",
+      "titre": "Modifier {{nom}}",
+      "enregistrer": "Enregistrer"
+    },
+    "retrait": {
+      "bouton": "Retirer du catalogue",
+      "titre": "Retirer {{nom}} du catalogue",
+      "message": "« {{nom}} » ne sera plus proposée ; les données qui la citent la conservent. Ce retrait est définitif.",
+      "confirmer": "Retirer la denrée"
+    },
+    "retraitArticle": {
+      "bouton": "Retirer l'article {{code}}",
+      "titre": "Retirer l'article {{nom}}",
+      "message": "L'article {{code}} ne sera plus proposé pour « {{nom}} » ; son historique est conservé.",
+      "confirmer": "Retirer l'article"
+    },
+    "fiche": {
+      "titre": "Fiche denrée",
+      "retour": "Retour au catalogue",
+      "sousTitre": "Code {{code}} · {{etat}}",
+      "onglets": "Sections de la fiche",
+      "general": "Général",
+      "nutrition": "Valeurs nutritives",
+      "articles": "Fournisseurs et articles",
+      "conversions": "Conversions d'unités"
+    },
+    "nutrition": {
+      "bouton": "Définir les valeurs nutritives",
+      "definir": "Valeurs nutritives de {{nom}}",
+      "aucune": "Aucune valeur nutritive déclarée.",
+      "base": "Base des valeurs",
+      "baseValeur": {
+        "CENT_GRAMMES": "Par 100 g",
+        "PORTION": "Par portion"
+      },
+      "parPortion": "Par portion de {{valeur}} {{unite}}",
+      "resumeBase": "{{base}} — valeurs quotidiennes : {{reference}}.",
+      "reference": {
+        "SANTE_CANADA": "Santé Canada"
+      },
+      "portion": "Taille de la portion",
+      "aidePortion": "Seulement pour une base par portion.",
+      "unitePortion": "Unité de la portion",
+      "source": "Source des valeurs",
+      "aideSource": "Par exemple : Fichier canadien sur les éléments nutritifs (FCEN), étiquette du fournisseur.",
+      "nutriments": "Quantités par nutriment (laisser vide un nutriment non déclaré)",
+      "libelleNutriment": "{{nutriment}} ({{unite}})",
+      "enregistrer": "Enregistrer les valeurs",
+      "tableau": "Valeur nutritive",
+      "colonne": {
+        "nutriment": "Nutriment",
+        "quantite": "Quantité",
+        "valeurQuotidienne": "% valeur quotidienne"
+      },
+      "sansValeurQuotidienne": "Sans valeur quotidienne",
+      "pourcentage": "{{valeur}} %",
+      "carteSource": "Source des valeurs",
+      "sourceInconnue": "Aucune source déclarée."
+    },
+    "nutriment": {
+      "ENERGIE": "Énergie",
+      "LIPIDES": "Lipides",
+      "LIPIDES_SATURES": "Lipides saturés",
+      "LIPIDES_TRANS": "Lipides trans",
+      "CHOLESTEROL": "Cholestérol",
+      "SODIUM": "Sodium",
+      "GLUCIDES": "Glucides",
+      "FIBRES": "Fibres",
+      "SUCRES": "Sucres",
+      "PROTEINES": "Protéines",
+      "POTASSIUM": "Potassium",
+      "CALCIUM": "Calcium",
+      "FER": "Fer"
+    },
+    "uniteNutriment": {
+      "KCAL": "kcal",
+      "G": "g",
+      "MG": "mg"
+    },
+    "conversions": {
+      "bouton": "Modifier les conversions",
+      "modifier": "Conversions d'unités de {{nom}}",
+      "explication": "Chaque conversion se lit « 1 unité = facteur × {{principale}} ».",
+      "aucune": "Aucune conversion d'unités.",
+      "ligne": "Conversion {{rang}}",
+      "unite": "Unité",
+      "facteur": "Facteur (en {{principale}})",
+      "retirer": "Retirer la conversion {{rang}}",
+      "ajouter": "Ajouter une conversion",
+      "enregistrer": "Enregistrer les conversions",
+      "egalite": "1 {{unite}} = {{facteur}} {{principale}}"
+    },
+    "article": {
+      "bouton": "Ajouter un article",
+      "titre": "Nouvel article pour {{nom}}",
+      "aucun": "Aucun article de fournisseur.",
+      "tableau": "Articles des fournisseurs",
+      "fournisseur": "Fournisseur",
+      "codeProduit": "Code produit du fournisseur",
+      "format": "Format",
+      "aideFormat": "Par exemple : Caisse de 4 × 4,5 kg.",
+      "uniteCommande": "Unité de commande",
+      "facteur": "Contenu d'une unité de commande (en {{principale}})",
+      "contenance": "Unité de commande",
+      "enregistrer": "Ajouter l'article"
     }
   }
 }
