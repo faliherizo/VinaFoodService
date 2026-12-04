@@ -56,7 +56,7 @@ renvoient à aucun récit de l'appel d'offres SQCN-SRI-2026-5126-01. Les plans d
 | Plan | Module | Opérations mesurées |
 |---|---|---|
 | `mt01` | `locataire` | Console de la plateforme : tenants, suspension, réactivation ; contrôle du tenant actif |
-| `mt03` | `organisation` | Installations et unités |
+| `mt03` | `organisation` | Régions, sites et lieux de stockage |
 | `mt04` | `referentiel`, `organisation` | Catalogues, valeurs, correspondances, résolution des codes source |
 | `mt05` | `audit` | Journal de configuration, versions, vérification de la chaîne, export de preuve |
 | `mt06` | `configuration` | Session et composition du tableau de bord |

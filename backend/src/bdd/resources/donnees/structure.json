@@ -1,0 +1,40 @@
+{
+  "_description": "Structure du donneur d'ordre (VF-01a) : région, site implanté, catalogue des types de lieu de stockage désigné, lieu de stockage typé. Les identifiants créés sont retenus (${region}, ${site}, ${rangements}, ${refrigere}). Valeurs fictives.",
+  "requetes": {
+    "la région Nord": {
+      "methode": "POST", "chemin": "/api/v1/regions", "corps": { "code": "NORD", "nom": "Région Nord" }, "retenir": "region"
+    },
+    "la liste des régions": { "methode": "GET", "chemin": "/api/v1/regions" },
+    "le camp implanté dans la région Nord": {
+      "methode": "POST", "chemin": "/api/v1/installations",
+      "corps": { "code": "CAMP-LAC", "nom": "Camp du lac", "regionId": "${region}", "fuseau": "America/Edmonton", "capacite": 240 },
+      "retenir": "site"
+    },
+    "le camp sans fuseau": {
+      "methode": "POST", "chemin": "/api/v1/installations", "corps": { "code": "CAMP-LAC", "nom": "Camp du lac" }, "retenir": "site"
+    },
+    "le camp au fuseau inconnu": {
+      "methode": "POST", "chemin": "/api/v1/installations", "corps": { "code": "CAMP-LAC", "nom": "Camp du lac", "fuseau": "UTC" }
+    },
+    "la liste des sites": { "methode": "GET", "chemin": "/api/v1/installations" },
+    "les types de lieu de stockage désignés": [
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/catalogues",
+        "corps": { "code": "rangements", "libelles": { "fr-CA": "Rangements" } }, "retenir": "rangements"
+      },
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${rangements}/valeurs",
+        "corps": { "code": "REFRIGERE", "libelles": { "fr-CA": "Réfrigéré" }, "effetDu": "2020-01-01" }, "retenir": "refrigere"
+      },
+      {
+        "methode": "POST", "chemin": "/api/v1/installations/parametres",
+        "corps": { "catalogueTypesInstallationId": null, "catalogueTypesLieuxId": "${rangements}" }
+      }
+    ],
+    "la chambre froide du camp": {
+      "methode": "POST", "chemin": "/api/v1/installations/${site}/lieux-stockage",
+      "corps": { "code": "FROID", "nom": "Chambre froide", "typeId": "${refrigere}" }
+    },
+    "la liste des lieux du camp": { "methode": "GET", "chemin": "/api/v1/installations/${site}/lieux-stockage" }
+  }
+}

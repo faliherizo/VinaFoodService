@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.Referenti
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.organisation.application.port.CataloguesReferentiel;
 import ca.vinaitsolution.vinafoodservice.organisation.application.vue.CatalogueDisponibleVue;
-import ca.vinaitsolution.vinafoodservice.organisation.application.vue.TypeInstallationVue;
+import ca.vinaitsolution.vinafoodservice.organisation.application.vue.TypeStructureVue;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.CatalogueTypesId;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.port.ValeursCatalogue;
 import org.springframework.stereotype.Component;
@@ -38,9 +38,9 @@ public class CataloguesReferentielAdaptateur implements CataloguesReferentiel {
 
     @Override
     @ReferentielBorne
-    public List<TypeInstallationVue> valeurs(LocataireId locataire, CatalogueTypesId catalogue) {
+    public List<TypeStructureVue> valeurs(LocataireId locataire, CatalogueTypesId catalogue) {
         return referentiel.valeurs(locataire, catalogue.valeur().toString()).stream()
-                .map(valeur -> new TypeInstallationVue(valeur.id(), valeur.code(), valeur.libelles(), valeur.estEnVigueur()))
+                .map(valeur -> new TypeStructureVue(valeur.id(), valeur.code(), valeur.libelles(), valeur.estEnVigueur()))
                 .toList();
     }
 }

@@ -22,8 +22,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
-/** Installations du tenant (MT-03) : liste et création. */
+/** Sites du tenant (« installations » dans l'API) : liste et création (VF-01a). */
 @RestController
 @RequestMapping("/api/v1/installations")
 public class InstallationController {
@@ -48,9 +49,12 @@ public class InstallationController {
 
     @PostMapping
     public ResponseEntity<IdentifiantCreeReponse> creer(@RequestBody NouvelleInstallationDemande demande) {
+        CreerInstallationCommande.Implantation implantation = new CreerInstallationCommande.Implantation(
+                Optional.ofNullable(demande.regionId()), Optional.ofNullable(demande.fuseau()),
+                demande.capacite() == null ? OptionalInt.empty() : OptionalInt.of(demande.capacite()));
         InstallationId id = creation.traiter(new CreerInstallationCommande(contexte.locataireId(), demande.code(),
                 demande.nom(), Optional.ofNullable(demande.activeDu()),
-                Optional.ofNullable(demande.typeId()).map(TypeInstallationId::new)));
+                Optional.ofNullable(demande.typeId()).map(TypeInstallationId::new), implantation));
         return ResponseEntity.created(URI.create("/api/v1/installations/" + id.valeur()))
                 .body(new IdentifiantCreeReponse(id.valeur()));
     }

@@ -36,13 +36,13 @@ public class EtapesConfiguration {
 
     @Étantdonné("la gestionnaire de contrats lit un site du tenant de référence")
     public void lireUnSite() {
-        api.lire(profils.jeton(GESTIONNAIRE), "/api/v1/installations/${installation CAMP-NORD}/unites");
+        api.lire(profils.jeton(GESTIONNAIRE), "/api/v1/installations/${installation CAMP-NORD}/lieux-stockage");
         assertThat(monde.derniere().statut()).as(monde.derniere().corps()).isEqualTo(200);
     }
 
     @Quand("la même gestionnaire, affectée aussi à un autre tenant, ouvre ce site avec son jeton de cet autre tenant")
     public void ouvrirDepuisLAutreTenant() {
-        api.lire(profils.jetonAilleurs(GESTIONNAIRE, autreTenant), "/api/v1/installations/${installation CAMP-NORD}/unites");
+        api.lire(profils.jetonAilleurs(GESTIONNAIRE, autreTenant), "/api/v1/installations/${installation CAMP-NORD}/lieux-stockage");
     }
 
     @Quand("la même gestionnaire consulte les sites depuis l'autre tenant")

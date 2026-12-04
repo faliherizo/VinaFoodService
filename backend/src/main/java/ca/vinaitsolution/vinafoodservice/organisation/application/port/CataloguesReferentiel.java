@@ -3,7 +3,7 @@ package ca.vinaitsolution.vinafoodservice.organisation.application.port;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.organisation.application.vue.CatalogueDisponibleVue;
-import ca.vinaitsolution.vinafoodservice.organisation.application.vue.TypeInstallationVue;
+import ca.vinaitsolution.vinafoodservice.organisation.application.vue.TypeStructureVue;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.CatalogueTypesId;
 
 import java.util.List;
@@ -20,5 +20,5 @@ public interface CataloguesReferentiel {
 
     /** Valeurs du catalogue désigné, retirées comprises ; vide s'il n'existe plus dans le tenant. */
     @ReferentielBorne
-    List<TypeInstallationVue> valeurs(LocataireId locataire, CatalogueTypesId catalogue);
+    List<TypeStructureVue> valeurs(LocataireId locataire, CatalogueTypesId catalogue);
 }

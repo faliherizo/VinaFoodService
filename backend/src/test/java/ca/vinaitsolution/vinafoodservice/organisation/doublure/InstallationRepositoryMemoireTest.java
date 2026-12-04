@@ -1,7 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.organisation.doublure;
 
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.InstallationRepository;
-import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.UniteRepository;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.LieuStockageRepository;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.RegionRepository;
 
 class InstallationRepositoryMemoireTest implements InstallationRepositoryContrat {
 
@@ -13,7 +14,12 @@ class InstallationRepositoryMemoireTest implements InstallationRepositoryContrat
     }
 
     @Override
-    public UniteRepository unites() {
+    public LieuStockageRepository lieux() {
+        return memoire;
+    }
+
+    @Override
+    public RegionRepository regions() {
         return memoire;
     }
 }

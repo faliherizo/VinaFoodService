@@ -4,7 +4,7 @@ import type { NouvelleInstallation } from "../../domaine/modele/Installation";
 import { clesOrganisation } from "../cle/clesOrganisation";
 import { useOrganisationGateway } from "./useOrganisationGateway";
 
-/** Crée une installation puis invalide la liste du tenant. */
+/** Crée un site puis invalide la liste du tenant. */
 export function useCreerInstallation(): UseMutationResult<string, Error, NouvelleInstallation> {
   const gateway = useOrganisationGateway();
   const session = useSession();

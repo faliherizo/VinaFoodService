@@ -16,7 +16,7 @@
     {
       "exigence": "EF-007", "action": "unité créée sans code ni nom",
       "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST",
-      "chemin": "/api/v1/installations/6b2e0d7c-0000-4000-8000-0000000000b1/unites",
+      "chemin": "/api/v1/installations/6b2e0d7c-0000-4000-8000-0000000000b1/lieux-stockage",
       "corps": {},
       "statut": 400,
       "attendu": { "erreurs": [
@@ -27,7 +27,7 @@
     {
       "exigence": "EF-007", "action": "unité créée dans une installation inexistante",
       "organisation": "proprietaire", "sujet": "developpeur-local", "methode": "POST",
-      "chemin": "/api/v1/installations/00000000-0000-4000-8000-0000000ef007/unites",
+      "chemin": "/api/v1/installations/00000000-0000-4000-8000-0000000ef007/lieux-stockage",
       "corps": { "code": "E2E-URG", "nom": "Urgence (E2E)" },
       "statut": 404,
       "attendu": { "code": "organisation.installation.introuvable" }
@@ -35,7 +35,7 @@
     {
       "exigence": "EF-007", "action": "unité créée depuis l'organisation voisine dans une installation qui n'est pas la sienne",
       "organisation": "voisine", "sujet": "developpeur-local", "methode": "POST",
-      "chemin": "/api/v1/installations/6b2e0d7c-0000-4000-8000-0000000000b1/unites",
+      "chemin": "/api/v1/installations/6b2e0d7c-0000-4000-8000-0000000000b1/lieux-stockage",
       "corps": { "code": "E2E-URG", "nom": "Urgence (E2E)" },
       "statut": 404,
       "attendu": { "code": "organisation.installation.introuvable" }

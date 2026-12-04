@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Optional;
 
-/** Paramètres de structure du tenant : désignation du catalogue des types d'installation (MT-04, CA-7). */
+/** Paramètres de structure du tenant : catalogues désignés pour les types de site et de lieu de stockage (VF-01a, CA-4). */
 @RestController
 @RequestMapping("/api/v1/installations/parametres")
 public class ParametresOrganisationController {
@@ -41,7 +41,7 @@ public class ParametresOrganisationController {
     @PostMapping
     public ResponseEntity<Void> designer(@RequestBody DesignationCatalogueTypesDemande demande) {
         designation.traiter(new DesignerCatalogueTypesCommande(contexte.locataireId(),
-                Optional.ofNullable(demande.catalogueTypesInstallationId())));
+                Optional.ofNullable(demande.catalogueTypesInstallationId()), Optional.ofNullable(demande.catalogueTypesLieuxId())));
         return ResponseEntity.noContent().build();
     }
 }

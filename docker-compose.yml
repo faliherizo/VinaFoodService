@@ -101,6 +101,7 @@ services:
       # Profil « local » : secrets de développement publics, données d'exemple (contexte Liquibase demo).
       SPRING_PROFILES_ACTIVE: ${VINAFOOD_PROFILS:-local}
       VINAFOOD_DB_URL: jdbc:postgresql://postgres:5432/${VINAFOOD_BASE:-vinafood}
+      VINAFOOD_FUSEAU_PAR_DEFAUT: ${VINAFOOD_FUSEAU_PAR_DEFAUT:-America/Toronto}
       VINAFOOD_OIDC_EMETTEURS: http://localhost:5196/oidc/realms/vinafood-demo,http://web:8080/oidc/realms/vinafood-demo,http://localhost:5191/oidc/realms/vinafood-demo
       VINAFOOD_OIDC_CLES: http://identite-oidc:8080/oidc/realms/vinafood-demo/protocol/openid-connect/certs
       # ST-15 (ADR 0030) : écouteur MLLP de démonstration du tenant local, en clair, publié sur le seul poste (127.0.0.1) et restreint

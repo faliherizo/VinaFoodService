@@ -2,6 +2,6 @@ package ca.vinaitsolution.vinafoodservice.organisation.api.dto;
 
 import java.util.UUID;
 
-/** {@code catalogueTypesInstallationId} absent (null) : plus aucun catalogue désigné. */
-public record DesignationCatalogueTypesDemande(UUID catalogueTypesInstallationId) {
+/** Remplace les deux désignations ; un identifiant absent (null) retire la désignation de cet usage. */
+public record DesignationCatalogueTypesDemande(UUID catalogueTypesInstallationId, UUID catalogueTypesLieuxId) {
 }

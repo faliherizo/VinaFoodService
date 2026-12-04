@@ -6,18 +6,29 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.organisation.application.commande.CreerInstallationCommande;
-import ca.vinaitsolution.vinafoodservice.organisation.application.commande.CreerUniteCommande;
+import ca.vinaitsolution.vinafoodservice.organisation.application.commande.CreerRegionCommande;
 import ca.vinaitsolution.vinafoodservice.organisation.application.commande.FermerInstallationCommande;
+import ca.vinaitsolution.vinafoodservice.organisation.application.commande.OuvrirLieuStockageCommande;
 import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.CreerInstallationGestionnaire;
-import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.CreerUniteGestionnaire;
+import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.CreerRegionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.FermerInstallationGestionnaire;
+import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.OuvrirLieuStockageGestionnaire;
+import ca.vinaitsolution.vinafoodservice.organisation.application.port.TypesStructure;
+import ca.vinaitsolution.vinafoodservice.organisation.application.vue.TypeStructureVue;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Installation;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.CodeDejaUtilise;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.InstallationIntrouvable;
-import ca.vinaitsolution.vinafoodservice.organisation.application.vue.TypeInstallationVue;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Capacite;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.FuseauHoraire;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Implantation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.InstallationId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.LieuStockageId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.RegionId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeInstallationId;
-import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeLieuId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.UsageCatalogue;
 import ca.vinaitsolution.vinafoodservice.organisation.doublure.InstallationRepositoryMemoire;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -27,175 +38,251 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Régions, sites et lieux de stockage sur doublures (VF-01a, CA-1 à CA-3). */
 class CommandesOrganisationTest {
 
     private static final LocalDate AUJOURDHUI = LocalDate.parse("2026-11-10");
+    private static final FuseauHoraire FUSEAU_PLATEFORME = new FuseauHoraire("America/Toronto");
     private static final PorteeUtilisateur TOUT_LE_TENANT = permission -> Optional.empty();
-    private static final PorteeUtilisateur AUCUNE_INSTALLATION = permission -> Optional.of(Set.of());
+    private static final PorteeUtilisateur AUCUN_SITE = permission -> Optional.of(Set.of());
+    private static final TypeStructureVue CAMP = new TypeStructureVue(UUID.randomUUID(), "CAMP", Map.of("fr-CA", "Camp"), true);
+    private static final TypeStructureVue CHANTIER_RETIRE = new TypeStructureVue(UUID.randomUUID(), "CHANTIER",
+            Map.of("fr-CA", "Chantier"), false);
+    private static final TypeStructureVue FROID = new TypeStructureVue(UUID.randomUUID(), "REFRIGERE",
+            Map.of("fr-CA", "Réfrigéré"), true);
+    private static final TypesStructure TYPES = (tenant, usage) -> usage == UsageCatalogue.TYPES_SITE
+            ? List.of(CAMP, CHANTIER_RETIRE) : List.of(FROID);
+
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final InstallationRepositoryMemoire memoire = new InstallationRepositoryMemoire();
-    private static final TypeInstallationVue HOPITAL = new TypeInstallationVue(UUID.randomUUID(), "CH",
-            Map.of("fr-CA", "Centre hospitalier"), true);
-    private static final TypeInstallationVue RETIRE = new TypeInstallationVue(UUID.randomUUID(), "CLSC",
-            Map.of("fr-CA", "CLSC"), false);
-    private final CreerInstallationGestionnaire creation = new CreerInstallationGestionnaire(memoire, UUID::randomUUID,
-            horloge(), tenant -> List.of(HOPITAL, RETIRE));
+    private final CreerRegionGestionnaire creationRegion = new CreerRegionGestionnaire(memoire, UUID::randomUUID);
+    private final CreerInstallationGestionnaire creation = new CreerInstallationGestionnaire(
+            new CreerInstallationGestionnaire.Depots(memoire, memoire),
+            new CreerInstallationGestionnaire.Services(UUID::randomUUID, horloge(), FUSEAU_PLATEFORME), TYPES);
     private final FermerInstallationGestionnaire fermeture = new FermerInstallationGestionnaire(memoire, TOUT_LE_TENANT);
-    private final CreerUniteGestionnaire creationUnite = new CreerUniteGestionnaire(memoire, memoire,
-            UUID::randomUUID, TOUT_LE_TENANT);
+    private final OuvrirLieuStockageGestionnaire ouverture = lieux(TOUT_LE_TENANT);
 
     @Test
-    void doitOuvrirLInstallationAujourdhuiSansDateFournie() {
+    void doitCreerUneRegionDuTenant() {
         // Act
-        InstallationId id = creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
-                Optional.empty(), Optional.empty()));
+        RegionId id = creationRegion.traiter(new CreerRegionCommande(locataire, "NORD", "Région Nord"));
 
         // Assert
-        assertThat(memoire.charger(locataire, id)).get().extracting(Installation::periode)
-                .extracting(periode -> periode.activeDu()).isEqualTo(AUJOURDHUI);
+        assertThat(memoire.existe(locataire, id)).isTrue();
     }
 
     @Test
-    void doitOuvrirLInstallationALaDateFournie() {
-        // Act
-        InstallationId id = creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
-                Optional.of(LocalDate.parse("2027-04-01")), Optional.empty()));
-
-        // Assert
-        assertThat(memoire.charger(locataire, id)).get().extracting(installation -> installation.periode().activeDu())
-                .isEqualTo(LocalDate.parse("2027-04-01"));
-    }
-
-    @Test
-    void doitRapporterLeCodeEtLeNomInvalidesEnUnePasse() {
+    void doitRefuserUneRegionAuCodeDejaUtilise() {
         // Arrange
-        CreerInstallationCommande commande = new CreerInstallationCommande(locataire, "hgat", "H", Optional.empty(),
-                Optional.empty());
+        creationRegion.traiter(new CreerRegionCommande(locataire, "NORD", "Région Nord"));
+        CreerRegionCommande doublon = new CreerRegionCommande(locataire, "NORD", "Autre nord");
 
         // Act & Assert
-        assertThatThrownBy(() -> creation.traiter(commande)).isInstanceOf(ValidationEchouee.class)
-                .extracting(e -> ((ValidationEchouee) e).erreurs()).asList().extracting(e -> ((ErreurChamp) e).champ())
-                .containsExactly("code", "nom");
+        assertThatExceptionOfType(CodeDejaUtilise.class).isThrownBy(() -> creationRegion.traiter(doublon));
     }
 
     @Test
-    void doitClasserLInstallationDansUnTypeEnVigueur() {
+    void doitRapporterLeCodeEtLeNomDeRegionInvalidesEnUnePasse() {
+        // Arrange
+        CreerRegionCommande commande = new CreerRegionCommande(locataire, "nord", "N");
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationRegion.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.list(ErreurChamp.class))
+                .extracting(ErreurChamp::champ).containsExactly("code", "nom");
+    }
+
+    @Test
+    void doitOuvrirLeSiteAujourdhuiAuFuseauDeLaPlateformeSansAutrePrecision() {
         // Act
-        InstallationId id = creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
-                Optional.empty(), Optional.of(new TypeInstallationId(HOPITAL.id()))));
+        InstallationId id = creation.traiter(site(Optional.empty(), CreerInstallationCommande.Implantation.aucune()));
 
         // Assert
-        assertThat(memoire.charger(locataire, id)).get().extracting(Installation::type)
-                .isEqualTo(Optional.of(new TypeInstallationId(HOPITAL.id())));
+        assertThat(memoire.charger(locataire, id)).get().extracting(Installation::implantation)
+                .isEqualTo(Implantation.ouverteLe(AUJOURDHUI, FUSEAU_PLATEFORME));
+    }
+
+    @Test
+    void doitImplanterLeSiteDansSaRegionAvecSonFuseauEtSaCapacite() {
+        // Arrange
+        RegionId nord = creationRegion.traiter(new CreerRegionCommande(locataire, "NORD", "Région Nord"));
+        CreerInstallationCommande commande = new CreerInstallationCommande(locataire, "CAMP-NORD", "Camp du lac Nord",
+                Optional.of(LocalDate.parse("2027-04-01")), Optional.of(new TypeInstallationId(CAMP.id())),
+                new CreerInstallationCommande.Implantation(Optional.of(nord.valeur()), Optional.of("America/Edmonton"),
+                        OptionalInt.of(240)));
+
+        // Act
+        InstallationId id = creation.traiter(commande);
+
+        // Assert
+        assertThat(memoire.charger(locataire, id)).get().satisfies(site -> {
+            assertThat(site.periode().activeDu()).isEqualTo(LocalDate.parse("2027-04-01"));
+            assertThat(site.implantation().region()).contains(nord);
+            assertThat(site.implantation().fuseau()).isEqualTo(new FuseauHoraire("America/Edmonton"));
+            assertThat(site.implantation().capacite()).contains(new Capacite(240));
+            assertThat(site.type()).contains(new TypeInstallationId(CAMP.id()));
+        });
+    }
+
+    @Test
+    void doitRapporterToutesLesErreursDuSiteEnUnePasse() {
+        // Arrange
+        CreerInstallationCommande commande = new CreerInstallationCommande(locataire, "camp", "C", Optional.empty(),
+                Optional.of(new TypeInstallationId(UUID.randomUUID())), new CreerInstallationCommande.Implantation(
+                        Optional.of(UUID.randomUUID()), Optional.of("Lune/Base"), OptionalInt.of(0)));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creation.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactly(new ErreurChamp("code", "organisation.code-invalide"),
+                        new ErreurChamp("nom", "organisation.nom-invalide"),
+                        new ErreurChamp("fuseau", "organisation.fuseau-invalide"),
+                        new ErreurChamp("capacite", "organisation.capacite-invalide"),
+                        new ErreurChamp("regionId", "organisation.installation.region-inconnue"),
+                        new ErreurChamp("typeId", "organisation.installation.type-inconnu"));
+    }
+
+    @Test
+    void doitRefuserLaRegionDUnAutreTenant() {
+        // Arrange
+        RegionId ailleurs = creationRegion.traiter(new CreerRegionCommande(new LocataireId(UUID.randomUUID()), "NORD", "Nord"));
+        CreerInstallationCommande commande = site(Optional.empty(), new CreerInstallationCommande.Implantation(
+                Optional.of(ailleurs.valeur()), Optional.empty(), OptionalInt.empty()));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creation.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactly(new ErreurChamp("regionId", "organisation.installation.region-inconnue"));
     }
 
     @ParameterizedTest
     @MethodSource("typesRefuses")
-    void doitRefuserUnTypeInconnuOuRetire(UUID type) {
+    void doitRefuserUnTypeDeSiteInconnuOuRetire(UUID type) {
         // Arrange
-        CreerInstallationCommande commande = new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
-                Optional.empty(), Optional.of(new TypeInstallationId(type)));
+        CreerInstallationCommande commande = site(Optional.of(new TypeInstallationId(type)),
+                CreerInstallationCommande.Implantation.aucune());
 
         // Act & Assert
-        assertThatThrownBy(() -> creation.traiter(commande)).isInstanceOf(ValidationEchouee.class)
-                .extracting(e -> ((ValidationEchouee) e).erreurs()).asList()
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creation.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.list(ErreurChamp.class))
                 .containsExactly(new ErreurChamp("typeId", "organisation.installation.type-inconnu"));
     }
 
     @Test
-    void doitFermerUneInstallationDuTenant() {
+    void doitFermerUnSiteDuTenant() {
         // Arrange
-        InstallationId id = installation();
+        InstallationId id = site();
 
         // Act
         fermeture.traiter(new FermerInstallationCommande(locataire, id, LocalDate.parse("2027-03-31")));
 
         // Assert
-        assertThat(memoire.charger(locataire, id)).get().extracting(installation -> installation.periode().estFermee())
-                .isEqualTo(true);
+        assertThat(memoire.charger(locataire, id)).get().extracting(site -> site.periode().estFermee()).isEqualTo(true);
     }
 
     @Test
-    void doitRefuserDeFermerUneInstallationDUnAutreTenant() {
+    void doitRefuserDeFermerUnSiteDUnAutreTenant() {
         // Arrange
-        FermerInstallationCommande commande = new FermerInstallationCommande(new LocataireId(UUID.randomUUID()),
-                installation(), LocalDate.parse("2027-03-31"));
+        FermerInstallationCommande commande = new FermerInstallationCommande(new LocataireId(UUID.randomUUID()), site(),
+                LocalDate.parse("2027-03-31"));
 
         // Act & Assert
         assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> fermeture.traiter(commande));
     }
 
     @Test
-    void doitAjouterUneUniteAUneInstallationDuTenant() {
+    void doitRefuserDeFermerUnSiteHorsDeLaPortee() {
         // Arrange
-        InstallationId installation = installation();
+        FermerInstallationGestionnaire limitee = new FermerInstallationGestionnaire(memoire, AUCUN_SITE);
+        FermerInstallationCommande commande = new FermerInstallationCommande(locataire, site(), LocalDate.parse("2027-03-31"));
+
+        // Act & Assert
+        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> limitee.traiter(commande));
+    }
+
+    @Test
+    void doitOuvrirUnLieuDeStockageTypeDansUnSiteDuTenant() {
+        // Arrange
+        InstallationId site = site();
 
         // Act
-        UniteId id = creationUnite.traiter(new CreerUniteCommande(locataire, installation, "4E", "Médecine 4e est"));
+        LieuStockageId id = ouverture.traiter(new OuvrirLieuStockageCommande(locataire, site, "FROID", "Chambre froide",
+                Optional.of(new TypeLieuId(FROID.id()))));
 
         // Assert
-        assertThat(memoire.unites()).singleElement().satisfies(unite -> {
-            assertThat(unite.id()).isEqualTo(id);
-            assertThat(unite.installation()).isEqualTo(installation);
+        assertThat(memoire.lieux()).singleElement().satisfies(lieu -> {
+            assertThat(lieu.id()).isEqualTo(id);
+            assertThat(lieu.installation()).isEqualTo(site);
+            assertThat(lieu.type()).contains(new TypeLieuId(FROID.id()));
         });
     }
 
     @Test
-    void doitValiderLUniteAvantDeChercherLInstallation() {
+    void doitRefuserUnTypeDeLieuHorsDuCatalogueDesigne() {
         // Arrange
-        CreerUniteCommande commande = new CreerUniteCommande(locataire, new InstallationId(UUID.randomUUID()), "",
-                "Médecine");
+        OuvrirLieuStockageCommande commande = new OuvrirLieuStockageCommande(locataire, site(), "FROID", "Chambre froide",
+                Optional.of(new TypeLieuId(CAMP.id())));
 
         // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationUnite.traiter(commande));
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> ouverture.traiter(commande))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactly(new ErreurChamp("typeId", "organisation.lieu-stockage.type-inconnu"));
     }
 
     @Test
-    void doitRefuserUneUniteDansUneInstallationHorsDeLaPortee() {
+    void doitValiderLeLieuAvantDeChercherLeSite() {
         // Arrange
-        CreerUniteGestionnaire limitee = new CreerUniteGestionnaire(memoire, memoire, UUID::randomUUID, AUCUNE_INSTALLATION);
-        CreerUniteCommande commande = new CreerUniteCommande(locataire, installation(), "4E", "Médecine 4e est");
+        OuvrirLieuStockageCommande commande = new OuvrirLieuStockageCommande(locataire, new InstallationId(UUID.randomUUID()), "",
+                "Chambre froide", Optional.empty());
 
         // Act & Assert
-        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> limitee.traiter(commande));
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> ouverture.traiter(commande));
     }
 
     @Test
-    void doitRefuserDeFermerUneInstallationHorsDeLaPortee() {
+    void doitRefuserUnLieuDansUnSiteHorsDeLaPortee() {
         // Arrange
-        FermerInstallationGestionnaire limitee = new FermerInstallationGestionnaire(memoire, AUCUNE_INSTALLATION);
-        FermerInstallationCommande commande = new FermerInstallationCommande(locataire, installation(),
-                LocalDate.parse("2027-03-31"));
+        OuvrirLieuStockageCommande commande = new OuvrirLieuStockageCommande(locataire, site(), "FROID", "Chambre froide",
+                Optional.empty());
 
         // Act & Assert
-        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> limitee.traiter(commande));
+        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> lieux(AUCUN_SITE).traiter(commande));
     }
 
     @Test
-    void doitRefuserUneUniteDansUneInstallationInconnue() {
+    void doitRefuserUnLieuDansUnSiteInconnu() {
         // Arrange
-        CreerUniteCommande commande = new CreerUniteCommande(locataire, new InstallationId(UUID.randomUUID()), "4E",
-                "Médecine 4e est");
+        OuvrirLieuStockageCommande commande = new OuvrirLieuStockageCommande(locataire, new InstallationId(UUID.randomUUID()),
+                "FROID", "Chambre froide", Optional.empty());
 
         // Act & Assert
-        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> creationUnite.traiter(commande));
+        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> ouverture.traiter(commande));
     }
 
-    private InstallationId installation() {
-        return creation.traiter(new CreerInstallationCommande(locataire, "HGAT", "Hôpital de Gatineau",
-                Optional.of(LocalDate.parse("2020-01-01")), Optional.empty()));
+    private OuvrirLieuStockageGestionnaire lieux(PorteeUtilisateur portee) {
+        return new OuvrirLieuStockageGestionnaire(new OuvrirLieuStockageGestionnaire.Depots(memoire, memoire), UUID::randomUUID,
+                portee, TYPES);
+    }
+
+    private CreerInstallationCommande site(Optional<TypeInstallationId> type, CreerInstallationCommande.Implantation implantation) {
+        return new CreerInstallationCommande(locataire, "CAMP-NORD", "Camp du lac Nord", Optional.empty(), type, implantation);
+    }
+
+    private InstallationId site() {
+        return creation.traiter(new CreerInstallationCommande(locataire, "CAMP-NORD", "Camp du lac Nord",
+                Optional.of(LocalDate.parse("2020-01-01")), Optional.empty(), CreerInstallationCommande.Implantation.aucune()));
     }
 
     static Stream<UUID> typesRefuses() {
-        return Stream.of(UUID.randomUUID(), RETIRE.id());
+        return Stream.of(UUID.randomUUID(), CHANTIER_RETIRE.id(), FROID.id());
     }
 
     private static Horloge horloge() {

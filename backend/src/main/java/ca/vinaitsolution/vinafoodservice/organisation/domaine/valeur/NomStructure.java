@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 
-/** Nom d'une installation ou d'une unité, tel que les équipes le connaissent. */
+/** Nom d'une région, d'un site ou d'un lieu de stockage, tel que les équipes le connaissent. */
 public record NomStructure(String valeur) {
 
     static final int LONGUEUR_MINIMALE = 2;

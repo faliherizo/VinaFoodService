@@ -1,7 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.organisation.infrastructure;
 
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.InstallationRepository;
-import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.UniteRepository;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.LieuStockageRepository;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.RegionRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.doublure.InstallationRepositoryContrat;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +13,10 @@ class InstallationRepositoryAdaptateurTest extends IntegrationPostgres implement
     private InstallationRepository installations;
 
     @Autowired
-    private UniteRepository unites;
+    private LieuStockageRepository lieux;
+
+    @Autowired
+    private RegionRepository regions;
 
     @Override
     public InstallationRepository installations() {
@@ -20,7 +24,12 @@ class InstallationRepositoryAdaptateurTest extends IntegrationPostgres implement
     }
 
     @Override
-    public UniteRepository unites() {
-        return unites;
+    public LieuStockageRepository lieux() {
+        return lieux;
+    }
+
+    @Override
+    public RegionRepository regions() {
+        return regions;
     }
 }

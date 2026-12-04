@@ -4,7 +4,7 @@ import type { Installation } from "../../domaine/modele/Installation";
 import { clesOrganisation } from "../cle/clesOrganisation";
 import { useOrganisationGateway } from "./useOrganisationGateway";
 
-/** Installations du tenant (référentiel borné, ≤ 200). */
+/** Sites du tenant (référentiel borné, ≤ 200). */
 export function useInstallations(): UseQueryResult<readonly Installation[]> {
   const gateway = useOrganisationGateway();
   const session = useSession();

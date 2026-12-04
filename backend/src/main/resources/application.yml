@@ -148,6 +148,9 @@ vinafood:
   # VF-00b (ADR 0106) : gabarit de référentiels appliqué à chaque tenant inscrit (resources/referentiel/gabarits/<code>.json).
   referentiel:
     gabarit: services-alimentaires
+  # VF-01a : fuseau horaire IANA d'un site créé sans fuseau (les sites du donneur d'ordre de référence sont au Québec).
+  organisation:
+    fuseau-par-defaut: ${VINAFOOD_FUSEAU_PAR_DEFAUT:America/Toronto}
 
 # Journal applicatif (MT-02 bis, règle 5) : JSON structuré ECS avec le contexte (correlation, locataire, utilisateur, operation).
 logging:

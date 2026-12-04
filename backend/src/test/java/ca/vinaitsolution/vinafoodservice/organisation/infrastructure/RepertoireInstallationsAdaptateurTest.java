@@ -3,11 +3,8 @@ package ca.vinaitsolution.vinafoodservice.organisation.infrastructure;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.organisation.application.port.RepertoireInstallations;
 import ca.vinaitsolution.vinafoodservice.organisation.application.vue.InstallationVue;
-import ca.vinaitsolution.vinafoodservice.organisation.application.vue.UniteVue;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.InstallationRepository;
-import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.UniteRepository;
-import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.UniteId;
 import ca.vinaitsolution.vinafoodservice.organisation.doublure.OrganisationFabrique;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,7 +18,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Port publié aux autres modules sur PostgreSQL réel (RLS forcée) : installations et unités du seul tenant ; un identifiant mal
+ * Port publié aux autres modules sur PostgreSQL réel (RLS forcée) : les sites du seul tenant ; un identifiant mal
  * formé ou étranger ne désigne rien.
  */
 class RepertoireInstallationsAdaptateurTest extends IntegrationPostgres {
@@ -34,16 +31,12 @@ class RepertoireInstallationsAdaptateurTest extends IntegrationPostgres {
     @Autowired
     private InstallationRepository installations;
 
-    @Autowired
-    private UniteRepository unites;
-
     private Installation camp;
 
     @BeforeEach
-    void ouvrirUnCampEtSaCuisine() {
+    void ouvrirUnCamp() {
         camp = OrganisationFabrique.installation(locataire, "CAMP");
         installations.ajouter(camp);
-        unites.ajouter(camp.ouvrirUnite(new UniteId(UUID.randomUUID()), OrganisationFabrique.description("CUISINE")));
     }
 
     @Test
@@ -77,38 +70,11 @@ class RepertoireInstallationsAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRendreLUniteParSonCode() {
-        // Act
-        Optional<UniteVue> cuisine = repertoire.unite(locataire, camp.id().valeur().toString(), "CUISINE");
-
-        // Assert
-        assertThat(cuisine).get().extracting(UniteVue::installationId).isEqualTo(camp.id().valeur());
-    }
-
-    @Test
-    void doitNeRienRendrePourUnCodeDUniteInconnu() {
-        // Act
-        Optional<UniteVue> inconnue = repertoire.unite(locataire, camp.id().valeur().toString(), "SALLE");
-
-        // Assert
-        assertThat(inconnue).isEmpty();
-    }
-
-    @Test
-    void doitListerLesInstallationsActives() {
+    void doitListerLesSitesDuTenant() {
         // Act
         List<InstallationVue> liste = repertoire.installations(locataire);
 
         // Assert
         assertThat(liste).extracting(InstallationVue::code).containsExactly("CAMP");
-    }
-
-    @Test
-    void doitListerLesUnitesDesInstallations() {
-        // Act
-        List<UniteVue> toutes = repertoire.unites(locataire);
-
-        // Assert
-        assertThat(toutes).extracting(UniteVue::code).containsExactly("CUISINE");
     }
 }

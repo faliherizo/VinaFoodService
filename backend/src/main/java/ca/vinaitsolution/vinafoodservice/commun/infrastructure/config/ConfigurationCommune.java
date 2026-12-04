@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.i18n.AcceptHeaderLocaleResolver;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JacksonModule;
 
 import java.time.Clock;
@@ -48,6 +49,15 @@ public class ConfigurationCommune {
     JsonMapperBuilderCustomizer elementsNulsIgnores() {
         JsonSetter.Value refus = JsonSetter.Value.forContentNulls(Nulls.SKIP);
         return constructeur -> COLLECTIONS.forEach(type -> constructeur.withConfigOverride(type, regle -> regle.setNullHandling(refus)));
+    }
+
+    /**
+     * Un nombre décimal reçu pour un entier (capacité, quantité comptée…) est refusé (400) au lieu d'être tronqué en silence :
+     * {@code 2.5} couverts ne devient jamais {@code 2}.
+     */
+    @Bean
+    JsonMapperBuilderCustomizer decimauxRefusesPourUnEntier() {
+        return constructeur -> constructeur.disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT);
     }
 
     @Bean

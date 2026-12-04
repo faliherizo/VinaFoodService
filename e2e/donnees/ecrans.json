@@ -11,9 +11,9 @@
       "titre": "Types d'identifiant patient"
     },
     {
-      "nom": "Installations et unités",
+      "nom": "Sites et lieux de stockage",
       "chemin": "/administration/installations",
-      "titre": "Installations et unités"
+      "titre": "Sites et lieux de stockage"
     },
     {
       "nom": "Catalogues et correspondances",

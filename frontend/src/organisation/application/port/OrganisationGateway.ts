@@ -1,17 +1,21 @@
 import type {
-  Installation, NouvelleInstallation, NouvelleStructure, ParametresOrganisation, TypeInstallation, Unite,
+  DesignationCatalogues, Installation, LieuStockage, NouveauLieuStockage, NouvelleInstallation, NouvelleStructure,
+  ParametresOrganisation, Region, TypeStructure,
 } from "../../domaine/modele/Installation";
 
-/** Structure du tenant : installations (référentiel borné) et unités par installation. */
+/** Structure du tenant : régions, sites et lieux de stockage (référentiels bornés). */
 export interface OrganisationGateway {
   listerInstallations(): Promise<readonly Installation[]>;
-  /** Types d'installation du catalogue du tenant, retirés compris (une installation peut en porter un). */
-  listerTypes(): Promise<readonly TypeInstallation[]>;
+  /** Types de site du catalogue désigné, retirés compris (un site peut en porter un). */
+  listerTypes(): Promise<readonly TypeStructure[]>;
+  /** Types de lieu de stockage du catalogue désigné, retirés compris. */
+  listerTypesLieux(): Promise<readonly TypeStructure[]>;
   lireParametres(): Promise<ParametresOrganisation>;
-  /** Désigne le catalogue des types d'installation ; `""` retire la désignation. */
-  designerCatalogueTypes(catalogue: string): Promise<void>;
+  designerCatalogues(designation: DesignationCatalogues): Promise<void>;
   creerInstallation(nouvelle: NouvelleInstallation): Promise<string>;
   fermerInstallation(installation: string, date: string): Promise<void>;
-  listerUnites(installation: string): Promise<readonly Unite[]>;
-  creerUnite(installation: string, nouvelle: NouvelleStructure): Promise<string>;
+  listerLieuxStockage(installation: string): Promise<readonly LieuStockage[]>;
+  ouvrirLieuStockage(installation: string, nouveau: NouveauLieuStockage): Promise<string>;
+  listerRegions(): Promise<readonly Region[]>;
+  creerRegion(nouvelle: NouvelleStructure): Promise<string>;
 }

@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 
 import java.util.regex.Pattern;
 
-/** Code choisi par le tenant pour une installation ou une unité (ex. {@code HGAT}, {@code 4E}). */
+/** Code choisi par le tenant pour une région, un site ou un lieu de stockage (ex. {@code NORD}, {@code CAMP-1}, {@code FROID}). */
 public record CodeStructure(String valeur) {
 
     static final String INVALIDE = "organisation.code-invalide";

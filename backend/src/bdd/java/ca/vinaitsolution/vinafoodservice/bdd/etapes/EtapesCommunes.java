@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Étapes communes à toutes les fonctionnalités : tenant du scénario, tenant de référence, appels génériques et vérification des
- * réponses. Les identifiants créés sont retenus sous un nom lisible (« installation CAMP-NORD », « unité CAMP-NORD CAF »…).
+ * réponses. Les identifiants créés sont retenus sous un nom lisible (« installation CAMP-NORD », « lieu CAMP-NORD FROID »…).
  */
 public class EtapesCommunes {
 
@@ -48,16 +48,27 @@ public class EtapesCommunes {
     @Étantdonné("le tenant de référence configuré par la pilote")
     public void leTenantDeReference() {
         String pilote = profils.jeton("pilote");
+        for (JsonNode region : REFERENCE.noeud("/regions")) {
+            monde.retenir("région " + region.get("code").asString(), creer(pilote, "/api/v1/regions", region.toString()));
+        }
         for (JsonNode installation : REFERENCE.noeud("/installations")) {
             String code = installation.get("code").asString();
-            String id = creer(pilote, "/api/v1/installations", "{\"code\": \"" + code + "\", \"nom\": \"" + installation.get("nom").asString()
-                    + "\", \"activeDu\": \"" + installation.get("activeDu").asString() + "\"}");
+            String id = creer(pilote, "/api/v1/installations", site(installation));
             monde.retenir("installation " + code, id);
-            for (JsonNode unite : installation.get("unites")) {
-                monde.retenir("unité " + code + " " + unite.get("code").asString(), creer(pilote, "/api/v1/installations/" + id + "/unites",
-                        unite.toString()));
+            for (JsonNode lieu : installation.get("lieuxStockage")) {
+                monde.retenir("lieu " + code + " " + lieu.get("code").asString(),
+                        creer(pilote, "/api/v1/installations/" + id + "/lieux-stockage", lieu.toString()));
             }
         }
+    }
+
+    /** Corps de création d'un site : la région est désignée par son code, résolue en identifiant retenu. */
+    private String site(JsonNode installation) {
+        String region = installation.has("region") ? ", \"regionId\": \"" + monde.identifiant("région " + installation.get("region").asString()) + "\"" : "";
+        String capacite = installation.has("capacite") ? ", \"capacite\": " + installation.get("capacite").asInt() : "";
+        return "{\"code\": \"" + installation.get("code").asString() + "\", \"nom\": \"" + installation.get("nom").asString()
+                + "\", \"activeDu\": \"" + installation.get("activeDu").asString() + "\", \"fuseau\": \""
+                + installation.get("fuseau").asString() + "\"" + region + capacite + "}";
     }
 
     /** Création attendue (201) : rend l'identifiant créé. */
@@ -89,7 +100,7 @@ public class EtapesCommunes {
 
     @Et("le champ {texte} vaut {texte}")
     public void leChampVaut(String chemin, String valeur) {
-        assertThat(String.valueOf((Object) JsonPath.read(monde.derniere().corps(), chemin))).isEqualTo(valeur);
+        assertThat(String.valueOf((Object) JsonPath.read(monde.derniere().corps(), chemin))).isEqualTo(monde.remplir(valeur));
     }
 
     @Et("le champ {texte} compte {int} élément(s)")

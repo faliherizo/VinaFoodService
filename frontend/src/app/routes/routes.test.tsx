@@ -44,16 +44,16 @@ describe("routes", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Types d'identifiant patient" })).toBeInTheDocument();
   });
 
-  it("mène à l'administration des installations depuis la navigation", async () => {
+  it("mène à l'administration des sites depuis la navigation", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     rendreRoute("/aide");
 
     // Act
-    await utilisateur.click(await screen.findByRole("link", { name: "Installations et unités" }));
+    await utilisateur.click(await screen.findByRole("link", { name: "Sites et lieux de stockage" }));
 
     // Assert
-    expect(await screen.findByRole("heading", { level: 1, name: "Installations et unités" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Sites et lieux de stockage" })).toBeInTheDocument();
   });
 
   it("mène à l'administration des catalogues depuis la navigation", async () => {
