@@ -7,8 +7,8 @@ import { rendreRoute, sessionPlateforme } from "../../../test/rendu";
 
 function memoire(statut: "ACTIF" | "SUSPENDU"): PlateformeMemoire {
   const plateforme = new PlateformeMemoire();
-  plateforme.locataires = [{ id: "t-1", code: "cisss", nom: "CISSS de l'Outaouais", languesActives: ["fr-CA", "en-CA"],
-    fuseauHoraire: "America/Toronto", administrateurInitial: "admin@cisss", statut,
+  plateforme.locataires = [{ id: "t-1", code: "camp", nom: "Camp Boréal", languesActives: ["fr-CA", "en-CA"],
+    fuseauHoraire: "America/Toronto", administrateurInitial: "admin@exemple", statut,
     motifSuspension: statut === "SUSPENDU" ? "Fin du contrat signé" : null }];
   return plateforme;
 }
@@ -49,7 +49,7 @@ describe("PageLocataire", () => {
     await utilisateur.click(within(demande).getByRole("button", { name: "Demander la destruction" }));
     expect(await within(demande).findByText("Retapez exactement le code du tenant pour confirmer sa destruction.")).toBeInTheDocument();
     await utilisateur.clear(within(demande).getByLabelText("Code du tenant (confirmation)"));
-    await utilisateur.type(within(demande).getByLabelText("Code du tenant (confirmation)"), "cisss");
+    await utilisateur.type(within(demande).getByLabelText("Code du tenant (confirmation)"), "camp");
     await utilisateur.click(within(demande).getByRole("button", { name: "Demander la destruction" }));
     await utilisateur.click(await screen.findByRole("button", { name: "Approuver la destruction" }));
     await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Détruire définitivement" }));

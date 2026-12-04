@@ -74,7 +74,7 @@ import java.util.function.Supplier;
 final class AnnuaireBanc {
 
     static final LocataireId TENANT = new LocataireId(UUID.randomUUID());
-    static final CodeOrganisation ORGANISATION = new CodeOrganisation("cisss-cn");
+    static final CodeOrganisation ORGANISATION = new CodeOrganisation("camp-nord");
     static final String GROUPE_PHARMACIENS = "cn=pharmaciens,ou=groupes,dc=demo,dc=local";
     static final String GROUPE_INFIRMIERES = "cn=infirmieres,ou=groupes,dc=demo,dc=local";
     static final String BON = "Annuaire-2026";
@@ -205,7 +205,7 @@ final class AnnuaireBanc {
     Utilisateur compteLocal(String sujet) {
         locale.enregistrer(new ParametresConnexionLocale(TENANT, true, 3, 15, 15, 8));
         Utilisateur utilisateur = inscrire(sujet);
-        CompteLocal compte = CompteLocal.ouvrir(utilisateur, new CourrielCompte(sujet + "@cisss.qc.ca"));
+        CompteLocal compte = CompteLocal.ouvrir(utilisateur, new CourrielCompte(sujet + "@exemple.qc.ca"));
         compte.definirMotDePasse(hachage.hacher(new MotDePasse(BON)));
         locale.enregistrer(compte);
         return utilisateur;

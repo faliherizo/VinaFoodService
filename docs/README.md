@@ -5,10 +5,10 @@ et coût de revient, cycles et menus, prévision, catalogue et prix fournisseurs
 inventaire, pertes, information financière, rapports. Elle reprend le **socle** de VinaMedic ([ADR 0100](adr/0100-socle-repris-de-vinamedic.md)) ;
 les modules de santé n'en font pas partie.
 
-## Le besoin : appel AM011681 (Hydro-Québec)
+## Le besoin : l'appel d'offres de référence
 
-Dossier d'analyse : [AM011681_Dossier_Analyse/](AM011681_Dossier_Analyse/README.md) — à lire en premier :
-[validation de l'appel](AM011681_Dossier_Analyse/01_analyse/03_validation_appel_offres.md). Carnet des stories :
+Dossier d'analyse : [dossier-analyse/](dossier-analyse/README.md) — à lire en premier :
+[validation de l'appel](dossier-analyse/01_analyse/03_validation_appel_offres.md). Carnet des stories :
 [stories/](stories/README.md). Reprise : [REPRISE-SESSION.md](REPRISE-SESSION.md). Vocabulaire : [glossaire.md](glossaire.md).
 
 ## La solution : code, décisions, normes

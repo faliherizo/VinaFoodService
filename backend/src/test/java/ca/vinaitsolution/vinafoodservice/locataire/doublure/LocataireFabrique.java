@@ -19,9 +19,9 @@ public final class LocataireFabrique {
 
     public static Locataire locataire(String code) {
         return Locataire.inscrire(new LocataireId(UUID.randomUUID()),
-                new ProfilLocataire(new CodeLocataire(code), new NomLocataire("CISSS de l'Outaouais"),
+                new ProfilLocataire(new CodeLocataire(code), new NomLocataire("Camp Boréal"),
                         new LanguesActives(List.of("fr-CA", "en-CA")), new FuseauHoraire("America/Toronto")),
-                new SujetAdministrateur("admin@cisss-outaouais"));
+                new SujetAdministrateur("admin@camp-boreal"));
     }
 
     /** Code unique au tir (le registre est partagé par tous les tests d'intégration). */

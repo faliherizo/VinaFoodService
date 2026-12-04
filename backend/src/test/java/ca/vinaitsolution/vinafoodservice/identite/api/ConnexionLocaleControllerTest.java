@@ -65,7 +65,7 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
         // VM-06 : MockMvc présente 127.0.0.1 ; déclarée interne, la connexion locale n'exige pas de second facteur.
         proprietaire().sql("INSERT INTO identite.plage_reseau_interne (locataire_id, id, plage, libelle) VALUES (:t, :i, '127.0.0.0/8', "
                 + "'Machine locale') ON CONFLICT DO NOTHING").param("t", tenant).param("i", UUID.randomUUID()).update();
-        envoyer(administrateur, "/api/v1/acces/utilisateurs/" + utilisateur + "/compte-local", "{\"courriel\": \"" + sujet + "@cisss.qc.ca\"}")
+        envoyer(administrateur, "/api/v1/acces/utilisateurs/" + utilisateur + "/compte-local", "{\"courriel\": \"" + sujet + "@exemple.qc.ca\"}")
                 .andExpect(status().isAccepted());
     }
 
@@ -364,7 +364,7 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
     void doitJournaliserLOuvertureDuCompteSansLAdresseCourriel() throws Exception {
         // Act
         ResultActions reponse = envoyer(administrateur, "/api/v1/acces/utilisateurs/" + utilisateur + "/compte-local",
-                "{\"courriel\": \"secret-courriel@cisss.qc.ca\"}");
+                "{\"courriel\": \"secret-courriel@exemple.qc.ca\"}");
 
         // Assert
         reponse.andExpect(status().isAccepted());
@@ -468,7 +468,7 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
 
         // Act
         ResultActions reponse = envoyer(administrateur, "/api/v1/acces/utilisateurs/" + utilisateur + "/compte-local",
-                "{\"courriel\": \"a@cisss.qc.ca\"}");
+                "{\"courriel\": \"a@exemple.qc.ca\"}");
 
         // Assert
         reponse.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("identite.connexion-locale.inactive"));
@@ -494,7 +494,7 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
 
         // Act
         ResultActions reponse = envoyer(lecteur, "/api/v1/acces/utilisateurs/" + utilisateur + "/compte-local",
-                "{\"courriel\": \"a@cisss.qc.ca\"}");
+                "{\"courriel\": \"a@exemple.qc.ca\"}");
 
         // Assert
         reponse.andExpect(status().isForbidden());

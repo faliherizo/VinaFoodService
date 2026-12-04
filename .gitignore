@@ -69,10 +69,10 @@ __pycache__/
 rapports-tls/
 .DS_Store
 
-# Dépôt PUBLIC : documents de l'appel AM011681, analyse de soumission et rapports d'intrusion restent sur le poste (décision du
+# Dépôt PUBLIC : documents de l'appel d'offres, analyse de soumission et rapports d'intrusion restent sur le poste (décision du
 # 3 déc. 2026). Tout nouveau document d'appel, de prix, de soumission ou de test d'intrusion va dans un de ces chemins.
-/docs/6500024609*/
-/docs/AM011681_Dossier_Analyse/
+/docs/appel-offres/
+/docs/dossier-analyse/
 /docs/securite/rapport-tests-penetration.md
 /docs/securite/matrice-couverture-tests-penetration.md
 *.pdf

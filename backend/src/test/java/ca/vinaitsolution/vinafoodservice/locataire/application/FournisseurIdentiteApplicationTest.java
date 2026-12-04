@@ -75,7 +75,7 @@ class FournisseurIdentiteApplicationTest {
         List<OrganisationListeeVue> visibles = new ListerOrganisationsGestionnaire(new OrganisationsFixes()).traiter(new ListerOrganisationsRequete());
 
         // Assert
-        assertThat(visibles).containsExactly(new OrganisationListeeVue("cisss", "CISSS"));
+        assertThat(visibles).containsExactly(new OrganisationListeeVue("camp", "CAMP"));
     }
 
     /** Lecture fixe : toute organisation existe par son code, une seule est visible. */
@@ -88,7 +88,7 @@ class FournisseurIdentiteApplicationTest {
 
         @Override
         public List<OrganisationListeeVue> visibles() {
-            return List.of(new OrganisationListeeVue("cisss", "CISSS"));
+            return List.of(new OrganisationListeeVue("camp", "CAMP"));
         }
     }
 }

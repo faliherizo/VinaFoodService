@@ -338,7 +338,7 @@ exiger(eft006.patient.gabaritNom.includes("Isolement") && /#/.test(eft006.patien
 /** EFT-006 — un même utilisateur affecté à deux tenants ne voit, dans chacun, que les données de ce tenant (profils MT-02 ter). */
 export const EFT006 = { ...eft006, tenant: texte(eft006.tenant, "tenant") };
 
-/* ---- Exigences fonctionnelles du devis (scénarios : docs/SQO-2627-034-L_Dossier_Analyse/04_roadmap/03_scenarios_e2e_exigences.md) ---- */
+/* ---- Exigences fonctionnelles du devis (scénarios : docs/dossier-analyse/04_roadmap/03_scenarios_e2e_exigences.md) ---- */
 
 
 exiger(ef014.acces.every((acces) => ["GET", "POST"].includes(acces.methode) && acces.chemin.startsWith("/api/v1/")),

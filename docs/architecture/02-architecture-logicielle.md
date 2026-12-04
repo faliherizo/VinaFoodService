@@ -1,9 +1,9 @@
 # Architecture logicielle — VinaFoodService
 
-> Fait autorité sur le **code** (le besoin et l'architecture cible : [dossier d'analyse](../SQCN-SRI-2026-5126-01_Dossier_Analyse/README.md),
-> [architecture de la solution](../SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/01_architecture_solution.md)). Décisions :
+> Fait autorité sur le **code** (le besoin et l'architecture cible : [dossier d'analyse](../dossier-analyse/README.md),
+> [architecture de la solution](../dossier-analyse/03_architecture/01_architecture_solution.md)). Décisions :
 > [ADR](../adr/README.md). Où va chaque classe : [guide DDD / Clean / CQRS](06-guide-ddd-clean-cqrs.md). Normes :
-> [04-normes-de-developpement](../normes/04-normes-de-developpement.md). Données : [MCD](../SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/03_mcd_global.md).
+> [04-normes-de-developpement](../normes/04-normes-de-developpement.md). Données : [MCD](../dossier-analyse/03_architecture/03_mcd_global.md).
 
 ## 1. Vue d'ensemble
 
@@ -19,8 +19,8 @@ Ports locaux : PostgreSQL **55446**, API **8121**, client **5191** (55432, 8090 
 ## 2. Modules (contextes métier)
 
 Modules **livrés** : socle repris de la plateforme d'origine. Modules **à bâtir** : antibiogouvernance, selon
-l'[architecture de la solution §3](../SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/01_architecture_solution.md) et la
-[matrice de traçabilité](../SQCN-SRI-2026-5126-01_Dossier_Analyse/02_exigences/05_matrice_tracabilite.md).
+l'[architecture de la solution §3](../dossier-analyse/03_architecture/01_architecture_solution.md) et la
+[matrice de traçabilité](../dossier-analyse/02_exigences/05_matrice_tracabilite.md).
 
 | Module | État | Responsabilité |
 |---|---|---|

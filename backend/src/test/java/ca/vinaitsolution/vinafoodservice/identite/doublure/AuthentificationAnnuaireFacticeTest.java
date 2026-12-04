@@ -29,7 +29,7 @@ class AuthentificationAnnuaireFacticeTest implements AuthentificationAnnuaireCon
 
     @Override
     public ParametresAnnuaire.Configuration configuration() {
-        return AnnuaireFabrique.configuration("annuaire.cisss.local", 636);
+        return AnnuaireFabrique.configuration("annuaire.exemple.local", 636);
     }
 
     @Override

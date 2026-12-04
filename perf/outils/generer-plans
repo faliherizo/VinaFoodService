@@ -321,7 +321,7 @@ TEXTE_HL7 = ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" te
 INTEGRATION = "/api/v1/integration"
 CODE_FIL = "PERF-${__P(tir)}-${__threadNum}"
 NUMERO = "${__P(tir)}${__threadNum}-${compteurMessage}"
-MSH = "MSH|^~\\&|PERF|PERF|VinaFoodService|SQCN|20261102083000||ADT^{evenement}|{evenement}-" + NUMERO + "|P|2.5"
+MSH = "MSH|^~\\&|PERF|PERF|VinaFoodService|DEMO|20261102083000||ADT^{evenement}|{evenement}-" + NUMERO + "|P|2.5"
 PID = "PID|1||H-" + NUMERO + "^^^PERF^MR||${nom}^${prenom}||${naissanceHl7}|F"
 VIDES = "|" * 15
 ADMISSION = "\r".join([MSH.replace("{evenement}", "A01"), "EVN|A01|202611020830", PID,
@@ -378,7 +378,7 @@ def valeur_traduite(catalogue, code, code_source):
 
 
 NUMERO_ORU = "${__P(tir)}${__threadNum}-${compteurResultat}"
-MSH_ORU = "MSH|^~\\&|PERF|PERF|VinaFoodService|SQCN|20261102130000||ORU^R01|{statut}-" + NUMERO_ORU + "|P|2.5"
+MSH_ORU = "MSH|^~\\&|PERF|PERF|VinaFoodService|DEMO|20261102130000||ORU^R01|{statut}-" + NUMERO_ORU + "|P|2.5"
 PID_ORU = "PID|1||L-" + NUMERO_ORU + "^^^PERF^MR||${nom}^${prenom}||${naissanceHl7}|F"
 OBR_ORU = ("OBR|1||R-" + NUMERO_ORU + "^SIL|600-7^Culture sanguine^LN|||202611020700" + "|" * 8 + "BC" + "|" * 10
            + "{statut}")
@@ -553,7 +553,7 @@ if (socket == null || socket.isClosed()) {
     vars.putObject('mllp', socket)
 }
 def controle = 'PERF-' + ctx.threadNum + '-' + System.nanoTime()
-def message = ['MSH|^~\\\\&|CLINIBASE|PERF|VinaFoodService|SQCN|20261102083000||ADT^A01|' + controle + '|P|2.5', 'EVN|A01|202611020830',
+def message = ['MSH|^~\\\\&|CLINIBASE|PERF|VinaFoodService|DEMO|20261102083000||ADT^A01|' + controle + '|P|2.5', 'EVN|A01|202611020830',
     'PID|1||D' + controle + '^^^PERF^MR||Mesure^Perf||19800101|F',
     'PV1|1|I|URG^^^PERF||||||||||||||||V' + controle + '|||||||||||||||||||||||||202611020830'].join('\\r')
 def sortie = socket.outputStream
@@ -686,13 +686,13 @@ VM01 = plan("VM-01 — référentiel des antimicrobiens : liste paginée (état 
 
 # VM-04 : RAS^O17 de GespharX déposé après l'admission (A01) qui inscrit l'usager ; codes GX-ATB-… traduits par les
 # correspondances du jeu « volume » (referentiel volume-004) ; lecture de la section « antibiotiques administrés » de l'usager.
-MSH_RAS = "MSH|^~\\&|GESPHARX|PERF|VinaFoodService|SQCN|20261127101500||RAS^O17|RAS-" + NUMERO + "|P|2.5.1"
+MSH_RAS = "MSH|^~\\&|GESPHARX|PERF|VinaFoodService|DEMO|20261127101500||RAS^O17|RAS-" + NUMERO + "|P|2.5.1"
 RXA_RAS = "RXA|0|1|202611270800||${medicament}^Mesure|${quantite}|g" + "|" * 13 + "CP|A"
 ADMINISTRATION = "\r".join([MSH_RAS, PID, "PV1|1|I", "ORC|RE|ORD-" + NUMERO + "|EXE-" + NUMERO, "TQ1|1||Q8H", RXA_RAS,
                              "RXR|IV"])
 CODE_FIL_GX = CODE_FIL + "-GX"
 NUMERO_REJEU = "${__P(tir)}${__threadNum}-R${compteurRejeu}"
-A_REJOUER = "\r".join(["MSH|^~\\&|GESPHARX|PERF|VinaFoodService|SQCN|20261127101500||RAS^O17|RJ-" + NUMERO_REJEU + "|P|2.5.1",
+A_REJOUER = "\r".join(["MSH|^~\\&|GESPHARX|PERF|VinaFoodService|DEMO|20261127101500||RAS^O17|RJ-" + NUMERO_REJEU + "|P|2.5.1",
                         "PID|1||INCONNU-" + NUMERO_REJEU + "^^^PERF^MR||Mesure^Rejeu||19500101", "PV1|1|I",
                         "ORC|RE|ORD-" + NUMERO_REJEU + "|EXE-" + NUMERO_REJEU, "RXA|0|1|202611270800||GX-ATB-001^Mesure|1|g"
                         + "|" * 13 + "CP|A", "RXR|IV"])
@@ -764,7 +764,7 @@ def antibiotique_traduit(suffixe, code_source, code_atc):
 
 
 NUMERO_ATB = "${__P(tir)}${__threadNum}-${compteurAntibiogramme}"
-MSH_ATB = "MSH|^~\\&|PERF|PERF|VinaFoodService|SQCN|20261102130000||ORU^R01|ATB{statut}-" + NUMERO_ATB + "|P|2.5"
+MSH_ATB = "MSH|^~\\&|PERF|PERF|VinaFoodService|DEMO|20261102130000||ORU^R01|ATB{statut}-" + NUMERO_ATB + "|P|2.5"
 PID_ATB = "PID|1||M-" + NUMERO_ATB + "^^^PERF^MR||${nom}^${prenom}||${naissanceHl7}|F"
 OBR_ATB = ("OBR|1||A-" + NUMERO_ATB + "^SIL|600-7^Culture sanguine^LN|||202611020700" + "|" * 8 + "BC" + "|" * 10
            + "{statut}")

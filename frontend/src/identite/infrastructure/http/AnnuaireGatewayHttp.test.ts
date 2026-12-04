@@ -4,8 +4,8 @@ import { AnnuaireGatewayHttp } from "./AnnuaireGatewayHttp";
 
 const ANNUAIRE = "/api/v1/acces/annuaire";
 const RESEAUX = "/api/v1/acces/reseaux-internes";
-const SAISIE = { estActif: true, url: "ldaps://ad.cisss.test", baseRecherche: "OU=Personnel,DC=cisss,DC=test",
-  attributIdentifiant: "sAMAccountName", baseGroupes: "OU=Groupes,DC=cisss,DC=test", compteService: "CN=svc,DC=cisss,DC=test",
+const SAISIE = { estActif: true, url: "ldaps://ad.exemple.test", baseRecherche: "OU=Personnel,DC=exemple,DC=test",
+  attributIdentifiant: "sAMAccountName", baseGroupes: "OU=Groupes,DC=exemple,DC=test", compteService: "CN=svc,DC=exemple,DC=test",
   certificatAutorite: "-----BEGIN CERTIFICATE-----" };
 
 describe("AnnuaireGatewayHttp", () => {

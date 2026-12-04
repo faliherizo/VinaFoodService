@@ -36,7 +36,7 @@ public interface ConnexionLocaleContrat {
     private CompteLocal compteOuvert() {
         Utilisateur utilisateur = IdentiteFabrique.utilisateur(new LocataireId(UUID.randomUUID()), "local-" + UUID.randomUUID());
         utilisateurs().ajouter(utilisateur);
-        CompteLocal compte = CompteLocal.ouvrir(utilisateur, new CourrielCompte("personne@cisss.qc.ca"));
+        CompteLocal compte = CompteLocal.ouvrir(utilisateur, new CourrielCompte("personne@exemple.qc.ca"));
         comptes().enregistrer(compte);
         return compte;
     }
@@ -62,7 +62,7 @@ public interface ConnexionLocaleContrat {
         CompteLocal compte = compteOuvert();
         compte.definirMotDePasse(new EmpreinteMotDePasse("$argon2id$empreinte"));
         compte.enregistrerEchec(INSTANT, new ParametresConnexionLocale(compte.locataire(), true, 3, 15, 15, 8));
-        compte.changerCourriel(new CourrielCompte("autre@cisss.qc.ca"));
+        compte.changerCourriel(new CourrielCompte("autre@exemple.qc.ca"));
 
         // Act
         comptes().enregistrer(compte);

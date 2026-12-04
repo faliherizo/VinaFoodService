@@ -71,7 +71,7 @@ class ConnexionLocaleTest {
     }
 
     private void echouer(int fois) {
-        OuvrirSessionLocaleCommande mauvaise = connexion("cisss-cn", "jtremblay", "Mauvais-1");
+        OuvrirSessionLocaleCommande mauvaise = connexion("camp-nord", "jtremblay", "Mauvais-1");
         java.util.stream.IntStream.range(0, fois).forEach(rang -> catchThrowable(() -> banc.ouvrir(mauvaise)));
     }
 
@@ -81,7 +81,7 @@ class ConnexionLocaleTest {
         banc.compteAvecMotDePasse("jtremblay");
 
         // Act
-        SessionLocaleVue session = banc.ouvrir(connexion("cisss-cn", "jtremblay", BON));
+        SessionLocaleVue session = banc.ouvrir(connexion("camp-nord", "jtremblay", BON));
 
         // Assert
         assertThat(session.jeton()).isEqualTo(TENANT.valeur() + "/locale/jtremblay/1");
@@ -89,7 +89,7 @@ class ConnexionLocaleTest {
     }
 
     @ParameterizedTest(name = "{0} / {1}")
-    @CsvSource({"inconnue, jtremblay", "cisss-cn, inconnu"})
+    @CsvSource({"inconnue, jtremblay", "camp-nord, inconnu"})
     void doitRefuserSansRienReveleretAvecUneVerificationFactice(String organisation, String sujet) {
         // Arrange
         banc.compteAvecMotDePasse("jtremblay");
@@ -108,7 +108,7 @@ class ConnexionLocaleTest {
         banc.compteAvecMotDePasse("jtremblay");
 
         // Act
-        banc.ouvrir(connexion("cisss-cn", "jtremblay", BON));
+        banc.ouvrir(connexion("camp-nord", "jtremblay", BON));
 
         // Assert
         assertThat(banc.unite.executions).isEqualTo(1);
@@ -120,10 +120,10 @@ class ConnexionLocaleTest {
         banc.activer();
         Utilisateur utilisateur = banc.inscrire("msavard");
         banc.locale.enregistrer(ca.vinaitsolution.vinafoodservice.identite.domaine.entite.CompteLocal.ouvrir(utilisateur,
-                new CourrielCompte("m@cisss.qc.ca")));
+                new CourrielCompte("m@exemple.qc.ca")));
 
         // Act
-        Throwable refus = catchThrowable(() -> banc.ouvrir(connexion("cisss-cn", "msavard", BON)));
+        Throwable refus = catchThrowable(() -> banc.ouvrir(connexion("camp-nord", "msavard", BON)));
 
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
@@ -136,7 +136,7 @@ class ConnexionLocaleTest {
         banc.compteAvecMotDePasse("jtremblay");
 
         // Act
-        Throwable refus = catchThrowable(() -> banc.ouvrir(connexion("cisss-cn", "jtremblay", "Mauvais-1")));
+        Throwable refus = catchThrowable(() -> banc.ouvrir(connexion("camp-nord", "jtremblay", "Mauvais-1")));
 
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
@@ -150,7 +150,7 @@ class ConnexionLocaleTest {
         echouer(3);
 
         // Act
-        Throwable refus = catchThrowable(() -> banc.ouvrir(connexion("cisss-cn", "jtremblay", BON)));
+        Throwable refus = catchThrowable(() -> banc.ouvrir(connexion("camp-nord", "jtremblay", BON)));
 
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
@@ -165,7 +165,7 @@ class ConnexionLocaleTest {
         banc.horloge.avancer(Duration.ofMinutes(15));
 
         // Act
-        SessionLocaleVue session = banc.ouvrir(connexion("cisss-cn", "jtremblay", BON));
+        SessionLocaleVue session = banc.ouvrir(connexion("camp-nord", "jtremblay", BON));
 
         // Assert
         assertThat(session.jeton()).endsWith("/jtremblay/1");
@@ -180,7 +180,7 @@ class ConnexionLocaleTest {
         demanderLien("jtremblay");
 
         // Assert
-        assertThat(banc.envois).containsExactly("jtremblay@cisss.qc.ca|cisss-cn|" + banc.jetonNumero(1) + "|15");
+        assertThat(banc.envois).containsExactly("jtremblay@exemple.qc.ca|camp-nord|" + banc.jetonNumero(1) + "|15");
         assertThat(banc.locale.duCompte(TENANT, utilisateur.id())).get()
                 .satisfies(lien -> assertThat(lien.empreinte()).isEqualTo(banc.empreinteDuJeton(1)));
     }
@@ -199,7 +199,7 @@ class ConnexionLocaleTest {
     }
 
     @ParameterizedTest(name = "{0} / {1}")
-    @CsvSource({"inconnue, jtremblay", "cisss-cn, inconnu"})
+    @CsvSource({"inconnue, jtremblay", "camp-nord, inconnu"})
     void doitIgnorerEnSilenceUneDemandeSansCompte(String organisation, String sujet) {
         // Arrange
         banc.compteAvecMotDePasse("jtremblay");
@@ -236,7 +236,7 @@ class ConnexionLocaleTest {
 
         // Assert
         assertThat(banc.locale.charger(TENANT, utilisateur.id()).orElseThrow().etat().generation()).isEqualTo(2);
-        assertThat(banc.ouvrir(connexion("cisss-cn", "jtremblay", NOUVEAU)).jeton()).endsWith("/jtremblay/2");
+        assertThat(banc.ouvrir(connexion("camp-nord", "jtremblay", NOUVEAU)).jeton()).endsWith("/jtremblay/2");
     }
 
     @Test
@@ -263,7 +263,7 @@ class ConnexionLocaleTest {
 
         // Assert
         assertThat(faible).isInstanceOf(ValidationEchouee.class);
-        assertThat(banc.ouvrir(connexion("cisss-cn", "jtremblay", NOUVEAU)).jeton()).endsWith("/2");
+        assertThat(banc.ouvrir(connexion("camp-nord", "jtremblay", NOUVEAU)).jeton()).endsWith("/2");
     }
 
     @Test
@@ -344,12 +344,12 @@ class ConnexionLocaleTest {
         Utilisateur utilisateur = banc.inscrire("msavard");
 
         // Act
-        banc.ouvertureCompte().traiter(new OuvrirCompteLocalCommande(TENANT, utilisateur.id(), new CourrielCompte("m@cisss.qc.ca")));
+        banc.ouvertureCompte().traiter(new OuvrirCompteLocalCommande(TENANT, utilisateur.id(), new CourrielCompte("m@exemple.qc.ca")));
 
         // Assert
         assertThat(banc.locale.charger(TENANT, utilisateur.id())).get()
                 .satisfies(compte -> assertThat(compte.etat().empreinte()).isEmpty());
-        assertThat(banc.envois).containsExactly("m@cisss.qc.ca|cisss-cn|" + banc.jetonNumero(1) + "|15");
+        assertThat(banc.envois).containsExactly("m@exemple.qc.ca|camp-nord|" + banc.jetonNumero(1) + "|15");
     }
 
     @Test
@@ -358,11 +358,11 @@ class ConnexionLocaleTest {
         Utilisateur utilisateur = banc.compteAvecMotDePasse("jtremblay");
 
         // Act
-        banc.ouvertureCompte().traiter(new OuvrirCompteLocalCommande(TENANT, utilisateur.id(), new CourrielCompte("neuf@cisss.qc.ca")));
+        banc.ouvertureCompte().traiter(new OuvrirCompteLocalCommande(TENANT, utilisateur.id(), new CourrielCompte("neuf@exemple.qc.ca")));
 
         // Assert
         assertThat(banc.locale.charger(TENANT, utilisateur.id())).get().satisfies(compte -> {
-            assertThat(compte.courriel()).isEqualTo(new CourrielCompte("neuf@cisss.qc.ca"));
+            assertThat(compte.courriel()).isEqualTo(new CourrielCompte("neuf@exemple.qc.ca"));
             assertThat(compte.etat().empreinte()).isPresent();
         });
     }
@@ -371,7 +371,7 @@ class ConnexionLocaleTest {
     void doitRefuserDOuvrirUnCompteSansConnexionLocale() {
         // Arrange
         Utilisateur utilisateur = banc.inscrire("msavard");
-        OuvrirCompteLocalCommande commande = new OuvrirCompteLocalCommande(TENANT, utilisateur.id(), new CourrielCompte("m@cisss.qc.ca"));
+        OuvrirCompteLocalCommande commande = new OuvrirCompteLocalCommande(TENANT, utilisateur.id(), new CourrielCompte("m@exemple.qc.ca"));
 
         // Act & Assert
         assertThatExceptionOfType(ConnexionLocaleInactive.class).isThrownBy(() -> banc.ouvertureCompte().traiter(commande));
@@ -382,7 +382,7 @@ class ConnexionLocaleTest {
         // Arrange
         banc.activer();
         OuvrirCompteLocalCommande commande = new OuvrirCompteLocalCommande(TENANT, new UtilisateurId(UUID.randomUUID()),
-                new CourrielCompte("m@cisss.qc.ca"));
+                new CourrielCompte("m@exemple.qc.ca"));
 
         // Act & Assert
         assertThatExceptionOfType(UtilisateurIntrouvable.class).isThrownBy(() -> banc.ouvertureCompte().traiter(commande));
@@ -439,7 +439,7 @@ class ConnexionLocaleTest {
         banc.sessions.enregistrer(new ParametresSession(TENANT, new DelaiInactivite(45)));
 
         // Act
-        SessionLocaleVue session = banc.ouvrir(connexion("cisss-cn", "jtremblay", BON));
+        SessionLocaleVue session = banc.ouvrir(connexion("camp-nord", "jtremblay", BON));
 
         // Assert
         assertThat(session.expireLe()).isEqualTo(banc.horloge.maintenant().plus(Duration.ofMinutes(45)));
@@ -453,7 +453,7 @@ class ConnexionLocaleTest {
         banc.horloge.avancer(Duration.ofSeconds(1));
 
         // Act
-        SessionLocaleVue session = banc.ouvrir(connexion("cisss-cn", "jtremblay", BON));
+        SessionLocaleVue session = banc.ouvrir(connexion("camp-nord", "jtremblay", BON));
 
         // Assert
         assertThat(session.jeton()).endsWith("/jtremblay/1");
@@ -539,7 +539,7 @@ class ConnexionLocaleTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @CsvSource({"ORIGINE_IDENTIFIANT, 203.0.113.7/jtremblay", "ORIGINE, 203.0.113.7", "ORGANISATION, cisss-cn"})
+    @CsvSource({"ORIGINE_IDENTIFIANT, 203.0.113.7/jtremblay", "ORIGINE, 203.0.113.7", "ORGANISATION, camp-nord"})
     void doitRefuserAuDelaDuQuotaDuCoupleDeLOrigineOuDeLOrganisation(CleDebit.Portee portee, String valeur) {
         // Arrange
         banc.epuisees.add(new CleDebit(portee, valeur));
@@ -593,7 +593,7 @@ class ConnexionLocaleTest {
         banc.compteAvecMotDePasse("jtremblay");
 
         // Act
-        banc.ouvrir(connexion("cisss-cn", "jtremblay", BON));
+        banc.ouvrir(connexion("camp-nord", "jtremblay", BON));
 
         // Assert
         assertThat(banc.calculsSousVerrou).isZero();
@@ -620,7 +620,7 @@ class ConnexionLocaleTest {
         banc.pendantLaVerification = () -> banc.redefinirLeMotDePasse(utilisateur, "Concurrent-2026");
 
         // Act
-        Throwable refus = catchThrowable(() -> banc.ouvrir(connexion("cisss-cn", "jtremblay", "Mauvais-1")));
+        Throwable refus = catchThrowable(() -> banc.ouvrir(connexion("camp-nord", "jtremblay", "Mauvais-1")));
 
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);
@@ -634,7 +634,7 @@ class ConnexionLocaleTest {
         banc.pendantLaVerification = () -> banc.redefinirLeMotDePasse(utilisateur, "Concurrent-2026");
 
         // Act
-        Throwable refus = catchThrowable(() -> banc.ouvrir(connexion("cisss-cn", "jtremblay", BON)));
+        Throwable refus = catchThrowable(() -> banc.ouvrir(connexion("camp-nord", "jtremblay", BON)));
 
         // Assert
         assertThat(refus).isInstanceOf(ConnexionRefusee.class);

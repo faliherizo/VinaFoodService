@@ -1,6 +1,6 @@
 # Refus et cas limites par exigence fonctionnelle (26 novembre 2026)
 
-**Exigences.** EF-001 à EF-027 ([catalogue](../../docs/SQO-2627-034-L_Dossier_Analyse/02_exigences/01_exigences_fonctionnelles.md)) :
+**Exigences.** EF-001 à EF-027 ([catalogue](../../docs/dossier-analyse/02_exigences/01_exigences_fonctionnelles.md)) :
 les spécifications existantes prouvaient surtout le cas nominal. Celles-ci prouvent, pour chaque exigence dont l'écran ou l'API existe,
 ce que la plateforme **refuse** et **où elle s'arrête** — critères d'acceptation transverses « les droits sont vérifiés côté serveur pour
 chaque consultation, export et modification » et règles non négociables 7 à 9 de `CLAUDE.md` (erreurs RFC 9457 par champ, refus par

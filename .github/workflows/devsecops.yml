@@ -1,5 +1,5 @@
 # Orchestrateur DevSecOps de VinaFoodService : chaque porte est un gabarit réutilisable (_gabarit-*.yml), et chaque gabarit
-# emploie des outils épinglés en un seul endroit (.github/actions/). Carte complète : docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/07_cicd_devsecops.md.
+# emploie des outils épinglés en un seul endroit (.github/actions/). Carte complète : docs/dossier-analyse/03_architecture/07_cicd_devsecops.md.
 #
 #   secrets ─┐
 #   sast ────┤

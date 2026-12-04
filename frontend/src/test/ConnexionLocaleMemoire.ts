@@ -25,7 +25,7 @@ function champsInvalides(saisie: Partial<IdentifiantsLocaux>): ErreurDeChamp[] {
  * ou mal formé est refusé (400) sur son champ, comme le font les objets valeur du serveur.
  */
 export class ConnexionLocaleMemoire implements ConnexionLocaleGateway {
-  comptes = new Map<string, string>([["cisss/mtremblay", "Secret-123"], [`${ORGANISATION_HORS_RESEAU}/mtremblay`, "Secret-123"],
+  comptes = new Map<string, string>([["camp/mtremblay", "Secret-123"], [`${ORGANISATION_HORS_RESEAU}/mtremblay`, "Secret-123"],
     [`${ORGANISATION_SANS_ENROLEMENT}/mtremblay`, "Secret-123"]]);
   longueurMinimale = 10;
   readonly demandes: DemandeReinitialisation[] = [];

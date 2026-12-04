@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 /** Invariants d'un tenant (MT-01, règles 1 et 2). */
 class LocataireDomaineTest {
 
-    private final Locataire locataire = LocataireFabrique.locataire("cisss-outaouais");
+    private final Locataire locataire = LocataireFabrique.locataire("camp-boreal");
 
     @Test
     void doitNaitreActif() {
@@ -79,7 +79,7 @@ class LocataireDomaineTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"cisss-outaouais", "ab", "a1-b2"})
+    @ValueSource(strings = {"camp-boreal", "ab", "a1-b2"})
     void doitAccepterUnCodeConforme(String code) {
         // Act
         CodeLocataire valeur = new CodeLocataire(code);
@@ -90,7 +90,7 @@ class LocataireDomaineTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"a", "-cisss", "CISSS", "cisss outaouais", "a1234567890123456789012345678901234567890"})
+    @ValueSource(strings = {"a", "-camp", "CAMP", "camp boreal", "a1234567890123456789012345678901234567890"})
     void doitRefuserUnCodeNonConforme(String code) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new CodeLocataire(code))
@@ -168,7 +168,7 @@ class LocataireDomaineTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"admin cisss", "é"})
+    @ValueSource(strings = {"admin camp", "é"})
     void doitRefuserUnSujetNonImprimable(String sujet) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new SujetAdministrateur(sujet));

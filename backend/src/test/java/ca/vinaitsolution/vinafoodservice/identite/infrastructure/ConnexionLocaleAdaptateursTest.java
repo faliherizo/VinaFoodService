@@ -55,11 +55,11 @@ class ConnexionLocaleAdaptateursTest extends IntegrationPostgres implements Conn
         // Arrange
         Utilisateur utilisateur = IdentiteFabrique.utilisateur(new LocataireId(UUID.randomUUID()), "modifie-" + UUID.randomUUID());
         utilisateurs.ajouter(utilisateur);
-        CompteLocal compte = CompteLocal.ouvrir(utilisateur, new CourrielCompte("m@cisss.qc.ca"));
+        CompteLocal compte = CompteLocal.ouvrir(utilisateur, new CourrielCompte("m@exemple.qc.ca"));
         comptes.enregistrer(compte);
         proprietaire().sql("UPDATE identite.compte_local SET modifie_le = '2000-01-01T00:00:00Z' WHERE utilisateur_id = :u")
                 .param("u", utilisateur.id().valeur()).update();
-        compte.changerCourriel(new CourrielCompte("autre@cisss.qc.ca"));
+        compte.changerCourriel(new CourrielCompte("autre@exemple.qc.ca"));
 
         // Act
         comptes.enregistrer(compte);

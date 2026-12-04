@@ -9,19 +9,19 @@ import { issueApresMotDePasse, ORGANISATION_HORS_RESEAU, ORGANISATION_SANS_ENROL
 export const ORGANISATION_ANNUAIRE_INDISPONIBLE = "indisponible";
 
 /**
- * Doublure de la connexion par l'annuaire : les organisations « cisss » et celles du second facteur offrent les deux modes, « ad »
+ * Doublure de la connexion par l'annuaire : les organisations « camp » et celles du second facteur offrent les deux modes, « ad »
  * l'annuaire seul, toute autre la locale seule (comme une organisation inconnue) ; « panne » simule une API en erreur. Même refus
  * unique (401) pour tout compte inconnu ou mot de passe faux.
  */
 export class ConnexionAnnuaireMemoire implements ConnexionAnnuaireGateway {
-  comptes = new Map<string, string>([["cisss/jad", "Secret-AD-1"], ["ad/jad", "Secret-AD-1"],
+  comptes = new Map<string, string>([["camp/jad", "Secret-AD-1"], ["ad/jad", "Secret-AD-1"],
     [`${ORGANISATION_HORS_RESEAU}/jad`, "Secret-AD-1"], [`${ORGANISATION_SANS_ENROLEMENT}/jad`, "Secret-AD-1"]]);
   readonly ouvertures: IdentifiantsLocaux[] = [];
 
   modes(organisation: string): Promise<ModesConnexion> {
     if (organisation === "panne") return Promise.reject(new ErreurApi(500, "commun.erreur-interne", []));
     if (organisation === "ad") return Promise.resolve({ locale: false, annuaire: true });
-    const deux = ["cisss", ORGANISATION_HORS_RESEAU, ORGANISATION_SANS_ENROLEMENT, ORGANISATION_ANNUAIRE_INDISPONIBLE];
+    const deux = ["camp", ORGANISATION_HORS_RESEAU, ORGANISATION_SANS_ENROLEMENT, ORGANISATION_ANNUAIRE_INDISPONIBLE];
     return Promise.resolve({ locale: true, annuaire: deux.includes(organisation) });
   }
 

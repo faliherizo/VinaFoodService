@@ -9,7 +9,7 @@ describe("SecondFacteurGatewayHttp", () => {
   it("vérifie le code avec le défi et rend le jeton de la session (CA-8)", async () => {
     // Arrange
     const http = new ClientHttpFactice({ [RACINE]: () => ({ jeton: "jeton-otp", expireLe: "2026-11-27T20:00:00Z" }) });
-    const verification = { organisation: "cisss", defi: "d-1", code: "123456" };
+    const verification = { organisation: "camp", defi: "d-1", code: "123456" };
 
     // Act
     const jeton = await new SecondFacteurGatewayHttp(http).verifier(verification);
@@ -54,7 +54,7 @@ describe("SecondFacteurGatewayHttp", () => {
       [RACINE]: () => { throw new ErreurApi(401, "identite.second-facteur.code-invalide", []); } }));
 
     // Act
-    const verification = passerelle.verifier({ organisation: "cisss", defi: "d-1", code: "000000" });
+    const verification = passerelle.verifier({ organisation: "camp", defi: "d-1", code: "000000" });
 
     // Assert
     await expect(verification).rejects.toMatchObject({ statut: 401, code: "identite.second-facteur.code-invalide" });

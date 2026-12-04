@@ -47,7 +47,7 @@ describe("Connexion : choix du mode (VM-06, CA-1, CA-2)", () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const annuaire = new ConnexionAnnuaireMemoire();
-    const { container } = connexion("/connexion?organisation=cisss&retour=%2Fadministration%2Fcatalogues", new SecondFacteurMemoire(), annuaire);
+    const { container } = connexion("/connexion?organisation=camp&retour=%2Fadministration%2Fcatalogues", new SecondFacteurMemoire(), annuaire);
     const zone = await section("Identifiant et mot de passe");
     const groupe = within(zone).getByRole("group", { name: "Type de compte" });
     expect(within(groupe).getByRole("radio", { name: "Compte local" })).toBeChecked();
@@ -60,7 +60,7 @@ describe("Connexion : choix du mode (VM-06, CA-1, CA-2)", () => {
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Catalogues et correspondances" }, ATTENTE)).toBeInTheDocument();
-    expect(annuaire.ouvertures).toEqual([{ organisation: "cisss", identifiant: "jad", motDePasse: "Secret-AD-1" }]);
+    expect(annuaire.ouvertures).toEqual([{ organisation: "camp", identifiant: "jad", motDePasse: "Secret-AD-1" }]);
   });
 
   it("présente directement le compte de l'établissement quand l'organisation n'offre que l'annuaire", async () => {
@@ -80,7 +80,7 @@ describe("Connexion : choix du mode (VM-06, CA-1, CA-2)", () => {
     const utilisateur = userEvent.setup();
     connexion("/connexion");
     const zone = await section("Compte local");
-    await utilisateur.type(within(zone).getByLabelText("Code de l'organisation"), "cisss");
+    await utilisateur.type(within(zone).getByLabelText("Code de l'organisation"), "camp");
 
     // Act
     await utilisateur.tab();
@@ -90,7 +90,7 @@ describe("Connexion : choix du mode (VM-06, CA-1, CA-2)", () => {
   });
 
   it.each([["indisponible", "Annuaire de l'établissement indisponible, réessayez plus tard."],
-    ["cisss", "Connexion refusée : vérifiez l'organisation, l'identifiant et le mot de passe."]])(
+    ["camp", "Connexion refusée : vérifiez l'organisation, l'identifiant et le mot de passe."]])(
     "explique le refus de l'annuaire pour l'organisation %s (CA-6)", async (organisation, message) => {
     // Arrange
     const utilisateur = userEvent.setup();

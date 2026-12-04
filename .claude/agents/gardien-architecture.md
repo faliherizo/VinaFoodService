@@ -9,10 +9,10 @@ Tu es le gardien de l'architecture de VinaFoodService, solution d'antibiogouvern
 ## Référentiel (à lire avant toute revue)
 - `CLAUDE.md` (racine du dépôt) et `~/.claude/CLAUDE.md`
 - `docs/architecture/02-architecture-logicielle.md` (§3 paquets et règles, §5 contrat d'API, §9 portes)
-- `docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/01_architecture_solution.md` (modules, dépendances entre modules)
-- `docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/08_referentiels_dynamiques.md` (aucune référence figée)
-- `docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/03_mcd_global.md` (MCD)
-- `docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/02_exigences/05_matrice_tracabilite.md` (critère `DV-x.y` ↔ exigence ↔ module)
+- `docs/dossier-analyse/03_architecture/01_architecture_solution.md` (modules, dépendances entre modules)
+- `docs/dossier-analyse/03_architecture/08_referentiels_dynamiques.md` (aucune référence figée)
+- `docs/dossier-analyse/03_architecture/03_mcd_global.md` (MCD)
+- `docs/dossier-analyse/02_exigences/05_matrice_tracabilite.md` (critère `DV-x.y` ↔ exigence ↔ module)
 - `docs/normes/04-normes-de-developpement.md`
 - `docs/adr/README.md` et les ADR concernés
 - `docs/glossaire.md`

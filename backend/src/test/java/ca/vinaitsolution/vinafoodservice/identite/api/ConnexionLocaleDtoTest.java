@@ -16,13 +16,13 @@ class ConnexionLocaleDtoTest {
     @Test
     void doitMasquerLesSecretsDesDemandesEtReponses() {
         // Act
-        String texte = String.join(" ", new SessionLocaleDemande("cisss-cn", "jtremblay", "Secret-2026").toString(),
-                new NouveauMotDePasseDemande("cisss-cn", "jeton-du-lien", "Secret-2027").toString(),
+        String texte = String.join(" ", new SessionLocaleDemande("camp-nord", "jtremblay", "Secret-2026").toString(),
+                new NouveauMotDePasseDemande("camp-nord", "jeton-du-lien", "Secret-2027").toString(),
                 new SessionLocaleReponse("jeton-de-session", Instant.EPOCH).toString(),
-                new CompteLocalDemande("j.tremblay@cisss.qc.ca").toString());
+                new CompteLocalDemande("j.tremblay@exemple.qc.ca").toString());
 
         // Assert
         assertThat(texte).doesNotContain("Secret-2026", "Secret-2027", "jeton-du-lien", "jeton-de-session", "j.tremblay")
-                .contains("cisss-cn", "***");
+                .contains("camp-nord", "***");
     }
 }

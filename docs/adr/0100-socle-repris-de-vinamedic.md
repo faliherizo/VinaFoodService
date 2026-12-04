@@ -3,7 +3,7 @@
 - **Statut :** Accepté · **Date :** 2026-12-03 · **Story :** VF-00a · **Exigences :** ENF-24, ENF-34, ENF-35
 
 ## Contexte
-VinaFoodService répond à l'appel AM011681 (Hydro-Québec, services alimentaires) et vise d'autres donneurs d'ordre. VinaMedic
+VinaFoodService répond à un appel d'offres public de services alimentaires et vise d'autres donneurs d'ordre. VinaMedic
 dispose d'un socle éprouvé :
 - monolithe modulaire, DDD / Clean / CQRS ;
 - multi-tenant avec RLS forcée ;

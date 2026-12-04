@@ -1,8 +1,8 @@
 # SLI, SLO et SLA — plateforme VinaFoodService
 
-> **Statut : proposition de l'éditeur, à valider par Santé Québec — CISSS de la Côte-Nord** (appel d'offres SQCN-SRI-2026-5126-01).
+> **Statut : proposition de l'éditeur, à valider par le client.**
 > Le Devis fixe les délais du soutien (DV-3.4 à DV-3.7) et l'usage sur un réseau étendu à 25 ms de latence (DV-5.11, ENF-17 du
-> [dossier d'analyse](../SQCN-SRI-2026-5126-01_Dossier_Analyse/02_exigences/02_exigences_non_fonctionnelles.md)), mais aucun
+> [dossier d'analyse](../dossier-analyse/02_exigences/02_exigences_non_fonctionnelles.md)), mais aucun
 > objectif chiffré de temps de réponse ni de disponibilité : ceux-ci sont proposés par l'éditeur.
 >
 > Le tableau §3 couvre les opérations du **socle** hérité de la plateforme (modules conservés). Les opérations des modules
@@ -341,7 +341,7 @@ Projet séparé [`perf/`](../../perf/README.md) : plans JMeter par lot d'opérat
 Jeu « volume » (contexte Liquibase `volume`, profil `perf`) : trois tenants qui partagent les tables (le tenant mesuré et deux
 voisins), pour mesurer avec la RLS et des index réellement partagés.
 
-| Domaine | Par tenant | Ordre de grandeur visé (CISSS de la Côte-Nord) | Lot JMeter |
+| Domaine | Par tenant | Ordre de grandeur visé (premier client) | Lot JMeter |
 |---|---|---|---|
 | Patients | ≈ 133 000 (400 000 au total) | population desservie | `st13` |
 | Structure (VF-01a) | 4 régions, 22 sites (capacité de 60 à 270 couverts) et 20 lieux de stockage par site (`organisation volume-001`, `volume-003`) | camps et cafétérias d'un donneur d'ordre | `mt03` |
@@ -358,9 +358,9 @@ Les administrations d'un usager se lisent en deux requêtes par page (total, pag
 `(locataire_id, patient_id, administree_le DESC, id DESC)` ; l'état de chaque ligne par l'index unique de clôture (VM-04).
 | Antibiogrammes (VM-05) | jeu Liquibase `microbiologie volume-001` : 5 000 cultures positives sur un an (une sur quatre à deux isolats, ≈ 6 250 antibiogrammes), versions préliminaire puis finale, 20 lignes chacune (≈ 250 000 lignes) ; le plan y ajoute ses ORU^R01 à 20 antibiotiques distincts | ≈ 15 000 cultures positives par an, 3 à 4 versions chacune ; 20 lignes par isolat | `vm05` |
 | Règles et alertes (VM-10) | jeu Liquibase `decision volume-001` : échelle de 4 priorités, 20 règles approuvées, 20 000 alertes sur 10 000 usagers réparties sur les cinq états, une ligne d'historique chacune | ≈ 50 règles ; 50 à 200 alertes ouvertes par jour pour ≈ 300 lits | `vm10` |
-| Antibioprophylaxie (VM-11) | jeu Liquibase `decision volume-vm11-001` : 3 types de chirurgie désignés, 400 cas chirurgicaux sur les 400 premiers usagers, incisions réparties sur les 30 jours précédant le chargement ; les administrations de `pharmacie volume-002` forment le contexte | ≈ 300 à 500 chirurgies par mois pour un CISSS régional | `vm11` |
+| Antibioprophylaxie (VM-11) | jeu Liquibase `decision volume-vm11-001` : 3 types de chirurgie désignés, 400 cas chirurgicaux sur les 400 premiers usagers, incisions réparties sur les 30 jours précédant le chargement ; les administrations de `pharmacie volume-002` forment le contexte | ≈ 300 à 500 chirurgies par mois pour un CAMP régional | `vm11` |
 | Interventions (VM-12) | jeu Liquibase `intervention volume-vm12-001` : catalogues désignés, 10 000 interventions sur 10 000 usagers, deux entrées chacune (consignation, suivi), un tiers en attente | ≈ 20 à 60 interventions par jour pour ≈ 300 lits | `vm12` |
-| Antibiogrammes cumulés (VM-14) | même jeu `microbiologie volume-001` lu sur une année (2025-11-01 → 2026-10-31) : ≈ 5 000 premiers isolats (3 organismes × usager), 20 molécules ; paramètres du tenant en ajout seul, aucune donnée supplémentaire | antibiogramme annuel d'un CISSS : ≈ 15 000 cultures positives, 30 à 60 molécules testées | `vm14` |
+| Antibiogrammes cumulés (VM-14) | même jeu `microbiologie volume-001` lu sur une année (2025-11-01 → 2026-10-31) : ≈ 5 000 premiers isolats (3 organismes × usager), 20 molécules ; paramètres du tenant en ajout seul, aucune donnée supplémentaire | antibiogramme annuel d'un CAMP : ≈ 15 000 cultures positives, 30 à 60 molécules testées | `vm14` |
 | Consommation (VM-07) | aucune table de volume propre (indicateurs calculés à la lecture, ADR 0047) : les 60 000 administrations de VM-04 et 2 000 séjours (jeu Liquibase `parcours volume-001` : admission le 2026-09-28 dans une unité des 22 installations de mesure, un sur trois transféré le 2026-10-05, un sur deux sorti le 2026-10-20) ; 3 conversions d'unités (`consommation volume-001`) | 3 sites, ≈ 300 lits : ≈ 9 000 jours-présence et 30 000 à 60 000 doses par mois | `vm07` |
 | Ligne du temps (VM-08) | aucune donnée propre (composition à la lecture, ADR 0049) : administrations de `pharmacie volume-002` (2 000 usagers, 10 jours), cultures de `microbiologie volume-001` ; mesures suivies : aucun jeu `volume` (reste à faire : les résultats du jeu n'ont pas de mesures) | par usager hospitalisé : 1 à 3 antibiotiques, 2 à 6 cultures et 20 à 60 mesures sur 14 jours ; fenêtre ≤ 92 jours | `vm08` |
 | Listes de travail (VM-09) | jeu Liquibase `suivi volume-vm09-listes` : une liste de l'unité U-01 de l'installation de mesure 1 par tenant de mesure ; ses membres sont les séjours en cours du jeu `parcours volume-001` dans cette unité, les alertes celles de `decision volume-001` | une unité de 20 à 60 lits ; 5 à 50 usagers ajoutés ou retirés par liste ; une page de 20 usagers | `vm09` |

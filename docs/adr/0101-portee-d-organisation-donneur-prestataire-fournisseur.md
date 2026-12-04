@@ -4,7 +4,7 @@
 
 ## Contexte
 Dans un même tenant, trois populations se partagent les données :
-- le donneur d'ordre (Hydro-Québec) ;
+- le donneur d'ordre (le client) ;
 - les **prestataires** de services alimentaires (chefs, gérants), chacun affecté à des sites ;
 - les **fournisseurs** de denrées.
 

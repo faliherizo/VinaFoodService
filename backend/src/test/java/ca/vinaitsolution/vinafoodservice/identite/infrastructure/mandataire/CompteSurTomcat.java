@@ -44,7 +44,7 @@ final class CompteSurTomcat {
         jdbc.sql("INSERT INTO identite.parametres_connexion_locale (locataire_id, est_active, essais_maximum, verrouillage_minutes, "
                 + "validite_lien_minutes, longueur_minimale) VALUES (?, true, 5, 15, 15, 8)").params(tenant).update();
         jdbc.sql("INSERT INTO identite.compte_local (locataire_id, utilisateur_id, courriel, empreinte_mot_de_passe) VALUES (?, ?, ?, ?)")
-                .params(tenant, utilisateur, sujet + "@cisss.qc.ca", hachage.hacher(new MotDePasse(MOT_DE_PASSE)).valeur()).update();
+                .params(tenant, utilisateur, sujet + "@exemple.qc.ca", hachage.hacher(new MotDePasse(MOT_DE_PASSE)).valeur()).update();
         jdbc.sql("INSERT INTO identite.plage_reseau_interne (locataire_id, id, plage, libelle) VALUES (?, ?, CAST(? AS cidr), 'Établissement')")
                 .params(tenant, UUID.randomUUID(), PLAGE).update();
     }

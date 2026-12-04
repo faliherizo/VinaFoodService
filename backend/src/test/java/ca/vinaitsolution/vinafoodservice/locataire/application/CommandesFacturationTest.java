@@ -189,7 +189,7 @@ class CommandesFacturationTest {
         new CreerTaxeGestionnaire(new TaxeValidator(), taxes, UUID::randomUUID).traiter(new CreerTaxeCommande("TPS", TPS));
         new CreerTaxeGestionnaire(new TaxeValidator(), taxes, UUID::randomUUID).traiter(new CreerTaxeCommande("INACTIVE",
                 new ContenuTaxe("Inactive", BigDecimal.TEN, 0, false)));
-        tenantAbonne("cisss");
+        tenantAbonne("camp");
         locataires.inscrire("sans-offre", true);
         registre.inscrire(locataires.inscrire("suspendu", false));
 
@@ -199,7 +199,7 @@ class CommandesFacturationTest {
         // Assert
         assertThat(calculees).isEqualTo(1);
         assertThat(lister()).singleElement().satisfies(vue -> {
-            assertThat(vue.tenant().code()).isEqualTo("cisss");
+            assertThat(vue.tenant().code()).isEqualTo("camp");
             assertThat(vue.lignes()).extracting(PrefactureVue.LigneVue::type).containsExactly("ABONNEMENT", "LICENCES_EN_SUS",
                     "MODULE_OPTIONNEL");
             assertThat(vue.taxes()).extracting(PrefactureVue.TaxeLigneVue::code).containsExactly("TPS");
@@ -210,7 +210,7 @@ class CommandesFacturationTest {
     @Test
     void doitRecalculerUnBrouillonEtLaisserUnePrefactureValideeIntacte() {
         // Arrange
-        tenantAbonne("cisss");
+        tenantAbonne("camp");
         LocataireId valide = tenantAbonne("valide");
         calcul.traiter(new CalculerPrefacturesCommande(PERIODE));
         validation.traiter(new ValiderPrefactureCommande(prefactures.chargerPour(valide, FacturationFabrique.NOVEMBRE).orElseThrow().id(),
@@ -224,7 +224,7 @@ class CommandesFacturationTest {
         assertThat(calculees).isEqualTo(1);
         assertThat(lister()).extracting(vue -> vue.tenant().code(), vue -> vue.totaux().total().toPlainString(),
                 vue -> vue.validation().map(PrefactureVue.ValidationVue::par).orElse("brouillon"))
-                .containsExactly(tuple("cisss", "1001.00", "brouillon"),
+                .containsExactly(tuple("camp", "1001.00", "brouillon"),
                         tuple("valide", "1021.00", "operatrice"));
     }
 
@@ -302,7 +302,7 @@ class CommandesFacturationTest {
     @Test
     void doitIgnorerUnModuleOptionnelDesactive() {
         // Arrange
-        LocataireId locataire = tenantAbonne("cisss");
+        LocataireId locataire = tenantAbonne("camp");
         registre.enregistrer(registre.charger(locataire).orElseThrow().avecInactifs(Set.of(new CodeModule("alerte"))));
 
         // Act

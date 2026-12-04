@@ -39,10 +39,10 @@ class LocataireControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(code))
-                .andExpect(jsonPath("$.nom").value("CISSS de l'Outaouais"))
+                .andExpect(jsonPath("$.nom").value("Camp Boréal"))
                 .andExpect(jsonPath("$.languesActives[1]").value("en-CA"))
                 .andExpect(jsonPath("$.fuseauHoraire").value("America/Toronto"))
-                .andExpect(jsonPath("$.administrateurInitial").value("admin@cisss"))
+                .andExpect(jsonPath("$.administrateurInitial").value("admin@exemple"))
                 .andExpect(jsonPath("$.statut").value("ACTIF"))
                 .andExpect(jsonPath("$.motifSuspension").doesNotExist());
     }
@@ -213,9 +213,9 @@ class LocataireControllerTest extends IntegrationPostgres {
     }
 
     private ResultActions inscrire(String code) throws Exception {
-        return envoyer(LOCATAIRES, "{\"code\": \"" + code + "\", \"nom\": \"CISSS de l'Outaouais\", "
+        return envoyer(LOCATAIRES, "{\"code\": \"" + code + "\", \"nom\": \"Camp Boréal\", "
                 + "\"languesActives\": [\"fr-CA\", \"en-CA\"], \"fuseauHoraire\": \"America/Toronto\", "
-                + "\"administrateurInitial\": \"admin@cisss\"}");
+                + "\"administrateurInitial\": \"admin@exemple\"}");
     }
 
     private ResultActions envoyer(String chemin, String corps) throws Exception {

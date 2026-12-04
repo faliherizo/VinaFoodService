@@ -1,7 +1,7 @@
 # Trivy, épinglé en un seul endroit : vulnérabilités, secrets, mauvaises configurations, image, liste des composants.
 # Employé par les gabarits du pipeline DevSecOps (.github/workflows/_gabarit-*.yml) et par le déploiement.
 # Une exemption se justifie là où elle s'applique (commentaire #trivy:ignore au-dessus de la ressource Terraform), jamais
-# en bloc : docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/07_cicd_devsecops.md.
+# en bloc : docs/dossier-analyse/03_architecture/07_cicd_devsecops.md.
 name: Trivy
 description: Analyse Trivy (version épinglée) ; échoue sur un constat de la gravité visée.
 inputs:

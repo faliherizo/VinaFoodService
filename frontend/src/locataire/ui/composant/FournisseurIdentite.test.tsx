@@ -7,8 +7,8 @@ import { rendreRoute, sessionPlateforme } from "../../../test/rendu";
 
 function plateforme(): PlateformeMemoire {
   const memoire = new PlateformeMemoire();
-  memoire.locataires = [{ id: "t-1", code: "cisss", nom: "CISSS de l'Outaouais", languesActives: ["fr-CA"], fuseauHoraire: "America/Toronto",
-    administrateurInitial: "admin@cisss", statut: "ACTIF", motifSuspension: null }];
+  memoire.locataires = [{ id: "t-1", code: "camp", nom: "Camp Boréal", languesActives: ["fr-CA"], fuseauHoraire: "America/Toronto",
+    administrateurInitial: "admin@exemple", statut: "ACTIF", motifSuspension: null }];
   return memoire;
 }
 

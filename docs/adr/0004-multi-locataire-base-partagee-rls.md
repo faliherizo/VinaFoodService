@@ -5,7 +5,7 @@
 ## Contexte
 La plateforme est un produit SaaS servant plusieurs organisations de santé (décision éditeur ; l'appel d'offres ne l'exige pas).
 Le Contrat impose pour chaque client : renseignements de santé protégés, **export complet**, **destruction
-irréversible**, droit de **vérification**. Règles fonctionnelles : [architecture de la solution](../SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/01_architecture_solution.md) et [référentiels dynamiques](../SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/08_referentiels_dynamiques.md).
+irréversible**, droit de **vérification**. Règles fonctionnelles : [architecture de la solution](../dossier-analyse/03_architecture/01_architecture_solution.md) et [référentiels dynamiques](../dossier-analyse/03_architecture/08_referentiels_dynamiques.md).
 
 ## Options
 | Option | Isolation | Exploitation | Export / destruction | Retenue |

@@ -50,7 +50,7 @@ restent dans `perf/rapports/`.
 ## 3. Plans disponibles
 
 Les plans couvrent le **socle** conservé de la plateforme ; leurs identifiants (`st13`, `mt03`…) sont hérités du socle et ne
-renvoient à aucun récit de l'appel d'offres SQCN-SRI-2026-5126-01. Les plans des modules d'antibiogouvernance (`pharmacie`,
+renvoient à aucun récit de l'appel d'offres de référence. Les plans des modules d'antibiogouvernance (`pharmacie`,
 `microbiologie`, `consommation`, `decision`, `suivi`, `intervention`, `rapport`) s'ajoutent avec leur code (§4).
 
 | Plan | Module | Opérations mesurées |

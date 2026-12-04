@@ -1,7 +1,7 @@
 # Infrastructure — VinaFoodService
 
-Terraform AWS, région **ca-central-1** (Montréal) — conception : [06_deploiement.md](../docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/06_deploiement.md),
-sécurité : [10_securite.md](../docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_architecture/10_securite.md). La variante sur site
+Terraform AWS, région **ca-central-1** (Montréal) — conception : [06_deploiement.md](../docs/dossier-analyse/03_architecture/06_deploiement.md),
+sécurité : [10_securite.md](../docs/dossier-analyse/03_architecture/10_securite.md). La variante sur site
 (Q-07) réemploie les mêmes images et le même `docker-compose.yml` sans la démonstration.
 
 | Fichier | Ressources |

@@ -11,7 +11,7 @@ import type { Role } from "../../domaine/modele/Acces";
 
 const CHEMIN = "/administration/annuaire";
 const PHARMACIEN: Role = { id: "r-1", code: "pharmacien", nom: "Pharmacien", permissions: ["patient.lire"] };
-const GROUPE = "CN=Pharmaciens,OU=Groupes,DC=cisss,DC=test";
+const GROUPE = "CN=Pharmaciens,OU=Groupes,DC=exemple,DC=test";
 
 function administrateur(): ConfigurationMemoire {
   const configuration = new ConfigurationMemoire();
@@ -60,13 +60,13 @@ describe("PageAnnuaire : paramètres de l'annuaire (VM-06, CA-3, CA-13)", () => 
     expect(url).toHaveAccessibleDescription("ldaps:// seulement, par exemple ldaps://ad.etablissement.local:636");
     expect(within(modale()).queryByLabelText(/secret/iu)).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
-    await utilisateur.type(url, "ldap://ad.cisss.test");
+    await utilisateur.type(url, "ldap://ad.exemple.test");
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les paramètres" }));
     expect(await within(modale()).findByText("Seule une adresse ldaps:// est acceptée : ldap:// et StartTLS sont refusés.")).toBeInTheDocument();
     expect(url).toHaveAttribute("aria-invalid", "true");
     expect(await violations(container)).toEqual([]);
     await utilisateur.clear(url);
-    await utilisateur.type(url, "ldaps://ad.cisss.test");
+    await utilisateur.type(url, "ldaps://ad.exemple.test");
     await utilisateur.click(within(modale()).getByLabelText("Annuaire actif : la connexion par le compte de l'établissement est proposée"));
     await utilisateur.type(within(modale()).getByLabelText("Certificat de l'autorité de certification (PEM)"), "-----BEGIN CERTIFICATE-----");
 
@@ -74,11 +74,11 @@ describe("PageAnnuaire : paramètres de l'annuaire (VM-06, CA-3, CA-13)", () => 
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les paramètres" }));
 
     // Assert
-    expect(await screen.findByText("ldaps://ad.cisss.test")).toBeInTheDocument();
+    expect(await screen.findByText("ldaps://ad.exemple.test")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByText("Actif")).toBeInTheDocument();
     expect(screen.getByText("Fourni")).toBeInTheDocument();
-    expect(annuaire.parametres).toMatchObject({ estActif: true, url: "ldaps://ad.cisss.test", certificatAutorite: "-----BEGIN CERTIFICATE-----", version: 1 });
+    expect(annuaire.parametres).toMatchObject({ estActif: true, url: "ldaps://ad.exemple.test", certificatAutorite: "-----BEGIN CERTIFICATE-----", version: 1 });
   });
 
   it("dit sous chaque champ une adresse mal formée et un certificat qui n'est pas en PEM, liés et signalés", async () => {
@@ -86,7 +86,7 @@ describe("PageAnnuaire : paramètres de l'annuaire (VM-06, CA-3, CA-13)", () => 
     const { utilisateur, container } = await ouvrir("Modifier les paramètres de l'annuaire");
     const [url, certificat] = [within(modale()).getByLabelText("Adresse de l'annuaire"),
       within(modale()).getByLabelText("Certificat de l'autorité de certification (PEM)")];
-    await utilisateur.type(url, "ad.cisss.test");
+    await utilisateur.type(url, "ad.exemple.test");
     await utilisateur.type(certificat, "pas un certificat");
 
     // Act
@@ -103,7 +103,7 @@ describe("PageAnnuaire : paramètres de l'annuaire (VM-06, CA-3, CA-13)", () => 
   it("nomme l'auteur d'une modification concurrente, recharge la version courante puis enregistre (ADR 0040)", async () => {
     // Arrange
     const annuaire = new AnnuaireMemoire();
-    annuaire.parametres = { ...PARAMETRES_VIDES, url: "ldaps://ad.cisss.test", secretServiceConfigure: true };
+    annuaire.parametres = { ...PARAMETRES_VIDES, url: "ldaps://ad.exemple.test", secretServiceConfigure: true };
     annuaire.auteurConcurrent = "Dre Alice Tremblay";
     const { utilisateur, container } = await ouvrir("Modifier les paramètres de l'annuaire", annuaire);
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les paramètres" }));

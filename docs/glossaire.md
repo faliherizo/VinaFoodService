@@ -2,8 +2,8 @@
 
 | Terme | Définition | Dans le code |
 |---|---|---|
-| Tenant (donneur d'ordre) | Organisation cliente qui fait nourrir des travailleurs (ex. Hydro-Québec) ; ses données sont isolées | `LocataireId` |
-| Région | Regroupement de sites défini par le tenant (ex. Côte-Nord) | `Region` (`/api/v1/regions`) |
+| Tenant (donneur d'ordre) | Organisation cliente qui fait nourrir des travailleurs (ex. un exploitant de grands chantiers) ; ses données sont isolées | `LocataireId` |
+| Région | Regroupement de sites défini par le tenant (ex. Haute-Rive) | `Region` (`/api/v1/regions`) |
 | Site | Lieu de service : camp, résidence en territoire éloigné, cafétéria, cuisine centrale | `Installation` (API `/api/v1/installations`) |
 | Implantation | Situation d'un site : période d'activité, fuseau horaire, région et capacité | `Implantation` |
 | Fuseau horaire | Zone IANA du site (ex. `America/Toronto`) où s'expriment heures de service et livraisons ; jamais un décalage fixe | `FuseauHoraire` |

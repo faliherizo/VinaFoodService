@@ -41,16 +41,16 @@ describe("PageLocataires", () => {
       .toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
     await utilisateur.clear(within(modale).getByLabelText("Code"));
-    await utilisateur.type(within(modale).getByLabelText("Code"), "cisss-outaouais");
-    await utilisateur.type(within(modale).getByLabelText("Nom"), "CISSS de l'Outaouais");
+    await utilisateur.type(within(modale).getByLabelText("Code"), "camp-boreal");
+    await utilisateur.type(within(modale).getByLabelText("Nom"), "Camp Boréal");
     await utilisateur.click(within(modale).getByLabelText("Anglais (Canada)"));
-    await utilisateur.type(within(modale).getByLabelText("Administrateur initial"), "admin@cisss");
+    await utilisateur.type(within(modale).getByLabelText("Administrateur initial"), "admin@exemple");
 
     // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Inscrire le tenant" }));
 
     // Assert
-    expect(await screen.findByRole("row", { name: /cisss-outaouais CISSS de l'Outaouais Actif/ })).toBeInTheDocument();
+    expect(await screen.findByRole("row", { name: /camp-boreal Camp Boréal Actif/ })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(plateforme.locataires[0]?.languesActives).toEqual(["fr-CA", "en-CA"]);
   });
@@ -61,7 +61,7 @@ describe("PageLocataires", () => {
     rendreRoute("/plateforme/locataires", { session: sessionPlateforme(), plateforme: new PlateformeMemoire() });
     await utilisateur.click(await screen.findByRole("button", { name: "Inscrire un tenant" }, { timeout: 5000 }));
     const modale = screen.getByRole("dialog");
-    await utilisateur.type(within(modale).getByLabelText("Code"), "cisss");
+    await utilisateur.type(within(modale).getByLabelText("Code"), "camp");
     await utilisateur.click(within(modale).getByLabelText("Français (Canada)"));
 
     // Act

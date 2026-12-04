@@ -19,7 +19,7 @@
     "validiteLienMinutes": 15,
     "longueurMinimale": 8
   },
-  "courriel": "@cisss.qc.ca",
+  "courriel": "@exemple.qc.ca",
   "echecsAnterieurs": 12,
   "quotaOrganisationParMinute": 40,
   "plageInterne": {
@@ -29,8 +29,8 @@
   "annuaire": {
     "motDePasse": "Annuaire-2026",
     "groupe": "cn=gestionnaires-contrats,ou=groupes,dc=demo,dc=local",
-    "url": "ldaps://annuaire.cisss.local",
-    "urlEnClair": "ldap://annuaire.cisss.local",
+    "url": "ldaps://annuaire.exemple.local",
+    "urlEnClair": "ldap://annuaire.exemple.local",
     "attributIdentifiant": "uid"
   },
   "codeSecondFacteurFaux": "AAAAAAAAAAAAAAAA"

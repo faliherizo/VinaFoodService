@@ -99,12 +99,12 @@ class ConnexionLocaleAdaptateursUnitairesTest {
                 ProprietesConnexionLocale.avecAdresse("https://vinafood.example/"), Runnable::run);
 
         // Act
-        envoi.envoyer(new CourrielCompte("j@cisss.qc.ca"), new CodeOrganisation("cisss-cn"), new JetonReinitialisation("b".repeat(43)),
+        envoi.envoyer(new CourrielCompte("j@exemple.qc.ca"), new CodeOrganisation("camp-nord"), new JetonReinitialisation("b".repeat(43)),
                 Duration.ofMinutes(15));
 
         // Assert
-        assertThat(envoyes).containsExactly(new CourrielVue("j@cisss.qc.ca", "Set your password",
-                "Open https://vinafood.example/connexion/reinitialisation?organisation=cisss-cn#jeton=" + "b".repeat(43)
+        assertThat(envoyes).containsExactly(new CourrielVue("j@exemple.qc.ca", "Set your password",
+                "Open https://vinafood.example/connexion/reinitialisation?organisation=camp-nord#jeton=" + "b".repeat(43)
                         + " within 15 minutes"));
     }
 
