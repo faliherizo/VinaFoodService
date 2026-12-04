@@ -35,6 +35,16 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
                         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
     }
 
+    /**
+     * Mêmes permissions, chacune ne valant plus que sur {@code sites} (portée d'organisation, ADR 0101) : tout le tenant devient
+     * {@code sites}, certaines installations deviennent leur intersection avec {@code sites}. La permission reste détenue.
+     */
+    public PermissionsEffectivesVue restreintesA(Set<UUID> sites) {
+        return new PermissionsEffectivesVue(Set.of(), toutesPortees().stream().collect(Collectors.toMap(permission -> permission,
+                permission -> installationsAutorisees(permission).map(installations -> installations.stream()
+                        .filter(sites::contains).collect(Collectors.toSet())).orElseGet(() -> Set.copyOf(sites)))));
+    }
+
     /** Vide : la permission vaut pour tout le tenant ; sinon, les seules installations où elle vaut. */
     public Optional<Set<UUID>> installationsAutorisees(String permission) {
         return toutLeTenant.contains(permission) ? Optional.empty()

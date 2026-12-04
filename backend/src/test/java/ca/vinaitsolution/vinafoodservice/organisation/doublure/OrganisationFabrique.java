@@ -1,5 +1,9 @@
 package ca.vinaitsolution.vinafoodservice.organisation.doublure;
 
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.OrganisationPartenaire;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.NaturePartenaire;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.PartenaireId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.PeriodeAffectation;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Region;
@@ -12,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.NomStructur
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.RegionId;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Données de test du module organisation. */
@@ -30,6 +35,14 @@ public final class OrganisationFabrique {
 
     public static Description description(String code) {
         return new Description(new CodeStructure(code), new NomStructure("Structure " + code));
+    }
+
+    public static OrganisationPartenaire partenaire(LocataireId locataire, NaturePartenaire nature, String code) {
+        return new OrganisationPartenaire(new PartenaireId(UUID.randomUUID()), locataire, nature, description(code), Optional.empty());
+    }
+
+    public static PeriodeAffectation periode(String debut, String fin) {
+        return new PeriodeAffectation(LocalDate.parse(debut), Optional.ofNullable(fin).map(LocalDate::parse));
     }
 
     public static Region region(LocataireId locataire, String code) {

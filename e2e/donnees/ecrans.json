@@ -16,6 +16,11 @@
       "titre": "Sites et lieux de stockage"
     },
     {
+      "nom": "Organisations partenaires",
+      "chemin": "/administration/partenaires",
+      "titre": "Organisations partenaires"
+    },
+    {
       "nom": "Contingents et cédules",
       "chemin": "/planification/contingents",
       "titre": "Contingents et cédules"

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="980" viewBox="0 0 1280 980" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Budgets et information financière (portable)</title>
+<desc id="desc">Budget prévu et réel, engagements, comptes à payer par site et prestataire ; prévisionnel hebdomadaire contre réel en barres appariées doublées de valeurs.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.surface{fill:#f4f6fa}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.btn-i{fill:#ffffff;stroke:#6b7c89;stroke-width:1}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-p{fill:none;stroke:#1d5fa8;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.plein-t{fill:#1f2d3d}.focus{fill:none;stroke:#1d5fa8;stroke-width:3}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.photo{fill:#f4f6fa;stroke:#6b7c89;stroke-dasharray:6 4}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="980" rx="0" class="page"/>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="96" height="44" rx="6" class="btn-e"/>
+<text x="64" y="35.2" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle"></text>
+<line x1="28" y1="24" x2="46" y2="24" class="trait-bl"/>
+<line x1="28" y1="30" x2="46" y2="30" class="trait-bl"/>
+<line x1="28" y1="36" x2="46" y2="36" class="trait-bl"/>
+<text x="56" y="35" class="bl" style="font-size:15px;font-weight:700;">Menu</text>
+<text x="128" y="37" class="bl" style="font-size:20px;font-weight:700;">VinaFoodService</text>
+<rect x="310" y="8" width="209.7" height="44" rx="6" class="btn-e"/>
+<text x="326" y="35" class="bl" style="font-weight:700;">Site : Tous mes sites</text>
+<path d="M492.7 27 L497.7 33 L502.7 27" class="trait-bl"/>
+<rect x="1065.5" y="8" width="64.1" height="44" rx="6" class="btn-e"/>
+<text x="1097.5" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Aide</text>
+<rect x="1141.6" y="8" width="122.4" height="44" rx="6" class="btn-e"/>
+<text x="1202.8" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Déconnexion</text>
+<text x="1049.5" y="35" class="bl" text-anchor="end">Julie Gagnon · Conseillère</text>
+<rect x="0" y="60" width="256" height="920" rx="0" class="entete"/>
+<text x="20" y="99" class="bl" style="font-size:12.5px;font-weight:700;">VUE D'ENSEMBLE</text>
+<path d="M222 91 L227 97 L232 91" class="trait-bl"/>
+<text x="20" y="143" class="bl" style="font-size:12.5px;font-weight:700;">PLANIFICATION</text>
+<path d="M222 135 L227 141 L232 135" class="trait-bl"/>
+<text x="20" y="187" class="bl" style="font-size:12.5px;font-weight:700;">APPROVISIONNEMENT</text>
+<path d="M222 179 L227 185 L232 179" class="trait-bl"/>
+<text x="20" y="231" class="bl" style="font-size:12.5px;font-weight:700;">SITE AU QUOTIDIEN</text>
+<path d="M222 223 L227 229 L232 223" class="trait-bl"/>
+<text x="20" y="275" class="bl" style="font-size:12.5px;font-weight:700;">FINANCES</text>
+<path d="M222 273 L227 267 L232 273" class="trait-bl"/>
+<text x="30" y="319" class="bl" style="font-size:15px;">Prix facturés</text>
+<rect x="12" y="336" width="232" height="44" rx="6" class="actif"/>
+<rect x="12" y="336" width="4" height="44" rx="0" class="accent"/>
+<text x="30" y="363" class="bl" style="font-size:15px;font-weight:700;">Budgets</text>
+<text x="30" y="407" class="bl" style="font-size:15px;">Rapports</text>
+<text x="20" y="455" class="bl" style="font-size:12.5px;font-weight:700;">STRUCTURE</text>
+<path d="M222 447 L227 453 L232 447" class="trait-bl"/>
+<text x="20" y="499" class="bl" style="font-size:12.5px;font-weight:700;">MON COMPTE</text>
+<path d="M222 491 L227 497 L232 491" class="trait-bl"/>
+<rect x="1161.9" y="100" width="102.1" height="44" rx="6" class="btn-s"/>
+<text x="1212.9" y="127.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Exporter</text>
+<text x="272" y="88" class="s">Accueil  /  Finances  /  Budgets</text>
+<text x="272" y="126" class="ti" style="font-size:26px;font-weight:700;">Budgets et information financière</text>
+<text x="272" y="156" class="s" style="font-size:15px;">Exercice 2027 · données comptables reçues le 2026-12-02 (connecteur financier)</text>
+<text x="272" y="186" style="font-weight:700;">Exercice</text>
+<rect x="272" y="194" width="200" height="44" rx="6" class="champ"/>
+<text x="284" y="221" style="font-size:15px;">2027</text>
+<path d="M447 213 L452 219 L457 213" class="trait"/>
+<text x="488" y="186" style="font-weight:700;">Site</text>
+<rect x="488" y="194" width="240" height="44" rx="6" class="champ"/>
+<text x="500" y="221" style="font-size:15px;">Tous mes sites</text>
+<path d="M703 213 L708 219 L713 213" class="trait"/>
+<text x="744" y="186" style="font-weight:700;">Prestataire</text>
+<rect x="744" y="194" width="240" height="44" rx="6" class="champ"/>
+<text x="756" y="221" style="font-size:15px;">Tous</text>
+<path d="M959 213 L964 219 L969 213" class="trait"/>
+<text x="1000" y="186" style="font-weight:700;">Fréquence</text>
+<rect x="1000" y="194" width="200" height="44" rx="6" class="champ"/>
+<text x="1012" y="221" style="font-size:15px;">Hebdomadaire</text>
+<path d="M1175 213 L1180 219 L1185 213" class="trait"/>
+<rect x="272" y="256" width="236" height="104" rx="10" class="carte"/>
+<text x="288" y="284" style="font-weight:700;">Budget annuel</text>
+<text x="288" y="322" class="ti" style="font-size:30px;font-weight:700;">3,42 M$</text>
+<rect x="524" y="256" width="236" height="104" rx="10" class="carte"/>
+<text x="540" y="284" style="font-weight:700;">Réel à ce jour</text>
+<text x="540" y="322" class="ti" style="font-size:30px;font-weight:700;">1,96 M$</text>
+<text x="540" y="342" class="s" style="font-size:13px;">57 % · 58 % de l'année</text>
+<rect x="776" y="256" width="236" height="104" rx="10" class="carte"/>
+<text x="792" y="284" style="font-weight:700;">Engagements</text>
+<text x="792" y="322" class="ti" style="font-size:30px;font-weight:700;">212 400 $</text>
+<rect x="1028" y="256" width="236" height="104" rx="10" class="carte"/>
+<text x="1044" y="284" style="font-weight:700;">Comptes à payer</text>
+<text x="1044" y="322" class="ti" style="font-size:30px;font-weight:700;">86 950 $</text>
+<rect x="272" y="376" width="992" height="250" rx="10" class="carte"/>
+<text x="288" y="406" class="ti" style="font-size:17px;font-weight:700;">Prévisionnel hebdomadaire et réel — tous les sites</text>
+<text x="288" y="428" class="s" style="font-size:13px;">En milliers de dollars</text>
+<line x1="296" y1="562" x2="1240" y2="562" class="sep"/>
+<rect x="346.7" y="466" width="26" height="96" rx="2" class="barre"/>
+<text x="359.7" y="460" style="font-size:11.5px;" text-anchor="middle">64</text>
+<rect x="376.7" y="469" width="26" height="93" rx="2" class="barre-v"/>
+<text x="389.7" y="463" style="font-size:11.5px;" text-anchor="middle">62</text>
+<text x="374.7" y="580" style="font-size:12.5px;" text-anchor="middle">S44</text>
+<rect x="504" y="463" width="26" height="99" rx="2" class="barre"/>
+<text x="517" y="457" style="font-size:11.5px;" text-anchor="middle">66</text>
+<rect x="534" y="461.5" width="26" height="100.5" rx="2" class="barre-v"/>
+<text x="547" y="455.5" style="font-size:11.5px;" text-anchor="middle">67</text>
+<text x="532" y="580" style="font-size:12.5px;" text-anchor="middle">S45</text>
+<rect x="661.3" y="464.5" width="26" height="97.5" rx="2" class="barre"/>
+<text x="674.3" y="458.5" style="font-size:11.5px;" text-anchor="middle">65</text>
+<rect x="691.3" y="467.5" width="26" height="94.5" rx="2" class="barre-v"/>
+<text x="704.3" y="461.5" style="font-size:11.5px;" text-anchor="middle">63</text>
+<text x="689.3" y="580" style="font-size:12.5px;" text-anchor="middle">S46</text>
+<rect x="818.7" y="457" width="26" height="105" rx="2" class="barre"/>
+<text x="831.7" y="451" style="font-size:11.5px;" text-anchor="middle">70</text>
+<rect x="848.7" y="452.5" width="26" height="109.5" rx="2" class="barre-v"/>
+<text x="861.7" y="446.5" style="font-size:11.5px;" text-anchor="middle">73</text>
+<text x="846.7" y="580" style="font-size:12.5px;" text-anchor="middle">S47</text>
+<rect x="976" y="460" width="26" height="102" rx="2" class="barre"/>
+<text x="989" y="454" style="font-size:11.5px;" text-anchor="middle">68</text>
+<rect x="1006" y="463" width="26" height="99" rx="2" class="barre-v"/>
+<text x="1019" y="457" style="font-size:11.5px;" text-anchor="middle">66</text>
+<text x="1004" y="580" style="font-size:12.5px;" text-anchor="middle">S48</text>
+<rect x="1133.3" y="461.5" width="26" height="100.5" rx="2" class="barre"/>
+<text x="1146.3" y="455.5" style="font-size:11.5px;" text-anchor="middle">67</text>
+<text x="1161.3" y="580" style="font-size:12.5px;" text-anchor="middle">S49</text>
+<rect x="296" y="594" width="16" height="16" rx="2" class="barre"/>
+<text x="318" y="607" style="font-size:13px;">Prévisionnel (plein)</text>
+<rect x="470.1" y="594" width="16" height="16" rx="2" class="barre-v"/>
+<text x="492.1" y="607" style="font-size:13px;">Réel (contour)</text>
+<text x="1248" y="412.9" class="li" text-anchor="end">Afficher en tableau</text>
+<rect x="272" y="642" width="992" height="40" rx="0" class="surface"/>
+<text x="280" y="667" style="font-size:13.5px;font-weight:700;">Site</text>
+<text x="490" y="667" style="font-size:13.5px;font-weight:700;">Prestataire</text>
+<text x="774" y="667" style="font-size:13.5px;font-weight:700;" text-anchor="end">Budget</text>
+<text x="894" y="667" style="font-size:13.5px;font-weight:700;" text-anchor="end">Réel</text>
+<text x="1004" y="667" style="font-size:13.5px;font-weight:700;" text-anchor="end">Engagé</text>
+<text x="1114" y="667" style="font-size:13.5px;font-weight:700;" text-anchor="end">À payer</text>
+<text x="1256" y="667" style="font-size:13.5px;font-weight:700;" text-anchor="end">Écart</text>
+<line x1="272" y1="682" x2="1264" y2="682" class="sep"/>
+<text x="280" y="712.9">Camp Lac-Vert</text>
+<text x="490" y="712.9">Saveurs du Nord</text>
+<text x="774" y="712.9" text-anchor="end">1 020 000 $</text>
+<text x="894" y="712.9" text-anchor="end">571 000 $</text>
+<text x="1004" y="712.9" text-anchor="end">64 000 $</text>
+<text x="1114" y="712.9" text-anchor="end">21 400 $</text>
+<rect x="1196.7" y="696" width="59.3" height="24" rx="12" class="f-succes"/>
+<text x="1226.3" y="712.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">−2,1 %</text>
+<line x1="272" y1="734" x2="1264" y2="734" class="sep"/>
+<text x="280" y="764.9">Résidence Pointe-Boréale</text>
+<text x="490" y="764.9">Cuisine Boréale</text>
+<text x="774" y="764.9" text-anchor="end">1 180 000 $</text>
+<text x="894" y="764.9" text-anchor="end">702 000 $</text>
+<text x="1004" y="764.9" text-anchor="end">71 000 $</text>
+<text x="1114" y="764.9" text-anchor="end">38 100 $</text>
+<rect x="1196.7" y="748" width="59.3" height="24" rx="12" class="f-attention"/>
+<text x="1226.3" y="764.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">+4,3 %</text>
+<line x1="272" y1="786" x2="1264" y2="786" class="sep"/>
+<text x="280" y="816.9">Cafétéria Centre-Nord</text>
+<text x="490" y="816.9">Saveurs du Nord</text>
+<text x="774" y="816.9" text-anchor="end">860 000 $</text>
+<text x="894" y="816.9" text-anchor="end">488 000 $</text>
+<text x="1004" y="816.9" text-anchor="end">52 400 $</text>
+<text x="1114" y="816.9" text-anchor="end">19 250 $</text>
+<rect x="1196.7" y="800" width="59.3" height="24" rx="12" class="f-succes"/>
+<text x="1226.3" y="816.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">−0,8 %</text>
+<line x1="272" y1="838" x2="1264" y2="838" class="sep"/>
+<circle cx="1250" cy="166" r="12" class="annot"/>
+<text x="1250" y="170.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+</svg>

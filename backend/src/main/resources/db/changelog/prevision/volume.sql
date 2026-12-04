@@ -1,14 +1,5 @@
 --liquibase formatted sql
 
---changeset vinafood:prevision:volume-001-permissions context:volume
--- Jeu « volume » (VF-07a) : le rôle d'administration fictif des trois tenants de mesure reçoit les permissions du module, pour le
--- plan JMeter vf07 (ajout dans identite, contexte volume seulement : les changesets publiés d'identite ne sont jamais modifiés).
-INSERT INTO identite.permission_role (locataire_id, role_id, permission)
-SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
-FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
-CROSS JOIN (VALUES ('prevision.lire'), ('prevision.ecrire')) AS p(permission);
---rollback DELETE FROM identite.permission_role WHERE permission IN ('prevision.lire', 'prevision.ecrire') AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));
-
 --changeset vinafood:prevision:volume-002-contingents-cedules context:volume
 -- Jeu « volume » (VF-07a) : sur chacune des 22 installations des trois tenants de mesure, 4 contingents (88 par tenant, plafond
 -- 200) et 2 cédules chacun (176 par tenant, plafond 1 000) : 14-7 dès le 2026-11-02, puis 21-7 dès le 2027-01-04.

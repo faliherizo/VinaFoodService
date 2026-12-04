@@ -26,6 +26,7 @@ import { PageAcces } from "../../identite/ui/page/PageAcces";
 import { PageAnnuaire } from "../../identite/ui/page/PageAnnuaire";
 import { PageSecondFacteur } from "../../identite/ui/page/PageSecondFacteur";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
+import { PagePartenaires } from "../../organisation/ui/page/PagePartenaires";
 import { PageEvenementSecurite } from "../../incident/ui/page/PageEvenementSecurite";
 import { PageSecurite } from "../../incident/ui/page/PageSecurite";
 import { PageLocataire } from "../../locataire/ui/page/PageLocataire";
@@ -58,7 +59,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/aides", libelle: "aidesTenant", permission: "configuration.administrer" }] },
   { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces", permission: "identite.lire" },
     { chemin: "/administration/annuaire", libelle: "annuaire", permission: "identite.lire" },
-    { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
+    { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" },
+    { chemin: "/administration/partenaires", libelle: "partenaires", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
     { chemin: "/administration/notifications", libelle: "notifications", permission: "notification.administrer" },
     { chemin: "/administration/retention", libelle: "retention", permission: "retention.administrer" },
@@ -214,6 +216,7 @@ export const routes: RouteObject[] = [
       { path: "/", element: <Accueil />, handle: reperes("ensemble", "tableauDeBord") },
       { path: "/administration/types-identifiant", element: <PageTypesIdentifiant />, handle: reperes("configuration", "typesIdentifiant") },
       { path: "/administration/installations", element: <PageInstallations />, handle: reperes("administration", "installations") },
+      { path: "/administration/partenaires", element: <PagePartenaires />, handle: reperes("administration", "partenaires") },
       { path: "/administration/catalogues", element: <PageCatalogues />, handle: reperes("configuration", "catalogues") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },

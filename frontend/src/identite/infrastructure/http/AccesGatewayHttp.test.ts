@@ -130,3 +130,49 @@ describe("AccesGatewayHttp", () => {
     expect(http.appels[1]).toEqual({ chemin: `${ACCES}/utilisateurs/u%2F1/attributions`, corps: { roleId: "r" } });
   });
 });
+
+describe("AccesGatewayHttp — organisation d'un utilisateur (VF-01c)", () => {
+  function gatewayOrganisation(partenaireId: string | null | undefined) {
+    const http = new ClientHttpFactice({
+      "/api/v1/organisations-partenaires": () => [{ id: "p", code: "BOREALE", nom: "Cuisine boréale", nature: "PRESTATAIRE", numeroExterne: null }],
+      [`${ACCES}/utilisateurs/u%2F1/organisation`]: () => (partenaireId === undefined ? {} : { partenaireId }),
+      [`PUT ${ACCES}/utilisateurs/u%2F1/organisation`]: () => undefined,
+      [`DELETE ${ACCES}/utilisateurs/u%2F1/organisation`]: () => undefined,
+    });
+    return { http, acces: new AccesGatewayHttp(http) };
+  }
+
+  it("liste les organisations proposées sans leur numéro externe", async () => {
+    // Arrange
+    const { acces } = gatewayOrganisation(null);
+
+    // Act
+    const organisations = await acces.listerOrganisations();
+
+    // Assert
+    expect(organisations).toEqual([{ id: "p", code: "BOREALE", nom: "Cuisine boréale", nature: "PRESTATAIRE" }]);
+  });
+
+  it.each([["p", "p"], [null, null], [undefined, null]])("lit l'organisation %s de l'utilisateur", async (lue, attendue) => {
+    // Arrange
+    const { acces } = gatewayOrganisation(lue);
+
+    // Act
+    const organisation = await acces.lireOrganisation("u/1");
+
+    // Assert
+    expect(organisation).toBe(attendue);
+  });
+
+  it("rattache par un remplacement, détache par une suppression", async () => {
+    // Arrange
+    const { acces, http } = gatewayOrganisation(null);
+
+    // Act
+    await Promise.all([acces.definirOrganisation("u/1", "p"), acces.retirerOrganisation("u/1")]);
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: `PUT ${ACCES}/utilisateurs/u%2F1/organisation`, corps: { partenaireId: "p" } },
+      { chemin: `DELETE ${ACCES}/utilisateurs/u%2F1/organisation` }]);
+  });
+});

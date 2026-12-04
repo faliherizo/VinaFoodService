@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="880" viewBox="0 0 1280 880" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Bottin de recettes (portable 1280 px)</title>
+<desc id="desc">Liste paginée des mets : une seule recette active par mets, version, type, portions, coût et intervalle.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.surface{fill:#f4f6fa}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.btn-i{fill:#ffffff;stroke:#6b7c89;stroke-width:1}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-p{fill:none;stroke:#1d5fa8;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.plein-t{fill:#1f2d3d}.focus{fill:none;stroke:#1d5fa8;stroke-width:3}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.photo{fill:#f4f6fa;stroke:#6b7c89;stroke-dasharray:6 4}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="880" rx="0" class="page"/>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="96" height="44" rx="6" class="btn-e"/>
+<text x="64" y="35.2" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle"></text>
+<line x1="28" y1="24" x2="46" y2="24" class="trait-bl"/>
+<line x1="28" y1="30" x2="46" y2="30" class="trait-bl"/>
+<line x1="28" y1="36" x2="46" y2="36" class="trait-bl"/>
+<text x="56" y="35" class="bl" style="font-size:15px;font-weight:700;">Menu</text>
+<text x="128" y="37" class="bl" style="font-size:20px;font-weight:700;">VinaFoodService</text>
+<rect x="310" y="8" width="209.7" height="44" rx="6" class="btn-e"/>
+<text x="326" y="35" class="bl" style="font-weight:700;">Site : Tous mes sites</text>
+<path d="M492.7 27 L497.7 33 L502.7 27" class="trait-bl"/>
+<rect x="1065.5" y="8" width="64.1" height="44" rx="6" class="btn-e"/>
+<text x="1097.5" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Aide</text>
+<rect x="1141.6" y="8" width="122.4" height="44" rx="6" class="btn-e"/>
+<text x="1202.8" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Déconnexion</text>
+<text x="1049.5" y="35" class="bl" text-anchor="end">Julie Gagnon · Conseillère</text>
+<rect x="0" y="60" width="256" height="820" rx="0" class="entete"/>
+<text x="20" y="99" class="bl" style="font-size:12.5px;font-weight:700;">VUE D'ENSEMBLE</text>
+<path d="M222 91 L227 97 L232 91" class="trait-bl"/>
+<text x="20" y="143" class="bl" style="font-size:12.5px;font-weight:700;">PLANIFICATION</text>
+<path d="M222 141 L227 135 L232 141" class="trait-bl"/>
+<rect x="12" y="160" width="232" height="44" rx="6" class="actif"/>
+<rect x="12" y="160" width="4" height="44" rx="0" class="accent"/>
+<text x="30" y="187" class="bl" style="font-size:15px;font-weight:700;">Bottin de recettes</text>
+<text x="30" y="231" class="bl" style="font-size:15px;">Coût de revient</text>
+<text x="30" y="275" class="bl" style="font-size:15px;">Cycles et menus</text>
+<text x="30" y="319" class="bl" style="font-size:15px;">Règles de composition</text>
+<text x="30" y="363" class="bl" style="font-size:15px;">Recommandations</text>
+<text x="30" y="407" class="bl" style="font-size:15px;">Contingents et présences</text>
+<text x="30" y="451" class="bl" style="font-size:15px;">Prévisions</text>
+<text x="20" y="499" class="bl" style="font-size:12.5px;font-weight:700;">APPROVISIONNEMENT</text>
+<path d="M222 491 L227 497 L232 491" class="trait-bl"/>
+<text x="20" y="543" class="bl" style="font-size:12.5px;font-weight:700;">SITE AU QUOTIDIEN</text>
+<path d="M222 535 L227 541 L232 535" class="trait-bl"/>
+<text x="20" y="587" class="bl" style="font-size:12.5px;font-weight:700;">FINANCES</text>
+<path d="M222 579 L227 585 L232 579" class="trait-bl"/>
+<text x="20" y="631" class="bl" style="font-size:12.5px;font-weight:700;">STRUCTURE</text>
+<path d="M222 623 L227 629 L232 623" class="trait-bl"/>
+<text x="20" y="675" class="bl" style="font-size:12.5px;font-weight:700;">MON COMPTE</text>
+<path d="M222 667 L227 673 L232 667" class="trait-bl"/>
+<rect x="935.7" y="100" width="159" height="44" rx="6" class="btn-p"/>
+<text x="1015.2" y="127.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Nouvelle recette</text>
+<rect x="1106.7" y="100" width="157.3" height="44" rx="6" class="btn-s"/>
+<text x="1185.3" y="127.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Nouveau gabarit</text>
+<text x="272" y="88" class="s">Accueil  /  Planification  /  Bottin de recettes</text>
+<text x="272" y="126" class="ti" style="font-size:26px;font-weight:700;">Bottin de recettes</text>
+<text x="272" y="156" class="s" style="font-size:15px;">Une seule recette active par mets ; les autres versions restent consultables</text>
+<text x="272" y="186" style="font-weight:700;">Rechercher un mets</text>
+<rect x="272" y="194" width="280" height="44" rx="6" class="champ"/>
+<text x="568" y="186" style="font-weight:700;">Type de plat</text>
+<rect x="568" y="194" width="190" height="44" rx="6" class="champ"/>
+<text x="580" y="221" style="font-size:15px;">Plat principal</text>
+<path d="M733 213 L738 219 L743 213" class="trait"/>
+<text x="774" y="186" style="font-weight:700;">Allergène exclu</text>
+<rect x="774" y="194" width="190" height="44" rx="6" class="champ"/>
+<text x="786" y="221" style="font-size:15px;">Aucun</text>
+<path d="M939 213 L944 219 L949 213" class="trait"/>
+<text x="980" y="186" style="font-weight:700;">État</text>
+<rect x="980" y="194" width="150" height="44" rx="6" class="champ"/>
+<text x="992" y="221" style="font-size:15px;">Tous</text>
+<path d="M1105 213 L1110 219 L1115 213" class="trait"/>
+<text x="272" y="284" style="font-size:15px;font-weight:700;">38 mets</text>
+<rect x="272" y="296" width="992" height="40" rx="0" class="surface"/>
+<text x="280" y="321" style="font-size:13.5px;font-weight:700;">Mets</text>
+<text x="522" y="321" style="font-size:13.5px;font-weight:700;" text-anchor="middle">Version</text>
+<text x="570" y="321" style="font-size:13.5px;font-weight:700;">Type de plat</text>
+<text x="754" y="321" style="font-size:13.5px;font-weight:700;" text-anchor="end">Portions</text>
+<text x="874" y="321" style="font-size:13.5px;font-weight:700;" text-anchor="end">Coût / portion</text>
+<text x="890" y="321" style="font-size:13.5px;font-weight:700;">Intervalle</text>
+<text x="1010" y="321" style="font-size:13.5px;font-weight:700;">Allergènes</text>
+<text x="1130" y="321" style="font-size:13.5px;font-weight:700;">État</text>
+<line x1="272" y1="336" x2="1264" y2="336" class="sep"/>
+<text x="280" y="366.9" class="li">Pâté chinois</text>
+<text x="522" y="366.9" text-anchor="middle">v3</text>
+<text x="570" y="366.9">Casserole</text>
+<text x="754" y="366.9" text-anchor="end">50</text>
+<text x="874" y="366.9" text-anchor="end">2,14 $</text>
+<rect x="890" y="350" width="61.5" height="24" rx="12" class="f-neutre"/>
+<text x="920.8" y="366.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Neutre</text>
+<text x="1010" y="366.9">Lait</text>
+<rect x="1130" y="350" width="58.5" height="24" rx="12" class="f-succes"/>
+<text x="1159.3" y="366.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
+<line x1="272" y1="388" x2="1264" y2="388" class="sep"/>
+<text x="280" y="418.9" class="li">Saumon, sauce à l'aneth</text>
+<text x="522" y="418.9" text-anchor="middle">v2</text>
+<text x="570" y="418.9">Grillade</text>
+<text x="754" y="418.9" text-anchor="end">40</text>
+<text x="874" y="418.9" text-anchor="end">4,62 $</text>
+<rect x="890" y="402" width="80.8" height="24" rx="12" class="f-attention"/>
+<text x="930.4" y="418.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Plus cher</text>
+<text x="1010" y="418.9">Poisson, lait</text>
+<rect x="1130" y="402" width="58.5" height="24" rx="12" class="f-succes"/>
+<text x="1159.3" y="418.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
+<line x1="272" y1="440" x2="1264" y2="440" class="sep"/>
+<text x="280" y="470.9" class="li">Chili végé</text>
+<text x="522" y="470.9" text-anchor="middle">v1</text>
+<text x="570" y="470.9">Santé</text>
+<text x="754" y="470.9" text-anchor="end">60</text>
+<text x="874" y="470.9" text-anchor="end">1,38 $</text>
+<rect x="890" y="454" width="90.8" height="24" rx="12" class="f-info"/>
+<text x="935.4" y="470.5" class="c-info" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Moins cher</text>
+<text x="1010" y="470.9">—</text>
+<rect x="1130" y="454" width="58.5" height="24" rx="12" class="f-succes"/>
+<text x="1159.3" y="470.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
+<line x1="272" y1="492" x2="1264" y2="492" class="sep"/>
+<text x="280" y="522.9" class="li">Poulet rôti aux herbes</text>
+<text x="522" y="522.9" text-anchor="middle">v4</text>
+<text x="570" y="522.9">Grillade</text>
+<text x="754" y="522.9" text-anchor="end">48</text>
+<text x="874" y="522.9" text-anchor="end">3,10 $</text>
+<rect x="890" y="506" width="61.5" height="24" rx="12" class="f-neutre"/>
+<text x="920.8" y="522.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Neutre</text>
+<text x="1010" y="522.9">—</text>
+<rect x="1130" y="506" width="97.2" height="24" rx="12" class="f-info"/>
+<text x="1178.6" y="522.5" class="c-info" style="font-size:12.5px;font-weight:700;" text-anchor="middle">v5 proposée</text>
+<line x1="272" y1="544" x2="1264" y2="544" class="sep"/>
+<text x="280" y="574.9" class="li">Bol protéiné (gabarit)</text>
+<text x="522" y="574.9" text-anchor="middle">v1</text>
+<text x="570" y="574.9">Santé</text>
+<text x="754" y="574.9" text-anchor="end">30</text>
+<text x="874" y="574.9" text-anchor="end">1,90 à 2,80 $</text>
+<rect x="890" y="558" width="73.4" height="24" rx="12" class="f-neutre"/>
+<text x="926.7" y="574.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Variable</text>
+<text x="1010" y="574.9">Selon choix</text>
+<rect x="1130" y="558" width="58.5" height="24" rx="12" class="f-succes"/>
+<text x="1159.3" y="574.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
+<line x1="272" y1="596" x2="1264" y2="596" class="sep"/>
+<rect x="272" y="612" width="120" height="44" rx="6" class="btn-s"/>
+<text x="332" y="639.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Précédente</text>
+<text x="408" y="639" style="font-weight:700;">Page 1 de 4</text>
+<rect x="508.5" y="612" width="98.5" height="44" rx="6" class="btn-s"/>
+<text x="557.8" y="639.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Suivante</text>
+<circle cx="1250" cy="316" r="12" class="annot"/>
+<text x="1250" y="320.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+<circle cx="462" cy="570" r="12" class="annot"/>
+<text x="462" y="574.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">2</text>
+</svg>

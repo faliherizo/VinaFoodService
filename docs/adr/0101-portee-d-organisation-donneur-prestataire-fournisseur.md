@@ -1,6 +1,6 @@
 # ADR 0101 — Portée d'organisation : donneur d'ordre, prestataire, fournisseur
 
-- **Statut :** Accepté · **Date :** 2026-12-03 · **Story :** VF-01 · **Exigences :** EF-52, ENF-11, ENF-24
+- **Statut :** Accepté, amendé par [ADR 0107](0107-portee-d-organisation-restriction-des-permissions-effectives.md) · **Date :** 2026-12-03 · **Story :** VF-01 · **Exigences :** EF-52, ENF-11, ENF-24
 
 ## Contexte
 Dans un même tenant, trois populations se partagent les données :

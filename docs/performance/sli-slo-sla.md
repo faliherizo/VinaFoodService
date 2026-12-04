@@ -69,6 +69,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/acces/utilisateurs/{id}/identites` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/identites` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/identites/{identiteId}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/utilisateurs/{id}/organisation` | L1 | 150 ms | à mesurer (fin de semaine) — organisation partenaire de l'utilisateur (VF-01c) |
+| `PUT /api/v1/acces/utilisateurs/{id}/organisation` | E1 | 500 ms | à mesurer (fin de semaine) — rattachement, journal de configuration (VF-01c) |
+| `DELETE /api/v1/acces/utilisateurs/{id}/organisation` | E1 | 500 ms | à mesurer (fin de semaine) — détachement (VF-01c) |
 | `POST /api/v1/acces/utilisateurs/{id}/invitation` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/acces/session` | L1 | 150 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/acces/session` | E1 | 500 ms | à mesurer (fin de semaine) |
@@ -111,6 +114,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/installations/types-lieux` | L2 | 300 ms | à mesurer (plan `mt03`) — types de lieu de stockage du catalogue désigné (VF-01a) |
 | `GET /api/v1/regions` | L2 | 300 ms | à mesurer (plan `mt03`) — régions du tenant, référentiel borné (VF-01a) |
 | `POST /api/v1/regions` | E1 | 500 ms | à mesurer (plan `mt03`) — création d'une région (VF-01a) |
+| `GET /api/v1/organisations-partenaires` | L1 | 150 ms | à mesurer (plan `mt03`) — organisations partenaires du tenant, référentiel borné (VF-01b) |
+| `POST /api/v1/organisations-partenaires` | E1 | 500 ms | à mesurer (plan `mt03`) — inscription d'un partenaire, journal de configuration (VF-01b) |
+| `GET /api/v1/organisations-partenaires/{partenaire}/affectations` | L1 | 150 ms | à mesurer (plan `mt03`) — affectations d'un partenaire (VF-01b) |
+| `POST /api/v1/organisations-partenaires/{partenaire}/affectations` | E1 | 500 ms | à mesurer (plan `mt03`) — affectation d'un prestataire à un site, contrôle du chevauchement (VF-01b) |
+| `POST /api/v1/organisations-partenaires/{partenaire}/affectations/{affectation}/fin` | E1 | 500 ms | à mesurer (plan `mt03`) — fin d'une affectation (VF-01b) |
 | `GET /api/v1/installations/parametres` | L2 | 300 ms | 1 util. : 26 ms ✔ · nominal : 76 ms ✔ |
 | `POST /api/v1/installations/parametres` | E1 | 500 ms | 1 util. : 24 ms ✔ · nominal : 81 ms ✔ |
 | `GET /api/v1/prevision/contingents` | L2 | 300 ms | à mesurer (plan `vf07`) — contingents du tenant et leurs cédules, référentiel borné à 200 contingents (VF-07a) |

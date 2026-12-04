@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="1080" viewBox="0 0 768 1080" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — File de synchronisation et conflit (tablette 768 px)</title>
+<desc id="desc">File des saisies locales et résultat de chacune (appliquée, doublon, conflit, en attente) ; un conflit montre les deux valeurs et laisse choisir ; validité des données téléchargées.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.surface{fill:#f4f6fa}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.btn-i{fill:#ffffff;stroke:#6b7c89;stroke-width:1}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-p{fill:none;stroke:#1d5fa8;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.plein-t{fill:#1f2d3d}.focus{fill:none;stroke:#1d5fa8;stroke-width:3}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.photo{fill:#f4f6fa;stroke:#6b7c89;stroke-dasharray:6 4}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="768" height="1080" rx="0" class="page"/>
+<rect x="0" y="0" width="768" height="64" rx="0" class="entete"/>
+<rect x="16" y="6" width="104" height="52" rx="6" class="btn-e"/>
+<text x="68" y="37.2" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle"></text>
+<line x1="30" y1="26" x2="48" y2="26" class="trait-bl"/>
+<line x1="30" y1="32" x2="48" y2="32" class="trait-bl"/>
+<line x1="30" y1="38" x2="48" y2="38" class="trait-bl"/>
+<text x="58" y="38" class="bl" style="font-size:16px;font-weight:700;">Menu</text>
+<text x="136" y="30" class="bl" style="font-size:18px;font-weight:700;">VinaFoodService</text>
+<text x="136" y="50" class="bl" style="font-size:13px;">Camp Lac-Vert · Marc Tremblay</text>
+<rect x="668" y="6" width="84" height="52" rx="6" class="btn-e"/>
+<text x="710" y="37.2" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle">Aide</text>
+<rect x="0" y="64" width="768" height="64" rx="0" class="f-erreur"/>
+<line x1="0" y1="128" x2="768" y2="128" class="b-erreur"/>
+<path d="M24 102 a7 7 0 0 1 3 -13 a9 9 0 0 1 17 2 a6 6 0 0 1 4 11 z" class="b-erreur"/>
+<text x="36" y="100" class="c-erreur" style="font-weight:700;" text-anchor="middle">!</text>
+<text x="64" y="92" class="c-erreur" style="font-size:16px;font-weight:700;">Conflit à résoudre</text>
+<text x="64" y="114" style="font-size:13.5px;">4 appliquées · 1 doublon ignoré · 1 conflit à résoudre</text>
+<rect x="602" y="70" width="150" height="52" rx="6" class="btn-s"/>
+<text x="677" y="101.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Résoudre</text>
+<text x="24" y="156" class="s">Site au quotidien  /  Synchronisation</text>
+<text x="24" y="192" class="ti" style="font-size:26px;font-weight:700;">Synchronisation</text>
+<rect x="24" y="206" width="720" height="240" rx="10" class="carte"/>
+<text x="40" y="236" class="ti" style="font-size:17px;font-weight:700;">Conflit : prise d'inventaire, beurre non salé</text>
+<text x="40" y="258" class="s" style="font-size:13px;">Chambre froide CF-1 · saisi à 07:52</text>
+<text x="40" y="284" style="font-size:16px;font-weight:700;">Votre valeur : 22 blocs (hors ligne, 07:52)</text>
+<text x="40" y="312" style="font-size:16px;">Valeur du serveur : 20 blocs (J. Gagnon, 07:55)</text>
+<text x="40" y="338" class="s">Rien n'est écrasé sans votre choix.</text>
+<rect x="40" y="358" width="338" height="56" rx="6" class="btn-p"/>
+<text x="209" y="391.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Garder ma valeur</text>
+<rect x="390" y="358" width="338" height="56" rx="6" class="btn-s"/>
+<text x="559" y="391.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Garder celle du serveur</text>
+<circle cx="730" cy="224" r="12" class="annot"/>
+<text x="730" y="228.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+<text x="24" y="478" style="font-size:15px;font-weight:700;">Saisies de la session</text>
+<rect x="24" y="490" width="720" height="40" rx="0" class="surface"/>
+<text x="32" y="515" style="font-size:13.5px;font-weight:700;">Heure</text>
+<text x="122" y="515" style="font-size:13.5px;font-weight:700;">Saisie</text>
+<text x="372" y="515" style="font-size:13.5px;font-weight:700;">Site</text>
+<text x="532" y="515" style="font-size:13.5px;font-weight:700;">Résultat</text>
+<line x1="24" y1="530" x2="744" y2="530" class="sep"/>
+<text x="32" y="563.2" style="font-size:15px;">07:15</text>
+<text x="122" y="563.2" style="font-size:15px;">Perte — lait 2 %</text>
+<text x="372" y="563.2" style="font-size:15px;">Camp Lac-Vert</text>
+<rect x="532" y="546" width="80.8" height="24" rx="12" class="f-succes"/>
+<text x="572.4" y="562.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Appliquée</text>
+<line x1="24" y1="586" x2="744" y2="586" class="sep"/>
+<text x="32" y="619.2" style="font-size:15px;">07:31</text>
+<text x="122" y="619.2" style="font-size:15px;">Réception — C-2026-0141</text>
+<text x="372" y="619.2" style="font-size:15px;">Camp Lac-Vert</text>
+<rect x="532" y="602" width="80.8" height="24" rx="12" class="f-succes"/>
+<text x="572.4" y="618.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Appliquée</text>
+<line x1="24" y1="642" x2="744" y2="642" class="sep"/>
+<text x="32" y="675.2" style="font-size:15px;">07:31</text>
+<text x="122" y="675.2" style="font-size:15px;">Réception — C-2026-0141</text>
+<text x="372" y="675.2" style="font-size:15px;">Camp Lac-Vert</text>
+<rect x="532" y="658" width="115" height="24" rx="12" class="f-neutre"/>
+<text x="589.5" y="674.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Doublon ignoré</text>
+<line x1="24" y1="698" x2="744" y2="698" class="sep"/>
+<text x="32" y="731.2" style="font-size:15px;">07:52</text>
+<text x="122" y="731.2" style="font-size:15px;">Prise d'inventaire — beurre</text>
+<text x="372" y="731.2" style="font-size:15px;">Camp Lac-Vert</text>
+<rect x="532" y="714" width="59.9" height="24" rx="12" class="f-erreur"/>
+<text x="561.9" y="730.5" class="c-erreur" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Conflit</text>
+<line x1="24" y1="754" x2="744" y2="754" class="sep"/>
+<text x="32" y="787.2" style="font-size:15px;">08:02</text>
+<text x="122" y="787.2" style="font-size:15px;">Surplus — riz pilaf</text>
+<text x="372" y="787.2" style="font-size:15px;">Camp Lac-Vert</text>
+<rect x="532" y="770" width="80.8" height="24" rx="12" class="f-succes"/>
+<text x="572.4" y="786.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Appliquée</text>
+<line x1="24" y1="810" x2="744" y2="810" class="sep"/>
+<text x="32" y="843.2" style="font-size:15px;">08:10</text>
+<text x="122" y="843.2" style="font-size:15px;">Production — dîner</text>
+<text x="372" y="843.2" style="font-size:15px;">Camp Lac-Vert</text>
+<rect x="532" y="826" width="80.8" height="24" rx="12" class="f-succes"/>
+<text x="572.4" y="842.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Appliquée</text>
+<line x1="24" y1="866" x2="744" y2="866" class="sep"/>
+<rect x="24" y="886" width="720" height="156" rx="10" class="carte"/>
+<text x="40" y="916" class="ti" style="font-size:17px;font-weight:700;">Données du site sur cette tablette</text>
+<text x="40" y="942" style="font-size:15px;">Téléchargées le 3 déc. à 06:42 · valides jusqu'au 5 déc. à 06:42</text>
+<text x="40" y="966" class="s">Chiffrées sur l'appareil ; effacées à la déconnexion.</text>
+<rect x="40" y="982" width="364" height="56" rx="6" class="btn-s"/>
+<text x="222" y="1015.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Télécharger à nouveau les données du site</text>
+</svg>

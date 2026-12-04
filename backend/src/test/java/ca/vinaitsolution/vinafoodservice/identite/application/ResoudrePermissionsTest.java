@@ -11,7 +11,13 @@ import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnai
 import ca.vinaitsolution.vinafoodservice.identite.application.vue.AttributionVue;
 import ca.vinaitsolution.vinafoodservice.identite.application.vue.RoleVue;
 import ca.vinaitsolution.vinafoodservice.identite.application.vue.UtilisateurVue;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.AppartenanceOrganisation;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.Utilisateur;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.OrganisationPartenaireId;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
+import ca.vinaitsolution.vinafoodservice.identite.doublure.AppartenanceOrganisationMemoire;
+import ca.vinaitsolution.vinafoodservice.identite.doublure.IdentiteFabrique;
+import ca.vinaitsolution.vinafoodservice.identite.doublure.OrganisationsPartenairesFixes;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,19 +28,26 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** MT-07, règle 4 et CA-5 : rôles attribués, plus l'administration des accès pour l'administrateur initial, sans plus. */
+/**
+ * MT-07, règle 4 et CA-5 : rôles attribués, plus l'administration des accès pour l'administrateur initial, sans plus ;
+ * VF-01c : un utilisateur d'une organisation partenaire n'a de portée que sur les sites qu'elle dessert aujourd'hui.
+ */
 class ResoudrePermissionsTest {
 
     private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
     private static final UUID HULL = UUID.randomUUID();
+    private static final UUID CAMP = UUID.randomUUID();
     private static final PermissionsEffectivesVue ATTRIBUEES = new PermissionsEffectivesVue(Set.of("patient.lire"),
             Map.of("organisation.lire", Set.of(HULL)));
+
+    private final AppartenanceOrganisationMemoire appartenances = new AppartenanceOrganisationMemoire();
+    private final OrganisationsPartenairesFixes organisations = new OrganisationsPartenairesFixes();
 
     @Test
     void doitRendreLesPermissionsAttribuees() {
         // Arrange
         ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(false));
+                registre(false), appartenances, organisations);
 
         // Act
         Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
@@ -47,7 +60,7 @@ class ResoudrePermissionsTest {
     void doitDonnerALAdministrateurInitialLAdministrationDesAccesSeulement() {
         // Arrange
         ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.empty()),
-                registre(true));
+                registre(true), appartenances, organisations);
 
         // Act
         Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
@@ -61,7 +74,7 @@ class ResoudrePermissionsTest {
     void doitCumulerLesRolesDeLAdministrateurInitial() {
         // Arrange
         ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
-                registre(true));
+                registre(true), appartenances, organisations);
 
         // Act
         Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
@@ -73,6 +86,86 @@ class ResoudrePermissionsTest {
             assertThat(effectives.installationsAutorisees("organisation.lire")).contains(Set.of(HULL));
             assertThat(effectives.installationsAutorisees("patient.lire")).isEmpty();
         });
+    }
+
+    @Test
+    void doitRestreindreUnPrestataireAuxSitesQuIlDessert() {
+        // Arrange
+        UUID prestataire = rattacher("j");
+        organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP, HULL));
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(false), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().satisfies(effectives -> {
+            assertThat(effectives.toutLeTenant()).isEmpty();
+            assertThat(effectives.installationsAutorisees("patient.lire")).contains(Set.of(CAMP, HULL));
+            assertThat(effectives.installationsAutorisees("organisation.lire")).contains(Set.of(HULL));
+        });
+    }
+
+    @Test
+    void doitRetirerTouteInstallationAUnFournisseurOuAUneOrganisationDisparue() {
+        // Arrange
+        rattacher("j");
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(false), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().satisfies(effectives -> {
+            assertThat(effectives.toutesPortees()).containsExactlyInAnyOrder("patient.lire", "organisation.lire");
+            assertThat(effectives.installationsAutorisees("patient.lire")).contains(Set.of());
+            assertThat(effectives.installationsAutorisees("organisation.lire")).contains(Set.of());
+        });
+    }
+
+    @Test
+    void doitRetirerLAdministrationDesAccesAUnUtilisateurRattache() {
+        // Arrange
+        UUID prestataire = rattacher("j");
+        organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
+        PermissionsEffectivesVue administrateur = new PermissionsEffectivesVue(Set.of("identite.lire", "identite.administrer",
+                "organisation.lire"), Map.of());
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(administrateur)),
+                registre(false), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::toutesPortees).isEqualTo(Set.of("organisation.lire"));
+    }
+
+    @Test
+    void doitLaisserLAdministrationDesAccesAuTenantPourLAdministrateurInitialRattache() {
+        // Arrange
+        UUID prestataire = rattacher("j");
+        organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(true), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "j"));
+
+        // Assert
+        assertThat(permissions).get().satisfies(effectives -> {
+            assertThat(effectives.toutLeTenant()).containsExactlyInAnyOrder("identite.lire", "identite.administrer");
+            assertThat(effectives.installationsAutorisees("patient.lire")).contains(Set.of(CAMP));
+        });
+    }
+
+    private UUID rattacher(String sujet) {
+        Utilisateur utilisateur = IdentiteFabrique.utilisateur(LOCATAIRE, sujet);
+        appartenances.connaitre(utilisateur);
+        UUID organisation = UUID.randomUUID();
+        appartenances.enregistrer(new AppartenanceOrganisation(LOCATAIRE, utilisateur.id(), new OrganisationPartenaireId(organisation)));
+        return organisation;
     }
 
     private static RegistreLocataires registre(boolean estAdministrateurInitial) {

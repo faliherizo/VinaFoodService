@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Espace fournisseur (portable 1280 px)</title>
+<desc id="desc">Bons de commande reçus à confirmer, listes de prix déposées, demandes de crédit ; portée limitée au fournisseur.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.surface{fill:#f4f6fa}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.btn-i{fill:#ffffff;stroke:#6b7c89;stroke-width:1}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-p{fill:none;stroke:#1d5fa8;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.plein-t{fill:#1f2d3d}.focus{fill:none;stroke:#1d5fa8;stroke-width:3}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.photo{fill:#f4f6fa;stroke:#6b7c89;stroke-dasharray:6 4}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="900" rx="0" class="page"/>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="96" height="44" rx="6" class="btn-e"/>
+<text x="64" y="35.2" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle"></text>
+<line x1="28" y1="24" x2="46" y2="24" class="trait-bl"/>
+<line x1="28" y1="30" x2="46" y2="30" class="trait-bl"/>
+<line x1="28" y1="36" x2="46" y2="36" class="trait-bl"/>
+<text x="56" y="35" class="bl" style="font-size:15px;font-weight:700;">Menu</text>
+<text x="128" y="37" class="bl" style="font-size:20px;font-weight:700;">VinaFoodService</text>
+<rect x="1065.5" y="8" width="64.1" height="44" rx="6" class="btn-e"/>
+<text x="1097.5" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Aide</text>
+<rect x="1141.6" y="8" width="122.4" height="44" rx="6" class="btn-e"/>
+<text x="1202.8" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Déconnexion</text>
+<text x="1049.5" y="35" class="bl" text-anchor="end">Luc Bélanger · Fournisseur</text>
+<rect x="0" y="60" width="256" height="840" rx="0" class="entete"/>
+<text x="20" y="99" class="bl" style="font-size:12.5px;font-weight:700;">ESPACE FOURNISSEUR</text>
+<path d="M222 97 L227 91 L232 97" class="trait-bl"/>
+<rect x="12" y="116" width="232" height="44" rx="6" class="actif"/>
+<rect x="12" y="116" width="4" height="44" rx="0" class="accent"/>
+<text x="30" y="143" class="bl" style="font-size:15px;font-weight:700;">Mes commandes</text>
+<text x="30" y="187" class="bl" style="font-size:15px;">Mes articles</text>
+<text x="30" y="231" class="bl" style="font-size:15px;">Mes listes de prix</text>
+<text x="30" y="275" class="bl" style="font-size:15px;">Mes crédits et charges</text>
+<text x="20" y="323" class="bl" style="font-size:12.5px;font-weight:700;">MON COMPTE</text>
+<path d="M222 315 L227 321 L232 315" class="trait-bl"/>
+<text x="272" y="88" class="s">Accueil  /  Espace fournisseur  /  Mes commandes</text>
+<text x="272" y="126" class="ti" style="font-size:26px;font-weight:700;">Mes commandes</text>
+<text x="272" y="156" class="s" style="font-size:15px;">Distribution Alimentaire Boréal · vous ne voyez que vos articles, vos prix et vos commandes</text>
+<rect x="272" y="172" width="320" height="104" rx="10" class="carte"/>
+<text x="288" y="200" style="font-weight:700;">Bons à confirmer</text>
+<text x="288" y="238" class="ti" style="font-size:30px;font-weight:700;">2</text>
+<rect x="288" y="240" width="143.5" height="24" rx="12" class="f-attention"/>
+<text x="359.8" y="256.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Dont 1 pour demain</text>
+<rect x="608" y="172" width="320" height="104" rx="10" class="carte"/>
+<text x="624" y="200" style="font-weight:700;">Livraisons de la semaine</text>
+<text x="624" y="238" class="ti" style="font-size:30px;font-weight:700;">3</text>
+<rect x="944" y="172" width="320" height="104" rx="10" class="carte"/>
+<text x="960" y="200" style="font-weight:700;">Demandes de crédit ouvertes</text>
+<text x="960" y="238" class="ti" style="font-size:30px;font-weight:700;">1</text>
+<text x="272" y="308" style="font-size:15px;font-weight:700;">Bons de commande</text>
+<rect x="272" y="320" width="992" height="40" rx="0" class="surface"/>
+<text x="280" y="345" style="font-size:13.5px;font-weight:700;">Bon</text>
+<text x="410" y="345" style="font-size:13.5px;font-weight:700;">Site de livraison</text>
+<text x="620" y="345" style="font-size:13.5px;font-weight:700;">Livraison prévue</text>
+<text x="864" y="345" style="font-size:13.5px;font-weight:700;" text-anchor="end">Montant</text>
+<text x="880" y="345" style="font-size:13.5px;font-weight:700;">État</text>
+<text x="1010" y="345" style="font-size:13.5px;font-weight:700;">Actions</text>
+<line x1="272" y1="360" x2="1264" y2="360" class="sep"/>
+<text x="280" y="394.9">C-2026-0142</text>
+<text x="410" y="394.9">Camp Lac-Vert</text>
+<text x="620" y="394.9">2026-12-08</text>
+<text x="864" y="394.9" text-anchor="end">4 812,40 $</text>
+<rect x="880" y="378" width="97.1" height="24" rx="12" class="f-attention"/>
+<text x="928.5" y="394.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">À confirmer</text>
+<rect x="1010" y="368" width="107.3" height="44" rx="6" class="btn-p"/>
+<text x="1063.7" y="394.9" class="sp" style="font-weight:700;" text-anchor="middle">Confirmer</text>
+<rect x="1129.3" y="368" width="112.3" height="44" rx="6" class="btn-s"/>
+<text x="1185.4" y="394.9" class="pr" style="font-weight:700;" text-anchor="middle">Voir le bon</text>
+<line x1="272" y1="420" x2="1264" y2="420" class="sep"/>
+<text x="280" y="454.9">C-2026-0145</text>
+<text x="410" y="454.9">Cafétéria Centre-Nord</text>
+<text x="620" y="454.9">2026-12-04</text>
+<text x="864" y="454.9" text-anchor="end">2 104,90 $</text>
+<rect x="880" y="438" width="97.1" height="24" rx="12" class="f-attention"/>
+<text x="928.5" y="454.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">À confirmer</text>
+<rect x="1010" y="428" width="107.3" height="44" rx="6" class="btn-p"/>
+<text x="1063.7" y="454.9" class="sp" style="font-weight:700;" text-anchor="middle">Confirmer</text>
+<rect x="1129.3" y="428" width="112.3" height="44" rx="6" class="btn-s"/>
+<text x="1185.4" y="454.9" class="pr" style="font-weight:700;" text-anchor="middle">Voir le bon</text>
+<line x1="272" y1="480" x2="1264" y2="480" class="sep"/>
+<text x="280" y="514.9">C-2026-0131</text>
+<text x="410" y="514.9">Résidence Pointe-Boréale</text>
+<text x="620" y="514.9">2026-12-01</text>
+<text x="864" y="514.9" text-anchor="end">3 380,00 $</text>
+<rect x="880" y="498" width="61.5" height="24" rx="12" class="f-succes"/>
+<text x="910.8" y="514.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Livrée</text>
+<rect x="1010" y="488" width="112.3" height="44" rx="6" class="btn-s"/>
+<text x="1066.1" y="514.9" class="pr" style="font-weight:700;" text-anchor="middle">Voir le bon</text>
+<line x1="272" y1="540" x2="1264" y2="540" class="sep"/>
+<rect x="272" y="556" width="120" height="44" rx="6" class="btn-s"/>
+<text x="332" y="583.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Précédente</text>
+<text x="408" y="583" style="font-weight:700;">Page 1 de 2</text>
+<rect x="508.5" y="556" width="98.5" height="44" rx="6" class="btn-s"/>
+<text x="557.8" y="583.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Suivante</text>
+<rect x="272" y="624" width="488" height="170" rx="10" class="carte"/>
+<text x="288" y="654" class="ti" style="font-size:17px;font-weight:700;">Mes listes de prix</text>
+<text x="288" y="676" class="s" style="font-size:13px;">Dernière liste appliquée le 2026-12-07 ; 12 lignes en quarantaine</text>
+<rect x="288" y="698" width="228.4" height="44" rx="6" class="btn-p"/>
+<text x="402.2" y="725.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Déposer une liste de prix</text>
+<rect x="528.4" y="698" width="89.5" height="44" rx="6" class="btn-s"/>
+<text x="573.2" y="725.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Gabarit</text>
+<text x="288" y="776" class="s">Échange par API : jeton actif, expire le 2027-03-01</text>
+<rect x="776" y="624" width="488" height="170" rx="10" class="carte"/>
+<text x="792" y="654" class="ti" style="font-size:17px;font-weight:700;">Demandes de crédit</text>
+<text x="792" y="676" class="s" style="font-size:13px;">F-77812 · saumon frais · 48,00 $</text>
+<rect x="792" y="698" width="173.2" height="44" rx="6" class="btn-p"/>
+<text x="878.6" y="725.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Accepter le crédit</text>
+<rect x="977.2" y="698" width="107.4" height="44" rx="6" class="btn-s"/>
+<text x="1030.9" y="725.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Contester</text>
+<circle cx="1250" cy="312" r="12" class="annot"/>
+<text x="1250" y="316.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+</svg>

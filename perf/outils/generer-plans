@@ -168,6 +168,9 @@ NOUVELLE_INSTALLATION = ('{"code": "PERF-${__P(tir)}-${compteurInstallation}", "
                          '"fuseau": "America/Toronto", "capacite": 120}')
 REGIONS = "/api/v1/regions"
 NOUVELLE_REGION = '{"code": "PERF-${__P(tir)}-${compteurInstallation}", "nom": "Région de mesure"}'
+PARTENAIRES = "/api/v1/organisations-partenaires"
+NOUVEAU_PARTENAIRE = ('{"code": "PERF-${__P(tir)}-${compteurInstallation}", "nom": "Prestataire de mesure", '
+                      '"nature": "PRESTATAIRE"}')
 
 MT03 = plan("MT-03 — régions, sites et lieux de stockage", [
     groupe("Utilisateurs (référentiels de structure)", "${__P(fils,10)}", "${__P(duree,120)}",
@@ -175,7 +178,11 @@ MT03 = plan("MT-03 — régions, sites et lieux de stockage", [
            + requete("GET /api/v1/installations", INSTALLATIONS, "200")
            + requete("GET /api/v1/installations/{id}/lieux-stockage", INSTALLATIONS + "/${installationId}/lieux-stockage", "200")
            + requete("GET /api/v1/installations/types-lieux", INSTALLATIONS + "/types-lieux", "200")
-           + requete("GET /api/v1/regions", REGIONS, "200")),
+           + requete("GET /api/v1/regions", REGIONS, "200")
+           + requete("GET /api/v1/organisations-partenaires", PARTENAIRES, "200",
+                     enfants=extraire("partenaireId", "$[0].id"))
+           + requete("GET /api/v1/organisations-partenaires/{partenaire}/affectations",
+                     PARTENAIRES + "/${partenaireId}/affectations", "200")),
     groupe("Administrateur du tenant", "1", "${__P(duree,120)}",
            compteur("compteurInstallation")
            + requete("POST /api/v1/regions", REGIONS, "201", NOUVELLE_REGION)
@@ -183,6 +190,13 @@ MT03 = plan("MT-03 — régions, sites et lieux de stockage", [
                      extraire("nouvelleId", "$.id"))
            + requete("POST /api/v1/installations/{id}/lieux-stockage", INSTALLATIONS + "/${nouvelleId}/lieux-stockage", "201",
                      '{"code": "FROID", "nom": "Chambre froide"}')
+           + requete("POST /api/v1/organisations-partenaires", PARTENAIRES, "201", NOUVEAU_PARTENAIRE,
+                     extraire("prestataireId", "$.id"))
+           + requete("POST /api/v1/organisations-partenaires/{partenaire}/affectations",
+                     PARTENAIRES + "/${prestataireId}/affectations", "201",
+                     '{"installationId": "${nouvelleId}", "debut": "2030-01-01"}', extraire("affectationId", "$.id"))
+           + requete("POST /api/v1/organisations-partenaires/{partenaire}/affectations/{affectation}/fin",
+                     PARTENAIRES + "/${prestataireId}/affectations/${affectationId}/fin", "204", '{"date": "2031-01-01"}')
            + requete("POST /api/v1/installations/{id}/fermeture", INSTALLATIONS + "/${nouvelleId}/fermeture", "204",
                      '{"date": "2099-01-01"}')),
 ])
@@ -280,7 +294,17 @@ MT07 = plan("MT-07 — accès (résolution des permissions à chaque requête, a
            + requete("POST /api/v1/acces/utilisateurs/{id}/desactivation",
                      ACCES + "/utilisateurs/${nouvelUtilisateur}/desactivation", "204", "{}")
            + requete("POST /api/v1/acces/utilisateurs/{id}/reactivation",
-                     ACCES + "/utilisateurs/${nouvelUtilisateur}/reactivation", "204", "{}")),
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/reactivation", "204", "{}")
+           + requete("POST /api/v1/organisations-partenaires", PARTENAIRES, "201",
+                     '{"code": "PERF-ACCES-${__P(tir)}-${compteurAcces}", "nom": "Prestataire de mesure", '
+                     '"nature": "PRESTATAIRE"}', extraire("organisationAcces", "$.id"))
+           + requete("PUT /api/v1/acces/utilisateurs/{id}/organisation",
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/organisation", "204",
+                     '{"partenaireId": "${organisationAcces}"}')
+           + requete("GET /api/v1/acces/utilisateurs/{id}/organisation",
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/organisation", "200")
+           + requete("DELETE /api/v1/acces/utilisateurs/{id}/organisation",
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/organisation", "204")),
 ])
 
 def une_fois(nom, contenu):

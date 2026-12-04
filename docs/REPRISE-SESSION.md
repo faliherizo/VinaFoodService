@@ -19,13 +19,19 @@ sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou 
 | Roadmap, stories | Faites : lots 0 à F ; carnet VF-00a à VF-36 |
 | Socle de code (VF-00a) | **Stabilisé**. Socle VinaMedic copié et renommé, modules de santé retirés. Serveur : tous les essais et les 61 scénarios BDD passent, ArchUnit vert, OpenAPI régénéré ; portes JaCoCo par classe : les 17 classes en défaut sont couvertes ou retirées (branche `fix/VF-00a-couverture`), à confirmer au prochain `mvn verify`. Client : `npm run verifier` vert (663 essais). E2E : compile, non joué. Conservation recalée sur le socle ([ADR 0105](adr/0105-categories-de-conservation-du-socle-alimentaire.md)) |
 | VF-00b | **Fait** ([fiche](stories/VF-00b.md), [ADR 0106](adr/0106-gabarit-de-referentiels-applique-a-l-inscription.md)) : gabarit `services-alimentaires` (23 types, 113 valeurs) appliqué à l'inscription ; démonstration générée par `scripts/generer_demo_gabarit.py` ; BDD 16 |
-| VF-01a | **Fait** ([fiche](stories/VF-01a.md)) : régions, sites (région, fuseau IANA, capacité), lieux de stockage typés (ex-« unités »), deux catalogues désignés ; écran « Sites et lieux de stockage » ; BDD 17. VF-01 est scindée en VF-01a, b, c |
+| VF-01a | **Fait** ([fiche](stories/VF-01a.md)) : régions, sites (région, fuseau IANA, capacité), lieux de stockage typés (ex-« unités »), deux catalogues désignés ; écran « Sites et lieux de stockage » ; BDD 17. VF-01 est scindée en VF-01a, b, c, d |
+| VF-01b | **Fait** ([fiche](stories/VF-01b.md)) : organisations partenaires (nature prestataire ou fournisseur, numéro externe), affectations datées des prestataires aux sites, sans chevauchement, fin unique ; écran « Organisations partenaires » (maquette `03-organisations`, écarts dans la fiche) ; BDD 18. Suite : VF-01c (portée), VF-01d (modification d'un site) |
+| VF-01c | **Fait** ([fiche](stories/VF-01c.md)) : appartenance d'un utilisateur à une organisation partenaire ; ses permissions ne valent que sur les sites que le prestataire dessert au jour (aucun pour un fournisseur), résolues à chaque requête ; modale « Organisation de … » dans « Accès et rôles » ; BDD 19 ; démonstration « cheffe-prestataire » |
+| VF-07 | **Fait** ([fiche](stories/VF-07.md)) : modules `prevision` (contingents, cédules par site, plafonds par tenant) et `menu` (cycle par site calé sur le plus long séjour, règle de calage injectée et publiée, journées d'exception, calendrier de 62 jours) ; écrans « Contingents et cédules » et « Cycles de menus » ; BDD 20 |
+| Maquettes | **Faites** ([maquettes/](maquettes/README.md)) : système de design (contrastes calculés, clair et sombre), carte de navigation par rôle, 24 fiches d'écran, 40 SVG générés (portable, tablette hors ligne, téléphone du résident) |
 | Dépôt | `main` et `develop` sur https://github.com/faliherizo/VinaFoodService (**public**). L'appel, le dossier d'analyse, les rapports de sécurité et tout PDF ou fichier Office sont exclus (`.gitignore`) et retirés de l'historique : ils restent sur le poste seulement |
 
 ## Prochaines étapes, dans l'ordre
 
 1. Le lot A : VF-01 à VF-10. Au plus 2 agents à la fois, sur des stories indépendantes. Chaque story a sa branche
-   `feature/VF-xx`, passe la revue `gardien-architecture`, puis se fusionne dans `develop`.
+   `feature/VF-xx`, passe la revue `gardien-architecture`, puis se fusionne dans `develop`. Une story qui touche l'interface
+   suit la maquette de son écran ([maquettes](maquettes/README.md)) ; un écart se justifie dans la fiche et met la maquette à
+   jour dans le même changement.
 2. Tests : essais ciblés et BDD par story ; `mvn verify`, `npm run verifier` et les e2e en fin de série ou avant une livraison.
 3. Dettes héritées ([ADR 0100](adr/0100-socle-repris-de-vinamedic.md)) :
    - `referentiel` garde les « types d'identifiant » de patient (la vérification d'identifiant est retirée) ;
@@ -46,7 +52,15 @@ sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou 
    - `e2e/src/api.ts` (`uniteDeConsommation`) et le plan JMeter du rapport citent encore les unités de soins ; mesures `mt03` des nouvelles routes à faire ;
    - `perf/outils/generer-plans` régénère encore les plans de santé retirés (`st*`, `vm*`) : ne commiter que les plans voulus ;
    - le contexte Liquibase `volume` échoue dans `identite` (`volume-vm13b-signature` : `identite.parametres_connexion_locale` absente à ce point de l'ordre), déjà sur `develop` ;
-   - aucun essai n'applique les contextes `demo` et `volume` : vérifiés à la main pour VF-01a (base issue de `develop` puis migrée, et base neuve).
+   - aucun essai n'applique les contextes `demo` et `volume` : vérifiés à la main pour VF-01a et VF-01b (base issue de `develop` puis migrée, et base neuve) ;
+   - l'unicité des affectations n'est pas garantie par la base (contrainte d'exclusion `daterange`, `btree_gist`) : course possible entre deux administratrices (VF-01b, hors périmètre) ;
+   - écrans d'administration (sites, partenaires) : les commandes d'écriture s'affichent aussi à qui n'a que la lecture (403 au clic) ; dates affichées en ISO brut, sans `Intl.DateTimeFormat` ;
+   - une affectation peut durer au-delà de la fermeture de son site ; fermer un site ne termine pas ses affectations (VF-01d) ;
+   - VF-01c : pas encore de politique RLS `app.sites` (défense en profondeur, ADR 0101) — elle viendra avec la première table portant `site_id` (VF-07) ; la restriction ne joue que là où un gestionnaire consulte `PorteeUtilisateur` : un utilisateur rattaché garde l'accès aux routes sans site (référentiels, accès) que ses rôles permettent ; chaque nouveau module devra filtrer par site ;
+   - VF-01c : supprimer une organisation partenaire n'existe pas encore ; une appartenance vers une organisation disparue ne donne aucun site (échec fermé) et la modale la signale ;
+   - VF-01c : `AppartenanceOrganisationJpa` porte `@Id utilisateurId` seul (la clé `(locataire_id, utilisateur_id)` est en base et la RLS isole) : passer à `@IdClass` à la prochaine entité composite ; l'OpenAPI annonce 200 au lieu de 204 pour PUT et DELETE ; la matrice du pentest ne distingue pas encore une population « utilisateur rattaché » ; aucun essai d'architecture n'impose qu'un nouveau gestionnaire filtre par `PorteeUtilisateur` ; e2e sans état d'erreur de la modale (couvert par les essais du client) ; jeu `volume` sans appartenances, donc mesures MT-07 sur un utilisateur rattaché à refaire avec `EXPLAIN` ;
+   - VF-07 : suites de contrat manquantes (`RotationsSite`, `ContingentLecture`, `SitesMenu`, `SitesPrevision`, `JourneesThematiques`, passerelles HTTP du client) ; pas de verrou optimiste sur le cycle (VF-08) ; tir JMeter `vf07` non joué ; la politique RLS `app.sites` reste à bâtir pour `prevision.cedule` et `menu.cycle_menus` (ticket transverse, ADR 0101) ;
+   - les en-têtes `Location` des créations (sites, partenaires, affectations) visent des ressources sans `GET`.
 
 ## Base locale
 

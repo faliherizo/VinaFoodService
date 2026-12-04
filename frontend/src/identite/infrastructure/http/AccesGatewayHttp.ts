@@ -1,10 +1,13 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { AccesGateway } from "../../application/port/AccesGateway";
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, ParametresSession, Role,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, OrganisationRattachable, PageUtilisateurs,
+  ParametresSession, Role,
   SaisieParametresSession,
 } from "../../domaine/modele/Acces";
-import type { AttributionDto, IdentifiantCreeDto, PageUtilisateursDto, ParametresSessionDto } from "../dto/AccesDto";
+import type {
+  AttributionDto, IdentifiantCreeDto, OrganisationRattachableDto, OrganisationUtilisateurDto, PageUtilisateursDto, ParametresSessionDto,
+} from "../dto/AccesDto";
 import { versAttribution, versDemandeAttribution } from "../mappeur/mappeurAcces";
 import { TAILLE_PAGE } from "../../../commun/domaine/regle/pagination";
 
@@ -82,5 +85,22 @@ export class AccesGatewayHttp implements AccesGateway {
 
   listerInstallations(): Promise<readonly InstallationPortee[]> {
     return this.http.lire<readonly InstallationPortee[]>("/api/v1/installations");
+  }
+
+  async listerOrganisations(): Promise<readonly OrganisationRattachable[]> {
+    return (await this.http.lire<readonly OrganisationRattachableDto[]>("/api/v1/organisations-partenaires"))
+      .map(({ id, code, nom, nature }) => ({ id, code, nom, nature }));
+  }
+
+  async lireOrganisation(id: string): Promise<string | null> {
+    return (await this.http.lire<OrganisationUtilisateurDto>(`${utilisateur(id)}/organisation`)).partenaireId ?? null;
+  }
+
+  async definirOrganisation(id: string, organisation: string): Promise<void> {
+    await this.http.remplacer<unknown>(`${utilisateur(id)}/organisation`, { partenaireId: organisation });
+  }
+
+  retirerOrganisation(id: string): Promise<void> {
+    return this.http.supprimer(`${utilisateur(id)}/organisation`);
   }
 }

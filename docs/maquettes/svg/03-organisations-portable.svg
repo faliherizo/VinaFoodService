@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Organisations partenaires et affectations (portable)</title>
+<desc id="desc">Prestataires et fournisseurs du tenant, et affectations d'un prestataire aux sites, datées.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.surface{fill:#f4f6fa}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.btn-i{fill:#ffffff;stroke:#6b7c89;stroke-width:1}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-p{fill:none;stroke:#1d5fa8;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.plein-t{fill:#1f2d3d}.focus{fill:none;stroke:#1d5fa8;stroke-width:3}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.photo{fill:#f4f6fa;stroke:#6b7c89;stroke-dasharray:6 4}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="1280" height="900" rx="0" class="page"/>
+<rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
+<rect x="16" y="8" width="96" height="44" rx="6" class="btn-e"/>
+<text x="64" y="35.2" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle"></text>
+<line x1="28" y1="24" x2="46" y2="24" class="trait-bl"/>
+<line x1="28" y1="30" x2="46" y2="30" class="trait-bl"/>
+<line x1="28" y1="36" x2="46" y2="36" class="trait-bl"/>
+<text x="56" y="35" class="bl" style="font-size:15px;font-weight:700;">Menu</text>
+<text x="128" y="37" class="bl" style="font-size:20px;font-weight:700;">VinaFoodService</text>
+<rect x="310" y="8" width="209.7" height="44" rx="6" class="btn-e"/>
+<text x="326" y="35" class="bl" style="font-weight:700;">Site : Tous mes sites</text>
+<path d="M492.7 27 L497.7 33 L502.7 27" class="trait-bl"/>
+<rect x="1065.5" y="8" width="64.1" height="44" rx="6" class="btn-e"/>
+<text x="1097.5" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Aide</text>
+<rect x="1141.6" y="8" width="122.4" height="44" rx="6" class="btn-e"/>
+<text x="1202.8" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Déconnexion</text>
+<text x="1049.5" y="35" class="bl" text-anchor="end">Nadia Pelletier · Administratrice</text>
+<rect x="0" y="60" width="256" height="840" rx="0" class="entete"/>
+<text x="20" y="99" class="bl" style="font-size:12.5px;font-weight:700;">VUE D'ENSEMBLE</text>
+<path d="M222 91 L227 97 L232 91" class="trait-bl"/>
+<text x="20" y="143" class="bl" style="font-size:12.5px;font-weight:700;">ADMINISTRATION</text>
+<path d="M222 135 L227 141 L232 135" class="trait-bl"/>
+<text x="20" y="187" class="bl" style="font-size:12.5px;font-weight:700;">STRUCTURE</text>
+<path d="M222 185 L227 179 L232 185" class="trait-bl"/>
+<text x="30" y="231" class="bl" style="font-size:15px;">Sites et lieux de stockage</text>
+<rect x="12" y="248" width="232" height="44" rx="6" class="actif"/>
+<rect x="12" y="248" width="4" height="44" rx="0" class="accent"/>
+<text x="30" y="275" class="bl" style="font-size:15px;font-weight:700;">Organisations partenaires</text>
+<text x="20" y="323" class="bl" style="font-size:12.5px;font-weight:700;">PLANIFICATION</text>
+<path d="M222 315 L227 321 L232 315" class="trait-bl"/>
+<text x="20" y="367" class="bl" style="font-size:12.5px;font-weight:700;">APPROVISIONNEMENT</text>
+<path d="M222 359 L227 365 L232 359" class="trait-bl"/>
+<text x="20" y="411" class="bl" style="font-size:12.5px;font-weight:700;">MON COMPTE</text>
+<path d="M222 403 L227 409 L232 403" class="trait-bl"/>
+<text x="272" y="88" class="s">Accueil  /  Structure  /  Organisations partenaires</text>
+<text x="272" y="126" class="ti" style="font-size:26px;font-weight:700;">Organisations partenaires</text>
+<text x="272" y="156" class="s" style="font-size:15px;">Prestataires de services alimentaires et fournisseurs de denrées</text>
+<line x1="272" y1="216" x2="1264" y2="216" class="sep-l"/>
+<rect x="272" y="213" width="151.9" height="3" rx="0" class="plein-p"/>
+<text x="347.9" y="199" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Prestataires (2)</text>
+<text x="507.4" y="199" style="font-size:15px;" text-anchor="middle">Fournisseurs (3)</text>
+<rect x="272" y="228" width="200" height="44" rx="6" class="btn-p"/>
+<text x="372" y="255.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Nouvelle organisation</text>
+<rect x="272" y="288" width="992" height="40" rx="0" class="surface"/>
+<text x="280" y="313" style="font-size:13.5px;font-weight:700;">Organisation</text>
+<text x="700" y="313" style="font-size:13.5px;font-weight:700;">Nature</text>
+<text x="900" y="313" style="font-size:13.5px;font-weight:700;">Sites desservis</text>
+<line x1="272" y1="328" x2="1264" y2="328" class="sep"/>
+<text x="280" y="353" style="font-weight:700;">SAVEURS-NORD — Saveurs du Nord inc.</text>
+<text x="280" y="371" class="s" style="font-size:12.5px;">Numéro externe : NEQ fictif 1170000001</text>
+<text x="700" y="360.9">Prestataire</text>
+<rect x="900" y="334" width="264.1" height="44" rx="6" class="btn-s"/>
+<text x="1032.1" y="360.9" class="pr" style="font-weight:700;" text-anchor="middle">Affectations de SAVEURS-NORD</text>
+<line x1="272" y1="384" x2="1264" y2="384" class="sep"/>
+<text x="280" y="409" style="font-weight:700;">CUISINE-BOREALE — Cuisine Boréale ltée</text>
+<text x="280" y="427" class="s" style="font-size:12.5px;">Numéro externe : NEQ fictif 1170000002</text>
+<text x="700" y="416.9">Prestataire</text>
+<rect x="900" y="390" width="295.6" height="44" rx="6" class="btn-s"/>
+<text x="1047.8" y="416.9" class="pr" style="font-weight:700;" text-anchor="middle">Affectations de CUISINE-BOREALE</text>
+<line x1="272" y1="440" x2="1264" y2="440" class="sep"/>
+<rect x="272" y="464" width="992" height="330" rx="10" class="carte"/>
+<text x="288" y="494" class="ti" style="font-size:17px;font-weight:700;">Affectations de Saveurs du Nord inc.</text>
+<text x="288" y="516" class="s" style="font-size:13px;">Une affectation désigne un site que le prestataire dessert, pour une période</text>
+<rect x="1082.1" y="478" width="165.9" height="44" rx="6" class="btn-p"/>
+<text x="1165" y="505.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Affecter à un site</text>
+<circle cx="1064" cy="500" r="12" class="annot"/>
+<text x="1064" y="504.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+<rect x="288" y="534" width="960" height="40" rx="0" class="surface"/>
+<text x="296" y="559" style="font-size:13.5px;font-weight:700;">Site</text>
+<text x="596" y="559" style="font-size:13.5px;font-weight:700;">Du</text>
+<text x="746" y="559" style="font-size:13.5px;font-weight:700;">Au (exclu)</text>
+<text x="896" y="559" style="font-size:13.5px;font-weight:700;">État</text>
+<text x="1026" y="559" style="font-size:13.5px;font-weight:700;">Actions</text>
+<line x1="288" y1="574" x2="1248" y2="574" class="sep"/>
+<text x="296" y="606.9">CAMP-LV — Camp Lac-Vert</text>
+<text x="596" y="606.9">2027-01-05</text>
+<text x="746" y="606.9">Sans fin prévue</text>
+<rect x="896" y="590" width="66" height="24" rx="12" class="f-info"/>
+<text x="929" y="606.5" class="c-info" style="font-size:12.5px;font-weight:700;" text-anchor="middle">À venir</text>
+<rect x="1026" y="580" width="102.4" height="44" rx="6" class="btn-d"/>
+<text x="1077.2" y="606.9" class="er" style="font-weight:700;" text-anchor="middle">Terminer</text>
+<line x1="288" y1="630" x2="1248" y2="630" class="sep"/>
+<text x="296" y="662.9">CAF-CN — Cafétéria Centre-Nord</text>
+<text x="596" y="662.9">2026-03-15</text>
+<text x="746" y="662.9">Sans fin prévue</text>
+<rect x="896" y="646" width="76.4" height="24" rx="12" class="f-succes"/>
+<text x="934.2" y="662.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">En cours</text>
+<rect x="1026" y="636" width="102.4" height="44" rx="6" class="btn-d"/>
+<text x="1077.2" y="662.9" class="er" style="font-weight:700;" text-anchor="middle">Terminer</text>
+<line x1="288" y1="686" x2="1248" y2="686" class="sep"/>
+<text x="296" y="718.9">CUIS-N — Cuisine centrale Nord</text>
+<text x="596" y="718.9">2026-01-05</text>
+<text x="746" y="718.9">2026-12-01</text>
+<rect x="896" y="702" width="80.8" height="24" rx="12" class="f-neutre"/>
+<text x="936.4" y="718.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Terminée</text>
+<text x="1026" y="718.9"></text>
+<line x1="288" y1="742" x2="1248" y2="742" class="sep"/>
+<text x="288" y="774" class="s" style="font-size:13px;">Deux affectations d'un même prestataire au même site ne se chevauchent pas ; la fin se fixe une fois.</text>
+</svg>

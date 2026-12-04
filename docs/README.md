@@ -18,6 +18,7 @@ Dossier d'analyse : [AM011681_Dossier_Analyse/](AM011681_Dossier_Analyse/README.
 | Architecture logicielle du code (modules livrés et à bâtir, paquets, règles exécutables, contrat d'API, portes) | [architecture/02-architecture-logicielle.md](architecture/02-architecture-logicielle.md) |
 | Où va chaque classe | [architecture/06-guide-ddd-clean-cqrs.md](architecture/06-guide-ddd-clean-cqrs.md) |
 | Design, UX et accessibilité (WCAG 2.2 AA, SGQRI 008 3.0) | [architecture/03-design-ux-accessibilite.md](architecture/03-design-ux-accessibilite.md) |
+| **Maquettes des écrans** (système de design, navigation par rôle, 24 fiches, 40 SVG) : toute story d'interface les suit | [maquettes/](maquettes/README.md) |
 | Normes de développement | [normes/04-normes-de-developpement.md](normes/04-normes-de-developpement.md) |
 | Décisions d'architecture (ADR) | [adr/](adr/README.md) |
 | Vocabulaire | [glossaire.md](glossaire.md) |
