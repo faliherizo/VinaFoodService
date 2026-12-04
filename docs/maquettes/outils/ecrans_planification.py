@@ -102,24 +102,25 @@ def organisations():
     y += onglets(t, x, y, l, ["Prestataires (2)", "Fournisseurs (3)"], 0)
     boutons(t, x, y, [("Nouvelle organisation", "p")])
     y += CIBLE + 16
-    y = tableau(t, x, y, [("Organisation", 300, "g"), ("Type", 140, "g"), ("Sites affectés", 330, "g"), ("État", 222, "g")], [
-        [("2", "Saveurs du Nord inc.", "NEQ fictif 1170000001"), "Prestataire", "Lac-Vert, Centre-Nord, Cuisine centrale",
-         ("b", "succes", "Active")],
-        [("2", "Cuisine Boréale ltée", "NEQ fictif 1170000002"), "Prestataire", "Pointe-Boréale", ("b", "succes", "Active")]],
+    y = tableau(t, x, y, [("Organisation", 420, "g"), ("Nature", 200, "g"), ("Sites desservis", 372, "g")], [
+        [("2", "SAVEURS-NORD — Saveurs du Nord inc.", "Numéro externe : NEQ fictif 1170000001"), "Prestataire",
+         ("btns", [("Affectations de SAVEURS-NORD", "s")])],
+        [("2", "CUISINE-BOREALE — Cuisine Boréale ltée", "Numéro externe : NEQ fictif 1170000002"), "Prestataire",
+         ("btns", [("Affectations de CUISINE-BOREALE", "s")])]],
         hl=56)
     y += 24
     yc = carte(t, x, y, l, 330, "Affectations de Saveurs du Nord inc.",
-               "Une affectation donne au prestataire la portée de lecture et d'écriture sur le site, pour la période")
+               "Une affectation désigne un site que le prestataire dessert, pour une période")
     boutons_droite(t, x + l - 16, y + 14, [("Affecter à un site", "p")])
     annot(t, x + l - 200, y + 36, 1)
     tableau(t, x + 16, yc + 4, [("Site", 300, "g"), ("Du", 150, "g"), ("Au (exclu)", 150, "g"), ("État", 130, "g"),
                                 ("Actions", 230, "g")], [
-        ["Camp Lac-Vert", "2026-01-05", "—", ("b", "succes", "En cours"), ("btns", [("Modifier", "s"), ("Terminer", "d")])],
-        ["Cafétéria Centre-Nord", "2026-03-15", "2027-03-15", ("b", "succes", "En cours"),
-         ("btns", [("Modifier", "s"), ("Terminer", "d")])],
-        ["Cuisine centrale Nord", "2026-01-05", "2026-12-31", ("b", "neutre", "Terminée"), ("btns", [("Modifier", "s")])]],
+        ["CAMP-LV — Camp Lac-Vert", "2027-01-05", "Sans fin prévue", ("b", "info", "À venir"), ("btns", [("Terminer", "d")])],
+        ["CAF-CN — Cafétéria Centre-Nord", "2026-03-15", "Sans fin prévue", ("b", "succes", "En cours"),
+         ("btns", [("Terminer", "d")])],
+        ["CUIS-N — Cuisine centrale Nord", "2026-01-05", "2026-12-01", ("b", "neutre", "Terminée"), ""]],
         hl=56)
-    t.texte(x + 16, y + 310, "Le chevauchement de deux affectations d'un même site par deux prestataires est refusé.", "s", 13)
+    t.texte(x + 16, y + 310, "Deux affectations d'un même prestataire au même site ne se chevauchent pas ; la fin se fixe une fois.", "s", 13)
     return t
 
 

@@ -48,27 +48,24 @@
 <text x="372" y="255.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Nouvelle organisation</text>
 <rect x="272" y="288" width="992" height="40" rx="0" class="surface"/>
 <text x="280" y="313" style="font-size:13.5px;font-weight:700;">Organisation</text>
-<text x="580" y="313" style="font-size:13.5px;font-weight:700;">Type</text>
-<text x="720" y="313" style="font-size:13.5px;font-weight:700;">Sites affectés</text>
-<text x="1050" y="313" style="font-size:13.5px;font-weight:700;">État</text>
+<text x="700" y="313" style="font-size:13.5px;font-weight:700;">Nature</text>
+<text x="900" y="313" style="font-size:13.5px;font-weight:700;">Sites desservis</text>
 <line x1="272" y1="328" x2="1264" y2="328" class="sep"/>
-<text x="280" y="353" style="font-weight:700;">Saveurs du Nord inc.</text>
-<text x="280" y="371" class="s" style="font-size:12.5px;">NEQ fictif 1170000001</text>
-<text x="580" y="360.9">Prestataire</text>
-<text x="720" y="360.9">Lac-Vert, Centre-Nord, Cuisine centrale</text>
-<rect x="1050" y="344" width="58.5" height="24" rx="12" class="f-succes"/>
-<text x="1079.3" y="360.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
+<text x="280" y="353" style="font-weight:700;">SAVEURS-NORD — Saveurs du Nord inc.</text>
+<text x="280" y="371" class="s" style="font-size:12.5px;">Numéro externe : NEQ fictif 1170000001</text>
+<text x="700" y="360.9">Prestataire</text>
+<rect x="900" y="334" width="264.1" height="44" rx="6" class="btn-s"/>
+<text x="1032.1" y="360.9" class="pr" style="font-weight:700;" text-anchor="middle">Affectations de SAVEURS-NORD</text>
 <line x1="272" y1="384" x2="1264" y2="384" class="sep"/>
-<text x="280" y="409" style="font-weight:700;">Cuisine Boréale ltée</text>
-<text x="280" y="427" class="s" style="font-size:12.5px;">NEQ fictif 1170000002</text>
-<text x="580" y="416.9">Prestataire</text>
-<text x="720" y="416.9">Pointe-Boréale</text>
-<rect x="1050" y="400" width="58.5" height="24" rx="12" class="f-succes"/>
-<text x="1079.3" y="416.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
+<text x="280" y="409" style="font-weight:700;">CUISINE-BOREALE — Cuisine Boréale ltée</text>
+<text x="280" y="427" class="s" style="font-size:12.5px;">Numéro externe : NEQ fictif 1170000002</text>
+<text x="700" y="416.9">Prestataire</text>
+<rect x="900" y="390" width="295.6" height="44" rx="6" class="btn-s"/>
+<text x="1047.8" y="416.9" class="pr" style="font-weight:700;" text-anchor="middle">Affectations de CUISINE-BOREALE</text>
 <line x1="272" y1="440" x2="1264" y2="440" class="sep"/>
 <rect x="272" y="464" width="992" height="330" rx="10" class="carte"/>
 <text x="288" y="494" class="ti" style="font-size:17px;font-weight:700;">Affectations de Saveurs du Nord inc.</text>
-<text x="288" y="516" class="s" style="font-size:13px;">Une affectation donne au prestataire la portée de lecture et d'écriture sur le site, pour la période</text>
+<text x="288" y="516" class="s" style="font-size:13px;">Une affectation désigne un site que le prestataire dessert, pour une période</text>
 <rect x="1082.1" y="478" width="165.9" height="44" rx="6" class="btn-p"/>
 <text x="1165" y="505.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Affecter à un site</text>
 <circle cx="1064" cy="500" r="12" class="annot"/>
@@ -80,33 +77,28 @@
 <text x="896" y="559" style="font-size:13.5px;font-weight:700;">État</text>
 <text x="1026" y="559" style="font-size:13.5px;font-weight:700;">Actions</text>
 <line x1="288" y1="574" x2="1248" y2="574" class="sep"/>
-<text x="296" y="606.9">Camp Lac-Vert</text>
-<text x="596" y="606.9">2026-01-05</text>
-<text x="746" y="606.9">—</text>
-<rect x="896" y="590" width="76.4" height="24" rx="12" class="f-succes"/>
-<text x="934.2" y="606.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">En cours</text>
-<rect x="1026" y="580" width="93.4" height="44" rx="6" class="btn-s"/>
-<text x="1072.7" y="606.9" class="pr" style="font-weight:700;" text-anchor="middle">Modifier</text>
-<rect x="1131.4" y="580" width="102.4" height="44" rx="6" class="btn-d"/>
-<text x="1182.6" y="606.9" class="er" style="font-weight:700;" text-anchor="middle">Terminer</text>
+<text x="296" y="606.9">CAMP-LV — Camp Lac-Vert</text>
+<text x="596" y="606.9">2027-01-05</text>
+<text x="746" y="606.9">Sans fin prévue</text>
+<rect x="896" y="590" width="66" height="24" rx="12" class="f-info"/>
+<text x="929" y="606.5" class="c-info" style="font-size:12.5px;font-weight:700;" text-anchor="middle">À venir</text>
+<rect x="1026" y="580" width="102.4" height="44" rx="6" class="btn-d"/>
+<text x="1077.2" y="606.9" class="er" style="font-weight:700;" text-anchor="middle">Terminer</text>
 <line x1="288" y1="630" x2="1248" y2="630" class="sep"/>
-<text x="296" y="662.9">Cafétéria Centre-Nord</text>
+<text x="296" y="662.9">CAF-CN — Cafétéria Centre-Nord</text>
 <text x="596" y="662.9">2026-03-15</text>
-<text x="746" y="662.9">2027-03-15</text>
+<text x="746" y="662.9">Sans fin prévue</text>
 <rect x="896" y="646" width="76.4" height="24" rx="12" class="f-succes"/>
 <text x="934.2" y="662.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">En cours</text>
-<rect x="1026" y="636" width="93.4" height="44" rx="6" class="btn-s"/>
-<text x="1072.7" y="662.9" class="pr" style="font-weight:700;" text-anchor="middle">Modifier</text>
-<rect x="1131.4" y="636" width="102.4" height="44" rx="6" class="btn-d"/>
-<text x="1182.6" y="662.9" class="er" style="font-weight:700;" text-anchor="middle">Terminer</text>
+<rect x="1026" y="636" width="102.4" height="44" rx="6" class="btn-d"/>
+<text x="1077.2" y="662.9" class="er" style="font-weight:700;" text-anchor="middle">Terminer</text>
 <line x1="288" y1="686" x2="1248" y2="686" class="sep"/>
-<text x="296" y="718.9">Cuisine centrale Nord</text>
+<text x="296" y="718.9">CUIS-N — Cuisine centrale Nord</text>
 <text x="596" y="718.9">2026-01-05</text>
-<text x="746" y="718.9">2026-12-31</text>
+<text x="746" y="718.9">2026-12-01</text>
 <rect x="896" y="702" width="80.8" height="24" rx="12" class="f-neutre"/>
 <text x="936.4" y="718.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Terminée</text>
-<rect x="1026" y="692" width="93.4" height="44" rx="6" class="btn-s"/>
-<text x="1072.7" y="718.9" class="pr" style="font-weight:700;" text-anchor="middle">Modifier</text>
+<text x="1026" y="718.9"></text>
 <line x1="288" y1="742" x2="1248" y2="742" class="sep"/>
-<text x="288" y="774" class="s" style="font-size:13px;">Le chevauchement de deux affectations d'un même site par deux prestataires est refusé.</text>
+<text x="288" y="774" class="s" style="font-size:13px;">Deux affectations d'un même prestataire au même site ne se chevauchent pas ; la fin se fixe une fois.</text>
 </svg>

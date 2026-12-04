@@ -89,7 +89,7 @@ Fichier Liquibase `organisation/partenaires.sql` (changesets `007-partenaires-af
 ### Écran — maquette `03-organisations`
 
 Route `/administration/partenaires` (groupe « Administration », permission `organisation.lire`), conforme à la maquette
-`docs/maquettes/svg/03-organisations-portable.svg` : bascule Prestataires / Fournisseurs avec leur nombre, bouton « Nouvelle
+`docs/maquettes/svg/03-organisations-portable.svg` (mise à jour dans ce changement avec les écarts ci-dessous) : bascule Prestataires / Fournisseurs avec leur nombre, bouton « Nouvelle
 organisation », tableau des organisations, puis carte « Affectations de … » du prestataire choisi (« Affecter à un site »,
 colonnes Site / Du / Au (exclu) / État, action « Terminer »). Écarts, à reporter dans la maquette :
 
@@ -98,6 +98,7 @@ colonnes Site / Du / Au (exclu) / État, action « Terminer »). Écarts, à rep
 | Onglets | Boutons à bascule (`aria-pressed`, style `.choix-listes`) | Même rendu ; évite le motif `tablist`, qui exige la navigation aux flèches, pour deux choix. |
 | Colonnes « Sites affectés » et « État » de l'organisation | Colonne « Sites desservis » : bouton « Affectations de … » (prestataire) ou « Ne dessert pas de site » (fournisseur) | L'API ne résume pas les sites par organisation (une lecture par partenaire) ; une organisation n'a pas d'état dans cette story. |
 | Action « Modifier » d'une affectation | Absente | Hors périmètre (CA-4 : seule la fin d'une affectation se saisit). |
+| Route `/administration/organisations` | `/administration/partenaires` | Le terme du domaine est « organisation partenaire » ; « organisations » se confond avec le tenant (donneur d'ordre). |
 | Groupe « Structure » de la navigation | Groupe « Administration », à côté de « Sites et lieux de stockage » | La navigation par groupes métier de la maquette sera restructurée d'un bloc par la première story d'interface métier (point ouvert 4 des maquettes). |
 | Colonne « Type » | Colonne « Nature » | Terme du domaine (glossaire) : « type » désigne les catalogues du tenant (types de site, de lieu). |
 | « Terminer » sur une affectation dont la fin future est déjà fixée | « Terminer » seulement sans fin fixée | CA-4 : la fin se fixe une fois ; l'avancer relève de la modification (hors périmètre). |

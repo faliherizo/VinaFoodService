@@ -52,8 +52,8 @@ function LigneInstallation({ installation, types, regions, onLieux, onFermer }: 
       <td>{t(installation.estActive ? "organisation.etat.active" : "organisation.etat.inactive")}</td>
       <td>
         <div className="actions">
-          <button type="button" onClick={() => onLieux(installation)}>
-            {t("organisation.action.lieux", { code: installation.code })}
+          <button type="button" aria-label={t("organisation.action.lieux", { code: installation.code })} onClick={() => onLieux(installation)}>
+            {t("organisation.action.lieuxCourt")}
           </button>
           {peutEtreFermee(installation) && (
             <button type="button" onClick={() => onFermer(installation)}>
