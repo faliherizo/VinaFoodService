@@ -22,7 +22,8 @@
       "plateforme": "Platform console",
       "compte": "My account",
       "antibiogouvernance": "Food services",
-      "planification": "Meal planning"
+      "planification": "Meal planning",
+      "approvisionnement": "Procurement"
     },
     "tableau": {
       "explication": "Consolidated view of food services at the sites within your scope.",
@@ -76,7 +77,8 @@
     "modelesRapport": "Preset reports",
     "depotsNotes": "Note deposit to the record",
     "contingents": "Crews and rotations",
-    "cycles": "Menu cycles"
+    "cycles": "Menu cycles",
+    "catalogueDenrees": "Food catalogue"
   },
   "commun": {
     "chargement": "Loading…",
@@ -593,7 +595,41 @@
       "organisation.affectation.terminee": "This assignment has already ended.",
       "organisation.affectation.fin-invalide": "Choose an end date after the first day of the assignment.",
       "identite.organisation.introuvable": "This partner organization cannot be found. Choose one from the list.",
-      "identite.organisation.requise": "Choose the user's partner organization."
+      "identite.organisation.requise": "Choose the user's partner organization.",
+      "catalogue.denree.code-invalide": "Enter a code of 1 to 40 letters, digits, dots, hyphens or underscores.",
+      "catalogue.denree.nom-invalide": "Enter a name of 2 to 150 characters.",
+      "catalogue.denree.categorie-inconnue": "Choose a current category from your organization's catalogue.",
+      "catalogue.denree.unite-inconnue": "Choose a current unit from your organization's catalogue.",
+      "catalogue.denree.code-deja-utilise": "This code already belongs to another food item: choose another one.",
+      "catalogue.denree.introuvable": "This food item cannot be found.",
+      "catalogue.denree.retiree": "This food item was withdrawn from the catalogue: it can no longer be changed.",
+      "catalogue.allergene.inconnu": "Choose current allergens from your organization's catalogue.",
+      "catalogue.allergene.presence-invalide": "State “Contains” or “May contain” for each declared allergen.",
+      "catalogue.allergene.en-double": "Each allergen is declared only once.",
+      "catalogue.nutrition.base-invalide": "Choose a basis: per 100 g or per serving.",
+      "catalogue.nutrition.portion-requise": "Enter the serving size and unit.",
+      "catalogue.nutrition.portion-invalide": "Enter a positive serving size, with at most 3 decimals.",
+      "catalogue.nutrition.unite-inconnue": "Choose a current serving unit.",
+      "catalogue.nutrition.nutriment-inconnu": "A declared nutrient is not part of the nutrition facts table.",
+      "catalogue.nutrition.quantite-invalide": "Enter amounts from 0 to 100,000, with at most 3 decimals.",
+      "catalogue.nutrition.nutriment-en-double": "Each nutrient is declared only once.",
+      "catalogue.nutrition.source-invalide": "Enter a source of at most 200 characters.",
+      "catalogue.conversion.unite-inconnue": "Choose a current unit for each conversion.",
+      "catalogue.conversion.unite-principale": "The main unit does not convert into itself: remove this conversion.",
+      "catalogue.conversion.en-double": "Each unit converts only once.",
+      "catalogue.conversion.facteur-invalide": "Enter positive factors, with at most 6 decimals.",
+      "catalogue.conversion.trop-nombreuses": "A food item has at most 20 conversions.",
+      "catalogue.conversion-absente": "No conversion links these units for this food item.",
+      "catalogue.article.fournisseur-inconnu": "Choose a supplier of your organization.",
+      "catalogue.article.code-invalide": "Enter the supplier product code (40 characters at most).",
+      "catalogue.article.format-invalide": "Describe the pack size in 100 characters at most.",
+      "catalogue.article.unite-inconnue": "Choose a current order unit.",
+      "catalogue.article.facteur-invalide": "Enter a positive content, with at most 6 decimals.",
+      "catalogue.article.deja-reference": "This supplier product code is already listed in the catalogue.",
+      "catalogue.article.introuvable": "This item cannot be found.",
+      "catalogue.article.trop-nombreux": "A food item has at most 50 items.",
+      "catalogue.recherche.trop-longue": "Shorten the search (100 characters at most).",
+      "catalogue.portee.refusee": "The catalogue is open only to users whose permission applies to at least one site."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2742,6 +2778,34 @@
         "Exception day: theme day chosen from the catalogue designated by your organization.",
         "Draft: only a draft cycle accepts exception days."
       ]
+    },
+    "catalogueDenrees": {
+      "titre": "Food catalogue",
+      "objet": "Keep the central catalogue of the foods your organization buys and cooks.",
+      "etapes": [
+        "Search a food item by name, code or supplier product code; combine filters as needed.",
+        "Create a food item with its code, name, category and main unit.",
+        "Open a food item record for its nutrition values, conversions and supplier items."
+      ],
+      "notions": [
+        "Main unit: unit used to manage the food item; conversions and items refer to it.",
+        "Categories, units and allergens: catalogues designated by your organization.",
+        "Withdrawn food item: no longer offered, but data that cites it keeps it."
+      ]
+    },
+    "ficheDenree": {
+      "titre": "Food item record",
+      "objet": "Describe a food item: allergens, nutrition values, unit conversions and supplier items.",
+      "etapes": [
+        "Edit the code, name, category and allergens (contains or may contain).",
+        "Set nutrition values per 100 g or per serving, with their source.",
+        "Add unit conversions and supplier items (pack size and content of one order unit)."
+      ],
+      "notions": [
+        "% daily value: computed from Health Canada's reference daily values.",
+        "Conversion: “1 unit = factor × main unit”.",
+        "Concurrent editing: if someone else saved in the meantime, reload the record; your input is kept."
+      ]
     }
   },
   "vitrine": {
@@ -4092,6 +4156,175 @@
       "aucuneException": "None",
       "aucunContingent": "None",
       "contingent": "{{nom}} ({{effectif}})"
+    }
+  },
+  "catalogue": {
+    "titre": "Food catalogue",
+    "explication": "The foods your organization buys and cooks: category, main unit, allergens, nutrition values, unit conversions and supplier items.",
+    "nouvelle": "New food item",
+    "aucune": "No food item matches.",
+    "resultats_one": "{{count}} food item found.",
+    "resultats_other": "{{count}} food items found.",
+    "filtres": {
+      "resume_one": "Filters ({{count}})",
+      "resume_other": "Filters ({{count}})",
+      "libelle": "Filter food items",
+      "recherche": "Search (name, code or supplier code)",
+      "categorie": "Category",
+      "allergene": "Allergen",
+      "toutes": "All categories",
+      "tous": "All allergens",
+      "inclureRetirees": "Include withdrawn food items",
+      "rechercher": "Search",
+      "effacer": "Clear filters"
+    },
+    "colonne": {
+      "code": "Code",
+      "denree": "Food item",
+      "categorie": "Category",
+      "unite": "Main unit",
+      "fournisseurs": "Suppliers",
+      "allergenes": "Allergens",
+      "actions": "Actions"
+    },
+    "etat": {
+      "active": "Active",
+      "retiree": "Withdrawn",
+      "actif": "Active",
+      "retire": "Withdrawn"
+    },
+    "champ": {
+      "code": "Code",
+      "aideCode": "Internal product code: letters, digits, dots or hyphens (40 at most).",
+      "nom": "Name",
+      "categorie": "Category",
+      "unitePrincipale": "Main unit",
+      "aideUnitePrincipale": "Unit used to manage the food item; it cannot change once the item is created.",
+      "choisir": "Choose…",
+      "etat": "Status"
+    },
+    "allergenes": {
+      "titre": "Allergens and intolerances",
+      "aucun": "No allergen declared",
+      "aucunCatalogue": "Your organization has not designated an allergen catalogue yet.",
+      "contient": "Contains: {{liste}}",
+      "peutContenir": "May contain: {{liste}}",
+      "presence": {
+        "aucune": "None",
+        "CONTIENT": "Contains",
+        "TRACES": "May contain"
+      }
+    },
+    "creation": {
+      "titre": "New food item",
+      "enregistrer": "Create the food item"
+    },
+    "modification": {
+      "bouton": "Edit",
+      "titre": "Edit {{nom}}",
+      "enregistrer": "Save"
+    },
+    "retrait": {
+      "bouton": "Withdraw from the catalogue",
+      "titre": "Withdraw {{nom}} from the catalogue",
+      "message": "“{{nom}}” will no longer be offered; data that cites it keeps it. This withdrawal is final.",
+      "confirmer": "Withdraw the food item"
+    },
+    "retraitArticle": {
+      "bouton": "Withdraw item {{code}}",
+      "titre": "Withdraw item {{nom}}",
+      "message": "Item {{code}} will no longer be offered for “{{nom}}”; its history is kept.",
+      "confirmer": "Withdraw the item"
+    },
+    "fiche": {
+      "titre": "Food item record",
+      "retour": "Back to the catalogue",
+      "sousTitre": "Code {{code}} · {{etat}}",
+      "onglets": "Record sections",
+      "general": "General",
+      "nutrition": "Nutrition values",
+      "articles": "Suppliers and items",
+      "conversions": "Unit conversions"
+    },
+    "nutrition": {
+      "bouton": "Set nutrition values",
+      "definir": "Nutrition values of {{nom}}",
+      "aucune": "No nutrition value declared.",
+      "base": "Basis of the values",
+      "baseValeur": {
+        "CENT_GRAMMES": "Per 100 g",
+        "PORTION": "Per serving"
+      },
+      "parPortion": "Per serving of {{valeur}} {{unite}}",
+      "resumeBase": "{{base}} — daily values: {{reference}}.",
+      "reference": {
+        "SANTE_CANADA": "Health Canada"
+      },
+      "portion": "Serving size",
+      "aidePortion": "Only for a per-serving basis.",
+      "unitePortion": "Serving unit",
+      "source": "Source of the values",
+      "aideSource": "For example: Canadian Nutrient File (CNF), supplier label.",
+      "nutriments": "Amount per nutrient (leave an undeclared nutrient empty)",
+      "libelleNutriment": "{{nutriment}} ({{unite}})",
+      "enregistrer": "Save the values",
+      "tableau": "Nutrition facts",
+      "colonne": {
+        "nutriment": "Nutrient",
+        "quantite": "Amount",
+        "valeurQuotidienne": "% daily value"
+      },
+      "sansValeurQuotidienne": "No daily value",
+      "pourcentage": "{{valeur}}%",
+      "carteSource": "Source of the values",
+      "sourceInconnue": "No source declared."
+    },
+    "nutriment": {
+      "ENERGIE": "Energy",
+      "LIPIDES": "Fat",
+      "LIPIDES_SATURES": "Saturated fat",
+      "LIPIDES_TRANS": "Trans fat",
+      "CHOLESTEROL": "Cholesterol",
+      "SODIUM": "Sodium",
+      "GLUCIDES": "Carbohydrate",
+      "FIBRES": "Fibre",
+      "SUCRES": "Sugars",
+      "PROTEINES": "Protein",
+      "POTASSIUM": "Potassium",
+      "CALCIUM": "Calcium",
+      "FER": "Iron"
+    },
+    "uniteNutriment": {
+      "KCAL": "kcal",
+      "G": "g",
+      "MG": "mg"
+    },
+    "conversions": {
+      "bouton": "Edit conversions",
+      "modifier": "Unit conversions of {{nom}}",
+      "explication": "Each conversion reads “1 unit = factor × {{principale}}”.",
+      "aucune": "No unit conversion.",
+      "ligne": "Conversion {{rang}}",
+      "unite": "Unit",
+      "facteur": "Factor (in {{principale}})",
+      "retirer": "Remove conversion {{rang}}",
+      "ajouter": "Add a conversion",
+      "enregistrer": "Save the conversions",
+      "egalite": "1 {{unite}} = {{facteur}} {{principale}}"
+    },
+    "article": {
+      "bouton": "Add an item",
+      "titre": "New item for {{nom}}",
+      "aucun": "No supplier item.",
+      "tableau": "Supplier items",
+      "fournisseur": "Supplier",
+      "codeProduit": "Supplier product code",
+      "format": "Pack size",
+      "aideFormat": "For example: Case of 4 × 4.5 kg.",
+      "uniteCommande": "Order unit",
+      "facteur": "Content of one order unit (in {{principale}})",
+      "contenance": "Order unit",
+      "enregistrer": "Add the item"
     }
   }
 }

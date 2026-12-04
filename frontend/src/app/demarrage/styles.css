@@ -378,3 +378,35 @@ th[aria-sort="descending"] .bouton-tri::after { content: " \25BC"; }
 .defilement-horizontal table.tableau-rapport { min-width: 40rem; table-layout: auto; }
 .tableau-rapport caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
 .tableau-rapport .nombre { text-align: end; font-variant-numeric: tabular-nums; }
+
+/*
+ * VF-02 : catalogue des denrées. Onglets ARIA dont la liste passe à la ligne (aucun défilement horizontal à 390 px), onglet actif
+ * signalé par sa graisse et une bordure basse --primaire (≥ 3:1 sur --fond, 1.4.11), jamais par la seule couleur ; panneaux et
+ * cartes de la fiche en cartes de maquette ; pastille « Retirée » écrite (1.4.1) ; boutons destructeurs en --erreur (≥ 4,5:1 sur
+ * --fond, clair comme sombre) ; tout est espacé d'au moins 8 px, cibles ≥ 44 px.
+ */
+.onglets { margin: 0 0 var(--espace); }
+.liste-onglets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.liste-onglets [role="tab"] { border-color: var(--bordure); color: var(--texte); }
+.liste-onglets [role="tab"][aria-selected="true"] { border-color: var(--primaire); border-bottom-width: 4px; font-weight: 700;
+  color: var(--titre); }
+.panneau-onglet { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace); }
+.panneau-onglet > :first-child { margin-top: 0; }
+.panneau-onglet table caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.pastille { display: inline-block; margin-inline-start: 0.5rem; padding: 0 0.5rem; border: 1px solid var(--bordure); border-radius: 999px;
+  font-size: 0.875rem; font-weight: 600; color: var(--texte); background: var(--surface); }
+button.destructeur { border-color: var(--erreur); color: var(--erreur); }
+.cartes-fiche { display: grid; gap: var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.cartes-fiche section { margin: 0; }
+.cartes-fiche h2 { margin-top: 0; font-size: 1.125rem; }
+.fiche-generale { display: grid; gap: 0.5rem var(--espace); grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); margin: 0; }
+.fiche-generale dt { font-weight: 700; }
+.fiche-generale dd { margin: 0; }
+@media (max-width: 36rem) { .fiche-generale { grid-template-columns: minmax(0, 1fr); } .fiche-generale dd { margin-bottom: 0.5rem; } }
+.filtres-catalogue { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  align-items: end; }
+.filtres-catalogue .actions { grid-column: 1 / -1; }
+.liste-conversions { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+@media (min-width: 768px) {
+  .tableau-denrees th:first-child, .tableau-denrees th:nth-child(5) { width: 7rem; }
+}
