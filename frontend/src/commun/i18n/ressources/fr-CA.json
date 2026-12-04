@@ -66,6 +66,7 @@
     "reglesDepistage": "Règles de dépistage",
     "secondFacteur": "Second facteur",
     "annuaire": "Annuaire et second facteur",
+    "federation": "Fédération et provisionnement",
     "antibiogrammeCumule": "Antibiogramme cumulé",
     "consommation": "Consommation des antimicrobiens",
     "listesTravail": "Listes de travail",
@@ -78,7 +79,6 @@
     "depotsNotes": "Dépôt des notes au dossier",
     "contingents": "Contingents et cédules",
     "previsions": "Prévisions de présence",
-    "cycles": "Cycles de menus",
     "cycles": "Cycles de menus",
     "catalogueDenrees": "Catalogue des denrées"
   },
@@ -655,7 +655,12 @@
       "prevision.parametres.minimum-invalide": "Saisissez un minimum entier de 1 à 60 observations",
       "prevision.parametres.minimum-superieur-fenetre": "Le minimum d'observations ne dépasse pas la fenêtre d'historique",
       "prevision.periode-invalide": "La fin suit le début, pour une période d'au plus 31 jours",
-      "prevision.site.introuvable": "Site introuvable"
+      "prevision.site.introuvable": "Site introuvable",
+      "identite.scim.groupe-introuvable": "Ce groupe provisionné n'existe plus ; rechargez la liste.",
+      "identite.scim.trop-de-roles": "Liez au plus 50 rôles à un groupe.",
+      "identite.scim.roles-obligatoires": "Indiquez la liste des rôles du groupe (vide pour tout délier).",
+      "identite.protection.preuve-invalide": "Preuve invalide : 1 à 64 lettres, chiffres ou . _ : -",
+      "identite.protection.second-facteur-requis": "Ouvrez une session avec second facteur avant de l'exiger pour l'administration."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2635,6 +2640,21 @@
         "Second facteur : code à 6 chiffres d'une application d'authentification, exigé hors du réseau interne."
       ]
     },
+    "federation": {
+      "titre": "Fédération et provisionnement",
+      "objet": "Relier le répertoire du client à l'organisation : comptes et groupes provisionnés, rôles donnés par les groupes, second facteur de l'administration.",
+      "etapes": [
+        "Émettez le jeton SCIM et saisissez-le, avec l'adresse SCIM, dans l'application d'entreprise du client.",
+        "Une fois les groupes poussés par le client, liez à chacun les rôles qu'il donne.",
+        "Ouvrez une session avec second facteur, puis exigez-le pour l'administration."
+      ],
+      "notions": [
+        "SCIM : protocole par lequel le répertoire du client crée, modifie et désactive les comptes de l'organisation.",
+        "Jeton SCIM : secret montré une seule fois ; le renouveler révoque le précédent.",
+        "Groupe provisionné : groupe du répertoire du client ; ses membres reçoivent l'union des rôles liés à leurs groupes.",
+        "Preuve de second facteur : valeur amr ou acrs du jeton de connexion, configurée par l'organisation."
+      ]
+    },
     "secondFacteur": {
       "titre": "Second facteur",
       "objet": "Activer le code de vérification demandé à la connexion hors du réseau de l'établissement.",
@@ -3418,6 +3438,73 @@
         "message": "Depuis la plage {{plage}}, le second facteur sera exigé dès la prochaine connexion.",
         "confirmer": "Retirer la plage"
       }
+    }
+  },
+  "federation": {
+    "titre": "Fédération et provisionnement",
+    "objet": "Relier le répertoire du client (Entra ID) à l'organisation : comptes et groupes provisionnés par SCIM, rôles donnés par les groupes, second facteur exigé pour l'administration.",
+    "colonne": {
+      "actions": "Actions"
+    },
+    "scim": {
+      "titre": "Provisionnement SCIM",
+      "explication": "L'application d'entreprise du client crée, modifie et désactive les comptes de l'organisation avec ce jeton.",
+      "adresse": "Adresse SCIM",
+      "etat": "Jeton",
+      "emisLe": "Actif, émis le {{date}}",
+      "aucun": "Aucun jeton actif",
+      "emettre": "Émettre un jeton",
+      "renouveler": "Renouveler le jeton",
+      "revoquer": "Révoquer le jeton",
+      "emission": {
+        "titre": "Jeton SCIM",
+        "explication": "Le jeton ne sera montré qu'une fois : copiez-le dans l'application d'entreprise du client.",
+        "avertissementRenouvellement": "Le jeton actuel cessera de fonctionner à l'instant : le provisionnement s'arrête jusqu'à ce que le nouveau soit saisi chez le client.",
+        "confirmer": "Émettre",
+        "unique": "Copiez ce jeton maintenant : il ne sera plus jamais affiché.",
+        "jeton": "Jeton SCIM",
+        "copier": "Copier le jeton",
+        "copie": {
+          "faite": "Jeton copié dans le presse-papiers.",
+          "refusee": "Le navigateur refuse la copie : sélectionnez le jeton et copiez-le au clavier."
+        }
+      },
+      "revocation": {
+        "titre": "Révoquer le jeton SCIM",
+        "message": "Le provisionnement s'arrête à l'instant ; les comptes déjà provisionnés sont conservés.",
+        "confirmer": "Révoquer"
+      }
+    },
+    "groupes": {
+      "titre": "Groupes provisionnés",
+      "explication": "Le répertoire du client décide des membres ; liez à chaque groupe les rôles qu'il donne.",
+      "aucun": "Aucun groupe provisionné pour l'instant.",
+      "aucunRole": "Aucun rôle",
+      "roles": "Rôles de {{groupe}}",
+      "colonne": {
+        "nom": "Groupe",
+        "membres": "Membres",
+        "roles": "Rôles donnés"
+      },
+      "liaison": {
+        "titre": "Rôles du groupe {{groupe}}",
+        "explication": "Les cases cochées remplacent les rôles du groupe ; ceux de ses membres sont recalculés à l'enregistrement.",
+        "roles": "Rôles donnés par le groupe",
+        "enregistrer": "Enregistrer les rôles"
+      }
+    },
+    "protection": {
+      "titre": "Second facteur de l'administration",
+      "explication": "Exigé, une session sans preuve de second facteur perd ses permissions d'administration et garde les autres.",
+      "etat": "Second facteur",
+      "exige": "Exigé pour l'administration",
+      "nonExige": "Non exigé",
+      "preuve": "Preuve attendue (amr ou acrs)",
+      "aidePreuve": "Valeur que le fournisseur du client place dans le jeton après un second facteur, par exemple mfa.",
+      "modifier": "Modifier la protection",
+      "modification": "Protection de l'administration",
+      "exiger": "Exiger le second facteur pour l'administration",
+      "enregistrer": "Enregistrer la protection"
     }
   },
   "consommation": {

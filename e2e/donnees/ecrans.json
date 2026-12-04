@@ -61,6 +61,11 @@
       "titre": "Annuaire et second facteur"
     },
     {
+      "nom": "Fédération et provisionnement",
+      "chemin": "/administration/federation",
+      "titre": "Fédération et provisionnement"
+    },
+    {
       "nom": "Second facteur du compte",
       "chemin": "/compte/second-facteur",
       "titre": "Second facteur d'authentification"

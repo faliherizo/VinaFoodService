@@ -33,6 +33,7 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
+import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -564,3 +565,19 @@ exiger(Object.values(VF02.titres).every((titre) => titre.includes("{}")), "vf02.
 export function titreVf02(gabarit: string, valeur: string): string {
   return gabarit.replace("{}", valeur);
 }
+
+/**
+ * VF-26 — fédération du tenant : un groupe provisionné simulé au format du contrat (le jeu de démonstration n'en a pas) ; les
+ * modales s'ouvrent sans rien émettre ni enregistrer.
+ */
+export const VF26 = {
+  chemin: texte(vf26.chemin, "vf26.chemin"),
+  titre: texte(vf26.titre, "vf26.titre"),
+  routeGroupes: texte(vf26.routeGroupes, "vf26.routeGroupes"),
+  groupe: { ...vf26.groupe, id: texte(vf26.groupe.id, "vf26.groupe.id"), nom: texte(vf26.groupe.nom, "vf26.groupe.nom") },
+  attendus: Object.fromEntries(Object.entries(vf26.attendus).map(([cle, valeur]) => [cle, texte(valeur, `vf26.attendus.${cle}`)])) as
+    Record<keyof typeof vf26.attendus, string>,
+};
+exiger(/^[0-9a-f-]{36}$/.test(VF26.groupe.id), "vf26.groupe.id doit être un UUID");
+exiger(VF26.groupe.nom.startsWith("E2E-VF26"), "vf26.groupe.nom : préfixe E2E-VF26, jamais un nom de client");
+exiger(VF26.attendus.rolesDuGroupe.endsWith(VF26.groupe.nom), "vf26.attendus.rolesDuGroupe nomme le groupe simulé");

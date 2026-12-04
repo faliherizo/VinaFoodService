@@ -9,6 +9,7 @@ import { ContexteConnexionLocale } from "../../identite/application/cas-utilisat
 import { ContexteConnexionAnnuaire } from "../../identite/application/cas-utilisation/useConnexionAnnuaireGateway";
 import { ContexteSecondFacteur } from "../../identite/application/cas-utilisation/useSecondFacteurGateway";
 import { ContexteAnnuaire } from "../../identite/application/cas-utilisation/useAnnuaireGateway";
+import { ContexteFederation } from "../../identite/application/cas-utilisation/useFederationGateway";
 import { ContexteFournisseurIdentite } from "../../identite/application/cas-utilisation/useFournisseurIdentite";
 import { ContexteConfiguration } from "../../configuration/application/cas-utilisation/useConfigurationGateway";
 import { ContexteIncident } from "../../incident/application/cas-utilisation/useIncidentGateway";
@@ -46,6 +47,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteCatalogues, dependances.catalogues), avec(ContexteAcces, dependances.acces), avec(ContexteConnexion, dependances.connexion),
     avec(ContexteConnexionLocale, dependances.connexionLocale), avec(ContexteConnexionAnnuaire, dependances.connexionAnnuaire),
     avec(ContexteSecondFacteur, dependances.secondFacteur), avec(ContexteAnnuaire, dependances.annuaire),
+    avec(ContexteFederation, dependances.federation),
     avec(ContexteFournisseurIdentite, dependances.fournisseurIdentite), avec(ContexteAudit, dependances.audit),
     avec(ContexteConfiguration, dependances.configuration),
     avec(ContexteNotification, dependances.notification),
