@@ -2955,6 +2955,20 @@
         "Prix convenu : la référence du contrôle des prix facturés.",
         "Tolérance : écart admis entre le prix facturé et le prix convenu."
       ]
+    },
+    "licences": {
+      "titre": "Licences et utilisation",
+      "objet": "Suivre, jour après jour, le nombre d'utilisateurs actifs et de sites actifs de l'organisation, pour vérifier la facturation des licences.",
+      "etapes": [
+        "Lisez le dernier relevé en tête de l'écran.",
+        "Pour une période, saisissez le premier et le dernier jour, puis choisissez « Afficher ».",
+        "Parcourez l'historique page par page, du plus récent au plus ancien."
+      ],
+      "notions": [
+        "Relevé : décompte pris une fois par jour, dans le fuseau horaire de l'organisation ; il n'est jamais modifié.",
+        "Utilisateur actif : compte actif de l'organisation au moment du relevé, quelle que soit sa source.",
+        "Site actif : site ouvert le jour du relevé."
+      ]
     }
   },
   "vitrine": {

@@ -2955,6 +2955,20 @@
         "Agreed price: the reference for checking invoiced prices.",
         "Tolerance: accepted difference between the invoiced price and the agreed price."
       ]
+    },
+    "licences": {
+      "titre": "Licences and usage",
+      "objet": "Track, day by day, the number of active users and active sites in the organization, to check licence billing.",
+      "etapes": [
+        "Read the latest record at the top of the screen.",
+        "For a period, enter the first and last day, then choose “Show”.",
+        "Browse the history page by page, most recent first."
+      ],
+      "notions": [
+        "Record: count taken once a day, in the organization's time zone; it is never changed.",
+        "Active user: active account of the organization at the time of the record, whatever its source.",
+        "Active site: site open on the day of the record."
+      ]
     }
   },
   "vitrine": {
