@@ -232,9 +232,9 @@ def bottin():
     champ(t, x + 502, y, 190, "Allergène exclu", "Aucun", "liste")
     champ(t, x + 708, y, 150, "État", "Tous", "liste")
     y += 96
-    y = tableau(t, x, y, [("Mets", 230, "g"), ("Version", 90, "c"), ("Type de plat", 130, "g"), ("Portions", 90, "d"),
-                          ("Coût / portion", 120, "d"), ("Intervalle", 120, "g"), ("Allergènes", 110, "g"),
-                          ("État", 102, "g")], [
+    y = tableau(t, x, y, [("Mets", 210, "g"), ("Version", 80, "c"), ("Type de plat", 120, "g"), ("Portions", 80, "d"),
+                          ("Coût / portion", 120, "d"), ("Intervalle", 120, "g"), ("Allergènes", 120, "g"),
+                          ("État", 142, "g")], [
         [("l", "Pâté chinois"), "v3", "Casserole", "50", "2,14 $", ("b", "neutre", "Neutre"), "Lait", ("b", "succes", "Active")],
         [("l", "Saumon, sauce à l'aneth"), "v2", "Grillade", "40", "4,62 $", ("b", "attention", "Plus cher"), "Poisson, lait",
          ("b", "succes", "Active")],
@@ -244,8 +244,8 @@ def bottin():
         [("l", "Bol protéiné (gabarit)"), "v1", "Santé", "30", "1,90 à 2,80 $", ("b", "neutre", "Variable"), "Selon choix",
          ("b", "succes", "Active")]], hl=52, legende="38 mets")
     pagination(t, x, y + 16, "Page 1 de 4")
-    annot(t, x + 1000 - 30, y - 220, 1)
-    annot(t, x + 600, y - 34, 2)
+    annot(t, x + l - 14, y - 5 * 52 - 20, 1)
+    annot(t, x + 190, y - 26, 2)
     return t
 
 

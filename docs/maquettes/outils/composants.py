@@ -309,6 +309,7 @@ def _cellule(t: Toile, cx, y, l, hl, align, cellule, taille):
         largeur = largeur_texte(cellule[2], 12.5, True) + 18
         bx = {"g": cx + 8, "d": cx + l - 8 - largeur, "c": cx + (l - largeur) / 2}[align]
         badge(t, bx, y + hl / 2 - 12, cellule[2], cellule[1])
+        _verifier_cellule(t, bx + largeur, cx + l, cellule[2])
     elif sorte == "btn":
         genre = cellule[2] if len(cellule) > 2 else "s"
         fin = cx + 8 + bouton(t, cx + 8, y + (hl - CIBLE) / 2, cellule[1], genre, taille=14)
@@ -325,7 +326,7 @@ def _cellule(t: Toile, cx, y, l, hl, align, cellule, taille):
 
 def _verifier_cellule(t: Toile, fin, bord, contenu):
     if fin > bord - 4:
-        t.debordements.append(f"{t.nom} : bouton {contenu} déborde de sa cellule de {fin - bord + 4:.0f} px")
+        t.debordements.append(f"{t.nom} : « {contenu} » déborde de sa cellule de {fin - bord + 4:.0f} px")
 
 
 def barres_horizontales(t: Toile, x, y, l, donnees, maximum, libelle_l=190, hl=34, unite=""):

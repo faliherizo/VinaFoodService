@@ -68,76 +68,76 @@
 <text x="272" y="284" style="font-size:15px;font-weight:700;">38 mets</text>
 <rect x="272" y="296" width="992" height="40" rx="0" class="surface"/>
 <text x="280" y="321" style="font-size:13.5px;font-weight:700;">Mets</text>
-<text x="547" y="321" style="font-size:13.5px;font-weight:700;" text-anchor="middle">Version</text>
-<text x="600" y="321" style="font-size:13.5px;font-weight:700;">Type de plat</text>
-<text x="804" y="321" style="font-size:13.5px;font-weight:700;" text-anchor="end">Portions</text>
-<text x="924" y="321" style="font-size:13.5px;font-weight:700;" text-anchor="end">Coût / portion</text>
-<text x="940" y="321" style="font-size:13.5px;font-weight:700;">Intervalle</text>
-<text x="1060" y="321" style="font-size:13.5px;font-weight:700;">Allergènes</text>
-<text x="1170" y="321" style="font-size:13.5px;font-weight:700;">État</text>
+<text x="522" y="321" style="font-size:13.5px;font-weight:700;" text-anchor="middle">Version</text>
+<text x="570" y="321" style="font-size:13.5px;font-weight:700;">Type de plat</text>
+<text x="754" y="321" style="font-size:13.5px;font-weight:700;" text-anchor="end">Portions</text>
+<text x="874" y="321" style="font-size:13.5px;font-weight:700;" text-anchor="end">Coût / portion</text>
+<text x="890" y="321" style="font-size:13.5px;font-weight:700;">Intervalle</text>
+<text x="1010" y="321" style="font-size:13.5px;font-weight:700;">Allergènes</text>
+<text x="1130" y="321" style="font-size:13.5px;font-weight:700;">État</text>
 <line x1="272" y1="336" x2="1264" y2="336" class="sep"/>
 <text x="280" y="366.9" class="li">Pâté chinois</text>
-<text x="547" y="366.9" text-anchor="middle">v3</text>
-<text x="600" y="366.9">Casserole</text>
-<text x="804" y="366.9" text-anchor="end">50</text>
-<text x="924" y="366.9" text-anchor="end">2,14 $</text>
-<rect x="940" y="350" width="61.5" height="24" rx="12" class="f-neutre"/>
-<text x="970.8" y="366.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Neutre</text>
-<text x="1060" y="366.9">Lait</text>
-<rect x="1170" y="350" width="58.5" height="24" rx="12" class="f-succes"/>
-<text x="1199.3" y="366.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
+<text x="522" y="366.9" text-anchor="middle">v3</text>
+<text x="570" y="366.9">Casserole</text>
+<text x="754" y="366.9" text-anchor="end">50</text>
+<text x="874" y="366.9" text-anchor="end">2,14 $</text>
+<rect x="890" y="350" width="61.5" height="24" rx="12" class="f-neutre"/>
+<text x="920.8" y="366.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Neutre</text>
+<text x="1010" y="366.9">Lait</text>
+<rect x="1130" y="350" width="58.5" height="24" rx="12" class="f-succes"/>
+<text x="1159.3" y="366.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
 <line x1="272" y1="388" x2="1264" y2="388" class="sep"/>
 <text x="280" y="418.9" class="li">Saumon, sauce à l'aneth</text>
-<text x="547" y="418.9" text-anchor="middle">v2</text>
-<text x="600" y="418.9">Grillade</text>
-<text x="804" y="418.9" text-anchor="end">40</text>
-<text x="924" y="418.9" text-anchor="end">4,62 $</text>
-<rect x="940" y="402" width="80.8" height="24" rx="12" class="f-attention"/>
-<text x="980.4" y="418.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Plus cher</text>
-<text x="1060" y="418.9">Poisson, lait</text>
-<rect x="1170" y="402" width="58.5" height="24" rx="12" class="f-succes"/>
-<text x="1199.3" y="418.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
+<text x="522" y="418.9" text-anchor="middle">v2</text>
+<text x="570" y="418.9">Grillade</text>
+<text x="754" y="418.9" text-anchor="end">40</text>
+<text x="874" y="418.9" text-anchor="end">4,62 $</text>
+<rect x="890" y="402" width="80.8" height="24" rx="12" class="f-attention"/>
+<text x="930.4" y="418.5" class="c-attention" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Plus cher</text>
+<text x="1010" y="418.9">Poisson, lait</text>
+<rect x="1130" y="402" width="58.5" height="24" rx="12" class="f-succes"/>
+<text x="1159.3" y="418.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
 <line x1="272" y1="440" x2="1264" y2="440" class="sep"/>
 <text x="280" y="470.9" class="li">Chili végé</text>
-<text x="547" y="470.9" text-anchor="middle">v1</text>
-<text x="600" y="470.9">Santé</text>
-<text x="804" y="470.9" text-anchor="end">60</text>
-<text x="924" y="470.9" text-anchor="end">1,38 $</text>
-<rect x="940" y="454" width="90.8" height="24" rx="12" class="f-info"/>
-<text x="985.4" y="470.5" class="c-info" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Moins cher</text>
-<text x="1060" y="470.9">—</text>
-<rect x="1170" y="454" width="58.5" height="24" rx="12" class="f-succes"/>
-<text x="1199.3" y="470.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
+<text x="522" y="470.9" text-anchor="middle">v1</text>
+<text x="570" y="470.9">Santé</text>
+<text x="754" y="470.9" text-anchor="end">60</text>
+<text x="874" y="470.9" text-anchor="end">1,38 $</text>
+<rect x="890" y="454" width="90.8" height="24" rx="12" class="f-info"/>
+<text x="935.4" y="470.5" class="c-info" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Moins cher</text>
+<text x="1010" y="470.9">—</text>
+<rect x="1130" y="454" width="58.5" height="24" rx="12" class="f-succes"/>
+<text x="1159.3" y="470.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
 <line x1="272" y1="492" x2="1264" y2="492" class="sep"/>
 <text x="280" y="522.9" class="li">Poulet rôti aux herbes</text>
-<text x="547" y="522.9" text-anchor="middle">v4</text>
-<text x="600" y="522.9">Grillade</text>
-<text x="804" y="522.9" text-anchor="end">48</text>
-<text x="924" y="522.9" text-anchor="end">3,10 $</text>
-<rect x="940" y="506" width="61.5" height="24" rx="12" class="f-neutre"/>
-<text x="970.8" y="522.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Neutre</text>
-<text x="1060" y="522.9">—</text>
-<rect x="1170" y="506" width="97.2" height="24" rx="12" class="f-info"/>
-<text x="1218.6" y="522.5" class="c-info" style="font-size:12.5px;font-weight:700;" text-anchor="middle">v5 proposée</text>
+<text x="522" y="522.9" text-anchor="middle">v4</text>
+<text x="570" y="522.9">Grillade</text>
+<text x="754" y="522.9" text-anchor="end">48</text>
+<text x="874" y="522.9" text-anchor="end">3,10 $</text>
+<rect x="890" y="506" width="61.5" height="24" rx="12" class="f-neutre"/>
+<text x="920.8" y="522.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Neutre</text>
+<text x="1010" y="522.9">—</text>
+<rect x="1130" y="506" width="97.2" height="24" rx="12" class="f-info"/>
+<text x="1178.6" y="522.5" class="c-info" style="font-size:12.5px;font-weight:700;" text-anchor="middle">v5 proposée</text>
 <line x1="272" y1="544" x2="1264" y2="544" class="sep"/>
 <text x="280" y="574.9" class="li">Bol protéiné (gabarit)</text>
-<text x="547" y="574.9" text-anchor="middle">v1</text>
-<text x="600" y="574.9">Santé</text>
-<text x="804" y="574.9" text-anchor="end">30</text>
-<text x="924" y="574.9" text-anchor="end">1,90 à 2,80 $</text>
-<rect x="940" y="558" width="73.4" height="24" rx="12" class="f-neutre"/>
-<text x="976.7" y="574.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Variable</text>
-<text x="1060" y="574.9">Selon choix</text>
-<rect x="1170" y="558" width="58.5" height="24" rx="12" class="f-succes"/>
-<text x="1199.3" y="574.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
+<text x="522" y="574.9" text-anchor="middle">v1</text>
+<text x="570" y="574.9">Santé</text>
+<text x="754" y="574.9" text-anchor="end">30</text>
+<text x="874" y="574.9" text-anchor="end">1,90 à 2,80 $</text>
+<rect x="890" y="558" width="73.4" height="24" rx="12" class="f-neutre"/>
+<text x="926.7" y="574.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Variable</text>
+<text x="1010" y="574.9">Selon choix</text>
+<rect x="1130" y="558" width="58.5" height="24" rx="12" class="f-succes"/>
+<text x="1159.3" y="574.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Active</text>
 <line x1="272" y1="596" x2="1264" y2="596" class="sep"/>
 <rect x="272" y="612" width="120" height="44" rx="6" class="btn-s"/>
 <text x="332" y="639.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Précédente</text>
 <text x="408" y="639" style="font-weight:700;">Page 1 de 4</text>
 <rect x="508.5" y="612" width="98.5" height="44" rx="6" class="btn-s"/>
 <text x="557.8" y="639.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Suivante</text>
-<circle cx="1242" cy="376" r="12" class="annot"/>
-<text x="1242" y="380.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
-<circle cx="872" cy="562" r="12" class="annot"/>
-<text x="872" y="566.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">2</text>
+<circle cx="1250" cy="316" r="12" class="annot"/>
+<text x="1250" y="320.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+<circle cx="462" cy="570" r="12" class="annot"/>
+<text x="462" y="574.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">2</text>
 </svg>
