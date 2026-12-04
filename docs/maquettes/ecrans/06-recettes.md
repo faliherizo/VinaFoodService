@@ -63,3 +63,41 @@ quantité à produire), le reste dans une ligne secondaire. 768 px : une colonne
   variable selon les substituts.
 - Fiche : 1. Mise à l'échelle et coût du lot. 2. Composante substituable (EF-02).
 - Tablette : 1. Portions modifiables par pas de 10, sans clavier.
+
+## Écarts de la livraison VF-04
+
+Livrés avec [VF-04](../../stories/VF-04.md). Un écart suivi d'une story se referme avec elle ; les autres sont retenus.
+
+- **Photographies** (EF-07) : absentes. Sans cadre « Aucune photo » ni commande « Ajouter une photo », car le stockage du
+  binaire derrière un port est reporté à VF-04b.
+- **Coût** (EF-08) : absent du bottin et de la fiche, qui n'ont ni colonne « coût par portion », ni « intervalle de coût », ni
+  coût du lot à la mise à l'échelle, ni état « partiel ». Il dépend des prix de VF-03 et du calcul de VF-06.
+- **Composante substituable** (EF-02) : aucune. Une ligne d'ingrédient porte une seule denrée, sans catégorie ni substituts.
+  Les gabarits relèvent de VF-05.
+- **« Imprimer »** : absent. La mise en page d'impression avec la photo est prévue dans VF-04b.
+- **Recette en cuisine sur la tablette** (`/planification/recettes/:id/cuisine`, hors ligne, cases « Préparé ») : reportée à
+  VF-15, avec la PWA et le téléchargement du cycle.
+- **Brouillon modifié dans une page dédiée** (`/planification/recettes/:id/brouillon`) plutôt que sur la fiche. Le contenu
+  complet (portions, pertes, ingrédients, étapes, cuisson, maintien, ustensiles) est un long formulaire qui est remplacé d'un
+  bloc (`If-Match`). La fiche reste une lecture.
+- **Historique** : la fiche le présente en liste de versions dans la colonne de droite plutôt que derrière une commande. Les
+  versions vont de la plus récente à la plus ancienne. Chaque version s'ouvre par `?version=n`, la version affichée porte
+  `aria-current`, et chaque ligne écrit ses jalons (créée, activée, remplacée).
+- **Commandes de la fiche** :
+  - « Nouvelle version » ouvre un brouillon copié de la version active, puis mène à sa page.
+  - Quand un brouillon est ouvert, « Modifier le brouillon » le remplace.
+  - **« Activer le brouillon »** est une commande explicite qui remplace « Examiner la proposition ». Elle exige la permission
+    d'approuver. Sa modale de confirmation nomme la version qui sera remplacée et affiche les refus 409 et 422.
+  - **« Modifier la fiche »** (nom du mets, type de plat) est ajoutée.
+  - Sur une version remplacée, aucune commande n'est offerte.
+- **Choix de la denrée** d'un ingrédient : une zone de recherche dépliée dans le flux de la ligne (bouton `aria-expanded`) plutôt
+  qu'une modale. La recherche démarre dès deux caractères, et chaque résultat est un bouton « nom — code ». Le choix replie la
+  zone et rend le focus au bouton. L'unité est limitée aux unités que la denrée sait convertir.
+- **Mise à l'échelle appliquée par un bouton** (« Mettre à l'échelle ») et non à la frappe. Une saisie hors bornes
+  (1 à 100 000) est refusée près du champ sans relire la version. Les quantités recalculées sont annoncées (`role="status"`).
+- **Dates au format ISO** (AAAA-MM-JJ) dans le bandeau et l'historique, comme le reste de l'application.
+- **Deux colonnes à partir de 1 200 px** seulement, au lieu de 1 024 px. Plus étroit, la fiche tient en une colonne où les
+  allergènes calculés passent avant les ingrédients. À 390 px, le tableau des ingrédients garde deux colonnes, et la quantité de
+  base et l'unité principale passent dans une ligne secondaire. Le bottin s'empile en une carte par rangée.
+- **Ingrédients** : une colonne « en unité principale » s'ajoute ; une conversion disparue depuis la saisie y est écrite
+  « Conversion absente », jamais supposée.

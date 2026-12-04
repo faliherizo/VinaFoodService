@@ -452,3 +452,51 @@ button[type="submit"].destructeur { background: var(--erreur); color: var(--sur-
   .tableau-empile td { border-bottom: 0; display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); gap: 0.5rem; }
   .tableau-empile td::before { content: attr(data-libelle); font-weight: 700; }
 }
+/*
+ * VF-04 : bottin et fiche recette, brouillon. État en pastille écrite (1.4.1). Fiche sur deux colonnes dès 1 200 px ; en deçà,
+ * une colonne où les allergènes passent sous l'en-tête, avant les ingrédients (display: contents garde l'ordre de lecture des
+ * cartes). Sous 36rem, le tableau des ingrédients garde deux colonnes (ingrédient, quantité à produire) ; la base et l'unité
+ * principale passent dans une ligne secondaire --secondaire (≥ 7:1 sur --fond et --surface, clair comme sombre). Lien « Modifier
+ * le brouillon » à l'allure d'un bouton secondaire (--primaire sur --fond, 6,45:1 clair, 8,12:1 sombre) ; « Retirer » en
+ * destructeur ; commandes espacées d'au moins 8 px, cibles ≥ 44 px.
+ */
+.pastille-recette, .sous-titre-recette .pastille { margin-inline-start: 0; }
+.sous-titre-recette { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.commandes-recette { margin-bottom: var(--espace); }
+a.bouton { padding: 0 var(--espace); border: 2px solid var(--primaire); border-radius: 6px; background: var(--fond); color: var(--primaire);
+  font-weight: 600; text-decoration: none; }
+a.bouton:hover { box-shadow: inset 0 0 0 1px currentColor; text-decoration: underline; }
+.bandeau-version { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem var(--espace); margin-bottom: var(--espace);
+  padding: 0.5rem var(--espace); background: var(--fond); border: 1px solid var(--carte); border-inline-start: 6px solid var(--primaire);
+  border-radius: 6px; }
+.bandeau-version p { margin: 0; font-weight: 700; }
+.colonnes-recette { display: flex; flex-direction: column; }
+.colonne-principale, .colonne-laterale { display: contents; }
+.carte-allergenes { order: -1; }
+@media (min-width: 1200px) {
+  .colonnes-recette { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--espace); align-items: start; }
+  .colonne-principale, .colonne-laterale { display: block; }
+  .carte-allergenes { order: 0; }
+}
+.colonnes-recette h2 { margin-top: 0; font-size: 1.125rem; }
+.formulaire-echelle { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem var(--espace); }
+.formulaire-echelle .champ { flex: 1 1 14rem; }
+.facteur-echelle { font-weight: 700; font-size: 1.25rem; color: var(--titre); margin: 0.5rem 0; }
+.tableau-ingredients caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.tableau-ingredients .detail-etroit { display: none; }
+@media (max-width: 36rem) {
+  .tableau-ingredients .colonne-large { display: none; }
+  .tableau-ingredients .detail-etroit { display: block; }
+}
+ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
+.liste-recette { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.historique-versions a[aria-current="true"] { font-weight: 700; }
+.champs-ligne { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  align-items: start; }
+.ligne-saisie { display: grid; gap: 0.5rem; margin-bottom: var(--espace); }
+.formulaire-brouillon textarea { min-height: 5rem; max-width: 48rem; }
+.choix-denree { display: grid; gap: 0.5rem; justify-items: start; }
+.denree-choisie { margin: 0; font-weight: 600; }
+.zone-recherche-denree { display: grid; gap: 0.5rem; width: 100%; }
+.zone-recherche-denree[hidden] { display: none; }
+.resultats-denrees button { text-align: start; }

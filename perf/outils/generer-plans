@@ -1302,10 +1302,29 @@ VF03 = plan("VF-03 — prix et contrats : listes de prix paginées et filtrées,
 ])
 
 
+RECETTES = "/api/v1/recette/recettes"
+VF04 = plan("VF-04 — bottin de recettes : listes de choix, bottin filtré et paginé, recherche par nom, fiche, version active mise "
+            "à l'échelle (jeu « volume »)", [
+    groupe("Conseillères et chefs (lectures du bottin, 1 500 recettes de 8 ingrédients du jeu « volume »)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Recettes du jeu volume", "vf04-recettes.csv")
+           + requete("GET /api/v1/recette/references", "/api/v1/recette/references", "200")
+           + requete("GET /api/v1/recette/recettes", RECETTES + "?page=${page}&taille=10", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/recette/recettes", RECETTES + "?recherche=${__urlencode(${recherche})}&etat=ACTIVE&page=1&taille=10",
+                     "200")
+           + requete("GET /api/v1/recette/recettes/{id}", RECETTES + "/${recetteId}", "200",
+                     enfants=contenu_attendu('"versions"'))
+           + requete("GET /api/v1/recette/recettes/{id}/versions/{numero}", RECETTES + "/${recetteId}/versions/1?portions=${portions}",
+                     "200", enfants=contenu_attendu('"echelle"'))),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
     (PLANS / "vf03-prix-contrats.jmx").write_text(VF03, encoding="utf-8")
+    (PLANS / "vf04-recettes.jmx").write_text(VF04, encoding="utf-8")
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")

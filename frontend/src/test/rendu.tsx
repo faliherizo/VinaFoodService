@@ -53,6 +53,8 @@ import type { CatalogueGateway } from "../catalogue/application/port/CatalogueGa
 import { CatalogueMemoire } from "./CatalogueMemoire";
 import type { TarificationGateway } from "../tarification/application/port/TarificationGateway";
 import { TarificationMemoire } from "./TarificationMemoire";
+import type { RecetteGateway } from "../recette/application/port/RecetteGateway";
+import { RecetteMemoire } from "./RecetteMemoire";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -91,6 +93,7 @@ interface Options {
   readonly menu?: MenuGateway;
   readonly catalogueDenrees?: CatalogueGateway;
   readonly tarification?: TarificationGateway;
+  readonly recette?: RecetteGateway;
   readonly langue?: string;
 }
 
@@ -112,6 +115,7 @@ function defauts() {
     menu: new MenuMemoire(),
     catalogueDenrees: new CatalogueMemoire(),
     tarification: new TarificationMemoire(),
+    recette: new RecetteMemoire(),
   };
 }
 

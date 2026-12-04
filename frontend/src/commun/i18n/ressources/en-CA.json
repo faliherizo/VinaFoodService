@@ -80,7 +80,8 @@
     "previsions": "Attendance forecasts",
     "cycles": "Menu cycles",
     "catalogueDenrees": "Food catalogue",
-    "prixContrats": "Prices and contracts"
+    "prixContrats": "Prices and contracts",
+    "recettes": "Recipe book"
   },
   "commun": {
     "chargement": "Loading…",
@@ -691,7 +692,40 @@
       "tarification.prix-convenu.deja-convenu": "This item already has an agreed price in this contract.",
       "tarification.prix-convenu.tolerance-invalide": "Enter a tolerance from 0 to 100%, at most 2 decimals.",
       "tarification.prix.montant-invalide": "Enter a positive price, at most 1,000,000 with 4 decimals.",
-      "tarification.portee.refusee": "Prices and contracts are open only to users whose permission applies to the whole tenant."
+      "tarification.portee.refusee": "Prices and contracts are open only to users whose permission applies to the whole tenant.",
+      "recette.mets.nom-invalide": "Enter a dish name of 2 to 120 characters, without control characters.",
+      "recette.mets.deja-existant": "A recipe already has this dish name: open it to propose a new version.",
+      "recette.type-plat.inconnu": "Choose a dish type in effect.",
+      "recette.portions.invalides": "Enter a whole number of servings from 1 to 10,000.",
+      "recette.portion.invalide": "Enter a serving of 0.001 to 10,000, with at most 3 decimals, and its unit.",
+      "recette.unite.inconnue": "Choose a unit in effect.",
+      "recette.perte.invalide": "Enter a loss from 0 to 95%, with at most one decimal.",
+      "recette.mode-cuisson.inconnu": "Choose a cooking method in effect.",
+      "recette.duree.invalide": "Enter a whole duration from 0 to 1,440 minutes.",
+      "recette.temperature.invalide": "Enter a temperature from −50 to 350 °C, with at most one decimal.",
+      "recette.consigne.invalide": "Enter an instruction of at most 500 characters, without control characters.",
+      "recette.ingredient.denree-inconnue": "Choose an active catalogue food for each ingredient.",
+      "recette.ingredient.quantite-invalide": "Enter for each ingredient a quantity from 0.001 to 100,000, with at most 3 decimals.",
+      "recette.ingredient.unite-sans-conversion": "Choose for each ingredient a unit its food can convert.",
+      "recette.ingredient.precision-invalide": "Enter a detail of at most 100 characters, without control characters.",
+      "recette.ingredient.denree-retiree": "A food in the draft was withdrawn from the catalogue: replace it before activating.",
+      "recette.ingredients.trop-nombreux": "A recipe has at most 60 ingredients.",
+      "recette.etape.texte-invalide": "Write each step in 1 to 1,000 characters, without control characters.",
+      "recette.etapes.trop-nombreuses": "A recipe has at most 40 steps.",
+      "recette.ustensile.inconnu": "Choose a serving utensil in effect.",
+      "recette.ustensile.nombre-invalide": "Enter a whole number of utensils from 1 to 20 per serving.",
+      "recette.ustensile.en-double": "Each utensil appears only once.",
+      "recette.ustensiles.trop-nombreux": "A recipe has at most 10 serving utensils.",
+      "recette.recherche.invalide": "Enter 2 to 60 characters to search for a food.",
+      "recette.echelle.portions-invalides": "Enter a whole number of servings to produce from 1 to 100,000.",
+      "recette.portee.refusee": "Your permission does not cover this operation; activation requires a permission on the whole tenant.",
+      "recette.recette.introuvable": "This recipe cannot be found.",
+      "recette.version.introuvable": "This version of the recipe cannot be found.",
+      "recette.brouillon.deja-ouvert": "A draft is already open for this recipe: edit it rather than opening another.",
+      "recette.brouillon.absent": "This recipe has no open draft; it may have been activated in the meantime.",
+      "recette.version.aucune-active": "No version is active: edit, then activate the draft.",
+      "recette.version.plafond-atteint": "A recipe has at most 99 versions.",
+      "recette.version.incomplete": "The draft needs at least one ingredient and one step before it can be activated."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2931,6 +2965,48 @@
         "Agreed price: the reference for checking invoiced prices.",
         "Tolerance: accepted difference between the invoiced price and the agreed price."
       ]
+    },
+    "recettes": {
+      "titre": "Recipe book",
+      "objet": "Keep the tenant's standardized recipes: one dish per name, one active version per recipe.",
+      "etapes": [
+        "Filter the recipe book by dish, dish type, excluded allergen or state.",
+        "Create a recipe: dish name, dish type and base servings; it starts as a draft.",
+        "Open a recipe to view it, scale it or propose a new version."
+      ],
+      "notions": [
+        "Unique dish: two recipes never share a name; a duplicate offers to open the existing recipe.",
+        "Proposed version: a draft awaits activation; the active version remains the one kitchens follow.",
+        "Excluded allergen: only recipes none of whose ingredients contain the allergen, even as traces, are listed."
+      ]
+    },
+    "ficheRecette": {
+      "titre": "Recipe sheet",
+      "objet": "View a version of the recipe, scale it and manage its versions.",
+      "etapes": [
+        "Enter the servings to produce, then \"Scale\": every quantity is recalculated.",
+        "\"New version\" opens a draft copied from the active version; \"Edit draft\" corrects it.",
+        "\"Activate draft\" makes it the only active version; the previous one is superseded."
+      ],
+      "notions": [
+        "Factor: servings to produce divided by base servings; each quantity is rounded only once.",
+        "Calculated allergens: derived from the ingredients' foods, they are never entered.",
+        "Superseded version: read-only, it never changes again."
+      ]
+    },
+    "brouillonRecette": {
+      "titre": "Recipe draft",
+      "objet": "Write the draft's content: ingredients, steps, cooking, quality holding and service.",
+      "etapes": [
+        "Find each ingredient's food by searching, then enter its quantity and a unit it can convert.",
+        "Write the steps in order, the cooking and the quality holding instruction.",
+        "Save the draft; it stays editable until it is activated."
+      ],
+      "notions": [
+        "Convertible unit: the food's main unit or one of its catalogue conversions.",
+        "Yield: (100 − preparation loss) × (100 − cooking loss) / 100.",
+        "Concurrent editing: if someone else saved in the meantime, reload the recipe; your entries are kept."
+      ]
     }
   },
   "vitrine": {
@@ -4716,6 +4792,250 @@
       "motif": "Reason (required)",
       "aide": "3 to 200 characters; no price is added.",
       "confirmer": "Reject the line"
+    }
+  },
+  "recette": {
+    "titre": "Recipe book",
+    "explication": "One active recipe per dish; the other versions remain viewable.",
+    "nouvelle": "New recipe",
+    "resultats_one": "{{count}} dish",
+    "resultats_other": "{{count}} dishes",
+    "aucune": "No recipe matches the filters.",
+    "retour": "Back to the recipe book",
+    "nonPrecise": "Not specified",
+    "aucuneVersion": "No active version",
+    "versionCourte": "v{{numero}}",
+    "filtres": {
+      "libelle": "Recipe book filters",
+      "resume_one": "Filters ({{count}} applied)",
+      "resume_other": "Filters ({{count}} applied)",
+      "recherche": "Search for a dish",
+      "typePlat": "Dish type",
+      "allergeneExclu": "Excluded allergen",
+      "etat": "State",
+      "tous": "All",
+      "aucun": "None",
+      "rechercher": "Search",
+      "effacer": "Clear filters"
+    },
+    "colonne": {
+      "mets": "Dish",
+      "version": "Active version",
+      "typePlat": "Dish type",
+      "portions": "Base servings",
+      "allergenes": "Allergens",
+      "etat": "State"
+    },
+    "etat": {
+      "ACTIVE": "Active",
+      "PROPOSEE": "v{{numero}} proposed",
+      "BROUILLON": "Draft"
+    },
+    "etatFiltre": {
+      "ACTIVE": "Active, no proposal",
+      "PROPOSEE": "New version proposed",
+      "BROUILLON": "Draft, no active version"
+    },
+    "etatVersion": {
+      "BROUILLON": "Draft",
+      "ACTIVE": "Active",
+      "REMPLACEE": "Superseded"
+    },
+    "allergenes": {
+      "contient": "Contains: {{liste}}",
+      "traces": "Traces: {{liste}}",
+      "aucun": "No allergen"
+    },
+    "creation": {
+      "titre": "New recipe",
+      "nom": "Dish name (required)",
+      "aideNom": "2 to 120 characters; one dish per name.",
+      "typePlat": "Dish type (required)",
+      "portionsBase": "Base servings (required)",
+      "aidePortions": "Whole number from 1 to 10,000.",
+      "choisir": "Choose…",
+      "enregistrer": "Create the recipe",
+      "ouvrirExistante": "Open the existing recipe"
+    },
+    "fiche": {
+      "version": "Version {{numero}}",
+      "commandes": "Recipe commands",
+      "nouvelleVersion": "New version",
+      "modifierBrouillon": "Edit draft",
+      "activerBrouillon": "Activate draft",
+      "modifierFiche": "Edit sheet",
+      "remplacee": "Version {{numero}}, superseded on {{date}}: read-only.",
+      "voirActive": "View the active version",
+      "aucuneVersion": "This recipe has no version."
+    },
+    "modification": {
+      "titre": "Edit the sheet of {{nom}}",
+      "enregistrer": "Save the sheet"
+    },
+    "activation": {
+      "titre": "Activate version {{numero}}",
+      "explication": "Version {{numero}} will become the only active version of \"{{nom}}\", followed by every kitchen.",
+      "remplacement": "Version {{active}} will be superseded: it will remain viewable, never modified.",
+      "premiere": "No version is active yet: this one will be the first.",
+      "confirmer": "Activate version {{numero}}"
+    },
+    "echelle": {
+      "titre": "Scaling",
+      "base": "Base servings: {{portions}} · yield: {{rendement}}%",
+      "portions": "Servings to produce",
+      "aidePortions": "Whole number from 1 to 100,000.",
+      "appliquer": "Scale",
+      "facteur": "Factor × {{facteur}}",
+      "annonce": "Quantities recalculated for {{portions}} servings, factor {{facteur}}.",
+      "invalide": "Enter a whole number of servings to produce from 1 to 100,000."
+    },
+    "ingredients": {
+      "titre": "Ingredients",
+      "legende": "Ingredients for {{portions}} servings, factor {{facteur}}",
+      "aucun": "No ingredient.",
+      "quantite": "{{quantite}} {{unite}}",
+      "conversionAbsente": "No conversion",
+      "colonne": {
+        "ingredient": "Ingredient",
+        "base": "Base quantity",
+        "aProduire": "Quantity to produce",
+        "principale": "In main unit"
+      },
+      "secondaire": "Base: {{base}} · main unit: {{principale}}"
+    },
+    "preparation": {
+      "titre": "Preparation",
+      "etapes": "Steps",
+      "aucuneEtape": "No step.",
+      "cuisson": "Cooking",
+      "mode": "Cooking method",
+      "tempsPreparation": "Preparation time",
+      "tempsCuisson": "Cooking time",
+      "temperature": "Temperature",
+      "minutes": "{{valeur}} min",
+      "degres": "{{valeur}} °C",
+      "maintien": "Quality holding",
+      "aucuneConsigne": "No holding instruction.",
+      "temperatureMaintien": "Holding temperature",
+      "dureeMaintien": "Maximum duration"
+    },
+    "allergenesCalcules": {
+      "titre": "Calculated allergens",
+      "explication": "Derived from the ingredients; not editable.",
+      "aucun": "No allergen declared by the foods.",
+      "contient": "Contains: {{allergene}}",
+      "traces": "Traces: {{allergene}}",
+      "sources": "{{allergene}} ({{denrees}})"
+    },
+    "service": {
+      "titre": "Serving",
+      "portion": "Serving size",
+      "ustensiles": "Utensils",
+      "ustensile": "{{nombre}} × {{ustensile}}",
+      "aucunUstensile": "No utensil."
+    },
+    "rendement": {
+      "titre": "Yield",
+      "valeur": "Yield",
+      "pertePreparation": "Preparation loss",
+      "perteCuisson": "Cooking loss",
+      "pourcentage": "{{valeur}}%"
+    },
+    "historique": {
+      "titre": "Version history",
+      "version": "Version {{numero}}",
+      "creee": "created on {{date}}",
+      "activee": "activated on {{date}}",
+      "remplacee": "superseded on {{date}}"
+    },
+    "brouillon": {
+      "titre": "Draft of {{nom}} — version {{numero}}",
+      "explication": "The draft can be corrected as often as needed; it changes the followed recipe only once activated.",
+      "aucun": "This recipe has no open draft.",
+      "retour": "Back to the recipe",
+      "enregistrer": "Save the draft",
+      "resume": "The draft was not saved. Correct:",
+      "erreurChamp": "{{champ}}: {{message}}",
+      "aucunChoix": "None",
+      "choisir": "Choose…",
+      "monter": "Move up",
+      "descendre": "Move down",
+      "retirer": "Remove",
+      "section": {
+        "portions": "Servings and yield",
+        "cuisson": "Cooking",
+        "maintien": "Quality holding",
+        "ingredients": "Ingredients",
+        "etapes": "Steps",
+        "ustensiles": "Serving utensils"
+      },
+      "champ": {
+        "portionsBase": "Base servings (required)",
+        "portion": "Serving size",
+        "portionUniteId": "Serving size unit",
+        "pertePreparation": "Preparation loss (%)",
+        "perteCuisson": "Cooking loss (%)",
+        "modeCuissonId": "Cooking method",
+        "tempsPreparation": "Preparation time (min)",
+        "tempsCuisson": "Cooking time (min)",
+        "temperatureCuisson": "Cooking temperature (°C)",
+        "consigneMaintien": "Holding instruction",
+        "temperatureMaintien": "Holding temperature (°C)",
+        "dureeMaintien": "Maximum holding time (min)",
+        "ingredients": "Ingredients",
+        "etapes": "Steps",
+        "ustensiles": "Serving utensils"
+      },
+      "aide": {
+        "portionsBase": "Whole number from 1 to 10,000.",
+        "portion": "Quantity served to one person, from 0.001 to 10,000.",
+        "perte": "From 0 to 95%, with at most one decimal.",
+        "duree": "Minutes, from 0 to 1,440.",
+        "temperature": "From −50 to 350 °C, with at most one decimal.",
+        "consigne": "At most 500 characters; it is shown in bold on the sheet."
+      },
+      "ingredient": {
+        "legende": "Ingredient {{rang}}",
+        "denree": "Food",
+        "aucuneDenree": "No food chosen.",
+        "choisir": "Choose the food",
+        "nomChoisir": "Choose the food of ingredient {{rang}}",
+        "quantite": "Quantity",
+        "unite": "Unit",
+        "precision": "Detail (optional)",
+        "aidePrecision": "For example \"diced\"; at most 100 characters.",
+        "ajouter": "Add an ingredient",
+        "aucun": "No ingredient: add at least one before activating.",
+        "nomMonter": "Move up ingredient {{rang}}",
+        "nomDescendre": "Move down ingredient {{rang}}",
+        "nomRetirer": "Remove ingredient {{rang}}"
+      },
+      "etape": {
+        "libelle": "Step {{rang}}",
+        "ajouter": "Add a step",
+        "aucune": "No step: add at least one before activating.",
+        "nomMonter": "Move up step {{rang}}",
+        "nomDescendre": "Move down step {{rang}}",
+        "nomRetirer": "Remove step {{rang}}"
+      },
+      "ustensile": {
+        "legende": "Utensil {{rang}}",
+        "ustensile": "Utensil",
+        "nombre": "Number per serving",
+        "ajouter": "Add a utensil",
+        "aucun": "No serving utensil.",
+        "nomRetirer": "Remove utensil {{rang}}"
+      },
+      "denree": {
+        "titre": "Choose the food of ingredient {{rang}}",
+        "recherche": "Search for a food",
+        "aide": "Name or code; at least 2 characters.",
+        "tropCourt": "Enter at least 2 characters.",
+        "resultats_one": "{{count}} food found",
+        "resultats_other": "{{count}} foods found",
+        "aucune": "No active food matches.",
+        "option": "{{nom}} — {{code}}"
+      }
     }
   }
 }

@@ -80,7 +80,8 @@
     "previsions": "Prévisions de présence",
     "cycles": "Cycles de menus",
     "catalogueDenrees": "Catalogue des denrées",
-    "prixContrats": "Prix et contrats"
+    "prixContrats": "Prix et contrats",
+    "recettes": "Bottin de recettes"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -691,7 +692,40 @@
       "tarification.prix-convenu.deja-convenu": "Cet article a déjà un prix convenu à ce contrat.",
       "tarification.prix-convenu.tolerance-invalide": "Saisissez une tolérance de 0 à 100 %, à 2 décimales au plus.",
       "tarification.prix.montant-invalide": "Saisissez un prix positif, d'au plus 1 000 000 et 4 décimales.",
-      "tarification.portee.refusee": "Les prix et contrats ne sont ouverts qu'aux utilisateurs dont la permission vaut pour tout le tenant."
+      "tarification.portee.refusee": "Les prix et contrats ne sont ouverts qu'aux utilisateurs dont la permission vaut pour tout le tenant.",
+      "recette.mets.nom-invalide": "Saisissez un nom de mets de 2 à 120 caractères, sans caractère de contrôle.",
+      "recette.mets.deja-existant": "Une recette porte déjà ce nom de mets : ouvrez-la pour en proposer une nouvelle version.",
+      "recette.type-plat.inconnu": "Choisissez un type de plat en vigueur.",
+      "recette.portions.invalides": "Saisissez un nombre entier de portions de 1 à 10 000.",
+      "recette.portion.invalide": "Saisissez une portion de 0,001 à 10 000, à 3 décimales au plus, avec son unité.",
+      "recette.unite.inconnue": "Choisissez une unité en vigueur.",
+      "recette.perte.invalide": "Saisissez une perte de 0 à 95 %, à une décimale au plus.",
+      "recette.mode-cuisson.inconnu": "Choisissez un mode de cuisson en vigueur.",
+      "recette.duree.invalide": "Saisissez une durée entière de 0 à 1 440 minutes.",
+      "recette.temperature.invalide": "Saisissez une température de −50 à 350 °C, à une décimale au plus.",
+      "recette.consigne.invalide": "Saisissez une consigne d'au plus 500 caractères, sans caractère de contrôle.",
+      "recette.ingredient.denree-inconnue": "Choisissez une denrée active du catalogue pour chaque ingrédient.",
+      "recette.ingredient.quantite-invalide": "Saisissez pour chaque ingrédient une quantité de 0,001 à 100 000, à 3 décimales au plus.",
+      "recette.ingredient.unite-sans-conversion": "Choisissez pour chaque ingrédient une unité que sa denrée sait convertir.",
+      "recette.ingredient.precision-invalide": "Saisissez une précision d'au plus 100 caractères, sans caractère de contrôle.",
+      "recette.ingredient.denree-retiree": "Une denrée du brouillon a été retirée du catalogue : remplacez-la avant d'activer.",
+      "recette.ingredients.trop-nombreux": "Une recette compte au plus 60 ingrédients.",
+      "recette.etape.texte-invalide": "Rédigez chaque étape en 1 à 1 000 caractères, sans caractère de contrôle.",
+      "recette.etapes.trop-nombreuses": "Une recette compte au plus 40 étapes.",
+      "recette.ustensile.inconnu": "Choisissez un ustensile de service en vigueur.",
+      "recette.ustensile.nombre-invalide": "Saisissez un nombre entier d'ustensiles de 1 à 20 par portion.",
+      "recette.ustensile.en-double": "Chaque ustensile ne figure qu'une fois.",
+      "recette.ustensiles.trop-nombreux": "Une recette compte au plus 10 ustensiles de service.",
+      "recette.recherche.invalide": "Saisissez de 2 à 60 caractères pour chercher une denrée.",
+      "recette.echelle.portions-invalides": "Saisissez un nombre entier de portions à produire de 1 à 100 000.",
+      "recette.portee.refusee": "Votre permission ne couvre pas cette opération ; l'activation exige une permission sur tout le tenant.",
+      "recette.recette.introuvable": "Cette recette est introuvable.",
+      "recette.version.introuvable": "Cette version de la recette est introuvable.",
+      "recette.brouillon.deja-ouvert": "Un brouillon est déjà ouvert pour cette recette : modifiez-le plutôt que d'en ouvrir un autre.",
+      "recette.brouillon.absent": "Cette recette n'a pas de brouillon ouvert ; il a peut-être été activé entre-temps.",
+      "recette.version.aucune-active": "Aucune version n'est active : modifiez puis activez le brouillon.",
+      "recette.version.plafond-atteint": "Une recette compte au plus 99 versions.",
+      "recette.version.incomplete": "Le brouillon doit compter au moins un ingrédient et une étape avant d'être activé."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2931,6 +2965,48 @@
         "Prix convenu : la référence du contrôle des prix facturés.",
         "Tolérance : écart admis entre le prix facturé et le prix convenu."
       ]
+    },
+    "recettes": {
+      "titre": "Bottin de recettes",
+      "objet": "Tenir les recettes standardisées du tenant : un seul mets par nom, une seule version active par recette.",
+      "etapes": [
+        "Filtrez le bottin par mets, type de plat, allergène exclu ou état.",
+        "Créez une recette : nom du mets, type de plat et portions de base ; elle naît en brouillon.",
+        "Ouvrez une recette pour la consulter, la mettre à l'échelle ou proposer une nouvelle version."
+      ],
+      "notions": [
+        "Mets unique : deux recettes ne portent pas le même nom ; le doublon propose d'ouvrir la recette existante.",
+        "Version proposée : un brouillon attend d'être activé ; la version active reste celle que suivent les cuisines.",
+        "Allergène exclu : seules les recettes dont aucun ingrédient ne contient l'allergène, même en traces, sont listées."
+      ]
+    },
+    "ficheRecette": {
+      "titre": "Fiche recette",
+      "objet": "Consulter une version de la recette, la mettre à l'échelle et gérer ses versions.",
+      "etapes": [
+        "Saisissez les portions à produire puis « Mettre à l'échelle » : chaque quantité est recalculée.",
+        "« Nouvelle version » ouvre un brouillon copié de la version active ; « Modifier le brouillon » le corrige.",
+        "« Activer le brouillon » en fait la seule version active ; la précédente est remplacée."
+      ],
+      "notions": [
+        "Facteur : portions à produire divisées par les portions de base ; chaque quantité n'est arrondie qu'une fois.",
+        "Allergènes calculés : déduits des denrées des ingrédients, ils ne se saisissent pas.",
+        "Version remplacée : consultable en lecture seule, elle ne change plus."
+      ]
+    },
+    "brouillonRecette": {
+      "titre": "Brouillon de recette",
+      "objet": "Rédiger le contenu du brouillon : ingrédients, étapes, cuisson, maintien de la qualité et service.",
+      "etapes": [
+        "Choisissez la denrée de chaque ingrédient par sa recherche, puis sa quantité et une unité qu'elle sait convertir.",
+        "Rédigez les étapes dans l'ordre, la cuisson et la consigne de maintien de la qualité.",
+        "Enregistrez le brouillon ; il reste modifiable jusqu'à son activation."
+      ],
+      "notions": [
+        "Unité convertible : l'unité principale de la denrée ou l'une de ses conversions du catalogue.",
+        "Rendement : (100 − perte à la préparation) × (100 − perte à la cuisson) / 100.",
+        "Édition concurrente : si une autre personne a enregistré entre-temps, rechargez la recette ; votre saisie est conservée."
+      ]
     }
   },
   "vitrine": {
@@ -4716,6 +4792,250 @@
       "motif": "Motif (obligatoire)",
       "aide": "3 à 200 caractères ; aucun prix n'est ajouté.",
       "confirmer": "Rejeter la ligne"
+    }
+  },
+  "recette": {
+    "titre": "Bottin de recettes",
+    "explication": "Une seule recette active par mets ; les autres versions restent consultables.",
+    "nouvelle": "Nouvelle recette",
+    "resultats_one": "{{count}} mets",
+    "resultats_other": "{{count}} mets",
+    "aucune": "Aucune recette ne correspond aux filtres.",
+    "retour": "Retour au bottin de recettes",
+    "nonPrecise": "Non précisé",
+    "aucuneVersion": "Aucune version active",
+    "versionCourte": "v{{numero}}",
+    "filtres": {
+      "libelle": "Filtres du bottin",
+      "resume_one": "Filtres ({{count}} appliqué)",
+      "resume_other": "Filtres ({{count}} appliqués)",
+      "recherche": "Rechercher un mets",
+      "typePlat": "Type de plat",
+      "allergeneExclu": "Allergène exclu",
+      "etat": "État",
+      "tous": "Tous",
+      "aucun": "Aucun",
+      "rechercher": "Rechercher",
+      "effacer": "Effacer les filtres"
+    },
+    "colonne": {
+      "mets": "Mets",
+      "version": "Version active",
+      "typePlat": "Type de plat",
+      "portions": "Portions de base",
+      "allergenes": "Allergènes",
+      "etat": "État"
+    },
+    "etat": {
+      "ACTIVE": "Active",
+      "PROPOSEE": "v{{numero}} proposée",
+      "BROUILLON": "Brouillon"
+    },
+    "etatFiltre": {
+      "ACTIVE": "Active, sans proposition",
+      "PROPOSEE": "Nouvelle version proposée",
+      "BROUILLON": "Brouillon, aucune version active"
+    },
+    "etatVersion": {
+      "BROUILLON": "Brouillon",
+      "ACTIVE": "Active",
+      "REMPLACEE": "Remplacée"
+    },
+    "allergenes": {
+      "contient": "Contient : {{liste}}",
+      "traces": "Traces : {{liste}}",
+      "aucun": "Aucun allergène"
+    },
+    "creation": {
+      "titre": "Nouvelle recette",
+      "nom": "Nom du mets (obligatoire)",
+      "aideNom": "De 2 à 120 caractères ; un seul mets par nom.",
+      "typePlat": "Type de plat (obligatoire)",
+      "portionsBase": "Portions de base (obligatoire)",
+      "aidePortions": "Nombre entier de 1 à 10 000.",
+      "choisir": "Choisir…",
+      "enregistrer": "Créer la recette",
+      "ouvrirExistante": "Ouvrir la recette existante"
+    },
+    "fiche": {
+      "version": "Version {{numero}}",
+      "commandes": "Commandes de la recette",
+      "nouvelleVersion": "Nouvelle version",
+      "modifierBrouillon": "Modifier le brouillon",
+      "activerBrouillon": "Activer le brouillon",
+      "modifierFiche": "Modifier la fiche",
+      "remplacee": "Version {{numero}}, remplacée le {{date}} : lecture seule.",
+      "voirActive": "Voir la version active",
+      "aucuneVersion": "Cette recette n'a aucune version."
+    },
+    "modification": {
+      "titre": "Modifier la fiche de {{nom}}",
+      "enregistrer": "Enregistrer la fiche"
+    },
+    "activation": {
+      "titre": "Activer la version {{numero}}",
+      "explication": "La version {{numero}} deviendra la seule version active de « {{nom}} », suivie par toutes les cuisines.",
+      "remplacement": "La version {{active}} sera remplacée : elle restera consultable, sans jamais être modifiée.",
+      "premiere": "Aucune version n'est encore active : celle-ci sera la première.",
+      "confirmer": "Activer la version {{numero}}"
+    },
+    "echelle": {
+      "titre": "Mise à l'échelle",
+      "base": "Portions de base : {{portions}} · rendement : {{rendement}} %",
+      "portions": "Portions à produire",
+      "aidePortions": "Nombre entier de 1 à 100 000.",
+      "appliquer": "Mettre à l'échelle",
+      "facteur": "Facteur × {{facteur}}",
+      "annonce": "Quantités recalculées pour {{portions}} portions, facteur {{facteur}}.",
+      "invalide": "Saisissez un nombre entier de portions à produire de 1 à 100 000."
+    },
+    "ingredients": {
+      "titre": "Ingrédients",
+      "legende": "Ingrédients pour {{portions}} portions, facteur {{facteur}}",
+      "aucun": "Aucun ingrédient.",
+      "quantite": "{{quantite}} {{unite}}",
+      "conversionAbsente": "Conversion absente",
+      "colonne": {
+        "ingredient": "Ingrédient",
+        "base": "Quantité de base",
+        "aProduire": "Quantité à produire",
+        "principale": "En unité principale"
+      },
+      "secondaire": "Base : {{base}} · unité principale : {{principale}}"
+    },
+    "preparation": {
+      "titre": "Préparation",
+      "etapes": "Étapes",
+      "aucuneEtape": "Aucune étape.",
+      "cuisson": "Cuisson",
+      "mode": "Mode de cuisson",
+      "tempsPreparation": "Temps de préparation",
+      "tempsCuisson": "Temps de cuisson",
+      "temperature": "Température",
+      "minutes": "{{valeur}} min",
+      "degres": "{{valeur}} °C",
+      "maintien": "Maintien de la qualité",
+      "aucuneConsigne": "Aucune consigne de maintien.",
+      "temperatureMaintien": "Température de maintien",
+      "dureeMaintien": "Durée maximale"
+    },
+    "allergenesCalcules": {
+      "titre": "Allergènes calculés",
+      "explication": "Déduits des ingrédients ; non modifiables.",
+      "aucun": "Aucun allergène déclaré par les denrées.",
+      "contient": "Contient : {{allergene}}",
+      "traces": "Traces : {{allergene}}",
+      "sources": "{{allergene}} ({{denrees}})"
+    },
+    "service": {
+      "titre": "Portion et service",
+      "portion": "Portion servie",
+      "ustensiles": "Ustensiles",
+      "ustensile": "{{nombre}} × {{ustensile}}",
+      "aucunUstensile": "Aucun ustensile."
+    },
+    "rendement": {
+      "titre": "Rendement",
+      "valeur": "Rendement",
+      "pertePreparation": "Perte à la préparation",
+      "perteCuisson": "Perte à la cuisson",
+      "pourcentage": "{{valeur}} %"
+    },
+    "historique": {
+      "titre": "Historique des versions",
+      "version": "Version {{numero}}",
+      "creee": "créée le {{date}}",
+      "activee": "activée le {{date}}",
+      "remplacee": "remplacée le {{date}}"
+    },
+    "brouillon": {
+      "titre": "Brouillon de {{nom}} — version {{numero}}",
+      "explication": "Le brouillon se corrige autant que nécessaire ; il ne change la recette suivie qu'à son activation.",
+      "aucun": "Cette recette n'a aucun brouillon ouvert.",
+      "retour": "Retour à la recette",
+      "enregistrer": "Enregistrer le brouillon",
+      "resume": "Le brouillon n'est pas enregistré. Corrigez :",
+      "erreurChamp": "{{champ}} : {{message}}",
+      "aucunChoix": "Aucun",
+      "choisir": "Choisir…",
+      "monter": "Monter",
+      "descendre": "Descendre",
+      "retirer": "Retirer",
+      "section": {
+        "portions": "Portions et rendement",
+        "cuisson": "Cuisson",
+        "maintien": "Maintien de la qualité",
+        "ingredients": "Ingrédients",
+        "etapes": "Étapes",
+        "ustensiles": "Ustensiles de service"
+      },
+      "champ": {
+        "portionsBase": "Portions de base (obligatoire)",
+        "portion": "Portion servie",
+        "portionUniteId": "Unité de la portion servie",
+        "pertePreparation": "Perte à la préparation (%)",
+        "perteCuisson": "Perte à la cuisson (%)",
+        "modeCuissonId": "Mode de cuisson",
+        "tempsPreparation": "Temps de préparation (min)",
+        "tempsCuisson": "Temps de cuisson (min)",
+        "temperatureCuisson": "Température de cuisson (°C)",
+        "consigneMaintien": "Consigne de maintien",
+        "temperatureMaintien": "Température de maintien (°C)",
+        "dureeMaintien": "Durée maximale de maintien (min)",
+        "ingredients": "Ingrédients",
+        "etapes": "Étapes",
+        "ustensiles": "Ustensiles de service"
+      },
+      "aide": {
+        "portionsBase": "Nombre entier de 1 à 10 000.",
+        "portion": "Quantité servie à une personne, de 0,001 à 10 000.",
+        "perte": "De 0 à 95 %, à une décimale au plus.",
+        "duree": "Minutes, de 0 à 1 440.",
+        "temperature": "De −50 à 350 °C, à une décimale au plus.",
+        "consigne": "Au plus 500 caractères ; elle s'affiche en gras sur la fiche."
+      },
+      "ingredient": {
+        "legende": "Ingrédient {{rang}}",
+        "denree": "Denrée",
+        "aucuneDenree": "Aucune denrée choisie.",
+        "choisir": "Choisir la denrée",
+        "nomChoisir": "Choisir la denrée de l'ingrédient {{rang}}",
+        "quantite": "Quantité",
+        "unite": "Unité",
+        "precision": "Précision (facultative)",
+        "aidePrecision": "Par exemple « en dés » ; au plus 100 caractères.",
+        "ajouter": "Ajouter un ingrédient",
+        "aucun": "Aucun ingrédient : ajoutez-en au moins un avant d'activer.",
+        "nomMonter": "Monter l'ingrédient {{rang}}",
+        "nomDescendre": "Descendre l'ingrédient {{rang}}",
+        "nomRetirer": "Retirer l'ingrédient {{rang}}"
+      },
+      "etape": {
+        "libelle": "Étape {{rang}}",
+        "ajouter": "Ajouter une étape",
+        "aucune": "Aucune étape : ajoutez-en au moins une avant d'activer.",
+        "nomMonter": "Monter l'étape {{rang}}",
+        "nomDescendre": "Descendre l'étape {{rang}}",
+        "nomRetirer": "Retirer l'étape {{rang}}"
+      },
+      "ustensile": {
+        "legende": "Ustensile {{rang}}",
+        "ustensile": "Ustensile",
+        "nombre": "Nombre par portion",
+        "ajouter": "Ajouter un ustensile",
+        "aucun": "Aucun ustensile de service.",
+        "nomRetirer": "Retirer l'ustensile {{rang}}"
+      },
+      "denree": {
+        "titre": "Choisir la denrée de l'ingrédient {{rang}}",
+        "recherche": "Rechercher une denrée",
+        "aide": "Nom ou code ; 2 caractères au moins.",
+        "tropCourt": "Saisissez au moins 2 caractères.",
+        "resultats_one": "{{count}} denrée trouvée",
+        "resultats_other": "{{count}} denrées trouvées",
+        "aucune": "Aucune denrée active ne correspond.",
+        "option": "{{nom}} — {{code}}"
+      }
     }
   }
 }

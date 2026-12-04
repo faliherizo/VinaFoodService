@@ -45,7 +45,9 @@ class JournalConfigurationArchitectureTest {
             "ConvenirPrixGestionnaire", "RetirerPlageGestionnaire", "RetirerValeurCatalogueGestionnaire",
             "SuspendreValeurCatalogueGestionnaire", "CreerDenreeGestionnaire", "ModifierDenreeGestionnaire",
             "DefinirValeursNutritivesGestionnaire", "DefinirConversionsGestionnaire", "AjouterArticleGestionnaire",
-            "RetirerArticleGestionnaire", "RetirerDenreeGestionnaire");
+            "RetirerArticleGestionnaire", "RetirerDenreeGestionnaire", "CreerRecetteGestionnaire",
+            "ModifierFicheRecetteGestionnaire", "OuvrirVersionGestionnaire", "ModifierBrouillonGestionnaire",
+            "ActiverBrouillonGestionnaire");
 
     private static final List<String> MODULES_SANS_JOURNAL = List.of(".traiteur.");
 

@@ -4241,6 +4241,371 @@
         "tags" : [ "prevision-presences-controller" ]
       }
     },
+    "/api/v1/recette/denrees" : {
+      "get" : {
+        "operationId" : "rechercherDenreesRecette",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "recherche",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DenreeProposeeReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Au plus 20 denrées actives dont le nom ou le code contient le texte, avec leurs unités convertibles",
+        "tags" : [ "references-recette-controller" ]
+      }
+    },
+    "/api/v1/recette/recettes" : {
+      "get" : {
+        "operationId" : "listerRecettes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "recherche",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "typePlatId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "allergeneExcluId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseRecetteResumeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bottin : recettes par nom, type de plat, allergène exclu ou état (EF-01, EF-03)",
+        "tags" : [ "recettes-controller" ]
+      },
+      "post" : {
+        "operationId" : "creerRecette",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleRecetteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nouvelle recette : mets unique du tenant, type de plat, portions de base (EF-01)",
+        "tags" : [ "creation-recette-controller" ]
+      }
+    },
+    "/api/v1/recette/recettes/{id}" : {
+      "get" : {
+        "operationId" : "lireRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecetteReponse"
+                }
+              }
+            },
+            "description" : "Fiche et sa version d'agrégat",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"3\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Fiche d'une recette et historique de ses versions (EF-01)",
+        "tags" : [ "recettes-controller" ]
+      },
+      "put" : {
+        "operationId" : "modifierFicheRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FicheRecetteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mets et type de plat d'une recette, sur la version lue (EF-01)",
+        "tags" : [ "edition-recette-controller" ]
+      }
+    },
+    "/api/v1/recette/recettes/{id}/brouillon" : {
+      "put" : {
+        "operationId" : "modifierBrouillonRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BrouillonRecetteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Contenu du brouillon : ingrédients, étapes, cuisson, maintien, portions, pertes, ustensiles (EF-03, EF-04, EF-06)",
+        "tags" : [ "brouillon-recette-controller" ]
+      }
+    },
+    "/api/v1/recette/recettes/{id}/brouillon/activation" : {
+      "post" : {
+        "operationId" : "activerBrouillonRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Le brouillon devient la version active ; l'ancienne est remplacée (EF-01)",
+        "tags" : [ "brouillon-recette-controller" ]
+      }
+    },
+    "/api/v1/recette/recettes/{id}/versions" : {
+      "post" : {
+        "operationId" : "ouvrirVersionRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NumeroVersionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nouvelle version en brouillon, copie de la version active (ADR 0113)",
+        "tags" : [ "edition-recette-controller" ]
+      }
+    },
+    "/api/v1/recette/recettes/{id}/versions/{numero}" : {
+      "get" : {
+        "operationId" : "lireVersionRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "numero",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "portions",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VersionRecetteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Version d'une recette : contenu, rendement, allergènes calculés, mise à l'échelle (EF-03 à EF-06)",
+        "tags" : [ "recettes-controller" ]
+      }
+    },
+    "/api/v1/recette/references" : {
+      "get" : {
+        "operationId" : "lireReferencesRecette",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesRecetteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Types de plat, modes de cuisson, ustensiles, unités et allergènes du tenant",
+        "tags" : [ "references-recette-controller" ]
+      }
+    },
     "/api/v1/referentiels/catalogues" : {
       "get" : {
         "operationId" : "lister_3",
@@ -5993,6 +6358,36 @@
           }
         }
       },
+      "AllergenePresenceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "allergeneId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "presence" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AllergeneRecetteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "allergeneId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "denrees" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "presence" : {
+            "type" : "string"
+          }
+        }
+      },
       "ArticleReponse" : {
         "type" : "object",
         "properties" : {
@@ -6113,6 +6508,67 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ChampDemande"
+            }
+          }
+        }
+      },
+      "BrouillonRecetteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "consigneMaintien" : {
+            "type" : "string"
+          },
+          "dureeMaintien" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "etapes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "ingredients" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IngredientDemande"
+            }
+          },
+          "modeCuissonId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "perteCuisson" : {
+            "type" : "number"
+          },
+          "pertePreparation" : {
+            "type" : "number"
+          },
+          "portion" : {
+            "$ref" : "#/components/schemas/PortionDemande"
+          },
+          "portionsBase" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "temperatureCuisson" : {
+            "type" : "number"
+          },
+          "temperatureMaintien" : {
+            "type" : "number"
+          },
+          "tempsCuisson" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tempsPreparation" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ustensiles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UstensileDemande"
             }
           }
         }
@@ -6678,6 +7134,32 @@
           }
         }
       },
+      "DenreeProposeeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "unitePrincipaleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
       "DenreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -7003,6 +7485,18 @@
           }
         }
       },
+      "EchelleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "facteur" : {
+            "type" : "number"
+          },
+          "portions" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "EnrolementReponse" : {
         "type" : "object",
         "properties" : {
@@ -7246,6 +7740,18 @@
           }
         }
       },
+      "FicheRecetteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "FinAffectationDemande" : {
         "type" : "object",
         "properties" : {
@@ -7399,6 +7905,63 @@
           },
           "sujetExterne" : {
             "type" : "string"
+          }
+        }
+      },
+      "IngredientDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "precision" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "IngredientReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "conversionAbsente" : {
+            "type" : "boolean"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "enUnitePrincipale" : {
+            "$ref" : "#/components/schemas/QuantiteReponse"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "precision" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "quantiteAProduire" : {
+            "type" : "number"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -8362,6 +8925,22 @@
           }
         }
       },
+      "NouvelleRecetteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string"
+          },
+          "portionsBase" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouvelleRegionDemande" : {
         "type" : "object",
         "properties" : {
@@ -8390,6 +8969,15 @@
             }
           },
           "ordre" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "NumeroVersionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "numero" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -9052,6 +9640,33 @@
           }
         }
       },
+      "PageReponseRecetteResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecetteResumeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseUtilisateurReponse" : {
         "type" : "object",
         "properties" : {
@@ -9607,6 +10222,18 @@
           }
         }
       },
+      "QuantiteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
       "RapportDemande" : {
         "type" : "object",
         "properties" : {
@@ -9637,6 +10264,101 @@
           }
         }
       },
+      "RecetteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "versionActive" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "versionBrouillon" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "versions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VersionResumeReponse"
+            }
+          }
+        }
+      },
+      "RecetteResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "allergenes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AllergenePresenceReponse"
+            }
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "portionsBase" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionActive" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "versionBrouillon" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ReferenceRecetteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "ReferenceReponse" : {
         "type" : "object",
         "properties" : {
@@ -9654,6 +10376,41 @@
             "type" : "object",
             "additionalProperties" : {
               "type" : "string"
+            }
+          }
+        }
+      },
+      "ReferencesRecetteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "allergenes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceRecetteReponse"
+            }
+          },
+          "modesCuisson" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceRecetteReponse"
+            }
+          },
+          "typesPlat" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceRecetteReponse"
+            }
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceRecetteReponse"
+            }
+          },
+          "ustensiles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceRecetteReponse"
             }
           }
         }
@@ -10287,6 +11044,32 @@
           }
         }
       },
+      "UstensileDemande" : {
+        "type" : "object",
+        "properties" : {
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ustensileId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "UstensileReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nombre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ustensileId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "UtilisateurReponse" : {
         "type" : "object",
         "properties" : {
@@ -10418,6 +11201,98 @@
           }
         }
       },
+      "VersionRecetteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "activeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "allergenes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AllergeneRecetteReponse"
+            }
+          },
+          "consigneMaintien" : {
+            "type" : "string"
+          },
+          "creeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dureeMaintien" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "echelle" : {
+            "$ref" : "#/components/schemas/EchelleReponse"
+          },
+          "etapes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "ingredients" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IngredientReponse"
+            }
+          },
+          "modeCuissonId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "perteCuisson" : {
+            "type" : "number"
+          },
+          "pertePreparation" : {
+            "type" : "number"
+          },
+          "portion" : {
+            "$ref" : "#/components/schemas/QuantiteReponse"
+          },
+          "portionsBase" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "remplaceeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "rendement" : {
+            "type" : "number"
+          },
+          "temperatureCuisson" : {
+            "type" : "number"
+          },
+          "temperatureMaintien" : {
+            "type" : "number"
+          },
+          "tempsCuisson" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tempsPreparation" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ustensiles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UstensileReponse"
+            }
+          }
+        }
+      },
       "VersionReponse" : {
         "type" : "object",
         "properties" : {
@@ -10436,6 +11311,30 @@
           },
           "redigePar" : {
             "type" : "string"
+          }
+        }
+      },
+      "VersionResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "activeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "creeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "remplaceeLe" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },

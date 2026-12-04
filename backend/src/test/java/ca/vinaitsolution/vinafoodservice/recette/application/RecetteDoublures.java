@@ -1,0 +1,130 @@
+package ca.vinaitsolution.vinafoodservice.recette.application;
+
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.recette.application.port.DenreesRecette;
+import ca.vinaitsolution.vinafoodservice.recette.application.port.PorteeRecette;
+import ca.vinaitsolution.vinafoodservice.recette.application.port.ReferencesRecette;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.DenreeIngredientVue;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.ReferenceRecetteVue;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.AllergeneId;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.PermissionRecette;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.PresenceAllergene;
+import ca.vinaitsolution.vinafoodservice.recette.doublure.RecetteFabrique;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+/** Doublures des ports secondaires de l'application recette : catalogue des denrées, référentiels désignés, portée. */
+final class RecetteDoublures {
+
+    static final AllergeneId LAIT = new AllergeneId(UUID.fromString("00000000-0000-4000-8000-0000000000a1"));
+    static final AllergeneId BLE = new AllergeneId(UUID.fromString("00000000-0000-4000-8000-0000000000a2"));
+    static final UUID RETIRE = UUID.fromString("00000000-0000-4000-8000-00000000c0ff");
+
+    private RecetteDoublures() {
+    }
+
+    /** Poulet (kg), lait (l, convertible en ml, contient du lait) et farine (kg, contient du blé), toutes actives. */
+    static Denrees denrees() {
+        Denrees denrees = new Denrees();
+        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.POULET.valeur(), "PRO-0001", "Poulet", true, RecetteFabrique.KG.valeur(),
+                Map.of(), Map.of()));
+        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.LAIT.valeur(), "LAI-0002", "Lait 2 %", true, RecetteFabrique.L.valeur(),
+                Map.of(RecetteFabrique.ML.valeur(), new BigDecimal("0.001")), Map.of(LAIT, PresenceAllergene.CONTIENT)));
+        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.FARINE.valeur(), "EPI-0003", "Farine", true, RecetteFabrique.KG.valeur(),
+                Map.of(), Map.of(BLE, PresenceAllergene.CONTIENT, LAIT, PresenceAllergene.TRACES)));
+        return denrees;
+    }
+
+    /** Les valeurs de la fabrique, en vigueur ; plus une valeur retirée dans chaque usage. */
+    static References references() {
+        References references = new References();
+        references.ajouter(ReferencesRecette.Usage.TYPES_PLAT, RecetteFabrique.CASSEROLE.valeur(), RecetteFabrique.VEGETARIEN.valeur());
+        references.ajouter(ReferencesRecette.Usage.MODES_CUISSON, RecetteFabrique.FOUR.valeur());
+        references.ajouter(ReferencesRecette.Usage.USTENSILES, RecetteFabrique.LOUCHE.valeur());
+        references.ajouter(ReferencesRecette.Usage.UNITES, RecetteFabrique.KG.valeur(), RecetteFabrique.L.valeur(),
+                RecetteFabrique.ML.valeur());
+        references.ajouter(ReferencesRecette.Usage.ALLERGENES, LAIT.valeur(), BLE.valeur());
+        return references;
+    }
+
+    /** Denrées du catalogue, indexées par identifiant. */
+    static final class Denrees implements DenreesRecette {
+
+        private final Map<UUID, DenreeIngredientVue> connues = new LinkedHashMap<>();
+
+        void ajouter(DenreeIngredientVue denree) {
+            connues.put(denree.id(), denree);
+        }
+
+        @Override
+        public Map<UUID, DenreeIngredientVue> denrees(LocataireId locataire, Set<UUID> identifiants) {
+            return connues.values().stream().filter(denree -> identifiants.contains(denree.id()))
+                    .collect(Collectors.toMap(DenreeIngredientVue::id, denree -> denree));
+        }
+
+        @Override
+        public Set<UUID> contenantAllergene(LocataireId locataire, AllergeneId allergene) {
+            return connues.values().stream().filter(denree -> denree.allergenes().containsKey(allergene)).map(DenreeIngredientVue::id)
+                    .collect(Collectors.toSet());
+        }
+
+        @Override
+        public List<DenreeIngredientVue> rechercher(LocataireId locataire, String texte) {
+            return connues.values().stream().filter(DenreeIngredientVue::estActive)
+                    .filter(denree -> denree.nom().toLowerCase(Locale.ROOT).contains(texte.toLowerCase(Locale.ROOT))).toList();
+        }
+    }
+
+    /** Valeurs des catalogues désignés, chacune avec une valeur retirée ({@link #RETIRE}). */
+    static final class References implements ReferencesRecette {
+
+        private final Map<Usage, List<ReferenceRecetteVue>> valeurs = new EnumMap<>(Usage.class);
+
+        void ajouter(Usage usage, UUID... identifiants) {
+            List<ReferenceRecetteVue> liste = new ArrayList<>(Arrays.stream(identifiants)
+                    .map(id -> new ReferenceRecetteVue(id, "V-" + id.toString().substring(32), Map.of("fr-CA", "Valeur"), true)).toList());
+            liste.add(new ReferenceRecetteVue(RETIRE, "RETIREE", Map.of("fr-CA", "Retirée"), false));
+            valeurs.put(usage, liste);
+        }
+
+        @Override
+        public List<ReferenceRecetteVue> valeurs(LocataireId locataire, Usage usage) {
+            return valeurs.getOrDefault(usage, List.of());
+        }
+    }
+
+    /** Portée ouverte pour les seules permissions données. */
+    static final class Portee implements PorteeRecette {
+
+        private final Set<PermissionRecette> ouvertes;
+
+        Portee(Set<PermissionRecette> ouvertes) {
+            this.ouvertes = EnumSet.noneOf(PermissionRecette.class);
+            this.ouvertes.addAll(ouvertes);
+        }
+
+        static Portee complete() {
+            return new Portee(EnumSet.allOf(PermissionRecette.class));
+        }
+
+        static Portee fermee() {
+            return new Portee(Set.of());
+        }
+
+        @Override
+        public boolean estOuverte(PermissionRecette permission) {
+            return ouvertes.contains(permission);
+        }
+    }
+}
