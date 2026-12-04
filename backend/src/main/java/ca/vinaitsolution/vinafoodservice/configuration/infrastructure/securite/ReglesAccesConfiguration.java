@@ -26,6 +26,12 @@ public class ReglesAccesConfiguration implements ReglesAcces {
         return Set.of(ADMINISTRER, PUBLIER);
     }
 
+    /** Fonctions administratives (ENF-10, ADR 0111) : paramétrage du tenant et publication des formulaires. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(ADMINISTRER, PUBLIER);
+    }
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {

@@ -39,7 +39,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | VF-23 | Transactions intersites : transferts, production centralisée, charges internes | EF-54 | `finance`, `inventaire` | VF-11 | D | À faire |
 | VF-24 | Rapports de coûts : périodes, consolidation, comparaison entre sites et périodes, évolution et attribution des variations ; exports | EF-13-16 | `pilotage`, `cout` | VF-06, VF-13 | D | À faire |
 | VF-25 | Tableaux de bord par profil (terrain, gestionnaire, direction, organisation) | EF-60 | `pilotage` | VF-24 | D | À faire |
-| VF-26 | Fédération Entra ID / External ID par tenant ; SCIM 2.0 ; groupes → rôles ; MFA de l'administration | ENF-08-10 | `identite` | VF-01b | E | À faire |
+| [VF-26](VF-26.md) | Fédération Entra ID / External ID par tenant ; SCIM 2.0 ; groupes → rôles ; MFA de l'administration | ENF-08-10 | `identite` | VF-01b | E | Fait |
 | VF-27 | Connecteur SAP BTP : budgets, engagements, factures, demandes de crédit | EF-56, ENF-04 | `integration`, `finance` | VF-22 | E | À faire |
 | VF-28 | Échanges fournisseurs : listes de prix par API, bons par API, avis de livraison | EF-09, 37, 41 | `integration` | VF-03, VF-09 | E | À faire |
 | VF-29 | Reprise des données : gabarits, validation, lots rejouables, rapport d'erreurs | EF-59 | `integration` | VF-04, VF-11 | E | À faire |

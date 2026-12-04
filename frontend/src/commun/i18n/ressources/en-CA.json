@@ -66,6 +66,7 @@
     "reglesDepistage": "Screening rules",
     "secondFacteur": "Second factor",
     "annuaire": "Directory and second factor",
+    "federation": "Federation and provisioning",
     "antibiogrammeCumule": "Cumulative antibiogram",
     "consommation": "Antimicrobial use",
     "listesTravail": "Work lists",
@@ -656,6 +657,12 @@
       "prevision.parametres.minimum-superieur-fenetre": "The minimum number of observations cannot exceed the history window",
       "prevision.periode-invalide": "The end follows the start, for a period of at most 31 days",
       "prevision.site.introuvable": "Site not found",
+      "identite.scim.groupe-introuvable": "This provisioned group no longer exists; reload the list.",
+      "identite.scim.trop-de-roles": "Link at most 50 roles to a group.",
+      "identite.scim.roles-obligatoires": "Provide the group's role list (empty to unlink all).",
+      "identite.protection.preuve-invalide": "Invalid proof: 1 to 64 letters, digits or . _ : -",
+      "identite.protection.preuve-facteur-unique": "This method proves a single factor: enter mfa, otp or a conditional access context (c1…).",
+      "identite.protection.second-facteur-requis": "Sign in with a second factor before requiring it for administration.",
       "integration.fichier.vide": "Choose a non-empty CSV file.",
       "integration.fichier.trop-volumineux": "The file exceeds 1 MiB: split it into several lists.",
       "integration.fichier.encodage": "The file must be UTF-8 encoded.",
@@ -2671,6 +2678,21 @@
         "Second factor: 6-digit code from an authenticator app, required outside the internal network."
       ]
     },
+    "federation": {
+      "titre": "Federation and provisioning",
+      "objet": "Connect the client's directory to the organization: provisioned accounts and groups, roles granted by groups, second factor for administration.",
+      "etapes": [
+        "Issue the SCIM token and enter it, with the SCIM address, in the client's enterprise application.",
+        "Once the client has pushed its groups, link to each one the roles it grants.",
+        "Sign in with a second factor, then require it for administration."
+      ],
+      "notions": [
+        "SCIM: protocol through which the client's directory creates, updates and deactivates the organization's accounts.",
+        "SCIM token: secret shown only once; renewing it revokes the previous one.",
+        "Provisioned group: a group from the client's directory; its members receive the union of the roles linked to their groups.",
+        "Second-factor proof: amr or acrs value of the sign-in token, configured by the organization."
+      ]
+    },
     "secondFacteur": {
       "titre": "Second factor",
       "objet": "Activate the verification code requested at sign-in outside the facility network.",
@@ -3491,6 +3513,73 @@
         "message": "From the range {{plage}}, the second factor will be required at the next sign-in.",
         "confirmer": "Remove the range"
       }
+    }
+  },
+  "federation": {
+    "titre": "Federation and provisioning",
+    "objet": "Connect the client's directory (Entra ID) to the organization: accounts and groups provisioned through SCIM, roles granted by groups, second factor required for administration.",
+    "colonne": {
+      "actions": "Actions"
+    },
+    "scim": {
+      "titre": "SCIM provisioning",
+      "explication": "The client's enterprise application creates, updates and deactivates the organization's accounts with this token.",
+      "adresse": "SCIM address",
+      "etat": "Token",
+      "emisLe": "Active, issued on {{date}}",
+      "aucun": "No active token",
+      "emettre": "Issue a token",
+      "renouveler": "Renew the token",
+      "revoquer": "Revoke the token",
+      "emission": {
+        "titre": "SCIM token",
+        "explication": "The token is shown only once: copy it into the client's enterprise application.",
+        "avertissementRenouvellement": "The current token stops working immediately: provisioning halts until the new one is entered on the client side.",
+        "confirmer": "Issue",
+        "unique": "Copy this token now: it will never be shown again.",
+        "jeton": "SCIM token",
+        "copier": "Copy the token",
+        "copie": {
+          "faite": "Token copied to the clipboard.",
+          "refusee": "The browser refuses to copy: select the token and copy it with the keyboard."
+        }
+      },
+      "revocation": {
+        "titre": "Revoke the SCIM token",
+        "message": "Provisioning stops immediately; accounts already provisioned are kept.",
+        "confirmer": "Revoke"
+      }
+    },
+    "groupes": {
+      "titre": "Provisioned groups",
+      "explication": "The client's directory decides the members; link to each group the roles it grants.",
+      "aucun": "No provisioned group yet.",
+      "aucunRole": "No role",
+      "roles": "Roles of {{groupe}}",
+      "colonne": {
+        "nom": "Group",
+        "membres": "Members",
+        "roles": "Roles granted"
+      },
+      "liaison": {
+        "titre": "Roles of group {{groupe}}",
+        "explication": "The checked boxes replace the group's roles; its members' roles are recomputed on save.",
+        "roles": "Roles granted by the group",
+        "enregistrer": "Save the roles"
+      }
+    },
+    "protection": {
+      "titre": "Second factor for administration",
+      "explication": "When required, a session without second-factor proof loses its administration permissions and keeps the others.",
+      "etat": "Second factor",
+      "exige": "Required for administration",
+      "nonExige": "Not required",
+      "preuve": "Expected proof (amr or acrs)",
+      "aidePreuve": "Value the client's provider places in the token after a second factor, for example mfa.",
+      "modifier": "Edit the protection",
+      "modification": "Administration protection",
+      "exiger": "Require the second factor for administration",
+      "enregistrer": "Save the protection"
     }
   },
   "consommation": {

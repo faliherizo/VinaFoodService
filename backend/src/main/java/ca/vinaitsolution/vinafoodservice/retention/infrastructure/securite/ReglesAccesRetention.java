@@ -22,6 +22,12 @@ public class ReglesAccesRetention implements ReglesAcces {
         return Set.of(ADMINISTRER, ARCHIVES_LIRE);
     }
 
+    /** Fonctions administratives (ENF-10, ADR 0111) : politique de rétention, purges et lecture des archives. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(ADMINISTRER, ARCHIVES_LIRE);
+    }
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {

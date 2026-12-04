@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Session lue dans le jeton vérifié : instant d'authentification ({@code auth_time}, secondes ou instant déjà converti), méthode
@@ -37,5 +38,10 @@ public class ContexteSessionJetonAdaptateur implements ContexteSession {
     public boolean avecSecondFacteur() {
         List<String> verifiees = AuthentificationCourante.jeton().getClaimAsStringList(RevendicationsJeton.METHODES_VERIFIEES);
         return verifiees != null && verifiees.contains(RevendicationsJeton.AMR_SECOND_FACTEUR);
+    }
+
+    @Override
+    public Set<String> preuves() {
+        return RevendicationsJeton.preuves(AuthentificationCourante.jeton());
     }
 }

@@ -16,7 +16,9 @@ public record CleDebit(Portee portee, String valeur) {
         ORGANISATION,
         LIENS_DU_COMPTE,
         /** Ressaisies du mot de passe d'une personne connectée (enrôlement, signature ; VM-06b). */
-        REAUTHENTIFICATION
+        REAUTHENTIFICATION,
+        /** Requêtes du client SCIM d'un tenant (ADR 0111) : ses adresses sont partagées, seul le tenant les distingue. */
+        SCIM_TENANT
     }
 
     public CleDebit {

@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.UtilisateurD
 import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.UtilisateurDejaDesactive;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.AttributionId;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.IdentiteUtilisateur;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.NomAffiche;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.PorteeAttribution;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
 
@@ -18,7 +19,7 @@ public final class Utilisateur {
 
     private final UtilisateurId id;
     private final LocataireId locataire;
-    private final IdentiteUtilisateur identite;
+    private IdentiteUtilisateur identite;
     private boolean actif;
 
     public Utilisateur(UtilisateurId id, LocataireId locataire, IdentiteUtilisateur identite, boolean actif) {
@@ -51,6 +52,11 @@ public final class Utilisateur {
             throw new UtilisateurDejaActif();
         }
         actif = true;
+    }
+
+    /** Nom affiché changé par le répertoire du client (SCIM, ADR 0111) ; le sujet, clé stable des journaux, ne change pas. */
+    public void renommer(NomAffiche nom) {
+        identite = new IdentiteUtilisateur(identite.sujet(), nom);
     }
 
     public UtilisateurId id() {

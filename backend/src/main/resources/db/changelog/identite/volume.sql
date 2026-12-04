@@ -232,3 +232,17 @@ FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000
 --rollback DELETE FROM identite.permission_role WHERE permission = 'intervention.note.signer' AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id));
 --rollback DELETE FROM identite.plage_reseau_interne WHERE id IN (SELECT md5(t.id || 'reseau-tir-' || r.plage)::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id) CROSS JOIN (VALUES ('127.0.0.0/8'), ('172.16.0.0/12')) AS r(plage));
 --rollback DELETE FROM identite.compte_local WHERE courriel = 'developpeur-local@volume.vinafood.invalid';
+
+--changeset vinafood:identite:volume-vf26-comptes-provisionnes context:volume
+-- VF-26 (plan JMeter vf26) : 10 000 comptes provisionnés FICTIFS du tenant de mesure, membres du PATCH d'un groupe au volume maximal.
+-- Sujet opaque (l'identifiant du compte, ADR 0111) ; inactifs, pour ne consommer aucune licence. Contexte volume seulement.
+INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif)
+SELECT '0f3c2b1a-0000-4000-8000-0000000001f0'::uuid, md5('0f3c2b1a-0000-4000-8000-0000000001f0' || 'scim-compte' || n)::uuid, md5('0f3c2b1a-0000-4000-8000-0000000001f0' || 'scim-compte' || n)::uuid::text,
+       'Compte SCIM de mesure ' || n, false
+FROM generate_series(1, 10000) AS n;
+INSERT INTO identite.compte_provisionne (locataire_id, utilisateur_id, nom_utilisateur, identifiant_externe)
+SELECT '0f3c2b1a-0000-4000-8000-0000000001f0'::uuid, md5('0f3c2b1a-0000-4000-8000-0000000001f0' || 'scim-compte' || n)::uuid, 'perf-scim-' || lpad(n::text, 5, '0'), 'oid-perf-scim-' || n
+FROM generate_series(1, 10000) AS n;
+--rollback DELETE FROM identite.membre_groupe_provisionne WHERE locataire_id = '0f3c2b1a-0000-4000-8000-0000000001f0' AND utilisateur_id IN (SELECT md5('0f3c2b1a-0000-4000-8000-0000000001f0' || 'scim-compte' || n)::uuid FROM generate_series(1, 10000) AS n);
+--rollback DELETE FROM identite.compte_provisionne WHERE locataire_id = '0f3c2b1a-0000-4000-8000-0000000001f0' AND nom_utilisateur LIKE 'perf-scim-%';
+--rollback DELETE FROM identite.utilisateur WHERE locataire_id = '0f3c2b1a-0000-4000-8000-0000000001f0' AND nom_affiche LIKE 'Compte SCIM de mesure %';

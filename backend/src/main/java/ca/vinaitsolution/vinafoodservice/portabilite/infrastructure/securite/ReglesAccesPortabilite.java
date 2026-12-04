@@ -21,6 +21,12 @@ public class ReglesAccesPortabilite implements ReglesAcces {
         return Set.of(EXPORTER);
     }
 
+    /** Fonctions administratives (ENF-10, ADR 0111) : export de toutes les données du tenant. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(EXPORTER);
+    }
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {

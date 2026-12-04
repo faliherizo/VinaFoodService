@@ -17,6 +17,7 @@ import { useFournisseurIdentite } from "../identite/application/cas-utilisation/
 import { useConnexionAnnuaireGateway } from "../identite/application/cas-utilisation/useConnexionAnnuaireGateway";
 import { useSecondFacteurGateway } from "../identite/application/cas-utilisation/useSecondFacteurGateway";
 import { useAnnuaireGateway } from "../identite/application/cas-utilisation/useAnnuaireGateway";
+import { useFederationGateway } from "../identite/application/cas-utilisation/useFederationGateway";
 import { useNotificationGateway } from "../notification/application/cas-utilisation/useNotificationGateway";
 import { usePresencesGateway } from "../prevision/application/cas-utilisation/usePresencesGateway";
 import { usePrevisionGateway } from "../prevision/application/cas-utilisation/usePrevisionGateway";
@@ -31,7 +32,7 @@ describe("contextes de composition", () => {
     ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
     ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
     ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],
-    ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway],
+    ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway], ["fédération", useFederationGateway],
     ["prévision", usePrevisionGateway], ["présences", usePresencesGateway], ["menu", useMenuGateway],
     ["catalogue des denrées", useCatalogueGateway], ["tarification", useTarificationGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {

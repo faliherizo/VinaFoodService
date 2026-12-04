@@ -133,6 +133,21 @@ class TarificationControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitPresenterLesListesEnExamenAvantLesListesRejeteesPlusRecentes() throws Exception {
+        // Arrange
+        charger(DEUX_ARTICLES, AVANT).andExpect(status().isCreated());
+        String enExamen = idCree(charger("code_produit;prix\nDN-44120;113.90\n", APRES));
+        charger("code_produit;prix\nZZ-00000;12\n", LocalDate.now().plusDays(7)).andExpect(status().isCreated());
+
+        // Act
+        ResultActions quarantaine = envoyer(get(LISTES + "?quarantaine=true"), acheteur);
+
+        // Assert
+        quarantaine.andExpect(jsonPath("$.elements[*].etat").value(contains("EN_EXAMEN", "REJETEE")))
+                .andExpect(jsonPath("$.elements[0].id").value(enExamen));
+    }
+
+    @Test
     void doitRejeterUneListeAuCaractereNulEtEnRapporterLaValeurNeutralisee() throws Exception {
         // Act
         ResultActions chargement = charger("code_produit;prix\nDN-44120;89\u0000\n", AVANT);

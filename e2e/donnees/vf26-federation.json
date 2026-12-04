@@ -1,0 +1,26 @@
+{
+  "chemin": "/administration/federation",
+  "titre": "Fédération et provisionnement",
+  "routeGroupes": "**/api/v1/acces/groupes-provisionnes?**",
+  "groupe": {
+    "id": "0f3c2b1a-0000-4000-8000-00000000f026",
+    "nom": "E2E-VF26 Cuisiniers",
+    "nombreMembres": 12,
+    "roleIds": []
+  },
+  "attendus": {
+    "emettre": "Émettre un jeton",
+    "titreEmission": "Jeton SCIM",
+    "avertissement": "Le jeton ne sera montré qu'une fois : copiez-le dans l'application d'entreprise du client.",
+    "rolesDuGroupe": "Rôles de E2E-VF26 Cuisiniers",
+    "titreRoles": "Rôles du groupe E2E-VF26 Cuisiniers",
+    "modifierProtection": "Modifier la protection",
+    "titreProtection": "Protection de l'administration",
+    "preuve": "Preuve attendue (amr ou acrs)"
+  },
+  "scim": {
+    "configuration": "/scim/v2/ServiceProviderConfig",
+    "utilisateurs": "/scim/v2/Users",
+    "jetonFactice": "0f3c2b1a-0000-4000-8000-00000000f026.e2eVf26JetonFacticeQuiNOuvreRienDuTout00000"
+  }
+}

@@ -21,6 +21,12 @@ public class ReglesAccesIncident implements ReglesAcces {
         return Set.of(GERER);
     }
 
+    /** Fonctions administratives (ENF-10, ADR 0111) : seuils et événements de sécurité. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(GERER);
+    }
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {

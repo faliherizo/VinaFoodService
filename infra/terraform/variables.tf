@@ -219,3 +219,15 @@ variable "seuils_supervision" {
     error_message = "Le retard toléré de la réplique doit rester sous le RPO de 5 minutes."
   }
 }
+
+variable "limite_scim" {
+  type = number
+  # Un cycle de provisionnement d'Entra envoie quelques centaines de requêtes (lectures par filtre puis écritures) : 1 000 par 5 minutes
+  # couvre un cycle complet d'un tenant moyen tout en restant moitié moins que la limite générale.
+  description = "Requêtes permises par adresse et par 5 minutes sur /scim/v2/* (pare-feu applicatif, VF-26)"
+  default     = 1000
+  validation {
+    condition     = var.limite_scim >= 100 && var.limite_scim < 2000
+    error_message = "La limite du point SCIM doit être d'au moins 100 et plus stricte que la limite générale (2000)."
+  }
+}

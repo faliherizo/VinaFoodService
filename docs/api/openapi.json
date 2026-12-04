@@ -58,7 +58,7 @@
     },
     "/api/v1/acces/annuaire/groupes" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -121,7 +121,7 @@
     },
     "/api/v1/acces/annuaire/groupes/{id}" : {
       "delete" : {
-        "operationId" : "retirer_4",
+        "operationId" : "retirer_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -141,7 +141,7 @@
     },
     "/api/v1/acces/connexion-locale" : {
       "get" : {
-        "operationId" : "lire_11",
+        "operationId" : "lire_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -157,7 +157,7 @@
         "tags" : [ "connexion-locale-administration-controller" ]
       },
       "post" : {
-        "operationId" : "definir_10",
+        "operationId" : "definir_11",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -176,9 +176,76 @@
         "tags" : [ "connexion-locale-administration-controller" ]
       }
     },
+    "/api/v1/acces/groupes-provisionnes" : {
+      "get" : {
+        "operationId" : "lister_33",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseGroupeProvisionneReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "groupe-provisionne-controller" ]
+      }
+    },
+    "/api/v1/acces/groupes-provisionnes/{id}/roles" : {
+      "put" : {
+        "operationId" : "lierRoles",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RolesGroupeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "groupe-provisionne-controller" ]
+      }
+    },
     "/api/v1/acces/journal-acces" : {
       "get" : {
-        "operationId" : "lister_30",
+        "operationId" : "lister_32",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -234,9 +301,46 @@
         "tags" : [ "role-controller" ]
       }
     },
+    "/api/v1/acces/protection-administration" : {
+      "get" : {
+        "operationId" : "lire",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProtectionAdministrationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "protection-administration-controller" ]
+      },
+      "put" : {
+        "operationId" : "definir",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProtectionAdministrationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "protection-administration-controller" ]
+      }
+    },
     "/api/v1/acces/reseaux-internes" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_20",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -299,7 +403,7 @@
     },
     "/api/v1/acces/reseaux-internes/{id}" : {
       "delete" : {
-        "operationId" : "retirer_3",
+        "operationId" : "retirer_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -338,7 +442,7 @@
         "tags" : [ "role-controller" ]
       },
       "post" : {
-        "operationId" : "creer_11",
+        "operationId" : "creer_13",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -364,9 +468,54 @@
         "tags" : [ "role-controller" ]
       }
     },
+    "/api/v1/acces/scim" : {
+      "get" : {
+        "operationId" : "lire_20",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtatJetonScimReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "jeton-scim-controller" ]
+      }
+    },
+    "/api/v1/acces/scim/jeton" : {
+      "delete" : {
+        "operationId" : "revoquer",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "jeton-scim-controller" ]
+      },
+      "post" : {
+        "operationId" : "emettre",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JetonScimEmisReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "jeton-scim-controller" ]
+      }
+    },
     "/api/v1/acces/session" : {
       "get" : {
-        "operationId" : "lire_10",
+        "operationId" : "lire_11",
         "responses" : {
           "200" : {
             "content" : {
@@ -382,7 +531,7 @@
         "tags" : [ "parametres-session-controller" ]
       },
       "post" : {
-        "operationId" : "definir_9",
+        "operationId" : "definir_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -403,7 +552,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_17",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -466,7 +615,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_19",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -609,7 +758,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/identites" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -842,7 +991,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_29",
+        "operationId" : "lister_31",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -1002,7 +1151,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_28",
+        "operationId" : "lister_30",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1484,7 +1633,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_27",
+        "operationId" : "lister_29",
         "responses" : {
           "200" : {
             "content" : {
@@ -1505,7 +1654,7 @@
     },
     "/api/v1/configuration/aides/{cle}" : {
       "get" : {
-        "operationId" : "lire_9",
+        "operationId" : "lire_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -1529,7 +1678,7 @@
         "tags" : [ "complement-aide-controller" ]
       },
       "post" : {
-        "operationId" : "definir_8",
+        "operationId" : "definir_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "cle",
@@ -1577,7 +1726,7 @@
     },
     "/api/v1/configuration/formulaires" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_16",
         "responses" : {
           "200" : {
             "content" : {
@@ -1596,7 +1745,7 @@
         "tags" : [ "formulaire-controller" ]
       },
       "post" : {
-        "operationId" : "creer_10",
+        "operationId" : "creer_12",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1674,7 +1823,7 @@
     },
     "/api/v1/configuration/session" : {
       "get" : {
-        "operationId" : "lire_16",
+        "operationId" : "lire_19",
         "responses" : {
           "200" : {
             "content" : {
@@ -1692,7 +1841,7 @@
     },
     "/api/v1/configuration/tableau-de-bord" : {
       "get" : {
-        "operationId" : "lire_8",
+        "operationId" : "lire_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -1708,7 +1857,7 @@
         "tags" : [ "tableau-de-bord-controller" ]
       },
       "post" : {
-        "operationId" : "definir_7",
+        "operationId" : "definir_8",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1817,7 +1966,7 @@
     },
     "/api/v1/connexion/locale/mot-de-passe" : {
       "post" : {
-        "operationId" : "definir_6",
+        "operationId" : "definir_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1967,7 +2116,7 @@
     },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_26",
+        "operationId" : "lister_28",
         "responses" : {
           "200" : {
             "content" : {
@@ -1988,7 +2137,7 @@
     },
     "/api/v1/connexion/organisations/{code}" : {
       "get" : {
-        "operationId" : "lire_15",
+        "operationId" : "lire_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -2114,7 +2263,7 @@
     },
     "/api/v1/connexion/session" : {
       "get" : {
-        "operationId" : "lire_14",
+        "operationId" : "lire_17",
         "responses" : {
           "200" : {
             "content" : {
@@ -2181,7 +2330,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_14",
         "responses" : {
           "200" : {
             "content" : {
@@ -2200,7 +2349,7 @@
         "tags" : [ "installation-controller" ]
       },
       "post" : {
-        "operationId" : "creer_8",
+        "operationId" : "creer_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2228,7 +2377,7 @@
     },
     "/api/v1/installations/parametres" : {
       "get" : {
-        "operationId" : "lire_7",
+        "operationId" : "lire_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -2482,7 +2631,7 @@
     },
     "/api/v1/installations/{id}/lieux-stockage" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2510,7 +2659,7 @@
         "tags" : [ "lieu-stockage-controller" ]
       },
       "post" : {
-        "operationId" : "creer_9",
+        "operationId" : "creer_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -2808,7 +2957,7 @@
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_25",
+        "operationId" : "lister_27",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2845,7 +2994,7 @@
     },
     "/api/v1/notifications/destinataires" : {
       "get" : {
-        "operationId" : "lire_6",
+        "operationId" : "lire_7",
         "responses" : {
           "200" : {
             "content" : {
@@ -2861,7 +3010,7 @@
         "tags" : [ "destinataires-controller" ]
       },
       "post" : {
-        "operationId" : "definir_5",
+        "operationId" : "definir_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2882,7 +3031,7 @@
     },
     "/api/v1/organisations-partenaires" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -2901,7 +3050,7 @@
         "tags" : [ "partenaire-controller" ]
       },
       "post" : {
-        "operationId" : "creer_7",
+        "operationId" : "creer_9",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2929,7 +3078,7 @@
     },
     "/api/v1/organisations-partenaires/{partenaire}/affectations" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "partenaire",
@@ -3032,7 +3181,7 @@
     },
     "/api/v1/plateforme/locataires" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "lister_11",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3095,7 +3244,7 @@
     },
     "/api/v1/plateforme/locataires/{id}" : {
       "get" : {
-        "operationId" : "lire_13",
+        "operationId" : "lire_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3122,7 +3271,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/abonnement" : {
       "get" : {
-        "operationId" : "lire_5",
+        "operationId" : "lire_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3177,7 +3326,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/destruction" : {
       "get" : {
-        "operationId" : "lire_4",
+        "operationId" : "lire_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3259,7 +3408,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/fournisseur-identite" : {
       "get" : {
-        "operationId" : "lire_3",
+        "operationId" : "lire_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3284,7 +3433,7 @@
         "tags" : [ "fournisseur-identite-controller" ]
       },
       "post" : {
-        "operationId" : "definir_4",
+        "operationId" : "definir_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3314,7 +3463,7 @@
     },
     "/api/v1/plateforme/locataires/{id}/modules" : {
       "get" : {
-        "operationId" : "lire_2",
+        "operationId" : "lire_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3342,7 +3491,7 @@
         "tags" : [ "modules-locataire-controller" ]
       },
       "post" : {
-        "operationId" : "definir_3",
+        "operationId" : "definir_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3422,7 +3571,7 @@
     },
     "/api/v1/plateforme/modules" : {
       "get" : {
-        "operationId" : "lister_24",
+        "operationId" : "lister_26",
         "responses" : {
           "200" : {
             "content" : {
@@ -3443,7 +3592,7 @@
     },
     "/api/v1/plateforme/offres" : {
       "get" : {
-        "operationId" : "lister_8",
+        "operationId" : "lister_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -3462,7 +3611,7 @@
         "tags" : [ "offre-controller" ]
       },
       "post" : {
-        "operationId" : "creer_6",
+        "operationId" : "creer_8",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3520,7 +3669,7 @@
     },
     "/api/v1/plateforme/offres/{id}/tarif" : {
       "post" : {
-        "operationId" : "definir_2",
+        "operationId" : "definir_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3550,7 +3699,7 @@
     },
     "/api/v1/plateforme/prefactures" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "lister_25",
         "parameters" : [ {
           "in" : "query",
           "name" : "periode",
@@ -3661,7 +3810,7 @@
     },
     "/api/v1/plateforme/taxes" : {
       "get" : {
-        "operationId" : "lister_7",
+        "operationId" : "lister_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -3680,7 +3829,7 @@
         "tags" : [ "taxe-controller" ]
       },
       "post" : {
-        "operationId" : "creer_5",
+        "operationId" : "creer_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3738,7 +3887,7 @@
     },
     "/api/v1/portabilite/exports" : {
       "get" : {
-        "operationId" : "lister_6",
+        "operationId" : "lister_8",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -4243,7 +4392,7 @@
     },
     "/api/v1/referentiels/catalogues" : {
       "get" : {
-        "operationId" : "lister_3",
+        "operationId" : "lister_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -4262,7 +4411,7 @@
         "tags" : [ "catalogue-controller" ]
       },
       "post" : {
-        "operationId" : "creer_2",
+        "operationId" : "creer_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4425,7 +4574,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/correspondances" : {
       "get" : {
-        "operationId" : "lister_5",
+        "operationId" : "lister_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4476,7 +4625,7 @@
         "tags" : [ "correspondance-controller" ]
       },
       "post" : {
-        "operationId" : "creer_4",
+        "operationId" : "creer_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4558,7 +4707,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/valeurs" : {
       "get" : {
-        "operationId" : "lister_4",
+        "operationId" : "lister_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4609,7 +4758,7 @@
         "tags" : [ "valeur-catalogue-controller" ]
       },
       "post" : {
-        "operationId" : "creer_3",
+        "operationId" : "creer_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4847,7 +4996,7 @@
     },
     "/api/v1/referentiels/types-identifiant" : {
       "get" : {
-        "operationId" : "lister_2",
+        "operationId" : "lister_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "actifsSeulement",
@@ -4875,7 +5024,7 @@
         "tags" : [ "type-identifiant-controller" ]
       },
       "post" : {
-        "operationId" : "creer_1",
+        "operationId" : "creer_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4952,7 +5101,7 @@
     },
     "/api/v1/regions" : {
       "get" : {
-        "operationId" : "lister_1",
+        "operationId" : "lister_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -4971,7 +5120,7 @@
         "tags" : [ "region-controller" ]
       },
       "post" : {
-        "operationId" : "creer",
+        "operationId" : "creer_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4999,7 +5148,7 @@
     },
     "/api/v1/retention/archives" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_24",
         "parameters" : [ {
           "in" : "query",
           "name" : "categorie",
@@ -5070,7 +5219,7 @@
     },
     "/api/v1/retention/dispositions" : {
       "get" : {
-        "operationId" : "lister",
+        "operationId" : "lister_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -5160,7 +5309,7 @@
     },
     "/api/v1/retention/politique" : {
       "get" : {
-        "operationId" : "lire_1",
+        "operationId" : "lire_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -5176,7 +5325,7 @@
         "tags" : [ "durees-retention-controller" ]
       },
       "post" : {
-        "operationId" : "definir_1",
+        "operationId" : "definir_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -5197,7 +5346,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_23",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -5234,7 +5383,7 @@
     },
     "/api/v1/securite/evenements" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_22",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -5271,7 +5420,7 @@
     },
     "/api/v1/securite/evenements/{id}" : {
       "get" : {
-        "operationId" : "lire_12",
+        "operationId" : "lire_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5358,7 +5507,7 @@
     },
     "/api/v1/securite/seuils" : {
       "get" : {
-        "operationId" : "lire",
+        "operationId" : "lire_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -5374,7 +5523,7 @@
         "tags" : [ "seuils-detection-controller" ]
       },
       "post" : {
-        "operationId" : "definir",
+        "operationId" : "definir_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -5901,6 +6050,307 @@
         "summary" : "Fournisseurs et sites du tenant, pour la saisie (EF-09, EF-43)",
         "tags" : [ "references-tarification-controller" ]
       }
+    },
+    "/scim/v2/Groups" : {
+      "get" : {
+        "operationId" : "lister_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "filter",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "startIndex",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "count",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/scim+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScimListeReponseScimGroupeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-lecture-groupes-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScimGroupeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/scim+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScimGroupeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-groupes-controller" ]
+      }
+    },
+    "/scim/v2/Groups/{id}" : {
+      "delete" : {
+        "operationId" : "retirer_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-groupes-controller" ]
+      },
+      "get" : {
+        "operationId" : "lire_14",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/scim+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScimGroupeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-lecture-groupes-controller" ]
+      },
+      "patch" : {
+        "operationId" : "modifier_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScimModificationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-groupes-controller" ]
+      }
+    },
+    "/scim/v2/ServiceProviderConfig" : {
+      "get" : {
+        "operationId" : "capacites",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/scim+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScimConfigurationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-configuration-controller" ]
+      }
+    },
+    "/scim/v2/Users" : {
+      "get" : {
+        "operationId" : "lister",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "filter",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "startIndex",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "count",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/scim+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScimListeReponseScimUtilisateurReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-lecture-utilisateurs-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScimUtilisateurDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/scim+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScimUtilisateurReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-utilisateurs-controller" ]
+      }
+    },
+    "/scim/v2/Users/{id}" : {
+      "delete" : {
+        "operationId" : "retirer_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-utilisateurs-controller" ]
+      },
+      "get" : {
+        "operationId" : "lire_13",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/scim+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScimUtilisateurReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-lecture-utilisateurs-controller" ]
+      },
+      "patch" : {
+        "operationId" : "modifier_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScimModificationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/scim+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScimUtilisateurReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "scim-utilisateurs-controller" ]
+      }
     }
   },
   "components" : {
@@ -6164,6 +6614,14 @@
             "items" : {
               "$ref" : "#/components/schemas/JourCalendrierReponse"
             }
+          }
+        }
+      },
+      "Capacite" : {
+        "type" : "object",
+        "properties" : {
+          "supported" : {
+            "type" : "boolean"
           }
         }
       },
@@ -7093,6 +7551,18 @@
           }
         }
       },
+      "EtatJetonScimReponse" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "emisLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "EtatSecondFacteurReponse" : {
         "type" : "object",
         "properties" : {
@@ -7246,6 +7716,18 @@
           }
         }
       },
+      "Filtre" : {
+        "type" : "object",
+        "properties" : {
+          "maxResults" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "supported" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "FinAffectationDemande" : {
         "type" : "object",
         "properties" : {
@@ -7348,6 +7830,29 @@
           },
           "nom" : {
             "type" : "string"
+          }
+        }
+      },
+      "GroupeProvisionneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "nombreMembres" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "roleIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
           }
         }
       },
@@ -7480,6 +7985,18 @@
           }
         }
       },
+      "JetonScimEmisReponse" : {
+        "type" : "object",
+        "properties" : {
+          "emisLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "jeton" : {
+            "type" : "string"
+          }
+        }
+      },
       "JourCalendrierReponse" : {
         "type" : "object",
         "properties" : {
@@ -7547,6 +8064,85 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "JsonNode" : {
+        "type" : "object",
+        "properties" : {
+          "array" : {
+            "type" : "boolean"
+          },
+          "bigDecimal" : {
+            "type" : "boolean"
+          },
+          "bigInteger" : {
+            "type" : "boolean"
+          },
+          "binary" : {
+            "type" : "boolean"
+          },
+          "boolean" : {
+            "type" : "boolean"
+          },
+          "container" : {
+            "type" : "boolean"
+          },
+          "double" : {
+            "type" : "boolean"
+          },
+          "embeddedValue" : {
+            "type" : "boolean"
+          },
+          "empty" : {
+            "type" : "boolean"
+          },
+          "float" : {
+            "type" : "boolean"
+          },
+          "floatingPointNumber" : {
+            "type" : "boolean"
+          },
+          "int" : {
+            "type" : "boolean"
+          },
+          "integralNumber" : {
+            "type" : "boolean"
+          },
+          "long" : {
+            "type" : "boolean"
+          },
+          "missingNode" : {
+            "type" : "boolean"
+          },
+          "nodeType" : {
+            "type" : "string",
+            "enum" : [ "ARRAY", "BINARY", "BOOLEAN", "MISSING", "NULL", "NUMBER", "OBJECT", "POJO", "STRING" ]
+          },
+          "null" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "type" : "boolean"
+          },
+          "object" : {
+            "type" : "boolean"
+          },
+          "pojo" : {
+            "type" : "boolean"
+          },
+          "short" : {
+            "type" : "boolean"
+          },
+          "string" : {
+            "type" : "boolean"
+          },
+          "textual" : {
+            "type" : "boolean",
+            "deprecated" : true
+          },
+          "valueNode" : {
+            "type" : "boolean"
           }
         }
       },
@@ -7928,6 +8524,14 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "Nom" : {
+        "type" : "object",
+        "properties" : {
+          "formatted" : {
+            "type" : "string"
           }
         }
       },
@@ -8502,6 +9106,20 @@
           }
         }
       },
+      "Operation" : {
+        "type" : "object",
+        "properties" : {
+          "op" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "value" : {
+            "$ref" : "#/components/schemas/JsonNode"
+          }
+        }
+      },
       "OrganisationConnexionReponse" : {
         "type" : "object",
         "properties" : {
@@ -8870,6 +9488,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ExportReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseGroupeProvisionneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GroupeProvisionneReponse"
             }
           },
           "page" : {
@@ -9574,6 +10219,28 @@
           }
         }
       },
+      "ProtectionAdministrationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "preuve" : {
+            "type" : "string"
+          },
+          "secondFacteurExige" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ProtectionAdministrationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "preuve" : {
+            "type" : "string"
+          },
+          "secondFacteurExige" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "PurgeReponse" : {
         "type" : "object",
         "properties" : {
@@ -9847,6 +10514,18 @@
           }
         }
       },
+      "RolesGroupeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "roleIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
       "RotationReponse" : {
         "type" : "object",
         "properties" : {
@@ -9897,6 +10576,249 @@
             "format" : "date-time"
           },
           "renseignementsVises" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Schema" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "primary" : {
+            "type" : "boolean"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ScimConfigurationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "authenticationSchemes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Schema"
+            }
+          },
+          "bulk" : {
+            "$ref" : "#/components/schemas/Volume"
+          },
+          "changePassword" : {
+            "$ref" : "#/components/schemas/Capacite"
+          },
+          "etag" : {
+            "$ref" : "#/components/schemas/Capacite"
+          },
+          "filter" : {
+            "$ref" : "#/components/schemas/Filtre"
+          },
+          "patch" : {
+            "$ref" : "#/components/schemas/Capacite"
+          },
+          "schemas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sort" : {
+            "$ref" : "#/components/schemas/Capacite"
+          }
+        }
+      },
+      "ScimGroupeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "externalId" : {
+            "type" : "string"
+          },
+          "members" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScimMembreDemande"
+            }
+          }
+        }
+      },
+      "ScimGroupeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "externalId" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "members" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScimMembreReponse"
+            }
+          },
+          "meta" : {
+            "$ref" : "#/components/schemas/ScimMetaReponse"
+          },
+          "schemas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ScimListeReponseScimGroupeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "Resources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScimGroupeReponse"
+            }
+          },
+          "itemsPerPage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "schemas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "startIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalResults" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ScimListeReponseScimUtilisateurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "Resources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScimUtilisateurReponse"
+            }
+          },
+          "itemsPerPage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "schemas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "startIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalResults" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ScimMembreDemande" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ScimMembreReponse" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ScimMetaReponse" : {
+        "type" : "object",
+        "properties" : {
+          "location" : {
+            "type" : "string"
+          },
+          "resourceType" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ScimModificationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "Operations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Operation"
+            }
+          }
+        }
+      },
+      "ScimUtilisateurDemande" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "externalId" : {
+            "type" : "string"
+          },
+          "name" : {
+            "$ref" : "#/components/schemas/Nom"
+          },
+          "userName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ScimUtilisateurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "externalId" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "meta" : {
+            "$ref" : "#/components/schemas/ScimMetaReponse"
+          },
+          "schemas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "userName" : {
             "type" : "string"
           }
         }
@@ -10436,6 +11358,22 @@
           },
           "redigePar" : {
             "type" : "string"
+          }
+        }
+      },
+      "Volume" : {
+        "type" : "object",
+        "properties" : {
+          "maxOperations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxPayloadSize" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "supported" : {
+            "type" : "boolean"
           }
         }
       },

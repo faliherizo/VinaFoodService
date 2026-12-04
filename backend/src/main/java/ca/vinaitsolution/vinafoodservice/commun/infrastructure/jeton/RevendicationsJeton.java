@@ -1,5 +1,13 @@
 package ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton;
 
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 /** Noms des revendications du jeton d'accès lues par la plateforme. */
 public final class RevendicationsJeton {
 
@@ -31,6 +39,12 @@ public final class RevendicationsJeton {
     public static final String AMR_MOT_DE_PASSE = "pwd";
     public static final String AMR_SECOND_FACTEUR = "otp";
 
+    /**
+     * Contextes d'authentification de l'accès conditionnel Entra ({@code acrs}, ex. {@code c1}) : preuve possible du second facteur
+     * d'une session fédérée (ADR 0111), recopiée du jeton vérifié du fournisseur avec {@link #METHODES_VERIFIEES}.
+     */
+    public static final String CONTEXTES_AUTHENTIFICATION = "acrs";
+
     /** Instant de l'authentification qui a ouvert la session (OIDC {@code auth_time}, secondes) : borne sa durée absolue. */
     public static final String AUTHENTIFIE_LE = "auth_time";
 
@@ -38,5 +52,11 @@ public final class RevendicationsJeton {
     public static final String PREFIXE_NON_RATTACHE = "non rattache ";
 
     private RevendicationsJeton() {
+    }
+
+    /** Preuves de la session : méthodes ({@code amr}) et contextes ({@code acrs}) d'authentification vérifiés (ADR 0111). */
+    public static Set<String> preuves(Jwt jeton) {
+        return Stream.of(METHODES_VERIFIEES, CONTEXTES_AUTHENTIFICATION).map(jeton::getClaimAsStringList).filter(Objects::nonNull)
+                .flatMap(List::stream).collect(Collectors.toUnmodifiableSet());
     }
 }

@@ -24,6 +24,12 @@ public class ReglesAccesReferentiel implements ReglesAcces {
         return Set.of(LIRE, ADMINISTRER);
     }
 
+    /** Fonctions administratives (ENF-10, ADR 0111) : administration des référentiels du tenant. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(ADMINISTRER);
+    }
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {

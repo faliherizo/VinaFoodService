@@ -26,6 +26,8 @@ import type { SecondFacteurGateway } from "../../identite/application/port/Secon
 import { SecondFacteurGatewayHttp } from "../../identite/infrastructure/http/SecondFacteurGatewayHttp";
 import type { AnnuaireGateway } from "../../identite/application/port/AnnuaireGateway";
 import { AnnuaireGatewayHttp } from "../../identite/infrastructure/http/AnnuaireGatewayHttp";
+import type { FederationGateway } from "../../identite/application/port/FederationGateway";
+import { FederationGatewayHttp } from "../../identite/infrastructure/http/FederationGatewayHttp";
 import type { FournisseurIdentite } from "../../identite/application/port/FournisseurIdentite";
 import { FournisseurIdentiteHttp } from "../../identite/infrastructure/http/FournisseurIdentiteHttp";
 import { AccesGatewayHttp } from "../../identite/infrastructure/http/AccesGatewayHttp";
@@ -60,6 +62,8 @@ export interface Dependances {
   readonly secondFacteur: SecondFacteurGateway;
   /** Administration de l'annuaire, des groupes et des plages internes (VM-06). */
   readonly annuaire: AnnuaireGateway;
+  /** Fédération du tenant : jeton SCIM, groupes provisionnés, second facteur de l'administration (VF-26, ADR 0111). */
+  readonly federation: FederationGateway;
   /** Fournisseur d'identité de l'organisation (ST-14, ADR 0026). */
   readonly fournisseurIdentite: FournisseurIdentite;
   readonly typesIdentifiant: TypesIdentifiantGateway;
@@ -100,6 +104,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     connexionAnnuaire: new ConnexionAnnuaireGatewayHttp(http),
     secondFacteur: new SecondFacteurGatewayHttp(http),
     annuaire: new AnnuaireGatewayHttp(http),
+    federation: new FederationGatewayHttp(http),
     fournisseurIdentite: fournisseurIdentite(),
     audit: new AuditGatewayHttp(http),
     configuration: new ConfigurationGatewayHttp(http),

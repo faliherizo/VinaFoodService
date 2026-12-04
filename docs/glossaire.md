@@ -66,3 +66,8 @@
 | Perte | Denrée ou production jetée, valorisée, avec sa catégorie et sa cause | `production` |
 | Transaction intersites | Transfert de denrées ou production centralisée, imputée au site bénéficiaire | `finance` |
 | Tablette hors ligne | Client PWA qui saisit sans réseau et synchronise par commandes idempotentes | ADR 0102 |
+| SCIM (provisionnement) | Protocole (RFC 7643, 7644) par lequel le répertoire du client (Entra ID) crée, modifie et désactive les comptes du tenant et pousse ses groupes | `/scim/v2/**`, `ScimUtilisateursController`, `ScimGroupesController` (ADR 0111) |
+| Jeton SCIM | Secret du tenant présenté par le client de provisionnement ; montré une seule fois à l'émission, seule son empreinte SHA-256 est conservée ; le renouveler révoque le précédent | `JetonScim`, `EmpreinteJetonScim` |
+| Compte provisionné | Utilisateur créé par SCIM, rattaché à son identité externe chez le fournisseur actif du tenant ; supprimé par le répertoire, il est désactivé et non effacé | `CompteProvisionne` |
+| Groupe provisionné | Groupe du répertoire du client ; l'administration y lie des rôles du tenant, et ses membres reçoivent l'union des rôles de leurs groupes (attributions d'origine `federation`) | `GroupeProvisionne`, `/api/v1/acces/groupes-provisionnes` |
+| Protection de l'administration | Exigence du tenant : sans preuve de second facteur (`amr` ou `acrs` du jeton), une session perd ses permissions marquées administratives au catalogue (`ReglesAcces.permissionsAdministratives()`) et garde les autres ; une méthode à facteur unique (`pwd`, `sms`…) n'est jamais une preuve | `ProtectionAdministration`, `PreuveSecondFacteur`, `PermissionsAdministratives` |

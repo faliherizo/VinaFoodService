@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.commun.infrastructure.config;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.ProtectionFonctionsAdministratives;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ResolutionPermissions;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.securite.ConvertisseurJeton;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.securite.FiltreModules;
@@ -52,8 +53,9 @@ public class ConfigurationSecurite {
     }
 
     @Bean
-    ConvertisseurJeton convertisseurJeton(ResolutionPermissions resolution, FiltreModules filtre) {
-        return new ConvertisseurJeton(resolution, filtre);
+    ConvertisseurJeton convertisseurJeton(ResolutionPermissions resolution, FiltreModules filtre,
+                                          ProtectionFonctionsAdministratives protection) {
+        return new ConvertisseurJeton(resolution, filtre, protection);
     }
 
     @Bean

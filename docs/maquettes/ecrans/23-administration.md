@@ -40,8 +40,23 @@ valeur ne se supprime pas : elle se ferme à une date (les données historiques 
 
 ## Rôles et accès
 
-Écran existant du socle (`/administration/acces`) : rôles du tenant et permissions codées ; VF-26 y ajoute la
-correspondance groupes de la fédération → rôles. Pas de nouvelle maquette.
+Écran existant du socle (`/administration/acces`) : rôles du tenant et permissions codées.
+
+## Fédération et provisionnement
+
+VF-26 (**fait**) : écran dédié `/administration/federation` (groupe Administration, `identite.lire`) plutôt qu'une section de
+« Rôles et accès », qui serait trop longue à 390 px. Il suit le gabarit de « Annuaire et second facteur » ; pas de SVG dédié.
+
+- **Provisionnement SCIM** : adresse SCIM à saisir chez le client, état du jeton (« Actif, émis le … » ou « Aucun jeton
+  actif ») ; « Émettre un jeton » ou « Renouveler le jeton », « Révoquer le jeton » (confirmation). La modale d'émission
+  avertit qu'un renouvellement coupe le provisionnement, puis montre le jeton **une seule fois**, sélectionné au focus,
+  avec « Copier le jeton » et un message annoncé (copié, ou copie refusée par le navigateur).
+- **Groupes provisionnés** : tableau paginé (groupe, membres, rôles donnés, « Rôles de … ») ; la modale coche les rôles du
+  tenant, la liste cochée remplace la précédente.
+- **Second facteur de l'administration** : état et preuve attendue ; « Modifier la protection » ouvre une case « Exiger le
+  second facteur pour l'administration » et le champ « Preuve attendue (amr ou acrs) ». Exiger sans en porter la preuve est
+  refusé, avec le message qui dit d'ouvrir d'abord une session avec second facteur.
+- Sans `identite.administrer`, l'écran est en lecture seule (aucune commande d'écriture).
 
 VF-01c (**fait**) ajoute à chaque utilisateur l'action « Organisation de … » : modale qui écrit l'organisation actuelle
 (« le donneur d'ordre (aucune organisation partenaire) » ou « CODE — Nom (prestataire | fournisseur) »), puis une liste

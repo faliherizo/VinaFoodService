@@ -26,6 +26,12 @@ public class ReglesAccesPrevision implements ReglesAcces {
         return Set.of(LIRE, ECRIRE, SAISIR_PRESENCES, PARAMETRER);
     }
 
+    /** Fonctions administratives (ENF-10, ADR 0111) : paramètres de la prévision du tenant. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(PARAMETRER);
+    }
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {

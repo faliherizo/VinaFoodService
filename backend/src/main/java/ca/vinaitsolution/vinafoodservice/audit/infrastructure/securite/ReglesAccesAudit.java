@@ -24,6 +24,12 @@ public class ReglesAccesAudit implements ReglesAcces {
         return Set.of(LIRE, EXPORTER, CONSULTATIONS, PREUVES);
     }
 
+    /** Fonctions administratives (ENF-10, ADR 0111) : journaux et preuves d'audit, en lecture comme en export. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(LIRE, EXPORTER, CONSULTATIONS, PREUVES);
+    }
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {

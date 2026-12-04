@@ -24,6 +24,7 @@ import { PageFormulaires } from "../../configuration/ui/page/PageFormulaires";
 import { PageParametresTableauDeBord } from "../../configuration/ui/page/PageParametresTableauDeBord";
 import { PageAcces } from "../../identite/ui/page/PageAcces";
 import { PageAnnuaire } from "../../identite/ui/page/PageAnnuaire";
+import { PageFederation } from "../../identite/ui/page/PageFederation";
 import { PageSecondFacteur } from "../../identite/ui/page/PageSecondFacteur";
 import { PageInstallations } from "../../organisation/ui/page/PageInstallations";
 import { PagePartenaires } from "../../organisation/ui/page/PagePartenaires";
@@ -68,6 +69,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/aides", libelle: "aidesTenant", permission: "configuration.administrer" }] },
   { cle: "administration", liens: [{ chemin: "/administration/acces", libelle: "acces", permission: "identite.lire" },
     { chemin: "/administration/annuaire", libelle: "annuaire", permission: "identite.lire" },
+    { chemin: "/administration/federation", libelle: "federation", permission: "identite.lire" },
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" },
     { chemin: "/administration/partenaires", libelle: "partenaires", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
@@ -132,6 +134,12 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
 function Annuaire() {
   const permissions = usePermissions();
   return <PageAnnuaire peutAdministrer={permissions?.has("identite.administrer") === true} />;
+}
+
+/** Fédération du tenant (VF-26) : écritures proposées seulement avec `identite.administrer` (le serveur refuse de toute façon). */
+function Federation() {
+  const permissions = usePermissions();
+  return <PageFederation peutAdministrer={permissions?.has("identite.administrer") === true} />;
 }
 
 /** Contingents et cédules (VF-07a) : écritures proposées seulement avec `prevision.ecrire`. */
@@ -267,6 +275,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/catalogues", element: <PageCatalogues />, handle: reperes("configuration", "catalogues") },
       { path: "/administration/acces", element: <PageAcces />, handle: reperes("administration", "acces") },
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
+      { path: "/administration/federation", element: <Federation />, handle: reperes("administration", "federation") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
       { path: "/administration/formulaires", element: <PageFormulaires />, handle: reperes("configuration", "formulaires") },
