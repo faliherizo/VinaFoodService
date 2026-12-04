@@ -1267,7 +1267,18 @@ VF02 = plan("VF-02 — catalogue des denrées : listes de choix, liste filtrée 
 ])
 
 
+ACCES = "/api/v1/acces"
+VF26 = plan("VF-26 — fédération du tenant : état du jeton SCIM, groupes provisionnés, protection de l'administration (lectures)", [
+    groupe("Administrateur des accès (lectures de la fédération)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/acces/scim", ACCES + "/scim", "200", enfants=contenu_attendu('"actif"'))
+           + requete("GET /api/v1/acces/groupes-provisionnes", ACCES + "/groupes-provisionnes?page=1&taille=10", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/acces/protection-administration", ACCES + "/protection-administration", "200",
+                     enfants=contenu_attendu('"secondFacteurExige"'))),
+])
+
 if __name__ == "__main__":
+    (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")

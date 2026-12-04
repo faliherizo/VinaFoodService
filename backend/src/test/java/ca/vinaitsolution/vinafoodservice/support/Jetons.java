@@ -48,6 +48,14 @@ public final class Jetons {
         return preparer(new Acces(locataire, true, List.of(permissions), Optional.empty()));
     }
 
+    /** Jeton du même utilisateur que {@link #porteur}, dont la session porte ces preuves d'authentification ({@code amr}, ADR 0111). */
+    public static String porteurAvecPreuves(UUID locataire, List<String> preuves, String... permissions) {
+        Acces acces = new Acces(locataire, true, List.of(permissions), Optional.empty());
+        preparer(acces);
+        return "Bearer " + signer(new JWTClaimsSet.Builder().subject(acces.sujet()).claim("locataire", locataire.toString())
+                .claim("amr", preuves));
+    }
+
     /** Jeton d'un utilisateur dont les permissions ne valent que pour une installation (MT-07, CA-2). */
     public static String porteurLimite(UUID locataire, UUID installation, String... permissions) {
         return preparer(new Acces(locataire, true, List.of(permissions), Optional.of(installation)));

@@ -105,6 +105,24 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `DELETE /api/v1/acces/reseaux-internes/{id}` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
 | `DELETE /api/v1/acces/utilisateurs/{id}/second-facteur` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal des accès |
 | `GET /api/v1/acces/journal-acces` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé, du plus récent au plus ancien |
+| `GET /api/v1/acces/scim` | L1 | 150 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, état du jeton SCIM, jamais sa valeur |
+| `POST /api/v1/acces/scim/jeton` | E1 | 300 ms | à mesurer (fin de semaine) — VF-26, émission (révoque le précédent), journal de configuration |
+| `DELETE /api/v1/acces/scim/jeton` | E1 | 300 ms | à mesurer (fin de semaine) — VF-26, révocation, journal de configuration |
+| `GET /api/v1/acces/groupes-provisionnes` | L2 | 300 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, paginé |
+| `PUT /api/v1/acces/groupes-provisionnes/{id}/roles` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, recalcul synchrone des rôles des membres (≤ 10 000), journal de configuration |
+| `GET /api/v1/acces/protection-administration` | L1 | 150 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26 |
+| `PUT /api/v1/acces/protection-administration` | E1 | 300 ms | à mesurer (fin de semaine) — VF-26, journal de configuration |
+| `GET /scim/v2/Users` | L2 | 300 ms | à mesurer (fin de semaine) — VF-26, filtre `eq`, `count` ≤ 100 |
+| `POST /scim/v2/Users` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, client SCIM du tenant (Entra) |
+| `GET /scim/v2/Users/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — VF-26 |
+| `PATCH /scim/v2/Users/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, client SCIM du tenant (Entra) |
+| `DELETE /scim/v2/Users/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, désactivation, jamais effacement |
+| `GET /scim/v2/Groups` | L2 | 300 ms | à mesurer (fin de semaine) — VF-26, filtre `eq`, `count` ≤ 100 |
+| `POST /scim/v2/Groups` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, membres ≤ 10 000, recalcul synchrone des rôles |
+| `GET /scim/v2/Groups/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — VF-26 |
+| `PATCH /scim/v2/Groups/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, membres ≤ 10 000, recalcul synchrone des rôles |
+| `DELETE /scim/v2/Groups/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, rôles retirés aux membres |
+| `GET /scim/v2/ServiceProviderConfig` | L1 | 150 ms | à mesurer (fin de semaine) — VF-26, capacités annoncées au client SCIM |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ — termine désormais les affectations ouvertes du site (VF-01d), à remesurer |

@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.commun.application.port;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Session de la requête en cours : instant de l'authentification qui l'a ouverte, s'il est connu (ASVS V3.3.2) ; méthode d'une
@@ -16,4 +17,7 @@ public interface ContexteSession {
 
     /** Le second facteur a-t-il été vérifié à l'ouverture de la session ({@code amr} contient {@code otp}) ? */
     boolean avecSecondFacteur();
+
+    /** Méthodes ({@code amr}) et contextes ({@code acrs}) d'authentification vérifiés de la session (ADR 0111). */
+    Set<String> preuves();
 }

@@ -8,7 +8,9 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -66,5 +68,30 @@ class ContexteSessionJetonAdaptateurTest {
 
         // Assert
         assertThat(authentifieLe).isEmpty();
+    }
+
+    @Test
+    void doitReunirLesMethodesEtLesContextesVerifies() {
+        // Arrange
+        ouvrir(jeton().claim(RevendicationsJeton.METHODES_VERIFIEES, List.of("pwd", "otp"))
+                .claim(RevendicationsJeton.CONTEXTES_AUTHENTIFICATION, List.of("c1")));
+
+        // Act
+        Set<String> preuves = contexte.preuves();
+
+        // Assert
+        assertThat(preuves).containsExactlyInAnyOrder("pwd", "otp", "c1");
+    }
+
+    @Test
+    void doitNeRienProuverSansRevendication() {
+        // Arrange
+        ouvrir(jeton());
+
+        // Act
+        Set<String> preuves = contexte.preuves();
+
+        // Assert
+        assertThat(preuves).isEmpty();
     }
 }

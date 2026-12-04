@@ -32,3 +32,6 @@ databaseChangeLog:
   - include:
       file: permissions-catalogue.sql
       relativeToChangelogFile: true
+  - include:
+      file: provisionnement-scim.sql
+      relativeToChangelogFile: true

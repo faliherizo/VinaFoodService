@@ -31,6 +31,12 @@ public final class RevendicationsJeton {
     public static final String AMR_MOT_DE_PASSE = "pwd";
     public static final String AMR_SECOND_FACTEUR = "otp";
 
+    /**
+     * Contextes d'authentification de l'accès conditionnel Entra ({@code acrs}, ex. {@code c1}) : preuve possible du second facteur
+     * d'une session fédérée (ADR 0111), recopiée du jeton vérifié du fournisseur avec {@link #METHODES_VERIFIEES}.
+     */
+    public static final String CONTEXTES_AUTHENTIFICATION = "acrs";
+
     /** Instant de l'authentification qui a ouvert la session (OIDC {@code auth_time}, secondes) : borne sa durée absolue. */
     public static final String AUTHENTIFIE_LE = "auth_time";
 
