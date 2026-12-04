@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.port.FichiersL
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PorteeTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PrixEnVigueur;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.ReferencesTarification;
+import ca.vinaitsolution.vinafoodservice.tarification.application.port.SerialisationChargements;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ListePrixChargeeVue;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ReferenceVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.LignePrix;
@@ -42,7 +43,8 @@ import java.util.stream.Collectors;
  * Charge la liste de prix d'un fournisseur depuis un fichier (VF-03, CA-1 à CA-6) : fournisseur du tenant, date à au plus
  * {@value #ECART_MAXIMAL_JOURS} jours, fichier contrôlé aux frontières ; toutes les erreurs ensemble. Chaque ligne est ensuite
  * contrôlée contre les articles du fournisseur et le prix en vigueur ; la liste, ses lignes et ses prix appliqués s'enregistrent
- * ensemble.
+ * ensemble. Le contrôle et l'ajout se font sous le verrou du couple (tenant, fournisseur) (VF-03c) : un second chargement simultané
+ * du même fournisseur se compare aux prix que le premier vient d'appliquer. Le fichier est lu et validé avant le verrou.
  */
 public class ChargerListePrixGestionnaire {
 
@@ -53,6 +55,7 @@ public class ChargerListePrixGestionnaire {
     private final PorteeTarification portee;
     private final Sources sources;
     private final Ecriture ecriture;
+    private final SerialisationChargements serialisation;
 
     /** Fichier, références, articles du catalogue et prix en vigueur. */
     public record Sources(FichiersListePrix fichiers, ReferencesTarification references, ArticlesTarification articles,
@@ -64,15 +67,22 @@ public class ChargerListePrixGestionnaire {
                            Horloge horloge) {
     }
 
-    public ChargerListePrixGestionnaire(PorteeTarification portee, Sources sources, Ecriture ecriture) {
+    public ChargerListePrixGestionnaire(PorteeTarification portee, Sources sources, Ecriture ecriture,
+                                        SerialisationChargements serialisation) {
         this.portee = portee;
         this.sources = sources;
         this.ecriture = ecriture;
+        this.serialisation = serialisation;
     }
 
     public ListePrixChargeeVue traiter(ChargerListePrixCommande commande) {
         exigerLeFournisseurDuPerimetre(commande);
         Chargement chargement = valider(commande);
+        return serialisation.sousVerrou(commande.locataire(), chargement.fournisseur(), () -> ajouter(commande, chargement));
+    }
+
+    /** Contrôle des lignes contre les prix en vigueur et ajout de la liste, sous le verrou du fournisseur. */
+    private ListePrixChargeeVue ajouter(ChargerListePrixCommande commande, Chargement chargement) {
         ListePrix liste = ListePrix.charger(new ListePrix.Entete(new ListePrixId(ecriture.generateur().nouveau()), commande.locataire(),
                 new ListePrix.Provenance(chargement.fournisseur(), chargement.date(), SourcePrix.FICHIER),
                 new ListePrix.Chargement(commande.auteur(), ecriture.horloge().maintenant())), controler(commande.locataire(), chargement));
