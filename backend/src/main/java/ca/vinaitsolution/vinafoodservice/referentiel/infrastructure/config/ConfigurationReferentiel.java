@@ -10,7 +10,6 @@ import ca.vinaitsolution.vinafoodservice.referentiel.application.commande.gestio
 import ca.vinaitsolution.vinafoodservice.referentiel.application.commande.gestionnaire.DesactiverTypeIdentifiantGestionnaire;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.port.TypeIdentifiantLecture;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.requete.gestionnaire.ListerTypesIdentifiantGestionnaire;
-import ca.vinaitsolution.vinafoodservice.referentiel.application.requete.gestionnaire.VerifierIdentifiantGestionnaire;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.validator.CreerCorrespondanceValidator;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.validator.CreerTypeIdentifiantValidator;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.politique.PolitiquesValidationIdentifiant;
@@ -71,12 +70,6 @@ public class ConfigurationReferentiel {
     @Bean
     ListerTypesIdentifiantGestionnaire listerTypesIdentifiantGestionnaire(TypeIdentifiantLecture types) {
         return new ListerTypesIdentifiantGestionnaire(types);
-    }
-
-    @Bean
-    VerifierIdentifiantGestionnaire verifierIdentifiantGestionnaire(TypeIdentifiantLecture types,
-                                                                    PolitiquesValidationIdentifiant politiques) {
-        return new VerifierIdentifiantGestionnaire(types, politiques);
     }
 
     @Bean
