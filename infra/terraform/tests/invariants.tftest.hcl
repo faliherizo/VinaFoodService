@@ -250,6 +250,16 @@ run "connexion_locale_limitee_par_le_pare_feu" {
   }
 }
 
+run "point_scim_limite_par_le_pare_feu" {
+  command = plan
+  assert {
+    condition = anytrue([for regle in aws_wafv2_web_acl.web.rule : regle.name == "limite-scim"
+      && regle.statement[0].rate_based_statement[0].limit < 2000
+    && regle.statement[0].rate_based_statement[0].scope_down_statement[0].byte_match_statement[0].search_string == "/scim/v2/"])
+    error_message = "Le point SCIM doit avoir sa propre limite, plus stricte que la limite générale (VF-26)."
+  }
+}
+
 run "sorties_etablissement_exemptees_de_la_limite_locale" {
   command = plan
   variables {
@@ -570,7 +580,7 @@ run "pare_feu_de_reference_pour_la_releve" {
   assert {
     condition = alltrue([for nom, priorite in {
       AWSManagedRulesCommonRuleSet = 10, AWSManagedRulesKnownBadInputsRuleSet = 20, AWSManagedRulesSQLiRuleSet = 30,
-      limite-connexion-locale      = 35, limite-sorties-etablissement = 38, limite-par-adresse = 40
+      limite-connexion-locale      = 35, limite-scim = 36, limite-sorties-etablissement = 38, limite-par-adresse = 40
     } : anytrue([for r in aws_wafv2_web_acl.web.rule : r.name == nom && r.priority == priorite])])
     error_message = "Une règle du pare-feu a changé : reporter le changement dans releve/repartiteur.tf et dans les deux essais de parité."
   }

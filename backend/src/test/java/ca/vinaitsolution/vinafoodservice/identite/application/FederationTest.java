@@ -78,7 +78,7 @@ class FederationTest {
     private final VerifierJetonScimGestionnaire verifier = new VerifierJetonScimGestionnaire(memoire,
             new RegistreLocatairesFixe(Set.of(locataire)));
     private final DefinirProtectionAdministrationGestionnaire definir = new DefinirProtectionAdministrationGestionnaire(protections);
-    private final ProtectionSession session = new ProtectionSession(protections);
+    private final ProtectionSession session = new ProtectionSession(protections, () -> Set.of("identite.administrer", "menu.administrer"));
 
     private Optional<LocataireId> verifier(String porteur) {
         return verifier.traiter(new VerifierJetonScimRequete(porteur));

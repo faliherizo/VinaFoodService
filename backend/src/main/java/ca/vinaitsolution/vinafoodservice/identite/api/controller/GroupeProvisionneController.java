@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.api.dto.PageReponse;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteUtilisateur;
 import ca.vinaitsolution.vinafoodservice.identite.api.dto.GroupeProvisionneReponse;
 import ca.vinaitsolution.vinafoodservice.identite.api.dto.RolesGroupeDemande;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.LierRolesGroupeCommande;
@@ -31,12 +32,14 @@ public class GroupeProvisionneController {
     static final String CHEMIN = RoleController.ACCES + "/groupes-provisionnes";
 
     private final ContexteLocataire contexte;
+    private final ContexteUtilisateur utilisateur;
     private final ListerRolesGroupesGestionnaire liste;
     private final LierRolesGroupeGestionnaire liaison;
 
-    public GroupeProvisionneController(ContexteLocataire contexte, ListerRolesGroupesGestionnaire liste,
+    public GroupeProvisionneController(ContexteLocataire contexte, ContexteUtilisateur utilisateur, ListerRolesGroupesGestionnaire liste,
                                        LierRolesGroupeGestionnaire liaison) {
         this.contexte = contexte;
+        this.utilisateur = utilisateur;
         this.liste = liste;
         this.liaison = liaison;
     }
@@ -51,7 +54,7 @@ public class GroupeProvisionneController {
 
     @PutMapping("/{id}/roles")
     public ResponseEntity<Void> lierRoles(@PathVariable UUID id, @RequestBody RolesGroupeDemande demande) {
-        liaison.traiter(new LierRolesGroupeCommande(contexte.locataireId(), new GroupeProvisionneId(id), demande.roleIds()));
+        liaison.traiter(new LierRolesGroupeCommande(contexte.locataireId(), utilisateur.acteur(), new GroupeProvisionneId(id), demande.roleIds()));
         return ResponseEntity.noContent().build();
     }
 

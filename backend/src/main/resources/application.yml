@@ -82,6 +82,11 @@ vinafood:
       cle-privee: ${VINAFOOD_SESSION_LOCALE_CLE_PRIVEE:}
   # Connexion par compte local (VM-02) : adresse publique du client Web, base du lien de réinitialisation envoyé par courriel.
   # Calculs Argon2id simultanés bornés (19 Mio chacun ; au-delà, 503) et quotas des routes anonymes (au-delà, 429), par instance.
+  scim:
+    # ADR 0111 : quota par tenant du point SCIM, par instance ; le pare-feu borne l'ensemble par adresse (règle limite-scim).
+    par-tenant:
+      maximum: ${VINAFOOD_SCIM_PAR_TENANT:300}
+      fenetre: PT1M
   connexion-locale:
     adresse-application: ${VINAFOOD_ADRESSE_APPLICATION:}
     calculs-simultanes: ${VINAFOOD_CONNEXION_LOCALE_CALCULS_SIMULTANES:8}

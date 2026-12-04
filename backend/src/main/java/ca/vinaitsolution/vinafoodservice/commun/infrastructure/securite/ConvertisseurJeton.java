@@ -11,10 +11,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -61,20 +59,12 @@ public class ConvertisseurJeton implements Converter<Jwt, AbstractAuthentication
     private AbstractAuthenticationToken tenant(Jwt jeton) {
         LocataireId locataire = new LocataireId(UUID.fromString(jeton.getClaimAsString(RevendicationsJeton.LOCATAIRE)));
         PermissionsEffectivesVue effectives = protection.proteger(locataire,
-                filtre.restreindre(locataire, resolution.permissions(locataire, jeton.getSubject())), preuves(jeton));
+                filtre.restreindre(locataire, resolution.permissions(locataire, jeton.getSubject())), RevendicationsJeton.preuves(jeton));
         List<SimpleGrantedAuthority> permissions = effectives.toutesPortees().stream()
                 .filter(permission -> !permission.startsWith(RevendicationsJeton.PREFIXE_PLATEFORME))
                 .sorted().map(SimpleGrantedAuthority::new).toList();
         JwtAuthenticationToken authentification = new JwtAuthenticationToken(jeton, permissions, jeton.getSubject());
         authentification.setDetails(effectives);
         return authentification;
-    }
-
-    /** Méthodes ({@code amr}) et contextes ({@code acrs}) d'authentification vérifiés de la session. */
-    private static Set<String> preuves(Jwt jeton) {
-        Set<String> preuves = new HashSet<>();
-        Optional.ofNullable(jeton.getClaimAsStringList(RevendicationsJeton.METHODES_VERIFIEES)).ifPresent(preuves::addAll);
-        Optional.ofNullable(jeton.getClaimAsStringList(RevendicationsJeton.CONTEXTES_AUTHENTIFICATION)).ifPresent(preuves::addAll);
-        return Set.copyOf(preuves);
     }
 }

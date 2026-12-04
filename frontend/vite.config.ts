@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
   const cibleApi = env["API_PROXY_TARGET"] ?? ADRESSE_API;
   return {
     plugins: [react()],
-    server: { host: "0.0.0.0", port: PORT_CLIENT, strictPort: true, proxy: { "/api": { target: cibleApi }, "/oidc": { target: process.env["OIDC_PROXY_TARGET"] ?? "http://localhost:8125" } } },
+    server: { host: "0.0.0.0", port: PORT_CLIENT, strictPort: true, proxy: { "/api": { target: cibleApi }, "/scim": { target: cibleApi }, "/oidc": { target: process.env["OIDC_PROXY_TARGET"] ?? "http://localhost:8125" } } },
     test: {
       environment: "jsdom",
       setupFiles: ["src/test/preparation.ts"],

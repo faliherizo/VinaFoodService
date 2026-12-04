@@ -11,8 +11,9 @@ import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.IdentifiantExte
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.NomGroupe;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.RoleId;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
-import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.sql.ProvisionnementSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.depot.GroupeProvisionneDepot;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.jpa.GroupeProvisionneJpa;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,23 +22,24 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Groupes provisionnés (ADR 0111) : description, membres et rôles liés. Une mise à jour n'écrit que l'écart des membres et des rôles
- * avec la base : un ajout d'un membre à un groupe de 10 000 n'écrit qu'une ligne.
+ * Groupes provisionnés sur Spring Data JPA (ADR 0009, ADR 0111) : description par l'entité, membres et rôles liés par écart avec la
+ * base. Un ajout d'un membre à un groupe de 10 000 n'écrit qu'une ligne.
  */
 @Repository
 public class GroupeProvisionneRepositoryAdaptateur implements GroupeProvisionneRepository {
 
-    private static final String LOCATAIRE = "locataire";
-    private static final String GROUPE = "groupe";
-
-    private final JdbcClient jdbc;
+    private final GroupeProvisionneDepot depot;
+    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public GroupeProvisionneRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public GroupeProvisionneRepositoryAdaptateur(GroupeProvisionneDepot depot, EntityManager entites, PorteeLocataire portee) {
+        this.depot = depot;
+        this.entites = entites;
         this.portee = portee;
     }
 
@@ -45,12 +47,8 @@ public class GroupeProvisionneRepositoryAdaptateur implements GroupeProvisionneR
     @Transactional
     public void ajouter(GroupeProvisionne groupe) {
         portee.appliquer(groupe.locataire());
-        try {
-            jdbc.sql(ProvisionnementSql.GROUPE_AJOUTER).param(LOCATAIRE, groupe.locataire().valeur()).param("id", groupe.id().valeur())
-                    .param("nom", groupe.description().nom().valeur()).param("externe", externe(groupe)).update();
-        } catch (RuntimeException erreur) {
-            throw ViolationUnicite.traduire(erreur, NomGroupeDejaUtilise::new);
-        }
+        ecrire(() -> entites.persist(new GroupeProvisionneJpa(groupe.locataire().valeur(), groupe.id().valeur(),
+                groupe.description().nom().valeur(), externe(groupe))));
         ecrireComposition(groupe);
     }
 
@@ -58,85 +56,79 @@ public class GroupeProvisionneRepositoryAdaptateur implements GroupeProvisionneR
     @Transactional
     public void mettreAJour(GroupeProvisionne groupe) {
         portee.appliquer(groupe.locataire());
+        ecrire(() -> depot.findByLocataireIdAndId(groupe.locataire().valeur(), groupe.id().valeur())
+                .ifPresent(ligne -> ligne.decrire(groupe.description().nom().valeur(), externe(groupe))));
+        ecrireComposition(groupe);
+    }
+
+    private void ecrire(Runnable ecriture) {
         try {
-            jdbc.sql(ProvisionnementSql.GROUPE_DECRIRE).param(LOCATAIRE, groupe.locataire().valeur()).param("id", groupe.id().valeur())
-                    .param("nom", groupe.description().nom().valeur()).param("externe", externe(groupe)).update();
+            ecriture.run();
+            entites.flush();
         } catch (RuntimeException erreur) {
             throw ViolationUnicite.traduire(erreur, NomGroupeDejaUtilise::new);
         }
-        ecrireComposition(groupe);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<GroupeProvisionne> charger(LocataireId locataire, GroupeProvisionneId id) {
         portee.appliquer(locataire);
-        return jdbc.sql(ProvisionnementSql.GROUPE_CHARGER).param(LOCATAIRE, locataire.valeur()).param("id", id.valeur())
-                .query((ligne, rang) -> new GroupeProvisionne.Description(new NomGroupe(ligne.getString("nom")),
-                        Optional.ofNullable(ligne.getString("identifiant_externe")).map(IdentifiantExterneScim::new)))
-                .optional().map(description -> new GroupeProvisionne(id, locataire, description,
-                        new GroupeProvisionne.Composition(membres(locataire, id), roles(locataire, id))));
+        return depot.findByLocataireIdAndId(locataire.valeur(), id.valeur()).map(ligne -> new GroupeProvisionne(id, locataire,
+                new GroupeProvisionne.Description(new NomGroupe(ligne.nom()),
+                        Optional.ofNullable(ligne.identifiantExterne()).map(IdentifiantExterneScim::new)),
+                new GroupeProvisionne.Composition(
+                        convertir(depot.membres(locataire.valeur(), id.valeur()), UtilisateurId::new),
+                        convertir(depot.roles(locataire.valeur(), id.valeur()), RoleId::new))));
     }
 
     @Override
     @Transactional
     public void retirer(GroupeProvisionne groupe) {
         portee.appliquer(groupe.locataire());
-        jdbc.sql(ProvisionnementSql.GROUPE_RETIRER).param(LOCATAIRE, groupe.locataire().valeur()).param("id", groupe.id().valeur())
-                .update();
+        depot.retirer(groupe.locataire().valeur(), groupe.id().valeur());
     }
 
     @Override
     @Transactional(readOnly = true)
     public Set<RoleId> rolesDuMembre(LocataireId locataire, UtilisateurId utilisateur) {
         portee.appliquer(locataire);
-        return jdbc.sql(ProvisionnementSql.ROLES_DU_MEMBRE).param(LOCATAIRE, locataire.valeur()).param("utilisateur", utilisateur.valeur())
-                .query(UUID.class).list().stream().map(RoleId::new).collect(Collectors.toUnmodifiableSet());
+        return Set.copyOf(convertir(depot.rolesDuMembre(locataire.valeur(), utilisateur.valeur()), RoleId::new));
     }
 
     @Override
     @Transactional
     public void retirerDesGroupes(LocataireId locataire, UtilisateurId utilisateur) {
         portee.appliquer(locataire);
-        jdbc.sql(ProvisionnementSql.MEMBRE_RETIRER_PARTOUT).param(LOCATAIRE, locataire.valeur())
-                .param("utilisateur", utilisateur.valeur()).update();
+        depot.retirerDesGroupes(locataire.valeur(), utilisateur.valeur());
+    }
+
+    /** Table de liaison d'un groupe : lecture des cibles présentes, ajout et retrait d'une cible. */
+    private record Lien(BiFunction<UUID, UUID, List<UUID>> lire, Ecriture ajouter, Ecriture retirer) {
+    }
+
+    @FunctionalInterface
+    private interface Ecriture {
+        int appliquer(UUID locataire, UUID groupe, UUID cible);
     }
 
     private void ecrireComposition(GroupeProvisionne groupe) {
-        Set<UUID> membres = groupe.membres().stream().map(UtilisateurId::valeur).collect(Collectors.toSet());
-        Set<UUID> roles = groupe.roles().stream().map(RoleId::valeur).collect(Collectors.toSet());
-        ecrireEcart(groupe, new Lien(ProvisionnementSql.MEMBRES, ProvisionnementSql.MEMBRE_AJOUTER, ProvisionnementSql.MEMBRE_RETIRER,
-                "utilisateur"), membres);
-        ecrireEcart(groupe, new Lien(ProvisionnementSql.ROLES, ProvisionnementSql.ROLE_LIER, ProvisionnementSql.ROLE_DELIER, "role"),
-                roles);
+        ecrireEcart(groupe, new Lien(depot::membres, depot::ajouterMembre, depot::retirerMembre),
+                groupe.membres().stream().map(UtilisateurId::valeur).collect(Collectors.toSet()));
+        ecrireEcart(groupe, new Lien(depot::roles, depot::lierRole, depot::delierRole),
+                groupe.roles().stream().map(RoleId::valeur).collect(Collectors.toSet()));
     }
 
-    /** Table de liaison d'un groupe : lecture, ajout, retrait, nom du paramètre de la cible. */
-    private record Lien(String lire, String ajouter, String retirer, String cible) {
+    private static void ecrireEcart(GroupeProvisionne groupe, Lien lien, Set<UUID> attendus) {
+        UUID locataire = groupe.locataire().valeur();
+        UUID id = groupe.id().valeur();
+        Set<UUID> presents = new HashSet<>(lien.lire().apply(locataire, id));
+        presents.stream().filter(present -> !attendus.contains(present)).forEach(retire -> lien.retirer().appliquer(locataire, id, retire));
+        attendus.stream().filter(attendu -> !presents.contains(attendu)).forEach(ajoute -> lien.ajouter().appliquer(locataire, id, ajoute));
     }
 
-    private void ecrireEcart(GroupeProvisionne groupe, Lien lien, Set<UUID> attendus) {
-        Set<UUID> presents = new HashSet<>(lire(lien.lire(), groupe.locataire(), groupe.id().valeur()));
-        presents.stream().filter(present -> !attendus.contains(present))
-                .forEach(retire -> lier(lien.retirer(), groupe, lien.cible(), retire));
-        attendus.stream().filter(attendu -> !presents.contains(attendu))
-                .forEach(ajoute -> lier(lien.ajouter(), groupe, lien.cible(), ajoute));
-    }
-
-    private void lier(String sql, GroupeProvisionne groupe, String cible, UUID valeur) {
-        jdbc.sql(sql).param(LOCATAIRE, groupe.locataire().valeur()).param(GROUPE, groupe.id().valeur()).param(cible, valeur).update();
-    }
-
-    private Set<UtilisateurId> membres(LocataireId locataire, GroupeProvisionneId id) {
-        return lire(ProvisionnementSql.MEMBRES, locataire, id.valeur()).stream().map(UtilisateurId::new).collect(Collectors.toSet());
-    }
-
-    private Set<RoleId> roles(LocataireId locataire, GroupeProvisionneId id) {
-        return lire(ProvisionnementSql.ROLES, locataire, id.valeur()).stream().map(RoleId::new).collect(Collectors.toSet());
-    }
-
-    private List<UUID> lire(String sql, LocataireId locataire, UUID groupe) {
-        return jdbc.sql(sql).param(LOCATAIRE, locataire.valeur()).param(GROUPE, groupe).query(UUID.class).list();
+    private static <T> Set<T> convertir(List<UUID> valeurs, Function<UUID, T> conversion) {
+        return valeurs.stream().map(conversion).collect(Collectors.toSet());
     }
 
     private static String externe(GroupeProvisionne groupe) {

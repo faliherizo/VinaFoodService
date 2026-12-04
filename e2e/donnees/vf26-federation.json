@@ -17,5 +17,10 @@
     "modifierProtection": "Modifier la protection",
     "titreProtection": "Protection de l'administration",
     "preuve": "Preuve attendue (amr ou acrs)"
+  },
+  "scim": {
+    "configuration": "/scim/v2/ServiceProviderConfig",
+    "utilisateurs": "/scim/v2/Users",
+    "jetonFactice": "0f3c2b1a-0000-4000-8000-00000000f026.e2eVf26JetonFacticeQuiNOuvreRienDuTout00000"
   }
 }

@@ -140,7 +140,8 @@ class FederationAdministrationControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isForbidden());
-        lire(administrateur, PROTECTION).andExpect(status().isOk()).andExpect(jsonPath("$.secondFacteurExige").value(true))
+        lire(administrateur, PROTECTION).andExpect(status().isForbidden());
+        lire(administrateurMfa, PROTECTION).andExpect(status().isOk()).andExpect(jsonPath("$.secondFacteurExige").value(true))
                 .andExpect(jsonPath("$.preuve").value("c1"));
         mvc.perform(post(SCIM + "/jeton").header(HttpHeaders.AUTHORIZATION, administrateurMfa)).andExpect(status().isCreated());
     }

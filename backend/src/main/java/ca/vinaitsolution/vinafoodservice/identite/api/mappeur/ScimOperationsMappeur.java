@@ -5,6 +5,8 @@ import ca.vinaitsolution.vinafoodservice.identite.api.dto.ScimModificationDemand
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.ModifierGroupeProvisionneCommande.Nature;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.ModifierGroupeProvisionneCommande.Operation;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.ModifierUtilisateurProvisionneCommande.Changements;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.GroupeProvisionne;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.TropDeMembresGroupe;
 import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
@@ -18,12 +20,16 @@ import java.util.regex.Pattern;
 /**
  * Opérations SCIM {@code PATCH} (RFC 7644 §3.5.2) traduites en changements d'un compte ou en opérations sur un groupe. Les noms
  * d'opérations et d'attributs sont lus sans égard à la casse, et les booléens écrits en texte ({@code "False"}) admis : Entra les
- * envoie ainsi. Un attribut que la plateforme ne conserve pas est ignoré ; une opération inconnue rend 400.
+ * envoie ainsi. Un attribut que la plateforme ne conserve pas est ignoré ; une opération inconnue rend 400. Le nombre d'opérations et
+ * le total des membres qu'elles désignent sont bornés ici, avant toute lecture de la base.
  */
 public final class ScimOperationsMappeur {
 
     static final String OPERATION_INVALIDE = "identite.scim.operation-invalide";
     static final String VALEUR_INVALIDE = "identite.scim.valeur-invalide";
+    static final String TROP_D_OPERATIONS = "identite.scim.trop-d-operations";
+    /** Entra envoie une opération par attribut et regroupe les membres : 100 suffit largement et borne le travail d'une requête. */
+    public static final int OPERATIONS_MAXIMUM = 100;
     private static final String MEMBRES = "members";
     private static final Pattern MEMBRE_FILTRE = Pattern.compile("members\\s*\\[\\s*value\\s+eq\\s+\"([^\"]+)\"\\s*]",
             Pattern.CASE_INSENSITIVE);
@@ -69,6 +75,9 @@ public final class ScimOperationsMappeur {
         List<Operation> traduites = new ArrayList<>();
         for (ScimModificationDemande.Operation operation : operations(demande)) {
             traduites.addAll(groupe(op(operation), operation));
+        }
+        if (traduites.stream().mapToInt(operation -> operation.membres().size()).sum() > GroupeProvisionne.MEMBRES_MAXIMUM) {
+            throw new TropDeMembresGroupe();
         }
         return traduites;
     }
@@ -119,7 +128,11 @@ public final class ScimOperationsMappeur {
     }
 
     private static List<ScimModificationDemande.Operation> operations(ScimModificationDemande demande) {
-        return Optional.ofNullable(demande.operations()).orElse(List.of());
+        List<ScimModificationDemande.Operation> operations = Optional.ofNullable(demande.operations()).orElse(List.of());
+        if (operations.size() > OPERATIONS_MAXIMUM) {
+            throw ValidationEchouee.surLeChamp("Operations", TROP_D_OPERATIONS);
+        }
+        return operations;
     }
 
     private static String op(ScimModificationDemande.Operation operation) {

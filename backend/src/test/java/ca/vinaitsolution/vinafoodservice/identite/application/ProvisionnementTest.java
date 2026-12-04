@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.identite.application;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.RegistreLocataires;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.FournisseursIdentite;
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.FournisseurIdentiteVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
@@ -30,7 +31,9 @@ import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.CompteProvision
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.GroupeProvisionne;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.Role;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.entite.Utilisateur;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.AutoAttributionInterdite;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.CompteProvisionneIntrouvable;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.TropDeMembresGroupe;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.FournisseurNonConfigure;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.GroupeProvisionneIntrouvable;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.PlafondLicencesAtteint;
@@ -52,6 +55,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -60,6 +64,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 class ProvisionnementTest {
 
     private static final Acteur SCIM = new Acteur("scim");
+    private static final Acteur ADMINISTRATRICE = new Acteur("administratrice");
     private static final String EMETTEUR = "https://login.exemple.test/tenant/v2.0";
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final IdentiteMemoire identite = new IdentiteMemoire();
@@ -92,7 +97,20 @@ class ProvisionnementTest {
     private final ModifierGroupeProvisionneGestionnaire modifierGroupe = new ModifierGroupeProvisionneGestionnaire(memoire, membres,
             recalcul);
     private final RetirerGroupeProvisionneGestionnaire retirerGroupe = new RetirerGroupeProvisionneGestionnaire(memoire, recalcul);
-    private final LierRolesGroupeGestionnaire lier = new LierRolesGroupeGestionnaire(memoire, identite, recalcul);
+    private boolean administrateurInitial;
+    private final RegistreLocataires registre = new RegistreLocataires() {
+        @Override
+        public boolean estActif(LocataireId tenant) {
+            return true;
+        }
+
+        @Override
+        public boolean estAdministrateurInitial(LocataireId tenant, String sujet) {
+            return administrateurInitial;
+        }
+    };
+    private final LierRolesGroupeGestionnaire lier = new LierRolesGroupeGestionnaire(memoire, identite, recalcul,
+            new LierRolesGroupeGestionnaire.SeparationPouvoirs(identite, registre));
 
     private UUID identifiant() {
         UUID nouveau = UUID.randomUUID();
@@ -116,7 +134,7 @@ class ProvisionnementTest {
     }
 
     private void lier(GroupeProvisionneId groupeId, RoleId... roles) {
-        lier.traiter(new LierRolesGroupeCommande(locataire, groupeId, List.of(roles).stream().map(RoleId::valeur).toList()));
+        lier.traiter(new LierRolesGroupeCommande(locataire, ADMINISTRATRICE, groupeId, List.of(roles).stream().map(RoleId::valeur).toList()));
     }
 
     private void modifierGroupe(GroupeProvisionneId groupeId, Operation operation) {
@@ -134,7 +152,7 @@ class ProvisionnementTest {
 
         // Assert
         Utilisateur utilisateur = identite.charger(locataire, id).orElseThrow();
-        assertThat(utilisateur.identite().sujet().valeur()).isEqualTo("jtremblay@exemple.test");
+        assertThat(utilisateur.identite().sujet().valeur()).isEqualTo(id.valeur().toString()).doesNotContain("jtremblay");
         assertThat(utilisateur.estActif()).isTrue();
         assertThat(memoire.charger(locataire, id)).contains(new CompteProvisionne(id, locataire,
                 new NomUtilisateurScim("jtremblay@exemple.test"), new IdentifiantExterneScim("oid-jtremblay@exemple.test")));
@@ -196,7 +214,7 @@ class ProvisionnementTest {
 
         // Assert
         Utilisateur utilisateur = identite.charger(locataire, id).orElseThrow();
-        assertThat(utilisateur.identite().sujet().valeur()).isEqualTo("jtremblay");
+        assertThat(utilisateur.identite().sujet().valeur()).isEqualTo(id.valeur().toString());
         assertThat(utilisateur.identite().nom().valeur()).isEqualTo("Jeanne T.");
         assertThat(utilisateur.estActif()).isFalse();
         assertThat(memoire.charger(locataire, id).orElseThrow().nomUtilisateur().valeur()).isEqualTo("jeanne.tremblay");
@@ -443,10 +461,66 @@ class ProvisionnementTest {
         assertThatExceptionOfType(GroupeProvisionneIntrouvable.class).isThrownBy(() -> retirerGroupe.traiter(retrait));
     }
 
+    /** Sujet du compte provisionné : celui que porte sa session. */
+    private Acteur acteur(UtilisateurId utilisateur) {
+        return new Acteur(identite.charger(locataire, utilisateur).orElseThrow().identite().sujet().valeur());
+    }
+
+    @Test
+    void doitRefuserUnGroupeDePlusDeDixMilleMembresAvantDeLesChercher() {
+        // Arrange
+        List<UUID> inconnus = Stream.generate(UUID::randomUUID).limit(10_001).toList();
+        ProvisionnerGroupeCommande commande = new ProvisionnerGroupeCommande(locataire, "Tous", null, inconnus, SCIM);
+
+        // Act & Assert
+        assertThatExceptionOfType(TropDeMembresGroupe.class).isThrownBy(() -> groupe.traiter(commande));
+    }
+
+    @Test
+    void doitRefuserQuUnMembreDuGroupeEnChangeLesRoles() {
+        // Arrange
+        UtilisateurId jeanne = compte("jtremblay");
+        RoleId administrateur = role("administrateur");
+        LierRolesGroupeCommande versSoi = new LierRolesGroupeCommande(locataire, acteur(jeanne), groupe("Administration", jeanne),
+                List.of(administrateur.valeur()));
+
+        // Act & Assert
+        assertThatExceptionOfType(AutoAttributionInterdite.class).isThrownBy(() -> lier.traiter(versSoi));
+    }
+
+    @Test
+    void doitAdmettreQuUnMembreLieLesRolesDeSonGroupeAuDemarrageDuTenant() {
+        // Arrange
+        administrateurInitial = true;
+        UtilisateurId jeanne = compte("jtremblay");
+        RoleId administrateur = role("administrateur");
+        GroupeProvisionneId administration = groupe("Administration", jeanne);
+
+        // Act
+        lier.traiter(new LierRolesGroupeCommande(locataire, acteur(jeanne), administration, List.of(administrateur.valeur())));
+
+        // Assert
+        assertThat(memoire.charger(locataire, administration).orElseThrow().roles()).containsExactly(administrateur);
+    }
+
+    @Test
+    void doitRefuserAuMembreAdministrateurInitialDesQuUnAutreUtilisateurEstActif() {
+        // Arrange
+        administrateurInitial = true;
+        UtilisateurId jeanne = compte("jtremblay");
+        compte("lgagnon");
+        RoleId administrateur = role("administrateur");
+        LierRolesGroupeCommande versSoi = new LierRolesGroupeCommande(locataire, acteur(jeanne), groupe("Administration", jeanne),
+                List.of(administrateur.valeur()));
+
+        // Act & Assert
+        assertThatExceptionOfType(AutoAttributionInterdite.class).isThrownBy(() -> lier.traiter(versSoi));
+    }
+
     @Test
     void doitRefuserDeLierDesRolesAUnGroupeInconnu() {
         // Arrange
-        LierRolesGroupeCommande liaison = new LierRolesGroupeCommande(locataire, new GroupeProvisionneId(UUID.randomUUID()), List.of());
+        LierRolesGroupeCommande liaison = new LierRolesGroupeCommande(locataire, ADMINISTRATRICE, new GroupeProvisionneId(UUID.randomUUID()), List.of());
 
         // Act & Assert
         assertThatExceptionOfType(GroupeProvisionneIntrouvable.class).isThrownBy(() -> lier.traiter(liaison));
@@ -455,7 +529,7 @@ class ProvisionnementTest {
     @Test
     void doitRefuserDeLierUnRoleInconnu() {
         // Arrange
-        LierRolesGroupeCommande inconnu = new LierRolesGroupeCommande(locataire, groupe("Cuisiniers"), List.of(UUID.randomUUID()));
+        LierRolesGroupeCommande inconnu = new LierRolesGroupeCommande(locataire, ADMINISTRATRICE, groupe("Cuisiniers"), List.of(UUID.randomUUID()));
 
         // Act & Assert
         assertThatExceptionOfType(RoleIntrouvable.class).isThrownBy(() -> lier.traiter(inconnu));
@@ -466,7 +540,7 @@ class ProvisionnementTest {
         // Arrange
         List<UUID> avecAbsent = new ArrayList<>();
         avecAbsent.add(null);
-        LierRolesGroupeCommande absent = new LierRolesGroupeCommande(locataire, groupe("Cuisiniers"), avecAbsent);
+        LierRolesGroupeCommande absent = new LierRolesGroupeCommande(locataire, ADMINISTRATRICE, groupe("Cuisiniers"), avecAbsent);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> lier.traiter(absent));
@@ -475,7 +549,7 @@ class ProvisionnementTest {
     @Test
     void doitRefuserUneListeDeRolesAbsente() {
         // Arrange
-        LierRolesGroupeCommande sansListe = new LierRolesGroupeCommande(locataire, groupe("Cuisiniers"), null);
+        LierRolesGroupeCommande sansListe = new LierRolesGroupeCommande(locataire, ADMINISTRATRICE, groupe("Cuisiniers"), null);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> lier.traiter(sansListe));

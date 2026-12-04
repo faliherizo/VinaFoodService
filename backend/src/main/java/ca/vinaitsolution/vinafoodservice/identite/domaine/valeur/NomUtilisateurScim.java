@@ -5,8 +5,8 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 import java.util.regex.Pattern;
 
 /**
- * Nom d'utilisateur SCIM ({@code userName}, ex. le nom d'utilisateur principal Entra), unique dans le tenant ; il devient le sujet du
- * compte à sa création (ADR 0111) : mêmes caractères qu'un sujet.
+ * Nom d'utilisateur SCIM ({@code userName}, ex. le nom d'utilisateur principal Entra), unique dans le tenant. Renseignement personnel :
+ * il n'est jamais le sujet du compte, qui reste opaque (ADR 0111).
  */
 public record NomUtilisateurScim(String valeur) {
 
@@ -18,9 +18,5 @@ public record NomUtilisateurScim(String valeur) {
         if (valeur == null || !FORMAT.matcher(valeur).matches()) {
             throw ValidationEchouee.surLeChamp(CHAMP, INVALIDE);
         }
-    }
-
-    public SujetUtilisateur sujet() {
-        return new SujetUtilisateur(valeur);
     }
 }

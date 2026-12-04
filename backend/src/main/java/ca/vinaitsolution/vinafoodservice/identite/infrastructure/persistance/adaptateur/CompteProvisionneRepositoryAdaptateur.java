@@ -9,25 +9,30 @@ import ca.vinaitsolution.vinafoodservice.identite.domaine.port.CompteProvisionne
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.IdentifiantExterneScim;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.NomUtilisateurScim;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
-import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.sql.ProvisionnementSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.depot.CompteProvisionneDepot;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.jpa.CompteProvisionneJpa;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Comptes provisionnés par SCIM (ADR 0111) ; unicités du nom d'utilisateur (sans égard à la casse) et de l'identifiant externe. */
+/**
+ * Comptes provisionnés par SCIM sur Spring Data JPA (ADR 0009, ADR 0111) ; unicités du nom d'utilisateur (sans égard à la casse) et
+ * de l'identifiant externe, traduites ici même par {@code flush}.
+ */
 @Repository
 public class CompteProvisionneRepositoryAdaptateur implements CompteProvisionneRepository {
 
-    private final JdbcClient jdbc;
+    private final CompteProvisionneDepot depot;
+    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public CompteProvisionneRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public CompteProvisionneRepositoryAdaptateur(CompteProvisionneDepot depot, EntityManager entites, PorteeLocataire portee) {
+        this.depot = depot;
+        this.entites = entites;
         this.portee = portee;
     }
 
@@ -35,22 +40,22 @@ public class CompteProvisionneRepositoryAdaptateur implements CompteProvisionneR
     @Transactional
     public void ajouter(CompteProvisionne compte) {
         portee.appliquer(compte.locataire());
-        try {
-            jdbc.sql(ProvisionnementSql.COMPTE_AJOUTER).param("locataire", compte.locataire().valeur())
-                    .param("utilisateur", compte.utilisateur().valeur()).param("nom", compte.nomUtilisateur().valeur())
-                    .param("externe", compte.identifiantExterne().valeur()).update();
-        } catch (RuntimeException erreur) {
-            throw ViolationUnicite.traduire(erreur, NomUtilisateurDejaUtilise::new);
-        }
+        ecrire(() -> entites.persist(new CompteProvisionneJpa(compte.locataire().valeur(), compte.utilisateur().valeur(),
+                compte.nomUtilisateur().valeur(), compte.identifiantExterne().valeur())));
     }
 
     @Override
     @Transactional
     public void mettreAJour(CompteProvisionne compte) {
         portee.appliquer(compte.locataire());
+        ecrire(() -> depot.findByLocataireIdAndUtilisateurId(compte.locataire().valeur(), compte.utilisateur().valeur())
+                .ifPresent(ligne -> ligne.renommer(compte.nomUtilisateur().valeur())));
+    }
+
+    private void ecrire(Runnable ecriture) {
         try {
-            jdbc.sql(ProvisionnementSql.COMPTE_RENOMMER).param("locataire", compte.locataire().valeur())
-                    .param("utilisateur", compte.utilisateur().valeur()).param("nom", compte.nomUtilisateur().valeur()).update();
+            ecriture.run();
+            entites.flush();
         } catch (RuntimeException erreur) {
             throw ViolationUnicite.traduire(erreur, NomUtilisateurDejaUtilise::new);
         }
@@ -60,19 +65,16 @@ public class CompteProvisionneRepositoryAdaptateur implements CompteProvisionneR
     @Transactional(readOnly = true)
     public Optional<CompteProvisionne> charger(LocataireId locataire, UtilisateurId utilisateur) {
         portee.appliquer(locataire);
-        return jdbc.sql(ProvisionnementSql.COMPTE_CHARGER).param("locataire", locataire.valeur())
-                .param("utilisateur", utilisateur.valeur())
-                .query((ligne, rang) -> new CompteProvisionne(utilisateur, locataire,
-                        new NomUtilisateurScim(ligne.getString("nom_utilisateur")),
-                        new IdentifiantExterneScim(ligne.getString("identifiant_externe")))).optional();
+        return depot.findByLocataireIdAndUtilisateurId(locataire.valeur(), utilisateur.valeur())
+                .map(ligne -> new CompteProvisionne(utilisateur, locataire, new NomUtilisateurScim(ligne.nomUtilisateur()),
+                        new IdentifiantExterneScim(ligne.identifiantExterne())));
     }
 
     @Override
     @Transactional
     public void retirer(CompteProvisionne compte) {
         portee.appliquer(compte.locataire());
-        jdbc.sql(ProvisionnementSql.COMPTE_RETIRER).param("locataire", compte.locataire().valeur())
-                .param("utilisateur", compte.utilisateur().valeur()).update();
+        depot.retirer(compte.locataire().valeur(), compte.utilisateur().valeur());
     }
 
     @Override
@@ -82,8 +84,7 @@ public class CompteProvisionneRepositoryAdaptateur implements CompteProvisionneR
             return Set.of();
         }
         portee.appliquer(locataire);
-        return jdbc.sql(ProvisionnementSql.COMPTES_PARMI).param("locataire", locataire.valeur())
-                .param("utilisateurs", utilisateurs.stream().map(UtilisateurId::valeur).toList())
-                .query(UUID.class).list().stream().map(UtilisateurId::new).collect(Collectors.toUnmodifiableSet());
+        return depot.provisionnesParmi(locataire.valeur(), utilisateurs.stream().map(UtilisateurId::valeur).toList()).stream()
+                .map(UtilisateurId::new).collect(Collectors.toUnmodifiableSet());
     }
 }

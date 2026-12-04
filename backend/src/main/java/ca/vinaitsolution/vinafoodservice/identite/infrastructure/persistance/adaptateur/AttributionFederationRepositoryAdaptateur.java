@@ -6,8 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeL
 import ca.vinaitsolution.vinafoodservice.identite.domaine.port.AttributionFederationRepository;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.RoleId;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
-import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.sql.ProvisionnementSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.depot.AttributionFederationDepot;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,16 +14,20 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Attributions de source {@code federation} (ADR 0111) ; les attributions manuelles et d'annuaire restent. */
+/**
+ * Attributions de source {@code federation} (ADR 0111) sur Spring Data JPA (ADR 0009), comme celles de l'annuaire : les attributions
+ * manuelles et d'annuaire restent. Un rôle déjà attribué à la main n'est pas doublé ; retiré du groupe, il reste attribué à la main.
+ */
 @Repository
 public class AttributionFederationRepositoryAdaptateur implements AttributionFederationRepository {
 
-    private final JdbcClient jdbc;
+    private final AttributionFederationDepot depot;
     private final GenerateurIdentifiant identifiants;
     private final PorteeLocataire portee;
 
-    public AttributionFederationRepositoryAdaptateur(JdbcClient jdbc, GenerateurIdentifiant identifiants, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public AttributionFederationRepositoryAdaptateur(AttributionFederationDepot depot, GenerateurIdentifiant identifiants,
+                                                     PorteeLocataire portee) {
+        this.depot = depot;
         this.identifiants = identifiants;
         this.portee = portee;
     }
@@ -34,13 +37,10 @@ public class AttributionFederationRepositoryAdaptateur implements AttributionFed
     public Set<RoleId> remplacer(LocataireId locataire, UtilisateurId utilisateur, Set<RoleId> roles) {
         portee.appliquer(locataire);
         Set<UUID> attendus = roles.stream().map(RoleId::valeur).collect(Collectors.toSet());
-        Set<UUID> retires = jdbc.sql(ProvisionnementSql.ATTRIBUTIONS_FEDERATION).param("locataire", locataire.valeur())
-                .param("utilisateur", utilisateur.valeur()).query(UUID.class).list().stream()
-                .filter(role -> !attendus.contains(role)).collect(Collectors.toSet());
-        retires.forEach(role -> jdbc.sql(ProvisionnementSql.ATTRIBUTION_RETIRER).param("locataire", locataire.valeur())
-                .param("utilisateur", utilisateur.valeur()).param("role", role).update());
-        attendus.forEach(role -> jdbc.sql(ProvisionnementSql.ATTRIBUTION_AJOUTER).param("locataire", locataire.valeur())
-                .param("id", identifiants.nouveau()).param("utilisateur", utilisateur.valeur()).param("role", role).update());
+        Set<UUID> retires = depot.roles(locataire.valeur(), utilisateur.valeur()).stream().filter(role -> !attendus.contains(role))
+                .collect(Collectors.toSet());
+        retires.forEach(role -> depot.retirer(locataire.valeur(), utilisateur.valeur(), role));
+        attendus.forEach(role -> depot.ajouter(locataire.valeur(), identifiants.nouveau(), utilisateur.valeur(), role));
         return retires.stream().map(RoleId::new).collect(Collectors.toUnmodifiableSet());
     }
 }

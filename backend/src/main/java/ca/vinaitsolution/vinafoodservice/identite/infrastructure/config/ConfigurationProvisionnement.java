@@ -17,6 +17,7 @@ import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionna
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.RevoquerJetonScimGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.FederationLecture;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.GenerateurSecretScim;
+import ca.vinaitsolution.vinafoodservice.identite.application.port.PermissionsAdministratives;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.ProvisionnementLecture;
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnaire.LireGroupeProvisionneGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnaire.LireJetonScimGestionnaire;
@@ -61,8 +62,8 @@ public class ConfigurationProvisionnement {
     }
 
     @Bean
-    ProtectionSession protectionSession(ProtectionAdministrationRepository protections) {
-        return new ProtectionSession(protections);
+    ProtectionSession protectionSession(ProtectionAdministrationRepository protections, PermissionsAdministratives catalogue) {
+        return new ProtectionSession(protections, catalogue);
     }
 
     @Bean
@@ -125,8 +126,16 @@ public class ConfigurationProvisionnement {
 
     @Bean
     LierRolesGroupeGestionnaire lierRolesGroupe(GroupeProvisionneRepository groupes, RoleRepository roles,
-                                                RecalculRolesProvisionnes recalcul) {
-        return new LierRolesGroupeGestionnaire(groupes, roles, recalcul);
+                                                RecalculRolesProvisionnes recalcul,
+                                                LierRolesGroupeGestionnaire.SeparationPouvoirs separation) {
+        return new LierRolesGroupeGestionnaire(groupes, roles, recalcul, separation);
+    }
+
+    /** Séparation des pouvoirs sur la liaison des rôles d'un groupe (ADR 0037). */
+    @Bean
+    LierRolesGroupeGestionnaire.SeparationPouvoirs separationPouvoirsGroupes(UtilisateurRepository utilisateurs,
+                                                                             RegistreLocataires registre) {
+        return new LierRolesGroupeGestionnaire.SeparationPouvoirs(utilisateurs, registre);
     }
 
     @Bean

@@ -29,6 +29,12 @@ public class ReglesAccesIdentite implements ReglesAcces {
         return Set.of(LIRE, ADMINISTRER);
     }
 
+    /** Fonctions administratives (ENF-10, ADR 0111) : l'administration des accès, lecture comprise : qui lit les rôles et les comptes prépare leur modification. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(LIRE, ADMINISTRER);
+    }
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {

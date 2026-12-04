@@ -6,6 +6,7 @@ import type { EtatJetonScim, GroupeProvisionne, JetonScimEmis, ProtectionAdminis
 
 /** Jeton fictif rendu à chaque émission (tenant de démonstration, secret de 43 caractères). */
 export const JETON_EMIS = `0f3c2b1a-0000-4000-8000-00000000d3a0.${"k".repeat(43)}`;
+const EMIS_LE = "2026-12-04T12:00:00Z";
 
 /**
  * Doublure de la fédération du tenant : un jeton à la fois, groupes paginés par dix, au plus 50 rôles liés, preuve refusée sur son champ
@@ -23,8 +24,8 @@ export class FederationMemoire implements FederationGateway {
   }
 
   emettreJetonScim(): Promise<JetonScimEmis> {
-    this.jeton = { actif: true, emisLe: "2026-12-04T12:00:00Z" };
-    return Promise.resolve({ jeton: JETON_EMIS, emisLe: this.jeton.emisLe ?? "" });
+    this.jeton = { actif: true, emisLe: EMIS_LE };
+    return Promise.resolve({ jeton: JETON_EMIS, emisLe: EMIS_LE });
   }
 
   revoquerJetonScim(): Promise<void> {

@@ -574,10 +574,18 @@ export const VF26 = {
   chemin: texte(vf26.chemin, "vf26.chemin"),
   titre: texte(vf26.titre, "vf26.titre"),
   routeGroupes: texte(vf26.routeGroupes, "vf26.routeGroupes"),
+  scim: {
+    configuration: texte(vf26.scim.configuration, "vf26.scim.configuration"),
+    utilisateurs: texte(vf26.scim.utilisateurs, "vf26.scim.utilisateurs"),
+    jetonFactice: texte(vf26.scim.jetonFactice, "vf26.scim.jetonFactice"),
+  },
   groupe: { ...vf26.groupe, id: texte(vf26.groupe.id, "vf26.groupe.id"), nom: texte(vf26.groupe.nom, "vf26.groupe.nom") },
   attendus: Object.fromEntries(Object.entries(vf26.attendus).map(([cle, valeur]) => [cle, texte(valeur, `vf26.attendus.${cle}`)])) as
     Record<keyof typeof vf26.attendus, string>,
 };
 exiger(/^[0-9a-f-]{36}$/.test(VF26.groupe.id), "vf26.groupe.id doit être un UUID");
+exiger(VF26.scim.configuration.startsWith("/scim/v2/") && VF26.scim.utilisateurs.startsWith("/scim/v2/"),
+  "vf26.scim : chemins du point SCIM relayé par le client");
+exiger(/^[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}$/.test(VF26.scim.jetonFactice), "vf26.scim.jetonFactice : format d'un jeton SCIM (tenant.secret)");
 exiger(VF26.groupe.nom.startsWith("E2E-VF26"), "vf26.groupe.nom : préfixe E2E-VF26, jamais un nom de client");
 exiger(VF26.attendus.rolesDuGroupe.endsWith(VF26.groupe.nom), "vf26.attendus.rolesDuGroupe nomme le groupe simulé");

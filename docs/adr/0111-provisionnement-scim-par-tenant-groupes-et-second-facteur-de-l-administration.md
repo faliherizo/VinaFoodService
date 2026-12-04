@@ -32,7 +32,15 @@ Quatre questions structurantes se posent :
   - seule son **empreinte SHA-256** est conservée (`identite.jeton_scim`, RLS forcée).
 - Une nouvelle émission remplace l'ancien jeton (rotation). La révocation le supprime.
 - Le préfixe désigne le tenant. L'empreinte est cherchée **dans ce tenant**, sous RLS, et comparée en temps constant. Un tenant
-  inconnu, suspendu ou sans jeton rend le même 401 qu'un secret faux.
+  inconnu, suspendu ou sans jeton rend le même 401 qu'un secret faux. Un secret bien formé est toujours condensé, même sans jeton
+  à lui comparer (empreinte factice) ; la lecture du jeton, elle, n'a lieu que pour un tenant actif, ce qui ne révèle que
+  l'existence du tenant, dont l'identifiant n'est pas secret.
+- Les refus de cette chaîne suivent RFC 7644 §3.12 (`application/scim+json`, `status` en texte, code stable dans `detail`) : 401
+  avec `WWW-Authenticate: Bearer`, 403, et **429 avec `Retry-After`** au-delà du **quota du tenant** (fenêtre glissante par
+  instance, 300 requêtes par minute par défaut, `vinafood.scim.par-tenant`). Le pare-feu applicatif borne l'ensemble par adresse
+  (règle `limite-scim`) ; il ne peut pas compter par tenant, les adresses du service de provisionnement étant partagées.
+- Bornes vérifiées avant toute lecture de la base : au plus 100 opérations par `PATCH`, au plus 10 000 membres par groupe, que
+  ce soit à la création ou sur l'ensemble des opérations d'un `PATCH`. Le relais nginx borne le corps à 2 Mo.
 - `/scim/v2/**` a sa **propre chaîne de sécurité** : une chaîne sans session, qui n'accepte que ce jeton. Les jetons OIDC n'y
   ouvrent rien, et le jeton SCIM n'ouvre aucune autre route. L'autorité du client SCIM n'est pas une permission. Elle ne figure
   pas au catalogue (`PermissionsConnues`), et aucun rôle ne peut la recevoir.
@@ -47,7 +55,24 @@ Quatre questions structurantes se posent :
 - Les permissions sont résolues à chaque requête (MT-07). Un retrait poussé par SCIM vaut donc **dès la requête suivante**. La
   désactivation d'un compte (`active=false`, `DELETE`) le prive de toute permission.
 - Le compte provisionné est **rattaché** à son identité externe, `externalId` chez le fournisseur actif du tenant. Il n'y a
-  donc ni rattachement par le courriel ni création à la première connexion (ADR 0036). Le `userName` devient le sujet du compte.
+  donc ni rattachement par le courriel ni création à la première connexion (ADR 0036).
+- *Amendé à la revue de VF-26* : le sujet du compte est **opaque**, l'identifiant du compte, et non le `userName`. Le `userName`
+  est souvent un courriel : c'est un renseignement personnel, qui ne doit pas entrer aux journaux par le sujet (règle 11). Il
+  n'est conservé que dans `compte_provisionne`. Le sujet `scim`, celui du client SCIM aux journaux, est réservé : aucun compte ne
+  peut le porter.
+- **Séparation des pouvoirs** (ADR 0037) : qui est membre d'un groupe provisionné n'en change pas les rôles (422
+  `identite.attribution.auto-attribution`), sauf l'administrateur initial tant qu'il est le seul utilisateur actif du tenant,
+  comme pour l'attribution manuelle.
+- **Attribution manuelle et attribution fédérée du même rôle** : une seule ligne existe par (personne, rôle, portée), quelle que
+  soit sa source (`attribution_unique_uk`). La première posée l'emporte :
+  - rôle déjà attribué à la main : l'attribution fédérée n'est pas posée ; retirer la personne du groupe ne retire jamais
+    l'attribution manuelle. Si l'administration retire ensuite l'attribution manuelle, la personne perd le rôle jusqu'au prochain
+    recalcul de ses rôles fédérés (changement de ses groupes ou de leurs rôles) ;
+  - rôle déjà fédéré : l'attribution manuelle du même rôle à tout le tenant est refusée comme un doublon.
+
+  Ce comportement est voulu : la source dit qui retire le rôle, et jamais un retrait n'efface ce qu'une autre source a posé. Un
+  recalcul immédiat après un retrait manuel est un point ouvert de VF-26.
+- Les écritures passent par Spring Data JPA (ADR 0009) ; seules les recherches filtrées et paginées restent sur JdbcClient.
 
 ### 3. Protection de l'administration par le second facteur
 - Paramètre du tenant : « second facteur exigé pour l'administration », et la **preuve attendue** du fournisseur fédéré (par
@@ -60,12 +85,30 @@ Quatre questions structurantes se posent :
 - Sans preuve, une session garde ses autres permissions. Elle **perd ses permissions administratives**, ce qui est vérifié à
   chaque requête dans `ConvertisseurJeton` par le port `ProtectionFonctionsAdministratives`.
 - Exiger le second facteur demande une session qui en porte la preuve : l'administration ne peut pas s'enfermer dehors.
+- La preuve attendue d'un tenant ne peut pas être une méthode RFC 8176 qui ne prouve qu'un facteur (`pwd`, `pin`, `kba`, `sms`,
+  `tel`, `hwk`, `swk`, `fpt`, `face`…), refusée par `identite.protection.preuve-facteur-unique`.
 
-### 4. Fonction administrative = permission d'action `administrer`
-Une permission codée dont l'action est `administrer` (`identite.administrer`, `configuration.administrer`…) est administrative.
-C'est un invariant du code, comme les permissions elles-mêmes (ADR 0007). Ce n'est pas une liste fonctionnelle du tenant.
+### 4. Fonction administrative = permission marquée au catalogue
+*Amendé à la revue de VF-26.* La première rédaction déduisait la fonction administrative du suffixe `.administrer`. Des
+permissions d'administration y échappaient : `portabilite.exporter`, `audit.*`, `retention.archives.lire`,
+`securite.evenements.gerer`, `configuration.formulaire.publier`, `prevision.parametrer`.
+
+Chaque module **marque** ses permissions administratives dans ses règles d'accès (`ReglesAcces.permissionsAdministratives()`), à
+côté de celles qu'il déclare. Le catalogue (`PermissionsConnuesAdaptateur`) les réunit dans le port `PermissionsAdministratives`,
+et refuse de démarrer si une permission marquée n'est pas déclarée. Sont marquées :
+- toutes les permissions de `identite` (lecture comprise : qui lit les rôles et les comptes prépare leur modification),
+  `configuration`, `audit`, `retention`, `portabilite` et `incident` (`securite.evenements.gerer`) ;
+- `prevision.parametrer`, `referentiel.administrer`, `organisation.administrer`, `notification.administrer`.
+
+Un **test d'architecture** (`RoutesAdministrationProtegeesTest`) parcourt toutes les routes publiées sous `/api/v1/acces`,
+`/configuration`, `/audit`, `/retention`, `/portabilite` et `/securite`. Il exige qu'une session dotée de **toutes les autres
+permissions** y soit refusée (403). Seules deux routes en sont exemptées, nommément et avec leur motif : la configuration de la
+session et l'aide d'un écran, ouvertes à toute session. Une permission nouvelle non marquée sur ces routes fait échouer la
+construction. Ce marquage reste un invariant du code (ADR 0007), et non une liste fonctionnelle du tenant.
 
 ## Options écartées
+- **Déduire la fonction administrative du nom de la permission** (suffixe `.administrer`), première rédaction du §4 : une
+  permission d'administration nommée autrement (`exporter`, `gerer`, `publier`, `parametrer`) y échappait en silence.
 - **Jeton SCIM opaque, cherché dans tous les tenants** : la recherche précède le tenant. Il faudrait une lecture hors RLS
   (fonction `SECURITY DEFINER` ou table de plateforme) pour un simple secret. Le préfixe garde la lecture dans son tenant, et il
   ne révèle rien : l'identifiant du tenant n'est pas secret.
@@ -85,6 +128,8 @@ C'est un invariant du code, comme les permissions elles-mêmes (ADR 0007). Ce n'
 - (+) Création, modification, désactivation et suppression de comptes automatisées. Droits octroyés et retirés de façon cohérente
   par les groupes. Aucune revendication de rôle n'est lue d'un jeton tiers.
 - (+) Le second facteur de l'administration vaut pour toutes les méthodes : locale, annuaire, fédération.
+- (−) Exiger le second facteur retire aussi la **lecture** de l'administration des accès (`identite.lire`) aux sessions sans
+  preuve : un lecteur des accès doit, lui aussi, se connecter avec un second facteur.
 - (−) Une lecture de plus par requête authentifiée de tenant (paramètres de protection). Elle reste à mesurer, comme la
   résolution des permissions (MT-07).
 - (−) Le recalcul porte sur chaque membre concerné. Un groupe est donc borné, à 10 000 membres, et le traitement reste synchrone.

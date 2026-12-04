@@ -31,17 +31,7 @@ class ProtectionAdministrationDomaineTest {
         // Assert
         assertThat(protection.secondFacteurExige()).isFalse();
         assertThat(protection.preuve()).isEqualTo(PreuveSecondFacteur.PAR_DEFAUT);
-        assertThat(protection.permet("identite.administrer", Set.of())).isTrue();
-    }
-
-    @ParameterizedTest
-    @CsvSource({"identite.administrer,true", "menu.administrer,true", "identite.lire,false", "administrer.lire,false"})
-    void doitReconnaitreUneFonctionAdministrative(String permission, boolean attendu) {
-        // Act
-        boolean administrative = ProtectionAdministration.estAdministrative(permission);
-
-        // Assert
-        assertThat(administrative).isEqualTo(attendu);
+        assertThat(protection.permetAdministration(Set.of())).isTrue();
     }
 
     @ParameterizedTest
@@ -55,14 +45,13 @@ class ProtectionAdministrationDomaineTest {
     }
 
     @Test
-    void doitRetenirLaFonctionAdministrativeDUneSessionSansPreuve() {
+    void doitRetenirLesFonctionsAdministrativesDUneSessionSansPreuve() {
         // Act
-        boolean permis = EXIGEE.permet("identite.administrer", Set.of("pwd"));
+        boolean permis = EXIGEE.permetAdministration(Set.of("pwd"));
 
         // Assert
         assertThat(permis).isFalse();
-        assertThat(EXIGEE.permet("identite.lire", Set.of("pwd"))).isTrue();
-        assertThat(EXIGEE.permet("identite.administrer", Set.of("pwd", "c1"))).isTrue();
+        assertThat(EXIGEE.permetAdministration(Set.of("pwd", "c1"))).isTrue();
     }
 
     static Stream<ThrowingCallable> partiesAbsentes() {

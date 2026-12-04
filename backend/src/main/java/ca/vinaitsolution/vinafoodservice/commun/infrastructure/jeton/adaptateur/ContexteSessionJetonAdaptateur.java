@@ -6,12 +6,9 @@ import ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton.Revendicati
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 
 /**
  * Session lue dans le jeton vérifié : instant d'authentification ({@code auth_time}, secondes ou instant déjà converti), méthode
@@ -45,9 +42,6 @@ public class ContexteSessionJetonAdaptateur implements ContexteSession {
 
     @Override
     public Set<String> preuves() {
-        Set<String> preuves = new HashSet<>();
-        Stream.of(RevendicationsJeton.METHODES_VERIFIEES, RevendicationsJeton.CONTEXTES_AUTHENTIFICATION)
-                .map(AuthentificationCourante.jeton()::getClaimAsStringList).filter(Objects::nonNull).forEach(preuves::addAll);
-        return Set.copyOf(preuves);
+        return RevendicationsJeton.preuves(AuthentificationCourante.jeton());
     }
 }

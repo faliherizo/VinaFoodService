@@ -19,6 +19,7 @@ import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.IdentiteUtilisa
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.NomAffiche;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.NomUtilisateurScim;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.ReferenceExterne;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.SujetUtilisateur;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
 
 import java.util.Objects;
@@ -60,20 +61,28 @@ public class ProvisionnerUtilisateurGestionnaire {
         IdentifiantExterneScim externe = erreurs.champ(() -> new IdentifiantExterneScim(commande.identifiantExterne())).orElse(null);
         erreurs.verifier();
         String emetteur = fournisseurs.actifDuLocataire(commande.locataire()).orElseThrow(FournisseurNonConfigure::new).emetteur();
-        Utilisateur utilisateur = inscrire(commande, new IdentiteUtilisateur(nom.sujet(), affiche));
+        UtilisateurId id = new UtilisateurId(ressources.identifiants().nouveau());
+        Utilisateur utilisateur = inscrire(commande, id, new IdentiteUtilisateur(sujetOpaque(id), affiche));
         depots.comptes().ajouter(new CompteProvisionne(utilisateur.id(), commande.locataire(), nom, externe));
         identites.ajouter(new IdentiteExterne(new IdentiteExterneId(ressources.identifiants().nouveau()), commande.locataire(),
                 utilisateur.id(), new ReferenceExterne(emetteur, externe.valeur())));
         return utilisateur.id();
     }
 
-    private Utilisateur inscrire(ProvisionnerUtilisateurCommande commande, IdentiteUtilisateur identite) {
+    /**
+     * Le sujet du compte est son identifiant, opaque : le {@code userName} (souvent une adresse de courriel) est un renseignement
+     * personnel, et le sujet finit au contexte des journaux. Le nom reste dans {@code compte_provisionne} seulement.
+     */
+    private static SujetUtilisateur sujetOpaque(UtilisateurId id) {
+        return new SujetUtilisateur(id.valeur().toString());
+    }
+
+    private Utilisateur inscrire(ProvisionnerUtilisateurCommande commande, UtilisateurId id, IdentiteUtilisateur identite) {
         if (commande.actif()) {
             PolitiqueLicences.verifierPlace(ressources.plafond().plafond(commande.locataire()),
                     depots.utilisateurs().compterActifs(commande.locataire()));
         }
-        Utilisateur utilisateur = Utilisateur.inscrire(new UtilisateurId(ressources.identifiants().nouveau()), commande.locataire(),
-                identite);
+        Utilisateur utilisateur = Utilisateur.inscrire(id, commande.locataire(), identite);
         if (!commande.actif()) {
             utilisateur.desactiver();
         }

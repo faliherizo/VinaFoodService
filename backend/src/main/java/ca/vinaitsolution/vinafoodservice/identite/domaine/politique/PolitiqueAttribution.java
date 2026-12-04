@@ -19,6 +19,16 @@ public final class PolitiqueAttribution {
         }
     }
 
+    /**
+     * Rôles liés à un groupe provisionné (VF-26) : ses membres les reçoivent, donc un membre du groupe qui les change se les
+     * attribuerait à lui-même. Le retrait est refusé aussi : la règle ne dépend pas du sens du changement.
+     */
+    public static void verifierLiaisonGroupe(boolean demandeurMembreDuGroupe, Demandeur demandeur) {
+        if (demandeurMembreDuGroupe && !demandeur.estAuDemarrage()) {
+            throw new AutoAttributionInterdite();
+        }
+    }
+
     /** Personne qui attribue, et ce que le démarrage du tenant lui permet. */
     public record Demandeur(String sujet, boolean administrateurInitial, long utilisateursActifs) {
 

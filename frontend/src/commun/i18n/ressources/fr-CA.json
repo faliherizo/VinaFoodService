@@ -660,6 +660,7 @@
       "identite.scim.trop-de-roles": "Liez au plus 50 rôles à un groupe.",
       "identite.scim.roles-obligatoires": "Indiquez la liste des rôles du groupe (vide pour tout délier).",
       "identite.protection.preuve-invalide": "Preuve invalide : 1 à 64 lettres, chiffres ou . _ : -",
+      "identite.protection.preuve-facteur-unique": "Cette méthode ne prouve qu'un facteur : indiquez mfa, otp ou un contexte d'accès conditionnel (c1…).",
       "identite.protection.second-facteur-requis": "Ouvrez une session avec second facteur avant de l'exiger pour l'administration."
     },
     "liste": {

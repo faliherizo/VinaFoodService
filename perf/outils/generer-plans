@@ -1268,7 +1268,60 @@ VF02 = plan("VF-02 — catalogue des denrées : listes de choix, liste filtrée 
 
 
 ACCES = "/api/v1/acces"
-VF26 = plan("VF-26 — fédération du tenant : état du jeton SCIM, groupes provisionnés, protection de l'administration (lectures)", [
+SCIM = "/scim/v2"
+TENANT_VOLUME_PLAN = "0f3c2b1a-0000-4000-8000-0000000001f0"
+PATCH_OP = '{"schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"], "Operations": [%s]}'
+# Corps du PATCH au volume maximal : les 10 000 comptes du jeu « volume » (vf26-membres.csv), construit une fois, partagé aux fils.
+CORPS_MEMBRES_VF26 = (
+    "def fichier = new File(props.getProperty('donnees', 'donnees') + '/vf26-membres.csv')\n"
+    "def membres = fichier.readLines('UTF-8').drop(1).collect { '{\"value\": \"' + it.trim() + '\"}' }.join(', ')\n"
+    "props.put('membresVf26', '{\"schemas\": [\"urn:ietf:params:scim:api:messages:2.0:PatchOp\"], \"Operations\": "
+    "[{\"op\": \"replace\", \"path\": \"members\", \"value\": [' + membres + ']}]}')\n"
+    "props.put('jetonScimVf26', vars.get('jetonScimVf26'))\n"
+    "props.put('groupeVf26', vars.get('groupeVf26'))")
+
+
+def jeton_scim():
+    """En-têtes du client SCIM du tenant (ADR 0111) : son jeton porteur, jamais la session OIDC du plan."""
+    return ('<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Jeton SCIM" enabled="true">'
+            '<collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header">'
+            f'{chaine("Header.name", "Authorization")}{chaine("Header.value", "Bearer ${__P(jetonScimVf26)}")}'
+            '</elementProp><elementProp name="" elementType="Header">'
+            f'{chaine("Header.name", "Content-Type")}{chaine("Header.value", "application/scim+json")}'
+            '</elementProp></collectionProp></HeaderManager><hashTree/>')
+
+
+VF26 = plan("VF-26 — fédération du tenant : lectures de l'administration ; client SCIM (création de comptes, PATCH d'un groupe "
+            "au volume maximal de 10 000 membres, jeu « volume »). Quota SCIM du tenant à relever pour le tir "
+            "(VINAFOOD_SCIM_PAR_TENANT), sinon 429", [
+    preparation("Fournisseur fédéré du tenant mesuré, jeton SCIM du tir, groupe de volume du tir",
+                requete("POST /api/v1/plateforme/locataires/{id}/fournisseur-identite",
+                        "/api/v1/plateforme/locataires/" + TENANT_VOLUME_PLAN + "/fournisseur-identite", "204",
+                        '{"emetteur": "https://perf-scim.exemple.test/volume", "adresseCles": '
+                        '"https://perf-scim.exemple.test/volume/cles", "clientId": "perf", "audience": "perf", '
+                        '"etendue": "api://perf/acces", "revendicationSujet": "oid", "estActif": true}', jeton_plateforme())
+                + requete("POST /api/v1/acces/scim/jeton", ACCES + "/scim/jeton", "201", "",
+                          extraire("jetonScimVf26", "$.jeton"))
+                + requete("POST /scim/v2/Groups", SCIM + "/Groups", "201",
+                          '{"displayName": "Perf volume ${__P(tir)}", "members": []}',
+                          '<HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Jeton SCIM du fil" '
+                          'enabled="true"><collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header">'
+                          + chaine("Header.name", "Authorization") + chaine("Header.value", "Bearer ${jetonScimVf26}")
+                          + '</elementProp></collectionProp></HeaderManager><hashTree/>' + extraire("groupeVf26", "$.id"))
+                + requete("GET /api/v1/acces/scim", ACCES + "/scim", "200",
+                          enfants=script("Partage du jeton, du groupe et du corps au volume maximal", CORPS_MEMBRES_VF26))),
+    groupe("Client SCIM du tenant (Entra) : création de comptes", "${__P(fils,10)}", "${__P(duree,120)}",
+           jeton_scim() + compteur("compteurScimVf26")
+           + requete("POST /scim/v2/Users", SCIM + "/Users", "201",
+                     '{"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], '
+                     '"userName": "perf-${__P(tir)}-${compteurScimVf26}", "externalId": "oid-perf-${__P(tir)}-${compteurScimVf26}", '
+                     '"name": {"formatted": "Compte de mesure ${compteurScimVf26}"}, "active": true}')
+           + requete("GET /scim/v2/Users", SCIM + "/Users?filter=userName%20eq%20%22perf-scim-00042%22", "200")),
+    groupe("Client SCIM du tenant (Entra) : PATCH d'un groupe au volume maximal, puis vidé", "1", "${__P(duree,120)}",
+           jeton_scim()
+           + requete("PATCH /scim/v2/Groups/{id}", SCIM + "/Groups/${__P(groupeVf26)}", "204", "${__P(membresVf26)}")
+           + requete("PATCH /scim/v2/Groups/{id}", SCIM + "/Groups/${__P(groupeVf26)}", "204",
+                     PATCH_OP % '{"op": "remove", "path": "members"}')),
     groupe("Administrateur des accès (lectures de la fédération)", "1", "${__P(duree,120)}",
            requete("GET /api/v1/acces/scim", ACCES + "/scim", "200", enfants=contenu_attendu('"actif"'))
            + requete("GET /api/v1/acces/groupes-provisionnes", ACCES + "/groupes-provisionnes?page=1&taille=10", "200",

@@ -200,6 +200,34 @@ describe("PageFederation : jeton SCIM (VF-26, CA-1, ENF-08)", () => {
     expect(within(modale()).getByText(/Le jeton actuel cessera de fonctionner à l'instant/u)).toBeInTheDocument();
   });
 
+  it("désactive la confirmation pendant l'émission", async () => {
+    // Arrange
+    const federation = new FederationMemoire();
+    federation.emettreJetonScim = () => new Promise(() => undefined);
+    const { utilisateur } = await ouvrir("Émettre un jeton", federation);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Émettre" }));
+
+    // Assert
+    expect(within(modale()).getByRole("button", { name: "Émettre" })).toBeDisabled();
+  });
+
+  it("annonce l'échec de l'émission sans montrer de jeton", async () => {
+    // Arrange
+    const federation = new FederationMemoire();
+    federation.emettreJetonScim = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+    const { utilisateur, container } = await ouvrir("Émettre un jeton", federation);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Émettre" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Vous n'avez pas la permission pour cette action.")).toBeInTheDocument();
+    expect(within(modale()).queryByLabelText("Jeton SCIM")).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("révoque le jeton actif après confirmation", async () => {
     // Arrange
     const federation = new FederationMemoire();
@@ -218,6 +246,22 @@ describe("PageFederation : jeton SCIM (VF-26, CA-1, ENF-08)", () => {
 });
 
 describe("PageFederation : rôles des groupes provisionnés (VF-26, CA-3, ENF-09)", () => {
+  it("annonce l'échec de la lecture des rôles du tenant dans la modale, sans case à cocher", async () => {
+    // Arrange
+    const acces = new AccesMemoire([CUISINIER]);
+    acces.listerRoles = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse"));
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { federation: federationAvecGroupes(CUISINIERS), configuration: administrateur(), acces });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Rôles de Cuisiniers" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Vous n'avez pas la permission pour cette action.")).toBeInTheDocument();
+    expect(within(modale()).queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("remplace les rôles d'un groupe par les cases cochées", async () => {
     // Arrange
     const federation = federationAvecGroupes(CUISINIERS);

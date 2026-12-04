@@ -11,7 +11,7 @@ import ca.vinaitsolution.vinafoodservice.identite.doublure.ProvisionnementReposi
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Contrat du provisionnement SCIM contre les adaptateurs JdbcClient et PostgreSQL réel, RLS forcée (ADR 0111). */
+/** Contrat du provisionnement SCIM contre les adaptateurs Spring Data JPA et PostgreSQL réel, RLS forcée (ADR 0111). */
 class ProvisionnementAdaptateursTest extends IntegrationPostgres implements ProvisionnementRepositoriesContrat {
 
     @Autowired

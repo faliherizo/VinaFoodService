@@ -16,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -136,6 +137,17 @@ public final class ProvisionnementMemoire implements JetonScimRepository, Compte
         retires.removeAll(roles);
         federation.put(new Cle(locataire, utilisateur), Set.copyOf(roles));
         return Set.copyOf(retires);
+    }
+
+    /** Comptes provisionnés du tenant, pour la doublure des lectures. */
+    public List<CompteProvisionne> comptesDu(LocataireId locataire) {
+        return comptes.values().stream().filter(compte -> compte.locataire().equals(locataire)).toList();
+    }
+
+    /** Groupes provisionnés du tenant, pour la doublure des lectures. */
+    public List<GroupeProvisionne> groupesDu(LocataireId locataire) {
+        return groupes.values().stream().filter(groupe -> groupe.locataire().equals(locataire)).map(ProvisionnementMemoire::copie)
+                .toList();
     }
 
     /** Rôles donnés par la fédération à cet utilisateur (pour les assertions). */

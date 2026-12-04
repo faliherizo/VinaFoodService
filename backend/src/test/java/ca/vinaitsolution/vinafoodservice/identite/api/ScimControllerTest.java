@@ -337,6 +337,25 @@ class ScimControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRefuserQuUnMembreDuGroupeChangeLesRolesDeSonPropreGroupe() throws Exception {
+        // Arrange
+        String jeanne = utilisateur("jtremblay");
+        String administration = groupe("Administration", jeanne);
+        String acces = JsonPath.read(envoyer(administrateur, post("/api/v1/acces/roles"), "{\"code\": \"acces\", \"nom\": \"Accès\", "
+                + "\"permissions\": [\"identite.lire\", \"identite.administrer\"]}").andExpect(status().isCreated()).andReturn()
+                .getResponse().getContentAsString(), "$.id");
+        envoyer(administrateur, put("/api/v1/acces/groupes-provisionnes/" + administration + "/roles"), "{\"roleIds\": [\"" + acces
+                + "\"]}").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = envoyer(personne("oid-jtremblay"), put("/api/v1/acces/groupes-provisionnes/" + administration + "/roles"),
+                "{\"roleIds\": [\"" + acces + "\", \"" + role + "\"]}");
+
+        // Assert
+        reponse.andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("identite.attribution.auto-attribution"));
+    }
+
+    @Test
     void doitRefuserUnJetonAbsentFauxRevoqueOuDeSession() throws Exception {
         // Arrange
         envoyer(administrateur, delete("/api/v1/acces/scim/jeton"), "").andExpect(status().isNoContent());
@@ -345,11 +364,27 @@ class ScimControllerTest extends IntegrationPostgres {
         ResultActions revoque = scim(get(UTILISATEURS), null);
 
         // Assert
-        revoque.andExpect(status().isUnauthorized());
+        revoque.andExpect(status().isUnauthorized()).andExpect(content().contentTypeCompatibleWith(SCIM_JSON))
+                .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer")))
+                .andExpect(jsonPath("$.schemas[0]").value("urn:ietf:params:scim:api:messages:2.0:Error"))
+                .andExpect(jsonPath("$.status").value("401"));
         mvc.perform(get(UTILISATEURS)).andExpect(status().isUnauthorized());
-        mvc.perform(get(UTILISATEURS).header(HttpHeaders.AUTHORIZATION, locataire + "." + "x".repeat(43)))
+        mvc.perform(get(UTILISATEURS).header(HttpHeaders.AUTHORIZATION, "Bearer " + locataire + "." + "x".repeat(43)))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get(UTILISATEURS).header(HttpHeaders.AUTHORIZATION, administrateur)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void doitRefuserLeJetonSCIMDUnTenantSuspendu() throws Exception {
+        // Arrange
+        envoyer(Jetons.porteurPlateforme("plateforme.locataires.administrer"), post("/api/v1/plateforme/locataires/" + locataire
+                + "/suspension"), "{\"motif\": \"Contrat suspendu\"}").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = scim(get(UTILISATEURS), null);
+
+        // Assert
+        reponse.andExpect(status().isUnauthorized());
     }
 
     @Test

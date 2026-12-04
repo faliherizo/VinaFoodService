@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.identite.api.dto.ScimModificationDemand
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.ModifierGroupeProvisionneCommande.Nature;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.ModifierGroupeProvisionneCommande.Operation;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.ModifierUtilisateurProvisionneCommande.Changements;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.exception.TropDeMembresGroupe;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -13,8 +14,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -240,6 +244,58 @@ class ScimOperationsMappeurTest {
         assertThat(operations).containsExactly(new Operation(Nature.RENOMMER, List.of(), "Chefs"),
                 new Operation(Nature.CHANGER_IDENTIFIANT_EXTERNE, List.of(), "g-1"),
                 new Operation(Nature.CHANGER_IDENTIFIANT_EXTERNE, List.of(), null));
+    }
+
+    @Test
+    void doitRefuserPlusDeCentOperationsAvantDeLesLire() {
+        // Arrange
+        ScimModificationDemande modification = new ScimModificationDemande(Collections.nCopies(
+                ScimOperationsMappeur.OPERATIONS_MAXIMUM + 1, operation("bidon", "displayName", "\"x\"")));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> ScimOperationsMappeur.operationsGroupe(modification))
+                .satisfies(erreur -> assertThat(erreur.erreurs()).extracting(ErreurChamp::code)
+                        .containsExactly("identite.scim.trop-d-operations"));
+    }
+
+    @Test
+    void doitAdmettreCentOperations() {
+        // Arrange
+        ScimModificationDemande modification = new ScimModificationDemande(Collections.nCopies(
+                ScimOperationsMappeur.OPERATIONS_MAXIMUM, operation("replace", "displayName", "\"Cuisiniers\"")));
+
+        // Act
+        List<Operation> operations = ScimOperationsMappeur.operationsGroupe(modification);
+
+        // Assert
+        assertThat(operations).hasSize(ScimOperationsMappeur.OPERATIONS_MAXIMUM);
+    }
+
+    private static String membres(int nombre) {
+        return IntStream.range(0, nombre).mapToObj(rang -> "{\"value\": \"" + new UUID(0x0f3c2b1a00004000L, 0x8000000000000000L + rang)
+                + "\"}").collect(Collectors.joining(", ", "[", "]"));
+    }
+
+    @Test
+    void doitRefuserPlusDeDixMilleMembresSurLEnsembleDesOperations() {
+        // Arrange
+        ScimModificationDemande modification = demande(operation("add", "members", membres(5_000)),
+                operation("add", "members", membres(5_001)));
+
+        // Act & Assert
+        assertThatExceptionOfType(TropDeMembresGroupe.class).isThrownBy(() -> ScimOperationsMappeur.operationsGroupe(modification));
+    }
+
+    @Test
+    void doitAdmettreDixMilleMembresAuPlus() {
+        // Arrange
+        ScimModificationDemande modification = demande(operation("replace", "members", membres(10_000)));
+
+        // Act
+        List<Operation> operations = ScimOperationsMappeur.operationsGroupe(modification);
+
+        // Assert
+        assertThat(operations.getFirst().membres()).hasSize(10_000);
     }
 
     @ParameterizedTest

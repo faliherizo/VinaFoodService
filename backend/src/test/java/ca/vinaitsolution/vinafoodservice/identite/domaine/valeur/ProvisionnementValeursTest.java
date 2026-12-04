@@ -54,13 +54,20 @@ class ProvisionnementValeursTest {
         assertThat(nom.valeur()).isEqualTo("Cuisiniers");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"scim", "SCIM"})
+    void doitReserverLeSujetDuClientScim(String sujet) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new SujetUtilisateur(sujet));
+    }
+
     @Test
-    void doitFaireDuNomDUtilisateurLeSujetDuCompte() {
+    void doitGarderLeNomDUtilisateurTelQuel() {
         // Act
-        SujetUtilisateur sujet = new NomUtilisateurScim("jtremblay@exemple.test").sujet();
+        NomUtilisateurScim nom = new NomUtilisateurScim("jtremblay@exemple.test");
 
         // Assert
-        assertThat(sujet.valeur()).isEqualTo("jtremblay@exemple.test");
+        assertThat(nom.valeur()).isEqualTo("jtremblay@exemple.test");
     }
 
     @Test
@@ -70,6 +77,25 @@ class ProvisionnementValeursTest {
 
         // Assert
         assertThat(externe.valeur()).isEqualTo("3f1c-oid");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"pwd", "PIN", "kba", "sms", "tel", "hwk", "swk", "fpt", "face"})
+    void doitRefuserUneMethodeQuiNeProuveQuUnFacteur(String methode) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new PreuveSecondFacteur(methode))
+                .satisfies(erreur -> assertThat(erreur.erreurs()).extracting(ErreurChamp::code)
+                        .containsExactly("identite.protection.preuve-facteur-unique"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"mfa", "mca", "otp", "c1", "urn:exemple:acr:fort"})
+    void doitAdmettreUneMethodeOuUnContexteMultifacteur(String preuve) {
+        // Act
+        PreuveSecondFacteur admise = new PreuveSecondFacteur(preuve);
+
+        // Assert
+        assertThat(admise.valeur()).isEqualTo(preuve);
     }
 
     @Test

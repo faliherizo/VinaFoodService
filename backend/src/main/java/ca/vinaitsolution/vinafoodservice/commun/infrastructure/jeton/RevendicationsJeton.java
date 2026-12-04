@@ -1,5 +1,13 @@
 package ca.vinaitsolution.vinafoodservice.commun.infrastructure.jeton;
 
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 /** Noms des revendications du jeton d'accès lues par la plateforme. */
 public final class RevendicationsJeton {
 
@@ -44,5 +52,11 @@ public final class RevendicationsJeton {
     public static final String PREFIXE_NON_RATTACHE = "non rattache ";
 
     private RevendicationsJeton() {
+    }
+
+    /** Preuves de la session : méthodes ({@code amr}) et contextes ({@code acrs}) d'authentification vérifiés (ADR 0111). */
+    public static Set<String> preuves(Jwt jeton) {
+        return Stream.of(METHODES_VERIFIEES, CONTEXTES_AUTHENTIFICATION).map(jeton::getClaimAsStringList).filter(Objects::nonNull)
+                .flatMap(List::stream).collect(Collectors.toUnmodifiableSet());
     }
 }

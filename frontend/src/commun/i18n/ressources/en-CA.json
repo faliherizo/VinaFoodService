@@ -660,6 +660,7 @@
       "identite.scim.trop-de-roles": "Link at most 50 roles to a group.",
       "identite.scim.roles-obligatoires": "Provide the group's role list (empty to unlink all).",
       "identite.protection.preuve-invalide": "Invalid proof: 1 to 64 letters, digits or . _ : -",
+      "identite.protection.preuve-facteur-unique": "This method proves a single factor: enter mfa, otp or a conditional access context (c1…).",
       "identite.protection.second-facteur-requis": "Sign in with a second factor before requiring it for administration."
     },
     "liste": {

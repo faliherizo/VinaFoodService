@@ -124,7 +124,7 @@ run "pare_feu_identique_a_la_production" {
   assert {
     condition = alltrue([for nom, priorite in {
       AWSManagedRulesCommonRuleSet = 10, AWSManagedRulesKnownBadInputsRuleSet = 20, AWSManagedRulesSQLiRuleSet = 30,
-      limite-connexion-locale      = 35, limite-sorties-etablissement = 38, limite-par-adresse = 40
+      limite-connexion-locale      = 35, limite-scim = 36, limite-sorties-etablissement = 38, limite-par-adresse = 40
     } : anytrue([for r in aws_wafv2_web_acl.web.rule : r.name == nom && r.priority == priorite])])
     error_message = "Les règles du pare-feu de relève (noms, priorités) sont celles de la production (repartiteurs.tf)."
   }

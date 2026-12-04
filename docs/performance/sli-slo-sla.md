@@ -112,15 +112,15 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `PUT /api/v1/acces/groupes-provisionnes/{id}/roles` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, recalcul synchrone des rôles des membres (≤ 10 000), journal de configuration |
 | `GET /api/v1/acces/protection-administration` | L1 | 150 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26 |
 | `PUT /api/v1/acces/protection-administration` | E1 | 300 ms | à mesurer (fin de semaine) — VF-26, journal de configuration |
-| `GET /scim/v2/Users` | L2 | 300 ms | à mesurer (fin de semaine) — VF-26, filtre `eq`, `count` ≤ 100 |
-| `POST /scim/v2/Users` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, client SCIM du tenant (Entra) |
+| `GET /scim/v2/Users` | L2 | 300 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, filtre `eq`, `count` ≤ 100 |
+| `POST /scim/v2/Users` | E1 | 500 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, client SCIM du tenant (Entra) ; quota par tenant relevé pour le tir (`VINAFOOD_SCIM_PAR_TENANT`), sinon 429 |
 | `GET /scim/v2/Users/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — VF-26 |
 | `PATCH /scim/v2/Users/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, client SCIM du tenant (Entra) |
 | `DELETE /scim/v2/Users/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, désactivation, jamais effacement |
 | `GET /scim/v2/Groups` | L2 | 300 ms | à mesurer (fin de semaine) — VF-26, filtre `eq`, `count` ≤ 100 |
 | `POST /scim/v2/Groups` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, membres ≤ 10 000, recalcul synchrone des rôles |
 | `GET /scim/v2/Groups/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — VF-26 |
-| `PATCH /scim/v2/Groups/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, membres ≤ 10 000, recalcul synchrone des rôles |
+| `PATCH /scim/v2/Groups/{id}` | E1 | 500 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, membres ≤ 10 000 (tir au volume maximal : `perf/donnees/vf26-membres.csv`), au plus 100 opérations, recalcul synchrone des rôles |
 | `DELETE /scim/v2/Groups/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, rôles retirés aux membres |
 | `GET /scim/v2/ServiceProviderConfig` | L1 | 150 ms | à mesurer (fin de semaine) — VF-26, capacités annoncées au client SCIM |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |

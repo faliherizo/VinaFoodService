@@ -35,3 +35,6 @@ databaseChangeLog:
   - include:
       file: provisionnement-scim.sql
       relativeToChangelogFile: true
+  - include:
+      file: provisionnement-scim-index.sql
+      relativeToChangelogFile: true
