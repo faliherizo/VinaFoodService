@@ -41,3 +41,6 @@ databaseChangeLog:
   - include:
       file: catalogue/catalogue.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: tarification/tarification.changelog.yaml
+      relativeToChangelogFile: true
