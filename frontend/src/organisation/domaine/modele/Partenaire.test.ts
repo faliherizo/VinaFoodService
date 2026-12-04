@@ -25,7 +25,7 @@ describe("Partenaire", () => {
   it("ne propose à l'affectation que les sites actifs", () => {
     // Arrange
     const actif = { id: "i", code: "CAMP", nom: "Camp", activeDu: "2020-01-01", activeAu: null, estActive: true, typeId: null,
-      regionId: null, fuseau: "America/Toronto", capacite: null };
+      regionId: null, fuseau: "America/Toronto", capacite: null, version: 0 };
 
     // Act
     const sites = sitesAffectables([actif, { ...actif, id: "f", estActive: false }]);

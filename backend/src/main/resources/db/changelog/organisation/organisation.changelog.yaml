@@ -14,3 +14,6 @@ databaseChangeLog:
   - include:
       file: partenaires.sql
       relativeToChangelogFile: true
+  - include:
+      file: revision-installation.sql
+      relativeToChangelogFile: true

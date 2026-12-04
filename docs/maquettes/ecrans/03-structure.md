@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Exigences | EF-61 (paramètres de l'organisation), EF-52 (portée du prestataire) ; ENF-35 |
-| Stories | VF-01a (**fait**), VF-01b (**fait** : organisations, affectations), VF-01c (**fait** : portée d'organisation), VF-01d (modification d'un site) |
+| Stories | VF-01a (**fait**), VF-01b (**fait** : organisations, affectations), VF-01c (**fait** : portée d'organisation), VF-01d (**fait** : modification d'un site) |
 | Rôles | Administrateur : **E** ; conseiller, gestion de contrats : **L** ; chef et gérant : **L (leurs sites)** |
 | Routes | `/administration/installations`, `/administration/partenaires` |
 | Maquettes | [sites et lieux](../svg/03-sites-et-lieux-portable.svg) · [organisations](../svg/03-organisations-portable.svg) |
@@ -13,9 +13,15 @@
 ## Sites et lieux de stockage (écran existant)
 
 La maquette reprend l'écran livré par VF-01a : commandes « Nouveau site », « Régions », « Paramètres » ; tableau paginé
-(site : code et nom ; type ; région, fuseau et capacité ; période d'activité ; état ; actions « Lieux » et « Fermer »). Les
-modales existantes restent : nouveau site, régions, lieux de stockage d'un site, fermeture, paramètres (désignation des deux
-catalogues).
+(site : code et nom ; type ; région, fuseau et capacité ; période d'activité ; état ; actions « Modifier », « Lieux » et
+« Fermer »). Les modales existantes restent : nouveau site, régions, lieux de stockage d'un site, fermeture, paramètres
+(désignation des deux catalogues).
+
+« Modifier » (VF-01d, [fiche](../../stories/VF-01d.md#écran--maquette-03-structure)) ouvre une modale préremplie : nom,
+région, fuseau horaire, capacité. Le code, le type et la période ne s'y modifient pas. Une modification concurrente est
+signalée dans la modale en nommant l'auteur, avec « Recharger la version courante » (ADR 0040), comme pour les catalogues.
+La fermeture termine, à sa date, les affectations encore ouvertes des prestataires du site ; elle est refusée avant une
+affectation déjà prévue.
 
 Le bouton de ligne affiche « Lieux », avec le nom accessible complet « Lieux de stockage de CAMP-LV » (repris par VF-01b),
 pour tenir dans la colonne à 1280 px.
@@ -42,11 +48,11 @@ pour tenir dans la colonne à 1280 px.
 ## États
 
 Vide : « Aucun site n'est configuré pour votre organisation. » (existant) ; « Aucun prestataire n'est inscrit. » / « Aucun fournisseur n'est inscrit. » ; « Ce prestataire n'est affecté à aucun site. » Erreur
-d'affectation : bandeau `role="alert"` dans la modale. Site fermé : « Lieux » reste, « Fermer » disparaît.
+d'affectation : bandeau `role="alert"` dans la modale. Site fermé : « Lieux » reste, « Modifier » et « Fermer » disparaissent.
 
 ## Accessibilité propre
 
-Boutons de ligne nommés avec l'objet (« Fermer CAMP-LV », « Terminer l'affectation à CAF-CN — Cafétéria Centre-Nord du 2026-03-15 » ; après une fin, le focus revient au titre de la carte) ; confirmation en
+Boutons de ligne nommés avec l'objet (« Modifier CAMP-LV », « Fermer CAMP-LV », « Terminer l'affectation à CAF-CN — Cafétéria Centre-Nord du 2026-03-15 » ; après une fin, le focus revient au titre de la carte) ; confirmation en
 `<dialog>` pour toute fermeture ou fin d'affectation.
 
 ## Responsive

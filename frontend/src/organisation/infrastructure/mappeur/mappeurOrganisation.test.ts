@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { NouvelleInstallation } from "../../domaine/modele/Installation";
 import {
-  versDemandeInstallation, versDemandeLieuStockage, versInstallation, versLieuStockage, versParametres,
+  versDemandeInstallation, versDemandeLieuStockage, versDemandeModificationInstallation, versInstallation, versLieuStockage, versParametres,
 } from "./mappeurOrganisation";
 
-const SITE = { id: "i", code: "CAMP-NORD", nom: "Camp Nord", activeDu: "2020-01-01", estActive: true, fuseau: "America/Toronto" };
+const SITE = { id: "i", code: "CAMP-NORD", nom: "Camp Nord", activeDu: "2020-01-01", estActive: true, fuseau: "America/Toronto",
+  version: 3 };
 const VIDE: NouvelleInstallation = { code: "CAMP-NORD", nom: "Camp Nord", activeDu: "", typeId: "", regionId: "", fuseau: "", capacite: "" };
 
 describe("mappeurOrganisation", () => {
@@ -68,5 +69,13 @@ describe("mappeurOrganisation", () => {
 
     // Assert
     expect(lieu.typeId).toBeNull();
+  });
+
+  it("envoie la région et la capacité saisies lors d'une modification", () => {
+    // Act
+    const demande = versDemandeModificationInstallation({ nom: "Camp Nord", fuseau: "America/Toronto", regionId: "r", capacite: "120" });
+
+    // Assert
+    expect(demande).toEqual({ nom: "Camp Nord", fuseau: "America/Toronto", regionId: "r", capacite: 120 });
   });
 });

@@ -22,7 +22,7 @@ public final class OrganisationMappeur {
         InstallationVue.Implantation implantation = vue.implantation();
         return new InstallationReponse(vue.id(), vue.code(), vue.nom(), vue.activeDu(), vue.activeAu().orElse(null),
                 vue.estActive(), vue.typeId().orElse(null), implantation.regionId().orElse(null), implantation.fuseau(),
-                implantation.capacite().isPresent() ? implantation.capacite().getAsInt() : null);
+                implantation.capacite().isPresent() ? implantation.capacite().getAsInt() : null, vue.version());
     }
 
     public static TypeStructureReponse type(TypeStructureVue vue) {

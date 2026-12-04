@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820" role="img" aria-labelledby="titre desc" lang="fr-CA">
 <title id="titre">Maquette — Sites et lieux de stockage (portable 1280 px)</title>
-<desc id="desc">Écran existant (VF-01a) : actions, liste paginée des sites avec région, fuseau, capacité, période et état.</desc>
+<desc id="desc">Écran existant (VF-01a, VF-01d) : actions, liste paginée des sites avec région, fuseau, capacité, période et état ; « Modifier » tant que le site n'est pas fermé.</desc>
 <style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.surface{fill:#f4f6fa}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.btn-i{fill:#ffffff;stroke:#6b7c89;stroke-width:1}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-p{fill:none;stroke:#1d5fa8;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.plein-t{fill:#1f2d3d}.focus{fill:none;stroke:#1d5fa8;stroke-width:3}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.photo{fill:#f4f6fa;stroke:#6b7c89;stroke-dasharray:6 4}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
 <rect x="0" y="0" width="1280" height="820" rx="0" class="page"/>
 <rect x="0" y="0" width="1280" height="60" rx="0" class="entete"/>
@@ -46,65 +46,74 @@
 <text x="461.1" y="207.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Régions</text>
 <rect x="519.7" y="180" width="125.3" height="44" rx="6" class="btn-s"/>
 <text x="582.4" y="207.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Paramètres</text>
-<rect x="272" y="244" width="992" height="40" rx="0" class="surface"/>
+<rect x="272" y="244" width="994" height="40" rx="0" class="surface"/>
 <text x="280" y="269" style="font-size:13.5px;font-weight:700;">Site</text>
-<text x="480" y="269" style="font-size:13.5px;font-weight:700;">Type</text>
-<text x="620" y="269" style="font-size:13.5px;font-weight:700;">Région, fuseau et capacité</text>
-<text x="840" y="269" style="font-size:13.5px;font-weight:700;">Période d'activité</text>
-<text x="1000" y="269" style="font-size:13.5px;font-weight:700;">État</text>
-<text x="1082" y="269" style="font-size:13.5px;font-weight:700;">Actions</text>
-<line x1="272" y1="284" x2="1264" y2="284" class="sep"/>
+<text x="430" y="269" style="font-size:13.5px;font-weight:700;">Type</text>
+<text x="550" y="269" style="font-size:13.5px;font-weight:700;">Région, fuseau et capacité</text>
+<text x="766" y="269" style="font-size:13.5px;font-weight:700;">Période d'activité</text>
+<text x="906" y="269" style="font-size:13.5px;font-weight:700;">État</text>
+<text x="982" y="269" style="font-size:13.5px;font-weight:700;">Actions</text>
+<line x1="272" y1="284" x2="1266" y2="284" class="sep"/>
 <text x="280" y="311" style="font-weight:700;">CAMP-LV</text>
 <text x="280" y="329" class="s" style="font-size:12.5px;">Camp Lac-Vert</text>
-<text x="480" y="318.9">Camp</text>
-<text x="620" y="311" style="font-weight:700;">Nord</text>
-<text x="620" y="329" class="s" style="font-size:12.5px;">America/Toronto · 180 couverts</text>
-<text x="840" y="318.9">Depuis le 2026-01-05</text>
-<rect x="1000" y="302" width="48" height="24" rx="12" class="f-succes"/>
-<text x="1024" y="318.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Actif</text>
-<rect x="1082" y="292" width="72.4" height="44" rx="6" class="btn-s"/>
-<text x="1118.2" y="318.9" class="pr" style="font-weight:700;" text-anchor="middle">Lieux</text>
-<rect x="1166.4" y="292" width="89.1" height="44" rx="6" class="btn-d"/>
-<text x="1211" y="318.9" class="er" style="font-weight:700;" text-anchor="middle">Fermer</text>
-<line x1="272" y1="344" x2="1264" y2="344" class="sep"/>
+<text x="430" y="318.9">Camp</text>
+<text x="550" y="311" style="font-weight:700;">Nord · 180 couverts</text>
+<text x="550" y="329" class="s" style="font-size:12.5px;">America/Toronto</text>
+<text x="766" y="311" style="font-weight:700;">Depuis le</text>
+<text x="766" y="329" class="s" style="font-size:12.5px;">2026-01-05</text>
+<rect x="906" y="302" width="48" height="24" rx="12" class="f-succes"/>
+<text x="930" y="318.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Actif</text>
+<rect x="982" y="292" width="93.4" height="44" rx="6" class="btn-s"/>
+<text x="1028.7" y="318.9" class="pr" style="font-weight:700;" text-anchor="middle">Modifier</text>
+<rect x="1087.4" y="292" width="72.4" height="44" rx="6" class="btn-s"/>
+<text x="1123.6" y="318.9" class="pr" style="font-weight:700;" text-anchor="middle">Lieux</text>
+<rect x="1171.9" y="292" width="89.1" height="44" rx="6" class="btn-d"/>
+<text x="1216.4" y="318.9" class="er" style="font-weight:700;" text-anchor="middle">Fermer</text>
+<line x1="272" y1="344" x2="1266" y2="344" class="sep"/>
 <text x="280" y="371" style="font-weight:700;">RES-PB</text>
-<text x="280" y="389" class="s" style="font-size:12.5px;">Résidence Pointe-Boréale</text>
-<text x="480" y="378.9">Résidence</text>
-<text x="620" y="371" style="font-weight:700;">Nord</text>
-<text x="620" y="389" class="s" style="font-size:12.5px;">America/Toronto · 240 couverts</text>
-<text x="840" y="378.9">Depuis le 2026-02-01</text>
-<rect x="1000" y="362" width="48" height="24" rx="12" class="f-succes"/>
-<text x="1024" y="378.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Actif</text>
-<rect x="1082" y="352" width="72.4" height="44" rx="6" class="btn-s"/>
-<text x="1118.2" y="378.9" class="pr" style="font-weight:700;" text-anchor="middle">Lieux</text>
-<rect x="1166.4" y="352" width="89.1" height="44" rx="6" class="btn-d"/>
-<text x="1211" y="378.9" class="er" style="font-weight:700;" text-anchor="middle">Fermer</text>
-<line x1="272" y1="404" x2="1264" y2="404" class="sep"/>
+<text x="280" y="389" class="s" style="font-size:12.5px;">Résidence Boréale</text>
+<text x="430" y="378.9">Résidence</text>
+<text x="550" y="371" style="font-weight:700;">Nord · 240 couverts</text>
+<text x="550" y="389" class="s" style="font-size:12.5px;">America/Toronto</text>
+<text x="766" y="371" style="font-weight:700;">Depuis le</text>
+<text x="766" y="389" class="s" style="font-size:12.5px;">2026-02-01</text>
+<rect x="906" y="362" width="48" height="24" rx="12" class="f-succes"/>
+<text x="930" y="378.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Actif</text>
+<rect x="982" y="352" width="93.4" height="44" rx="6" class="btn-s"/>
+<text x="1028.7" y="378.9" class="pr" style="font-weight:700;" text-anchor="middle">Modifier</text>
+<rect x="1087.4" y="352" width="72.4" height="44" rx="6" class="btn-s"/>
+<text x="1123.6" y="378.9" class="pr" style="font-weight:700;" text-anchor="middle">Lieux</text>
+<rect x="1171.9" y="352" width="89.1" height="44" rx="6" class="btn-d"/>
+<text x="1216.4" y="378.9" class="er" style="font-weight:700;" text-anchor="middle">Fermer</text>
+<line x1="272" y1="404" x2="1266" y2="404" class="sep"/>
 <text x="280" y="431" style="font-weight:700;">CAF-CN</text>
-<text x="280" y="449" class="s" style="font-size:12.5px;">Cafétéria Centre-Nord</text>
-<text x="480" y="438.9">Cafétéria</text>
-<text x="620" y="431" style="font-weight:700;">Centre</text>
-<text x="620" y="449" class="s" style="font-size:12.5px;">America/Toronto · 220 couverts</text>
-<text x="840" y="438.9">Depuis le 2026-03-15</text>
-<rect x="1000" y="422" width="48" height="24" rx="12" class="f-succes"/>
-<text x="1024" y="438.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Actif</text>
-<rect x="1082" y="412" width="72.4" height="44" rx="6" class="btn-s"/>
-<text x="1118.2" y="438.9" class="pr" style="font-weight:700;" text-anchor="middle">Lieux</text>
-<rect x="1166.4" y="412" width="89.1" height="44" rx="6" class="btn-d"/>
-<text x="1211" y="438.9" class="er" style="font-weight:700;" text-anchor="middle">Fermer</text>
-<line x1="272" y1="464" x2="1264" y2="464" class="sep"/>
+<text x="280" y="449" class="s" style="font-size:12.5px;">Cafétéria Centre</text>
+<text x="430" y="438.9">Cafétéria</text>
+<text x="550" y="431" style="font-weight:700;">Centre · 220 couverts</text>
+<text x="550" y="449" class="s" style="font-size:12.5px;">America/Toronto</text>
+<text x="766" y="431" style="font-weight:700;">Depuis le</text>
+<text x="766" y="449" class="s" style="font-size:12.5px;">2026-03-15</text>
+<rect x="906" y="422" width="48" height="24" rx="12" class="f-succes"/>
+<text x="930" y="438.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Actif</text>
+<rect x="982" y="412" width="93.4" height="44" rx="6" class="btn-s"/>
+<text x="1028.7" y="438.9" class="pr" style="font-weight:700;" text-anchor="middle">Modifier</text>
+<rect x="1087.4" y="412" width="72.4" height="44" rx="6" class="btn-s"/>
+<text x="1123.6" y="438.9" class="pr" style="font-weight:700;" text-anchor="middle">Lieux</text>
+<rect x="1171.9" y="412" width="89.1" height="44" rx="6" class="btn-d"/>
+<text x="1216.4" y="438.9" class="er" style="font-weight:700;" text-anchor="middle">Fermer</text>
+<line x1="272" y1="464" x2="1266" y2="464" class="sep"/>
 <text x="280" y="491" style="font-weight:700;">CC-NORD</text>
 <text x="280" y="509" class="s" style="font-size:12.5px;">Cuisine centrale Nord</text>
-<text x="480" y="498.9">Cuisine centrale</text>
-<text x="620" y="491" style="font-weight:700;">Nord</text>
-<text x="620" y="509" class="s" style="font-size:12.5px;">Capacité non précisée</text>
-<text x="840" y="491" style="font-weight:700;">Du 2026-01-05</text>
-<text x="840" y="509" class="s" style="font-size:12.5px;">au 2026-12-31 (exclu)</text>
-<rect x="1000" y="482" width="62.9" height="24" rx="12" class="f-neutre"/>
-<text x="1031.5" y="498.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Inactif</text>
-<rect x="1082" y="472" width="72.4" height="44" rx="6" class="btn-s"/>
-<text x="1118.2" y="498.9" class="pr" style="font-weight:700;" text-anchor="middle">Lieux</text>
-<line x1="272" y1="524" x2="1264" y2="524" class="sep"/>
+<text x="430" y="498.9">Cuisine</text>
+<text x="550" y="491" style="font-weight:700;">Nord</text>
+<text x="550" y="509" class="s" style="font-size:12.5px;">Capacité non précisée</text>
+<text x="766" y="491" style="font-weight:700;">Jusqu'au</text>
+<text x="766" y="509" class="s" style="font-size:12.5px;">2026-12-31 (exclu)</text>
+<rect x="906" y="482" width="62.9" height="24" rx="12" class="f-neutre"/>
+<text x="937.5" y="498.5" class="c-neutre" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Inactif</text>
+<rect x="982" y="472" width="72.4" height="44" rx="6" class="btn-s"/>
+<text x="1018.2" y="498.9" class="pr" style="font-weight:700;" text-anchor="middle">Lieux</text>
+<line x1="272" y1="524" x2="1266" y2="524" class="sep"/>
 <rect x="272" y="540" width="120" height="44" rx="6" class="btn-s"/>
 <text x="332" y="567.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Précédente</text>
 <text x="408" y="567" style="font-weight:700;">Page 1 de 1</text>

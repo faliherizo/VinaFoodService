@@ -31,7 +31,7 @@ public record OrganisationPartenaire(PartenaireId id, LocataireId locataire, Nat
 
     /**
      * @param existantes affectations du partenaire à ce même site
-     * @throws AffectationRefusee      fournisseur, ou site inactif au premier jour
+     * @throws AffectationRefusee      fournisseur, site inactif au premier jour, ou affectation au-delà de la fermeture fixée
      * @throws AffectationChevauchante période commune avec une affectation existante
      */
     public AffectationSite affecter(AffectationId affectation, Installation site, PeriodeAffectation periode,
@@ -42,9 +42,18 @@ public record OrganisationPartenaire(PartenaireId id, LocataireId locataire, Nat
         if (!site.periode().estActiveLe(periode.debut())) {
             throw new AffectationRefusee(AffectationRefusee.SITE_INACTIF);
         }
+        if (depasseLaFermeture(site, periode)) {
+            throw new AffectationRefusee(AffectationRefusee.APRES_FERMETURE);
+        }
         if (existantes.stream().anyMatch(existante -> existante.periode().chevauche(periode))) {
             throw new AffectationChevauchante();
         }
         return new AffectationSite(affectation, locataire, id, site.id(), periode);
+    }
+
+    /** Un site dont la fermeture est fixée n'accepte qu'une affectation terminée au plus tard ce jour-là (VF-01d). */
+    private static boolean depasseLaFermeture(Installation site, PeriodeAffectation periode) {
+        return site.periode().activeAu()
+                .filter(fermeture -> periode.fin().map(fin -> fin.isAfter(fermeture)).orElse(true)).isPresent();
     }
 }

@@ -77,6 +77,22 @@ export async function creerInstallation(api: APIRequestContext, tenant: string, 
   return ((await reponse.json()) as { id: string }).id;
 }
 
+/**
+ * Renomme un site par l'API, comme une autre session (VF-01d) : version lue en ETag, renvoyée en If-Match (ADR 0040) ; le
+ * fuseau de la plateforme est conservé, la région et la capacité sont retirées. L'auteur est le sujet du jeton de développement.
+ */
+export async function renommerInstallationParAutreSession(api: APIRequestContext, tenant: string, installation: string,
+  nom: string): Promise<void> {
+  const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
+  const lecture = await api.get(`${ADRESSE_API}/api/v1/installations/${installation}`, { headers: autorisation });
+  const version = lecture.headers()["etag"];
+  if (lecture.status() !== 200 || version === undefined) throw new Error(`Lecture refusée : ${String(lecture.status())}`);
+  const { fuseau } = (await lecture.json()) as { fuseau: string };
+  const reponse = await api.put(`${ADRESSE_API}/api/v1/installations/${installation}`, {
+    headers: { ...autorisation, "If-Match": version }, data: { nom, fuseau } });
+  if (reponse.status() !== 204) throw new Error(`Modification refusée : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
 const CATALOGUES = "/api/v1/referentiels/catalogues";
 
 /**

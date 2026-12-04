@@ -28,6 +28,8 @@ import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeInstall
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeLieuId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.UsageCatalogue;
 import ca.vinaitsolution.vinafoodservice.organisation.doublure.InstallationRepositoryMemoire;
+import ca.vinaitsolution.vinafoodservice.organisation.doublure.OrganisationFabrique;
+import ca.vinaitsolution.vinafoodservice.organisation.doublure.PartenaireMemoire;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -67,7 +69,8 @@ class CommandesOrganisationTest {
     private final CreerInstallationGestionnaire creation = new CreerInstallationGestionnaire(
             new CreerInstallationGestionnaire.Depots(memoire, memoire),
             new CreerInstallationGestionnaire.Services(UUID::randomUUID, horloge(), FUSEAU_PLATEFORME), TYPES);
-    private final FermerInstallationGestionnaire fermeture = new FermerInstallationGestionnaire(memoire, TOUT_LE_TENANT);
+    private final FermerInstallationGestionnaire fermeture = new FermerInstallationGestionnaire(memoire, new PartenaireMemoire(),
+            horloge(), TOUT_LE_TENANT);
     private final OuvrirLieuStockageGestionnaire ouverture = lieux(TOUT_LE_TENANT);
 
     @Test
@@ -117,7 +120,7 @@ class CommandesOrganisationTest {
         CreerInstallationCommande commande = new CreerInstallationCommande(locataire, "CAMP-NORD", "Camp du lac Nord",
                 Optional.of(LocalDate.parse("2027-04-01")), Optional.of(new TypeInstallationId(CAMP.id())),
                 new CreerInstallationCommande.Implantation(Optional.of(nord.valeur()), Optional.of("America/Edmonton"),
-                        OptionalInt.of(240)));
+                        OptionalInt.of(240)), OrganisationFabrique.AUTEUR);
 
         // Act
         InstallationId id = creation.traiter(commande);
@@ -137,7 +140,7 @@ class CommandesOrganisationTest {
         // Arrange
         CreerInstallationCommande commande = new CreerInstallationCommande(locataire, "camp", "C", Optional.empty(),
                 Optional.of(new TypeInstallationId(UUID.randomUUID())), new CreerInstallationCommande.Implantation(
-                        Optional.of(UUID.randomUUID()), Optional.of("Lune/Base"), OptionalInt.of(0)));
+                        Optional.of(UUID.randomUUID()), Optional.of("Lune/Base"), OptionalInt.of(0)), OrganisationFabrique.AUTEUR);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creation.traiter(commande))
@@ -182,7 +185,8 @@ class CommandesOrganisationTest {
         InstallationId id = site();
 
         // Act
-        fermeture.traiter(new FermerInstallationCommande(locataire, id, LocalDate.parse("2027-03-31")));
+        fermeture.traiter(new FermerInstallationCommande(locataire, id, LocalDate.parse("2027-03-31"),
+                OrganisationFabrique.AUTEUR));
 
         // Assert
         assertThat(memoire.charger(locataire, id)).get().extracting(site -> site.periode().estFermee()).isEqualTo(true);
@@ -192,7 +196,7 @@ class CommandesOrganisationTest {
     void doitRefuserDeFermerUnSiteDUnAutreTenant() {
         // Arrange
         FermerInstallationCommande commande = new FermerInstallationCommande(new LocataireId(UUID.randomUUID()), site(),
-                LocalDate.parse("2027-03-31"));
+                LocalDate.parse("2027-03-31"), OrganisationFabrique.AUTEUR);
 
         // Act & Assert
         assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> fermeture.traiter(commande));
@@ -201,8 +205,10 @@ class CommandesOrganisationTest {
     @Test
     void doitRefuserDeFermerUnSiteHorsDeLaPortee() {
         // Arrange
-        FermerInstallationGestionnaire limitee = new FermerInstallationGestionnaire(memoire, AUCUN_SITE);
-        FermerInstallationCommande commande = new FermerInstallationCommande(locataire, site(), LocalDate.parse("2027-03-31"));
+        FermerInstallationGestionnaire limitee = new FermerInstallationGestionnaire(memoire, new PartenaireMemoire(), horloge(),
+                AUCUN_SITE);
+        FermerInstallationCommande commande = new FermerInstallationCommande(locataire, site(), LocalDate.parse("2027-03-31"),
+                OrganisationFabrique.AUTEUR);
 
         // Act & Assert
         assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> limitee.traiter(commande));
@@ -273,12 +279,14 @@ class CommandesOrganisationTest {
     }
 
     private CreerInstallationCommande site(Optional<TypeInstallationId> type, CreerInstallationCommande.Implantation implantation) {
-        return new CreerInstallationCommande(locataire, "CAMP-NORD", "Camp du lac Nord", Optional.empty(), type, implantation);
+        return new CreerInstallationCommande(locataire, "CAMP-NORD", "Camp du lac Nord", Optional.empty(), type, implantation,
+                OrganisationFabrique.AUTEUR);
     }
 
     private InstallationId site() {
         return creation.traiter(new CreerInstallationCommande(locataire, "CAMP-NORD", "Camp du lac Nord",
-                Optional.of(LocalDate.parse("2020-01-01")), Optional.empty(), CreerInstallationCommande.Implantation.aucune()));
+                Optional.of(LocalDate.parse("2020-01-01")), Optional.empty(), CreerInstallationCommande.Implantation.aucune(),
+                OrganisationFabrique.AUTEUR));
     }
 
     static Stream<UUID> typesRefuses() {

@@ -15,6 +15,8 @@ export interface Installation {
   readonly fuseau: string;
   /** Couverts par repas, ou non précisée. */
   readonly capacite: number | null;
+  /** Version lue, renvoyée en `If-Match` à la modification (ADR 0040). */
+  readonly version: number;
 }
 
 /** Région du tenant : regroupe des sites. */
@@ -70,6 +72,14 @@ export interface NouvelleInstallation extends NouvelleStructure {
   readonly capacite: string;
 }
 
+/** Réglage d'un site (VF-01d) : remplacement complet ; région ou capacité vide la retire. Code, type et période ne changent pas. */
+export interface ModificationInstallation {
+  readonly nom: string;
+  readonly fuseau: string;
+  readonly regionId: string;
+  readonly capacite: string;
+}
+
 /** `typeId` vide : lieu sans type. */
 export interface NouveauLieuStockage extends NouvelleStructure {
   readonly typeId: string;
@@ -79,6 +89,22 @@ export interface NouveauLieuStockage extends NouvelleStructure {
 export interface DesignationCatalogues {
   readonly typesSite: string;
   readonly typesLieux: string;
+}
+
+/**
+ * Fuseaux IANA proposés : ceux du navigateur, sans les décalages fixes que le serveur refuse (UTC, Etc/…, SystemV/…), plus le
+ * fuseau enregistré s'il n'en fait pas partie (un lien IANA comme America/Montreal reste choisi). Le serveur reste seul juge.
+ */
+export function fuseauxProposes(enregistre = ""): readonly { readonly valeur: string; readonly libelle: string }[] {
+  const connus = Intl.supportedValuesOf("timeZone")
+    .filter((fuseau) => fuseau.includes("/") && !fuseau.startsWith("Etc/") && !fuseau.startsWith("SystemV/"));
+  const fuseaux = enregistre === "" || connus.includes(enregistre) ? connus : [enregistre, ...connus];
+  return fuseaux.map((fuseau) => ({ valeur: fuseau, libelle: fuseau }));
+}
+
+/** Un site dont la fermeture est fixée ne se modifie plus (VF-01d). */
+export function peutEtreModifiee(installation: Installation): boolean {
+  return installation.activeAu === null;
 }
 
 /** Un site se ferme une seule fois. */

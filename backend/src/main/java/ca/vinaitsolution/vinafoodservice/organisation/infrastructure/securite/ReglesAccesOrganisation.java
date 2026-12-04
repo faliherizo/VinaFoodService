@@ -29,7 +29,8 @@ public class ReglesAccesOrganisation implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, INSTALLATIONS, INSTALLATIONS + "/types", INSTALLATIONS + "/types-lieux",
                         INSTALLATIONS + "/parametres", INSTALLATIONS + "/*/lieux-stockage", REGIONS, PARTENAIRES,
-                        PARTENAIRES + "/*/affectations").hasAuthority(LIRE)
+                        PARTENAIRES + "/*/affectations", INSTALLATIONS + "/*").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.PUT, INSTALLATIONS + "/*").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, INSTALLATIONS, INSTALLATIONS + "/parametres", INSTALLATIONS + "/*/lieux-stockage",
                         INSTALLATIONS + "/*/fermeture", REGIONS, PARTENAIRES, PARTENAIRES + "/*/affectations",
                         PARTENAIRES + "/*/affectations/*/fin").hasAuthority(ADMINISTRER);

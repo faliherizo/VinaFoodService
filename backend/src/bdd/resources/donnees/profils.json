@@ -41,5 +41,10 @@
     "referentiel.lire",
     "referentiel.administrer",
     "identite.lire"
+  ],
+  "collègue de l'organisation": [
+    "organisation.lire",
+    "organisation.administrer",
+    "identite.lire"
   ]
 }

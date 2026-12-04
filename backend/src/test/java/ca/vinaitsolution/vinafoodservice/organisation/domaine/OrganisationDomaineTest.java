@@ -1,8 +1,13 @@
 package ca.vinaitsolution.vinafoodservice.organisation.domaine;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.LieuStockage;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.ParametresOrganisation;
@@ -11,7 +16,9 @@ import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.Fermetur
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.InstallationFermee;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Capacite;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.CatalogueTypesId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.CleInstallation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.CodeStructure;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Description;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.FuseauHoraire;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Implantation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.InstallationId;
@@ -19,6 +26,7 @@ import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.LieuStockag
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.NomStructure;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.PeriodeActivite;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.RegionId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.ReglageSite;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeInstallationId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeLieuId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.UsageCatalogue;
@@ -30,6 +38,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Optional;
@@ -37,11 +46,65 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 class OrganisationDomaineTest {
 
     private final Installation installation = OrganisationFabrique.installation(new LocataireId(UUID.randomUUID()),
             "CAMP");
+
+    @Test
+    void doitModifierLeReglageEnGardantCodeTypeEtPeriode() {
+        // Arrange
+        RegionId sud = new RegionId(UUID.randomUUID());
+        ReglageSite reglage = new ReglageSite(new NomStructure("Camp du lac"), new FuseauHoraire("America/Vancouver"),
+                Optional.of(sud), Optional.of(new Capacite(80)));
+        Instant le = OrganisationFabrique.CREATION.plusSeconds(60);
+
+        // Act
+        installation.modifier(reglage, OrganisationFabrique.surLaVersionCourante(installation, le));
+
+        // Assert
+        assertThat(installation.description()).isEqualTo(new Description(new CodeStructure("CAMP"), new NomStructure("Camp du lac")));
+        assertThat(installation.implantation()).isEqualTo(new Implantation(PeriodeActivite.ouverteLe(OrganisationFabrique.OUVERTURE),
+                new FuseauHoraire("America/Vancouver"), Optional.of(sud), Optional.of(new Capacite(80))));
+        assertThat(installation.revision()).isEqualTo(new Revision(new VersionAgregat(1),
+                Optional.of(OrganisationFabrique.AUTEUR), le));
+    }
+
+    @Test
+    void doitRefuserUneModificationPrepareeSurUneVersionDepasseeSansRienChanger() {
+        // Arrange
+        installation.modifier(reglage("Camp du lac"), suivante(installation));
+        Modification perimee = new Modification(VersionAgregat.INITIALE, new Acteur("autre"), OrganisationFabrique.CREATION);
+
+        // Act
+        Throwable refus = catchThrowable(() -> installation.modifier(reglage("Autre nom"), perimee));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ModificationConcurrente.class);
+        assertThat(installation.description().nom()).isEqualTo(new NomStructure("Camp du lac"));
+        assertThat(installation.revision().version()).isEqualTo(new VersionAgregat(1));
+    }
+
+    @Test
+    void doitRefuserDeModifierUnSiteFerme() {
+        // Arrange
+        installation.fermer(LocalDate.parse("2027-03-31"), suivante(installation));
+
+        // Act & Assert
+        assertThatExceptionOfType(InstallationFermee.class)
+                .isThrownBy(() -> installation.modifier(reglage("Camp du lac"), suivante(installation)));
+    }
+
+    @Test
+    void doitFaireAvancerLaRevisionALaFermeture() {
+        // Act
+        installation.fermer(LocalDate.parse("2027-03-31"), suivante(installation));
+
+        // Assert
+        assertThat(installation.revision().version()).isEqualTo(new VersionAgregat(1));
+    }
 
     @Test
     void doitNaitreSansCatalogueDesigne() {
@@ -179,7 +242,7 @@ class OrganisationDomaineTest {
     @Test
     void doitFermerUneInstallationOuverte() {
         // Act
-        installation.fermer(LocalDate.parse("2027-03-31"));
+        installation.fermer(LocalDate.parse("2027-03-31"), suivante(installation));
 
         // Assert
         assertThat(installation.periode().activeAu()).contains(LocalDate.parse("2027-03-31"));
@@ -188,18 +251,18 @@ class OrganisationDomaineTest {
     @Test
     void doitRefuserUneSecondeFermeture() {
         // Arrange
-        installation.fermer(LocalDate.parse("2027-03-31"));
+        installation.fermer(LocalDate.parse("2027-03-31"), suivante(installation));
 
         // Act & Assert
         assertThatExceptionOfType(InstallationFermee.class).isThrownBy(() -> installation.fermer(LocalDate.parse(
-                "2027-04-30")));
+                "2027-04-30"), suivante(installation)));
     }
 
     @Test
     void doitRefuserUneFermetureAvantLOuverture() {
         // Act & Assert
         assertThatExceptionOfType(FermetureInvalide.class).isThrownBy(() -> installation.fermer(LocalDate.parse(
-                "2019-12-31")));
+                "2019-12-31"), suivante(installation)));
     }
 
     @Test
@@ -220,7 +283,7 @@ class OrganisationDomaineTest {
     @Test
     void doitRefuserUnLieuDeStockageDansUnSiteFerme() {
         // Arrange
-        installation.fermer(LocalDate.parse("2027-03-31"));
+        installation.fermer(LocalDate.parse("2027-03-31"), suivante(installation));
 
         // Act & Assert
         assertThatExceptionOfType(InstallationFermee.class).isThrownBy(() -> installation.ouvrirLieuStockage(
@@ -231,12 +294,13 @@ class OrganisationDomaineTest {
     void doitGarderFuseauRegionEtCapaciteALaFermeture() {
         // Arrange
         RegionId nord = new RegionId(UUID.randomUUID());
-        Installation camp = new Installation(new InstallationId(UUID.randomUUID()), installation.locataire(),
+        Installation camp = new Installation(new CleInstallation(installation.locataire(), new InstallationId(UUID.randomUUID())),
                 OrganisationFabrique.description("CAMP"), new Implantation(PeriodeActivite.ouverteLe(OrganisationFabrique.OUVERTURE),
-                new FuseauHoraire("America/Edmonton"), Optional.of(nord), Optional.of(new Capacite(240))));
+                new FuseauHoraire("America/Edmonton"), Optional.of(nord), Optional.of(new Capacite(240))),
+                Revision.initiale(OrganisationFabrique.AUTEUR, OrganisationFabrique.CREATION));
 
         // Act
-        camp.fermer(LocalDate.parse("2027-03-31"));
+        camp.fermer(LocalDate.parse("2027-03-31"), suivante(camp));
 
         // Assert
         assertThat(camp.implantation()).isEqualTo(new Implantation(new PeriodeActivite(OrganisationFabrique.OUVERTURE,
@@ -303,5 +367,14 @@ class OrganisationDomaineTest {
         // Assert
         assertThat(region.locataire()).isEqualTo(installation.locataire());
         assertThat(region.description().code()).isEqualTo(new CodeStructure("NORD"));
+    }
+
+    private static ReglageSite reglage(String nom) {
+        return new ReglageSite(new NomStructure(nom), OrganisationFabrique.FUSEAU, Optional.empty(), Optional.empty());
+    }
+
+    /** Modification préparée sur la version courante du site. */
+    private static Modification suivante(Installation site) {
+        return OrganisationFabrique.surLaVersionCourante(site, OrganisationFabrique.CREATION);
     }
 }

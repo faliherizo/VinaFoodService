@@ -2,12 +2,13 @@ import { useTranslation } from "react-i18next";
 import { NavigationListe } from "../../../commun/ui/composant/NavigationListe";
 import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
-import { peutEtreFermee, type Installation, type Region, type TypeStructure } from "../../domaine/modele/Installation";
+import { peutEtreFermee, peutEtreModifiee, type Installation, type Region, type TypeStructure } from "../../domaine/modele/Installation";
 
 interface Proprietes {
   readonly installations: readonly Installation[];
   readonly types: readonly TypeStructure[];
   readonly regions: readonly Region[];
+  readonly onModifier: (installation: Installation) => void;
   readonly onLieux: (installation: Installation) => void;
   readonly onFermer: (installation: Installation) => void;
 }
@@ -36,7 +37,7 @@ function Implantation({ installation, regions }: Pick<ProprietesLigne, "installa
 }
 
 /** Un site : type traduit (ou « Aucun type »), implantation, période, état et actions nommant le site visé. */
-function LigneInstallation({ installation, types, regions, onLieux, onFermer }: ProprietesLigne) {
+function LigneInstallation({ installation, types, regions, onModifier, onLieux, onFermer }: ProprietesLigne) {
   const { t, i18n } = useTranslation();
   const type = types.find((candidat) => candidat.id === installation.typeId);
   return (
@@ -52,6 +53,12 @@ function LigneInstallation({ installation, types, regions, onLieux, onFermer }: 
       <td>{t(installation.estActive ? "organisation.etat.active" : "organisation.etat.inactive")}</td>
       <td>
         <div className="actions">
+          {peutEtreModifiee(installation) && (
+            <button type="button" aria-label={t("organisation.action.modifier", { code: installation.code })}
+              onClick={() => onModifier(installation)}>
+              {t("organisation.action.modifierCourt")}
+            </button>
+          )}
           <button type="button" aria-label={t("organisation.action.lieux", { code: installation.code })} onClick={() => onLieux(installation)}>
             {t("organisation.action.lieuxCourt")}
           </button>

@@ -11,14 +11,21 @@ public final class OrganisationSql {
             + "ORDER BY code LIMIT :limite";
 
     public static final String INSERTION_INSTALLATION = "INSERT INTO organisation.installation (locataire_id, id, code, "
-            + "nom, active_du, active_au, type_installation_id, region_id, fuseau, capacite) VALUES (:locataire, :id, :code, :nom, "
-            + ":activeDu, :activeAu, :type, :region, :fuseau, :capacite)";
-    public static final String FERMETURE = "UPDATE organisation.installation SET active_au = :activeAu "
-            + "WHERE locataire_id = :locataire AND id = :id";
+            + "nom, active_du, active_au, type_installation_id, region_id, fuseau, capacite, version, modifie_par, modifie_le) "
+            + "VALUES (:locataire, :id, :code, :nom, :activeDu, :activeAu, :type, :region, :fuseau, :capacite, :version, :auteur, :le)";
+    /**
+     * Écriture conditionnelle (verrou optimiste, ADR 0040) : 0 ligne si une autre écriture a changé la version lue. Le code et
+     * le type ne sont jamais réécrits.
+     */
+    public static final String MISE_A_JOUR_INSTALLATION = "UPDATE organisation.installation SET nom = :nom, region_id = :region, "
+            + "fuseau = :fuseau, capacite = :capacite, active_au = :activeAu, version = :version, modifie_par = :auteur, "
+            + "modifie_le = :le WHERE locataire_id = :locataire AND id = :id AND version = :versionLue";
+    /** Un site antérieur au suivi des versions (VF-01d) n'a pas d'auteur ; son instant est celui de la migration. */
     public static final String INSTALLATION = "SELECT id, locataire_id, code, nom, active_du, active_au, type_installation_id, "
-            + "region_id, fuseau, capacite FROM organisation.installation WHERE locataire_id = :locataire AND id = :id";
+            + "region_id, fuseau, capacite, version, modifie_par, modifie_le FROM organisation.installation "
+            + "WHERE locataire_id = :locataire AND id = :id";
     static final String VUE = "SELECT id, code, nom, active_du, active_au, type_installation_id, region_id, fuseau, capacite, "
-            + "(active_du <= :jour AND (active_au IS NULL OR :jour < active_au)) AS est_active FROM organisation.installation "
+            + "version, (active_du <= :jour AND (active_au IS NULL OR :jour < active_au)) AS est_active FROM organisation.installation "
             + "WHERE locataire_id = :locataire";
     public static final String LISTE = VUE + " ORDER BY code LIMIT :limite";
     public static final String VUE_PAR_IDENTIFIANT = VUE + " AND id = :id";

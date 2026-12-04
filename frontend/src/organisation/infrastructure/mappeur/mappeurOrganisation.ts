@@ -1,5 +1,5 @@
 import type {
-  Installation, LieuStockage, NouveauLieuStockage, NouvelleInstallation, ParametresOrganisation, TypeStructure,
+  Installation, ModificationInstallation, LieuStockage, NouveauLieuStockage, NouvelleInstallation, ParametresOrganisation, TypeStructure,
 } from "../../domaine/modele/Installation";
 import type { InstallationDto } from "../dto/InstallationDto";
 import type { LieuStockageDto } from "../dto/LieuStockageDto";
@@ -9,7 +9,8 @@ import type { TypeStructureDto } from "../dto/TypeStructureDto";
 /** Un champ facultatif absent du JSON devient `null`. */
 export function versInstallation(dto: InstallationDto): Installation {
   return { id: dto.id, code: dto.code, nom: dto.nom, activeDu: dto.activeDu, activeAu: dto.activeAu ?? null, estActive: dto.estActive,
-    typeId: dto.typeId ?? null, regionId: dto.regionId ?? null, fuseau: dto.fuseau, capacite: dto.capacite ?? null };
+    typeId: dto.typeId ?? null, regionId: dto.regionId ?? null, fuseau: dto.fuseau, capacite: dto.capacite ?? null,
+    version: dto.version };
 }
 
 /** Un champ facultatif vide n'est pas envoyé : le serveur retient sa date du jour, son fuseau par défaut, et rien d'autre. */
@@ -22,6 +23,16 @@ export function versDemandeInstallation(nouvelle: NouvelleInstallation): Record<
     ...(nouvelle.regionId === "" ? {} : { regionId: nouvelle.regionId }),
     ...(nouvelle.fuseau === "" ? {} : { fuseau: nouvelle.fuseau }),
     ...(nouvelle.capacite.trim() === "" ? {} : { capacite: Number(nouvelle.capacite) }),
+  };
+}
+
+/** Remplacement complet : une région ou une capacité vide n'est pas envoyée, et le serveur la retire. */
+export function versDemandeModificationInstallation(modification: ModificationInstallation): Record<string, string | number> {
+  return {
+    nom: modification.nom,
+    fuseau: modification.fuseau,
+    ...(modification.regionId === "" ? {} : { regionId: modification.regionId }),
+    ...(modification.capacite.trim() === "" ? {} : { capacite: Number(modification.capacite) }),
   };
 }
 

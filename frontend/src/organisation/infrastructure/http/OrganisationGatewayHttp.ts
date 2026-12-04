@@ -1,7 +1,7 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { OrganisationGateway } from "../../application/port/OrganisationGateway";
 import type {
-  DesignationCatalogues, Installation, LieuStockage, NouveauLieuStockage, NouvelleInstallation, NouvelleStructure,
+  DesignationCatalogues, Installation, LieuStockage, ModificationInstallation, NouveauLieuStockage, NouvelleInstallation, NouvelleStructure,
   ParametresOrganisation, Region, TypeStructure,
 } from "../../domaine/modele/Installation";
 import type { IdentifiantCreeDto } from "../dto/IdentifiantCreeDto";
@@ -11,7 +11,7 @@ import type { ParametresOrganisationDto } from "../dto/ParametresOrganisationDto
 import type { RegionDto } from "../dto/RegionDto";
 import type { TypeStructureDto } from "../dto/TypeStructureDto";
 import {
-  versDemandeInstallation, versDemandeLieuStockage, versInstallation, versLieuStockage, versParametres, versTypeStructure,
+  versDemandeInstallation, versDemandeLieuStockage, versDemandeModificationInstallation, versInstallation, versLieuStockage, versParametres, versTypeStructure,
 } from "../mappeur/mappeurOrganisation";
 
 const INSTALLATIONS = "/api/v1/installations";
@@ -48,6 +48,15 @@ export class OrganisationGatewayHttp implements OrganisationGateway {
 
   async creerInstallation(nouvelle: NouvelleInstallation): Promise<string> {
     return (await this.http.envoyer<IdentifiantCreeDto>(INSTALLATIONS, versDemandeInstallation(nouvelle))).id;
+  }
+
+  async lireInstallation(installation: string): Promise<Installation> {
+    return versInstallation(await this.http.lire<InstallationDto>(`${INSTALLATIONS}/${encodeURIComponent(installation)}`));
+  }
+
+  async modifierInstallation(installation: string, modification: ModificationInstallation, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${INSTALLATIONS}/${encodeURIComponent(installation)}`,
+      versDemandeModificationInstallation(modification), version);
   }
 
   async fermerInstallation(installation: string, date: string): Promise<void> {

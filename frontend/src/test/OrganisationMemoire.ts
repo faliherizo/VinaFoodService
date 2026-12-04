@@ -1,8 +1,8 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
 import type {
-  DesignationCatalogues, Installation, LieuStockage, NouveauLieuStockage, NouvelleInstallation, NouvelleStructure, ParametresOrganisation,
-  Region, TypeStructure,
+  DesignationCatalogues, Installation, LieuStockage, ModificationInstallation, NouveauLieuStockage, NouvelleInstallation, NouvelleStructure,
+  ParametresOrganisation, Region, TypeStructure,
 } from "../organisation/domaine/modele/Installation";
 
 const CODE = /^[A-Z0-9][A-Z0-9_-]{0,29}$/;
@@ -22,6 +22,8 @@ export class OrganisationMemoire implements OrganisationGateway {
   private readonly lieux: LieuStockage[] = [];
   private readonly regions: Region[];
   private readonly contenu: ContenuOrganisation;
+  private readonly auteurs = new Map<string, { readonly auteur: string; readonly modifieLe: string }>();
+  private panneRelecture: Error | undefined;
   private compteur = 0;
 
   constructor(installations: readonly Installation[] = [], contenu: ContenuOrganisation = {}) {
@@ -70,16 +72,51 @@ export class OrganisationMemoire implements OrganisationGateway {
       const id = this.nouvelId();
       this.installations.push({ id, code: nouvelle.code, nom: nouvelle.nom, activeDu: nouvelle.activeDu || "2026-11-10", activeAu: null,
         estActive: true, typeId: nouvelle.typeId || null, regionId: nouvelle.regionId || null, fuseau: nouvelle.fuseau || "America/Toronto",
-        capacite: nouvelle.capacite === "" ? null : Number(nouvelle.capacite) });
+        capacite: nouvelle.capacite === "" ? null : Number(nouvelle.capacite), version: 0 });
       return id;
     });
+  }
+
+  lireInstallation(installation: string): Promise<Installation> {
+    return this.panneRelecture === undefined ? this.executer(() => this.trouver(installation)) : Promise.reject(this.panneRelecture);
+  }
+
+  /** La relecture du site échoue désormais (ex. session expirée entre-temps). */
+  echouerRelecture(erreur: Error): void {
+    this.panneRelecture = erreur;
+  }
+
+  modifierInstallation(installation: string, modification: ModificationInstallation, version: number): Promise<void> {
+    return this.executer(() => {
+      const trouvee = this.trouver(installation);
+      const erreurs = [
+        ...(modification.nom.trim().length >= 2 ? [] : [{ champ: "nom", code: "organisation.nom-invalide" }]),
+        ...(modification.fuseau === "" ? [{ champ: "fuseau", code: "organisation.fuseau-invalide" }] : []),
+        ...this.erreursImplantation({ code: trouvee.code, activeDu: "", typeId: "", ...modification }),
+      ];
+      if (erreurs.length > 0) throw new ErreurApi(400, INVALIDE, erreurs);
+      if (trouvee.activeAu !== null) throw new ErreurApi(422, "organisation.installation.fermee");
+      if (trouvee.version !== version) {
+        throw new ErreurApi(409, "commun.conflit.modification-concurrente", [],
+          this.auteurs.get(installation) ?? { auteur: "Une autre personne", modifieLe: "2026-11-10T14:00:00Z" });
+      }
+      this.remplacer({ ...trouvee, nom: modification.nom, fuseau: modification.fuseau, regionId: modification.regionId || null,
+        capacite: modification.capacite === "" ? null : Number(modification.capacite), version: version + 1 });
+    });
+  }
+
+  /** L'autre session enregistre une nouvelle version du site (ADR 0040). */
+  modifierParAutrui(installation: string, nom: string, auteur: string, modifieLe: string): void {
+    const trouvee = this.trouver(installation);
+    this.remplacer({ ...trouvee, nom, version: trouvee.version + 1 });
+    this.auteurs.set(installation, { auteur, modifieLe });
   }
 
   fermerInstallation(installation: string, date: string): Promise<void> {
     return this.executer(() => {
       if (date === "") throw new ErreurApi(400, INVALIDE, [{ champ: "date", code: "organisation.installation.date-requise" }]);
-      const rang = this.installations.indexOf(this.trouver(installation));
-      this.installations[rang] = { ...this.trouver(installation), activeAu: date, estActive: false };
+      const trouvee = this.trouver(installation);
+      this.remplacer({ ...trouvee, activeAu: date, estActive: false, version: trouvee.version + 1 });
     });
   }
 
@@ -142,6 +179,10 @@ export class OrganisationMemoire implements OrganisationGateway {
     const installation = this.installations.find((candidate) => candidate.id === id);
     if (installation === undefined) throw new ErreurApi(404, "organisation.installation.introuvable");
     return installation;
+  }
+
+  private remplacer(installation: Installation): void {
+    this.installations[this.installations.findIndex((candidate) => candidate.id === installation.id)] = installation;
   }
 
   private nouvelId(): string {
