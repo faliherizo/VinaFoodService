@@ -72,7 +72,14 @@ et aux messages du client (fr-CA, en-CA).
 | Niveau | Essai |
 |---|---|
 | Unitaire (application) | `ChargerListePrixGestionnaireTest` : contrôle et ajout dans `sousVerrou` du bon couple ; fichier refusé sans verrou ; `ChargementEnCours` propagé sans ajout. |
-| Contrat | `SerialisationChargementsContrat` : exécution et résultat rendus, annulation sur exception, couple distinct sans attente — contre l'adaptateur PostgreSQL et la doublure. |
-| Intégration (PostgreSQL) | `SerialisationChargementsAdaptateurTest` : deux fils du même couple sérialisés (le second voit l'écriture du premier) ; délai dépassé → `ChargementEnCours` ; verrou libéré après annulation. |
-| Intégration (API) | Deux chargements simultanés du même fournisseur : la variation de la seconde liste est calculée contre le prix de la première (quarantaine). |
+| Contrat | `SerialisationChargementsContrat` : résultat rendu, exception propagée et verrou libéré, même fournisseur sérialisé, autre fournisseur sans attente, attente bornée (`ChargementEnCours`) — contre PostgreSQL et la doublure. |
+| Intégration (PostgreSQL) | `SerialisationChargementsAdaptateurTest` : deux fils du même couple sérialisés et le second voit l'écriture validée du premier ; écritures annulées sur exception ; `lock_timeout` rétabli après la prise du verrou. Pas d'essai par l'API : l'ordre d'arrivée de deux requêtes simultanées n'est pas maîtrisable, l'issue ne serait pas déterministe. |
 | BDD | Inchangé (la concurrence ne s'exprime pas en scénario séquentiel). |
+
+## Résultats
+
+- Serveur : 142 essais ciblés (chargement, verrou contre la doublure et PostgreSQL, contrôleurs de la tarification, ArchUnit,
+  conventions, OpenAPI) verts ; Checkstyle à 0. OpenAPI régénéré (résumé du chargement).
+- Client : message `tarification.liste.chargement-en-cours` en fr-CA et en-CA (parité verte) ; aucun écran modifié.
+- Aucune route, aucune table : plan JMeter et SLO inchangés (l'attente sous verrou n'apparaît qu'entre deux chargements du même
+  fournisseur, déjà mesurés par le second groupe du plan `vf03-prix-contrats`).

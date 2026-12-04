@@ -681,6 +681,7 @@
       "tarification.contrat.fournisseur-inconnu": "Choisissez un fournisseur de votre organisation.",
       "tarification.contrat.numero-invalide": "Saisissez un numéro de 1 à 40 caractères : lettres, chiffres, . _ - /.",
       "tarification.contrat.numero-deja-utilise": "Ce numéro de contrat est déjà utilisé.",
+      "tarification.liste.chargement-en-cours": "Un autre chargement de ce fournisseur est en cours ; rechargez dans un instant.",
       "tarification.contrat.periode-invalide": "La fin doit suivre ou égaler le début.",
       "tarification.contrat.sites-requis": "Cochez au moins un site desservi.",
       "tarification.contrat.site-inconnu": "Un site coché n'existe pas dans votre organisation.",

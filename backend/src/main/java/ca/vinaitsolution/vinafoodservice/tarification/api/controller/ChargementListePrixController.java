@@ -45,7 +45,8 @@ public class ChargementListePrixController {
 
     @PostMapping(path = ListesPrixController.LISTES, consumes = CSV)
     @Operation(operationId = "chargerListePrix", summary = "Liste de prix d'un fournisseur en CSV (code_produit;prix), en vigueur à "
-            + "une date ; une ligne en erreur rejette la liste entière, une variation au-delà du seuil la met en quarantaine (EF-09)")
+            + "une date ; une ligne en erreur rejette la liste entière, une variation au-delà du seuil la met en quarantaine (EF-09) ; deux chargements du même fournisseur se succèdent, "
+            + "409 tarification.liste.chargement-en-cours au-delà de 15 s d'attente (VF-03c)")
     public ResponseEntity<ListePrixChargeeReponse> chargerListePrix(@RequestParam(required = false) UUID fournisseurId,
                                                                     @RequestParam(required = false)
                                                                     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate enVigueurLe,

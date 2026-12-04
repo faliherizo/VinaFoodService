@@ -681,6 +681,7 @@
       "tarification.contrat.fournisseur-inconnu": "Choose a supplier of your organization.",
       "tarification.contrat.numero-invalide": "Enter a number of 1 to 40 characters: letters, digits, . _ - /.",
       "tarification.contrat.numero-deja-utilise": "This contract number is already used.",
+      "tarification.liste.chargement-en-cours": "Another upload for this supplier is in progress; upload again in a moment.",
       "tarification.contrat.periode-invalide": "The end must be on or after the start.",
       "tarification.contrat.sites-requis": "Check at least one site served.",
       "tarification.contrat.site-inconnu": "A checked site does not exist in your organization.",
