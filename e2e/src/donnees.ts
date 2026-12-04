@@ -3,6 +3,7 @@ import mt01 from "../donnees/mt01-locataires.json" with { type: "json" };
 import mt03 from "../donnees/mt03-installations.json" with { type: "json" };
 import vf01b from "../donnees/vf01b-partenaires.json" with { type: "json" };
 import vf01c from "../donnees/vf01c-portee-organisation.json" with { type: "json" };
+import vf01d from "../donnees/vf01d-modification-site.json" with { type: "json" };
 import mt04 from "../donnees/mt04-catalogues.json" with { type: "json" };
 import mt07 from "../donnees/mt07-acces.json" with { type: "json" };
 import st14 from "../donnees/st14-authentification.json" with { type: "json" };
@@ -121,6 +122,29 @@ export const VF01B = {
     terminee: texte(vf01b.attendus.terminee, "attendus.terminee"),
     chevauchement: texte(vf01b.attendus.chevauchement, "attendus.chevauchement"),
   },
+};
+
+structure(vf01d.site, "site");
+structure(vf01d.prestataire, "prestataire");
+exiger(vf01d.modification.nom.trim().length >= 2 && vf01d.autreSession.nom.trim().length >= 2, "noms modifiés d'au moins deux caractères");
+exiger(/^[A-Za-z]+(\/[A-Za-z0-9_+-]+)+$/.test(vf01d.modification.fuseau), "modification.fuseau IANA (Zone/Ville)");
+exiger(/^[1-9]\d{0,4}$/.test(vf01d.modification.capacite), "modification.capacite entière de 1 à 99 999");
+for (const [champ, date] of Object.entries({ debut: vf01d.affectation.debut, fermeture: vf01d.fermeture.date })) {
+  exiger(/^\d{4}-\d{2}-\d{2}$/.test(date), `${champ} au format AAAA-MM-JJ`);
+}
+exiger(vf01d.affectation.debut < vf01d.fermeture.date, "fermeture après le début de l'affectation (sinon refusée)");
+
+/** VF-01d — modification d'un site sous verrou optimiste ; fermeture qui termine les affectations. */
+export const VF01D = {
+  tenant: texte(vf01d.tenant, "tenant"),
+  site: vf01d.site,
+  modification: vf01d.modification,
+  autreSession: vf01d.autreSession,
+  prestataire: vf01d.prestataire,
+  affectation: vf01d.affectation,
+  dateFermeture: vf01d.fermeture.date,
+  attendus: Object.fromEntries(Object.entries(vf01d.attendus).map(([cle, valeur]) => [cle, texte(valeur, `attendus.${cle}`)])) as
+    Readonly<Record<keyof typeof vf01d.attendus, string>>,
 };
 
 structure(vf01c.prestataire, "prestataire");

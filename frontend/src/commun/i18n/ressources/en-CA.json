@@ -112,7 +112,7 @@
       "organisation.installation.region-inconnue": "Choose a region of your organization.",
       "organisation.fuseau-invalide": "Choose a time zone from the list.",
       "organisation.capacite-invalide": "Enter a whole capacity from 1 to 100,000 covers.",
-      "organisation.installation.fermee": "This site is closed: no storage location can be opened in it.",
+      "organisation.installation.fermee": "This site is closed: it accepts no further change and no new storage location.",
       "organisation.installation.fermeture-invalide": "The closing date must follow the start of activity of the site.",
       "organisation.installation.date-requise": "Enter the closing date.",
       "patient.identifiant.installation-inconnue": "Choose an active facility of your organization.",
@@ -629,7 +629,9 @@
       "catalogue.article.introuvable": "This item cannot be found.",
       "catalogue.article.trop-nombreux": "A food item has at most 50 items.",
       "catalogue.recherche.trop-longue": "Shorten the search (100 characters at most).",
-      "catalogue.portee.refusee": "The catalogue is open only to users whose permission applies to at least one site."
+      "catalogue.portee.refusee": "The catalogue is open only to users whose permission applies to at least one site.",
+      "organisation.installation.affectations-au-dela": "An assignment of this site starts on or after this date, or ends after it. Choose a closing date after the start of every assignment, and no earlier than the day they end.",
+      "organisation.affectation.apres-fermeture": "This site closes before this assignment ends. Set an end no later than its closing day."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -858,6 +860,8 @@
       "inactive": "Inactive"
     },
     "action": {
+      "modifier": "Edit {{code}}",
+      "modifierCourt": "Edit",
       "lieux": "Storage locations of {{code}}",
       "lieuxCourt": "Locations",
       "fermer": "Close {{code}}"
@@ -880,6 +884,15 @@
       "aideFuseau": "The site's service and delivery times are expressed in this time zone.",
       "capacite": "Capacity (covers per meal, optional)",
       "aideCapacite": "Whole number from 1 to 100,000."
+    },
+    "modification": {
+      "titre": "Edit site {{code}}",
+      "explication": "The code, type and activity period cannot be changed; use the Close action to close the site.",
+      "enregistrer": "Save changes",
+      "aideCapacite": "Whole number from 1 to 100,000; left empty, the capacity is not specified.",
+      "versionCourante": "Current version: “{{nom}}”, {{region}}, time zone {{fuseau}}, {{capacite}}.",
+      "sansCapacite": "capacity not specified",
+      "sansRegion": "no region"
     },
     "fermeture": {
       "titre": "Close site {{code}}",

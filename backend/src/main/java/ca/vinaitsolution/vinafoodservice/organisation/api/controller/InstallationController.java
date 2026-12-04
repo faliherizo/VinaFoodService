@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.organisation.api.controller;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteUtilisateur;
 import ca.vinaitsolution.vinafoodservice.organisation.api.dto.IdentifiantCreeReponse;
 import ca.vinaitsolution.vinafoodservice.organisation.api.dto.InstallationReponse;
 import ca.vinaitsolution.vinafoodservice.organisation.api.dto.NouvelleInstallationDemande;
@@ -30,12 +31,14 @@ import java.util.OptionalInt;
 public class InstallationController {
 
     private final ContexteLocataire contexte;
+    private final ContexteUtilisateur utilisateur;
     private final CreerInstallationGestionnaire creation;
     private final ListerInstallationsGestionnaire liste;
 
-    public InstallationController(ContexteLocataire contexte, CreerInstallationGestionnaire creation,
-                                  ListerInstallationsGestionnaire liste) {
+    public InstallationController(ContexteLocataire contexte, ContexteUtilisateur utilisateur,
+                                  CreerInstallationGestionnaire creation, ListerInstallationsGestionnaire liste) {
         this.contexte = contexte;
+        this.utilisateur = utilisateur;
         this.creation = creation;
         this.liste = liste;
     }
@@ -54,7 +57,7 @@ public class InstallationController {
                 demande.capacite() == null ? OptionalInt.empty() : OptionalInt.of(demande.capacite()));
         InstallationId id = creation.traiter(new CreerInstallationCommande(contexte.locataireId(), demande.code(),
                 demande.nom(), Optional.ofNullable(demande.activeDu()),
-                Optional.ofNullable(demande.typeId()).map(TypeInstallationId::new), implantation));
+                Optional.ofNullable(demande.typeId()).map(TypeInstallationId::new), implantation, utilisateur.acteur()));
         return ResponseEntity.created(URI.create("/api/v1/installations/" + id.valeur()))
                 .body(new IdentifiantCreeReponse(id.valeur()));
     }

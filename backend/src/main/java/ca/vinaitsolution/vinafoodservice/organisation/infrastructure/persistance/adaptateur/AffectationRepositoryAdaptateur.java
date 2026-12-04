@@ -61,6 +61,15 @@ public class AffectationRepositoryAdaptateur implements AffectationRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public List<AffectationSite> duSite(LocataireId locataire, InstallationId installation) {
+        portee.appliquer(locataire);
+        return jdbc.sql(PartenaireSql.AFFECTATIONS_DU_SITE).param("locataire", locataire.valeur())
+                .param("installation", installation.valeur())
+                .query((ligne, rang) -> PartenaireLigneMappeur.affectation(locataire, ligne)).list();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<AffectationSite> duPartenaireAuSite(LocataireId locataire, PartenaireId partenaire, InstallationId installation) {
         portee.appliquer(locataire);
         return jdbc.sql(PartenaireSql.AFFECTATIONS_AU_SITE).param("locataire", locataire.valeur())

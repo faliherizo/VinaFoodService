@@ -5,9 +5,9 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
 
-/** Site tel que listé et publié ; « actif » est évalué au jour demandé. */
+/** Site tel que listé et publié ; « actif » est évalué au jour demandé ; {@code version} est sa version courante (ADR 0040). */
 public record InstallationVue(UUID id, String code, String nom, Periode periode, boolean estActive, Optional<UUID> typeId,
-                              Implantation implantation) {
+                              Implantation implantation, long version) {
 
     /** Période d'activité : du premier jour inclus à la fermeture exclue. */
     public record Periode(LocalDate activeDu, Optional<LocalDate> activeAu) {

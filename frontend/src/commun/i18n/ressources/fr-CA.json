@@ -112,7 +112,7 @@
       "organisation.installation.region-inconnue": "Choisissez une région de votre organisation.",
       "organisation.fuseau-invalide": "Choisissez un fuseau horaire de la liste.",
       "organisation.capacite-invalide": "Saisissez une capacité entière de 1 à 100 000 couverts.",
-      "organisation.installation.fermee": "Ce site est fermé : aucun lieu de stockage ne peut y être ouvert.",
+      "organisation.installation.fermee": "Ce site est fermé : il n'accepte plus de modification ni de nouveau lieu de stockage.",
       "organisation.installation.fermeture-invalide": "La date de fermeture doit suivre le début d'activité du site.",
       "organisation.installation.date-requise": "Saisissez la date de fermeture.",
       "patient.identifiant.installation-inconnue": "Choisissez une installation active de votre organisation.",
@@ -629,7 +629,9 @@
       "catalogue.article.introuvable": "Cet article est introuvable.",
       "catalogue.article.trop-nombreux": "Une denrée compte au plus 50 articles.",
       "catalogue.recherche.trop-longue": "Raccourcissez la recherche (100 caractères au plus).",
-      "catalogue.portee.refusee": "Le catalogue n'est ouvert qu'aux utilisateurs dont la permission vaut pour au moins un site."
+      "catalogue.portee.refusee": "Le catalogue n'est ouvert qu'aux utilisateurs dont la permission vaut pour au moins un site.",
+      "organisation.installation.affectations-au-dela": "Une affectation de ce site commence à cette date ou après, ou se termine après elle. Choisissez une date de fermeture postérieure au début de chaque affectation, et au plus tôt le jour de leur fin.",
+      "organisation.affectation.apres-fermeture": "Ce site ferme avant la fin de cette affectation. Fixez une fin au plus tard le jour de sa fermeture."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -858,6 +860,8 @@
       "inactive": "Inactif"
     },
     "action": {
+      "modifier": "Modifier {{code}}",
+      "modifierCourt": "Modifier",
       "lieux": "Lieux de stockage de {{code}}",
       "lieuxCourt": "Lieux",
       "fermer": "Fermer {{code}}"
@@ -880,6 +884,15 @@
       "aideFuseau": "Les heures de service et de livraison du site s'expriment dans ce fuseau.",
       "capacite": "Capacité (couverts par repas, facultatif)",
       "aideCapacite": "Nombre entier de 1 à 100 000."
+    },
+    "modification": {
+      "titre": "Modifier le site {{code}}",
+      "explication": "Le code, le type et la période d'activité ne se modifient pas ; la fermeture se fait par l'action Fermer.",
+      "enregistrer": "Enregistrer les modifications",
+      "aideCapacite": "Nombre entier de 1 à 100 000 ; laissé vide, la capacité n'est pas précisée.",
+      "versionCourante": "Version courante : « {{nom}} », {{region}}, fuseau {{fuseau}}, {{capacite}}.",
+      "sansCapacite": "capacité non précisée",
+      "sansRegion": "hors région"
     },
     "fermeture": {
       "titre": "Fermer le site {{code}}",

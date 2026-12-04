@@ -9,12 +9,14 @@ import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gesti
 import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.CreerRegionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.DesignerCatalogueTypesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.FermerInstallationGestionnaire;
+import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.ModifierInstallationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.OuvrirLieuStockageGestionnaire;
 import ca.vinaitsolution.vinafoodservice.organisation.application.commande.gestionnaire.TerminerAffectationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.organisation.application.port.CataloguesReferentiel;
 import ca.vinaitsolution.vinafoodservice.organisation.application.port.InstallationLecture;
 import ca.vinaitsolution.vinafoodservice.organisation.application.port.PartenaireLecture;
 import ca.vinaitsolution.vinafoodservice.organisation.application.port.TypesStructure;
+import ca.vinaitsolution.vinafoodservice.organisation.application.requete.gestionnaire.LireInstallationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.organisation.application.requete.gestionnaire.LireParametresOrganisationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.organisation.application.requete.gestionnaire.ListerAffectationsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.organisation.application.requete.gestionnaire.ListerInstallationsGestionnaire;
@@ -116,8 +118,22 @@ public class ConfigurationOrganisation {
 
     @Bean
     FermerInstallationGestionnaire fermerInstallationGestionnaire(InstallationRepository installations,
+                                                                  AffectationRepository affectations, Horloge horloge,
                                                                   PorteeUtilisateur portee) {
-        return new FermerInstallationGestionnaire(installations, portee);
+        return new FermerInstallationGestionnaire(installations, affectations, horloge, portee);
+    }
+
+    @Bean
+    ModifierInstallationGestionnaire modifierInstallationGestionnaire(InstallationRepository installations,
+                                                                      RegionRepository regions, Horloge horloge,
+                                                                      PorteeUtilisateur portee) {
+        return new ModifierInstallationGestionnaire(installations, regions, horloge, portee);
+    }
+
+    @Bean
+    LireInstallationGestionnaire lireInstallationGestionnaire(InstallationLecture installations, Horloge horloge,
+                                                              PorteeUtilisateur portee) {
+        return new LireInstallationGestionnaire(installations, horloge, portee);
     }
 
     @Bean

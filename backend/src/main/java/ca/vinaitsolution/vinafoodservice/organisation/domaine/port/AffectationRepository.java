@@ -26,6 +26,9 @@ public interface AffectationRepository {
     /** Vide pour une affectation inconnue, d'un autre partenaire ou d'un autre tenant. */
     Optional<AffectationSite> charger(LocataireId locataire, PartenaireId partenaire, AffectationId affectation);
 
+    /** Affectations, terminées comprises, de tous les prestataires à un site (fermeture, VF-01d). */
+    List<AffectationSite> duSite(LocataireId locataire, InstallationId installation);
+
     /** Affectations, terminées comprises, d'un partenaire à un site. */
     List<AffectationSite> duPartenaireAuSite(LocataireId locataire, PartenaireId partenaire, InstallationId installation);
 }

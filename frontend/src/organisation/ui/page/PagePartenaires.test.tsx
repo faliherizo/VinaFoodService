@@ -11,7 +11,7 @@ import { rendreRoute } from "../../../test/rendu";
 
 const CHEMIN = "/administration/partenaires";
 const CAMP: Installation = { id: "i-camp", code: "CAMP-LAC", nom: "Camp du lac", activeDu: "2020-01-01", activeAu: null, estActive: true,
-  typeId: null, regionId: null, fuseau: "America/Toronto", capacite: null };
+  typeId: null, regionId: null, fuseau: "America/Toronto", capacite: null, version: 0 };
 const FERME: Installation = { ...CAMP, id: "i-ferme", code: "CAF-SUD", nom: "Cafétéria Sud", activeAu: "2025-01-01", estActive: false };
 const CUISINE: Partenaire = { id: "p-cuisine", code: "CUISINE-LAC", nom: "Cuisine du lac", nature: "PRESTATAIRE", numeroExterne: null };
 const DENREES: Partenaire = { id: "p-denrees", code: "DENREES", nom: "Denrées du nord", nature: "FOURNISSEUR", numeroExterne: "F-0042" };
@@ -150,6 +150,23 @@ describe("PagePartenaires", () => {
     expect(await within(modale()).findByRole("alert"))
       .toHaveTextContent("Ce prestataire est déjà affecté à ce site pendant cette période. Choisissez une autre période.");
     expect(within(within(modale()).getByLabelText("Site")).queryByRole("option", { name: "CAF-SUD — Cafétéria Sud" })).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("explique une affectation qui dépasse la fermeture prévue du site (VF-01d)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const partenaires = new PartenaireMemoire([CUISINE, DENREES]);
+    partenaires.affecter = () => Promise.reject(new ErreurApi(422, "organisation.affectation.apres-fermeture"));
+    const { container } = rendre(partenaires);
+    await ouvrirAffectations(utilisateur);
+
+    // Act
+    await affecter(utilisateur, "2030-01-01");
+
+    // Assert
+    expect(await within(modale()).findByRole("alert"))
+      .toHaveTextContent("Ce site ferme avant la fin de cette affectation. Fixez une fin au plus tard le jour de sa fermeture.");
     expect(await violations(container)).toEqual([]);
   });
 

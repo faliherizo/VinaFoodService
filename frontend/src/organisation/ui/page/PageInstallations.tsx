@@ -8,6 +8,7 @@ import type { Installation } from "../../domaine/modele/Installation";
 import { TableauInstallations } from "../composant/TableauInstallations";
 import { ModaleFermetureInstallation } from "../modale/ModaleFermetureInstallation";
 import { ModaleLieuxStockage } from "../modale/ModaleLieuxStockage";
+import { ModaleModificationInstallation } from "../modale/ModaleModificationInstallation";
 import { ModaleNouvelleInstallation } from "../modale/ModaleNouvelleInstallation";
 import { ModaleParametresOrganisation } from "../modale/ModaleParametresOrganisation";
 import { ModaleRegions } from "../modale/ModaleRegions";
@@ -16,6 +17,7 @@ type Modale =
   | { readonly nature: "creation" }
   | { readonly nature: "parametres" }
   | { readonly nature: "regions" }
+  | { readonly nature: "modification"; readonly installation: Installation }
   | { readonly nature: "lieux"; readonly installation: Installation }
   | { readonly nature: "fermeture"; readonly installation: Installation };
 
@@ -33,6 +35,8 @@ function ModaleCourante({ modale, onFermer }: ProprietesModale) {
       return <ModaleParametresOrganisation onFermer={onFermer} />;
     case "regions":
       return <ModaleRegions onFermer={onFermer} />;
+    case "modification":
+      return <ModaleModificationInstallation installation={modale.installation} onFermer={onFermer} />;
     case "lieux":
       return <ModaleLieuxStockage installation={modale.installation} onFermer={onFermer} />;
     case "fermeture":
@@ -55,12 +59,13 @@ function ListeInstallations({ onOuvrir }: ProprietesListe) {
   if (installations.data.length === 0) return <p>{t("organisation.aucune")}</p>;
   return (
     <TableauInstallations installations={installations.data} types={types.data ?? []} regions={regions.data ?? []}
+      onModifier={(installation) => onOuvrir({ nature: "modification", installation })}
       onLieux={(installation) => onOuvrir({ nature: "lieux", installation })}
       onFermer={(installation) => onOuvrir({ nature: "fermeture", installation })} />
   );
 }
 
-/** Console d'administration du tenant : régions, sites et lieux de stockage (VF-01a). */
+/** Console d'administration du tenant : régions, sites (création VF-01a, modification VF-01d) et lieux de stockage. */
 export function PageInstallations() {
   const { t } = useTranslation();
   const [modale, setModale] = useState<Modale | null>(null);

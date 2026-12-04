@@ -72,22 +72,22 @@ def tableau_de_bord_sombre():
 
 def sites():
     t = Toile("03-sites-et-lieux-portable", PORTABLE, 820, "Maquette — Sites et lieux de stockage (portable 1280 px)",
-              "Écran existant (VF-01a) : actions, liste paginée des sites avec région, fuseau, capacité, période et état.")
+              "Écran existant (VF-01a, VF-01d) : actions, liste paginée des sites avec région, fuseau, capacité, période et état ; « Modifier » tant que le site n'est pas fermé.")
     c = coque_portable(t, "admin", "Sites et lieux de stockage", ["Accueil", "Structure", "Sites et lieux de stockage"],
                        "Sites et lieux de stockage", "Où l'on nourrit les travailleurs : régions, sites et lieux de stockage")
     x, y, l = c["x"], c["y"] + 8, c["l"]
     boutons(t, x, y, [("Nouveau site", "p"), ("Régions", "s"), ("Paramètres", "s")])
     y += CIBLE + 20
-    y = tableau(t, x, y, [("Site", 200, "g"), ("Type", 140, "g"), ("Région, fuseau et capacité", 220, "g"),
-                          ("Période d'activité", 160, "g"), ("État", 82, "g"), ("Actions", 190, "g")], [
-        [("2", "CAMP-LV", "Camp Lac-Vert"), "Camp", ("2", "Nord", "America/Toronto · 180 couverts"), "Depuis le 2026-01-05",
-         ("b", "succes", "Actif"), ("btns", [("Lieux", "s"), ("Fermer", "d")])],
-        [("2", "RES-PB", "Résidence Pointe-Boréale"), "Résidence", ("2", "Nord", "America/Toronto · 240 couverts"),
-         "Depuis le 2026-02-01", ("b", "succes", "Actif"), ("btns", [("Lieux", "s"), ("Fermer", "d")])],
-        [("2", "CAF-CN", "Cafétéria Centre-Nord"), "Cafétéria", ("2", "Centre", "America/Toronto · 220 couverts"),
-         "Depuis le 2026-03-15", ("b", "succes", "Actif"), ("btns", [("Lieux", "s"), ("Fermer", "d")])],
-        [("2", "CC-NORD", "Cuisine centrale Nord"), "Cuisine centrale", ("2", "Nord", "Capacité non précisée"),
-         ("2", "Du 2026-01-05", "au 2026-12-31 (exclu)"), ("b", "neutre", "Inactif"), ("btns", [("Lieux", "s")])]], hl=60)
+    y = tableau(t, x, y, [("Site", 150, "g"), ("Type", 120, "g"), ("Région, fuseau et capacité", 216, "g"),
+                          ("Période d'activité", 140, "g"), ("État", 76, "g"), ("Actions", 292, "g")], [
+        [("2", "CAMP-LV", "Camp Lac-Vert"), "Camp", ("2", "Nord · 180 couverts", "America/Toronto"), ("2", "Depuis le", "2026-01-05"),
+         ("b", "succes", "Actif"), ("btns", [("Modifier", "s"), ("Lieux", "s"), ("Fermer", "d")])],
+        [("2", "RES-PB", "Résidence Boréale"), "Résidence", ("2", "Nord · 240 couverts", "America/Toronto"),
+         ("2", "Depuis le", "2026-02-01"), ("b", "succes", "Actif"), ("btns", [("Modifier", "s"), ("Lieux", "s"), ("Fermer", "d")])],
+        [("2", "CAF-CN", "Cafétéria Centre"), "Cafétéria", ("2", "Centre · 220 couverts", "America/Toronto"),
+         ("2", "Depuis le", "2026-03-15"), ("b", "succes", "Actif"), ("btns", [("Modifier", "s"), ("Lieux", "s"), ("Fermer", "d")])],
+        [("2", "CC-NORD", "Cuisine centrale Nord"), "Cuisine", ("2", "Nord", "Capacité non précisée"),
+         ("2", "Jusqu'au", "2026-12-31 (exclu)"), ("b", "neutre", "Inactif"), ("btns", [("Lieux", "s")])]], hl=60)
     pagination(t, x, y + 16, "Page 1 de 1")
     annot(t, x + 1, c["y"] - 6, 1)
     return t

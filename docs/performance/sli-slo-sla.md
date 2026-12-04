@@ -107,7 +107,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/acces/journal-acces` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé, du plus récent au plus ancien |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
-| `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ |
+| `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ — termine désormais les affectations ouvertes du site (VF-01d), à remesurer |
+| `GET /api/v1/installations/{id}` | L1 | 150 ms | à mesurer (plan `mt03`) — un site et sa version (`ETag`) (VF-01d) |
+| `PUT /api/v1/installations/{id}` | E1 | 500 ms | à mesurer (plan `mt03`) — réglage d'un site sur la version lue (`If-Match`) (VF-01d) |
 | `GET /api/v1/installations/{id}/lieux-stockage` | L2 | 300 ms | à mesurer (plan `mt03`) — lieux de stockage d'un site, ex-unités (VF-01a) |
 | `POST /api/v1/installations/{id}/lieux-stockage` | E1 | 500 ms | à mesurer (plan `mt03`) — ouverture d'un lieu typé (VF-01a) |
 | `GET /api/v1/installations/types` | L2 | 300 ms | 1 util. : 17 ms ✔ · nominal : 58 ms ✔ |

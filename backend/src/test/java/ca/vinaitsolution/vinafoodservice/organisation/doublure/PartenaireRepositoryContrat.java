@@ -125,6 +125,28 @@ public interface PartenaireRepositoryContrat {
         assertThat(auSite).containsExactly(affectation);
     }
 
+    @Test
+    default void doitListerLesAffectationsDeTousLesPrestatairesDuSiteParDebut() {
+        // Arrange
+        AffectationSite premiere = affectationEnregistree();
+        OrganisationPartenaire autre = OrganisationFabrique.partenaire(premiere.locataire(), NaturePartenaire.PRESTATAIRE, "AUTRE");
+        partenaires().ajouter(autre);
+        AffectationSite seconde = new AffectationSite(new AffectationId(UUID.randomUUID()), premiere.locataire(), autre.id(),
+                premiere.installation(), OrganisationFabrique.periode("2026-06-01", "2026-09-01"));
+        affectations().ajouter(seconde);
+        Installation ailleurs = OrganisationFabrique.installation(premiere.locataire(), "CAF");
+        installations().ajouter(ailleurs);
+        affectations().ajouter(new AffectationSite(new AffectationId(UUID.randomUUID()), premiere.locataire(), autre.id(),
+                ailleurs.id(), OrganisationFabrique.periode("2026-01-01", null)));
+
+        // Act
+        List<AffectationSite> duSite = affectations().duSite(premiere.locataire(), premiere.installation());
+
+        // Assert
+        assertThat(duSite).containsExactly(premiere, seconde);
+        assertThat(affectations().duSite(new LocataireId(UUID.randomUUID()), premiere.installation())).isEmpty();
+    }
+
     private AffectationSite affectationEnregistree() {
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         Installation site = OrganisationFabrique.installation(locataire, "CAMP");
