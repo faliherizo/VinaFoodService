@@ -45,7 +45,9 @@ class JournalConfigurationArchitectureTest {
             "ConvenirPrixGestionnaire", "RetirerPlageGestionnaire", "RetirerValeurCatalogueGestionnaire",
             "SuspendreValeurCatalogueGestionnaire", "CreerDenreeGestionnaire", "ModifierDenreeGestionnaire",
             "DefinirValeursNutritivesGestionnaire", "DefinirConversionsGestionnaire", "AjouterArticleGestionnaire",
-            "RetirerArticleGestionnaire", "RetirerDenreeGestionnaire", "EmettreJetonScimGestionnaire", "RevoquerJetonScimGestionnaire",
+            "RetirerArticleGestionnaire", "RetirerDenreeGestionnaire", "CreerRecetteGestionnaire",
+            "ModifierFicheRecetteGestionnaire", "OuvrirVersionGestionnaire", "ModifierBrouillonGestionnaire",
+            "ActiverBrouillonGestionnaire", "EmettreJetonScimGestionnaire", "RevoquerJetonScimGestionnaire",
             "ProvisionnerUtilisateurGestionnaire", "ModifierUtilisateurProvisionneGestionnaire",
             "RetirerUtilisateurProvisionneGestionnaire", "ProvisionnerGroupeGestionnaire", "ModifierGroupeProvisionneGestionnaire",
             "RetirerGroupeProvisionneGestionnaire", "LierRolesGroupeGestionnaire", "DefinirProtectionAdministrationGestionnaire");

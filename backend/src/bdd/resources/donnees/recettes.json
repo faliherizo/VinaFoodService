@@ -1,0 +1,48 @@
+{
+  "_description": "Bottin de recettes (VF-04) : catalogues désignés de la recette, poulet à la crème (10 portions, 1,5 kg de poulet), brouillon, activation, nouvelle version, mise à l'échelle et refus. Les catalogues du catalogue et la poitrine de poulet viennent du jeu « catalogue ».",
+  "requetes": {
+    "les catalogues de la recette désignés": [
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues", "corps": { "code": "types-plat-essai", "libelles": { "fr-CA": "Types de plats" } }, "retenir": "typesPlat" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${typesPlat}/valeurs", "corps": { "code": "CASSEROLE", "libelles": { "fr-CA": "Plat mijoté" }, "effetDu": "2020-01-01" }, "retenir": "casserole" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/designations", "corps": { "role": "recette.types-plat", "catalogueId": "${typesPlat}" } },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues", "corps": { "code": "modes-cuisson-essai", "libelles": { "fr-CA": "Modes de cuisson" } }, "retenir": "modesCuisson" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${modesCuisson}/valeurs", "corps": { "code": "FOUR", "libelles": { "fr-CA": "Au four" }, "effetDu": "2020-01-01" }, "retenir": "four" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/designations", "corps": { "role": "recette.modes-cuisson", "catalogueId": "${modesCuisson}" } },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues", "corps": { "code": "ustensiles-essai", "libelles": { "fr-CA": "Ustensiles de service" } }, "retenir": "ustensiles" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${ustensiles}/valeurs", "corps": { "code": "LOUCHE_6", "libelles": { "fr-CA": "Louche de 6 oz" }, "effetDu": "2020-01-01" }, "retenir": "louche" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/designations", "corps": { "role": "recette.ustensiles", "catalogueId": "${ustensiles}" } }
+    ],
+    "le poulet à la crème": { "methode": "POST", "chemin": "/api/v1/recette/recettes", "corps": { "nom": "Poulet à la crème", "typePlatId": "${casserole}", "portionsBase": 10 }, "retenir": "recette" },
+    "le même mets écrit autrement": { "methode": "POST", "chemin": "/api/v1/recette/recettes", "corps": { "nom": "POULET   à la Crème", "typePlatId": "${casserole}", "portionsBase": 10 } },
+    "le brouillon complet": {
+      "methode": "PUT", "chemin": "/api/v1/recette/recettes/${recette}/brouillon", "entetes": { "If-Match": "\"0\"" },
+      "corps": {
+        "portionsBase": 10, "portion": { "valeur": 0.2, "uniteId": "${kg}" }, "pertePreparation": 5, "perteCuisson": 10,
+        "modeCuissonId": "${four}", "tempsPreparation": 20, "tempsCuisson": 35, "temperatureCuisson": 180,
+        "consigneMaintien": "Garder à 60 °C ou plus", "temperatureMaintien": 60, "dureeMaintien": 120,
+        "ingredients": [ { "denreeId": "${poulet}", "quantite": 1.5, "uniteId": "${kg}", "precision": "en cubes" } ],
+        "etapes": [ "Saisir le poulet.", "Napper de sauce et cuire au four." ],
+        "ustensiles": [ { "ustensileId": "${louche}", "nombre": 1 } ]
+      }
+    },
+    "un brouillon fautif": {
+      "methode": "PUT", "chemin": "/api/v1/recette/recettes/${recette}/brouillon", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "portionsBase": 0, "pertePreparation": 150, "temperatureCuisson": 999, "etapes": [ "Cuire." ] }
+    },
+    "l'activation de la version 1": { "methode": "POST", "chemin": "/api/v1/recette/recettes/${recette}/brouillon/activation", "entetes": { "If-Match": "\"1\"" } },
+    "l'activation du brouillon vide": { "methode": "POST", "chemin": "/api/v1/recette/recettes/${recette}/brouillon/activation", "entetes": { "If-Match": "\"0\"" } },
+    "l'ouverture de la version 2": { "methode": "POST", "chemin": "/api/v1/recette/recettes/${recette}/versions", "entetes": { "If-Match": "\"2\"" } },
+    "l'ouverture d'un second brouillon": { "methode": "POST", "chemin": "/api/v1/recette/recettes/${recette}/versions", "entetes": { "If-Match": "\"0\"" } },
+    "l'activation de la version 2": { "methode": "POST", "chemin": "/api/v1/recette/recettes/${recette}/brouillon/activation", "entetes": { "If-Match": "\"3\"" } },
+    "le renommage de la fiche": { "methode": "PUT", "chemin": "/api/v1/recette/recettes/${recette}", "entetes": { "If-Match": "\"0\"" }, "corps": { "nom": "Poulet crémeux", "typePlatId": "${casserole}" } },
+    "le renommage sans version lue": { "methode": "PUT", "chemin": "/api/v1/recette/recettes/${recette}", "corps": { "nom": "Poulet crémeux", "typePlatId": "${casserole}" } },
+    "la lecture de la recette": { "methode": "GET", "chemin": "/api/v1/recette/recettes/${recette}" },
+    "la lecture de la version 1": { "methode": "GET", "chemin": "/api/v1/recette/recettes/${recette}/versions/1" },
+    "la version 1 pour 148 portions": { "methode": "GET", "chemin": "/api/v1/recette/recettes/${recette}/versions/1?portions=148" },
+    "la lecture de la version 9": { "methode": "GET", "chemin": "/api/v1/recette/recettes/${recette}/versions/9" },
+    "les recettes actives": { "methode": "GET", "chemin": "/api/v1/recette/recettes?etat=ACTIVE" },
+    "les recettes sans lait": { "methode": "GET", "chemin": "/api/v1/recette/recettes?allergeneExcluId=${lait}" },
+    "la recherche en majuscules": { "methode": "GET", "chemin": "/api/v1/recette/recettes?recherche=POULET" },
+    "les listes de choix de la recette": { "methode": "GET", "chemin": "/api/v1/recette/references" }
+  }
+}

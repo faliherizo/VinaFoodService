@@ -168,6 +168,21 @@
       "nom": "Aides de l'organisation",
       "chemin": "/administration/aides",
       "titre": "Aides de l'organisation"
+    },
+    {
+      "nom": "Bottin de recettes",
+      "chemin": "/planification/recettes",
+      "titre": "Bottin de recettes"
+    },
+    {
+      "nom": "Fiche recette",
+      "chemin": "/planification/recettes/7c3f1e2a-0000-4000-8000-0000000004a1",
+      "titre": "Poulet à la crème"
+    },
+    {
+      "nom": "Brouillon de recette",
+      "chemin": "/planification/recettes/7c3f1e2a-0000-4000-8000-0000000004a2/brouillon",
+      "titre": "Brouillon de Pouding aux biscuits — version 2"
     }
   ]
 }

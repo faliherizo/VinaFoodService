@@ -1365,6 +1365,65 @@ VF03 = plan("VF-03 — prix et contrats : listes de prix paginées et filtrées,
 ])
 
 
+RECETTES = "/api/v1/recette/recettes"
+PARTAGE_VF04 = "props.put('typePlatVf04', vars.get('typePlatVf04'))"
+METS_VF04 = "Mets de mesure ${__P(tir)}-${__threadNum}-${__counter(FALSE,)}"
+BROUILLON_VF04 = ('{"portionsBase": 50, "pertePreparation": 5, "perteCuisson": 10, "tempsPreparation": 20, "tempsCuisson": 45, '
+                  '"ingredients": [{"denreeId": "${denreeVf04}", "quantite": 2.5, "uniteId": "${uniteVf04}"}], '
+                  '"etapes": ["Préparer les ingrédients", "Cuire 45 minutes"]}')
+
+
+def version_lue(requete_suivante):
+    """Version d'agrégat rendue en ETag par l'écriture précédente, renvoyée en If-Match (ADR 0040)."""
+    return entete("If-Match", "${versionVf04}") + requete_suivante
+
+
+VF04 = plan("VF-04 — bottin de recettes : listes de choix, bottin filtré et paginé, recherche par nom, fiche, version active mise "
+            "à l'échelle (jeu « volume »)", [
+    groupe("Conseillères et chefs (lectures du bottin, 1 500 recettes de 8 ingrédients du jeu « volume »)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Recettes du jeu volume", "vf04-recettes.csv")
+           + requete("GET /api/v1/recette/references", "/api/v1/recette/references", "200")
+           + requete("GET /api/v1/recette/recettes", RECETTES + "?page=${page}&taille=10", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/recette/recettes", RECETTES + "?recherche=${__urlencode(${recherche})}&etat=ACTIVE&page=1&taille=10",
+                     "200")
+           + requete("GET /api/v1/recette/recettes/{id}", RECETTES + "/${recetteId}", "200",
+                     enfants=contenu_attendu('"versions"'))
+           + requete("GET /api/v1/recette/recettes/{id}/versions/{numero}", RECETTES + "/${recetteId}/versions/1?portions=${portions}",
+                     "200", enfants=contenu_attendu('"echelle"'))),
+    preparation("Types de plat désignés du tir (le jeu « volume » ne désigne aucun catalogue)",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-vf04-types-plat", "libelles": {"fr-CA": "Types de plat de mesure"}}',
+                        extraire("typesPlatVf04", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${typesPlatVf04}/valeurs", "201",
+                          '{"code": "PLAT_PRINCIPAL", "libelles": {"fr-CA": "Plat principal"}, "effetDu": "2020-01-01"}',
+                          extraire("typePlatVf04", "$.id"))
+                + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
+                          '{"role": "recette.types-plat", "catalogueId": "${typesPlatVf04}"}',
+                          enfants=script("Partage du type de plat du tir", PARTAGE_VF04))),
+    groupe("Chefs (écritures du bottin : création, fiche, brouillon, activation, nouvelle version ; ajout seul)",
+           "${__P(filsEcriture,2)}", "${__P(duree,120)}",
+           requete("GET /api/v1/recette/denrees", "/api/v1/recette/denrees?recherche=DEN-0", "200",
+                   enfants=extraire("denreeVf04", "$[0].id") + extraire("uniteVf04", "$[0].unitePrincipaleId"))
+           + requete("POST /api/v1/recette/recettes", RECETTES, "201",
+                     '{"nom": "' + METS_VF04 + '", "typePlatId": "${__P(typePlatVf04)}", "portionsBase": 50}',
+                     extraire("nouvelleRecetteVf04", "$.id"))
+           + requete("GET /api/v1/recette/recettes/{id}", RECETTES + "/${nouvelleRecetteVf04}", "200",
+                     enfants=extraire_entete("versionVf04", "ETag"))
+           + requete("PUT /api/v1/recette/recettes/{id}", RECETTES + "/${nouvelleRecetteVf04}", "204",
+                     '{"nom": "' + METS_VF04 + ' (révisé)", "typePlatId": "${__P(typePlatVf04)}"}',
+                     version_lue(extraire_entete("versionVf04", "ETag")))
+           + requete("PUT /api/v1/recette/recettes/{id}/brouillon", RECETTES + "/${nouvelleRecetteVf04}/brouillon", "204",
+                     BROUILLON_VF04, version_lue(extraire_entete("versionVf04", "ETag")))
+           + requete("POST /api/v1/recette/recettes/{id}/brouillon/activation",
+                     RECETTES + "/${nouvelleRecetteVf04}/brouillon/activation", "204", "",
+                     version_lue(extraire_entete("versionVf04", "ETag")))
+           + requete("POST /api/v1/recette/recettes/{id}/versions", RECETTES + "/${nouvelleRecetteVf04}/versions", "201", "",
+                     version_lue(""))),
+])
+
+
 LICENCES = "/api/v1/licences/releves"
 VF32 = plan("VF-32 — licences historisées : historique paginé et filtré du tenant, lecture par la console dans la portée du tenant "
             "(365 relevés par tenant, jeu « volume »)", [
@@ -1387,6 +1446,7 @@ if __name__ == "__main__":
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
     (PLANS / "vf03-prix-contrats.jmx").write_text(VF03, encoding="utf-8")
+    (PLANS / "vf04-recettes.jmx").write_text(VF04, encoding="utf-8")
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")

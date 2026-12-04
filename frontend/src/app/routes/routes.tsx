@@ -51,12 +51,16 @@ import { PageFicheDenree } from "../../catalogue/ui/page/PageFicheDenree";
 import { PagePrixContrats } from "../../tarification/ui/page/PagePrixContrats";
 import { PageListePrix } from "../../tarification/ui/page/PageListePrix";
 import { PageContrat } from "../../tarification/ui/page/PageContrat";
+import { PageBottinRecettes } from "../../recette/ui/page/PageBottinRecettes";
+import { PageFicheRecette } from "../../recette/ui/page/PageFicheRecette";
+import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }, { chemin: "/aide", libelle: "aide" }] },
   { cle: "compte", liens: [{ chemin: "/compte/second-facteur", libelle: "secondFacteur" }] },
-  { cle: "planification", liens: [{ chemin: "/planification/contingents", libelle: "contingents", permission: "prevision.lire" },
+  { cle: "planification", liens: [{ chemin: "/planification/recettes", libelle: "recettes", permission: "recette.lire" },
+    { chemin: "/planification/contingents", libelle: "contingents", permission: "prevision.lire" },
     { chemin: "/planification/previsions", libelle: "previsions", permission: "prevision.lire" },
     { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
@@ -194,6 +198,19 @@ function ContratApprovisionnement() {
   return <PageContrat peutEcrire={permissions?.has("tarification.ecrire") === true} />;
 }
 
+/** Bottin de recettes (VF-04) : création proposée seulement avec `recette.ecrire`. */
+function BottinRecettes() {
+  const permissions = usePermissions();
+  return <PageBottinRecettes peutEcrire={permissions?.has("recette.ecrire") === true} />;
+}
+
+/** Fiche recette (VF-04) : fiche avec `recette.ecrire`, versions avec `recette.proposer`, activation avec `recette.approuver`. */
+function FicheRecette() {
+  const permissions = usePermissions();
+  return <PageFicheRecette peutEcrire={permissions?.has("recette.ecrire") === true}
+    peutProposer={permissions?.has("recette.proposer") === true} peutApprouver={permissions?.has("recette.approuver") === true} />;
+}
+
 /** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
 function Accueil() {
   if (useEstOperateurPlateforme()) return <Navigate to="/plateforme/locataires" replace />;
@@ -297,6 +314,10 @@ export const routes: RouteObject[] = [
       { path: "/planification/contingents", element: <Contingents />, handle: reperes("planification", "contingents") },
       { path: "/planification/previsions", element: <Previsions />, handle: reperes("planification", "previsions") },
       { path: "/planification/cycles", element: <Cycles />, handle: reperes("planification", "cycles") },
+      { path: "/planification/recettes", element: <BottinRecettes />, handle: reperes("planification", "recettes") },
+      { path: "/planification/recettes/:id", element: <FicheRecette />, handle: reperes("planification", "recettes", "ficheRecette") },
+      { path: "/planification/recettes/:id/brouillon", element: <PageBrouillonRecette />,
+        handle: reperes("planification", "recettes", "brouillonRecette") },
       { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
       { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,
         handle: reperes("approvisionnement", "catalogueDenrees", "ficheDenree") },

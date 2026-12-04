@@ -1,0 +1,25 @@
+import type {
+  DenreeProposee, FicheRecette, FiltresBottin, NouvelleRecette, PageListe, Recette, RecetteResume, References, SaisieBrouillon,
+  VersionRecette,
+} from "../../domaine/modele/Recette";
+
+/**
+ * Bottin de recettes (VF-04, EF-01 à EF-06). Toute écriture sur une recette porte sa version d'agrégat lue (`If-Match`, ADR 0040) :
+ * une version dépassée est refusée (409 nommant l'auteur).
+ */
+export interface RecetteGateway {
+  lireReferences(): Promise<References>;
+  /** Au plus 20 denrées actives dont le nom ou le code contient le texte (2 caractères au moins). */
+  proposerDenrees(recherche: string): Promise<readonly DenreeProposee[]>;
+  listerRecettes(filtres: FiltresBottin, page: number): Promise<PageListe<RecetteResume>>;
+  /** Rend l'identifiant de la recette créée. */
+  creerRecette(nouvelle: NouvelleRecette): Promise<string>;
+  lireRecette(id: string): Promise<Recette>;
+  modifierFiche(id: string, fiche: FicheRecette, version: number): Promise<void>;
+  /** Ouvre un brouillon copié de la version active ; rend son numéro. */
+  ouvrirVersion(id: string, version: number): Promise<number>;
+  /** Contenu d'une version mis à l'échelle ; `portions` absent : les portions de base. */
+  lireVersion(id: string, numero: number, portions: number | null): Promise<VersionRecette>;
+  modifierBrouillon(id: string, saisie: SaisieBrouillon, version: number): Promise<void>;
+  activerBrouillon(id: string, version: number): Promise<void>;
+}

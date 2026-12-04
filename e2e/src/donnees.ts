@@ -36,6 +36,7 @@ import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
+import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -636,6 +637,44 @@ export function dateDansJours(jours: number): string {
   const date = new Date();
   date.setDate(date.getDate() + jours);
   return date.toISOString().slice(0, 10);
+}
+
+/**
+ * VF-04 — bottin de recettes du jeu de démonstration : « Poulet à la crème » (v1 remplacée, v2 active), « Pouding aux biscuits »
+ * (v1 active, v2 en brouillon) et « Crêpes » (brouillon seul). Aucun tir n'écrit : le doublon est refusé, l'activation n'est pas
+ * confirmée et le brouillon refusé n'est pas enregistré ; le jeu de démonstration reste intact d'un tir à l'autre.
+ */
+export const VF04 = {
+  pouletId: texte(vf04.pouletId, "vf04.pouletId"),
+  poudingId: texte(vf04.poudingId, "vf04.poudingId"),
+  crepesId: texte(vf04.crepesId, "vf04.crepesId"),
+  poulet: texte(vf04.poulet, "vf04.poulet"),
+  pouding: texte(vf04.pouding, "vf04.pouding"),
+  crepes: texte(vf04.crepes, "vf04.crepes"),
+  typePlat: texte(vf04.typePlat, "vf04.typePlat"),
+  allergeneExclu: texte(vf04.allergeneExclu, "vf04.allergeneExclu"),
+  portions: vf04.portions,
+  portionsDoublon: texte(vf04.portionsDoublon, "vf04.portionsDoublon"),
+  versionRemplacee: vf04.versionRemplacee,
+  versionBrouillonPouding: vf04.versionBrouillonPouding,
+  quantitesA148: textes(vf04.quantitesA148, "vf04.quantitesA148"),
+  allergenes: textes(vf04.allergenes, "vf04.allergenes"),
+  libelles: textes(vf04.libelles, "vf04.libelles"),
+  titres: textes(vf04.titres, "vf04.titres"),
+  textes: textes(vf04.textes, "vf04.textes"),
+};
+exiger([VF04.pouletId, VF04.poudingId, VF04.crepesId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf04 : identifiants en UUID");
+exiger(Number.isInteger(VF04.portions) && VF04.portions >= 1 && VF04.portions <= 100_000,
+  "vf04.portions : nombre entier de portions à produire de 1 à 100 000 (borne du serveur)");
+exiger([VF04.versionRemplacee, VF04.versionBrouillonPouding].every((numero) => Number.isInteger(numero) && numero >= 1),
+  "vf04 : numéros de version entiers positifs");
+exiger(VF04.titres.activation.includes("{}"), "vf04.titres.activation : le titre nomme la version par {}");
+exiger(Object.values(VF04.allergenes).every((allergene) => allergene.includes(" : ")),
+  "vf04.allergenes : présence et allergène écrits (« Contient : Lait »)");
+
+/** Titre du jeu VF-04, où « {} » est remplacé par le numéro de version. */
+export function titreVf04(gabarit: string, numero: number): string {
+  return gabarit.replace("{}", String(numero));
 }
 
 const JOUR_ISO = /^\d{4}-\d{2}-\d{2}$/;

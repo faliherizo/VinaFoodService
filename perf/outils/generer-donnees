@@ -27,6 +27,7 @@ DENREES_VOLUME = 2000
 COMPTES_SCIM_VOLUME = 10000
 # Jeu « volume » des listes de prix (tarification/volume.sql) : une liste par semaine de 2026 par tenant de mesure.
 LISTES_PRIX_VOLUME = 52
+RECETTES_VOLUME = 1500
 LIGNES_CHARGEMENT_VF03 = 5000
 PRENOMS = ["Jeanne", "Marc", "Lucie", "Éric", "Sophie", "Louis", "Chloé", "Mathieu", "Émilie", "Gabriel"]
 
@@ -158,6 +159,15 @@ def main():
     ecrire("vf03-liste-prix-5000.csv", ["code_produit", "prix"],
            [(code, f"{hasard_vf03.randint(100, 9999) / 100:.2f}") for code in connus + inconnus])
     ecrire("vf03-chargement.csv", ["fournisseurChargement"], [(uuid_volume(f"{TENANT_VOLUME}P4"),)])
+    # VF-04 : recettes du jeu « volume » (recette volume-001 : md5(tenant || 'recette' || n)::uuid, nom « Recette n », version 1
+    # active), page du bottin (1 500 recettes, pages de 10), début de nom cherché et portions à produire de la mise à l'échelle.
+    hasard_vf04 = random.Random(20261206)
+    recettes = []
+    for _ in range(300):
+        rang = 1 + hasard_vf04.randrange(RECETTES_VOLUME)
+        recettes.append((uuid_volume(f"{TENANT_VOLUME}recette{rang}"), str(1 + hasard_vf04.randrange(RECETTES_VOLUME // 10)),
+                         f"recette {rang // 10}", str(hasard_vf04.choice([48, 120, 148, 320]))))
+    ecrire("vf04-recettes.csv", ["recetteId", "page", "recherche", "portions"], recettes)
 
 
 def installation_volume(rang):

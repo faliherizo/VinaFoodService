@@ -45,11 +45,18 @@
 | Contrat d'approvisionnement | Entente avec un fournisseur : numéro unique dans le tenant, période du … au … inclus, sites desservis, prix convenus ; état `A_VENIR`, `EN_VIGUEUR` ou `ECHU` calculé au jour | `Contrat`, `NumeroContrat`, `EtatContrat` (`tarification`, `/api/v1/tarification/contrats`) |
 | Prix convenu | Prix d'un article du fournisseur fixé par un contrat d'approvisionnement, une fois par article ; référence du contrôle des prix facturés (VF-21) ; en ajout seul (avenant : VF-21) | `Contrat.PrixConvenu` |
 | Tolérance | Écart admis, en pourcentage (0 à 100, 2 décimales), entre un prix facturé et le prix convenu avant que le contrôle des factures ne le signale (VF-21) | `Tolerance` |
-| Mets | Plat offert ; une seule recette active par mets | `recette` |
-| Recette standardisée | Ingrédients, étapes, cuisson, maintien de la qualité, allergènes, portions, rendement, ustensiles, photos | `recette` |
+| Mets | Plat offert ; une seule recette par mets dans le tenant, le nom comparé sans égard à la casse ni aux espaces répétés, et une seule version active à la fois (EF-01) | `Recette`, `NomMets` (`recette`, `/api/v1/recette/recettes`) |
+| Recette standardisée | Fiche d'un mets (nom, type de plat) et ses versions : ingrédients, étapes, cuisson, maintien de la qualité, allergènes calculés, portions, rendement, ustensiles ; photos : VF-04b | `Recette`, `VersionRecette` (`recette`) |
+| Version de recette | Contenu daté d'une recette, numéroté ; état `BROUILLON` (seul modifiable, un seul à la fois), `ACTIVE` (une seule, immuable) ou `REMPLACEE` (immuable, toujours lisible). Modifier une recette active, c'est ouvrir un brouillon copié de l'active, qui la remplace à son activation (ADR 0113) | `VersionRecette`, `EtatVersion` |
+| État de la recette | `BROUILLON` (aucune version active), `ACTIVE` (une version active, sans brouillon) ou `PROPOSEE` (une version active et un brouillon en attente d'approbation) ; déduit des versions | `EtatRecette` |
+| Proposer / approuver (une recette) | Proposer : ouvrir et rédiger un brouillon (`recette.proposer`, chef de cuisine). Approuver : activer le brouillon, pour tous les sites (`recette.approuver`, exige une portée sur tout le tenant) | `PermissionRecette`, `PorteeRecette` |
+| Allergène calculé | Allergène d'une version de recette déduit de ses denrées (catalogue, EF-29) et jamais saisi : « contient » l'emporte sur « traces » ; nomme les denrées qui le portent | `CalculAllergenes`, `AllergeneCalcule` |
+| Portions de base / portion servie | Nombre de portions que donne la recette telle qu'écrite (1 à 10 000) ; quantité servie à chaque convive, dans une unité du catalogue désigné | `Portions`, `Portionnement` |
+| Mise à l'échelle | Lecture d'une version pour un nombre de portions à produire : facteur = portions demandées / portions de base, appliqué à chaque ingrédient, converti dans l'unité principale de la denrée ; 1 à 100 000 portions (EF-05) | `MiseALEchelle`, `EchelleVue` |
+| Ustensile de service | Ustensile (louche, cuillère à portion…) tiré du catalogue désigné, qui sert la portion ; au plus 10 par version (EF-06) | `UstensileService` |
 | Gabarit de recette / composante substituable | Recette dont une composante est une catégorie (protéine, légume) remplaçable sans créer de recette | `recette` |
 | Gabarit de référentiels | Ensemble versionné de types de référentiels et de leurs valeurs initiales, donné à un tenant à son inscription, qu'il modifie ensuite (ADR 0106) | `referentiel` |
-| Rendement | Quantité utilisable obtenue d'une recette, pertes de préparation et de cuisson déduites | `recette` |
+| Rendement | Part utilisable d'une recette, en pourcentage : (1 − perte à la préparation) × (1 − perte à la cuisson) ; pertes de 0 à 95 % | `Pertes`, `Perte` (`recette`) |
 | Coût de revient | Coût d'une recette ou d'une portion selon les prix du fournisseur du site | `cout` |
 | Intervalle de coût | Classement « moins cher / neutre / plus cher » d'un plat principal ; bornes du tenant | `cout`, `menu` |
 | Cycle de menus | Suite de jours de menus d'un site, calée sur les cédules, puis répétée | `CycleMenus` (`menu`) |

@@ -66,7 +66,6 @@
     "reglesDepistage": "Screening rules",
     "secondFacteur": "Second factor",
     "annuaire": "Directory and second factor",
-    "federation": "Federation and provisioning",
     "antibiogrammeCumule": "Cumulative antibiogram",
     "consommation": "Antimicrobial use",
     "listesTravail": "Work lists",
@@ -82,6 +81,8 @@
     "cycles": "Menu cycles",
     "catalogueDenrees": "Food catalogue",
     "prixContrats": "Prices and contracts",
+    "recettes": "Recipe book",
+    "federation": "Federation and provisioning",
     "licences": "Licences and usage"
   },
   "commun": {
@@ -658,12 +659,6 @@
       "prevision.parametres.minimum-superieur-fenetre": "The minimum number of observations cannot exceed the history window",
       "prevision.periode-invalide": "The end follows the start, for a period of at most 31 days",
       "prevision.site.introuvable": "Site not found",
-      "identite.scim.groupe-introuvable": "This provisioned group no longer exists; reload the list.",
-      "identite.scim.trop-de-roles": "Link at most 50 roles to a group.",
-      "identite.scim.roles-obligatoires": "Provide the group's role list (empty to unlink all).",
-      "identite.protection.preuve-invalide": "Invalid proof: 1 to 64 letters, digits or . _ : -",
-      "identite.protection.preuve-facteur-unique": "This method proves a single factor: enter mfa, otp or a conditional access context (c1…).",
-      "identite.protection.second-facteur-requis": "Sign in with a second factor before requiring it for administration.",
       "integration.fichier.vide": "Choose a non-empty CSV file.",
       "integration.fichier.trop-volumineux": "The file exceeds 1 MiB: split it into several lists.",
       "integration.fichier.encodage": "The file must be UTF-8 encoded.",
@@ -700,6 +695,45 @@
       "tarification.prix-convenu.tolerance-invalide": "Enter a tolerance from 0 to 100%, at most 2 decimals.",
       "tarification.prix.montant-invalide": "Enter a positive price, at most 1,000,000 with 4 decimals.",
       "tarification.portee.refusee": "Prices and contracts are open only to users whose permission applies to the whole tenant.",
+      "recette.mets.nom-invalide": "Enter a dish name of 2 to 120 characters, without control characters.",
+      "recette.mets.deja-existant": "A recipe already has this dish name: open it to propose a new version.",
+      "recette.type-plat.inconnu": "Choose a dish type in effect.",
+      "recette.portions.invalides": "Enter a whole number of servings from 1 to 10,000.",
+      "recette.portion.invalide": "Enter a serving of 0.001 to 10,000, with at most 3 decimals, and its unit.",
+      "recette.unite.inconnue": "Choose a unit in effect.",
+      "recette.perte.invalide": "Enter a loss from 0 to 95%, with at most one decimal.",
+      "recette.mode-cuisson.inconnu": "Choose a cooking method in effect.",
+      "recette.duree.invalide": "Enter a whole duration from 0 to 1,440 minutes.",
+      "recette.temperature.invalide": "Enter a temperature from −50 to 350 °C, with at most one decimal.",
+      "recette.consigne.invalide": "Enter an instruction of at most 500 characters, without control characters.",
+      "recette.ingredient.denree-inconnue": "Choose an active catalogue food for each ingredient.",
+      "recette.ingredient.quantite-invalide": "Enter for each ingredient a quantity from 0.001 to 100,000, with at most 3 decimals.",
+      "recette.ingredient.unite-sans-conversion": "Choose for each ingredient a unit its food can convert.",
+      "recette.ingredient.precision-invalide": "Enter a detail of at most 100 characters, without control characters.",
+      "recette.ingredient.denree-retiree": "A food in the draft was withdrawn from the catalogue: replace it before activating.",
+      "recette.ingredients.trop-nombreux": "A recipe has at most 60 ingredients.",
+      "recette.etape.texte-invalide": "Write each step in 1 to 1,000 characters, without control characters.",
+      "recette.etapes.trop-nombreuses": "A recipe has at most 40 steps.",
+      "recette.ustensile.inconnu": "Choose a serving utensil in effect.",
+      "recette.ustensile.nombre-invalide": "Enter a whole number of utensils from 1 to 20 per serving.",
+      "recette.ustensile.en-double": "Each utensil appears only once.",
+      "recette.ustensiles.trop-nombreux": "A recipe has at most 10 serving utensils.",
+      "recette.recherche.invalide": "Enter 2 to 60 characters to search for a food.",
+      "recette.echelle.portions-invalides": "Enter a whole number of servings to produce from 1 to 100,000.",
+      "recette.portee.refusee": "Your permission does not cover this operation; activation requires a permission on the whole tenant.",
+      "recette.recette.introuvable": "This recipe cannot be found.",
+      "recette.version.introuvable": "This version of the recipe cannot be found.",
+      "recette.brouillon.deja-ouvert": "A draft is already open for this recipe: edit it rather than opening another.",
+      "recette.brouillon.absent": "This recipe has no open draft; it may have been activated in the meantime.",
+      "recette.version.aucune-active": "No version is active: edit, then activate the draft.",
+      "recette.version.plafond-atteint": "A recipe has at most 99 versions.",
+      "recette.version.incomplete": "The draft needs at least one ingredient and one step before it can be activated.",
+      "identite.scim.groupe-introuvable": "This provisioned group no longer exists; reload the list.",
+      "identite.scim.trop-de-roles": "Link at most 50 roles to a group.",
+      "identite.scim.roles-obligatoires": "Provide the group's role list (empty to unlink all).",
+      "identite.protection.preuve-invalide": "Invalid proof: 1 to 64 letters, digits or . _ : -",
+      "identite.protection.preuve-facteur-unique": "This method proves a single factor: enter mfa, otp or a conditional access context (c1…).",
+      "identite.protection.second-facteur-requis": "Sign in with a second factor before requiring it for administration.",
       "licences.intervalle.inverse": "The first day must come before the last day: correct “From” or “To”."
     },
     "liste": {
@@ -2680,21 +2714,6 @@
         "Second factor: 6-digit code from an authenticator app, required outside the internal network."
       ]
     },
-    "federation": {
-      "titre": "Federation and provisioning",
-      "objet": "Connect the client's directory to the organization: provisioned accounts and groups, roles granted by groups, second factor for administration.",
-      "etapes": [
-        "Issue the SCIM token and enter it, with the SCIM address, in the client's enterprise application.",
-        "Once the client has pushed its groups, link to each one the roles it grants.",
-        "Sign in with a second factor, then require it for administration."
-      ],
-      "notions": [
-        "SCIM: protocol through which the client's directory creates, updates and deactivates the organization's accounts.",
-        "SCIM token: secret shown only once; renewing it revokes the previous one.",
-        "Provisioned group: a group from the client's directory; its members receive the union of the roles linked to their groups.",
-        "Second-factor proof: amr or acrs value of the sign-in token, configured by the organization."
-      ]
-    },
     "secondFacteur": {
       "titre": "Second factor",
       "objet": "Activate the verification code requested at sign-in outside the facility network.",
@@ -2954,6 +2973,63 @@
       "notions": [
         "Agreed price: the reference for checking invoiced prices.",
         "Tolerance: accepted difference between the invoiced price and the agreed price."
+      ]
+    },
+    "recettes": {
+      "titre": "Recipe book",
+      "objet": "Keep the tenant's standardized recipes: one dish per name, one active version per recipe.",
+      "etapes": [
+        "Filter the recipe book by dish, dish type, excluded allergen or state.",
+        "Create a recipe: dish name, dish type and base servings; it starts as a draft.",
+        "Open a recipe to view it, scale it or propose a new version."
+      ],
+      "notions": [
+        "Unique dish: two recipes never share a name; a duplicate offers to open the existing recipe.",
+        "Proposed version: a draft awaits activation; the active version remains the one kitchens follow.",
+        "Excluded allergen: only recipes none of whose ingredients contain the allergen, even as traces, are listed."
+      ]
+    },
+    "ficheRecette": {
+      "titre": "Recipe sheet",
+      "objet": "View a version of the recipe, scale it and manage its versions.",
+      "etapes": [
+        "Enter the servings to produce, then \"Scale\": every quantity is recalculated.",
+        "\"New version\" opens a draft copied from the active version; \"Edit draft\" corrects it.",
+        "\"Activate draft\" makes it the only active version; the previous one is superseded."
+      ],
+      "notions": [
+        "Factor: servings to produce divided by base servings; each quantity is rounded only once.",
+        "Calculated allergens: derived from the ingredients' foods, they are never entered.",
+        "Superseded version: read-only, it never changes again."
+      ]
+    },
+    "brouillonRecette": {
+      "titre": "Recipe draft",
+      "objet": "Write the draft's content: ingredients, steps, cooking, quality holding and service.",
+      "etapes": [
+        "Find each ingredient's food by searching, then enter its quantity and a unit it can convert.",
+        "Write the steps in order, the cooking and the quality holding instruction.",
+        "Save the draft; it stays editable until it is activated."
+      ],
+      "notions": [
+        "Convertible unit: the food's main unit or one of its catalogue conversions.",
+        "Yield: (100 − preparation loss) × (100 − cooking loss) / 100.",
+        "Concurrent editing: if someone else saved in the meantime, reload the recipe; your entries are kept."
+      ]
+    },
+    "federation": {
+      "titre": "Federation and provisioning",
+      "objet": "Connect the client's directory to the organization: provisioned accounts and groups, roles granted by groups, second factor for administration.",
+      "etapes": [
+        "Issue the SCIM token and enter it, with the SCIM address, in the client's enterprise application.",
+        "Once the client has pushed its groups, link to each one the roles it grants.",
+        "Sign in with a second factor, then require it for administration."
+      ],
+      "notions": [
+        "SCIM: protocol through which the client's directory creates, updates and deactivates the organization's accounts.",
+        "SCIM token: secret shown only once; renewing it revokes the previous one.",
+        "Provisioned group: a group from the client's directory; its members receive the union of the roles linked to their groups.",
+        "Second-factor proof: amr or acrs value of the sign-in token, configured by the organization."
       ]
     },
     "licences": {
@@ -3529,73 +3605,6 @@
         "message": "From the range {{plage}}, the second factor will be required at the next sign-in.",
         "confirmer": "Remove the range"
       }
-    }
-  },
-  "federation": {
-    "titre": "Federation and provisioning",
-    "objet": "Connect the client's directory (Entra ID) to the organization: accounts and groups provisioned through SCIM, roles granted by groups, second factor required for administration.",
-    "colonne": {
-      "actions": "Actions"
-    },
-    "scim": {
-      "titre": "SCIM provisioning",
-      "explication": "The client's enterprise application creates, updates and deactivates the organization's accounts with this token.",
-      "adresse": "SCIM address",
-      "etat": "Token",
-      "emisLe": "Active, issued on {{date}}",
-      "aucun": "No active token",
-      "emettre": "Issue a token",
-      "renouveler": "Renew the token",
-      "revoquer": "Revoke the token",
-      "emission": {
-        "titre": "SCIM token",
-        "explication": "The token is shown only once: copy it into the client's enterprise application.",
-        "avertissementRenouvellement": "The current token stops working immediately: provisioning halts until the new one is entered on the client side.",
-        "confirmer": "Issue",
-        "unique": "Copy this token now: it will never be shown again.",
-        "jeton": "SCIM token",
-        "copier": "Copy the token",
-        "copie": {
-          "faite": "Token copied to the clipboard.",
-          "refusee": "The browser refuses to copy: select the token and copy it with the keyboard."
-        }
-      },
-      "revocation": {
-        "titre": "Revoke the SCIM token",
-        "message": "Provisioning stops immediately; accounts already provisioned are kept.",
-        "confirmer": "Revoke"
-      }
-    },
-    "groupes": {
-      "titre": "Provisioned groups",
-      "explication": "The client's directory decides the members; link to each group the roles it grants.",
-      "aucun": "No provisioned group yet.",
-      "aucunRole": "No role",
-      "roles": "Roles of {{groupe}}",
-      "colonne": {
-        "nom": "Group",
-        "membres": "Members",
-        "roles": "Roles granted"
-      },
-      "liaison": {
-        "titre": "Roles of group {{groupe}}",
-        "explication": "The checked boxes replace the group's roles; its members' roles are recomputed on save.",
-        "roles": "Roles granted by the group",
-        "enregistrer": "Save the roles"
-      }
-    },
-    "protection": {
-      "titre": "Second factor for administration",
-      "explication": "When required, a session without second-factor proof loses its administration permissions and keeps the others.",
-      "etat": "Second factor",
-      "exige": "Required for administration",
-      "nonExige": "Not required",
-      "preuve": "Expected proof (amr or acrs)",
-      "aidePreuve": "Value the client's provider places in the token after a second factor, for example mfa.",
-      "modifier": "Edit the protection",
-      "modification": "Administration protection",
-      "exiger": "Require the second factor for administration",
-      "enregistrer": "Save the protection"
     }
   },
   "consommation": {
@@ -4821,6 +4830,317 @@
       "motif": "Reason (required)",
       "aide": "3 to 200 characters; no price is added.",
       "confirmer": "Reject the line"
+    }
+  },
+  "recette": {
+    "titre": "Recipe book",
+    "explication": "One active recipe per dish; the other versions remain viewable.",
+    "nouvelle": "New recipe",
+    "resultats_one": "{{count}} dish",
+    "resultats_other": "{{count}} dishes",
+    "aucune": "No recipe matches the filters.",
+    "retour": "Back to the recipe book",
+    "nonPrecise": "Not specified",
+    "aucuneVersion": "No active version",
+    "versionCourte": "v{{numero}}",
+    "filtres": {
+      "libelle": "Recipe book filters",
+      "resume_one": "Filters ({{count}} applied)",
+      "resume_other": "Filters ({{count}} applied)",
+      "recherche": "Search for a dish",
+      "typePlat": "Dish type",
+      "allergeneExclu": "Excluded allergen",
+      "etat": "State",
+      "tous": "All",
+      "aucun": "None",
+      "rechercher": "Search",
+      "effacer": "Clear filters"
+    },
+    "colonne": {
+      "mets": "Dish",
+      "version": "Active version",
+      "typePlat": "Dish type",
+      "portions": "Base servings",
+      "allergenes": "Allergens",
+      "etat": "State"
+    },
+    "etat": {
+      "ACTIVE": "Active",
+      "PROPOSEE": "v{{numero}} proposed",
+      "BROUILLON": "Draft"
+    },
+    "etatFiltre": {
+      "ACTIVE": "Active, no proposal",
+      "PROPOSEE": "New version proposed",
+      "BROUILLON": "Draft, no active version"
+    },
+    "etatVersion": {
+      "BROUILLON": "Draft",
+      "ACTIVE": "Active",
+      "REMPLACEE": "Superseded"
+    },
+    "allergenes": {
+      "contient": "Contains: {{liste}}",
+      "traces": "Traces: {{liste}}",
+      "aucun": "No allergen"
+    },
+    "creation": {
+      "titre": "New recipe",
+      "nom": "Dish name (required)",
+      "aideNom": "2 to 120 characters; one dish per name.",
+      "typePlat": "Dish type (required)",
+      "portionsBase": "Base servings (required)",
+      "aidePortions": "Whole number from 1 to 10,000.",
+      "choisir": "Choose…",
+      "enregistrer": "Create the recipe",
+      "ouvrirExistante": "Open the existing recipe"
+    },
+    "fiche": {
+      "version": "Version {{numero}}",
+      "commandes": "Recipe commands",
+      "nouvelleVersion": "New version",
+      "modifierBrouillon": "Edit draft",
+      "activerBrouillon": "Activate draft",
+      "modifierFiche": "Edit sheet",
+      "remplacee": "Version {{numero}}, superseded on {{date}}: read-only.",
+      "voirActive": "View the active version",
+      "aucuneVersion": "This recipe has no version."
+    },
+    "modification": {
+      "titre": "Edit the sheet of {{nom}}",
+      "enregistrer": "Save the sheet"
+    },
+    "activation": {
+      "titre": "Activate version {{numero}}",
+      "explication": "Version {{numero}} will become the only active version of \"{{nom}}\", followed by every kitchen.",
+      "remplacement": "Version {{active}} will be superseded: it will remain viewable, never modified.",
+      "premiere": "No version is active yet: this one will be the first.",
+      "confirmer": "Activate version {{numero}}"
+    },
+    "echelle": {
+      "titre": "Scaling",
+      "base": "Base servings: {{portions}} · yield: {{rendement}}%",
+      "portions": "Servings to produce",
+      "aidePortions": "Whole number from 1 to 100,000.",
+      "appliquer": "Scale",
+      "facteur": "Factor × {{facteur}}",
+      "annonce": "Quantities recalculated for {{portions}} servings, factor {{facteur}}.",
+      "invalide": "Enter a whole number of servings to produce from 1 to 100,000."
+    },
+    "ingredients": {
+      "titre": "Ingredients",
+      "legende": "Ingredients for {{portions}} servings, factor {{facteur}}",
+      "aucun": "No ingredient.",
+      "quantite": "{{quantite}} {{unite}}",
+      "conversionAbsente": "No conversion",
+      "colonne": {
+        "ingredient": "Ingredient",
+        "base": "Base quantity",
+        "aProduire": "Quantity to produce",
+        "principale": "In main unit"
+      },
+      "secondaire": "Base: {{base}} · main unit: {{principale}}"
+    },
+    "preparation": {
+      "titre": "Preparation",
+      "etapes": "Steps",
+      "aucuneEtape": "No step.",
+      "cuisson": "Cooking",
+      "mode": "Cooking method",
+      "tempsPreparation": "Preparation time",
+      "tempsCuisson": "Cooking time",
+      "temperature": "Temperature",
+      "minutes": "{{valeur}} min",
+      "degres": "{{valeur}} °C",
+      "maintien": "Quality holding",
+      "aucuneConsigne": "No holding instruction.",
+      "temperatureMaintien": "Holding temperature",
+      "dureeMaintien": "Maximum duration"
+    },
+    "allergenesCalcules": {
+      "titre": "Calculated allergens",
+      "explication": "Derived from the ingredients; not editable.",
+      "aucun": "No allergen declared by the foods.",
+      "contient": "Contains: {{allergene}}",
+      "traces": "Traces: {{allergene}}",
+      "sources": "{{allergene}} ({{denrees}})"
+    },
+    "service": {
+      "titre": "Serving",
+      "portion": "Serving size",
+      "ustensiles": "Utensils",
+      "ustensile": "{{nombre}} × {{ustensile}}",
+      "aucunUstensile": "No utensil."
+    },
+    "rendement": {
+      "titre": "Yield",
+      "valeur": "Yield",
+      "pertePreparation": "Preparation loss",
+      "perteCuisson": "Cooking loss",
+      "pourcentage": "{{valeur}}%"
+    },
+    "historique": {
+      "titre": "Version history",
+      "version": "Version {{numero}}",
+      "creee": "created on {{date}}",
+      "activee": "activated on {{date}}",
+      "remplacee": "superseded on {{date}}"
+    },
+    "brouillon": {
+      "titre": "Draft of {{nom}} — version {{numero}}",
+      "explication": "The draft can be corrected as often as needed; it changes the followed recipe only once activated.",
+      "aucun": "This recipe has no open draft.",
+      "retour": "Back to the recipe",
+      "enregistrer": "Save the draft",
+      "resume": "The draft was not saved. Correct:",
+      "erreurChamp": "{{champ}}: {{message}}",
+      "aucunChoix": "None",
+      "choisir": "Choose…",
+      "monter": "Move up",
+      "descendre": "Move down",
+      "retirer": "Remove",
+      "section": {
+        "portions": "Servings and yield",
+        "cuisson": "Cooking",
+        "maintien": "Quality holding",
+        "ingredients": "Ingredients",
+        "etapes": "Steps",
+        "ustensiles": "Serving utensils"
+      },
+      "champ": {
+        "portionsBase": "Base servings (required)",
+        "portion": "Serving size",
+        "portionUniteId": "Serving size unit",
+        "pertePreparation": "Preparation loss (%)",
+        "perteCuisson": "Cooking loss (%)",
+        "modeCuissonId": "Cooking method",
+        "tempsPreparation": "Preparation time (min)",
+        "tempsCuisson": "Cooking time (min)",
+        "temperatureCuisson": "Cooking temperature (°C)",
+        "consigneMaintien": "Holding instruction",
+        "temperatureMaintien": "Holding temperature (°C)",
+        "dureeMaintien": "Maximum holding time (min)",
+        "ingredients": "Ingredients",
+        "etapes": "Steps",
+        "ustensiles": "Serving utensils"
+      },
+      "aide": {
+        "portionsBase": "Whole number from 1 to 10,000.",
+        "portion": "Quantity served to one person, from 0.001 to 10,000.",
+        "perte": "From 0 to 95%, with at most one decimal.",
+        "duree": "Minutes, from 0 to 1,440.",
+        "temperature": "From −50 to 350 °C, with at most one decimal.",
+        "consigne": "At most 500 characters; it is shown in bold on the sheet."
+      },
+      "ingredient": {
+        "legende": "Ingredient {{rang}}",
+        "denree": "Food",
+        "aucuneDenree": "No food chosen.",
+        "choisir": "Choose the food",
+        "nomChoisir": "Choose the food of ingredient {{rang}}",
+        "quantite": "Quantity",
+        "unite": "Unit",
+        "precision": "Detail (optional)",
+        "aidePrecision": "For example \"diced\"; at most 100 characters.",
+        "ajouter": "Add an ingredient",
+        "aucun": "No ingredient: add at least one before activating.",
+        "nomMonter": "Move up ingredient {{rang}}",
+        "nomDescendre": "Move down ingredient {{rang}}",
+        "nomRetirer": "Remove ingredient {{rang}}"
+      },
+      "etape": {
+        "libelle": "Step {{rang}}",
+        "ajouter": "Add a step",
+        "aucune": "No step: add at least one before activating.",
+        "nomMonter": "Move up step {{rang}}",
+        "nomDescendre": "Move down step {{rang}}",
+        "nomRetirer": "Remove step {{rang}}"
+      },
+      "ustensile": {
+        "legende": "Utensil {{rang}}",
+        "ustensile": "Utensil",
+        "nombre": "Number per serving",
+        "ajouter": "Add a utensil",
+        "aucun": "No serving utensil.",
+        "nomRetirer": "Remove utensil {{rang}}"
+      },
+      "denree": {
+        "titre": "Choose the food of ingredient {{rang}}",
+        "recherche": "Search for a food",
+        "aide": "Name or code; at least 2 characters.",
+        "tropCourt": "Enter at least 2 characters.",
+        "resultats_one": "{{count}} food found",
+        "resultats_other": "{{count}} foods found",
+        "aucune": "No active food matches.",
+        "option": "{{nom}} — {{code}}"
+      }
+    }
+  },
+  "federation": {
+    "titre": "Federation and provisioning",
+    "objet": "Connect the client's directory (Entra ID) to the organization: accounts and groups provisioned through SCIM, roles granted by groups, second factor required for administration.",
+    "colonne": {
+      "actions": "Actions"
+    },
+    "scim": {
+      "titre": "SCIM provisioning",
+      "explication": "The client's enterprise application creates, updates and deactivates the organization's accounts with this token.",
+      "adresse": "SCIM address",
+      "etat": "Token",
+      "emisLe": "Active, issued on {{date}}",
+      "aucun": "No active token",
+      "emettre": "Issue a token",
+      "renouveler": "Renew the token",
+      "revoquer": "Revoke the token",
+      "emission": {
+        "titre": "SCIM token",
+        "explication": "The token is shown only once: copy it into the client's enterprise application.",
+        "avertissementRenouvellement": "The current token stops working immediately: provisioning halts until the new one is entered on the client side.",
+        "confirmer": "Issue",
+        "unique": "Copy this token now: it will never be shown again.",
+        "jeton": "SCIM token",
+        "copier": "Copy the token",
+        "copie": {
+          "faite": "Token copied to the clipboard.",
+          "refusee": "The browser refuses to copy: select the token and copy it with the keyboard."
+        }
+      },
+      "revocation": {
+        "titre": "Revoke the SCIM token",
+        "message": "Provisioning stops immediately; accounts already provisioned are kept.",
+        "confirmer": "Revoke"
+      }
+    },
+    "groupes": {
+      "titre": "Provisioned groups",
+      "explication": "The client's directory decides the members; link to each group the roles it grants.",
+      "aucun": "No provisioned group yet.",
+      "aucunRole": "No role",
+      "roles": "Roles of {{groupe}}",
+      "colonne": {
+        "nom": "Group",
+        "membres": "Members",
+        "roles": "Roles granted"
+      },
+      "liaison": {
+        "titre": "Roles of group {{groupe}}",
+        "explication": "The checked boxes replace the group's roles; its members' roles are recomputed on save.",
+        "roles": "Roles granted by the group",
+        "enregistrer": "Save the roles"
+      }
+    },
+    "protection": {
+      "titre": "Second factor for administration",
+      "explication": "When required, a session without second-factor proof loses its administration permissions and keeps the others.",
+      "etat": "Second factor",
+      "exige": "Required for administration",
+      "nonExige": "Not required",
+      "preuve": "Expected proof (amr or acrs)",
+      "aidePreuve": "Value the client's provider places in the token after a second factor, for example mfa.",
+      "modifier": "Edit the protection",
+      "modification": "Administration protection",
+      "exiger": "Require the second factor for administration",
+      "enregistrer": "Save the protection"
     }
   },
   "licences": {

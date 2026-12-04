@@ -1,0 +1,59 @@
+{
+  "pouletId": "7c3f1e2a-0000-4000-8000-0000000004a1",
+  "poudingId": "7c3f1e2a-0000-4000-8000-0000000004a2",
+  "crepesId": "7c3f1e2a-0000-4000-8000-0000000004a3",
+  "poulet": "Poulet à la crème",
+  "pouding": "Pouding aux biscuits",
+  "crepes": "Crêpes",
+  "typePlat": "Casserole",
+  "allergeneExclu": "Lait",
+  "portions": 148,
+  "versionRemplacee": 1,
+  "versionBrouillonPouding": 2,
+  "quantitesA148": {
+    "poulet": "22,2",
+    "lait": "7,4",
+    "farine": "0,888"
+  },
+  "libelles": {
+    "fermer": "Fermer",
+    "nouvelleRecette": "Nouvelle recette",
+    "nom": "Nom du mets (obligatoire)",
+    "typePlatCreation": "Type de plat (obligatoire)",
+    "portionsBase": "Portions de base (obligatoire)",
+    "creer": "Créer la recette",
+    "ouvrirExistante": "Ouvrir la recette existante",
+    "typePlatFiltre": "Type de plat",
+    "allergeneExclu": "Allergène exclu",
+    "rechercher": "Rechercher",
+    "portionsAProduire": "Portions à produire",
+    "mettreALEchelle": "Mettre à l'échelle",
+    "voirActive": "Voir la version active",
+    "activerBrouillon": "Activer le brouillon",
+    "modifierBrouillon": "Modifier le brouillon",
+    "enregistrerBrouillon": "Enregistrer le brouillon",
+    "commandes": "Commandes de la recette",
+    "retirerEtape1": "Retirer l'étape 1",
+    "allergenesCalcules": "Allergènes calculés"
+  },
+  "titres": {
+    "bottin": "Bottin de recettes",
+    "activation": "Activer la version {}",
+    "brouillon": "Brouillon de Pouding aux biscuits — version 2"
+  },
+  "textes": {
+    "doublon": "Une recette porte déjà ce nom de mets : ouvrez-la pour en proposer une nouvelle version.",
+    "facteur": "Facteur × 14,8",
+    "annonce": "Quantités recalculées pour 148 portions, facteur 14,8.",
+    "legende": "Ingrédients pour 148 portions, facteur 14,8",
+    "lectureSeule": "lecture seule",
+    "resumeErreurs": "Le brouillon n'est pas enregistré. Corrigez :",
+    "portionsInvalides": "Saisissez un nombre entier de portions de 1 à 10 000."
+  },
+  "allergenes": {
+    "lait": "Contient : Lait",
+    "ble": "Contient : Blé et triticale",
+    "gluten": "Contient : Sources de gluten"
+  },
+  "portionsDoublon": "10"
+}
