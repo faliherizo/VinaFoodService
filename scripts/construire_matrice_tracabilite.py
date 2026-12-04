@@ -38,8 +38,10 @@ def plages(texte: str, prefixe: str):
 def stories():
     for ligne in STORIES.read_text(encoding="utf-8").splitlines():
         cellules = [c.strip() for c in ligne.strip().strip("|").split("|")]
-        if cellules and re.fullmatch(r"VF-\w+", cellules[0]):
-            yield cellules[0], cellules[2], cellules[5]
+        # Une story se cite seule (« VF-01 ») ou liée à sa fiche (« [VF-01](VF-01.md) »).
+        story = re.fullmatch(r"\[?(VF-\w+)\]?(?:\([^)]*\))?", cellules[0]) if cellules else None
+        if story:
+            yield story.group(1), cellules[2], cellules[5]
 
 
 def main():

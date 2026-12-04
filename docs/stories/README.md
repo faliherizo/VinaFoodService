@@ -8,7 +8,7 @@ Exigences : [fonctionnelles](../AM011681_Dossier_Analyse/02_exigences/01_exigenc
 | Story | Titre | Exigences | Modules | Dépend de | Lot | État |
 |---|---|---|---|---|---|---|
 | VF-00a | Socle repris de VinaMedic : renommage, modules de santé retirés, portes vertes ; OpenAPI, journaux, CI/CD DevSecOps, SBOM, portabilité, accessibilité | ENF-03, 05, 18, 20, 24-29, 31-35 | socle | — | 0 | Stabilisé (portes JaCoCo au prochain verify) |
-| VF-00b | Gabarit de tenant alimentaire : types de référentiels et valeurs initiales (contexte `demo`), tenant de démonstration | ENF-35, EF-61 | `referentiel` | VF-00a | 0 | À faire |
+| [VF-00b](VF-00b.md) | Gabarit de tenant alimentaire : types de référentiels et valeurs initiales (contexte `demo`), tenant de démonstration | ENF-35, EF-61 | `referentiel` | VF-00a | 0 | Fait |
 | VF-01 | Organisation : régions, sites, lieux de stockage, prestataires et fournisseurs (organisations partenaires), affectations aux sites ; **portée d'organisation** | EF-52, ENF-11 | `organisation`, `identite` | VF-00b | A | À faire |
 | VF-02 | Catalogue des denrées : catégories, unités et conversions, valeurs nutritionnelles, allergènes ; articles des fournisseurs | EF-29, EF-30 | `catalogue` | VF-01 | A | À faire |
 | VF-03 | Prix par fournisseur et par période (ajout seul), contrats d'approvisionnement, chargement des listes de prix (fichier) et quarantaine | EF-09, EF-43 (prix convenus) | `tarification`, `integration` | VF-02 | A | À faire |

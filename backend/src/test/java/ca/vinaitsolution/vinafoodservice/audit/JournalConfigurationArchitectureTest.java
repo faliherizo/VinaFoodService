@@ -24,7 +24,7 @@ class JournalConfigurationArchitectureTest {
 
     private static final Set<String> GESTIONNAIRES = Set.of(
             "AccepterInvitationGestionnaire", "ActiverTypeIdentifiantGestionnaire", "AjouterCorrespondanceGestionnaire",
-            "AjouterPlageGestionnaire", "AttribuerRoleGestionnaire", "ChangerEtatUtilisateurGestionnaire",
+            "AjouterPlageGestionnaire", "AppliquerGabaritGestionnaire", "AttribuerRoleGestionnaire", "ChangerEtatUtilisateurGestionnaire",
             "CloreEvenementGestionnaire", "CompleterRubriquesGestionnaire", "ConfigurerAnnuaireGestionnaire",
             "CreerCatalogueGestionnaire", "CreerCorrespondanceGestionnaire", "CreerFormulaireGestionnaire",
             "CreerInstallationGestionnaire", "CreerRoleGestionnaire", "CreerTypeIdentifiantGestionnaire",

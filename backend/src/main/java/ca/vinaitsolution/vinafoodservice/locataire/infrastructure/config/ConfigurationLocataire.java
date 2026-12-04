@@ -24,6 +24,7 @@ import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.empreinte.adap
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.proprietes.ProprietesFournisseurs;
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.proprietes.ProprietesSauvegardes;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinafoodservice.locataire.application.commande.gestionnaire.InscrireLocataireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.locataire.application.commande.gestionnaire.ReactiverLocataireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.locataire.application.commande.gestionnaire.SuspendreLocataireGestionnaire;
@@ -66,9 +67,10 @@ import java.util.List;
 public class ConfigurationLocataire {
 
     @Bean
-    InscrireLocataireGestionnaire inscrireLocataireGestionnaire(LocataireRepository locataires,
-                                                                GenerateurIdentifiant generateur) {
-        return new InscrireLocataireGestionnaire(locataires, generateur);
+    InscrireLocataireGestionnaire inscrireLocataireGestionnaire(LocataireRepository locataires, GenerateurIdentifiant generateur,
+                                                                TransactionPlateforme transaction, PublicateurEvenements publicateur) {
+        return new InscrireLocataireGestionnaire(locataires, generateur,
+                new InscrireLocataireGestionnaire.Services(transaction, publicateur));
     }
 
     @Bean

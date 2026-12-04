@@ -7,7 +7,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.function.Supplier;
 
-/** Transaction Spring en portée plateforme : toute exception non vérifiée annule l'effacement et l'attestation ensemble. */
+/**
+ * Transaction Spring en portée plateforme : toute exception non vérifiée annule ensemble l'effacement et l'attestation, ou
+ * l'inscription et ce que les modules préparent à son annonce (gabarit de référentiels, VF-00b).
+ */
 @Component
 public class TransactionPlateformeAdaptateur implements TransactionPlateforme {
 

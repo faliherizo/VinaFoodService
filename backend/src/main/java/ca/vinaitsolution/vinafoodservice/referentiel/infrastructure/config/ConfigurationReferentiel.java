@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.referentiel.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.port.DesignationCatalogueRepository;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.commande.gestionnaire.AppliquerGabaritGestionnaire;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.commande.gestionnaire.DesignerCatalogueGestionnaire;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.commande.gestionnaire.ActiverTypeIdentifiantGestionnaire;
@@ -159,5 +161,16 @@ public class ConfigurationReferentiel {
     @Bean
     ResoudreCodeGestionnaire resoudreCodeGestionnaire(CatalogueLecture lecture, Horloge horloge) {
         return new ResoudreCodeGestionnaire(lecture, horloge);
+    }
+
+    @Bean
+    AppliquerGabaritGestionnaire.Depots depotsGabarit(CatalogueRepository catalogues, ValeurCatalogueRepository valeurs) {
+        return new AppliquerGabaritGestionnaire.Depots(catalogues, valeurs);
+    }
+
+    @Bean
+    AppliquerGabaritGestionnaire appliquerGabaritGestionnaire(GabaritsReferentiels gabarits, AppliquerGabaritGestionnaire.Depots depots,
+                                                              GenerateurIdentifiant generateur, Horloge horloge) {
+        return new AppliquerGabaritGestionnaire(gabarits, depots, generateur, horloge);
     }
 }

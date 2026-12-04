@@ -145,6 +145,9 @@ vinafood:
   modules:
     socle: [identite, referentiel, organisation, audit, configuration, portabilite, retention, incident]
     dependances: {}
+  # VF-00b (ADR 0106) : gabarit de référentiels appliqué à chaque tenant inscrit (resources/referentiel/gabarits/<code>.json).
+  referentiel:
+    gabarit: services-alimentaires
 
 # Journal applicatif (MT-02 bis, règle 5) : JSON structuré ECS avec le contexte (correlation, locataire, utilisateur, operation).
 logging:

@@ -6,8 +6,8 @@ databaseChangeLog:
       file: demo.sql
       relativeToChangelogFile: true
   - include:
-      file: volume.sql
+      file: demo-gabarit.sql
       relativeToChangelogFile: true
   - include:
-      file: demo-vm08-analyses-suivies.sql
+      file: volume.sql
       relativeToChangelogFile: true

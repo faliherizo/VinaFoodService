@@ -14,7 +14,8 @@
 | Contrat d'approvisionnement | Prix convenus avec un fournisseur, pour des sites et une période | `tarification` |
 | Mets | Plat offert ; une seule recette active par mets | `recette` |
 | Recette standardisée | Ingrédients, étapes, cuisson, maintien de la qualité, allergènes, portions, rendement, ustensiles, photos | `recette` |
-| Gabarit / composante substituable | Recette dont une composante est une catégorie (protéine, légume) remplaçable sans créer de recette | `recette` |
+| Gabarit de recette / composante substituable | Recette dont une composante est une catégorie (protéine, légume) remplaçable sans créer de recette | `recette` |
+| Gabarit de référentiels | Ensemble versionné de types de référentiels et de leurs valeurs initiales, donné à un tenant à son inscription, qu'il modifie ensuite (ADR 0106) | `referentiel` |
 | Rendement | Quantité utilisable obtenue d'une recette, pertes de préparation et de cuisson déduites | `recette` |
 | Coût de revient | Coût d'une recette ou d'une portion selon les prix du fournisseur du site | `cout` |
 | Intervalle de coût | Classement « moins cher / neutre / plus cher » d'un plat principal ; bornes du tenant | `cout`, `menu` |
