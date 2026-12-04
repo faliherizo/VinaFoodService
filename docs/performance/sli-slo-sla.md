@@ -126,6 +126,14 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/prevision/contingents` | L2 | 300 ms | à mesurer (plan `vf07`) — contingents du tenant et leurs cédules, référentiel borné à 200 contingents (VF-07a) |
 | `POST /api/v1/prevision/contingents` | E1 | 500 ms | à mesurer (plan `vf07`) — création d'un contingent (VF-07a) |
 | `POST /api/v1/prevision/contingents/{id}/cedules` | E1 | 500 ms | à mesurer (plan `vf07`) — cédule d'un contingent sur un site de la portée (VF-07a) |
+| `GET /api/v1/prevision/previsions` | L3 | 1 s | à mesurer (plan `vf16`) — prévision expliquée de 1 à 31 jours × types de repas : cédules, historique de la fenêtre, facteurs (VF-16) |
+| `PUT /api/v1/prevision/presences-reelles` | E1 | 500 ms | à mesurer (plan `vf16`) — présence réelle d'un repas, corrigée sur place (VF-16) |
+| `GET /api/v1/prevision/facteurs` | L2 | 300 ms | à mesurer (plan `vf16`) — facteurs d'un site qui chevauchent la période, bornés à 1 000 (VF-16) |
+| `POST /api/v1/prevision/facteurs` | E1 | 500 ms | à mesurer (plan `vf16`) — déclaration d'un facteur de travaux ou d'événement (VF-16) |
+| `DELETE /api/v1/prevision/facteurs/{id}` | E1 | 500 ms | à mesurer (plan `vf16`) — retrait d'un facteur (VF-16) |
+| `GET /api/v1/prevision/parametres` | L1 | 150 ms | à mesurer (plan `vf16`) — paramètres de prévision et `ETag` (VF-16) |
+| `PUT /api/v1/prevision/parametres` | E1 | 500 ms | à mesurer (plan `vf16`) — stratégie et réglages sous `If-Match`, journal de configuration (VF-16) |
+| `GET /api/v1/prevision/types` | L2 | 300 ms | à mesurer (plan `vf16`) — types de repas, de travaux et d'événements désignés (VF-16) |
 | `GET /api/v1/menu/journees-thematiques` | L2 | 300 ms | à mesurer (plan `vf07`) — valeurs du catalogue désigné pour le rôle `menu.journees-thematiques` (VF-07b) |
 | `GET /api/v1/menu/calage` | L3 | 1 s | à mesurer (plan `vf07`) — durée proposée et expliquée : cédules en vigueur du site lues par le port publié de `prevision` (VF-07b) |
 | `GET /api/v1/menu/cycles` | L2 | 300 ms | à mesurer (plan `vf07`) — cycles paginés, filtrés par site et par portée (VF-07b) |
@@ -358,6 +366,7 @@ voisins), pour mesurer avec la RLS et des index réellement partagés.
 | Patients | ≈ 133 000 (400 000 au total) | population desservie | `st13` |
 | Structure (VF-01a) | 4 régions, 22 sites (capacité de 60 à 270 couverts) et 20 lieux de stockage par site (`organisation volume-001`, `volume-003`) | camps et cafétérias d'un donneur d'ordre | `mt03` |
 | Contingents et cédules (VF-07a) | 88 contingents (4 par site), 176 cédules (14-7 puis 21-7) (`prevision volume-002`) ; plafonds de 200 et 1 000 | équipes d'un chantier ou d'un camp en rotation | `vf07` |
+| Présences réelles, facteurs, paramètres de prévision (VF-16) | 5 940 présences réelles (22 sites × 3 repas × 90 jours), 44 facteurs, 1 jeu de paramètres (`prevision volume-003`), types désignés (`referentiel volume-vf16-types-prevision`) ; plafond de 1 000 facteurs | un camp nourri trois fois par jour, fenêtre d'historique la plus large pleine | `vf16` |
 | Cycles de menus (VF-07b) | 88 cycles de 21 jours (4 par site), 176 journées d'exception (`menu volume-002`) | un cycle par période et par site | `vf07` |
 | Catalogues `pathogene` / correspondances SIL-P | 300 valeurs / 5 000 correspondances | table de codes d'un laboratoire | `mt04` |
 | Antimicrobiens (VM-01) | 400 molécules, 3 DDD datées chacune (2 voies, une révision), 1 sur 4 sous surveillance (période close + période en cours) | formulaire d'un établissement : 150 à 300 molécules, révisions OMS annuelles | `vm01` |

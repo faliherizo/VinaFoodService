@@ -1204,6 +1204,54 @@ VF07 = plan("VF-07 — contingents, cédules, cycles de menus calés, journées 
 ])
 
 
+PARTAGE_VF16 = "props.put('dinerVf16', vars.get('dinerVf16')); props.put('arretVf16', vars.get('arretVf16'))"
+PREVISION = "/api/v1/prevision"
+VF16 = plan("VF-16 — prévision expliquée des présences, saisie du réel, facteurs, paramètres (jeu « volume »)", [
+    preparation("Types de repas et de travaux désignés du tir",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-vf16-repas", "libelles": {"fr-CA": "Types de repas de mesure"}}',
+                        extraire("repasVf16", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${repasVf16}/valeurs", "201",
+                          '{"code": "DINER", "libelles": {"fr-CA": "Dîner"}, "effetDu": "2020-01-01"}', extraire("dinerVf16", "$.id"))
+                + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
+                          '{"role": "prevision.types-repas", "catalogueId": "${repasVf16}"}')
+                + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                          '{"code": "perf-${__P(tir)}-vf16-travaux", "libelles": {"fr-CA": "Types de travaux de mesure"}}',
+                          extraire("travauxVf16", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${travauxVf16}/valeurs", "201",
+                          '{"code": "ARRET_PLANIFIE", "libelles": {"fr-CA": "Arrêt planifié"}, "effetDu": "2020-01-01"}',
+                          extraire("arretVf16", "$.id"))
+                + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
+                          '{"role": "prevision.types-travaux", "catalogueId": "${travauxVf16}"}',
+                          enfants=script("Partage des types du tir", PARTAGE_VF16))),
+    groupe("Conseillères et chefs (prévisions, facteurs, types et paramètres, sites du jeu « volume »)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("GET /api/v1/prevision/previsions",
+                     PREVISION + "/previsions?siteId=${siteId}&du=${__timeShift(yyyy-MM-dd,,P-3D,,)}&au=${__timeShift(yyyy-MM-dd,,P27D,,)}",
+                     "200")
+           + requete("GET /api/v1/prevision/facteurs", PREVISION + "/facteurs?siteId=${siteId}&du=2027-01-01&au=2027-12-31", "200")
+           + requete("GET /api/v1/prevision/types", PREVISION + "/types", "200")
+           + requete("GET /api/v1/prevision/parametres", PREVISION + "/parametres", "200")),
+    groupe("Chef et conseillère (réel d'hier, facteur déclaré puis retiré, paramètres sur la version lue)", "1", "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("PUT /api/v1/prevision/presences-reelles", PREVISION + "/presences-reelles", "204",
+                     '{"siteId": "${siteId}", "jour": "${__timeShift(yyyy-MM-dd,,P-1D,,)}", "typeRepasId": "${__P(dinerVf16)}", '
+                     '"nombre": 118}')
+           + requete("POST /api/v1/prevision/facteurs", PREVISION + "/facteurs", "201",
+                     '{"siteId": "${siteId}", "nature": "TRAVAUX", "typeId": "${__P(arretVf16)}", "du": "2027-03-01", '
+                     '"au": "2027-03-03", "effetPourcentage": -40, "description": "Arrêt planifié de mesure"}',
+                     extraire("facteurVf16", "$.id"))
+           + requete("DELETE /api/v1/prevision/facteurs/{id}", PREVISION + "/facteurs/${facteurVf16}", "204")
+           # ADR 0040 : version lue en ETag, renvoyée en If-Match ; 204 attendu (une seule conseillère).
+           + requete("GET /api/v1/prevision/parametres", PREVISION + "/parametres", "200",
+                     enfants=extraire_entete("versionParametresVf16", "ETag"))
+           + requete("PUT /api/v1/prevision/parametres", PREVISION + "/parametres", "204",
+                     '{"strategie": "correction-ecarts", "fenetreJours": 28, "minimumObservations": 5}',
+                     entete("If-Match", "${versionParametresVf16}"))),
+])
+
+
 DENREES = "/api/v1/catalogue/denrees"
 VF02 = plan("VF-02 — catalogue des denrées : listes de choix, liste filtrée et paginée, recherche par code fournisseur, fiche "
             "(jeu « volume »)", [
@@ -1220,6 +1268,7 @@ VF02 = plan("VF-02 — catalogue des denrées : listes de choix, liste filtrée 
 
 
 if __name__ == "__main__":
+    (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")

@@ -37,6 +37,7 @@
     "prevision.ecrire",
     "menu.lire",
     "menu.ecrire",
+    "prevision.parametrer",
     "catalogue.lire",
     "catalogue.ecrire"
   ],
@@ -49,5 +50,10 @@
     "organisation.lire",
     "organisation.administrer",
     "identite.lire"
+  ],
+  "chef de cuisine": [
+    "organisation.lire",
+    "prevision.lire",
+    "prevision.presences.saisir"
   ]
 }

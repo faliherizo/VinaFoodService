@@ -77,6 +77,8 @@
     "modelesRapport": "Rapports préconfigurés",
     "depotsNotes": "Dépôt des notes au dossier",
     "contingents": "Contingents et cédules",
+    "previsions": "Prévisions de présence",
+    "cycles": "Cycles de menus",
     "cycles": "Cycles de menus",
     "catalogueDenrees": "Catalogue des denrées"
   },
@@ -631,7 +633,29 @@
       "catalogue.recherche.trop-longue": "Raccourcissez la recherche (100 caractères au plus).",
       "catalogue.portee.refusee": "Le catalogue n'est ouvert qu'aux utilisateurs dont la permission vaut pour au moins un site.",
       "organisation.installation.affectations-au-dela": "Une affectation de ce site commence à cette date ou après, ou se termine après elle. Choisissez une date de fermeture postérieure au début de chaque affectation, et au plus tôt le jour de leur fin.",
-      "organisation.affectation.apres-fermeture": "Ce site ferme avant la fin de cette affectation. Fixez une fin au plus tard le jour de sa fermeture."
+      "organisation.affectation.apres-fermeture": "Ce site ferme avant la fin de cette affectation. Fixez une fin au plus tard le jour de sa fermeture.",
+      "prevision.presence.site-inconnu": "Choisissez un site ouvert de votre organisation",
+      "prevision.presence.jour-requis": "Le jour du repas est requis",
+      "prevision.presence.jour-futur": "Le réel ne se saisit pas pour un jour à venir",
+      "prevision.presence.jour-trop-ancien": "Le réel se saisit au plus 90 jours en arrière",
+      "prevision.presence.type-repas-inconnu": "Choisissez un type de repas en vigueur",
+      "prevision.presence.nombre-invalide": "Saisissez un nombre entier de personnes de 0 à 100 000",
+      "prevision.facteur.site-inconnu": "Choisissez un site ouvert de votre organisation",
+      "prevision.facteur.nature-inconnue": "Choisissez des travaux ou un événement",
+      "prevision.facteur.type-inconnu": "Choisissez un type en vigueur pour cette nature",
+      "prevision.facteur.du-requis": "La date de début est requise",
+      "prevision.facteur.au-requis": "La date de fin est requise",
+      "prevision.facteur.periode-invalide": "La fin suit le début, pour une période d'au plus 366 jours",
+      "prevision.facteur.effet-invalide": "Saisissez un effet entier de -100 % à +200 %",
+      "prevision.facteur.description-invalide": "Saisissez une description de 2 à 200 caractères",
+      "prevision.facteur.introuvable": "Facteur introuvable",
+      "prevision.facteur.plafond-atteint": "Votre organisation a atteint le nombre maximal de 1 000 facteurs",
+      "prevision.parametres.strategie-inconnue": "Choisissez une stratégie de prévision proposée",
+      "prevision.parametres.fenetre-invalide": "Saisissez une fenêtre entière de 7 à 90 jours",
+      "prevision.parametres.minimum-invalide": "Saisissez un minimum entier de 1 à 60 observations",
+      "prevision.parametres.minimum-superieur-fenetre": "Le minimum d'observations ne dépasse pas la fenêtre d'historique",
+      "prevision.periode-invalide": "La fin suit le début, pour une période d'au plus 31 jours",
+      "prevision.site.introuvable": "Site introuvable"
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2778,6 +2802,21 @@
         "Jours absents à 0 : présence continue sur le site."
       ]
     },
+    "previsions": {
+      "titre": "Prévisions de présence",
+      "objet": "Savoir combien de personnes mangeront à chaque repas d'un site, et pourquoi.",
+      "etapes": [
+        "Choisissez un site et une période, puis affichez la prévision.",
+        "« Pourquoi ce chiffre ? » détaille la stratégie et chacun de ses facteurs.",
+        "Saisissez le réel de chaque repas ; une nouvelle saisie du même repas corrige la précédente.",
+        "Déclarez les travaux et les événements hors norme qui déplacent la fréquentation."
+      ],
+      "notions": [
+        "Prévu par les contingents : effectif total des contingents présents ce jour-là.",
+        "Correction des écarts : la prévision suit le rapport moyen entre réel et prévu des semaines précédentes.",
+        "Repli : sans historique suffisant, la prévision égale les contingents."
+      ]
+    },
     "cycles": {
       "titre": "Cycles de menus",
       "objet": "Planifier le cycle de menus de chaque site, calé sur les cédules, et ses journées d'exception.",
@@ -4087,6 +4126,103 @@
       "aideJoursAbsents": "De 0 à 60 jours ; 0 signifie une présence continue.",
       "premiereArrivee": "Première arrivée",
       "enregistrer": "Enregistrer la cédule"
+    }
+  },
+  "previsions": {
+    "titre": "Prévisions de présence",
+    "explication": "La prévision part des contingents présents, se corrige des écarts observés entre prévu et réel, puis applique les travaux et événements déclarés ; chaque chiffre s'explique.",
+    "filtres": "Filtres de la prévision",
+    "site": "Site",
+    "choisir": "Choisissez un site",
+    "du": "Du",
+    "au": "Au",
+    "afficher": "Afficher la prévision",
+    "choisirSite": "Choisissez un site pour afficher sa prévision.",
+    "sousTitre": "Stratégie : {{strategie}} · version {{version}} des paramètres",
+    "aucunTypeRepas": "Aucun catalogue de types de repas n'est désigné pour la prévision : demandez à l'administration des référentiels de le désigner.",
+    "legende": "Présences prévues par jour et par repas",
+    "colonne": {
+      "date": "Date",
+      "repas": "Repas",
+      "prevu": "Prévu (contingents)",
+      "prevision": "Prévision",
+      "intervalle": "Intervalle",
+      "reel": "Réel",
+      "ecart": "Écart",
+      "explication": "Explication"
+    },
+    "intervalle": "{{minimum}} à {{maximum}}",
+    "nonSaisi": "—",
+    "repliCourt": "(contingents)",
+    "pourquoi": "Pourquoi ce chiffre ?",
+    "pourquoiDe": "Pourquoi ce chiffre ? {{repas}}, {{date}}",
+    "pourquoiTitre": "Pourquoi ce chiffre ?",
+    "pourquoiResume": "{{repas}}, {{date}} : {{prevision}} personnes prévues, entre {{minimum}} et {{maximum}}.",
+    "strategieLigne": "Stratégie appliquée : {{strategie}}.",
+    "repli": "Historique insuffisant : prévision égale aux contingents.",
+    "strategie": {
+      "contingents": "Contingents",
+      "correction-ecarts": "Correction des écarts"
+    },
+    "source": {
+      "CEDULES": "Cédules des contingents",
+      "HISTORIQUE": "Écarts historiques",
+      "TRAVAUX": "Type de travaux",
+      "EVENEMENT": "Événement hors norme"
+    },
+    "nature": {
+      "TRAVAUX": "Travaux",
+      "EVENEMENT": "Événement hors norme"
+    },
+    "saisirReel": "Saisir le réel",
+    "facteursCommande": "Facteurs",
+    "parametresCommande": "Paramètres",
+    "saisie": {
+      "titre": "Réel d'un repas — {{site}}",
+      "explication": "Une nouvelle saisie du même jour et du même repas remplace la précédente.",
+      "jour": "Jour",
+      "aideJour": "Aujourd'hui ou jusqu'à 90 jours en arrière.",
+      "repas": "Repas",
+      "choisirRepas": "Choisissez un repas",
+      "nombre": "Personnes servies",
+      "aideNombre": "Nombre entier de 0 à 100 000.",
+      "enregistrer": "Enregistrer le réel"
+    },
+    "facteurs": {
+      "titre": "Facteurs — {{site}}",
+      "explication": "Travaux et événements qui déplacent la fréquentation sur la période affichée.",
+      "aucun": "Aucun facteur déclaré sur cette période.",
+      "resume": "{{type}}, du {{du}} au {{au}} : {{effet}} — {{description}}",
+      "retirer": "Retirer",
+      "retirerDe": "Retirer : {{resume}}",
+      "declarer": "Déclarer un facteur",
+      "nature": "Nature",
+      "type": "Type",
+      "choisirType": "Choisissez un type",
+      "du": "Du",
+      "au": "Au",
+      "effetPourcentage": "Effet (%)",
+      "aideEffet": "Entier de −100 à +200 ; −40 réduit la fréquentation de 40 %.",
+      "description": "Description",
+      "aideDescription": "De 2 à 200 caractères.",
+      "enregistrer": "Enregistrer le facteur",
+      "legende": "Facteurs de la prévision",
+      "facteur": "Facteur",
+      "valeur": "Valeur",
+      "effet": "Effet (personnes)",
+      "source": "Source"
+    },
+    "parametres": {
+      "titre": "Paramètres de prévision",
+      "explication": "La stratégie et ses réglages valent pour tous les sites de votre organisation.",
+      "strategie": "Stratégie",
+      "aideStrategie": "Correction des écarts : corrige les contingents par l'écart observé ; Contingents : prévision égale à l'effectif présent.",
+      "fenetreJours": "Fenêtre d'historique (jours)",
+      "aideFenetre": "De 7 à 90 jours.",
+      "minimumObservations": "Minimum d'observations",
+      "aideMinimum": "De 1 à 60, sans dépasser la fenêtre ; en deçà, la prévision se replie sur les contingents.",
+      "enregistrer": "Enregistrer les paramètres",
+      "rappel": "Version courante : {{strategie}}, {{fenetre}} jours, {{minimum}} observations."
     }
   },
   "menu": {

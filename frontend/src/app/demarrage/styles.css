@@ -380,6 +380,25 @@ th[aria-sort="descending"] .bouton-tri::after { content: " \25BC"; }
 .tableau-rapport .nombre { text-align: end; font-variant-numeric: tabular-nums; }
 
 /*
+ * VF-16 : prévisions de présence. Nombres alignés à droite ; mention du repli en --secondaire. Filtres en grille souple (aucun
+ * chevauchement). À 390 px, chaque ligne devient une carte : l'en-tête de colonne est écrit devant chaque valeur (data-libelle),
+ * le bouton « Pourquoi ce chiffre ? » occupe toute la largeur (cible ≥ 44 px), la page ne défile jamais latéralement.
+ */
+.filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--espace); align-items: end; }
+.tableau-previsions .nombre { text-align: end; font-variant-numeric: tabular-nums; }
+.tableau-previsions .mention { color: var(--secondaire); font-weight: 400; }
+.tableau-previsions caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+@media (max-width: 36rem) {
+  .tableau-previsions thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableau-previsions tbody tr { display: grid; gap: 0.25rem; border: 1px solid var(--bordure); border-radius: 6px; padding: 0.5rem;
+    margin-bottom: var(--espace); }
+  .tableau-previsions th, .tableau-previsions td { border-bottom: none; padding: 0.25rem 0; }
+  .tableau-previsions [data-libelle] { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); gap: 0.5rem; text-align: start; }
+  .tableau-previsions [data-libelle]::before { content: attr(data-libelle); font-weight: 600; }
+  .tableau-previsions td button { width: 100%; }
+}
+
+/*
  * VF-02 : catalogue des denrées. Onglets ARIA dont la liste passe à la ligne (aucun défilement horizontal à 390 px), onglet actif
  * signalé par sa graisse et une bordure basse --primaire (≥ 3:1 sur --fond, 1.4.11), jamais par la seule couleur ; panneaux et
  * cartes de la fiche en cartes de maquette ; pastille « Retirée » écrite (1.4.1) ; boutons destructeurs en --erreur (≥ 4,5:1 sur

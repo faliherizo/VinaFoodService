@@ -45,3 +45,10 @@ indiquez le motif de l'ajustement ».
 
 - Liste : 1. Chaque prévision a son explication.
 - Modale : 1. Facteurs, poids et sources (EF-64).
+
+## Écarts de réalisation
+
+- **VF-16** : au-dessus du tableau, les commandes « Saisir le réel », « Facteurs » (lister, déclarer et retirer les travaux
+  et les événements du site) et « Paramètres » (stratégie du tenant, versionnée) ouvrent chacune une modale `<dialog>`,
+  proposée selon la permission. Le tableau « Quantités recommandées » et l'ajustement avec motif viendront avec VF-18
+  ([VF-16](../../stories/VF-16.md#écran--maquette-11-previsions)).

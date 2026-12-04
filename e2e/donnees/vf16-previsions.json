@@ -1,0 +1,13 @@
+{
+  "chemin": "/planification/previsions",
+  "site": "DEMO-CAMP — Camp de démonstration",
+  "afficher": "Afficher la prévision",
+  "pourquoi": "Pourquoi ce chiffre ?",
+  "saisirReel": "Saisir le réel",
+  "titreSaisie": "Réel d'un repas — DEMO-CAMP — Camp de démonstration",
+  "facteurs": "Facteurs",
+  "titreFacteurs": "Facteurs — DEMO-CAMP — Camp de démonstration",
+  "facteurDeclare": "Arrêt planifié de l'usine : équipe réduite",
+  "parametres": "Paramètres",
+  "titreParametres": "Paramètres de prévision"
+}

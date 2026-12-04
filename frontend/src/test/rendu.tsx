@@ -43,7 +43,9 @@ import type { CataloguesGateway } from "../referentiel/application/port/Catalogu
 import type { TypesIdentifiantGateway } from "../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesMemoire } from "./CataloguesMemoire";
 import { TypesIdentifiantMemoire } from "./TypesIdentifiantMemoire";
+import type { PrevisionPresencesGateway } from "../prevision/application/port/PresencesGateway";
 import type { PrevisionGateway } from "../prevision/application/port/PrevisionGateway";
+import { PresencesMemoire } from "./PresencesMemoire";
 import { PrevisionMemoire } from "./PrevisionMemoire";
 import type { MenuGateway } from "../menu/application/port/MenuGateway";
 import { MenuMemoire } from "./MenuMemoire";
@@ -83,6 +85,7 @@ interface Options {
   readonly plateforme?: PlateformeGateway;
   readonly incident?: IncidentGateway;
   readonly prevision?: PrevisionGateway;
+  readonly presences?: PrevisionPresencesGateway;
   readonly menu?: MenuGateway;
   readonly catalogueDenrees?: CatalogueGateway;
   readonly langue?: string;
@@ -102,6 +105,7 @@ function defauts() {
     plateforme: new PlateformeMemoire(),
     incident: new IncidentMemoire(),
     prevision: new PrevisionMemoire(),
+    presences: new PresencesMemoire(),
     menu: new MenuMemoire(),
     catalogueDenrees: new CatalogueMemoire(),
   };

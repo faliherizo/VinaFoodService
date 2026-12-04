@@ -42,6 +42,7 @@ import { PageNotifications } from "../../notification/ui/page/PageNotifications"
 import { PageCatalogues } from "../../referentiel/ui/page/PageCatalogues";
 import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentifiant";
 import { PageContingents } from "../../prevision/ui/page/PageContingents";
+import { PagePrevisions } from "../../prevision/ui/page/PagePrevisions";
 import { PageCycles } from "../../menu/ui/page/PageCycles";
 import { PageCatalogue } from "../../catalogue/ui/page/PageCatalogue";
 import { PageFicheDenree } from "../../catalogue/ui/page/PageFicheDenree";
@@ -51,6 +52,7 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }, { chemin: "/aide", libelle: "aide" }] },
   { cle: "compte", liens: [{ chemin: "/compte/second-facteur", libelle: "secondFacteur" }] },
   { cle: "planification", liens: [{ chemin: "/planification/contingents", libelle: "contingents", permission: "prevision.lire" },
+    { chemin: "/planification/previsions", libelle: "previsions", permission: "prevision.lire" },
     { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
@@ -132,6 +134,13 @@ function Annuaire() {
 function Contingents() {
   const permissions = usePermissions();
   return <PageContingents peutEcrire={permissions?.has("prevision.ecrire") === true} />;
+}
+
+/** Prévisions de présence (VF-16) : saisie, facteurs et paramètres proposés selon les permissions (le serveur refuse de toute façon). */
+function Previsions() {
+  const permissions = usePermissions();
+  return <PagePrevisions peutSaisir={permissions?.has("prevision.presences.saisir") === true}
+    peutEcrire={permissions?.has("prevision.ecrire") === true} peutParametrer={permissions?.has("prevision.parametrer") === true} />;
 }
 
 /** Cycles de menus (VF-07b) : écritures proposées seulement avec `menu.ecrire`. */
@@ -251,6 +260,7 @@ export const routes: RouteObject[] = [
       { path: "/plateforme/offres", element: <PageOffres />, handle: reperes("plateforme", "offres") },
       { path: "/plateforme/facturation", element: <PageFacturation />, handle: reperes("plateforme", "facturation") },
       { path: "/planification/contingents", element: <Contingents />, handle: reperes("planification", "contingents") },
+      { path: "/planification/previsions", element: <Previsions />, handle: reperes("planification", "previsions") },
       { path: "/planification/cycles", element: <Cycles />, handle: reperes("planification", "cycles") },
       { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
       { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,

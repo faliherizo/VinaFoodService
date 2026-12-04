@@ -21,6 +21,7 @@ import { ContexteOrganisation } from "../../organisation/application/cas-utilisa
 import { ContextePartenaires } from "../../organisation/application/cas-utilisation/usePartenaireGateway";
 import { ContexteCatalogues } from "../../referentiel/application/cas-utilisation/useCataloguesGateway";
 import { ContexteTypesIdentifiant } from "../../referentiel/application/cas-utilisation/useTypesIdentifiantGateway";
+import { ContextePresences } from "../../prevision/application/cas-utilisation/usePresencesGateway";
 import { ContextePrevision } from "../../prevision/application/cas-utilisation/usePrevisionGateway";
 import { ContexteMenu } from "../../menu/application/cas-utilisation/useMenuGateway";
 import { ContexteCatalogue } from "../../catalogue/application/cas-utilisation/useCatalogueGateway";
@@ -53,6 +54,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContextePlateforme, dependances.plateforme),
     avec(ContexteIncident, dependances.incident),
     avec(ContextePrevision, dependances.prevision),
+    avec(ContextePresences, dependances.presences),
     avec(ContexteMenu, dependances.menu),
     avec(ContexteCatalogue, dependances.catalogueDenrees)];
 }

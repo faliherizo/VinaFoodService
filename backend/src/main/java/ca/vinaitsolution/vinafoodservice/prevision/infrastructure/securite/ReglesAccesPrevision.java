@@ -15,17 +15,27 @@ public class ReglesAccesPrevision implements ReglesAcces {
 
     public static final String LIRE = PermissionPrevision.LIRE.code();
     public static final String ECRIRE = PermissionPrevision.ECRIRE.code();
+    public static final String SAISIR_PRESENCES = PermissionPrevision.SAISIR_PRESENCES.code();
+    public static final String PARAMETRER = PermissionPrevision.PARAMETRER.code();
     static final String CONTINGENTS = "/api/v1/prevision/contingents";
+    static final String FACTEURS = "/api/v1/prevision/facteurs";
+    static final String PARAMETRES = "/api/v1/prevision/parametres";
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, ECRIRE);
+        return Set.of(LIRE, ECRIRE, SAISIR_PRESENCES, PARAMETRER);
     }
 
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, CONTINGENTS).hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.POST, CONTINGENTS, CONTINGENTS + "/*/cedules").hasAuthority(ECRIRE);
+                .requestMatchers(HttpMethod.POST, CONTINGENTS, CONTINGENTS + "/*/cedules").hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.GET, "/api/v1/prevision/previsions", "/api/v1/prevision/types", FACTEURS, PARAMETRES)
+                .hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.PUT, "/api/v1/prevision/presences-reelles").hasAuthority(SAISIR_PRESENCES)
+                .requestMatchers(HttpMethod.POST, FACTEURS).hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.DELETE, FACTEURS + "/*").hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.PUT, PARAMETRES).hasAuthority(PARAMETRER);
     }
 }
