@@ -144,7 +144,7 @@ class ResoudrePermissionsTest {
     }
 
     @Test
-    void doitNeRattacherNiUnPrestataireNiUnUtilisateurDuDonneurDOrdreAUnFournisseur() {
+    void doitNeRattacherAucunFournisseurAUnEmployeDUnPrestataire() {
         // Arrange
         UUID prestataire = rattacher("j");
         organisations.inscrire(LOCATAIRE, prestataire, Set.of(CAMP));
@@ -156,8 +156,19 @@ class ResoudrePermissionsTest {
 
         // Assert
         assertThat(permissions).get().extracting(PermissionsEffectivesVue::fournisseur).isEqualTo(Optional.empty());
-        assertThat(resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k"))).get()
-                .extracting(PermissionsEffectivesVue::fournisseur).isEqualTo(Optional.empty());
+    }
+
+    @Test
+    void doitNeRattacherAucunFournisseurAUnUtilisateurDuDonneurDOrdre() {
+        // Arrange
+        ResoudrePermissionsGestionnaire resolution = new ResoudrePermissionsGestionnaire(lecture(Optional.of(ATTRIBUEES)),
+                registre(false), appartenances, organisations);
+
+        // Act
+        Optional<PermissionsEffectivesVue> permissions = resolution.traiter(new ResoudrePermissionsRequete(LOCATAIRE, "k"));
+
+        // Assert
+        assertThat(permissions).get().extracting(PermissionsEffectivesVue::fournisseur).isEqualTo(Optional.empty());
     }
 
     @Test

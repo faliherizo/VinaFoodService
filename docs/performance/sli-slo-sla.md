@@ -172,12 +172,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/catalogue/denrees/{id}/articles` | E1 | 500 ms | à mesurer (fin de semaine) — article d'un fournisseur sous `If-Match` (VF-02) |
 | `POST /api/v1/catalogue/denrees/{id}/articles/{articleId}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) — retrait d'un article sous `If-Match` (VF-02) |
 | `POST /api/v1/catalogue/denrees/{id}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) — retrait d'une denrée sous `If-Match` (VF-02) |
-| `GET /api/v1/tarification/references` | L2 | 300 ms | à mesurer (fin de semaine) — fournisseurs et sites du tenant (VF-03) |
+| `GET /api/v1/tarification/references` | L2 | 300 ms | à mesurer (fin de semaine) — fournisseurs et sites du tenant (VF-03) ; périmètre de l'utilisateur, et pour un chef de site les fournisseurs des contrats de ses sites (requête `DISTINCT` par `site_contrat_site_ix`, 0,5 ms sur 2 000 contrats) (VF-03b) |
 | `GET /api/v1/tarification/parametres` | L1 | 150 ms | à mesurer (fin de semaine) — seuil de variation du tenant (25 % par défaut) et `ETag` (VF-03) |
 | `PUT /api/v1/tarification/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — seuil sous `If-Match`, journal de configuration (VF-03) |
 | `GET /api/v1/tarification/quarantaine` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — résumé : lignes en quarantaine, listes en examen et rejetées, compté par `liste_prix_etat_ix` (VF-03) |
 | `POST /api/v1/tarification/listes-prix` | T1 | 2 s | à mesurer (plan `vf03-prix-contrats`, second groupe) — fichier CSV de 5 000 lignes (≤ 1 Mio) : contrôle aux frontières, articles du fournisseur, prix en vigueur à la date, liste, lignes et prix dans une transaction (VF-03, ADR 0112) |
-| `GET /api/v1/tarification/listes-prix` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de listes, filtres fournisseur et quarantaine, fin de période déduite de la liste suivante ; 52 listes par tenant de mesure (VF-03) |
+| `GET /api/v1/tarification/listes-prix` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de listes, filtres fournisseur et quarantaine, fin de période déduite de la liste suivante ; 52 listes par tenant de mesure (VF-03) ; périmètre fournisseur ou sites : filtre `fournisseur_id IN` en base par `liste_prix_fournisseur_ix`, plus une lecture des fournisseurs des contrats pour un chef de site ; groupes « périmètre » du plan (VF-03b) |
 | `GET /api/v1/tarification/listes-prix/{id}` | L1 | 150 ms | à mesurer (plan `vf03-prix-contrats`) — fiche d'une liste et `ETag` (VF-03) |
 | `GET /api/v1/tarification/listes-prix/{id}/lignes` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de lignes dans l'ordre du fichier, filtre par statut, erreurs par colonne (VF-03) |
 | `POST /api/v1/tarification/listes-prix/{id}/lignes/{numero}/acceptation` | E1 | 500 ms | à mesurer (fin de semaine) — ligne en quarantaine acceptée sous `If-Match`, prix ajouté (VF-03) |

@@ -136,6 +136,16 @@ class RequetesTarificationTest {
     }
 
     @Test
+    void doitRefuserLaPorteeAvantDeValiderLeStatut() {
+        // Arrange
+        ListerLignesPrixRequete requete = new ListerLignesPrixRequete(LOCATAIRE, LISTE, Optional.of("inconnu"), PAGINATION);
+        ListerLignesPrixGestionnaire gestionnaire = new ListerLignesPrixGestionnaire(lecture, SANS_LECTURE, visibilite(lecture));
+
+        // Act & Assert
+        assertThatExceptionOfType(TarificationHorsPortee.class).isThrownBy(() -> gestionnaire.traiter(requete));
+    }
+
+    @Test
     void doitRefuserLesLignesDUneListeDUnAutreTenant() {
         // Arrange
         ListerLignesPrixRequete requete = new ListerLignesPrixRequete(TarificationFabrique.locataire(), LISTE, Optional.empty(), PAGINATION);

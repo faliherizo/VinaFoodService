@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.tarification.application.service;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.ContratLecture;
+import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ListePrixVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.TarificationHorsPortee;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PerimetreTarification;
@@ -42,6 +43,12 @@ public class VisibiliteTarification {
             case PerimetreTarification.DuFournisseur fournisseur -> throw new TarificationHorsPortee();
             case PerimetreTarification.DesSites sites -> Optional.of(sites.sites());
         };
+    }
+
+    /** La liste lue, si son fournisseur est visible du périmètre ; vide sinon (hors périmètre : introuvable, ADR 0139). */
+    public Optional<ListePrixVue> liste(LocataireId locataire, PerimetreTarification perimetre, Optional<ListePrixVue> lue) {
+        Optional<Set<FournisseurId>> visibles = fournisseurs(locataire, perimetre);
+        return lue.filter(liste -> voit(visibles, new FournisseurId(liste.fournisseurId())));
     }
 
     /** Le fournisseur d'une liste est-il visible ? */

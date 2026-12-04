@@ -69,4 +69,18 @@ class PermissionsEffectivesVueTest {
         assertThat(restreintes.installationsAutorisees("tarification.lire")).contains(Set.of());
         assertThat(new PermissionsEffectivesVue(Set.of(), Map.of(), null).fournisseur()).isEmpty();
     }
+
+    @Test
+    void doitDetenirUnePermissionDeTouteOuDAucunePortee() {
+        // Arrange
+        PermissionsEffectivesVue effectives = new PermissionsEffectivesVue(Set.of("tarification.lire"), Map.of("tarification.charger", Set.of()));
+
+        // Act
+        boolean charger = effectives.detient("tarification.charger");
+
+        // Assert
+        assertThat(charger).isTrue();
+        assertThat(effectives.detient("tarification.lire")).isTrue();
+        assertThat(effectives.detient("tarification.ecrire")).isFalse();
+    }
 }

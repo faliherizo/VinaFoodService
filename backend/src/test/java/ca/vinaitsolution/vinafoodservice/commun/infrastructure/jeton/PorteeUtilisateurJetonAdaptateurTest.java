@@ -88,4 +88,41 @@ class PorteeUtilisateurJetonAdaptateurTest {
         // Assert
         assertThat(rattache).isEmpty();
     }
+
+    @Test
+    void doitDireDetenueUnePermissionQuiNeVautSurAucunSite() {
+        // Arrange
+        TestingAuthenticationToken authentification = new TestingAuthenticationToken("sujet", "jeton");
+        authentification.setDetails(new PermissionsEffectivesVue(Set.of(), Map.of("tarification.lire", Set.of())));
+        SecurityContextHolder.getContext().setAuthentication(authentification);
+
+        // Act
+        boolean detenue = portee.detient("tarification.lire");
+
+        // Assert
+        assertThat(detenue).isTrue();
+    }
+
+    @Test
+    void doitDireNonDetenueUnePermissionAbsente() {
+        // Arrange
+        TestingAuthenticationToken authentification = new TestingAuthenticationToken("sujet", "jeton");
+        authentification.setDetails(new PermissionsEffectivesVue(Set.of("tarification.lire"), Map.of()));
+        SecurityContextHolder.getContext().setAuthentication(authentification);
+
+        // Act
+        boolean detenue = portee.detient("tarification.charger");
+
+        // Assert
+        assertThat(detenue).isFalse();
+    }
+
+    @Test
+    void doitNeRienDetenirSansPermissionsResolues() {
+        // Act
+        boolean detenue = portee.detient("tarification.lire");
+
+        // Assert
+        assertThat(detenue).isFalse();
+    }
 }

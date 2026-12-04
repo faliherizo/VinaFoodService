@@ -78,7 +78,28 @@ class PorteeTarificationAdaptateurTest {
 
         // Assert
         assertThat(charger.estToutLeTenant()).isTrue();
-        assertThat(portee.perimetre(PermissionTarification.ECRIRE).estToutLeTenant()).isFalse();
+    }
+
+    @Test
+    void doitLimiterAuxSitesUneAutrePermissionDuMemeUtilisateur() {
+        // Arrange
+        PorteeTarificationAdaptateur portee = new PorteeTarificationAdaptateur(permission -> "tarification.charger".equals(permission)
+                ? Optional.empty() : Optional.of(Set.of(CAMP)));
+
+        // Act
+        PerimetreTarification ecrire = portee.perimetre(PermissionTarification.ECRIRE);
+
+        // Assert
+        assertThat(ecrire.estToutLeTenant()).isFalse();
+    }
+
+    @Test
+    void doitRefuserAUnFournisseurRattacheUnePermissionQuIlNeDetientPas() {
+        // Arrange
+        PorteeTarificationAdaptateur portee = new PorteeTarificationAdaptateur(rattache(Set.of(), Set.of("tarification.lire")));
+
+        // Act & Assert
+        assertThatExceptionOfType(TarificationHorsPortee.class).isThrownBy(() -> portee.perimetre(PermissionTarification.CHARGER));
     }
 
     @Test
@@ -91,10 +112,19 @@ class PorteeTarificationAdaptateurTest {
     }
 
     private static PorteeUtilisateur rattache(Set<UUID> sites) {
+        return rattache(sites, Set.of("tarification.lire", "tarification.charger", "tarification.ecrire"));
+    }
+
+    private static PorteeUtilisateur rattache(Set<UUID> sites, Set<String> detenues) {
         return new PorteeUtilisateur() {
             @Override
             public Optional<Set<UUID>> installationsAutorisees(String permission) {
                 return Optional.of(sites);
+            }
+
+            @Override
+            public boolean detient(String permission) {
+                return detenues.contains(permission);
             }
 
             @Override

@@ -35,6 +35,11 @@ public record PermissionsEffectivesVue(Set<String> toutLeTenant, Map<String, Set
         return Stream.concat(toutLeTenant.stream(), parInstallation.keySet().stream()).collect(Collectors.toSet());
     }
 
+    /** La permission est accordée, quelle que soit sa portée, fût-ce sur aucun site. */
+    public boolean detient(String permission) {
+        return toutLeTenant.contains(permission) || parInstallation.containsKey(permission);
+    }
+
     /** Mêmes permissions, sans celles que ce prédicat retire (ex. celles d'un module désactivé, MT-10 a), quelle que soit la portée. */
     public PermissionsEffectivesVue sans(Predicate<String> estRetiree) {
         return new PermissionsEffectivesVue(toutLeTenant.stream().filter(estRetiree.negate()).collect(Collectors.toSet()),

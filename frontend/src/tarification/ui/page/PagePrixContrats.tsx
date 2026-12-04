@@ -14,7 +14,6 @@ import { SectionListes } from "../composant/SectionListes";
 import { ModaleNouveauContrat } from "../modale/ModaleNouveauContrat";
 import { ModaleSeuil } from "../modale/ModaleSeuil";
 
-
 interface Proprietes {
   /** `tarification.charger` : la carte de chargement est proposée. */
   readonly peutCharger: boolean;
@@ -96,6 +95,7 @@ export function PagePrixContrats({ peutCharger, peutEcrire }: Proprietes) {
       <p>{t("tarification.explication")}</p>
       {lecture.isSuccess && <p>{t(`tarification.perimetre.${references.perimetre}`)}</p>}
       {resume.isSuccess && <BandeauQuarantaine resume={resume.data} onExaminer={() => setActif(onglets.length - 1)} />}
+      {lecture.isPending && <p role="status">{t("commun.chargement")}</p>}
       {lecture.isError && <AlerteErreur erreur={lecture.error} />}
       {lecture.isSuccess && <Onglets libelle={t("tarification.onglets")} actif={actif} onChanger={setActif} onglets={onglets} />}
     </main>

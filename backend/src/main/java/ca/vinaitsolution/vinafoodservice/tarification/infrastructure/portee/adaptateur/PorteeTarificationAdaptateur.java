@@ -29,6 +29,9 @@ public class PorteeTarificationAdaptateur implements PorteeTarification {
 
     @Override
     public PerimetreTarification perimetre(PermissionTarification permission) {
+        if (!portee.detient(permission.code())) {
+            throw new TarificationHorsPortee();
+        }
         Optional<Set<UUID>> installations = portee.installationsAutorisees(permission.code());
         if (installations.isEmpty()) {
             return new PerimetreTarification.ToutLeTenant();
