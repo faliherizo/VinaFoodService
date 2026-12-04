@@ -1,0 +1,86 @@
+{
+  "_description": "Catalogue des denrées (VF-02) : catalogues des catégories, unités et allergènes créés puis désignés par la pilote, un fournisseur (Distribution Nord), la poitrine de poulet (PRO-0001, au kilogramme), ses valeurs nutritives, sa conversion et un article du fournisseur. Les identifiants créés sont retenus (${categories}, ${viandes}, ${unites}, ${kg}, ${caisse}, ${allergenes}, ${lait}, ${fournisseur}, ${poulet}, ${article}). Valeurs fictives.",
+  "requetes": {
+    "les catalogues du catalogue désignés": [
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues",
+        "corps": { "code": "familles-essai", "libelles": { "fr-CA": "Familles de denrées" } }, "retenir": "categories" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${categories}/valeurs",
+        "corps": { "code": "VIANDES", "libelles": { "fr-CA": "Viandes et volailles" }, "effetDu": "2020-01-01" }, "retenir": "viandes" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/designations",
+        "corps": { "role": "catalogue.categories", "catalogueId": "${categories}" } },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues",
+        "corps": { "code": "unites-essai", "libelles": { "fr-CA": "Unités" } }, "retenir": "unites" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${unites}/valeurs",
+        "corps": { "code": "KG", "libelles": { "fr-CA": "Kilogramme" }, "effetDu": "2020-01-01" }, "retenir": "kg" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${unites}/valeurs",
+        "corps": { "code": "CAISSE", "libelles": { "fr-CA": "Caisse" }, "effetDu": "2020-01-01" }, "retenir": "caisse" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/designations",
+        "corps": { "role": "catalogue.unites", "catalogueId": "${unites}" } },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues",
+        "corps": { "code": "allergenes-essai", "libelles": { "fr-CA": "Allergènes" } }, "retenir": "allergenes" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${allergenes}/valeurs",
+        "corps": { "code": "LAIT", "libelles": { "fr-CA": "Lait" }, "effetDu": "2020-01-01" }, "retenir": "lait" },
+      { "methode": "POST", "chemin": "/api/v1/referentiels/designations",
+        "corps": { "role": "catalogue.allergenes", "catalogueId": "${allergenes}" } }
+    ],
+    "le fournisseur Distribution Nord": {
+      "methode": "POST", "chemin": "/api/v1/organisations-partenaires",
+      "corps": { "code": "DIST", "nom": "Distribution Nord", "nature": "FOURNISSEUR" }, "retenir": "fournisseur"
+    },
+    "les listes de choix": { "methode": "GET", "chemin": "/api/v1/catalogue/references" },
+    "la poitrine de poulet": {
+      "methode": "POST", "chemin": "/api/v1/catalogue/denrees",
+      "corps": { "code": "pro-0001", "nom": "Poitrine de poulet désossée", "categorieId": "${viandes}", "unitePrincipaleId": "${kg}" },
+      "retenir": "poulet"
+    },
+    "une denrée sans catégorie ni unité": {
+      "methode": "POST", "chemin": "/api/v1/catalogue/denrees",
+      "corps": { "code": "PRO-0009", "nom": "Poulet entier" }
+    },
+    "la lecture de la poitrine de poulet": { "methode": "GET", "chemin": "/api/v1/catalogue/denrees/${poulet}" },
+    "la recherche du mot poulet": { "methode": "GET", "chemin": "/api/v1/catalogue/denrees?recherche=POULET" },
+    "la recherche par code fournisseur": { "methode": "GET", "chemin": "/api/v1/catalogue/denrees?recherche=dn-44" },
+    "la liste filtrée sur le lait": { "methode": "GET", "chemin": "/api/v1/catalogue/denrees?allergeneId=${lait}" },
+    "la liste des denrées": { "methode": "GET", "chemin": "/api/v1/catalogue/denrees" },
+    "la liste des denrées, retirées comprises": { "methode": "GET", "chemin": "/api/v1/catalogue/denrees?inclureRetirees=true" },
+    "la déclaration du lait en traces": {
+      "methode": "PUT", "chemin": "/api/v1/catalogue/denrees/${poulet}", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "code": "PRO-0001", "nom": "Poitrine de poulet désossée", "categorieId": "${viandes}",
+        "allergenes": [ { "allergeneId": "${lait}", "presence": "TRACES" } ] }
+    },
+    "la déclaration du lait sans version lue": {
+      "methode": "PUT", "chemin": "/api/v1/catalogue/denrees/${poulet}",
+      "corps": { "code": "PRO-0001", "nom": "Poitrine de poulet désossée", "categorieId": "${viandes}", "allergenes": [] }
+    },
+    "les valeurs nutritives par 100 g": {
+      "methode": "PUT", "chemin": "/api/v1/catalogue/denrees/${poulet}/valeurs-nutritives", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "base": "CENT_GRAMMES", "source": "Fichier canadien sur les éléments nutritifs",
+        "nutriments": [ { "nutriment": "ENERGIE", "quantite": 120 }, { "nutriment": "LIPIDES", "quantite": 1.5 },
+          { "nutriment": "SODIUM", "quantite": 1150 }, { "nutriment": "PROTEINES", "quantite": 23 } ] }
+    },
+    "des valeurs par portion sans portion": {
+      "methode": "PUT", "chemin": "/api/v1/catalogue/denrees/${poulet}/valeurs-nutritives", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "base": "PORTION", "nutriments": [ { "nutriment": "ENERGIE", "quantite": 120 } ] }
+    },
+    "la conversion de la caisse": {
+      "methode": "PUT", "chemin": "/api/v1/catalogue/denrees/${poulet}/conversions", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "conversions": [ { "uniteId": "${caisse}", "facteur": 18 } ] }
+    },
+    "la conversion du kilogramme en lui-même": {
+      "methode": "PUT", "chemin": "/api/v1/catalogue/denrees/${poulet}/conversions", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "conversions": [ { "uniteId": "${kg}", "facteur": 1 } ] }
+    },
+    "l'article DN-44120 du fournisseur": {
+      "methode": "POST", "chemin": "/api/v1/catalogue/denrees/${poulet}/articles", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "fournisseurId": "${fournisseur}", "codeProduit": "DN-44120", "format": "Caisse de 4 × 4,5 kg",
+        "uniteCommandeId": "${caisse}", "facteur": 18 },
+      "retenir": "article"
+    },
+    "le retrait de l'article": {
+      "methode": "POST", "chemin": "/api/v1/catalogue/denrees/${poulet}/articles/${article}/retrait", "entetes": { "If-Match": "\"1\"" }
+    },
+    "le retrait de la poitrine de poulet": {
+      "methode": "POST", "chemin": "/api/v1/catalogue/denrees/${poulet}/retrait", "entetes": { "If-Match": "\"0\"" }
+    }
+  }
+}

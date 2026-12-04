@@ -49,6 +49,8 @@ import { PresencesMemoire } from "./PresencesMemoire";
 import { PrevisionMemoire } from "./PrevisionMemoire";
 import type { MenuGateway } from "../menu/application/port/MenuGateway";
 import { MenuMemoire } from "./MenuMemoire";
+import type { CatalogueGateway } from "../catalogue/application/port/CatalogueGateway";
+import { CatalogueMemoire } from "./CatalogueMemoire";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -85,6 +87,7 @@ interface Options {
   readonly prevision?: PrevisionGateway;
   readonly presences?: PrevisionPresencesGateway;
   readonly menu?: MenuGateway;
+  readonly catalogueDenrees?: CatalogueGateway;
   readonly langue?: string;
 }
 
@@ -104,6 +107,7 @@ function defauts() {
     prevision: new PrevisionMemoire(),
     presences: new PresencesMemoire(),
     menu: new MenuMemoire(),
+    catalogueDenrees: new CatalogueMemoire(),
   };
 }
 

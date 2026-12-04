@@ -36,6 +36,16 @@
       "titre": "Cycles de menus"
     },
     {
+      "nom": "Catalogue des denrées",
+      "chemin": "/approvisionnement/catalogue",
+      "titre": "Catalogue des denrées"
+    },
+    {
+      "nom": "Fiche denrée",
+      "chemin": "/approvisionnement/catalogue/6b2e0d7c-0000-4000-8000-0000000002a1",
+      "titre": "Poitrine de poulet désossée"
+    },
+    {
       "nom": "Catalogues et correspondances",
       "chemin": "/administration/catalogues",
       "titre": "Catalogues et correspondances"

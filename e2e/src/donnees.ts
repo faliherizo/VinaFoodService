@@ -32,6 +32,7 @@ import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
+import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -538,3 +539,28 @@ export const VF16 = {
   parametres: texte(vf16.parametres, "vf16.parametres"),
   titreParametres: texte(vf16.titreParametres, "vf16.titreParametres"),
 };
+
+/**
+ * VF-02 — denrée et article du jeu de démonstration (catalogue/demo.sql) : la recherche par code produit du fournisseur la
+ * retrouve, et sa fiche ouvre chaque modale sans rien enregistrer.
+ */
+export const VF02 = {
+  denreeId: texte(vf02.denreeId, "vf02.denreeId"),
+  denree: texte(vf02.denree, "vf02.denree"),
+  codeArticle: texte(vf02.codeArticle, "vf02.codeArticle"),
+  resultatRecherche: texte(vf02.resultatRecherche, "vf02.resultatRecherche"),
+  onglets: Object.fromEntries(Object.entries(vf02.onglets).map(([cle, valeur]) => [cle, texte(valeur, `vf02.onglets.${cle}`)])) as
+    Record<keyof typeof vf02.onglets, string>,
+  libelles: Object.fromEntries(Object.entries(vf02.libelles).map(([cle, valeur]) => [cle, texte(valeur, `vf02.libelles.${cle}`)])) as
+    Record<keyof typeof vf02.libelles, string>,
+  titres: Object.fromEntries(Object.entries(vf02.titres).map(([cle, valeur]) => [cle, texte(valeur, `vf02.titres.${cle}`)])) as
+    Record<keyof typeof vf02.titres, string>,
+};
+exiger(/^[0-9a-f-]{36}$/.test(VF02.denreeId), "vf02.denreeId doit être un UUID");
+exiger(Object.keys(VF02.onglets).length === 4, "vf02.onglets : les quatre onglets de la fiche");
+exiger(Object.values(VF02.titres).every((titre) => titre.includes("{}")), "vf02.titres : chaque titre nomme la denrée ou l'article par {}");
+
+/** Titre de modale du jeu VF-02, où « {} » est remplacé par la denrée ou l'article. */
+export function titreVf02(gabarit: string, valeur: string): string {
+  return gabarit.replace("{}", valeur);
+}

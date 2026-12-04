@@ -21,6 +21,7 @@ import { useNotificationGateway } from "../notification/application/cas-utilisat
 import { usePresencesGateway } from "../prevision/application/cas-utilisation/usePresencesGateway";
 import { usePrevisionGateway } from "../prevision/application/cas-utilisation/usePrevisionGateway";
 import { useMenuGateway } from "../menu/application/cas-utilisation/useMenuGateway";
+import { useCatalogueGateway } from "../catalogue/application/cas-utilisation/useCatalogueGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 
 describe("contextes de composition", () => {
@@ -30,7 +31,8 @@ describe("contextes de composition", () => {
     ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
     ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],
     ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway],
-    ["prévision", usePrevisionGateway], ["présences", usePresencesGateway], ["menu", useMenuGateway]])(
+    ["prévision", usePrevisionGateway], ["présences", usePresencesGateway], ["menu", useMenuGateway],
+    ["catalogue des denrées", useCatalogueGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

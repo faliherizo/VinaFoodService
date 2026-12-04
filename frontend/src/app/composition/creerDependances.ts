@@ -39,6 +39,8 @@ import { PresencesGatewayHttp } from "../../prevision/infrastructure/http/Presen
 import { PrevisionGatewayHttp } from "../../prevision/infrastructure/http/PrevisionGatewayHttp";
 import type { MenuGateway } from "../../menu/application/port/MenuGateway";
 import { MenuGatewayHttp } from "../../menu/infrastructure/http/MenuGatewayHttp";
+import type { CatalogueGateway } from "../../catalogue/application/port/CatalogueGateway";
+import { CatalogueGatewayHttp } from "../../catalogue/infrastructure/http/CatalogueGatewayHttp";
 import type { CataloguesGateway } from "../../referentiel/application/port/CataloguesGateway";
 import type { TypesIdentifiantGateway } from "../../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesGatewayHttp } from "../../referentiel/infrastructure/http/CataloguesGatewayHttp";
@@ -76,6 +78,8 @@ export interface Dependances {
   readonly presences: PrevisionPresencesGateway;
   /** Cycles de menus et journées d'exception (VF-07b). */
   readonly menu: MenuGateway;
+  /** Catalogue des denrées, valeurs nutritives, conversions et articles des fournisseurs (VF-02). */
+  readonly catalogueDenrees: CatalogueGateway;
 }
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -103,6 +107,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     prevision: new PrevisionGatewayHttp(http),
     presences: new PresencesGatewayHttp(http),
     menu: new MenuGatewayHttp(http),
+    catalogueDenrees: new CatalogueGatewayHttp(http),
   };
 }
 

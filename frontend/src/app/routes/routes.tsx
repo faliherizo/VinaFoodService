@@ -44,6 +44,8 @@ import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentif
 import { PageContingents } from "../../prevision/ui/page/PageContingents";
 import { PagePrevisions } from "../../prevision/ui/page/PagePrevisions";
 import { PageCycles } from "../../menu/ui/page/PageCycles";
+import { PageCatalogue } from "../../catalogue/ui/page/PageCatalogue";
+import { PageFicheDenree } from "../../catalogue/ui/page/PageFicheDenree";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -52,6 +54,7 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "planification", liens: [{ chemin: "/planification/contingents", libelle: "contingents", permission: "prevision.lire" },
     { chemin: "/planification/previsions", libelle: "previsions", permission: "prevision.lire" },
     { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" }] },
+  { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
@@ -144,6 +147,18 @@ function Previsions() {
 function Cycles() {
   const permissions = usePermissions();
   return <PageCycles peutEcrire={permissions?.has("menu.ecrire") === true} />;
+}
+
+/** Catalogue des denrées (VF-02) : écritures proposées seulement avec `catalogue.ecrire`. */
+function CatalogueDenrees() {
+  const permissions = usePermissions();
+  return <PageCatalogue peutEcrire={permissions?.has("catalogue.ecrire") === true} />;
+}
+
+/** Fiche d'une denrée (VF-02) : écritures proposées seulement avec `catalogue.ecrire`. */
+function FicheDenree() {
+  const permissions = usePermissions();
+  return <PageFicheDenree peutEcrire={permissions?.has("catalogue.ecrire") === true} />;
 }
 
 /** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
@@ -247,6 +262,9 @@ export const routes: RouteObject[] = [
       { path: "/planification/contingents", element: <Contingents />, handle: reperes("planification", "contingents") },
       { path: "/planification/previsions", element: <Previsions />, handle: reperes("planification", "previsions") },
       { path: "/planification/cycles", element: <Cycles />, handle: reperes("planification", "cycles") },
+      { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
+      { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,
+        handle: reperes("approvisionnement", "catalogueDenrees", "ficheDenree") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },

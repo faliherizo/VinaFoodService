@@ -1105,6 +1105,383 @@
         "tags" : [ "dossier-preuves-controller" ]
       }
     },
+    "/api/v1/catalogue/denrees" : {
+      "get" : {
+        "operationId" : "listerDenrees",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "recherche",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "categorieId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "allergeneId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "inclureRetirees",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseDenreeResumeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Denrées par nom, code, catégorie ou allergène (EF-29)",
+        "tags" : [ "denrees-controller" ]
+      },
+      "post" : {
+        "operationId" : "creerDenree",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleDenreeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nouvelle denrée : code unique du tenant, nom, catégorie, unité principale (EF-29)",
+        "tags" : [ "creation-denree-controller" ]
+      }
+    },
+    "/api/v1/catalogue/denrees/{id}" : {
+      "get" : {
+        "operationId" : "lireDenree",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DenreeReponse"
+                }
+              }
+            },
+            "description" : "Fiche et sa version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"3\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Fiche d'une denrée : allergènes, valeurs nutritives, conversions, articles (EF-29, EF-30)",
+        "tags" : [ "denrees-controller" ]
+      },
+      "put" : {
+        "operationId" : "modifierDenree",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ModificationDenreeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Code, nom, catégorie et allergènes d'une denrée, sur la version lue (EF-29)",
+        "tags" : [ "edition-denree-controller" ]
+      }
+    },
+    "/api/v1/catalogue/denrees/{id}/articles" : {
+      "post" : {
+        "operationId" : "ajouterArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelArticleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nouvel article d'un fournisseur pour la denrée, sur la version lue (EF-29)",
+        "tags" : [ "articles-denree-controller" ]
+      }
+    },
+    "/api/v1/catalogue/denrees/{id}/articles/{articleId}/retrait" : {
+      "post" : {
+        "operationId" : "retirerArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "articleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Retrait d'un article de la denrée, sur la version lue (EF-29)",
+        "tags" : [ "articles-denree-controller" ]
+      }
+    },
+    "/api/v1/catalogue/denrees/{id}/conversions" : {
+      "put" : {
+        "operationId" : "definirConversions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConversionsDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Conversions vers l'unité principale, sur la version lue (ADR 0103)",
+        "tags" : [ "composition-denree-controller" ]
+      }
+    },
+    "/api/v1/catalogue/denrees/{id}/retrait" : {
+      "post" : {
+        "operationId" : "retirerDenree",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Retrait d'une denrée du catalogue, sur la version lue (EF-29)",
+        "tags" : [ "edition-denree-controller" ]
+      }
+    },
+    "/api/v1/catalogue/denrees/{id}/valeurs-nutritives" : {
+      "put" : {
+        "operationId" : "definirValeursNutritives",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ValeursNutritivesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Valeurs nutritives par 100 g ou par portion, sur la version lue (EF-30)",
+        "tags" : [ "composition-denree-controller" ]
+      }
+    },
+    "/api/v1/catalogue/references" : {
+      "get" : {
+        "operationId" : "lireReferencesCatalogue",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Catégories, unités, allergènes et fournisseurs proposés (EF-29)",
+        "tags" : [ "references-catalogue-controller" ]
+      }
+    },
     "/api/v1/configuration/aides" : {
       "get" : {
         "operationId" : "lister_27",
@@ -5083,6 +5460,59 @@
           }
         }
       },
+      "AllergeneDemande" : {
+        "type" : "object",
+        "properties" : {
+          "allergeneId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "presence" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AllergeneDenreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "allergeneId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "presence" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ArticleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "estActif" : {
+            "type" : "boolean"
+          },
+          "facteur" : {
+            "type" : "number"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteCommandeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "AttestationReponse" : {
         "type" : "object",
         "properties" : {
@@ -5531,6 +5961,41 @@
           }
         }
       },
+      "ConversionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "facteur" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ConversionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "facteur" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ConversionsDemande" : {
+        "type" : "object",
+        "properties" : {
+          "conversions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConversionDemande"
+            }
+          }
+        }
+      },
       "CorrespondanceGroupeReponse" : {
         "type" : "object",
         "properties" : {
@@ -5653,6 +6118,93 @@
           "expireLe" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "DenreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "allergenes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AllergeneDenreeReponse"
+            }
+          },
+          "articles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ArticleReponse"
+            }
+          },
+          "categorieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "conversions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConversionReponse"
+            }
+          },
+          "estActive" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "unitePrincipaleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeursNutritives" : {
+            "$ref" : "#/components/schemas/ValeursNutritivesReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "DenreeResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "allergenes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AllergeneDenreeReponse"
+            }
+          },
+          "categorieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "estActive" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "nombreFournisseurs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unitePrincipaleId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -6216,6 +6768,21 @@
           }
         }
       },
+      "FournisseurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "IdentifiantCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -6572,6 +7139,27 @@
           }
         }
       },
+      "ModificationDenreeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "allergenes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AllergeneDemande"
+            }
+          },
+          "categorieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "ModificationInstallationDemande" : {
         "type" : "object",
         "properties" : {
@@ -6883,6 +7471,28 @@
           }
         }
       },
+      "NouvelArticleDemande" : {
+        "type" : "object",
+        "properties" : {
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "facteur" : {
+            "type" : "number"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteCommandeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouvelUtilisateurDemande" : {
         "type" : "object",
         "properties" : {
@@ -6976,6 +7586,25 @@
           }
         }
       },
+      "NouvelleDenreeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "categorieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "unitePrincipaleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouvelleInstallationDemande" : {
         "type" : "object",
         "properties" : {
@@ -7047,6 +7676,35 @@
           "ordre" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "NutrimentDemande" : {
+        "type" : "object",
+        "properties" : {
+          "nutriment" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
+      "NutrimentReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nutriment" : {
+            "type" : "string"
+          },
+          "pourcentageValeurQuotidienne" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "unite" : {
+            "type" : "string"
           }
         }
       },
@@ -7265,6 +7923,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/CycleReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseDenreeResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DenreeResumeReponse"
             }
           },
           "page" : {
@@ -7860,6 +8545,30 @@
           }
         }
       },
+      "PortionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
+      "PortionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
       "PrefactureReponse" : {
         "type" : "object",
         "properties" : {
@@ -8053,6 +8762,56 @@
         "properties" : {
           "motDePasse" : {
             "type" : "string"
+          }
+        }
+      },
+      "ReferenceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ReferencesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "allergenes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceReponse"
+            }
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceReponse"
+            }
+          },
+          "fournisseurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FournisseurReponse"
+            }
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceReponse"
+            }
           }
         }
       },
@@ -8669,6 +9428,49 @@
           "ordre" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ValeursNutritivesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "base" : {
+            "type" : "string"
+          },
+          "nutriments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NutrimentDemande"
+            }
+          },
+          "portion" : {
+            "$ref" : "#/components/schemas/PortionDemande"
+          },
+          "source" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ValeursNutritivesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "base" : {
+            "type" : "string"
+          },
+          "nutriments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NutrimentReponse"
+            }
+          },
+          "portion" : {
+            "$ref" : "#/components/schemas/PortionReponse"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
           }
         }
       },

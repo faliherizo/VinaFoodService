@@ -1252,8 +1252,24 @@ VF16 = plan("VF-16 — prévision expliquée des présences, saisie du réel, fa
 ])
 
 
+DENREES = "/api/v1/catalogue/denrees"
+VF02 = plan("VF-02 — catalogue des denrées : listes de choix, liste filtrée et paginée, recherche par code fournisseur, fiche "
+            "(jeu « volume »)", [
+    groupe("Conseillères, chefs et gestion de contrats (lectures du catalogue, 2 000 denrées du jeu « volume »)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Denrées du jeu volume", "vf02-denrees.csv")
+           + requete("GET /api/v1/catalogue/references", "/api/v1/catalogue/references", "200")
+           + requete("GET /api/v1/catalogue/denrees", DENREES + "?page=${page}&taille=10", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/catalogue/denrees", DENREES + "?recherche=${codeFournisseur}&page=1&taille=10", "200")
+           + requete("GET /api/v1/catalogue/denrees/{id}", DENREES + "/${denreeId}", "200",
+                     enfants=contenu_attendu('"valeursNutritives"'))),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
+    (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
