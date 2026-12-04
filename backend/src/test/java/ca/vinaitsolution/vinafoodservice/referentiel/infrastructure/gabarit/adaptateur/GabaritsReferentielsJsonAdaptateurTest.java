@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.referentiel.infrastructure.gabarit.adaptateur;
 
-import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels.CatalogueGabarit;
-import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels.Gabarit;
-import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels.ValeurGabarit;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.CatalogueGabaritVue;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.GabaritVue;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.ValeurGabaritVue;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.valeur.CodeCatalogue;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.valeur.CodeValeur;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.valeur.Libelles;
@@ -17,6 +17,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -35,24 +36,24 @@ class GabaritsReferentielsJsonAdaptateurTest {
     @Test
     void doitLivrerLesVingtTroisTypesDesServicesAlimentaires() {
         // Act
-        Gabarit gabarit = gabarits.charger("services-alimentaires").orElseThrow();
+        GabaritVue gabarit = gabarits.charger("services-alimentaires").orElseThrow();
 
         // Assert
         assertThat(gabarit.code()).isEqualTo("services-alimentaires");
         assertThat(gabarit.version()).isEqualTo(1);
-        assertThat(gabarit.catalogues()).extracting(CatalogueGabarit::code).containsExactlyElementsOf(TYPES);
+        assertThat(gabarit.catalogues()).extracting(CatalogueGabaritVue::code).containsExactlyElementsOf(TYPES);
     }
 
     @Test
     void doitDonnerAChaqueTypeDesValeursUniquesValidesEtBilingues() {
         // Act
-        Gabarit gabarit = gabarits.charger("services-alimentaires").orElseThrow();
+        GabaritVue gabarit = gabarits.charger("services-alimentaires").orElseThrow();
 
         // Assert
         assertThat(gabarit.catalogues()).allSatisfy(type -> {
             assertThat(new CodeCatalogue(type.code())).isNotNull();
             verifierBilingue(new Libelles(type.libelles()));
-            assertThat(type.valeurs()).isNotEmpty().extracting(ValeurGabarit::code).doesNotHaveDuplicates();
+            assertThat(type.valeurs()).isNotEmpty().extracting(ValeurGabaritVue::code).doesNotHaveDuplicates();
             assertThat(type.valeurs()).allSatisfy(valeur -> {
                 assertThat(new CodeValeur(valeur.code())).isNotNull();
                 verifierBilingue(new Libelles(valeur.libelles()));
@@ -63,10 +64,10 @@ class GabaritsReferentielsJsonAdaptateurTest {
     @Test
     void doitProposerLesOnzeAllergenesPrioritairesEtLesSourcesDeGluten() {
         // Act
-        CatalogueGabarit allergenes = gabarits.charger("services-alimentaires").orElseThrow().catalogues().get(4);
+        CatalogueGabaritVue allergenes = gabarits.charger("services-alimentaires").orElseThrow().catalogues().get(4);
 
         // Assert
-        assertThat(allergenes.valeurs()).extracting(ValeurGabarit::code).containsExactly("ARACHIDES", "NOIX", "SESAME", "LAIT", "OEUFS",
+        assertThat(allergenes.valeurs()).extracting(ValeurGabaritVue::code).containsExactly("ARACHIDES", "NOIX", "SESAME", "LAIT", "OEUFS",
                 "POISSON", "CRUSTACES_MOLLUSQUES", "SOJA", "BLE_TRITICALE", "MOUTARDE", "SULFITES", "GLUTEN");
     }
 
@@ -74,8 +75,11 @@ class GabaritsReferentielsJsonAdaptateurTest {
     @NullSource
     @ValueSource(strings = {"inexistant", "../application", "services-alimentaires.json", "Services-Alimentaires", ""})
     void doitNeRienRendrePourUnCodeAbsentOuHorsFormat(String code) {
-        // Act & Assert
-        assertThat(gabarits.charger(code)).isEmpty();
+        // Act
+        Optional<GabaritVue> trouve = gabarits.charger(code);
+
+        // Assert
+        assertThat(trouve).isEmpty();
     }
 
     @Test

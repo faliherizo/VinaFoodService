@@ -5,9 +5,10 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.commande.AppliquerGabaritCommande;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.commande.gestionnaire.AppliquerGabaritGestionnaire;
-import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels.CatalogueGabarit;
-import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels.Gabarit;
-import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels.ValeurGabarit;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.CatalogueGabaritVue;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.GabaritAppliqueVue;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.GabaritVue;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.ValeurGabaritVue;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.entite.ValeurCatalogue;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.exception.GabaritIntrouvable;
@@ -24,6 +25,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** VF-00b, CA-1 et CA-3 sur doublures : un gabarit devient les catalogues d'un tenant neuf, ou rien s'il est inconnu. */
 class AppliquerGabaritTest {
@@ -32,17 +34,18 @@ class AppliquerGabaritTest {
     private static final Acteur OPERATRICE = new Acteur("operatrice-plateforme");
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final CataloguesMemoire depot = new CataloguesMemoire();
-    private final Gabarit gabarit = new Gabarit("essai", 1, List.of(
+    private final GabaritVue gabarit = new GabaritVue("essai", 1, List.of(
             type("type-repas", "Types de repas", valeur("DEJEUNER", "Déjeuner", "Breakfast"), valeur("SOUPER", "Souper", "Supper")),
             type("saison", "Saisons", valeur("HIVER", "Hiver", "Winter"))));
 
     @Test
     void doitCreerChaqueCatalogueAvecSesValeursOrdonneesEtEnVigueurDesAujourdhui() {
         // Act
-        int crees = gestionnaire(Optional.of(gabarit)).traiter(new AppliquerGabaritCommande(locataire, "essai", OPERATRICE));
+        GabaritAppliqueVue applique = gestionnaire(Optional.of(gabarit)).traiter(new AppliquerGabaritCommande(locataire, "essai",
+                OPERATRICE));
 
         // Assert
-        assertThat(crees).isEqualTo(2);
+        assertThat(applique).isEqualTo(new GabaritAppliqueVue("essai@1", 2));
         assertThat(depot.catalogues(locataire)).extracting(catalogue -> catalogue.code().valeur()).containsExactly("saison", "type-repas");
         Catalogue repas = depot.catalogues(locataire).get(1);
         assertThat(repas.libelles().parLangue()).isEqualTo(Map.of("fr-CA", "Types de repas", "en-CA", "Types de repas (en)"));
@@ -58,23 +61,26 @@ class AppliquerGabaritTest {
         // Arrange
         AppliquerGabaritCommande commande = new AppliquerGabaritCommande(locataire, "inconnu", OPERATRICE);
 
-        // Act & Assert
-        assertThatExceptionOfType(GabaritIntrouvable.class).isThrownBy(() -> gestionnaire(Optional.empty()).traiter(commande))
-                .withMessage("Gabarit de référentiels introuvable : inconnu");
+        // Act
+        Throwable refus = catchThrowable(() -> gestionnaire(Optional.empty()).traiter(commande));
+
+        // Assert
+        assertThat(refus).isInstanceOf(GabaritIntrouvable.class).extracting(erreur -> ((GabaritIntrouvable) erreur).code())
+                .isEqualTo("referentiel.gabarit-introuvable");
         assertThat(depot.catalogues(locataire)).isEmpty();
     }
 
     @Test
     void doitRefuserUneValeurDuGabaritQuiEnfreintLesReglesDuReferentiel() {
         // Arrange
-        Gabarit fautif = new Gabarit("fautif", 1, List.of(type("saison", "Saisons", valeur("hiver", "Hiver", "Winter"))));
+        GabaritVue fautif = new GabaritVue("fautif", 1, List.of(type("saison", "Saisons", valeur("hiver", "Hiver", "Winter"))));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> gestionnaire(Optional.of(fautif))
                 .traiter(new AppliquerGabaritCommande(locataire, "fautif", OPERATRICE)));
     }
 
-    private AppliquerGabaritGestionnaire gestionnaire(Optional<Gabarit> trouve) {
+    private AppliquerGabaritGestionnaire gestionnaire(Optional<GabaritVue> trouve) {
         return new AppliquerGabaritGestionnaire(code -> trouve, new AppliquerGabaritGestionnaire.Depots(depot, depot), UUID::randomUUID,
                 new HorlogeReglable(MAINTENANT));
     }
@@ -87,11 +93,11 @@ class AppliquerGabaritTest {
         assertThat(valeur.periode().estClose()).isFalse();
     }
 
-    private static CatalogueGabarit type(String code, String libelle, ValeurGabarit... valeurs) {
-        return new CatalogueGabarit(code, Map.of("fr-CA", libelle, "en-CA", libelle + " (en)"), List.of(valeurs));
+    private static CatalogueGabaritVue type(String code, String libelle, ValeurGabaritVue... valeurs) {
+        return new CatalogueGabaritVue(code, Map.of("fr-CA", libelle, "en-CA", libelle + " (en)"), List.of(valeurs));
     }
 
-    private static ValeurGabarit valeur(String code, String francais, String anglais) {
-        return new ValeurGabarit(code, Map.of("fr-CA", francais, "en-CA", anglais));
+    private static ValeurGabaritVue valeur(String code, String francais, String anglais) {
+        return new ValeurGabaritVue(code, Map.of("fr-CA", francais, "en-CA", anglais));
     }
 }

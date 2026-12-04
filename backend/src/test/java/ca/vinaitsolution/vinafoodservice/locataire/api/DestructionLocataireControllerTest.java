@@ -1,10 +1,13 @@
 package ca.vinaitsolution.vinafoodservice.locataire.api;
 
 import ca.vinaitsolution.vinafoodservice.portabilite.support.TenantExporte;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels;
+import ca.vinaitsolution.vinafoodservice.referentiel.infrastructure.proprietes.ProprietesGabarit;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -29,6 +32,12 @@ class DestructionLocataireControllerTest extends IntegrationPostgres {
     private final String approbateur = Jetons.porteurPlateformeSujet("operateur-b", "plateforme.locataires.lire",
             "plateforme.locataires.detruire");
 
+    @Autowired
+    private GabaritsReferentiels gabarits;
+
+    @Autowired
+    private ProprietesGabarit gabarit;
+
     @Test
     void doitDetruireApresApprobationParUneAutrePersonneEtLAttester() throws Exception {
         // Arrange
@@ -45,7 +54,7 @@ class DestructionLocataireControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.attestation.approbateur").value("operateur-b"))
-                .andExpect(jsonPath("$.attestation.decompte['referentiel.catalogue']").value(1))
+                .andExpect(jsonPath("$.attestation.decompte['referentiel.catalogue']").value(catalogues() + 1))
                 .andExpect(jsonPath("$.attestation.empreinte").value(org.hamcrest.Matchers.matchesPattern("[0-9a-f]{64}")));
         envoyer(demandeur, LOCATAIRES + "/" + id + "/reactivation", "{}").andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("locataire.detruit"));
@@ -97,5 +106,10 @@ class DestructionLocataireControllerTest extends IntegrationPostgres {
 
     private ResultActions envoyer(String jeton, String chemin, String corps) throws Exception {
         return mvc.perform(post(chemin).header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON).content(corps));
+    }
+
+    /** Catalogues que le gabarit configuré donne à tout tenant inscrit (VF-00b), auxquels s'ajoute celui de l'export préparé. */
+    private int catalogues() {
+        return gabarits.charger(gabarit.gabarit()).orElseThrow().catalogues().size();
     }
 }

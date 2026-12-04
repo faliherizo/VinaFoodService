@@ -6,8 +6,10 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.commande.AppliquerGabaritCommande;
 import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels;
-import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels.CatalogueGabarit;
-import ca.vinaitsolution.vinafoodservice.referentiel.application.port.GabaritsReferentiels.Gabarit;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.CatalogueGabaritVue;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.GabaritAppliqueVue;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.GabaritVue;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.ValeurGabaritVue;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.entite.Catalogue;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.entite.ValeurCatalogue;
 import ca.vinaitsolution.vinafoodservice.referentiel.domaine.exception.GabaritIntrouvable;
@@ -25,7 +27,7 @@ import java.time.LocalDate;
 /**
  * Donne à un tenant neuf les catalogues d'un gabarit et leurs valeurs initiales (VF-00b, CA-1), en vigueur dès aujourd'hui. L'ordre
  * d'une valeur est son rang multiplié par {@value #PAS_ORDRE}, ce qui laisse le tenant en intercaler. Une seule entrée de journal
- * nomme le gabarit (CA-4).
+ * nomme le gabarit et sa version (CA-4, OWASP A08).
  */
 public class AppliquerGabaritGestionnaire {
 
@@ -47,22 +49,21 @@ public class AppliquerGabaritGestionnaire {
         this.horloge = horloge;
     }
 
-    /** @return le nombre de catalogues créés */
     @ModificationConfiguration(domaine = "referentiel.gabarit.appliquer")
-    public int traiter(AppliquerGabaritCommande commande) {
-        Gabarit gabarit = gabarits.charger(commande.gabarit()).orElseThrow(() -> new GabaritIntrouvable(commande.gabarit()));
+    public GabaritAppliqueVue traiter(AppliquerGabaritCommande commande) {
+        GabaritVue gabarit = gabarits.charger(commande.gabarit()).orElseThrow(GabaritIntrouvable::new);
         Revision revision = Revision.initiale(commande.auteur(), horloge.maintenant());
         LocalDate effet = horloge.aujourdhui();
         gabarit.catalogues().forEach(type -> creer(commande, type, revision, effet));
-        return gabarit.catalogues().size();
+        return new GabaritAppliqueVue(gabarit.designation(), gabarit.catalogues().size());
     }
 
-    private void creer(AppliquerGabaritCommande commande, CatalogueGabarit type, Revision revision, LocalDate effet) {
+    private void creer(AppliquerGabaritCommande commande, CatalogueGabaritVue type, Revision revision, LocalDate effet) {
         Catalogue catalogue = new Catalogue(new CatalogueId(generateur.nouveau()), commande.locataire(), new CodeCatalogue(type.code()),
                 new Libelles(type.libelles()), revision);
         depots.catalogues().ajouter(catalogue);
         for (int rang = 0; rang < type.valeurs().size(); rang++) {
-            GabaritsReferentiels.ValeurGabarit valeur = type.valeurs().get(rang);
+            ValeurGabaritVue valeur = type.valeurs().get(rang);
             ValeurCatalogue ajoutee = catalogue.ajouterValeur(new ValeurCatalogueId(generateur.nouveau()), new CodeValeur(valeur.code()),
                     new ValeurCatalogue.Presentation(new Libelles(valeur.libelles()), new OrdreAffichage((rang + 1) * PAS_ORDRE)), effet);
             depots.valeurs().ajouter(ajoutee);

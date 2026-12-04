@@ -1,7 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.referentiel.application.port;
 
-import java.util.List;
-import java.util.Map;
+import ca.vinaitsolution.vinafoodservice.referentiel.application.vue.GabaritVue;
+
 import java.util.Optional;
 
 /**
@@ -10,30 +10,5 @@ import java.util.Optional;
  */
 public interface GabaritsReferentiels {
 
-    Optional<Gabarit> charger(String code);
-
-    /** Gabarit nommé et versionné. */
-    record Gabarit(String code, int version, List<CatalogueGabarit> catalogues) {
-
-        public Gabarit {
-            catalogues = List.copyOf(catalogues);
-        }
-    }
-
-    /** Type de référentiel, devenu catalogue du tenant. */
-    record CatalogueGabarit(String code, Map<String, String> libelles, List<ValeurGabarit> valeurs) {
-
-        public CatalogueGabarit {
-            libelles = Map.copyOf(libelles);
-            valeurs = List.copyOf(valeurs);
-        }
-    }
-
-    /** Valeur initiale d'un type, dans l'ordre du gabarit. */
-    record ValeurGabarit(String code, Map<String, String> libelles) {
-
-        public ValeurGabarit {
-            libelles = Map.copyOf(libelles);
-        }
-    }
+    Optional<GabaritVue> charger(String code);
 }

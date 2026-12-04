@@ -25,6 +25,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Gestionnaires de la console plateforme (MT-01) contre la doublure en mémoire. */
 class CommandesLocataireTest {
@@ -65,18 +66,6 @@ class CommandesLocataireTest {
         assertThat(deroulement).containsExactly("debut", "publication", "fin");
     }
 
-    /** Unité de travail qui consigne son début et sa fin autour du traitement. */
-    private final class TransactionTracee implements TransactionPlateforme {
-
-        @Override
-        public <T> T executer(Supplier<T> traitement) {
-            deroulement.add("debut");
-            T resultat = traitement.get();
-            deroulement.add("fin");
-            return resultat;
-        }
-    }
-
     @Test
     void doitRapporterTousLesChampsInvalidesEnUnePasse() {
         // Arrange
@@ -86,8 +75,20 @@ class CommandesLocataireTest {
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> inscription.traiter(commande))
                 .extracting(ValidationEchouee::erreurs).asList().extracting(erreur -> ((ErreurChamp) erreur).champ())
                 .containsExactly("code", "nom", "languesActives", "fuseauHoraire", "administrateurInitial");
-        assertThat(deroulement).isEmpty();
+    }
+
+    @Test
+    void doitNeRienPublierPourUneInscriptionInvalide() {
+        // Arrange
+        InscrireLocataireCommande commande = new InscrireLocataireCommande("C", "", List.of("en-CA"), "UTC", "");
+
+        // Act
+        Throwable refus = catchThrowable(() -> inscription.traiter(commande));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ValidationEchouee.class);
         assertThat(publies).isEmpty();
+        assertThat(deroulement).isEmpty();
     }
 
     @Test
@@ -133,5 +134,17 @@ class CommandesLocataireTest {
     private LocataireId inscrit() {
         return inscription.traiter(new InscrireLocataireCommande("camps-sud", "Camps du Sud",
                 List.of("fr-CA"), "America/Toronto", "admin@camps-sud"));
+    }
+
+    /** Unité de travail qui consigne son début et sa fin autour du traitement. */
+    private final class TransactionTracee implements TransactionPlateforme {
+
+        @Override
+        public <T> T executer(Supplier<T> traitement) {
+            deroulement.add("debut");
+            T resultat = traitement.get();
+            deroulement.add("fin");
+            return resultat;
+        }
     }
 }

@@ -40,6 +40,13 @@ sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou 
    - `referentiel/volume.sql` (catalogues de santé du jeu de mesure) et `e2e/donnees/mt04-catalogues.json` (exemples de santé) ;
    - les attributs de valeur et la hiérarchie des catégories, reportés à VF-02, VF-06 et VF-07 (ADR 0106).
 
+## Base locale
+
+VF-00a et VF-00b ont réécrit des changesets de **démonstration** (contexte `demo`). Le produit n'a jamais été déployé, et la
+production n'est pas concernée. Une base locale migrée avant le 3 décembre 2026 échoue à la validation des sommes de contrôle
+Liquibase : recréez-la avec `docker compose down -v && docker compose up -d postgres`. À partir de maintenant, toute évolution
+passe par un **nouveau** changeset.
+
 ## Pile locale
 
 Ports : PostgreSQL 55446, API 8121 (mesure) et 8122 (E2E), client 5191 ; pile conteneurisée : API 8123, client 5196, Keycloak

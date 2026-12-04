@@ -20,6 +20,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -63,31 +64,62 @@ class GabaritInscriptionTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitConsignerUneSeuleApplicationAuJournalDuTenant() throws Exception {
+    void doitConsignerUneSeuleApplicationAuJournalDuTenantAvecLaVersionDuGabarit() throws Exception {
         // Act
         UUID tenant = inscrire(LocataireFabrique.codeUnique());
 
         // Assert
-        List<Map<String, Object>> entrees = proprietaire().sql("SELECT domaine, acteur, contenu::text AS contenu "
+        List<Map<String, Object>> entrees = proprietaire().sql("SELECT domaine, acteur, objet "
                 + "FROM audit.entree_journal_configuration WHERE locataire_id = :l").param("l", tenant).query().listOfRows();
-        assertThat(entrees).singleElement().satisfies(entree -> {
-            assertThat(entree).containsEntry("domaine", "referentiel.gabarit.appliquer").containsEntry("acteur", OPERATRICE);
-            assertThat((String) entree.get("contenu")).contains("services-alimentaires");
-        });
+        assertThat(entrees).singleElement().isEqualTo(Map.of("domaine", "referentiel.gabarit.appliquer", "acteur", OPERATRICE,
+                "objet", "services-alimentaires@1"));
     }
 
     @Test
-    void doitIsolerLesCataloguesDuGabaritDUnTenantALAutre() throws Exception {
+    void doitRendreLesCataloguesDuGabaritIntrouvablesDepuisUnAutreTenant() throws Exception {
         // Arrange
         UUID premier = inscrire(LocataireFabrique.codeUnique());
-        inscrire(LocataireFabrique.codeUnique());
+        UUID second = inscrire(LocataireFabrique.codeUnique());
+        String repas = identifiant(Jetons.porteur(premier, "referentiel.lire"), "type-repas");
 
         // Act
-        long visibles = proprietaire().sql("SELECT count(*) FROM referentiel.catalogue WHERE locataire_id = :l").param("l", premier)
-                .query(Long.class).single();
+        ResultActions reponse = mvc.perform(get(CATALOGUES + "/" + repas).header(HttpHeaders.AUTHORIZATION,
+                Jetons.porteur(second, "referentiel.lire")));
 
         // Assert
-        assertThat(visibles).isEqualTo(23);
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitLaisserLeTenantRenommerUnCatalogueDuGabarit() throws Exception {
+        // Arrange
+        UUID tenant = inscrire(LocataireFabrique.codeUnique());
+        String jeton = Jetons.porteur(tenant, "referentiel.lire", "referentiel.administrer");
+        String repas = identifiant(jeton, "type-repas");
+
+        // Act
+        ResultActions reponse = mvc.perform(put(CATALOGUES + "/" + repas).header(HttpHeaders.AUTHORIZATION, jeton)
+                .header(HttpHeaders.IF_MATCH, "\"0\"").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"libelles\": {\"fr-CA\": \"Repas servis\", \"en-CA\": \"Meals served\"}}"));
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+    }
+
+    @Test
+    void doitLaisserLeTenantAjouterUneValeurAUnCatalogueDuGabarit() throws Exception {
+        // Arrange
+        UUID tenant = inscrire(LocataireFabrique.codeUnique());
+        String jeton = Jetons.porteur(tenant, "referentiel.lire", "referentiel.administrer");
+        String repas = identifiant(jeton, "type-repas");
+
+        // Act
+        ResultActions reponse = mvc.perform(post(CATALOGUES + "/" + repas + "/valeurs").header(HttpHeaders.AUTHORIZATION, jeton)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\": \"BRUNCH\", \"libelles\": {\"fr-CA\": \"Brunch\", \"en-CA\": \"Brunch\"}, \"ordre\": 15}"));
+
+        // Assert
+        reponse.andExpect(status().isCreated());
     }
 
     /** CA-3 : un gabarit configuré introuvable annule l'inscription entière. */
