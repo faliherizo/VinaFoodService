@@ -59,5 +59,8 @@
     "organisation.lire",
     "prevision.lire",
     "prevision.presences.saisir"
+  ],
+  "administratrice du contrat": [
+    "licences.lire"
   ]
 }

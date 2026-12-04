@@ -3,6 +3,8 @@ import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelechar
 import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
   NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../locataire/domaine/modele/Locataire";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
+import type { CriteresReleves, PageReleves } from "../locataire/domaine/modele/Licences";
+import { RelevesLicencesMemoire } from "./RelevesLicencesMemoire";
 
 const refus = (champ: string, code: string) => new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]);
 const regle = (code: string) => new ErreurApi(422, code, []);
@@ -36,6 +38,8 @@ export class PlateformeMemoire implements PlateformeGateway {
   taxesPlateforme: Taxe[] = [];
   prefacturesPlateforme: Prefacture[] = [];
   exports: string[] = [];
+  /** Historique des licences par tenant (VF-32) ; un tenant absent du registre rend 404, comme l'API. */
+  relevesParTenant = new Map<string, RelevesLicencesMemoire>();
 
   lister(page: number): Promise<PageLocataires> {
     if (this.estRefuse) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
@@ -232,6 +236,11 @@ export class PlateformeMemoire implements PlateformeGateway {
   exporterPrefactures(periode: string, format: FormatPrefactures): Promise<FichierTelecharge> {
     this.exports.push(`${periode}.${format}`);
     return Promise.resolve({ nom: `prefactures-${periode}.${format}`, contenu: new Blob(["export"]) });
+  }
+
+  relevesLicences(id: string, criteres: CriteresReleves, page: number): Promise<PageReleves> {
+    if (!this.locataires.some((locataire) => locataire.id === id)) return Promise.reject(new ErreurApi(404, "locataire.introuvable", []));
+    return (this.relevesParTenant.get(id) ?? new RelevesLicencesMemoire()).releves(criteres, page);
   }
 }
 

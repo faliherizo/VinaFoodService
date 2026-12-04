@@ -81,7 +81,8 @@
     "previsions": "Attendance forecasts",
     "cycles": "Menu cycles",
     "catalogueDenrees": "Food catalogue",
-    "prixContrats": "Prices and contracts"
+    "prixContrats": "Prices and contracts",
+    "licences": "Licences and usage"
   },
   "commun": {
     "chargement": "Loading…",
@@ -698,7 +699,8 @@
       "tarification.prix-convenu.deja-convenu": "This item already has an agreed price in this contract.",
       "tarification.prix-convenu.tolerance-invalide": "Enter a tolerance from 0 to 100%, at most 2 decimals.",
       "tarification.prix.montant-invalide": "Enter a positive price, at most 1,000,000 with 4 decimals.",
-      "tarification.portee.refusee": "Prices and contracts are open only to users whose permission applies to the whole tenant."
+      "tarification.portee.refusee": "Prices and contracts are open only to users whose permission applies to the whole tenant.",
+      "licences.intervalle.inverse": "The first day must come before the last day: correct “From” or “To”."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -4805,6 +4807,24 @@
       "motif": "Reason (required)",
       "aide": "3 to 200 characters; no price is added.",
       "confirmer": "Reject the line"
+    }
+  },
+  "licences": {
+    "titre": "Licences and usage",
+    "objet": "Every day, the platform records the number of active users and active sites in your organization. These records are kept for the whole term of the contract and are never changed.",
+    "dernier": "Latest record: {{jour}}",
+    "historique": "Record history",
+    "filtres": "Record days",
+    "du": "From",
+    "au": "To",
+    "afficher": "Show",
+    "tableau": "Daily licence records, most recent first",
+    "aucun": "No records for this period.",
+    "colonne": {
+      "jour": "Day",
+      "utilisateurs": "Active users",
+      "sites": "Active sites",
+      "releveLe": "Recorded at"
     }
   }
 }

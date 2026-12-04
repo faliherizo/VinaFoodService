@@ -1,6 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { Abonnement, FournisseurIdentiteTenant, Destruction, Locataire, ModuleLocataire, ModulePlateforme, Offre, PageLocataires, Prefacture, Taxe }
   from "../../domaine/modele/Locataire";
+import type { CriteresReleves, PageReleves } from "../../domaine/modele/Licences";
 import { clesPlateforme } from "../cle/clesPlateforme";
 import { usePlateformeGateway } from "./usePlateformeGateway";
 
@@ -52,4 +53,9 @@ export function usePrefactures(periode: string): UseQueryResult<readonly Prefact
 export function useFournisseurIdentiteTenant(id: string): UseQueryResult<FournisseurIdentiteTenant | null> {
   const gateway = usePlateformeGateway();
   return useQuery({ queryKey: clesPlateforme.fournisseur(id), queryFn: () => gateway.fournisseurIdentite(id) });
+}
+
+export function useRelevesLicencesLocataire(id: string, criteres: CriteresReleves, page: number): UseQueryResult<PageReleves> {
+  const gateway = usePlateformeGateway();
+  return useQuery({ queryKey: clesPlateforme.relevesLicences(id, criteres, page), queryFn: () => gateway.relevesLicences(id, criteres, page) });
 }

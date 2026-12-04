@@ -15,6 +15,7 @@ import { ModaleConfirmation } from "../modale/ModaleConfirmation";
 import { ModaleModules } from "../modale/ModaleModules";
 import { ModaleMotif } from "../modale/ModaleMotif";
 import { SectionFournisseurIdentite } from "../composant/SectionFournisseurIdentite";
+import { RelevesLicencesLocataire } from "../composant/RelevesLicencesLocataire";
 import { ModaleFournisseurIdentite } from "../modale/ModaleFournisseurIdentite";
 import { useFournisseurIdentiteTenant } from "../../application/cas-utilisation/useLecturesPlateforme";
 import { useDefinirFournisseurIdentite } from "../../application/cas-utilisation/useCommandesPlateforme";
@@ -130,6 +131,7 @@ export function PageLocataire() {
           <Abonnement id={id} />
           <FournisseurIdentite id={id} />
           <SectionModules modules={modules.data} erreur={modules.error} onModifier={() => { setModale("modules"); }} />
+          <RelevesLicencesLocataire id={id} />
           <Modales locataire={locataire.data} modale={modale} onFermer={() => { setModale(null); }} />
           {modale === "modules" && modules.data !== undefined && (
             <ModaleModules modules={modules.data} erreur={definir.error} enCours={definir.isPending}

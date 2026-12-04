@@ -1,4 +1,5 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
+import type { CriteresReleves, PageReleves } from "../../domaine/modele/Licences";
 import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
   NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../../domaine/modele/Locataire";
 
@@ -40,4 +41,6 @@ export interface PlateformeGateway {
   calculerPrefactures(periode: string): Promise<number>;
   validerPrefacture(id: string): Promise<void>;
   exporterPrefactures(periode: string, format: FormatPrefactures): Promise<FichierTelecharge>;
+  /** Relevés quotidiens des licences du tenant, lus dans sa portée (VF-32, ENF-16). */
+  relevesLicences(id: string, criteres: CriteresReleves, page: number): Promise<PageReleves>;
 }

@@ -34,6 +34,7 @@ import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
+import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
@@ -636,3 +637,21 @@ export function dateDansJours(jours: number): string {
   date.setDate(date.getDate() + jours);
   return date.toISOString().slice(0, 10);
 }
+
+const JOUR_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * VF-32 — historique des licences du tenant de démonstration (locataire/releves-licences.sql : sept relevés fictifs). La période
+ * vide précède toute donnée ; la période inversée est refusée par le serveur sur le champ « Du ».
+ */
+export const VF32 = {
+  chemin: texte(vf32.chemin, "vf32.chemin"),
+  titre: texte(vf32.titre, "vf32.titre"),
+  periodeVide: { du: texte(vf32.periodeVide.du, "vf32.periodeVide.du"), au: texte(vf32.periodeVide.au, "vf32.periodeVide.au") },
+  periodeInversee: { du: texte(vf32.periodeInversee.du, "vf32.periodeInversee.du"), au: texte(vf32.periodeInversee.au, "vf32.periodeInversee.au") },
+  attendus: textes(vf32.attendus, "vf32.attendus"),
+};
+exiger([VF32.periodeVide.du, VF32.periodeVide.au, VF32.periodeInversee.du, VF32.periodeInversee.au].every((jour) => JOUR_ISO.test(jour)),
+  "vf32 : jours au format AAAA-MM-JJ");
+exiger(VF32.periodeVide.du <= VF32.periodeVide.au, "vf32.periodeVide : du ≤ au");
+exiger(VF32.periodeInversee.du > VF32.periodeInversee.au, "vf32.periodeInversee : du > au");

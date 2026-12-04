@@ -1,0 +1,21 @@
+{
+  "_description": "Historique des licences (VF-32, ADR 0114) : relevés quotidiens du tenant et lecture par la console de la plateforme. Valeurs fictives.",
+  "requetes": {
+    "l'historique des licences": {
+      "methode": "GET",
+      "chemin": "/api/v1/licences/releves?page=1&taille=10"
+    },
+    "l'historique des licences d'une période inversée": {
+      "methode": "GET",
+      "chemin": "/api/v1/licences/releves?du=2026-03-31&au=2026-03-01"
+    },
+    "l'historique des licences d'une période ancienne": {
+      "methode": "GET",
+      "chemin": "/api/v1/licences/releves?du=2001-01-01&au=2001-01-31"
+    },
+    "l'historique des licences par la console": {
+      "methode": "GET",
+      "chemin": "/api/v1/plateforme/locataires/${locataire}/licences/releves"
+    }
+  }
+}

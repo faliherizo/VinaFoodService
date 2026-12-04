@@ -25,6 +25,7 @@ describe("creerDependances", () => {
     expect(dependances.secondFacteur).toBeDefined();
     expect(dependances.annuaire).toBeDefined();
     expect(dependances.federation).toBeDefined();
+    expect(dependances.licences).toBeDefined();
     expect(dependances.audit).toBeDefined();
     expect(dependances.configuration).toBeDefined();
     expect(dependances.prevision).toBeDefined();

@@ -301,6 +301,7 @@ les rôles sans site : fournisseur, résident, administrateur).
 | EF-02 Gabarits de recettes | Composante substituable montrée dans la fiche recette ; l'éditeur de gabarit n'a pas de maquette dédiée | VF-05 : maquette à ajouter |
 | EF-16 Attribution des variations | Tableau d'attribution (fiche 21) ; la méthode de décomposition reste à fixer | VF-24 |
 | Rôles et accès | Écran existant du socle (`/administration/acces`) ; la matrice des permissions alimentaires s'y ajoute sans nouvelle maquette | VF-26 |
+| Licences et utilisation | Écran `/administration/licences` décrit dans la fiche 23 (dernier relevé, historique paginé) ; pas de SVG dédié | VF-32 (fait) |
 | Menu du jour du résident | La matrice ouvre la lecture du menu du jour au résident, mais **aucune story** ne la porte | Ajouter une ligne au carnet (ou l'intégrer à VF-30) |
 | Alertes (`/alertes`) | Liste paginée des alertes, même colonnes que la carte du tableau de bord ; pas de maquette dédiée | VF-14 |
 | Popularité (EF-23) | Montrée dans la fiche 10 ; un écran d'analyse dédié n'est pas prévu | VF-17 |

@@ -149,13 +149,17 @@ vinafood:
   retention:
     purge-active: ${VINAFOOD_RETENTION_PURGE_ACTIVE:true}
     intervalle: ${VINAFOOD_RETENTION_INTERVALLE:PT1H}
+  # Relevé quotidien des licences (ENF-16, ADR 0114) : un passage par cadence, un seul relevé par jour et par tenant.
+  licences:
+    releve-actif: ${VINAFOOD_LICENCES_RELEVE_ACTIF:true}
+    intervalle: ${VINAFOOD_LICENCES_INTERVALLE:PT1H}
   # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
   sauvegardes:
     retention: ${VINAFOOD_SAUVEGARDES_RETENTION:P35D}
   # MT-10 a (ADR 0019) : modules jamais désactivables par la console, et modules dont chacun a besoin pour rester actif. Les modules
   # connus sont déduits des ReglesAcces ; les dépendances des modules alimentaires s'ajoutent avec leur story (lot A).
   modules:
-    socle: [identite, referentiel, organisation, audit, configuration, portabilite, retention, incident]
+    socle: [identite, referentiel, organisation, audit, configuration, portabilite, retention, incident, locataire]
     dependances: {}
   # VF-00b (ADR 0106) : gabarit de référentiels appliqué à chaque tenant inscrit (resources/referentiel/gabarits/<code>.json).
   referentiel:
