@@ -77,6 +77,20 @@ describe("ClientHttpFetch", () => {
       expect.objectContaining({ method: "PUT", body: "{\"libelles\":{\"fr-CA\":\"L\"}}" }));
   });
 
+  it("dépose un fichier tel quel, avec son type de contenu", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(201, { id: "l-1" }));
+    const fichier = new Blob(["code_produit;prix\n"], { type: "text/csv" });
+
+    // Act
+    const resultat = await new ClientHttpFetch(SESSION, () => "fr-CA", transport).deposer("/api/v1/x", fichier, "text/csv");
+
+    // Assert
+    expect(resultat).toEqual({ id: "l-1" });
+    expect(transport).toHaveBeenCalledWith("/api/v1/x", expect.objectContaining({ method: "POST", body: fichier,
+      headers: { Authorization: "Bearer jeton-abc", "Accept-Language": "fr-CA", "Content-Type": "text/csv" } }));
+  });
+
   it("supprime une ressource par un DELETE sans corps (204)", async () => {
     // Arrange
     const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(204));

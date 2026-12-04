@@ -57,6 +57,10 @@ export class ClientHttpFetch implements ClientHttp {
     return this.executer<T>(chemin, { method: "PUT", body: JSON.stringify(corps), ...siCorrespond(version) });
   }
 
+  deposer<T>(chemin: string, contenu: Blob, typeMedia: string): Promise<T> {
+    return this.executer<T>(chemin, { method: "POST", body: contenu, headers: { "Content-Type": typeMedia } });
+  }
+
   async supprimer(chemin: string): Promise<void> {
     await this.transmettre(chemin, { method: "DELETE" });
   }
@@ -78,11 +82,12 @@ export class ClientHttpFetch implements ClientHttp {
     const transport = this.transport;
     const reponse = await transport(chemin, {
       ...requete,
+      // Le type du corps est JSON, sauf pour un dépôt de fichier qui nomme le sien.
       headers: {
+        "Content-Type": "application/json",
         ...(requete.headers as Record<string, string> | undefined),
         ...(this.session.estOuverte() ? { Authorization: `Bearer ${this.session.jeton()}` } : {}),
         "Accept-Language": this.langue(),
-        "Content-Type": "application/json",
       },
     });
     if (reponse.status === NON_AUTHENTIFIE) this.session.fermer("expiree");

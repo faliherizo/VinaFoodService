@@ -429,3 +429,23 @@ button.destructeur { border-color: var(--erreur); color: var(--erreur); }
 @media (min-width: 768px) {
   .tableau-denrees th:first-child, .tableau-denrees th:nth-child(5) { width: 7rem; }
 }
+/*
+ * VF-03 : prix et contrats. Sous 36rem, les tableaux de listes, de lignes et de contrats s'empilent : chaque cellule affiche
+ * son libellé de colonne (data-libelle), aucune page ne défile latéralement à 390 px. Carte de chargement en grille souple ;
+ * détails d'une ligne (désignation, format) sur leur propre ligne ; erreurs de ligne en liste écrite, jamais en couleur seule.
+ */
+.carte-chargement form { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  align-items: end; }
+.carte-chargement form .actions { grid-column: 1 / -1; }
+.carte-chargement input[type="file"] { min-height: var(--cible); max-width: 100%; }
+.filtre-fournisseur, .filtre-statut { max-width: 28rem; margin-bottom: var(--espace); }
+.seuil-variation, .bandeau-quarantaine { align-items: center; }
+.detail-ligne { display: block; color: var(--secondaire); font-size: 0.875rem; }
+.erreurs-ligne { margin: 0.25rem 0 0; padding-inline-start: 1.25rem; }
+@media (max-width: 36rem) {
+  table.tableau-empile, .tableau-empile tbody, .tableau-empile tr { display: block; width: 100%; }
+  .tableau-empile thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableau-empile tr { border-bottom: 2px solid var(--bordure); padding: 0.5rem 0; }
+  .tableau-empile td { border-bottom: 0; display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); gap: 0.5rem; }
+  .tableau-empile td::before { content: attr(data-libelle); font-weight: 700; }
+}
