@@ -17,7 +17,7 @@ function page<T>(elements: readonly T[]) {
 
 function gateway() {
   const http = new ClientHttpFactice({
-    [`${BASE}/references`]: () => ({ fournisseurs: [{ id: "f", code: "DN", nom: "Distribution Nord" }], sites: null }),
+    [`${BASE}/references`]: () => ({ fournisseurs: [{ id: "f", code: "DN", nom: "Distribution Nord" }], sites: null, perimetre: "TENANT" }),
     [`${BASE}/parametres`]: () => ({ seuilVariation: 25, version: 4 }),
     [`PUT ${BASE}/parametres`]: () => undefined,
     [`${BASE}/quarantaine`]: () => ({ lignesEnQuarantaine: 1, listesEnExamen: 1, listesRejetees: 0 }),
@@ -52,7 +52,7 @@ describe("TarificationGatewayHttp — paramètres et références", () => {
     const references = await tarification.lireReferences();
 
     // Assert
-    expect(references).toEqual({ fournisseurs: [{ id: "f", code: "DN", nom: "Distribution Nord" }], sites: [] });
+    expect(references).toEqual({ fournisseurs: [{ id: "f", code: "DN", nom: "Distribution Nord" }], sites: [], perimetre: "TENANT" });
   });
 
   it("lit le seuil et sa version", async () => {

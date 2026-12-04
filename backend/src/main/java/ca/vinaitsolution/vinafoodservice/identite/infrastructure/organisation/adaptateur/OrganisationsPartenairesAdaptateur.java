@@ -13,6 +13,8 @@ import java.util.UUID;
 @Component
 public class OrganisationsPartenairesAdaptateur implements OrganisationsPartenaires {
 
+    static final String NATURE_FOURNISSEUR = "FOURNISSEUR";
+
     private final RepertoirePartenaires repertoire;
 
     public OrganisationsPartenairesAdaptateur(RepertoirePartenaires repertoire) {
@@ -27,5 +29,11 @@ public class OrganisationsPartenairesAdaptateur implements OrganisationsPartenai
     @Override
     public Set<UUID> sitesDesservis(LocataireId locataire, OrganisationPartenaireId organisation) {
         return repertoire.sitesDesservis(locataire, organisation.valeur().toString());
+    }
+
+    @Override
+    public boolean estFournisseur(LocataireId locataire, OrganisationPartenaireId organisation) {
+        return repertoire.partenaire(locataire, organisation.valeur().toString())
+                .filter(partenaire -> NATURE_FOURNISSEUR.equals(partenaire.nature())).isPresent();
     }
 }

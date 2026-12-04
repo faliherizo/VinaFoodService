@@ -6,6 +6,9 @@ databaseChangeLog:
       file: variation-elargie.sql
       relativeToChangelogFile: true
   - include:
+      file: perimetre-sites.sql
+      relativeToChangelogFile: true
+  - include:
       file: demo.sql
       relativeToChangelogFile: true
   - include:

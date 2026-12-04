@@ -14,7 +14,9 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.vue.LignePrixV
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ListePrixVue;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ResumeQuarantaineVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ContratId;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ListePrixId;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.StatutLigne;
 
 import java.time.Instant;
@@ -22,7 +24,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Projections d'essai d'un seul tenant : une liste de prix, un contrat, un résumé. Une autre liste, un autre contrat ou un autre
@@ -32,17 +36,26 @@ final class LectureTarificationFixe implements ListePrixLecture, ContratLecture,
 
     static final ListePrixVue LISTE = new ListePrixVue(UUID.randomUUID(), UUID.randomUUID(), LocalDate.of(2026, 12, 1), Optional.empty(),
             "FICHIER", "EN_EXAMEN", 2, 1, 0, Instant.parse("2026-12-01T14:00:00Z"), 0);
-    static final ContratVue CONTRAT = new ContratVue(UUID.randomUUID(), UUID.randomUUID(), "CA-1", LocalDate.of(2026, 1, 1),
-            LocalDate.of(2026, 12, 31), List.of(UUID.randomUUID()), 0, "EN_VIGUEUR", 0);
+    /** Le site que dessert le contrat d'essai. */
+    static final SiteId CAMP = new SiteId(ReferencesTarificationFixes.CAMP.id());
+    static final ContratVue CONTRAT = new ContratVue(UUID.randomUUID(), ReferencesTarificationFixes.DISTRIBUTION_NORD.id(), "CA-1", LocalDate.of(2026, 1, 1),
+            LocalDate.of(2026, 12, 31), List.of(CAMP.valeur()), 0, "EN_VIGUEUR", 0);
     static final LignePrixVue LIGNE = new LignePrixVue(1, "DN-1", "4", Optional.empty(), Optional.empty(), Optional.empty(),
             Optional.empty(), "APPLIQUEE", List.of(), Optional.empty());
     static final ResumeQuarantaineVue RESUME = new ResumeQuarantaineVue(3, 2, 1);
 
     private final LocataireId locataire;
     private final List<List<Object>> appels = new ArrayList<>();
+    private final List<Desserte> dessertes = new ArrayList<>();
 
     LectureTarificationFixe(LocataireId locataire) {
         this.locataire = locataire;
+        inscrire(locataire, new FournisseurId(CONTRAT.fournisseurId()), CONTRAT.fin(), CAMP);
+    }
+
+    /** Ajoute un contrat de ce fournisseur, jusqu'à {@code fin}, qui dessert ce site (contrat de {@code fournisseursDesservant}). */
+    void inscrire(LocataireId tenant, FournisseurId fournisseur, LocalDate fin, SiteId site) {
+        dessertes.add(new Desserte(tenant, fournisseur, fin, site));
     }
 
     @Override
@@ -76,12 +89,22 @@ final class LectureTarificationFixe implements ListePrixLecture, ContratLecture,
     }
 
     @Override
-    public ResumeQuarantaineVue resume(LocataireId tenant) {
-        appels.add(List.of("resume", tenant));
+    public ResumeQuarantaineVue resume(LocataireId tenant, Optional<Set<FournisseurId>> visibles) {
+        appels.add(List.of("resume", tenant, visibles));
         return RESUME;
+    }
+
+    @Override
+    public Set<FournisseurId> fournisseursDesservant(LocataireId tenant, Set<SiteId> sites, LocalDate aujourdhui) {
+        appels.add(List.of("desservant", tenant, sites, aujourdhui));
+        return dessertes.stream().filter(desserte -> desserte.tenant().equals(tenant) && !desserte.fin().isBefore(aujourdhui)
+                && sites.contains(desserte.site())).map(Desserte::fournisseur).collect(Collectors.toSet());
     }
 
     List<List<Object>> appels() {
         return List.copyOf(appels);
+    }
+
+    private record Desserte(LocataireId tenant, FournisseurId fournisseur, LocalDate fin, SiteId site) {
     }
 }

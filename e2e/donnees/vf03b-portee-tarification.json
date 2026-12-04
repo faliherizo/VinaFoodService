@@ -1,0 +1,44 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "_demonstration": "Fournisseur et camp du jeu de démonstration (VF-01b, VF-03) : le contrat de démonstration dessert le camp.",
+  "fournisseurId": "6b2e0d7c-0000-4000-8000-0000000000e2",
+  "campId": "6b2e0d7c-0000-4000-8000-0000000000b1",
+  "numeroContrat": "CA-2026-014",
+  "joursAvantVigueur": 7,
+  "fichierRejete": {
+    "nom": "liste-du-fournisseur.csv",
+    "contenu": "code_produit;prix\nZZ-00000;12,00\n"
+  },
+  "fournisseur": {
+    "role": { "gabaritCode": "e2e-fournisseur-######", "nom": "Fournisseur (portail, E2E)",
+      "permissions": ["tarification.lire", "tarification.charger"] },
+    "gabaritSujet": "e2e-fournisseur-######",
+    "nomAffiche": "Fournisseur E2E"
+  },
+  "chefDeSite": {
+    "role": { "gabaritCode": "e2e-chef-site-######", "nom": "Chef de site (E2E)",
+      "permissions": ["tarification.lire", "tarification.charger", "tarification.ecrire"] },
+    "gabaritSujet": "e2e-chef-site-######",
+    "nomAffiche": "Chef de site E2E",
+    "prestataire": { "gabaritCode": "PRES-T-######", "nom": "Cuisine du camp (E2E)" },
+    "debutAffectation": "2020-01-01"
+  },
+  "onglets": {
+    "listes": "Listes de prix",
+    "contrats": "Contrats d'approvisionnement",
+    "quarantaine": "Quarantaine"
+  },
+  "libelles": {
+    "fournisseur": "Fournisseur (obligatoire)",
+    "enVigueurLe": "En vigueur le (obligatoire)",
+    "fichier": "Fichier CSV (obligatoire)",
+    "charger": "Charger et contrôler",
+    "modifierSeuil": "Modifier le seuil",
+    "nouveauContrat": "Nouveau contrat"
+  },
+  "textes": {
+    "perimetreFournisseur": "Vos listes de prix : chargez-les et suivez leur contrôle.",
+    "perimetreSites": "Prix des fournisseurs de vos sites, et leurs contrats.",
+    "listeRejetee": "Liste rejetée"
+  }
+}

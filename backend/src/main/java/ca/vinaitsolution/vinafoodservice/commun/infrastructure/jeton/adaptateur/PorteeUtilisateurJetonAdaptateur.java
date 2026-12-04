@@ -16,10 +16,22 @@ public class PorteeUtilisateurJetonAdaptateur implements PorteeUtilisateur {
 
     @Override
     public Optional<Set<UUID>> installationsAutorisees(String permission) {
+        return effectives().map(effectives -> effectives.installationsAutorisees(permission)).orElseGet(() -> Optional.of(Set.of()));
+    }
+
+    @Override
+    public boolean detient(String permission) {
+        return effectives().map(effectives -> effectives.detient(permission)).orElse(false);
+    }
+
+    @Override
+    public Optional<String> fournisseurRattache() {
+        return effectives().flatMap(PermissionsEffectivesVue::fournisseur).map(UUID::toString);
+    }
+
+    private static Optional<PermissionsEffectivesVue> effectives() {
         Authentication authentification = SecurityContextHolder.getContext().getAuthentication();
-        if (authentification == null || !(authentification.getDetails() instanceof PermissionsEffectivesVue effectives)) {
-            return Optional.of(Set.of());
-        }
-        return effectives.installationsAutorisees(permission);
+        return authentification != null && authentification.getDetails() instanceof PermissionsEffectivesVue effectives
+                ? Optional.of(effectives) : Optional.empty();
     }
 }

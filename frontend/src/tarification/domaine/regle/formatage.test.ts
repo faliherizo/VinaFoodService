@@ -7,7 +7,7 @@ import {
 
 const FOURNISSEUR: Fournisseur = { id: "f-dn", code: "DISTRIBUTION-NORD", nom: "Distribution Nord" };
 const SITE: Site = { id: "s-camp", code: "CAMP", nom: "Camp de démonstration" };
-const REFERENCES: References = { fournisseurs: [FOURNISSEUR], sites: [SITE] };
+const REFERENCES: References = { fournisseurs: [FOURNISSEUR], sites: [SITE], perimetre: "TENANT" };
 
 const LISTE: ListePrix = { id: "l", fournisseurId: "f-dn", enVigueurLe: "2026-11-02", finVigueur: null, source: "FICHIER",
   etat: "APPLIQUEE", nombreLignes: 2, enQuarantaine: 0, enErreur: 0, chargeeLe: "2026-11-01T10:00:00Z" };

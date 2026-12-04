@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ReferenceV
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.LignePrix;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.ListePrix;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.ParametresTarification;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.TarificationHorsPortee;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.port.ListePrixRepository;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.port.ParametresTarificationRepository;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.service.ControleListePrix;
@@ -24,6 +25,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.Fournisseur
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.LigneSaisie;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ListePrixId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.Montant;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PerimetreTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SeuilVariation;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SourcePrix;
@@ -69,7 +71,7 @@ public class ChargerListePrixGestionnaire {
     }
 
     public ListePrixChargeeVue traiter(ChargerListePrixCommande commande) {
-        portee.exiger(PermissionTarification.CHARGER);
+        exigerLeFournisseurDuPerimetre(commande);
         Chargement chargement = valider(commande);
         ListePrix liste = ListePrix.charger(new ListePrix.Entete(new ListePrixId(ecriture.generateur().nouveau()), commande.locataire(),
                 new ListePrix.Provenance(chargement.fournisseur(), chargement.date(), SourcePrix.FICHIER),
@@ -77,6 +79,25 @@ public class ChargerListePrixGestionnaire {
         ecriture.listes().ajouter(liste);
         return new ListePrixChargeeVue(liste.entete().id().valeur(), liste.etat().name(), liste.nombreLignes(), liste.enQuarantaine(),
                 liste.enErreur());
+    }
+
+    /**
+     * Tout le tenant charge pour tout fournisseur ; un fournisseur, pour lui seul (ADR 0139) ; un chef de site, jamais. Le refus précède
+     * toute lecture du fichier.
+     *
+     * @throws TarificationHorsPortee sinon
+     */
+    private void exigerLeFournisseurDuPerimetre(ChargerListePrixCommande commande) {
+        PerimetreTarification perimetre = portee.perimetre(PermissionTarification.CHARGER);
+        boolean autorise = switch (perimetre) {
+            case PerimetreTarification.ToutLeTenant tout -> true;
+            case PerimetreTarification.DuFournisseur rattache ->
+                    commande.saisie().fournisseurId().filter(rattache.fournisseur().valeur()::equals).isPresent();
+            case PerimetreTarification.DesSites sites -> false;
+        };
+        if (!autorise) {
+            throw new TarificationHorsPortee();
+        }
     }
 
     /** Fournisseur, date et lignes du fichier ; toutes les erreurs sont rendues ensemble, par champ. */

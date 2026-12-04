@@ -62,3 +62,16 @@ SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
 FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
 CROSS JOIN (VALUES ('tarification.lire'), ('tarification.charger'), ('tarification.ecrire')) AS p(permission);
 --rollback DELETE FROM identite.permission_role WHERE permission IN ('tarification.lire', 'tarification.charger', 'tarification.ecrire') AND role_id IN (SELECT md5(t.id || 'role-administrateur')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+
+--changeset vinafood:tarification:demo-003-role-fournisseur context:demo
+-- Démonstration VF-03b (données FICTIVES) : le rôle « Fournisseur (portail) », à attribuer à un utilisateur rattaché au fournisseur
+-- de démonstration ; il charge et consulte ses seules listes de prix (ADR 0139).
+INSERT INTO identite.role (locataire_id, id, code, nom)
+SELECT t.id::uuid, md5(t.id || 'role-fournisseur-portail')::uuid, 'fournisseur-portail', 'Fournisseur (portail)'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-fournisseur-portail')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
+CROSS JOIN (VALUES ('tarification.lire'), ('tarification.charger')) AS p(permission);
+--rollback DELETE FROM identite.permission_role WHERE role_id IN (SELECT md5(t.id || 'role-fournisseur-portail')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));
+--rollback DELETE FROM identite.role WHERE id IN (SELECT md5(t.id || 'role-fournisseur-portail')::uuid FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id));

@@ -46,7 +46,7 @@ public final class TarificationMappeur {
 
     public static ReferencesTarificationReponse references(ReferencesTarificationVue references) {
         return new ReferencesTarificationReponse(references.fournisseurs().stream().map(TarificationMappeur::reference).toList(),
-                references.sites().stream().map(TarificationMappeur::reference).toList());
+                references.sites().stream().map(TarificationMappeur::reference).toList(), references.perimetre());
     }
 
     private static OrganisationReferenceReponse reference(ReferenceVue reference) {

@@ -11259,6 +11259,10 @@
               "$ref" : "#/components/schemas/OrganisationReferenceReponse"
             }
           },
+          "perimetre" : {
+            "type" : "string",
+            "enum" : [ "TENANT", "FOURNISSEUR", "SITES" ]
+          },
           "sites" : {
             "type" : "array",
             "items" : {

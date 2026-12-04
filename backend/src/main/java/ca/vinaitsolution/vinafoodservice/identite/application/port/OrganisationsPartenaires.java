@@ -13,4 +13,7 @@ public interface OrganisationsPartenaires {
 
     /** Sites desservis aujourd'hui ; vide pour un fournisseur ou une organisation inconnue (échec fermé). */
     Set<UUID> sitesDesservis(LocataireId locataire, OrganisationPartenaireId organisation);
+
+    /** L'organisation est-elle un fournisseur du tenant (ADR 0139) ? Faux pour une organisation inconnue. */
+    boolean estFournisseur(LocataireId locataire, OrganisationPartenaireId organisation);
 }

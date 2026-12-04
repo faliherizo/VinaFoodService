@@ -12,9 +12,16 @@ export interface Site {
   readonly nom: string;
 }
 
+/**
+ * Périmètre de l'utilisateur dans la tarification (VF-03b, ADR 0139), résolu par le serveur : tout le tenant, le fournisseur auquel
+ * il est rattaché (ses listes de prix), ou ses sites (prix et contrats des fournisseurs qui les desservent).
+ */
+export type Perimetre = "TENANT" | "FOURNISSEUR" | "SITES";
+
 export interface References {
   readonly fournisseurs: readonly Fournisseur[];
   readonly sites: readonly Site[];
+  readonly perimetre: Perimetre;
 }
 
 /** État d'une liste de prix : appliquée, en examen (lignes en quarantaine) ou rejetée (au moins une ligne en erreur). */
@@ -154,3 +161,6 @@ export interface NouveauPrixConvenu {
   readonly prix: string;
   readonly tolerance: string;
 }
+
+/** Références avant leur lecture : aucune, et le périmètre le plus étroit, pour ne proposer aucune écriture d'avance. */
+export const AUCUNE_REFERENCE: References = { fournisseurs: [], sites: [], perimetre: "SITES" };

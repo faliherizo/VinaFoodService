@@ -5,8 +5,11 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.ListePrixLecture;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PorteeTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.application.requete.ListerLignesPrixRequete;
+import ca.vinaitsolution.vinafoodservice.tarification.application.service.VisibiliteTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.LignePrixVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.ListePrixIntrouvable;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.TarificationHorsPortee;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PerimetreTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.StatutLigne;
 
@@ -20,20 +23,23 @@ public class ListerLignesPrixGestionnaire {
 
     private final ListePrixLecture lecture;
     private final PorteeTarification portee;
+    private final VisibiliteTarification visibilite;
 
-    public ListerLignesPrixGestionnaire(ListePrixLecture lecture, PorteeTarification portee) {
+    public ListerLignesPrixGestionnaire(ListePrixLecture lecture, PorteeTarification portee, VisibiliteTarification visibilite) {
         this.lecture = lecture;
         this.portee = portee;
+        this.visibilite = visibilite;
     }
 
     /**
+     * @throws TarificationHorsPortee sans périmètre de lecture, avant toute validation
      * @throws ValidationEchouee    sur {@code statut} s'il ne nomme aucun statut de ligne
-     * @throws ListePrixIntrouvable si la liste est inconnue ou d'un autre tenant
+     * @throws ListePrixIntrouvable si la liste est inconnue, d'un autre tenant ou hors du périmètre de l'utilisateur
      */
     public Page<LignePrixVue> traiter(ListerLignesPrixRequete requete) {
-        portee.exiger(PermissionTarification.LIRE);
+        PerimetreTarification perimetre = portee.perimetre(PermissionTarification.LIRE);
         Optional<StatutLigne> statut = requete.statut().map(ListerLignesPrixGestionnaire::statut);
-        if (lecture.liste(requete.locataire(), requete.liste()).isEmpty()) {
+        if (visibilite.liste(requete.locataire(), perimetre, lecture.liste(requete.locataire(), requete.liste())).isEmpty()) {
             throw new ListePrixIntrouvable();
         }
         return lecture.lignes(requete.locataire(), requete.liste(), statut, requete.pagination());

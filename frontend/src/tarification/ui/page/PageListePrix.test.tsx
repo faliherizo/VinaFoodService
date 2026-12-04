@@ -44,6 +44,19 @@ describe("PageListePrix — rapport ligne par ligne", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("au fournisseur, n'offre pas l'examen même avec l'écriture (VF-03b)", async () => {
+    // Arrange
+    const memoire = new TarificationMemoire();
+    memoire.references = { ...memoire.references, perimetre: "FOURNISSEUR" };
+
+    // Act
+    rendreRoute(CHEMIN, { configuration: examinateur(), tarification: memoire });
+
+    // Assert
+    expect(await screen.findByText("2 lignes")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Accepter la ligne 2" })).not.toBeInTheDocument();
+  });
+
   it("sans écriture, n'offre pas l'examen", async () => {
     // Act
     rendreRoute(CHEMIN, { configuration: permissions() });

@@ -60,4 +60,69 @@ class PorteeUtilisateurJetonAdaptateurTest {
         assertThat(autorise).isTrue();
         assertThat(portee.autorise("organisation.lire", UUID.randomUUID().toString())).isFalse();
     }
+
+    @Test
+    void doitPublierLeFournisseurRattacheDesPermissionsResolues() {
+        // Arrange
+        UUID fournisseur = UUID.randomUUID();
+        TestingAuthenticationToken authentification = new TestingAuthenticationToken("sujet", "jeton");
+        authentification.setDetails(new PermissionsEffectivesVue(Set.of(), Map.of("tarification.lire", Set.of()))
+                .rattacheesAuFournisseur(fournisseur));
+        SecurityContextHolder.getContext().setAuthentication(authentification);
+
+        // Act
+        Optional<String> rattache = portee.fournisseurRattache();
+
+        // Assert
+        assertThat(rattache).contains(fournisseur.toString());
+    }
+
+    @Test
+    void doitNeRattacherAucunFournisseurSansPermissionsResolues() {
+        // Arrange
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("sujet", "jeton"));
+
+        // Act
+        Optional<String> rattache = portee.fournisseurRattache();
+
+        // Assert
+        assertThat(rattache).isEmpty();
+    }
+
+    @Test
+    void doitDireDetenueUnePermissionQuiNeVautSurAucunSite() {
+        // Arrange
+        TestingAuthenticationToken authentification = new TestingAuthenticationToken("sujet", "jeton");
+        authentification.setDetails(new PermissionsEffectivesVue(Set.of(), Map.of("tarification.lire", Set.of())));
+        SecurityContextHolder.getContext().setAuthentication(authentification);
+
+        // Act
+        boolean detenue = portee.detient("tarification.lire");
+
+        // Assert
+        assertThat(detenue).isTrue();
+    }
+
+    @Test
+    void doitDireNonDetenueUnePermissionAbsente() {
+        // Arrange
+        TestingAuthenticationToken authentification = new TestingAuthenticationToken("sujet", "jeton");
+        authentification.setDetails(new PermissionsEffectivesVue(Set.of("tarification.lire"), Map.of()));
+        SecurityContextHolder.getContext().setAuthentication(authentification);
+
+        // Act
+        boolean detenue = portee.detient("tarification.charger");
+
+        // Assert
+        assertThat(detenue).isFalse();
+    }
+
+    @Test
+    void doitNeRienDetenirSansPermissionsResolues() {
+        // Act
+        boolean detenue = portee.detient("tarification.lire");
+
+        // Assert
+        assertThat(detenue).isFalse();
+    }
 }

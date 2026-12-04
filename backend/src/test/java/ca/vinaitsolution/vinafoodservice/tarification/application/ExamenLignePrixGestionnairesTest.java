@@ -22,6 +22,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.MotifRejet;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.StatutLigne;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.ListePrixRepositoryMemoire;
+import ca.vinaitsolution.vinafoodservice.tarification.doublure.PorteeTarificationFixe;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.TarificationFabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
@@ -40,8 +41,8 @@ class ExamenLignePrixGestionnairesTest {
     private static final Instant EXAMINEE_LE = TarificationFabrique.INSTANT.plusSeconds(600);
 
     private final ListePrixRepositoryMemoire listes = new ListePrixRepositoryMemoire();
-    private final PorteeTarification ecriture = permission -> permission == PermissionTarification.ECRIRE;
-    private final PorteeTarification sansEcriture = permission -> permission != PermissionTarification.ECRIRE;
+    private final PorteeTarification ecriture = PorteeTarificationFixe.ouverteA(PermissionTarification.ECRIRE);
+    private final PorteeTarification sansEcriture = PorteeTarificationFixe.fermeeA(PermissionTarification.ECRIRE);
     private final HorlogeReglable horloge = new HorlogeReglable(EXAMINEE_LE);
     private final AccepterLignePrixGestionnaire acceptation = new AccepterLignePrixGestionnaire(listes, ecriture, horloge);
     private final RejeterLignePrixGestionnaire rejet = new RejeterLignePrixGestionnaire(listes, ecriture, horloge);

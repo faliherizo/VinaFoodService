@@ -4666,6 +4666,11 @@
   "tarification": {
     "titre": "Supplier prices and supply contracts",
     "explication": "A price is added for a period; it is never overwritten.",
+    "perimetre": {
+      "TENANT": "Prices and contracts of all the tenant's suppliers.",
+      "FOURNISSEUR": "Your price lists: upload them and follow their review.",
+      "SITES": "Prices of your sites' suppliers, and their contracts."
+    },
     "onglets": "Prices and contracts",
     "onglet": {
       "listes": "Price lists",

@@ -24,6 +24,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.requete.gestio
 import ca.vinaitsolution.vinafoodservice.tarification.application.requete.gestionnaire.ListerContratsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.requete.gestionnaire.ListerLignesPrixGestionnaire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.requete.gestionnaire.ListerListesPrixGestionnaire;
+import ca.vinaitsolution.vinafoodservice.tarification.application.service.VisibiliteTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.port.ContratRepository;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.port.ListePrixRepository;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.port.ParametresTarificationRepository;
@@ -41,6 +42,11 @@ import org.springframework.context.annotation.Configuration;
 /** Assemblage du module tarification : gestionnaires (sans Spring) et regroupements de dépendances. */
 @Configuration
 public class ConfigurationTarification {
+
+    @Bean
+    VisibiliteTarification visibiliteTarification(ContratLecture contrats, Horloge horloge) {
+        return new VisibiliteTarification(contrats, horloge);
+    }
 
     @Bean
     ListePrixRepositoryAdaptateur.Depots depotsListePrix(ListePrixDepot listes, LignePrixDepot lignes, ErreurLignePrixDepot erreurs) {
@@ -105,8 +111,9 @@ public class ConfigurationTarification {
 
     @Bean
     LireReferencesTarificationGestionnaire lireReferencesTarificationGestionnaire(ReferencesTarification references,
-                                                                                  PorteeTarification portee) {
-        return new LireReferencesTarificationGestionnaire(references, portee);
+                                                                                  PorteeTarification portee,
+                                                                              VisibiliteTarification visibilite) {
+        return new LireReferencesTarificationGestionnaire(references, portee, visibilite);
     }
 
     @Bean
@@ -116,32 +123,38 @@ public class ConfigurationTarification {
     }
 
     @Bean
-    LireResumeQuarantaineGestionnaire lireResumeQuarantaineGestionnaire(ResumeQuarantaine resume, PorteeTarification portee) {
-        return new LireResumeQuarantaineGestionnaire(resume, portee);
+    LireResumeQuarantaineGestionnaire lireResumeQuarantaineGestionnaire(ResumeQuarantaine resume, PorteeTarification portee,
+                                                                        VisibiliteTarification visibilite) {
+        return new LireResumeQuarantaineGestionnaire(resume, portee, visibilite);
     }
 
     @Bean
-    ListerListesPrixGestionnaire listerListesPrixGestionnaire(ListePrixLecture lecture, PorteeTarification portee) {
-        return new ListerListesPrixGestionnaire(lecture, portee);
+    ListerListesPrixGestionnaire listerListesPrixGestionnaire(ListePrixLecture lecture, PorteeTarification portee,
+                                                              VisibiliteTarification visibilite) {
+        return new ListerListesPrixGestionnaire(lecture, portee, visibilite);
     }
 
     @Bean
-    LireListePrixGestionnaire lireListePrixGestionnaire(ListePrixLecture lecture, PorteeTarification portee) {
-        return new LireListePrixGestionnaire(lecture, portee);
+    LireListePrixGestionnaire lireListePrixGestionnaire(ListePrixLecture lecture, PorteeTarification portee,
+                                                        VisibiliteTarification visibilite) {
+        return new LireListePrixGestionnaire(lecture, portee, visibilite);
     }
 
     @Bean
-    ListerLignesPrixGestionnaire listerLignesPrixGestionnaire(ListePrixLecture lecture, PorteeTarification portee) {
-        return new ListerLignesPrixGestionnaire(lecture, portee);
+    ListerLignesPrixGestionnaire listerLignesPrixGestionnaire(ListePrixLecture lecture, PorteeTarification portee,
+                                                              VisibiliteTarification visibilite) {
+        return new ListerLignesPrixGestionnaire(lecture, portee, visibilite);
     }
 
     @Bean
-    ListerContratsGestionnaire listerContratsGestionnaire(ContratLecture lecture, PorteeTarification portee, Horloge horloge) {
-        return new ListerContratsGestionnaire(lecture, portee, horloge);
+    ListerContratsGestionnaire listerContratsGestionnaire(ContratLecture lecture, PorteeTarification portee,
+                                                          VisibiliteTarification visibilite, Horloge horloge) {
+        return new ListerContratsGestionnaire(lecture, portee, visibilite, horloge);
     }
 
     @Bean
-    LireContratGestionnaire lireContratGestionnaire(ContratLecture lecture, PorteeTarification portee, Horloge horloge) {
-        return new LireContratGestionnaire(lecture, portee, horloge);
+    LireContratGestionnaire lireContratGestionnaire(ContratLecture lecture, PorteeTarification portee, VisibiliteTarification visibilite,
+                                                    Horloge horloge) {
+        return new LireContratGestionnaire(lecture, portee, visibilite, horloge);
     }
 }

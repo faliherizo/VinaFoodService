@@ -19,6 +19,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.Tarifica
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SeuilVariation;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.ParametresTarificationRepositoryMemoire;
+import ca.vinaitsolution.vinafoodservice.tarification.doublure.PorteeTarificationFixe;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.TarificationFabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
@@ -39,9 +40,9 @@ class ParametresTarificationGestionnairesTest {
     private final ParametresTarificationRepositoryMemoire parametres = new ParametresTarificationRepositoryMemoire();
     private final HorlogeReglable horloge = new HorlogeReglable(TarificationFabrique.INSTANT);
     private final RemplacerParametresTarificationGestionnaire remplacement = new RemplacerParametresTarificationGestionnaire(parametres,
-            permission -> permission == PermissionTarification.ECRIRE, horloge);
+            PorteeTarificationFixe.ouverteA(PermissionTarification.ECRIRE), horloge);
     private final LireParametresTarificationGestionnaire lecture = new LireParametresTarificationGestionnaire(parametres,
-            permission -> permission == PermissionTarification.LIRE);
+            PorteeTarificationFixe.ouverteA(PermissionTarification.LIRE));
 
     @Test
     void doitEnregistrerUnPremierSeuilALaVersionUn() {
@@ -135,7 +136,7 @@ class ParametresTarificationGestionnairesTest {
     void doitExigerLaPermissionDeLirePourLire() {
         // Arrange
         LireParametresTarificationGestionnaire horsPortee = new LireParametresTarificationGestionnaire(parametres,
-                permission -> permission != PermissionTarification.LIRE);
+                PorteeTarificationFixe.fermeeA(PermissionTarification.LIRE));
         LireParametresTarificationRequete requete = new LireParametresTarificationRequete(locataire);
 
         // Act & Assert
@@ -143,7 +144,7 @@ class ParametresTarificationGestionnairesTest {
     }
 
     private static PorteeTarification ecritureFermee() {
-        return permission -> permission != PermissionTarification.ECRIRE;
+        return PorteeTarificationFixe.fermeeA(PermissionTarification.ECRIRE);
     }
 
     private RemplacerParametresTarificationCommande remplacer(Optional<Integer> seuil, VersionAgregat versionLue) {

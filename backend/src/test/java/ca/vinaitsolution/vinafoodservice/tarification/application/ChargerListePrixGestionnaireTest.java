@@ -17,9 +17,11 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ErreurLigne
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.LigneSaisie;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ListePrixId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SourcePrix;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.ListePrixRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.ParametresTarificationRepositoryMemoire;
+import ca.vinaitsolution.vinafoodservice.tarification.doublure.PorteeTarificationFixe;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.TarificationFabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -34,6 +37,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Chargement d'une liste de prix sur doublures (VF-03, CA-1 à CA-6) : saisie, contrôle des lignes, seuil du tenant, portée. */
 class ChargerListePrixGestionnaireTest {
@@ -194,7 +198,51 @@ class ChargerListePrixGestionnaireTest {
     @Test
     void doitExigerLaPermissionDeCharger() {
         // Arrange
-        ChargerListePrixGestionnaire gestionnaire = gestionnaire(permission -> permission != PermissionTarification.CHARGER,
+        ChargerListePrixGestionnaire gestionnaire = gestionnaire(PorteeTarificationFixe.fermeeA(PermissionTarification.CHARGER),
+                contenu -> List.of(saisie(1, "DN-1", "4")));
+        ChargerListePrixCommande commande = commande(Optional.of(TarificationFabrique.AUJOURDHUI));
+
+        // Act & Assert
+        assertThatExceptionOfType(TarificationHorsPortee.class).isThrownBy(() -> gestionnaire.traiter(commande));
+    }
+
+    @Test
+    void doitLaisserUnFournisseurChargerSaPropreListe() {
+        // Arrange
+        ChargerListePrixGestionnaire gestionnaire = gestionnaire(PorteeTarificationFixe.duFournisseur(CatalogueTarificationFixe.FOURNISSEUR),
+                contenu -> List.of(saisie(1, "DN-1", "4")));
+
+        // Act
+        ListePrixChargeeVue vue = gestionnaire.traiter(commande(Optional.of(TarificationFabrique.AUJOURDHUI)));
+
+        // Assert
+        assertThat(vue.etat()).isEqualTo("APPLIQUEE");
+    }
+
+    @Test
+    void doitRefuserAUnFournisseurLaListeDUnAutreAvantDeLireLeFichier() {
+        // Arrange
+        List<byte[]> lus = new ArrayList<>();
+        ChargerListePrixGestionnaire gestionnaire = gestionnaire(PorteeTarificationFixe.duFournisseur(TarificationFabrique.fournisseur()),
+                contenu -> {
+                    lus.add(contenu);
+                    return List.of();
+                });
+        ChargerListePrixCommande commande = commande(Optional.of(TarificationFabrique.AUJOURDHUI));
+
+        // Act
+        Throwable refus = catchThrowable(() -> gestionnaire.traiter(commande));
+
+        // Assert
+        assertThat(refus).isInstanceOf(TarificationHorsPortee.class);
+        assertThat(lus).isEmpty();
+        assertThat(listes.charger(locataire, new ListePrixId(ID))).isEmpty();
+    }
+
+    @Test
+    void doitRefuserLeChargementAUnChefDeSite() {
+        // Arrange
+        ChargerListePrixGestionnaire gestionnaire = gestionnaire(PorteeTarificationFixe.desSites(Set.of(new SiteId(UUID.randomUUID()))),
                 contenu -> List.of(saisie(1, "DN-1", "4")));
         ChargerListePrixCommande commande = commande(Optional.of(TarificationFabrique.AUJOURDHUI));
 
@@ -213,7 +261,7 @@ class ChargerListePrixGestionnaireTest {
     }
 
     private static PorteeTarification ouvert() {
-        return permission -> permission == PermissionTarification.CHARGER;
+        return PorteeTarificationFixe.ouverteA(PermissionTarification.CHARGER);
     }
 
     private ChargerListePrixCommande commande(Optional<LocalDate> enVigueurLe) {

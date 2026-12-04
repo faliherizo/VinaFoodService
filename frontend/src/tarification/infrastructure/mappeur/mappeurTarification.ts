@@ -4,7 +4,7 @@ import type {
 import type { ContratDto, LignePrixDto, ListePrixDto, PageDto, ReferencesDto } from "../dto/TarificationDto";
 
 export function versReferences(dto: ReferencesDto): References {
-  return { fournisseurs: dto.fournisseurs ?? [], sites: dto.sites ?? [] };
+  return { fournisseurs: dto.fournisseurs ?? [], sites: dto.sites ?? [], perimetre: dto.perimetre ?? "SITES" };
 }
 
 export function versPage<D, T>(dto: PageDto<D>, convertir: (element: D) => T): PageListe<T> {

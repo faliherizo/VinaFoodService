@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.tarification.application.port;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -7,9 +8,12 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.critere.Criter
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ContratDetailVue;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ContratVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ContratId;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SiteId;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 
 /** Projections des contrats d'approvisionnement ; l'état est évalué au jour donné. */
 public interface ContratLecture {
@@ -18,4 +22,11 @@ public interface ContratLecture {
     Page<ContratVue> contrats(LocataireId locataire, CriteresContrats criteres, Pagination pagination);
 
     Optional<ContratDetailVue> contrat(LocataireId locataire, ContratId contrat, LocalDate aujourdhui);
+
+    /**
+     * Fournisseurs des contrats non échus au jour qui desservent au moins un de ces sites (périmètre d'un chef de site ou d'un
+     * prestataire, ADR 0139) ; vide si aucun.
+     */
+    @ReferentielBorne
+    Set<FournisseurId> fournisseursDesservant(LocataireId locataire, Set<SiteId> sites, LocalDate aujourdhui);
 }

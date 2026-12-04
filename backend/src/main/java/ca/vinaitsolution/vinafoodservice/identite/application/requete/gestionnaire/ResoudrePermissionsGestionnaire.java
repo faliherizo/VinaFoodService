@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.identite.application.port.AccesLecture;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.AppartenanceOrganisationLecture;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.OrganisationsPartenaires;
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.ResoudrePermissionsRequete;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.OrganisationPartenaireId;
 
 import java.util.HashSet;
 import java.util.Optional;
@@ -45,7 +46,7 @@ public class ResoudrePermissionsGestionnaire {
         PermissionsEffectivesVue base = attribuees.orElseGet(PermissionsEffectivesVue::aucune);
         Set<String> toutLeTenant = new HashSet<>(base.toutLeTenant());
         toutLeTenant.addAll(Set.of(LIRE, ADMINISTRER));
-        return Optional.of(new PermissionsEffectivesVue(toutLeTenant, base.parInstallation()));
+        return Optional.of(new PermissionsEffectivesVue(toutLeTenant, base.parInstallation(), base.fournisseur()));
     }
 
     /**
@@ -54,8 +55,15 @@ public class ResoudrePermissionsGestionnaire {
      */
     private PermissionsEffectivesVue dansLaPorteeDeLOrganisation(ResoudrePermissionsRequete requete, PermissionsEffectivesVue permissions) {
         return appartenances.organisationDuSujet(requete.locataire(), requete.sujet())
-                .map(organisation -> permissions.sans(permission -> permission.startsWith(PREFIXE_ACCES))
-                        .restreintesA(organisations.sitesDesservis(requete.locataire(), organisation)))
+                .map(organisation -> rattachees(requete, organisation, permissions.sans(permission -> permission.startsWith(PREFIXE_ACCES))
+                        .restreintesA(organisations.sitesDesservis(requete.locataire(), organisation))))
                 .orElse(permissions);
+    }
+
+    /** Un utilisateur d'un fournisseur porte son fournisseur, qui ouvre ses seules données (ADR 0139). */
+    private PermissionsEffectivesVue rattachees(ResoudrePermissionsRequete requete, OrganisationPartenaireId organisation,
+                                                PermissionsEffectivesVue restreintes) {
+        return organisations.estFournisseur(requete.locataire(), organisation)
+                ? restreintes.rattacheesAuFournisseur(organisation.valeur()) : restreintes;
     }
 }

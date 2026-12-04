@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -41,6 +42,7 @@ public class ListePrixLectureAdaptateur implements ListePrixLecture {
             + " and s.fournisseurId = l.fournisseurId and s.etat <> 'REJETEE' and s.enVigueurLe > l.enVigueurLe)";
     private static final String FILTRES = " from ListePrixJpa l where l.locataireId = :locataire"
             + " and (:tousFournisseurs = true or l.fournisseurId = :fournisseur)"
+            + " and (:tousVisibles = true or l.fournisseurId in :visibles)"
             + " and (:quarantaine = false or l.etat <> 'APPLIQUEE')";
     /** Les listes en examen d'abord : ce sont les seules qui attendent une décision ; les rejetées ne la masquent pas. */
     private static final String PAGE = "select l, " + SUIVANTE + FILTRES
@@ -65,6 +67,9 @@ public class ListePrixLectureAdaptateur implements ListePrixLecture {
     @Override
     @Transactional(readOnly = true)
     public Page<ListePrixVue> listes(LocataireId locataire, CriteresListesPrix criteres, Pagination pagination) {
+        if (criteres.estVide()) {
+            return new Page<>(List.of(), pagination.page(), pagination.taille(), 0);
+        }
         portee.appliquer(locataire);
         List<Object[]> page = parametrer(entites.createQuery(PAGE, Object[].class), locataire, criteres)
                 .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
@@ -102,7 +107,15 @@ public class ListePrixLectureAdaptateur implements ListePrixLecture {
         return requete.setParameter("locataire", locataire.valeur())
                 .setParameter("tousFournisseurs", criteres.fournisseur().isEmpty())
                 .setParameter("fournisseur", criteres.fournisseur().map(FournisseurId::valeur).orElse(AUCUN))
+                .setParameter("tousVisibles", criteres.visibles().isEmpty())
+                .setParameter("visibles", identifiants(criteres.visibles()))
                 .setParameter("quarantaine", criteres.quarantaine());
+    }
+
+    /** Fournisseurs visibles ; une valeur sans effet quand tous le sont ({@code in} n'admet pas d'ensemble vide). */
+    static Set<UUID> identifiants(Optional<Set<FournisseurId>> visibles) {
+        return visibles.map(fournisseurs -> fournisseurs.stream().map(FournisseurId::valeur).collect(Collectors.toSet()))
+                .orElse(Set.of(AUCUN));
     }
 
     private static <T> TypedQuery<T> parametrer(TypedQuery<T> requete, LocataireId locataire, ListePrixId liste,

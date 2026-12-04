@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { rendreRoute } from "../../../test/rendu";
-import { CONTRAT, LISTE_APPLIQUEE, LISTE_EN_EXAMEN, TarificationMemoire } from "../../../test/TarificationMemoire";
+import {
+  CAMP, CONTRAT, FOURNISSEUR, LISTE_APPLIQUEE, LISTE_EN_EXAMEN, TarificationMemoire,
+} from "../../../test/TarificationMemoire";
+import type { Perimetre } from "../../domaine/modele/Tarification";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 
 const CHEMIN = "/approvisionnement/prix";
 const LECTURE = "tarification.lire";
@@ -361,5 +365,85 @@ describe("PagePrixContrats — contrats et quarantaine", () => {
     expect(await screen.findByRole("tab", { name: "Quarantaine (1)" })).toBeInTheDocument();
     expect(screen.getByText("Attention : 0 ligne en quarantaine.")).toBeInTheDocument();
     expect(await screen.findByText("Rejetée : 1 en erreur")).toBeInTheDocument();
+  });
+});
+
+function perimetre(nature: Perimetre): TarificationMemoire {
+  const memoire = new TarificationMemoire();
+  memoire.references = nature === "FOURNISSEUR" ? { fournisseurs: [FOURNISSEUR], sites: [], perimetre: nature }
+    : { fournisseurs: [FOURNISSEUR], sites: [CAMP], perimetre: nature };
+  return memoire;
+}
+
+describe("PagePrixContrats — périmètre (VF-03b)", () => {
+  it("dit le périmètre de tout le tenant", async () => {
+    // Act
+    rendreRoute(CHEMIN, { configuration: acheteur() });
+
+    // Assert
+    expect(await screen.findByText("Prix et contrats de tous les fournisseurs du tenant.")).toBeInTheDocument();
+  });
+
+  it("au fournisseur : ses listes et sa carte de chargement, sans contrats, seuil en lecture seule", async () => {
+    // Act
+    const { container } = rendreRoute(CHEMIN, { configuration: acheteur(), tarification: perimetre("FOURNISSEUR") });
+
+    // Assert
+    expect(await screen.findByText("Vos listes de prix : chargez-les et suivez leur contrôle.")).toBeInTheDocument();
+    expect(screen.getAllByRole("tab").map((onglet) => onglet.textContent)).toEqual(["Listes de prix", "Quarantaine (1)"]);
+    expect(await screen.findByText(/Seuil de variation : 25/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Modifier le seuil" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("combobox", { name: "Fournisseur (obligatoire)" })).toHaveValue(FOURNISSEUR.id);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("au fournisseur, le bandeau ouvre l'onglet de quarantaine, le second", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { configuration: acheteur(), tarification: perimetre("FOURNISSEUR") });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Examiner" }));
+
+    // Assert
+    expect(screen.getByRole("tab", { name: "Quarantaine (1)" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("au chef de site : prix et contrats de ses sites, sans chargement, ni seuil, ni nouveau contrat", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { configuration: acheteur(), tarification: perimetre("SITES") });
+    await screen.findByText("Prix des fournisseurs de vos sites, et leurs contrats.");
+
+    // Act
+    await utilisateur.click(screen.getByRole("tab", { name: "Contrats d'approvisionnement" }));
+
+    // Assert
+    expect(await screen.findByText(CONTRAT.numero)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Nouveau contrat" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Charger et contrôler" })).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce la lecture du périmètre en cours, sans onglets", () => {
+    // Act
+    rendreRoute(CHEMIN, { configuration: acheteur() });
+
+    // Assert
+    expect(screen.getByRole("status")).toHaveTextContent("Chargement");
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+  });
+
+  it("annonce une panne de lecture des références, sans onglets", async () => {
+    // Arrange
+    const memoire = new TarificationMemoire();
+    memoire.panneReferences = new ErreurApi(403, "tarification.portee.refusee");
+
+    // Act
+    rendreRoute(CHEMIN, { configuration: acheteur(), tarification: memoire });
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 });

@@ -17,12 +17,20 @@ describe("mappeurTarification", () => {
     expect(nombre).toBe(attendu);
   });
 
-  it("rend vides les références absentes", () => {
+  it("rend vides les références absentes, et le périmètre le plus étroit s'il manque", () => {
     // Act
     const references = versReferences({ fournisseurs: null });
 
     // Assert
-    expect(references).toEqual({ fournisseurs: [], sites: [] });
+    expect(references).toEqual({ fournisseurs: [], sites: [], perimetre: "SITES" });
+  });
+
+  it("garde le périmètre rendu par le serveur", () => {
+    // Act
+    const references = versReferences({ perimetre: "FOURNISSEUR" });
+
+    // Assert
+    expect(references.perimetre).toBe("FOURNISSEUR");
   });
 
   it("envoie null pour un fournisseur ou une date non saisis, pour que le serveur nomme le champ", () => {

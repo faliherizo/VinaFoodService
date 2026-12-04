@@ -7,6 +7,7 @@ interface OrganisationDto {
 export interface ReferencesDto {
   readonly fournisseurs?: readonly OrganisationDto[] | null;
   readonly sites?: readonly OrganisationDto[] | null;
+  readonly perimetre?: "TENANT" | "FOURNISSEUR" | "SITES" | null;
 }
 
 export interface ParametresDto {
