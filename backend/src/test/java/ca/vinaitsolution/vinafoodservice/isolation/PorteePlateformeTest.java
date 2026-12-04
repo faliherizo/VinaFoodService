@@ -52,8 +52,8 @@ class PorteePlateformeTest extends IntegrationPostgres {
     void doitNeMontrerAucuneDonneeDeTenant() {
         // Arrange
         UUID locataire = UUID.randomUUID();
-        proprietaire().sql("INSERT INTO organisation.installation (locataire_id, id, code, nom, active_du) "
-                + "VALUES (?, ?, 'CAMP-NORD', 'Camp Nord', DATE '2026-01-01')")
+        proprietaire().sql("INSERT INTO organisation.installation (locataire_id, id, code, nom, active_du, fuseau) "
+                + "VALUES (?, ?, 'CAMP-NORD', 'Camp Nord', DATE '2026-01-01', 'America/Toronto')")
                 .params(locataire, UUID.randomUUID()).update();
 
         // Act

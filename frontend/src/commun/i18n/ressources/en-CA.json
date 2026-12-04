@@ -4,7 +4,7 @@
     "navigation": "Main navigation",
     "patients": "Patient search",
     "typesIdentifiant": "Identifier types",
-    "installations": "Facilities and units",
+    "installations": "Sites and storage locations",
     "catalogues": "Catalogues and mappings",
     "acces": "Users and roles",
     "integration": "Feeds and exceptions",
@@ -98,14 +98,19 @@
       "patient.recherche.nom-trop-court": "Enter at least two characters of the name.",
       "organisation.code-invalide": "Enter a code of 1 to 30 characters: letters, digits, hyphen or underscore, without spaces.",
       "organisation.nom-invalide": "Enter a name of 2 to 150 characters.",
-      "organisation.installation.introuvable": "This facility cannot be found.",
-      "organisation.installation.code-deja-utilise": "This facility code is already in use. Choose another one.",
-      "organisation.unite.code-deja-utilise": "This unit code is already in use in the facility. Choose another one.",
-      "organisation.installation.fermee": "This facility is closed: no unit can be added to it.",
-      "organisation.installation.fermeture-invalide": "The closing date must follow the facility's start of activity.",
+      "organisation.installation.introuvable": "This site cannot be found.",
+      "organisation.installation.code-deja-utilise": "This site code is already in use. Choose another one.",
+      "organisation.lieu-stockage.code-deja-utilise": "This storage location code is already in use in the site. Choose another one.",
+      "organisation.lieu-stockage.type-inconnu": "Choose a storage location type that is in effect.",
+      "organisation.region.code-deja-utilise": "This region code is already in use. Choose another one.",
+      "organisation.installation.region-inconnue": "Choose a region of your organization.",
+      "organisation.fuseau-invalide": "Choose a time zone from the list.",
+      "organisation.capacite-invalide": "Enter a whole capacity from 1 to 100,000 covers.",
+      "organisation.installation.fermee": "This site is closed: no storage location can be opened in it.",
+      "organisation.installation.fermeture-invalide": "The closing date must follow the start of activity of the site.",
       "organisation.installation.date-requise": "Enter the closing date.",
       "patient.identifiant.installation-inconnue": "Choose an active facility of your organization.",
-      "organisation.installation.type-inconnu": "Choose a facility type that is in effect.",
+      "organisation.installation.type-inconnu": "Choose a site type that is in effect.",
       "referentiel.libelles.francais-requis": "Enter the French label.",
       "referentiel.libelles.invalide": "Each label has 1 to 120 characters.",
       "referentiel.catalogue.code-invalide": "Enter a code of 1 to 40 characters: lowercase letters, digits and hyphen.",
@@ -751,15 +756,21 @@
     }
   },
   "organisation": {
-    "titre": "Facilities and units",
-    "nouvelle": "New facility",
-    "aucune": "No facility is configured for your organization.",
+    "titre": "Sites and storage locations",
+    "nouvelle": "New site",
+    "aucune": "No site is configured for your organization.",
     "colonne": {
-      "installation": "Facility",
+      "installation": "Site",
+      "type": "Type",
+      "implantation": "Region, time zone and capacity",
       "periode": "Period of activity",
       "etat": "Status",
-      "actions": "Actions",
-      "type": "Type"
+      "actions": "Actions"
+    },
+    "implantation": {
+      "sansRegion": "No region",
+      "capacite": "{{capacite}} covers",
+      "sansCapacite": "Capacity not specified"
     },
     "periode": {
       "depuis": "Since {{debut}}",
@@ -770,33 +781,51 @@
       "inactive": "Inactive"
     },
     "action": {
-      "unites": "Units of {{code}}",
+      "lieux": "Storage locations of {{code}}",
       "fermer": "Close {{code}}"
     },
     "champ": {
       "code": "Code",
-      "aideCode": "Capital letters, digits, hyphen or underscore (e.g. HGAT, MED-4E).",
+      "aideCode": "Capital letters, digits, hyphen or underscore (e.g. CAMP-NORD, FROID).",
       "nom": "Name"
     },
     "creation": {
-      "titre": "New facility",
+      "titre": "New site",
       "activeDu": "Start of activity (optional)",
-      "aideActiveDu": "If left empty, the facility is active from today.",
-      "enregistrer": "Save the facility",
-      "type": "Facility type (optional)"
+      "aideActiveDu": "If left empty, the site is active from today.",
+      "enregistrer": "Save the site",
+      "type": "Site type (optional)",
+      "region": "Region (optional)",
+      "aucuneRegion": "No region",
+      "fuseau": "Time zone",
+      "fuseauPlateforme": "Platform default time zone",
+      "aideFuseau": "The site's service and delivery times are expressed in this time zone.",
+      "capacite": "Capacity (covers per meal, optional)",
+      "aideCapacite": "Whole number from 1 to 100,000."
     },
     "fermeture": {
-      "titre": "Close facility {{code}}",
-      "explication": "The facility remains active until the day before this date. No unit can be added to it afterwards.",
+      "titre": "Close site {{code}}",
+      "explication": "The site remains active until the day before this date. No storage location can be opened in it afterwards.",
       "date": "Closing date",
-      "confirmer": "Close the facility"
+      "confirmer": "Close the site"
     },
-    "unites": {
-      "titre": "Units of {{code}}",
-      "liste": "Units of the facility",
-      "aucune": "No unit is attached to this facility.",
-      "ajouter": "Add the unit",
-      "fermee": "This facility is closed: no unit can be added to it."
+    "lieux": {
+      "titre": "Storage locations of {{code}}",
+      "liste": "Storage locations of the site",
+      "aucun": "No storage location is open in this site.",
+      "ajouter": "Open the storage location",
+      "fermee": "This site is closed: no storage location can be opened in it.",
+      "type": "Location type (optional)",
+      "sansType": "No type",
+      "element": "{{code}} — {{nom}} ({{type}})"
+    },
+    "regions": {
+      "ouvrir": "Regions",
+      "titre": "Regions",
+      "liste": "Regions of the organization",
+      "aucune": "No region is defined.",
+      "ajouter": "Add the region",
+      "element": "{{code}} — {{nom}}"
     },
     "type": {
       "aucun": "No type"
@@ -804,9 +833,10 @@
     "parametres": {
       "ouvrir": "Settings",
       "titre": "Structure settings",
-      "explication": "Choose which of your catalogues provides the facility types. Without a designated catalogue, facilities have no type.",
-      "catalogue": "Facility type catalogue",
-      "aucun": "None (facilities without type)",
+      "explication": "Choose which of your catalogues provide the site types and the storage location types. Without a designated catalogue, sites or locations have no type.",
+      "catalogue": "Site type catalogue",
+      "catalogueLieux": "Storage location type catalogue",
+      "aucun": "None (no type)",
       "enregistrer": "Save the settings"
     }
   },
@@ -1635,7 +1665,7 @@
       "integration": "HL7 interfaces (ADT)",
       "laboratoire": "Laboratory results",
       "notification": "Email notifications",
-      "organisation": "Facilities and units",
+      "organisation": "Sites and storage locations",
       "parcours": "Regional patient journey",
       "patient": "Patients and identifiers",
       "portabilite": "Full data export",
@@ -2072,14 +2102,16 @@
       ]
     },
     "installations": {
-      "titre": "Facilities and units",
-      "objet": "Manage your organization's facilities and their care units.",
+      "titre": "Sites and storage locations",
+      "objet": "Describe where your organization feeds its workers: regions, sites and storage locations.",
       "etapes": [
-        "Add a facility, then its units.",
-        "Activate or deactivate a facility according to its active period."
+        "Create your regions, then your sites with their time zone and capacity.",
+        "Open the storage locations of each site (dry, refrigerated, freezer).",
+        "Close a site at the end of its active period."
       ],
       "notions": [
-        "Unit: a care location within a facility."
+        "Storage location: a place in a site where food is stored.",
+        "Capacity: number of covers served per meal."
       ]
     },
     "catalogues": {

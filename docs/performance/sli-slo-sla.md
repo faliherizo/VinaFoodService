@@ -105,9 +105,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ |
-| `GET /api/v1/installations/{id}/unites` | L2 | 300 ms | 1 util. : 27 ms ✔ · nominal : 68 ms ✔ |
-| `POST /api/v1/installations/{id}/unites` | E1 | 500 ms | 1 util. : 31 ms ✔ · nominal : 76 ms ✔ |
+| `GET /api/v1/installations/{id}/lieux-stockage` | L2 | 300 ms | à mesurer (plan `mt03`) — lieux de stockage d'un site, ex-unités (VF-01a) |
+| `POST /api/v1/installations/{id}/lieux-stockage` | E1 | 500 ms | à mesurer (plan `mt03`) — ouverture d'un lieu typé (VF-01a) |
 | `GET /api/v1/installations/types` | L2 | 300 ms | 1 util. : 17 ms ✔ · nominal : 58 ms ✔ |
+| `GET /api/v1/installations/types-lieux` | L2 | 300 ms | à mesurer (plan `mt03`) — types de lieu de stockage du catalogue désigné (VF-01a) |
+| `GET /api/v1/regions` | L2 | 300 ms | à mesurer (plan `mt03`) — régions du tenant, référentiel borné (VF-01a) |
+| `POST /api/v1/regions` | E1 | 500 ms | à mesurer (plan `mt03`) — création d'une région (VF-01a) |
 | `GET /api/v1/installations/parametres` | L2 | 300 ms | 1 util. : 26 ms ✔ · nominal : 76 ms ✔ |
 | `POST /api/v1/installations/parametres` | E1 | 500 ms | 1 util. : 24 ms ✔ · nominal : 81 ms ✔ |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
@@ -322,6 +325,7 @@ voisins), pour mesurer avec la RLS et des index réellement partagés.
 | Domaine | Par tenant | Ordre de grandeur visé (CISSS de la Côte-Nord) | Lot JMeter |
 |---|---|---|---|
 | Patients | ≈ 133 000 (400 000 au total) | population desservie | `st13` |
+| Structure (VF-01a) | 4 régions, 22 sites (capacité de 60 à 270 couverts) et 20 lieux de stockage par site (`organisation volume-001`, `volume-003`) | camps et cafétérias d'un donneur d'ordre | `mt03` |
 | Catalogues `pathogene` / correspondances SIL-P | 300 valeurs / 5 000 correspondances | table de codes d'un laboratoire | `mt04` |
 | Antimicrobiens (VM-01) | 400 molécules, 3 DDD datées chacune (2 voies, une révision), 1 sur 4 sous surveillance (période close + période en cours) | formulaire d'un établissement : 150 à 300 molécules, révisions OMS annuelles | `vm01` |
 | Voies et unités (VM-01) | catalogues désignés de 4 voies et 4 unités | catalogues du tenant | `vm01` |

@@ -4,7 +4,7 @@
     "navigation": "Navigation principale",
     "patients": "Recherche patient",
     "typesIdentifiant": "Types d'identifiant",
-    "installations": "Installations et unités",
+    "installations": "Sites et lieux de stockage",
     "catalogues": "Catalogues et correspondances",
     "acces": "Utilisateurs et rôles",
     "integration": "Flux et exceptions",
@@ -98,14 +98,19 @@
       "patient.recherche.nom-trop-court": "Saisissez au moins deux caractères du nom.",
       "organisation.code-invalide": "Saisissez un code de 1 à 30 caractères : lettres, chiffres, trait d'union ou soulignement, sans espace.",
       "organisation.nom-invalide": "Saisissez un nom de 2 à 150 caractères.",
-      "organisation.installation.introuvable": "Cette installation est introuvable.",
-      "organisation.installation.code-deja-utilise": "Ce code d'installation est déjà utilisé. Choisissez-en un autre.",
-      "organisation.unite.code-deja-utilise": "Ce code d'unité est déjà utilisé dans l'installation. Choisissez-en un autre.",
-      "organisation.installation.fermee": "Cette installation est fermée : aucune unité ne peut y être ajoutée.",
-      "organisation.installation.fermeture-invalide": "La date de fermeture doit suivre le début d'activité de l'installation.",
+      "organisation.installation.introuvable": "Ce site est introuvable.",
+      "organisation.installation.code-deja-utilise": "Ce code de site est déjà utilisé. Choisissez-en un autre.",
+      "organisation.lieu-stockage.code-deja-utilise": "Ce code de lieu de stockage est déjà utilisé dans le site. Choisissez-en un autre.",
+      "organisation.lieu-stockage.type-inconnu": "Choisissez un type de lieu de stockage en vigueur.",
+      "organisation.region.code-deja-utilise": "Ce code de région est déjà utilisé. Choisissez-en un autre.",
+      "organisation.installation.region-inconnue": "Choisissez une région de votre organisation.",
+      "organisation.fuseau-invalide": "Choisissez un fuseau horaire de la liste.",
+      "organisation.capacite-invalide": "Saisissez une capacité entière de 1 à 100 000 couverts.",
+      "organisation.installation.fermee": "Ce site est fermé : aucun lieu de stockage ne peut y être ouvert.",
+      "organisation.installation.fermeture-invalide": "La date de fermeture doit suivre le début d'activité du site.",
       "organisation.installation.date-requise": "Saisissez la date de fermeture.",
       "patient.identifiant.installation-inconnue": "Choisissez une installation active de votre organisation.",
-      "organisation.installation.type-inconnu": "Choisissez un type d'installation en vigueur.",
+      "organisation.installation.type-inconnu": "Choisissez un type de site en vigueur.",
       "referentiel.libelles.francais-requis": "Saisissez le libellé français.",
       "referentiel.libelles.invalide": "Chaque libellé compte de 1 à 120 caractères.",
       "referentiel.catalogue.code-invalide": "Saisissez un code de 1 à 40 caractères : minuscules, chiffres et trait d'union.",
@@ -751,52 +756,76 @@
     }
   },
   "organisation": {
-    "titre": "Installations et unités",
-    "nouvelle": "Nouvelle installation",
-    "aucune": "Aucune installation n'est configurée pour votre organisation.",
+    "titre": "Sites et lieux de stockage",
+    "nouvelle": "Nouveau site",
+    "aucune": "Aucun site n'est configuré pour votre organisation.",
     "colonne": {
-      "installation": "Installation",
+      "installation": "Site",
+      "type": "Type",
+      "implantation": "Région, fuseau et capacité",
       "periode": "Période d'activité",
       "etat": "État",
-      "actions": "Actions",
-      "type": "Type"
+      "actions": "Actions"
+    },
+    "implantation": {
+      "sansRegion": "Hors région",
+      "capacite": "{{capacite}} couverts",
+      "sansCapacite": "Capacité non précisée"
     },
     "periode": {
       "depuis": "Depuis le {{debut}}",
       "bornee": "Du {{debut}} jusqu'au {{fin}} (exclu)"
     },
     "etat": {
-      "active": "Active",
-      "inactive": "Inactive"
+      "active": "Actif",
+      "inactive": "Inactif"
     },
     "action": {
-      "unites": "Unités de {{code}}",
+      "lieux": "Lieux de stockage de {{code}}",
       "fermer": "Fermer {{code}}"
     },
     "champ": {
       "code": "Code",
-      "aideCode": "Majuscules, chiffres, trait d'union ou soulignement (ex. HGAT, MED-4E).",
+      "aideCode": "Majuscules, chiffres, trait d'union ou soulignement (ex. CAMP-NORD, FROID).",
       "nom": "Nom"
     },
     "creation": {
-      "titre": "Nouvelle installation",
+      "titre": "Nouveau site",
       "activeDu": "Début d'activité (facultatif)",
-      "aideActiveDu": "Laissé vide, l'installation est active dès aujourd'hui.",
-      "enregistrer": "Enregistrer l'installation",
-      "type": "Type d'installation (facultatif)"
+      "aideActiveDu": "Laissé vide, le site est actif dès aujourd'hui.",
+      "enregistrer": "Enregistrer le site",
+      "type": "Type de site (facultatif)",
+      "region": "Région (facultatif)",
+      "aucuneRegion": "Aucune région",
+      "fuseau": "Fuseau horaire",
+      "fuseauPlateforme": "Fuseau par défaut de la plateforme",
+      "aideFuseau": "Les heures de service et de livraison du site s'expriment dans ce fuseau.",
+      "capacite": "Capacité (couverts par repas, facultatif)",
+      "aideCapacite": "Nombre entier de 1 à 100 000."
     },
     "fermeture": {
-      "titre": "Fermer l'installation {{code}}",
-      "explication": "L'installation reste active jusqu'à la veille de cette date. Aucune unité ne pourra plus y être ajoutée.",
+      "titre": "Fermer le site {{code}}",
+      "explication": "Le site reste actif jusqu'à la veille de cette date. Aucun lieu de stockage ne pourra plus y être ouvert.",
       "date": "Date de fermeture",
-      "confirmer": "Fermer l'installation"
+      "confirmer": "Fermer le site"
     },
-    "unites": {
-      "titre": "Unités de {{code}}",
-      "liste": "Unités de l'installation",
-      "aucune": "Aucune unité n'est rattachée à cette installation.",
-      "ajouter": "Ajouter l'unité",
-      "fermee": "Cette installation est fermée : aucune unité ne peut y être ajoutée."
+    "lieux": {
+      "titre": "Lieux de stockage de {{code}}",
+      "liste": "Lieux de stockage du site",
+      "aucun": "Aucun lieu de stockage n'est ouvert dans ce site.",
+      "ajouter": "Ouvrir le lieu de stockage",
+      "fermee": "Ce site est fermé : aucun lieu de stockage ne peut y être ouvert.",
+      "type": "Type de lieu (facultatif)",
+      "sansType": "Sans type",
+      "element": "{{code}} — {{nom}} ({{type}})"
+    },
+    "regions": {
+      "ouvrir": "Régions",
+      "titre": "Régions",
+      "liste": "Régions de l'organisation",
+      "aucune": "Aucune région n'est définie.",
+      "ajouter": "Ajouter la région",
+      "element": "{{code}} — {{nom}}"
     },
     "type": {
       "aucun": "Aucun type"
@@ -804,9 +833,10 @@
     "parametres": {
       "ouvrir": "Paramètres",
       "titre": "Paramètres de la structure",
-      "explication": "Choisissez lequel de vos catalogues fournit les types d'installation. Sans catalogue désigné, les installations n'ont pas de type.",
-      "catalogue": "Catalogue des types d'installation",
-      "aucun": "Aucun (installations sans type)",
+      "explication": "Choisissez lesquels de vos catalogues fournissent les types de site et les types de lieu de stockage. Sans catalogue désigné, les sites ou les lieux n'ont pas de type.",
+      "catalogue": "Catalogue des types de site",
+      "catalogueLieux": "Catalogue des types de lieu de stockage",
+      "aucun": "Aucun (sans type)",
       "enregistrer": "Enregistrer les paramètres"
     }
   },
@@ -1635,7 +1665,7 @@
       "integration": "Interfaces HL7 (ADT)",
       "laboratoire": "Résultats de laboratoire",
       "notification": "Notifications courriel",
-      "organisation": "Installations et unités",
+      "organisation": "Sites et lieux de stockage",
       "parcours": "Parcours régional des patients",
       "patient": "Patients et identifiants",
       "portabilite": "Export complet des données",
@@ -2072,14 +2102,16 @@
       ]
     },
     "installations": {
-      "titre": "Installations et unités",
-      "objet": "Gérer les installations de votre organisation et leurs unités de soins.",
+      "titre": "Sites et lieux de stockage",
+      "objet": "Décrire où votre organisation nourrit ses travailleurs : régions, sites et lieux de stockage.",
       "etapes": [
-        "Ajoutez une installation, puis ses unités.",
-        "Activez ou désactivez une installation selon sa période d'activité."
+        "Créez vos régions, puis vos sites avec leur fuseau horaire et leur capacité.",
+        "Ouvrez les lieux de stockage de chaque site (sec, réfrigéré, congélateur).",
+        "Fermez un site à la fin de sa période d'activité."
       ],
       "notions": [
-        "Unité : lieu de soins d'une installation."
+        "Lieu de stockage : endroit d'un site où l'on entrepose les denrées.",
+        "Capacité : nombre de couverts servis par repas."
       ]
     },
     "catalogues": {

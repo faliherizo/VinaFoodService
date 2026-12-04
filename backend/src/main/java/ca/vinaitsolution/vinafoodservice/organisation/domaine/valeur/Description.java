@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur;
 
 import java.util.Objects;
 
-/** Code et nom d'une structure (installation ou unité). */
+/** Code et nom d'une structure (région, site ou lieu de stockage). */
 public record Description(CodeStructure code, NomStructure nom) {
 
     public Description {

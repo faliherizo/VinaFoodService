@@ -1,6 +1,6 @@
 import type { Libelles } from "../../../commun/domaine/modele/Libelles";
 
-/** Installation du tenant (MT-03) : un lieu de soins, ouvert le premier jour, fermé à partir de `activeAu`. */
+/** Site du tenant (« installation » dans l'API) : ouvert le premier jour, fermé à partir de `activeAu`. */
 export interface Installation {
   readonly id: string;
   readonly code: string;
@@ -8,52 +8,80 @@ export interface Installation {
   readonly activeDu: string;
   readonly activeAu: string | null;
   readonly estActive: boolean;
-  /** Valeur du catalogue désigné par le tenant pour ses types d'installation (MT-04), ou aucune. */
+  /** Valeur du catalogue désigné par le tenant pour ses types de site, ou aucune. */
   readonly typeId: string | null;
+  readonly regionId: string | null;
+  /** Fuseau horaire IANA du site (ex. America/Toronto). */
+  readonly fuseau: string;
+  /** Couverts par repas, ou non précisée. */
+  readonly capacite: number | null;
 }
 
-/** Catalogue du tenant pouvant servir de catalogue des types d'installation (aucun nom n'est attendu par le logiciel). */
+/** Région du tenant : regroupe des sites. */
+export interface Region {
+  readonly id: string;
+  readonly code: string;
+  readonly nom: string;
+}
+
+/** Catalogue du tenant pouvant fournir des types (aucun nom n'est attendu par le logiciel). */
 export interface CatalogueDisponible {
   readonly id: string;
   readonly code: string;
   readonly libelles: Libelles;
 }
 
-/** Catalogue désigné par le tenant pour typer ses installations (`null` : aucun) et catalogues proposés au choix. */
+/** Catalogues désignés par le tenant pour les types de site et de lieu de stockage (`null` : aucun) et catalogues au choix. */
 export interface ParametresOrganisation {
   readonly catalogueTypesInstallationId: string | null;
+  readonly catalogueTypesLieuxId: string | null;
   readonly catalogues: readonly CatalogueDisponible[];
 }
 
-/** Type d'installation : valeur du catalogue désigné par le tenant (MT-04) ; seuls ceux en vigueur s'attribuent. */
-export interface TypeInstallation {
+/** Type de site ou de lieu de stockage : valeur d'un catalogue désigné par le tenant ; seuls ceux en vigueur s'attribuent. */
+export interface TypeStructure {
   readonly id: string;
   readonly code: string;
   readonly libelles: Libelles;
   readonly estEnVigueur: boolean;
 }
 
-/** Unité de soins rattachée à une installation. */
-export interface Unite {
+/** Lieu de stockage d'un site (réserve sèche, chambre froide, congélateur…). */
+export interface LieuStockage {
   readonly id: string;
   readonly installationId: string;
   readonly code: string;
   readonly nom: string;
+  readonly typeId: string | null;
 }
 
-/** Saisie commune à une installation et à une unité. */
+/** Saisie commune à une région, un site et un lieu de stockage. */
 export interface NouvelleStructure {
   readonly code: string;
   readonly nom: string;
 }
 
-/** `activeDu` vide : l'installation ouvre aujourd'hui (date du serveur) ; `typeId` vide : aucun type. */
+/** Champs facultatifs vides : site ouvert aujourd'hui, sans type ni région, au fuseau de la plateforme, capacité non précisée. */
 export interface NouvelleInstallation extends NouvelleStructure {
   readonly activeDu: string;
   readonly typeId: string;
+  readonly regionId: string;
+  readonly fuseau: string;
+  readonly capacite: string;
 }
 
-/** Une installation se ferme une seule fois. */
+/** `typeId` vide : lieu sans type. */
+export interface NouveauLieuStockage extends NouvelleStructure {
+  readonly typeId: string;
+}
+
+/** Désignations des deux catalogues ; `""` retire la désignation de l'usage. */
+export interface DesignationCatalogues {
+  readonly typesSite: string;
+  readonly typesLieux: string;
+}
+
+/** Un site se ferme une seule fois. */
 export function peutEtreFermee(installation: Installation): boolean {
   return installation.activeAu === null;
 }

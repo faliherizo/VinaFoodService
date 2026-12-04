@@ -8,7 +8,7 @@ interface Fermeture {
   readonly date: string;
 }
 
-/** Ferme une installation (dernier jour exclu) puis invalide la liste du tenant. */
+/** Ferme un site (dernier jour exclu) puis invalide la liste du tenant. */
 export function useFermerInstallation(): UseMutationResult<void, Error, Fermeture> {
   const gateway = useOrganisationGateway();
   const session = useSession();

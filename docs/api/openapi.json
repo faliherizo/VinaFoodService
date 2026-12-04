@@ -58,7 +58,7 @@
     },
     "/api/v1/acces/annuaire/groupes" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_17",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -236,7 +236,7 @@
     },
     "/api/v1/acces/reseaux-internes" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_16",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -338,7 +338,7 @@
         "tags" : [ "role-controller" ]
       },
       "post" : {
-        "operationId" : "creer_9",
+        "operationId" : "creer_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -403,7 +403,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_13",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -466,7 +466,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -609,7 +609,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/identites" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1127,7 +1127,7 @@
     },
     "/api/v1/configuration/formulaires" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -1146,7 +1146,7 @@
         "tags" : [ "formulaire-controller" ]
       },
       "post" : {
-        "operationId" : "creer_8",
+        "operationId" : "creer_9",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1731,7 +1731,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_9",
+        "operationId" : "lister_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -1750,7 +1750,7 @@
         "tags" : [ "installation-controller" ]
       },
       "post" : {
-        "operationId" : "creer_6",
+        "operationId" : "creer_7",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1815,7 +1815,7 @@
     },
     "/api/v1/installations/types" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "typesSite",
         "responses" : {
           "200" : {
             "content" : {
@@ -1823,7 +1823,7 @@
                 "schema" : {
                   "type" : "array",
                   "items" : {
-                    "$ref" : "#/components/schemas/TypeInstallationReponse"
+                    "$ref" : "#/components/schemas/TypeStructureReponse"
                   }
                 }
               }
@@ -1831,7 +1831,28 @@
             "description" : "OK"
           }
         },
-        "tags" : [ "type-installation-controller" ]
+        "tags" : [ "type-structure-controller" ]
+      }
+    },
+    "/api/v1/installations/types-lieux" : {
+      "get" : {
+        "operationId" : "typesLieux",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TypeStructureReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "type-structure-controller" ]
       }
     },
     "/api/v1/installations/{id}/fermeture" : {
@@ -1864,9 +1885,9 @@
         "tags" : [ "fermeture-installation-controller" ]
       }
     },
-    "/api/v1/installations/{id}/unites" : {
+    "/api/v1/installations/{id}/lieux-stockage" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1883,7 +1904,7 @@
                 "schema" : {
                   "type" : "array",
                   "items" : {
-                    "$ref" : "#/components/schemas/UniteReponse"
+                    "$ref" : "#/components/schemas/LieuStockageReponse"
                   }
                 }
               }
@@ -1891,10 +1912,10 @@
             "description" : "OK"
           }
         },
-        "tags" : [ "unite-controller" ]
+        "tags" : [ "lieu-stockage-controller" ]
       },
       "post" : {
-        "operationId" : "creer_7",
+        "operationId" : "creer_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1908,7 +1929,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/NouvelleUniteDemande"
+                "$ref" : "#/components/schemas/NouveauLieuStockageDemande"
               }
             }
           },
@@ -1926,12 +1947,12 @@
             "description" : "OK"
           }
         },
-        "tags" : [ "unite-controller" ]
+        "tags" : [ "lieu-stockage-controller" ]
       }
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_23",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2005,7 +2026,7 @@
     },
     "/api/v1/plateforme/locataires" : {
       "get" : {
-        "operationId" : "lister_8",
+        "operationId" : "lister_9",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2395,7 +2416,7 @@
     },
     "/api/v1/plateforme/modules" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_22",
         "responses" : {
           "200" : {
             "content" : {
@@ -2416,7 +2437,7 @@
     },
     "/api/v1/plateforme/offres" : {
       "get" : {
-        "operationId" : "lister_7",
+        "operationId" : "lister_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -2435,7 +2456,7 @@
         "tags" : [ "offre-controller" ]
       },
       "post" : {
-        "operationId" : "creer_5",
+        "operationId" : "creer_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2523,7 +2544,7 @@
     },
     "/api/v1/plateforme/prefactures" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "periode",
@@ -2634,7 +2655,7 @@
     },
     "/api/v1/plateforme/taxes" : {
       "get" : {
-        "operationId" : "lister_6",
+        "operationId" : "lister_7",
         "responses" : {
           "200" : {
             "content" : {
@@ -2653,7 +2674,7 @@
         "tags" : [ "taxe-controller" ]
       },
       "post" : {
-        "operationId" : "creer_4",
+        "operationId" : "creer_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2711,7 +2732,7 @@
     },
     "/api/v1/portabilite/exports" : {
       "get" : {
-        "operationId" : "lister_5",
+        "operationId" : "lister_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2774,7 +2795,7 @@
     },
     "/api/v1/referentiels/catalogues" : {
       "get" : {
-        "operationId" : "lister_2",
+        "operationId" : "lister_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -2793,7 +2814,7 @@
         "tags" : [ "catalogue-controller" ]
       },
       "post" : {
-        "operationId" : "creer_1",
+        "operationId" : "creer_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2956,7 +2977,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/correspondances" : {
       "get" : {
-        "operationId" : "lister_4",
+        "operationId" : "lister_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3007,7 +3028,7 @@
         "tags" : [ "correspondance-controller" ]
       },
       "post" : {
-        "operationId" : "creer_3",
+        "operationId" : "creer_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3089,7 +3110,7 @@
     },
     "/api/v1/referentiels/catalogues/{id}/valeurs" : {
       "get" : {
-        "operationId" : "lister_3",
+        "operationId" : "lister_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3140,7 +3161,7 @@
         "tags" : [ "valeur-catalogue-controller" ]
       },
       "post" : {
-        "operationId" : "creer_2",
+        "operationId" : "creer_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3378,7 +3399,7 @@
     },
     "/api/v1/referentiels/types-identifiant" : {
       "get" : {
-        "operationId" : "lister_1",
+        "operationId" : "lister_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "actifsSeulement",
@@ -3406,7 +3427,7 @@
         "tags" : [ "type-identifiant-controller" ]
       },
       "post" : {
-        "operationId" : "creer",
+        "operationId" : "creer_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3481,9 +3502,56 @@
         "tags" : [ "activation-type-identifiant-controller" ]
       }
     },
+    "/api/v1/regions" : {
+      "get" : {
+        "operationId" : "lister_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RegionReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "region-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleRegionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "region-controller" ]
+      }
+    },
     "/api/v1/retention/archives" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_20",
         "parameters" : [ {
           "in" : "query",
           "name" : "categorie",
@@ -3681,7 +3749,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_19",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3718,7 +3786,7 @@
     },
     "/api/v1/securite/evenements" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_18",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -4352,6 +4420,10 @@
           "catalogueTypesInstallationId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "catalogueTypesLieuxId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -4886,11 +4958,18 @@
             "type" : "string",
             "format" : "date"
           },
+          "capacite" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "code" : {
             "type" : "string"
           },
           "estActive" : {
             "type" : "boolean"
+          },
+          "fuseau" : {
+            "type" : "string"
           },
           "id" : {
             "type" : "string",
@@ -4898,6 +4977,10 @@
           },
           "nom" : {
             "type" : "string"
+          },
+          "regionId" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "typeId" : {
             "type" : "string",
@@ -4935,6 +5018,29 @@
             "items" : {
               "$ref" : "#/components/schemas/TableReponse"
             }
+          }
+        }
+      },
+      "LieuStockageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -5129,6 +5235,21 @@
           }
         }
       },
+      "NouveauLieuStockageDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouveauLocataireDemande" : {
         "type" : "object",
         "properties" : {
@@ -5282,11 +5403,22 @@
             "type" : "string",
             "format" : "date"
           },
+          "capacite" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "code" : {
+            "type" : "string"
+          },
+          "fuseau" : {
             "type" : "string"
           },
           "nom" : {
             "type" : "string"
+          },
+          "regionId" : {
+            "type" : "string",
+            "format" : "uuid"
           },
           "typeId" : {
             "type" : "string",
@@ -5305,7 +5437,7 @@
           }
         }
       },
-      "NouvelleUniteDemande" : {
+      "NouvelleRegionDemande" : {
         "type" : "object",
         "properties" : {
           "code" : {
@@ -5993,6 +6125,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "catalogueTypesLieuxId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "catalogues" : {
             "type" : "array",
             "items" : {
@@ -6192,6 +6328,21 @@
         "type" : "object",
         "properties" : {
           "motDePasse" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RegionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
             "type" : "string"
           }
         }
@@ -6654,7 +6805,7 @@
           }
         }
       },
-      "TypeInstallationReponse" : {
+      "TypeStructureReponse" : {
         "type" : "object",
         "properties" : {
           "code" : {
@@ -6672,25 +6823,6 @@
             "additionalProperties" : {
               "type" : "string"
             }
-          }
-        }
-      },
-      "UniteReponse" : {
-        "type" : "object",
-        "properties" : {
-          "code" : {
-            "type" : "string"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "installationId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "nom" : {
-            "type" : "string"
           }
         }
       },

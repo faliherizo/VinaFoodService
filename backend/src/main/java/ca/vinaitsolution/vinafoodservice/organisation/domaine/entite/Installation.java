@@ -4,52 +4,55 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.FermetureInvalide;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.InstallationFermee;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Description;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Implantation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.InstallationId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.LieuStockageId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.PeriodeActivite;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeInstallationId;
-import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeLieuId;
 
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Installation du tenant (hôpital, CHSLD, MDAA…). Aucune n'est définie par le logiciel (C-09). Invariants : fermeture une
- * seule fois et jamais avant l'ouverture ; aucune unité ouverte dans une installation fermée.
+ * Site du tenant (camp, résidence en territoire éloigné, cafétéria, cuisine centrale) ; « installation » dans le code. Aucun
+ * n'est défini par le logiciel. Invariants : fermeture une seule fois et jamais avant l'ouverture ; aucun lieu de stockage ouvert
+ * dans un site fermé.
  */
 public final class Installation {
 
     private final InstallationId id;
     private final LocataireId locataire;
     private final Description description;
-    private PeriodeActivite periode;
+    private Implantation implantation;
     private Optional<TypeInstallationId> type = Optional.empty();
 
-    public Installation(InstallationId id, LocataireId locataire, Description description, PeriodeActivite periode) {
+    public Installation(InstallationId id, LocataireId locataire, Description description, Implantation implantation) {
         this.id = Objects.requireNonNull(id, "id");
         this.locataire = Objects.requireNonNull(locataire, "locataire");
         this.description = Objects.requireNonNull(description, "description");
-        this.periode = Objects.requireNonNull(periode, "periode");
+        this.implantation = Objects.requireNonNull(implantation, "implantation");
     }
 
     public void fermer(LocalDate date) {
-        if (periode.estFermee()) {
+        if (periode().estFermee()) {
             throw new InstallationFermee();
         }
-        if (date.isBefore(periode.activeDu())) {
+        if (date.isBefore(periode().activeDu())) {
             throw new FermetureInvalide();
         }
-        periode = new PeriodeActivite(periode.activeDu(), Optional.of(date));
+        implantation = implantation.fermeeLe(date);
     }
 
-    public Unite ouvrirUnite(UniteId unite, Description descriptionUnite) {
-        if (periode.estFermee()) {
+    public LieuStockage ouvrirLieuStockage(LieuStockageId lieu, Description descriptionLieu, Optional<TypeLieuId> typeLieu) {
+        if (periode().estFermee()) {
             throw new InstallationFermee();
         }
-        return new Unite(unite, locataire, id, descriptionUnite);
+        return new LieuStockage(lieu, locataire, id, descriptionLieu, typeLieu);
     }
 
-    /** Range l'installation dans un type du catalogue du tenant ; la vigueur du type est vérifiée par l'application. */
+    /** Range le site dans un type du catalogue du tenant ; la vigueur du type est vérifiée par l'application. */
     public void classer(TypeInstallationId nouveauType) {
         type = Optional.of(nouveauType);
     }
@@ -66,8 +69,12 @@ public final class Installation {
         return description;
     }
 
+    public Implantation implantation() {
+        return implantation;
+    }
+
     public PeriodeActivite periode() {
-        return periode;
+        return implantation.periode();
     }
 
     public Optional<TypeInstallationId> type() {

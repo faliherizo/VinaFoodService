@@ -1,29 +1,45 @@
-import type { Installation, NouvelleInstallation, ParametresOrganisation, TypeInstallation } from "../../domaine/modele/Installation";
+import type {
+  Installation, LieuStockage, NouveauLieuStockage, NouvelleInstallation, ParametresOrganisation, TypeStructure,
+} from "../../domaine/modele/Installation";
 import type { InstallationDto } from "../dto/InstallationDto";
+import type { LieuStockageDto } from "../dto/LieuStockageDto";
 import type { ParametresOrganisationDto } from "../dto/ParametresOrganisationDto";
-import type { TypeInstallationDto } from "../dto/TypeInstallationDto";
+import type { TypeStructureDto } from "../dto/TypeStructureDto";
 
-/** Un `activeAu` ou un `typeId` absent du JSON devient `null`. */
+/** Un champ facultatif absent du JSON devient `null`. */
 export function versInstallation(dto: InstallationDto): Installation {
   return { id: dto.id, code: dto.code, nom: dto.nom, activeDu: dto.activeDu, activeAu: dto.activeAu ?? null, estActive: dto.estActive,
-    typeId: dto.typeId ?? null };
+    typeId: dto.typeId ?? null, regionId: dto.regionId ?? null, fuseau: dto.fuseau, capacite: dto.capacite ?? null };
 }
 
-/** Une date d'ouverture ou un type vides ne sont pas envoyés : le serveur retient sa date du jour, et aucun type. */
-export function versDemandeInstallation(nouvelle: NouvelleInstallation): Record<string, string> {
+/** Un champ facultatif vide n'est pas envoyé : le serveur retient sa date du jour, son fuseau par défaut, et rien d'autre. */
+export function versDemandeInstallation(nouvelle: NouvelleInstallation): Record<string, string | number> {
   return {
     code: nouvelle.code,
     nom: nouvelle.nom,
     ...(nouvelle.activeDu === "" ? {} : { activeDu: nouvelle.activeDu }),
     ...(nouvelle.typeId === "" ? {} : { typeId: nouvelle.typeId }),
+    ...(nouvelle.regionId === "" ? {} : { regionId: nouvelle.regionId }),
+    ...(nouvelle.fuseau === "" ? {} : { fuseau: nouvelle.fuseau }),
+    ...(nouvelle.capacite.trim() === "" ? {} : { capacite: Number(nouvelle.capacite) }),
   };
 }
 
-export function versTypeInstallation(dto: TypeInstallationDto): TypeInstallation {
+/** Un type vide n'est pas envoyé : lieu sans type. */
+export function versDemandeLieuStockage(nouveau: NouveauLieuStockage): Record<string, string> {
+  return { code: nouveau.code, nom: nouveau.nom, ...(nouveau.typeId === "" ? {} : { typeId: nouveau.typeId }) };
+}
+
+export function versLieuStockage(dto: LieuStockageDto): LieuStockage {
+  return { id: dto.id, installationId: dto.installationId, code: dto.code, nom: dto.nom, typeId: dto.typeId ?? null };
+}
+
+export function versTypeStructure(dto: TypeStructureDto): TypeStructure {
   return { id: dto.id, code: dto.code, libelles: dto.libelles, estEnVigueur: dto.estEnVigueur };
 }
 
 /** Une désignation absente du JSON devient `null`. */
 export function versParametres(dto: ParametresOrganisationDto): ParametresOrganisation {
-  return { catalogueTypesInstallationId: dto.catalogueTypesInstallationId ?? null, catalogues: dto.catalogues };
+  return { catalogueTypesInstallationId: dto.catalogueTypesInstallationId ?? null, catalogueTypesLieuxId: dto.catalogueTypesLieuxId ?? null,
+    catalogues: dto.catalogues };
 }

@@ -277,7 +277,7 @@ class AccesControllerTest extends IntegrationPostgres {
         String gatineau = idCree(installation("HGAT"));
 
         // Act
-        ResultActions reponse = mvc.perform(get("/api/v1/installations/" + gatineau + "/unites").header(
+        ResultActions reponse = mvc.perform(get("/api/v1/installations/" + gatineau + "/lieux-stockage").header(
                 HttpHeaders.AUTHORIZATION, Jetons.porteurLimite(locataire, UUID.fromString(hull), "organisation.lire")));
 
         // Assert

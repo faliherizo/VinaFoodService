@@ -68,7 +68,7 @@ export async function configurerType(api: APIRequestContext, tenant: string, typ
   if (![201, 409].includes(reponse.status())) throw new Error(`Type refusé : ${String(reponse.status())} ${await reponse.text()}`);
 }
 
-/** Crée une installation par l'API (Arrange) et renvoie son identifiant. */
+/** Crée un site par l'API (Arrange), au fuseau par défaut de la plateforme, et renvoie son identifiant. */
 export async function creerInstallation(api: APIRequestContext, tenant: string, code: string, nom: string): Promise<string> {
   const reponse = await api.post(`${ADRESSE_API}/api/v1/installations`, {
     headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { code, nom, activeDu: "2020-01-01" },
@@ -80,18 +80,18 @@ export async function creerInstallation(api: APIRequestContext, tenant: string, 
 const CATALOGUES = "/api/v1/referentiels/catalogues";
 
 /**
- * Installation fixe du tenant de démonstration, avec ses unités et son connecteur ADT (créés au premier tir, réutilisés ensuite) :
- * les scénarios récents ne multiplient plus les installations, référentiel borné à 200 par tenant.
+ * Site fixe du tenant de démonstration, avec ses lieux de stockage et son connecteur (créés au premier tir, réutilisés ensuite) :
+ * les scénarios ne multiplient pas les sites, référentiel borné à 200 par tenant.
  */
 export async function installationFixe(api: APIRequestContext, tenant: string,
-  fixe: { readonly code: string; readonly nom: string; readonly unites: readonly { readonly code: string; readonly nom: string }[];
+  fixe: { readonly code: string; readonly nom: string; readonly lieux: readonly { readonly code: string; readonly nom: string }[];
     readonly connecteur?: Omit<ConnecteurDemande, "installationId"> }): Promise<string> {
   const id = await creerOuRetrouver(api, tenant, { creation: "/api/v1/installations", liste: "/api/v1/installations" },
     { code: fixe.code, nom: fixe.nom, activeDu: "2020-01-01" });
   const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
-  for (const unite of fixe.unites) {
-    const reponse = await api.post(`${ADRESSE_API}/api/v1/installations/${id}/unites`, { headers: autorisation, data: unite });
-    if (![201, 409].includes(reponse.status())) throw new Error(`Unité refusée : ${String(reponse.status())}`);
+  for (const lieu of fixe.lieux) {
+    const reponse = await api.post(`${ADRESSE_API}/api/v1/installations/${id}/lieux-stockage`, { headers: autorisation, data: lieu });
+    if (![201, 409].includes(reponse.status())) throw new Error(`Lieu de stockage refusé : ${String(reponse.status())}`);
   }
   if (fixe.connecteur !== undefined) {
     const reponse = await api.post(`${ADRESSE_API}/api/v1/integration/connecteurs`, { headers: autorisation,
@@ -157,13 +157,15 @@ export function jetonPlateforme(): string {
   return execFileSync(OUTIL_JETON, ["--plateforme"], { encoding: "utf-8" }).trim();
 }
 
-/** Crée une unité dans une installation par l'API (Arrange). */
-export async function creerUnite(api: APIRequestContext, tenant: string, installation: string,
-  unite: { readonly code: string; readonly nom: string }): Promise<void> {
-  const reponse = await api.post(`${ADRESSE_API}/api/v1/installations/${installation}/unites`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: unite,
-  });
-  if (reponse.status() !== 201) throw new Error(`Unité refusée : ${String(reponse.status())} ${await reponse.text()}`);
+/** Crée une région par l'API (Arrange) et renvoie son identifiant. */
+export function creerRegion(api: APIRequestContext, tenant: string, code: string, nom: string): Promise<string> {
+  return creer(api, tenant, "/api/v1/regions", { code, nom });
+}
+
+/** Ouvre un lieu de stockage dans un site par l'API (Arrange). */
+export async function ouvrirLieuStockage(api: APIRequestContext, tenant: string, installation: string,
+  lieu: { readonly code: string; readonly nom: string }): Promise<void> {
+  await creer(api, tenant, `/api/v1/installations/${installation}/lieux-stockage`, lieu);
 }
 
 /** Dépose un message HL7 v2 au connecteur, comme le moteur d'interface du tenant (ST-01). */

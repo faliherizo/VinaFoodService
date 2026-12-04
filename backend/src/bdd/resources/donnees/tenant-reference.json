@@ -1,21 +1,40 @@
 {
-  "_description": "Tenant de référence des scénarios : un donneur d'ordre et deux sites d'hébergement de travailleurs, avec leurs lieux de service, créés par l'API au nom de la pilote. Valeurs fictives.",
+  "_description": "Tenant de référence des scénarios : un donneur d'ordre, une région et deux sites d'hébergement de travailleurs, avec leurs lieux de stockage, créés par l'API au nom de la pilote. Valeurs fictives.",
+  "regions": [
+    {
+      "code": "NORD",
+      "nom": "Région Nord"
+    }
+  ],
   "installations": [
     {
       "code": "CAMP-NORD",
       "nom": "Camp Nord",
       "activeDu": "2020-01-01",
-      "unites": [
-        { "code": "CAF", "nom": "Cafétéria" },
-        { "code": "CUI", "nom": "Cuisine centrale" }
+      "region": "NORD",
+      "fuseau": "America/Toronto",
+      "capacite": 240,
+      "lieuxStockage": [
+        {
+          "code": "RESERVE",
+          "nom": "Réserve sèche"
+        },
+        {
+          "code": "FROID",
+          "nom": "Chambre froide"
+        }
       ]
     },
     {
       "code": "CHANTIER-EST",
       "nom": "Chantier Est",
       "activeDu": "2020-01-01",
-      "unites": [
-        { "code": "CAF", "nom": "Cafétéria" }
+      "fuseau": "America/Toronto",
+      "lieuxStockage": [
+        {
+          "code": "FROID",
+          "nom": "Chambre froide"
+        }
       ]
     }
   ]

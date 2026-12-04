@@ -19,7 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Refus par défaut, tenant obligatoire dans le jeton, erreurs RFC 9457 corrélées (normes §8, OWASP API1/API5/API8). */
 class SecuriteTest extends IntegrationPostgres {
 
-    private static final String UNITES = "/api/v1/installations/" + UUID.randomUUID() + "/unites";
+    private static final String UNITES = "/api/v1/installations/" + UUID.randomUUID() + "/lieux-stockage";
     private final String lecteur = Jetons.porteur(UUID.randomUUID(), "organisation.lire", "organisation.administrer");
 
     @Test
@@ -89,7 +89,7 @@ class SecuriteTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnIdentifiantMalFormeDansLeChemin() throws Exception {
         // Act
-        ResultActions reponse = mvc.perform(get("/api/v1/installations/pas-un-uuid/unites").header(HttpHeaders.AUTHORIZATION,
+        ResultActions reponse = mvc.perform(get("/api/v1/installations/pas-un-uuid/lieux-stockage").header(HttpHeaders.AUTHORIZATION,
                 lecteur));
 
         // Assert

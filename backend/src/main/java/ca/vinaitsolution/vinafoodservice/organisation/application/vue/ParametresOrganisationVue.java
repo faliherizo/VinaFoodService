@@ -4,8 +4,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Catalogue désigné (ou aucun) et catalogues du tenant parmi lesquels choisir (référentiel borné). */
-public record ParametresOrganisationVue(Optional<UUID> catalogueTypesInstallationId, List<CatalogueDisponibleVue> catalogues) {
+/** Catalogues désignés pour chaque usage (ou aucun) et catalogues du tenant parmi lesquels choisir (référentiel borné). */
+public record ParametresOrganisationVue(Optional<UUID> catalogueTypesInstallationId, Optional<UUID> catalogueTypesLieuxId,
+                                        List<CatalogueDisponibleVue> catalogues) {
 
     public ParametresOrganisationVue {
         catalogues = List.copyOf(catalogues);

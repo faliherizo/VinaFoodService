@@ -6,4 +6,7 @@ export interface InstallationDto {
   readonly activeAu?: string | null;
   readonly estActive: boolean;
   readonly typeId?: string | null;
+  readonly regionId?: string | null;
+  readonly fuseau: string;
+  readonly capacite?: number | null;
 }

@@ -16,17 +16,21 @@ interface Proprietes {
   readonly optionVide?: string;
   /** Valeur sélectionnée à l'ouverture (ex. le choix actuellement enregistré). */
   readonly valeurInitiale?: string;
+  readonly aide?: string;
 }
 
 /** Liste native libellée ; l'erreur renvoyée par l'API pour ce chemin est affichée et reliée comme pour un champ texte. */
-export function ChampSelection({ libelle, nom, options, erreur, optionVide, valeurInitiale }: Proprietes) {
+export function ChampSelection({ libelle, nom, options, erreur, optionVide, valeurInitiale, aide }: Proprietes) {
   const { t } = useTranslation();
   const id = useId();
   const code = erreur instanceof ErreurApi ? erreur.erreurDuChamp(nom) : undefined;
+  const descriptions = [aide === undefined ? null : `${id}-aide`, code === undefined ? null : `${id}-erreur`].filter(Boolean);
   return (
     <div className="champ">
       <label htmlFor={id}>{libelle}</label>
-      <select id={id} name={nom} defaultValue={valeurInitiale} aria-invalid={code !== undefined} aria-describedby={code === undefined ? undefined : `${id}-erreur`}>
+      {aide !== undefined && <p id={`${id}-aide`}>{aide}</p>}
+      <select id={id} name={nom} defaultValue={valeurInitiale} aria-invalid={code !== undefined}
+        aria-describedby={descriptions.length > 0 ? descriptions.join(" ") : undefined}>
         {optionVide !== undefined && <option value="">{optionVide}</option>}
         {options.map((option) => <option key={option.valeur} value={option.valeur}>{option.libelle}</option>)}
       </select>

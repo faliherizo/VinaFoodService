@@ -1,13 +1,25 @@
 package ca.vinaitsolution.vinafoodservice.organisation.application.commande;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
-
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeInstallationId;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.UUID;
 
-/** Nouvelle installation ; sans date de début, elle est active dès aujourd'hui ; le type est facultatif (MT-04). */
+/**
+ * Nouveau site. Sans date de début, il est actif dès aujourd'hui ; sans fuseau, il prend le fuseau par défaut de la plateforme ;
+ * type, région et capacité sont facultatifs.
+ */
 public record CreerInstallationCommande(LocataireId locataire, String code, String nom, Optional<LocalDate> activeDu,
-                                        Optional<TypeInstallationId> type) {
+                                        Optional<TypeInstallationId> type, Implantation implantation) {
+
+    /** Éléments d'implantation tels que reçus, validés par le gestionnaire. */
+    public record Implantation(Optional<UUID> regionId, Optional<String> fuseau, OptionalInt capacite) {
+
+        public static Implantation aucune() {
+            return new Implantation(Optional.empty(), Optional.empty(), OptionalInt.empty());
+        }
+    }
 }

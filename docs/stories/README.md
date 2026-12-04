@@ -9,13 +9,15 @@ Exigences : [fonctionnelles](../AM011681_Dossier_Analyse/02_exigences/01_exigenc
 |---|---|---|---|---|---|---|
 | VF-00a | Socle repris de VinaMedic : renommage, modules de santé retirés, portes vertes ; OpenAPI, journaux, CI/CD DevSecOps, SBOM, portabilité, accessibilité | ENF-03, 05, 18, 20, 24-29, 31-35 | socle | — | 0 | Stabilisé (portes JaCoCo par classe traitées ; verify en fin de série) |
 | [VF-00b](VF-00b.md) | Gabarit de tenant alimentaire : types de référentiels et valeurs initiales (contexte `demo`), tenant de démonstration | ENF-35, EF-61 | `referentiel` | VF-00a | 0 | Fait |
-| VF-01 | Organisation : régions, sites, lieux de stockage, prestataires et fournisseurs (organisations partenaires), affectations aux sites ; **portée d'organisation** | EF-52, ENF-11 | `organisation`, `identite` | VF-00b | A | À faire |
-| VF-02 | Catalogue des denrées : catégories, unités et conversions, valeurs nutritionnelles, allergènes ; articles des fournisseurs | EF-29, EF-30 | `catalogue` | VF-01 | A | À faire |
+| [VF-01a](VF-01a.md) | Régions, sites (fuseau, capacité, type), lieux de stockage typés ; deux catalogues désignés | EF-61, ENF-35, ENF-11 | `organisation` | VF-00b | A | Fait |
+| VF-01b | Organisations partenaires (prestataires, fournisseurs), affectations aux sites ; modification d'un site | EF-52 | `organisation`, `identite` | VF-01a | A | À faire |
+| VF-01c | **Portée d'organisation** : chaque lecture filtrée par les sites de l'organisation de l'utilisateur (ADR 0101) | EF-52, ENF-11 | `organisation`, `identite` | VF-01b | A | À faire |
+| VF-02 | Catalogue des denrées : catégories, unités et conversions, valeurs nutritionnelles, allergènes ; articles des fournisseurs | EF-29, EF-30 | `catalogue` | VF-01a | A | À faire |
 | VF-03 | Prix par fournisseur et par période (ajout seul), contrats d'approvisionnement, chargement des listes de prix (fichier) et quarantaine | EF-09, EF-43 (prix convenus) | `tarification`, `integration` | VF-02 | A | À faire |
 | VF-04 | Bottin de recettes : mets unique, versions, ingrédients, étapes, cuisson, maintien de la qualité, allergènes calculés, portions, rendement, mise à l'échelle, ustensiles, photos | EF-01, 03-07 | `recette` | VF-02 | A | À faire |
 | VF-05 | Gabarits et composantes substituables | EF-02 | `recette` | VF-04 | A | À faire |
 | VF-06 | Coût de revient : recette, portion, selon fournisseur et site ; intervalles de coût ; ingrédients sans prix signalés | EF-08, 10, 12 | `cout` | VF-03, VF-04 | A | À faire |
-| VF-07 | Contingents, cédules (jours présents et absents) ; cycle de menus par site calé sur les cédules ; journées d'exception | EF-17, 19 | `prevision`, `menu` | VF-01 | A | À faire |
+| VF-07 | Contingents, cédules (jours présents et absents) ; cycle de menus par site calé sur les cédules ; journées d'exception | EF-17, 19 | `prevision`, `menu` | VF-01a | A | À faire |
 | VF-08 | Menus d'un cycle ; règles de composition par stratégie (non-redondance, harmonie, équilibre de coût, répétition, couverture des types) ; validation par la gestion de contrats ; coût prévisionnel du menu et du cycle | EF-11, 18, 20-22, 27 | `menu`, `cout` | VF-06, VF-07 | A | À faire |
 | VF-09 | Commandes : besoins calculés (menus × présences prévues − inventaire − en attente), validation, bon de commande PDF envoyé (boîte d'envoi) | EF-36, 37 | `approvisionnement`, `notification` | VF-08 | A | À faire |
 | VF-10 | Réception : qualité, conformité au bon, substitutions, retours, attestation, demande de remboursement ; mise en inventaire par événement | EF-39-42 | `approvisionnement`, `inventaire` | VF-09 | A | À faire |
@@ -34,13 +36,13 @@ Exigences : [fonctionnelles](../AM011681_Dossier_Analyse/02_exigences/01_exigenc
 | VF-23 | Transactions intersites : transferts, production centralisée, charges internes | EF-54 | `finance`, `inventaire` | VF-11 | D | À faire |
 | VF-24 | Rapports de coûts : périodes, consolidation, comparaison entre sites et périodes, évolution et attribution des variations ; exports | EF-13-16 | `pilotage`, `cout` | VF-06, VF-13 | D | À faire |
 | VF-25 | Tableaux de bord par profil (terrain, gestionnaire, direction, organisation) | EF-60 | `pilotage` | VF-24 | D | À faire |
-| VF-26 | Fédération Entra ID / External ID par tenant ; SCIM 2.0 ; groupes → rôles ; MFA de l'administration | ENF-08-10 | `identite` | VF-01 | E | À faire |
+| VF-26 | Fédération Entra ID / External ID par tenant ; SCIM 2.0 ; groupes → rôles ; MFA de l'administration | ENF-08-10 | `identite` | VF-01b | E | À faire |
 | VF-27 | Connecteur SAP BTP : budgets, engagements, factures, demandes de crédit | EF-56, ENF-04 | `integration`, `finance` | VF-22 | E | À faire |
 | VF-28 | Échanges fournisseurs : listes de prix par API, bons par API, avis de livraison | EF-09, 37, 41 | `integration` | VF-03, VF-09 | E | À faire |
 | VF-29 | Reprise des données : gabarits, validation, lots rejouables, rapport d'erreurs | EF-59 | `integration` | VF-04, VF-11 | E | À faire |
 | VF-30 | Service de traiteur : demande du résident, examen, production, sortie d'inventaire | EF-57 | `traiteur` | VF-13 | E | À faire |
 | VF-31 | Contrôles de cohérence et détection d'anomalies (corrections répétées, écarts hors norme) | EF-62, 63 | `pilotage`, `audit` | VF-11, VF-13 | E | À faire |
-| VF-32 | Métriques de licence historisées (sites et utilisateurs actifs) | ENF-16 | `locataire` | VF-01 | E | À faire |
+| VF-32 | Métriques de licence historisées (sites et utilisateurs actifs) | ENF-16 | `locataire` | VF-01a | E | À faire |
 | [VF-33](VF-33.md) | Relève inter-régions et exercice documenté ; supervision, alertes d'exploitation, procédure des sévérités S1-S4 et billetterie | ENF-13, 14, 17, 19, EC-16 | `infra` | VF-00a | F | Fait |
 | VF-34 | Tir de charge : 50 utilisateurs simultanés, budgets SLO | ENF-12 | `perf` | lot D | F | À faire |
 | VF-35 | Test d'intrusion de toutes les routes, par population (donneur, prestataire, fournisseur) | ENF-24, 28 | `pentest` | lot E | F | À faire |

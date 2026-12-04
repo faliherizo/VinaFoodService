@@ -1,89 +1,141 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
 import type {
-  Installation, NouvelleInstallation, NouvelleStructure, ParametresOrganisation, TypeInstallation, Unite,
+  DesignationCatalogues, Installation, LieuStockage, NouveauLieuStockage, NouvelleInstallation, NouvelleStructure, ParametresOrganisation,
+  Region, TypeStructure,
 } from "../organisation/domaine/modele/Installation";
 
 const CODE = /^[A-Z0-9][A-Z0-9_-]{0,29}$/;
+const INVALIDE = "commun.validation.invalide";
 
-/** Doublure en mémoire : mêmes refus que l'API (validation 400, code en double 409, installation fermée 422, 404). */
+/** Contenu initial de la doublure ; `panne` fait échouer la lecture des sites. */
+export interface ContenuOrganisation {
+  readonly panne?: Error;
+  readonly types?: readonly TypeStructure[];
+  readonly typesLieux?: readonly TypeStructure[];
+  readonly regions?: readonly Region[];
+}
+
+/** Doublure en mémoire : mêmes refus que l'API (validation 400 par champ, code en double 409, site fermé 422, 404). */
 export class OrganisationMemoire implements OrganisationGateway {
   private readonly installations: Installation[];
-  private readonly unites: Unite[] = [];
+  private readonly lieux: LieuStockage[] = [];
+  private readonly regions: Region[];
+  private readonly contenu: ContenuOrganisation;
   private compteur = 0;
 
-  constructor(installations: readonly Installation[] = [], private readonly panne?: Error,
-    private readonly types: readonly TypeInstallation[] = []) {
+  constructor(installations: readonly Installation[] = [], contenu: ContenuOrganisation = {}) {
     this.installations = [...installations];
+    this.regions = [...(contenu.regions ?? [])];
+    this.contenu = contenu;
   }
 
   /** Paramètres renvoyés et désignations reçues ; un catalogue absent de la liste est refusé comme par l'API. */
-  parametres: ParametresOrganisation = { catalogueTypesInstallationId: null, catalogues: [] };
+  parametres: ParametresOrganisation = { catalogueTypesInstallationId: null, catalogueTypesLieuxId: null, catalogues: [] };
 
-  listerTypes(): Promise<readonly TypeInstallation[]> {
-    return Promise.resolve([...this.types]);
+  listerTypes(): Promise<readonly TypeStructure[]> {
+    return Promise.resolve([...(this.contenu.types ?? [])]);
+  }
+
+  listerTypesLieux(): Promise<readonly TypeStructure[]> {
+    return Promise.resolve([...(this.contenu.typesLieux ?? [])]);
   }
 
   lireParametres(): Promise<ParametresOrganisation> {
     return Promise.resolve(this.parametres);
   }
 
-  designerCatalogueTypes(catalogue: string): Promise<void> {
+  designerCatalogues(designation: DesignationCatalogues): Promise<void> {
     return this.executer(() => {
-      if (catalogue !== "" && !this.parametres.catalogues.some((candidat) => candidat.id === catalogue)) {
-        throw new ErreurApi(400, "commun.validation.invalide",
-          [{ champ: "catalogueTypesInstallationId", code: "organisation.parametres.catalogue-inconnu" }]);
-      }
-      this.parametres = { ...this.parametres, catalogueTypesInstallationId: catalogue === "" ? null : catalogue };
+      const erreurs = [
+        ...this.catalogueInconnu(designation.typesSite, "catalogueTypesInstallationId"),
+        ...this.catalogueInconnu(designation.typesLieux, "catalogueTypesLieuxId"),
+      ];
+      if (erreurs.length > 0) throw new ErreurApi(400, INVALIDE, erreurs);
+      this.parametres = { ...this.parametres, catalogueTypesInstallationId: designation.typesSite || null,
+        catalogueTypesLieuxId: designation.typesLieux || null };
     });
   }
 
   listerInstallations(): Promise<readonly Installation[]> {
-    return this.panne === undefined ? Promise.resolve([...this.installations]) : Promise.reject(this.panne);
+    return this.contenu.panne === undefined ? Promise.resolve([...this.installations]) : Promise.reject(this.contenu.panne);
   }
 
   creerInstallation(nouvelle: NouvelleInstallation): Promise<string> {
     return this.executer(() => {
-      OrganisationMemoire.valider(nouvelle);
-      if (nouvelle.typeId !== "" && !this.types.some((type) => type.id === nouvelle.typeId && type.estEnVigueur)) {
-        throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "typeId", code: "organisation.installation.type-inconnu" }]);
-      }
+      OrganisationMemoire.valider(nouvelle, this.erreursImplantation(nouvelle));
       if (this.installations.some((installation) => installation.code === nouvelle.code)) {
         throw new ErreurApi(409, "organisation.installation.code-deja-utilise");
       }
       const id = this.nouvelId();
-      this.installations.push({ id, code: nouvelle.code, nom: nouvelle.nom, activeDu: nouvelle.activeDu || "2026-11-10", activeAu: null, estActive: true,
-        typeId: nouvelle.typeId === "" ? null : nouvelle.typeId });
+      this.installations.push({ id, code: nouvelle.code, nom: nouvelle.nom, activeDu: nouvelle.activeDu || "2026-11-10", activeAu: null,
+        estActive: true, typeId: nouvelle.typeId || null, regionId: nouvelle.regionId || null, fuseau: nouvelle.fuseau || "America/Toronto",
+        capacite: nouvelle.capacite === "" ? null : Number(nouvelle.capacite) });
       return id;
     });
   }
 
   fermerInstallation(installation: string, date: string): Promise<void> {
     return this.executer(() => {
-      if (date === "") throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "date", code: "organisation.installation.date-requise" }]);
+      if (date === "") throw new ErreurApi(400, INVALIDE, [{ champ: "date", code: "organisation.installation.date-requise" }]);
       const rang = this.installations.indexOf(this.trouver(installation));
       this.installations[rang] = { ...this.trouver(installation), activeAu: date, estActive: false };
     });
   }
 
-  listerUnites(installation: string): Promise<readonly Unite[]> {
+  listerLieuxStockage(installation: string): Promise<readonly LieuStockage[]> {
     return this.executer(() => {
       this.trouver(installation);
-      return this.unites.filter((unite) => unite.installationId === installation);
+      return this.lieux.filter((lieu) => lieu.installationId === installation);
     });
   }
 
-  creerUnite(installation: string, nouvelle: NouvelleStructure): Promise<string> {
+  ouvrirLieuStockage(installation: string, nouveau: NouveauLieuStockage): Promise<string> {
     return this.executer(() => {
-      OrganisationMemoire.valider(nouvelle);
+      OrganisationMemoire.valider(nouveau, OrganisationMemoire.typeInconnu(nouveau.typeId, this.contenu.typesLieux,
+        "organisation.lieu-stockage.type-inconnu"));
       if (this.trouver(installation).activeAu !== null) throw new ErreurApi(422, "organisation.installation.fermee");
-      if (this.unites.some((unite) => unite.installationId === installation && unite.code === nouvelle.code)) {
-        throw new ErreurApi(409, "organisation.unite.code-deja-utilise");
+      if (this.lieux.some((lieu) => lieu.installationId === installation && lieu.code === nouveau.code)) {
+        throw new ErreurApi(409, "organisation.lieu-stockage.code-deja-utilise");
       }
       const id = this.nouvelId();
-      this.unites.push({ id, installationId: installation, code: nouvelle.code, nom: nouvelle.nom });
+      this.lieux.push({ id, installationId: installation, code: nouveau.code, nom: nouveau.nom, typeId: nouveau.typeId || null });
       return id;
     });
+  }
+
+  listerRegions(): Promise<readonly Region[]> {
+    return Promise.resolve([...this.regions].sort((a, b) => a.code.localeCompare(b.code)));
+  }
+
+  creerRegion(nouvelle: NouvelleStructure): Promise<string> {
+    return this.executer(() => {
+      OrganisationMemoire.valider(nouvelle, []);
+      if (this.regions.some((region) => region.code === nouvelle.code)) throw new ErreurApi(409, "organisation.region.code-deja-utilise");
+      const id = this.nouvelId();
+      this.regions.push({ id, code: nouvelle.code, nom: nouvelle.nom });
+      return id;
+    });
+  }
+
+  private erreursImplantation(nouvelle: NouvelleInstallation) {
+    const capacite = Number(nouvelle.capacite);
+    return [
+      ...(nouvelle.capacite === "" || (Number.isInteger(capacite) && capacite >= 1 && capacite <= 100_000)
+        ? [] : [{ champ: "capacite", code: "organisation.capacite-invalide" }]),
+      ...(nouvelle.regionId === "" || this.regions.some((region) => region.id === nouvelle.regionId)
+        ? [] : [{ champ: "regionId", code: "organisation.installation.region-inconnue" }]),
+      ...OrganisationMemoire.typeInconnu(nouvelle.typeId, this.contenu.types, "organisation.installation.type-inconnu"),
+    ];
+  }
+
+  private catalogueInconnu(catalogue: string, champ: string) {
+    return catalogue === "" || this.parametres.catalogues.some((candidat) => candidat.id === catalogue)
+      ? [] : [{ champ, code: "organisation.parametres.catalogue-inconnu" }];
+  }
+
+  private static typeInconnu(typeId: string, types: readonly TypeStructure[] = [], code: string) {
+    return typeId === "" || types.some((type) => type.id === typeId && type.estEnVigueur) ? [] : [{ champ: "typeId", code }];
   }
 
   private trouver(id: string): Installation {
@@ -105,11 +157,12 @@ export class OrganisationMemoire implements OrganisationGateway {
     }
   }
 
-  private static valider(nouvelle: NouvelleStructure): void {
+  private static valider(nouvelle: NouvelleStructure, autres: readonly { champ: string; code: string }[]): void {
     const erreurs = [
       ...(CODE.test(nouvelle.code) ? [] : [{ champ: "code", code: "organisation.code-invalide" }]),
       ...(nouvelle.nom.trim().length >= 2 ? [] : [{ champ: "nom", code: "organisation.nom-invalide" }]),
+      ...autres,
     ];
-    if (erreurs.length > 0) throw new ErreurApi(400, "commun.validation.invalide", erreurs);
+    if (erreurs.length > 0) throw new ErreurApi(400, INVALIDE, erreurs);
   }
 }

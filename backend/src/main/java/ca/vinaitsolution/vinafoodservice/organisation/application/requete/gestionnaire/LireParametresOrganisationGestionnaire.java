@@ -1,12 +1,15 @@
 package ca.vinaitsolution.vinafoodservice.organisation.application.requete.gestionnaire;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.organisation.application.port.CataloguesReferentiel;
 import ca.vinaitsolution.vinafoodservice.organisation.application.requete.LireParametresOrganisationRequete;
 import ca.vinaitsolution.vinafoodservice.organisation.application.vue.CatalogueDisponibleVue;
 import ca.vinaitsolution.vinafoodservice.organisation.application.vue.ParametresOrganisationVue;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.ParametresOrganisation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.ParametresOrganisationRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.CatalogueTypesId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.UsageCatalogue;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,18 +29,20 @@ public class LireParametresOrganisationGestionnaire {
 
     @ReferentielBorne
     public ParametresOrganisationVue traiter(LireParametresOrganisationRequete requete) {
-        Optional<CatalogueTypesId> designe = parametres.charger(requete.locataire()).catalogueTypes();
+        ParametresOrganisation courants = parametres.charger(requete.locataire());
+        Optional<CatalogueTypesId> site = courants.catalogue(UsageCatalogue.TYPES_SITE);
+        Optional<CatalogueTypesId> lieux = courants.catalogue(UsageCatalogue.TYPES_LIEU);
         List<CatalogueDisponibleVue> proposes = catalogues.catalogues(requete.locataire());
-        return new ParametresOrganisationVue(designe.map(CatalogueTypesId::valeur), avecLeDesigne(requete, designe, proposes));
+        List<CatalogueDisponibleVue> choix = avecLeDesigne(requete.locataire(), lieux, avecLeDesigne(requete.locataire(), site, proposes));
+        return new ParametresOrganisationVue(site.map(CatalogueTypesId::valeur), lieux.map(CatalogueTypesId::valeur), choix);
     }
 
-    /** Le catalogue désigné figure toujours parmi les choix, même au-delà de la borne de la liste. */
-    private List<CatalogueDisponibleVue> avecLeDesigne(LireParametresOrganisationRequete requete,
-                                                      Optional<CatalogueTypesId> designe,
+    /** Un catalogue désigné figure toujours parmi les choix, même au-delà de la borne de la liste. */
+    private List<CatalogueDisponibleVue> avecLeDesigne(LocataireId locataire, Optional<CatalogueTypesId> designe,
                                                       List<CatalogueDisponibleVue> proposes) {
         Optional<CatalogueDisponibleVue> absent = designe
                 .filter(id -> proposes.stream().noneMatch(catalogue -> catalogue.id().equals(id.valeur())))
-                .flatMap(id -> catalogues.catalogue(requete.locataire(), id));
+                .flatMap(id -> catalogues.catalogue(locataire, id));
         return absent.map(catalogue -> Stream.concat(proposes.stream(), Stream.of(catalogue)).toList()).orElse(proposes);
     }
 }

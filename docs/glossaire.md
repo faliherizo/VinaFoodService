@@ -3,8 +3,13 @@
 | Terme | Définition | Dans le code |
 |---|---|---|
 | Tenant (donneur d'ordre) | Organisation cliente qui fait nourrir des travailleurs (ex. Hydro-Québec) ; ses données sont isolées | `LocataireId` |
-| Site | Lieu de service : résidence en territoire éloigné, cafétéria, cuisine centrale | `organisation` |
-| Lieu de stockage | Réserve sèche, chambre froide, congélateur d'un site | `organisation`, `inventaire` |
+| Région | Regroupement de sites défini par le tenant (ex. Côte-Nord) | `Region` (`/api/v1/regions`) |
+| Site | Lieu de service : camp, résidence en territoire éloigné, cafétéria, cuisine centrale | `Installation` (API `/api/v1/installations`) |
+| Implantation | Situation d'un site : période d'activité, fuseau horaire, région et capacité | `Implantation` |
+| Fuseau horaire | Zone IANA du site (ex. `America/Toronto`) où s'expriment heures de service et livraisons ; jamais un décalage fixe | `FuseauHoraire` |
+| Capacité | Nombre de couverts servis par repas dans un site (1 à 100 000) | `Capacite` |
+| Lieu de stockage | Réserve sèche, chambre froide, congélateur d'un site | `LieuStockage` (`organisation`), `inventaire` |
+| Catalogue désigné | Catalogue du tenant choisi pour un usage (types de site, types de lieu de stockage…) ; le logiciel n'en connaît aucun nom (ADR 0005) | `UsageCatalogue`, `ParametresOrganisation` |
 | Prestataire | Entreprise de services alimentaires affectée à des sites ; ses chefs et gérants n'en voient que les données | portée d'organisation (ADR 0101) |
 | Fournisseur | Entreprise qui vend les denrées ; ne voit que ses articles, ses prix et ses commandes | portée d'organisation |
 | Contingent | Groupe de travailleurs présent sur un site selon une cédule | `prevision` |

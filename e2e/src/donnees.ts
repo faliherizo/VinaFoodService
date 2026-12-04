@@ -73,8 +73,11 @@ const INSTALLATIONS_MT03 = mt03.installations.map((installation): InstallationGa
   return { ...installation, cas: texte(installation.cas, "installations[].cas") };
 });
 const [CREATION, DOUBLON, FERMETURE] = INSTALLATIONS_MT03;
-exiger(FERMETURE !== undefined, "au moins trois installations MT-03 (création, doublon, fermeture)");
-structure(mt03.unite, "unite");
+exiger(FERMETURE !== undefined, "au moins trois sites MT-03 (création, doublon, fermeture)");
+structure(mt03.region, "region");
+structure(mt03.lieu, "lieu");
+exiger(/^[A-Za-z]+(\/[A-Za-z0-9_+-]+)+$/.test(mt03.implantation.fuseau), "implantation.fuseau IANA (Zone/Ville)");
+exiger(/^[1-9]\d{0,4}$/.test(mt03.implantation.capacite), "implantation.capacite entière de 1 à 99 999");
 exiger(/^\d{4}-\d{2}-\d{2}$/.test(mt03.fermeture.date), "fermeture.date au format AAAA-MM-JJ");
 
 export const MT03 = {
@@ -83,7 +86,9 @@ export const MT03 = {
   creation: CREATION as InstallationGabarit,
   doublon: DOUBLON as InstallationGabarit,
   fermeture: FERMETURE as InstallationGabarit,
-  unite: mt03.unite,
+  region: mt03.region,
+  lieu: mt03.lieu,
+  implantation: { ...mt03.implantation, attendu: texte(mt03.implantation.attendu, "implantation.attendu") },
   dateFermeture: mt03.fermeture.date,
   attendus: {
     active: texte(mt03.attendus.active, "attendus.active"),

@@ -6,6 +6,8 @@ import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Installatio
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.CodeDejaUtilise;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.InstallationId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Capacite;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.RegionId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeInstallationId;
 import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.mappeur.OrganisationLigneMappeur;
 import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.sql.OrganisationSql;
@@ -41,6 +43,9 @@ public class InstallationRepositoryAdaptateur implements InstallationRepository 
                     .param("activeDu", installation.periode().activeDu())
                     .param("activeAu", installation.periode().activeAu().orElse(null), Types.DATE)
                     .param("type", installation.type().map(TypeInstallationId::valeur).orElse(null), Types.OTHER)
+                    .param("region", installation.implantation().region().map(RegionId::valeur).orElse(null), Types.OTHER)
+                    .param("fuseau", installation.implantation().fuseau().valeur())
+                    .param("capacite", installation.implantation().capacite().map(Capacite::valeur).orElse(null), Types.INTEGER)
                     .update();
         } catch (DuplicateKeyException exception) {
             throw new CodeDejaUtilise(CodeDejaUtilise.INSTALLATION);

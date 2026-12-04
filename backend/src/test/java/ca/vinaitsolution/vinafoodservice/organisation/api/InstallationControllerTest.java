@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,20 +18,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** MT-03 de bout en bout sur PostgreSQL réel (CA-1 à CA-4, CA-6, CA-7) et type d'installation de MT-04 (CA-7). */
+/** Sites, lieux de stockage et paramètres de bout en bout sur PostgreSQL réel (VF-01a, CA-2 à CA-6). */
 class InstallationControllerTest extends IntegrationPostgres {
 
     private static final String INSTALLATIONS = "/api/v1/installations";
-    private static final String HGAT = "{\"code\": \"HGAT\", \"nom\": \"Hôpital de Gatineau\", \"activeDu\": \"2020-01-01\"}";
-    private static final String UNITE_4E = "{\"code\": \"4E\", \"nom\": \"Médecine 4e est\"}";
+    private static final String CAMP = "{\"code\": \"CAMP-NORD\", \"nom\": \"Camp du lac Nord\", \"activeDu\": \"2020-01-01\"}";
+    private static final String FROID = "{\"code\": \"FROID\", \"nom\": \"Chambre froide\"}";
 
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "organisation.lire", "organisation.administrer");
 
     @Test
-    void doitListerActiveUneInstallationCreee() throws Exception {
+    void doitListerActifUnSiteCreeAuFuseauDeLaPlateforme() throws Exception {
         // Arrange
-        String id = idCree(creer(HGAT, administrateur));
+        String id = idCree(creer(CAMP, administrateur));
 
         // Act
         ResultActions reponse = mvc.perform(get(INSTALLATIONS).header(HttpHeaders.AUTHORIZATION, administrateur));
@@ -39,16 +40,19 @@ class InstallationControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(id))
-                .andExpect(jsonPath("$[0].code").value("HGAT"))
-                .andExpect(jsonPath("$[0].nom").value("Hôpital de Gatineau"))
+                .andExpect(jsonPath("$[0].code").value("CAMP-NORD"))
+                .andExpect(jsonPath("$[0].nom").value("Camp du lac Nord"))
                 .andExpect(jsonPath("$[0].activeDu").value("2020-01-01"))
-                .andExpect(jsonPath("$[0].estActive").value(true));
+                .andExpect(jsonPath("$[0].estActive").value(true))
+                .andExpect(jsonPath("$[0].fuseau").value("America/Toronto"))
+                .andExpect(jsonPath("$[0].regionId").doesNotExist())
+                .andExpect(jsonPath("$[0].capacite").doesNotExist());
     }
 
     @Test
-    void doitIndiquerLEmplacementDeLInstallationCreee() throws Exception {
+    void doitIndiquerLEmplacementDuSiteCree() throws Exception {
         // Act
-        ResultActions reponse = creer(HGAT, administrateur);
+        ResultActions reponse = creer(CAMP, administrateur);
 
         // Assert
         reponse.andExpect(status().isCreated())
@@ -60,10 +64,10 @@ class InstallationControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnCodeDejaUtiliseDansLeTenant() throws Exception {
         // Arrange
-        creer(HGAT, administrateur).andExpect(status().isCreated());
+        creer(CAMP, administrateur).andExpect(status().isCreated());
 
         // Act
-        ResultActions reponse = creer(HGAT, administrateur);
+        ResultActions reponse = creer(CAMP, administrateur);
 
         // Assert
         reponse.andExpect(status().isConflict())
@@ -73,10 +77,10 @@ class InstallationControllerTest extends IntegrationPostgres {
     @Test
     void doitPermettreLeMemeCodeDansUnAutreTenant() throws Exception {
         // Arrange
-        creer(HGAT, administrateur).andExpect(status().isCreated());
+        creer(CAMP, administrateur).andExpect(status().isCreated());
 
         // Act
-        ResultActions reponse = creer(HGAT, Jetons.porteur(UUID.randomUUID(), "organisation.administrer"));
+        ResultActions reponse = creer(CAMP, Jetons.porteur(UUID.randomUUID(), "organisation.administrer"));
 
         // Assert
         reponse.andExpect(status().isCreated());
@@ -85,7 +89,7 @@ class InstallationControllerTest extends IntegrationPostgres {
     @Test
     void doitRapporterLesChampsInvalides() throws Exception {
         // Act
-        ResultActions reponse = creer("{\"code\": \"hgat\", \"nom\": \"Hôpital\"}", administrateur);
+        ResultActions reponse = creer("{\"code\": \"camp\", \"nom\": \"Camp\"}", administrateur);
 
         // Assert
         reponse.andExpect(status().isBadRequest())
@@ -93,45 +97,46 @@ class InstallationControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitListerLUniteAjouteeALInstallation() throws Exception {
+    void doitListerLeLieuDeStockageOuvertDansLeSite() throws Exception {
         // Arrange
-        String installation = idCree(creer(HGAT, administrateur));
-        String unite = idCree(creerUnite(installation, administrateur));
+        String installation = idCree(creer(CAMP, administrateur));
+        String lieu = idCree(creerLieu(installation, FROID, administrateur));
 
         // Act
-        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/" + installation + "/unites")
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/" + installation + "/lieux-stockage")
                 .header(HttpHeaders.AUTHORIZATION, administrateur));
 
         // Assert
         reponse.andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].id").value(unite))
+                .andExpect(jsonPath("$[0].id").value(lieu))
                 .andExpect(jsonPath("$[0].installationId").value(installation))
-                .andExpect(jsonPath("$[0].code").value("4E"));
+                .andExpect(jsonPath("$[0].code").value("FROID"))
+                .andExpect(jsonPath("$[0].typeId").doesNotExist());
     }
 
     @Test
-    void doitRefuserUneUniteEnDoubleDansLInstallation() throws Exception {
+    void doitRefuserUnLieuDeStockageEnDoubleDansLeSite() throws Exception {
         // Arrange
-        String installation = idCree(creer(HGAT, administrateur));
-        creerUnite(installation, administrateur).andExpect(status().isCreated());
+        String installation = idCree(creer(CAMP, administrateur));
+        creerLieu(installation, FROID, administrateur).andExpect(status().isCreated());
 
         // Act
-        ResultActions reponse = creerUnite(installation, administrateur);
+        ResultActions reponse = creerLieu(installation, FROID, administrateur);
 
         // Assert
         reponse.andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("organisation.unite.code-deja-utilise"));
+                .andExpect(jsonPath("$.code").value("organisation.lieu-stockage.code-deja-utilise"));
     }
 
     @Test
-    void doitRefuserUneUniteDansUneInstallationFermee() throws Exception {
+    void doitRefuserUnLieuDeStockageDansUnSiteFerme() throws Exception {
         // Arrange
-        String installation = idCree(creer(HGAT, administrateur));
+        String installation = idCree(creer(CAMP, administrateur));
         fermer(installation, "{\"date\": \"2026-01-01\"}").andExpect(status().isNoContent());
 
         // Act
-        ResultActions reponse = creerUnite(installation, administrateur);
+        ResultActions reponse = creerLieu(installation, FROID, administrateur);
 
         // Assert
         reponse.andExpect(status().isUnprocessableContent())
@@ -139,9 +144,9 @@ class InstallationControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitAfficherInactiveUneInstallationFermee() throws Exception {
+    void doitAfficherInactifUnSiteFerme() throws Exception {
         // Arrange
-        String installation = idCree(creer(HGAT, administrateur));
+        String installation = idCree(creer(CAMP, administrateur));
         fermer(installation, "{\"date\": \"2026-01-01\"}").andExpect(status().isNoContent());
 
         // Act
@@ -155,7 +160,7 @@ class InstallationControllerTest extends IntegrationPostgres {
     @Test
     void doitExigerUneDateDeFermeture() throws Exception {
         // Arrange
-        String installation = idCree(creer(HGAT, administrateur));
+        String installation = idCree(creer(CAMP, administrateur));
 
         // Act
         ResultActions reponse = fermer(installation, "{}");
@@ -169,7 +174,7 @@ class InstallationControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUneFermetureAnterieureALOuverture() throws Exception {
         // Arrange
-        String installation = idCree(creer(HGAT, administrateur));
+        String installation = idCree(creer(CAMP, administrateur));
 
         // Act
         ResultActions reponse = fermer(installation, "{\"date\": \"2019-12-31\"}");
@@ -180,13 +185,13 @@ class InstallationControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitIsolerLesUnitesDUneInstallationDUnAutreTenant() throws Exception {
+    void doitIsolerLesLieuxDUnSiteDUnAutreTenant() throws Exception {
         // Arrange
-        String installation = idCree(creer(HGAT, administrateur));
+        String installation = idCree(creer(CAMP, administrateur));
         String voisin = Jetons.porteur(UUID.randomUUID(), "organisation.lire", "organisation.administrer");
 
         // Act
-        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/" + installation + "/unites")
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/" + installation + "/lieux-stockage")
                 .header(HttpHeaders.AUTHORIZATION, voisin));
 
         // Assert
@@ -195,22 +200,22 @@ class InstallationControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitIsolerLAjoutDUniteDansUneInstallationDUnAutreTenant() throws Exception {
+    void doitIsolerLOuvertureDUnLieuDansUnSiteDUnAutreTenant() throws Exception {
         // Arrange
-        String installation = idCree(creer(HGAT, administrateur));
+        String installation = idCree(creer(CAMP, administrateur));
         String voisin = Jetons.porteur(UUID.randomUUID(), "organisation.administrer");
 
         // Act
-        ResultActions reponse = creerUnite(installation, voisin);
+        ResultActions reponse = creerLieu(installation, FROID, voisin);
 
         // Assert
         reponse.andExpect(status().isNotFound());
     }
 
     @Test
-    void doitIsolerLaFermetureDUneInstallationDUnAutreTenant() throws Exception {
+    void doitIsolerLaFermetureDUnSiteDUnAutreTenant() throws Exception {
         // Arrange
-        String installation = idCree(creer(HGAT, administrateur));
+        String installation = idCree(creer(CAMP, administrateur));
 
         // Act
         ResultActions reponse = mvc.perform(post(INSTALLATIONS + "/" + installation + "/fermeture")
@@ -222,9 +227,9 @@ class InstallationControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitNeListerAucuneInstallationDUnAutreTenant() throws Exception {
+    void doitNeListerAucunSiteDUnAutreTenant() throws Exception {
         // Arrange
-        creer(HGAT, administrateur).andExpect(status().isCreated());
+        creer(CAMP, administrateur).andExpect(status().isCreated());
 
         // Act
         ResultActions reponse = mvc.perform(get(INSTALLATIONS)
@@ -282,7 +287,7 @@ class InstallationControllerTest extends IntegrationPostgres {
     @Test
     void doitNeProposerAucunTypeApresRetraitDeLaDesignation() throws Exception {
         // Arrange
-        typeInstallation("CH");
+        typeInstallation("CAMP");
         designer("null").andExpect(status().isNoContent());
 
         // Act
@@ -304,7 +309,7 @@ class InstallationControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitNeProposerAucunTypeSansCatalogueDesTypesDInstallation() throws Exception {
+    void doitNeProposerAucunTypeSansCatalogueDesigne() throws Exception {
         // Act
         ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/types").header(HttpHeaders.AUTHORIZATION, administrateur));
 
@@ -315,7 +320,7 @@ class InstallationControllerTest extends IntegrationPostgres {
     @Test
     void doitProposerLesTypesDuCatalogueDuTenant() throws Exception {
         // Arrange
-        String type = typeInstallation("CH");
+        String type = typeInstallation("CAMP");
 
         // Act
         ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/types").header(HttpHeaders.AUTHORIZATION, administrateur));
@@ -324,16 +329,16 @@ class InstallationControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(type))
-                .andExpect(jsonPath("$[0].code").value("CH"))
-                .andExpect(jsonPath("$[0].libelles.fr-CA").value("Centre hospitalier"))
+                .andExpect(jsonPath("$[0].code").value("CAMP"))
+                .andExpect(jsonPath("$[0].libelles.fr-CA").value("Libellé CAMP"))
                 .andExpect(jsonPath("$[0].estEnVigueur").value(true));
     }
 
     @Test
-    void doitListerLeTypeDUneInstallationClassee() throws Exception {
+    void doitListerLeTypeDUnSiteClasse() throws Exception {
         // Arrange
-        String type = typeInstallation("CH");
-        creer("{\"code\": \"HGAT\", \"nom\": \"Hôpital de Gatineau\", \"typeId\": \"" + type + "\"}",
+        String type = typeInstallation("CAMP");
+        creer("{\"code\": \"CAMP-NORD\", \"nom\": \"Camp du lac Nord\", \"typeId\": \"" + type + "\"}",
                 administrateur).andExpect(status().isCreated());
 
         // Act
@@ -344,9 +349,9 @@ class InstallationControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserUnTypeDInstallationInconnu() throws Exception {
+    void doitRefuserUnTypeDeSiteInconnu() throws Exception {
         // Act
-        ResultActions reponse = creer("{\"code\": \"HGAT\", \"nom\": \"Hôpital de Gatineau\", \"typeId\": \""
+        ResultActions reponse = creer("{\"code\": \"CAMP-NORD\", \"nom\": \"Camp du lac Nord\", \"typeId\": \""
                 + UUID.randomUUID() + "\"}", administrateur);
 
         // Assert
@@ -358,7 +363,7 @@ class InstallationControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserLaCreationSansPermissionDAdministrer() throws Exception {
         // Act
-        ResultActions reponse = creer(HGAT, Jetons.porteur(locataire, "organisation.lire"));
+        ResultActions reponse = creer(CAMP, Jetons.porteur(locataire, "organisation.lire"));
 
         // Assert
         reponse.andExpect(status().isForbidden());
@@ -368,15 +373,124 @@ class InstallationControllerTest extends IntegrationPostgres {
     void doitRefuserLaLectureSansPermission() throws Exception {
         // Act
         ResultActions reponse = mvc.perform(get(INSTALLATIONS)
-                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(locataire, "patient.lire")));
+                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(locataire, "referentiel.lire")));
 
         // Assert
         reponse.andExpect(status().isForbidden());
     }
 
+    @Test
+    void doitImplanterLeSiteDansSaRegionAvecSonFuseauEtSaCapacite() throws Exception {
+        // Arrange
+        String region = idCree(mvc.perform(post("/api/v1/regions").header(HttpHeaders.AUTHORIZATION, administrateur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"code\": \"NORD\", \"nom\": \"Région Nord\"}")));
+        creer("{\"code\": \"CAMP-NORD\", \"nom\": \"Camp du lac Nord\", \"regionId\": \"" + region
+                + "\", \"fuseau\": \"America/Edmonton\", \"capacite\": 240}", administrateur).andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS).header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(jsonPath("$[0].regionId").value(region))
+                .andExpect(jsonPath("$[0].fuseau").value("America/Edmonton"))
+                .andExpect(jsonPath("$[0].capacite").value(240));
+    }
+
+    @Test
+    void doitRefuserParChampLaRegionDUnAutreTenantUnFuseauEtUneCapaciteInvalides() throws Exception {
+        // Arrange
+        String voisin = Jetons.porteur(UUID.randomUUID(), "organisation.administrer");
+        String region = idCree(mvc.perform(post("/api/v1/regions").header(HttpHeaders.AUTHORIZATION, voisin)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"code\": \"NORD\", \"nom\": \"Région Nord\"}")));
+
+        // Act
+        ResultActions reponse = creer("{\"code\": \"CAMP-NORD\", \"nom\": \"Camp du lac Nord\", \"regionId\": \"" + region
+                + "\", \"fuseau\": \"UTC\", \"capacite\": 0}", administrateur);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[*].champ").value(contains("fuseau", "capacite", "regionId")));
+    }
+
+    @Test
+    void doitRefuserUneCapaciteFractionnaireSansLaTronquer() throws Exception {
+        // Act
+        ResultActions reponse = creer("{\"code\": \"CAMP-NORD\", \"nom\": \"Camp du lac Nord\", \"capacite\": 2.5}", administrateur);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void doitTyperLeLieuDeStockageAvecLeCatalogueDesigne() throws Exception {
+        // Arrange
+        String installation = idCree(creer(CAMP, administrateur));
+        String referentiel = Jetons.porteur(locataire, "referentiel.administrer");
+        String rangements = catalogue(referentiel, "rangements");
+        designer("null", "\"" + rangements + "\"").andExpect(status().isNoContent());
+        String refrigere = valeur(referentiel, rangements, "REFRIGERE");
+        creerLieu(installation, "{\"code\": \"FROID\", \"nom\": \"Chambre froide\", \"typeId\": \"" + refrigere + "\"}",
+                administrateur).andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/" + installation + "/lieux-stockage")
+                .header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(jsonPath("$[0].typeId").value(refrigere));
+    }
+
+    @Test
+    void doitProposerLesTypesDeLieuDuCatalogueDesigne() throws Exception {
+        // Arrange
+        String referentiel = Jetons.porteur(locataire, "referentiel.administrer");
+        String rangements = catalogue(referentiel, "rangements");
+        designer("null", "\"" + rangements + "\"").andExpect(status().isNoContent());
+        String sec = valeur(referentiel, rangements, "SEC");
+
+        // Act
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/types-lieux").header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(sec));
+    }
+
+    @Test
+    void doitRefuserUnTypeDeLieuHorsDuCatalogueDesigne() throws Exception {
+        // Arrange
+        String installation = idCree(creer(CAMP, administrateur));
+
+        // Act
+        ResultActions reponse = creerLieu(installation, "{\"code\": \"FROID\", \"nom\": \"Chambre froide\", \"typeId\": \""
+                + UUID.randomUUID() + "\"}", administrateur);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("typeId"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("organisation.lieu-stockage.type-inconnu"));
+    }
+
+    @Test
+    void doitRelireLesDeuxCataloguesDesignes() throws Exception {
+        // Arrange
+        String referentiel = Jetons.porteur(locataire, "referentiel.administrer");
+        String sites = catalogue(referentiel, "natures-de-site");
+        String rangements = catalogue(referentiel, "rangements");
+        designer("\"" + sites + "\"", "\"" + rangements + "\"").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = mvc.perform(get(INSTALLATIONS + "/parametres").header(HttpHeaders.AUTHORIZATION, administrateur));
+
+        // Assert
+        reponse.andExpect(jsonPath("$.catalogueTypesInstallationId").value(sites))
+                .andExpect(jsonPath("$.catalogueTypesLieuxId").value(rangements));
+    }
+
     /**
      * Prépare un catalogue de nom quelconque (aucun nom n'est attendu par le logiciel), une valeur, et le désigne comme
-     * catalogue des types d'installation du tenant (MT-04).
+     * catalogue des types de site du tenant.
      */
     private String typeInstallation(String code) throws Exception {
         String referentiel = Jetons.porteur(locataire, "referentiel.administrer");
@@ -384,7 +498,14 @@ class InstallationControllerTest extends IntegrationPostgres {
         designer("\"" + catalogue + "\"").andExpect(status().isNoContent());
         return idCree(mvc.perform(post("/api/v1/referentiels/catalogues/" + catalogue + "/valeurs")
                 .header(HttpHeaders.AUTHORIZATION, referentiel).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"code\": \"" + code + "\", \"libelles\": {\"fr-CA\": \"Centre hospitalier\"}, "
+                .content("{\"code\": \"" + code + "\", \"libelles\": {\"fr-CA\": \"Libellé " + code + "\"}, "
+                        + "\"effetDu\": \"2020-01-01\"}")));
+    }
+
+    private String valeur(String jeton, String catalogue, String code) throws Exception {
+        return idCree(mvc.perform(post("/api/v1/referentiels/catalogues/" + catalogue + "/valeurs")
+                .header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\": \"" + code + "\", \"libelles\": {\"fr-CA\": \"Libellé " + code + "\"}, "
                         + "\"effetDu\": \"2020-01-01\"}")));
     }
 
@@ -395,8 +516,13 @@ class InstallationControllerTest extends IntegrationPostgres {
     }
 
     private ResultActions designer(String catalogue) throws Exception {
+        return designer(catalogue, "null");
+    }
+
+    private ResultActions designer(String typesSite, String typesLieux) throws Exception {
         return mvc.perform(post(INSTALLATIONS + "/parametres").header(HttpHeaders.AUTHORIZATION, administrateur)
-                .contentType(MediaType.APPLICATION_JSON).content("{\"catalogueTypesInstallationId\": " + catalogue + "}"));
+                .contentType(MediaType.APPLICATION_JSON).content("{\"catalogueTypesInstallationId\": " + typesSite
+                        + ", \"catalogueTypesLieuxId\": " + typesLieux + "}"));
     }
 
     private ResultActions creer(String corps, String jeton) throws Exception {
@@ -404,9 +530,9 @@ class InstallationControllerTest extends IntegrationPostgres {
                 .contentType(MediaType.APPLICATION_JSON).content(corps));
     }
 
-    private ResultActions creerUnite(String installation, String jeton) throws Exception {
-        return mvc.perform(post(INSTALLATIONS + "/" + installation + "/unites").header(HttpHeaders.AUTHORIZATION, jeton)
-                .contentType(MediaType.APPLICATION_JSON).content(UNITE_4E));
+    private ResultActions creerLieu(String installation, String corps, String jeton) throws Exception {
+        return mvc.perform(post(INSTALLATIONS + "/" + installation + "/lieux-stockage").header(HttpHeaders.AUTHORIZATION, jeton)
+                .contentType(MediaType.APPLICATION_JSON).content(corps));
     }
 
     private ResultActions fermer(String installation, String corps) throws Exception {

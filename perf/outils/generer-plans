@@ -163,19 +163,25 @@ ST13 = plan("ST-13 — identifiants patient", [
 ])
 
 INSTALLATIONS = "/api/v1/installations"
-NOUVELLE_INSTALLATION = '{"code": "PERF-${__P(tir)}-${compteurInstallation}", "nom": "Installation de mesure"}'
+NOUVELLE_INSTALLATION = ('{"code": "PERF-${__P(tir)}-${compteurInstallation}", "nom": "Site de mesure", '
+                         '"fuseau": "America/Toronto", "capacite": 120}')
+REGIONS = "/api/v1/regions"
+NOUVELLE_REGION = '{"code": "PERF-${__P(tir)}-${compteurInstallation}", "nom": "Région de mesure"}'
 
-MT03 = plan("MT-03 — installations et unités", [
+MT03 = plan("MT-03 — régions, sites et lieux de stockage", [
     groupe("Utilisateurs (référentiels de structure)", "${__P(fils,10)}", "${__P(duree,120)}",
            csv("Installations du jeu volume", "mt03-installations.csv")
            + requete("GET /api/v1/installations", INSTALLATIONS, "200")
-           + requete("GET /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationId}/unites", "200")),
+           + requete("GET /api/v1/installations/{id}/lieux-stockage", INSTALLATIONS + "/${installationId}/lieux-stockage", "200")
+           + requete("GET /api/v1/installations/types-lieux", INSTALLATIONS + "/types-lieux", "200")
+           + requete("GET /api/v1/regions", REGIONS, "200")),
     groupe("Administrateur du tenant", "1", "${__P(duree,120)}",
            compteur("compteurInstallation")
+           + requete("POST /api/v1/regions", REGIONS, "201", NOUVELLE_REGION)
            + requete("POST /api/v1/installations", INSTALLATIONS, "201", NOUVELLE_INSTALLATION,
                      extraire("nouvelleId", "$.id"))
-           + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${nouvelleId}/unites", "201",
-                     '{"code": "MED-4E", "nom": "Médecine 4e est"}')
+           + requete("POST /api/v1/installations/{id}/lieux-stockage", INSTALLATIONS + "/${nouvelleId}/lieux-stockage", "201",
+                     '{"code": "FROID", "nom": "Chambre froide"}')
            + requete("POST /api/v1/installations/{id}/fermeture", INSTALLATIONS + "/${nouvelleId}/fermeture", "204",
                      '{"date": "2099-01-01"}')),
 ])
@@ -305,7 +311,7 @@ ST01 = plan("ST-01 — réception des messages ADT (chemin chaud de l'interface)
                       requete("POST /api/v1/installations", INSTALLATIONS, "201",
                               '{"code": "' + CODE_FIL + '", "nom": "Installation de mesure ADT", "activeDu": "2020-01-01"}',
                               extraire("installationAdt", "$.id"))
-                      + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationAdt}/unites", "201",
+                      + requete("POST /api/v1/installations/{id}/lieux-stockage", INSTALLATIONS + "/${installationAdt}/lieux-stockage", "201",
                                 '{"code": "URG", "nom": "Urgence"}')
                       + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
                                 '{"code": "' + CODE_FIL + '", "nom": "Connecteur de mesure", "systemeSource": "PERF", '
@@ -674,7 +680,7 @@ VM04 = plan("VM-04 — administrations reçues de GespharX (RAS^O17) et lecture 
                       requete("POST /api/v1/installations", INSTALLATIONS, "201",
                               '{"code": "' + CODE_FIL + '", "nom": "Installation de mesure RAS", "activeDu": "2020-01-01"}',
                               extraire("installationRas", "$.id"))
-                      + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationRas}/unites", "201",
+                      + requete("POST /api/v1/installations/{id}/lieux-stockage", INSTALLATIONS + "/${installationRas}/lieux-stockage", "201",
                                 '{"code": "URG", "nom": "Urgence"}')
                       + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
                                 '{"code": "' + CODE_FIL + '", "nom": "ADT de mesure", "systemeSource": "PERF", '
@@ -891,7 +897,7 @@ VM10 = plan("VM-10 — dépistage (réception → alerte), liste de travail, act
                       requete("POST /api/v1/installations", INSTALLATIONS, "201",
                               '{"code": "' + CODE_FIL_DEPISTAGE + '", "nom": "Installation de mesure du dépistage", '
                               '"activeDu": "2020-01-01"}', extraire("installationDepistage", "$.id"))
-                      + requete("POST /api/v1/installations/{id}/unites", INSTALLATIONS + "/${installationDepistage}/unites", "201",
+                      + requete("POST /api/v1/installations/{id}/lieux-stockage", INSTALLATIONS + "/${installationDepistage}/lieux-stockage", "201",
                                 '{"code": "URG", "nom": "Urgence"}')
                       + requete("POST /api/v1/integration/connecteurs", INTEGRATION + "/connecteurs", "201",
                                 '{"code": "' + CODE_FIL_DEPISTAGE + '", "nom": "ADT du dépistage", "systemeSource": "PERF", '
