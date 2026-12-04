@@ -31,6 +31,8 @@ jobs:
     uses: ./.github/workflows/_gabarit-sast.yml
   dependances:
     uses: ./.github/workflows/_gabarit-dependances.yml
+    secrets:
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
   iac:
     uses: ./.github/workflows/_gabarit-iac.yml
   images:
@@ -57,7 +59,7 @@ jobs:
             echo "|---|---|"
             echo "| Secrets (gitleaks, Trivy) | ${{ needs.secrets.result }} |"
             echo "| Analyse statique (Semgrep) | ${{ needs.sast.result }} |"
-            echo "| Dépendances (Trivy, npm audit) | ${{ needs.dependances.result }} |"
+            echo "| Dépendances (Trivy, npm audit, dependency-check) | ${{ needs.dependances.result }} |"
             echo "| Infrastructure (Trivy config) | ${{ needs.iac.result }} |"
             echo "| Images et SBOM (Trivy) | ${{ needs.images.result }} |"
             echo "| Intrusion (pentest/, ZAP) | ${{ needs.intrusion.result }} |"
