@@ -30,7 +30,8 @@
 | T1 | Traitement lourd (export, calcul d'indicateurs) | 2 s | 5 s | p95 ≤ 4 s |
 | X1 | Export complet en flux (portabilité, plan `mt09`) : premier octet, puis débit proportionnel au volume | 2 s | 5 s | archive d'un tenant de 500 000 patients ≤ 15 min (à mesurer) |
 
-Disponibilité : SLO 99,9 % mensuel (heures 7 h–19 h), SLA proposé 99,5 %. Erreurs 5xx < 0,1 %.
+Disponibilité : SLO et SLA **99,9 % par mois civil, 24/7** (minimum de l'appel, CI §8 ; ENF-13), mesurée par la sonde externe
+(VF-33, [catalogue des alertes](../exploitation/catalogue-alertes.md)). Erreurs 5xx < 0,1 % (budget d'erreurs du SLO).
 Les SLO s'évaluent sur un jeu de données de **volume** (≥ 500 000 patients par tenant, 3 tenants), jamais sur une base vide.
 
 ## 3. Engagements par opération

@@ -33,3 +33,8 @@ Dossier d'analyse : [AM011681_Dossier_Analyse/](AM011681_Dossier_Analyse/README.
 | Tests de pénétration (rapport hérité du socle, matrice de couverture, projet `pentest/`) | [securite/rapport-tests-penetration.md](securite/rapport-tests-penetration.md) · [matrice](securite/matrice-couverture-tests-penetration.md) · [`pentest/`](../pentest/README.md) |
 | Performance (SLI, SLO, SLA ; projet JMeter) | [performance/sli-slo-sla.md](performance/sli-slo-sla.md) · [`perf/`](../perf/README.md) |
 | Surveillance préventive (règles Prometheus) | [exploitation/surveillance-preventive.md](exploitation/surveillance-preventive.md) |
+| Catalogue des alertes d'exploitation (CloudWatch, Prometheus, avis au client) | [exploitation/catalogue-alertes.md](exploitation/catalogue-alertes.md) |
+| Pannes et déficiences : sévérités S1-S4, escalade, communication | [exploitation/procedure-severites.md](exploitation/procedure-severites.md) |
+| Billetterie | [exploitation/billetterie.md](exploitation/billetterie.md) |
+| Plan de relève (scénarios, bascule, retour à la normale) | [exploitation/plan-de-releve.md](exploitation/plan-de-releve.md) |
+| Exercice de relève annuel et compte rendu type | [exploitation/exercice-de-releve.md](exploitation/exercice-de-releve.md) |
