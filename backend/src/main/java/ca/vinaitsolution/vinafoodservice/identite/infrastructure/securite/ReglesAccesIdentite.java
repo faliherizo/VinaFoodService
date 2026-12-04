@@ -33,7 +33,10 @@ public class ReglesAccesIdentite implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, ACCES + "/roles", ACCES + "/permissions", ACCES + "/utilisateurs",
-                        ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/identites").hasAuthority(LIRE)
+                        ACCES + "/utilisateurs/*/attributions", ACCES + "/utilisateurs/*/identites", ACCES + "/utilisateurs/*/organisation")
+                .hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.PUT, ACCES + "/utilisateurs/*/organisation").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.DELETE, ACCES + "/utilisateurs/*/organisation").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, CONNEXION + "/compte").authenticated()
                 .requestMatchers(HttpMethod.GET, CONNEXION + "/session").access(ReglesAccesIdentite::sessionDeTenant)
                 .requestMatchers(HttpMethod.GET, ACCES + "/session", ACCES + "/connexion-locale").hasAuthority(LIRE)

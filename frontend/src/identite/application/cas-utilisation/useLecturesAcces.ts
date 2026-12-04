@@ -1,6 +1,8 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { Attribution, IdentiteExterne, InstallationPortee, PageUtilisateurs, ParametresSession, Role } from "../../domaine/modele/Acces";
+import type {
+  Attribution, IdentiteExterne, InstallationPortee, OrganisationRattachable, PageUtilisateurs, ParametresSession, Role,
+} from "../../domaine/modele/Acces";
 import { clesIdentite } from "../cle/clesIdentite";
 import { useAccesGateway } from "./useAccesGateway";
 
@@ -46,4 +48,18 @@ export function useParametresSessionAdministres(): UseQueryResult<ParametresSess
   const gateway = useAccesGateway();
   const session = useSession();
   return useQuery({ queryKey: clesIdentite.sessionTenant(session.locataire()), queryFn: () => gateway.lireParametresSession() });
+}
+
+export function useOrganisationsRattachables(): UseQueryResult<readonly OrganisationRattachable[]> {
+  const gateway = useAccesGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesIdentite.organisationsRattachables(session.locataire()), queryFn: () => gateway.listerOrganisations() });
+}
+
+/** null : l'utilisateur relève du donneur d'ordre. */
+export function useOrganisationUtilisateur(utilisateur: string): UseQueryResult<string | null> {
+  const gateway = useAccesGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesIdentite.organisationUtilisateur(session.locataire(), utilisateur),
+    queryFn: () => gateway.lireOrganisation(utilisateur) });
 }

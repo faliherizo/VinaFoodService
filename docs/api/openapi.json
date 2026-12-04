@@ -727,6 +727,79 @@
         "tags" : [ "invitation-controller" ]
       }
     },
+    "/api/v1/acces/utilisateurs/{id}/organisation" : {
+      "delete" : {
+        "operationId" : "retirerOrganisation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "organisation-utilisateur-controller" ]
+      },
+      "get" : {
+        "operationId" : "lireOrganisation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganisationUtilisateurReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "organisation-utilisateur-controller" ]
+      },
+      "put" : {
+        "operationId" : "definirOrganisation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrganisationUtilisateurDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "organisation-utilisateur-controller" ]
+      }
+    },
     "/api/v1/acces/utilisateurs/{id}/reactivation" : {
       "post" : {
         "operationId" : "reactiver_1",
@@ -5796,6 +5869,24 @@
           },
           "nom" : {
             "type" : "string"
+          }
+        }
+      },
+      "OrganisationUtilisateurDemande" : {
+        "type" : "object",
+        "properties" : {
+          "partenaireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "OrganisationUtilisateurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "partenaireId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },

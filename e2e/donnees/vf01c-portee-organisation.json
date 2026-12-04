@@ -1,0 +1,37 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "_site": "Site fixe réutilisé d'un tir à l'autre : son code trie en tête, dans le référentiel borné à 200 sites.",
+  "site": {
+    "code": "A-VF01C-CAMP",
+    "nom": "Camp desservi (E2E)"
+  },
+  "prestataire": {
+    "gabaritCode": "PRES-C-######",
+    "nom": "Cuisine rattachée (E2E)",
+    "nature": "PRESTATAIRE"
+  },
+  "role": {
+    "gabaritCode": "e2e-chef-######",
+    "nom": "Chef de cuisine (E2E)",
+    "permission": "organisation.lire"
+  },
+  "utilisateur": {
+    "gabaritSujet": "e2e-cheffe-######",
+    "nomAffiche": "Cheffe E2E"
+  },
+  "attendus": {
+    "donneurOrdre": "Organisation actuelle : le donneur d'ordre (aucune organisation partenaire)",
+    "nature": "prestataire"
+  },
+  "affectation": {
+    "debut": "2020-01-01"
+  },
+  "libelles": {
+    "action": "Organisation de {nom}",
+    "champ": "Organisation",
+    "enregistrer": "Enregistrer l'organisation",
+    "actuelle": "Organisation actuelle : {organisation}",
+    "option": "{code} — {nom} ({nature})",
+    "region": "Utilisateurs"
+  }
+}

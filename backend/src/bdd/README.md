@@ -91,3 +91,4 @@ Rapports : `target/bdd/rapport.html` (lisible) et `target/bdd/rapport.json`.
 | [16-gabarit-tenant](scenarios/16-gabarit-tenant.md) | Le tenant inscrit naît avec les 23 référentiels des services alimentaires ; isolation et refus | ENF-35, EF-61, ENF-24 | VF-00b |
 | [17-structure-sites](scenarios/17-structure-sites.md) | Régions, sites implantés (fuseau, capacité), lieux de stockage typés ; isolement et refus | EF-61, ENF-35, ENF-24 | VF-01a |
 | [18-partenaires](scenarios/18-partenaires.md) | Partenaires (prestataires, fournisseurs), affectations aux sites sans chevauchement, fin unique ; isolement et refus | EF-52, ENF-35, ENF-24 | VF-01b |
+| [19-portee-organisation](scenarios/19-portee-organisation.md) | Portée d'organisation : un employé d'un prestataire ne voit que les sites desservis au jour, aucun pour un fournisseur ; détachement, refus, isolement | EF-52, ENF-11, ENF-24 | VF-01c |

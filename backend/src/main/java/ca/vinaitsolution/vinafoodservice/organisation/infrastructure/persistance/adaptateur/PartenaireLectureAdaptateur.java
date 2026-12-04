@@ -16,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 /** Projections des partenaires et de leurs affectations, sous la portée RLS du tenant. */
 @Repository
@@ -52,5 +54,14 @@ public class PartenaireLectureAdaptateur implements PartenaireLecture {
         return jdbc.sql(PartenaireSql.AFFECTATIONS).param("locataire", locataire.valeur()).param("partenaire", partenaire.valeur())
                 .param("limite", ReferentielBorne.MAXIMUM)
                 .query((ligne, rang) -> PartenaireLigneMappeur.affectationVue(ligne, aujourdhui)).list();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> sitesDesservis(LocataireId locataire, PartenaireId partenaire, LocalDate aujourdhui) {
+        portee.appliquer(locataire);
+        return Set.copyOf(jdbc.sql(PartenaireSql.SITES_DESSERVIS).param("locataire", locataire.valeur())
+                .param("partenaire", partenaire.valeur()).param("jour", aujourdhui).param("limite", ReferentielBorne.MAXIMUM)
+                .query(UUID.class).list());
     }
 }

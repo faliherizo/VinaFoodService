@@ -54,4 +54,5 @@ appliqués tels que décrits dans les normes §3.4 et dans l'[architecture logic
 | [0104](0104-recommandations-explicables-par-strategies.md) | Recommandations explicables par stratégies paramétrées par le tenant | Accepté |
 | [0105](0105-categories-de-conservation-du-socle-alimentaire.md) | Catégories de conservation du socle alimentaire (familles SECURITE, ADMINISTRATIVE, AUDIT) | Accepté |
 | [0106](0106-gabarit-de-referentiels-applique-a-l-inscription.md) | Gabarit de référentiels appliqué à l'inscription d'un tenant (ressource versionnée, événement LocataireInscrit) | Accepté |
+| [0107](0107-portee-d-organisation-restriction-des-permissions-effectives.md) | Portée d'organisation : restriction des permissions effectives (amende 0101) | Accepté |
 | [0110](0110-releve-inter-regions-en-veille-reduite-et-bascule-decidee.md) | Relève inter-régions en veille réduite (ca-west-1), bascule décidée par une personne, racine Terraform de bascule autonome | Accepté |

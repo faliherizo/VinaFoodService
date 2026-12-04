@@ -6,11 +6,16 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.RegistreLocatai
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.AttribuerRoleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.ChangerEtatUtilisateurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.CreerRoleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.DefinirOrganisationUtilisateurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.InscrireUtilisateurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.RetirerAttributionGestionnaire;
+import ca.vinaitsolution.vinafoodservice.identite.application.commande.gestionnaire.RetirerOrganisationUtilisateurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.AccesLecture;
+import ca.vinaitsolution.vinafoodservice.identite.application.port.AppartenanceOrganisationLecture;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.InstallationsDuTenant;
+import ca.vinaitsolution.vinafoodservice.identite.application.port.OrganisationsPartenaires;
 import ca.vinaitsolution.vinafoodservice.identite.application.port.PermissionsConnues;
+import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnaire.LireOrganisationUtilisateurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnaire.ListerAttributionsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnaire.ListerPermissionsConnuesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnaire.ListerRolesGestionnaire;
@@ -18,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnai
 import ca.vinaitsolution.vinafoodservice.identite.application.requete.gestionnaire.ResoudrePermissionsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.identite.application.validator.AttribuerRoleValidator;
 import ca.vinaitsolution.vinafoodservice.identite.application.validator.CreerRoleValidator;
+import ca.vinaitsolution.vinafoodservice.identite.domaine.port.AppartenanceOrganisationRepository;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.port.AttributionRepository;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.port.RoleRepository;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.port.UtilisateurRepository;
@@ -84,7 +90,28 @@ public class ConfigurationIdentite {
     }
 
     @Bean
-    ResoudrePermissionsGestionnaire resoudrePermissionsGestionnaire(AccesLecture lecture, RegistreLocataires registre) {
-        return new ResoudrePermissionsGestionnaire(lecture, registre);
+    ResoudrePermissionsGestionnaire resoudrePermissionsGestionnaire(AccesLecture lecture, RegistreLocataires registre,
+                                                                    AppartenanceOrganisationLecture appartenances,
+                                                                    OrganisationsPartenaires organisations) {
+        return new ResoudrePermissionsGestionnaire(lecture, registre, appartenances, organisations);
+    }
+
+    @Bean
+    DefinirOrganisationUtilisateurGestionnaire definirOrganisationUtilisateurGestionnaire(UtilisateurRepository utilisateurs,
+                                                                                          AppartenanceOrganisationRepository appartenances,
+                                                                                          OrganisationsPartenaires organisations) {
+        return new DefinirOrganisationUtilisateurGestionnaire(utilisateurs, appartenances, organisations);
+    }
+
+    @Bean
+    RetirerOrganisationUtilisateurGestionnaire retirerOrganisationUtilisateurGestionnaire(UtilisateurRepository utilisateurs,
+                                                                                          AppartenanceOrganisationRepository appartenances) {
+        return new RetirerOrganisationUtilisateurGestionnaire(utilisateurs, appartenances);
+    }
+
+    @Bean
+    LireOrganisationUtilisateurGestionnaire lireOrganisationUtilisateurGestionnaire(AccesLecture utilisateurs,
+                                                                                    AppartenanceOrganisationLecture appartenances) {
+        return new LireOrganisationUtilisateurGestionnaire(utilisateurs, appartenances);
     }
 }

@@ -61,3 +61,10 @@ export function useDefinirParametresSession(): UseMutationResult<void, Error, Sa
   return useMutation({ mutationFn: (saisie: SaisieParametresSession) => gateway.definirParametresSession(saisie),
     onSuccess: useInvalidation() });
 }
+
+/** Rattache l'utilisateur à l'organisation choisie, ou le rend au donneur d'ordre si aucune ne l'est (VF-01c). */
+export function useChoisirOrganisation(utilisateur: string): UseMutationResult<void, Error, string | null> {
+  const gateway = useAccesGateway();
+  return useMutation({ mutationFn: (organisation: string | null) => organisation === null
+    ? gateway.retirerOrganisation(utilisateur) : gateway.definirOrganisation(utilisateur, organisation), onSuccess: useInvalidation() });
+}

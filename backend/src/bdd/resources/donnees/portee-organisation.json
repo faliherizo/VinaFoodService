@@ -1,0 +1,125 @@
+{
+  "_description": "Portée d'organisation (VF-01c) : deux sites, un prestataire qui dessert le camp depuis hier, un fournisseur. La gestionnaire de contrats est rattachée à l'un ou l'autre. Les identifiants créés sont retenus (${camp}, ${cafeteria}, ${prestataire}, ${fournisseur}, ${affectation}, ${gestionnaire}, ${pilote}). Valeurs fictives.",
+  "requetes": {
+    "le camp et la cafétéria": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/installations",
+        "corps": {
+          "code": "CAMP-LAC",
+          "nom": "Camp du lac",
+          "activeDu": "${aujourdhui-30}"
+        },
+        "retenir": "camp"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/installations",
+        "corps": {
+          "code": "CAF-NORD",
+          "nom": "Cafétéria nord",
+          "activeDu": "${aujourdhui-30}"
+        },
+        "retenir": "cafeteria"
+      }
+    ],
+    "le prestataire qui dessert le camp": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires",
+        "corps": {
+          "code": "CUISINE-LAC",
+          "nom": "Cuisine du lac",
+          "nature": "PRESTATAIRE"
+        },
+        "retenir": "prestataire"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations",
+        "corps": {
+          "installationId": "${camp}",
+          "debut": "${aujourdhui-1}"
+        },
+        "retenir": "affectation"
+      }
+    ],
+    "le fournisseur Denrées du nord": {
+      "methode": "POST",
+      "chemin": "/api/v1/organisations-partenaires",
+      "corps": {
+        "code": "DENREES-NORD",
+        "nom": "Denrées du nord",
+        "nature": "FOURNISSEUR"
+      },
+      "retenir": "fournisseur"
+    },
+    "le rattachement de la gestionnaire au prestataire": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/utilisateurs/${gestionnaire}/organisation",
+      "corps": {
+        "partenaireId": "${prestataire}"
+      }
+    },
+    "le rattachement de la gestionnaire au fournisseur": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/utilisateurs/${gestionnaire}/organisation",
+      "corps": {
+        "partenaireId": "${fournisseur}"
+      }
+    },
+    "le rattachement de la gestionnaire à une organisation inconnue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/utilisateurs/${gestionnaire}/organisation",
+      "corps": {
+        "partenaireId": "00000000-0000-4000-8000-000000000000"
+      }
+    },
+    "le détachement de la gestionnaire": {
+      "methode": "DELETE",
+      "chemin": "/api/v1/acces/utilisateurs/${gestionnaire}/organisation"
+    },
+    "l'organisation de la gestionnaire": {
+      "methode": "GET",
+      "chemin": "/api/v1/acces/utilisateurs/${gestionnaire}/organisation"
+    },
+    "la fin de l'affectation aujourd'hui": {
+      "methode": "POST",
+      "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations/${affectation}/fin",
+      "corps": {
+        "date": "${aujourdhui}"
+      }
+    },
+    "la liste des sites": {
+      "methode": "GET",
+      "chemin": "/api/v1/installations"
+    },
+    "le rattachement de la pilote au prestataire": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/utilisateurs/${pilote}/organisation",
+      "corps": {
+        "partenaireId": "${prestataire}"
+      }
+    },
+    "un lieu de stockage à la cafétéria": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations/${cafeteria}/lieux-stockage",
+      "corps": {
+        "code": "FROID",
+        "nom": "Chambre froide"
+      }
+    },
+    "un lieu de stockage au camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations/${camp}/lieux-stockage",
+      "corps": {
+        "code": "FROID",
+        "nom": "Chambre froide"
+      }
+    },
+    "le détachement de la pilote": {
+      "methode": "DELETE",
+      "chemin": "/api/v1/acces/utilisateurs/${pilote}/organisation"
+    }
+  }
+}

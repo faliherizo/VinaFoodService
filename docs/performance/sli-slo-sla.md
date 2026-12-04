@@ -69,6 +69,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/acces/utilisateurs/{id}/identites` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/identites` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/identites/{identiteId}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/utilisateurs/{id}/organisation` | L1 | 150 ms | à mesurer (fin de semaine) — organisation partenaire de l'utilisateur (VF-01c) |
+| `PUT /api/v1/acces/utilisateurs/{id}/organisation` | E1 | 500 ms | à mesurer (fin de semaine) — rattachement, journal de configuration (VF-01c) |
+| `DELETE /api/v1/acces/utilisateurs/{id}/organisation` | E1 | 500 ms | à mesurer (fin de semaine) — détachement (VF-01c) |
 | `POST /api/v1/acces/utilisateurs/{id}/invitation` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/acces/session` | L1 | 150 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/acces/session` | E1 | 500 ms | à mesurer (fin de semaine) |

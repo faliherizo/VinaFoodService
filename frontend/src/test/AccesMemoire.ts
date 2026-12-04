@@ -1,8 +1,8 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { AccesGateway } from "../identite/application/port/AccesGateway";
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, ParametresSession, Role,
-  SaisieParametresSession, Utilisateur,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, OrganisationRattachable, PageUtilisateurs,
+  ParametresSession, Role, SaisieParametresSession, Utilisateur,
 } from "../identite/domaine/modele/Acces";
 
 const PERMISSIONS = ["organisation.lire", "patient.identifiant.demasquer", "patient.lire"];
@@ -153,6 +153,40 @@ export class AccesMemoire implements AccesGateway {
 
   listerInstallations(): Promise<readonly InstallationPortee[]> {
     return Promise.resolve(this.installations);
+  }
+
+  /** Organisations partenaires du tenant (VF-01b) proposées au rattachement. */
+  organisations: readonly OrganisationRattachable[] = [];
+  /** Organisation de chaque utilisateur rattaché ; absent : il relève du donneur d'ordre. */
+  readonly appartenances = new Map<string, string>();
+  /** Lecture de l'organisation d'un utilisateur refusée (403), comme sans identite.lire. */
+  estOrganisationRefusee = false;
+
+  listerOrganisations(): Promise<readonly OrganisationRattachable[]> {
+    return Promise.resolve(this.organisations);
+  }
+
+  lireOrganisation(utilisateur: string): Promise<string | null> {
+    if (this.estOrganisationRefusee) return Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
+    return Promise.resolve(this.appartenances.get(utilisateur) ?? null);
+  }
+
+  /** Même règle que l'API : une organisation partenaire du tenant, sinon 404. */
+  definirOrganisation(utilisateur: string, organisation: string): Promise<void> {
+    return this.executer(() => {
+      if (!this.organisations.some((candidate) => candidate.id === organisation)) {
+        throw new ErreurApi(404, "identite.organisation.introuvable");
+      }
+      this.appartenances.set(utilisateur, organisation);
+    });
+  }
+
+  /** Même règle que l'API : un utilisateur inconnu rend 404 ; sans appartenance, sans effet. */
+  retirerOrganisation(utilisateur: string): Promise<void> {
+    return this.executer(() => {
+      if (!this.utilisateurs.some((candidat) => candidat.id === utilisateur)) throw new ErreurApi(404, "identite.utilisateur.introuvable");
+      this.appartenances.delete(utilisateur);
+    });
   }
 
   private nouvelId(): string {

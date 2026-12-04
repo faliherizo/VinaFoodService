@@ -168,6 +168,23 @@ export function creerPartenaire(api: APIRequestContext, tenant: string,
   return creer(api, tenant, "/api/v1/organisations-partenaires", partenaire);
 }
 
+/** Inscrit un utilisateur doté d'un rôle neuf sur tout le tenant (Arrange) et renvoie son identifiant. */
+export async function inscrireAvecRole(api: APIRequestContext, tenant: string,
+  inscription: { readonly sujet: string; readonly nomAffiche: string; readonly role: { readonly code: string; readonly nom: string;
+    readonly permissions: readonly string[] } }): Promise<string> {
+  const role = await creer(api, tenant, "/api/v1/acces/roles", inscription.role);
+  const utilisateur = await creer(api, tenant, "/api/v1/acces/utilisateurs", { sujet: inscription.sujet, nomAffiche: inscription.nomAffiche });
+  await creer(api, tenant, `/api/v1/acces/utilisateurs/${utilisateur}/attributions`, { roleId: role });
+  return utilisateur;
+}
+
+/** Rattache un utilisateur à une organisation partenaire par l'API (Arrange, VF-01c). */
+export async function rattacherOrganisation(api: APIRequestContext, tenant: string, utilisateur: string, partenaire: string): Promise<void> {
+  const reponse = await api.put(`${ADRESSE_API}/api/v1/acces/utilisateurs/${utilisateur}/organisation`,
+    { headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { partenaireId: partenaire } });
+  if (reponse.status() !== 204) throw new Error(`Rattachement refusé : ${String(reponse.status())} ${await reponse.text()}`);
+}
+
 /** Affecte un prestataire à un site par l'API (Arrange). */
 export async function affecterPartenaire(api: APIRequestContext, tenant: string, partenaire: string,
   affectation: { readonly installationId: string; readonly debut: string }): Promise<void> {

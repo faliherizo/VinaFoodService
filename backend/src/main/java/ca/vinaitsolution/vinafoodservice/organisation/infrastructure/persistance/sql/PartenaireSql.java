@@ -19,6 +19,10 @@ public final class PartenaireSql {
     public static final String AFFECTATION = REQUETE_AFFECTATION + " AND id = :id";
     public static final String AFFECTATIONS_AU_SITE = REQUETE_AFFECTATION + " AND installation_id = :installation";
     public static final String AFFECTATIONS = REQUETE_AFFECTATION + " ORDER BY debut DESC, id LIMIT :limite";
+    /** Fin exclue : l'accès au site cesse dès le jour de fin. */
+    public static final String SITES_DESSERVIS = "SELECT DISTINCT installation_id FROM organisation.affectation_site "
+            + "WHERE locataire_id = :locataire AND partenaire_id = :partenaire AND debut <= :jour AND (fin IS NULL OR fin > :jour) "
+            + "ORDER BY installation_id LIMIT :limite";
 
     private PartenaireSql() {
     }

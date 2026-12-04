@@ -23,3 +23,6 @@ databaseChangeLog:
   - include:
       file: reprise-referentiel-vm01r.sql
       relativeToChangelogFile: true
+  - include:
+      file: appartenance-organisation.sql
+      relativeToChangelogFile: true
