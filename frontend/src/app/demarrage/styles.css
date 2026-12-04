@@ -415,6 +415,9 @@ th[aria-sort="descending"] .bouton-tri::after { content: " \25BC"; }
 .pastille { display: inline-block; margin-inline-start: 0.5rem; padding: 0 0.5rem; border: 1px solid var(--bordure); border-radius: 999px;
   font-size: 0.875rem; font-weight: 600; color: var(--texte); background: var(--surface); }
 button.destructeur { border-color: var(--erreur); color: var(--erreur); }
+/* Envoi destructeur : plein en --erreur, texte --sur-primaire (7,6:1 clair, 8,9:1 sombre), sinon le fond --primaire de l'envoi
+ * passait sous un texte --erreur (1,12:1). */
+button[type="submit"].destructeur { background: var(--erreur); color: var(--sur-primaire); }
 .cartes-fiche { display: grid; gap: var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 .cartes-fiche section { margin: 0; }
 .cartes-fiche h2 { margin-top: 0; font-size: 1.125rem; }

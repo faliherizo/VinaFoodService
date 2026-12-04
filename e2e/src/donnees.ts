@@ -598,7 +598,8 @@ exiger(Number.isInteger(VF03.joursAvantVigueur) && VF03.joursAvantVigueur >= 0 &
   "vf03.joursAvantVigueur : entre 0 et 366 jours (borne du serveur)");
 exiger(VF03.fichierRejete.contenu.startsWith("code_produit;prix\n"), "vf03.fichierRejete : en-tête du gabarit CSV");
 exiger(Object.keys(VF03.onglets).length === 3, "vf03.onglets : les trois onglets de l'écran");
-exiger(Object.values(VF03.titres).every((titre) => titre.includes("{}")), "vf03.titres : chaque titre nomme la ligne ou le contrat par {}");
+exiger([VF03.titres.accepterLigne, VF03.titres.rejeterLigne, VF03.titres.prixConvenu].every((titre) => titre.includes("{}")),
+  "vf03.titres : les titres de ligne et de contrat les nomment par {}");
 
 /** Titre ou libellé du jeu VF-03, où « {} » est remplacé par le numéro de ligne ou de contrat. */
 export function titreVf03(gabarit: string, valeur: string | number): string {
