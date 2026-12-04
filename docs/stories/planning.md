@@ -48,6 +48,7 @@ Remarques :
 
 - Les fichiers exclus du dépôt public ne sont jamais commités : documents de l'appel, dossier d'analyse, rapports de
   pentest, PDF, fichiers Office. La recherche `git grep` des noms du client doit rester vide.
+- Avant **chaque** commit : `gitnexus analyze --index-only --skip-agents-md .`, puis `gitnexus detect-changes`.
 - Les essais sont ciblés : test Maven par classe, BDD, ArchUnit, Vitest par fichier. Le `verify` complet attend la fin de
   série.
 - L'e2e Playwright se joue au moment de la fusion, sur les ports E2E (8122, 5191). Les deux agents ne lancent pas de pile
