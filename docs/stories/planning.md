@@ -11,6 +11,7 @@ Les numéros d'ADR sont réservés par story pour éviter les collisions entre d
 |---|---|---|---|---|
 | 1 | VF-26 ∥ VF-03 | `identite` ∥ `tarification`, `integration` | VF-01b ∥ VF-02 | 0111 ∥ 0112 |
 | 2 | VF-04 ∥ VF-32 | `recette` ∥ `locataire` | VF-02 ∥ VF-01a | 0113 ∥ 0114 |
+| 2b | VF-03b, puis VF-03c | `tarification`, `identite` (port) ; `tarification` | VF-26 + VF-03 ; VF-03 | 0139 ; — |
 | 3 | VF-05 ∥ VF-06 | `recette` ∥ `cout` | VF-04 ∥ VF-03 + VF-04 | 0115 ∥ 0116 |
 | 4 | VF-08 | `menu`, `cout` | VF-06, VF-07 | 0117 |
 | 5 | VF-09 | `approvisionnement`, `notification` | VF-08 | 0118 |
@@ -30,6 +31,8 @@ Les numéros d'ADR sont réservés par story pour éviter les collisions entre d
 Remarques :
 - **Vague 6** : VF-10 et VF-28 touchent toutes deux la réception (avis de livraison). VF-28 se limite à l'adaptateur
   `integration` et passe par le port que VF-10 expose. Si VF-10 n'est pas encore fusionnée, VF-28 attend.
+- **Vague 2b** : VF-03b et VF-03c touchent toutes deux `tarification` ; elles se suivent dans la même branche de vague.
+  VF-03b attend la fusion de VF-26 (organisation de l'utilisateur) ; VF-03c ne dépend que de VF-03.
 - **Vagues 7 et 11** : VF-11 puis VF-23 touchent `inventaire`. VF-23 n'écrit des mouvements que par le port de VF-11.
 
 ## Fin de série

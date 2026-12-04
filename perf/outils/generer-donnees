@@ -23,6 +23,9 @@ ANTIMICROBIENS_VOLUME = 400
 # Jeu « volume » des cycles de menus (menu/volume.sql, volume-002) : cycles par installation.
 CYCLES_PAR_SITE_VOLUME = 4
 DENREES_VOLUME = 2000
+# Jeu « volume » des listes de prix (tarification/volume.sql) : une liste par semaine de 2026 par tenant de mesure.
+LISTES_PRIX_VOLUME = 52
+LIGNES_CHARGEMENT_VF03 = 5000
 PRENOMS = ["Jeanne", "Marc", "Lucie", "Éric", "Sophie", "Louis", "Chloé", "Mathieu", "Émilie", "Gabriel"]
 
 
@@ -130,6 +133,25 @@ def main():
         denrees.append((uuid_volume(f"{TENANT_VOLUME}denree{rang}"), str(1 + hasard_vf02.randrange(DENREES_VOLUME // 10)),
                         f"F-{rang:05d}"))
     ecrire("vf02-denrees.csv", ["denreeId", "page", "codeFournisseur"], denrees)
+    # VF-03 : listes de prix du jeu « volume » (tarification volume-001 : md5(tenant || 'liste-prix' || n)::uuid, n de 1 à 52,
+    # fournisseur md5(tenant || 'P' || (4 + n % 5))::uuid, ≈ 80 lignes par liste), page de la liste (52 listes, pages de 10) et
+    # page de ses lignes (pages de 10).
+    hasard_vf03 = random.Random(20261205)
+    listes = []
+    for _ in range(300):
+        rang = 1 + hasard_vf03.randrange(LISTES_PRIX_VOLUME)
+        listes.append((uuid_volume(f"{TENANT_VOLUME}liste-prix{rang}"), uuid_volume(f"{TENANT_VOLUME}P{4 + rang % 5}"),
+                       str(1 + hasard_vf03.randrange((LISTES_PRIX_VOLUME + 9) // 10)), str(1 + hasard_vf03.randrange(8))))
+    ecrire("vf03-listes-prix.csv", ["listeId", "fournisseurId", "page", "pageLignes"], listes)
+    # VF-03 : fichier de liste de prix au plafond (5 000 lignes, LecteurCsv.LIGNES_MAXIMALES) pour le fournisseur P4. Ses 400 articles
+    # (F-00005 à F-02000, pas de 5) viennent en premier à un prix tiré au hasard ; les 4 600 lignes suivantes portent des codes
+    # distincts inconnus. La liste est donc rejetée, cas le plus coûteux à l'écriture : chaque ligne est enregistrée et chaque code
+    # inconnu ajoute son erreur. Le corps est le fichier lui-même, envoyé en text/csv.
+    connus = [f"F-{rang:05d}" for rang in range(5, DENREES_VOLUME + 1, 5)]
+    inconnus = [f"PERF-{rang:05d}" for rang in range(1, LIGNES_CHARGEMENT_VF03 - len(connus) + 1)]
+    ecrire("vf03-liste-prix-5000.csv", ["code_produit", "prix"],
+           [(code, f"{hasard_vf03.randint(100, 9999) / 100:.2f}") for code in connus + inconnus])
+    ecrire("vf03-chargement.csv", ["fournisseurChargement"], [(uuid_volume(f"{TENANT_VOLUME}P4"),)])
 
 
 def installation_volume(rang):

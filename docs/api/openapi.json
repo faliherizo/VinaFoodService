@@ -5392,6 +5392,515 @@
         },
         "tags" : [ "seuils-detection-controller" ]
       }
+    },
+    "/api/v1/tarification/contrats" : {
+      "get" : {
+        "operationId" : "listerContrats",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "fournisseurId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseContratReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Contrats, les plus récents d'abord, filtrés par fournisseur (EF-43)",
+        "tags" : [ "contrats-controller" ]
+      },
+      "post" : {
+        "operationId" : "creerContrat",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouveauContratDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nouveau contrat : fournisseur, numéro unique, période, sites desservis (EF-43)",
+        "tags" : [ "edition-contrat-controller" ]
+      }
+    },
+    "/api/v1/tarification/contrats/{id}" : {
+      "get" : {
+        "operationId" : "lireContrat",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContratReponse"
+                }
+              }
+            },
+            "description" : "Contrat et sa version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"3\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Fiche d'un contrat : sites, état, prix convenus (EF-43)",
+        "tags" : [ "contrats-controller" ]
+      }
+    },
+    "/api/v1/tarification/contrats/{id}/prix-convenus" : {
+      "post" : {
+        "operationId" : "convenirPrix",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PrixConvenuDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prix convenu d'un article du fournisseur et sa tolérance, sur la version lue du contrat (EF-43)",
+        "tags" : [ "edition-contrat-controller" ]
+      }
+    },
+    "/api/v1/tarification/listes-prix" : {
+      "get" : {
+        "operationId" : "listerListesPrix",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "fournisseurId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "quarantaine",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseListePrixReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Listes de prix, les plus récentes d'abord ; quarantaine : en examen ou rejetées (EF-09)",
+        "tags" : [ "listes-prix-controller" ]
+      },
+      "post" : {
+        "operationId" : "chargerListePrix",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "fournisseurId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "enVigueurLe",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListePrixChargeeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Liste de prix d'un fournisseur en CSV (code_produit;prix), en vigueur à une date ; une ligne en erreur rejette la liste entière, une variation au-delà du seuil la met en quarantaine (EF-09)",
+        "tags" : [ "chargement-liste-prix-controller" ]
+      }
+    },
+    "/api/v1/tarification/listes-prix/{id}" : {
+      "get" : {
+        "operationId" : "lireListePrix",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListePrixReponse"
+                }
+              }
+            },
+            "description" : "Liste et sa version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"3\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Fiche d'une liste de prix et sa version (EF-09)",
+        "tags" : [ "listes-prix-controller" ]
+      }
+    },
+    "/api/v1/tarification/listes-prix/{id}/lignes" : {
+      "get" : {
+        "operationId" : "listerLignesPrix",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "statut",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLignePrixReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lignes d'une liste, par numéro, filtrées par statut : le rapport de chargement (EF-09)",
+        "tags" : [ "listes-prix-controller" ]
+      }
+    },
+    "/api/v1/tarification/listes-prix/{id}/lignes/{numero}/acceptation" : {
+      "post" : {
+        "operationId" : "accepterLignePrix",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "numero",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Acceptation d'un prix en quarantaine, sur la version lue (EF-09)",
+        "tags" : [ "examen-ligne-prix-controller" ]
+      }
+    },
+    "/api/v1/tarification/listes-prix/{id}/lignes/{numero}/rejet" : {
+      "post" : {
+        "operationId" : "rejeterLignePrix",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "numero",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RejetLigneDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rejet motivé d'un prix en quarantaine, sur la version lue (EF-09)",
+        "tags" : [ "examen-ligne-prix-controller" ]
+      }
+    },
+    "/api/v1/tarification/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresTarification",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresTarificationReponse"
+                }
+              }
+            },
+            "description" : "Paramètres et leur version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"3\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Seuil de variation des prix et sa version (EF-09)",
+        "tags" : [ "parametres-tarification-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresTarification",
+        "parameters" : [ {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresTarificationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Seuil de variation des prix, sur la version lue (EF-09)",
+        "tags" : [ "parametres-tarification-controller" ]
+      }
+    },
+    "/api/v1/tarification/quarantaine" : {
+      "get" : {
+        "operationId" : "lireResumeQuarantaine",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResumeQuarantaineReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lignes en quarantaine, listes en examen et listes rejetées (EF-09)",
+        "tags" : [ "references-tarification-controller" ]
+      }
+    },
+    "/api/v1/tarification/references" : {
+      "get" : {
+        "operationId" : "lireReferencesTarification",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesTarificationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fournisseurs et sites du tenant, pour la saisie (EF-09, EF-43)",
+        "tags" : [ "references-tarification-controller" ]
+      }
     }
   },
   "components" : {
@@ -5961,6 +6470,54 @@
           }
         }
       },
+      "ContratReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nombrePrixConvenus" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "prixConvenus" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PrixConvenuReponse"
+            }
+          },
+          "siteIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ConversionDemande" : {
         "type" : "object",
         "properties" : {
@@ -6525,6 +7082,17 @@
           }
         }
       },
+      "ErreurLigneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "colonne" : {
+            "type" : "string"
+          }
+        }
+      },
       "EtatSecondFacteurReponse" : {
         "type" : "object",
         "properties" : {
@@ -7075,6 +7643,127 @@
           }
         }
       },
+      "LignePrixReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ancienPrix" : {
+            "type" : "number"
+          },
+          "articleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "designation" : {
+            "type" : "string"
+          },
+          "erreurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ErreurLigneReponse"
+            }
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "prixSaisi" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "variation" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ListePrixChargeeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "enErreur" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "enQuarantaine" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nombreLignes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ListePrixReponse" : {
+        "type" : "object",
+        "properties" : {
+          "chargeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "enErreur" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "enQuarantaine" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "enVigueurLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "finVigueur" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nombreLignes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "LocataireCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -7294,6 +7983,33 @@
           },
           "nom" : {
             "type" : "string"
+          }
+        }
+      },
+      "NouveauContratDemande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "siteIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
           }
         }
       },
@@ -7817,6 +8533,21 @@
           }
         }
       },
+      "OrganisationReferenceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "OrganisationUtilisateurDemande" : {
         "type" : "object",
         "properties" : {
@@ -7842,6 +8573,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ConsultationReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseContratReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContratReponse"
             }
           },
           "page" : {
@@ -8112,6 +8870,60 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ExportReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseLignePrixReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LignePrixReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseListePrixReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ListePrixReponse"
             }
           },
           "page" : {
@@ -8509,6 +9321,28 @@
           }
         }
       },
+      "ParametresTarificationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "seuilVariation" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ParametresTarificationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "seuilVariation" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PartenaireReponse" : {
         "type" : "object",
         "properties" : {
@@ -8655,6 +9489,44 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "PrixConvenuDemande" : {
+        "type" : "object",
+        "properties" : {
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "tolerance" : {
+            "type" : "number"
+          }
+        }
+      },
+      "PrixConvenuReponse" : {
+        "type" : "object",
+        "properties" : {
+          "articleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "designation" : {
+            "type" : "string"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "tolerance" : {
+            "type" : "number"
           }
         }
       },
@@ -8815,6 +9687,23 @@
           }
         }
       },
+      "ReferencesTarificationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "fournisseurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrganisationReferenceReponse"
+            }
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrganisationReferenceReponse"
+            }
+          }
+        }
+      },
       "RegionReponse" : {
         "type" : "object",
         "properties" : {
@@ -8879,6 +9768,14 @@
           }
         }
       },
+      "RejetLigneDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
       "RemplacementCorrespondanceDemande" : {
         "type" : "object",
         "properties" : {
@@ -8900,6 +9797,23 @@
           },
           "valeur" : {
             "$ref" : "#/components/schemas/ValeurCatalogueReponse"
+          }
+        }
+      },
+      "ResumeQuarantaineReponse" : {
+        "type" : "object",
+        "properties" : {
+          "lignesEnQuarantaine" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "listesEnExamen" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "listesRejetees" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

@@ -41,7 +41,8 @@ class JournalConfigurationArchitectureTest {
             "OuvrirCompteLocalGestionnaire", "PublierFormulaireGestionnaire", "RattacherIdentiteGestionnaire",
             "ReactiverValeurCatalogueGestionnaire", "RedigerFormulaireGestionnaire", "RemplacerCorrespondanceGestionnaire",
             "RetirerAttributionGestionnaire", "RetirerComplementAideGestionnaire", "RetirerCorrespondanceGestionnaire",
-            "RemplacerParametresPrevisionGestionnaire", "RetirerPlageGestionnaire", "RetirerValeurCatalogueGestionnaire",
+            "RemplacerParametresPrevisionGestionnaire", "RemplacerParametresTarificationGestionnaire", "CreerContratGestionnaire",
+            "ConvenirPrixGestionnaire", "RetirerPlageGestionnaire", "RetirerValeurCatalogueGestionnaire",
             "SuspendreValeurCatalogueGestionnaire", "CreerDenreeGestionnaire", "ModifierDenreeGestionnaire",
             "DefinirValeursNutritivesGestionnaire", "DefinirConversionsGestionnaire", "AjouterArticleGestionnaire",
             "RetirerArticleGestionnaire", "RetirerDenreeGestionnaire");

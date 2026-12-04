@@ -40,6 +40,7 @@ export default defineConfig(({ mode }) => {
           "src/test/MenuMemoire.ts",
           "src/test/CatalogueMemoire.ts",
           "src/test/donneesCatalogue.ts",
+          "src/test/TarificationMemoire.ts",
           "src/test/ClientHttpFactice.ts",
           "src/test/contratPatientGateway.ts",
         ],

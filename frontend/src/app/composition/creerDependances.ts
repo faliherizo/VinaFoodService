@@ -41,6 +41,8 @@ import type { MenuGateway } from "../../menu/application/port/MenuGateway";
 import { MenuGatewayHttp } from "../../menu/infrastructure/http/MenuGatewayHttp";
 import type { CatalogueGateway } from "../../catalogue/application/port/CatalogueGateway";
 import { CatalogueGatewayHttp } from "../../catalogue/infrastructure/http/CatalogueGatewayHttp";
+import type { TarificationGateway } from "../../tarification/application/port/TarificationGateway";
+import { TarificationGatewayHttp } from "../../tarification/infrastructure/http/TarificationGatewayHttp";
 import type { CataloguesGateway } from "../../referentiel/application/port/CataloguesGateway";
 import type { TypesIdentifiantGateway } from "../../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesGatewayHttp } from "../../referentiel/infrastructure/http/CataloguesGatewayHttp";
@@ -80,6 +82,8 @@ export interface Dependances {
   readonly menu: MenuGateway;
   /** Catalogue des denrées, valeurs nutritives, conversions et articles des fournisseurs (VF-02). */
   readonly catalogueDenrees: CatalogueGateway;
+  /** Listes de prix des fournisseurs, quarantaine et contrats d'approvisionnement (VF-03). */
+  readonly tarification: TarificationGateway;
 }
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -108,6 +112,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     presences: new PresencesGatewayHttp(http),
     menu: new MenuGatewayHttp(http),
     catalogueDenrees: new CatalogueGatewayHttp(http),
+    tarification: new TarificationGatewayHttp(http),
   };
 }
 

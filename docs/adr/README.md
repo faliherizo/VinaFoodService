@@ -57,3 +57,4 @@ appliqués tels que décrits dans les normes §3.4 et dans l'[architecture logic
 | [0107](0107-portee-d-organisation-restriction-des-permissions-effectives.md) | Portée d'organisation : restriction des permissions effectives (amende 0101) | Accepté |
 | [0108](0108-conversions-par-denree-vers-l-unite-principale.md) | Conversions par denrée vers l'unité principale, facteur propre à chaque article, en attendant les attributs des unités (amende 0103) | Accepté |
 | [0110](0110-releve-inter-regions-en-veille-reduite-et-bascule-decidee.md) | Relève inter-régions en veille réduite (ca-west-1), bascule décidée par une personne, racine Terraform de bascule autonome | Accepté |
+| [0112](0112-prix-en-ajout-seul-listes-chargees-et-quarantaine.md) | Prix en ajout seul, listes de prix chargées par fichier CSV contrôlé (module `integration`), liste en erreur rejetée entière, variation en quarantaine, portée en échec fermé | Accepté |

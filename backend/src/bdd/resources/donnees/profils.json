@@ -3,7 +3,10 @@
   "gestionnaire de contrats": [
     "organisation.lire",
     "referentiel.lire",
-    "catalogue.lire"
+    "catalogue.lire",
+    "tarification.lire",
+    "tarification.charger",
+    "tarification.ecrire"
   ],
   "pilote": [
     "referentiel.lire",
@@ -39,7 +42,8 @@
     "menu.ecrire",
     "prevision.parametrer",
     "catalogue.lire",
-    "catalogue.ecrire"
+    "catalogue.ecrire",
+    "tarification.lire"
   ],
   "collègue des référentiels": [
     "referentiel.lire",

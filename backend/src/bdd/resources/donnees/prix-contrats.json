@@ -1,0 +1,110 @@
+{
+  "_description": "Prix et contrats (VF-03) : le camp ${camp}, le fournisseur et l'article DN-44120 du jeu « catalogue », une liste de prix appliquée il y a 30 jours (${premiere}), une liste qui fait varier le poulet de +27,3 % il y a 2 jours (${seconde}), un contrat (${contrat}). Fichiers CSV en corps brut text/csv ; dates relatives au jour d'exécution. Valeurs fictives.",
+  "requetes": {
+    "le camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations",
+      "corps": { "code": "CAMP-NORD", "nom": "Camp Nord", "activeDu": "2020-01-01" },
+      "retenir": "camp"
+    },
+    "la première liste de prix": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/listes-prix?fournisseurId=${fournisseur}&enVigueurLe=${aujourdhui-30}",
+      "entetes": { "Content-Type": "text/csv" },
+      "corps": "code_produit;prix\nDN-44120;89,50\n",
+      "retenir": "premiere"
+    },
+    "la liste qui fait varier le poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/listes-prix?fournisseurId=${fournisseur}&enVigueurLe=${aujourdhui-2}",
+      "entetes": { "Content-Type": "text/csv" },
+      "corps": "code_produit;prix\nDN-44120;113.90\n",
+      "retenir": "seconde"
+    },
+    "une liste au code inconnu et à la formule": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/listes-prix?fournisseurId=${fournisseur}&enVigueurLe=${aujourdhui}",
+      "entetes": { "Content-Type": "text/csv" },
+      "corps": "code_produit;prix\nZZ-00000;12\nDN-44120;=1+1\n",
+      "retenir": "rejetee"
+    },
+    "un fichier vide": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/listes-prix?fournisseurId=${fournisseur}&enVigueurLe=${aujourdhui}",
+      "entetes": { "Content-Type": "text/csv" },
+      "corps": "code_produit;prix\n"
+    },
+    "les lignes de la liste rejetée": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/listes-prix/${rejetee}/lignes"
+    },
+    "les lignes en quarantaine": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/listes-prix/${seconde}/lignes?statut=EN_QUARANTAINE"
+    },
+    "la lecture de la première liste": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/listes-prix/${premiere}"
+    },
+    "la lecture de la seconde liste": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/listes-prix/${seconde}"
+    },
+    "le résumé de la quarantaine": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/quarantaine"
+    },
+    "l'acceptation du prix du poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/listes-prix/${seconde}/lignes/2/acceptation",
+      "entetes": { "If-Match": "\"0\"" }
+    },
+    "le rejet du prix du poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/listes-prix/${seconde}/lignes/2/rejet",
+      "entetes": { "If-Match": "\"0\"" },
+      "corps": { "motif": "Hausse non annoncée" }
+    },
+    "le rejet du prix du poulet sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/listes-prix/${seconde}/lignes/2/rejet",
+      "entetes": { "If-Match": "\"0\"" },
+      "corps": { "motif": "" }
+    },
+    "le seuil porté à 30 %": {
+      "methode": "PUT",
+      "chemin": "/api/v1/tarification/parametres",
+      "entetes": { "If-Match": "\"0\"" },
+      "corps": { "seuilVariation": 30 }
+    },
+    "la lecture des paramètres": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/parametres"
+    },
+    "le contrat CA-2026-014": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/contrats",
+      "corps": { "fournisseurId": "${fournisseur}", "numero": "ca-2026-014", "debut": "${aujourdhui-30}", "fin": "${aujourdhui+700}", "siteIds": ["${camp}"] },
+      "retenir": "contrat"
+    },
+    "un contrat sans site": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/contrats",
+      "corps": { "fournisseurId": "${fournisseur}", "numero": "CA-2026-015", "debut": "${aujourdhui}", "fin": "${aujourdhui+30}", "siteIds": [] }
+    },
+    "le prix convenu du poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/tarification/contrats/${contrat}/prix-convenus",
+      "entetes": { "If-Match": "\"0\"" },
+      "corps": { "codeProduit": "DN-44120", "prix": 88, "tolerance": 2 }
+    },
+    "la lecture du contrat": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/contrats/${contrat}"
+    },
+    "la liste des listes de prix": {
+      "methode": "GET",
+      "chemin": "/api/v1/tarification/listes-prix"
+    }
+  }
+}

@@ -33,6 +33,7 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
+import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -563,4 +564,51 @@ exiger(Object.values(VF02.titres).every((titre) => titre.includes("{}")), "vf02.
 /** Titre de modale du jeu VF-02, où « {} » est remplacé par la denrée ou l'article. */
 export function titreVf02(gabarit: string, valeur: string): string {
   return gabarit.replace("{}", valeur);
+}
+
+function textes<T extends Readonly<Record<string, unknown>>>(valeurs: T, champ: string): Record<keyof T, string> {
+  return Object.fromEntries(Object.entries(valeurs).map(([cle, valeur]) => [cle, texte(valeur, `${champ}.${cle}`)])) as
+    Record<keyof T, string>;
+}
+
+/**
+ * VF-03 — liste en examen et contrat du jeu de démonstration (tarification/demo.sql). Le seul chargement enregistré est un
+ * fichier dont une ligne cite un code produit inconnu : la liste est rejetée, aucun prix n'est appliqué et le jeu de
+ * démonstration reste intact d'un tir à l'autre.
+ */
+export const VF03 = {
+  listeEnExamenId: texte(vf03.listeEnExamenId, "vf03.listeEnExamenId"),
+  contratId: texte(vf03.contratId, "vf03.contratId"),
+  fournisseur: texte(vf03.fournisseur, "vf03.fournisseur"),
+  numeroContrat: texte(vf03.numeroContrat, "vf03.numeroContrat"),
+  ligneSuspecte: vf03.ligneSuspecte,
+  codeSuspect: texte(vf03.codeSuspect, "vf03.codeSuspect"),
+  variationSuspecte: texte(vf03.variationSuspecte, "vf03.variationSuspecte"),
+  joursAvantVigueur: vf03.joursAvantVigueur,
+  fichierRejete: { nom: texte(vf03.fichierRejete.nom, "vf03.fichierRejete.nom"),
+    contenu: texte(vf03.fichierRejete.contenu, "vf03.fichierRejete.contenu") },
+  onglets: textes(vf03.onglets, "vf03.onglets"),
+  libelles: textes(vf03.libelles, "vf03.libelles"),
+  titres: textes(vf03.titres, "vf03.titres"),
+  textes: textes(vf03.textes, "vf03.textes"),
+};
+exiger([VF03.listeEnExamenId, VF03.contratId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf03 : identifiants en UUID");
+exiger(Number.isInteger(VF03.ligneSuspecte) && VF03.ligneSuspecte >= 2, "vf03.ligneSuspecte : numéro de ligne du fichier (≥ 2)");
+exiger(Number.isInteger(VF03.joursAvantVigueur) && VF03.joursAvantVigueur >= 0 && VF03.joursAvantVigueur <= 366,
+  "vf03.joursAvantVigueur : entre 0 et 366 jours (borne du serveur)");
+exiger(VF03.fichierRejete.contenu.startsWith("code_produit;prix\n"), "vf03.fichierRejete : en-tête du gabarit CSV");
+exiger(Object.keys(VF03.onglets).length === 3, "vf03.onglets : les trois onglets de l'écran");
+exiger([VF03.titres.accepterLigne, VF03.titres.rejeterLigne, VF03.titres.prixConvenu].every((titre) => titre.includes("{}")),
+  "vf03.titres : les titres de ligne et de contrat les nomment par {}");
+
+/** Titre ou libellé du jeu VF-03, où « {} » est remplacé par le numéro de ligne ou de contrat. */
+export function titreVf03(gabarit: string, valeur: string | number): string {
+  return gabarit.replace("{}", String(valeur));
+}
+
+/** Date d'entrée en vigueur au format ISO, `jours` après aujourd'hui (la borne du serveur est relative au jour du tir). */
+export function dateDansJours(jours: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + jours);
+  return date.toISOString().slice(0, 10);
 }
