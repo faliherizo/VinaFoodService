@@ -152,6 +152,20 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/catalogue/denrees/{id}/articles` | E1 | 500 ms | à mesurer (fin de semaine) — article d'un fournisseur sous `If-Match` (VF-02) |
 | `POST /api/v1/catalogue/denrees/{id}/articles/{articleId}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) — retrait d'un article sous `If-Match` (VF-02) |
 | `POST /api/v1/catalogue/denrees/{id}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) — retrait d'une denrée sous `If-Match` (VF-02) |
+| `GET /api/v1/tarification/references` | L2 | 300 ms | à mesurer (fin de semaine) — fournisseurs et sites du tenant (VF-03) |
+| `GET /api/v1/tarification/parametres` | L1 | 150 ms | à mesurer (fin de semaine) — seuil de variation du tenant (25 % par défaut) et `ETag` (VF-03) |
+| `PUT /api/v1/tarification/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — seuil sous `If-Match`, journal de configuration (VF-03) |
+| `GET /api/v1/tarification/quarantaine` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — résumé : lignes en quarantaine, listes en examen et rejetées, compté par `liste_prix_etat_ix` (VF-03) |
+| `POST /api/v1/tarification/listes-prix` | T1 | 2 s | à mesurer (fin de semaine) — fichier CSV de 5 000 lignes (≤ 1 Mio) : contrôle aux frontières, articles du fournisseur, prix en vigueur à la date, liste, lignes et prix dans une transaction (VF-03, ADR 0112) |
+| `GET /api/v1/tarification/listes-prix` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de listes, filtres fournisseur et quarantaine, fin de période déduite de la liste suivante ; 52 listes par tenant de mesure (VF-03) |
+| `GET /api/v1/tarification/listes-prix/{id}` | L1 | 150 ms | à mesurer (plan `vf03-prix-contrats`) — fiche d'une liste et `ETag` (VF-03) |
+| `GET /api/v1/tarification/listes-prix/{id}/lignes` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de lignes dans l'ordre du fichier, filtre par statut, erreurs par colonne (VF-03) |
+| `POST /api/v1/tarification/listes-prix/{id}/lignes/{numero}/acceptation` | E1 | 500 ms | à mesurer (fin de semaine) — ligne en quarantaine acceptée sous `If-Match`, prix ajouté (VF-03) |
+| `POST /api/v1/tarification/listes-prix/{id}/lignes/{numero}/rejet` | E1 | 500 ms | à mesurer (fin de semaine) — ligne en quarantaine rejetée avec motif sous `If-Match` (VF-03) |
+| `GET /api/v1/tarification/contrats` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de contrats d'approvisionnement, filtre fournisseur (VF-03) |
+| `POST /api/v1/tarification/contrats` | E1 | 500 ms | à mesurer (fin de semaine) — contrat, sites desservis (≤ 200), journal de configuration (VF-03) |
+| `GET /api/v1/tarification/contrats/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — fiche, sites, prix convenus (≤ 500) et `ETag` (VF-03) |
+| `POST /api/v1/tarification/contrats/{id}/prix-convenus` | E1 | 500 ms | à mesurer (fin de semaine) — prix convenu sous `If-Match`, journal de configuration (VF-03) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
 | `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |
@@ -367,6 +381,7 @@ voisins), pour mesurer avec la RLS et des index réellement partagés.
 | Structure (VF-01a) | 4 régions, 22 sites (capacité de 60 à 270 couverts) et 20 lieux de stockage par site (`organisation volume-001`, `volume-003`) | camps et cafétérias d'un donneur d'ordre | `mt03` |
 | Contingents et cédules (VF-07a) | 88 contingents (4 par site), 176 cédules (14-7 puis 21-7) (`prevision volume-002`) ; plafonds de 200 et 1 000 | équipes d'un chantier ou d'un camp en rotation | `vf07` |
 | Présences réelles, facteurs, paramètres de prévision (VF-16) | 5 940 présences réelles (22 sites × 3 repas × 90 jours), 44 facteurs, 1 jeu de paramètres (`prevision volume-003`), types désignés (`referentiel volume-vf16-types-prevision`) ; plafond de 1 000 facteurs | un camp nourri trois fois par jour, fenêtre d'historique la plus large pleine | `vf16` |
+| Listes de prix (VF-03) | 52 listes appliquées (une par semaine de 2026) des fournisseurs P4 à P8 du jeu catalogue, ≈ 80 lignes et autant de prix chacune (≈ 4 200 prix) (`tarification volume-001`) ; plafonds de 5 000 lignes par liste, 200 sites et 500 prix convenus par contrat | un fournisseur par famille, une liste par semaine | `vf03-prix-contrats` |
 | Cycles de menus (VF-07b) | 88 cycles de 21 jours (4 par site), 176 journées d'exception (`menu volume-002`) | un cycle par période et par site | `vf07` |
 | Catalogues `pathogene` / correspondances SIL-P | 300 valeurs / 5 000 correspondances | table de codes d'un laboratoire | `mt04` |
 | Antimicrobiens (VM-01) | 400 molécules, 3 DDD datées chacune (2 voies, une révision), 1 sur 4 sous surveillance (période close + période en cours) | formulaire d'un établissement : 150 à 300 molécules, révisions OMS annuelles | `vm01` |

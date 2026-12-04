@@ -1267,9 +1267,32 @@ VF02 = plan("VF-02 — catalogue des denrées : listes de choix, liste filtrée 
 ])
 
 
+TARIFICATION = "/api/v1/tarification"
+VF03 = plan("VF-03 — prix et contrats : listes de prix paginées et filtrées, fiche, lignes, contrats, résumé de la quarantaine "
+            "(jeu « volume »)", [
+    groupe("Conseillères, gestion de contrats et chefs (lectures de la tarification, 52 listes de prix du jeu « volume »)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Listes de prix du jeu volume", "vf03-listes-prix.csv")
+           + requete("GET /api/v1/tarification/quarantaine", TARIFICATION + "/quarantaine", "200",
+                     enfants=contenu_attendu('"lignesEnQuarantaine"'))
+           + requete("GET /api/v1/tarification/listes-prix", TARIFICATION + "/listes-prix?page=${page}&taille=10", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/tarification/listes-prix",
+                     TARIFICATION + "/listes-prix?fournisseurId=${fournisseurId}&page=1&taille=10", "200")
+           + requete("GET /api/v1/tarification/listes-prix/{id}", TARIFICATION + "/listes-prix/${listeId}", "200",
+                     enfants=contenu_attendu('"enVigueurLe"'))
+           + requete("GET /api/v1/tarification/listes-prix/{id}/lignes",
+                     TARIFICATION + "/listes-prix/${listeId}/lignes?page=${pageLignes}&taille=10", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/tarification/contrats", TARIFICATION + "/contrats?fournisseurId=${fournisseurId}&page=1&taille=10",
+                     "200")),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
+    (PLANS / "vf03-prix-contrats.jmx").write_text(VF03, encoding="utf-8")
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")

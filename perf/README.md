@@ -66,6 +66,7 @@ renvoient à aucun récit de l'appel d'offres de référence. Les plans des modu
 | `mt10a`, `mt10b`, `mt10c` | `locataire` | Modules par tenant ; offres et abonnements ; taxes et préfactures |
 | `mt11` | `configuration` | Aide contextuelle |
 | `vf02` | `catalogue`, `referentiel`, `organisation` | Jeu « volume » (`vf02-denrees.csv`, 2 000 denrées par tenant) : listes de choix, page de la liste, recherche par code fournisseur, fiche avec valeurs nutritives ; lectures seules (les tenants de mesure n'ont pas de catalogues désignés, les écritures se mesurent en fin de semaine) (VF-02) |
+| `vf03-prix-contrats` | `tarification`, `catalogue`, `organisation` | Jeu « volume » (`vf03-listes-prix.csv`, 52 listes de prix appliquées par tenant, ≈ 80 lignes chacune) : résumé de la quarantaine, page des listes, filtre par fournisseur, fiche d'une liste, page de ses lignes, contrats d'un fournisseur ; lectures seules (le chargement d'un fichier de 5 000 lignes et l'examen se mesurent en fin de semaine) (VF-03) |
 | `vf07` | `prevision`, `menu`, `organisation`, `referentiel` | Jeu « volume » (`vf07-cycles.csv`) : contingents, durée proposée, cycles paginés d'un site, détail et calendrier de 28 jours ; cycle calé créé, journée d'exception prévue puis retirée ; préparation : journées thématiques désignées et un contingent cédulé (VF-07) |
 | `st01`, `st01bis`, `st15` | `integration`, `laboratoire` | Réception ADT et ORU^R01 par HTTP ; réception MLLP |
 | `st10` | `integration` | Rapports des lots de migration |
