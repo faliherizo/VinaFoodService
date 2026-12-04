@@ -10,9 +10,9 @@ import { rendreRoute } from "../../../test/rendu";
 const CHEMIN = "/administration/installations";
 const NORD: Region = { id: "r-nord", code: "NORD", nom: "Nord" };
 const CAMP: Installation = { id: "i-camp", code: "CAMP-NORD", nom: "Camp Nord", activeDu: "2020-01-01", activeAu: null, estActive: true,
-  typeId: "t-camp", regionId: "r-nord", fuseau: "America/Toronto", capacite: 240 };
+  typeId: "t-camp", regionId: "r-nord", fuseau: "America/Toronto", capacite: 240, version: 0 };
 const CAF: Installation = { id: "i-caf", code: "CAF-SUD", nom: "Cafétéria Sud", activeDu: "2020-01-01", activeAu: "2026-01-01",
-  estActive: false, typeId: null, regionId: null, fuseau: "America/Montreal", capacite: null };
+  estActive: false, typeId: null, regionId: null, fuseau: "America/Montreal", capacite: null, version: 0 };
 const TYPES: readonly TypeStructure[] = [
   { id: "t-camp", code: "CAMP", libelles: { "fr-CA": "Camp de travailleurs", "en-CA": "Work camp" }, estEnVigueur: true },
   { id: "t-res", code: "RESIDENCE", libelles: { "fr-CA": "Résidence" }, estEnVigueur: false },
@@ -331,6 +331,24 @@ describe("PageInstallations", () => {
     // Assert
     expect(await screen.findByRole("cell", { name: "Inactif" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("explique une fermeture refusée par une affectation qui la dépasse (VF-01d)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const organisation = new OrganisationMemoire([CAMP]);
+    organisation.fermerInstallation = () => Promise.reject(new ErreurApi(422, "organisation.installation.affectations-au-dela"));
+    const { container } = rendreRoute(CHEMIN, { organisation });
+    await utilisateur.click(await screen.findByRole("button", { name: "Fermer CAMP-NORD" }));
+    await utilisateur.type(within(modale()).getByLabelText("Date de fermeture"), "2026-01-01");
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Fermer le site" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("alert")).toHaveTextContent(
+      "Une affectation de ce site commence à cette date ou après, ou se termine après elle.");
+    expect(await violations(container)).toEqual([]);
   });
 
   it("ferme la modale sans rien enregistrer", async () => {

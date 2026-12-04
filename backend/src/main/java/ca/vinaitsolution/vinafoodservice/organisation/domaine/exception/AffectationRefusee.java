@@ -9,6 +9,9 @@ public class AffectationRefusee extends RegleMetierViolee {
     public static final String FOURNISSEUR = "organisation.affectation.fournisseur";
     /** Le site n'est pas actif au premier jour de l'affectation. */
     public static final String SITE_INACTIF = "organisation.affectation.site-inactif";
+    /** Le site ferme avant la fin de l'affectation, ou l'affectation est sans fin sur un site dont la fermeture est fixée. */
+    public static final String APRES_FERMETURE = "organisation.affectation.apres-fermeture";
+
     /** L'affectation est déjà terminée. */
     public static final String TERMINEE = "organisation.affectation.terminee";
     /** La fin doit suivre le début de l'affectation. */

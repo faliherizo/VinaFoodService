@@ -177,6 +177,7 @@ MT03 = plan("MT-03 — régions, sites et lieux de stockage", [
            csv("Installations du jeu volume", "mt03-installations.csv")
            + requete("GET /api/v1/installations", INSTALLATIONS, "200")
            + requete("GET /api/v1/installations/{id}/lieux-stockage", INSTALLATIONS + "/${installationId}/lieux-stockage", "200")
+           + requete("GET /api/v1/installations/{id}", INSTALLATIONS + "/${installationId}", "200")
            + requete("GET /api/v1/installations/types-lieux", INSTALLATIONS + "/types-lieux", "200")
            + requete("GET /api/v1/regions", REGIONS, "200")
            + requete("GET /api/v1/organisations-partenaires", PARTENAIRES, "200",
@@ -190,6 +191,12 @@ MT03 = plan("MT-03 — régions, sites et lieux de stockage", [
                      extraire("nouvelleId", "$.id"))
            + requete("POST /api/v1/installations/{id}/lieux-stockage", INSTALLATIONS + "/${nouvelleId}/lieux-stockage", "201",
                      '{"code": "FROID", "nom": "Chambre froide"}')
+           # VF-01d (ADR 0040) : version lue en ETag, renvoyée en If-Match ; 204 attendu (un seul administrateur).
+           + requete("GET /api/v1/installations/{id}", INSTALLATIONS + "/${nouvelleId}", "200",
+                     enfants=extraire_entete("versionSite", "ETag"))
+           + requete("PUT /api/v1/installations/{id}", INSTALLATIONS + "/${nouvelleId}", "204",
+                     '{"nom": "Site de mesure agrandi", "fuseau": "America/Toronto", "capacite": 240}',
+                     entete("If-Match", "${versionSite}"))
            + requete("POST /api/v1/organisations-partenaires", PARTENAIRES, "201", NOUVEAU_PARTENAIRE,
                      extraire("prestataireId", "$.id"))
            + requete("POST /api/v1/organisations-partenaires/{partenaire}/affectations",

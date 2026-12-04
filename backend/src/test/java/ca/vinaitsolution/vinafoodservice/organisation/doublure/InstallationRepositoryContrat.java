@@ -1,28 +1,37 @@
 package ca.vinaitsolution.vinafoodservice.organisation.doublure;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Region;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.CodeDejaUtilise;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.InstallationIntrouvable;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.LieuStockageRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.RegionRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Capacite;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.CleInstallation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.FuseauHoraire;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Implantation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.InstallationId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.LieuStockageId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.NomStructure;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.PeriodeActivite;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.ReglageSite;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeInstallationId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.TypeLieuId;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Contrat des ports d'écriture du module organisation, exécuté contre la doublure et contre PostgreSQL (LSP). */
 public interface InstallationRepositoryContrat {
@@ -33,13 +42,71 @@ public interface InstallationRepositoryContrat {
 
     RegionRepository regions();
 
+    /** Instant d'une modification, postérieur à la création ; à la seconde, comme en base. */
+    Instant APRES = OrganisationFabrique.CREATION.plusSeconds(3_600);
+
+    @Test
+    default void doitEnregistrerLeReglageEtLaRevisionSurLaVersionLue() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Region sud = OrganisationFabrique.region(locataire, "SUD");
+        regions().ajouter(sud);
+        Installation installation = OrganisationFabrique.installation(locataire, "CAMP");
+        installations().ajouter(installation);
+        VersionAgregat lue = installation.revision().version();
+        installation.modifier(new ReglageSite(new NomStructure("Camp du lac"), new FuseauHoraire("America/Vancouver"),
+                Optional.of(sud.id()), Optional.of(new Capacite(80))), OrganisationFabrique.surLaVersionCourante(installation, APRES));
+
+        // Act
+        installations().mettreAJour(installation, lue);
+
+        // Assert
+        assertThat(installations().charger(locataire, installation.id())).get().usingRecursiveComparison().isEqualTo(installation);
+    }
+
+    @Test
+    default void doitRefuserUneEcriturePrepareeSurUneVersionDepassee() {
+        // Arrange
+        Installation installation = OrganisationFabrique.installation(new LocataireId(UUID.randomUUID()), "CAMP");
+        installations().ajouter(installation);
+        Installation premiere = installations().charger(installation.locataire(), installation.id()).orElseThrow();
+        Installation seconde = installations().charger(installation.locataire(), installation.id()).orElseThrow();
+        VersionAgregat lue = premiere.revision().version();
+        premiere.fermer(LocalDate.parse("2027-03-31"), OrganisationFabrique.surLaVersionCourante(premiere, APRES));
+        installations().mettreAJour(premiere, lue);
+        seconde.fermer(LocalDate.parse("2027-06-30"), OrganisationFabrique.surLaVersionCourante(seconde, APRES.plusSeconds(60)));
+
+        // Act
+        Throwable refus = catchThrowable(() -> installations().mettreAJour(seconde, lue));
+
+        // Assert
+        assertThat(refus).isInstanceOfSatisfying(ModificationConcurrente.class, conflit -> {
+            assertThat(conflit.sujetAuteur()).contains(OrganisationFabrique.AUTEUR.sujet());
+            assertThat(conflit.modifieLe()).isEqualTo(APRES);
+        });
+        assertThat(installations().charger(installation.locataire(), installation.id())).get()
+                .extracting(relue -> relue.periode().activeAu()).isEqualTo(Optional.of(LocalDate.parse("2027-03-31")));
+    }
+
+    @Test
+    default void doitRefuserLaMiseAJourDUnSiteAbsentDuTenant() {
+        // Arrange
+        Installation installation = OrganisationFabrique.installation(new LocataireId(UUID.randomUUID()), "CAMP");
+        VersionAgregat lue = installation.revision().version();
+        installation.fermer(LocalDate.parse("2027-03-31"), OrganisationFabrique.surLaVersionCourante(installation, APRES));
+
+        // Act & Assert
+        assertThatExceptionOfType(InstallationIntrouvable.class).isThrownBy(() -> installations().mettreAJour(installation, lue));
+    }
+
     @Test
     default void doitRelireUneInstallationFermeeDansSonTenant() {
         // Arrange
         Installation installation = OrganisationFabrique.installation(new LocataireId(UUID.randomUUID()), "CAMP");
         installations().ajouter(installation);
-        installation.fermer(LocalDate.parse("2027-03-31"));
-        installations().mettreAJour(installation);
+        VersionAgregat lue = installation.revision().version();
+        installation.fermer(LocalDate.parse("2027-03-31"), OrganisationFabrique.surLaVersionCourante(installation, APRES));
+        installations().mettreAJour(installation, lue);
 
         // Act
         Optional<Installation> relue = installations().charger(installation.locataire(), installation.id());
@@ -107,9 +174,10 @@ public interface InstallationRepositoryContrat {
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         Region nord = OrganisationFabrique.region(locataire, "NORD");
         regions().ajouter(nord);
-        Installation installation = new Installation(new InstallationId(UUID.randomUUID()), locataire,
+        Installation installation = new Installation(new CleInstallation(locataire, new InstallationId(UUID.randomUUID())),
                 OrganisationFabrique.description("CAMP"), new Implantation(PeriodeActivite.ouverteLe(OrganisationFabrique.OUVERTURE),
-                new FuseauHoraire("America/Edmonton"), Optional.of(nord.id()), Optional.of(new Capacite(240))));
+                new FuseauHoraire("America/Edmonton"), Optional.of(nord.id()), Optional.of(new Capacite(240))),
+                Revision.initiale(OrganisationFabrique.AUTEUR, OrganisationFabrique.CREATION));
         installations().ajouter(installation);
 
         // Act

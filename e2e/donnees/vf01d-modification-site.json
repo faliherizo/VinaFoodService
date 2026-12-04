@@ -1,0 +1,32 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "site": {
+    "gabaritCode": "SITE-######",
+    "nom": "Camp Boréal"
+  },
+  "modification": {
+    "nom": "Camp Boréal agrandi",
+    "fuseau": "America/Edmonton",
+    "capacite": "320"
+  },
+  "autreSession": {
+    "nom": "Camp Boréal renommé ailleurs"
+  },
+  "prestataire": {
+    "gabaritCode": "PRES-######",
+    "nom": "Cuisine boréale"
+  },
+  "affectation": {
+    "debut": "2030-01-01"
+  },
+  "fermeture": {
+    "date": "2031-01-01"
+  },
+  "attendus": {
+    "ligneModifiee": "America/Edmonton320 couverts",
+    "titreConflit": "Modifié entre-temps par une autre personne",
+    "auteur": "Développeur local a enregistré une autre version le",
+    "recharger": "Recharger la version courante",
+    "versionCourante": "Version courante : « Camp Boréal renommé ailleurs », hors région, fuseau America/Toronto, capacité non précisée."
+  }
+}

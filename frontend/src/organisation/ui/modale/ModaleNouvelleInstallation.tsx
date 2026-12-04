@@ -8,19 +8,14 @@ import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { useCreerInstallation } from "../../application/cas-utilisation/useCreerInstallation";
 import { useRegions } from "../../application/cas-utilisation/useRegions";
 import { useTypesSite } from "../../application/cas-utilisation/useTypesStructure";
+import { fuseauxProposes } from "../../domaine/modele/Installation";
 import { normaliserCode } from "../../domaine/regle/normaliserCode";
 
 interface Proprietes {
   readonly onFermer: () => void;
 }
 
-/**
- * Fuseaux IANA connus du navigateur, sans les décalages fixes que le serveur refuse (UTC, Etc/…, SystemV/…) ; le serveur reste
- * seul juge (il refuse un fuseau inconnu, par champ).
- */
-const FUSEAUX = Intl.supportedValuesOf("timeZone")
-  .filter((fuseau) => fuseau.includes("/") && !fuseau.startsWith("Etc/") && !fuseau.startsWith("SystemV/"))
-  .map((fuseau) => ({ valeur: fuseau, libelle: fuseau }));
+const FUSEAUX = fuseauxProposes();
 
 /** Création d'un site (VF-01a, CA-2) : région, fuseau, capacité et type facultatifs ; se ferme une fois enregistré. */
 export function ModaleNouvelleInstallation({ onFermer }: Proprietes) {

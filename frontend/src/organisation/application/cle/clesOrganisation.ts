@@ -6,6 +6,7 @@ export const clesOrganisation = {
   typesLieux: (locataire: string) => ["organisation", locataire, "types-lieux"] as const,
   regions: (locataire: string) => ["organisation", locataire, "regions"] as const,
   parametres: (locataire: string) => ["organisation", locataire, "parametres"] as const,
+  installation: (locataire: string, installation: string) => ["organisation", locataire, "installations", installation] as const,
   lieux: (locataire: string, installation: string) =>
     ["organisation", locataire, "installations", installation, "lieux-stockage"] as const,
   partenaires: (locataire: string) => ["organisation", locataire, "partenaires"] as const,

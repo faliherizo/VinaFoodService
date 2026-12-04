@@ -1,0 +1,161 @@
+{
+  "_description": "Modification d'un site (VF-01d) sous verrou optimiste (ADR 0040), fermeture qui termine les affectations ouvertes. Le site est créé à la version 0 ; ${site}, ${region} et ${prestataire} sont retenus à leur création. Valeurs fictives.",
+  "requetes": {
+    "le camp du lac": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations",
+      "corps": {
+        "code": "CAMP-LAC",
+        "nom": "Camp du lac",
+        "fuseau": "America/Toronto",
+        "capacite": 120
+      },
+      "retenir": "site"
+    },
+    "la région Nord": {
+      "methode": "POST",
+      "chemin": "/api/v1/regions",
+      "corps": {
+        "code": "NORD",
+        "nom": "Région Nord"
+      },
+      "retenir": "region"
+    },
+    "la lecture du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/installations/${site}"
+    },
+    "le camp agrandi dans la région Nord sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/installations/${site}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "nom": "Camp du lac agrandi",
+        "fuseau": "America/Edmonton",
+        "regionId": "${region}",
+        "capacite": 240
+      }
+    },
+    "le camp agrandi sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/installations/${site}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "nom": "Camp du lac agrandi",
+        "fuseau": "America/Edmonton",
+        "capacite": 240
+      }
+    },
+    "le camp renommé sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/installations/${site}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "nom": "Camp Boréal",
+        "fuseau": "America/Toronto"
+      }
+    },
+    "le camp agrandi sur la version relue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/installations/${site}",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "nom": "Camp du lac agrandi",
+        "fuseau": "America/Edmonton",
+        "capacite": 240
+      }
+    },
+    "le camp agrandi sans version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/installations/${site}",
+      "corps": {
+        "nom": "Camp du lac agrandi",
+        "fuseau": "America/Edmonton"
+      }
+    },
+    "le camp sans fuseau ni nom valable": {
+      "methode": "PUT",
+      "chemin": "/api/v1/installations/${site}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "nom": "C",
+        "capacite": 0
+      }
+    },
+    "le camp agrandi après sa fermeture": {
+      "methode": "PUT",
+      "chemin": "/api/v1/installations/${site}",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "nom": "Camp du lac agrandi",
+        "fuseau": "America/Toronto"
+      }
+    },
+    "la fermeture du camp au 1er janvier 2031": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations/${site}/fermeture",
+      "corps": {
+        "date": "2031-01-01"
+      }
+    },
+    "la fermeture du camp au 1er juin 2029": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations/${site}/fermeture",
+      "corps": {
+        "date": "2029-06-01"
+      }
+    },
+    "le prestataire Cuisine du lac": {
+      "methode": "POST",
+      "chemin": "/api/v1/organisations-partenaires",
+      "corps": {
+        "code": "CUISINE-LAC",
+        "nom": "Cuisine du lac",
+        "nature": "PRESTATAIRE"
+      },
+      "retenir": "prestataire"
+    },
+    "l'affectation ouverte du prestataire au camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations",
+      "corps": {
+        "installationId": "${site}",
+        "debut": "2030-01-01"
+      }
+    },
+    "l'affectation du prestataire au-delà de la fermeture": {
+      "methode": "POST",
+      "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations",
+      "corps": {
+        "installationId": "${site}",
+        "debut": "2030-01-01",
+        "fin": "2031-06-01"
+      }
+    },
+    "l'affectation du prestataire jusqu'à la fermeture": {
+      "methode": "POST",
+      "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations",
+      "corps": {
+        "installationId": "${site}",
+        "debut": "2030-01-01",
+        "fin": "2031-01-01"
+      }
+    },
+    "les affectations du prestataire": {
+      "methode": "GET",
+      "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations"
+    }
+  }
+}

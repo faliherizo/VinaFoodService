@@ -66,6 +66,14 @@ public final class PartenaireMemoire implements PartenaireRepository, Affectatio
     }
 
     @Override
+    public List<AffectationSite> duSite(LocataireId locataire, InstallationId installation) {
+        return affectations.stream().filter(existante -> existante.locataire().equals(locataire)
+                && existante.installation().equals(installation))
+                .sorted(Comparator.comparing((AffectationSite affectation) -> affectation.periode().debut())
+                        .thenComparing(affectation -> affectation.id().valeur())).toList();
+    }
+
+    @Override
     public List<AffectationSite> duPartenaireAuSite(LocataireId locataire, PartenaireId partenaire, InstallationId installation) {
         return affectations.stream().filter(existante -> existante.locataire().equals(locataire)
                 && existante.partenaire().equals(partenaire) && existante.installation().equals(installation)).toList();

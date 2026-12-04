@@ -4,12 +4,14 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.Modificat
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.validator.ErreursValidation;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinafoodservice.organisation.application.commande.CreerInstallationCommande;
 import ca.vinaitsolution.vinafoodservice.organisation.application.port.TypesStructure;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.RegionRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Capacite;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.CleInstallation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.CodeStructure;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.Description;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.FuseauHoraire;
@@ -32,7 +34,6 @@ import java.util.OptionalInt;
 public class CreerInstallationGestionnaire {
 
     static final String TYPE_INCONNU = "organisation.installation.type-inconnu";
-    static final String REGION_INCONNUE = "organisation.installation.region-inconnue";
 
     private final Depots depots;
     private final Services services;
@@ -61,8 +62,10 @@ public class CreerInstallationGestionnaire {
         commande.type().filter(type -> !estEnVigueur(commande, type))
                 .ifPresent(type -> erreurs.ajouter("typeId", TYPE_INCONNU));
         erreurs.verifier();
-        Installation installation = new Installation(new InstallationId(services.generateur().nouveau()), commande.locataire(),
-                new Description(code.orElseThrow(), nom.orElseThrow()), implantation.orElseThrow());
+        Installation installation = new Installation(
+                new CleInstallation(commande.locataire(), new InstallationId(services.generateur().nouveau())),
+                new Description(code.orElseThrow(), nom.orElseThrow()), implantation.orElseThrow(),
+                Revision.initiale(commande.auteur(), services.horloge().maintenant()));
         commande.type().ifPresent(installation::classer);
         depots.installations().ajouter(installation);
         return installation.id();
@@ -75,7 +78,7 @@ public class CreerInstallationGestionnaire {
         Optional<Optional<Capacite>> capacite = erreurs.champ(() -> capacite(recue.capacite()));
         Optional<RegionId> region = recue.regionId().map(RegionId::new);
         region.filter(id -> !depots.regions().existe(commande.locataire(), id))
-                .ifPresent(id -> erreurs.ajouter("regionId", REGION_INCONNUE));
+                .ifPresent(id -> erreurs.ajouter("regionId", RegionId.INCONNUE));
         LocalDate debut = commande.activeDu().orElseGet(services.horloge()::aujourdhui);
         return fuseau.flatMap(retenu -> capacite.map(retenue ->
                 new Implantation(PeriodeActivite.ouverteLe(debut), retenu, region, retenue)));

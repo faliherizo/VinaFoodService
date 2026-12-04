@@ -18,6 +18,9 @@ public final class PartenaireSql {
             + "WHERE locataire_id = :locataire AND partenaire_id = :partenaire";
     public static final String AFFECTATION = REQUETE_AFFECTATION + " AND id = :id";
     public static final String AFFECTATIONS_AU_SITE = REQUETE_AFFECTATION + " AND installation_id = :installation";
+    /** Toutes les affectations d'un site, tous prestataires confondus (fermeture du site, VF-01d). */
+    public static final String AFFECTATIONS_DU_SITE = "SELECT id, partenaire_id, installation_id, debut, fin "
+            + "FROM organisation.affectation_site WHERE locataire_id = :locataire AND installation_id = :installation ORDER BY debut, id";
     public static final String AFFECTATIONS = REQUETE_AFFECTATION + " ORDER BY debut DESC, id LIMIT :limite";
     /** Fin exclue : l'accès au site cesse dès le jour de fin. */
     public static final String SITES_DESSERVIS = "SELECT DISTINCT installation_id FROM organisation.affectation_site "

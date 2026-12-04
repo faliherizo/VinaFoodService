@@ -9,4 +9,5 @@ export interface InstallationDto {
   readonly regionId?: string | null;
   readonly fuseau: string;
   readonly capacite?: number | null;
+  readonly version: number;
 }

@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.organisation.domaine;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.AffectationSite;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.OrganisationPartenaire;
@@ -147,10 +148,35 @@ class PartenairesDomaineTest {
     }
 
     @ParameterizedTest
+    @CsvSource(value = {"NULL", "2027-04-01"}, nullValues = "NULL")
+    void doitRefuserUneAffectationAuDelaDeLaFermetureFixeeDuSite(String fin) {
+        // Arrange
+        site.fermer(LocalDate.parse("2027-03-31"), suivante(site));
+
+        // Act & Assert
+        assertThatExceptionOfType(AffectationRefusee.class).isThrownBy(() -> prestataire.affecter(new AffectationId(UUID.randomUUID()),
+                site, OrganisationFabrique.periode("2027-01-01", fin), List.of()))
+                .extracting(AffectationRefusee::code).isEqualTo(AffectationRefusee.APRES_FERMETURE);
+    }
+
+    @Test
+    void doitAccepterUneAffectationTermineeLeJourDeLaFermetureDuSite() {
+        // Arrange
+        site.fermer(LocalDate.parse("2027-03-31"), suivante(site));
+
+        // Act
+        AffectationSite affectation = prestataire.affecter(new AffectationId(UUID.randomUUID()), site,
+                OrganisationFabrique.periode("2027-01-01", "2027-03-31"), List.of());
+
+        // Assert
+        assertThat(affectation.periode().fin()).contains(LocalDate.parse("2027-03-31"));
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"2019-12-31", "2027-03-31"})
     void doitRefuserUneAffectationQuiCommenceHorsDeLActiviteDuSite(String debut) {
         // Arrange
-        site.fermer(LocalDate.parse("2027-03-31"));
+        site.fermer(LocalDate.parse("2027-03-31"), suivante(site));
 
         // Act & Assert
         assertThatExceptionOfType(AffectationRefusee.class).isThrownBy(() -> prestataire.affecter(new AffectationId(UUID.randomUUID()),
@@ -225,5 +251,10 @@ class PartenairesDomaineTest {
     private static PeriodeAffectation periode(String texte) {
         String[] bornes = texte.split("/");
         return OrganisationFabrique.periode(bornes[0], "-".equals(bornes[1]) ? null : bornes[1]);
+    }
+
+    /** Modification préparée sur la version courante du site. */
+    private static Modification suivante(Installation site) {
+        return OrganisationFabrique.surLaVersionCourante(site, OrganisationFabrique.CREATION);
     }
 }

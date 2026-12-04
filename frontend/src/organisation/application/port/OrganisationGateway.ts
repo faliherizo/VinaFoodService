@@ -1,5 +1,5 @@
 import type {
-  DesignationCatalogues, Installation, LieuStockage, NouveauLieuStockage, NouvelleInstallation, NouvelleStructure,
+  DesignationCatalogues, Installation, LieuStockage, ModificationInstallation, NouveauLieuStockage, NouvelleInstallation, NouvelleStructure,
   ParametresOrganisation, Region, TypeStructure,
 } from "../../domaine/modele/Installation";
 
@@ -13,6 +13,10 @@ export interface OrganisationGateway {
   lireParametres(): Promise<ParametresOrganisation>;
   designerCatalogues(designation: DesignationCatalogues): Promise<void>;
   creerInstallation(nouvelle: NouvelleInstallation): Promise<string>;
+  /** Un site et sa version courante (relu après une modification concurrente). */
+  lireInstallation(installation: string): Promise<Installation>;
+  /** Remplace le réglage du site sur la version lue (`If-Match`, ADR 0040) : 409 nommant l'auteur, 428 sans version. */
+  modifierInstallation(installation: string, modification: ModificationInstallation, version: number): Promise<void>;
   fermerInstallation(installation: string, date: string): Promise<void>;
   listerLieuxStockage(installation: string): Promise<readonly LieuStockage[]>;
   ouvrirLieuStockage(installation: string, nouveau: NouveauLieuStockage): Promise<string>;

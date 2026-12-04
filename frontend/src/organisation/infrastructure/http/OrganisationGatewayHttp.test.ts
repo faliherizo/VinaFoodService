@@ -16,6 +16,9 @@ function gateway() {
     "/api/v1/installations/types": () => [TYPE],
     "/api/v1/installations/types-lieux": () => [{ ...TYPE, id: "t-froid", code: "REFRIGERE" }],
     "/api/v1/installations/i%2F1/fermeture": () => undefined,
+    "/api/v1/installations/i%2F1": () => ({ id: "i/1", code: "CAMP-NORD", nom: "Camp Nord", activeDu: "2020-01-01", estActive: true,
+      fuseau: "America/Toronto", version: 4 }),
+    "PUT /api/v1/installations/i%2F1": () => undefined,
     "/api/v1/installations/i%2F1/lieux-stockage": (corps?: unknown) => (corps === undefined ? [LIEU] : { id: "l-2" }),
     "/api/v1/regions": (corps?: unknown) => (corps === undefined ? [REGION] : { id: "r-2" }),
   });
@@ -96,6 +99,29 @@ describe("OrganisationGatewayHttp", () => {
 
     // Assert
     expect(http.appels).toEqual([{ chemin: "/api/v1/installations/i%2F1/fermeture", corps: { date: "2027-01-01" } }]);
+  });
+
+  it("lit un site et sa version", async () => {
+    // Arrange
+    const { organisation } = gateway();
+
+    // Act
+    const installation = await organisation.lireInstallation("i/1");
+
+    // Assert
+    expect(installation).toMatchObject({ id: "i/1", nom: "Camp Nord", version: 4, capacite: null });
+  });
+
+  it("remplace le réglage d'un site sur la version lue, sans région ni capacité vides", async () => {
+    // Arrange
+    const { http, organisation } = gateway();
+
+    // Act
+    await organisation.modifierInstallation("i/1", { nom: "Camp Nord II", fuseau: "America/Toronto", regionId: "", capacite: " " }, 4);
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: "PUT /api/v1/installations/i%2F1",
+      corps: { nom: "Camp Nord II", fuseau: "America/Toronto" }, version: 4 }]);
   });
 
   it("lit les lieux de stockage d'un site", async () => {

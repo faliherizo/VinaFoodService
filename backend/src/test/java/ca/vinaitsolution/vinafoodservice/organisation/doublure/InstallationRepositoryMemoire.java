@@ -1,13 +1,16 @@
 package ca.vinaitsolution.vinafoodservice.organisation.doublure;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Installation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.LieuStockage;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Region;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.CodeDejaUtilise;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.InstallationIntrouvable;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.InstallationRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.LieuStockageRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.RegionRepository;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.CleInstallation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.InstallationId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.RegionId;
 
@@ -34,8 +37,13 @@ public final class InstallationRepositoryMemoire implements InstallationReposito
     }
 
     @Override
-    public void mettreAJour(Installation installation) {
-        installations.replace(List.of(installation.locataire(), installation.id()), copie(installation));
+    public void mettreAJour(Installation installation, VersionAgregat versionLue) {
+        Installation enregistree = Optional.ofNullable(installations.get(List.of(installation.locataire(), installation.id())))
+                .orElseThrow(InstallationIntrouvable::new);
+        if (!enregistree.revision().version().equals(versionLue)) {
+            throw enregistree.revision().concurrente();
+        }
+        installations.put(List.of(installation.locataire(), installation.id()), copie(installation));
     }
 
     @Override
@@ -75,8 +83,8 @@ public final class InstallationRepositoryMemoire implements InstallationReposito
     }
 
     private static Installation copie(Installation installation) {
-        Installation copie = new Installation(installation.id(), installation.locataire(), installation.description(),
-                installation.implantation());
+        Installation copie = new Installation(new CleInstallation(installation.locataire(), installation.id()),
+                installation.description(), installation.implantation(), installation.revision());
         installation.type().ifPresent(copie::classer);
         return copie;
     }
