@@ -20,12 +20,15 @@ sont éliminatoires pour un produit neuf. La direction tranche : partenariat ou 
 | Socle de code (VF-00a) | **Stabilisé**. Socle VinaMedic copié et renommé, modules de santé retirés. Serveur : tous les essais et les 61 scénarios BDD passent, ArchUnit vert, OpenAPI régénéré ; portes JaCoCo par classe : les 17 classes en défaut sont couvertes ou retirées (branche `fix/VF-00a-couverture`), à confirmer au prochain `mvn verify`. Client : `npm run verifier` vert (663 essais). E2E : compile, non joué. Conservation recalée sur le socle ([ADR 0105](adr/0105-categories-de-conservation-du-socle-alimentaire.md)) |
 | VF-00b | **Fait** ([fiche](stories/VF-00b.md), [ADR 0106](adr/0106-gabarit-de-referentiels-applique-a-l-inscription.md)) : gabarit `services-alimentaires` (23 types, 113 valeurs) appliqué à l'inscription ; démonstration générée par `scripts/generer_demo_gabarit.py` ; BDD 16 |
 | VF-01a | **Fait** ([fiche](stories/VF-01a.md)) : régions, sites (région, fuseau IANA, capacité), lieux de stockage typés (ex-« unités »), deux catalogues désignés ; écran « Sites et lieux de stockage » ; BDD 17. VF-01 est scindée en VF-01a, b, c |
+| Maquettes | **Faites** ([maquettes/](maquettes/README.md)) : système de design (contrastes calculés, clair et sombre), carte de navigation par rôle, 24 fiches d'écran, 40 SVG générés (portable, tablette hors ligne, téléphone du résident) |
 | Dépôt | `main` et `develop` sur https://github.com/faliherizo/VinaFoodService (**public**). L'appel, le dossier d'analyse, les rapports de sécurité et tout PDF ou fichier Office sont exclus (`.gitignore`) et retirés de l'historique : ils restent sur le poste seulement |
 
 ## Prochaines étapes, dans l'ordre
 
 1. Le lot A : VF-01 à VF-10. Au plus 2 agents à la fois, sur des stories indépendantes. Chaque story a sa branche
-   `feature/VF-xx`, passe la revue `gardien-architecture`, puis se fusionne dans `develop`.
+   `feature/VF-xx`, passe la revue `gardien-architecture`, puis se fusionne dans `develop`. Une story qui touche l'interface
+   suit la maquette de son écran ([maquettes](maquettes/README.md)) ; un écart se justifie dans la fiche et met la maquette à
+   jour dans le même changement.
 2. Tests : essais ciblés et BDD par story ; `mvn verify`, `npm run verifier` et les e2e en fin de série ou avant une livraison.
 3. Dettes héritées ([ADR 0100](adr/0100-socle-repris-de-vinamedic.md)) :
    - `referentiel` garde les « types d'identifiant » de patient (la vérification d'identifiant est retirée) ;

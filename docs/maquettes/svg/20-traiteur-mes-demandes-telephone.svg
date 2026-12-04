@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="titre desc" lang="fr-CA">
+<title id="titre">Maquette — Mes demandes de traiteur (téléphone 390 px)</title>
+<desc id="desc">Liste des demandes du résident avec leur état écrit et le motif d'un refus.</desc>
+<style>text{font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;font-size:14px;fill:#1f2d3d}.s{fill:#3d4f63}.ti{fill:#10243a}.bl{fill:#ffffff}.pr{fill:#1d5fa8}.sp{fill:#ffffff}.er{fill:#a4262c}.li{fill:#1d5fa8;text-decoration:underline}.page{fill:#f4f6fa}.carte{fill:#ffffff;stroke:#c9d3df}.fond{fill:#ffffff}.surface{fill:#f4f6fa}.entete{fill:#10243a}.actif{fill:#24476e}.accent{fill:#8cc0f5}.btn-p{fill:#1d5fa8}.btn-s{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.btn-d{fill:#ffffff;stroke:#a4262c;stroke-width:2}.btn-e{fill:none;stroke:#ffffff;stroke-width:2}.btn-i{fill:#ffffff;stroke:#6b7c89;stroke-width:1}.champ{fill:#ffffff;stroke:#6b7c89}.champ-er{fill:#ffffff;stroke:#a4262c;stroke-width:2}.sep{stroke:#6b7c89;stroke-width:1}.sep-l{stroke:#c9d3df;stroke-width:1}.trait{fill:none;stroke:#1f2d3d;stroke-width:2}.trait-p{fill:none;stroke:#1d5fa8;stroke-width:2}.trait-bl{fill:none;stroke:#ffffff;stroke-width:2}.plein-p{fill:#1d5fa8}.plein-t{fill:#1f2d3d}.focus{fill:none;stroke:#1d5fa8;stroke-width:3}.barre{fill:#1d5fa8}.barre-v{fill:#ffffff;stroke:#1d5fa8;stroke-width:2}.photo{fill:#f4f6fa;stroke:#6b7c89;stroke-dasharray:6 4}.voile{fill:#000000;fill-opacity:0.5}.annot{fill:#6a1b9a}.sa{fill:#ffffff}.f-succes{fill:#e6f2e8}.c-succes{fill:#1b5e20}.b-succes{fill:none;stroke:#1b5e20;stroke-width:2}.f-attention{fill:#fdf1d6}.c-attention{fill:#6b4600}.b-attention{fill:none;stroke:#6b4600;stroke-width:2}.f-erreur{fill:#fbe9ea}.c-erreur{fill:#a4262c}.b-erreur{fill:none;stroke:#a4262c;stroke-width:2}.f-info{fill:#e6eef8}.c-info{fill:#1d5fa8}.b-info{fill:none;stroke:#1d5fa8;stroke-width:2}.f-neutre{fill:#eef1f5}.c-neutre{fill:#3d4f63}.b-neutre{fill:none;stroke:#3d4f63;stroke-width:2}</style>
+<rect x="0" y="0" width="390" height="844" rx="0" class="page"/>
+<rect x="0" y="0" width="390" height="60" rx="0" class="entete"/>
+<rect x="12" y="8" width="96" height="44" rx="6" class="btn-e"/>
+<text x="60" y="35.2" class="bl" style="font-size:15px;font-weight:700;" text-anchor="middle"></text>
+<line x1="24" y1="24" x2="42" y2="24" class="trait-bl"/>
+<line x1="24" y1="30" x2="42" y2="30" class="trait-bl"/>
+<line x1="24" y1="36" x2="42" y2="36" class="trait-bl"/>
+<text x="52" y="35" class="bl" style="font-size:15px;font-weight:700;">Menu</text>
+<text x="120" y="36" class="bl" style="font-size:17px;font-weight:700;">VinaFoodService</text>
+<rect x="314" y="8" width="64" height="44" rx="6" class="btn-e"/>
+<text x="346" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Aide</text>
+<text x="16" y="98" class="ti" style="font-size:24px;font-weight:700;">Mes demandes</text>
+<text x="16" y="128" class="s">Service de traiteur</text>
+<rect x="16" y="142" width="358" height="44" rx="6" class="btn-p"/>
+<text x="195" y="169.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Nouvelle demande</text>
+<rect x="16" y="202" width="358" height="104" rx="8" class="carte"/>
+<text x="32" y="232" style="font-size:16px;font-weight:700;">Pause-café · 18 pers.</text>
+<text x="32" y="256" class="s">10 déc. à 10:00 · salle B</text>
+<rect x="32" y="268" width="88.3" height="24" rx="12" class="f-info"/>
+<text x="76.1" y="284.5" class="c-info" style="font-size:12.5px;font-weight:700;" text-anchor="middle">En examen</text>
+<rect x="16" y="318" width="358" height="104" rx="8" class="carte"/>
+<text x="32" y="348" style="font-size:16px;font-weight:700;">Gâteau d'anniversaire</text>
+<text x="32" y="372" class="s">5 déc. · 30 portions</text>
+<rect x="32" y="384" width="76.4" height="24" rx="12" class="f-succes"/>
+<text x="70.2" y="400.5" class="c-succes" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Acceptée</text>
+<rect x="16" y="434" width="358" height="128" rx="8" class="carte"/>
+<text x="32" y="464" style="font-size:16px;font-weight:700;">BBQ · 60 pers.</text>
+<text x="32" y="488" class="s">28 nov. · terrain du camp</text>
+<rect x="32" y="500" width="69" height="24" rx="12" class="f-erreur"/>
+<text x="66.5" y="516.5" class="c-erreur" style="font-size:12.5px;font-weight:700;" text-anchor="middle">Refusée</text>
+<text x="32" y="548">Motif : délai trop court (72 h)</text>
+<rect x="16" y="578" width="120" height="44" rx="6" class="btn-s"/>
+<text x="76" y="605.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Précédente</text>
+<text x="152" y="605" style="font-weight:700;">1 de 1</text>
+<rect x="212.1" y="578" width="98.5" height="44" rx="6" class="btn-s"/>
+<text x="261.3" y="605.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Suivante</text>
+<circle cx="360" cy="218" r="12" class="annot"/>
+<text x="360" y="222.5" class="sa" style="font-size:13px;font-weight:700;" text-anchor="middle">1</text>
+</svg>
