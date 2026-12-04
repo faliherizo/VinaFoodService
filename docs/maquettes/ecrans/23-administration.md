@@ -1,0 +1,64 @@
+# 23 — Administration : référentiels, paramètres, rôles, connecteurs et reprise
+
+| | |
+|---|---|
+| Exigences | EF-61 (paramètres configurables), EF-47 (seuils d'alertes), EF-64 et ADR 0104 (stratégie de prévision), EF-59 (reprise des données), EF-56 (intégrations) ; ENF-35, ENF-08 à ENF-10 |
+| Stories | VF-00b (**fait** : gabarit de référentiels), VF-14 (seuils), VF-15 (durée hors ligne), VF-16 (stratégie), VF-26 (fédération, rôles), VF-27 et VF-28 (connecteurs), VF-29 (reprise) |
+| Rôles | Administrateur : **E** (référentiels, paramètres, rôles, connecteurs) |
+| Routes | `/administration/catalogues` (existante), `/administration/parametres`, `/administration/acces` (existante), `/administration/connecteurs` |
+| Maquettes | [référentiels](../svg/23-referentiels-portable.svg) · [paramètres](../svg/23-parametres-portable.svg) · [connecteurs et reprise](../svg/23-connecteurs-reprise-portable.svg) |
+
+![Référentiels](../svg/23-referentiels-portable.svg)
+
+## Référentiels
+
+Liste des catalogues du tenant (types de repas, types de plats, familles d'aliments, accords, causes et catégories de pertes,
+allergènes, types de traiteur, unités et conversions…) avec leur nombre de valeurs ; le catalogue choisi s'affiche à droite :
+code, libellé fr-CA, libellé en-CA, période de validité, « Modifier ». « Ajouter une valeur », « Nouveau catalogue ». Une
+valeur ne se supprime pas : elle se ferme à une date (les données historiques la gardent). L'écran existant
+« Catalogues et correspondances » du socle est la base ; la maquette précise la présentation en deux volets.
+
+![Paramètres](../svg/23-parametres-portable.svg)
+
+## Paramètres de l'organisation
+
+- **Seuils d'alertes** (EF-47) : date limite, inventaire critique, écart d'inventaire significatif, écart de prix facturé.
+- **Tablette hors ligne** (ADR 0102) : durée de vie des données, effacement à la déconnexion, comptage à l'aveugle,
+  fréquence des prises d'inventaire.
+- **Prévision et recommandations** (ADR 0104) : stratégie de prévision, historique pris en compte, poids de la météo.
+- Chaque modification est versionnée et inscrite au journal de configuration.
+
+![Connecteurs et reprise](../svg/23-connecteurs-reprise-portable.svg)
+
+## Connecteurs et reprise des données
+
+- Onglet **Connecteurs** (sans maquette dédiée) : connecteur (financier, fournisseurs, météo, fédération d'identité), état
+  (actif, en erreur), dernier échange, prochaine exécution, « Tester », « Journal ».
+- Onglet **Reprise des données** (EF-59) : nouveau lot (type de données, fichier selon le gabarit) ; « Valider le lot » ;
+  tableau des lots (lot, type, date, lignes, rejetées, état : Validé avec erreurs, Appliqué, Rejeté) ; « Rapport »
+  (erreurs ligne par ligne), « Appliquer », « Rejouer ». Bandeau qui cite une erreur type et dit quoi corriger.
+
+## Rôles et accès
+
+Écran existant du socle (`/administration/acces`) : rôles du tenant et permissions codées ; VF-26 y ajoute la
+correspondance groupes de la fédération → rôles. Pas de nouvelle maquette.
+
+## États
+
+Valeur de référentiel employée : fermeture permise, suppression absente. Paramètre invalide : « Erreur : la durée doit être
+comprise entre 8 et 168 heures ». Lot en cours de validation : état « En validation » annoncé.
+
+## Accessibilité propre
+
+Le catalogue choisi est signalé par un repère visuel **et** `aria-current="true"` ; les libellés bilingues sont deux champs
+distincts avec `lang`.
+
+## Responsive
+
+390 px : la liste des catalogues devient un champ de sélection au-dessus des valeurs ; paramètres sur une colonne.
+
+## Annotations
+
+- Référentiels : 1. Valeurs bilingues, datées ; aucune liste fixée par le logiciel.
+- Paramètres : 1. Stratégies du logiciel, paramètres du tenant.
+- Reprise : 1. Une reprise se valide, puis s'applique ; un lot se rejoue.
