@@ -45,7 +45,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | VF-29 | Reprise des données : gabarits, validation, lots rejouables, rapport d'erreurs | EF-59 | `integration` | VF-04, VF-11 | E | À faire |
 | VF-30 | Service de traiteur : demande du résident, examen, production, sortie d'inventaire | EF-57 | `traiteur` | VF-13 | E | À faire |
 | VF-31 | Contrôles de cohérence et détection d'anomalies (corrections répétées, écarts hors norme) | EF-62, 63 | `pilotage`, `audit` | VF-11, VF-13 | E | À faire |
-| VF-32 | Métriques de licence historisées (sites et utilisateurs actifs) | ENF-16 | `locataire` | VF-01a | E | À faire |
+| VF-32 | Métriques de licence historisées (sites et utilisateurs actifs) | ENF-16 | `locataire` | VF-01a | E | Fait |
 | [VF-33](VF-33.md) | Relève inter-régions et exercice documenté ; supervision, alertes d'exploitation, procédure des sévérités S1-S4 et billetterie | ENF-13, 14, 17, 19, EC-16 | `infra` | VF-00a | F | Fait |
 | VF-34 | Tir de charge : 50 utilisateurs simultanés, budgets SLO | ENF-12 | `perf` | lot D | F | À faire |
 | VF-35 | Test d'intrusion de toutes les routes, par population (donneur, prestataire, fournisseur) | ENF-24, 28 | `pentest` | lot E | F | À faire |

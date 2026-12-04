@@ -57,7 +57,7 @@ public class ReleveLicencesPlanifieAdaptateur {
         } catch (DataAccessException indisponible) {
             JOURNAL.warn("Relevé des licences interrompu pour ce tenant : {}", indisponible.getClass().getSimpleName());
         } catch (RuntimeException imprevue) {
-            JOURNAL.error("Relevé des licences en échec pour ce tenant", imprevue);
+            JOURNAL.error("Relevé des licences en échec pour ce tenant : {}", imprevue.getClass().getSimpleName());
         }
     }
 }

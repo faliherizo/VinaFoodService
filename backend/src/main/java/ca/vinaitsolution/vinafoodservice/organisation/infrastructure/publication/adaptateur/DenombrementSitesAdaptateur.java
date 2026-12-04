@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.organisation.infrastructure.publication.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.DenombrementSites;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
-import ca.vinaitsolution.vinafoodservice.commun.application.port.DenombrementSites;
 import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.sql.OrganisationSql;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;

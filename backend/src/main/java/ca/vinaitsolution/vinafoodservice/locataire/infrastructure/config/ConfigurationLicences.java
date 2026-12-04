@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.locataire.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.DenombrementSites;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.LicencesActives;
 import ca.vinaitsolution.vinafoodservice.locataire.application.commande.gestionnaire.ReleverLicencesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.locataire.application.port.LocataireLecture;
@@ -8,7 +9,6 @@ import ca.vinaitsolution.vinafoodservice.locataire.application.port.ReleveLicenc
 import ca.vinaitsolution.vinafoodservice.locataire.application.requete.gestionnaire.ListerRelevesLicencesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.locataire.application.requete.gestionnaire.ListerRelevesLicencesPlateformeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.port.ReleveLicencesRepository;
-import ca.vinaitsolution.vinafoodservice.commun.application.port.DenombrementSites;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.locataire.application.commande.gestionnaire;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.DenombrementSites;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.LicencesActives;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -12,7 +13,6 @@ import ca.vinaitsolution.vinafoodservice.locataire.domaine.port.ReleveLicencesRe
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.Decompte;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.FuseauHoraire;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.JourReleve;
-import ca.vinaitsolution.vinafoodservice.commun.application.port.DenombrementSites;
 
 /**
  * Relevé quotidien des licences d'un tenant (ENF-16, ADR 0114) : le jour du relevé est la date du tenant, dans son fuseau, à

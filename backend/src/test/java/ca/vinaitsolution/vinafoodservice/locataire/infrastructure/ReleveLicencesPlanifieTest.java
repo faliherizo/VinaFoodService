@@ -138,7 +138,8 @@ class ReleveLicencesPlanifieTest {
         assertThat(nombreDeReleves(second)).isEqualTo(1);
         assertThat(capture.lignes()).singleElement().satisfies(ligne -> {
             assertThat(ligne.getLevel()).isEqualTo(Level.ERROR);
-            assertThat(ligne.getFormattedMessage()).isEqualTo("Relevé des licences en échec pour ce tenant");
+            assertThat(ligne.getFormattedMessage()).isEqualTo("Relevé des licences en échec pour ce tenant : IllegalArgumentException");
+            assertThat(ligne.getThrowableProxy()).isNull();
             assertThat(ligne.getMDCPropertyMap()).containsEntry(ContexteJournal.LOCATAIRE, "pas-un-identifiant");
         });
     }
