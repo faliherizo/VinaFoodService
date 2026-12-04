@@ -58,7 +58,7 @@
     },
     "/api/v1/acces/annuaire/groupes" : {
       "get" : {
-        "operationId" : "lister_17",
+        "operationId" : "lister_19",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -178,7 +178,7 @@
     },
     "/api/v1/acces/journal-acces" : {
       "get" : {
-        "operationId" : "lister_28",
+        "operationId" : "lister_30",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -236,7 +236,7 @@
     },
     "/api/v1/acces/reseaux-internes" : {
       "get" : {
-        "operationId" : "lister_16",
+        "operationId" : "lister_18",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -338,7 +338,7 @@
         "tags" : [ "role-controller" ]
       },
       "post" : {
-        "operationId" : "creer_10",
+        "operationId" : "creer_11",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -403,7 +403,7 @@
     },
     "/api/v1/acces/utilisateurs" : {
       "get" : {
-        "operationId" : "lister_13",
+        "operationId" : "lister_15",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -466,7 +466,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/attributions" : {
       "get" : {
-        "operationId" : "lister_15",
+        "operationId" : "lister_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -609,7 +609,7 @@
     },
     "/api/v1/acces/utilisateurs/{id}/identites" : {
       "get" : {
-        "operationId" : "lister_14",
+        "operationId" : "lister_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -769,7 +769,7 @@
     },
     "/api/v1/audit/configuration" : {
       "get" : {
-        "operationId" : "lister_27",
+        "operationId" : "lister_29",
         "parameters" : [ {
           "in" : "query",
           "name" : "famille",
@@ -929,7 +929,7 @@
     },
     "/api/v1/audit/consultations" : {
       "get" : {
-        "operationId" : "lister_26",
+        "operationId" : "lister_28",
         "parameters" : [ {
           "in" : "query",
           "name" : "acteur",
@@ -1034,7 +1034,7 @@
     },
     "/api/v1/configuration/aides" : {
       "get" : {
-        "operationId" : "lister_25",
+        "operationId" : "lister_27",
         "responses" : {
           "200" : {
             "content" : {
@@ -1127,7 +1127,7 @@
     },
     "/api/v1/configuration/formulaires" : {
       "get" : {
-        "operationId" : "lister_12",
+        "operationId" : "lister_14",
         "responses" : {
           "200" : {
             "content" : {
@@ -1146,7 +1146,7 @@
         "tags" : [ "formulaire-controller" ]
       },
       "post" : {
-        "operationId" : "creer_9",
+        "operationId" : "creer_10",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1517,7 +1517,7 @@
     },
     "/api/v1/connexion/organisations" : {
       "get" : {
-        "operationId" : "lister_24",
+        "operationId" : "lister_26",
         "responses" : {
           "200" : {
             "content" : {
@@ -1731,7 +1731,7 @@
     },
     "/api/v1/installations" : {
       "get" : {
-        "operationId" : "lister_10",
+        "operationId" : "lister_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -1750,7 +1750,7 @@
         "tags" : [ "installation-controller" ]
       },
       "post" : {
-        "operationId" : "creer_7",
+        "operationId" : "creer_8",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1887,7 +1887,7 @@
     },
     "/api/v1/installations/{id}/lieux-stockage" : {
       "get" : {
-        "operationId" : "lister_11",
+        "operationId" : "lister_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1915,7 +1915,7 @@
         "tags" : [ "lieu-stockage-controller" ]
       },
       "post" : {
-        "operationId" : "creer_8",
+        "operationId" : "creer_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -1952,7 +1952,7 @@
     },
     "/api/v1/notifications" : {
       "get" : {
-        "operationId" : "lister_23",
+        "operationId" : "lister_25",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -2022,6 +2022,156 @@
           }
         },
         "tags" : [ "destinataires-controller" ]
+      }
+    },
+    "/api/v1/organisations-partenaires" : {
+      "get" : {
+        "operationId" : "lister_10",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PartenaireReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "partenaire-controller" ]
+      },
+      "post" : {
+        "operationId" : "creer_7",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouveauPartenaireDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "partenaire-controller" ]
+      }
+    },
+    "/api/v1/organisations-partenaires/{partenaire}/affectations" : {
+      "get" : {
+        "operationId" : "lister_11",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "partenaire",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AffectationReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "affectation-controller" ]
+      },
+      "post" : {
+        "operationId" : "affecter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "partenaire",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleAffectationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "affectation-controller" ]
+      }
+    },
+    "/api/v1/organisations-partenaires/{partenaire}/affectations/{affectation}/fin" : {
+      "post" : {
+        "operationId" : "terminer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "partenaire",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "affectation",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FinAffectationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "affectation-controller" ]
       }
     },
     "/api/v1/plateforme/locataires" : {
@@ -2416,7 +2566,7 @@
     },
     "/api/v1/plateforme/modules" : {
       "get" : {
-        "operationId" : "lister_22",
+        "operationId" : "lister_24",
         "responses" : {
           "200" : {
             "content" : {
@@ -2544,7 +2694,7 @@
     },
     "/api/v1/plateforme/prefactures" : {
       "get" : {
-        "operationId" : "lister_21",
+        "operationId" : "lister_23",
         "parameters" : [ {
           "in" : "query",
           "name" : "periode",
@@ -3551,7 +3701,7 @@
     },
     "/api/v1/retention/archives" : {
       "get" : {
-        "operationId" : "lister_20",
+        "operationId" : "lister_22",
         "parameters" : [ {
           "in" : "query",
           "name" : "categorie",
@@ -3749,7 +3899,7 @@
     },
     "/api/v1/retention/purges" : {
       "get" : {
-        "operationId" : "lister_19",
+        "operationId" : "lister_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3786,7 +3936,7 @@
     },
     "/api/v1/securite/evenements" : {
       "get" : {
-        "operationId" : "lister_18",
+        "operationId" : "lister_20",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -3982,6 +4132,33 @@
         "properties" : {
           "justification" : {
             "type" : "string"
+          }
+        }
+      },
+      "AffectationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "estOuverte" : {
+            "type" : "boolean"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -4815,6 +4992,15 @@
           }
         }
       },
+      "FinAffectationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
       "FormulaireDemande" : {
         "type" : "object",
         "properties" : {
@@ -5287,6 +5473,23 @@
           }
         }
       },
+      "NouveauPartenaireDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "numeroExterne" : {
+            "type" : "string"
+          }
+        }
+      },
       "NouveauRoleDemande" : {
         "type" : "object",
         "properties" : {
@@ -5349,6 +5552,23 @@
           },
           "sujet" : {
             "type" : "string"
+          }
+        }
+      },
+      "NouvelleAffectationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -6160,6 +6380,27 @@
           "inactiviteMinutes" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "PartenaireReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "numeroExterne" : {
+            "type" : "string"
           }
         }
       },

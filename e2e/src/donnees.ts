@@ -1,6 +1,7 @@
 import ecrans from "../donnees/ecrans.json" with { type: "json" };
 import mt01 from "../donnees/mt01-locataires.json" with { type: "json" };
 import mt03 from "../donnees/mt03-installations.json" with { type: "json" };
+import vf01b from "../donnees/vf01b-partenaires.json" with { type: "json" };
 import mt04 from "../donnees/mt04-catalogues.json" with { type: "json" };
 import mt07 from "../donnees/mt07-acces.json" with { type: "json" };
 import st14 from "../donnees/st14-authentification.json" with { type: "json" };
@@ -95,6 +96,27 @@ export const MT03 = {
     inactive: texte(mt03.attendus.inactive, "attendus.inactive"),
     codeDejaUtilise: texte(mt03.attendus.codeDejaUtilise, "attendus.codeDejaUtilise"),
     installationFermee: texte(mt03.attendus.installationFermee, "attendus.installationFermee"),
+  },
+};
+
+structure(vf01b.prestataire, "prestataire");
+structure(vf01b.fournisseur, "fournisseur");
+structure(vf01b.site, "site");
+for (const [champ, date] of Object.entries(vf01b.affectation)) exiger(/^\d{4}-\d{2}-\d{2}$/.test(date), `affectation.${champ} au format AAAA-MM-JJ`);
+exiger(vf01b.affectation.debut < vf01b.affectation.debutChevauchant, "affectation.debutChevauchant après le début (chevauchement)");
+
+/** VF-01b — organisations partenaires et affectations aux sites. */
+export const VF01B = {
+  tenant: texte(vf01b.tenant, "tenant"),
+  prestataire: vf01b.prestataire,
+  fournisseur: { ...vf01b.fournisseur, numeroExterne: texte(vf01b.fournisseur.numeroExterne, "fournisseur.numeroExterne") },
+  site: vf01b.site,
+  affectation: vf01b.affectation,
+  attendus: {
+    aucuneAffectation: texte(vf01b.attendus.aucuneAffectation, "attendus.aucuneAffectation"),
+    aVenir: texte(vf01b.attendus.aVenir, "attendus.aVenir"),
+    terminee: texte(vf01b.attendus.terminee, "attendus.terminee"),
+    chevauchement: texte(vf01b.attendus.chevauchement, "attendus.chevauchement"),
   },
 };
 

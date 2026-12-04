@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => {
           "src/test/PatientMemoire.ts",
           "src/test/TypesIdentifiantMemoire.ts",
           "src/test/OrganisationMemoire.ts",
+          "src/test/PartenaireMemoire.ts",
           "src/test/CataloguesMemoire.ts",
           "src/test/AccesMemoire.ts",
           "src/test/ClientHttpFactice.ts",

@@ -162,6 +162,18 @@ export function creerRegion(api: APIRequestContext, tenant: string, code: string
   return creer(api, tenant, "/api/v1/regions", { code, nom });
 }
 
+/** Inscrit une organisation partenaire par l'API (Arrange) et renvoie son identifiant. */
+export function creerPartenaire(api: APIRequestContext, tenant: string,
+  partenaire: { readonly code: string; readonly nom: string; readonly nature: "PRESTATAIRE" | "FOURNISSEUR" }): Promise<string> {
+  return creer(api, tenant, "/api/v1/organisations-partenaires", partenaire);
+}
+
+/** Affecte un prestataire à un site par l'API (Arrange). */
+export async function affecterPartenaire(api: APIRequestContext, tenant: string, partenaire: string,
+  affectation: { readonly installationId: string; readonly debut: string }): Promise<void> {
+  await creer(api, tenant, `/api/v1/organisations-partenaires/${partenaire}/affectations`, affectation);
+}
+
 /** Ouvre un lieu de stockage dans un site par l'API (Arrange). */
 export async function ouvrirLieuStockage(api: APIRequestContext, tenant: string, installation: string,
   lieu: { readonly code: string; readonly nom: string }): Promise<void> {

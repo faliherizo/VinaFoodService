@@ -10,7 +10,8 @@ Exigences : [fonctionnelles](../AM011681_Dossier_Analyse/02_exigences/01_exigenc
 | VF-00a | Socle repris de VinaMedic : renommage, modules de santé retirés, portes vertes ; OpenAPI, journaux, CI/CD DevSecOps, SBOM, portabilité, accessibilité | ENF-03, 05, 18, 20, 24-29, 31-35 | socle | — | 0 | Stabilisé (portes JaCoCo par classe traitées ; verify en fin de série) |
 | [VF-00b](VF-00b.md) | Gabarit de tenant alimentaire : types de référentiels et valeurs initiales (contexte `demo`), tenant de démonstration | ENF-35, EF-61 | `referentiel` | VF-00a | 0 | Fait |
 | [VF-01a](VF-01a.md) | Régions, sites (fuseau, capacité, type), lieux de stockage typés ; deux catalogues désignés | EF-61, ENF-35, ENF-11 | `organisation` | VF-00b | A | Fait |
-| VF-01b | Organisations partenaires (prestataires, fournisseurs), affectations aux sites ; modification d'un site | EF-52 | `organisation`, `identite` | VF-01a | A | À faire |
+| [VF-01b](VF-01b.md) | Organisations partenaires (prestataires, fournisseurs), affectations datées aux sites | EF-52, ENF-24, ENF-35 | `organisation` | VF-01a | A | Fait |
+| VF-01d | Modification d'un site (nom, région, fuseau, capacité) sous verrou optimiste (ADR 0040) | EF-61 | `organisation` | VF-01a | A | À faire |
 | VF-01c | **Portée d'organisation** : chaque lecture filtrée par les sites de l'organisation de l'utilisateur (ADR 0101) | EF-52, ENF-11 | `organisation`, `identite` | VF-01b | A | À faire |
 | VF-02 | Catalogue des denrées : catégories, unités et conversions, valeurs nutritionnelles, allergènes ; articles des fournisseurs | EF-29, EF-30 | `catalogue` | VF-01a | A | À faire |
 | VF-03 | Prix par fournisseur et par période (ajout seul), contrats d'approvisionnement, chargement des listes de prix (fichier) et quarantaine | EF-09, EF-43 (prix convenus) | `tarification`, `integration` | VF-02 | A | À faire |

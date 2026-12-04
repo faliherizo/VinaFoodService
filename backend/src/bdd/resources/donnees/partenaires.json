@@ -1,0 +1,41 @@
+{
+  "_description": "Organisations partenaires (VF-01b) : un site, un prestataire affecté à ce site, un fournisseur. Les identifiants créés sont retenus (${site}, ${prestataire}, ${fournisseur}, ${affectation}). Valeurs fictives.",
+  "requetes": {
+    "le camp du lac": {
+      "methode": "POST", "chemin": "/api/v1/installations", "corps": { "code": "CAMP-LAC", "nom": "Camp du lac" }, "retenir": "site"
+    },
+    "le prestataire Cuisine du lac": {
+      "methode": "POST", "chemin": "/api/v1/organisations-partenaires",
+      "corps": { "code": "CUISINE-LAC", "nom": "Cuisine du lac", "nature": "PRESTATAIRE" }, "retenir": "prestataire"
+    },
+    "le fournisseur Denrées du nord": {
+      "methode": "POST", "chemin": "/api/v1/organisations-partenaires",
+      "corps": { "code": "DENREES-NORD", "nom": "Denrées du nord", "nature": "FOURNISSEUR", "numeroExterne": "F-0042" },
+      "retenir": "fournisseur"
+    },
+    "le partenaire de nature inconnue": {
+      "methode": "POST", "chemin": "/api/v1/organisations-partenaires",
+      "corps": { "code": "AUTRE", "nom": "Autre", "nature": "SOUS-TRAITANT" }
+    },
+    "la liste des partenaires": { "methode": "GET", "chemin": "/api/v1/organisations-partenaires" },
+    "l'affectation du prestataire au camp": {
+      "methode": "POST", "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations",
+      "corps": { "installationId": "${site}", "debut": "2030-01-01" }, "retenir": "affectation"
+    },
+    "une seconde affectation du prestataire au camp, chevauchante": {
+      "methode": "POST", "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations",
+      "corps": { "installationId": "${site}", "debut": "2030-06-01", "fin": "2030-09-01" }
+    },
+    "l'affectation du fournisseur au camp": {
+      "methode": "POST", "chemin": "/api/v1/organisations-partenaires/${fournisseur}/affectations",
+      "corps": { "installationId": "${site}", "debut": "2030-01-01" }
+    },
+    "la fin de l'affectation": {
+      "methode": "POST", "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations/${affectation}/fin",
+      "corps": { "date": "2030-03-01" }
+    },
+    "les affectations du prestataire": {
+      "methode": "GET", "chemin": "/api/v1/organisations-partenaires/${prestataire}/affectations"
+    }
+  }
+}

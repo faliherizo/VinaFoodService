@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { useOrganisationGateway } from "../organisation/application/cas-utilisation/useOrganisationGateway";
+import { usePartenaireGateway } from "../organisation/application/cas-utilisation/usePartenaireGateway";
 import { useConfigurationGateway } from "../configuration/application/cas-utilisation/useConfigurationGateway";
 import { useAuditGateway } from "../audit/application/cas-utilisation/useAuditGateway";
 import { useAccesGateway } from "../identite/application/cas-utilisation/useAccesGateway";
@@ -21,7 +22,7 @@ import { useSession } from "../commun/application/cas-utilisation/useSession";
 
 describe("contextes de composition", () => {
   it.each([["session", useSession], ["types d'identifiant", useTypesIdentifiantGateway],
-    ["organisation", useOrganisationGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
+    ["organisation", useOrganisationGateway], ["partenaires", usePartenaireGateway], ["catalogues", useCataloguesGateway], ["accès", useAccesGateway],
     ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
     ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
     ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],

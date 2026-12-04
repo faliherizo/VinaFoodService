@@ -17,6 +17,7 @@ public class ReglesAccesOrganisation implements ReglesAcces {
     public static final String ADMINISTRER = PermissionOrganisation.ADMINISTRER.code();
     static final String INSTALLATIONS = "/api/v1/installations";
     static final String REGIONS = "/api/v1/regions";
+    static final String PARTENAIRES = "/api/v1/organisations-partenaires";
 
     @Override
     public Set<String> permissions() {
@@ -27,8 +28,10 @@ public class ReglesAccesOrganisation implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, INSTALLATIONS, INSTALLATIONS + "/types", INSTALLATIONS + "/types-lieux",
-                        INSTALLATIONS + "/parametres", INSTALLATIONS + "/*/lieux-stockage", REGIONS).hasAuthority(LIRE)
+                        INSTALLATIONS + "/parametres", INSTALLATIONS + "/*/lieux-stockage", REGIONS, PARTENAIRES,
+                        PARTENAIRES + "/*/affectations").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, INSTALLATIONS, INSTALLATIONS + "/parametres", INSTALLATIONS + "/*/lieux-stockage",
-                        INSTALLATIONS + "/*/fermeture", REGIONS).hasAuthority(ADMINISTRER);
+                        INSTALLATIONS + "/*/fermeture", REGIONS, PARTENAIRES, PARTENAIRES + "/*/affectations",
+                        PARTENAIRES + "/*/affectations/*/fin").hasAuthority(ADMINISTRER);
     }
 }

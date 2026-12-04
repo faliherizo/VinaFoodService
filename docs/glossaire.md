@@ -10,8 +10,11 @@
 | Capacité | Nombre de couverts servis par repas dans un site (1 à 100 000) | `Capacite` |
 | Lieu de stockage | Réserve sèche, chambre froide, congélateur d'un site | `LieuStockage` (`organisation`), `inventaire` |
 | Catalogue désigné | Catalogue du tenant choisi pour un usage (types de site, types de lieu de stockage…) ; le logiciel n'en connaît aucun nom (ADR 0005) | `UsageCatalogue`, `ParametresOrganisation` |
-| Prestataire | Entreprise de services alimentaires affectée à des sites ; ses chefs et gérants n'en voient que les données | portée d'organisation (ADR 0101) |
-| Fournisseur | Entreprise qui vend les denrées ; ne voit que ses articles, ses prix et ses commandes | portée d'organisation |
+| Organisation partenaire | Organisation qui travaille pour le tenant : prestataire ou fournisseur ; sa **nature** est une valeur du domaine, pas un référentiel, car elle décide de l'accès | `OrganisationPartenaire`, `NaturePartenaire` (`/api/v1/organisations-partenaires`) |
+| Prestataire | Entreprise de services alimentaires affectée à des sites ; ses chefs et gérants n'en voient que les données | `NaturePartenaire.PRESTATAIRE`, portée d'organisation (ADR 0101) |
+| Fournisseur | Entreprise qui vend les denrées ; ne voit que ses articles, ses prix et ses commandes ; ne dessert aucun site | `NaturePartenaire.FOURNISSEUR`, portée d'organisation |
+| Affectation | Période (début inclus, fin exclue facultative) pendant laquelle un prestataire dessert un site ; deux affectations d'un même prestataire au même site ne se chevauchent pas | `AffectationSite`, `PeriodeAffectation` |
+| Numéro externe | Identifiant d'une organisation partenaire dans un registre externe (ex. numéro d'entreprise), 50 caractères au plus | `NumeroExterne` |
 | Contingent | Groupe de travailleurs présent sur un site selon une cédule | `prevision` |
 | Cédule | Horaire d'un contingent en jours (ex. 14 jours présents, 7 absents) | `prevision` |
 | Denrée | Ingrédient pur ou produit consommable du catalogue centralisé | `catalogue` |

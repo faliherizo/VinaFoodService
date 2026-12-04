@@ -56,6 +56,18 @@ describe("routes", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Sites et lieux de stockage" })).toBeInTheDocument();
   });
 
+  it("mène aux organisations partenaires depuis la navigation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute("/aide");
+
+    // Act
+    await utilisateur.click(await screen.findByRole("link", { name: "Organisations partenaires" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Organisations partenaires" })).toBeInTheDocument();
+  });
+
   it("mène à l'administration des catalogues depuis la navigation", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

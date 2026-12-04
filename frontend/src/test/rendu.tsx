@@ -21,6 +21,8 @@ import { SessionFactice } from "./SessionFactice";
 import { creerI18n } from "../commun/i18n/configuration/creerI18n";
 import type { OrganisationGateway } from "../organisation/application/port/OrganisationGateway";
 import { OrganisationMemoire } from "./OrganisationMemoire";
+import type { PartenaireGateway } from "../organisation/application/port/PartenaireGateway";
+import { PartenaireMemoire } from "./PartenaireMemoire";
 import type { AccesGateway } from "../identite/application/port/AccesGateway";
 import { AccesMemoire } from "./AccesMemoire";
 import type { ConfigurationGateway } from "../configuration/application/port/ConfigurationGateway";
@@ -64,6 +66,7 @@ interface Options {
   readonly fournisseurIdentite?: FournisseurIdentite;
   readonly typesIdentifiant?: TypesIdentifiantGateway;
   readonly organisation?: OrganisationGateway;
+  readonly partenaires?: PartenaireGateway;
   readonly catalogues?: CataloguesGateway;
   readonly acces?: AccesGateway;
   readonly audit?: AuditGateway;
@@ -81,7 +84,7 @@ function defauts() {
   return {
     session: sessionLocataire(), connexion: new ConnexionMemoire(), connexionLocale: new ConnexionLocaleMemoire(),
     connexionAnnuaire: new ConnexionAnnuaireMemoire(), secondFacteur: new SecondFacteurMemoire(), annuaire: new AnnuaireMemoire(), fournisseurIdentite: new FournisseurIdentiteMemoire(), typesIdentifiant: new TypesIdentifiantMemoire([]),
-    organisation: new OrganisationMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
+    organisation: new OrganisationMemoire(), partenaires: new PartenaireMemoire(), catalogues: new CataloguesMemoire(), acces: new AccesMemoire(),
     audit: new AuditMemoire(),
     configuration: new ConfigurationMemoire(),
     notification: new NotificationMemoire(),
