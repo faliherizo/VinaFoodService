@@ -29,6 +29,9 @@ public class SerialisationChargementsMemoire implements SerialisationChargements
     }
 
     public SerialisationChargementsMemoire(Duration attente) {
+        if (attente.toMillis() < 1) {
+            throw new IllegalArgumentException("l'attente du verrou des chargements doit valoir au moins 1 ms");
+        }
         this.attente = attente;
     }
 
@@ -48,6 +51,11 @@ public class SerialisationChargementsMemoire implements SerialisationChargements
     /** Prend le verrou du couple sans le rendre : le prochain chargement de ce couple attend, puis échoue. */
     public void occuper(LocataireId locataire, FournisseurId fournisseur) {
         acquerir(verrou(couple(locataire, fournisseur)));
+    }
+
+    /** Vrai si un traitement tient en ce moment le verrou du couple. */
+    public boolean estTenu(LocataireId locataire, FournisseurId fournisseur) {
+        return verrou(couple(locataire, fournisseur)).availablePermits() == 0;
     }
 
     /** Couples « tenant:fournisseur » demandés, dans l'ordre. */

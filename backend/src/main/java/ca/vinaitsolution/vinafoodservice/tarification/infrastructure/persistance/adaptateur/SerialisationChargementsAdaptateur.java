@@ -18,6 +18,11 @@ import java.util.function.Supplier;
  * libéré à la fin de la transaction, validée ou annulée, jamais retenu par une connexion du pool. L'attente est bornée par
  * {@code lock_timeout} le temps de la seule prise du verrou, puis la valeur courante est rétablie. Une collision de hachage ne fait
  * que sérialiser deux couples, sans risque. Les adaptateurs appelés par le traitement rejoignent la transaction ouverte ici.
+ * <p>
+ * La transaction doit être en {@code READ COMMITTED} (la configuration le fixe) : chaque instruction prise après le verrou voit
+ * alors ce que le détenteur précédent a validé. En {@code REPEATABLE READ}, l'instantané serait pris avant le verrou, et le second
+ * chargement comparerait ses prix à ceux d'avant le premier. L'attente se compte au moins en millisecondes, car PostgreSQL lit
+ * {@code lock_timeout = 0} comme une attente illimitée.
  */
 public class SerialisationChargementsAdaptateur implements SerialisationChargements {
 
@@ -29,6 +34,9 @@ public class SerialisationChargementsAdaptateur implements SerialisationChargeme
     private final Duration attente;
 
     public SerialisationChargementsAdaptateur(TransactionTemplate transaction, JdbcClient jdbc, PorteeLocataire portee, Duration attente) {
+        if (attente.toMillis() < 1) {
+            throw new IllegalArgumentException("l'attente du verrou des chargements doit valoir au moins 1 ms");
+        }
         this.transaction = transaction;
         this.jdbc = jdbc;
         this.portee = portee;

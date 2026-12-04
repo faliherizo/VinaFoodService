@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.commande.Charg
 import ca.vinaitsolution.vinafoodservice.tarification.application.commande.gestionnaire.ChargerListePrixGestionnaire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.FichiersListePrix;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.PorteeTarification;
+import ca.vinaitsolution.vinafoodservice.tarification.application.port.PrixEnVigueur;
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ListePrixChargeeVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.ListePrix;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.ChargementEnCours;
@@ -156,6 +157,27 @@ class ChargerListePrixGestionnaireTest {
     }
 
     @Test
+    void doitLireLesPrixEnVigueurSousLeVerrouDuFournisseur() {
+        // Arrange
+        List<Boolean> verrouTenu = new ArrayList<>();
+        PrixEnVigueur espion = (tenant, articles, jour) -> {
+            verrouTenu.add(serialisation.estTenu(tenant, CatalogueTarificationFixe.FOURNISSEUR));
+            return catalogue.prix(tenant, articles, jour);
+        };
+        ChargerListePrixGestionnaire gestionnaire = new ChargerListePrixGestionnaire(ouvert(),
+                new ChargerListePrixGestionnaire.Sources(contenu -> List.of(saisie(1, "DN-1", "4,5")), new ReferencesTarificationFixes(),
+                        catalogue, espion),
+                new ChargerListePrixGestionnaire.Ecriture(listes, parametres, () -> ID, new HorlogeReglable(TarificationFabrique.INSTANT)),
+                serialisation);
+
+        // Act
+        gestionnaire.traiter(commande(Optional.of(TarificationFabrique.AUJOURDHUI)));
+
+        // Assert
+        assertThat(verrouTenu).containsExactly(true);
+    }
+
+    @Test
     void doitRefuserUnFichierSansPrendreLeVerrou() {
         // Arrange
         ChargerListePrixGestionnaire gestionnaire = gestionnaire(ouvert(), contenu -> {
@@ -172,7 +194,7 @@ class ChargerListePrixGestionnaireTest {
     @Test
     void doitNeRienAjouterQuandUnAutreChargementDuFournisseurTientLeVerrou() {
         // Arrange
-        serialisation = new SerialisationChargementsMemoire(Duration.ZERO);
+        serialisation = new SerialisationChargementsMemoire(Duration.ofMillis(1));
         serialisation.occuper(locataire, CatalogueTarificationFixe.FOURNISSEUR);
         ChargerListePrixGestionnaire gestionnaire = gestionnaire(saisie(1, "DN-1", "4,5"));
 

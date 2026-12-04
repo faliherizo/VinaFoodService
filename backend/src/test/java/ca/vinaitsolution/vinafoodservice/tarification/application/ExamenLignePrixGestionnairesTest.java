@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.port.PorteeTar
 import ca.vinaitsolution.vinafoodservice.tarification.application.vue.VersionEnregistreeVue;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.LignePrix;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.ListePrix;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.ChargementEnCours;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.LigneNonEnQuarantaine;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.ListePrixIntrouvable;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.TarificationHorsPortee;
@@ -23,16 +24,19 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionT
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.StatutLigne;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.ListePrixRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.PorteeTarificationFixe;
+import ca.vinaitsolution.vinafoodservice.tarification.doublure.SerialisationChargementsMemoire;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.TarificationFabrique;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Examen d'une ligne en quarantaine sur doublures (VF-03, CA-7) : acceptation, rejet motivé, verrou, liste du tenant, portée. */
 class ExamenLignePrixGestionnairesTest {
@@ -44,7 +48,8 @@ class ExamenLignePrixGestionnairesTest {
     private final PorteeTarification ecriture = PorteeTarificationFixe.ouverteA(PermissionTarification.ECRIRE);
     private final PorteeTarification sansEcriture = PorteeTarificationFixe.fermeeA(PermissionTarification.ECRIRE);
     private final HorlogeReglable horloge = new HorlogeReglable(EXAMINEE_LE);
-    private final AccepterLignePrixGestionnaire acceptation = new AccepterLignePrixGestionnaire(listes, ecriture, horloge);
+    private final SerialisationChargementsMemoire serialisation = new SerialisationChargementsMemoire(Duration.ofMillis(1));
+    private final AccepterLignePrixGestionnaire acceptation = new AccepterLignePrixGestionnaire(listes, ecriture, horloge, serialisation);
     private final RejeterLignePrixGestionnaire rejet = new RejeterLignePrixGestionnaire(listes, ecriture, horloge);
     private final ListePrix liste = enregistree();
 
@@ -65,6 +70,39 @@ class ExamenLignePrixGestionnairesTest {
         // Assert
         assertThat(ligne(2)).extracting(LignePrix::statut, LignePrix::examen).containsExactly(StatutLigne.ACCEPTEE,
                 Optional.of(new Examen(TarificationFabrique.AUTEUR, EXAMINEE_LE, Optional.empty())));
+    }
+
+    @Test
+    void doitAccepterSousLeVerrouDesChargementsDuFournisseur() {
+        // Act
+        acceptation.traiter(accepter(2, V0));
+
+        // Assert
+        assertThat(serialisation.demandes()).containsExactly(
+                SerialisationChargementsMemoire.couple(liste.entete().locataire(), liste.entete().provenance().fournisseur()));
+    }
+
+    @Test
+    void doitNeRienAccepterPendantUnChargementDuMemeFournisseur() {
+        // Arrange
+        serialisation.occuper(liste.entete().locataire(), liste.entete().provenance().fournisseur());
+        AccepterLignePrixCommande commande = accepter(2, V0);
+
+        // Act
+        Throwable leve = catchThrowable(() -> acceptation.traiter(commande));
+
+        // Assert
+        assertThat(leve).isInstanceOf(ChargementEnCours.class);
+        assertThat(ligne(2).statut()).isEqualTo(StatutLigne.EN_QUARANTAINE);
+    }
+
+    @Test
+    void doitRejeterSansPrendreLeVerrouDesChargements() {
+        // Act
+        rejet.traiter(rejeter("Prix non négocié", V0));
+
+        // Assert
+        assertThat(serialisation.demandes()).isEmpty();
     }
 
     @Test
@@ -130,7 +168,7 @@ class ExamenLignePrixGestionnairesTest {
     @Test
     void doitExigerLaPermissionDEcrirePourAccepter() {
         // Arrange
-        AccepterLignePrixGestionnaire horsPortee = new AccepterLignePrixGestionnaire(listes, sansEcriture, horloge);
+        AccepterLignePrixGestionnaire horsPortee = new AccepterLignePrixGestionnaire(listes, sansEcriture, horloge, serialisation);
         AccepterLignePrixCommande commande = accepter(2, V0);
 
         // Act & Assert

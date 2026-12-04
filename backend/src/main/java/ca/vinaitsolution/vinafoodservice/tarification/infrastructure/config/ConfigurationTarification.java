@@ -39,13 +39,14 @@ import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.ListePrixDepot;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.PrixConvenuDepot;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.SiteContratDepot;
-import org.springframework.beans.factory.annotation.Value;
+import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.proprietes.ProprietesTarification;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.Duration;
 
 /** Assemblage du module tarification : gestionnaires (sans Spring) et regroupements de dépendances. */
 @Configuration
@@ -85,16 +86,23 @@ public class ConfigurationTarification {
         return new ChargerListePrixGestionnaire(portee, sources, ecriture, serialisation);
     }
 
-    /** Verrou consultatif (tenant, fournisseur) des chargements (VF-03c) ; attente bornée, 15 s par défaut. */
+    /**
+     * Verrou consultatif (tenant, fournisseur) des chargements et des acceptations (VF-03c) ; attente bornée, 15 s par défaut.
+     * Transaction dédiée en {@code READ COMMITTED} explicite : la lecture des prix en vigueur doit voir ce que le détenteur
+     * précédent du verrou a validé.
+     */
     @Bean
-    SerialisationChargements serialisationChargements(TransactionTemplate transaction, JdbcClient jdbc, PorteeLocataire portee,
-            @Value("${vinafood.tarification.chargement.attente-maximale:15s}") Duration attente) {
-        return new SerialisationChargementsAdaptateur(transaction, jdbc, portee, attente);
+    SerialisationChargements serialisationChargements(PlatformTransactionManager transactions, JdbcClient jdbc, PorteeLocataire portee,
+                                                      ProprietesTarification proprietes) {
+        TransactionTemplate transaction = new TransactionTemplate(transactions);
+        transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+        return new SerialisationChargementsAdaptateur(transaction, jdbc, portee, proprietes.attenteMaximaleChargement());
     }
 
     @Bean
-    AccepterLignePrixGestionnaire accepterLignePrixGestionnaire(ListePrixRepository listes, PorteeTarification portee, Horloge horloge) {
-        return new AccepterLignePrixGestionnaire(listes, portee, horloge);
+    AccepterLignePrixGestionnaire accepterLignePrixGestionnaire(ListePrixRepository listes, PorteeTarification portee, Horloge horloge,
+                                                                SerialisationChargements serialisation) {
+        return new AccepterLignePrixGestionnaire(listes, portee, horloge, serialisation);
     }
 
     @Bean

@@ -9,26 +9,33 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Contrat du verrou des chargements (VF-03c), exécuté contre la doublure et contre PostgreSQL (LSP) : résultat rendu, exception
- * propagée et verrou libéré, même couple sérialisé, couples distincts sans attente, attente bornée.
+ * propagée et verrou libéré, même couple sérialisé, autre fournisseur ou autre tenant sans attente, attente bornée, et attente
+ * inférieure à 1 ms refusée à la construction.
  */
 public interface SerialisationChargementsContrat {
 
     Duration COURTE = Duration.ofMillis(300);
-    long DELAI_SECONDES = 10;
+    long DELAI_SECONDES = Occupation.DELAI_SECONDES;
 
     /** Verrou dont l'attente est bornée au délai donné. */
     SerialisationChargements serialisation(Duration attente);
 
-    /** Un tenant connu du port (inscrit en base pour PostgreSQL). */
+    /** Un tenant nouveau à chaque appel (identifiant aléatoire : le verrou ne lit aucune table du tenant). */
     LocataireId locataire();
+
+    @Test
+    default void doitRefuserUneAttenteDeMoinsDUneMilliseconde() {
+        // Act & Assert
+        assertThatThrownBy(() -> serialisation(Duration.ofNanos(999_999))).isInstanceOf(IllegalArgumentException.class);
+    }
 
     @Test
     default void doitRendreLeResultatDuTraitement() {
@@ -80,83 +87,64 @@ public interface SerialisationChargementsContrat {
         SerialisationChargements verrou = serialisation(Duration.ofSeconds(DELAI_SECONDES));
         LocataireId locataire = locataire();
         FournisseurId fournisseur = fournisseur();
-        CountDownLatch premierEntre = new CountDownLatch(1);
-        CountDownLatch premierLibere = new CountDownLatch(1);
-        CountDownLatch secondEntre = new CountDownLatch(1);
-        CompletableFuture<Boolean> premier = CompletableFuture.supplyAsync(() -> verrou.sousVerrou(locataire, fournisseur, () -> {
-            premierEntre.countDown();
-            return attendre(premierLibere);
-        }));
-        premierEntre.await(DELAI_SECONDES, TimeUnit.SECONDS);
-        CompletableFuture<Boolean> second = CompletableFuture.supplyAsync(() -> verrou.sousVerrou(locataire, fournisseur, () -> {
-            secondEntre.countDown();
-            return true;
-        }));
-        boolean entreAvantLaLiberation = secondEntre.await(COURTE.toMillis(), TimeUnit.MILLISECONDS);
+        Occupation premier = Occupation.prendre(verrou, locataire, fournisseur);
 
         // Act
-        premierLibere.countDown();
+        CompletableFuture<String> second = premier.lancer(() -> verrou.sousVerrou(locataire, fournisseur, () -> "second"));
 
         // Assert
-        assertThat(entreAvantLaLiberation).isFalse();
-        assertThat(premier.get(DELAI_SECONDES, TimeUnit.SECONDS)).isTrue();
-        assertThat(second.get(DELAI_SECONDES, TimeUnit.SECONDS)).isTrue();
+        assertThat(catchThrowable(() -> second.get(COURTE.toMillis(), TimeUnit.MILLISECONDS))).isNotNull();
+        assertThat(premier.terminer()).isTrue();
+        assertThat(second.get(DELAI_SECONDES, TimeUnit.SECONDS)).isEqualTo("second");
     }
 
     @Test
-    default void doitLaisserPasserUnAutreFournisseurSansAttendre() throws Exception {
+    default void doitLaisserPasserUnAutreFournisseurDuMemeTenant() {
         // Arrange
         SerialisationChargements verrou = serialisation(COURTE);
-        CountDownLatch premierEntre = new CountDownLatch(1);
-        CountDownLatch premierLibere = new CountDownLatch(1);
-        CompletableFuture<Boolean> premier = CompletableFuture.supplyAsync(() -> verrou.sousVerrou(locataire(), fournisseur(), () -> {
-            premierEntre.countDown();
-            return attendre(premierLibere);
-        }));
-        premierEntre.await(DELAI_SECONDES, TimeUnit.SECONDS);
+        LocataireId locataire = locataire();
+        Occupation premier = Occupation.prendre(verrou, locataire, fournisseur());
 
         // Act
-        String autre = verrou.sousVerrou(locataire(), fournisseur(), () -> "autre fournisseur");
+        String autre = verrou.sousVerrou(locataire, fournisseur(), () -> "autre fournisseur");
 
         // Assert
-        premierLibere.countDown();
         assertThat(autre).isEqualTo("autre fournisseur");
-        assertThat(premier.get(DELAI_SECONDES, TimeUnit.SECONDS)).isTrue();
+        assertThat(premier.terminer()).isTrue();
     }
 
     @Test
-    default void doitRefuserAuDelaDuDelaiDAttente() throws Exception {
+    default void doitLaisserPasserLeMemeFournisseurDUnAutreTenant() {
+        // Arrange
+        SerialisationChargements verrou = serialisation(COURTE);
+        FournisseurId fournisseur = fournisseur();
+        Occupation premier = Occupation.prendre(verrou, locataire(), fournisseur);
+
+        // Act
+        String autre = verrou.sousVerrou(locataire(), fournisseur, () -> "autre tenant");
+
+        // Assert
+        assertThat(autre).isEqualTo("autre tenant");
+        assertThat(premier.terminer()).isTrue();
+    }
+
+    @Test
+    default void doitRefuserAuDelaDuDelaiDAttente() {
         // Arrange
         SerialisationChargements verrou = serialisation(COURTE);
         LocataireId locataire = locataire();
         FournisseurId fournisseur = fournisseur();
-        CountDownLatch premierEntre = new CountDownLatch(1);
-        CountDownLatch premierLibere = new CountDownLatch(1);
-        CompletableFuture<Boolean> premier = CompletableFuture.supplyAsync(() -> verrou.sousVerrou(locataire, fournisseur, () -> {
-            premierEntre.countDown();
-            return attendre(premierLibere);
-        }));
-        premierEntre.await(DELAI_SECONDES, TimeUnit.SECONDS);
+        Occupation premier = Occupation.prendre(verrou, locataire, fournisseur);
 
         // Act
         Throwable leve = catchThrowable(() -> verrou.sousVerrou(locataire, fournisseur, () -> true));
 
         // Assert
-        premierLibere.countDown();
         assertThat(leve).isInstanceOf(ChargementEnCours.class);
-        assertThat(premier.get(DELAI_SECONDES, TimeUnit.SECONDS)).isTrue();
+        assertThat(premier.terminer()).isTrue();
     }
 
     private static FournisseurId fournisseur() {
         return new FournisseurId(UUID.randomUUID());
-    }
-
-    private static boolean attendre(CountDownLatch liberation) {
-        try {
-            return liberation.await(DELAI_SECONDES, TimeUnit.SECONDS);
-        } catch (InterruptedException interruption) {
-            Thread.currentThread().interrupt();
-            return false;
-        }
     }
 }

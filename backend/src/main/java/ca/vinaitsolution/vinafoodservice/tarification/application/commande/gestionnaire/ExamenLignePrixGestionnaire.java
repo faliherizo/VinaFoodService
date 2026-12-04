@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.tarification.application.vue.VersionEnr
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.ListePrix;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.exception.ListePrixIntrouvable;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.port.ListePrixRepository;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ListePrixId;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.MotifRejet;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
@@ -35,6 +36,12 @@ public abstract class ExamenLignePrixGestionnaire {
 
     /** Ligne visée : tenant, liste et numéro. */
     protected record LigneVisee(LocataireId locataire, ListePrixId liste, int numero) {
+    }
+
+    /** Fournisseur de la liste visée, lu dans la portée (403 hors portée, 404 inconnue ou d'un autre tenant). */
+    protected final FournisseurId fournisseurDe(LigneVisee ligne) {
+        portee.exiger(PermissionTarification.ECRIRE);
+        return listes.charger(ligne.locataire(), ligne.liste()).orElseThrow(ListePrixIntrouvable::new).entete().provenance().fournisseur();
     }
 
     protected final VersionEnregistreeVue examiner(LigneVisee ligne, Optional<MotifRejet> motif, VersionAgregat versionLue,
