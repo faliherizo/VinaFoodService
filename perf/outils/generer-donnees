@@ -22,6 +22,7 @@ ORGANISMES_ORU = ["MRSA", "VRE", "ESCO"]
 ANTIMICROBIENS_VOLUME = 400
 # Jeu « volume » des cycles de menus (menu/volume.sql, volume-002) : cycles par installation.
 CYCLES_PAR_SITE_VOLUME = 4
+DENREES_VOLUME = 2000
 PRENOMS = ["Jeanne", "Marc", "Lucie", "Éric", "Sophie", "Louis", "Chloé", "Mathieu", "Émilie", "Gabriel"]
 
 
@@ -120,6 +121,15 @@ def main():
               for i in range(1, INSTALLATIONS_VOLUME + 1) for c in range(1, CYCLES_PAR_SITE_VOLUME + 1)]
     hasard_vf07.shuffle(cycles)
     ecrire("vf07-cycles.csv", ["siteId", "cycleId"], cycles)
+    # VF-02 : denrées du jeu « volume » (catalogue volume-001 : md5(tenant || 'denree' || n)::uuid, code DEN-nnnnn, article F-nnnnn),
+    # page de la liste (2 000 denrées, pages de 10) et code fournisseur cherché.
+    hasard_vf02 = random.Random(20261204)
+    denrees = []
+    for _ in range(300):
+        rang = 1 + hasard_vf02.randrange(DENREES_VOLUME)
+        denrees.append((uuid_volume(f"{TENANT_VOLUME}denree{rang}"), str(1 + hasard_vf02.randrange(DENREES_VOLUME // 10)),
+                        f"F-{rang:05d}"))
+    ecrire("vf02-denrees.csv", ["denreeId", "page", "codeFournisseur"], denrees)
 
 
 def installation_volume(rang):

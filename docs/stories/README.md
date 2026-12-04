@@ -13,7 +13,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-01b](VF-01b.md) | Organisations partenaires (prestataires, fournisseurs), affectations datées aux sites | EF-52, ENF-24, ENF-35 | `organisation` | VF-01a | A | Fait |
 | VF-01d | Modification d'un site (nom, région, fuseau, capacité) sous verrou optimiste (ADR 0040) | EF-61 | `organisation` | VF-01a | A | À faire |
 | [VF-01c](VF-01c.md) | **Portée d'organisation** : chaque lecture filtrée par les sites de l'organisation de l'utilisateur (ADR 0101) | EF-52, ENF-11, ENF-24 | `organisation`, `identite` | VF-01b | A | Fait |
-| VF-02 | Catalogue des denrées : catégories, unités et conversions, valeurs nutritionnelles, allergènes ; articles des fournisseurs | EF-29, EF-30 | `catalogue` | VF-01a | A | À faire |
+| [VF-02](VF-02.md) | Catalogue des denrées : catégories, unités et conversions, valeurs nutritionnelles, allergènes ; articles des fournisseurs | EF-29, EF-30 | `catalogue` | VF-01a | A | Fait |
 | VF-03 | Prix par fournisseur et par période (ajout seul), contrats d'approvisionnement, chargement des listes de prix (fichier) et quarantaine | EF-09, EF-43 (prix convenus) | `tarification`, `integration` | VF-02 | A | À faire |
 | VF-04 | Bottin de recettes : mets unique, versions, ingrédients, étapes, cuisson, maintien de la qualité, allergènes calculés, portions, rendement, mise à l'échelle, ustensiles, photos | EF-01, 03-07 | `recette` | VF-02 | A | À faire |
 | VF-05 | Gabarits et composantes substituables | EF-02 | `recette` | VF-04 | A | À faire |

@@ -48,3 +48,14 @@ dans leur région, cartes empilées.
 
 - Liste : 1. Filtres côté serveur, combinables. 2. Une denrée sans prix est signalée, jamais comptée à 0 $.
 - Fiche : 1. Valeurs nutritives par 100 g ; les recettes recalculent leur valeur nutritive.
+
+## Écarts de la livraison VF-02
+
+Livrés avec [VF-02](../../stories/VF-02.md) ; chaque écart se referme avec la story nommée.
+
+- Colonne « prix courant », pastille et case « Sans prix seulement », lien « Prix et contrats » : absents jusqu'à VF-03 (une
+  colonne vide laisserait croire à une denrée gratuite, annotation 2).
+- Commande « Importer » : absente jusqu'à VF-29.
+- Lien « recettes qui emploient la denrée » et refus du retrait d'une denrée employée : VF-04.
+- Filtres : élément `<details>` natif (repli « Filtres (n) »), ouvert par défaut aux grandes largeurs.
+- Vue d'un fournisseur sur ses seuls articles : VF-09 ; d'ici là, le catalogue lui est fermé (403).
