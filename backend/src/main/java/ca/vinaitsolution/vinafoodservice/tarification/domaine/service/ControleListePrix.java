@@ -51,10 +51,10 @@ public final class ControleListePrix {
         }
         List<ErreurLigne> erreurs = new ArrayList<>();
         Optional<ArticleRetenu> article = Optional.ofNullable(articles.get(ligne.codeProduit()));
-        if (!vus.add(ligne.codeProduit())) {
-            erreurs.add(new ErreurLigne(Optional.of(COLONNE_CODE), DOUBLON));
-        } else if (article.isEmpty()) {
+        if (article.isEmpty()) {
             erreurs.add(new ErreurLigne(Optional.of(COLONNE_CODE), ARTICLE_INCONNU));
+        } else if (!vus.add(ligne.codeProduit())) {
+            erreurs.add(new ErreurLigne(Optional.of(COLONNE_CODE), DOUBLON));
         }
         Optional<Montant> prix = Montant.lire(ligne.prix());
         if (prix.isEmpty()) {

@@ -117,6 +117,18 @@ class CreerContratGestionnaireTest {
     }
 
     @Test
+    void doitRefuserUnSiteCiteDeuxFois() {
+        // Arrange
+        UUID camp = ReferencesTarificationFixes.CAMP.id();
+        CreerContratCommande commande = commande("CA-1", Optional.of(DEBUT), Optional.of(FIN), List.of(camp, camp));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creation.traiter(commande))
+                .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactly(new ErreurChamp("siteIds", "tarification.contrat.site-en-double"));
+    }
+
+    @Test
     void doitRefuserUnNumeroDejaUtiliseDansLeTenant() {
         // Arrange
         creation.traiter(commande("CA-1", Optional.of(DEBUT), Optional.of(FIN), List.of(sites())));

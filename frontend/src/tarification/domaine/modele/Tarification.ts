@@ -68,6 +68,9 @@ export interface LignePrix {
   readonly motif: string | null;
 }
 
+/** Taille maximale d'un fichier de liste de prix, en octets (1 Mio) : la borne du serveur (LecteurCsv). */
+export const TAILLE_MAXIMALE_FICHIER = 1_048_576;
+
 export interface ResultatChargement {
   readonly id: string;
   readonly etat: EtatListe;

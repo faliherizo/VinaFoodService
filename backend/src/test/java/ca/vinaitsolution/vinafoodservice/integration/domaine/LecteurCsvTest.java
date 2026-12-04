@@ -104,7 +104,48 @@ class LecteurCsvTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"=1+1", "+1", "-1", "@SOMME(A1)", "  =1", "\t4", "\r4"})
+    @ValueSource(strings = {"4\u0000", "4\u0001", "4\u001F", "4\u007F", "4\r5"})
+    void doitRefuserUnCaractereDeControleDansLaColonneOuIlApparait(String prix) {
+        // Arrange
+        byte[] contenu = utf8("code_produit;prix\nDN-1;" + prix);
+
+        // Act
+        TableauLu tableau = LecteurCsv.lire(contenu, COLONNES);
+
+        // Assert
+        assertThat(tableau.lignes()).singleElement().extracting(LigneLue::erreur)
+                .isEqualTo(Optional.of(new ErreurLecture(Optional.of("prix"), "integration.ligne.caractere-interdit")));
+    }
+
+    @Test
+    void doitRemplacerLesCaracteresDeControleDUneLigneRefuseePourQueLeRapportSoitEnregistrable() {
+        // Arrange
+        byte[] contenu = utf8("code_produit;prix\nDN\u00001;4\u007F\n\r4;=1\u0000");
+
+        // Act
+        TableauLu tableau = LecteurCsv.lire(contenu, COLONNES);
+
+        // Assert
+        assertThat(tableau.lignes()).containsExactly(
+                new LigneLue(2, List.of("DN\uFFFD1", "4\uFFFD"),
+                        Optional.of(new ErreurLecture(Optional.of("code_produit"), "integration.ligne.caractere-interdit"))),
+                new LigneLue(3, List.of("\uFFFD4", "=1\uFFFD"), Optional.of(new ErreurLecture(Optional.of("code_produit"), FORMULE))));
+    }
+
+    @Test
+    void doitAdmettreUneTabulationAuMilieuDUneValeurEtUnEnTeteCite() {
+        // Arrange
+        byte[] contenu = utf8("\"code_produit\";\"prix\"\nDN 1\tA;4");
+
+        // Act
+        TableauLu tableau = LecteurCsv.lire(contenu, COLONNES);
+
+        // Assert
+        assertThat(tableau.lignes()).containsExactly(new LigneLue(2, List.of("DN 1\tA", "4"), Optional.empty()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"=1+1", "+1", "-1", "@SOMME(A1)", "  =1", "\t4", "|cmd", "\uFF1D1+1"})
     void doitRefuserUneFormuleDansLaColonneOuElleApparait(String prix) {
         // Arrange
         byte[] contenu = utf8("code_produit;prix\nDN-1;" + prix);
@@ -213,7 +254,8 @@ class LecteurCsvTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"prix;code_produit\nDN-1;4", "code_produit;prix;note\nDN-1;4;x", "code;prix\nDN-1;4", "﻿", "DN-1;4"})
+    @ValueSource(strings = {"prix;code_produit\nDN-1;4", "code_produit;prix;note\nDN-1;4;x", "code;prix\nDN-1;4", "﻿", "DN-1;4",
+            "\"code_produit;prix\nDN-1;4"})
     void doitRefuserUnFichierSansLEnTeteAttendu(String texte) {
         // Arrange
         byte[] contenu = utf8(texte);

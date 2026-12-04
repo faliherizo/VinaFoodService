@@ -10,7 +10,6 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -19,7 +18,9 @@ import java.util.Optional;
  * Contrôle d'un fichier CSV aux frontières (VF-03, ADR 0112). Le fichier entier est refusé (champ {@value #CHAMP}) s'il est vide,
  * trop volumineux, hors UTF-8, sans l'en-tête attendu ou trop long : son contenu n'est pas sûr. Chaque ligne de données est ensuite
  * lue seule : une ligne fautive porte son erreur sans arrêter la lecture, pour un rapport complet. Une valeur qui commence comme une
- * formule de tableur est refusée, jamais évaluée : réexportée, elle s'exécuterait chez le destinataire (injection de formule).
+ * formule de tableur est refusée, jamais évaluée : réexportée, elle s'exécuterait chez le destinataire (injection de formule). Un
+ * caractère de contrôle (hors tabulation) est refusé : il n'a pas sa place dans un code ou un prix. Les valeurs d'une ligne refusée
+ * sont rendues pour le rapport, chaque caractère de contrôle remplacé par {@code U+FFFD} : la base refuse {@code NUL} dans un texte.
  */
 public final class LecteurCsv {
 
@@ -34,9 +35,14 @@ public final class LecteurCsv {
     static final String COLONNES = "integration.ligne.colonnes";
     static final String GUILLEMETS = "integration.ligne.guillemets";
     static final String FORMULE = "integration.ligne.formule";
+    static final String CARACTERE_INTERDIT = "integration.ligne.caractere-interdit";
     private static final char GUILLEMET = '"';
     private static final char MARQUE_ORDRE = '﻿';
-    private static final String DEBUTS_DE_FORMULE = "=+-@";
+    /** Barre verticale (DDE) et signe égal pleine chasse compris : un tableur les lit comme le début d'une formule. */
+    private static final String DEBUTS_DE_FORMULE = "=+-@|＝";
+    private static final char PREMIER_IMPRIMABLE = ' ';
+    private static final char SUPPRESSION = '\u007F';
+    private static final char REMPLACEMENT = '\uFFFD';
     private static final String CONTROLES_DE_FORMULE = "\t\r";
 
     private LecteurCsv() {
@@ -82,8 +88,9 @@ public final class LecteurCsv {
         }
     }
 
+    /** Noms des colonnes, cités ou non ; un en-tête au guillemet non fermé n'est pas l'en-tête attendu. */
     private static List<String> entete(String ligne, char separateur) {
-        return Arrays.stream(ligne.split(String.valueOf(separateur), -1))
+        return valeurs(ligne, separateur).orElse(List.of()).stream()
                 .map(colonne -> colonne.strip().toLowerCase(Locale.ROOT)).toList();
     }
 
@@ -96,11 +103,31 @@ public final class LecteurCsv {
             return new LigneLue(numero, List.of(), Optional.of(new ErreurLecture(Optional.empty(), COLONNES)));
         }
         for (int colonne = 0; colonne < colonnes.size(); colonne++) {
-            if (estFormule(valeurs.get().get(colonne))) {
-                return new LigneLue(numero, valeurs.get(), Optional.of(new ErreurLecture(Optional.of(colonnes.get(colonne)), FORMULE)));
+            Optional<String> refus = refus(valeurs.get().get(colonne));
+            if (refus.isPresent()) {
+                return new LigneLue(numero, neutralisees(valeurs.get()),
+                        Optional.of(new ErreurLecture(Optional.of(colonnes.get(colonne)), refus.get())));
             }
         }
         return new LigneLue(numero, valeurs.get().stream().map(String::strip).toList(), Optional.empty());
+    }
+
+    /** Code du refus d'une valeur — formule, puis caractère de contrôle — ; vide si elle est admise. */
+    private static Optional<String> refus(String valeur) {
+        if (estFormule(valeur)) {
+            return Optional.of(FORMULE);
+        }
+        return valeur.chars().anyMatch(LecteurCsv::estInterdit) ? Optional.of(CARACTERE_INTERDIT) : Optional.empty();
+    }
+
+    private static List<String> neutralisees(List<String> valeurs) {
+        return valeurs.stream().map(valeur -> valeur.codePoints().map(caractere -> estInterdit(caractere) ? REMPLACEMENT : caractere)
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString()).toList();
+    }
+
+    /** Contrôle C0 hors tabulation, et suppression (0x7F). */
+    private static boolean estInterdit(int caractere) {
+        return (caractere < PREMIER_IMPRIMABLE && caractere != '\t') || caractere == SUPPRESSION;
     }
 
     private static boolean estFormule(String valeur) {
@@ -116,7 +143,7 @@ public final class LecteurCsv {
         boolean citee = false;
         for (int indice = 0; indice < ligne.length(); indice++) {
             char caractere = ligne.charAt(indice);
-            if (citee && caractere == GUILLEMET && indice + 1 < ligne.length() && ligne.charAt(indice + 1) == GUILLEMET) {
+            if (citee && estGuillemetDouble(ligne, indice)) {
                 courante.append(GUILLEMET);
                 indice++;
             } else if (caractere == GUILLEMET) {
@@ -130,5 +157,9 @@ public final class LecteurCsv {
         }
         valeurs.add(courante.toString());
         return citee ? Optional.empty() : Optional.of(valeurs);
+    }
+
+    private static boolean estGuillemetDouble(String ligne, int indice) {
+        return ligne.charAt(indice) == GUILLEMET && indice + 1 < ligne.length() && ligne.charAt(indice + 1) == GUILLEMET;
     }
 }

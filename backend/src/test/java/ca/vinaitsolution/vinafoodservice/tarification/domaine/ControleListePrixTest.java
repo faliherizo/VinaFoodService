@@ -77,7 +77,7 @@ class ControleListePrixTest {
     }
 
     @Test
-    void doitSignalerUnCodeDejaPresentPlusHautMemeInconnu() {
+    void doitSignalerUnDoublonPourUnCodeConnuEtUnInconnuChaqueFoisQuIlRevient() {
         // Act
         List<LignePrix> lignes = controle.controler(List.of(saisie(2, "DN-1", "4"), saisie(3, "DN-9", "4"), saisie(4, "DN-1", "5"),
                 saisie(5, "DN-9", "5")));
@@ -85,7 +85,7 @@ class ControleListePrixTest {
         // Assert
         assertThat(lignes).extracting(LignePrix::numero, LignePrix::erreurs).containsExactly(tuple(2, List.of()),
                 tuple(3, List.of(erreur("code_produit", INCONNU))), tuple(4, List.of(erreur("code_produit", DOUBLON))),
-                tuple(5, List.of(erreur("code_produit", DOUBLON))));
+                tuple(5, List.of(erreur("code_produit", INCONNU))));
     }
 
     @Test

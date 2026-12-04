@@ -1,4 +1,4 @@
-import { useId, type SyntheticEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
@@ -6,7 +6,7 @@ import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/Cha
 import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { useChargerListe } from "../../application/cas-utilisation/useTarification";
-import type { References } from "../../domaine/modele/Tarification";
+import { TAILLE_MAXIMALE_FICHIER, type References } from "../../domaine/modele/Tarification";
 import { libelleFournisseur } from "../../domaine/regle/formatage";
 
 interface Proprietes {
@@ -22,11 +22,22 @@ function fichierDe(formulaire: HTMLFormElement): Blob {
   return champ.files?.item(0) ?? new Blob([]);
 }
 
-/** Champ fichier libellé ; le refus du fichier par le serveur (taille, encodage, en-tête…) est affiché et relié au champ. */
-function ChampFichier({ erreur }: { readonly erreur: unknown }) {
+const TROP_VOLUMINEUX = "integration.fichier.trop-volumineux";
+
+interface ProprietesChampFichier {
+  readonly erreur: unknown;
+  /** Refus constaté avant l'envoi (fichier trop volumineux) ; il prime sur l'erreur du serveur, alors périmée. */
+  readonly refusLocal: string | undefined;
+}
+
+/**
+ * Champ fichier libellé ; le refus du fichier, avant l'envoi (taille) ou par le serveur (taille, encodage, en-tête…), est affiché
+ * et relié au champ.
+ */
+function ChampFichier({ erreur, refusLocal }: ProprietesChampFichier) {
   const { t } = useTranslation();
   const id = useId();
-  const code = erreur instanceof ErreurApi ? erreur.erreurDuChamp("fichier") : undefined;
+  const code = refusLocal ?? (erreur instanceof ErreurApi ? erreur.erreurDuChamp("fichier") : undefined);
   return (
     <div className="champ">
       <label htmlFor={id}>{t("tarification.chargement.fichier")}</label>
@@ -39,18 +50,35 @@ function ChampFichier({ erreur }: { readonly erreur: unknown }) {
 }
 
 /**
+ * Envoi du formulaire de chargement. Un fichier de plus de 1 Mio n'est pas envoyé : le serveur le refuserait après l'avoir reçu,
+ * sur une connexion de site souvent lente ; le refus est alors constaté localement et la réponse précédente effacée.
+ */
+function useSoumissionChargement() {
+  const chargement = useChargerListe();
+  const [refusLocal, setRefusLocal] = useState<string | undefined>(undefined);
+  const soumettre = (evenement: SyntheticEvent<HTMLFormElement>) => {
+    evenement.preventDefault();
+    const donnees = new FormData(evenement.currentTarget);
+    const fichier = fichierDe(evenement.currentTarget);
+    if (fichier.size > TAILLE_MAXIMALE_FICHIER) {
+      chargement.reset();
+      setRefusLocal(TROP_VOLUMINEUX);
+      return;
+    }
+    setRefusLocal(undefined);
+    chargement.mutate({ fournisseurId: valeurDuChamp(donnees, "fournisseurId"), enVigueurLe: valeurDuChamp(donnees, "enVigueurLe"),
+      fichier });
+  };
+  return { chargement, refusLocal, soumettre };
+}
+
+/**
  * Carte « Charger une liste de prix » (VF-03, EF-09) : fournisseur, date d'entrée en vigueur et fichier CSV, contrôlés par le
  * serveur ; le résultat du contrôle est annoncé (`role="status"`) avec un lien vers la liste.
  */
 export function CarteChargement({ references }: Proprietes) {
   const { t } = useTranslation();
-  const chargement = useChargerListe();
-  const soumettre = (evenement: SyntheticEvent<HTMLFormElement>) => {
-    evenement.preventDefault();
-    const donnees = new FormData(evenement.currentTarget);
-    chargement.mutate({ fournisseurId: valeurDuChamp(donnees, "fournisseurId"), enVigueurLe: valeurDuChamp(donnees, "enVigueurLe"),
-      fichier: fichierDe(evenement.currentTarget) });
-  };
+  const { chargement, refusLocal, soumettre } = useSoumissionChargement();
   const options = references.fournisseurs.map((fournisseur) => ({ valeur: fournisseur.id, libelle: libelleFournisseur(fournisseur) }));
   const resultat = chargement.data;
   return (
@@ -62,7 +90,7 @@ export function CarteChargement({ references }: Proprietes) {
         <ChampSelection libelle={t("tarification.chargement.fournisseur")} nom="fournisseurId" options={options}
           optionVide={t("tarification.choisir")} erreur={chargement.error} />
         <ChampFormulaire libelle={t("tarification.chargement.enVigueurLe")} nom="enVigueurLe" type="date" erreur={chargement.error} />
-        <ChampFichier erreur={chargement.error} />
+        <ChampFichier erreur={chargement.error} refusLocal={refusLocal} />
         <div className="actions">
           <button type="submit" disabled={chargement.isPending}>{t("tarification.chargement.charger")}</button>
         </div>

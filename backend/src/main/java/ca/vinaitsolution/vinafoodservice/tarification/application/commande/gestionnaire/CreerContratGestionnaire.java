@@ -33,6 +33,7 @@ public class CreerContratGestionnaire {
 
     static final String FOURNISSEUR_INCONNU = "tarification.contrat.fournisseur-inconnu";
     static final String SITE_INCONNU = "tarification.contrat.site-inconnu";
+    static final String SITE_EN_DOUBLE = "tarification.contrat.site-en-double";
     static final String PERIODE_INVALIDE = "tarification.contrat.periode-invalide";
 
     private final ContratRepository contrats;
@@ -72,9 +73,7 @@ public class CreerContratGestionnaire {
         }
         Optional<NumeroContrat> numero = erreurs.champ(() -> new NumeroContrat(saisie.numero()));
         Optional<PeriodeContrat> periode = periode(saisie.debut(), saisie.fin(), erreurs);
-        if (!sitesConnus(commande.locataire(), saisie.siteIds())) {
-            erreurs.ajouter("siteIds", SITE_INCONNU);
-        }
+        verifierSites(commande.locataire(), saisie.siteIds(), erreurs);
         erreurs.verifier();
         return new Contrat.Entete(new ContratId(outils.generateur().nouveau()), commande.locataire(),
                 new FournisseurId(fournisseur.orElseThrow()), new Contrat.Conditions(numero.orElseThrow(), periode.orElseThrow()));
@@ -94,8 +93,14 @@ public class CreerContratGestionnaire {
         return references.stream().map(ReferenceVue::id).anyMatch(id::equals);
     }
 
-    private boolean sitesConnus(LocataireId locataire, List<UUID> sites) {
+    /** Sites du tenant, chacun une seule fois : un doublon est une erreur de saisie, pas une fusion silencieuse. */
+    private void verifierSites(LocataireId locataire, List<UUID> sites, ErreursValidation erreurs) {
         List<ReferenceVue> connus = references.sites(locataire);
-        return sites.stream().allMatch(site -> connu(connus, site));
+        if (!sites.stream().allMatch(site -> connu(connus, site))) {
+            erreurs.ajouter("siteIds", SITE_INCONNU);
+        }
+        if (sites.stream().distinct().count() != sites.size()) {
+            erreurs.ajouter("siteIds", SITE_EN_DOUBLE);
+        }
     }
 }

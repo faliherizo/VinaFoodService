@@ -130,6 +130,31 @@ describe("PagePrixContrats — chargement d'une liste", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("n'envoie pas un fichier de plus de 1 Mio et le dit sur le champ, puis envoie le fichier suivant", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const memoire = new TarificationMemoire();
+    const { container } = rendreRoute(CHEMIN, { configuration: acheteur(), tarification: memoire });
+    await screen.findByRole("button", { name: "Charger et contrôler" });
+    await choisirFournisseur(utilisateur, "Fournisseur (obligatoire)");
+    await utilisateur.type(screen.getByLabelText("En vigueur le (obligatoire)"), "2026-12-07");
+    const champ = screen.getByLabelText("Fichier CSV (obligatoire)");
+    await utilisateur.upload(champ, new File(["x".repeat(1_048_577)], "liste.csv", { type: "text/csv" }));
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Charger et contrôler" }));
+
+    // Assert
+    expect(await screen.findByText("Le fichier dépasse 1 Mio : découpez-le en plusieurs listes.")).toBeInTheDocument();
+    expect(champ).toHaveAttribute("aria-invalid", "true");
+    expect(memoire.charges).toHaveLength(0);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.upload(champ, new File(["x".repeat(1_048_576)], "liste.csv", { type: "text/csv" }));
+    await utilisateur.click(screen.getByRole("button", { name: "Charger et contrôler" }));
+    await waitFor(() => { expect(memoire.charges).toHaveLength(1); });
+    expect(screen.queryByText("Le fichier dépasse 1 Mio : découpez-le en plusieurs listes.")).not.toBeInTheDocument();
+  });
+
   it("nomme chaque champ refusé, fichier compris, quand rien n'est saisi", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

@@ -3,9 +3,11 @@ package ca.vinaitsolution.vinafoodservice.tarification.infrastructure;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.LignePrix;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.ListePrix;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.port.ListePrixRepository;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.MotifRejet;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SeuilVariation;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.ListePrixRepositoryContrat;
 import ca.vinaitsolution.vinafoodservice.tarification.doublure.TarificationFabrique;
 import org.junit.jupiter.api.Test;
@@ -61,6 +63,23 @@ class ListePrixRepositoryAdaptateurTest extends IntegrationPostgres implements L
 
         // Assert
         assertThat(prix(liste)).hasSize(1);
+    }
+
+    @Test
+    void doitEnregistrerUneVariationExtremeSansDepasserLaColonne() {
+        // Arrange
+        LignePrix bond = LignePrix.controlee(2, new LignePrix.Saisie("DN-1", "1000000"), new LignePrix.Controle(
+                TarificationFabrique.article("DN-1"), TarificationFabrique.montant("1000000"),
+                Optional.of(TarificationFabrique.montant("0.50")), Optional.empty()), SeuilVariation.PAR_DEFAUT);
+        ListePrix liste = TarificationFabrique.liste(TarificationFabrique.locataire(), bond);
+
+        // Act
+        listes.ajouter(liste);
+
+        // Assert
+        assertThat(proprietaire().sql("SELECT variation FROM tarification.ligne_liste_prix WHERE liste_id = :liste")
+                .param("liste", liste.entete().id().valeur()).query(BigDecimal.class).single())
+                .isEqualByComparingTo("199999900.0");
     }
 
     @Test

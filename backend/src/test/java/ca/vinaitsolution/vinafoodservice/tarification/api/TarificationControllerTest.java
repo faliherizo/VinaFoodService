@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.tarification.api;
 
+import ca.vinaitsolution.vinafoodservice.integration.domaine.service.LecteurCsv;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
@@ -129,6 +130,31 @@ class TarificationControllerTest extends IntegrationPostgres {
         envoyer(get(LISTES + "/" + idCree(chargement) + "/lignes?statut=EN_ERREUR"), acheteur)
                 .andExpect(jsonPath("$.elements[*].erreurs[0].code")
                         .value(contains("tarification.ligne.article-inconnu", "integration.ligne.formule")));
+    }
+
+    @Test
+    void doitRejeterUneListeAuCaractereNulEtEnRapporterLaValeurNeutralisee() throws Exception {
+        // Act
+        ResultActions chargement = charger("code_produit;prix\nDN-44120;89\u0000\n", AVANT);
+
+        // Assert
+        chargement.andExpect(status().isCreated()).andExpect(jsonPath("$.etat").value("REJETEE"));
+        envoyer(get(LISTES + "/" + idCree(chargement) + "/lignes?statut=EN_ERREUR"), acheteur)
+                .andExpect(jsonPath("$.elements[0].erreurs[0].code").value("integration.ligne.caractere-interdit"))
+                .andExpect(jsonPath("$.elements[0].prixSaisi").value("89�"));
+    }
+
+    @Test
+    void doitRefuserUnFichierDePlusDUnMebioctet() throws Exception {
+        // Arrange
+        String volumineux = "code_produit;prix\n" + "x".repeat(LecteurCsv.TAILLE_MAXIMALE);
+
+        // Act
+        ResultActions chargement = charger(volumineux, AVANT);
+
+        // Assert
+        chargement.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("fichier"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("integration.fichier.trop-volumineux"));
     }
 
     @Test
