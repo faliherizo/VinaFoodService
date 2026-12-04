@@ -46,3 +46,22 @@ période, puis source, lignes, état).
 ## Annotations
 
 1. Quarantaine : un prix suspect n'entre jamais dans un calcul de coût avant d'être examiné.
+
+## Écarts de la livraison VF-03
+
+Livrés avec [VF-03](../../stories/VF-03.md) ; un écart suivi d'une story se referme avec elle, les autres sont retenus.
+
+- Chargement synchrone : le contrôle rend son résultat dans la réponse, sans état intermédiaire « En contrôle » ; pendant
+  l'envoi, le bouton est désactivé et « Contrôle du fichier en cours… » est annoncé (`role="status"`).
+- Fichier CSV seulement (`code_produit`, `prix`) : le tableur n'est pas accepté. Listes par API : VF-28.
+- Seuil de variation du tenant affiché au-dessus de la carte de chargement, modifiable dans une modale (`tarification.ecrire`).
+- Liste de prix et fiche de contrat : pages distinctes (`/approvisionnement/prix/listes/:id`,
+  `/approvisionnement/prix/contrats/:id`) plutôt que des volets de l'écran. Le rapport ligne par ligne cite la colonne
+  fautive, et l'examen « Accepter » ou « Rejeter » (motif en modale) se fait sur la page de la liste.
+- Onglet « Quarantaine » : il présente les **listes** en examen ou rejetées, chacune avec « Examiner », et non les lignes
+  elles-mêmes. Le compteur de l'onglet et du bandeau additionne les lignes en quarantaine et les listes rejetées.
+- Filtre par fournisseur au-dessus des tableaux de listes ; filtre par statut sur la page d'une liste.
+- Dates au format ISO (AAAA-MM-JJ), comme le reste de l'application.
+- 390 px : chaque tableau s'empile en une carte par rangée, chaque valeur précédée du libellé de sa colonne, au lieu des deux
+  niveaux prévus.
+- Fiche du contrat : sans colonne « unité », le format de l'article en tient lieu.

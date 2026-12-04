@@ -80,7 +80,8 @@
     "contingents": "Contingents et cédules",
     "previsions": "Prévisions de présence",
     "cycles": "Cycles de menus",
-    "catalogueDenrees": "Catalogue des denrées"
+    "catalogueDenrees": "Catalogue des denrées",
+    "prixContrats": "Prix et contrats"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -661,7 +662,43 @@
       "identite.scim.roles-obligatoires": "Indiquez la liste des rôles du groupe (vide pour tout délier).",
       "identite.protection.preuve-invalide": "Preuve invalide : 1 à 64 lettres, chiffres ou . _ : -",
       "identite.protection.preuve-facteur-unique": "Cette méthode ne prouve qu'un facteur : indiquez mfa, otp ou un contexte d'accès conditionnel (c1…).",
-      "identite.protection.second-facteur-requis": "Ouvrez une session avec second facteur avant de l'exiger pour l'administration."
+      "identite.protection.second-facteur-requis": "Ouvrez une session avec second facteur avant de l'exiger pour l'administration.",
+      "integration.fichier.vide": "Choisissez un fichier CSV non vide.",
+      "integration.fichier.trop-volumineux": "Le fichier dépasse 1 Mio : découpez-le en plusieurs listes.",
+      "integration.fichier.encodage": "Le fichier doit être encodé en UTF-8.",
+      "integration.fichier.entete": "La ligne 1 doit être l'en-tête « code_produit » et « prix ».",
+      "integration.fichier.trop-de-lignes": "Le fichier compte plus de 5 000 lignes de données.",
+      "integration.ligne.colonnes": "La ligne doit compter exactement deux valeurs.",
+      "integration.ligne.guillemets": "Un guillemet n'est pas fermé sur la ligne.",
+      "integration.ligne.formule": "Valeur refusée : elle commence comme une formule de tableur (=, +, -, @, |).",
+      "integration.ligne.caractere-interdit": "Valeur refusée : elle contient un caractère de contrôle (invisible). Retirez-le.",
+      "tarification.ligne.article-inconnu": "Aucun article actif du fournisseur ne porte ce code produit.",
+      "tarification.ligne.doublon": "Ce code produit figure déjà plus haut dans le fichier.",
+      "tarification.ligne.prix-invalide": "Saisissez un prix positif, d'au plus 1 000 000 et 4 décimales.",
+      "tarification.ligne.non-en-quarantaine": "Cette ligne n'est plus en quarantaine : elle a déjà été examinée.",
+      "tarification.ligne.introuvable": "Cette ligne est introuvable.",
+      "tarification.ligne.motif-invalide": "Saisissez un motif de 3 à 200 caractères.",
+      "tarification.liste.fournisseur-inconnu": "Choisissez un fournisseur de votre organisation.",
+      "tarification.liste.date-hors-bornes": "Choisissez une date à au plus 366 jours d'aujourd'hui.",
+      "tarification.liste.introuvable": "Cette liste de prix est introuvable.",
+      "tarification.parametres.seuil-invalide": "Saisissez un seuil entier de 1 à 1 000 %.",
+      "tarification.contrat.fournisseur-inconnu": "Choisissez un fournisseur de votre organisation.",
+      "tarification.contrat.numero-invalide": "Saisissez un numéro de 1 à 40 caractères : lettres, chiffres, . _ - /.",
+      "tarification.contrat.numero-deja-utilise": "Ce numéro de contrat est déjà utilisé.",
+      "tarification.contrat.periode-invalide": "La fin doit suivre ou égaler le début.",
+      "tarification.contrat.sites-requis": "Cochez au moins un site desservi.",
+      "tarification.contrat.site-inconnu": "Un site coché n'existe pas dans votre organisation.",
+      "tarification.contrat.site-en-double": "Un site est coché deux fois : cochez chaque site une seule fois.",
+      "tarification.contrat.plafond-atteint": "Un contrat compte au plus 500 prix convenus.",
+      "tarification.contrat.trop-de-sites": "Un contrat dessert au plus 200 sites.",
+      "tarification.ligne.statut-inconnu": "Choisissez un statut de ligne proposé.",
+      "tarification.prix.invalide": "Saisissez un prix positif d'au plus 1 000 000, avec 4 décimales au plus.",
+      "tarification.contrat.introuvable": "Ce contrat est introuvable.",
+      "tarification.prix-convenu.article-inconnu": "Aucun article actif du fournisseur du contrat ne porte ce code produit.",
+      "tarification.prix-convenu.deja-convenu": "Cet article a déjà un prix convenu à ce contrat.",
+      "tarification.prix-convenu.tolerance-invalide": "Saisissez une tolérance de 0 à 100 %, à 2 décimales au plus.",
+      "tarification.prix.montant-invalide": "Saisissez un prix positif, d'au plus 1 000 000 et 4 décimales.",
+      "tarification.portee.refusee": "Les prix et contrats ne sont ouverts qu'aux utilisateurs dont la permission vaut pour tout le tenant."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2879,6 +2916,43 @@
         "Conversion : « 1 unité = facteur × unité principale ».",
         "Édition concurrente : si une autre personne a enregistré entre-temps, rechargez la fiche ; votre saisie est conservée."
       ]
+    },
+    "prixContrats": {
+      "titre": "Prix et contrats",
+      "objet": "Tenir les prix des fournisseurs par période, sans jamais les écraser, et les contrats d'approvisionnement.",
+      "etapes": [
+        "Chargez la liste de prix du fournisseur : fichier CSV et date d'entrée en vigueur.",
+        "Examinez la quarantaine : acceptez ou rejetez, avec un motif, chaque prix qui varie au-delà du seuil.",
+        "Créez les contrats d'approvisionnement et leurs prix convenus."
+      ],
+      "notions": [
+        "Ajout seul : un prix nouveau s'ajoute pour sa période ; le précédent reste lisible.",
+        "Quarantaine : un prix suspect n'entre dans aucun coût avant d'être examiné.",
+        "Liste rejetée : une ligne en erreur rejette toute la liste ; le rapport cite la ligne et la colonne."
+      ]
+    },
+    "listePrix": {
+      "titre": "Liste de prix",
+      "objet": "Consulter une liste chargée, ligne par ligne, et examiner ses prix en quarantaine.",
+      "etapes": [
+        "Filtrez les lignes par statut.",
+        "Acceptez une ligne en quarantaine pour ajouter son prix, ou rejetez-la avec un motif."
+      ],
+      "notions": [
+        "Variation : écart entre le nouveau prix et le prix en vigueur à la date de la liste, en pourcentage signé.",
+        "Édition concurrente : si une autre personne a examiné entre-temps, rechargez la liste."
+      ]
+    },
+    "contratApprovisionnement": {
+      "titre": "Contrat d'approvisionnement",
+      "objet": "Consulter un contrat, ses sites desservis et ses prix convenus.",
+      "etapes": [
+        "Ajoutez un prix convenu : code produit du fournisseur, prix et tolérance."
+      ],
+      "notions": [
+        "Prix convenu : la référence du contrôle des prix facturés.",
+        "Tolérance : écart admis entre le prix facturé et le prix convenu."
+      ]
     }
   },
   "vitrine": {
@@ -4562,6 +4636,175 @@
       "facteur": "Contenu d'une unité de commande (en {{principale}})",
       "contenance": "Unité de commande",
       "enregistrer": "Ajouter l'article"
+    }
+  },
+  "tarification": {
+    "titre": "Prix et contrats d'approvisionnement",
+    "explication": "Un prix s'ajoute pour une période ; il ne s'écrase jamais.",
+    "onglets": "Prix et contrats",
+    "onglet": {
+      "listes": "Listes de prix",
+      "contrats": "Contrats d'approvisionnement",
+      "quarantaine": "Quarantaine ({{nombre}})"
+    },
+    "choisir": "Choisir…",
+    "retour": "Retour aux prix et contrats",
+    "montant": "{{montant}} $",
+    "source": {
+      "FICHIER": "Fichier",
+      "API": "API"
+    },
+    "etatListe": {
+      "APPLIQUEE": "Appliquée",
+      "REMPLACEE": "Remplacée",
+      "EN_EXAMEN": "{{quarantaine}} en quarantaine",
+      "REJETEE": "Rejetée : {{erreurs}} en erreur"
+    },
+    "etatContrat": {
+      "A_VENIR": "À venir",
+      "EN_VIGUEUR": "En vigueur",
+      "ECHU": "Échu"
+    },
+    "statut": {
+      "APPLIQUEE": "Appliquée",
+      "EN_QUARANTAINE": "En quarantaine",
+      "ACCEPTEE": "Acceptée",
+      "REJETEE": "Rejetée",
+      "EN_ERREUR": "En erreur"
+    },
+    "bandeau": {
+      "titre_one": "Attention : {{count}} ligne en quarantaine.",
+      "titre_other": "Attention : {{count}} lignes en quarantaine.",
+      "detail": "Listes en examen : {{examen}} ; listes rejetées : {{rejetees}}. À examiner avant tout calcul de coût.",
+      "examiner": "Examiner"
+    },
+    "seuil": {
+      "valeur": "Seuil de variation : {{seuil}}",
+      "modifier": "Modifier le seuil",
+      "titre": "Seuil de variation",
+      "champ": "Seuil de variation (%)",
+      "aide": "Nombre entier de 1 à 1 000. Une ligne dont le prix varie davantage reste en quarantaine.",
+      "enregistrer": "Enregistrer le seuil"
+    },
+    "chargement": {
+      "titre": "Charger une liste de prix",
+      "explication": "Fichier CSV selon le gabarit (colonnes code_produit et prix) ; les listes par API passent par les connecteurs.",
+      "fournisseur": "Fournisseur (obligatoire)",
+      "enVigueurLe": "En vigueur le (obligatoire)",
+      "fichier": "Fichier CSV (obligatoire)",
+      "aideFichier": "1 Mio et 5 000 lignes au plus, en UTF-8 ; séparateur « ; » ou « , ».",
+      "charger": "Charger et contrôler",
+      "enCours": "Contrôle du fichier en cours…",
+      "resultat": {
+        "APPLIQUEE": "Liste appliquée : {{lignes}} lignes.",
+        "EN_EXAMEN": "Liste en examen : {{lignes}} lignes, dont {{quarantaine}} en quarantaine.",
+        "REJETEE": "Liste rejetée : {{erreurs}} lignes en erreur sur {{lignes}} ; aucun prix n'est appliqué."
+      }
+    },
+    "listes": {
+      "titre": "Listes de prix",
+      "resultats_one": "{{count}} liste de prix",
+      "resultats_other": "{{count}} listes de prix",
+      "aucune": "Aucune liste de prix. Chargez une liste.",
+      "filtreFournisseur": "Fournisseur",
+      "tousFournisseurs": "Tous les fournisseurs",
+      "des": "Dès le {{debut}}",
+      "periode": "Du {{debut}} au {{fin}}",
+      "consulter": "Consulter",
+      "examiner": "Examiner",
+      "colonne": {
+        "fournisseur": "Fournisseur",
+        "periode": "En vigueur",
+        "source": "Source",
+        "lignes": "Lignes",
+        "etat": "État",
+        "actions": "Actions"
+      }
+    },
+    "quarantaine": {
+      "titre": "Listes à examiner",
+      "resultats_one": "{{count}} liste à examiner",
+      "resultats_other": "{{count}} listes à examiner",
+      "aucune": "Aucune liste en quarantaine."
+    },
+    "contrats": {
+      "resultats_one": "{{count}} contrat",
+      "resultats_other": "{{count}} contrats",
+      "aucun": "Aucun contrat d'approvisionnement.",
+      "colonne": {
+        "numero": "Numéro",
+        "fournisseur": "Fournisseur",
+        "periode": "Période",
+        "sites": "Sites desservis",
+        "prixConvenus": "Prix convenus",
+        "etat": "État"
+      }
+    },
+    "contrat": {
+      "nouveau": "Nouveau contrat",
+      "fournisseur": "Fournisseur (obligatoire)",
+      "numero": "Numéro (obligatoire)",
+      "aideNumero": "40 caractères au plus : lettres, chiffres, point, trait, barre oblique.",
+      "debut": "Du (obligatoire)",
+      "fin": "Au (obligatoire)",
+      "sites": "Sites desservis",
+      "creer": "Créer le contrat",
+      "titre": "Contrat {{numero}}"
+    },
+    "prixConvenu": {
+      "titre": "Nouveau prix convenu au contrat {{numero}}",
+      "codeProduit": "Code produit du fournisseur (obligatoire)",
+      "aideCode": "Article actif du fournisseur du contrat, au catalogue des denrées.",
+      "prix": "Prix convenu (obligatoire)",
+      "tolerance": "Tolérance en % (obligatoire)",
+      "enregistrer": "Ajouter le prix convenu",
+      "liste": "Prix convenus",
+      "nouveau": "Nouveau prix convenu",
+      "aucun": "Aucun prix convenu.",
+      "colonne": {
+        "code": "Code produit",
+        "designation": "Denrée",
+        "format": "Format",
+        "prix": "Prix convenu",
+        "tolerance": "Tolérance"
+      }
+    },
+    "liste": {
+      "titre": "Liste de prix de {{fournisseur}}",
+      "enVigueurLe": "En vigueur",
+      "source": "Source",
+      "etat": "État",
+      "lignes": "Lignes",
+      "compteurs": "{{lignes}} lignes, {{quarantaine}} en quarantaine, {{erreurs}} en erreur"
+    },
+    "lignes": {
+      "resultats_one": "{{count}} ligne",
+      "resultats_other": "{{count}} lignes",
+      "filtreStatut": "Statut des lignes",
+      "tousStatuts": "Tous les statuts",
+      "aucun": "Aucun",
+      "saisi": "Saisi : {{valeur}}",
+      "motif": "Motif : {{motif}}",
+      "erreurColonne": "Colonne {{colonne}} : {{message}}",
+      "accepter": "Accepter",
+      "rejeter": "Rejeter",
+      "accepterLigne": "Accepter la ligne {{numero}}",
+      "rejeterLigne": "Rejeter la ligne {{numero}}",
+      "colonne": {
+        "numero": "Ligne",
+        "article": "Article",
+        "ancien": "Ancien prix",
+        "nouveau": "Nouveau prix",
+        "variation": "Variation",
+        "statut": "Statut",
+        "actions": "Actions"
+      }
+    },
+    "rejet": {
+      "titre": "Rejeter la ligne {{numero}} ({{code}})",
+      "motif": "Motif (obligatoire)",
+      "aide": "3 à 200 caractères ; aucun prix n'est ajouté.",
+      "confirmer": "Rejeter la ligne"
     }
   }
 }

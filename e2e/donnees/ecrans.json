@@ -46,6 +46,21 @@
       "titre": "Poitrine de poulet désossée"
     },
     {
+      "nom": "Prix et contrats",
+      "chemin": "/approvisionnement/prix",
+      "titre": "Prix et contrats d'approvisionnement"
+    },
+    {
+      "nom": "Liste de prix",
+      "chemin": "/approvisionnement/prix/listes/6b2e0d7c-0000-4000-8000-0000000003a2",
+      "titre": "Liste de prix de Distribution Nord (démonstration)"
+    },
+    {
+      "nom": "Contrat d'approvisionnement",
+      "chemin": "/approvisionnement/prix/contrats/6b2e0d7c-0000-4000-8000-0000000003c1",
+      "titre": "Contrat CA-2026-014"
+    },
+    {
       "nom": "Catalogues et correspondances",
       "chemin": "/administration/catalogues",
       "titre": "Catalogues et correspondances"

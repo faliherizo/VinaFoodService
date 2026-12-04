@@ -1,0 +1,21 @@
+package ca.vinaitsolution.vinafoodservice.tarification.application.port;
+
+import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
+import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.tarification.application.critere.CriteresContrats;
+import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ContratDetailVue;
+import ca.vinaitsolution.vinafoodservice.tarification.application.vue.ContratVue;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.ContratId;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+/** Projections des contrats d'approvisionnement ; l'état est évalué au jour donné. */
+public interface ContratLecture {
+
+    /** Les plus récents d'abord (début décroissant), puis par numéro. */
+    Page<ContratVue> contrats(LocataireId locataire, CriteresContrats criteres, Pagination pagination);
+
+    Optional<ContratDetailVue> contrat(LocataireId locataire, ContratId contrat, LocalDate aujourdhui);
+}

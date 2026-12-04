@@ -23,6 +23,7 @@ import { usePresencesGateway } from "../prevision/application/cas-utilisation/us
 import { usePrevisionGateway } from "../prevision/application/cas-utilisation/usePrevisionGateway";
 import { useMenuGateway } from "../menu/application/cas-utilisation/useMenuGateway";
 import { useCatalogueGateway } from "../catalogue/application/cas-utilisation/useCatalogueGateway";
+import { useTarificationGateway } from "../tarification/application/cas-utilisation/useTarificationGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 
 describe("contextes de composition", () => {
@@ -33,7 +34,7 @@ describe("contextes de composition", () => {
     ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],
     ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway], ["fédération", useFederationGateway],
     ["prévision", usePrevisionGateway], ["présences", usePresencesGateway], ["menu", useMenuGateway],
-    ["catalogue des denrées", useCatalogueGateway]])(
+    ["catalogue des denrées", useCatalogueGateway], ["tarification", useTarificationGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

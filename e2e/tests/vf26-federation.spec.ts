@@ -28,7 +28,7 @@ test.describe("VF-26 — fédération et SCIM", () => {
 
     // Assert
     await expect(page.getByRole("heading", { level: 1, name: VF26.titre })).toBeVisible();
-    await expect(page.getByRole("cell", { name: VF26.groupe.nom })).toBeVisible();
+    await expect(page.getByRole("cell", { name: VF26.groupe.nom, exact: true })).toBeVisible();
     await verifierConformite(page);
     await verifierSansSuperposition(page, "main");
   });

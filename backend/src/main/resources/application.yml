@@ -30,6 +30,13 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: none
+    # Envoi groupé des insertions consécutives d'un même type (VF-03 : liste de 5 000 lignes). order_inserts reste désactivé :
+    # les entités ne portent pas d'association JPA, Hibernate ne connaîtrait pas l'ordre parent-enfant des clés étrangères et
+    # pourrait insérer un enfant avant son parent ; l'ordre d'écriture reste celui des adaptateurs.
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
   messages:
     basename: messages
     fallback-to-system-locale: false

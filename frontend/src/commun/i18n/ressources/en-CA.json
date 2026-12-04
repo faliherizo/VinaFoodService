@@ -80,7 +80,8 @@
     "contingents": "Crews and rotations",
     "previsions": "Attendance forecasts",
     "cycles": "Menu cycles",
-    "catalogueDenrees": "Food catalogue"
+    "catalogueDenrees": "Food catalogue",
+    "prixContrats": "Prices and contracts"
   },
   "commun": {
     "chargement": "Loading…",
@@ -661,7 +662,43 @@
       "identite.scim.roles-obligatoires": "Provide the group's role list (empty to unlink all).",
       "identite.protection.preuve-invalide": "Invalid proof: 1 to 64 letters, digits or . _ : -",
       "identite.protection.preuve-facteur-unique": "This method proves a single factor: enter mfa, otp or a conditional access context (c1…).",
-      "identite.protection.second-facteur-requis": "Sign in with a second factor before requiring it for administration."
+      "identite.protection.second-facteur-requis": "Sign in with a second factor before requiring it for administration.",
+      "integration.fichier.vide": "Choose a non-empty CSV file.",
+      "integration.fichier.trop-volumineux": "The file exceeds 1 MiB: split it into several lists.",
+      "integration.fichier.encodage": "The file must be UTF-8 encoded.",
+      "integration.fichier.entete": "Line 1 must be the header “code_produit” and “prix”.",
+      "integration.fichier.trop-de-lignes": "The file has more than 5,000 data lines.",
+      "integration.ligne.colonnes": "The line must have exactly two values.",
+      "integration.ligne.guillemets": "A quotation mark is not closed on the line.",
+      "integration.ligne.formule": "Value refused: it starts like a spreadsheet formula (=, +, -, @, |).",
+      "integration.ligne.caractere-interdit": "Value refused: it contains a control (invisible) character. Remove it.",
+      "tarification.ligne.article-inconnu": "No active item of the supplier has this product code.",
+      "tarification.ligne.doublon": "This product code already appears earlier in the file.",
+      "tarification.ligne.prix-invalide": "Enter a positive price, at most 1,000,000 with 4 decimals.",
+      "tarification.ligne.non-en-quarantaine": "This line is no longer in quarantine: it has already been reviewed.",
+      "tarification.ligne.introuvable": "This line cannot be found.",
+      "tarification.ligne.motif-invalide": "Enter a reason of 3 to 200 characters.",
+      "tarification.liste.fournisseur-inconnu": "Choose a supplier of your organization.",
+      "tarification.liste.date-hors-bornes": "Choose a date within 366 days of today.",
+      "tarification.liste.introuvable": "This price list cannot be found.",
+      "tarification.parametres.seuil-invalide": "Enter a whole threshold from 1 to 1,000%.",
+      "tarification.contrat.fournisseur-inconnu": "Choose a supplier of your organization.",
+      "tarification.contrat.numero-invalide": "Enter a number of 1 to 40 characters: letters, digits, . _ - /.",
+      "tarification.contrat.numero-deja-utilise": "This contract number is already used.",
+      "tarification.contrat.periode-invalide": "The end must be on or after the start.",
+      "tarification.contrat.sites-requis": "Check at least one site served.",
+      "tarification.contrat.site-inconnu": "A checked site does not exist in your organization.",
+      "tarification.contrat.site-en-double": "A site is checked twice: check each site only once.",
+      "tarification.contrat.plafond-atteint": "A contract has at most 500 agreed prices.",
+      "tarification.contrat.trop-de-sites": "A contract serves at most 200 sites.",
+      "tarification.ligne.statut-inconnu": "Choose one of the line statuses offered.",
+      "tarification.prix.invalide": "Enter a positive price of at most 1,000,000, with up to 4 decimals.",
+      "tarification.contrat.introuvable": "This contract cannot be found.",
+      "tarification.prix-convenu.article-inconnu": "No active item of the contract's supplier has this product code.",
+      "tarification.prix-convenu.deja-convenu": "This item already has an agreed price in this contract.",
+      "tarification.prix-convenu.tolerance-invalide": "Enter a tolerance from 0 to 100%, at most 2 decimals.",
+      "tarification.prix.montant-invalide": "Enter a positive price, at most 1,000,000 with 4 decimals.",
+      "tarification.portee.refusee": "Prices and contracts are open only to users whose permission applies to the whole tenant."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2879,6 +2916,43 @@
         "Conversion: “1 unit = factor × main unit”.",
         "Concurrent editing: if someone else saved in the meantime, reload the record; your input is kept."
       ]
+    },
+    "prixContrats": {
+      "titre": "Prices and contracts",
+      "objet": "Keep supplier prices by period, never overwriting them, and the supply contracts.",
+      "etapes": [
+        "Upload the supplier's price list: CSV file and effective date.",
+        "Review the quarantine: accept or reject, with a reason, each price that varies beyond the threshold.",
+        "Create the supply contracts and their agreed prices."
+      ],
+      "notions": [
+        "Append only: a new price is added for its period; the previous one stays readable.",
+        "Quarantine: a suspicious price enters no cost before being reviewed.",
+        "Rejected list: one line in error rejects the whole list; the report cites the line and column."
+      ]
+    },
+    "listePrix": {
+      "titre": "Price list",
+      "objet": "View an uploaded list, line by line, and review its quarantined prices.",
+      "etapes": [
+        "Filter the lines by status.",
+        "Accept a quarantined line to add its price, or reject it with a reason."
+      ],
+      "notions": [
+        "Change: difference between the new price and the price in effect at the list date, as a signed percentage.",
+        "Concurrent editing: if someone else reviewed in the meantime, reload the list."
+      ]
+    },
+    "contratApprovisionnement": {
+      "titre": "Supply contract",
+      "objet": "View a contract, its sites served and its agreed prices.",
+      "etapes": [
+        "Add an agreed price: supplier product code, price and tolerance."
+      ],
+      "notions": [
+        "Agreed price: the reference for checking invoiced prices.",
+        "Tolerance: accepted difference between the invoiced price and the agreed price."
+      ]
     }
   },
   "vitrine": {
@@ -4562,6 +4636,175 @@
       "facteur": "Content of one order unit (in {{principale}})",
       "contenance": "Order unit",
       "enregistrer": "Add the item"
+    }
+  },
+  "tarification": {
+    "titre": "Supplier prices and supply contracts",
+    "explication": "A price is added for a period; it is never overwritten.",
+    "onglets": "Prices and contracts",
+    "onglet": {
+      "listes": "Price lists",
+      "contrats": "Supply contracts",
+      "quarantaine": "Quarantine ({{nombre}})"
+    },
+    "choisir": "Choose…",
+    "retour": "Back to prices and contracts",
+    "montant": "${{montant}}",
+    "source": {
+      "FICHIER": "File",
+      "API": "API"
+    },
+    "etatListe": {
+      "APPLIQUEE": "Applied",
+      "REMPLACEE": "Superseded",
+      "EN_EXAMEN": "{{quarantaine}} in quarantine",
+      "REJETEE": "Rejected: {{erreurs}} in error"
+    },
+    "etatContrat": {
+      "A_VENIR": "Upcoming",
+      "EN_VIGUEUR": "In effect",
+      "ECHU": "Expired"
+    },
+    "statut": {
+      "APPLIQUEE": "Applied",
+      "EN_QUARANTAINE": "In quarantine",
+      "ACCEPTEE": "Accepted",
+      "REJETEE": "Rejected",
+      "EN_ERREUR": "In error"
+    },
+    "bandeau": {
+      "titre_one": "Warning: {{count}} line in quarantine.",
+      "titre_other": "Warning: {{count}} lines in quarantine.",
+      "detail": "Lists under review: {{examen}}; rejected lists: {{rejetees}}. Review them before any cost calculation.",
+      "examiner": "Review"
+    },
+    "seuil": {
+      "valeur": "Variation threshold: {{seuil}}",
+      "modifier": "Change the threshold",
+      "titre": "Variation threshold",
+      "champ": "Variation threshold (%)",
+      "aide": "Whole number from 1 to 1,000. A line whose price varies more stays in quarantine.",
+      "enregistrer": "Save the threshold"
+    },
+    "chargement": {
+      "titre": "Upload a price list",
+      "explication": "CSV file following the template (columns code_produit and prix); API lists go through the connectors.",
+      "fournisseur": "Supplier (required)",
+      "enVigueurLe": "Effective on (required)",
+      "fichier": "CSV file (required)",
+      "aideFichier": "At most 1 MiB and 5,000 lines, in UTF-8; separator “;” or “,”.",
+      "charger": "Upload and check",
+      "enCours": "Checking the file…",
+      "resultat": {
+        "APPLIQUEE": "List applied: {{lignes}} lines.",
+        "EN_EXAMEN": "List under review: {{lignes}} lines, {{quarantaine}} in quarantine.",
+        "REJETEE": "List rejected: {{erreurs}} lines in error out of {{lignes}}; no price is applied."
+      }
+    },
+    "listes": {
+      "titre": "Price lists",
+      "resultats_one": "{{count}} price list",
+      "resultats_other": "{{count}} price lists",
+      "aucune": "No price list. Upload a list.",
+      "filtreFournisseur": "Supplier",
+      "tousFournisseurs": "All suppliers",
+      "des": "From {{debut}}",
+      "periode": "From {{debut}} to {{fin}}",
+      "consulter": "View",
+      "examiner": "Review",
+      "colonne": {
+        "fournisseur": "Supplier",
+        "periode": "Effective",
+        "source": "Source",
+        "lignes": "Lines",
+        "etat": "Status",
+        "actions": "Actions"
+      }
+    },
+    "quarantaine": {
+      "titre": "Lists to review",
+      "resultats_one": "{{count}} list to review",
+      "resultats_other": "{{count}} lists to review",
+      "aucune": "No list in quarantine."
+    },
+    "contrats": {
+      "resultats_one": "{{count}} contract",
+      "resultats_other": "{{count}} contracts",
+      "aucun": "No supply contract.",
+      "colonne": {
+        "numero": "Number",
+        "fournisseur": "Supplier",
+        "periode": "Period",
+        "sites": "Sites served",
+        "prixConvenus": "Agreed prices",
+        "etat": "Status"
+      }
+    },
+    "contrat": {
+      "nouveau": "New contract",
+      "fournisseur": "Supplier (required)",
+      "numero": "Number (required)",
+      "aideNumero": "At most 40 characters: letters, digits, period, dash, slash.",
+      "debut": "From (required)",
+      "fin": "To (required)",
+      "sites": "Sites served",
+      "creer": "Create the contract",
+      "titre": "Contract {{numero}}"
+    },
+    "prixConvenu": {
+      "titre": "New agreed price for contract {{numero}}",
+      "codeProduit": "Supplier product code (required)",
+      "aideCode": "Active item of the contract's supplier, in the food catalogue.",
+      "prix": "Agreed price (required)",
+      "tolerance": "Tolerance in % (required)",
+      "enregistrer": "Add the agreed price",
+      "liste": "Agreed prices",
+      "nouveau": "New agreed price",
+      "aucun": "No agreed price.",
+      "colonne": {
+        "code": "Product code",
+        "designation": "Food item",
+        "format": "Format",
+        "prix": "Agreed price",
+        "tolerance": "Tolerance"
+      }
+    },
+    "liste": {
+      "titre": "Price list from {{fournisseur}}",
+      "enVigueurLe": "Effective",
+      "source": "Source",
+      "etat": "Status",
+      "lignes": "Lines",
+      "compteurs": "{{lignes}} lines, {{quarantaine}} in quarantine, {{erreurs}} in error"
+    },
+    "lignes": {
+      "resultats_one": "{{count}} line",
+      "resultats_other": "{{count}} lines",
+      "filtreStatut": "Line status",
+      "tousStatuts": "All statuses",
+      "aucun": "None",
+      "saisi": "Entered: {{valeur}}",
+      "motif": "Reason: {{motif}}",
+      "erreurColonne": "Column {{colonne}}: {{message}}",
+      "accepter": "Accept",
+      "rejeter": "Reject",
+      "accepterLigne": "Accept line {{numero}}",
+      "rejeterLigne": "Reject line {{numero}}",
+      "colonne": {
+        "numero": "Line",
+        "article": "Item",
+        "ancien": "Previous price",
+        "nouveau": "New price",
+        "variation": "Change",
+        "statut": "Status",
+        "actions": "Actions"
+      }
+    },
+    "rejet": {
+      "titre": "Reject line {{numero}} ({{code}})",
+      "motif": "Reason (required)",
+      "aide": "3 to 200 characters; no price is added.",
+      "confirmer": "Reject the line"
     }
   }
 }

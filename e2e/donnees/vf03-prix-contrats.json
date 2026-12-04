@@ -1,0 +1,48 @@
+{
+  "listeEnExamenId": "6b2e0d7c-0000-4000-8000-0000000003a2",
+  "contratId": "6b2e0d7c-0000-4000-8000-0000000003c1",
+  "fournisseur": "DISTRIBUTION-NORD — Distribution Nord (démonstration)",
+  "numeroContrat": "CA-2026-014",
+  "ligneSuspecte": 2,
+  "codeSuspect": "DN-44120",
+  "variationSuspecte": "+27,3",
+  "joursAvantVigueur": 7,
+  "fichierRejete": {
+    "nom": "liste-rejetee.csv",
+    "contenu": "code_produit;prix\nDN-44120;91,20\nZZ-00000;12,00\n"
+  },
+  "onglets": {
+    "listes": "Listes de prix",
+    "contrats": "Contrats d'approvisionnement",
+    "quarantaine": "Quarantaine"
+  },
+  "libelles": {
+    "fermer": "Fermer",
+    "fournisseur": "Fournisseur (obligatoire)",
+    "enVigueurLe": "En vigueur le (obligatoire)",
+    "fichier": "Fichier CSV (obligatoire)",
+    "charger": "Charger et contrôler",
+    "examiner": "Examiner",
+    "modifierSeuil": "Modifier le seuil",
+    "seuil": "Seuil de variation (%)",
+    "nouveauContrat": "Nouveau contrat",
+    "sitesDesservis": "Sites desservis",
+    "nouveauPrixConvenu": "Nouveau prix convenu",
+    "prixConvenu": "Prix convenu (obligatoire)",
+    "filtreStatut": "Statut des lignes",
+    "enQuarantaine": "En quarantaine",
+    "motif": "Motif (obligatoire)",
+    "confirmerRejet": "Rejeter la ligne"
+  },
+  "titres": {
+    "seuil": "Seuil de variation",
+    "accepterLigne": "Accepter la ligne {}",
+    "rejeterLigne": "Rejeter la ligne {}",
+    "prixConvenu": "Nouveau prix convenu au contrat {}"
+  },
+  "textes": {
+    "listeRejetee": "Liste rejetée",
+    "articleInconnu": "Aucun article actif du fournisseur ne porte ce code produit.",
+    "motifInvalide": "Saisissez un motif de 3 à 200 caractères."
+  }
+}

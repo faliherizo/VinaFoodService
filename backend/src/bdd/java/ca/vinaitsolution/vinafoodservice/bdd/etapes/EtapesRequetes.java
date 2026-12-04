@@ -110,8 +110,13 @@ public class EtapesRequetes {
         return reponse;
     }
 
+    /** Corps JSON, ou texte brut quand le jeu le donne en chaîne (fichier CSV d'une liste de prix, VF-03). */
     private static String corps(JsonNode requete) {
-        return requete.has("corps") ? requete.get("corps").toString() : "";
+        if (!requete.has("corps")) {
+            return "";
+        }
+        JsonNode corps = requete.get("corps");
+        return corps.isString() ? corps.asString() : corps.toString();
     }
 
     /**

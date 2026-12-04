@@ -47,6 +47,9 @@ import { PagePrevisions } from "../../prevision/ui/page/PagePrevisions";
 import { PageCycles } from "../../menu/ui/page/PageCycles";
 import { PageCatalogue } from "../../catalogue/ui/page/PageCatalogue";
 import { PageFicheDenree } from "../../catalogue/ui/page/PageFicheDenree";
+import { PagePrixContrats } from "../../tarification/ui/page/PagePrixContrats";
+import { PageListePrix } from "../../tarification/ui/page/PageListePrix";
+import { PageContrat } from "../../tarification/ui/page/PageContrat";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -55,7 +58,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "planification", liens: [{ chemin: "/planification/contingents", libelle: "contingents", permission: "prevision.lire" },
     { chemin: "/planification/previsions", libelle: "previsions", permission: "prevision.lire" },
     { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" }] },
-  { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" }] },
+  { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
+    { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
@@ -169,6 +173,25 @@ function FicheDenree() {
   return <PageFicheDenree peutEcrire={permissions?.has("catalogue.ecrire") === true} />;
 }
 
+/** Prix et contrats (VF-03) : chargement proposé avec `tarification.charger`, examen, seuil et contrats avec `tarification.ecrire`. */
+function PrixContrats() {
+  const permissions = usePermissions();
+  return <PagePrixContrats peutCharger={permissions?.has("tarification.charger") === true}
+    peutEcrire={permissions?.has("tarification.ecrire") === true} />;
+}
+
+/** Liste de prix (VF-03) : examen de la quarantaine proposé seulement avec `tarification.ecrire`. */
+function ListePrix() {
+  const permissions = usePermissions();
+  return <PageListePrix peutEcrire={permissions?.has("tarification.ecrire") === true} />;
+}
+
+/** Contrat d'approvisionnement (VF-03) : ajout d'un prix convenu proposé seulement avec `tarification.ecrire`. */
+function ContratApprovisionnement() {
+  const permissions = usePermissions();
+  return <PageContrat peutEcrire={permissions?.has("tarification.ecrire") === true} />;
+}
+
 /** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
 function Accueil() {
   if (useEstOperateurPlateforme()) return <Navigate to="/plateforme/locataires" replace />;
@@ -274,6 +297,11 @@ export const routes: RouteObject[] = [
       { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
       { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,
         handle: reperes("approvisionnement", "catalogueDenrees", "ficheDenree") },
+      { path: "/approvisionnement/prix", element: <PrixContrats />, handle: reperes("approvisionnement", "prixContrats") },
+      { path: "/approvisionnement/prix/listes/:id", element: <ListePrix />,
+        handle: reperes("approvisionnement", "prixContrats", "listePrix") },
+      { path: "/approvisionnement/prix/contrats/:id", element: <ContratApprovisionnement />,
+        handle: reperes("approvisionnement", "prixContrats", "contratApprovisionnement") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },

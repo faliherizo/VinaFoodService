@@ -22,6 +22,11 @@ export class ClientHttpFactice implements ClientHttp {
     return this.repondre<T>(`PUT ${chemin}`, corps, version);
   }
 
+  /** Dépôt d'un fichier, préfixé « DEPOT » ; le corps mémorisé est le type du contenu et son texte. */
+  async deposer<T>(chemin: string, contenu: Blob, typeMedia: string): Promise<T> {
+    return this.repondre<T>(`DEPOT ${chemin}`, { typeMedia, texte: await contenu.text() });
+  }
+
   /** Suppression (DELETE), préfixée « DELETE ». */
   async supprimer(chemin: string): Promise<void> {
     await this.repondre<unknown>(`DELETE ${chemin}`);
