@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Vérification d'identité publiée (VM-13) : une session sans méthode à mot de passe (fournisseur externe) ne peut rien prouver, sans
- * même consulter la ré-authentification. Les issues confirmée, refusée et hors réseau sont prouvées par {@code NotesControllerTest}.
+ * même consulter la ré-authentification. Les issues confirmée, refusée et hors réseau sont prouvées par {@code VerificationIdentitePublieeTest}.
  */
 class VerificationIdentiteAdaptateurTest {
 

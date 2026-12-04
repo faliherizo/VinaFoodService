@@ -18,9 +18,6 @@ public final class TypeIdentifiantSql {
     public static final String PAR_IDENTIFIANT = "SELECT " + COLONNES + " FROM referentiel.type_identifiant "
             + "WHERE locataire_id = :locataire AND id = :id";
 
-    public static final String PAR_CODE = "SELECT " + COLONNES + " FROM referentiel.type_identifiant "
-            + "WHERE locataire_id = :locataire AND code = :code";
-
     public static final String LISTE = "SELECT " + COLONNES + " FROM referentiel.type_identifiant "
             + "WHERE locataire_id = :locataire AND (est_actif OR NOT :actifsSeulement) ORDER BY code LIMIT :limite";
 
