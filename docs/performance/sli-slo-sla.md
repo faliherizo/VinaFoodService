@@ -121,6 +121,17 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/organisations-partenaires/{partenaire}/affectations/{affectation}/fin` | E1 | 500 ms | à mesurer (plan `mt03`) — fin d'une affectation (VF-01b) |
 | `GET /api/v1/installations/parametres` | L2 | 300 ms | 1 util. : 26 ms ✔ · nominal : 76 ms ✔ |
 | `POST /api/v1/installations/parametres` | E1 | 500 ms | 1 util. : 24 ms ✔ · nominal : 81 ms ✔ |
+| `GET /api/v1/prevision/contingents` | L2 | 300 ms | à mesurer (plan `vf07`) — contingents du tenant et leurs cédules, référentiel borné à 200 contingents (VF-07a) |
+| `POST /api/v1/prevision/contingents` | E1 | 500 ms | à mesurer (plan `vf07`) — création d'un contingent (VF-07a) |
+| `POST /api/v1/prevision/contingents/{id}/cedules` | E1 | 500 ms | à mesurer (plan `vf07`) — cédule d'un contingent sur un site de la portée (VF-07a) |
+| `GET /api/v1/menu/journees-thematiques` | L2 | 300 ms | à mesurer (plan `vf07`) — valeurs du catalogue désigné pour le rôle `menu.journees-thematiques` (VF-07b) |
+| `GET /api/v1/menu/calage` | L3 | 1 s | à mesurer (plan `vf07`) — durée proposée et expliquée : cédules en vigueur du site lues par le port publié de `prevision` (VF-07b) |
+| `GET /api/v1/menu/cycles` | L2 | 300 ms | à mesurer (plan `vf07`) — cycles paginés, filtrés par site et par portée (VF-07b) |
+| `POST /api/v1/menu/cycles` | E1 | 500 ms | à mesurer (plan `vf07`) — création d'un cycle calé sur les cédules du site (VF-07b) |
+| `GET /api/v1/menu/cycles/{id}` | L1 | 150 ms | à mesurer (plan `vf07`) — cycle et ses journées d'exception (VF-07b) |
+| `PUT /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | à mesurer (plan `vf07`) — journée d'exception prévue ou remplacée (VF-07b) |
+| `DELETE /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | à mesurer (plan `vf07`) — journée d'exception retirée (VF-07b) |
+| `GET /api/v1/menu/cycles/{id}/calendrier` | L3 | 1 s | à mesurer (plan `vf07`) — calendrier de 1 à 62 jours : jour du cycle, journée d'exception, contingents présents (VF-07b) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
 | `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |
@@ -334,6 +345,8 @@ voisins), pour mesurer avec la RLS et des index réellement partagés.
 |---|---|---|---|
 | Patients | ≈ 133 000 (400 000 au total) | population desservie | `st13` |
 | Structure (VF-01a) | 4 régions, 22 sites (capacité de 60 à 270 couverts) et 20 lieux de stockage par site (`organisation volume-001`, `volume-003`) | camps et cafétérias d'un donneur d'ordre | `mt03` |
+| Contingents et cédules (VF-07a) | 88 contingents (4 par site), 176 cédules (14-7 puis 21-7) (`prevision volume-002`) ; plafonds de 200 et 1 000 | équipes d'un chantier ou d'un camp en rotation | `vf07` |
+| Cycles de menus (VF-07b) | 88 cycles de 21 jours (4 par site), 176 journées d'exception (`menu volume-002`) | un cycle par période et par site | `vf07` |
 | Catalogues `pathogene` / correspondances SIL-P | 300 valeurs / 5 000 correspondances | table de codes d'un laboratoire | `mt04` |
 | Antimicrobiens (VM-01) | 400 molécules, 3 DDD datées chacune (2 voies, une révision), 1 sur 4 sous surveillance (période close + période en cours) | formulaire d'un établissement : 150 à 300 molécules, révisions OMS annuelles | `vm01` |
 | Voies et unités (VM-01) | catalogues désignés de 4 voies et 4 unités | catalogues du tenant | `vm01` |

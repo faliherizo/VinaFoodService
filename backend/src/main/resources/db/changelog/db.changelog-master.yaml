@@ -32,3 +32,9 @@ databaseChangeLog:
   - include:
       file: incident/incident.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: prevision/prevision.changelog.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: menu/menu.changelog.yaml
+      relativeToChangelogFile: true

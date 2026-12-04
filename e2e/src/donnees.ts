@@ -29,6 +29,7 @@ import ef012r from "../donnees/ef012-referentiels-refus.json" with { type: "json
 import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json" };
 import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
+import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -484,3 +485,13 @@ export const VM02 = { ...vm02, compte: { identifiant: texte(vm02.compte.identifi
  * ouverte par le compte local de VM-02.
  */
 export const VM06 = { ...vm06, enrolement: { ...vm06.enrolement, qr: matriceQr(vm06.enrolement.cote) } };
+
+/** VF-07 — contingent, cycle et site du jeu de démonstration (prevision/demo.sql, menu/demo.sql) : les modales s'ouvrent sans rien créer. */
+export const VF07 = {
+  contingent: texte(vf07.contingent, "vf07.contingent"),
+  cycle: texte(vf07.cycle, "vf07.cycle"),
+  site: texte(vf07.site, "vf07.site"),
+  debut: texte(vf07.debut, "vf07.debut"),
+  dureeProposee: texte(vf07.dureeProposee, "vf07.dureeProposee"),
+  exception: texte(vf07.exception, "vf07.exception"),
+};

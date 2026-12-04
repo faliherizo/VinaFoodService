@@ -21,6 +21,16 @@
       "titre": "Organisations partenaires"
     },
     {
+      "nom": "Contingents et cédules",
+      "chemin": "/planification/contingents",
+      "titre": "Contingents et cédules"
+    },
+    {
+      "nom": "Cycles de menus",
+      "chemin": "/planification/cycles",
+      "titre": "Cycles de menus"
+    },
+    {
       "nom": "Catalogues et correspondances",
       "chemin": "/administration/catalogues",
       "titre": "Catalogues et correspondances"

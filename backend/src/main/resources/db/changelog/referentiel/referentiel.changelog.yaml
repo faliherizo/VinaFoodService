@@ -11,3 +11,6 @@ databaseChangeLog:
   - include:
       file: volume.sql
       relativeToChangelogFile: true
+  - include:
+      file: designation-planification.sql
+      relativeToChangelogFile: true

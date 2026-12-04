@@ -29,6 +29,14 @@
   "lectrice des référentiels": [
     "referentiel.lire"
   ],
+  "conseillère en alimentation": [
+    "organisation.lire",
+    "referentiel.lire",
+    "prevision.lire",
+    "prevision.ecrire",
+    "menu.lire",
+    "menu.ecrire"
+  ],
   "collègue des référentiels": [
     "referentiel.lire",
     "referentiel.administrer",

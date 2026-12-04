@@ -93,6 +93,20 @@ describe("routes", () => {
       expect(await screen.findByRole("heading", { level: 1, name: titre })).toBeInTheDocument();
     });
 
+  it.each([["Contingents et cédules", "Contingents et cédules"], ["Cycles de menus", "Cycles de menus"]])(
+    "mène à « %s » depuis le groupe Planification des repas (VF-07)", async (lien, titre) => {
+      // Arrange
+      const utilisateur = userEvent.setup();
+      rendreRoute("/aide");
+
+      // Act
+      await utilisateur.click(await screen.findByRole("link", { name: lien }));
+
+      // Assert
+      expect(await screen.findByRole("heading", { level: 1, name: titre })).toBeInTheDocument();
+      expect(screen.getByRole("navigation", { name: "Fil d'Ariane" })).toHaveTextContent("Planification des repas");
+    });
+
   it("mène à l'administration des accès depuis la navigation", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

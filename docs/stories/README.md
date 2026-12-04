@@ -18,7 +18,7 @@ Exigences : [fonctionnelles](../AM011681_Dossier_Analyse/02_exigences/01_exigenc
 | VF-04 | Bottin de recettes : mets unique, versions, ingrédients, étapes, cuisson, maintien de la qualité, allergènes calculés, portions, rendement, mise à l'échelle, ustensiles, photos | EF-01, 03-07 | `recette` | VF-02 | A | À faire |
 | VF-05 | Gabarits et composantes substituables | EF-02 | `recette` | VF-04 | A | À faire |
 | VF-06 | Coût de revient : recette, portion, selon fournisseur et site ; intervalles de coût ; ingrédients sans prix signalés | EF-08, 10, 12 | `cout` | VF-03, VF-04 | A | À faire |
-| VF-07 | Contingents, cédules (jours présents et absents) ; cycle de menus par site calé sur les cédules ; journées d'exception | EF-17, 19 | `prevision`, `menu` | VF-01a | A | À faire |
+| [VF-07](VF-07.md) | Contingents, cédules (jours présents et absents) ; cycle de menus par site calé sur les cédules ; journées d'exception | EF-17, 19 | `prevision`, `menu` | VF-01a | A | Fait |
 | VF-08 | Menus d'un cycle ; règles de composition par stratégie (non-redondance, harmonie, équilibre de coût, répétition, couverture des types) ; validation par la gestion de contrats ; coût prévisionnel du menu et du cycle | EF-11, 18, 20-22, 27 | `menu`, `cout` | VF-06, VF-07 | A | À faire |
 | VF-09 | Commandes : besoins calculés (menus × présences prévues − inventaire − en attente), validation, bon de commande PDF envoyé (boîte d'envoi) | EF-36, 37 | `approvisionnement`, `notification` | VF-08 | A | À faire |
 | VF-10 | Réception : qualité, conformité au bon, substitutions, retours, attestation, demande de remboursement ; mise en inventaire par événement | EF-39-42 | `approvisionnement`, `inventaire` | VF-09 | A | À faire |

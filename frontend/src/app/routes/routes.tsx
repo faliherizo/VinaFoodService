@@ -41,11 +41,15 @@ import { PageRetention } from "../../retention/ui/page/PageRetention";
 import { PageNotifications } from "../../notification/ui/page/PageNotifications";
 import { PageCatalogues } from "../../referentiel/ui/page/PageCatalogues";
 import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentifiant";
+import { PageContingents } from "../../prevision/ui/page/PageContingents";
+import { PageCycles } from "../../menu/ui/page/PageCycles";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
   { cle: "ensemble", liens: [{ chemin: "/", libelle: "tableauDeBord" }, { chemin: "/aide", libelle: "aide" }] },
   { cle: "compte", liens: [{ chemin: "/compte/second-facteur", libelle: "secondFacteur" }] },
+  { cle: "planification", liens: [{ chemin: "/planification/contingents", libelle: "contingents", permission: "prevision.lire" },
+    { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
@@ -119,6 +123,18 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
 function Annuaire() {
   const permissions = usePermissions();
   return <PageAnnuaire peutAdministrer={permissions?.has("identite.administrer") === true} />;
+}
+
+/** Contingents et cédules (VF-07a) : écritures proposées seulement avec `prevision.ecrire`. */
+function Contingents() {
+  const permissions = usePermissions();
+  return <PageContingents peutEcrire={permissions?.has("prevision.ecrire") === true} />;
+}
+
+/** Cycles de menus (VF-07b) : écritures proposées seulement avec `menu.ecrire`. */
+function Cycles() {
+  const permissions = usePermissions();
+  return <PageCycles peutEcrire={permissions?.has("menu.ecrire") === true} />;
 }
 
 /** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
@@ -219,6 +235,8 @@ export const routes: RouteObject[] = [
       { path: "/plateforme/locataires/:id", element: <PageLocataire />, handle: reperes("plateforme", "locataires", "locataire") },
       { path: "/plateforme/offres", element: <PageOffres />, handle: reperes("plateforme", "offres") },
       { path: "/plateforme/facturation", element: <PageFacturation />, handle: reperes("plateforme", "facturation") },
+      { path: "/planification/contingents", element: <Contingents />, handle: reperes("planification", "contingents") },
+      { path: "/planification/cycles", element: <Cycles />, handle: reperes("planification", "cycles") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },

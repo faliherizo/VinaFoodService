@@ -33,6 +33,10 @@ import type { OrganisationGateway } from "../../organisation/application/port/Or
 import { OrganisationGatewayHttp } from "../../organisation/infrastructure/http/OrganisationGatewayHttp";
 import type { PartenaireGateway } from "../../organisation/application/port/PartenaireGateway";
 import { PartenaireGatewayHttp } from "../../organisation/infrastructure/http/PartenaireGatewayHttp";
+import type { PrevisionGateway } from "../../prevision/application/port/PrevisionGateway";
+import { PrevisionGatewayHttp } from "../../prevision/infrastructure/http/PrevisionGatewayHttp";
+import type { MenuGateway } from "../../menu/application/port/MenuGateway";
+import { MenuGatewayHttp } from "../../menu/infrastructure/http/MenuGatewayHttp";
 import type { CataloguesGateway } from "../../referentiel/application/port/CataloguesGateway";
 import type { TypesIdentifiantGateway } from "../../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesGatewayHttp } from "../../referentiel/infrastructure/http/CataloguesGatewayHttp";
@@ -65,6 +69,10 @@ export interface Dependances {
   readonly portabilite: PortabiliteGateway;
   readonly plateforme: PlateformeGateway;
   readonly incident: IncidentGateway;
+  /** Contingents et cédules (VF-07a). */
+  readonly prevision: PrevisionGateway;
+  /** Cycles de menus et journées d'exception (VF-07b). */
+  readonly menu: MenuGateway;
 }
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -89,6 +97,8 @@ export function creerDependances(session: Session, langue: () => string, transpo
     portabilite: new PortabiliteGatewayHttp(http),
     plateforme: new PlateformeGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),
+    prevision: new PrevisionGatewayHttp(http),
+    menu: new MenuGatewayHttp(http),
   };
 }
 

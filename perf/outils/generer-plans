@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Plans JMeter générés depuis un catalogue déclaratif (une entrée par opération de l'API). Le nom de chaque échantillon est
 l'opération telle qu'écrite dans docs/performance/sli-slo-sla.md §3 (« METHODE /chemin/{param} ») : verifier-slo l'y retrouve."""
+import hashlib
 import pathlib
 from xml.sax.saxutils import escape
 
@@ -1150,7 +1151,54 @@ VM09 = plan("VM-09 — listes de travail : usagers composés (ADT, alertes, suiv
 ])
 
 
+def installation_volume_plan():
+    """Première installation du tenant mesuré dans le jeu « volume » (organisation/volume.sql : md5(tenant || 'I' || 1)::uuid)."""
+    empreinte = hashlib.md5(b"0f3c2b1a-0000-4000-8000-0000000001f0I1").hexdigest()
+    return f"{empreinte[:8]}-{empreinte[8:12]}-{empreinte[12:16]}-{empreinte[16:20]}-{empreinte[20:]}"
+
+
+CONTINGENTS = "/api/v1/prevision/contingents"
+CYCLES = "/api/v1/menu/cycles"
+PARTAGE_VF07 = "props.put('patesVf07', vars.get('patesVf07'))"
+VF07 = plan("VF-07 — contingents, cédules, cycles de menus calés, journées d'exception, calendrier (jeu « volume »)", [
+    preparation("Journées thématiques désignées du tir ; contingent cédulé du tir (création mesurée une fois)",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-vf07", "libelles": {"fr-CA": "Journées thématiques de mesure"}}',
+                        extraire("journeesVf07", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${journeesVf07}/valeurs", "201",
+                          '{"code": "BAR_A_PATES", "libelles": {"fr-CA": "Bar à pâtes"}, "effetDu": "2020-01-01"}',
+                          extraire("patesVf07", "$.id"))
+                + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
+                          '{"role": "menu.journees-thematiques", "catalogueId": "${journeesVf07}"}')
+                + requete("POST /api/v1/prevision/contingents", CONTINGENTS, "201",
+                          '{"nom": "Équipe PERF-${__P(tir)}", "effectif": 120}', extraire("contingentVf07", "$.id"))
+                + requete("POST /api/v1/prevision/contingents/{id}/cedules", CONTINGENTS + "/${contingentVf07}/cedules", "201",
+                          '{"siteId": "' + installation_volume_plan() + '", "joursPresents": 14, "joursAbsents": 7, '
+                          '"premiereArrivee": "2027-03-01"}')
+                + requete("GET /api/v1/menu/journees-thematiques", "/api/v1/menu/journees-thematiques", "200",
+                          enfants=script("Partage de la journée thématique du tir", PARTAGE_VF07))),
+    groupe("Conseillères et chefs (lectures de planification, sites et cycles du jeu « volume »)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("GET /api/v1/prevision/contingents", CONTINGENTS, "200")
+           + requete("GET /api/v1/menu/journees-thematiques", "/api/v1/menu/journees-thematiques", "200")
+           + requete("GET /api/v1/menu/calage", "/api/v1/menu/calage?siteId=${siteId}&debut=2027-01-04", "200")
+           + requete("GET /api/v1/menu/cycles", CYCLES + "?siteId=${siteId}&page=1&taille=10", "200")
+           + requete("GET /api/v1/menu/cycles/{id}", CYCLES + "/${cycleId}", "200")
+           + requete("GET /api/v1/menu/cycles/{id}/calendrier", CYCLES + "/${cycleId}/calendrier?du=2026-11-02&au=2026-11-29", "200")),
+    groupe("Conseillère (cycle calé sur un site du jeu « volume », journée d'exception)", "1", "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv") + compteur("compteurVf07")
+           + requete("POST /api/v1/menu/cycles", CYCLES, "201",
+                     '{"siteId": "${siteId}", "nom": "Cycle PERF-${__P(tir)}-${compteurVf07}", "dureeJours": 21, '
+                     '"debut": "2027-01-04"}', extraire("nouveauCycle", "$.id"))
+           + requete("PUT /api/v1/menu/cycles/{id}/exceptions/{jour}", CYCLES + "/${nouveauCycle}/exceptions/5", "204",
+                     '{"journeeThematiqueId": "${__P(patesVf07)}"}')
+           + requete("DELETE /api/v1/menu/cycles/{id}/exceptions/{jour}", CYCLES + "/${nouveauCycle}/exceptions/5", "204")),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

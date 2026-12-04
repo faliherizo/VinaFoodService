@@ -21,6 +21,8 @@ import { ContexteOrganisation } from "../../organisation/application/cas-utilisa
 import { ContextePartenaires } from "../../organisation/application/cas-utilisation/usePartenaireGateway";
 import { ContexteCatalogues } from "../../referentiel/application/cas-utilisation/useCataloguesGateway";
 import { ContexteTypesIdentifiant } from "../../referentiel/application/cas-utilisation/useTypesIdentifiantGateway";
+import { ContextePrevision } from "../../prevision/application/cas-utilisation/usePrevisionGateway";
+import { ContexteMenu } from "../../menu/application/cas-utilisation/useMenuGateway";
 import type { Dependances } from "../composition/creerDependances";
 
 interface Proprietes {
@@ -48,7 +50,9 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteRetention, dependances.retention),
     avec(ContextePortabilite, dependances.portabilite),
     avec(ContextePlateforme, dependances.plateforme),
-    avec(ContexteIncident, dependances.incident)];
+    avec(ContexteIncident, dependances.incident),
+    avec(ContextePrevision, dependances.prevision),
+    avec(ContexteMenu, dependances.menu)];
 }
 
 /** Injecte les ports choisis par la composition ; aucun composant ne connaît un adaptateur. */

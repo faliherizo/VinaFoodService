@@ -18,6 +18,8 @@ import { useConnexionAnnuaireGateway } from "../identite/application/cas-utilisa
 import { useSecondFacteurGateway } from "../identite/application/cas-utilisation/useSecondFacteurGateway";
 import { useAnnuaireGateway } from "../identite/application/cas-utilisation/useAnnuaireGateway";
 import { useNotificationGateway } from "../notification/application/cas-utilisation/useNotificationGateway";
+import { usePrevisionGateway } from "../prevision/application/cas-utilisation/usePrevisionGateway";
+import { useMenuGateway } from "../menu/application/cas-utilisation/useMenuGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 
 describe("contextes de composition", () => {
@@ -26,7 +28,8 @@ describe("contextes de composition", () => {
     ["audit", useAuditGateway], ["configuration", useConfigurationGateway],
     ["notification", useNotificationGateway], ["retention", useRetentionGateway], ["portabilite", usePortabiliteGateway], ["plateforme", usePlateformeGateway], ["incident", useIncidentGateway],
     ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],
-    ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway]])(
+    ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway],
+    ["prévision", usePrevisionGateway], ["menu", useMenuGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);
