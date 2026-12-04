@@ -1,0 +1,13 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "prestataire": { "gabaritCode": "PRES-######", "nom": "Cuisine de mesure" },
+  "fournisseur": { "gabaritCode": "FOUR-######", "nom": "Denrées de mesure", "numeroExterne": "F-0042" },
+  "site": { "gabaritCode": "SITE-######", "nom": "Camp desservi" },
+  "affectation": { "debut": "2030-01-01", "fin": "2030-03-01", "debutChevauchant": "2030-02-01" },
+  "attendus": {
+    "aucuneAffectation": "Ce prestataire n'est affecté à aucun site.",
+    "aVenir": "À venir",
+    "terminee": "Terminée",
+    "chevauchement": "Ce prestataire est déjà affecté à ce site pendant cette période. Choisissez une autre période."
+  }
+}

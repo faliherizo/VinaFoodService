@@ -11,3 +11,6 @@ databaseChangeLog:
   - include:
       file: structure-sites.sql
       relativeToChangelogFile: true
+  - include:
+      file: partenaires.sql
+      relativeToChangelogFile: true

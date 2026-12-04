@@ -16,6 +16,11 @@
       "titre": "Sites et lieux de stockage"
     },
     {
+      "nom": "Organisations partenaires",
+      "chemin": "/administration/partenaires",
+      "titre": "Organisations partenaires"
+    },
+    {
       "nom": "Catalogues et correspondances",
       "chemin": "/administration/catalogues",
       "titre": "Catalogues et correspondances"

@@ -18,6 +18,7 @@ import { ContexteRetention } from "../../retention/application/cas-utilisation/u
 import { ContexteNotification } from "../../notification/application/cas-utilisation/useNotificationGateway";
 import { ContexteAudit } from "../../audit/application/cas-utilisation/useAuditGateway";
 import { ContexteOrganisation } from "../../organisation/application/cas-utilisation/useOrganisationGateway";
+import { ContextePartenaires } from "../../organisation/application/cas-utilisation/usePartenaireGateway";
 import { ContexteCatalogues } from "../../referentiel/application/cas-utilisation/useCataloguesGateway";
 import { ContexteTypesIdentifiant } from "../../referentiel/application/cas-utilisation/useTypesIdentifiantGateway";
 import type { Dependances } from "../composition/creerDependances";
@@ -37,6 +38,7 @@ function avec<T>(Contexte: Context<T | null>, valeur: T): Enveloppe {
 
 function enveloppes(dependances: Dependances): readonly Enveloppe[] {
   return [avec(ContexteSession, dependances.session), avec(ContexteTypesIdentifiant, dependances.typesIdentifiant), avec(ContexteOrganisation, dependances.organisation),
+    avec(ContextePartenaires, dependances.partenaires),
     avec(ContexteCatalogues, dependances.catalogues), avec(ContexteAcces, dependances.acces), avec(ContexteConnexion, dependances.connexion),
     avec(ContexteConnexionLocale, dependances.connexionLocale), avec(ContexteConnexionAnnuaire, dependances.connexionAnnuaire),
     avec(ContexteSecondFacteur, dependances.secondFacteur), avec(ContexteAnnuaire, dependances.annuaire),

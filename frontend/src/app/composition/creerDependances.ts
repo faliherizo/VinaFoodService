@@ -31,6 +31,8 @@ import { FournisseurIdentiteHttp } from "../../identite/infrastructure/http/Four
 import { AccesGatewayHttp } from "../../identite/infrastructure/http/AccesGatewayHttp";
 import type { OrganisationGateway } from "../../organisation/application/port/OrganisationGateway";
 import { OrganisationGatewayHttp } from "../../organisation/infrastructure/http/OrganisationGatewayHttp";
+import type { PartenaireGateway } from "../../organisation/application/port/PartenaireGateway";
+import { PartenaireGatewayHttp } from "../../organisation/infrastructure/http/PartenaireGatewayHttp";
 import type { CataloguesGateway } from "../../referentiel/application/port/CataloguesGateway";
 import type { TypesIdentifiantGateway } from "../../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesGatewayHttp } from "../../referentiel/infrastructure/http/CataloguesGatewayHttp";
@@ -52,6 +54,8 @@ export interface Dependances {
   readonly fournisseurIdentite: FournisseurIdentite;
   readonly typesIdentifiant: TypesIdentifiantGateway;
   readonly organisation: OrganisationGateway;
+  /** Organisations partenaires et affectations aux sites (VF-01b). */
+  readonly partenaires: PartenaireGateway;
   readonly catalogues: CataloguesGateway;
   readonly acces: AccesGateway;
   readonly audit: AuditGateway;
@@ -69,6 +73,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     session,
     typesIdentifiant: new TypesIdentifiantGatewayHttp(http),
     organisation: new OrganisationGatewayHttp(http),
+    partenaires: new PartenaireGatewayHttp(http),
     catalogues: new CataloguesGatewayHttp(http),
     acces: new AccesGatewayHttp(http),
     connexion: new ConnexionGatewayHttp(http),

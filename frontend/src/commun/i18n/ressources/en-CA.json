@@ -5,6 +5,7 @@
     "patients": "Patient search",
     "typesIdentifiant": "Identifier types",
     "installations": "Sites and storage locations",
+    "partenaires": "Partner organizations",
     "catalogues": "Catalogues and mappings",
     "acces": "Users and roles",
     "integration": "Feeds and exceptions",
@@ -552,7 +553,21 @@
       "intervention.note.certificat-invalide": "No valid institution certificate is declared for your organization: the note cannot be sealed by the institution.",
       "intervention.signature.strategie-inconnue": "Choose one of the proposed signing strategies.",
       "intervention.note.vinasign-indisponible": "VinaSign could not seal the note: it is not signed. Try again in a moment.",
-      "intervention.signature.vinasign-non-configure": "No VinaSign application is declared for your organization: the note cannot be sealed by VinaSign."
+      "intervention.signature.vinasign-non-configure": "No VinaSign application is declared for your organization: the note cannot be sealed by VinaSign.",
+      "organisation.partenaire.introuvable": "This partner organization was not found.",
+      "organisation.partenaire.code-deja-utilise": "This partner organization code is already used. Choose another one.",
+      "organisation.partenaire.nature-invalide": "Choose the type: contractor or supplier.",
+      "organisation.partenaire.numero-externe-invalide": "Enter an external number of 50 characters at most.",
+      "organisation.affectation.introuvable": "This assignment was not found.",
+      "organisation.affectation.site-requis": "Choose the site served.",
+      "organisation.affectation.debut-requis": "Enter the first day of the assignment.",
+      "organisation.affectation.date-requise": "Enter the end date of the assignment.",
+      "organisation.affectation.periode-invalide": "Choose an end after the first day.",
+      "organisation.affectation.fournisseur": "Only a contractor can be assigned to a site.",
+      "organisation.affectation.site-inactif": "This site is not active on the first day of the assignment. Choose another day or another site.",
+      "organisation.affectation.chevauchement": "This contractor is already assigned to this site during this period. Choose another period.",
+      "organisation.affectation.terminee": "This assignment has already ended.",
+      "organisation.affectation.fin-invalide": "Choose an end date after the first day of the assignment."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -782,6 +797,7 @@
     },
     "action": {
       "lieux": "Storage locations of {{code}}",
+      "lieuxCourt": "Locations",
       "fermer": "Close {{code}}"
     },
     "champ": {
@@ -838,6 +854,81 @@
       "catalogueLieux": "Storage location type catalogue",
       "aucun": "None (no type)",
       "enregistrer": "Save the settings"
+    },
+    "partenaires": {
+      "titre": "Partner organizations",
+      "sousTitre": "Food service contractors and food suppliers",
+      "nouvelle": "New organization",
+      "natures": "Organization type",
+      "onglet": {
+        "PRESTATAIRE_one": "Contractors ({{count}})",
+        "PRESTATAIRE_other": "Contractors ({{count}})",
+        "FOURNISSEUR_one": "Suppliers ({{count}})",
+        "FOURNISSEUR_other": "Suppliers ({{count}})"
+      },
+      "aucun": {
+        "PRESTATAIRE": "No contractor is registered.",
+        "FOURNISSEUR": "No supplier is registered."
+      },
+      "nature": {
+        "PRESTATAIRE": "Contractor",
+        "FOURNISSEUR": "Supplier"
+      },
+      "numero": "External number: {{numero}}",
+      "sansSite": "Serves no site",
+      "colonne": {
+        "organisation": "Organization",
+        "nature": "Type",
+        "sites": "Sites served"
+      },
+      "action": {
+        "affectations": "Assignments of {{code}}"
+      },
+      "creation": {
+        "titre": "New partner organization",
+        "nature": "Type",
+        "aideNature": "A contractor serves sites; a supplier delivers food.",
+        "numero": "External number (optional)",
+        "aideNumero": "E.g. business number, 50 characters at most.",
+        "enregistrer": "Register the organization"
+      },
+      "affectations": {
+        "titre": "Assignments of {{nom}}",
+        "explication": "An assignment names a site the contractor serves, for a period.",
+        "affecter": "Assign to a site",
+        "aucune": "This contractor is not assigned to any site.",
+        "colonne": {
+          "site": "Site",
+          "debut": "From",
+          "fin": "To (excluded)",
+          "etat": "Status",
+          "actions": "Actions"
+        },
+        "sansFin": "No planned end",
+        "siteInconnu": "Site not found",
+        "terminer": "End the assignment to {{site}} from {{debut}}",
+        "etat": {
+          "A_VENIR": "Upcoming",
+          "EN_COURS": "Current",
+          "TERMINEE": "Ended"
+        }
+      },
+      "affectation": {
+        "titre": "Assign {{nom}} to a site",
+        "site": "Site",
+        "choisirSite": "Choose a site",
+        "debut": "First day",
+        "fin": "End (optional, excluded)",
+        "aideFin": "Left empty, the assignment lasts until it is ended.",
+        "enregistrer": "Assign to the site",
+        "aideSite": "Only sites active today are listed; the site must also be active on the first day of the assignment."
+      },
+      "fin": {
+        "titre": "End the assignment to {{site}}",
+        "explication": "{{nom}} has served this site since {{debut}}, until the day before the date entered.",
+        "date": "End date",
+        "confirmer": "End the assignment"
+      }
     }
   },
   "identite": {
@@ -2112,6 +2203,19 @@
       "notions": [
         "Storage location: a place in a site where food is stored.",
         "Capacity: number of covers served per meal."
+      ]
+    },
+    "partenaires": {
+      "titre": "Partner organizations",
+      "objet": "Register the organizations that work for you and assign contractors to the sites they serve.",
+      "etapes": [
+        "Register your food service contractors and your food suppliers.",
+        "Assign each contractor to the sites it serves, for a period.",
+        "End an assignment when the contractor stops serving the site."
+      ],
+      "notions": [
+        "Contractor: an organization that runs the food service of one or more sites.",
+        "Assignment: a period during which a contractor serves a site; two assignments of the same contractor to the same site do not overlap."
       ]
     },
     "catalogues": {

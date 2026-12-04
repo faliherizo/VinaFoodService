@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Exigences | EF-61 (paramètres de l'organisation), EF-52 (portée du prestataire) ; ENF-35 |
-| Stories | VF-01a (**fait**), VF-01b (organisations, affectations, modification d'un site), VF-01c (portée d'organisation) |
+| Stories | VF-01a (**fait**), VF-01b (**fait** : organisations, affectations), VF-01c (portée d'organisation), VF-01d (modification d'un site) |
 | Rôles | Administrateur : **E** ; conseiller, gestion de contrats : **L** ; chef et gérant : **L (leurs sites)** |
-| Routes | `/administration/installations` (existante), `/administration/organisations` |
+| Routes | `/administration/installations`, `/administration/partenaires` |
 | Maquettes | [sites et lieux](../svg/03-sites-et-lieux-portable.svg) · [organisations](../svg/03-organisations-portable.svg) |
 
 ![Sites et lieux de stockage](../svg/03-sites-et-lieux-portable.svg)
@@ -17,29 +17,35 @@ La maquette reprend l'écran livré par VF-01a : commandes « Nouveau site », �
 modales existantes restent : nouveau site, régions, lieux de stockage d'un site, fermeture, paramètres (désignation des deux
 catalogues).
 
-**Écart connu, à reprendre par VF-01b** : le bouton de ligne affiche « Lieux de stockage de CAMP-LV » ; la maquette propose
-le libellé visible « Lieux », avec le nom accessible complet, pour tenir dans la colonne à 1280 px.
+Le bouton de ligne affiche « Lieux », avec le nom accessible complet « Lieux de stockage de CAMP-LV » (repris par VF-01b),
+pour tenir dans la colonne à 1280 px.
 
 ![Organisations partenaires](../svg/03-organisations-portable.svg)
 
 ## Organisations partenaires et affectations (VF-01b)
 
-- Onglets « Prestataires (n) » et « Fournisseurs (n) » ; « Nouvelle organisation ».
-- Tableau : organisation (nom, identifiant d'entreprise), type, sites affectés, état.
-- Carte « Affectations de … » : site, du, au (exclu), état ; « Affecter à un site », « Modifier », « Terminer ». Le
-  chevauchement de deux prestataires sur un même site est refusé par un message qui nomme le conflit.
-- Les utilisateurs d'une organisation partenaire y sont rattachés (VF-01b) ; leur portée en découle (VF-01c, ADR 0101).
-- Onglet « Fournisseurs » : mêmes colonnes, plus les sites desservis et le contrat d'approvisionnement en vigueur (lien vers
-  la fiche 05).
+Écran livré par VF-01b ; les écarts à la première version de cette maquette sont justifiés dans
+[la fiche de story](../../stories/VF-01b.md#écran--maquette-03-organisations).
+
+- Bascule « Prestataires (n) » / « Fournisseurs (n) » (boutons `aria-pressed`) ; « Nouvelle organisation » propose la
+  nature de la liste affichée.
+- Tableau : organisation (code et nom, numéro externe), nature, sites desservis : « Affectations de … » pour un
+  prestataire, « Ne dessert pas de site » pour un fournisseur.
+- Carte « Affectations de … » du prestataire choisi : site, du, au (exclu, ou « Sans fin prévue »), état au jour
+  (« À venir », « En cours », « Terminée ») ; « Affecter à un site » ; « Terminer » tant qu'aucune fin n'est fixée (la fin
+  se fixe une fois).
+- Deux affectations d'un même prestataire au même site ne se chevauchent pas : le refus nomme le conflit dans la modale.
+- Les utilisateurs d'une organisation partenaire y seront rattachés et leur portée en découlera (VF-01c, ADR 0101).
+- Plus tard (VF-03, VF-09) : contrat d'approvisionnement en vigueur d'un fournisseur (lien vers la fiche 05).
 
 ## États
 
-Vide : « Aucun site n'est configuré pour votre organisation. » (existant) ; « Aucune organisation partenaire. » Erreur
+Vide : « Aucun site n'est configuré pour votre organisation. » (existant) ; « Aucun prestataire n'est inscrit. » / « Aucun fournisseur n'est inscrit. » ; « Ce prestataire n'est affecté à aucun site. » Erreur
 d'affectation : bandeau `role="alert"` dans la modale. Site fermé : « Lieux » reste, « Fermer » disparaît.
 
 ## Accessibilité propre
 
-Boutons de ligne nommés avec l'objet (« Fermer CAMP-LV », « Terminer l'affectation Camp Lac-Vert ») ; confirmation en
+Boutons de ligne nommés avec l'objet (« Fermer CAMP-LV », « Terminer l'affectation à CAF-CN — Cafétéria Centre-Nord du 2026-03-15 » ; après une fin, le focus revient au titre de la carte) ; confirmation en
 `<dialog>` pour toute fermeture ou fin d'affectation.
 
 ## Responsive
@@ -49,4 +55,4 @@ Boutons de ligne nommés avec l'objet (« Fermer CAMP-LV », « Terminer l'affec
 
 ## Annotations
 
-1. (sites) Commandes de page au-dessus du tableau. (organisations) L'affectation donne la portée sur le site, pour la période.
+1. (sites) Commandes de page au-dessus du tableau. (organisations) L'affectation désigne le site desservi, pour la période ; la portée en découlera (VF-01c).

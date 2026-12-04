@@ -8,4 +8,7 @@ export const clesOrganisation = {
   parametres: (locataire: string) => ["organisation", locataire, "parametres"] as const,
   lieux: (locataire: string, installation: string) =>
     ["organisation", locataire, "installations", installation, "lieux-stockage"] as const,
+  partenaires: (locataire: string) => ["organisation", locataire, "partenaires"] as const,
+  affectations: (locataire: string, partenaire: string) =>
+    ["organisation", locataire, "partenaires", partenaire, "affectations"] as const,
 };

@@ -23,7 +23,8 @@ class JournalConfigurationArchitectureTest {
             .importPackages("ca.vinaitsolution.vinafoodservice");
 
     private static final Set<String> GESTIONNAIRES = Set.of(
-            "AccepterInvitationGestionnaire", "ActiverTypeIdentifiantGestionnaire", "AjouterCorrespondanceGestionnaire",
+            "AccepterInvitationGestionnaire", "ActiverTypeIdentifiantGestionnaire", "AffecterPartenaireGestionnaire",
+            "AjouterCorrespondanceGestionnaire", "CreerPartenaireGestionnaire", "TerminerAffectationGestionnaire",
             "AjouterPlageGestionnaire", "AppliquerGabaritGestionnaire", "AttribuerRoleGestionnaire", "ChangerEtatUtilisateurGestionnaire",
             "CloreEvenementGestionnaire", "CompleterRubriquesGestionnaire", "ConfigurerAnnuaireGestionnaire",
             "CreerCatalogueGestionnaire", "CreerCorrespondanceGestionnaire", "CreerFormulaireGestionnaire",

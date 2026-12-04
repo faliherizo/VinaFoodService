@@ -16,6 +16,7 @@ describe("creerDependances", () => {
     expect(types).toEqual([]);
     expect(transport).toHaveBeenCalledWith("/api/v1/referentiels/types-identifiant", expect.anything());
     expect(dependances.organisation).toBeDefined();
+    expect(dependances.partenaires).toBeDefined();
     expect(dependances.catalogues).toBeDefined();
     expect(dependances.acces).toBeDefined();
     expect(dependances.connexion).toBeDefined();
