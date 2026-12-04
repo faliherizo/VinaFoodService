@@ -116,3 +116,13 @@ variable "limite_sorties_etablissement" {
     error_message = "La limite des sorties de l'établissement doit dépasser la limite générale (2000) et rester bornée (50000 au plus)."
   }
 }
+
+variable "limite_scim" {
+  type        = number
+  description = "Identique à la production (VF-26)"
+  default     = 1000
+  validation {
+    condition     = var.limite_scim >= 100 && var.limite_scim < 2000
+    error_message = "La limite du point SCIM doit être d'au moins 100 et plus stricte que la limite générale (2000)."
+  }
+}

@@ -33,6 +33,8 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
+import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
+import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
 
@@ -567,6 +569,29 @@ export function titreVf02(gabarit: string, valeur: string): string {
   return gabarit.replace("{}", valeur);
 }
 
+/**
+ * VF-26 — fédération du tenant : un groupe provisionné simulé au format du contrat (le jeu de démonstration n'en a pas) ; les
+ * modales s'ouvrent sans rien émettre ni enregistrer.
+ */
+export const VF26 = {
+  chemin: texte(vf26.chemin, "vf26.chemin"),
+  titre: texte(vf26.titre, "vf26.titre"),
+  routeGroupes: texte(vf26.routeGroupes, "vf26.routeGroupes"),
+  scim: {
+    configuration: texte(vf26.scim.configuration, "vf26.scim.configuration"),
+    utilisateurs: texte(vf26.scim.utilisateurs, "vf26.scim.utilisateurs"),
+    jetonFactice: texte(vf26.scim.jetonFactice, "vf26.scim.jetonFactice"),
+  },
+  groupe: { ...vf26.groupe, id: texte(vf26.groupe.id, "vf26.groupe.id"), nom: texte(vf26.groupe.nom, "vf26.groupe.nom") },
+  attendus: Object.fromEntries(Object.entries(vf26.attendus).map(([cle, valeur]) => [cle, texte(valeur, `vf26.attendus.${cle}`)])) as
+    Record<keyof typeof vf26.attendus, string>,
+};
+exiger(/^[0-9a-f-]{36}$/.test(VF26.groupe.id), "vf26.groupe.id doit être un UUID");
+exiger(VF26.scim.configuration.startsWith("/scim/v2/") && VF26.scim.utilisateurs.startsWith("/scim/v2/"),
+  "vf26.scim : chemins du point SCIM relayé par le client");
+exiger(/^[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}$/.test(VF26.scim.jetonFactice), "vf26.scim.jetonFactice : format d'un jeton SCIM (tenant.secret)");
+exiger(VF26.groupe.nom.startsWith("E2E-VF26"), "vf26.groupe.nom : préfixe E2E-VF26, jamais un nom de client");
+exiger(VF26.attendus.rolesDuGroupe.endsWith(VF26.groupe.nom), "vf26.attendus.rolesDuGroupe nomme le groupe simulé");
 function textes<T extends Readonly<Record<string, unknown>>>(valeurs: T, champ: string): Record<keyof T, string> {
   return Object.fromEntries(Object.entries(valeurs).map(([cle, valeur]) => [cle, texte(valeur, `${champ}.${cle}`)])) as
     Record<keyof T, string>;
@@ -651,3 +676,21 @@ exiger(Object.values(VF04.allergenes).every((allergene) => allergene.includes(" 
 export function titreVf04(gabarit: string, numero: number): string {
   return gabarit.replace("{}", String(numero));
 }
+
+const JOUR_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * VF-32 — historique des licences du tenant de démonstration (locataire/releves-licences.sql : sept relevés fictifs). La période
+ * vide précède toute donnée ; la période inversée est refusée par le serveur sur le champ « Du ».
+ */
+export const VF32 = {
+  chemin: texte(vf32.chemin, "vf32.chemin"),
+  titre: texte(vf32.titre, "vf32.titre"),
+  periodeVide: { du: texte(vf32.periodeVide.du, "vf32.periodeVide.du"), au: texte(vf32.periodeVide.au, "vf32.periodeVide.au") },
+  periodeInversee: { du: texte(vf32.periodeInversee.du, "vf32.periodeInversee.du"), au: texte(vf32.periodeInversee.au, "vf32.periodeInversee.au") },
+  attendus: textes(vf32.attendus, "vf32.attendus"),
+};
+exiger([VF32.periodeVide.du, VF32.periodeVide.au, VF32.periodeInversee.du, VF32.periodeInversee.au].every((jour) => JOUR_ISO.test(jour)),
+  "vf32 : jours au format AAAA-MM-JJ");
+exiger(VF32.periodeVide.du <= VF32.periodeVide.au, "vf32.periodeVide : du ≤ au");
+exiger(VF32.periodeInversee.du > VF32.periodeInversee.au, "vf32.periodeInversee : du > au");

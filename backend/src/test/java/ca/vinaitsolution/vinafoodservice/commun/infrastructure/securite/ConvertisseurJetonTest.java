@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.commun.infrastructure.securite;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.ProtectionFonctionsAdministratives;
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.PermissionsEffectivesVue;
 import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.securite.ReglesAccesOrganisation;
 import ca.vinaitsolution.vinafoodservice.referentiel.infrastructure.securite.ReglesAccesReferentiel;
@@ -9,6 +10,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,8 +26,9 @@ class ConvertisseurJetonTest {
             Map.of("organisation.lire", Set.of(HULL)));
     /** Catalogue réel de deux modules ; aucun module désactivé. */
     private static final CatalogueModules CATALOGUE = new CatalogueModules(List.of(new ReglesAccesReferentiel(), new ReglesAccesOrganisation()));
+    private static final ProtectionFonctionsAdministratives SANS_PROTECTION = (locataire, permissions, preuves) -> permissions;
     private final ConvertisseurJeton convertisseur = new ConvertisseurJeton((locataire, sujet) -> RESOLUES,
-            new FiltreModules(CATALOGUE, locataire -> Set.of()));
+            new FiltreModules(CATALOGUE, locataire -> Set.of()), SANS_PROTECTION);
 
     @Test
     void doitFaireDesPermissionsResoluesLesAutoritesDUnJetonDeTenant() {
@@ -47,7 +50,8 @@ class ConvertisseurJetonTest {
     void doitRetirerToutePermissionDePlateformeResolueDUnJetonDeTenant() {
         // Arrange
         ConvertisseurJeton detourne = new ConvertisseurJeton((locataire, sujet) -> new PermissionsEffectivesVue(
-                Set.of("plateforme.locataires.administrer", "referentiel.lire"), Map.of()), new FiltreModules(CATALOGUE, locataire -> Set.of()));
+                Set.of("plateforme.locataires.administrer", "referentiel.lire"), Map.of()), new FiltreModules(CATALOGUE, locataire -> Set.of()),
+                SANS_PROTECTION);
         Jwt jeton = jeton().claim("locataire", "0f3c2b1a-0000-4000-8000-00000000d3a0").build();
 
         // Act
@@ -94,7 +98,7 @@ class ConvertisseurJetonTest {
     void doitRetirerLesPermissionsDUnModuleDesactivePourLeTenant() {
         // Arrange
         ConvertisseurJeton restreint = new ConvertisseurJeton((locataire, sujet) -> RESOLUES,
-                new FiltreModules(CATALOGUE, locataire -> Set.of("organisation")));
+                new FiltreModules(CATALOGUE, locataire -> Set.of("organisation")), SANS_PROTECTION);
         Jwt jeton = jeton().claim("locataire", "0f3c2b1a-0000-4000-8000-00000000d3a0").build();
 
         // Act
@@ -103,5 +107,25 @@ class ConvertisseurJetonTest {
         // Assert
         assertThat(authentification.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("referentiel.lire");
         assertThat(authentification.getDetails()).isEqualTo(new PermissionsEffectivesVue(Set.of("referentiel.lire"), Map.of()));
+    }
+
+    @Test
+    void doitTransmettreALaProtectionLesMethodesEtContextesVerifiesDeLaSession() {
+        // Arrange
+        Set<String> recues = new HashSet<>();
+        ConvertisseurJeton protege = new ConvertisseurJeton((locataire, sujet) -> RESOLUES, new FiltreModules(CATALOGUE, locataire -> Set.of()),
+                (locataire, permissions, preuves) -> {
+                    recues.addAll(preuves);
+                    return permissions.sans(permission -> permission.endsWith(".lire"));
+                });
+        Jwt jeton = jeton().claim("locataire", "0f3c2b1a-0000-4000-8000-00000000d3a0").claim("amr", List.of("pwd", "otp"))
+                .claim("acrs", List.of("c1")).build();
+
+        // Act
+        AbstractAuthenticationToken authentification = protege.convert(jeton);
+
+        // Assert
+        assertThat(recues).containsExactlyInAnyOrder("pwd", "otp", "c1");
+        assertThat(authentification.getAuthorities()).isEmpty();
     }
 }

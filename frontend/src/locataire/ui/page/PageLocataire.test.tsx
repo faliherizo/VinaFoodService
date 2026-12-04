@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { violations } from "../../../test/accessibilite";
 import { PlateformeMemoire } from "../../../test/PlateformeMemoire";
+import { releveDu, RelevesLicencesMemoire } from "../../../test/RelevesLicencesMemoire";
 import { rendreRoute, sessionPlateforme } from "../../../test/rendu";
 
 function memoire(statut: "ACTIF" | "SUSPENDU"): PlateformeMemoire {
@@ -277,5 +278,29 @@ describe("PageLocataire", () => {
     // Assert
     expect((await screen.findByText("Plafond de licences", {}, { timeout: 5000 })).nextElementSibling).toHaveTextContent("4");
   });
-});
 
+  it("montre les relevés des licences du tenant, sans action d'écriture (VF-32, CA-9)", async () => {
+    // Arrange
+    const plateforme = memoire("SUSPENDU");
+    const releves = new RelevesLicencesMemoire();
+    releves.historique = [releveDu("2026-03-01", 12), releveDu("2026-03-02", 14)];
+    plateforme.relevesParTenant.set("t-1", releves);
+
+    // Act
+    const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Relevés quotidiens des licences, du plus récent au plus ancien" }, { timeout: 5000 });
+    expect(within(tableau).getAllByRole("rowheader").map((jour) => jour.textContent)).toEqual(["2 mars 2026", "1 mars 2026"]);
+    expect(within(tableau).getAllByRole("cell")[0]).toHaveTextContent("14");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("annonce un tenant sans relevé dans la console", async () => {
+    // Act
+    rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme: memoire("ACTIF") });
+
+    // Assert
+    expect(await screen.findByText("Aucun relevé pour cette période.", {}, { timeout: 5000 })).toBeInTheDocument();
+  });
+});

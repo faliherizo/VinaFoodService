@@ -40,13 +40,43 @@ valeur ne se supprime pas : elle se ferme à une date (les données historiques 
 
 ## Rôles et accès
 
-Écran existant du socle (`/administration/acces`) : rôles du tenant et permissions codées ; VF-26 y ajoute la
-correspondance groupes de la fédération → rôles. Pas de nouvelle maquette.
+Écran existant du socle (`/administration/acces`) : rôles du tenant et permissions codées.
+
+## Fédération et provisionnement
+
+VF-26 (**fait**) : écran dédié `/administration/federation` (groupe Administration, `identite.lire`) plutôt qu'une section de
+« Rôles et accès », qui serait trop longue à 390 px. Il suit le gabarit de « Annuaire et second facteur » ; pas de SVG dédié.
+
+- **Provisionnement SCIM** : adresse SCIM à saisir chez le client, état du jeton (« Actif, émis le … » ou « Aucun jeton
+  actif ») ; « Émettre un jeton » ou « Renouveler le jeton », « Révoquer le jeton » (confirmation). La modale d'émission
+  avertit qu'un renouvellement coupe le provisionnement, puis montre le jeton **une seule fois**, sélectionné au focus,
+  avec « Copier le jeton » et un message annoncé (copié, ou copie refusée par le navigateur).
+- **Groupes provisionnés** : tableau paginé (groupe, membres, rôles donnés, « Rôles de … ») ; la modale coche les rôles du
+  tenant, la liste cochée remplace la précédente.
+- **Second facteur de l'administration** : état et preuve attendue ; « Modifier la protection » ouvre une case « Exiger le
+  second facteur pour l'administration » et le champ « Preuve attendue (amr ou acrs) ». Exiger sans en porter la preuve est
+  refusé, avec le message qui dit d'ouvrir d'abord une session avec second facteur.
+- Sans `identite.administrer`, l'écran est en lecture seule (aucune commande d'écriture).
 
 VF-01c (**fait**) ajoute à chaque utilisateur l'action « Organisation de … » : modale qui écrit l'organisation actuelle
 (« le donneur d'ordre (aucune organisation partenaire) » ou « CODE — Nom (prestataire | fournisseur) »), puis une liste
 déroulante « Organisation » dont l'option vide rend l'utilisateur au donneur d'ordre ; « Enregistrer l'organisation ». Un
 utilisateur d'un prestataire ne voit que les sites desservis au jour ; celui d'un fournisseur n'en voit aucun.
+
+## Licences et utilisation
+
+VF-32 (**fait**) : écran dédié `/administration/licences` (groupe Administration, `licences.lire`, fonction administrative),
+en lecture seule ; même gabarit que les autres sections d'administration, pas de SVG dédié.
+
+- **Dernier relevé** : « Dernier relevé : 3 mars 2026 », puis « Utilisateurs actifs » et « Sites actifs » en liste de
+  définitions. Absent tant qu'aucun relevé n'est pris.
+- **Historique des relevés** : formulaire « Du » / « Au » (dates, bornes incluses) et « Afficher » ; tableau paginé
+  (Jour, Utilisateurs actifs, Sites actifs, Relevé à), du plus récent au plus ancien. Le tableau est l'alternative textuelle
+  de la série : aucun graphique n'est seul porteur de l'information.
+- **États** : « Aucun relevé pour cette période. » ; une période inversée affiche, sous « Du », le message qui dit de corriger
+  « Du » ou « Au ».
+- **Console de la plateforme** : la fiche d'un tenant reprend la section « Historique des relevés » (même filtre, même
+  pagination), lue dans la portée de ce tenant.
 
 ## États
 

@@ -2,6 +2,8 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type { PlateformeGateway } from "../../application/port/PlateformeGateway";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
+import type { CriteresReleves, PageReleves } from "../../domaine/modele/Licences";
+import { parametresReleves } from "./LicencesGatewayHttp";
 import type { Abonnement, FournisseurIdentiteTenant, ContenuOffre, ContenuTaxe, Destruction, FormatPrefactures, Locataire, ModuleLocataire, ModulePlateforme,
   NouveauLocataire, NouvelleOffre, NouvelleTaxe, Offre, PageLocataires, Prefacture, TarifSaisi, Taxe } from "../../domaine/modele/Locataire";
 
@@ -124,5 +126,9 @@ export class PlateformeGatewayHttp implements PlateformeGateway {
 
   exporterPrefactures(periode: string, format: FormatPrefactures): Promise<FichierTelecharge> {
     return this.http.telecharger(`${PREFACTURES}/export?periode=${encodeURIComponent(periode)}&format=${format}`);
+  }
+
+  relevesLicences(id: string, criteres: CriteresReleves, page: number): Promise<PageReleves> {
+    return this.http.lire<PageReleves>(`${chemin(id)}/licences/releves?${parametresReleves(criteres, page)}`);
   }
 }

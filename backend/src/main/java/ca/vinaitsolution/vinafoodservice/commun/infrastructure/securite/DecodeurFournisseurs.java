@@ -19,6 +19,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -28,7 +29,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Jeton du fournisseur d'identité d'un tenant (MT-12 a, ADR 0036). L'émetteur annoncé désigne le fournisseur <b>actif</b> inscrit par
  * l'éditeur ; signature, émetteur, audience et expiration sont vérifiés avec lui ; le <b>tenant s'en déduit</b>, jamais du jeton. Le
  * jeton rendu ne garde que des revendications établies ici : celles du fournisseur ({@code portee}, {@code permissions}) ne donnent rien.
- * Un jeton d'un autre émetteur est confié au décodeur par défaut.
+ * Seules ses preuves d'authentification ({@code amr}, {@code acrs}, listes de chaînes) sont recopiées : elles prouvent le second
+ * facteur exigé pour l'administration (ADR 0111) et n'accordent rien d'autre. Un jeton d'un autre émetteur est confié au décodeur
+ * par défaut.
  */
 public class DecodeurFournisseurs implements JwtDecoder {
 
@@ -36,6 +39,8 @@ public class DecodeurFournisseurs implements JwtDecoder {
     private static final long CACHE_MS = Duration.ofMinutes(5).toMillis();
     private static final long ATTENTE_MS = Duration.ofSeconds(5).toMillis();
     private static final long RELECTURE_MINIMALE_MS = Duration.ofSeconds(30).toMillis();
+    private static final List<String> PREUVES = List.of(RevendicationsJeton.METHODES_VERIFIEES,
+            RevendicationsJeton.CONTEXTES_AUTHENTIFICATION);
 
     private final FournisseursIdentite fournisseurs;
     private final RattachementIdentite rattachement;
@@ -72,7 +77,20 @@ public class DecodeurFournisseurs implements JwtDecoder {
         return Jwt.withTokenValue(jeton).headers(entetes -> entetes.putAll(verifie.getHeaders()))
                 .claim(RevendicationsJeton.EMETTEUR, fournisseur.emetteur()).claim(RevendicationsJeton.LOCATAIRE, locataire)
                 .claim(RevendicationsJeton.SUJET_EXTERNE, identite.sujet())
+                .claims(revendications -> PREUVES.forEach(nom -> preuves(verifie, nom).ifPresent(liste -> revendications.put(nom, liste))))
                 .subject(sujet).expiresAt(verifie.getExpiresAt()).build();
+    }
+
+    /** Preuve du fournisseur : liste de chaînes, ou chaîne seule ({@code amr} d'un jeton v1) ; toute autre forme est ignorée. */
+    static Optional<List<String>> preuves(Jwt verifie, String nom) {
+        Object valeur = verifie.getClaims().get(nom);
+        if (valeur instanceof String seule) {
+            return Optional.of(List.of(seule));
+        }
+        if (valeur instanceof List<?> liste && liste.stream().allMatch(String.class::isInstance)) {
+            return Optional.of(liste.stream().map(String.class::cast).toList());
+        }
+        return Optional.empty();
     }
 
     /** Un décodeur par définition de fournisseur : une modification de l'éditeur vaut dès la requête suivante. */

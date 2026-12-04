@@ -1,0 +1,48 @@
+{
+  "_description": "Fédération du tenant (VF-26, ADR 0111) : jeton SCIM, groupes provisionnés et second facteur de l'administration, par les routes d'administration. Le point /scim/v2 lui-même, qui exige le jeton SCIM et non une session, est éprouvé par ScimControllerTest. Valeurs fictives.",
+  "requetes": {
+    "l'état du jeton SCIM": {
+      "methode": "GET",
+      "chemin": "/api/v1/acces/scim"
+    },
+    "l'émission du jeton SCIM": {
+      "methode": "POST",
+      "chemin": "/api/v1/acces/scim/jeton"
+    },
+    "la révocation du jeton SCIM": {
+      "methode": "DELETE",
+      "chemin": "/api/v1/acces/scim/jeton"
+    },
+    "la lecture des groupes provisionnés": {
+      "methode": "GET",
+      "chemin": "/api/v1/acces/groupes-provisionnes?page=1&taille=10"
+    },
+    "les rôles d'un groupe inconnu": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/groupes-provisionnes/0f3c2b1a-0000-4000-8000-00000000b026/roles",
+      "corps": {
+        "roleIds": []
+      }
+    },
+    "la protection de l'administration": {
+      "methode": "GET",
+      "chemin": "/api/v1/acces/protection-administration"
+    },
+    "le second facteur exigé pour l'administration": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/protection-administration",
+      "corps": {
+        "secondFacteurExige": true,
+        "preuve": "mfa"
+      }
+    },
+    "une preuve de second facteur illisible": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/protection-administration",
+      "corps": {
+        "secondFacteurExige": false,
+        "preuve": "deux mots"
+      }
+    }
+  }
+}

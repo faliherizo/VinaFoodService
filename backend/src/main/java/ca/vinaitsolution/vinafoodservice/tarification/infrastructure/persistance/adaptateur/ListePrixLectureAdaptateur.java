@@ -42,7 +42,9 @@ public class ListePrixLectureAdaptateur implements ListePrixLecture {
     private static final String FILTRES = " from ListePrixJpa l where l.locataireId = :locataire"
             + " and (:tousFournisseurs = true or l.fournisseurId = :fournisseur)"
             + " and (:quarantaine = false or l.etat <> 'APPLIQUEE')";
-    private static final String PAGE = "select l, " + SUIVANTE + FILTRES + " order by l.enVigueurLe desc, l.chargeLe desc, l.id";
+    /** Les listes en examen d'abord : ce sont les seules qui attendent une décision ; les rejetées ne la masquent pas. */
+    private static final String PAGE = "select l, " + SUIVANTE + FILTRES
+            + " order by case when l.etat = 'EN_EXAMEN' then 0 else 1 end, l.enVigueurLe desc, l.chargeLe desc, l.id";
     private static final String TOTAL = "select count(l)" + FILTRES;
     private static final String UNE = "select l, " + SUIVANTE + " from ListePrixJpa l where l.locataireId = :locataire and l.id = :id";
     private static final String LIGNES_FILTRES = " from LignePrixJpa g where g.locataireId = :locataire and g.listeId = :liste"

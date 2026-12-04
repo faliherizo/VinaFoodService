@@ -47,7 +47,10 @@ class JournalConfigurationArchitectureTest {
             "DefinirValeursNutritivesGestionnaire", "DefinirConversionsGestionnaire", "AjouterArticleGestionnaire",
             "RetirerArticleGestionnaire", "RetirerDenreeGestionnaire", "CreerRecetteGestionnaire",
             "ModifierFicheRecetteGestionnaire", "OuvrirVersionGestionnaire", "ModifierBrouillonGestionnaire",
-            "ActiverBrouillonGestionnaire");
+            "ActiverBrouillonGestionnaire", "EmettreJetonScimGestionnaire", "RevoquerJetonScimGestionnaire",
+            "ProvisionnerUtilisateurGestionnaire", "ModifierUtilisateurProvisionneGestionnaire",
+            "RetirerUtilisateurProvisionneGestionnaire", "ProvisionnerGroupeGestionnaire", "ModifierGroupeProvisionneGestionnaire",
+            "RetirerGroupeProvisionneGestionnaire", "LierRolesGroupeGestionnaire", "DefinirProtectionAdministrationGestionnaire");
 
     private static final List<String> MODULES_SANS_JOURNAL = List.of(".traiteur.");
 

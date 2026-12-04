@@ -20,6 +20,12 @@ public class ReglesAccesNotification implements ReglesAcces {
         return Set.of(ADMINISTRER);
     }
 
+    /** Fonctions administratives (ENF-10, ADR 0111) : administration des notifications. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(ADMINISTRER);
+    }
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {

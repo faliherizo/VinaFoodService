@@ -6,7 +6,12 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.stereotype.Component;
 
-/** Console plateforme (ADR 0011) : permissions {@code plateforme.*}, accordées aux seuls jetons de portée plateforme. */
+import java.util.Set;
+
+/**
+ * Console plateforme (ADR 0011) : permissions {@code plateforme.*}, accordées aux seuls jetons de portée plateforme. Côté tenant,
+ * une seule permission : lire l'historique de ses licences (ENF-16, ADR 0114), fonction administrative (ENF-10).
+ */
 @Component
 public class ReglesAccesLocataire implements ReglesAcces {
 
@@ -24,6 +29,19 @@ public class ReglesAccesLocataire implements ReglesAcces {
     static final String ORGANISATIONS = "/api/v1/connexion/organisations";
     static final String TAXES = "/api/v1/plateforme/taxes";
     static final String PREFACTURES = "/api/v1/plateforme/prefactures";
+    public static final String LIRE_LICENCES = "licences.lire";
+    static final String RELEVES_LICENCES = "/api/v1/licences/releves";
+
+    @Override
+    public Set<String> permissions() {
+        return Set.of(LIRE_LICENCES);
+    }
+
+    /** Fonction administrative (ENF-10, ADR 0111) : l'usage des licences relève de l'administration du contrat. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(LIRE_LICENCES);
+    }
 
     @Override
     public void appliquer(
@@ -35,7 +53,9 @@ public class ReglesAccesLocataire implements ReglesAcces {
                 .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/modules").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, LOCATAIRES + "/*/abonnement").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/abonnement").hasAuthority(ADMINISTRER)
-                .requestMatchers(HttpMethod.GET, LOCATAIRES + "/*/fournisseur-identite").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, LOCATAIRES + "/*/fournisseur-identite", LOCATAIRES + "/*/licences/releves")
+                .hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, RELEVES_LICENCES).hasAuthority(LIRE_LICENCES)
                 .requestMatchers(HttpMethod.POST, LOCATAIRES + "/*/fournisseur-identite").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.GET, ORGANISATIONS, ORGANISATIONS + "/*").permitAll()
                 .requestMatchers(HttpMethod.GET, OFFRES, MODULES).hasAuthority(LIRE_OFFRES)

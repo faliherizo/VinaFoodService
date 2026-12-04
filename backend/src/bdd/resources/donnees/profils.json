@@ -65,5 +65,8 @@
     "prevision.presences.saisir",
     "recette.lire",
     "recette.proposer"
+  ],
+  "administratrice du contrat": [
+    "licences.lire"
   ]
 }

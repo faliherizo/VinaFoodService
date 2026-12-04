@@ -81,7 +81,9 @@
     "cycles": "Cycles de menus",
     "catalogueDenrees": "Catalogue des denrées",
     "prixContrats": "Prix et contrats",
-    "recettes": "Bottin de recettes"
+    "recettes": "Bottin de recettes",
+    "federation": "Fédération et provisionnement",
+    "licences": "Licences et utilisation"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -725,7 +727,14 @@
       "recette.brouillon.absent": "Cette recette n'a pas de brouillon ouvert ; il a peut-être été activé entre-temps.",
       "recette.version.aucune-active": "Aucune version n'est active : modifiez puis activez le brouillon.",
       "recette.version.plafond-atteint": "Une recette compte au plus 99 versions.",
-      "recette.version.incomplete": "Le brouillon doit compter au moins un ingrédient et une étape avant d'être activé."
+      "recette.version.incomplete": "Le brouillon doit compter au moins un ingrédient et une étape avant d'être activé.",
+      "identite.scim.groupe-introuvable": "Ce groupe provisionné n'existe plus ; rechargez la liste.",
+      "identite.scim.trop-de-roles": "Liez au plus 50 rôles à un groupe.",
+      "identite.scim.roles-obligatoires": "Indiquez la liste des rôles du groupe (vide pour tout délier).",
+      "identite.protection.preuve-invalide": "Preuve invalide : 1 à 64 lettres, chiffres ou . _ : -",
+      "identite.protection.preuve-facteur-unique": "Cette méthode ne prouve qu'un facteur : indiquez mfa, otp ou un contexte d'accès conditionnel (c1…).",
+      "identite.protection.second-facteur-requis": "Ouvrez une session avec second facteur avant de l'exiger pour l'administration.",
+      "licences.intervalle.inverse": "Le premier jour doit précéder le dernier jour : corrigez « Du » ou « Au »."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3007,6 +3016,35 @@
         "Rendement : (100 − perte à la préparation) × (100 − perte à la cuisson) / 100.",
         "Édition concurrente : si une autre personne a enregistré entre-temps, rechargez la recette ; votre saisie est conservée."
       ]
+    },
+    "federation": {
+      "titre": "Fédération et provisionnement",
+      "objet": "Relier le répertoire du client à l'organisation : comptes et groupes provisionnés, rôles donnés par les groupes, second facteur de l'administration.",
+      "etapes": [
+        "Émettez le jeton SCIM et saisissez-le, avec l'adresse SCIM, dans l'application d'entreprise du client.",
+        "Une fois les groupes poussés par le client, liez à chacun les rôles qu'il donne.",
+        "Ouvrez une session avec second facteur, puis exigez-le pour l'administration."
+      ],
+      "notions": [
+        "SCIM : protocole par lequel le répertoire du client crée, modifie et désactive les comptes de l'organisation.",
+        "Jeton SCIM : secret montré une seule fois ; le renouveler révoque le précédent.",
+        "Groupe provisionné : groupe du répertoire du client ; ses membres reçoivent l'union des rôles liés à leurs groupes.",
+        "Preuve de second facteur : valeur amr ou acrs du jeton de connexion, configurée par l'organisation."
+      ]
+    },
+    "licences": {
+      "titre": "Licences et utilisation",
+      "objet": "Suivre, jour après jour, le nombre d'utilisateurs actifs et de sites actifs de l'organisation, pour vérifier la facturation des licences.",
+      "etapes": [
+        "Lisez le dernier relevé en tête de l'écran.",
+        "Pour une période, saisissez le premier et le dernier jour, puis choisissez « Afficher ».",
+        "Parcourez l'historique page par page, du plus récent au plus ancien."
+      ],
+      "notions": [
+        "Relevé : décompte pris une fois par jour, dans le fuseau horaire de l'organisation ; il n'est jamais modifié.",
+        "Utilisateur actif : compte actif de l'organisation au moment du relevé, quelle que soit sa source.",
+        "Site actif : site ouvert le jour du relevé."
+      ]
     }
   },
   "vitrine": {
@@ -5036,6 +5074,91 @@
         "aucune": "Aucune denrée active ne correspond.",
         "option": "{{nom}} — {{code}}"
       }
+    }
+  },
+  "federation": {
+    "titre": "Fédération et provisionnement",
+    "objet": "Relier le répertoire du client (Entra ID) à l'organisation : comptes et groupes provisionnés par SCIM, rôles donnés par les groupes, second facteur exigé pour l'administration.",
+    "colonne": {
+      "actions": "Actions"
+    },
+    "scim": {
+      "titre": "Provisionnement SCIM",
+      "explication": "L'application d'entreprise du client crée, modifie et désactive les comptes de l'organisation avec ce jeton.",
+      "adresse": "Adresse SCIM",
+      "etat": "Jeton",
+      "emisLe": "Actif, émis le {{date}}",
+      "aucun": "Aucun jeton actif",
+      "emettre": "Émettre un jeton",
+      "renouveler": "Renouveler le jeton",
+      "revoquer": "Révoquer le jeton",
+      "emission": {
+        "titre": "Jeton SCIM",
+        "explication": "Le jeton ne sera montré qu'une fois : copiez-le dans l'application d'entreprise du client.",
+        "avertissementRenouvellement": "Le jeton actuel cessera de fonctionner à l'instant : le provisionnement s'arrête jusqu'à ce que le nouveau soit saisi chez le client.",
+        "confirmer": "Émettre",
+        "unique": "Copiez ce jeton maintenant : il ne sera plus jamais affiché.",
+        "jeton": "Jeton SCIM",
+        "copier": "Copier le jeton",
+        "copie": {
+          "faite": "Jeton copié dans le presse-papiers.",
+          "refusee": "Le navigateur refuse la copie : sélectionnez le jeton et copiez-le au clavier."
+        }
+      },
+      "revocation": {
+        "titre": "Révoquer le jeton SCIM",
+        "message": "Le provisionnement s'arrête à l'instant ; les comptes déjà provisionnés sont conservés.",
+        "confirmer": "Révoquer"
+      }
+    },
+    "groupes": {
+      "titre": "Groupes provisionnés",
+      "explication": "Le répertoire du client décide des membres ; liez à chaque groupe les rôles qu'il donne.",
+      "aucun": "Aucun groupe provisionné pour l'instant.",
+      "aucunRole": "Aucun rôle",
+      "roles": "Rôles de {{groupe}}",
+      "colonne": {
+        "nom": "Groupe",
+        "membres": "Membres",
+        "roles": "Rôles donnés"
+      },
+      "liaison": {
+        "titre": "Rôles du groupe {{groupe}}",
+        "explication": "Les cases cochées remplacent les rôles du groupe ; ceux de ses membres sont recalculés à l'enregistrement.",
+        "roles": "Rôles donnés par le groupe",
+        "enregistrer": "Enregistrer les rôles"
+      }
+    },
+    "protection": {
+      "titre": "Second facteur de l'administration",
+      "explication": "Exigé, une session sans preuve de second facteur perd ses permissions d'administration et garde les autres.",
+      "etat": "Second facteur",
+      "exige": "Exigé pour l'administration",
+      "nonExige": "Non exigé",
+      "preuve": "Preuve attendue (amr ou acrs)",
+      "aidePreuve": "Valeur que le fournisseur du client place dans le jeton après un second facteur, par exemple mfa.",
+      "modifier": "Modifier la protection",
+      "modification": "Protection de l'administration",
+      "exiger": "Exiger le second facteur pour l'administration",
+      "enregistrer": "Enregistrer la protection"
+    }
+  },
+  "licences": {
+    "titre": "Licences et utilisation",
+    "objet": "Chaque jour, la plateforme relève le nombre d'utilisateurs actifs et de sites actifs de votre organisation. Ces relevés sont conservés pendant toute la durée du contrat et ne sont jamais modifiés.",
+    "dernier": "Dernier relevé : {{jour}}",
+    "historique": "Historique des relevés",
+    "filtres": "Jours des relevés",
+    "du": "Du",
+    "au": "Au",
+    "afficher": "Afficher",
+    "tableau": "Relevés quotidiens des licences, du plus récent au plus ancien",
+    "aucun": "Aucun relevé pour cette période.",
+    "colonne": {
+      "jour": "Jour",
+      "utilisateurs": "Utilisateurs actifs",
+      "sites": "Sites actifs",
+      "releveLe": "Relevé à"
     }
   }
 }

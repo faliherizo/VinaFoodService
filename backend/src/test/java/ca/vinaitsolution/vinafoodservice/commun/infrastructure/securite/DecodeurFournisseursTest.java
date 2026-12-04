@@ -89,6 +89,26 @@ class DecodeurFournisseursTest {
     }
 
     @Test
+    void doitRecopierLesPreuvesDAuthentificationDuFournisseur() {
+        // Act
+        Jwt jeton = decodeur.decode(essai.signer(essai.personne("rattachee").claim("amr", List.of("pwd", "mfa")).claim("acrs", "c1")));
+
+        // Assert
+        assertThat(jeton.getClaimAsStringList(RevendicationsJeton.METHODES_VERIFIEES)).containsExactly("pwd", "mfa");
+        assertThat(jeton.getClaimAsStringList(RevendicationsJeton.CONTEXTES_AUTHENTIFICATION)).containsExactly("c1");
+    }
+
+    @Test
+    void doitIgnorerUnePreuveMalFormee() {
+        // Act
+        Jwt jeton = decodeur.decode(essai.signer(essai.personne("rattachee").claim("amr", List.of("pwd", 3)).claim("acrs", 7)));
+
+        // Assert
+        assertThat(jeton.getClaims()).doesNotContainKeys(RevendicationsJeton.METHODES_VERIFIEES,
+                RevendicationsJeton.CONTEXTES_AUTHENTIFICATION);
+    }
+
+    @Test
     void doitIgnorerLesDroitsAnnoncesParLeFournisseur() {
         // Act
         Jwt jeton = decodeur.decode(essai.signer(essai.personne("rattachee").claim("portee", "plateforme")

@@ -20,4 +20,13 @@ public interface ReglesAcces {
     default Set<String> permissions() {
         return Set.of();
     }
+
+    /**
+     * Celles de ses {@link #permissions()} qui sont des fonctions administratives (ENF-10, ADR 0111) : le tenant peut y exiger le
+     * second facteur. Marquées ici, jamais déduites du nom : une permission nouvelle n'est protégée que si son module le dit, et le
+     * test d'architecture des routes d'administration le vérifie.
+     */
+    default Set<String> permissionsAdministratives() {
+        return Set.of();
+    }
 }

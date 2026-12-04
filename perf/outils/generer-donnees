@@ -23,6 +23,8 @@ ANTIMICROBIENS_VOLUME = 400
 # Jeu « volume » des cycles de menus (menu/volume.sql, volume-002) : cycles par installation.
 CYCLES_PAR_SITE_VOLUME = 4
 DENREES_VOLUME = 2000
+# Jeu « volume » des comptes provisionnés (identite/volume.sql, volume-vf26) : borne des membres d'un groupe (ADR 0111).
+COMPTES_SCIM_VOLUME = 10000
 # Jeu « volume » des listes de prix (tarification/volume.sql) : une liste par semaine de 2026 par tenant de mesure.
 LISTES_PRIX_VOLUME = 52
 RECETTES_VOLUME = 1500
@@ -134,6 +136,10 @@ def main():
         denrees.append((uuid_volume(f"{TENANT_VOLUME}denree{rang}"), str(1 + hasard_vf02.randrange(DENREES_VOLUME // 10)),
                         f"F-{rang:05d}"))
     ecrire("vf02-denrees.csv", ["denreeId", "page", "codeFournisseur"], denrees)
+    # VF-26 : les 10 000 comptes provisionnés du jeu « volume » (md5(tenant || 'scim-compte' || n)::uuid), membres du PATCH d'un
+    # groupe au volume maximal ; ordre fixe, le corps est construit une fois par le plan.
+    ecrire("vf26-membres.csv", ["membreId"], [(uuid_volume(f"{TENANT_VOLUME}scim-compte{n}"),)
+                                              for n in range(1, COMPTES_SCIM_VOLUME + 1)])
     # VF-03 : listes de prix du jeu « volume » (tarification volume-001 : md5(tenant || 'liste-prix' || n)::uuid, n de 1 à 52,
     # fournisseur md5(tenant || 'P' || (4 + n % 5))::uuid, ≈ 80 lignes par liste), page de la liste (52 listes, pages de 10) et
     # page de ses lignes (pages de 10).

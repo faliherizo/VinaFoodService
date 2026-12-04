@@ -29,6 +29,12 @@ public class ReglesAccesIdentite implements ReglesAcces {
         return Set.of(LIRE, ADMINISTRER);
     }
 
+    /** Fonctions administratives (ENF-10, ADR 0111) : l'administration des accès, lecture comprise : qui lit les rôles et les comptes prépare leur modification. */
+    @Override
+    public Set<String> permissionsAdministratives() {
+        return Set.of(LIRE, ADMINISTRER);
+    }
+
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
@@ -40,6 +46,12 @@ public class ReglesAccesIdentite implements ReglesAcces {
                 .requestMatchers(HttpMethod.GET, CONNEXION + "/compte").authenticated()
                 .requestMatchers(HttpMethod.GET, CONNEXION + "/session").access(ReglesAccesIdentite::sessionDeTenant)
                 .requestMatchers(HttpMethod.GET, ACCES + "/session", ACCES + "/connexion-locale").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, ACCES + "/scim", ACCES + "/groupes-provisionnes", ACCES + "/protection-administration")
+                .hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, ACCES + "/scim/jeton").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.DELETE, ACCES + "/scim/jeton").hasAuthority(ADMINISTRER)
+                .requestMatchers(HttpMethod.PUT, ACCES + "/groupes-provisionnes/*/roles", ACCES + "/protection-administration")
+                .hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, ACCES + "/session", ACCES + "/connexion-locale",
                         ACCES + "/utilisateurs/*/compte-local").hasAuthority(ADMINISTRER)
                 .requestMatchers(HttpMethod.POST, CONNEXION + "/invitation").authenticated()

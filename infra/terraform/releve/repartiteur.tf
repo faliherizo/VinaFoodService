@@ -202,6 +202,42 @@ resource "aws_wafv2_web_acl" "web" {
       sampled_requests_enabled   = true
     }
   }
+  # VF-26 (ADR 0111, API4:2023) : point SCIM du provisionnement, appelé par le service de provisionnement du répertoire du client.
+  # Quota propre par adresse, plus strict que la limite générale ; l'API borne en plus chaque tenant (429 au format SCIM). Les adresses
+  # du service de provisionnement d'Entra sont partagées entre ses clients : ce quota est un plafond d'abus, le partage par tenant
+  # relève de l'API.
+  rule {
+    name     = "limite-scim"
+    priority = 36
+    action {
+      block {}
+    }
+    statement {
+      rate_based_statement {
+        limit                 = var.limite_scim
+        aggregate_key_type    = "IP"
+        evaluation_window_sec = 300
+        scope_down_statement {
+          byte_match_statement {
+            search_string         = "/scim/v2/"
+            positional_constraint = "STARTS_WITH"
+            field_to_match {
+              uri_path {}
+            }
+            text_transformation {
+              priority = 0
+              type     = "LOWERCASE"
+            }
+          }
+        }
+      }
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "limite-scim"
+      sampled_requests_enabled   = true
+    }
+  }
   rule {
     name     = "limite-connexion-locale"
     priority = 35
