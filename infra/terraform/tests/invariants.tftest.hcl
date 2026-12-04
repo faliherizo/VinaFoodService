@@ -53,16 +53,45 @@ mock_provider "aws" {
 }
 mock_provider "random" {}
 
+# Région de relève (VF-33) : mêmes simulations, ARN de ca-west-1.
+mock_provider "aws" {
+  alias = "releve"
+  mock_resource "aws_kms_key" {
+    defaults = { arn = "arn:aws:kms:ca-west-1:123456789012:key/essai" }
+  }
+  mock_resource "aws_db_instance" {
+    defaults = { arn = "arn:aws:rds:ca-west-1:123456789012:db:essai-releve" }
+  }
+  mock_resource "aws_s3_bucket" {
+    defaults = { arn = "arn:aws:s3:::essai-releve" }
+  }
+  mock_resource "aws_sns_topic" {
+    defaults = { arn = "arn:aws:sns:ca-west-1:123456789012:essai-releve" }
+  }
+  mock_resource "aws_backup_vault" {
+    defaults = { arn = "arn:aws:backup:ca-west-1:123456789012:backup-vault:essai-releve" }
+  }
+  mock_resource "aws_cloudwatch_log_group" {
+    defaults = { arn = "arn:aws:logs:ca-west-1:123456789012:log-group:essai-releve" }
+  }
+  mock_data "aws_availability_zones" {
+    defaults = { names = ["ca-west-1a", "ca-west-1b", "ca-west-1c"] }
+  }
+}
+
+mock_provider "archive" {}
+
 variables {
-  organisme          = "donneur-ordre-demo"
-  environnement      = "production"
-  domaine            = "vinafood.example"
-  certificat_arn     = "arn:aws:acm:ca-central-1:123456789012:certificate/essai"
-  image_api          = "essai/api:1"
-  image_web          = "essai/web:1"
-  oidc_emetteur      = "https://identite.example/realms/vinafood"
-  oidc_cles          = "https://identite.example/realms/vinafood/certs"
-  cidr_etablissement = ["198.51.100.0/24"]
+  organisme            = "donneur-ordre-demo"
+  environnement        = "production"
+  domaine              = "vinafood.example"
+  certificat_arn       = "arn:aws:acm:ca-central-1:123456789012:certificate/essai"
+  image_api            = "essai/api:1"
+  image_web            = "essai/web:1"
+  oidc_emetteur        = "https://identite.example/realms/vinafood"
+  oidc_cles            = "https://identite.example/realms/vinafood/certs"
+  cidr_etablissement   = ["198.51.100.0/24"]
+  releve_inter_regions = true
 }
 
 run "base_chiffree_multi_zones_et_privee" {
@@ -333,4 +362,232 @@ run "une_seule_zone_refusee" {
     nombre_zones = 1
   }
   expect_failures = [var.nombre_zones]
+}
+
+# --- Relève inter-régions et supervision (VF-33, ADR 0110) ---
+
+run "releve_base_repliquee_et_chiffree" {
+  command = plan
+  assert {
+    condition     = length(aws_db_instance.releve) == 1 && aws_db_instance.releve[0].storage_encrypted
+    error_message = "Production : une réplique chiffrée de la base dans la région de relève (ENF-14)."
+  }
+  assert {
+    condition     = !aws_db_instance.releve[0].publicly_accessible && aws_db_instance.releve[0].deletion_protection
+    error_message = "La réplique de relève n'est jamais publique et ne se supprime pas par mégarde en production."
+  }
+  assert {
+    condition     = aws_db_instance.releve[0].multi_az && aws_db_instance.releve[0].backup_retention_period >= 7
+    error_message = "Promue, la base de relève doit garder la haute disponibilité et la restauration à un instant donné."
+  }
+  assert {
+    condition     = one([for p in aws_db_parameter_group.releve[0].parameter : p.value if p.name == "rds.force_ssl"]) == "1"
+    error_message = "Les connexions à la base de relève doivent être en TLS."
+  }
+}
+
+run "releve_documents_prives_et_replication_rtc" {
+  command = plan
+  assert {
+    condition     = aws_s3_bucket_public_access_block.documents_releve[0].block_public_acls && aws_s3_bucket_public_access_block.documents_releve[0].restrict_public_buckets
+    error_message = "Le seau des documents de relève refuse tout accès public."
+  }
+  assert {
+    condition     = one(aws_s3_bucket_server_side_encryption_configuration.documents_releve[0].rule).apply_server_side_encryption_by_default[0].sse_algorithm == "aws:kms"
+    error_message = "Documents de relève chiffrés par la clé de la région de relève."
+  }
+  assert {
+    condition = alltrue([for r in aws_s3_bucket_replication_configuration.documents[0].rule :
+      r.status == "Enabled" && r.destination[0].replication_time[0].status == "Enabled"
+    && r.destination[0].replication_time[0].time[0].minutes == 15])
+    error_message = "Les documents sont répliqués avec contrôle du délai (RTC, 15 min)."
+  }
+  assert {
+    condition     = alltrue([for r in aws_s3_bucket_replication_configuration.documents[0].rule : r.source_selection_criteria[0].sse_kms_encrypted_objects[0].status == "Enabled"])
+    error_message = "Les objets chiffrés par KMS doivent être répliqués, sinon aucun document ne le serait."
+  }
+}
+
+run "releve_sauvegardes_copiees" {
+  command = plan
+  assert {
+    condition     = alltrue([for r in aws_backup_plan.principal.rule : length(r.copy_action) == 1])
+    error_message = "Chaque règle de sauvegarde copie son point de restauration dans le coffre de relève (EC-16)."
+  }
+  assert {
+    condition     = length(aws_backup_vault_lock_configuration.releve) == 1
+    error_message = "Production : coffre de relève verrouillé."
+  }
+}
+
+run "releve_secrets_repliques" {
+  command = plan
+  assert {
+    condition = alltrue([for s in [aws_secretsmanager_secret.db_application, aws_secretsmanager_secret.chiffrement,
+      aws_secretsmanager_secret.session_locale, aws_secretsmanager_secret.annuaire_comptes_service] :
+    length(s.replica) == 1 && one(s.replica).region == "ca-west-1"])
+    error_message = "Les secrets de l'application sont répliqués dans la région de relève : la bascule les lit sans la région principale."
+  }
+}
+
+run "releve_reseau_disjoint_de_la_production" {
+  command = plan
+  assert {
+    condition     = aws_vpc.releve[0].cidr_block == "10.41.0.0/16" && length(aws_subnet.releve_applicatif) == 2
+    error_message = "VPC de relève disjoint de la production, un sous-réseau applicatif par zone."
+  }
+}
+
+run "recette_sans_releve_mais_avec_sonde" {
+  command = plan
+  variables {
+    environnement        = "recette"
+    releve_inter_regions = false
+  }
+  assert {
+    condition     = length(aws_db_instance.releve) == 0 && length(aws_s3_bucket_replication_configuration.documents) == 0
+    error_message = "Hors production, la relève est facultative."
+  }
+  assert {
+    condition     = aws_synthetics_canary.disponibilite.run_config[0].environment_variables["URL_SONDE"] == "https://vinafood.example/sante"
+    error_message = "La sonde de disponibilité existe dans tout environnement."
+  }
+}
+
+run "production_sans_releve_refusee" {
+  command = plan
+  variables {
+    releve_inter_regions = false
+  }
+  expect_failures = [var.releve_inter_regions]
+}
+
+run "region_de_releve_hors_canada_refusee" {
+  command = plan
+  variables {
+    region_releve = "us-west-2"
+  }
+  expect_failures = [var.region_releve]
+}
+
+run "region_de_releve_identique_refusee" {
+  command = plan
+  variables {
+    region_releve = "ca-central-1"
+  }
+  expect_failures = [var.region_releve]
+}
+
+run "supervision_slo_et_severites" {
+  command = plan
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.slo_erreurs_rapide.threshold == 1.44 && aws_cloudwatch_metric_alarm.slo_erreurs_lente.threshold == 0.6
+    error_message = "Alarmes de consommation du budget d'erreurs du SLO 99,9 % : 14,4 × sur 1 h, 6 × sur 6 h."
+  }
+  assert {
+    condition     = aws_synthetics_canary.disponibilite.schedule[0].expression == "rate(5 minutes)" && aws_cloudwatch_metric_alarm.sonde_disponibilite.treat_missing_data == "breaching"
+    error_message = "Sonde toutes les 5 min ; une sonde muette déclenche l'alarme."
+  }
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.replique_retard[0].threshold < 300 && aws_cloudwatch_metric_alarm.replique_retard[0].treat_missing_data == "breaching"
+    error_message = "Le retard de la réplique alerte avant le RPO de 5 min, et une réplique muette aussi."
+  }
+  assert {
+    condition = alltrue([for a in concat([
+      aws_cloudwatch_metric_alarm.slo_erreurs_rapide, aws_cloudwatch_metric_alarm.slo_erreurs_lente,
+      aws_cloudwatch_metric_alarm.sonde_disponibilite, aws_cloudwatch_metric_alarm.web_5xx, aws_cloudwatch_metric_alarm.latence_p95,
+      aws_cloudwatch_metric_alarm.web_cibles_saines, aws_cloudwatch_metric_alarm.base_cpu, aws_cloudwatch_metric_alarm.base_stockage,
+      aws_cloudwatch_metric_alarm.base_memoire, aws_cloudwatch_metric_alarm.base_connexions,
+      aws_cloudwatch_metric_alarm.base_latence_ecriture, aws_cloudwatch_metric_alarm.replique_retard[0]
+    ], values(aws_cloudwatch_metric_alarm.api_saturation)) : can(regex("^S[1-4] — .*catalogue-alertes[.]md$", a.alarm_description))])
+    error_message = "Chaque alarme nomme sa sévérité proposée (S1 à S4) et renvoie au catalogue des alertes."
+  }
+  assert {
+    condition     = contains(aws_backup_vault_notifications.principal.backup_vault_events, "COPY_JOB_FAILED")
+    error_message = "Un échec de copie vers la relève est une alerte (EC-16)."
+  }
+}
+
+run "destinataires_abonnes_aux_deux_sujets" {
+  command = plan
+  variables {
+    destinataires_alertes = [{ protocole = "https", adresse = "https://billetterie.example/sns" }]
+  }
+  assert {
+    condition     = length(aws_sns_topic_subscription.alertes) == 1 && length(aws_sns_topic_subscription.alertes_releve) == 1
+    error_message = "Chaque destinataire reçoit les alertes des deux régions."
+  }
+}
+
+run "destinataire_en_http_refuse" {
+  command = plan
+  variables {
+    destinataires_alertes = [{ protocole = "http", adresse = "http://billetterie.example/sns" }]
+  }
+  expect_failures = [var.destinataires_alertes]
+}
+
+run "retard_de_replique_au_dela_du_rpo_refuse" {
+  command = plan
+  variables {
+    seuils_supervision = {
+      latence_p95_secondes      = 0.8
+      connexions_base           = 400
+      memoire_base_libre_octets = 536870912
+      latence_ecriture_secondes = 0.05
+      retard_replique_secondes  = 600
+      saturation_api_pourcent   = 85
+    }
+  }
+  expect_failures = [var.seuils_supervision]
+}
+
+# Contrat de noms avec la racine de bascule (releve/donnees.tf), qui retrouve la veille par nom : la même liste littérale est
+# vérifiée dans releve/tests/invariants.tftest.hcl.
+run "noms_de_veille_attendus_par_la_bascule" {
+  command = plan
+  assert {
+    condition = alltrue([
+      aws_vpc.releve[0].tags["Name"] == "vinafood-donneur-ordre-demo-production-releve",
+      aws_subnet.releve_public[1].tags["Name"] == "vinafood-donneur-ordre-demo-production-releve-public-1",
+      aws_subnet.releve_applicatif[1].tags["Name"] == "vinafood-donneur-ordre-demo-production-releve-applicatif-1",
+      aws_security_group.releve_taches[0].name == "vinafood-donneur-ordre-demo-production-releve-taches",
+      aws_kms_alias.releve.name == "alias/vinafood-donneur-ordre-demo-production-releve",
+      aws_db_instance.releve[0].identifier == "vinafood-donneur-ordre-demo-production-releve",
+      aws_s3_bucket.documents_releve[0].bucket == "vinafood-donneur-ordre-demo-production-releve-documents",
+      aws_sns_topic.alertes_releve.name == "vinafood-donneur-ordre-demo-production-alertes-releve",
+      aws_secretsmanager_secret.db_application.name == "vinafood-donneur-ordre-demo-production/db-application",
+      aws_secretsmanager_secret.chiffrement.name == "vinafood-donneur-ordre-demo-production/chiffrement",
+      aws_secretsmanager_secret.session_locale.name == "vinafood-donneur-ordre-demo-production/session-locale",
+      aws_secretsmanager_secret.annuaire_comptes_service.name == "vinafood-donneur-ordre-demo-production/annuaire-comptes-service",
+    ])
+    error_message = "Un nom de ressource de veille a changé : la racine de bascule ne la retrouverait plus (releve/donnees.tf)."
+  }
+}
+
+run "pare_feu_de_reference_pour_la_releve" {
+  command = plan
+  assert {
+    condition = alltrue([for nom, priorite in {
+      AWSManagedRulesCommonRuleSet = 10, AWSManagedRulesKnownBadInputsRuleSet = 20, AWSManagedRulesSQLiRuleSet = 30,
+      limite-connexion-locale      = 35, limite-sorties-etablissement = 38, limite-par-adresse = 40
+    } : anytrue([for r in aws_wafv2_web_acl.web.rule : r.name == nom && r.priority == priorite])])
+    error_message = "Une règle du pare-feu a changé : reporter le changement dans releve/repartiteur.tf et dans les deux essais de parité."
+  }
+}
+
+run "vpc_de_releve_identique_refuse" {
+  command = plan
+  variables {
+    cidr_vpc_releve = "10.40.0.0/16"
+  }
+  expect_failures = [var.cidr_vpc_releve]
+}
+
+run "echec_de_replication_des_documents_en_alarme" {
+  command = plan
+  assert {
+    condition     = length(aws_cloudwatch_metric_alarm.replication_documents) == 1 && can(regex("^S3 — ", aws_cloudwatch_metric_alarm.replication_documents[0].alarm_description))
+    error_message = "Un échec de réplication des documents vers la relève est une alerte (EC-16)."
+  }
 }

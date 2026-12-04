@@ -96,6 +96,13 @@ resource "aws_secretsmanager_secret" "chiffrement" {
   name                    = "${local.prefixe}/chiffrement"
   kms_key_id              = aws_kms_key.principale.arn
   recovery_window_in_days = 30
+  dynamic "replica" {
+    for_each = local.releve_active ? [var.region_releve] : []
+    content {
+      region     = replica.value
+      kms_key_id = aws_kms_key.releve.arn
+    }
+  }
 }
 
 # Clé privée RSA (PKCS#8, PEM) des sessions par compte local (VM-02, ADR 0039), partagée par toutes les instances de l'API. Le contenu
@@ -104,6 +111,13 @@ resource "aws_secretsmanager_secret" "session_locale" {
   name                    = "${local.prefixe}/session-locale"
   kms_key_id              = aws_kms_key.principale.arn
   recovery_window_in_days = 30
+  dynamic "replica" {
+    for_each = local.releve_active ? [var.region_releve] : []
+    content {
+      region     = replica.value
+      kms_key_id = aws_kms_key.releve.arn
+    }
+  }
 }
 
 # Secrets des comptes de service des annuaires LDAPS des organismes (VM-06, ADR 0045) : objet JSON {"<UUID du tenant>": "<secret>"},
@@ -113,6 +127,13 @@ resource "aws_secretsmanager_secret" "annuaire_comptes_service" {
   name                    = "${local.prefixe}/annuaire-comptes-service"
   kms_key_id              = aws_kms_key.principale.arn
   recovery_window_in_days = 30
+  dynamic "replica" {
+    for_each = local.releve_active ? [var.region_releve] : []
+    content {
+      region     = replica.value
+      kms_key_id = aws_kms_key.releve.arn
+    }
+  }
 }
 
 resource "aws_secretsmanager_secret_version" "chiffrement" {
@@ -124,12 +145,26 @@ resource "aws_secretsmanager_secret_version" "chiffrement" {
   })
 }
 
+# Variables et secrets de l'API : module partagé avec la racine de bascule (infra/terraform/releve, ADR 0110).
+module "configuration_api" {
+  source                    = "./modules/configuration_api"
+  point_de_terminaison_base = aws_db_instance.principale.endpoint
+  domaine                   = var.domaine
+  oidc_emetteur             = var.oidc_emetteur
+  oidc_cles                 = var.oidc_cles
+  cidr_annuaires            = var.cidr_annuaires
+  cidr_vpc                  = var.cidr_vpc
+  nombre_zones              = var.nombre_zones
+  secrets = {
+    db_application           = aws_secretsmanager_secret.db_application.arn
+    proprietaire             = aws_db_instance.principale.master_user_secret[0].secret_arn
+    chiffrement              = aws_secretsmanager_secret.chiffrement.arn
+    session_locale           = aws_secretsmanager_secret.session_locale.arn
+    annuaire_comptes_service = aws_secretsmanager_secret.annuaire_comptes_service.arn
+  }
+}
+
 locals {
-  # Seuls le répartiteur (sous-réseaux publics) et le client web (sous-réseaux applicatifs) sont des mandataires dont l'API croit
-  # X-Forwarded-For (RemoteIpValve) : un poste du réseau privé de l'établissement (tunnel) ne peut pas usurper une plage interne et
-  # échapper au second facteur (ADR 0045). Expression régulière de Tomcat, une alternative par sous-réseau /24.
-  mandataires_internes = join("|", [for i in concat(range(var.nombre_zones), [for z in range(var.nombre_zones) : 10 + z]) :
-  format("%s[.][0-9]+", replace(trimsuffix(cidrsubnet(var.cidr_vpc, 8, i), ".0/24"), ".", "[.]"))])
   journal = {
     logDriver = "awslogs"
     options = {
@@ -138,31 +173,8 @@ locals {
       "awslogs-stream-prefix" = "vinafood"
     }
   }
-  secret_proprietaire = aws_db_instance.principale.master_user_secret[0].secret_arn
-  # Valeurs non secrètes seulement : un mot de passe ou une clé passe par « secrets » (essai tests/invariants).
-  environnement_api = [
-    { name = "VINAFOOD_DB_URL", value = "jdbc:postgresql://${aws_db_instance.principale.endpoint}/vinafood?sslmode=verify-full" },
-    { name = "VINAFOOD_DB_UTILISATEUR", value = "vinafood_application" },
-    { name = "VINAFOOD_DB_PROPRIETAIRE", value = "vinafood_proprietaire" },
-    { name = "VINAFOOD_ADRESSE_APPLICATION", value = "https://${var.domaine}" },
-    { name = "VINAFOOD_OIDC_EMETTEURS", value = var.oidc_emetteur },
-    { name = "VINAFOOD_OIDC_CLES", value = var.oidc_cles },
-    # VM-06 (ADR 0045) : seuls réseaux où l'API joint un annuaire LDAPS (destinations du tunnel IPsec, flux F3 ; SSRF).
-    { name = "VINAFOOD_ANNUAIRE_RESEAUX_PERMIS", value = join(",", var.cidr_annuaires) },
-    { name = "VINAFOOD_MANDATAIRES_INTERNES", value = local.mandataires_internes },
-    # VM-06b (ADR 0058) : réseau privé de la plateforme ; l'API refuse de démarrer si un réseau d'annuaire le recouvre (SSRF).
-    { name = "VINAFOOD_RESEAU_PLATEFORME", value = var.cidr_vpc },
-  ]
-  # Secrets lus dans le coffre au démarrage de la tâche (jamais dans la définition de tâche en clair).
-  secrets_api = [
-    { name = "VINAFOOD_DB_MOT_DE_PASSE", valueFrom = aws_secretsmanager_secret.db_application.arn },
-    { name = "VINAFOOD_DB_PROPRIETAIRE_MOT_DE_PASSE", valueFrom = "${local.secret_proprietaire}:password::" },
-    { name = "VINAFOOD_CHIFFREMENT_CLE_MAITRESSE", valueFrom = "${aws_secretsmanager_secret.chiffrement.arn}:cle_maitresse::" },
-    { name = "VINAFOOD_CHIFFREMENT_CLE_EMPREINTE", valueFrom = "${aws_secretsmanager_secret.chiffrement.arn}:cle_empreinte::" },
-    { name = "VINAFOOD_SESSION_LOCALE_CLE_PRIVEE", valueFrom = aws_secretsmanager_secret.session_locale.arn },
-    { name = "VINAFOOD_SECOND_FACTEUR_CLE", valueFrom = "${aws_secretsmanager_secret.chiffrement.arn}:cle_second_facteur::" },
-    { name = "VINAFOOD_ANNUAIRE_COMPTES_SERVICE", valueFrom = aws_secretsmanager_secret.annuaire_comptes_service.arn },
-  ]
+  environnement_api = module.configuration_api.environnement
+  secrets_api       = module.configuration_api.secrets
 }
 
 resource "aws_ecs_task_definition" "api" {

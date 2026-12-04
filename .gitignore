@@ -64,6 +64,8 @@ __pycache__/
 *.tfplan
 *.tfstate
 *.tfstate.*
+# Destinataires des alertes et autres valeurs propres à un client (VF-33) : jamais versionnés.
+*.auto.tfvars
 rapports-tls/
 .DS_Store
 

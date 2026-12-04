@@ -39,7 +39,7 @@ variable "nombre_zones" {
   default = 2
   validation {
     condition     = var.nombre_zones >= 2 && var.nombre_zones <= 3
-    error_message = "Deux zones au moins : la disponibilité visée (99,5 %) ne survit pas à la perte d'une zone unique."
+    error_message = "Deux zones au moins : la disponibilité exigée (99,9 %, ENF-13) ne survit pas à la perte d'une zone unique."
   }
 }
 
@@ -145,5 +145,77 @@ variable "limite_sorties_etablissement" {
   validation {
     condition     = var.limite_sorties_etablissement > 2000 && var.limite_sorties_etablissement <= 50000
     error_message = "La limite des sorties de l'établissement doit dépasser la limite générale (2000) et rester bornée (50000 au plus)."
+  }
+}
+
+# --- Relève et supervision (VF-33, ADR 0110) ---
+
+variable "region_releve" {
+  type        = string
+  description = "Région de relève : réplique de la base, copies des sauvegardes et des documents, sonde de disponibilité"
+  default     = "ca-west-1"
+  # ENF-02 : aucune donnée hors du Canada ; une relève dans la région principale ne survit pas à un sinistre régional (EC-16).
+  validation {
+    condition     = contains(["ca-central-1", "ca-west-1"], var.region_releve) && var.region_releve != var.region
+    error_message = "La région de relève est canadienne (ca-west-1) et distincte de la région principale."
+  }
+}
+
+variable "releve_inter_regions" {
+  type        = bool
+  description = "Réplique de la base, des documents, des sauvegardes et des secrets dans la région de relève"
+  default     = false
+  validation {
+    condition     = var.releve_inter_regions || var.environnement != "production"
+    error_message = "La production exige la relève inter-régions (ENF-14, EC-16)."
+  }
+}
+
+variable "cidr_vpc_releve" {
+  type        = string
+  description = "VPC de la région de relève, disjoint de celui de la production (appairage possible au retour à la normale)"
+  default     = "10.41.0.0/16"
+  validation {
+    condition     = can(regex("^[0-9]{1,3}(\\.[0-9]{1,3}){3}/16$", var.cidr_vpc_releve)) && try(cidrsubnet(var.cidr_vpc_releve, 0, 0) == var.cidr_vpc_releve, false) && var.cidr_vpc_releve != var.cidr_vpc
+    error_message = "Le VPC de relève est un /16 sur son adresse de réseau, distinct de celui de la production."
+  }
+}
+
+variable "destinataires_alertes" {
+  type        = list(object({ protocole = string, adresse = string }))
+  description = "Destinataires des alertes d'exploitation : astreinte (email, sms) et billetterie (https). Fixés hors dépôt (TF_VAR_ ou fichier non versionné)."
+  default     = []
+  sensitive   = true
+  validation {
+    condition = alltrue([for d in var.destinataires_alertes :
+      contains(["email", "sms", "https"], d.protocole) && (d.protocole != "https" || startswith(d.adresse, "https://"))
+    ])
+    error_message = "Protocoles admis : email, sms, https (adresse en https:// seulement)."
+  }
+}
+
+variable "seuils_supervision" {
+  type = object({
+    latence_p95_secondes      = number
+    connexions_base           = number
+    memoire_base_libre_octets = number
+    latence_ecriture_secondes = number
+    retard_replique_secondes  = number
+    saturation_api_pourcent   = number
+  })
+  description = "Seuils des alarmes ; hypothèses à ajuster avec l'exploitation (docs/exploitation/catalogue-alertes.md)"
+  default = {
+    # ENF-12 : p95 < 800 ms en écriture, borne haute des opérations courantes.
+    latence_p95_secondes      = 0.8
+    connexions_base           = 400
+    memoire_base_libre_octets = 536870912
+    latence_ecriture_secondes = 0.05
+    # RPO de 5 min (06_deploiement.md §5) : alerter à 2 min laisse le temps d'agir avant de le dépasser.
+    retard_replique_secondes = 120
+    saturation_api_pourcent  = 85
+  }
+  validation {
+    condition     = var.seuils_supervision.retard_replique_secondes > 0 && var.seuils_supervision.retard_replique_secondes < 300
+    error_message = "Le retard toléré de la réplique doit rester sous le RPO de 5 minutes."
   }
 }

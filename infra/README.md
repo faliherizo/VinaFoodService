@@ -12,16 +12,29 @@ sécurité : [10_securite.md](../docs/SQCN-SRI-2026-5126-01_Dossier_Analyse/03_a
 | `stockage.tf` | Seau des documents (privé, KMS, versionné, TLS seulement) et seau des journaux d'accès |
 | `calcul.tf` | ECS Fargate ARM64 : `api` (HTTP 8121 + MLLP 2575) et `web` (nginx, relaie `/api` par Service Connect) |
 | `repartiteurs.tf` | ALB HTTPS (TLS 1.2/1.3) + WAF (règles gérées, limite par adresse) ; NLB MLLP/TLS 6661 |
-| `sauvegardes.tf` | AWS Backup (quotidienne 35 j, mensuelle 1 an), coffre verrouillé en production |
-| `surveillance.tf` | Alarmes base, 5xx, cibles saines → sujet SNS (abonnés hors dépôt) |
-| `tests/` | `terraform test` à fournisseurs simulés : invariants de sécurité et de disponibilité |
+| `sauvegardes.tf` | AWS Backup (quotidienne 35 j, mensuelle 1 an), coffre verrouillé en production ; copie de chaque sauvegarde vers la relève ; avis d'échec |
+| `releve.tf` | Relève en veille réduite dans `ca-west-1` ([ADR 0110](../docs/adr/0110-releve-inter-regions-en-veille-reduite-et-bascule-decidee.md)) : clé KMS, VPC sans NAT, réplique de lecture chiffrée, seau des documents répliqué (RTC 15 min), coffre de sauvegarde |
+| `surveillance.tf` | Tableau d'exploitation ; alarmes SLO (budget d'erreurs), sonde synthétique depuis la relève, latence, saturation de l'API et de la base, retard de la réplique ; sujets SNS des deux régions, destinataires en variable sensible ([catalogue](../docs/exploitation/catalogue-alertes.md)) |
+| `modules/configuration_api/` | Variables et secrets de l'API, partagés avec la racine de bascule |
+| `sonde/` | Script de la sonde de disponibilité (CloudWatch Synthetics) |
+| `releve/` | **Racine de bascule** : NAT, ECS, ALB, WAF et alarmes dans `ca-west-1`, état dans `ca-west-1`, sans appel à la région principale ([plan de relève](../docs/exploitation/plan-de-releve.md)) |
+| `tests/`, `releve/tests/` | `terraform test` à fournisseurs simulés : invariants de sécurité, de disponibilité et de relève |
 
 ## Vérifier (CI, job `infra`)
 
 ```bash
 cd infra/terraform
 terraform fmt -check -recursive && terraform init -backend=false && terraform validate && terraform test
+cd releve && terraform init -backend=false && terraform validate && terraform test
 ```
+
+## Relève et alertes
+
+- La production exige `releve_inter_regions = true` : Terraform refuse sinon.
+- Les destinataires des alertes (`destinataires_alertes` : courriel, SMS, HTTPS vers la billetterie) ne sont jamais versionnés.
+  Ils se fixent par `TF_VAR_destinataires_alertes` ou par un fichier `*.auto.tfvars` non versionné.
+- La bascule suit [plan-de-releve.md](../docs/exploitation/plan-de-releve.md) ; elle est exercée chaque année
+  ([exercice-de-releve.md](../docs/exploitation/exercice-de-releve.md)).
 
 ## Déployer
 
