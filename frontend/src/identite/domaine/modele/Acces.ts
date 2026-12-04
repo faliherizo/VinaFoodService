@@ -22,6 +22,14 @@ export interface Attribution {
   readonly installationId: string | null;
 }
 
+/** Organisation partenaire proposée au rattachement d'un utilisateur (VF-01c) ; la nature est celle que publie l'API. */
+export interface OrganisationRattachable {
+  readonly id: string;
+  readonly code: string;
+  readonly nom: string;
+  readonly nature: string;
+}
+
 /** Installation proposée comme portée d'une attribution. */
 export interface InstallationPortee {
   readonly id: string;

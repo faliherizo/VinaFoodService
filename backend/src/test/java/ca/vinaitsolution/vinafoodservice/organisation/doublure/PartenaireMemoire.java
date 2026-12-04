@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.CodeDeja
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.AffectationRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.PartenaireRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.AffectationId;
+import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.EtatAffectation;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.InstallationId;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.NumeroExterne;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.PartenaireId;
@@ -21,6 +22,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Doublure des partenaires et de leurs affectations : mêmes refus et même isolement par tenant que PostgreSQL. */
 public final class PartenaireMemoire implements PartenaireRepository, AffectationRepository, PartenaireLecture {
@@ -88,6 +92,14 @@ public final class PartenaireMemoire implements PartenaireRepository, Affectatio
                 .limit(ReferentielBorne.MAXIMUM)
                 .map(affectation -> new AffectationVue(affectation.id().valeur(), affectation.installation().valeur(),
                         affectation.periode().debut(), affectation.periode().fin(), affectation.periode().etatLe(aujourdhui))).toList();
+    }
+
+    @Override
+    public Set<UUID> sitesDesservis(LocataireId locataire, PartenaireId partenaire, LocalDate aujourdhui) {
+        return affectations.stream().filter(affectation -> affectation.locataire().equals(locataire)
+                        && affectation.partenaire().equals(partenaire)
+                        && affectation.periode().etatLe(aujourdhui) == EtatAffectation.EN_COURS)
+                .map(affectation -> affectation.installation().valeur()).limit(ReferentielBorne.MAXIMUM).collect(Collectors.toSet());
     }
 
     private static PartenaireVue vue(OrganisationPartenaire partenaire) {

@@ -9,6 +9,7 @@ import { useRoles, useUtilisateurs } from "../../application/cas-utilisation/use
 import type { Utilisateur } from "../../domaine/modele/Acces";
 import { TableauUtilisateurs } from "../composant/TableauUtilisateurs";
 import { ModaleIdentites } from "../modale/ModaleIdentites";
+import { ModaleOrganisation } from "../modale/ModaleOrganisation";
 import { SectionSession } from "../composant/SectionSession";
 import { ModaleAttributions } from "../modale/ModaleAttributions";
 import { ModaleNouveauRole } from "../modale/ModaleNouveauRole";
@@ -17,7 +18,7 @@ import { ModaleConfirmationRetrait } from "../modale/ModaleConfirmationRetrait";
 import { useReinitialiserSecondFacteur } from "../../application/cas-utilisation/useAnnuaire";
 
 type Modale = { readonly nature: "role" } | { readonly nature: "utilisateur" }
-  | { readonly nature: "acces" | "identites" | "secondFacteur"; readonly utilisateur: Utilisateur };
+  | { readonly nature: "acces" | "identites" | "organisation" | "secondFacteur"; readonly utilisateur: Utilisateur };
 
 /** Retrait du second facteur d'un utilisateur (VM-06, V2.5), confirmé en modale ; la réussite est annoncée par la page. */
 function ReinitialisationSecondFacteur({ utilisateur, onFermer, onReussite }: { readonly utilisateur: Utilisateur;
@@ -42,6 +43,8 @@ function ModaleCourante({ modale, onFermer, onReinitialise }: { readonly modale:
       return <ModaleAttributions utilisateur={modale.utilisateur} onFermer={onFermer} />;
     case "identites":
       return <ModaleIdentites utilisateur={modale.utilisateur} onFermer={onFermer} />;
+    case "organisation":
+      return <ModaleOrganisation utilisateur={modale.utilisateur} onFermer={onFermer} />;
     case "secondFacteur":
       return <ReinitialisationSecondFacteur utilisateur={modale.utilisateur} onFermer={onFermer}
         onReussite={() => { onReinitialise(modale.utilisateur); }} />;
@@ -66,8 +69,14 @@ function ListeRoles() {
 }
 
 /** Utilisateurs paginés côté serveur, avec leurs actions. */
-function ListeUtilisateurs({ onAcces, onIdentites, onSecondFacteur }: { readonly onAcces: (utilisateur: Utilisateur) => void;
-  readonly onIdentites: (utilisateur: Utilisateur) => void; readonly onSecondFacteur: (utilisateur: Utilisateur) => void; }) {
+interface ActionsUtilisateur {
+  readonly onAcces: (utilisateur: Utilisateur) => void;
+  readonly onIdentites: (utilisateur: Utilisateur) => void;
+  readonly onOrganisation: (utilisateur: Utilisateur) => void;
+  readonly onSecondFacteur: (utilisateur: Utilisateur) => void;
+}
+
+function ListeUtilisateurs({ onAcces, onIdentites, onOrganisation, onSecondFacteur }: ActionsUtilisateur) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const utilisateurs = useUtilisateurs(page);
@@ -78,7 +87,7 @@ function ListeUtilisateurs({ onAcces, onIdentites, onSecondFacteur }: { readonly
   return (
     <>
       {etat.isError && <AlerteErreur erreur={etat.error} />}
-      <TableauUtilisateurs utilisateurs={utilisateurs.data.elements} onAcces={onAcces} onIdentites={onIdentites}
+      <TableauUtilisateurs utilisateurs={utilisateurs.data.elements} onAcces={onAcces} onIdentites={onIdentites} onOrganisation={onOrganisation}
         onReinitialiserSecondFacteur={onSecondFacteur}
         onChangerEtat={(utilisateur) => etat.mutate({ utilisateur: utilisateur.id, actif: !utilisateur.estActif })} />
       <Pagination page={utilisateurs.data.page} totalPages={utilisateurs.data.totalPages} onChanger={setPage} />
@@ -104,6 +113,7 @@ export function PageAcces() {
         <button type="button" onClick={() => setModale({ nature: "utilisateur" })}>{t("identite.utilisateurs.nouveau")}</button>
         <ListeUtilisateurs onAcces={(utilisateur) => setModale({ nature: "acces", utilisateur })}
           onIdentites={(utilisateur) => setModale({ nature: "identites", utilisateur })}
+          onOrganisation={(utilisateur) => setModale({ nature: "organisation", utilisateur })}
           onSecondFacteur={(utilisateur) => { setReinitialise(null); setModale({ nature: "secondFacteur", utilisateur }); }} />
         <div role="status">{reinitialise !== null && <p>{t("identite.secondFacteur.reinitialise", { nom: reinitialise.nomAffiche })}</p>}</div>
       </section>

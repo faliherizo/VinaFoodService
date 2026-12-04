@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
@@ -90,6 +91,26 @@ public interface PartenaireLectureContrat {
     }
 
     @Test
+    default void doitRendreLesSitesDesservisAuJourFinExclue() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        OrganisationPartenaire prestataire = prestataire(locataire);
+        affecter(prestataire, "2026-01-01", "2026-03-01");
+        affecter(prestataire, "2026-02-01", "2026-06-01");
+        affecter(prestataire, "2026-09-01", null);
+        AffectationSite ouverte = affecter(prestataire, "2026-04-01", null);
+        AffectationSite bornee = affecter(prestataire, "2026-05-01", "2026-06-02");
+        AffectationSite duJour = affecter(prestataire, "2026-06-01", null);
+
+        // Act
+        Set<UUID> sites = lecture().sitesDesservis(locataire, prestataire.id(), AUJOURDHUI);
+
+        // Assert
+        assertThat(sites).containsExactlyInAnyOrder(ouverte.installation().valeur(), bornee.installation().valeur(),
+                duJour.installation().valeur());
+    }
+
+    @Test
     default void doitRendreVidePourUnPartenaireInconnu() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -101,6 +122,7 @@ public interface PartenaireLectureContrat {
         // Assert
         assertThat(vues).isEmpty();
         assertThat(lecture().partenaire(locataire, inconnu)).isEmpty();
+        assertThat(lecture().sitesDesservis(locataire, inconnu, AUJOURDHUI)).isEmpty();
     }
 
     @Test
@@ -117,6 +139,7 @@ public interface PartenaireLectureContrat {
         // Assert
         assertThat(vues).isEmpty();
         assertThat(lecture().partenaire(voisin, prestataire.id())).isEmpty();
+        assertThat(lecture().sitesDesservis(voisin, prestataire.id(), AUJOURDHUI)).isEmpty();
     }
 
     private OrganisationPartenaire prestataire(LocataireId locataire) {

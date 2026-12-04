@@ -67,6 +67,15 @@ public class EtapesRequetes {
         assertThat(inscrits).as("%s doit avoir déjà fait une requête", profil).isEqualTo(1);
     }
 
+    /** Identifiant d'utilisateur d'un profil (inscrit par son jeton), retenu pour les requêtes du jeu : son rattachement, par exemple. */
+    @Et("l'identifiant de {texte} est retenu sous {texte}")
+    public void retenirIdentifiant(String profil, String nom) {
+        profils.jeton(profil);
+        UUID utilisateur = ContexteBdd.base().sql("SELECT id FROM identite.utilisateur WHERE locataire_id = :t AND sujet = :s")
+                .param("t", monde.locataire()).param("s", profils.sujet(profil)).query(UUID.class).single();
+        monde.retenir(nom, utilisateur.toString());
+    }
+
     @Alors("l'en-tête {texte} vaut {texte}")
     public void lEnteteVaut(String nom, String valeur) {
         assertThat(monde.entete(nom)).as("en-tête %s", nom).contains(valeur);

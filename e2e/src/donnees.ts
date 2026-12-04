@@ -2,6 +2,7 @@ import ecrans from "../donnees/ecrans.json" with { type: "json" };
 import mt01 from "../donnees/mt01-locataires.json" with { type: "json" };
 import mt03 from "../donnees/mt03-installations.json" with { type: "json" };
 import vf01b from "../donnees/vf01b-partenaires.json" with { type: "json" };
+import vf01c from "../donnees/vf01c-portee-organisation.json" with { type: "json" };
 import mt04 from "../donnees/mt04-catalogues.json" with { type: "json" };
 import mt07 from "../donnees/mt07-acces.json" with { type: "json" };
 import st14 from "../donnees/st14-authentification.json" with { type: "json" };
@@ -118,6 +119,29 @@ export const VF01B = {
     terminee: texte(vf01b.attendus.terminee, "attendus.terminee"),
     chevauchement: texte(vf01b.attendus.chevauchement, "attendus.chevauchement"),
   },
+};
+
+structure(vf01c.prestataire, "prestataire");
+exiger(vf01c.prestataire.nature === "PRESTATAIRE", "prestataire.nature PRESTATAIRE");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(vf01c.affectation.debut), "affectation.debut au format AAAA-MM-JJ");
+valeursAuGabarit(vf01c.role.gabaritCode);
+valeursAuGabarit(vf01c.utilisateur.gabaritSujet);
+exiger(/^[a-z0-9][a-z0-9#-]{1,39}$/.test(vf01c.role.gabaritCode), "role.gabaritCode conforme au code de rôle");
+
+/** VF-01c — portée d'organisation : un utilisateur rattaché à un prestataire ne voit que les sites qu'il dessert. */
+export const VF01C = {
+  tenant: texte(vf01c.tenant, "tenant"),
+  site: { code: texte(vf01c.site.code, "site.code"), nom: texte(vf01c.site.nom, "site.nom"), lieux: [] },
+  prestataire: vf01c.prestataire,
+  role: { gabaritCode: vf01c.role.gabaritCode, nom: texte(vf01c.role.nom, "role.nom"), permission: texte(vf01c.role.permission, "role.permission") },
+  utilisateur: { gabaritSujet: vf01c.utilisateur.gabaritSujet, nomAffiche: texte(vf01c.utilisateur.nomAffiche, "utilisateur.nomAffiche") },
+  affectation: { debut: vf01c.affectation.debut },
+  libelles: {
+    action: texte(vf01c.libelles.action, "libelles.action"), champ: texte(vf01c.libelles.champ, "libelles.champ"),
+    enregistrer: texte(vf01c.libelles.enregistrer, "libelles.enregistrer"), actuelle: texte(vf01c.libelles.actuelle, "libelles.actuelle"),
+    option: texte(vf01c.libelles.option, "libelles.option"), region: texte(vf01c.libelles.region, "libelles.region"),
+  },
+  attendus: { donneurOrdre: texte(vf01c.attendus.donneurOrdre, "attendus.donneurOrdre"), nature: texte(vf01c.attendus.nature, "attendus.nature") },
 };
 
 export interface ValeurGabarit { readonly cas: string; readonly gabaritCode: string; readonly libelle: string }

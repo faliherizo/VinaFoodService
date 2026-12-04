@@ -567,7 +567,9 @@
       "organisation.affectation.site-inactif": "This site is not active on the first day of the assignment. Choose another day or another site.",
       "organisation.affectation.chevauchement": "This contractor is already assigned to this site during this period. Choose another period.",
       "organisation.affectation.terminee": "This assignment has already ended.",
-      "organisation.affectation.fin-invalide": "Choose an end date after the first day of the assignment."
+      "organisation.affectation.fin-invalide": "Choose an end date after the first day of the assignment.",
+      "identite.organisation.introuvable": "This partner organization cannot be found. Choose one from the list.",
+      "identite.organisation.requise": "Choose the user's partner organization."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -968,7 +970,8 @@
         "desactiver": "Deactivate {{nom}}",
         "reactiver": "Reactivate {{nom}}",
         "identites": "Identities of {{nom}}",
-        "secondFacteur": "Reset the second factor of {{nom}}"
+        "secondFacteur": "Reset the second factor of {{nom}}",
+        "organisation": "Organization of {{nom}}"
       },
       "creation": {
         "titre": "New user",
@@ -1016,6 +1019,21 @@
       "message": "{{nom}} will have to activate the second factor again from the facility network; the backup codes will no longer work.",
       "confirmer": "Reset the second factor",
       "reinitialise": "Second factor of {{nom}} reset."
+    },
+    "organisation": {
+      "titre": "Organization of {{nom}}",
+      "explication": "A user attached to a caterer only sees and acts on the sites where that caterer is assigned, as of today; a supplier's user has no site. Without an attachment, the user belongs to the client organization and keeps the scope of their roles.",
+      "actuelle": "Current organization: {{organisation}}",
+      "donneurOrdre": "the client organization (no partner organization)",
+      "inconnue": "a partner organization that no longer exists",
+      "champ": "Organization",
+      "aide": "The scope changes on the user's next request, without signing in again.",
+      "option": "{{code}} — {{nom}} ({{nature}})",
+      "nature": {
+        "PRESTATAIRE": "caterer",
+        "FOURNISSEUR": "supplier"
+      },
+      "enregistrer": "Save the organization"
     }
   },
   "integration": {

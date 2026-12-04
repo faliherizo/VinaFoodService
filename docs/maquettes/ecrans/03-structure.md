@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Exigences | EF-61 (paramètres de l'organisation), EF-52 (portée du prestataire) ; ENF-35 |
-| Stories | VF-01a (**fait**), VF-01b (**fait** : organisations, affectations), VF-01c (portée d'organisation), VF-01d (modification d'un site) |
+| Stories | VF-01a (**fait**), VF-01b (**fait** : organisations, affectations), VF-01c (**fait** : portée d'organisation), VF-01d (modification d'un site) |
 | Rôles | Administrateur : **E** ; conseiller, gestion de contrats : **L** ; chef et gérant : **L (leurs sites)** |
 | Routes | `/administration/installations`, `/administration/partenaires` |
 | Maquettes | [sites et lieux](../svg/03-sites-et-lieux-portable.svg) · [organisations](../svg/03-organisations-portable.svg) |
@@ -35,7 +35,8 @@ pour tenir dans la colonne à 1280 px.
   (« À venir », « En cours », « Terminée ») ; « Affecter à un site » ; « Terminer » tant qu'aucune fin n'est fixée (la fin
   se fixe une fois).
 - Deux affectations d'un même prestataire au même site ne se chevauchent pas : le refus nomme le conflit dans la modale.
-- Les utilisateurs d'une organisation partenaire y seront rattachés et leur portée en découlera (VF-01c, ADR 0101).
+- Les utilisateurs d'une organisation partenaire y sont rattachés depuis « Accès et rôles » (fiche 23) ; un utilisateur
+  d'un prestataire ne voit que les sites où celui-ci est affecté au jour (VF-01c, ADR 0101).
 - Plus tard (VF-03, VF-09) : contrat d'approvisionnement en vigueur d'un fournisseur (lien vers la fiche 05).
 
 ## États
@@ -55,4 +56,4 @@ Boutons de ligne nommés avec l'objet (« Fermer CAMP-LV », « Terminer l'affec
 
 ## Annotations
 
-1. (sites) Commandes de page au-dessus du tableau. (organisations) L'affectation désigne le site desservi, pour la période ; la portée en découlera (VF-01c).
+1. (sites) Commandes de page au-dessus du tableau. (organisations) L'affectation désigne le site desservi, pour la période ; la portée en découle (VF-01c).

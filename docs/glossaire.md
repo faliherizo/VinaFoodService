@@ -14,6 +14,7 @@
 | Prestataire | Entreprise de services alimentaires affectée à des sites ; ses chefs et gérants n'en voient que les données | `NaturePartenaire.PRESTATAIRE`, portée d'organisation (ADR 0101) |
 | Fournisseur | Entreprise qui vend les denrées ; ne voit que ses articles, ses prix et ses commandes ; ne dessert aucun site | `NaturePartenaire.FOURNISSEUR`, portée d'organisation |
 | Affectation | Période (début inclus, fin exclue facultative) pendant laquelle un prestataire dessert un site ; deux affectations d'un même prestataire au même site ne se chevauchent pas | `AffectationSite`, `PeriodeAffectation` |
+| Appartenance (à une organisation) | Lien d'un utilisateur avec l'organisation partenaire pour laquelle il travaille ; ses permissions ne valent alors que sur les sites qu'elle dessert au jour (aucun pour un fournisseur). Sans appartenance, il relève du donneur d'ordre | `AppartenanceOrganisation`, `OrganisationPartenaireId` |
 | Numéro externe | Identifiant d'une organisation partenaire dans un registre externe (ex. numéro d'entreprise), 50 caractères au plus | `NumeroExterne` |
 | Contingent | Groupe de travailleurs présent sur un site selon une cédule | `prevision` |
 | Cédule | Horaire d'un contingent en jours (ex. 14 jours présents, 7 absents) | `prevision` |

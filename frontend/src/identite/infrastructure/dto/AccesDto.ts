@@ -20,3 +20,17 @@ export interface ParametresSessionDto {
   readonly inactiviteMinutes: number;
   readonly dureeAbsolueMinutes?: number | null;
 }
+
+/** Organisation partenaire telle que listée par le module organisation (VF-01b). */
+export interface OrganisationRattachableDto {
+  readonly id: string;
+  readonly code: string;
+  readonly nom: string;
+  readonly nature: string;
+  readonly numeroExterne: string | null;
+}
+
+/** partenaireId nul : l'utilisateur relève du donneur d'ordre (VF-01c). */
+export interface OrganisationUtilisateurDto {
+  readonly partenaireId?: string | null;
+}

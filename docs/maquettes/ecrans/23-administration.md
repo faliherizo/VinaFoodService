@@ -43,6 +43,11 @@ valeur ne se supprime pas : elle se ferme à une date (les données historiques 
 Écran existant du socle (`/administration/acces`) : rôles du tenant et permissions codées ; VF-26 y ajoute la
 correspondance groupes de la fédération → rôles. Pas de nouvelle maquette.
 
+VF-01c (**fait**) ajoute à chaque utilisateur l'action « Organisation de … » : modale qui écrit l'organisation actuelle
+(« le donneur d'ordre (aucune organisation partenaire) » ou « CODE — Nom (prestataire | fournisseur) »), puis une liste
+déroulante « Organisation » dont l'option vide rend l'utilisateur au donneur d'ordre ; « Enregistrer l'organisation ». Un
+utilisateur d'un prestataire ne voit que les sites desservis au jour ; celui d'un fournisseur n'en voit aucun.
+
 ## États
 
 Valeur de référentiel employée : fermeture permise, suppression absente. Paramètre invalide : « Erreur : la durée doit être

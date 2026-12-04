@@ -567,7 +567,9 @@
       "organisation.affectation.site-inactif": "Ce site n'est pas actif au premier jour de l'affectation. Choisissez un autre jour ou un autre site.",
       "organisation.affectation.chevauchement": "Ce prestataire est déjà affecté à ce site pendant cette période. Choisissez une autre période.",
       "organisation.affectation.terminee": "Cette affectation est déjà terminée.",
-      "organisation.affectation.fin-invalide": "Choisissez une date de fin postérieure au premier jour de l'affectation."
+      "organisation.affectation.fin-invalide": "Choisissez une date de fin postérieure au premier jour de l'affectation.",
+      "identite.organisation.introuvable": "Cette organisation partenaire est introuvable. Choisissez-en une de la liste.",
+      "identite.organisation.requise": "Choisissez l'organisation partenaire de l'utilisateur."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -968,7 +970,8 @@
         "desactiver": "Désactiver {{nom}}",
         "reactiver": "Réactiver {{nom}}",
         "identites": "Identités de {{nom}}",
-        "secondFacteur": "Réinitialiser le second facteur de {{nom}}"
+        "secondFacteur": "Réinitialiser le second facteur de {{nom}}",
+        "organisation": "Organisation de {{nom}}"
       },
       "creation": {
         "titre": "Nouvel utilisateur",
@@ -1016,6 +1019,21 @@
       "message": "{{nom}} devra activer de nouveau son second facteur depuis le réseau de l'établissement ; ses codes de secours ne vaudront plus.",
       "confirmer": "Réinitialiser le second facteur",
       "reinitialise": "Second facteur de {{nom}} réinitialisé."
+    },
+    "organisation": {
+      "titre": "Organisation de {{nom}}",
+      "explication": "Un utilisateur rattaché à un prestataire ne voit et n'agit que sur les sites où ce prestataire est affecté, à la date du jour ; un utilisateur d'un fournisseur n'a aucun site. Sans rattachement, il relève du donneur d'ordre et garde la portée de ses rôles.",
+      "actuelle": "Organisation actuelle : {{organisation}}",
+      "donneurOrdre": "le donneur d'ordre (aucune organisation partenaire)",
+      "inconnue": "une organisation partenaire qui n'existe plus",
+      "champ": "Organisation",
+      "aide": "La portée change dès la requête suivante de l'utilisateur, sans nouvelle connexion.",
+      "option": "{{code}} — {{nom}} ({{nature}})",
+      "nature": {
+        "PRESTATAIRE": "prestataire",
+        "FOURNISSEUR": "fournisseur"
+      },
+      "enregistrer": "Enregistrer l'organisation"
     }
   },
   "integration": {

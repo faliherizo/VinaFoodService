@@ -43,6 +43,12 @@ vinafood:
           libelles:
             fr-CA: Administratrice — Organisation voisine (vérifier l'isolation)
             en-CA: Administrator — Neighbouring organization (check isolation)
+        - code: cheffe-prestataire
+          sujet: cheffe-boreale
+          locataire: 0f3c2b1a-0000-4000-8000-00000000d3a0
+          libelles:
+            fr-CA: Cheffe du prestataire Cuisine boréale — ses seuls sites (VF-01c)
+            en-CA: Chef of the caterer Cuisine boréale — its sites only (VF-01c)
         - code: operateur-plateforme
           sujet: operateur-plateforme
           permissions-plateforme: [plateforme.locataires.lire, plateforme.locataires.administrer, plateforme.locataires.detruire, plateforme.sli.lire, plateforme.offres.lire, plateforme.offres.administrer, plateforme.facturation.lire, plateforme.facturation.administrer]

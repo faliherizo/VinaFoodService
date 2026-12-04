@@ -293,7 +293,17 @@ MT07 = plan("MT-07 — accès (résolution des permissions à chaque requête, a
            + requete("POST /api/v1/acces/utilisateurs/{id}/desactivation",
                      ACCES + "/utilisateurs/${nouvelUtilisateur}/desactivation", "204", "{}")
            + requete("POST /api/v1/acces/utilisateurs/{id}/reactivation",
-                     ACCES + "/utilisateurs/${nouvelUtilisateur}/reactivation", "204", "{}")),
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/reactivation", "204", "{}")
+           + requete("POST /api/v1/organisations-partenaires", PARTENAIRES, "201",
+                     '{"code": "PERF-ACCES-${__P(tir)}-${compteurAcces}", "nom": "Prestataire de mesure", '
+                     '"nature": "PRESTATAIRE"}', extraire("organisationAcces", "$.id"))
+           + requete("PUT /api/v1/acces/utilisateurs/{id}/organisation",
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/organisation", "204",
+                     '{"partenaireId": "${organisationAcces}"}')
+           + requete("GET /api/v1/acces/utilisateurs/{id}/organisation",
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/organisation", "200")
+           + requete("DELETE /api/v1/acces/utilisateurs/{id}/organisation",
+                     ACCES + "/utilisateurs/${nouvelUtilisateur}/organisation", "204")),
 ])
 
 def une_fois(nom, contenu):

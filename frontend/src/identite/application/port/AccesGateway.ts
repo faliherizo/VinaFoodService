@@ -1,5 +1,6 @@
 import type {
-  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, PageUtilisateurs, ParametresSession, Role,
+  Attribution, IdentiteExterne, InstallationPortee, Invitation, NouveauRole, NouvelleAttribution, NouvelUtilisateur, OrganisationRattachable, PageUtilisateurs,
+  ParametresSession, Role,
   SaisieParametresSession,
 } from "../../domaine/modele/Acces";
 
@@ -26,4 +27,11 @@ export interface AccesGateway {
   definirParametresSession(saisie: SaisieParametresSession): Promise<void>;
   /** Installations du tenant proposées comme portée. */
   listerInstallations(): Promise<readonly InstallationPortee[]>;
+  /** Organisations partenaires du tenant, proposées au rattachement (VF-01c). */
+  listerOrganisations(): Promise<readonly OrganisationRattachable[]>;
+  /** Organisation partenaire de l'utilisateur ; null : il relève du donneur d'ordre. */
+  lireOrganisation(utilisateur: string): Promise<string | null>;
+  definirOrganisation(utilisateur: string, organisation: string): Promise<void>;
+  /** Sans effet s'il n'était rattaché à aucune organisation. */
+  retirerOrganisation(utilisateur: string): Promise<void>;
 }
