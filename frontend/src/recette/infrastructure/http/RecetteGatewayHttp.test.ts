@@ -95,10 +95,21 @@ describe("RecetteGatewayHttp", () => {
     const http = new ClientHttpFactice({ [`${CHEMIN}/versions/2?portions=148`]: () => VERSION });
 
     // Act
-    const version = await new RecetteGatewayHttp(http).lireVersion(ID, 2, 148);
+    const version = await new RecetteGatewayHttp(http).lireVersion(ID, 2, 148, {});
 
     // Assert
     expect(version.echelle).toEqual({ portions: 148, facteur: 14.8 });
+  });
+
+  it("lit la variante d'un gabarit : un paramètre par composante choisie, par rang croissant (EF-02)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${CHEMIN}/versions/2?portions=20&substitution=1%3Ad-tofu&substitution=3%3Ad-dinde`]: () => VERSION });
+
+    // Act
+    const version = await new RecetteGatewayHttp(http).lireVersion(ID, 2, 20, { 3: "d-dinde", 1: "d-tofu" });
+
+    // Assert
+    expect(version.numero).toBe(2);
   });
 
   it("lit une version à ses portions de base", async () => {
@@ -106,7 +117,7 @@ describe("RecetteGatewayHttp", () => {
     const http = new ClientHttpFactice({ [`${CHEMIN}/versions/2`]: () => VERSION });
 
     // Act
-    const version = await new RecetteGatewayHttp(http).lireVersion(ID, 2, null);
+    const version = await new RecetteGatewayHttp(http).lireVersion(ID, 2, null, {});
 
     // Assert
     expect(version.numero).toBe(2);

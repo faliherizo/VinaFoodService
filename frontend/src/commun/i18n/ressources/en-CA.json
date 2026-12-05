@@ -713,6 +713,15 @@
       "recette.ingredient.precision-invalide": "Enter a detail of at most 100 characters, without control characters.",
       "recette.ingredient.denree-retiree": "A food in the draft was withdrawn from the catalogue: replace it before activating.",
       "recette.ingredients.trop-nombreux": "A recipe has at most 60 ingredients.",
+      "recette.substituts.trop-nombreux": "A component has at most 10 substitutes.",
+      "recette.substitut.en-double": "Each substitute is a food item distinct from the planned one and from the other substitutes.",
+      "recette.substitut.denree-inconnue": "Choose an active food item from the catalogue as substitute.",
+      "recette.substitut.categorie-differente": "Choose a substitute from the same category as the planned food item.",
+      "recette.substitut.unite-sans-conversion": "Choose for each substitute a unit its food item can convert.",
+      "recette.substitut.denree-retiree": "A substitute of the draft has been withdrawn from the catalogue: replace it before activating.",
+      "recette.substitution.non-prevue": "Choose the planned food item or one of its substitutes.",
+      "recette.substitution.rang-invalide": "The choice targets an ingredient that does not exist in this version.",
+      "recette.substitution.invalide": "The component choice is malformed: reload the recipe.",
       "recette.etape.texte-invalide": "Write each step in 1 to 1,000 characters, without control characters.",
       "recette.etapes.trop-nombreuses": "A recipe has at most 40 steps.",
       "recette.ustensile.inconnu": "Choose a serving utensil in effect.",
@@ -4945,7 +4954,17 @@
         "aProduire": "Quantity to produce",
         "principale": "In main unit"
       },
-      "secondaire": "Base: {{base}} · main unit: {{principale}}"
+      "secondaire": "Base: {{base}} · main unit: {{principale}}",
+      "gabarit": "Template",
+      "explicationGabarit": "Substitutable components are replaced for this reading only: the recipe is not changed.",
+      "categorie": "Category: {{categorie}}",
+      "choix": "Component of line {{rang}}",
+      "optionPrevue": "{{nom}}, {{quantite}} (planned)",
+      "optionSubstitut": "{{nom}}, {{quantite}}",
+      "denreeRetiree": "Food item removed from the catalogue",
+      "variante_one": "Variant: {{count}} component replaced. The recipe is not changed.",
+      "variante_other": "Variant: {{count}} components replaced. The recipe is not changed.",
+      "prevue": "Back to the planned recipe"
     },
     "preparation": {
       "titre": "Preparation",
@@ -5079,6 +5098,16 @@
         "resultats_other": "{{count}} foods found",
         "aucune": "No active food matches.",
         "option": "{{nom}} — {{code}}"
+      },
+      "substitut": {
+        "legende": "Substitutes for ingredient {{rang}}",
+        "aide": "Optional: food items of the same category, at most 10, each with its quantity for the base portions.",
+        "aucun": "No substitute: the food item is fixed.",
+        "titre": "Substitute {{numero}}",
+        "nomChoisir": "Choose the food item of substitute {{numero}} of ingredient {{rang}}",
+        "ajouter": "Add a substitute",
+        "nomAjouter": "Add a substitute to ingredient {{rang}}",
+        "nomRetirer": "Remove substitute {{numero}} of ingredient {{rang}}"
       }
     }
   },

@@ -1,10 +1,10 @@
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type {
-  DenreeProposee, FicheRecette, IngredientVersion, JalonsVersion, NouvelleRecette, PageListe, Recette, RecetteResume, Reference,
-  References, SaisieBrouillon, VersionRecette,
+  Composante, DenreeProposee, FicheRecette, IngredientVersion, JalonsVersion, NouvelleRecette, PageListe, Recette, RecetteResume, Reference,
+  References, SaisieBrouillon, SaisieIngredient, Substitutions, VersionRecette,
 } from "../../domaine/modele/Recette";
 import type {
-  DenreeProposeeDto, IngredientDto, JalonsVersionDto, PageDto, RecetteDto, RecetteResumeDto, ReferenceDto, ReferencesDto,
+  AllergeneDto, ComposanteDto, DenreeProposeeDto, IngredientDto, JalonsVersionDto, PageDto, RecetteDto, RecetteResumeDto, ReferenceDto, ReferencesDto,
   VersionRecetteDto,
 } from "../dto/RecetteDto";
 
@@ -18,7 +18,8 @@ function versReferencesDe(dtos: readonly ReferenceDto[] | null | undefined): rea
 
 export function versReferences(dto: ReferencesDto): References {
   return { typesPlat: versReferencesDe(dto.typesPlat), modesCuisson: versReferencesDe(dto.modesCuisson),
-    ustensiles: versReferencesDe(dto.ustensiles), unites: versReferencesDe(dto.unites), allergenes: versReferencesDe(dto.allergenes) };
+    ustensiles: versReferencesDe(dto.ustensiles), unites: versReferencesDe(dto.unites), allergenes: versReferencesDe(dto.allergenes),
+    categories: versReferencesDe(dto.categories) };
 }
 
 export function versDenreeProposee(dto: DenreeProposeeDto): DenreeProposee {
@@ -31,8 +32,7 @@ export function versPage<D, T>(dto: PageDto<D>, convertir: (element: D) => T): P
 
 export function versResume(dto: RecetteResumeDto): RecetteResume {
   return { id: dto.id, nom: dto.nom, typePlatId: dto.typePlatId, etat: dto.etat, versionActive: dto.versionActive ?? null,
-    versionBrouillon: dto.versionBrouillon ?? null, portionsBase: dto.portionsBase,
-    allergenes: (dto.allergenes ?? []).map((allergene) => ({ allergeneId: allergene.allergeneId, presence: allergene.presence })) };
+    versionBrouillon: dto.versionBrouillon ?? null, portionsBase: dto.portionsBase, allergenes: versAllergenes(dto.allergenes) };
 }
 
 function versJalons(dto: JalonsVersionDto): JalonsVersion {
@@ -45,10 +45,20 @@ export function versRecette(dto: RecetteDto): Recette {
     versions: [...(dto.versions ?? [])].map(versJalons).sort((a, b) => a.numero - b.numero) };
 }
 
+function versAllergenes(dtos: readonly AllergeneDto[] | null | undefined): Composante["allergenes"] {
+  return (dtos ?? []).map((allergene) => ({ allergeneId: allergene.allergeneId, presence: allergene.presence }));
+}
+
+function versComposante(dto: ComposanteDto): Composante {
+  return { denreeId: dto.denreeId, code: dto.code ?? null, nom: dto.nom ?? null, quantite: { valeur: dto.quantite, uniteId: dto.uniteId },
+    allergenes: versAllergenes(dto.allergenes), estPrevue: dto.estPrevue, estRetenue: dto.estRetenue };
+}
+
 function versIngredient(dto: IngredientDto): IngredientVersion {
-  return { rang: dto.rang, denreeId: dto.denreeId, code: dto.code, nom: dto.nom, quantite: dto.quantite, uniteId: dto.uniteId,
-    precision: dto.precision ?? null, quantiteAProduire: dto.quantiteAProduire, enUnitePrincipale: dto.enUnitePrincipale ?? null,
-    conversionAbsente: dto.conversionAbsente === true };
+  return { rang: dto.rang, denreeId: dto.denreeId, code: dto.code, nom: dto.nom, categorieId: dto.categorieId ?? null,
+    quantite: dto.quantite, uniteId: dto.uniteId, precision: dto.precision ?? null, quantiteAProduire: dto.quantiteAProduire,
+    enUnitePrincipale: dto.enUnitePrincipale ?? null, conversionAbsente: dto.conversionAbsente === true,
+    composantes: (dto.composantes ?? []).map(versComposante) };
 }
 
 type CuissonEtMaintien = Pick<VersionRecette, "modeCuissonId" | "tempsPreparation" | "tempsCuisson" | "temperatureCuisson"
@@ -63,7 +73,7 @@ function versCuissonEtMaintien(dto: VersionRecetteDto): CuissonEtMaintien {
 export function versVersion(dto: VersionRecetteDto): VersionRecette {
   return { ...versJalons(dto), ...versCuissonEtMaintien(dto), portionsBase: dto.portionsBase, portion: dto.portion ?? null,
     pertePreparation: dto.pertePreparation, perteCuisson: dto.perteCuisson, rendement: dto.rendement,
-    echelle: { portions: dto.echelle.portions, facteur: dto.echelle.facteur },
+    echelle: { portions: dto.echelle.portions, facteur: dto.echelle.facteur }, estGabarit: dto.estGabarit === true,
     ingredients: [...(dto.ingredients ?? [])].sort((a, b) => a.rang - b.rang).map(versIngredient), etapes: dto.etapes ?? [],
     ustensiles: dto.ustensiles ?? [],
     allergenes: (dto.allergenes ?? []).map((allergene) => ({ allergeneId: allergene.allergeneId, presence: allergene.presence,
@@ -115,11 +125,16 @@ function portionDe(saisie: SaisieBrouillon, lecteur: LecteurNombres): unknown {
   return { valeur: lecteur.lire(saisie.portion, "portion"), uniteId: texteOuNul(saisie.portionUniteId) };
 }
 
+function ingredientDe(ingredient: SaisieIngredient, lecteur: LecteurNombres): unknown {
+  return { denreeId: texteOuNul(ingredient.denreeId), quantite: lecteur.lire(ingredient.quantite, "ingredients"),
+    uniteId: texteOuNul(ingredient.uniteId), precision: texteOuNul(ingredient.precision),
+    substituts: ingredient.substituts.map((substitut) => ({ denreeId: texteOuNul(substitut.denreeId),
+      quantite: lecteur.lire(substitut.quantite, "ingredients"), uniteId: texteOuNul(substitut.uniteId) })) };
+}
+
 function listesDe(saisie: SaisieBrouillon, lecteur: LecteurNombres): Readonly<Record<string, unknown>> {
   return {
-    ingredients: saisie.ingredients.map((ingredient) => ({ denreeId: texteOuNul(ingredient.denreeId),
-      quantite: lecteur.lire(ingredient.quantite, "ingredients"), uniteId: texteOuNul(ingredient.uniteId),
-      precision: texteOuNul(ingredient.precision) })),
+    ingredients: saisie.ingredients.map((ingredient) => ingredientDe(ingredient, lecteur)),
     etapes: saisie.etapes,
     ustensiles: saisie.ustensiles.map((ustensile) => ({ ustensileId: texteOuNul(ustensile.ustensileId),
       nombre: lecteur.lire(ustensile.nombre, "ustensiles") })),
@@ -140,4 +155,10 @@ export function versDemandeBrouillon(saisie: SaisieBrouillon): unknown {
   };
   lecteur.verifier();
   return demande;
+}
+
+/** Paramètres `substitution=rang:denrée` d'une lecture, par rang croissant (une clé de cache stable). */
+export function versParametresSubstitution(substitutions: Substitutions): readonly string[] {
+  return Object.entries(substitutions).map(([rang, denree]) => ({ rang: Number(rang), denree }))
+    .sort((a, b) => a.rang - b.rang).map(({ rang, denree }) => `${String(rang)}:${denree}`);
 }

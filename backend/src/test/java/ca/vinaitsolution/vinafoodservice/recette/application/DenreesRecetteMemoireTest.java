@@ -24,7 +24,7 @@ class DenreesRecetteMemoireTest implements DenreesRecetteContrat {
     @Override
     public UUID connaitre(String code, String nom, boolean estActive, Map<UUID, PresenceAllergene> allergenes) {
         UUID id = UUID.randomUUID();
-        memoire.ajouter(new DenreeIngredientVue(id, code, nom, estActive, RecetteFabrique.KG.valeur(), Map.of(),
+        memoire.ajouter(new DenreeIngredientVue(id, code, nom, estActive, RecetteDoublures.PROTEINES, RecetteFabrique.KG.valeur(), Map.of(),
                 allergenes.entrySet().stream().collect(Collectors.toMap(entree -> new AllergeneId(entree.getKey()), Map.Entry::getValue))));
         return id;
     }

@@ -4831,6 +4831,16 @@
             "type" : "integer",
             "format" : "int32"
           }
+        }, {
+          "in" : "query",
+          "name" : "substitution",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -4844,7 +4854,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Version d'une recette : contenu, rendement, allergènes calculés, mise à l'échelle (EF-03 à EF-06)",
+        "summary" : "Version d'une recette : contenu, rendement, allergènes calculés, mise à l'échelle (EF-03 à EF-06) ; substitution=rang:denreeId (répétable) choisit une composante substituable sans créer de recette (EF-02)",
         "tags" : [ "recettes-controller" ]
       }
     },
@@ -7390,6 +7400,40 @@
           }
         }
       },
+      "ComposanteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "allergenes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AllergenePresenceReponse"
+            }
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "estPrevue" : {
+            "type" : "boolean"
+          },
+          "estRetenue" : {
+            "type" : "boolean"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "CompteLocalDemande" : {
         "type" : "object",
         "properties" : {
@@ -8538,6 +8582,12 @@
           "quantite" : {
             "type" : "number"
           },
+          "substituts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SubstitutDemande"
+            }
+          },
           "uniteId" : {
             "type" : "string",
             "format" : "uuid"
@@ -8547,8 +8597,18 @@
       "IngredientReponse" : {
         "type" : "object",
         "properties" : {
+          "categorieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "code" : {
             "type" : "string"
+          },
+          "composantes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ComposanteReponse"
+            }
           },
           "conversionAbsente" : {
             "type" : "boolean"
@@ -11195,6 +11255,12 @@
               "$ref" : "#/components/schemas/ReferenceRecetteReponse"
             }
           },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceRecetteReponse"
+            }
+          },
           "modesCuisson" : {
             "type" : "array",
             "items" : {
@@ -11854,6 +11920,22 @@
         }
       },
       "StreamingResponseBody" : { },
+      "SubstitutDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "SuspensionLocataireDemande" : {
         "type" : "object",
         "properties" : {
@@ -12313,6 +12395,9 @@
           },
           "echelle" : {
             "$ref" : "#/components/schemas/EchelleReponse"
+          },
+          "estGabarit" : {
+            "type" : "boolean"
           },
           "etapes" : {
             "type" : "array",

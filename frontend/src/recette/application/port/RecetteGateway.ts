@@ -1,6 +1,6 @@
 import type {
   DenreeProposee, FicheRecette, FiltresBottin, NouvelleRecette, PageListe, Recette, RecetteResume, References, SaisieBrouillon,
-  VersionRecette,
+  Substitutions, VersionRecette,
 } from "../../domaine/modele/Recette";
 
 /**
@@ -18,8 +18,11 @@ export interface RecetteGateway {
   modifierFiche(id: string, fiche: FicheRecette, version: number): Promise<void>;
   /** Ouvre un brouillon copié de la version active ; rend son numéro. */
   ouvrirVersion(id: string, version: number): Promise<number>;
-  /** Contenu d'une version mis à l'échelle ; `portions` absent : les portions de base. */
-  lireVersion(id: string, numero: number, portions: number | null): Promise<VersionRecette>;
+  /**
+   * Contenu d'une version mis à l'échelle ; `portions` absent : les portions de base. Les composantes choisies (EF-02) remplacent
+   * leur denrée prévue dans la lecture, sans changer la recette.
+   */
+  lireVersion(id: string, numero: number, portions: number | null, substitutions: Substitutions): Promise<VersionRecette>;
   modifierBrouillon(id: string, saisie: SaisieBrouillon, version: number): Promise<void>;
   activerBrouillon(id: string, version: number): Promise<void>;
 }

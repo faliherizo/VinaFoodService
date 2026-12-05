@@ -1,0 +1,28 @@
+{
+  "sauteId": "7c3f1e2a-0000-4000-8000-0000000004a4",
+  "saute": "Sauté de protéines",
+  "pouletId": "6b2e0d7c-0000-4000-8000-0000000002a1",
+  "tofuId": "6b2e0d7c-0000-4000-8000-0000000002a5",
+  "dindeId": "6b2e0d7c-0000-4000-8000-0000000002a6",
+  "categorie": "Catégorie : Protéines",
+  "options": [
+    "Poitrine de poulet désossée, 1,5 kg (prévue)",
+    "Tofu ferme, 1,2 kg",
+    "Dinde hachée, 1,5 kg"
+  ],
+  "libelles": {
+    "choix": "Composante de la ligne 1",
+    "revenir": "Revenir à la recette prévue",
+    "allergenesCalcules": "Allergènes calculés",
+    "titreIngredients": "Ingrédients",
+    "ajouterSubstitut": "Ajouter un substitut à l'ingrédient 1",
+    "substitut1": "Substitut 1"
+  },
+  "textes": {
+    "gabarit": "Gabarit",
+    "variante": "Variante : 1 composante remplacée. La recette n'est pas modifiée.",
+    "soja": "Contient : Soja (Tofu ferme)",
+    "quantiteTofu": "1,2 kg",
+    "substitutInconnu": "Choisissez comme substitut une denrée active du catalogue."
+  }
+}

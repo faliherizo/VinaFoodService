@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useRecette, useReferences, useVersion } from "../../application/cas-utilisation/useRecette";
-import type { Recette, References } from "../../domaine/modele/Recette";
+import { AUCUNE_SUBSTITUTION, type Recette, type References } from "../../domaine/modele/Recette";
 import { FormulaireBrouillon } from "../composant/FormulaireBrouillon";
 
 interface ProprietesBrouillon {
@@ -15,7 +15,7 @@ interface ProprietesBrouillon {
 /** Brouillon lu tel quel (portions de base), puis son formulaire, monté une fois : un rechargement ne perd pas la saisie. */
 function Brouillon({ recette, numero, references }: ProprietesBrouillon) {
   const { t } = useTranslation();
-  const version = useVersion(recette.id, numero, null);
+  const version = useVersion(recette.id, numero, null, AUCUNE_SUBSTITUTION);
   const estPret = version.isSuccess && references !== undefined;
   return (
     <>

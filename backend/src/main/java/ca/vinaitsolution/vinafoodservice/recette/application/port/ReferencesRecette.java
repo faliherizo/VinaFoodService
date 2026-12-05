@@ -15,13 +15,14 @@ import java.util.stream.Collectors;
  */
 public interface ReferencesRecette {
 
-    /** Usages : types de plat, modes de cuisson et ustensiles du bottin ; unités et allergènes du catalogue des denrées. */
+    /** Usages : types de plat, modes de cuisson et ustensiles du bottin ; unités, allergènes et catégories du catalogue des denrées. */
     enum Usage {
         TYPES_PLAT,
         MODES_CUISSON,
         USTENSILES,
         UNITES,
-        ALLERGENES
+        ALLERGENES,
+        CATEGORIES
     }
 
     @ReferentielBorne

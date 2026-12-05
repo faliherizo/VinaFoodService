@@ -28,6 +28,7 @@ public class LireReferencesRecetteGestionnaire {
                 references.valeurs(requete.locataire(), ReferencesRecette.Usage.MODES_CUISSON),
                 references.valeurs(requete.locataire(), ReferencesRecette.Usage.USTENSILES),
                 references.valeurs(requete.locataire(), ReferencesRecette.Usage.UNITES),
-                references.valeurs(requete.locataire(), ReferencesRecette.Usage.ALLERGENES));
+                references.valeurs(requete.locataire(), ReferencesRecette.Usage.ALLERGENES),
+                references.valeurs(requete.locataire(), ReferencesRecette.Usage.CATEGORIES));
     }
 }

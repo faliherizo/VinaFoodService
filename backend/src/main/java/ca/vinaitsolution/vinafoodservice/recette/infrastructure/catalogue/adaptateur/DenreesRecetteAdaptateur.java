@@ -43,7 +43,7 @@ public class DenreesRecetteAdaptateur implements DenreesRecette {
     }
 
     static DenreeIngredientVue vue(DenreeRepertorieeVue denree) {
-        return new DenreeIngredientVue(denree.id(), denree.code(), denree.nom(), denree.estActive(), denree.unitePrincipaleId(),
+        return new DenreeIngredientVue(denree.id(), denree.code(), denree.nom(), denree.estActive(), denree.categorieId(), denree.unitePrincipaleId(),
                 denree.conversions(), denree.allergenes().entrySet().stream().collect(Collectors.toMap(
                         allergene -> new AllergeneId(allergene.getKey()), allergene -> PresenceAllergene.valueOf(allergene.getValue()))));
     }

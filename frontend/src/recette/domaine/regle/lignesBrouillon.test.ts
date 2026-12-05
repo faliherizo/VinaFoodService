@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LigneIngredient, VersionRecette } from "../modele/Recette";
 import {
-  champsInitiaux, champsLus, choisirDenree, deplacer, ligneIngredientVide, ligneUstensileVide, lignesEtapes, lignesIngredients,
+  champsInitiaux, champsLus, choisirDenree, deplacer, ligneIngredientVide, ligneSubstitutVide, ligneUstensileVide, lignesEtapes, lignesIngredients,
   lignesUstensiles, nombreSaisi, NOMS_CHAMPS_SIMPLES, remplacer, retirer, saisieIngredients, saisieUstensiles,
 } from "./lignesBrouillon";
 
@@ -9,9 +9,9 @@ const VERSION: VersionRecette = {
   numero: 2, etat: "BROUILLON", creeeLe: "2026-11-01T15:00:00Z", activeeLe: null, remplaceeLe: null, portionsBase: 10,
   portion: { valeur: 0.25, uniteId: "u-kg" }, pertePreparation: 5, perteCuisson: 10, rendement: 85.5, modeCuissonId: "c-four",
   tempsPreparation: 20, tempsCuisson: 35, temperatureCuisson: 180, consigneMaintien: "Garder chaud", temperatureMaintien: 60,
-  dureeMaintien: 120, echelle: { portions: 10, facteur: 1 },
-  ingredients: [{ rang: 1, denreeId: "d-poulet", code: "POULET", nom: "Poulet", quantite: 1.5, uniteId: "u-kg", precision: null,
-    quantiteAProduire: 1.5, enUnitePrincipale: null, conversionAbsente: false }],
+  dureeMaintien: 120, echelle: { portions: 10, facteur: 1 }, estGabarit: false,
+  ingredients: [{ rang: 1, denreeId: "d-poulet", code: "POULET", nom: "Poulet", categorieId: null, quantite: 1.5, uniteId: "u-kg",
+    precision: null, quantiteAProduire: 1.5, enUnitePrincipale: null, conversionAbsente: false, composantes: [] }],
   etapes: ["Saisir", "Cuire"], ustensiles: [{ ustensileId: "us-louche", nombre: 1 }], allergenes: [],
 };
 
@@ -92,7 +92,7 @@ describe("lignes reprises de la version", () => {
 
     // Assert
     expect(lignes).toEqual([{ cle: "c1", denree: { id: "d-poulet", code: "POULET", nom: "Poulet" }, unites: null, quantite: "1,5",
-      uniteId: "u-kg", precision: "" }]);
+      uniteId: "u-kg", precision: "", substituts: [] }]);
   });
 
   it("reprend une précision saisie", () => {
@@ -122,7 +122,7 @@ describe("lignes reprises de la version", () => {
     const lignes = [ligneIngredientVide("a"), ligneUstensileVide("b")];
 
     // Assert
-    expect(lignes).toEqual([{ cle: "a", denree: null, unites: null, quantite: "", uniteId: "", precision: "" },
+    expect(lignes).toEqual([{ cle: "a", denree: null, unites: null, quantite: "", uniteId: "", precision: "", substituts: [] },
       { cle: "b", ustensileId: "", nombre: "1" }]);
   });
 });
@@ -165,7 +165,8 @@ describe("saisie des listes", () => {
     const saisie = saisieIngredients(lignes);
 
     // Assert
-    expect(saisie).toEqual([{ denreeId: "", quantite: "2", uniteId: "", precision: "" }, { denreeId: "d", quantite: "", uniteId: "u", precision: "" }]);
+    expect(saisie).toEqual([{ denreeId: "", quantite: "2", uniteId: "", precision: "", substituts: [] },
+      { denreeId: "d", quantite: "", uniteId: "u", precision: "", substituts: [] }]);
   });
 
   it("envoie les ustensiles saisis", () => {
@@ -174,5 +175,51 @@ describe("saisie des listes", () => {
 
     // Assert
     expect(saisie).toEqual([{ ustensileId: "us", nombre: "2" }]);
+  });
+});
+
+describe("substituts d'une composante (EF-02)", () => {
+  const DENREE = { id: "d-lait", code: "LAIT", nom: "Lait 2 %", unitePrincipaleId: "u-l", unites: ["u-l", "u-ml"] };
+  const COMPOSANTES = [
+    { denreeId: "d-poulet", code: "POULET", nom: "Poulet", quantite: { valeur: 1.5, uniteId: "u-kg" }, allergenes: [], estPrevue: true,
+      estRetenue: true },
+    { denreeId: "d-tofu", code: "TOFU", nom: "Tofu", quantite: { valeur: 1.2, uniteId: "u-kg" }, allergenes: [], estPrevue: false,
+      estRetenue: false },
+    { denreeId: "d-x", code: null, nom: null, quantite: { valeur: 2, uniteId: "u-kg" }, allergenes: [], estPrevue: false, estRetenue: false },
+  ];
+
+  it("reprend les substituts lus, sans la denrée prévue, avec leur quantité de base", () => {
+    // Arrange
+    const gabarit = { ...VERSION, ingredients: VERSION.ingredients.map((ligne) => ({ ...ligne, composantes: COMPOSANTES })) };
+    let numero = 0;
+
+    // Act
+    const lignes = lignesIngredients(gabarit, "fr-CA", () => `c${String(++numero)}`);
+
+    // Assert
+    expect(lignes[0]?.substituts).toEqual([
+      { cle: "c2", denree: { id: "d-tofu", code: "TOFU", nom: "Tofu" }, unites: null, quantite: "1,2", uniteId: "u-kg" },
+      { cle: "c3", denree: { id: "d-x", code: "", nom: "" }, unites: null, quantite: "2", uniteId: "u-kg" }]);
+  });
+
+  it("garde l'unité d'un substitut si sa denrée la convertit", () => {
+    // Act
+    const choisi = choisirDenree({ ...ligneSubstitutVide("s1"), uniteId: "u-ml" }, DENREE);
+
+    // Assert
+    expect(choisi).toEqual({ cle: "s1", denree: { id: "d-lait", code: "LAIT", nom: "Lait 2 %" }, unites: ["u-l", "u-ml"], quantite: "",
+      uniteId: "u-ml" });
+  });
+
+  it("envoie les substituts saisis, un substitut sans denrée par un identifiant vide", () => {
+    // Arrange
+    const ligne = { ...ligneIngredientVide("a"), substituts: [{ ...ligneSubstitutVide("s"), quantite: "1" },
+      choisirDenree(ligneSubstitutVide("t"), DENREE)] };
+
+    // Act
+    const saisie = saisieIngredients([ligne]);
+
+    // Assert
+    expect(saisie[0]?.substituts).toEqual([{ denreeId: "", quantite: "1", uniteId: "" }, { denreeId: "d-lait", quantite: "", uniteId: "u-l" }]);
   });
 });

@@ -30,20 +30,31 @@ final class RecetteDoublures {
 
     static final AllergeneId LAIT = new AllergeneId(UUID.fromString("00000000-0000-4000-8000-0000000000a1"));
     static final AllergeneId BLE = new AllergeneId(UUID.fromString("00000000-0000-4000-8000-0000000000a2"));
+    static final AllergeneId SOJA = new AllergeneId(UUID.fromString("00000000-0000-4000-8000-0000000000a3"));
     static final UUID RETIRE = UUID.fromString("00000000-0000-4000-8000-00000000c0ff");
+    static final UUID PROTEINES = UUID.fromString("00000000-0000-4000-8000-0000000000c1");
+    static final UUID LAITIERS = UUID.fromString("00000000-0000-4000-8000-0000000000c2");
+    static final UUID EPICERIE = UUID.fromString("00000000-0000-4000-8000-0000000000c3");
 
     private RecetteDoublures() {
     }
 
-    /** Poulet (kg), lait (l, convertible en ml, contient du lait) et farine (kg, contient du blé), toutes actives. */
+    /**
+     * Poulet (kg), lait (l, convertible en ml, contient du lait), farine (kg, contient du blé), tofu (kg, protéine, contient du
+     * soja) et dinde (kg, protéine), toutes actives.
+     */
     static Denrees denrees() {
         Denrees denrees = new Denrees();
-        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.POULET.valeur(), "PRO-0001", "Poulet", true, RecetteFabrique.KG.valeur(),
+        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.POULET.valeur(), "PRO-0001", "Poulet", true, PROTEINES, RecetteFabrique.KG.valeur(),
                 Map.of(), Map.of()));
-        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.LAIT.valeur(), "LAI-0002", "Lait 2 %", true, RecetteFabrique.L.valeur(),
+        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.LAIT.valeur(), "LAI-0002", "Lait 2 %", true, LAITIERS, RecetteFabrique.L.valeur(),
                 Map.of(RecetteFabrique.ML.valeur(), new BigDecimal("0.001")), Map.of(LAIT, PresenceAllergene.CONTIENT)));
-        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.FARINE.valeur(), "EPI-0003", "Farine", true, RecetteFabrique.KG.valeur(),
+        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.FARINE.valeur(), "EPI-0003", "Farine", true, EPICERIE, RecetteFabrique.KG.valeur(),
                 Map.of(), Map.of(BLE, PresenceAllergene.CONTIENT, LAIT, PresenceAllergene.TRACES)));
+        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.TOFU.valeur(), "PRO-0004", "Tofu ferme", true, PROTEINES,
+                RecetteFabrique.KG.valeur(), Map.of(), Map.of(SOJA, PresenceAllergene.CONTIENT)));
+        denrees.ajouter(new DenreeIngredientVue(RecetteFabrique.DINDE.valeur(), "PRO-0005", "Dinde", true, PROTEINES,
+                RecetteFabrique.KG.valeur(), Map.of(), Map.of()));
         return denrees;
     }
 
@@ -66,6 +77,12 @@ final class RecetteDoublures {
         private static final int PROPOSITIONS_MAX = 20;
 
         private final Map<UUID, DenreeIngredientVue> connues = new LinkedHashMap<>();
+        private int lectures;
+
+        /** Nombre de lectures par identifiants, pour prouver qu'une saisie hors bornes ne lit pas le catalogue. */
+        public int lectures() {
+            return lectures;
+        }
 
         public void ajouter(DenreeIngredientVue denree) {
             connues.put(denree.id(), denree);
@@ -73,6 +90,7 @@ final class RecetteDoublures {
 
         @Override
         public Map<UUID, DenreeIngredientVue> denrees(LocataireId locataire, Set<UUID> identifiants) {
+            lectures++;
             return connues.values().stream().filter(denree -> identifiants.contains(denree.id()))
                     .collect(Collectors.toMap(DenreeIngredientVue::id, denree -> denree));
         }

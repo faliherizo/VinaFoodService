@@ -5,10 +5,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Denrée publiée aux autres modules (VF-04) : code, nom, état, unité principale, conversions vers l'unité principale (unité →
+ * Denrée publiée aux autres modules (VF-04) : code, nom, état, catégorie (VF-05 : une substitution reste dans la catégorie), unité principale, conversions vers l'unité principale (unité →
  * facteur) et allergènes déclarés (allergène → {@code CONTIENT} ou {@code TRACES}).
  */
-public record DenreeRepertorieeVue(UUID id, String code, String nom, boolean estActive, UUID unitePrincipaleId,
+public record DenreeRepertorieeVue(UUID id, String code, String nom, boolean estActive, UUID categorieId, UUID unitePrincipaleId,
                                    Map<UUID, BigDecimal> conversions, Map<UUID, String> allergenes) {
 
     public DenreeRepertorieeVue {

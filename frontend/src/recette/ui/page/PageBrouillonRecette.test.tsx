@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
-import { RecetteMemoire } from "../../../test/RecetteMemoire";
+import { RecetteMemoire, SAUTE, type RecetteStockee } from "../../../test/RecetteMemoire";
 import { rendreRoute } from "../../../test/rendu";
-import type { DenreeProposee, SaisieBrouillon, VersionRecette } from "../../domaine/modele/Recette";
+import type { DenreeProposee, SaisieBrouillon, Substitutions, VersionRecette } from "../../domaine/modele/Recette";
 
 const POUDING = "/planification/recettes/r-pouding";
 const BROUILLON = `${POUDING}/brouillon`;
@@ -20,8 +20,8 @@ class RecetteEnPanne extends RecetteMemoire {
     super();
   }
 
-  override lireVersion(id: string, numero: number, portions: number | null): Promise<VersionRecette> {
-    return this.pannes.version === undefined ? super.lireVersion(id, numero, portions) : Promise.reject(this.pannes.version);
+  override lireVersion(id: string, numero: number, portions: number | null, substitutions: Substitutions): Promise<VersionRecette> {
+    return this.pannes.version === undefined ? super.lireVersion(id, numero, portions, substitutions) : Promise.reject(this.pannes.version);
   }
 
   override proposerDenrees(recherche: string): Promise<readonly DenreeProposee[]> {
@@ -322,7 +322,8 @@ describe("PageBrouillonRecette — ingrédients", () => {
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Pouding aux biscuits" })).toBeInTheDocument();
-    expect(dernierBrouillon(memoire)["ingredients"]).toContainEqual({ denreeId: "d-lait", quantite: 250, uniteId: "u-ml", precision: "tiède" });
+    expect(dernierBrouillon(memoire)["ingredients"]).toContainEqual({ denreeId: "d-lait", quantite: 250, uniteId: "u-ml", precision: "tiède",
+      substituts: [] });
   });
 
   it("guide une recherche trop courte", async () => {
@@ -386,7 +387,8 @@ describe("PageBrouillonRecette — ingrédients", () => {
 
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Pouding aux biscuits" })).toBeInTheDocument();
-    expect(dernierBrouillon(memoire)["ingredients"]).toEqual([{ denreeId: "d-lait", quantite: 1, uniteId: "u-l", precision: null }]);
+    expect(dernierBrouillon(memoire)["ingredients"]).toEqual([{ denreeId: "d-lait", quantite: 1, uniteId: "u-l", precision: null,
+      substituts: [] }]);
   });
 
   it("annonce une liste d'ingrédients vide", async () => {
@@ -474,5 +476,133 @@ describe("PageBrouillonRecette — étapes et ustensiles", () => {
     // Assert
     expect(await screen.findByRole("heading", { level: 1, name: "Pouding aux biscuits" })).toBeInTheDocument();
     expect(dernierBrouillon(memoire)["ustensiles"]).toEqual([{ ustensileId: "us-louche", nombre: 2 }]);
+  });
+});
+
+describe("PageBrouillonRecette — substituts (EF-02)", () => {
+  const SAUTE_BROUILLON: RecetteStockee = { ...SAUTE, version: 0,
+    versions: SAUTE.versions.map((version) => ({ ...version, etat: "BROUILLON" as const, activeeLe: null })) };
+  const BROUILLON_SAUTE = "/planification/recettes/r-saute/brouillon";
+
+  function substituts(rang: number): HTMLElement {
+    return groupe(`Substituts de l'ingrédient ${String(rang)}`);
+  }
+
+  function substitut(rang: number, numero: number): HTMLElement {
+    return within(substituts(rang)).getByLabelText(`Substitut ${String(numero)}`);
+  }
+
+  it("préremplit les substituts d'un gabarit, la denrée fixe sans substitut", async () => {
+    // Arrange
+    const { container } = rendreRoute(BROUILLON_SAUTE, { configuration: proposeur(),
+      recette: new RecetteMemoire({ recettes: [SAUTE_BROUILLON] }) });
+
+    // Act
+    await formulairePret();
+
+    // Assert
+    expect(within(substitut(1, 1)).getByText("Tofu ferme — TOFU-FERME")).toBeInTheDocument();
+    expect(within(substitut(1, 1)).getByLabelText("Quantité")).toHaveValue("1,2");
+    expect(within(substitut(1, 2)).getByText("Dinde hachée — DINDE-HACHEE")).toBeInTheDocument();
+    expect(within(substituts(2)).getByText("Aucun substitut : la denrée est fixe.")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("dit retirée une denrée de substitut qui a quitté le catalogue", async () => {
+    // Arrange
+    const [version] = SAUTE_BROUILLON.versions;
+    const retire: RecetteStockee = { ...SAUTE_BROUILLON, versions: version === undefined ? [] : [{ ...version, ingredients: version.ingredients
+      .map((ligne, rang) => (rang === 0 ? { ...ligne, substituts: [{ denreeId: "d-x", quantite: 1, uniteId: "u-kg" }] } : ligne)) }] };
+    rendreRoute(BROUILLON_SAUTE, { configuration: proposeur(), recette: new RecetteMemoire({ recettes: [retire] }) });
+
+    // Act
+    await formulairePret();
+
+    // Assert
+    expect(within(substitut(1, 1)).getByText("Denrée retirée du catalogue")).toBeInTheDocument();
+  });
+
+  it("renvoie les substituts repris avec leur quantité et leur unité", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const memoire = new RecetteMemoire({ recettes: [SAUTE_BROUILLON] });
+    rendreRoute(BROUILLON_SAUTE, { configuration: proposeur(), recette: memoire });
+    await formulairePret();
+
+    // Act
+    await enregistrer(utilisateur);
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Sauté de protéines" })).toBeInTheDocument();
+    expect(dernierBrouillon(memoire)["ingredients"]).toEqual([{ denreeId: "d-poulet", quantite: 1.5, uniteId: "u-kg", precision: "en lanières",
+      substituts: [{ denreeId: "d-tofu", quantite: 1.2, uniteId: "u-kg" }, { denreeId: "d-dinde", quantite: 1.5, uniteId: "u-kg" }] },
+    { denreeId: "d-lait", quantite: 300, uniteId: "u-ml", precision: null, substituts: [] }]);
+  });
+
+  it("retire un substitut", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const memoire = new RecetteMemoire({ recettes: [SAUTE_BROUILLON] });
+    rendreRoute(BROUILLON_SAUTE, { configuration: proposeur(), recette: memoire });
+    await formulairePret();
+    await utilisateur.click(bouton("Retirer le substitut 1 de l'ingrédient 1"));
+
+    // Act
+    await enregistrer(utilisateur);
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Sauté de protéines" })).toBeInTheDocument();
+    expect(dernierBrouillon(memoire)["ingredients"]).toMatchObject([{ substituts: [{ denreeId: "d-dinde" }] }, { substituts: [] }]);
+  });
+
+  it("ajoute un substitut choisi par recherche, avec sa quantité et une unité que la denrée sait convertir", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const memoire = new RecetteMemoire();
+    rendreRoute(BROUILLON, { configuration: proposeur(), recette: memoire });
+    await formulairePret();
+    await utilisateur.click(bouton("Ajouter un substitut à l'ingrédient 1"));
+    await utilisateur.click(bouton("Choisir la denrée du substitut 1 de l'ingrédient 1"));
+    await utilisateur.type(within(substitut(1, 1)).getByLabelText("Rechercher une denrée"), "lait");
+    await utilisateur.click(await trouverBouton("Lait 2 % — LAIT-2"));
+    await utilisateur.type(within(substitut(1, 1)).getByLabelText("Quantité"), "250");
+    await utilisateur.selectOptions(within(substitut(1, 1)).getByLabelText("Unité"), "ml");
+
+    // Act
+    await enregistrer(utilisateur);
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Pouding aux biscuits" })).toBeInTheDocument();
+    expect(dernierBrouillon(memoire)["ingredients"]).toMatchObject([{ denreeId: "d-biscuit",
+      substituts: [{ denreeId: "d-lait", quantite: 250, uniteId: "u-ml" }] }, { substituts: [] }]);
+  });
+
+  it("ne propose plus d'ajouter un onzième substitut", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(BROUILLON_SAUTE, { configuration: proposeur(), recette: new RecetteMemoire({ recettes: [SAUTE_BROUILLON] }) });
+    await formulairePret();
+    const ajouter = bouton("Ajouter un substitut à l'ingrédient 1");
+
+    // Act
+    await Array.from({ length: 8 }).reduce<Promise<void>>((suite) => suite.then(() => utilisateur.click(ajouter)), Promise.resolve());
+
+    // Assert
+    expect(within(substituts(1)).getAllByText(/^Retirer$/)).toHaveLength(10);
+    expect(screen.queryByLabelText("Ajouter un substitut à l'ingrédient 1", { selector: "button" })).not.toBeInTheDocument();
+  });
+
+  it("affiche dans la section le refus d'un substitut d'une autre catégorie", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const refus = new ErreurApi(400, "commun.validation.invalide", [{ champ: "ingredients", code: "recette.substitut.categorie-differente" }]);
+    rendreRoute(BROUILLON, { configuration: proposeur(), recette: new RecetteEnPanne({ brouillon: refus }) });
+    await formulairePret();
+
+    // Act
+    await enregistrer(utilisateur);
+
+    // Assert
+    expect((await screen.findAllByText(/Choisissez un substitut de la même catégorie que la denrée prévue/)).length).toBeGreaterThan(0);
   });
 });

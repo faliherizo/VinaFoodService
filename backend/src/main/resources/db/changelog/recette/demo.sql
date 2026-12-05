@@ -95,3 +95,37 @@ SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('0f3c2b1a-0000-4000-800
        p.permission
 FROM (VALUES ('recette.lire'), ('recette.proposer')) AS p(permission);
 --rollback DELETE FROM identite.permission_role WHERE permission LIKE 'recette.%' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
+
+--changeset vinafood:recette:demo-003-gabarit context:demo
+-- Démonstration VF-05 (données FICTIVES) : « Sauté de protéines », gabarit actif de 10 portions dont la protéine (1,5 kg de
+-- poitrine de poulet) se remplace par 1,2 kg de tofu ferme ou 1,5 kg de dinde hachée (catalogue demo-002). Les lignes ne s'écrivent
+-- que dans un brouillon : la version naît brouillon, puis est activée.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO recette.recette (locataire_id, id, nom, nom_normalise, type_plat_id, version, modifie_par, modifie_le, cree_le)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e2a-0000-4000-8000-0000000004a4', 'Sauté de protéines', 'sauté de protéines',
+        md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'type-plat' || '/' || 'CASSEROLE')::uuid, 0, 'demonstration',
+        TIMESTAMPTZ '2026-12-01 09:00:00-05', TIMESTAMPTZ '2026-12-01 09:00:00-05');
+INSERT INTO recette.version_recette (locataire_id, recette_id, numero, etat, portions_base, perte_preparation, perte_cuisson,
+                                     temps_preparation, temps_cuisson, creee_le)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e2a-0000-4000-8000-0000000004a4', 1, 'BROUILLON', 10, 0.0, 5.0, 15, 12,
+        TIMESTAMPTZ '2026-12-01 09:00:00-05');
+INSERT INTO recette.ingredient (locataire_id, recette_id, numero_version, rang, denree_id, quantite, unite_id, precision_saisie)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, '7c3f1e2a-0000-4000-8000-0000000004a4'::uuid, 1, i.rang, i.denree::uuid,
+       i.quantite, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'unite-mesure' || '/' || i.unite)::uuid, i.precision_saisie
+FROM (VALUES (1, '6b2e0d7c-0000-4000-8000-0000000002a1', 1.5, 'KG', 'en lanières'),
+             (2, '6b2e0d7c-0000-4000-8000-0000000002a2', 300, 'ML', NULL)) AS i(rang, denree, quantite, unite, precision_saisie);
+INSERT INTO recette.substitut (locataire_id, recette_id, numero_version, rang, ordre, denree_id, quantite, unite_id)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, '7c3f1e2a-0000-4000-8000-0000000004a4'::uuid, 1, 1, s.ordre, s.denree::uuid,
+       s.quantite, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'unite-mesure' || '/' || 'KG')::uuid
+FROM (VALUES (1, '6b2e0d7c-0000-4000-8000-0000000002a5', 1.2),
+             (2, '6b2e0d7c-0000-4000-8000-0000000002a6', 1.5)) AS s(ordre, denree, quantite);
+INSERT INTO recette.etape (locataire_id, recette_id, numero_version, numero, texte)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e2a-0000-4000-8000-0000000004a4', 1, 1, 'Saisir la protéine à feu vif.'),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', '7c3f1e2a-0000-4000-8000-0000000004a4', 1, 2, 'Lier au lait et laisser mijoter.');
+UPDATE recette.version_recette SET etat = 'ACTIVE', activee_le = TIMESTAMPTZ '2026-12-01 10:00:00-05'
+WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND recette_id = '7c3f1e2a-0000-4000-8000-0000000004a4' AND numero = 1;
+--rollback DELETE FROM recette.substitut WHERE recette_id = '7c3f1e2a-0000-4000-8000-0000000004a4';
+--rollback DELETE FROM recette.etape WHERE recette_id = '7c3f1e2a-0000-4000-8000-0000000004a4';
+--rollback DELETE FROM recette.ingredient WHERE recette_id = '7c3f1e2a-0000-4000-8000-0000000004a4';
+--rollback DELETE FROM recette.version_recette WHERE recette_id = '7c3f1e2a-0000-4000-8000-0000000004a4';
+--rollback DELETE FROM recette.recette WHERE id = '7c3f1e2a-0000-4000-8000-0000000004a4';

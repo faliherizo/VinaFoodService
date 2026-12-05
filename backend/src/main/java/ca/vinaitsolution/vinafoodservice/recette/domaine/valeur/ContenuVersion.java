@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * Contenu d'une version de recette (EF-03, EF-04, EF-06) : portionnement, préparation, ingrédients dans l'ordre (au plus
@@ -16,7 +17,7 @@ public record ContenuVersion(Portionnement portionnement, Preparation preparatio
 
     public static final int INGREDIENTS_MAX = 60;
     public static final int USTENSILES_MAX = 10;
-    static final String TROP_D_INGREDIENTS = "recette.ingredients.trop-nombreux";
+    public static final String TROP_D_INGREDIENTS = "recette.ingredients.trop-nombreux";
     static final String TROP_D_USTENSILES = "recette.ustensiles.trop-nombreux";
     static final String USTENSILE_EN_DOUBLE = "recette.ustensile.en-double";
 
@@ -40,6 +41,26 @@ public record ContenuVersion(Portionnement portionnement, Preparation preparatio
     public static ContenuVersion initial(Portions portionsBase) {
         return new ContenuVersion(new Portionnement(portionsBase, Optional.empty(), Pertes.AUCUNE),
                 new Preparation(Cuisson.NON_PRECISEE, MaintienQualite.NON_PRECISE, List.of()), List.of(), List.of());
+    }
+
+    /** Gabarit (EF-02) : au moins une composante substituable. */
+    public boolean estGabarit() {
+        return ingredients.stream().anyMatch(Ingredient::estSubstituable);
+    }
+
+    /**
+     * Contenu effectif pour ces choix (EF-02) : chaque composante choisie prend la denrée retenue, les autres lignes restent ;
+     * la recette ne change pas.
+     *
+     * @throws ValidationEchouee sur {@code substitution} si un rang n'existe pas ou si une denrée n'est pas prévue à ce rang
+     */
+    public ContenuVersion substituer(Substitutions choix) {
+        if (choix.parRang().keySet().stream().anyMatch(rang -> rang > ingredients.size())) {
+            throw ValidationEchouee.surLeChamp("substitution", Substitutions.RANG_INVALIDE);
+        }
+        List<Ingredient> effectifs = IntStream.rangeClosed(1, ingredients.size())
+                .mapToObj(rang -> choix.pour(rang).map(ingredients.get(rang - 1)::substituer).orElse(ingredients.get(rang - 1))).toList();
+        return new ContenuVersion(portionnement, preparation, effectifs, ustensiles);
     }
 
     /** Une version s'active si elle a au moins un ingrédient et une étape. */

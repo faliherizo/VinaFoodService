@@ -46,3 +46,19 @@ FROM (VALUES ('6b2e0d7c-0000-4000-8000-0000000002b1', '6b2e0d7c-0000-4000-8000-0
 --rollback DELETE FROM catalogue.allergene_denree WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM catalogue.nutriment_denree WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM catalogue.denree WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+
+--changeset vinafood:catalogue:demo-002-proteines-substituables context:demo
+-- Démonstration VF-05 (données FICTIVES) : deux protéines de la même catégorie que la poitrine de poulet, substituts du gabarit
+-- « Sauté de protéines » (recette demo-003). Le tofu contient du soja : la variante au tofu en recalcule les allergènes.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO catalogue.denree (locataire_id, id, code, nom, categorie_id, unite_principale_id, modifie_par)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, d.id::uuid, d.code, d.nom,
+       md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'categorie-denree' || '/' || 'PROTEINES')::uuid,
+       md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'unite-mesure' || '/' || 'KG')::uuid, 'demonstration'
+FROM (VALUES ('6b2e0d7c-0000-4000-8000-0000000002a5', 'PRO-0005', 'Tofu ferme'),
+             ('6b2e0d7c-0000-4000-8000-0000000002a6', 'PRO-0006', 'Dinde hachée')) AS d(id, code, nom);
+INSERT INTO catalogue.allergene_denree (locataire_id, denree_id, allergene_id, presence)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '6b2e0d7c-0000-4000-8000-0000000002a5',
+        md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'allergene' || '/' || 'SOJA')::uuid, 'CONTIENT');
+--rollback DELETE FROM catalogue.allergene_denree WHERE denree_id = '6b2e0d7c-0000-4000-8000-0000000002a5';
+--rollback DELETE FROM catalogue.denree WHERE id IN ('6b2e0d7c-0000-4000-8000-0000000002a5', '6b2e0d7c-0000-4000-8000-0000000002a6');

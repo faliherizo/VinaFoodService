@@ -48,7 +48,20 @@ public record ModifierBrouillonCommande(LocataireId locataire, RecetteId recette
 
     /** Ingrédient reçu : denrée, quantité, unité, précision. */
     public record IngredientSaisi(Optional<UUID> denreeId, Optional<BigDecimal> quantite, Optional<UUID> uniteId,
-                                  Optional<String> precision) {
+                                  Optional<String> precision, List<SubstitutSaisi> substituts) {
+
+        public IngredientSaisi {
+            substituts = List.copyOf(substituts);
+        }
+
+        /** Ingrédient sans substitut. */
+        public IngredientSaisi(Optional<UUID> denreeId, Optional<BigDecimal> quantite, Optional<UUID> uniteId, Optional<String> precision) {
+            this(denreeId, quantite, uniteId, precision, List.of());
+        }
+    }
+
+    /** Substitut reçu d'une composante (EF-02) : denrée, quantité et unité. */
+    public record SubstitutSaisi(Optional<UUID> denreeId, Optional<BigDecimal> quantite, Optional<UUID> uniteId) {
     }
 
     /** Ustensile reçu et son nombre par portion. */

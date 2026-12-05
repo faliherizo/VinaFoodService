@@ -2,14 +2,14 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { RecetteGateway } from "../../application/port/RecetteGateway";
 import type {
   DenreeProposee, FicheRecette, FiltresBottin, NouvelleRecette, PageListe, Recette, RecetteResume, References, SaisieBrouillon,
-  VersionRecette,
+  Substitutions, VersionRecette,
 } from "../../domaine/modele/Recette";
 import type {
   DenreeProposeeDto, IdentifiantCreeDto, PageDto, RecetteDto, RecetteResumeDto, ReferencesDto, VersionOuverteDto, VersionRecetteDto,
 } from "../dto/RecetteDto";
 import {
   versDemandeBrouillon, versDemandeFiche, versDemandeRecette, versDenreeProposee, versPage, versRecette, versReferences, versResume,
-  versVersion,
+  versParametresSubstitution, versVersion,
 } from "../mappeur/mappeurRecette";
 
 const RECETTE = "/api/v1/recette";
@@ -59,10 +59,12 @@ export class RecetteGatewayHttp implements RecetteGateway {
     return (await this.http.envoyer<VersionOuverteDto>(`${recette(id)}/versions`, undefined, version)).numero;
   }
 
-  async lireVersion(id: string, numero: number, portions: number | null): Promise<VersionRecette> {
-    const parametres = requete({ portions: portions === null ? "" : String(portions) });
+  async lireVersion(id: string, numero: number, portions: number | null, substitutions: Substitutions): Promise<VersionRecette> {
+    const parametres = new URLSearchParams(requete({ portions: portions === null ? "" : String(portions) }));
+    versParametresSubstitution(substitutions).forEach((choix) => { parametres.append("substitution", choix); });
     const chemin = `${recette(id)}/versions/${String(numero)}`;
-    return versVersion(await this.http.lire<VersionRecetteDto>(parametres === "" ? chemin : `${chemin}?${parametres}`));
+    const texte = parametres.toString();
+    return versVersion(await this.http.lire<VersionRecetteDto>(texte === "" ? chemin : `${chemin}?${texte}`));
   }
 
   async modifierBrouillon(id: string, saisie: SaisieBrouillon, version: number): Promise<void> {

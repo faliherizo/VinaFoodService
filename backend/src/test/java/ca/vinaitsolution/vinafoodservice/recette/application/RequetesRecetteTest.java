@@ -201,7 +201,7 @@ class RequetesRecetteTest {
         Recette recette = enregistree(RecetteFabrique.active("Poulet"));
         RecetteDoublures.Denrees partielles = new RecetteDoublures.Denrees();
         partielles.ajouter(new DenreeIngredientVue(RecetteFabrique.LAIT.valeur(), "LAI-0002", "Lait 2 %", true,
-                RecetteFabrique.L.valeur(), Map.of(), Map.of()));
+                RecetteDoublures.LAITIERS, RecetteFabrique.L.valeur(), Map.of(), Map.of()));
 
         // Act
         Optional<VersionRecetteVue> vue = new LireVersionGestionnaire(lecture, partielles, ouverte)

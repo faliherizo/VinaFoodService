@@ -4,13 +4,13 @@ import type { SaisieBrouillon } from "../../domaine/modele/Recette";
 import type { VersionRecetteDto } from "../dto/RecetteDto";
 import {
   versDemandeBrouillon, versDemandeFiche, versDemandeRecette, versDenreeProposee, versNombre, versPage, versRecette, versReferences,
-  versResume, versVersion,
+  versParametresSubstitution, versResume, versVersion,
 } from "./mappeurRecette";
 
 const SAISIE: SaisieBrouillon = {
   portionsBase: "10", portion: "0,25", portionUniteId: "u-kg", pertePreparation: "5", perteCuisson: "10", modeCuissonId: "c-four",
   tempsPreparation: "", tempsCuisson: "35", temperatureCuisson: "180", consigneMaintien: "Garder chaud", temperatureMaintien: "60",
-  dureeMaintien: "120", ingredients: [{ denreeId: "d-poulet", quantite: "1,5", uniteId: "u-kg", precision: "" }],
+  dureeMaintien: "120", ingredients: [{ denreeId: "d-poulet", quantite: "1,5", uniteId: "u-kg", precision: "", substituts: [] }],
   etapes: ["Saisir"], ustensiles: [{ ustensileId: "us-louche", nombre: "1" }],
 };
 
@@ -32,7 +32,7 @@ describe("mappeur des lectures", () => {
 
     // Assert
     expect(references).toEqual({ typesPlat: [{ id: "t", code: "C", libelles: {}, estEnVigueur: true }], modesCuisson: [], ustensiles: [],
-      unites: [], allergenes: [] });
+      unites: [], allergenes: [], categories: [] });
   });
 
   it("propose l'unité principale seule à une denrée sans conversion connue", () => {
@@ -117,6 +117,75 @@ describe("mappeur des lectures", () => {
   });
 });
 
+describe("mappeur des gabarits (EF-02)", () => {
+  it("lit les composantes d'une ligne substituable, leur catégorie et la pastille de gabarit", () => {
+    // Arrange
+    const ingredient = { rang: 1, denreeId: "d-tofu", code: "TOFU", nom: "Tofu", categorieId: "c-pro", quantite: 1.2, uniteId: "u-kg",
+      quantiteAProduire: 1.2, composantes: [
+        { denreeId: "d-poulet", code: "POULET", nom: "Poulet", quantite: 1.5, uniteId: "u-kg", estPrevue: true, estRetenue: false },
+        { denreeId: "d-tofu", code: "TOFU", nom: "Tofu", quantite: 1.2, uniteId: "u-kg", allergenes: [{ allergeneId: "a-soja", presence: "CONTIENT" as const }],
+          estPrevue: false, estRetenue: true }] };
+
+    // Act
+    const version = versVersion({ ...VERSION_DTO, estGabarit: true, ingredients: [ingredient] });
+
+    // Assert
+    expect(version.estGabarit).toBe(true);
+    expect(version.ingredients[0]?.categorieId).toBe("c-pro");
+    expect(version.ingredients[0]?.composantes).toEqual([
+      { denreeId: "d-poulet", code: "POULET", nom: "Poulet", quantite: { valeur: 1.5, uniteId: "u-kg" }, allergenes: [], estPrevue: true,
+        estRetenue: false },
+      { denreeId: "d-tofu", code: "TOFU", nom: "Tofu", quantite: { valeur: 1.2, uniteId: "u-kg" },
+        allergenes: [{ allergeneId: "a-soja", presence: "CONTIENT" }], estPrevue: false, estRetenue: true }]);
+  });
+
+  it("lit une composante dont la denrée a quitté le catalogue, et une ligne fixe sans composante", () => {
+    // Arrange
+    const composante = { denreeId: "d-x", code: null, nom: null, quantite: 1, uniteId: "u-kg", estPrevue: false, estRetenue: false };
+    const fixe = { rang: 2, denreeId: "d", code: "D", nom: "D", quantite: 1, uniteId: "u-kg", quantiteAProduire: 1 };
+
+    // Act
+    const version = versVersion({ ...VERSION_DTO, ingredients: [{ ...fixe, rang: 1, composantes: [composante] }, fixe] });
+
+    // Assert
+    expect(version.estGabarit).toBe(false);
+    expect(version.ingredients.map((ligne) => [ligne.categorieId, ligne.composantes.map((choix) => [choix.code, choix.nom])]))
+      .toEqual([[null, [[null, null]]], [null, []]]);
+  });
+
+  it("écrit les choix de composante par rang croissant", () => {
+    // Act
+    const parametres = versParametresSubstitution({ 12: "d-b", 2: "d-a" });
+
+    // Assert
+    expect(parametres).toEqual(["2:d-a", "12:d-b"]);
+  });
+
+  it("envoie les substituts d'un ingrédient, un champ vide comme nul", () => {
+    // Arrange
+    const ingredients = [{ denreeId: "d-poulet", quantite: "1,5", uniteId: "u-kg", precision: "",
+      substituts: [{ denreeId: "d-tofu", quantite: "1,2", uniteId: "u-kg" }, { denreeId: "", quantite: "", uniteId: "" }] }];
+
+    // Act
+    const demande = versDemandeBrouillon({ ...SAISIE, ingredients });
+
+    // Assert
+    expect(demande).toMatchObject({ ingredients: [{ substituts: [{ denreeId: "d-tofu", quantite: 1.2, uniteId: "u-kg" },
+      { denreeId: null, quantite: null, uniteId: null }] }] });
+  });
+
+  it("refuse la quantité illisible d'un substitut en nommant la liste des ingrédients", async () => {
+    // Arrange
+    const ingredients = [{ denreeId: "d", quantite: "1", uniteId: "u", precision: "", substituts: [{ denreeId: "t", quantite: "1,2 kg", uniteId: "u" }] }];
+
+    // Act
+    const refus = await Promise.resolve().then(() => versDemandeBrouillon({ ...SAISIE, ingredients })).catch((erreur: unknown) => erreur);
+
+    // Assert
+    expect(refus).toEqual(new ErreurApi(400, "commun.validation.invalide", [{ champ: "ingredients", code: "commun.validation.format-invalide" }]));
+  });
+});
+
 describe("mappeur des écritures", () => {
   it.each([["1,5", 1.5], [" 2 ", 2], ["", null], ["abc", null]])("lit le nombre « %s »", (saisie, attendu) => {
     // Act
@@ -150,14 +219,14 @@ describe("mappeur des écritures", () => {
     expect(demande).toEqual({ portionsBase: 10, portion: { valeur: 0.25, uniteId: "u-kg" }, pertePreparation: 5, perteCuisson: 10,
       modeCuissonId: "c-four", tempsPreparation: null, tempsCuisson: 35, temperatureCuisson: 180, consigneMaintien: "Garder chaud",
       temperatureMaintien: 60, dureeMaintien: 120,
-      ingredients: [{ denreeId: "d-poulet", quantite: 1.5, uniteId: "u-kg", precision: null }], etapes: ["Saisir"],
+      ingredients: [{ denreeId: "d-poulet", quantite: 1.5, uniteId: "u-kg", precision: null, substituts: [] }], etapes: ["Saisir"],
       ustensiles: [{ ustensileId: "us-louche", nombre: 1 }] });
   });
 
   it("envoie une portion absente comme nulle, et des champs vides comme nuls", () => {
     // Act
     const demande = versDemandeBrouillon({ ...SAISIE, portion: " ", portionUniteId: "", modeCuissonId: "", consigneMaintien: "",
-      ingredients: [{ denreeId: "", quantite: "", uniteId: "", precision: "fin" }], ustensiles: [{ ustensileId: "", nombre: "" }] });
+      ingredients: [{ denreeId: "", quantite: "", uniteId: "", precision: "fin", substituts: [] }], ustensiles: [{ ustensileId: "", nombre: "" }] });
 
     // Assert
     expect(demande).toMatchObject({ portion: null, modeCuissonId: null, consigneMaintien: null,
@@ -175,7 +244,7 @@ describe("mappeur des écritures", () => {
   it("refuse un nombre illisible en nommant chaque champ une seule fois", async () => {
     // Arrange
     const saisie = { ...SAISIE, portion: "un quart", tempsCuisson: "35 min",
-      ingredients: [{ denreeId: "d", quantite: "1,5 kg", uniteId: "u", precision: "" }, { denreeId: "d", quantite: "x", uniteId: "u", precision: "" }] };
+      ingredients: [{ denreeId: "d", quantite: "1,5 kg", uniteId: "u", precision: "", substituts: [] }, { denreeId: "d", quantite: "x", uniteId: "u", precision: "", substituts: [] }] };
 
     // Act
     const refus = await Promise.resolve().then(() => versDemandeBrouillon(saisie)).catch((erreur: unknown) => erreur);

@@ -1,0 +1,173 @@
+{
+  "_description": "Gabarits et composantes substituables (VF-05, EF-02) : tofu ferme (contient du soja) et dinde hachée, de la même catégorie que la poitrine de poulet ; carotte d'une autre catégorie ; gabarit du poulet à la crème dont la protéine se remplace ; variantes lues sans créer de recette. Le tenant, les catalogues et le poulet à la crème viennent des jeux « catalogue » et « recettes ».",
+  "requetes": {
+    "l'allergène soja": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues/${allergenes}/valeurs",
+      "corps": {
+        "code": "SOJA",
+        "libelles": {
+          "fr-CA": "Soja"
+        },
+        "effetDu": "2020-01-01"
+      },
+      "retenir": "soja"
+    },
+    "la catégorie des légumes": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues/${categories}/valeurs",
+      "corps": {
+        "code": "LEGUMES",
+        "libelles": {
+          "fr-CA": "Légumes"
+        },
+        "effetDu": "2020-01-01"
+      },
+      "retenir": "legumes"
+    },
+    "le tofu ferme": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/catalogue/denrees",
+        "corps": {
+          "code": "PRO-0004",
+          "nom": "Tofu ferme",
+          "categorieId": "${viandes}",
+          "unitePrincipaleId": "${kg}"
+        },
+        "retenir": "tofu"
+      },
+      {
+        "methode": "PUT",
+        "chemin": "/api/v1/catalogue/denrees/${tofu}",
+        "entetes": {
+          "If-Match": "\"0\""
+        },
+        "corps": {
+          "code": "PRO-0004",
+          "nom": "Tofu ferme",
+          "categorieId": "${viandes}",
+          "allergenes": [
+            {
+              "allergeneId": "${soja}",
+              "presence": "CONTIENT"
+            }
+          ]
+        }
+      }
+    ],
+    "la dinde hachée": {
+      "methode": "POST",
+      "chemin": "/api/v1/catalogue/denrees",
+      "corps": {
+        "code": "PRO-0005",
+        "nom": "Dinde hachée",
+        "categorieId": "${viandes}",
+        "unitePrincipaleId": "${kg}"
+      },
+      "retenir": "dinde"
+    },
+    "la carotte": {
+      "methode": "POST",
+      "chemin": "/api/v1/catalogue/denrees",
+      "corps": {
+        "code": "LEG-0001",
+        "nom": "Carotte",
+        "categorieId": "${legumes}",
+        "unitePrincipaleId": "${kg}"
+      },
+      "retenir": "carotte"
+    },
+    "le gabarit de la protéine": {
+      "methode": "PUT",
+      "chemin": "/api/v1/recette/recettes/${recette}/brouillon",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "portionsBase": 10,
+        "ingredients": [
+          {
+            "denreeId": "${poulet}",
+            "quantite": 1.5,
+            "uniteId": "${kg}",
+            "precision": "en cubes",
+            "substituts": [
+              {
+                "denreeId": "${tofu}",
+                "quantite": 1.2,
+                "uniteId": "${kg}"
+              },
+              {
+                "denreeId": "${dinde}",
+                "quantite": 1.5,
+                "uniteId": "${kg}"
+              }
+            ]
+          }
+        ],
+        "etapes": [
+          "Saisir la protéine.",
+          "Napper de sauce et cuire au four."
+        ]
+      }
+    },
+    "le gabarit avec la carotte en substitut": {
+      "methode": "PUT",
+      "chemin": "/api/v1/recette/recettes/${recette}/brouillon",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "portionsBase": 10,
+        "ingredients": [
+          {
+            "denreeId": "${poulet}",
+            "quantite": 1.5,
+            "uniteId": "${kg}",
+            "substituts": [
+              {
+                "denreeId": "${carotte}",
+                "quantite": 1,
+                "uniteId": "${kg}"
+              }
+            ]
+          }
+        ],
+        "etapes": [
+          "Saisir."
+        ]
+      }
+    },
+    "la lecture du gabarit": {
+      "methode": "GET",
+      "chemin": "/api/v1/recette/recettes/${recette}/versions/1"
+    },
+    "la variante au tofu pour 20 portions": {
+      "methode": "GET",
+      "chemin": "/api/v1/recette/recettes/${recette}/versions/1?portions=20&substitution=1:${tofu}"
+    },
+    "la variante à la carotte, non prévue": {
+      "methode": "GET",
+      "chemin": "/api/v1/recette/recettes/${recette}/versions/1?substitution=1:${carotte}"
+    },
+    "la variante mal formée": {
+      "methode": "GET",
+      "chemin": "/api/v1/recette/recettes/${recette}/versions/1?substitution=premier:tofu"
+    },
+    "le retrait du tofu": {
+      "methode": "POST",
+      "chemin": "/api/v1/catalogue/denrees/${tofu}/retrait",
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "l'activation du gabarit": {
+      "methode": "POST",
+      "chemin": "/api/v1/recette/recettes/${recette}/brouillon/activation",
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    }
+  }
+}

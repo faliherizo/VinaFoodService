@@ -4,7 +4,7 @@ import {
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
   DenreeProposee, FicheRecette, FiltresBottin, NouvelleRecette, PageListe, Recette, RecetteResume, References, SaisieBrouillon,
-  VersionRecette,
+  Substitutions, VersionRecette,
 } from "../../domaine/modele/Recette";
 import type { RecetteGateway } from "../port/RecetteGateway";
 import { clesRecette } from "../cle/clesRecette";
@@ -41,12 +41,16 @@ export function useRecette(id: string): UseQueryResult<Recette> {
   return useQuery({ queryKey: clesRecette.recette(session.locataire(), id), queryFn: () => gateway.lireRecette(id) });
 }
 
-/** Version mise à l'échelle ; la précédente reste affichée pendant le recalcul (aucun tableau vide entre deux portions). */
-export function useVersion(id: string, numero: number, portions: number | null): UseQueryResult<VersionRecette> {
+/**
+ * Version mise à l'échelle, avec les composantes choisies (EF-02) ; la précédente reste affichée pendant le recalcul (aucun tableau
+ * vide entre deux portions ou deux choix).
+ */
+export function useVersion(id: string, numero: number, portions: number | null,
+                           substitutions: Substitutions): UseQueryResult<VersionRecette> {
   const gateway = useRecetteGateway();
   const session = useSession();
-  return useQuery({ queryKey: clesRecette.version(session.locataire(), id, numero, portions),
-    queryFn: () => gateway.lireVersion(id, numero, portions), placeholderData: keepPreviousData });
+  return useQuery({ queryKey: clesRecette.version(session.locataire(), id, numero, { portions, substitutions }),
+    queryFn: () => gateway.lireVersion(id, numero, portions, substitutions), placeholderData: keepPreviousData });
 }
 
 /** Invalide toutes les recettes du tenant : une écriture change le bottin, la recette et ses versions. */

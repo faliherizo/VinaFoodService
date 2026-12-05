@@ -56,7 +56,8 @@
 | Portions de base / portion servie | Nombre de portions que donne la recette telle qu'écrite (1 à 10 000) ; quantité servie à chaque convive, dans une unité du catalogue désigné | `Portions`, `Portionnement` |
 | Mise à l'échelle | Lecture d'une version pour un nombre de portions à produire : facteur = portions demandées / portions de base, appliqué à chaque ingrédient, converti dans l'unité principale de la denrée ; 1 à 100 000 portions (EF-05) | `MiseALEchelle`, `EchelleVue` |
 | Ustensile de service | Ustensile (louche, cuillère à portion…) tiré du catalogue désigné, qui sert la portion ; au plus 10 par version (EF-06) | `UstensileService` |
-| Gabarit de recette / composante substituable | Recette dont une composante est une catégorie (protéine, légume) remplaçable sans créer de recette | `recette` |
+| Gabarit de recette / composante substituable | Recette dont une composante (protéine, légume) se remplace sans créer de recette : la denrée prévue déclare au plus 10 substituts de sa catégorie, chacun avec sa quantité (ADR 0115) | `recette` |
+| Variante (d'un gabarit) | Lecture d'un gabarit où des composantes sont remplacées par leurs substituts ; quantités et allergènes suivent la variante, rien n'est enregistré | `recette` |
 | Gabarit de référentiels | Ensemble versionné de types de référentiels et de leurs valeurs initiales, donné à un tenant à son inscription, qu'il modifie ensuite (ADR 0106) | `referentiel` |
 | Rendement | Part utilisable d'une recette, en pourcentage : (1 − perte à la préparation) × (1 − perte à la cuisson) ; pertes de 0 à 95 % | `Pertes`, `Perte` (`recette`) |
 | Coût de revient | Coût d'une recette ou d'une portion selon les prix du fournisseur du site | `cout` |

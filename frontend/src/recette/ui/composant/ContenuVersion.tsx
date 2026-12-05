@@ -3,13 +3,14 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useVersion } from "../../application/cas-utilisation/useRecette";
-import type { Recette, References, VersionRecette } from "../../domaine/modele/Recette";
+import { AUCUNE_SUBSTITUTION, type Recette, type References, type Substitutions, type VersionRecette } from "../../domaine/modele/Recette";
+import { choisirComposante } from "../../domaine/regle/substitutions";
 import { dateDeLInstant } from "../../domaine/regle/versions";
 import { CarteAllergenes, CarteRendement, CarteService } from "./CartesRecette";
 import { HistoriqueVersions } from "./HistoriqueVersions";
 import { MiseALEchelle } from "./MiseALEchelle";
 import { Preparation } from "./Preparation";
-import { TableauIngredients } from "./TableauIngredients";
+import { TableauIngredients, type ChoixComposantes } from "./TableauIngredients";
 
 interface Proprietes {
   readonly recette: Recette;
@@ -32,12 +33,16 @@ function BandeauRemplacee({ recette, version }: { readonly recette: Recette; rea
 
 /**
  * Contenu d'une version (CA-12 à CA-14) : mise à l'échelle, ingrédients et préparation ; à droite, allergènes calculés, portion et
- * service, rendement et historique. Sous 1 200 px, une colonne où les allergènes passent avant les ingrédients.
+ * service, rendement et historique. Sous 1 200 px, une colonne où les allergènes passent avant les ingrédients. Les composantes
+ * choisies d'un gabarit (EF-02) relisent la version : quantités et allergènes suivent la variante.
  */
 export function ContenuVersion({ recette, references, numero }: Proprietes) {
   const { t } = useTranslation();
   const [portions, setPortions] = useState<number | null>(null);
-  const version = useVersion(recette.id, numero, portions);
+  const [substitutions, setSubstitutions] = useState<Substitutions>(AUCUNE_SUBSTITUTION);
+  const version = useVersion(recette.id, numero, portions, substitutions);
+  const choix: ChoixComposantes = { substitutions, onRevenir: () => { setSubstitutions(AUCUNE_SUBSTITUTION); },
+    onSubstituer: (rang, denreeId) => { setSubstitutions(choisirComposante(version.data, substitutions, rang, denreeId)); } };
   if (version.isPending) return <p role="status">{t("commun.chargement")}</p>;
   if (version.isError) return <AlerteErreur erreur={version.error} />;
   const contenu = version.data;
@@ -47,7 +52,7 @@ export function ContenuVersion({ recette, references, numero }: Proprietes) {
       <div className="colonnes-recette">
         <div className="colonne-principale">
           <MiseALEchelle version={contenu} estRecalculee={portions !== null && !version.isPlaceholderData} onAppliquer={setPortions} />
-          <TableauIngredients version={contenu} references={references} />
+          <TableauIngredients version={contenu} references={references} choix={choix} />
           <Preparation version={contenu} references={references} />
         </div>
         <div className="colonne-laterale">

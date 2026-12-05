@@ -27,7 +27,9 @@
 - **Mise à l'échelle** (EF-05) : portions à produire, facteur, coût du lot ; le tableau des ingrédients recalcule les
   quantités et convertit les unités (ADR 0103).
 - **Ingrédients** : ingrédient, quantité de base, quantité à produire, coût. Une **composante substituable** (EF-02) affiche
-  la catégorie et ses substituts ; la substitution recalcule coût et nutrition sans créer de recette.
+  la catégorie et ses substituts ; la substitution recalcule coût et nutrition sans créer de recette. Un gabarit porte la
+  pastille « Gabarit ». Sous le nom de la ligne, une liste « Composante de la ligne n » propose la denrée prévue d'abord, puis
+  ses substituts, chacun avec sa quantité de base. La variante lue est annoncée, et « Revenir à la recette prévue » la quitte.
 - **Préparation** : étapes numérotées, cuisson, **maintien de la qualité** (EF-03).
 - Colonne de droite : photos (EF-07, texte de remplacement obligatoire, navigation par boutons), allergènes **calculés** à
   partir des ingrédients (non modifiables), portion et **ustensile** de service (EF-06), coût par portion et intervalle,
@@ -72,8 +74,7 @@ Livrés avec [VF-04](../../stories/VF-04.md). Un écart suivi d'une story se ref
   binaire derrière un port est reporté à VF-04b.
 - **Coût** (EF-08) : absent du bottin et de la fiche, qui n'ont ni colonne « coût par portion », ni « intervalle de coût », ni
   coût du lot à la mise à l'échelle, ni état « partiel ». Il dépend des prix de VF-03 et du calcul de VF-06.
-- **Composante substituable** (EF-02) : aucune. Une ligne d'ingrédient porte une seule denrée, sans catégorie ni substituts.
-  Les gabarits relèvent de VF-05.
+- **Composante substituable** (EF-02) : écart refermé par [VF-05](../../stories/VF-05.md) (voir « Écarts de la livraison VF-05 »).
 - **« Imprimer »** : absent. La mise en page d'impression avec la photo est prévue dans VF-04b.
 - **Recette en cuisine sur la tablette** (`/planification/recettes/:id/cuisine`, hors ligne, cases « Préparé ») : reportée à
   VF-15, avec la PWA et le téléchargement du cycle.
@@ -101,3 +102,15 @@ Livrés avec [VF-04](../../stories/VF-04.md). Un écart suivi d'une story se ref
   base et l'unité principale passent dans une ligne secondaire. Le bottin s'empile en une carte par rangée.
 - **Ingrédients** : une colonne « en unité principale » s'ajoute ; une conversion disparue depuis la saisie y est écrite
   « Conversion absente », jamais supposée.
+
+## Écarts de la livraison VF-05
+
+Livrés avec [VF-05](../../stories/VF-05.md).
+
+- **Choix de la composante** : une liste déroulante sous le nom de l'ingrédient, plutôt qu'une ligne de texte qui énumère les
+  substituts. Le choix relit la version : quantités mises à l'échelle et allergènes calculés suivent la variante. La recette
+  ne change pas.
+- **Coût et nutrition de la variante** : absents. Le coût attend VF-06 (intervalle « Variable » d'un gabarit au bottin compris),
+  et la nutrition attend VF-05b, qui doit désigner une unité de masse du tenant.
+- **Substituts dans le brouillon** : un groupe « Substituts de l'ingrédient n » sous chaque ingrédient, avec recherche de la
+  denrée, quantité, unité, « Retirer » et « Ajouter un substitut » (au plus 10).

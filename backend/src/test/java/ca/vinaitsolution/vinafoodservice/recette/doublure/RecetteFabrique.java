@@ -24,6 +24,7 @@ import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Precision;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Preparation;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Quantite;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.RecetteId;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Substitut;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Temperature;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.UniteId;
@@ -50,6 +51,8 @@ public final class RecetteFabrique {
     public static final DenreeId POULET = new DenreeId(UUID.fromString("00000000-0000-4000-8000-00000000d001"));
     public static final DenreeId LAIT = new DenreeId(UUID.fromString("00000000-0000-4000-8000-00000000d002"));
     public static final DenreeId FARINE = new DenreeId(UUID.fromString("00000000-0000-4000-8000-00000000d003"));
+    public static final DenreeId TOFU = new DenreeId(UUID.fromString("00000000-0000-4000-8000-00000000d004"));
+    public static final DenreeId DINDE = new DenreeId(UUID.fromString("00000000-0000-4000-8000-00000000d005"));
     public static final ModeCuissonId FOUR = new ModeCuissonId(UUID.fromString("00000000-0000-4000-8000-00000000f001"));
     public static final UstensileId LOUCHE = new UstensileId(UUID.fromString("00000000-0000-4000-8000-00000000e001"));
 
@@ -74,6 +77,11 @@ public final class RecetteFabrique {
         return nouvelle(nom).modifierBrouillon(complet(), modification(0)).activerBrouillon(modification(1));
     }
 
+    /** Gabarit (EF-02) dont la version 1 est active (version d'agrégat 2). */
+    public static Recette gabaritActif(String nom) {
+        return nouvelle(nom).modifierBrouillon(gabarit(), modification(0)).activerBrouillon(modification(1));
+    }
+
     public static Modification modification(long versionLue) {
         return new Modification(new VersionAgregat(versionLue), AUTEUR, INSTANT.plusSeconds(60 * (versionLue + 1)));
     }
@@ -91,6 +99,16 @@ public final class RecetteFabrique {
                 new Ingredient(LAIT, new Quantite(new BigDecimal("500"), ML), Optional.of(new Precision("froid"))),
                 new Ingredient(FARINE, new Quantite(new BigDecimal("0.06"), KG), Optional.empty())),
                 List.of(new UstensileService(LOUCHE, 1)));
+    }
+
+    /** Gabarit (EF-02) : le contenu complet dont le poulet se remplace par 1,2 kg de tofu ou 1,5 kg de dinde. */
+    public static ContenuVersion gabarit() {
+        ContenuVersion complet = complet();
+        Ingredient poulet = complet.ingredients().getFirst();
+        Ingredient proteine = new Ingredient(poulet.denree(), poulet.quantite(), Optional.of(new Precision("en cubes")), List.of(
+                new Substitut(TOFU, new Quantite(new BigDecimal("1.2"), KG)), new Substitut(DINDE, new Quantite(new BigDecimal("1.5"), KG))));
+        return new ContenuVersion(complet.portionnement(), complet.preparation(), List.of(proteine, complet.ingredients().get(1),
+                complet.ingredients().getLast()), complet.ustensiles());
     }
 
     /** Contenu complet sans le lait : poulet et farine. */

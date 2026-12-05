@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.api.dto.PageReponse;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.recette.api.dto.AllergenePresenceReponse;
 import ca.vinaitsolution.vinafoodservice.recette.api.dto.AllergeneRecetteReponse;
+import ca.vinaitsolution.vinafoodservice.recette.api.dto.ComposanteReponse;
 import ca.vinaitsolution.vinafoodservice.recette.api.dto.DenreeProposeeReponse;
 import ca.vinaitsolution.vinafoodservice.recette.api.dto.EchelleReponse;
 import ca.vinaitsolution.vinafoodservice.recette.api.dto.IngredientReponse;
@@ -15,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.recette.api.dto.ReferencesRecetteRepons
 import ca.vinaitsolution.vinafoodservice.recette.api.dto.UstensileReponse;
 import ca.vinaitsolution.vinafoodservice.recette.api.dto.VersionRecetteReponse;
 import ca.vinaitsolution.vinafoodservice.recette.api.dto.VersionResumeReponse;
+import ca.vinaitsolution.vinafoodservice.recette.application.vue.ComposanteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.DenreeIngredientVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.IngredientEchelonneVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.RecetteResumeVue;
@@ -23,6 +25,7 @@ import ca.vinaitsolution.vinafoodservice.recette.application.vue.ReferenceRecett
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.ReferencesRecetteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.VersionRecetteVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.VersionResumeVue;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.AllergeneId;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.ContenuVersion;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Consigne;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Cuisson;
@@ -31,10 +34,13 @@ import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Etape;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.MaintienQualite;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.ModeCuissonId;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Precision;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.PresenceAllergene;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Temperature;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /** Vues du bottin → réponses de l'API (dates en instants, numéros absents en {@code null}). */
 public final class RecetteMappeur {
@@ -44,7 +50,7 @@ public final class RecetteMappeur {
 
     public static ReferencesRecetteReponse references(ReferencesRecetteVue vue) {
         return new ReferencesRecetteReponse(references(vue.typesPlat()), references(vue.modesCuisson()), references(vue.ustensiles()),
-                references(vue.unites()), references(vue.allergenes()));
+                references(vue.unites()), references(vue.allergenes()), references(vue.categories()));
     }
 
     private static List<ReferenceRecetteReponse> references(List<ReferenceRecetteVue> valeurs) {
@@ -102,15 +108,25 @@ public final class RecetteMappeur {
                 contenu.ustensiles().stream().map(ustensile -> new UstensileReponse(ustensile.ustensile().valeur(), ustensile.nombre()))
                         .toList(),
                 vue.allergenes().stream().map(allergene -> new AllergeneRecetteReponse(allergene.allergeneId(), allergene.presence(),
-                        allergene.denrees())).toList());
+                        allergene.denrees())).toList(), contenu.estGabarit());
     }
 
     private static IngredientReponse ingredient(IngredientEchelonneVue vue) {
         BigDecimal quantite = vue.ingredient().quantite().valeur();
         return new IngredientReponse(vue.rang(), vue.ingredient().denree().valeur(), vue.denree().map(DenreeIngredientVue::code).orElse(null),
-                vue.denree().map(DenreeIngredientVue::nom).orElse(null), quantite, vue.ingredient().quantite().unite().valeur(),
-                vue.ingredient().precision().map(Precision::valeur).orElse(null), vue.quantiteAProduire(),
-                vue.enUnitePrincipale().flatMap(valeur -> vue.denree().map(denree -> new QuantiteReponse(valeur,
-                        denree.unitePrincipaleId()))).orElse(null), vue.enUnitePrincipale().isEmpty());
+                vue.denree().map(DenreeIngredientVue::nom).orElse(null), vue.denree().map(DenreeIngredientVue::categorieId).orElse(null),
+                quantite, vue.ingredient().quantite().unite().valeur(), vue.ingredient().precision().map(Precision::valeur).orElse(null),
+                vue.quantiteAProduire(), vue.enUnitePrincipale().flatMap(valeur -> vue.denree().map(denree -> new QuantiteReponse(valeur,
+                        denree.unitePrincipaleId()))).orElse(null), vue.enUnitePrincipale().isEmpty(),
+                vue.composantes().stream().map(RecetteMappeur::composante).toList());
+    }
+
+    private static ComposanteReponse composante(ComposanteVue vue) {
+        return new ComposanteReponse(vue.denree().valeur(), vue.catalogue().map(DenreeIngredientVue::code).orElse(null),
+                vue.catalogue().map(DenreeIngredientVue::nom).orElse(null), vue.quantite().valeur(), vue.quantite().unite().valeur(),
+                vue.catalogue().map(denree -> denree.allergenes().entrySet().stream().sorted(Comparator.comparing(
+                        (Map.Entry<AllergeneId, PresenceAllergene> entree) -> entree.getKey().valeur())).map(entree ->
+                        new AllergenePresenceReponse(entree.getKey().valeur(), entree.getValue().name())).toList()).orElse(List.of()),
+                vue.estPrevue(), vue.estRetenue());
     }
 }
