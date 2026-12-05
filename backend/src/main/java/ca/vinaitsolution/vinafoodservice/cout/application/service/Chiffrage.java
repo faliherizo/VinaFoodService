@@ -1,0 +1,67 @@
+package ca.vinaitsolution.vinafoodservice.cout.application.service;
+
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.CompositionVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.CoutRecetteVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.DenreeCoutVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.LigneCoutVue;
+import ca.vinaitsolution.vinafoodservice.cout.application.vue.OffreRetenueVue;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.service.CalculCoutRecette;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.Bornes;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.CoutLigne;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.CoutRecette;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.DenreeId;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.FournisseurId;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.LigneACouter;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.Offre;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
+
+import java.math.RoundingMode;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Ce qu'une page de recettes a lu des autres modules — denrées, offres au site, noms des fournisseurs, bornes du tenant — et qui
+ * chiffre puis explique chaque recette de la page (ADR 0104, 0116).
+ */
+public record Chiffrage(Map<DenreeId, DenreeCoutVue> denrees, Map<DenreeId, List<Offre>> offres, Map<FournisseurId, Optional<String>> fournisseurs,
+                        Map<TypePlatId, Bornes> bornes) {
+
+    private static final int DECIMALES_UNITAIRES = 4;
+
+    public Chiffrage {
+        denrees = Map.copyOf(denrees);
+        offres = Map.copyOf(offres);
+        fournisseurs = Map.copyOf(fournisseurs);
+        bornes = Map.copyOf(bornes);
+    }
+
+    public CoutRecetteVue chiffrer(CompositionVue composition, CalculCoutRecette calcul) {
+        List<LigneACouter> lignes = composition.ingredients().stream().map(this::aCouter).toList();
+        CoutRecette cout = calcul.chiffrer(composition.portionsBase(), lignes, offres);
+        return new CoutRecetteVue(new CoutRecetteVue.Recette(composition.recetteId(), composition.nom(), composition.typePlatId(),
+                composition.version(), composition.portionsBase()),
+                new CoutRecetteVue.Montants(cout.cout(), cout.coutParPortion(), cout.estPartiel()),
+                cout.intervalle(Optional.ofNullable(bornes.get(new TypePlatId(composition.typePlatId())))),
+                cout.lignes().stream().map(this::expliquer).toList());
+    }
+
+    private LigneACouter aCouter(CompositionVue.Ingredient ingredient) {
+        DenreeId denree = new DenreeId(ingredient.denreeId());
+        return new LigneACouter(ingredient.rang(), denree, Optional.ofNullable(denrees.get(denree))
+                .flatMap(connue -> connue.conversions().enUnitePrincipale(ingredient.quantite(), ingredient.uniteId())));
+    }
+
+    private LigneCoutVue expliquer(CoutLigne ligne) {
+        Optional<DenreeCoutVue> denree = Optional.ofNullable(denrees.get(ligne.ligne().denree()));
+        return new LigneCoutVue(ligne.ligne().rang(), new LigneCoutVue.Denree(ligne.ligne().denree().valeur(),
+                denree.map(DenreeCoutVue::nom), ligne.ligne().quantite(), denree.map(DenreeCoutVue::unitePrincipaleId)),
+                ligne.cout(), ligne.cause(), ligne.offre().map(this::offre));
+    }
+
+    private OffreRetenueVue offre(Offre offre) {
+        return new OffreRetenueVue(offre.fournisseur().valeur(), fournisseurs.getOrDefault(offre.fournisseur(), Optional.empty()),
+                offre.article().valeur(), offre.conditionnement().codeProduit(), offre.conditionnement().format(), offre.prix(),
+                offre.coutUnitaire().setScale(DECIMALES_UNITAIRES, RoundingMode.HALF_UP));
+    }
+}

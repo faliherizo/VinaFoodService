@@ -79,6 +79,7 @@
     "contingents": "Contingents et cédules",
     "previsions": "Prévisions de présence",
     "cycles": "Cycles de menus",
+    "couts": "Coût de revient",
     "catalogueDenrees": "Catalogue des denrées",
     "prixContrats": "Prix et contrats",
     "recettes": "Bottin de recettes",
@@ -744,7 +745,13 @@
       "identite.protection.preuve-invalide": "Preuve invalide : 1 à 64 lettres, chiffres ou . _ : -",
       "identite.protection.preuve-facteur-unique": "Cette méthode ne prouve qu'un facteur : indiquez mfa, otp ou un contexte d'accès conditionnel (c1…).",
       "identite.protection.second-facteur-requis": "Ouvrez une session avec second facteur avant de l'exiger pour l'administration.",
-      "licences.intervalle.inverse": "Le premier jour doit précéder le dernier jour : corrigez « Du » ou « Au »."
+      "licences.intervalle.inverse": "Le premier jour doit précéder le dernier jour : corrigez « Du » ou « Au ».",
+      "cout.site.introuvable": "Ce site est introuvable ou hors de votre portée.",
+      "cout.site.requis": "Choisissez un site.",
+      "cout.bornes.borne-invalide": "Saisissez un montant de 0,01 $ à 10 000 $, au cent (ex. 0,70).",
+      "cout.bornes.ordre": "La borne haute doit dépasser la borne basse.",
+      "cout.bornes.type-plat-inconnu": "Choisissez un type de plat en vigueur.",
+      "cout.bornes.hors-portee": "Seule une personne qui gère tous les sites modifie les bornes des intervalles."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3055,6 +3062,21 @@
         "Utilisateur actif : compte actif de l'organisation au moment du relevé, quelle que soit sa source.",
         "Site actif : site ouvert le jour du relevé."
       ]
+    },
+    "couts": {
+      "titre": "Coût de revient",
+      "objet": "Connaître le coût de chaque recette et de chaque portion au site choisi, avec les prix des fournisseurs qui le desservent.",
+      "etapes": [
+        "Choisissez le site : le coût dépend des contrats d'approvisionnement qui le desservent.",
+        "Changez la date des prix pour voir le coût à une autre date ; laissez-la vide pour aujourd'hui.",
+        "Ouvrez le détail d'une recette pour voir, ingrédient par ingrédient, le fournisseur, l'article et le prix retenus.",
+        "Après un changement de prix, choisissez « Recalculer »."
+      ],
+      "notions": [
+        "Offre retenue : l'article le moins cher par unité principale chez les fournisseurs du site, à la date.",
+        "Coût partiel : un ingrédient sans prix ou sans conversion n'est jamais compté à 0 $ ; le coût affiché est un minimum et la recette n'est classée dans aucun intervalle.",
+        "Intervalle de coût : le coût par portion est classé « moins cher », « neutre » ou « plus cher » selon les bornes de son type de plat ; les bornes elles-mêmes sont neutres."
+      ]
     }
   },
   "vitrine": {
@@ -5194,6 +5216,90 @@
       "utilisateurs": "Utilisateurs actifs",
       "sites": "Sites actifs",
       "releveLe": "Relevé à"
+    }
+  },
+  "cout": {
+    "titre": "Coût de revient",
+    "explication": "Le coût de chaque recette active et de chacune de ses portions, calculé avec les prix des fournisseurs qui desservent le site à la date choisie.",
+    "filtre": {
+      "site": "Site",
+      "choisirSite": "Choisissez un site",
+      "date": "Date des prix",
+      "aideDate": "Laissez vide pour les prix d'aujourd'hui.",
+      "typePlat": "Type de plat",
+      "tousLesTypes": "Tous les types de plat"
+    },
+    "recalculer": "Recalculer",
+    "choisirSite": "Choisissez un site pour calculer le coût de ses recettes.",
+    "aucunContrat": "Aucun contrat d'approvisionnement ne dessert ce site.",
+    "fournisseurs": "Fournisseurs qui desservent ce site : {{noms}}.",
+    "aucuneRecette": "Aucune recette active à chiffrer.",
+    "aucuneRecetteDuType": "Aucune recette pour ce type de plat.",
+    "bandeau_one": "Attention : {{count}} recette de cette page a des ingrédients sans prix. Son coût est partiel et n'entre dans aucun intervalle.",
+    "bandeau_other": "Attention : {{count}} recettes de cette page ont des ingrédients sans prix. Leur coût est partiel et n'entre dans aucun intervalle.",
+    "legende": "Coût des recettes au site",
+    "auMoins": "au moins",
+    "colonne": {
+      "recette": "Recette",
+      "cout": "Coût de la recette",
+      "portions": "Portions",
+      "coutParPortion": "Coût par portion",
+      "intervalle": "Intervalle",
+      "sansCout": "Ingrédients sans coût",
+      "actions": "Actions"
+    },
+    "intervalle": {
+      "MOINS_CHER": "Moins cher",
+      "NEUTRE": "Neutre",
+      "PLUS_CHER": "Plus cher",
+      "PARTIEL": "Non classé (coût partiel)",
+      "SANS_BORNES": "Sans bornes"
+    },
+    "aucunIngredientSansCout": "Aucun",
+    "denreeInconnue": "Denrée retirée du catalogue",
+    "cause": {
+      "SANS_PRIX": "{{denree}} : sans prix",
+      "SANS_CONVERSION": "{{denree}} : unité sans conversion"
+    },
+    "detail": {
+      "action": "Détail du coût de {{nom}}",
+      "titre": "Détail du coût — {{nom}}",
+      "resume": "Version {{version}}, {{portions}} portions.",
+      "total": "Coût de la recette :",
+      "parPortion": "par portion :",
+      "partiel": "Coût partiel : au moins un ingrédient n'a pas de prix au site ou son unité ne se convertit pas. Il n'est jamais compté à 0 $.",
+      "legende": "Coût par ingrédient",
+      "inconvertible": "Unité sans conversion",
+      "aucuneOffre": "Aucune offre au site",
+      "fournisseurInconnu": "Fournisseur inconnu",
+      "cause": {
+        "SANS_PRIX": "Sans prix",
+        "SANS_CONVERSION": "Sans conversion"
+      },
+      "colonne": {
+        "denree": "Ingrédient",
+        "quantite": "Quantité",
+        "fournisseur": "Fournisseur",
+        "article": "Article",
+        "prix": "Prix",
+        "coutUnitaire": "Coût par unité principale",
+        "cout": "Coût"
+      }
+    },
+    "intervalles": {
+      "titre": "Intervalles de coût",
+      "explication": "Bornes du coût par portion de chaque type de plat ; un coût égal à une borne est neutre.",
+      "aucune": "Aucun type de plat n'a de bornes.",
+      "bornes": "{{type}} : neutre de {{basse}} à {{haute}} par portion",
+      "modifier": "Modifier les bornes"
+    },
+    "bornes": {
+      "titre": "Bornes des intervalles de coût",
+      "typePlat": "Type de plat",
+      "basse": "Borne basse ($ par portion)",
+      "haute": "Borne haute ($ par portion)",
+      "aide": "De 0,01 $ à 10 000 $, au cent ; la borne haute dépasse la borne basse.",
+      "enregistrer": "Enregistrer les bornes"
     }
   }
 }

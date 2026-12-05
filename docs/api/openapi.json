@@ -2279,6 +2279,166 @@
         "tags" : [ "parametres-session-controller" ]
       }
     },
+    "/api/v1/couts/intervalles" : {
+      "get" : {
+        "operationId" : "listerBornesIntervalles",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BornesReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bornes du coût par portion des types de plat bornés (EF-12)",
+        "tags" : [ "intervalles-cout-controller" ]
+      }
+    },
+    "/api/v1/couts/intervalles/{typePlatId}" : {
+      "put" : {
+        "operationId" : "remplacerBornesIntervalle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "typePlatId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\" ; \"0\" pour un type de plat jamais borné",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BornesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bornes du coût par portion d'un type de plat, sur la version lue",
+        "tags" : [ "intervalles-cout-controller" ]
+      }
+    },
+    "/api/v1/couts/recettes" : {
+      "get" : {
+        "operationId" : "listerCoutsRecettes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "typePlatId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCoutRecetteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Coût de revient des recettes actives à un site et à une date (EF-08, EF-10)",
+        "tags" : [ "cout-recettes-controller" ]
+      }
+    },
+    "/api/v1/couts/sites/{siteId}/fournisseurs" : {
+      "get" : {
+        "operationId" : "listerFournisseursSite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FournisseurSiteReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fournisseurs des contrats qui desservent le site à la date (EF-10)",
+        "tags" : [ "cout-recettes-controller" ]
+      }
+    },
     "/api/v1/developpement/profils" : {
       "get" : {
         "operationId" : "profils",
@@ -7073,6 +7233,36 @@
           }
         }
       },
+      "BornesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "borneBasse" : {
+            "type" : "number"
+          },
+          "borneHaute" : {
+            "type" : "number"
+          }
+        }
+      },
+      "BornesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "borneBasse" : {
+            "type" : "number"
+          },
+          "borneHaute" : {
+            "type" : "number"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "BrouillonDemande" : {
         "type" : "object",
         "properties" : {
@@ -7673,6 +7863,48 @@
           "valeurId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "CoutRecetteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cout" : {
+            "type" : "number"
+          },
+          "coutParPortion" : {
+            "type" : "number"
+          },
+          "estPartiel" : {
+            "type" : "boolean"
+          },
+          "intervalle" : {
+            "type" : "string"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneCoutReponse"
+            }
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "portions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -8495,6 +8727,18 @@
           }
         }
       },
+      "FournisseurSiteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "GroupeProvisionneReponse" : {
         "type" : "object",
         "properties" : {
@@ -8948,6 +9192,38 @@
             "type" : "string"
           },
           "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "LigneCoutReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cause" : {
+            "type" : "string"
+          },
+          "cout" : {
+            "type" : "number"
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "offre" : {
+            "$ref" : "#/components/schemas/OffreRetenueReponse"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "uniteId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -9866,6 +10142,34 @@
           }
         }
       },
+      "OffreRetenueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "articleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "coutUnitaire" : {
+            "type" : "number"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "fournisseur" : {
+            "type" : "string"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prix" : {
+            "type" : "number"
+          }
+        }
+      },
       "Operation" : {
         "type" : "object",
         "properties" : {
@@ -10032,6 +10336,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/CorrespondanceReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseCoutRecetteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CoutRecetteReponse"
             }
           },
           "page" : {

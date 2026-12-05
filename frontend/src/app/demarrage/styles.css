@@ -510,3 +510,12 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 .entete-gabarit { display: grid; gap: 0.5rem; margin-bottom: var(--espace); }
 .entete-gabarit p { margin: 0; }
 .entete-gabarit .pastille { margin-inline-start: 0; }
+/* Coût de revient (VF-06, maquette 07) : montants alignés à droite en chiffres tabulaires ; sous 36 rem, le tableau s'empile
+ * (tableau-empile) sans rien masquer (1.4.10) et les montants s'alignent au début. Pastilles des ingrédients sans coût à 44 px. */
+.tableau-couts .nombre { text-align: end; font-variant-numeric: tabular-nums; }
+.pastilles-cout { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pastilles-cout .pastille { display: inline-flex; align-items: center; min-height: var(--cible); margin-inline-start: 0; }
+@media (max-width: 36rem) {
+  .tableau-empile.tableau-couts th[scope="row"] { display: block; text-align: start; }
+  .tableau-empile.tableau-couts .nombre { text-align: start; }
+}

@@ -36,6 +36,11 @@
       "titre": "Cycles de menus"
     },
     {
+      "nom": "Coût de revient",
+      "chemin": "/planification/couts",
+      "titre": "Coût de revient"
+    },
+    {
       "nom": "Catalogue des denrées",
       "chemin": "/approvisionnement/catalogue",
       "titre": "Catalogue des denrées"

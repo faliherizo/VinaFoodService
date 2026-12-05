@@ -60,8 +60,10 @@
 | Variante (d'un gabarit) | Lecture d'un gabarit où des composantes sont remplacées par leurs substituts ; quantités et allergènes suivent la variante, rien n'est enregistré | `recette` |
 | Gabarit de référentiels | Ensemble versionné de types de référentiels et de leurs valeurs initiales, donné à un tenant à son inscription, qu'il modifie ensuite (ADR 0106) | `referentiel` |
 | Rendement | Part utilisable d'une recette, en pourcentage : (1 − perte à la préparation) × (1 − perte à la cuisson) ; pertes de 0 à 95 % | `Pertes`, `Perte` (`recette`) |
-| Coût de revient | Coût d'une recette ou d'une portion selon les prix du fournisseur du site | `cout` |
-| Intervalle de coût | Classement « moins cher / neutre / plus cher » d'un plat principal ; bornes du tenant | `cout`, `menu` |
+| Coût de revient | Coût d'une recette ou d'une portion selon les prix des fournisseurs qui desservent le site à la date, calculé à la lecture (ADR 0116) ; un seul arrondi au cent | `cout` (`CalculCoutRecette`, `/api/v1/couts/recettes`) |
+| Offre retenue | Pour un ingrédient, l'article actif ayant un prix en vigueur le moins cher par unité principale (prix ÷ facteur de conditionnement) chez les fournisseurs du site ; à égalité, le plus petit identifiant de fournisseur puis d'article | `PolitiqueOffreLaMoinsChere` |
+| Coût partiel | Coût d'une recette dont au moins un ingrédient n'a pas de prix au site ou d'unité convertible : c'est un minimum, jamais un ingrédient compté à 0 $, et il n'entre dans aucun intervalle | `CoutRecette.estPartiel`, `CauseSansCout` |
+| Intervalle de coût | Classement « moins cher / neutre / plus cher » du coût par portion d'un plat, selon les bornes que le tenant fixe par type de plat ; les bornes elles-mêmes sont neutres | `IntervalleCout`, `BornesIntervalle` (`/api/v1/couts/intervalles`) |
 | Cycle de menus | Suite de jours de menus d'un site, calée sur les cédules, puis répétée | `CycleMenus` (`menu`) |
 | Calage | Règle qui veut qu'un cycle dure au moins le plus long séjour des cédules en vigueur sur le site à son premier jour (EF-17) | `PolitiqueCalage` |
 | Durée proposée | Durée de cycle recommandée par la stratégie de calage, publiée avec ses facteurs (ADR 0104) | `Calage.dureeProposee` |

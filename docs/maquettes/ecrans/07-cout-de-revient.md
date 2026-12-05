@@ -18,17 +18,19 @@ des ingrédients, et classer les plats principaux par intervalle de coût.
 ## Contenu
 
 - Filtres : site, date des prix en vigueur, type de plat ; « Recalculer » (après un changement de prix).
-- Bandeau « Attention : n recettes ont des ingrédients sans prix » : leur coût est **partiel** (« ≥ 96,50 $ ») et n'entre
-  dans aucun classement.
+- Fournisseurs qui desservent le site à la date, sous les filtres (origine des prix).
+- Bandeau « Attention : n recettes **de cette page** ont des ingrédients sans prix » : leur coût est **partiel** (« ≥ 96,50 $ »)
+  et n'entre dans aucun classement. Le coût est calculé à la lecture : le bandeau ne compte que la page affichée.
 - Tableau : recette (lien vers la fiche), coût de la recette, portions, coût par portion, intervalle, ingrédients sans prix
   (pastilles nommant l'ingrédient, lien vers la denrée).
-- Carte « Intervalles de coût » : bornes du tenant, lien « Modifier les bornes » (fiche 09, règles de composition).
+- Carte « Intervalles de coût » : bornes du tenant ; « Modifier les bornes » (`cout.ecrire`) ouvre une modale de cet écran (type de
+  plat, borne basse, borne haute, sous verrou de version) en attendant la fiche 09 (VF-08).
 - Le détail d'une recette (modale) décompose le coût par ingrédient, avec fournisseur et prix utilisés.
 
 ## États
 
-Aucun fournisseur pour le site : « Aucun contrat d'approvisionnement ne dessert ce site. » Vide : « Aucune recette pour ce
-type de plat. »
+Aucun site choisi : « Choisissez un site pour calculer le coût de ses recettes. » Aucun fournisseur pour le site : « Aucun
+contrat d'approvisionnement ne dessert ce site. » Vide : « Aucune recette pour ce type de plat. »
 
 ## Accessibilité propre
 
@@ -37,7 +39,10 @@ droite, chiffres tabulaires.
 
 ## Responsive
 
-390 px : filtres empilés ; tableau réduit à recette, coût par portion et intervalle, le reste dans une ligne secondaire.
+390 px : filtres empilés ; chaque recette devient une carte (tableau empilé, comme les prix et le bottin) où chaque valeur est
+précédée de son libellé de colonne. Aucune colonne n'est masquée (WCAG 1.4.10) : coût, portions, coût par portion, intervalle,
+ingrédients sans coût (liens vers la fiche denrée) et action « Détail ». Le détail s'empile de même, article, prix et coût
+unitaire compris.
 
 ## Annotations
 

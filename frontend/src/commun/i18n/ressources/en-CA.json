@@ -79,6 +79,7 @@
     "contingents": "Crews and rotations",
     "previsions": "Attendance forecasts",
     "cycles": "Menu cycles",
+    "couts": "Recipe costing",
     "catalogueDenrees": "Food catalogue",
     "prixContrats": "Prices and contracts",
     "recettes": "Recipe book",
@@ -744,7 +745,13 @@
       "identite.protection.preuve-invalide": "Invalid proof: 1 to 64 letters, digits or . _ : -",
       "identite.protection.preuve-facteur-unique": "This method proves a single factor: enter mfa, otp or a conditional access context (c1…).",
       "identite.protection.second-facteur-requis": "Sign in with a second factor before requiring it for administration.",
-      "licences.intervalle.inverse": "The first day must come before the last day: correct “From” or “To”."
+      "licences.intervalle.inverse": "The first day must come before the last day: correct “From” or “To”.",
+      "cout.site.introuvable": "This site cannot be found or is outside your scope.",
+      "cout.site.requis": "Choose a site.",
+      "cout.bornes.borne-invalide": "Enter an amount from $0.01 to $10,000, to the cent (e.g. 0.70).",
+      "cout.bornes.ordre": "The upper bound must exceed the lower bound.",
+      "cout.bornes.type-plat-inconnu": "Choose a dish type in effect.",
+      "cout.bornes.hors-portee": "Only a person who manages all sites can change the cost range bounds."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3055,6 +3062,21 @@
         "Active user: active account of the organization at the time of the record, whatever its source.",
         "Active site: site open on the day of the record."
       ]
+    },
+    "couts": {
+      "titre": "Recipe costing",
+      "objet": "See the cost of each recipe and each serving at the chosen site, with the prices of the suppliers serving it.",
+      "etapes": [
+        "Choose the site: the cost depends on the supply contracts serving it.",
+        "Change the price date to see the cost on another date; leave it empty for today.",
+        "Open a recipe's details to see, ingredient by ingredient, the supplier, item and price used.",
+        "After a price change, choose “Recalculate”."
+      ],
+      "notions": [
+        "Selected offer: the cheapest item per main unit among the site's suppliers, on the date.",
+        "Partial cost: an ingredient with no price or no conversion is never counted as $0; the cost shown is a minimum and the recipe is not placed in any range.",
+        "Cost range: the cost per serving is “lower cost”, “neutral” or “higher cost” according to its dish type's bounds; the bounds themselves are neutral."
+      ]
     }
   },
   "vitrine": {
@@ -5194,6 +5216,90 @@
       "utilisateurs": "Active users",
       "sites": "Active sites",
       "releveLe": "Recorded at"
+    }
+  },
+  "cout": {
+    "titre": "Recipe costing",
+    "explication": "The cost of each active recipe and of each serving, calculated with the prices of the suppliers serving the site on the chosen date.",
+    "filtre": {
+      "site": "Site",
+      "choisirSite": "Choose a site",
+      "date": "Price date",
+      "aideDate": "Leave empty for today's prices.",
+      "typePlat": "Dish type",
+      "tousLesTypes": "All dish types"
+    },
+    "recalculer": "Recalculate",
+    "choisirSite": "Choose a site to calculate the cost of its recipes.",
+    "aucunContrat": "No supply contract serves this site.",
+    "fournisseurs": "Suppliers serving this site: {{noms}}.",
+    "aucuneRecette": "No active recipe to cost.",
+    "aucuneRecetteDuType": "No recipe for this dish type.",
+    "bandeau_one": "Warning: {{count}} recipe on this page has ingredients with no price. Its cost is partial and is not placed in any range.",
+    "bandeau_other": "Warning: {{count}} recipes on this page have ingredients with no price. Their cost is partial and is not placed in any range.",
+    "legende": "Recipe costs at the site",
+    "auMoins": "at least",
+    "colonne": {
+      "recette": "Recipe",
+      "cout": "Recipe cost",
+      "portions": "Servings",
+      "coutParPortion": "Cost per serving",
+      "intervalle": "Range",
+      "sansCout": "Ingredients with no cost",
+      "actions": "Actions"
+    },
+    "intervalle": {
+      "MOINS_CHER": "Lower cost",
+      "NEUTRE": "Neutral",
+      "PLUS_CHER": "Higher cost",
+      "PARTIEL": "Not ranked (partial cost)",
+      "SANS_BORNES": "No bounds"
+    },
+    "aucunIngredientSansCout": "None",
+    "denreeInconnue": "Food item removed from the catalogue",
+    "cause": {
+      "SANS_PRIX": "{{denree}}: no price",
+      "SANS_CONVERSION": "{{denree}}: unit with no conversion"
+    },
+    "detail": {
+      "action": "Cost details of {{nom}}",
+      "titre": "Cost details — {{nom}}",
+      "resume": "Version {{version}}, {{portions}} servings.",
+      "total": "Recipe cost:",
+      "parPortion": "per serving:",
+      "partiel": "Partial cost: at least one ingredient has no price at the site or its unit does not convert. It is never counted as $0.",
+      "legende": "Cost per ingredient",
+      "inconvertible": "Unit with no conversion",
+      "aucuneOffre": "No offer at the site",
+      "fournisseurInconnu": "Unknown supplier",
+      "cause": {
+        "SANS_PRIX": "No price",
+        "SANS_CONVERSION": "No conversion"
+      },
+      "colonne": {
+        "denree": "Ingredient",
+        "quantite": "Quantity",
+        "fournisseur": "Supplier",
+        "article": "Item",
+        "prix": "Price",
+        "coutUnitaire": "Cost per main unit",
+        "cout": "Cost"
+      }
+    },
+    "intervalles": {
+      "titre": "Cost ranges",
+      "explication": "Bounds of the cost per serving for each dish type; a cost equal to a bound is neutral.",
+      "aucune": "No dish type has bounds.",
+      "bornes": "{{type}}: neutral from {{basse}} to {{haute}} per serving",
+      "modifier": "Change the bounds"
+    },
+    "bornes": {
+      "titre": "Cost range bounds",
+      "typePlat": "Dish type",
+      "basse": "Lower bound ($ per serving)",
+      "haute": "Upper bound ($ per serving)",
+      "aide": "From $0.01 to $10,000, to the cent; the upper bound exceeds the lower bound.",
+      "enregistrer": "Save the bounds"
     }
   }
 }

@@ -50,7 +50,8 @@ class JournalConfigurationArchitectureTest {
             "ActiverBrouillonGestionnaire", "EmettreJetonScimGestionnaire", "RevoquerJetonScimGestionnaire",
             "ProvisionnerUtilisateurGestionnaire", "ModifierUtilisateurProvisionneGestionnaire",
             "RetirerUtilisateurProvisionneGestionnaire", "ProvisionnerGroupeGestionnaire", "ModifierGroupeProvisionneGestionnaire",
-            "RetirerGroupeProvisionneGestionnaire", "LierRolesGroupeGestionnaire", "DefinirProtectionAdministrationGestionnaire");
+            "RetirerGroupeProvisionneGestionnaire", "LierRolesGroupeGestionnaire", "DefinirProtectionAdministrationGestionnaire",
+            "RemplacerBornesGestionnaire");
 
     private static final List<String> MODULES_SANS_JOURNAL = List.of(".traiteur.");
 

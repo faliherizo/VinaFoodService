@@ -196,6 +196,10 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/recette/recettes/{id}/versions/{numero}` | L1 | 150 ms | à mesurer (plan `vf04-recettes`) — version, rendement, allergènes calculés des denrées et mise à l'échelle avec conversion d'unités (≤ 60 ingrédients) (VF-04) ; variante d'un gabarit `substitution=rang:denrée` (≤ 60 choix) : contenu effectif, composantes et denrées des substituts lues en une requête (≤ 660 denrées) (VF-05) |
 | `PUT /api/v1/recette/recettes/{id}/brouillon` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — contenu complet du brouillon remplacé sous `If-Match` (≤ 60 ingrédients) (VF-04) |
 | `POST /api/v1/recette/recettes/{id}/brouillon/activation` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — brouillon activé, version active remplacée, journal de configuration (VF-04) |
+| `GET /api/v1/couts/recettes` | L3 | 1 s | à mesurer (plan `vf06-couts`, pages de 20 recettes comme l'écran) — page de recettes actives chiffrées au site et à la date : compositions, denrées, articles conditionnés et prix en vigueur lus une fois par page (taille ≤ 100 acceptée, ≤ 6 000 denrées), un seul arrondi, intervalles (VF-06) |
+| `GET /api/v1/couts/sites/{siteId}/fournisseurs` | L2 | 300 ms | à mesurer (plan `vf06-couts`) — fournisseurs des contrats non échus qui desservent le site, nommés (VF-06) |
+| `GET /api/v1/couts/intervalles` | L2 | 300 ms | à mesurer (plan `vf06-couts`) — bornes du coût par portion, une par type de plat borné (VF-06) |
+| `PUT /api/v1/couts/intervalles/{typePlatId}` | E1 | 500 ms | à mesurer (plan `vf06-couts`, un seul fil d'écriture sur la version relue) — bornes d'un type de plat sous `If-Match`, journal de configuration (VF-06) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
 | `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |

@@ -177,6 +177,12 @@ def main():
                          uuid_volume(f"{TENANT_VOLUME}gabarit{gabarit}"),
                          uuid_volume(f"{TENANT_VOLUME}denree{1 + (prevue - 1 + 8) % DENREES_VOLUME}")))
     ecrire("vf04-recettes.csv", ["recetteId", "page", "recherche", "portions", "gabaritId", "substitutId"], recettes)
+    # VF-06 : sites desservis par un contrat du jeu « volume » (tarification volume-003 : contrat n de 4 à 8, sites
+    # I(1 + (4 n + k) % 22) pour k de 0 à 3) et page des coûts (1 500 recettes actives, pages de 20, chacune chiffrée à la lecture).
+    hasard_vf06 = random.Random(20261208)
+    desservis = sorted({1 + (n * 4 + k) % 22 for n in range(4, 9) for k in range(4)})
+    ecrire("vf06-couts.csv", ["siteId", "page"],
+           [(installation_volume(hasard_vf06.choice(desservis)), str(1 + hasard_vf06.randrange(RECETTES_VOLUME // 20))) for _ in range(300)])
 
 
 def installation_volume(rang):

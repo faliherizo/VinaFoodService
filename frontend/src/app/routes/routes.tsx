@@ -54,6 +54,7 @@ import { PageContrat } from "../../tarification/ui/page/PageContrat";
 import { PageBottinRecettes } from "../../recette/ui/page/PageBottinRecettes";
 import { PageFicheRecette } from "../../recette/ui/page/PageFicheRecette";
 import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette";
+import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -62,7 +63,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "planification", liens: [{ chemin: "/planification/recettes", libelle: "recettes", permission: "recette.lire" },
     { chemin: "/planification/contingents", libelle: "contingents", permission: "prevision.lire" },
     { chemin: "/planification/previsions", libelle: "previsions", permission: "prevision.lire" },
-    { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" }] },
+    { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" },
+    { chemin: "/planification/couts", libelle: "couts", permission: "cout.lire" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
     { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
@@ -165,6 +167,12 @@ function Previsions() {
 function Cycles() {
   const permissions = usePermissions();
   return <PageCycles peutEcrire={permissions?.has("menu.ecrire") === true} />;
+}
+
+/** Coût de revient (VF-06) : bornes des intervalles modifiables seulement avec `cout.ecrire`. */
+function CoutsRecettes() {
+  const permissions = usePermissions();
+  return <PageCoutsRecettes peutEcrire={permissions?.has("cout.ecrire") === true} />;
 }
 
 /** Catalogue des denrées (VF-02) : écritures proposées seulement avec `catalogue.ecrire`. */
@@ -314,6 +322,7 @@ export const routes: RouteObject[] = [
       { path: "/planification/contingents", element: <Contingents />, handle: reperes("planification", "contingents") },
       { path: "/planification/previsions", element: <Previsions />, handle: reperes("planification", "previsions") },
       { path: "/planification/cycles", element: <Cycles />, handle: reperes("planification", "cycles") },
+      { path: "/planification/couts", element: <CoutsRecettes />, handle: reperes("planification", "couts") },
       { path: "/planification/recettes", element: <BottinRecettes />, handle: reperes("planification", "recettes") },
       { path: "/planification/recettes/:id", element: <FicheRecette />, handle: reperes("planification", "recettes", "ficheRecette") },
       { path: "/planification/recettes/:id/brouillon", element: <PageBrouillonRecette />,
