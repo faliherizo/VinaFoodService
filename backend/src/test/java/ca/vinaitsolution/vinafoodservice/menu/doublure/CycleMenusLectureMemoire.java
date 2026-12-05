@@ -10,6 +10,9 @@ import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.JourneeExceptionVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Commentaire;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
 
 import java.util.Comparator;
 import java.util.List;
@@ -39,7 +42,16 @@ public final class CycleMenusLectureMemoire implements CycleMenusLecture {
     public Optional<CycleDetailVue> cycle(LocataireId locataire, CycleId cycle) {
         return cycles.charger(locataire, cycle).map(trouve -> new CycleDetailVue(vue(trouve), trouve.exceptions().entrySet().stream()
                 .map(exception -> new JourneeExceptionVue(exception.getKey(), exception.getValue().valeur()))
-                .sorted(Comparator.comparingInt(JourneeExceptionVue::jour)).toList()));
+                .sorted(Comparator.comparingInt(JourneeExceptionVue::jour)).toList(), trouve.revision().version().numero(),
+                trouve.repas().entrySet().stream().map(repas -> new CycleDetailVue.RepasVue(repas.getKey().jour(),
+                        repas.getKey().typeRepas().valeur(), repas.getValue().stream().map(RecetteId::valeur).toList())).toList(),
+                validation(trouve.validation())));
+    }
+
+    private static CycleDetailVue.ValidationVue validation(Validation validation) {
+        return new CycleDetailVue.ValidationVue(validation.soumission().map(evenement -> evenement.par().sujet()),
+                validation.soumission().map(Validation.Evenement::le), validation.decision().map(evenement -> evenement.par().sujet()),
+                validation.decision().map(Validation.Evenement::le), validation.commentaire().map(Commentaire::valeur));
     }
 
     private static CycleVue vue(CycleMenus cycle) {

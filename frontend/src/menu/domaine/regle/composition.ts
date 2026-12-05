@@ -1,0 +1,87 @@
+import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
+import type { Controles, Facteur, ReferenceMenu, ReferencesMenu, Regle, RepasCompose, SaisieRegle } from "../modele/Composition";
+
+/** Libellé d'une valeur de référentiel ; son identifiant si elle n'est plus dans la liste lue. */
+export function libelleDe(references: readonly ReferenceMenu[], id: string, langue: string): string {
+  const reference = references.find((candidate) => candidate.id === id);
+  return reference === undefined ? id : libelleTraduit(reference.libelles, langue, reference.code);
+}
+
+/** Facteurs dont la valeur est une famille d'aliments ou un type de plat, à nommer par son libellé (ADR 0104). */
+const FACTEURS_FAMILLE = new Set(["famille", "famillePremiere", "familleSeconde"]);
+const FACTEURS_TYPE_PLAT = new Set(["typePlatManquant"]);
+
+/** Valeur lisible d'un facteur : libellé de la famille ou du type de plat, sinon la valeur publiée (nombre, jour). */
+export function valeurDuFacteur(facteur: Facteur, references: ReferencesMenu, langue: string): string {
+  if (FACTEURS_FAMILLE.has(facteur.code)) return libelleDe(references.familles, facteur.valeur, langue);
+  if (FACTEURS_TYPE_PLAT.has(facteur.code)) return libelleDe(references.typesPlat, facteur.valeur, langue);
+  return facteur.valeur;
+}
+
+/** Types de repas en lignes de la grille : ceux en vigueur, et ceux qui ne le sont plus mais servent encore un repas du cycle. */
+export function typesAffiches(types: readonly ReferenceMenu[], repas: readonly RepasCompose[]): readonly ReferenceMenu[] {
+  return types.filter((type) => type.estEnVigueur || repas.some((compose) => compose.typeRepasId === type.id));
+}
+
+/** Noms connus des mets servis dans le cycle, par identifiant (un mets sans version active n'a pas de nom). */
+export function nomsDesMets(repas: readonly RepasCompose[]): ReadonlyMap<string, string> {
+  return new Map(repas.flatMap((compose) => compose.choix).flatMap((mets) => (mets.nom === null ? [] : [[mets.id, mets.nom] as const])));
+}
+
+/** Identifiant de la cellule d'un repas dans la grille : le lien d'un contrôle y place le focus. */
+export function celluleId(jour: number, typeRepasId: string): string {
+  return `repas-${String(jour)}-${typeRepasId}`;
+}
+
+/** Premier jour de la fenêtre qui affiche ce jour : les fenêtres commencent aux jours 1, 1 + n, 1 + 2n… */
+export function premierJourAffichant(jour: number, nombre: number): number {
+  return Math.floor((jour - 1) / nombre) * nombre + 1;
+}
+
+/** Saisie d'une règle : vierge (première stratégie, avertissement, active), ou celle d'une règle à modifier. */
+export function saisieDe(regle: Regle | undefined, strategie: string): SaisieRegle {
+  if (regle === undefined) {
+    return { strategie, familles: [], accords: [], seuil: "", typesRepas: [], typesPlat: [], severite: "AVERTISSEMENT", estActive: true };
+  }
+  const parametres = regle.parametres;
+  return { strategie: regle.strategie, familles: parametres.familles, accords: parametres.accords,
+    seuil: parametres.seuil === null ? "" : String(parametres.seuil), typesRepas: parametres.typesRepas, typesPlat: parametres.typesPlat,
+    severite: regle.severite, estActive: regle.estActive };
+}
+
+/** Choix d'un repas, au plus : la modale cesse d'en proposer au-delà. */
+export const CHOIX_MAXIMUM = 8;
+
+/** Jours affichés à la fois dans la grille : 7, puis 3 sur tablette, 1 sur téléphone (maquette 09). */
+export function joursAffiches(largeur: number): number {
+  if (largeur < 600) return 1;
+  if (largeur < 1000) return 3;
+  return 7;
+}
+
+/** Jours `premier` à `premier + nombre - 1`, bornés à la durée du cycle. */
+export function fenetre(premier: number, nombre: number, duree: number): readonly number[] {
+  const dernier = Math.min(duree, premier + nombre - 1);
+  return Array.from({ length: Math.max(0, dernier - premier + 1) }, (_, rang) => premier + rang);
+}
+
+/** Liste où l'élément au rang `rang` a été déplacé de `pas` (−1 : monter, +1 : descendre) ; inchangée hors des bornes. */
+export function deplacer<T>(liste: readonly T[], rang: number, pas: number): readonly T[] {
+  const cible = rang + pas;
+  if (rang < 0 || rang >= liste.length || cible < 0 || cible >= liste.length) return liste;
+  const resultat = [...liste];
+  const [deplace] = resultat.splice(rang, 1);
+  resultat.splice(cible, 0, deplace as T);
+  return resultat;
+}
+
+/** Repas composé d'un jour et d'un type de repas, s'il existe. */
+export function repasDe(repas: readonly RepasCompose[], jour: number, typeRepasId: string): RepasCompose | undefined {
+  return repas.find((candidat) => candidat.jour === jour && candidat.typeRepasId === typeRepasId);
+}
+
+/** Le repas est-il signalé par au moins une règle ? */
+export function estNonConforme(controles: Controles | undefined, jour: number, typeRepasId: string): boolean {
+  return controles?.regles.some((regle) => regle.violations.some((violation) => violation.jour === jour
+    && violation.typeRepasId === typeRepasId)) === true;
+}

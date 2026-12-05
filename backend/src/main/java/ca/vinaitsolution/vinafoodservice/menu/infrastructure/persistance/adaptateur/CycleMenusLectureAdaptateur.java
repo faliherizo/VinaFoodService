@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleDetailVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.CycleMenusDepot;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.RepasCycleDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.CycleMenusJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.mappeur.MenuPersistanceMappeur;
 import org.springframework.data.domain.PageRequest;
@@ -25,10 +26,12 @@ import java.util.UUID;
 public class CycleMenusLectureAdaptateur implements CycleMenusLecture {
 
     private final CycleMenusDepot depot;
+    private final RepasCycleDepot repas;
     private final PorteeLocataire portee;
 
-    public CycleMenusLectureAdaptateur(CycleMenusDepot depot, PorteeLocataire portee) {
+    public CycleMenusLectureAdaptateur(CycleMenusDepot depot, RepasCycleDepot repas, PorteeLocataire portee) {
         this.depot = depot;
+        this.repas = repas;
         this.portee = portee;
     }
 
@@ -49,6 +52,7 @@ public class CycleMenusLectureAdaptateur implements CycleMenusLecture {
     @Transactional(readOnly = true)
     public Optional<CycleDetailVue> cycle(LocataireId locataire, CycleId cycle) {
         portee.appliquer(locataire);
-        return depot.findByLocataireIdAndId(locataire.valeur(), cycle.valeur()).map(MenuPersistanceMappeur::detail);
+        return depot.findByLocataireIdAndId(locataire.valeur(), cycle.valeur()).map(ligne -> MenuPersistanceMappeur.detail(ligne,
+                repas.findByLocataireIdAndCycleIdOrderByJourAscTypeRepasIdAsc(locataire.valeur(), cycle.valeur())));
     }
 }

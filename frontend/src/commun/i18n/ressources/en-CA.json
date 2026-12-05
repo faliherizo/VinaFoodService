@@ -84,7 +84,8 @@
     "prixContrats": "Prices and contracts",
     "recettes": "Recipe book",
     "federation": "Federation and provisioning",
-    "licences": "Licences and usage"
+    "licences": "Licences and usage",
+    "reglesComposition": "Menu composition rules"
   },
   "commun": {
     "chargement": "Loading…",
@@ -582,7 +583,7 @@
       "menu.cycle.debut-requis": "Enter the first day of the cycle.",
       "menu.cycle.site-inconnu": "Choose an active site of your organization.",
       "menu.cycle.introuvable": "This menu cycle cannot be found.",
-      "menu.cycle.non-modifiable": "This cycle is no longer a draft: it can no longer be changed.",
+      "menu.cycle.non-modifiable": "This cycle is under review or approved: its menus and exception days can no longer be changed.",
       "menu.exception.jour-hors-cycle": "Choose a day within the cycle length.",
       "menu.exception.journee-inconnue": "Choose a theme day in effect.",
       "menu.calendrier.periode-invalide": "Choose a period of 1 to 62 days.",
@@ -760,7 +761,33 @@
       "recette.photo.texte-invalide": "Enter an alternative text of 1 to 250 characters.",
       "recette.photo.introuvable": "This photo no longer exists: it may have been removed. Reload the page.",
       "recette.photo.plafond-atteint": "This recipe already has 10 photos: remove one before adding another.",
-      "recette.photo.capacite-depassee": "Too many photos are being processed: try again in a moment."
+      "recette.photo.capacite-depassee": "Too many photos are being processed: try again in a moment.",
+      "menu.cycle.mets-trop-nombreux": "A cycle has at most 500 distinct dishes: remove dishes from other meals.",
+      "menu.cycle.transition-invalide": "This state change is not allowed for this cycle: reload its state.",
+      "menu.cycle.vide": "Compose at least one meal before submitting the cycle.",
+      "menu.cycle.non-conforme": "The cycle violates at least one blocking rule: correct the meals flagged in the checks.",
+      "menu.cycle.validation-par-l-auteur": "Someone other than the person who submitted the cycle must approve or return it.",
+      "menu.cycle.commentaire-invalide": "Enter a comment of 1 to 2,000 characters.",
+      "menu.repas.choix-trop-nombreux": "A meal offers at most 8 dishes: remove some.",
+      "menu.repas.choix-en-double": "Each dish is offered only once in a meal.",
+      "menu.repas.motif-invalide": "Enter a reason of at most 500 characters.",
+      "menu.repas.type-repas-inconnu": "Choose a meal type in effect.",
+      "menu.repas.mets-inconnu": "This dish no longer has an active version in the recipe book: remove it.",
+      "menu.mets.introuvable": "This dish cannot be found or no longer has an active version.",
+      "menu.mets.familles-trop-nombreuses": "Choose at most 5 families.",
+      "menu.mets.famille-inconnue": "Choose food families in effect.",
+      "menu.mets.bottin-trop-vaste": "The recipe book has too many active dishes to be read at once.",
+      "menu.regle.introuvable": "This composition rule cannot be found.",
+      "menu.regle.plafond-atteint": "Your organization has reached the maximum of 30 rules: deactivate or change an existing rule.",
+      "menu.regle.strategie-inconnue": "Choose an offered strategy.",
+      "menu.regle.severite-invalide": "Choose a severity: blocking or warning.",
+      "menu.regle.parametre-requis": "This parameter is required by the strategy: fill it in.",
+      "menu.regle.seuil-invalide": "Enter a whole threshold within the indicated bounds.",
+      "menu.regle.reference-inconnue": "Choose values in effect.",
+      "menu.regle.accord-invalide": "A pairing links two different families.",
+      "menu.regle.parametres-trop-nombreux": "Choose at most 50 values.",
+      "menu.configuration.hors-portee": "Only someone who manages all sites configures the rules and dish families.",
+      "cout.bottin.trop-vaste": "The recipe book has too many active recipes to be costed at once."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3086,6 +3113,34 @@
         "Partial cost: an ingredient with no price or no conversion is never counted as $0; the cost shown is a minimum and the recipe is not placed in any range.",
         "Cost range: the cost per serving is “lower cost”, “neutral” or “higher cost” according to its dish type's bounds; the bounds themselves are neutral."
       ]
+    },
+    "cycleMenus": {
+      "titre": "Menu cycle",
+      "objet": "Compose the menus of each meal of the cycle, check them against your organization's rules, estimate their cost, then have them approved.",
+      "etapes": [
+        "Choose “Compose” in a cell to add, order or remove the dishes of the meal; the first one is the main dish.",
+        "Read the “Cycle checks” card: the link of each violation moves focus to the meal at fault.",
+        "“Submit for approval” sends the cycle to contract management, which approves it or returns it with a comment."
+      ],
+      "notions": [
+        "Blocking rule: while it is violated, the cycle cannot be submitted; a warning prevents nothing.",
+        "Projected cost: cost per diner, each choice of a meal counting equally; “at least” flags a partial cost.",
+        "History: every replacement of a meal is recorded with its author, time and reason."
+      ]
+    },
+    "reglesComposition": {
+      "titre": "Menu composition rules",
+      "objet": "Choose the rules that check the menus of all your cycles, and classify dishes by food family.",
+      "etapes": [
+        "“Add a rule”: choose an offered strategy, its parameters, then its severity.",
+        "Classify dishes by food family: non-redundancy and harmony read these families.",
+        "Deactivate a rule rather than deleting it: it no longer checks anything but stays in the history."
+      ],
+      "notions": [
+        "Strategy: a rule offered by the software (non-redundancy, harmony, cost balance, repetition, type coverage).",
+        "Parameters: your organization's data (families, forbidden pairings, threshold, meal and dish types).",
+        "Severity: a blocking rule prevents submitting a cycle that violates it; a warning only flags it."
+      ]
     }
   },
   "vitrine": {
@@ -4472,8 +4527,9 @@
     },
     "etat": {
       "BROUILLON": "Draft",
-      "VALIDE": "Approved",
-      "PUBLIE": "Published"
+      "EN_VALIDATION": "Under review",
+      "APPROUVE": "Approved",
+      "RETOURNE": "Returned"
     },
     "action": {
       "exceptions": "Exception days of {{nom}}",
@@ -4516,7 +4572,7 @@
       "journee": "Theme day",
       "prevoir": "Plan the day",
       "aucunCatalogue": "No theme day is available: your organization's administrator must designate its theme day catalogue.",
-      "nonModifiable": "This cycle is no longer a draft: its exception days can no longer be changed."
+      "nonModifiable": "This cycle is under review or approved: its exception days can no longer be changed."
     },
     "calendrier": {
       "titre": "Calendar of {{nom}}",
@@ -4533,6 +4589,202 @@
       "aucuneException": "None",
       "aucunContingent": "None",
       "contingent": "{{nom}} ({{effectif}})"
+    },
+    "cycle": {
+      "titre": "Menu cycle",
+      "retour": "Back to menu cycles",
+      "resume": "{{site}} · {{duree}} · first day: {{debut}} · version {{version}}",
+      "soumisPar": "Submitted by {{auteur}}.",
+      "decidePar": "Decided by {{auteur}}.",
+      "commentaireRetour": "Contract management comment",
+      "soumettre": "Submit for approval",
+      "approuver": "Approve the cycle",
+      "retourner": "Return with comments",
+      "historique": "Change history"
+    },
+    "grille": {
+      "navigation": "Days shown",
+      "legende": "Days {{premier}} to {{dernier}} of {{duree}}",
+      "precedents_one": "Previous day",
+      "precedents_other": "Previous days",
+      "suivants_one": "Next day",
+      "suivants_other": "Next days",
+      "repas": "Meal",
+      "jour": "Day {{jour}}",
+      "exception": "Exception",
+      "nonConforme": "Non-compliant",
+      "aucunChoix": "No dish",
+      "metsInactif": "Dish without an active version",
+      "composer": "Compose: {{repas}}, day {{jour}}",
+      "aucunTypeRepas": "No meal type is available: your organization's administration must designate its meal type catalogue."
+    },
+    "choix": {
+      "titre": "Meal choices: {{repas}}, day {{jour}}",
+      "explication": "Dishes are served in this order; the first one is the main dish. At most 8 dishes per meal.",
+      "liste": "Dishes of the meal",
+      "aucun": "No dish is chosen: saving clears this meal.",
+      "monter": "Move {{nom}} up",
+      "descendre": "Move {{nom}} down",
+      "retirer": "Remove {{nom}}",
+      "ajouter": "Add a dish from the recipe book",
+      "typePlat": "Dish type",
+      "tousTypes": "All dish types",
+      "aucunMets": "No active dish for this dish type.",
+      "ajouterMets": "Add {{nom}}",
+      "plein": "This meal already offers {{maximum}} dishes: remove one to add another.",
+      "motif": "Reason for the change",
+      "aideMotif": "Optional, at most 500 characters; it is kept in the history.",
+      "enregistrer": "Save the meal"
+    },
+    "controles": {
+      "titre": "Cycle checks",
+      "bloquant": "At least one blocking rule is violated: the cycle cannot be submitted.",
+      "soumissible": "No blocking rule is violated.",
+      "aucuneRegle": "No active rule: nothing is checked.",
+      "statut": {
+        "CONFORME": "Compliant",
+        "BLOQUANT": "Blocking",
+        "AVERTISSEMENT": "Warning"
+      },
+      "emplacement": "Day {{jour}}, {{repas}}",
+      "mets": "Dishes at fault: {{mets}}",
+      "aller": "Go to day {{jour}}, {{repas}}",
+      "facteur": {
+        "famille": "Shared family: {{valeur}}",
+        "famillePremiere": "First family of the forbidden pairing: {{valeur}}",
+        "familleSeconde": "Second family of the forbidden pairing: {{valeur}}",
+        "seuil": "Rule threshold: {{valeur}}",
+        "plusChers": "“More expensive” dishes: {{valeur}}",
+        "nonClasses": "Dishes without a cost range (not counted): {{valeur}}",
+        "ecart": "Gap in days: {{valeur}}",
+        "jourPrecedent": "Also served on day {{valeur}}",
+        "typePlatManquant": "Missing dish type: {{valeur}}"
+      }
+    },
+    "cout": {
+      "titre": "Projected cost",
+      "cycle": "Cycle cost per diner",
+      "moyenne": "Average cost per day",
+      "auMoins": "at least {{montant}}",
+      "regle": {
+        "parts-egales": "Each choice of a meal counts equally in its cost per diner."
+      },
+      "incomplets": "Dishes without a complete cost: {{mets}}",
+      "jour": "Day",
+      "coutJour": "Cost per diner"
+    },
+    "historique": {
+      "titre": "Change history of {{nom}}",
+      "aucune": "No meal has been changed yet.",
+      "repas": "Day {{jour}}, {{repas}}",
+      "avant": "Before: {{mets}}",
+      "apres": "After: {{mets}}",
+      "motif": "Reason: {{motif}}",
+      "auteur": "By {{auteur}}, on {{instant}}",
+      "aucunChoix": "no dish",
+      "metsRetire": "dish removed from the cycle"
+    },
+    "retour": {
+      "titre": "Return {{nom}} with comments",
+      "commentaire": "Comment",
+      "aide": "1 to 2,000 characters: say which meals to correct and why.",
+      "envoyer": "Return the cycle"
+    },
+    "regles": {
+      "titre": "Menu composition rules",
+      "explication": "Choose, among the offered strategies, the rules that check the menus of all your cycles, and their parameters.",
+      "aucune": "No composition rule is defined.",
+      "ajouter": "Add a rule",
+      "intervalles": "Cost ranges of dish types (recipe costing)",
+      "colonne": {
+        "strategie": "Rule",
+        "parametres": "Parameters",
+        "severite": "Severity",
+        "active": "Active",
+        "actions": "Actions"
+      },
+      "severite": {
+        "BLOQUANTE": "Blocking",
+        "AVERTISSEMENT": "Warning"
+      },
+      "active": "Yes",
+      "inactive": "No",
+      "modifier": "Edit rule {{rang}}: {{nom}}",
+      "parametre": {
+        "familles": "Families: {{valeurs}}",
+        "accord": "{{premiere}} with {{seconde}}",
+        "seuil": {
+          "equilibre-cout_one": "At most {{count}} “more expensive” dish per meal",
+          "equilibre-cout_other": "At most {{count}} “more expensive” dishes per meal",
+          "repetition_one": "Minimum gap of {{count}} day",
+          "repetition_other": "Minimum gap of {{count}} days"
+        },
+        "tousRepas": "All meals",
+        "typesRepas": "Meals: {{valeurs}}",
+        "typesPlat": "Required dish types: {{valeurs}}"
+      },
+      "titreAjout": "Add a composition rule",
+      "titreModification": "Edit the rule: {{nom}}",
+      "strategie": "Strategy",
+      "exige": "{{libelle}} (required)",
+      "familles": "Food families",
+      "accords": "Forbidden pairings",
+      "aucunAccord": "No forbidden pairing.",
+      "premiere": "First family",
+      "seconde": "Second family",
+      "choisirFamille": "Choose a family",
+      "ajouterAccord": "Add the pairing",
+      "retirerAccord": "Remove the pairing {{premiere}} with {{seconde}}",
+      "seuil": {
+        "equilibre-cout": "“More expensive” dishes allowed per meal",
+        "repetition": "Minimum gap in days"
+      },
+      "seuilGenerique": "Threshold",
+      "aideSeuil": "Whole number from {{minimum}} to {{maximum}}.",
+      "typesRepas": "Targeted meal types",
+      "aideTypesRepas": "None checked: the rule targets all meals.",
+      "typesPlat": "Required dish types",
+      "aucuneValeur": "No value is available: your organization's administration must designate this catalogue.",
+      "estActive": "Active rule",
+      "enregistrer": "Save the rule"
+    },
+    "strategie": {
+      "non-redondance": {
+        "nom": "Non-redundancy",
+        "description": "Two dishes of the same chosen family are not offered at the same meal."
+      },
+      "harmonie": {
+        "nom": "Harmony",
+        "description": "The two families of a forbidden pairing are not offered at the same meal."
+      },
+      "equilibre-cout": {
+        "nom": "Cost balance",
+        "description": "A meal offers no more “more expensive” dishes than the threshold."
+      },
+      "repetition": {
+        "nom": "Repetition",
+        "description": "A dish does not come back before the minimum gap, the cycle restarting after its last day."
+      },
+      "couverture-types": {
+        "nom": "Type coverage",
+        "description": "Each targeted meal offers at least one dish of each required dish type."
+      }
+    },
+    "familles": {
+      "titre": "Dish families",
+      "explication": "Classify each dish by food family (chicken, beef, pasta…): non-redundancy and harmony read them.",
+      "colonne": {
+        "mets": "Dish",
+        "typePlat": "Dish type",
+        "familles": "Families"
+      },
+      "aucune": "No family",
+      "sansType": "No dish type",
+      "classer": "Families of {{nom}}",
+      "titreModale": "Families of {{nom}}",
+      "legende": "Food families of the dish",
+      "aide": "At most 5 families.",
+      "enregistrer": "Save the families"
     }
   },
   "catalogue": {

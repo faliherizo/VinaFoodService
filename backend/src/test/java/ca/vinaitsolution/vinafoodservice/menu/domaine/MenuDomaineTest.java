@@ -97,8 +97,8 @@ class MenuDomaineTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"BROUILLON, true", "VALIDE, false", "PUBLIE, false"})
-    void doitNeModifierQueLeBrouillon(EtatCycle etat, boolean modifiable) {
+    @CsvSource({"BROUILLON, true", "EN_VALIDATION, false", "APPROUVE, false", "RETOURNE, true"})
+    void doitNeModifierQueLeBrouillonEtLeCycleRetourne(EtatCycle etat, boolean modifiable) {
         // Act
         boolean estModifiable = etat.estModifiable();
 
@@ -244,8 +244,8 @@ class MenuDomaineTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = EtatCycle.class, names = {"VALIDE", "PUBLIE"})
-    void doitRefuserDeModifierUnCycleQuiNEstPlusEnBrouillon(EtatCycle etat) {
+    @EnumSource(value = EtatCycle.class, names = {"EN_VALIDATION", "APPROUVE"})
+    void doitRefuserDeModifierUnCycleEnValidationOuApprouve(EtatCycle etat) {
         // Arrange
         CycleMenus cycle = MenuFabrique.cycle(locataire, etat, Map.of(5, MenuFabrique.journee()));
 

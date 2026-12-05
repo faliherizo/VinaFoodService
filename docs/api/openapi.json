@@ -3039,6 +3039,35 @@
         "tags" : [ "cycle-menus-controller" ]
       }
     },
+    "/api/v1/menu/cycles/{id}/approbation" : {
+      "post" : {
+        "operationId" : "approuverCycle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue du cycle (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Approuve un cycle soumis par une autre personne, sur la version lue",
+        "tags" : [ "validation-cycle-controller" ]
+      }
+    },
     "/api/v1/menu/cycles/{id}/calendrier" : {
       "get" : {
         "operationId" : "calendrierCycle",
@@ -3080,6 +3109,78 @@
           }
         },
         "tags" : [ "calendrier-cycle-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/controles" : {
+      "get" : {
+        "operationId" : "controlerCycle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ControlesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Règles de composition actives appliquées au cycle, à la date des prix",
+        "tags" : [ "lectures-cycle-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/cout-previsionnel" : {
+      "get" : {
+        "operationId" : "coutPrevisionnelCycle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CoutPrevisionnelReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Coût prévisionnel par convive du cycle, à la date des prix",
+        "tags" : [ "lectures-cycle-controller" ]
       }
     },
     "/api/v1/menu/cycles/{id}/exceptions/{jour}" : {
@@ -3146,6 +3247,159 @@
         "tags" : [ "journee-exception-controller" ]
       }
     },
+    "/api/v1/menu/cycles/{id}/modifications" : {
+      "get" : {
+        "operationId" : "listerModificationsMenu",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseModificationMenuReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remplacements des repas du cycle, du plus récent au plus ancien",
+        "tags" : [ "lectures-cycle-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/repas" : {
+      "put" : {
+        "operationId" : "composerRepas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue du cycle (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RepasDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Choix d'un repas du cycle, dans l'ordre servi, sur la version lue du cycle",
+        "tags" : [ "menus-cycle-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/retour" : {
+      "post" : {
+        "operationId" : "retournerCycle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue du cycle (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RetourDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Retourne un cycle soumis avec un commentaire, sur la version lue",
+        "tags" : [ "validation-cycle-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/soumission" : {
+      "post" : {
+        "operationId" : "soumettreCycle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue du cycle (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Soumet le cycle à la validation, sur la version lue",
+        "tags" : [ "validation-cycle-controller" ]
+      }
+    },
     "/api/v1/menu/journees-thematiques" : {
       "get" : {
         "operationId" : "listerJourneesThematiques",
@@ -3165,6 +3419,220 @@
           }
         },
         "tags" : [ "planification-menu-controller" ]
+      }
+    },
+    "/api/v1/menu/mets" : {
+      "get" : {
+        "operationId" : "listerMetsMenu",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "typePlatId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseMetsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mets du bottin, par nom, avec leurs familles d'aliments",
+        "tags" : [ "mets-menu-controller" ]
+      }
+    },
+    "/api/v1/menu/mets/{recetteId}/familles" : {
+      "put" : {
+        "operationId" : "classerMets",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "recetteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\" ; \"0\" pour un mets jamais classé",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FamillesMetsDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Familles d'aliments d'un mets, sur la version lue",
+        "tags" : [ "mets-menu-controller" ]
+      }
+    },
+    "/api/v1/menu/references" : {
+      "get" : {
+        "operationId" : "lireReferencesMenu",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesMenuReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Types de repas, familles d'aliments et types de plat du tenant",
+        "tags" : [ "references-menu-controller" ]
+      }
+    },
+    "/api/v1/menu/regles" : {
+      "get" : {
+        "operationId" : "listerReglesComposition",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RegleReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Règles de composition du tenant (au plus 30)",
+        "tags" : [ "regles-composition-controller" ]
+      },
+      "post" : {
+        "operationId" : "creerRegleComposition",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nouvelle règle de composition, à la version 0",
+        "tags" : [ "regles-composition-controller" ]
+      }
+    },
+    "/api/v1/menu/regles/{id}" : {
+      "put" : {
+        "operationId" : "modifierRegleComposition",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Règle de composition, sur la version lue",
+        "tags" : [ "regles-composition-controller" ]
+      }
+    },
+    "/api/v1/menu/strategies" : {
+      "get" : {
+        "operationId" : "listerStrategiesComposition",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StrategieReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stratégies de composition offertes et leurs paramètres",
+        "tags" : [ "references-menu-controller" ]
       }
     },
     "/api/v1/notifications" : {
@@ -7239,6 +7707,19 @@
           }
         }
       },
+      "AccordReponse" : {
+        "type" : "object",
+        "properties" : {
+          "premiere" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seconde" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ActivationTypeIdentifiantDemande" : {
         "type" : "object",
         "properties" : {
@@ -7986,6 +8467,24 @@
           }
         }
       },
+      "ControlesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "estBloquant" : {
+            "type" : "boolean"
+          },
+          "regles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Regle"
+            }
+          }
+        }
+      },
       "ConversionDemande" : {
         "type" : "object",
         "properties" : {
@@ -8074,6 +8573,46 @@
           }
         }
       },
+      "CoutPrevisionnelReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cout" : {
+            "type" : "number"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "estPartiel" : {
+            "type" : "boolean"
+          },
+          "jours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Jour"
+            }
+          },
+          "mets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Mets"
+            }
+          },
+          "metsIncomplets" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "moyenneParJour" : {
+            "type" : "number"
+          },
+          "regle" : {
+            "type" : "string"
+          }
+        }
+      },
       "CoutRecetteReponse" : {
         "type" : "object",
         "properties" : {
@@ -8143,9 +8682,22 @@
           "nom" : {
             "type" : "string"
           },
+          "repas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RepasReponse"
+            }
+          },
           "siteId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "validation" : {
+            "$ref" : "#/components/schemas/ValidationReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -8797,6 +9349,29 @@
           }
         }
       },
+      "FacteurViolation" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FamillesMetsDemande" : {
+        "type" : "object",
+        "properties" : {
+          "familles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
       "FermetureInstallationDemande" : {
         "type" : "object",
         "properties" : {
@@ -9181,6 +9756,27 @@
           },
           "jeton" : {
             "type" : "string"
+          }
+        }
+      },
+      "Jour" : {
+        "type" : "object",
+        "properties" : {
+          "cout" : {
+            "type" : "number"
+          },
+          "estPartiel" : {
+            "type" : "boolean"
+          },
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Repas"
+            }
           }
         }
       },
@@ -9621,6 +10217,67 @@
           }
         }
       },
+      "Mets" : {
+        "type" : "object",
+        "properties" : {
+          "coutParPortion" : {
+            "type" : "number"
+          },
+          "estPartiel" : {
+            "type" : "boolean"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "MetsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "familles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "MetsServiReponse" : {
+        "type" : "object",
+        "properties" : {
+          "estActif" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ModesConnexionReponse" : {
         "type" : "object",
         "properties" : {
@@ -9678,6 +10335,43 @@
             "type" : "string"
           },
           "regionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ModificationMenuReponse" : {
+        "type" : "object",
+        "properties" : {
+          "apres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "auteur" : {
+            "type" : "string"
+          },
+          "avant" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "typeRepasId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -10915,6 +11609,60 @@
           }
         }
       },
+      "PageReponseMetsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MetsReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseModificationMenuReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ModificationMenuReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseNotificationReponse" : {
         "type" : "object",
         "properties" : {
@@ -11131,6 +11879,42 @@
           }
         }
       },
+      "Parametres" : {
+        "type" : "object",
+        "properties" : {
+          "accords" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AccordReponse"
+            }
+          },
+          "familles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typesPlat" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "typesRepas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
       "ParametresAnnuaireDemande" : {
         "type" : "object",
         "properties" : {
@@ -11290,6 +12074,42 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "ParametresRegleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "accords" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AccordReponse"
+            }
+          },
+          "familles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typesPlat" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "typesRepas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
           }
         }
       },
@@ -11778,6 +12598,27 @@
           }
         }
       },
+      "ReferenceMenuReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "ReferenceRecetteReponse" : {
         "type" : "object",
         "properties" : {
@@ -11816,6 +12657,29 @@
             "type" : "object",
             "additionalProperties" : {
               "type" : "string"
+            }
+          }
+        }
+      },
+      "ReferencesMenuReponse" : {
+        "type" : "object",
+        "properties" : {
+          "familles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceMenuReponse"
+            }
+          },
+          "typesPlat" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceMenuReponse"
+            }
+          },
+          "typesRepas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceMenuReponse"
             }
           }
         }
@@ -11955,6 +12819,72 @@
           }
         }
       },
+      "Regle" : {
+        "type" : "object",
+        "properties" : {
+          "regleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "severite" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "violations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Violation"
+            }
+          }
+        }
+      },
+      "RegleDemande" : {
+        "type" : "object",
+        "properties" : {
+          "estActive" : {
+            "type" : "boolean"
+          },
+          "parametres" : {
+            "$ref" : "#/components/schemas/Parametres"
+          },
+          "severite" : {
+            "type" : "string"
+          },
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RegleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "estActive" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "parametres" : {
+            "$ref" : "#/components/schemas/ParametresRegleReponse"
+          },
+          "severite" : {
+            "type" : "string"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ReglesMotDePasseReponse" : {
         "type" : "object",
         "properties" : {
@@ -12017,6 +12947,63 @@
           }
         }
       },
+      "Repas" : {
+        "type" : "object",
+        "properties" : {
+          "cout" : {
+            "type" : "number"
+          },
+          "estPartiel" : {
+            "type" : "boolean"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "RepasDemande" : {
+        "type" : "object",
+        "properties" : {
+          "choix" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "RepasReponse" : {
+        "type" : "object",
+        "properties" : {
+          "choix" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MetsServiReponse"
+            }
+          },
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ResolutionCodeReponse" : {
         "type" : "object",
         "properties" : {
@@ -12042,6 +13029,14 @@
           "listesRejetees" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "RetourDemande" : {
+        "type" : "object",
+        "properties" : {
+          "commentaire" : {
+            "type" : "string"
           }
         }
       },
@@ -12493,6 +13488,34 @@
           }
         }
       },
+      "StrategieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "parametres" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "parametresExiges" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "seuilMaximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuilMinimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "StreamingResponseBody" : { },
       "SubstitutDemande" : {
         "type" : "object",
@@ -12921,6 +13944,28 @@
           }
         }
       },
+      "ValidationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "commentaire" : {
+            "type" : "string"
+          },
+          "decideLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "decidePar" : {
+            "type" : "string"
+          },
+          "soumisLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "soumisPar" : {
+            "type" : "string"
+          }
+        }
+      },
       "VerificationChaineReponse" : {
         "type" : "object",
         "properties" : {
@@ -13088,6 +14133,32 @@
           "remplaceeLe" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "Violation" : {
+        "type" : "object",
+        "properties" : {
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacteurViolation"
+            }
+          },
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mets" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },

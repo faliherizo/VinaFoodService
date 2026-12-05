@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.menu.domaine.port;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
 
@@ -11,9 +12,17 @@ public interface CycleMenusRepository {
 
     void ajouter(CycleMenus cycle);
 
-    /** Vide pour un cycle inconnu ou d'un autre tenant. */
+    /** Vide pour un cycle inconnu ou d'un autre tenant ; repas composés et suivi compris. */
     Optional<CycleMenus> charger(LocataireId locataire, CycleId cycle);
 
-    /** Enregistre l'état et les journées d'exception du cycle. */
+    /** Enregistre les journées d'exception du cycle (VF-07) ; ni l'état, ni la version, ni les repas. */
     void mettreAJour(CycleMenus cycle);
+
+    /**
+     * Enregistre l'état, le suivi et les repas remplacés du cycle si sa version en base est encore {@code versionLue}, et ajoute à
+     * l'historique ses remplacements, dans la même transaction (ADR 0120).
+     *
+     * @throws ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente sinon, nommant l'auteur courant
+     */
+    void enregistrer(CycleMenus cycle, VersionAgregat versionLue);
 }

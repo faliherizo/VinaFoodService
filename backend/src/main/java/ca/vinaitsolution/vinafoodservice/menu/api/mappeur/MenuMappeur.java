@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinafoodservice.menu.api.dto.RotationReponse;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CalageVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CalendrierCycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleDetailVue;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleLuVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.JourCalendrierVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.JourneeThematiqueVue;
@@ -31,11 +32,14 @@ public final class MenuMappeur {
                 page.totalPages());
     }
 
-    public static CycleDetailReponse detail(CycleDetailVue vue) {
+    public static CycleDetailReponse detail(CycleLuVue lu) {
+        CycleDetailVue vue = lu.detail();
         CycleVue cycle = vue.cycle();
         return new CycleDetailReponse(cycle.id(), cycle.siteId(), cycle.nom(), cycle.dureeJours(), cycle.debut(), cycle.etat(),
                 vue.exceptions().stream().map(exception -> new JourneeExceptionReponse(exception.jour(),
-                        exception.journeeThematiqueId())).toList());
+                        exception.journeeThematiqueId())).toList(), vue.version(),
+                vue.repas().stream().map(repas -> CompositionMenuMappeur.repas(repas, lu.mets())).toList(),
+                CompositionMenuMappeur.validation(vue.validation()));
     }
 
     public static JourneeThematiqueReponse journee(JourneeThematiqueVue vue) {

@@ -36,6 +36,16 @@
       "titre": "Cycles de menus"
     },
     {
+      "nom": "Menus d'un cycle",
+      "chemin": "/planification/cycles/6b2e0d7c-0000-4000-8000-0000000007c1",
+      "titre": "Cycle d'hiver du camp"
+    },
+    {
+      "nom": "Règles de composition",
+      "chemin": "/planification/regles",
+      "titre": "Règles de composition"
+    },
+    {
       "nom": "Coût de revient",
       "chemin": "/planification/couts",
       "titre": "Coût de revient"

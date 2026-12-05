@@ -19,7 +19,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.L
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ProposerCalageGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CalageVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CalendrierCycleVue;
-import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleDetailVue;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleLuVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.JourCalendrierVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.JourneeThematiqueVue;
@@ -31,6 +31,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCalageS
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.JourneeThematiqueId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.menu.doublure.BottinMenuFixe;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CycleMenusLectureMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CycleMenusRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.MenuFabrique;
@@ -264,10 +265,10 @@ class RequetesMenuTest {
     void doitNeLireQueLesCyclesDeLaPortee() {
         // Arrange
         CycleMenus cycle = cycle();
-        LireCycleGestionnaire horsPortee = new LireCycleGestionnaire(lecture, permission -> Optional.of(Set.of(UUID.randomUUID())));
+        LireCycleGestionnaire horsPortee = new LireCycleGestionnaire(lecture, new BottinMenuFixe(), permission -> Optional.of(Set.of(UUID.randomUUID())));
 
         // Act
-        Optional<CycleDetailVue> lu = horsPortee.traiter(new LireCycleRequete(locataire, cycle.id()));
+        Optional<CycleLuVue> lu = horsPortee.traiter(new LireCycleRequete(locataire, cycle.id()));
 
         // Assert
         assertThat(lu).isEmpty();
@@ -277,10 +278,10 @@ class RequetesMenuTest {
     void doitLireUnCycleDeLaPortee() {
         // Arrange
         CycleMenus cycle = cycle();
-        LireCycleGestionnaire lireCycle = new LireCycleGestionnaire(lecture, TOUT_LE_TENANT);
+        LireCycleGestionnaire lireCycle = new LireCycleGestionnaire(lecture, new BottinMenuFixe(), TOUT_LE_TENANT);
 
         // Act
-        Optional<CycleDetailVue> lu = lireCycle.traiter(new LireCycleRequete(locataire, cycle.id()));
+        Optional<CycleLuVue> lu = lireCycle.traiter(new LireCycleRequete(locataire, cycle.id()));
 
         // Assert
         assertThat(lu).isPresent();

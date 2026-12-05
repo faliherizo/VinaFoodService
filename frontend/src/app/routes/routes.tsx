@@ -45,7 +45,9 @@ import { PageCatalogues } from "../../referentiel/ui/page/PageCatalogues";
 import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentifiant";
 import { PageContingents } from "../../prevision/ui/page/PageContingents";
 import { PagePrevisions } from "../../prevision/ui/page/PagePrevisions";
+import { PageCycle } from "../../menu/ui/page/PageCycle";
 import { PageCycles } from "../../menu/ui/page/PageCycles";
+import { PageRegles } from "../../menu/ui/page/PageRegles";
 import { PageCatalogue } from "../../catalogue/ui/page/PageCatalogue";
 import { PageFicheDenree } from "../../catalogue/ui/page/PageFicheDenree";
 import { PagePrixContrats } from "../../tarification/ui/page/PagePrixContrats";
@@ -64,6 +66,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/planification/contingents", libelle: "contingents", permission: "prevision.lire" },
     { chemin: "/planification/previsions", libelle: "previsions", permission: "prevision.lire" },
     { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" },
+    { chemin: "/planification/regles", libelle: "reglesComposition", permission: "menu.lire" },
     { chemin: "/planification/couts", libelle: "couts", permission: "cout.lire" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
     { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" }] },
@@ -167,6 +170,19 @@ function Previsions() {
 function Cycles() {
   const permissions = usePermissions();
   return <PageCycles peutEcrire={permissions?.has("menu.ecrire") === true} />;
+}
+
+/** Cycle de menus (VF-08) : composer et soumettre avec `menu.ecrire`, valider avec `menu.valider`, coût prévisionnel avec `cout.lire`. */
+function CycleMenus() {
+  const permissions = usePermissions();
+  return <PageCycle peutEcrire={permissions?.has("menu.ecrire") === true} peutValider={permissions?.has("menu.valider") === true}
+    peutLireCouts={permissions?.has("cout.lire") === true} />;
+}
+
+/** Règles de composition (VF-08) : modifiables seulement avec `menu.configurer`. */
+function ReglesComposition() {
+  const permissions = usePermissions();
+  return <PageRegles peutConfigurer={permissions?.has("menu.configurer") === true} peutLireCouts={permissions?.has("cout.lire") === true} />;
 }
 
 /** Coût de revient (VF-06) : bornes des intervalles modifiables seulement avec `cout.ecrire`. */
@@ -322,6 +338,8 @@ export const routes: RouteObject[] = [
       { path: "/planification/contingents", element: <Contingents />, handle: reperes("planification", "contingents") },
       { path: "/planification/previsions", element: <Previsions />, handle: reperes("planification", "previsions") },
       { path: "/planification/cycles", element: <Cycles />, handle: reperes("planification", "cycles") },
+      { path: "/planification/cycles/:id", element: <CycleMenus />, handle: reperes("planification", "cycles", "cycleMenus") },
+      { path: "/planification/regles", element: <ReglesComposition />, handle: reperes("planification", "reglesComposition") },
       { path: "/planification/couts", element: <CoutsRecettes />, handle: reperes("planification", "couts") },
       { path: "/planification/recettes", element: <BottinRecettes />, handle: reperes("planification", "recettes") },
       { path: "/planification/recettes/:id", element: <FicheRecette />, handle: reperes("planification", "recettes", "ficheRecette") },

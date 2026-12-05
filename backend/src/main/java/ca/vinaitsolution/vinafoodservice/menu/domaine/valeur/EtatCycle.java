@@ -1,15 +1,24 @@
 package ca.vinaitsolution.vinafoodservice.menu.domaine.valeur;
 
 /**
- * Machine d'états d'un cycle (invariant du domaine, libellés traduits par i18n) : un cycle naît en brouillon ; la validation par
- * la gestion de contrats et la publication aux chefs arrivent avec VF-08. Seul un brouillon se modifie.
+ * Machine d'états d'un cycle (ADR 0120, libellés traduits par i18n) : brouillon → en validation → approuvé ou retourné ; un cycle
+ * retourné se corrige puis se soumet de nouveau. Seuls le brouillon et le cycle retourné se modifient.
  */
 public enum EtatCycle {
     BROUILLON,
-    VALIDE,
-    PUBLIE;
+    EN_VALIDATION,
+    APPROUVE,
+    RETOURNE;
 
     public boolean estModifiable() {
-        return this == BROUILLON;
+        return this == BROUILLON || this == RETOURNE;
+    }
+
+    public boolean seSoumet() {
+        return estModifiable();
+    }
+
+    public boolean seDecide() {
+        return this == EN_VALIDATION;
     }
 }

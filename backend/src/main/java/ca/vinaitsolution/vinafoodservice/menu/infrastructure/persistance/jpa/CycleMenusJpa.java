@@ -8,8 +8,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -39,8 +41,34 @@ public class CycleMenusJpa {
     @Column(nullable = false, updatable = false)
     private LocalDate debut;
 
-    @Column(nullable = false)
+    // État, version et validation ne s'écrivent que par la mise à jour conditionnelle sur la version lue (ADR 0120) : le merge
+    // des journées d'exception ne doit jamais écraser une version plus récente.
+    @Column(nullable = false, updatable = false)
     private String etat;
+
+    @Column(nullable = false, updatable = false)
+    private long version;
+
+    @Column(name = "modifie_par", updatable = false)
+    private String modifiePar;
+
+    @Column(name = "modifie_le", updatable = false)
+    private Instant modifieLe;
+
+    @Column(name = "soumis_par", updatable = false)
+    private String soumisPar;
+
+    @Column(name = "soumis_le", updatable = false)
+    private Instant soumisLe;
+
+    @Column(name = "decide_par", updatable = false)
+    private String decidePar;
+
+    @Column(name = "decide_le", updatable = false)
+    private Instant decideLe;
+
+    @Column(name = "commentaire_retour", updatable = false)
+    private String commentaireRetour;
 
     @ElementCollection
     @CollectionTable(schema = "menu", name = "journee_exception", joinColumns = @JoinColumn(name = "cycle_id"))
@@ -57,7 +85,16 @@ public class CycleMenusJpa {
     public record Description(String nom, int dureeJours, LocalDate debut, String etat) {
     }
 
-    public CycleMenusJpa(Identite identite, Description description, Set<JourneeExceptionJpa> exceptions) {
+    /** Version, dernière modification et validation ; les absents sont {@code null} en base. */
+    public record Suivi(long version, Optional<Evenement> modification, Optional<Evenement> soumission, Optional<Evenement> decision,
+                        Optional<String> commentaireRetour) {
+    }
+
+    /** Auteur et instant d'un événement du cycle. */
+    public record Evenement(String par, Instant le) {
+    }
+
+    public CycleMenusJpa(Identite identite, Description description, Suivi suivi, Set<JourneeExceptionJpa> exceptions) {
         this.id = identite.id();
         this.locataireId = identite.locataireId();
         this.siteId = identite.siteId();
@@ -65,7 +102,24 @@ public class CycleMenusJpa {
         this.dureeJours = description.dureeJours();
         this.debut = description.debut();
         this.etat = description.etat();
+        this.version = suivi.version();
+        this.modifiePar = suivi.modification().map(Evenement::par).orElse(null);
+        this.modifieLe = suivi.modification().map(Evenement::le).orElse(null);
+        this.soumisPar = suivi.soumission().map(Evenement::par).orElse(null);
+        this.soumisLe = suivi.soumission().map(Evenement::le).orElse(null);
+        this.decidePar = suivi.decision().map(Evenement::par).orElse(null);
+        this.decideLe = suivi.decision().map(Evenement::le).orElse(null);
+        this.commentaireRetour = suivi.commentaireRetour().orElse(null);
         this.exceptions = new HashSet<>(exceptions);
+    }
+
+    public Suivi suivi() {
+        return new Suivi(version, evenement(modifiePar, modifieLe), evenement(soumisPar, soumisLe), evenement(decidePar, decideLe),
+                Optional.ofNullable(commentaireRetour));
+    }
+
+    private static Optional<Evenement> evenement(String par, Instant le) {
+        return Optional.ofNullable(par).map(auteur -> new Evenement(auteur, le));
     }
 
     public UUID id() {

@@ -162,6 +162,20 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `PUT /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | à mesurer (plan `vf07`) — journée d'exception prévue ou remplacée (VF-07b) |
 | `DELETE /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | à mesurer (plan `vf07`) — journée d'exception retirée (VF-07b) |
 | `GET /api/v1/menu/cycles/{id}/calendrier` | L3 | 1 s | à mesurer (plan `vf07`) — calendrier de 1 à 62 jours : jour du cycle, journée d'exception, contingents présents (VF-07b) |
+| `PUT /api/v1/menu/cycles/{id}/repas` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un seul fil d'écriture sur la version relue) — choix d'un repas sous `If-Match`, modification tracée (VF-08) |
+| `POST /api/v1/menu/cycles/{id}/soumission` | E1 | 500 ms | à mesurer — soumission contrôlée par les règles actives (VF-08) |
+| `POST /api/v1/menu/cycles/{id}/approbation` | E1 | 500 ms | à mesurer — approbation par la gestion de contrats (VF-08) |
+| `POST /api/v1/menu/cycles/{id}/retour` | E1 | 500 ms | à mesurer — retour avec commentaire (VF-08) |
+| `GET /api/v1/menu/cycles/{id}/modifications` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — historique paginé des modifications du menu (VF-08) |
+| `GET /api/v1/menu/cycles/{id}/controles` | L3 | 1 s | à mesurer (plan `vf08-menus`) — règles actives évaluées à la lecture sur tout le cycle, coûts des mets compris (VF-08) |
+| `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
+| `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
+| `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | à mesurer — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
+| `GET /api/v1/menu/references` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — types de repas, familles et types de plat du tenant (VF-08) |
+| `GET /api/v1/menu/strategies` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — stratégies de composition offertes (VF-08) |
+| `GET /api/v1/menu/regles` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — règles du tenant, au plus 30 (VF-08) |
+| `POST /api/v1/menu/regles` | E1 | 500 ms | à mesurer — règle créée, journal de configuration (VF-08) |
+| `PUT /api/v1/menu/regles/{id}` | E1 | 500 ms | à mesurer — règle modifiée sous `If-Match`, journal de configuration (VF-08) |
 | `GET /api/v1/catalogue/references` | L2 | 300 ms | à mesurer (plan `vf02`) — catégories, unités et allergènes des catalogues désignés, fournisseurs du tenant (VF-02) |
 | `GET /api/v1/catalogue/denrees` | L2 | 300 ms | à mesurer (plan `vf02`) — page de denrées filtrée en base (recherche, catégorie, allergène), 2 000 denrées par tenant de mesure (VF-02) |
 | `POST /api/v1/catalogue/denrees` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une denrée, journalisée (VF-02) |

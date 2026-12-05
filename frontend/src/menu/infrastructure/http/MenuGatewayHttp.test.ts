@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
+import { VALIDATION_VIERGE } from "../../domaine/modele/Composition";
 import { MenuGatewayHttp } from "./MenuGatewayHttp";
 
 const RESUME = { id: "c/1", siteId: "s", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON" };
@@ -126,7 +127,7 @@ describe("MenuGatewayHttp", () => {
     const cycle = await menu.lireCycle("c/2");
 
     // Assert
-    expect(cycle).toEqual({ ...RESUME, id: "c/2", exceptions: [] });
+    expect(cycle).toEqual({ ...RESUME, id: "c/2", exceptions: [], version: 0, repas: [], validation: VALIDATION_VIERGE });
   });
 
   it("prévoit une journée d'exception par remplacement du jour", async () => {

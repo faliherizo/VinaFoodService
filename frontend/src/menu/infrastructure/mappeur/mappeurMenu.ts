@@ -3,14 +3,16 @@ import type {
 } from "../../domaine/modele/Cycle";
 import type { CalageDto, JourCalendrierDto, JourneeThematiqueDto, SiteDto } from "../dto/CalendrierDto";
 import type { CycleDto, CycleResumeDto, PageCyclesDto } from "../dto/CycleDto";
+import { versRepas, versValidation } from "./mappeurComposition";
 
 export function versCycleResume(dto: CycleResumeDto): CycleResume {
   return { id: dto.id, siteId: dto.siteId, nom: dto.nom, dureeJours: dto.dureeJours, debut: dto.debut, etat: dto.etat };
 }
 
-/** Des exceptions absentes du JSON deviennent une liste vide, triée par jour du cycle. */
+/** Des exceptions et des repas absents du JSON deviennent des listes vides, triées par jour du cycle ; sans version, 0. */
 export function versCycle(dto: CycleDto): Cycle {
-  return { ...versCycleResume(dto), exceptions: [...(dto.exceptions ?? [])].sort((a, b) => a.jour - b.jour) };
+  return { ...versCycleResume(dto), exceptions: [...(dto.exceptions ?? [])].sort((a, b) => a.jour - b.jour), version: dto.version ?? 0,
+    repas: versRepas(dto.repas), validation: versValidation(dto.validation) };
 }
 
 export function versPageCycles(dto: PageCyclesDto): PageListe<CycleResume> {

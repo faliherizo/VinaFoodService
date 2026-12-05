@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
+import { VALIDATION_VIERGE } from "../../domaine/modele/Composition";
 import type { Calage, Cycle, JourCalendrier, JourneeThematique, Site } from "../../domaine/modele/Cycle";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
@@ -15,8 +16,9 @@ const BAR: JourneeThematique = { id: "j-bar", code: "BAR_A_PATES", libelles: { "
 const BBQ: JourneeThematique = { id: "j-bbq", code: "BBQ", libelles: { "fr-CA": "BBQ" }, estEnVigueur: true };
 const RETIREE: JourneeThematique = { id: "j-old", code: "VIEILLE", libelles: { "fr-CA": "Ancienne" }, estEnVigueur: false };
 const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dureeJours: 14, debut: "2027-01-04", etat: "BROUILLON",
-  exceptions: [{ jour: 5, journeeThematiqueId: "j-bar" }] };
-const ETE: Cycle = { id: "c-ete", siteId: "s-caf", nom: "Cycle été", dureeJours: 1, debut: "2026-06-01", etat: "VALIDE", exceptions: [] };
+  exceptions: [{ jour: 5, journeeThematiqueId: "j-bar" }], version: 0, repas: [], validation: VALIDATION_VIERGE };
+const ETE: Cycle = { id: "c-ete", siteId: "s-caf", nom: "Cycle été", dureeJours: 1, debut: "2026-06-01", etat: "APPROUVE", exceptions: [],
+  version: 3, repas: [], validation: VALIDATION_VIERGE };
 const CALAGE: Calage = { sejourLePlusLong: 10, dureeProposee: 14,
   rotations: [{ contingentId: "a", nom: "Équipe A", joursPresents: 10, joursAbsents: 4 }] };
 const JOURS: readonly JourCalendrier[] = [
@@ -76,7 +78,7 @@ describe("PageCycles", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Cycles de menus" })).toBeInTheDocument();
     const [, hiver, ete] = within(await screen.findByRole("table")).getAllByRole("row");
     expect(hiver).toHaveTextContent("Cycle hiverCAMP-NORD — Camp Nord14 jours4 janvier 2027Brouillon");
-    expect(ete).toHaveTextContent("Cycle étéCAF-SUD — Cafétéria Sud1 jour1 juin 2026Validé");
+    expect(ete).toHaveTextContent("Cycle étéCAF-SUD — Cafétéria Sud1 jour1 juin 2026Approuvé");
     expect(await violations(container)).toEqual([]);
   });
 
@@ -255,7 +257,7 @@ describe("PageCycles", () => {
     await utilisateur.click(within(modale()).getByRole("button", { name: "Prévoir la journée" }));
 
     // Assert
-    expect(await within(modale()).findAllByText("Ce cycle n'est plus en brouillon : il ne se modifie plus.")).toHaveLength(2);
+    expect(await within(modale()).findAllByText("Ce cycle est en validation ou approuvé : ses menus et ses journées d'exception ne se modifient plus.")).toHaveLength(2);
   });
 
   it("explique qu'aucune journée thématique n'est disponible sans catalogue désigné", async () => {
@@ -281,7 +283,7 @@ describe("PageCycles", () => {
 
     // Assert
     expect(await within(modale()).findByText("Aucune journée d'exception n'est prévue.")).toBeInTheDocument();
-    expect(within(modale()).getByText(/n'est plus en brouillon/)).toBeInTheDocument();
+    expect(within(modale()).getByText(/journées d'exception ne se modifient plus/)).toBeInTheDocument();
     expect(within(modale()).queryByRole("button", { name: "Prévoir la journée" })).not.toBeInTheDocument();
   });
 

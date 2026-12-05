@@ -1,24 +1,60 @@
 package ca.vinaitsolution.vinafoodservice.menu.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ClasserMetsGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ComposerRepasGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.CreerCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DeciderCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DefinirRegleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.PrevoirJourneeExceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.RetirerJourneeExceptionGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.SoumettreCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.ClassementsLecture;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.CoutsMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.CycleMenusLecture;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.HistoriqueMenusLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.JourneesThematiques;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.MetsMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.ReferencesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.ReglesLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.RotationsSite;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.SitesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.CalendrierCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ControlerCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.CoutPrevisionnelGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.HistoriqueCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.LireCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerCyclesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerJourneesThematiquesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerMetsGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerReglesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerStrategiesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ProposerCalageGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ReferencesMenuGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesCycle;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
+import ca.vinaitsolution.vinafoodservice.menu.application.validator.RegleValidation;
+import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidation;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCalage;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCalageSemaineComplete;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCoutConvivePartsEgales;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCouvertureTypes;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueEquilibreCout;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueHarmonie;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueNonRedondance;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueRepetition;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.port.ClassementMetsRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.CycleMenusRepository;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepository;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.service.CalculCoutPrevisionnel;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.service.ControleCycle;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreStrategies;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
 
 @Configuration
 public class ConfigurationMenu {
@@ -58,8 +94,8 @@ public class ConfigurationMenu {
     }
 
     @Bean
-    LireCycleGestionnaire lireCycleGestionnaire(CycleMenusLecture lecture, PorteeUtilisateur portee) {
-        return new LireCycleGestionnaire(lecture, portee);
+    LireCycleGestionnaire lireCycleGestionnaire(CycleMenusLecture lecture, MetsMenu mets, PorteeUtilisateur portee) {
+        return new LireCycleGestionnaire(lecture, mets, portee);
     }
 
     @Bean
@@ -77,5 +113,106 @@ public class ConfigurationMenu {
     @Bean
     ListerJourneesThematiquesGestionnaire listerJourneesThematiquesGestionnaire(JourneesThematiques journees) {
         return new ListerJourneesThematiquesGestionnaire(journees);
+    }
+
+    /** Stratégies offertes par le logiciel (ADR 0119) : en offrir une nouvelle, c'est ajouter sa politique à cette liste. */
+    @Bean
+    RegistreStrategies registreStrategiesComposition() {
+        return new RegistreStrategies(List.of(new PolitiqueNonRedondance(), new PolitiqueHarmonie(), new PolitiqueEquilibreCout(),
+                new PolitiqueRepetition(), new PolitiqueCouvertureTypes()));
+    }
+
+    @Bean
+    ControleCycle controleCycle(RegistreStrategies registre) {
+        return new ControleCycle(registre);
+    }
+
+    /** Règle du coût par convive (ADR 0121) : parts égales, jusqu'à la popularité (VF-17). */
+    @Bean
+    CalculCoutPrevisionnel calculCoutPrevisionnel() {
+        return new CalculCoutPrevisionnel(new PolitiqueCoutConvivePartsEgales());
+    }
+
+    @Bean
+    AccesCycle accesCycle(CycleMenusRepository cycles, PorteeUtilisateur portee) {
+        return new AccesCycle(cycles, portee);
+    }
+
+    @Bean
+    Controles controles(RegleCompositionRepository regles, ClassementMetsRepository classements, MetsMenu mets, CoutsMenu couts) {
+        return new Controles(regles, classements, mets, couts, controleCycle(registreStrategiesComposition()));
+    }
+
+    @Bean
+    ComposerRepasGestionnaire composerRepasGestionnaire(AccesCycle acces, ReferencesMenu references, MetsMenu mets, Horloge horloge) {
+        return new ComposerRepasGestionnaire(acces, new RepasValidation(references, mets), horloge);
+    }
+
+    @Bean
+    SoumettreCycleGestionnaire soumettreCycleGestionnaire(AccesCycle acces, Controles controles, Horloge horloge) {
+        return new SoumettreCycleGestionnaire(acces, controles, horloge);
+    }
+
+    @Bean
+    DeciderCycleGestionnaire deciderCycleGestionnaire(AccesCycle acces, Horloge horloge) {
+        return new DeciderCycleGestionnaire(acces, horloge);
+    }
+
+    @Bean
+    DefinirRegleGestionnaire.Services servicesRegle(GenerateurIdentifiant generateur, Horloge horloge, PorteeUtilisateur portee) {
+        return new DefinirRegleGestionnaire.Services(generateur, horloge, portee);
+    }
+
+    @Bean
+    DefinirRegleGestionnaire definirRegleGestionnaire(RegleCompositionRepository regles, RegistreStrategies registre,
+                                                      ReferencesMenu references, DefinirRegleGestionnaire.Services services) {
+        return new DefinirRegleGestionnaire(regles, new RegleValidation(registre, references), services);
+    }
+
+    @Bean
+    ClasserMetsGestionnaire.Services servicesClassement(PorteeUtilisateur portee, Horloge horloge) {
+        return new ClasserMetsGestionnaire.Services(portee, horloge);
+    }
+
+    @Bean
+    ClasserMetsGestionnaire classerMetsGestionnaire(ClassementMetsRepository classements, MetsMenu mets, ReferencesMenu references,
+                                                    ClasserMetsGestionnaire.Services services) {
+        return new ClasserMetsGestionnaire(classements, mets, references, services);
+    }
+
+    @Bean
+    ReferencesMenuGestionnaire referencesMenuGestionnaire(ReferencesMenu references) {
+        return new ReferencesMenuGestionnaire(references);
+    }
+
+    @Bean
+    ListerMetsGestionnaire listerMetsGestionnaire(MetsMenu mets, ClassementsLecture classements) {
+        return new ListerMetsGestionnaire(mets, classements);
+    }
+
+    @Bean
+    ListerStrategiesGestionnaire listerStrategiesGestionnaire(RegistreStrategies registre) {
+        return new ListerStrategiesGestionnaire(registre);
+    }
+
+    @Bean
+    ListerReglesGestionnaire listerReglesGestionnaire(ReglesLecture regles) {
+        return new ListerReglesGestionnaire(regles);
+    }
+
+    @Bean
+    ControlerCycleGestionnaire controlerCycleGestionnaire(AccesCycle acces, Controles controles, Horloge horloge) {
+        return new ControlerCycleGestionnaire(acces, controles, horloge);
+    }
+
+    @Bean
+    CoutPrevisionnelGestionnaire coutPrevisionnelGestionnaire(AccesCycle acces, CoutsMenu couts, CalculCoutPrevisionnel calcul,
+                                                              Horloge horloge) {
+        return new CoutPrevisionnelGestionnaire(acces, couts, calcul, horloge);
+    }
+
+    @Bean
+    HistoriqueCycleGestionnaire historiqueCycleGestionnaire(AccesCycle acces, HistoriqueMenusLecture historique) {
+        return new HistoriqueCycleGestionnaire(acces, historique);
     }
 }

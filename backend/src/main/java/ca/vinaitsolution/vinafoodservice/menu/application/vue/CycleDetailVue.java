@@ -1,11 +1,36 @@
 package ca.vinaitsolution.vinafoodservice.menu.application.vue;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 
-/** Cycle et ses journées d'exception, par jour du cycle. */
-public record CycleDetailVue(CycleVue cycle, List<JourneeExceptionVue> exceptions) {
+/**
+ * Cycle, ses journées d'exception par jour du cycle, sa version (ADR 0040), ses repas composés (VF-08, par jour puis par type de
+ * repas) et l'état de sa validation (ADR 0120).
+ */
+public record CycleDetailVue(CycleVue cycle, List<JourneeExceptionVue> exceptions, long version, List<RepasVue> repas,
+                             ValidationVue validation) {
+
+    /** Repas composé : ses mets, dans l'ordre servi. */
+    public record RepasVue(int jour, UUID typeRepasId, List<UUID> choix) {
+
+        public RepasVue {
+            Objects.requireNonNull(typeRepasId, "typeRepasId");
+            choix = List.copyOf(choix);
+        }
+    }
+
+    /** Dernière soumission, décision qui l'a suivie, commentaire d'un retour ; sujets des personnes, jamais leur nom. */
+    public record ValidationVue(Optional<String> soumisPar, Optional<Instant> soumisLe, Optional<String> decidePar,
+                                Optional<Instant> decideLe, Optional<String> commentaire) {
+    }
 
     public CycleDetailVue {
+        Objects.requireNonNull(cycle, "cycle");
         exceptions = List.copyOf(exceptions);
+        repas = List.copyOf(repas);
+        Objects.requireNonNull(validation, "validation");
     }
 }

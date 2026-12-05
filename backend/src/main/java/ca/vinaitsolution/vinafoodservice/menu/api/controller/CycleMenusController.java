@@ -1,8 +1,10 @@
 package ca.vinaitsolution.vinafoodservice.menu.api.controller;
 
 import ca.vinaitsolution.vinafoodservice.commun.api.dto.PageReponse;
+import ca.vinaitsolution.vinafoodservice.commun.api.traducteur.VersionTraducteur;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.CycleDetailReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.CycleReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.IdentifiantCreeReponse;
@@ -16,6 +18,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.L
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerCyclesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleIntrouvable;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -64,8 +67,10 @@ public class CycleMenusController {
     }
 
     @GetMapping("/{id}")
-    public CycleDetailReponse lireCycle(@PathVariable UUID id) {
-        return lecture.traiter(new LireCycleRequete(contexte.locataireId(), new CycleId(id))).map(MenuMappeur::detail)
+    public ResponseEntity<CycleDetailReponse> lireCycle(@PathVariable UUID id) {
+        CycleDetailReponse cycle = lecture.traiter(new LireCycleRequete(contexte.locataireId(), new CycleId(id))).map(MenuMappeur::detail)
                 .orElseThrow(CycleIntrouvable::new);
+        return ResponseEntity.ok().header(HttpHeaders.ETAG, VersionTraducteur.etiquette(new VersionAgregat(cycle.version())))
+                .body(cycle);
     }
 }

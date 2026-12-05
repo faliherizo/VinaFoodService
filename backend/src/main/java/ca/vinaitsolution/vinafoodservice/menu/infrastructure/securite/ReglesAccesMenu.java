@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.menu.infrastructure.securite;
 
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.securite.ReglesAcces;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.CoutsMenu;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.PermissionMenu;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -15,22 +16,30 @@ public class ReglesAccesMenu implements ReglesAcces {
 
     public static final String LIRE = PermissionMenu.LIRE.code();
     public static final String ECRIRE = PermissionMenu.ECRIRE.code();
+    public static final String VALIDER = PermissionMenu.VALIDER.code();
+    public static final String CONFIGURER = PermissionMenu.CONFIGURER.code();
     static final String MENU = "/api/v1/menu";
     static final String CYCLES = MENU + "/cycles";
-    static final String EXCEPTION = CYCLES + "/*/exceptions/*";
+    static final String CYCLE = CYCLES + "/*";
+    static final String EXCEPTION = CYCLE + "/exceptions/*";
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, ECRIRE);
+        return Set.of(LIRE, ECRIRE, VALIDER, CONFIGURER);
     }
 
     @Override
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
-        autorisations.requestMatchers(HttpMethod.GET, CYCLES, CYCLES + "/*", CYCLES + "/*/calendrier", MENU + "/calage",
-                        MENU + "/journees-thematiques").hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.POST, CYCLES).hasAuthority(ECRIRE)
-                .requestMatchers(HttpMethod.PUT, EXCEPTION).hasAuthority(ECRIRE)
-                .requestMatchers(HttpMethod.DELETE, EXCEPTION).hasAuthority(ECRIRE);
+        autorisations.requestMatchers(HttpMethod.GET, CYCLES, CYCLE, CYCLE + "/calendrier", MENU + "/calage",
+                        MENU + "/journees-thematiques", MENU + "/references", MENU + "/strategies", MENU + "/regles", MENU + "/mets",
+                        CYCLE + "/modifications", CYCLE + "/controles").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, CYCLE + "/cout-previsionnel").hasAuthority(CoutsMenu.PERMISSION_COUTS)
+                .requestMatchers(HttpMethod.POST, CYCLES, CYCLE + "/soumission").hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.PUT, EXCEPTION, CYCLE + "/repas").hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.DELETE, EXCEPTION).hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.POST, CYCLE + "/approbation", CYCLE + "/retour").hasAuthority(VALIDER)
+                .requestMatchers(HttpMethod.POST, MENU + "/regles").hasAuthority(CONFIGURER)
+                .requestMatchers(HttpMethod.PUT, MENU + "/regles/*", MENU + "/mets/*/familles").hasAuthority(CONFIGURER);
     }
 }

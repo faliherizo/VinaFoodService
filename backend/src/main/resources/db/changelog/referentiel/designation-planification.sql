@@ -44,3 +44,12 @@ CROSS JOIN (VALUES ('prevision.types-repas'), ('prevision.types-travaux'), ('pre
 --rollback DELETE FROM referentiel.designation_catalogue WHERE role LIKE 'prevision.types-%' AND locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
 --rollback DELETE FROM referentiel.valeur_catalogue WHERE locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%' AND catalogue_id IN (SELECT id FROM referentiel.catalogue WHERE code LIKE 'vf16-type-%');
 --rollback DELETE FROM referentiel.catalogue WHERE code LIKE 'vf16-type-%' AND locataire_id::text LIKE '0f3c2b1a-0000-4000-8000-0000000001f%';
+
+--changeset vinafood:referentiel:demo-vf08-designation-menu context:demo
+-- Démonstration VF-08 (données FICTIVES) : le tenant fictif désigne ses catalogues « Types de repas » et « Familles d'aliments »
+-- (gabarit VF-00b) pour les rôles du menu.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO referentiel.designation_catalogue (locataire_id, role, catalogue_id)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, d.role, md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || d.catalogue)::uuid
+FROM (VALUES ('menu.types-repas', 'type-repas'), ('menu.familles-aliments', 'famille-aliment')) AS d(role, catalogue);
+--rollback DELETE FROM referentiel.designation_catalogue WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND role IN ('menu.types-repas', 'menu.familles-aliments');

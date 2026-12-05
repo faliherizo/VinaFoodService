@@ -1,16 +1,27 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { MenuGateway } from "../../application/port/MenuGateway";
 import type {
+  Controles, CoutPrevisionnel, MetsClasse, ModificationMenu, ReferencesMenu, Regle, SaisieRegle, SaisieRepas, Strategie,
+} from "../../domaine/modele/Composition";
+import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
 } from "../../domaine/modele/Cycle";
 import type { CalageDto, CalendrierDto, JourneeThematiqueDto, SiteDto } from "../dto/CalendrierDto";
+import type {
+  ControlesDto, CoutPrevisionnelDto, MetsDto, ModificationMenuDto, PageDto, ReferencesMenuDto, RegleDto, StrategieDto,
+} from "../dto/CompositionDto";
 import type { CycleDto, IdentifiantCreeDto, PageCyclesDto } from "../dto/CycleDto";
+import {
+  versControles, versCoutPrevisionnel, versDemandeRegle, versDemandeRepas, versMets, versModification, versPage, versReferences, versRegle,
+  versStrategie,
+} from "../mappeur/mappeurComposition";
 import {
   versCalage, versCycle, versDemandeCycle, versJourCalendrier, versJourneeThematique, versPageCycles, versSite,
 } from "../mappeur/mappeurMenu";
 
 const MENU = "/api/v1/menu";
 const CYCLES = `${MENU}/cycles`;
+const REGLES = `${MENU}/regles`;
 const TAILLE = 10;
 
 function requete(parametres: Readonly<Record<string, string>>): string {
@@ -60,5 +71,63 @@ export class MenuGatewayHttp implements MenuGateway {
 
   async lireCalendrier(id: string, du: string, au: string): Promise<readonly JourCalendrier[]> {
     return (await this.http.lire<CalendrierDto>(`${cycle(id)}/calendrier?${requete({ du, au })}`)).jours.map(versJourCalendrier);
+  }
+
+  async lireReferences(): Promise<ReferencesMenu> {
+    return versReferences(await this.http.lire<ReferencesMenuDto>(`${MENU}/references`));
+  }
+
+  async listerMets(typePlatId: string, page: number): Promise<PageListe<MetsClasse>> {
+    const parametres = requete({ typePlatId, page: String(page), taille: String(TAILLE) });
+    return versPage(await this.http.lire<PageDto<MetsDto>>(`${MENU}/mets?${parametres}`), versMets);
+  }
+
+  async composerRepas(id: string, saisie: SaisieRepas, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${cycle(id)}/repas`, versDemandeRepas(saisie), version);
+  }
+
+  async soumettreCycle(id: string, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(`${cycle(id)}/soumission`, undefined, version);
+  }
+
+  async approuverCycle(id: string, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(`${cycle(id)}/approbation`, undefined, version);
+  }
+
+  async retournerCycle(id: string, commentaire: string, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(`${cycle(id)}/retour`, { commentaire }, version);
+  }
+
+  async lireControles(id: string): Promise<Controles> {
+    return versControles(await this.http.lire<ControlesDto>(`${cycle(id)}/controles`));
+  }
+
+  async lireCoutPrevisionnel(id: string): Promise<CoutPrevisionnel> {
+    return versCoutPrevisionnel(await this.http.lire<CoutPrevisionnelDto>(`${cycle(id)}/cout-previsionnel`));
+  }
+
+  async listerModifications(id: string, page: number): Promise<PageListe<ModificationMenu>> {
+    const parametres = requete({ page: String(page), taille: String(TAILLE) });
+    return versPage(await this.http.lire<PageDto<ModificationMenuDto>>(`${cycle(id)}/modifications?${parametres}`), versModification);
+  }
+
+  async listerStrategies(): Promise<readonly Strategie[]> {
+    return (await this.http.lire<readonly StrategieDto[]>(`${MENU}/strategies`)).map(versStrategie);
+  }
+
+  async listerRegles(): Promise<readonly Regle[]> {
+    return (await this.http.lire<readonly RegleDto[]>(REGLES)).map(versRegle);
+  }
+
+  async creerRegle(saisie: SaisieRegle): Promise<string> {
+    return (await this.http.envoyer<IdentifiantCreeDto>(REGLES, versDemandeRegle(saisie))).id;
+  }
+
+  async modifierRegle(id: string, saisie: SaisieRegle, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${REGLES}/${encodeURIComponent(id)}`, versDemandeRegle(saisie), version);
+  }
+
+  async classerMets(recetteId: string, familles: readonly string[], version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${MENU}/mets/${encodeURIComponent(recetteId)}/familles`, { familles }, version);
   }
 }
