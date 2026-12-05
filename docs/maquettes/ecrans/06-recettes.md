@@ -127,3 +127,20 @@ Livrés avec [VF-04b](../../stories/VF-04b.md).
   imprimée retire le bandeau, la navigation, les commandes et la mise à l'échelle, et garde la photographie affichée.
 - **Ordre de la colonne** : « Photos » passe avant les allergènes calculés, à toute largeur ; sous 1 200 px elle vient juste
   après l'en-tête.
+
+## Écarts de la livraison VF-05b
+
+Livrés avec [VF-05b](../../stories/VF-05b.md).
+
+- **Carte « Valeur nutritive »** dans la colonne de droite, après les allergènes calculés : un tableau « Par portion (recette de
+  N portions) » avec trois colonnes (nutriment, quantité arrondie pour l'étiquette, % de la valeur quotidienne). La maquette ne
+  plaçait pas la nutrition ; elle se lit à côté des allergènes, qui viennent eux aussi des ingrédients. Sous 1 200 px, elle
+  suit les allergènes, avant le contenu de la recette, comme eux.
+- **Libellés des nutriments** repris du catalogue (VF-02) : la fiche nomme et arrondit comme l'écran de la denrée.
+- **Ce qui manque est écrit** : « Incomplet : manque … » sous la quantité d'un nutriment partiel, et une liste « Ingrédients non
+  comptés » qui donne la cause de chaque exclusion (aucune valeur déclarée, ou pas de conversion en grammes). La couleur ne
+  porte rien seule (1.4.1).
+- **Unité « gramme » non désignée** : la carte le dit. Pour qui détient `recette.approuver`, elle offre « Désigner l'unité de
+  masse », qui ouvre une modale `<dialog>` : liste des unités en vigueur, aide, verrou de version. La commande est retirée de la
+  page imprimée.
+- **Variante** : la carte suit la composante choisie, comme les quantités et les allergènes.

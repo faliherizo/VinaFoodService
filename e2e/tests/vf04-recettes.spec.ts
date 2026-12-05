@@ -76,8 +76,12 @@ test.describe("VF-04 — bottin de recettes", () => {
       const cible = page.getByRole(commande.role, { name: commande.nom, exact: true });
       await expect(cible).toBeVisible();
 
-      // Act
-      await cible.focus();
+      // Act — les filtres du bottin sont remontés à l'arrivée des listes de choix (clé du formulaire) : sous charge, un focus donné
+      // avant elles est perdu ; il est redonné jusqu'à ce que le formulaire soit stable.
+      await expect(async () => {
+        await cible.focus();
+        await expect(cible).toBeFocused({ timeout: 1_000 });
+      }).toPass();
 
       // Assert
       await expect(cible).toBeFocused();

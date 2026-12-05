@@ -129,3 +129,12 @@ WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND recette_id = '7c
 --rollback DELETE FROM recette.ingredient WHERE recette_id = '7c3f1e2a-0000-4000-8000-0000000004a4';
 --rollback DELETE FROM recette.version_recette WHERE recette_id = '7c3f1e2a-0000-4000-8000-0000000004a4';
 --rollback DELETE FROM recette.recette WHERE id = '7c3f1e2a-0000-4000-8000-0000000004a4';
+
+--changeset vinafood:recette:demo-004-unite-gramme context:demo
+-- Démonstration VF-05b (données FICTIVES) : l'unité « g » du gabarit est l'unité « gramme » du tenant (ADR 0118).
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO recette.parametres_nutrition (locataire_id, unite_masse_id, version, modifie_par, modifie_le)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0',
+        md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'unite-mesure' || '/' || 'G')::uuid, 1, 'demonstration',
+        TIMESTAMPTZ '2026-12-05 09:00:00-05');
+--rollback DELETE FROM recette.parametres_nutrition WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';

@@ -2,20 +2,27 @@ package ca.vinaitsolution.vinafoodservice.catalogue.doublure;
 
 import ca.vinaitsolution.vinafoodservice.catalogue.application.port.RepertoireDenrees;
 import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.DenreeRepertorieeVue;
+import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.NutritionRepertorieeVue;
+import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.PortionVue;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.entite.Denree;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.exception.LectureDenreesTropVaste;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.port.DenreeRepository;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.valeur.AllergeneId;
+import ca.vinaitsolution.vinafoodservice.catalogue.domaine.valeur.BaseNutritive;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.valeur.CategorieId;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.valeur.FacteurConversion;
+import ca.vinaitsolution.vinafoodservice.catalogue.domaine.valeur.Nutriment;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.valeur.PresenceAllergene;
+import ca.vinaitsolution.vinafoodservice.catalogue.domaine.valeur.Quantite;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.catalogue.domaine.valeur.ValeursNutritives;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -41,6 +48,43 @@ public interface RepertoireDenreesContrat {
                 CatalogueFabrique.surVersion(fichee));
         denrees().mettreAJour(convertie, denree.revision().version());
         return convertie;
+    }
+
+    @Test
+    default void doitPublierLesValeursNutritivesParPortionAvecLaPortionDeclaree() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        UniteId ml = CatalogueFabrique.unite();
+        Denree convertie = lait(locataire, CatalogueFabrique.allergene(), ml);
+        Denree lait = denrees().charger(locataire, convertie.id()).orElseThrow();
+        ValeursNutritives valeurs = new ValeursNutritives(BaseNutritive.PORTION, Optional.of(new Quantite(new BigDecimal("250"), ml)),
+                Map.of(Nutriment.ENERGIE, new BigDecimal("130"), Nutriment.CALCIUM, new BigDecimal("300.5")), Optional.empty());
+        denrees().mettreAJour(lait.definirValeursNutritives(valeurs, CatalogueFabrique.surVersion(lait)), lait.revision().version());
+
+        // Act
+        List<DenreeRepertorieeVue> vues = repertoire().denrees(locataire, Set.of(lait.id().valeur()));
+
+        // Assert
+        NutritionRepertorieeVue nutrition = vues.getFirst().nutrition().orElseThrow();
+        assertThat(nutrition.base()).isEqualTo("PORTION");
+        assertThat(nutrition.portion()).map(PortionVue::uniteId).contains(ml.valeur());
+        assertThat(nutrition.portion().map(PortionVue::valeur)).get().isEqualTo(new BigDecimal("250").setScale(nutrition.portion()
+                .orElseThrow().valeur().scale()));
+        assertThat(nutrition.nutriments()).containsOnlyKeys("ENERGIE", "CALCIUM");
+        assertThat(nutrition.nutriments().get("CALCIUM")).isEqualByComparingTo("300.5");
+    }
+
+    @Test
+    default void doitTaireLaNutritionDUneDenreeSansValeurs() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Denree lait = lait(locataire, CatalogueFabrique.allergene(), CatalogueFabrique.unite());
+
+        // Act
+        List<DenreeRepertorieeVue> vues = repertoire().denrees(locataire, Set.of(lait.id().valeur()));
+
+        // Assert
+        assertThat(vues).singleElement().extracting(DenreeRepertorieeVue::nutrition).isEqualTo(Optional.empty());
     }
 
     @Test

@@ -1,0 +1,155 @@
+{
+  "_description": "Valeur nutritive de la recette (VF-05b, EF-30, EF-02 ; ADR 0118), données FICTIVES : l'unité « g » du catalogue des unités, désignée par la conseillère ; conversions vers le gramme (1 g = 0,001 kg) et valeurs pour 100 g de la poitrine de poulet (120 kcal, 70 mg de sodium, 22,5 g de protéines) et du tofu ferme (144 kcal) ; la dinde hachée se pèse mais n'a pas de valeurs. Le tenant, les catalogues, les denrées et le gabarit viennent des jeux « catalogue », « recettes » et « gabarits-recettes ».",
+  "requetes": {
+    "l'unité gramme": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues/${unites}/valeurs",
+      "corps": {
+        "code": "G",
+        "libelles": {
+          "fr-CA": "g",
+          "en-CA": "g"
+        },
+        "effetDu": "2020-01-01"
+      },
+      "retenir": "gramme"
+    },
+    "la pesée et les valeurs du poulet": [
+      {
+        "methode": "PUT",
+        "chemin": "/api/v1/catalogue/denrees/${poulet}/conversions",
+        "entetes": {
+          "If-Match": "\"0\""
+        },
+        "corps": {
+          "conversions": [
+            {
+              "uniteId": "${gramme}",
+              "facteur": 0.001
+            }
+          ]
+        }
+      },
+      {
+        "methode": "PUT",
+        "chemin": "/api/v1/catalogue/denrees/${poulet}/valeurs-nutritives",
+        "entetes": {
+          "If-Match": "\"1\""
+        },
+        "corps": {
+          "base": "CENT_GRAMMES",
+          "source": "Fichier canadien sur les éléments nutritifs",
+          "nutriments": [
+            {
+              "nutriment": "ENERGIE",
+              "quantite": 120
+            },
+            {
+              "nutriment": "SODIUM",
+              "quantite": 70
+            },
+            {
+              "nutriment": "PROTEINES",
+              "quantite": 22.5
+            }
+          ]
+        }
+      }
+    ],
+    "la pesée et les valeurs du tofu": [
+      {
+        "methode": "PUT",
+        "chemin": "/api/v1/catalogue/denrees/${tofu}/conversions",
+        "entetes": {
+          "If-Match": "\"1\""
+        },
+        "corps": {
+          "conversions": [
+            {
+              "uniteId": "${gramme}",
+              "facteur": 0.001
+            }
+          ]
+        }
+      },
+      {
+        "methode": "PUT",
+        "chemin": "/api/v1/catalogue/denrees/${tofu}/valeurs-nutritives",
+        "entetes": {
+          "If-Match": "\"2\""
+        },
+        "corps": {
+          "base": "CENT_GRAMMES",
+          "nutriments": [
+            {
+              "nutriment": "ENERGIE",
+              "quantite": 144
+            }
+          ]
+        }
+      }
+    ],
+    "la pesée de la dinde": {
+      "methode": "PUT",
+      "chemin": "/api/v1/catalogue/denrees/${dinde}/conversions",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "conversions": [
+          {
+            "uniteId": "${gramme}",
+            "facteur": 0.001
+          }
+        ]
+      }
+    },
+    "la désignation du gramme": {
+      "methode": "PUT",
+      "chemin": "/api/v1/recette/nutrition/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "uniteMasseId": "${gramme}"
+      }
+    },
+    "la désignation du gramme sans version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/recette/nutrition/parametres",
+      "corps": {
+        "uniteMasseId": "${gramme}"
+      }
+    },
+    "la désignation d'une catégorie comme unité": {
+      "methode": "PUT",
+      "chemin": "/api/v1/recette/nutrition/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "uniteMasseId": "${viandes}"
+      }
+    },
+    "la lecture des paramètres de nutrition": {
+      "methode": "GET",
+      "chemin": "/api/v1/recette/nutrition/parametres"
+    },
+    "la valeur nutritive du gabarit": {
+      "methode": "GET",
+      "chemin": "/api/v1/recette/recettes/${recette}/versions/1/nutrition"
+    },
+    "la valeur nutritive de la variante au tofu": {
+      "methode": "GET",
+      "chemin": "/api/v1/recette/recettes/${recette}/versions/1/nutrition?substitution=1:${tofu}"
+    },
+    "la valeur nutritive de la variante à la dinde": {
+      "methode": "GET",
+      "chemin": "/api/v1/recette/recettes/${recette}/versions/1/nutrition?substitution=1:${dinde}"
+    },
+    "la valeur nutritive de la version 9": {
+      "methode": "GET",
+      "chemin": "/api/v1/recette/recettes/${recette}/versions/9/nutrition"
+    }
+  }
+}

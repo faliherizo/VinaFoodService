@@ -7,6 +7,7 @@ import { AUCUNE_SUBSTITUTION, type Recette, type References, type Substitutions,
 import { choisirComposante } from "../../domaine/regle/substitutions";
 import { dateDeLInstant } from "../../domaine/regle/versions";
 import { CarteAllergenes, CarteRendement, CarteService } from "./CartesRecette";
+import { CarteNutrition } from "./CarteNutrition";
 import { CartePhotos, type CommandesPhotos } from "./CartePhotos";
 import { HistoriqueVersions } from "./HistoriqueVersions";
 import { MiseALEchelle } from "./MiseALEchelle";
@@ -19,6 +20,8 @@ interface Proprietes {
   readonly numero: number;
   /** Commandes de l'album, selon le droit recette.ecrire ; `null` : lecture seule. */
   readonly commandesPhotos: CommandesPhotos | null;
+  /** Ouvre la désignation de l'unité « gramme » (recette.approuver) ; `null` : sans commande. */
+  readonly onDesignerUniteMasse: (() => void) | null;
 }
 
 /** Version remplacée (CA-4) : lecture seule, annoncée par un bandeau écrit qui mène à la version active. */
@@ -36,10 +39,11 @@ function BandeauRemplacee({ recette, version }: { readonly recette: Recette; rea
 
 /**
  * Contenu d'une version (CA-12 à CA-14) : mise à l'échelle, ingrédients et préparation ; à droite, photographies (VF-04b), allergènes
- * calculés, portion et service, rendement et historique. Sous 1 200 px, une colonne où photographies et allergènes passent avant les
- * ingrédients. Les composantes choisies d'un gabarit (EF-02) relisent la version : quantités et allergènes suivent la variante.
+ * calculés, valeur nutritive (VF-05b), portion et service, rendement et historique. Sous 1 200 px, une colonne où photographies et allergènes passent avant les
+ * ingrédients. Les composantes choisies d'un gabarit (EF-02) relisent la version : quantités, allergènes et
+ * valeur nutritive suivent la variante.
  */
-export function ContenuVersion({ recette, references, numero, commandesPhotos }: Proprietes) {
+export function ContenuVersion({ recette, references, numero, commandesPhotos, onDesignerUniteMasse }: Proprietes) {
   const { t } = useTranslation();
   const [portions, setPortions] = useState<number | null>(null);
   const [substitutions, setSubstitutions] = useState<Substitutions>(AUCUNE_SUBSTITUTION);
@@ -61,6 +65,7 @@ export function ContenuVersion({ recette, references, numero, commandesPhotos }:
         <div className="colonne-laterale">
           <CartePhotos recetteId={recette.id} commandes={commandesPhotos} />
           <CarteAllergenes version={contenu} references={references} />
+          <CarteNutrition recetteId={recette.id} numero={numero} substitutions={substitutions} onDesigner={onDesignerUniteMasse} />
           <CarteService version={contenu} references={references} />
           <CarteRendement version={contenu} />
           <HistoriqueVersions recette={recette} numero={numero} />

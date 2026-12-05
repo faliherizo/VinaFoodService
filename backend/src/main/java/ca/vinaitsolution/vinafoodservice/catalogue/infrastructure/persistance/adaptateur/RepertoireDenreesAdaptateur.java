@@ -2,10 +2,13 @@ package ca.vinaitsolution.vinafoodservice.catalogue.infrastructure.persistance.a
 
 import ca.vinaitsolution.vinafoodservice.catalogue.application.port.RepertoireDenrees;
 import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.DenreeRepertorieeVue;
+import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.NutritionRepertorieeVue;
+import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.PortionVue;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.exception.LectureDenreesTropVaste;
 import ca.vinaitsolution.vinafoodservice.catalogue.infrastructure.persistance.jpa.AllergeneDenreeJpa;
 import ca.vinaitsolution.vinafoodservice.catalogue.infrastructure.persistance.jpa.ConversionUniteJpa;
 import ca.vinaitsolution.vinafoodservice.catalogue.infrastructure.persistance.jpa.DenreeJpa;
+import ca.vinaitsolution.vinafoodservice.catalogue.infrastructure.persistance.jpa.NutrimentDenreeJpa;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import jakarta.persistence.EntityManager;
@@ -14,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -82,6 +86,19 @@ public class RepertoireDenreesAdaptateur implements RepertoireDenrees {
         return new DenreeRepertorieeVue(denree.id(), denree.fiche().code(), denree.fiche().nom(), denree.fiche().estActive(),
                 denree.fiche().categorieId(), denree.unitePrincipaleId(),
                 denree.conversions().stream().collect(Collectors.toMap(ConversionUniteJpa::uniteId, ConversionUniteJpa::facteur)),
-                denree.allergenes().stream().collect(Collectors.toMap(AllergeneDenreeJpa::allergeneId, AllergeneDenreeJpa::presence)));
+                denree.allergenes().stream().collect(Collectors.toMap(AllergeneDenreeJpa::allergeneId, AllergeneDenreeJpa::presence)),
+                nutrition(denree));
+    }
+
+    /** Valeurs nutritives déclarées (VF-05b) : absentes tant qu'aucune base n'est déclarée. */
+    private static Optional<NutritionRepertorieeVue> nutrition(DenreeJpa denree) {
+        DenreeJpa.Nutrition declaree = denree.nutrition();
+        if (declaree.base() == null) {
+            return Optional.empty();
+        }
+        Optional<PortionVue> portion = Optional.ofNullable(declaree.portionValeur())
+                .map(valeur -> new PortionVue(valeur, declaree.portionUniteId()));
+        return Optional.of(new NutritionRepertorieeVue(declaree.base(), portion, denree.nutriments().stream()
+                .collect(Collectors.toMap(NutrimentDenreeJpa::nutriment, NutrimentDenreeJpa::quantite))));
     }
 }

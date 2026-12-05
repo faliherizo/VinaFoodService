@@ -1,0 +1,20 @@
+{
+  "libelles": {
+    "carte": "Valeur nutritive",
+    "energie": "Énergie",
+    "exclus": "Ingrédients non comptés",
+    "designer": "Désigner l'unité de masse",
+    "modale": "Unité de masse « gramme »",
+    "uniteMasse": "Unité qui vaut un gramme",
+    "fermer": "Fermer"
+  },
+  "textes": {
+    "parPortion": "Par portion (recette de 10 portions)",
+    "energiePoulet": "200 kcal",
+    "energieTofu": "190 kcal",
+    "incompletDinde": "Incomplet : manque Dinde hachée",
+    "dindeExclue": "Dinde hachée : aucune valeur nutritive déclarée au catalogue",
+    "normes": "Arrondis de l'étiquette : Santé Canada.",
+    "nonDesignee": "La valeur nutritive se calcule quand l'unité de masse « gramme » du tenant est désignée."
+  }
+}

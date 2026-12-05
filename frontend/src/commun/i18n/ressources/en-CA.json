@@ -760,7 +760,8 @@
       "recette.photo.texte-invalide": "Enter an alternative text of 1 to 250 characters.",
       "recette.photo.introuvable": "This photo no longer exists: it may have been removed. Reload the page.",
       "recette.photo.plafond-atteint": "This recipe already has 10 photos: remove one before adding another.",
-      "recette.photo.capacite-depassee": "Too many photos are being processed: try again in a moment."
+      "recette.photo.capacite-depassee": "Too many photos are being processed: try again in a moment.",
+      "recette.nutrition.unite-inconnue": "Choose a unit in effect in the units catalogue."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -5021,6 +5022,25 @@
       "contient": "Contains: {{allergene}}",
       "traces": "Traces: {{allergene}}",
       "sources": "{{allergene}} ({{denrees}})"
+    },
+    "nutrition": {
+      "titre": "Nutrition facts",
+      "parPortion": "Per serving (recipe of {{portions}} servings)",
+      "incomplet": "Incomplete: missing {{denrees}}",
+      "exclus": "Ingredients not counted",
+      "cause": {
+        "VALEURS_ABSENTES": "{{nom}}: no nutrition values declared in the catalogue",
+        "MASSE_INCONNUE": "{{nom}}: cannot be converted to grams"
+      },
+      "aucunNutriment": "No weighable ingredient declares nutrition values.",
+      "normes": "Label rounding: {{arrondi}}. Daily values: {{valeursQuotidiennes}}. Calculated on raw ingredients, before losses.",
+      "nonDesignee": "Nutrition facts are calculated once the tenant's \"gram\" mass unit is designated.",
+      "nonDesigneeLecture": "Nutrition facts will be calculated once an authorized person designates the tenant's \"gram\" mass unit.",
+      "designer": "Designate the mass unit",
+      "titreModale": "\"Gram\" mass unit",
+      "uniteMasse": "Unit worth one gram",
+      "aideUniteMasse": "It applies to all the tenant's recipes. Each food must declare a conversion to this unit.",
+      "enregistrer": "Designate this unit"
     },
     "service": {
       "titre": "Serving",

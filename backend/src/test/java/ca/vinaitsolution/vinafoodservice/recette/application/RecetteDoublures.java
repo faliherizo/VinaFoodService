@@ -7,8 +7,11 @@ import ca.vinaitsolution.vinafoodservice.recette.application.port.ReferencesRece
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.DenreeIngredientVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.ReferenceRecetteVue;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.AllergeneId;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.DenreeNutritive;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.PermissionRecette;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.PresenceAllergene;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.ValeursDenree;
 import ca.vinaitsolution.vinafoodservice.recette.doublure.RecetteFabrique;
 
 import java.math.BigDecimal;
@@ -20,7 +23,9 @@ import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -77,7 +82,13 @@ final class RecetteDoublures {
         private static final int PROPOSITIONS_MAX = 20;
 
         private final Map<UUID, DenreeIngredientVue> connues = new LinkedHashMap<>();
+        private final Map<UUID, ValeursDenree> valeurs = new HashMap<>();
         private int lectures;
+
+        /** Déclare les valeurs nutritives d'une denrée connue. */
+        public void nourrir(UUID denree, ValeursDenree declarees) {
+            valeurs.put(denree, declarees);
+        }
 
         /** Nombre de lectures par identifiants, pour prouver qu'une saisie hors bornes ne lit pas le catalogue. */
         public int lectures() {
@@ -93,6 +104,16 @@ final class RecetteDoublures {
             lectures++;
             return connues.values().stream().filter(denree -> identifiants.contains(denree.id()))
                     .collect(Collectors.toMap(DenreeIngredientVue::id, denree -> denree));
+        }
+
+        @Override
+        public Map<UUID, DenreeNutritive> denreesNutritives(LocataireId locataire, Set<UUID> identifiants) {
+            lectures++;
+            return connues.values().stream().filter(denree -> identifiants.contains(denree.id()))
+                    .collect(Collectors.toMap(DenreeIngredientVue::id, denree -> new DenreeNutritive(denree.nom(),
+                            new UniteId(denree.unitePrincipaleId()), denree.conversions().entrySet().stream().collect(Collectors.toMap(
+                                    conversion -> new UniteId(conversion.getKey()), Map.Entry::getValue)),
+                            Optional.ofNullable(valeurs.get(denree.id())))));
         }
 
         @Override

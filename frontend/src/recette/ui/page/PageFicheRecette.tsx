@@ -15,6 +15,7 @@ import { ModaleAjoutPhoto } from "../modale/ModaleAjoutPhoto";
 import { ModaleModificationFiche } from "../modale/ModaleModificationFiche";
 import { ModaleRetraitPhoto } from "../modale/ModaleRetraitPhoto";
 import { ModaleTextePhoto } from "../modale/ModaleTextePhoto";
+import { ModaleUniteMasse } from "../modale/ModaleUniteMasse";
 
 /** Modale de l'album ouverte depuis la carte des photographies. */
 type ModalePhoto = { readonly nature: "ajout" } | { readonly nature: "texte" | "retrait"; readonly photo: Photo };
@@ -44,7 +45,7 @@ interface ProprietesFiche {
 /** Fiche d'une version : en-tête, commandes (sauf sur une version remplacée, en lecture seule), modales et contenu. */
 function Fiche({ recette, references, numero, droits }: ProprietesFiche) {
   const naviguer = useNavigate();
-  const [modale, setModale] = useState<"fiche" | "activation" | null>(null);
+  const [modale, setModale] = useState<"fiche" | "activation" | "uniteMasse" | null>(null);
   const [modalePhoto, setModalePhoto] = useState<ModalePhoto | null>(null);
   const commandesPhotos = commandesAlbum(droits.peutEcrire, setModalePhoto);
   const fermer = () => { setModale(null); };
@@ -55,8 +56,10 @@ function Fiche({ recette, references, numero, droits }: ProprietesFiche) {
       <EnteteRecette recette={recette} references={references} numero={numero} />
       {!estRemplacee && <CommandesRecette recette={recette} droits={droits} onActiver={() => { setModale("activation"); }}
         onModifierFiche={() => { setModale("fiche"); }} />}
-      <ContenuVersion key={numero} recette={recette} references={references} numero={numero} commandesPhotos={commandesPhotos} />
+      <ContenuVersion key={numero} recette={recette} references={references} numero={numero} commandesPhotos={commandesPhotos}
+        onDesignerUniteMasse={droits.peutApprouver ? () => { setModale("uniteMasse"); } : null} />
       {modalePhoto !== null && <ModalesPhotos recetteId={recette.id} modale={modalePhoto} onFermer={() => { setModalePhoto(null); }} />}
+      {modale === "uniteMasse" && <ModaleUniteMasse references={references} onFermer={fermer} />}
       {modale === "fiche" && <ModaleModificationFiche recette={recette} references={references} onFermer={fermer} />}
       {modale === "activation" && recette.versionBrouillon !== null && (
         <ModaleActivation recette={recette} brouillon={recette.versionBrouillon} onActivee={activee} onFermer={fermer} />

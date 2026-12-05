@@ -62,3 +62,45 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '6b2e0d7c-0000-4000-8000-0000000
         md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'allergene' || '/' || 'SOJA')::uuid, 'CONTIENT');
 --rollback DELETE FROM catalogue.allergene_denree WHERE denree_id = '6b2e0d7c-0000-4000-8000-0000000002a5';
 --rollback DELETE FROM catalogue.denree WHERE id IN ('6b2e0d7c-0000-4000-8000-0000000002a5', '6b2e0d7c-0000-4000-8000-0000000002a6');
+
+--changeset vinafood:catalogue:demo-003-nutrition-recettes context:demo
+-- Démonstration VF-05b (données FICTIVES, ordres de grandeur indicatifs) : conversions vers le gramme pour peser les ingrédients
+-- (1 g = 0,001 kg ; 1 g de lait = 0,00097 l), valeurs du lait 2 % par portion de 250 ml, de la farine et du tofu pour 100 g. La
+-- dinde n'a pas de valeurs : la variante à la dinde du « Sauté de protéines » est partielle, et le dit.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO catalogue.conversion_unite (locataire_id, denree_id, unite_id, facteur)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, c.denree::uuid,
+       md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'unite-mesure' || '/' || 'G')::uuid, c.facteur
+FROM (VALUES ('6b2e0d7c-0000-4000-8000-0000000002a1', 0.001), ('6b2e0d7c-0000-4000-8000-0000000002a2', 0.00097),
+             ('6b2e0d7c-0000-4000-8000-0000000002a3', 0.001), ('6b2e0d7c-0000-4000-8000-0000000002a5', 0.001),
+             ('6b2e0d7c-0000-4000-8000-0000000002a6', 0.001)) AS c(denree, facteur);
+UPDATE catalogue.denree SET base_nutritive = 'PORTION', portion_valeur = 250,
+       portion_unite_id = md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'unite-mesure' || '/' || 'ML')::uuid,
+       source_valeurs = 'Fichier canadien sur les éléments nutritifs (FCEN)'
+WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND id = '6b2e0d7c-0000-4000-8000-0000000002a2';
+UPDATE catalogue.denree SET base_nutritive = 'CENT_GRAMMES', source_valeurs = 'Fichier canadien sur les éléments nutritifs (FCEN)'
+WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0'
+  AND id IN ('6b2e0d7c-0000-4000-8000-0000000002a3', '6b2e0d7c-0000-4000-8000-0000000002a5');
+INSERT INTO catalogue.nutriment_denree (locataire_id, denree_id, nutriment, quantite)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, n.denree::uuid, n.nutriment, n.quantite
+FROM (VALUES ('6b2e0d7c-0000-4000-8000-0000000002a2', 'ENERGIE', 130), ('6b2e0d7c-0000-4000-8000-0000000002a2', 'LIPIDES', 5),
+             ('6b2e0d7c-0000-4000-8000-0000000002a2', 'LIPIDES_SATURES', 3), ('6b2e0d7c-0000-4000-8000-0000000002a2', 'LIPIDES_TRANS', 0.2),
+             ('6b2e0d7c-0000-4000-8000-0000000002a2', 'CHOLESTEROL', 20), ('6b2e0d7c-0000-4000-8000-0000000002a2', 'SODIUM', 120),
+             ('6b2e0d7c-0000-4000-8000-0000000002a2', 'GLUCIDES', 12), ('6b2e0d7c-0000-4000-8000-0000000002a2', 'FIBRES', 0),
+             ('6b2e0d7c-0000-4000-8000-0000000002a2', 'SUCRES', 12), ('6b2e0d7c-0000-4000-8000-0000000002a2', 'PROTEINES', 9),
+             ('6b2e0d7c-0000-4000-8000-0000000002a2', 'CALCIUM', 300),
+             ('6b2e0d7c-0000-4000-8000-0000000002a3', 'ENERGIE', 364), ('6b2e0d7c-0000-4000-8000-0000000002a3', 'LIPIDES', 1),
+             ('6b2e0d7c-0000-4000-8000-0000000002a3', 'LIPIDES_SATURES', 0.2), ('6b2e0d7c-0000-4000-8000-0000000002a3', 'LIPIDES_TRANS', 0),
+             ('6b2e0d7c-0000-4000-8000-0000000002a3', 'CHOLESTEROL', 0), ('6b2e0d7c-0000-4000-8000-0000000002a3', 'SODIUM', 2),
+             ('6b2e0d7c-0000-4000-8000-0000000002a3', 'GLUCIDES', 76), ('6b2e0d7c-0000-4000-8000-0000000002a3', 'FIBRES', 2.7),
+             ('6b2e0d7c-0000-4000-8000-0000000002a3', 'SUCRES', 0.3), ('6b2e0d7c-0000-4000-8000-0000000002a3', 'PROTEINES', 10),
+             ('6b2e0d7c-0000-4000-8000-0000000002a3', 'FER', 4.6),
+             ('6b2e0d7c-0000-4000-8000-0000000002a5', 'ENERGIE', 144), ('6b2e0d7c-0000-4000-8000-0000000002a5', 'LIPIDES', 8.7),
+             ('6b2e0d7c-0000-4000-8000-0000000002a5', 'LIPIDES_SATURES', 1.3), ('6b2e0d7c-0000-4000-8000-0000000002a5', 'LIPIDES_TRANS', 0),
+             ('6b2e0d7c-0000-4000-8000-0000000002a5', 'CHOLESTEROL', 0), ('6b2e0d7c-0000-4000-8000-0000000002a5', 'SODIUM', 14),
+             ('6b2e0d7c-0000-4000-8000-0000000002a5', 'GLUCIDES', 2.8), ('6b2e0d7c-0000-4000-8000-0000000002a5', 'FIBRES', 2.3),
+             ('6b2e0d7c-0000-4000-8000-0000000002a5', 'SUCRES', 0.6), ('6b2e0d7c-0000-4000-8000-0000000002a5', 'PROTEINES', 15.8))
+         AS n(denree, nutriment, quantite);
+--rollback DELETE FROM catalogue.nutriment_denree WHERE denree_id IN ('6b2e0d7c-0000-4000-8000-0000000002a2', '6b2e0d7c-0000-4000-8000-0000000002a3', '6b2e0d7c-0000-4000-8000-0000000002a5');
+--rollback UPDATE catalogue.denree SET base_nutritive = NULL, portion_valeur = NULL, portion_unite_id = NULL, source_valeurs = NULL WHERE id IN ('6b2e0d7c-0000-4000-8000-0000000002a2', '6b2e0d7c-0000-4000-8000-0000000002a3', '6b2e0d7c-0000-4000-8000-0000000002a5');
+--rollback DELETE FROM catalogue.conversion_unite WHERE unite_id = md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'unite-mesure' || '/' || 'G')::uuid;

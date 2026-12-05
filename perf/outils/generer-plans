@@ -1490,6 +1490,31 @@ VF04B = plan("VF-04b — photographies de recette : ajout (JPEG fictif de 4 000 
 ])
 
 
+PARAMETRES_NUTRITION_VF05B = "/api/v1/recette/nutrition/parametres"
+
+VF05B = plan("VF-05b — valeur nutritive : paramètre « unité gramme », nutrition par portion d'une version et d'une variante de "
+             "gabarit, calculée à la lecture (jeu « volume »)", [
+    # L'unité principale des denrées du jeu « volume » tient lieu de gramme : chaque ingrédient est pesé, et le calcul est mesuré.
+    preparation("Unité « gramme » du tir désignée (la version du paramètre est relue)",
+                requete("GET /api/v1/recette/denrees", "/api/v1/recette/denrees?recherche=DEN-0", "200",
+                        enfants=extraire("uniteVf05b", "$[0].unitePrincipaleId"))
+                + requete("GET /api/v1/recette/nutrition/parametres", PARAMETRES_NUTRITION_VF05B, "200",
+                          enfants=extraire_entete("versionNutritionVf05b", "ETag"))
+                + requete("PUT /api/v1/recette/nutrition/parametres", PARAMETRES_NUTRITION_VF05B, "204",
+                          '{"uniteMasseId": "${uniteVf05b}"}', entete("If-Match", "${versionNutritionVf05b}"))),
+    groupe("Conseillères (valeur nutritive des 1 500 recettes de 8 ingrédients et des 300 gabarits du jeu « volume »)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Recettes du jeu volume", "vf04-recettes.csv")
+           + requete("GET /api/v1/recette/nutrition/parametres", PARAMETRES_NUTRITION_VF05B, "200",
+                     enfants=contenu_attendu('"uniteMasseId"'))
+           + requete("GET /api/v1/recette/recettes/{id}/versions/{numero}/nutrition", RECETTES + "/${recetteId}/versions/1/nutrition",
+                     "200", enfants=contenu_attendu('"uniteMasseDesignee":true'))
+           + requete("GET /api/v1/recette/recettes/{id}/versions/{numero}/nutrition",
+                     RECETTES + "/${gabaritId}/versions/1/nutrition?substitution=1%3A${substitutId}", "200",
+                     enfants=contenu_attendu('"nutriments"'))),
+])
+
+
 COUTS = "/api/v1/couts"
 PARTAGE_VF06 = "props.put('typePlatVf06', vars.get('typePlatVf06'))"
 
@@ -1554,6 +1579,7 @@ if __name__ == "__main__":
     (PLANS / "vf03-prix-contrats.jmx").write_text(VF03, encoding="utf-8")
     (PLANS / "vf04-recettes.jmx").write_text(VF04, encoding="utf-8")
     (PLANS / "vf04b-photos.jmx").write_text(VF04B, encoding="utf-8")
+    (PLANS / "vf05b-nutrition.jmx").write_text(VF05B, encoding="utf-8")
     (PLANS / "vf06-couts.jmx").write_text(VF06, encoding="utf-8")
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")

@@ -57,7 +57,9 @@ import type { CatalogueGateway } from "../catalogue/application/port/CatalogueGa
 import { CatalogueMemoire } from "./CatalogueMemoire";
 import type { TarificationGateway } from "../tarification/application/port/TarificationGateway";
 import { TarificationMemoire } from "./TarificationMemoire";
+import type { NutritionGateway } from "../recette/application/port/NutritionGateway";
 import type { RecetteGateway } from "../recette/application/port/RecetteGateway";
+import { NutritionMemoire } from "./NutritionMemoire";
 import { RecetteMemoire } from "./RecetteMemoire";
 import type { CoutGateway } from "../cout/application/port/CoutGateway";
 import { CoutMemoire } from "./CoutMemoire";
@@ -102,6 +104,7 @@ interface Options {
   readonly catalogueDenrees?: CatalogueGateway;
   readonly tarification?: TarificationGateway;
   readonly recette?: RecetteGateway;
+  readonly nutrition?: NutritionGateway;
   readonly cout?: CoutGateway;
   readonly langue?: string;
 }
@@ -125,6 +128,7 @@ function defauts() {
     catalogueDenrees: new CatalogueMemoire(),
     tarification: new TarificationMemoire(),
     recette: new RecetteMemoire(),
+    nutrition: new NutritionMemoire(),
     cout: new CoutMemoire(),
   };
 }
