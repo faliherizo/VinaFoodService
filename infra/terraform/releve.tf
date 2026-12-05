@@ -287,6 +287,27 @@ resource "aws_s3_bucket_versioning" "documents_releve" {
   }
 }
 
+# Même expiration des photographies retirées dans la réplique (les marqueurs de suppression y sont répliqués).
+resource "aws_s3_bucket_lifecycle_configuration" "documents_releve" {
+  count      = local.releve_active ? 1 : 0
+  provider   = aws.releve
+  bucket     = aws_s3_bucket.documents_releve[0].id
+  depends_on = [aws_s3_bucket_versioning.documents_releve]
+  rule {
+    id     = "photos-retirees"
+    status = "Enabled"
+    filter {
+      prefix = "photos/"
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = var.retention_sauvegardes_jours
+    }
+    expiration {
+      expired_object_delete_marker = true
+    }
+  }
+}
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "documents_releve" {
   count    = local.releve_active ? 1 : 0
   provider = aws.releve

@@ -47,9 +47,11 @@ public class Api {
                 construite.header(nom, monde.remplir(valeur));
             }
         });
-        if (!requete.corps().isEmpty()) {
-            construite.contentType(requete.entetes().getOrDefault(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
-                    .content(monde.remplir(requete.corps()));
+        String type = requete.entetes().getOrDefault(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+        if (requete.binaire().length > 0) {
+            construite.contentType(type).content(requete.binaire());
+        } else if (!requete.corps().isEmpty()) {
+            construite.contentType(type).content(monde.remplir(requete.corps()));
         }
         return executer(construite, jeton);
     }
@@ -69,7 +71,14 @@ public class Api {
         }
     }
 
-    /** Requête décrite par un jeu de données : méthode HTTP, chemin, corps JSON (vide : aucun) et en-têtes. */
-    public record Requete(String methode, String chemin, String corps, Map<String, String> entetes) {
+    /**
+     * Requête décrite par un jeu de données : méthode HTTP, chemin, corps JSON (vide : aucun), en-têtes, et corps binaire (une
+     * photographie, VF-04b) qui, s'il est présent, remplace le corps texte.
+     */
+    public record Requete(String methode, String chemin, String corps, Map<String, String> entetes, byte[] binaire) {
+
+        public Requete(String methode, String chemin, String corps, Map<String, String> entetes) {
+            this(methode, chemin, corps, entetes, new byte[0]);
+        }
     }
 }

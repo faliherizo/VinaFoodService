@@ -38,6 +38,7 @@ import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
+import vf04b from "../donnees/vf04b-photos.json" with { type: "json" };
 import vf05 from "../donnees/vf05-gabarits.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 
@@ -715,6 +716,32 @@ exiger([VF04.versionRemplacee, VF04.versionBrouillonPouding].every((numero) => N
 exiger(VF04.titres.activation.includes("{}"), "vf04.titres.activation : le titre nomme la version par {}");
 exiger(Object.values(VF04.allergenes).every((allergene) => allergene.includes(" : ")),
   "vf04.allergenes : présence et allergène écrits (« Contient : Lait »)");
+
+/**
+ * VF-04b — photographies de recette (EF-07) : chaque tir crée sa recette par l'API, puis ajoute, renomme et retire ses
+ * photographies par l'interface. L'image déposée est fictive.
+ */
+export const VF04B = {
+  gabaritRecette: texte(vf04b.gabaritRecette, "vf04b.gabaritRecette"),
+  portionsBase: vf04b.portionsBase,
+  image: textes(vf04b.image, "vf04b.image"),
+  fichierRefuse: textes(vf04b.fichierRefuse, "vf04b.fichierRefuse"),
+  texteRemplacement: texte(vf04b.texteRemplacement, "vf04b.texteRemplacement"),
+  texteModifie: texte(vf04b.texteModifie, "vf04b.texteModifie"),
+  secondeTexte: texte(vf04b.secondeTexte, "vf04b.secondeTexte"),
+  libelles: textes(vf04b.libelles, "vf04b.libelles"),
+  impression: {
+    sectionsGardees: vf04b.impression.sectionsGardees.map((section, rang) => texte(section, `vf04b.impression.sectionsGardees[${String(rang)}]`)),
+    historique: texte(vf04b.impression.historique, "vf04b.impression.historique"),
+  },
+  textes: textes(vf04b.textes, "vf04b.textes"),
+};
+exiger(VF04B.impression.sectionsGardees.length >= 4, "vf04b.impression.sectionsGardees : ingrédients, préparation, allergènes et service (CA-11)");
+exiger(Number.isInteger(VF04B.portionsBase) && VF04B.portionsBase >= 1, "vf04b.portionsBase : nombre entier de portions positif");
+exiger([VF04B.image.typeMedia, VF04B.fichierRefuse.typeMedia].every((type) => ["image/jpeg", "image/png"].includes(type)),
+  "vf04b : types déclarés admis par le sélecteur (JPEG ou PNG) ; le refus vient des octets");
+exiger([VF04B.texteRemplacement, VF04B.texteModifie, VF04B.secondeTexte].every((texteRemplacement) =>
+  texteRemplacement.trim().length >= 1 && texteRemplacement.length <= 250), "vf04b : textes de remplacement de 1 à 250 caractères");
 
 /** VF-05 — gabarit de démonstration « Sauté de protéines » : la protéine se remplace par le tofu ou la dinde (EF-02). */
 export const VF05 = {

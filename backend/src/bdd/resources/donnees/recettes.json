@@ -1,5 +1,5 @@
 {
-  "_description": "Bottin de recettes (VF-04) : catalogues désignés de la recette, poulet à la crème (10 portions, 1,5 kg de poulet), brouillon, activation, nouvelle version, mise à l'échelle et refus. Les catalogues du catalogue et la poitrine de poulet viennent du jeu « catalogue ».",
+  "_description": "Bottin de recettes (VF-04) : catalogues désignés de la recette, poulet à la crème (10 portions, 1,5 kg de poulet), brouillon, activation, nouvelle version, mise à l'échelle et refus ; photographies (VF-04b), dont une image PNG fictive de 32 × 24 px donnée en Base64. Les catalogues du catalogue et la poitrine de poulet viennent du jeu « catalogue ».",
   "requetes": {
     "les catalogues de la recette désignés": [
       { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues", "corps": { "code": "types-plat-essai", "libelles": { "fr-CA": "Types de plats" } }, "retenir": "typesPlat" },
@@ -12,6 +12,15 @@
       { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${ustensiles}/valeurs", "corps": { "code": "LOUCHE_6", "libelles": { "fr-CA": "Louche de 6 oz" }, "effetDu": "2020-01-01" }, "retenir": "louche" },
       { "methode": "POST", "chemin": "/api/v1/referentiels/designations", "corps": { "role": "recette.ustensiles", "catalogueId": "${ustensiles}" } }
     ],
+    "la photo de l'assiette": { "methode": "POST", "chemin": "/api/v1/recette/recettes/${recette}/photos?texteRemplacement=Assiette dressée", "entetes": { "Content-Type": "image/png" }, "retenir": "photo",
+      "corpsBase64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAdUlEQVR4Xu2NwQ3AIAzEGKLjdDBG7DiM0EckHjUkR2k/CMmvKGencuVfSTx9yw6ESIF8Hj34/CAI0NiEw4oXoMiBc6MboCKEkm6AYxGqlgxwpkNbIzDToGrVwLsGJV5gtMG54QWK3OCwEgQMGhW1IQVm2IGQG3jQO/xCtkQnAAAAAElFTkSuQmCC" },
+    "la photo sans texte de remplacement": { "methode": "POST", "chemin": "/api/v1/recette/recettes/${recette}/photos", "entetes": { "Content-Type": "image/png" },
+      "corpsBase64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAdUlEQVR4Xu2NwQ3AIAzEGKLjdDBG7DiM0EckHjUkR2k/CMmvKGencuVfSTx9yw6ESIF8Hj34/CAI0NiEw4oXoMiBc6MboCKEkm6AYxGqlgxwpkNbIzDToGrVwLsGJV5gtMG54QWK3OCwEgQMGhW1IQVm2IGQG3jQO/xCtkQnAAAAAElFTkSuQmCC" },
+    "un fichier qui n'est pas une image": { "methode": "POST", "chemin": "/api/v1/recette/recettes/${recette}/photos?texteRemplacement=Animation", "entetes": { "Content-Type": "image/png" }, "corps": "GIF89a, une animation" },
+    "la liste des photos": { "methode": "GET", "chemin": "/api/v1/recette/recettes/${recette}/photos" },
+    "le contenu de la photo": { "methode": "GET", "chemin": "/api/v1/recette/recettes/${recette}/photos/${photo}/contenu" },
+    "le texte de la photo modifié": { "methode": "PUT", "chemin": "/api/v1/recette/recettes/${recette}/photos/${photo}", "entetes": { "If-Match": "\"0\"" }, "corps": { "texteRemplacement": "Portion servie, persil haché" } },
+    "le retrait de la photo": { "methode": "DELETE", "chemin": "/api/v1/recette/recettes/${recette}/photos/${photo}" },
     "le poulet à la crème": { "methode": "POST", "chemin": "/api/v1/recette/recettes", "corps": { "nom": "Poulet à la crème", "typePlatId": "${casserole}", "portionsBase": 10 }, "retenir": "recette" },
     "le même mets écrit autrement": { "methode": "POST", "chemin": "/api/v1/recette/recettes", "corps": { "nom": "POULET   à la Crème", "typePlatId": "${casserole}", "portionsBase": 10 } },
     "le brouillon complet": {

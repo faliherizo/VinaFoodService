@@ -199,9 +199,9 @@ public class ConfigurationLocataire {
 
     @Bean
     ApprouverDestructionGestionnaire.Services servicesDestruction(TransactionPlateforme transaction, Horloge horloge,
-                                                                  ProprietesSauvegardes sauvegardes) {
+                                                                  ProprietesSauvegardes sauvegardes, PublicateurEvenements publicateur) {
         return new ApprouverDestructionGestionnaire.Services(transaction, horloge, new EmpreinteAttestationAdaptateur(
-                EmpreinteAttestationAdaptateur.SHA_256), sauvegardes.retention());
+                EmpreinteAttestationAdaptateur.SHA_256), sauvegardes.retention(), publicateur);
     }
 
     @Bean

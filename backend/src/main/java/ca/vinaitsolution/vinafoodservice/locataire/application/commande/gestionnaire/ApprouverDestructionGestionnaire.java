@@ -1,11 +1,13 @@
 package ca.vinaitsolution.vinafoodservice.locataire.application.commande.gestionnaire;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinafoodservice.locataire.application.commande.ApprouverDestructionCommande;
 import ca.vinaitsolution.vinafoodservice.locataire.application.port.EffacementTenant;
 import ca.vinaitsolution.vinafoodservice.locataire.application.port.EmpreinteAttestation;
 import ca.vinaitsolution.vinafoodservice.locataire.application.port.TransactionPlateforme;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.entite.DemandeDestruction;
+import ca.vinaitsolution.vinafoodservice.locataire.domaine.evenement.LocataireEfface;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.exception.DestructionIntrouvable;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.port.DestructionRepository;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.Attestation;
@@ -25,8 +27,12 @@ public class ApprouverDestructionGestionnaire {
     private final EffacementTenant effacement;
     private final Services services;
 
-    /** Transaction, horloge, empreinte et rétention déclarée des sauvegardes. */
-    public record Services(TransactionPlateforme transaction, Horloge horloge, EmpreinteAttestation empreinte, Duration retentionSauvegardes) {
+    /**
+     * Transaction, horloge, empreinte, rétention déclarée des sauvegardes et publication de {@link LocataireEfface} (les modules
+     * retirent alors ce qu'ils gardent hors de la base).
+     */
+    public record Services(TransactionPlateforme transaction, Horloge horloge, EmpreinteAttestation empreinte, Duration retentionSauvegardes,
+                           PublicateurEvenements publicateur) {
     }
 
     public ApprouverDestructionGestionnaire(DestructionRepository destructions, EffacementTenant effacement, Services services) {
@@ -40,6 +46,7 @@ public class ApprouverDestructionGestionnaire {
             DemandeDestruction demande = destructions.charger(commande.locataire()).orElseThrow(DestructionIntrouvable::new);
             demande.verifierApprobation(commande.approbateur());
             Map<String, Long> decompte = effacement.effacer(commande.locataire());
+            services.publicateur().publier(new LocataireEfface(commande.locataire()));
             Instant maintenant = services.horloge().maintenant();
             Effacement effectue = new Effacement(commande.approbateur(), maintenant, decompte, maintenant.plus(services.retentionSauvegardes()));
             Attestation attestation = new Attestation(effectue, services.empreinte().sha256(demande.contenuCanonique(effectue)));

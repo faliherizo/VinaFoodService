@@ -5,6 +5,7 @@ import type {
   Reference, References, SaisieBrouillon, Substitutions, VersionRecette,
 } from "../recette/domaine/modele/Recette";
 import { versDemandeBrouillon, versNombre } from "../recette/infrastructure/mappeur/mappeurRecette";
+import type { DepotPhoto, Photo } from "../recette/domaine/modele/Photo";
 
 const TAILLE = 20;
 
@@ -147,6 +148,8 @@ export const CREPES: RecetteStockee = { id: "r-crepes", nom: "Crêpes", typePlat
 export interface ContenuRecettes {
   readonly recettes?: readonly RecetteStockee[];
   readonly panne?: Error;
+  /** Photographies initiales, par identifiant de recette (VF-04b). */
+  readonly photos?: Readonly<Record<string, readonly Photo[]>>;
 }
 
 function refuser(erreurs: readonly ErreurDeChamp[]): void {
@@ -234,6 +237,7 @@ export class RecetteMemoire implements RecetteGateway {
 
   constructor(private readonly contenu: ContenuRecettes = {}) {
     this.recettes = [...(contenu.recettes ?? [POULET_A_LA_CREME, POUDING, CREPES])];
+    this.photos = new Map(Object.entries(contenu.photos ?? {}).map(([id, liste]) => [id, [...liste]]));
   }
 
   lireReferences(): Promise<References> {
@@ -393,6 +397,69 @@ export class RecetteMemoire implements RecetteGateway {
         ? [{ champ: "ingredients[0].uniteId", code: "recette.ingredient.unite-sans-conversion" }] : []),
       ...(demande.etapes.some((etape) => etape.trim() === "") ? [{ champ: "etapes", code: "recette.etape.texte-invalide" }] : []),
     ];
+  }
+
+  /** Photographies par recette ; le binaire mémorisé est le fichier déposé (le serveur, lui, le réencode). */
+  private readonly photos: Map<string, Photo[]>;
+  private readonly binaires = new Map<string, Blob>();
+  readonly depots: { readonly typeMedia: string; readonly texteRemplacement: string }[] = [];
+
+  listerPhotos(id: string): Promise<readonly Photo[]> {
+    return executer(() => {
+      this.recette(id);
+      return [...(this.photos.get(id) ?? [])];
+    });
+  }
+
+  lirePhoto(id: string, photoId: string): Promise<Blob> {
+    return executer(() => {
+      this.photo(id, photoId);
+      return this.binaires.get(photoId) ?? new Blob(["image"], { type: "image/jpeg" });
+    });
+  }
+
+  ajouterPhoto(id: string, depot: DepotPhoto): Promise<Photo> {
+    return executer(() => {
+      this.recette(id);
+      const album = this.photos.get(id) ?? [];
+      const texte = depot.texteRemplacement.trim();
+      const format = ["image/jpeg", "image/png"].includes(depot.fichier.type) ? [] : [{ champ: "photo", code: "recette.photo.format-invalide" }];
+      refuser([...(texte.length === 0 || texte.length > 250 ? [{ champ: "texteRemplacement", code: "recette.photo.texte-invalide" }] : []),
+        ...format]);
+      if (album.length >= 10) throw new ErreurApi(422, "recette.photo.plafond-atteint");
+      const photo: Photo = { id: `photo-${id}-${String(album.length + 1)}`, rang: (album.at(-1)?.rang ?? 0) + 1, texteRemplacement: texte,
+        typeMedia: depot.fichier.type, largeur: 800, hauteur: 600, octets: depot.fichier.size, version: 0 };
+      this.depots.push({ typeMedia: depot.fichier.type, texteRemplacement: texte });
+      this.binaires.set(photo.id, depot.fichier);
+      this.photos.set(id, [...album, photo]);
+      return photo;
+    });
+  }
+
+  modifierTextePhoto(id: string, photoId: string, texteRemplacement: string, version: number): Promise<void> {
+    return executer(() => {
+      const photo = this.photo(id, photoId);
+      const texte = texteRemplacement.trim();
+      refuser(texte.length === 0 || texte.length > 250 ? [{ champ: "texteRemplacement", code: "recette.photo.texte-invalide" }] : []);
+      this.verifierVersion(version, photo.version);
+      this.photos.set(id, (this.photos.get(id) ?? []).map((autre) => autre.id === photoId
+        ? { ...autre, texteRemplacement: texte, version: autre.version + 1 } : autre));
+    });
+  }
+
+  retirerPhoto(id: string, photoId: string): Promise<void> {
+    return executer(() => {
+      this.photo(id, photoId);
+      this.photos.set(id, (this.photos.get(id) ?? []).filter((autre) => autre.id !== photoId));
+      this.binaires.delete(photoId);
+    });
+  }
+
+  private photo(id: string, photoId: string): Photo {
+    this.recette(id);
+    const photo = this.photos.get(id)?.find((candidate) => candidate.id === photoId);
+    if (photo === undefined) throw new ErreurApi(404, "recette.photo.introuvable");
+    return photo;
   }
 
   private recette(id: string): RecetteStockee {

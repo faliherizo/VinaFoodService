@@ -26,7 +26,7 @@ export function HistoriqueVersions({ recette, numero }: Proprietes) {
   const jalons = useJalons();
   const adresse = (version: number) => `/planification/recettes/${encodeURIComponent(recette.id)}?version=${String(version)}`;
   return (
-    <section aria-labelledby="titre-historique">
+    <section aria-labelledby="titre-historique" className="historique-recette">
       <h2 id="titre-historique">{t("recette.historique.titre")}</h2>
       <ul className="liste-recette historique-versions">
         {[...recette.versions].reverse().map((version) => (

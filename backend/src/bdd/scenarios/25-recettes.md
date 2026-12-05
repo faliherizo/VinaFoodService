@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-01 (une seule recette active par mets), EF-03 (recette complète, allergènes calculés), EF-04 (portions de base et rendement), EF-05 (mise à l'échelle avec conversion d'unités), EF-06 (ustensiles de service), ENF-05 (édition concurrente), ENF-11 (moindre privilège), ENF-24 (isolement) — [VF-04](../../../docs/stories/VF-04.md) | [`recettes.json`](../resources/donnees/recettes.json), [`catalogue.json`](../resources/donnees/catalogue.json) | `EtapesRequetes`, `EtapesCommunes` |
+| EF-01 (une seule recette active par mets), EF-03 (recette complète, allergènes calculés), EF-04 (portions de base et rendement), EF-05 (mise à l'échelle avec conversion d'unités), EF-06 (ustensiles de service), EF-07 (photographies), ENF-05 (édition concurrente), ENF-11 (moindre privilège), ENF-24 (isolement) — [VF-04](../../../docs/stories/VF-04.md), [VF-04b](../../../docs/stories/VF-04b.md) | [`recettes.json`](../resources/donnees/recettes.json), [`catalogue.json`](../resources/donnees/catalogue.json) | `EtapesRequetes`, `EtapesCommunes` |
 
 **Ce que le client attend.** La conseillère en alimentation tient un bottin de recettes standardisées : une seule recette par
 mets, quelle que soit l'écriture de son nom, et une seule version active à la fois. Une recette se rédige en brouillon : portions de
@@ -10,7 +10,9 @@ base, portion servie, pertes à la préparation et à la cuisson (d'où le rende
 la qualité, ingrédients tirés du catalogue, étapes et ustensiles de service. Les allergènes ne se saisissent pas : ils viennent des
 denrées. Une version activée ne change plus ; la modifier, c'est ouvrir une nouvelle version, qui remplace l'ancienne à son
 activation. Le chef de cuisine propose des modifications ; seule une personne qui approuve active une version. La recette se lit
-pour le nombre de portions à produire, quantités converties.
+pour le nombre de portions à produire, quantités converties. Une recette porte des photographies de la présentation attendue,
+chacune avec un texte de remplacement : seule l'image réencodée est conservée, sans ses métadonnées, et elle ne se lit qu'avec
+une permission de lecture du tenant.
 
 **Préparation.** Tenant neuf par scénario ; la pilote crée et désigne les catalogues du catalogue (catégories, unités, allergènes)
 et ceux de la recette (types de plats, modes de cuisson, ustensiles) ; la conseillère crée la poitrine de poulet, au kilogramme,
@@ -150,4 +152,55 @@ Fonctionnalité: Bottin de recettes
     Quand « chef de cuisine » effectue « la lecture de la version 9 » du jeu « recettes »
     Alors la réponse a le statut 404
     Et la réponse est refusée avec le code « recette.version.introuvable »
+```
+
+## Photographies (EF-07)
+
+```gherkin
+  Scénario: EF-07 — La conseillère ajoute une photographie avec son texte de remplacement
+    Quand « conseillère en alimentation » effectue « la photo de l'assiette » du jeu « recettes »
+    Alors la réponse a le statut 201
+    Et le champ « $.rang » vaut « 1 »
+    Et le champ « $.texteRemplacement » vaut « Assiette dressée »
+    Et le champ « $.typeMedia » vaut « image/png »
+    Et le champ « $.largeur » vaut « 32 »
+
+  Scénario: EF-07 — Le chef de cuisine voit la photographie, servie en privé
+    Étant donné « conseillère en alimentation » a effectué « la photo de l'assiette » du jeu « recettes »
+    Quand « chef de cuisine » effectue « le contenu de la photo » du jeu « recettes »
+    Alors la réponse a le statut 200
+    Et l'en-tête « Cache-Control » vaut « max-age=86400, private »
+    Et l'en-tête « X-Content-Type-Options » vaut « nosniff »
+
+  Scénario: EF-07 — Le texte de remplacement est obligatoire
+    Quand « conseillère en alimentation » effectue « la photo sans texte de remplacement » du jeu « recettes »
+    Alors la réponse a le statut 400
+    Et l'erreur nomme le champ « texteRemplacement » avec le code « recette.photo.texte-invalide »
+
+  Scénario: EF-07 — Le type se lit dans les octets, quel que soit celui déclaré
+    Quand « conseillère en alimentation » effectue « un fichier qui n'est pas une image » du jeu « recettes »
+    Alors la réponse a le statut 400
+    Et l'erreur nomme le champ « photo » avec le code « recette.photo.format-invalide »
+
+  Scénario: ENF-05 — Le texte de remplacement se modifie sur la version lue
+    Étant donné « conseillère en alimentation » a effectué « la photo de l'assiette » du jeu « recettes »
+    Et « conseillère en alimentation » a effectué « le texte de la photo modifié » du jeu « recettes »
+    Quand « conseillère en alimentation » effectue « le texte de la photo modifié » du jeu « recettes »
+    Alors la réponse a le statut 409
+
+  Scénario: EF-07 — Une photographie retirée n'est plus servie
+    Étant donné « conseillère en alimentation » a effectué « la photo de l'assiette » du jeu « recettes »
+    Et « conseillère en alimentation » a effectué « le retrait de la photo » du jeu « recettes »
+    Quand « chef de cuisine » effectue « le contenu de la photo » du jeu « recettes »
+    Alors la réponse a le statut 404
+    Et la réponse est refusée avec le code « recette.photo.introuvable »
+
+  Scénario: ENF-11 — Le chef de cuisine n'ajoute pas de photographie
+    Quand « chef de cuisine » effectue « la photo de l'assiette » du jeu « recettes »
+    Alors la réponse a le statut 403
+
+  Scénario: ENF-24 — Les photographies d'un autre tenant sont introuvables
+    Étant donné « conseillère en alimentation » a effectué « la photo de l'assiette » du jeu « recettes »
+    Quand « chef de cuisine » d'un autre tenant effectue « la liste des photos » du jeu « recettes »
+    Alors la réponse a le statut 404
 ```

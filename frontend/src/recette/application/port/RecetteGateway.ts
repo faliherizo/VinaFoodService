@@ -2,6 +2,7 @@ import type {
   DenreeProposee, FicheRecette, FiltresBottin, NouvelleRecette, PageListe, Recette, RecetteResume, References, SaisieBrouillon,
   Substitutions, VersionRecette,
 } from "../../domaine/modele/Recette";
+import type { DepotPhoto, Photo } from "../../domaine/modele/Photo";
 
 /**
  * Bottin de recettes (VF-04, EF-01 à EF-06). Toute écriture sur une recette porte sa version d'agrégat lue (`If-Match`, ADR 0040) :
@@ -25,4 +26,11 @@ export interface RecetteGateway {
   lireVersion(id: string, numero: number, portions: number | null, substitutions: Substitutions): Promise<VersionRecette>;
   modifierBrouillon(id: string, saisie: SaisieBrouillon, version: number): Promise<void>;
   activerBrouillon(id: string, version: number): Promise<void>;
+  /** Photographies de la recette par rang (EF-07, au plus 10). */
+  listerPhotos(id: string): Promise<readonly Photo[]>;
+  /** Image réencodée, lue avec le jeton de la session : l'interface l'affiche par une adresse `blob:` locale. */
+  lirePhoto(id: string, photoId: string): Promise<Blob>;
+  ajouterPhoto(id: string, depot: DepotPhoto): Promise<Photo>;
+  modifierTextePhoto(id: string, photoId: string, texteRemplacement: string, version: number): Promise<void>;
+  retirerPhoto(id: string, photoId: string): Promise<void>;
 }

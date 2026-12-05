@@ -70,12 +70,11 @@ quantité à produire), le reste dans une ligne secondaire. 768 px : une colonne
 
 Livrés avec [VF-04](../../stories/VF-04.md). Un écart suivi d'une story se referme avec elle ; les autres sont retenus.
 
-- **Photographies** (EF-07) : absentes. Sans cadre « Aucune photo » ni commande « Ajouter une photo », car le stockage du
-  binaire derrière un port est reporté à VF-04b.
+- **Photographies** (EF-07) : écart refermé par [VF-04b](../../stories/VF-04b.md) (voir « Écarts de la livraison VF-04b »).
 - **Coût** (EF-08) : absent du bottin et de la fiche, qui n'ont ni colonne « coût par portion », ni « intervalle de coût », ni
   coût du lot à la mise à l'échelle, ni état « partiel ». Il dépend des prix de VF-03 et du calcul de VF-06.
 - **Composante substituable** (EF-02) : écart refermé par [VF-05](../../stories/VF-05.md) (voir « Écarts de la livraison VF-05 »).
-- **« Imprimer »** : absent. La mise en page d'impression avec la photo est prévue dans VF-04b.
+- **« Imprimer »** : écart refermé par [VF-04b](../../stories/VF-04b.md).
 - **Recette en cuisine sur la tablette** (`/planification/recettes/:id/cuisine`, hors ligne, cases « Préparé ») : reportée à
   VF-15, avec la PWA et le téléchargement du cycle.
 - **Brouillon modifié dans une page dédiée** (`/planification/recettes/:id/brouillon`) plutôt que sur la fiche. Le contenu
@@ -114,3 +113,17 @@ Livrés avec [VF-05](../../stories/VF-05.md).
   et la nutrition attend VF-05b, qui doit désigner une unité de masse du tenant.
 - **Substituts dans le brouillon** : un groupe « Substituts de l'ingrédient n » sous chaque ingrédient, avec recherche de la
   denrée, quantité, unité, « Retirer » et « Ajouter un substitut » (au plus 10).
+
+## Écarts de la livraison VF-04b
+
+Livrés avec [VF-04b](../../stories/VF-04b.md).
+
+- **Position « Photo n sur N »** écrite entre « Photo précédente » et « Photo suivante », au lieu de points de pagination : la
+  position n'est pas portée par un indicateur graphique seul (1.4.1).
+- **Texte de remplacement en légende** sous la photographie ; « Modifier le texte » et « Retirer la photo » suivent la photo
+  affichée.
+- **Photographies de la recette**, et non d'une version : une nouvelle version garde l'album.
+- **« Imprimer »** parmi les commandes de la recette, absent sur une version remplacée (aucune commande n'y est offerte). La page
+  imprimée retire le bandeau, la navigation, les commandes et la mise à l'échelle, et garde la photographie affichée.
+- **Ordre de la colonne** : « Photos » passe avant les allergènes calculés, à toute largeur ; sous 1 200 px elle vient juste
+  après l'en-tête.

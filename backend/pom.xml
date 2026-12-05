@@ -40,9 +40,42 @@
         <unboundid.version>7.0.5</unboundid.version>
         <!-- Régénère docs/api/openapi.json au lieu de le comparer : -Dopenapi.regenerer=true -->
         <openapi.regenerer>false</openapi.regenerer>
+        <!-- Stockage objet des photographies de recette (ADR 0117) : client S3 seul, transport HTTP du JDK. -->
+        <awssdk.version>2.60.0</awssdk.version>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${awssdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <exclusions>
+                <!-- Transports remplacés par url-connection-client : ni Netty ni Apache HttpClient dans l'image. -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>apache-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>url-connection-client</artifactId>
+        </dependency>
         <!-- VM-06 (ADR 0045) : client LDAPS (TLS injecté, nom d'hôte vérifié, filtres échappés RFC 4515). -->
         <dependency>
             <groupId>com.unboundid</groupId>
@@ -147,6 +180,11 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-minio</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

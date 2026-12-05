@@ -14,7 +14,8 @@ interface Proprietes {
 
 /**
  * Commandes de la fiche (CA-5, CA-6, CA-3) : « Nouvelle version » ouvre un brouillon puis sa page ; « Modifier le brouillon » y
- * mène ; « Activer le brouillon » et « Modifier la fiche » ouvrent leur modale (tenue par la page).
+ * mène ; « Activer le brouillon » et « Modifier la fiche » ouvrent leur modale (tenue par la page). « Imprimer » (VF-04b) imprime la
+ * fiche avec sa photographie courante, sans la navigation ni les commandes.
  */
 export function CommandesRecette({ recette, droits, onActiver, onModifierFiche }: Proprietes) {
   const { t } = useTranslation();
@@ -33,6 +34,7 @@ export function CommandesRecette({ recette, droits, onActiver, onModifierFiche }
         {commandes.activerBrouillon && <button type="button" className="principal" onClick={onActiver}>
           {t("recette.fiche.activerBrouillon")}</button>}
         {commandes.modifierFiche && <button type="button" onClick={onModifierFiche}>{t("recette.fiche.modifierFiche")}</button>}
+        <button type="button" onClick={() => { window.print(); }}>{t("recette.fiche.imprimer")}</button>
       </div>
     </>
   );

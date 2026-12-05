@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.POJONode;
 
 import java.util.List;
 import java.util.Set;
@@ -98,9 +99,16 @@ public class InterceptionConfigurationAdaptateur {
         return contenu;
     }
 
-    /** Objet : « chemin.clé » ; liste : « chemin[i] », valeurs simples triées (un ensemble n'a pas d'ordre) ; null omis. */
+    /**
+     * Objet : « chemin.clé » ; liste : « chemin[i] », valeurs simples triées (un ensemble n'a pas d'ordre) ; null omis. Un binaire
+     * (une photographie, par exemple) n'entre jamais au journal : seule sa taille y est écrite, « n octets ».
+     */
     private static void aplatir(String chemin, JsonNode noeud, SortedMap<String, String> contenu) {
-        if (noeud.isObject()) {
+        if (noeud.isBinary()) {
+            contenu.put(chemin, noeud.binaryValue().length + " octets");
+        } else if (noeud instanceof POJONode pojo && pojo.getPojo() instanceof byte[] octets) {
+            contenu.put(chemin, octets.length + " octets");
+        } else if (noeud.isObject()) {
             noeud.properties().forEach(champ -> aplatir(chemin + "." + champ.getKey(), champ.getValue(), contenu));
         } else if (noeud.isArray()) {
             List<JsonNode> elements = IntStream.range(0, noeud.size()).mapToObj(noeud::get).toList();

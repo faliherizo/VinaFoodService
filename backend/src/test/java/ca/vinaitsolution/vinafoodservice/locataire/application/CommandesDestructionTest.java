@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.locataire.application;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.evenement.EvenementDomaine;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
@@ -15,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.locataire.application.requete.LireDestr
 import ca.vinaitsolution.vinafoodservice.locataire.application.requete.gestionnaire.LireDestructionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.locataire.application.vue.DestructionVue;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.entite.Locataire;
+import ca.vinaitsolution.vinafoodservice.locataire.domaine.evenement.LocataireEfface;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.exception.ApprobationParLeDemandeur;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.exception.DestructionDejaDemandee;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.exception.DestructionDejaExecutee;
@@ -42,6 +44,7 @@ import static ca.vinaitsolution.vinafoodservice.locataire.doublure.DestructionFa
 import static ca.vinaitsolution.vinafoodservice.locataire.doublure.DestructionFabrique.MAINTENANT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Destruction d'un tenant sur doublures (MT-09 b) : préalables (CA-1, CA-5), double validation (CA-2), attestation (CA-3, CA-4). */
 class CommandesDestructionTest {
@@ -50,6 +53,7 @@ class CommandesDestructionTest {
     private final LocataireRepositoryMemoire locataires = new LocataireRepositoryMemoire();
     private final DestructionMemoire destructions = new DestructionMemoire();
     private final List<LocataireId> effaces = new ArrayList<>();
+    private final List<EvenementDomaine> publies = new ArrayList<>();
     private final Horloge horloge = new Horloge() {
         @Override
         public Instant maintenant() {
@@ -66,7 +70,7 @@ class CommandesDestructionTest {
         effaces.add(tenant);
         return Map.of("patient.patient", 4L, "alerte.alerte", 1L);
     }, new ApprouverDestructionGestionnaire.Services(new TransactionDirecte(), horloge, contenu -> Integer.toHexString(contenu.length())
-            .repeat(64).substring(0, 64), Duration.ofDays(35)));
+            .repeat(64).substring(0, 64), Duration.ofDays(35), publies::add));
 
     /** Exécute sans transaction réelle. */
     private static final class TransactionDirecte implements ca.vinaitsolution.vinafoodservice.locataire.application.port.TransactionPlateforme {
@@ -150,6 +154,34 @@ class CommandesDestructionTest {
                 assertThat(attestation.empreinte()).hasSize(64);
             });
         });
+    }
+
+    @Test
+    void doitAnnoncerLEffacementPourQueLesModulesRetirentCeQuIlsGardentHorsDeLaBase() {
+        // Arrange
+        Locataire suspendu = inscrit(true);
+        demander(suspendu, suspendu.profil().code().valeur());
+
+        // Act
+        approbation.traiter(new ApprouverDestructionCommande(suspendu.id(), APPROBATEUR));
+
+        // Assert
+        assertThat(publies).containsExactly(new LocataireEfface(suspendu.id()));
+    }
+
+    @Test
+    void doitNeRienAnnoncerSiLApprobationEstRefusee() {
+        // Arrange
+        Locataire suspendu = inscrit(true);
+        demander(suspendu, suspendu.profil().code().valeur());
+
+        // Act
+        Throwable refus = catchThrowable(() -> approbation.traiter(new ApprouverDestructionCommande(suspendu.id(),
+                new Acteur(DEMANDEUR.sujet()))));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ApprobationParLeDemandeur.class);
+        assertThat(publies).isEmpty();
     }
 
     @Test

@@ -61,7 +61,8 @@ describe("PageFicheRecette — lecture", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Poulet à la crème" })).toBeInTheDocument();
     expect(await screen.findByText("Ingrédients pour 10 portions, facteur 1")).toBeInTheDocument();
     expect(container.querySelector(".sous-titre-recette")).toHaveTextContent("Version 2ActiveCasserole");
-    expect(within(commandes()).getAllByRole("button").map((bouton) => bouton.textContent)).toEqual(["Nouvelle version", "Modifier la fiche"]);
+    expect(within(commandes()).getAllByRole("button").map((bouton) => bouton.textContent)).toEqual(["Nouvelle version", "Modifier la fiche",
+      "Imprimer"]);
     expect(rangee("Poitrine de poulet")).toHaveTextContent(/Poitrine de poulet désosséeen dés.*1,5\skg.*1,5\skg.*1,5\skg/);
     expect(rangee("Lait 2 %")).toHaveTextContent(/500\sml.*500\sml.*0,5\sl/);
     expect(screen.getByText("Contient : Lait (Lait 2 %)")).toBeInTheDocument();
@@ -172,13 +173,13 @@ describe("PageFicheRecette — lecture", () => {
     expect(await screen.findByText("Cette version de la recette est introuvable.")).toBeInTheDocument();
   });
 
-  it("sans permission d'écriture, n'offre aucune commande", async () => {
+  it("sans permission d'écriture, n'offre que l'impression", async () => {
     // Act
     rendreRoute(POUDING, { configuration: permissions() });
 
     // Assert
     expect(await screen.findByText("Ingrédients pour 12 portions, facteur 1")).toBeInTheDocument();
-    expect(within(commandes()).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(commandes()).getAllByRole("button").map((bouton) => bouton.textContent)).toEqual(["Imprimer"]);
     expect(within(commandes()).queryByRole("link")).not.toBeInTheDocument();
   });
 });
@@ -276,7 +277,8 @@ describe("PageFicheRecette — versions", () => {
 
     // Assert
     expect(await screen.findByRole("link", { name: "Modifier le brouillon" })).toHaveAttribute("href", `${POUDING}/brouillon`);
-    expect(within(commandes()).getAllByRole("button").map((bouton) => bouton.textContent)).toEqual(["Activer le brouillon", "Modifier la fiche"]);
+    expect(within(commandes()).getAllByRole("button").map((bouton) => bouton.textContent)).toEqual(["Activer le brouillon", "Modifier la fiche",
+      "Imprimer"]);
   });
 });
 

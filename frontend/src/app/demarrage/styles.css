@@ -141,8 +141,8 @@ button {
   cursor: pointer;
 }
 button[type="submit"] { background: var(--primaire); color: var(--sur-primaire); font-weight: 600; }
-button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
-button:disabled { opacity: 0.6; cursor: not-allowed; }
+button:not(:disabled):not([aria-disabled="true"]):hover { box-shadow: inset 0 0 0 1px currentColor; }
+button:disabled, button[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
 input, textarea, select {
   width: 100%;
   max-width: 28rem;
@@ -473,10 +473,36 @@ a.bouton:hover { box-shadow: inset 0 0 0 1px currentColor; text-decoration: unde
 .colonnes-recette { display: flex; flex-direction: column; }
 .colonne-principale, .colonne-laterale { display: contents; }
 .carte-allergenes { order: -1; }
+.carte-photos { order: -2; }
 @media (min-width: 1200px) {
   .colonnes-recette { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--espace); align-items: start; }
   .colonne-principale, .colonne-laterale { display: block; }
-  .carte-allergenes { order: 0; }
+  .carte-allergenes, .carte-photos { order: 0; }
+}
+/*
+ * VF-04b : photographies de recette. L'image garde ses proportions dans la largeur de la carte (attributs width/height : place
+ * réservée avant le chargement) ; le cadre « Aucune photo » est écrit, bordé en --bordure (3:1, 1.4.11). Navigation par boutons de
+ * part et d'autre de la position écrite, espacés d'au moins 8 px, cibles ≥ 44 px.
+ */
+.photo-recette { margin: 0 0 0.5rem; }
+.photo-recette figcaption { color: var(--secondaire); font-size: 0.875rem; margin-top: 0.25rem; }
+.image-recette { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+.cadre-photo { display: grid; place-items: center; min-height: 8rem; margin: 0 0 0.5rem; padding: var(--espace);
+  border: 2px dashed var(--bordure); border-radius: 6px; text-align: center; }
+.navigation-photos { align-items: center; justify-content: space-between; }
+.navigation-photos p { margin: 0; font-weight: 600; }
+/*
+ * Impression (VF-04b, « Imprimer ») : la fiche seule, sur fond blanc et texte noir ; ni bandeau, ni menu, ni fil d'Ariane, ni
+ * commandes, ni navigation des photographies. Les deux colonnes se suivent ; une carte n'est pas coupée entre deux pages.
+ */
+/* Impression (CA-11) : papier blanc et encre noire, hors des jetons du thème, pour que le thème sombre n'imprime pas sur fond foncé. */
+@media print {
+  .lien-evitement, header.bandeau, .fil-ariane, #navigation-principale, .commandes-recette, .commandes-photos, .navigation-photos,
+  .fiche-recette > p:first-child, .formulaire-echelle, .historique-recette { display: none !important; }
+  body, .contenu, .fiche-recette, .fiche-recette section { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+  .cadre, .colonnes-recette { display: block !important; }
+  .fiche-recette section { break-inside: avoid; border-color: #000; }
+  .image-recette { max-width: 12cm; }
 }
 .colonnes-recette h2 { margin-top: 0; font-size: 1.125rem; }
 .formulaire-echelle { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem var(--espace); }

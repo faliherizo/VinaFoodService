@@ -20,7 +20,8 @@
 | Son exécution (ne charge jamais d'agrégat) | `application.requete.gestionnaire` | `…Gestionnaire` | `RechercherPatientsGestionnaire` |
 | Modèle de lecture | `application.vue` | `…Vue` (record) | `PatientVue`, `TypeIdentifiantVue` |
 | Critères, tri | `application.critere` | `Criteres…`, `ChampTri…` | `CriteresRecherchePatients`, `ChampTriPatient` |
-| Validation de la demande (toutes les erreurs d'un coup) | `application.validator` | `…Validator`, `…Validee` | `CreerPatientValidator` → `CreationPatientValidee` |
+| Validation de la demande (toutes les erreurs d'un coup) | `application.validator` | `…Validator`, `…Validation`, `…Validee` | `CreerPatientValidator` → `CreationPatientValidee`, `PhotoValidation` → `PhotoValidee` |
+| Conversion domaine → vue, partagée par plusieurs gestionnaires | `application.mappeur` | `…Mappeur` | `PhotoMappeur` |
 | Collaborateur partagé par plusieurs cas d'utilisation d'un module (lecture composée, habillage, écritures communes) — sans état, sans cadriciel | `application.service` | nom métier | `SourcesLigneTemps` (`suivi`, ADR 0050), `Ecritures`, `Habillage` (`intervention`, ADR 0052) |
 | Port sortant / de lecture / publié | `application.port` | `…Lecture`, nom du service | `PatientLecture`, `ChiffrementIdentifiants`, `VerificationIdentifiants` (publié) |
 | Adaptateur de persistance | `infrastructure.persistance.adaptateur` | `…Adaptateur` | `PatientRepositoryAdaptateur` |

@@ -4928,6 +4928,214 @@
         "tags" : [ "brouillon-recette-controller" ]
       }
     },
+    "/api/v1/recette/recettes/{id}/photos" : {
+      "get" : {
+        "operationId" : "listerPhotosRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PhotoReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Photographies d'une recette par rang, au plus 10 (EF-07)",
+        "tags" : [ "photos-recette-controller" ]
+      },
+      "post" : {
+        "operationId" : "ajouterPhotoRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "texteRemplacement",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "image/jpeg" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "binary"
+              }
+            },
+            "image/png" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "binary"
+              }
+            }
+          },
+          "description" : "Binaire brut de l'image, au plus 5 Mio",
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PhotoReponse"
+                }
+              }
+            },
+            "description" : "Photographie ajoutée au rang suivant",
+            "headers" : {
+              "Location" : {
+                "description" : "Adresse de la photographie",
+                "schema" : {
+                  "type" : "string"
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Ajoute une photographie (JPEG ou PNG, au plus 5 Mio, type lu dans les octets) avec son texte de remplacement ; l'image est réencodée sans métadonnées, réduite à 2 048 px (EF-07, ADR 0117)",
+        "tags" : [ "photos-recette-controller" ]
+      }
+    },
+    "/api/v1/recette/recettes/{id}/photos/{photoId}" : {
+      "delete" : {
+        "operationId" : "retirerPhotoRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Retire une photographie : la ligne, puis le binaire",
+        "tags" : [ "edition-photo-controller" ]
+      },
+      "put" : {
+        "operationId" : "modifierTextePhotoRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TextePhotoDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Texte de remplacement d'une photographie, sur la version lue",
+        "tags" : [ "edition-photo-controller" ]
+      }
+    },
+    "/api/v1/recette/recettes/{id}/photos/{photoId}/contenu" : {
+      "get" : {
+        "operationId" : "lireContenuPhotoRecette",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "Binaire de la photographie, en cache privé un jour"
+          }
+        },
+        "summary" : "Binaire réencodé d'une photographie (image/jpeg ou image/png)",
+        "tags" : [ "contenu-photo-controller" ]
+      }
+    },
     "/api/v1/recette/recettes/{id}/versions" : {
       "post" : {
         "operationId" : "ouvrirVersionRecette",
@@ -11154,6 +11362,41 @@
           }
         }
       },
+      "PhotoReponse" : {
+        "type" : "object",
+        "properties" : {
+          "hauteur" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "largeur" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "octets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "texteRemplacement" : {
+            "type" : "string"
+          },
+          "typeMedia" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PlageReseauReponse" : {
         "type" : "object",
         "properties" : {
@@ -12420,6 +12663,14 @@
           },
           "taux" : {
             "type" : "number"
+          }
+        }
+      },
+      "TextePhotoDemande" : {
+        "type" : "object",
+        "properties" : {
+          "texteRemplacement" : {
+            "type" : "string"
           }
         }
       },
