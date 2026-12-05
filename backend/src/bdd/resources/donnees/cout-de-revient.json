@@ -1,0 +1,18 @@
+{
+  "_description": "Coût de revient (VF-06) : le camp ${camp} est desservi par le contrat CA-2026-014 de Distribution Nord, dont la première liste de prix vaut 89,50 $ la caisse de 18 kg de poitrine de poulet (jeu « prix-contrats ») ; le poulet à la crème (jeu « recettes ») demande 1,5 kg de poulet pour 10 portions : 1,5 × 89,50 ÷ 18 = 7,4583 $, soit 7,46 $ et 0,75 $ la portion. Le chantier ${chantier} n'est desservi par aucun contrat.",
+  "requetes": {
+    "le chantier": {"methode": "POST", "chemin": "/api/v1/installations", "corps": {"code": "CHANTIER-SUD", "nom": "Chantier Sud", "activeDu": "2020-01-01"}, "retenir": "chantier"},
+    "les fournisseurs du camp": {"methode": "GET", "chemin": "/api/v1/couts/sites/${camp}/fournisseurs"},
+    "les fournisseurs du chantier": {"methode": "GET", "chemin": "/api/v1/couts/sites/${chantier}/fournisseurs"},
+    "le coût des recettes au camp": {"methode": "GET", "chemin": "/api/v1/couts/recettes?siteId=${camp}"},
+    "le coût des recettes au chantier": {"methode": "GET", "chemin": "/api/v1/couts/recettes?siteId=${chantier}"},
+    "le coût des recettes au camp avant tout contrat": {"methode": "GET", "chemin": "/api/v1/couts/recettes?siteId=${camp}&date=${aujourdhui-60}"},
+    "le coût des recettes sans site": {"methode": "GET", "chemin": "/api/v1/couts/recettes"},
+    "les bornes de la casserole": {"methode": "PUT", "chemin": "/api/v1/couts/intervalles/${casserole}", "entetes": {"If-Match": "\"0\""}, "corps": {"borneBasse": 0.70, "borneHaute": 1.20}},
+    "les bornes qui rendent la casserole chère": {"methode": "PUT", "chemin": "/api/v1/couts/intervalles/${casserole}", "entetes": {"If-Match": "\"1\""}, "corps": {"borneBasse": 0.40, "borneHaute": 0.60}},
+    "les bornes sur une version dépassée": {"methode": "PUT", "chemin": "/api/v1/couts/intervalles/${casserole}", "entetes": {"If-Match": "\"0\""}, "corps": {"borneBasse": 0.50, "borneHaute": 0.90}},
+    "les bornes inversées": {"methode": "PUT", "chemin": "/api/v1/couts/intervalles/${casserole}", "entetes": {"If-Match": "\"0\""}, "corps": {"borneBasse": 1.20, "borneHaute": 0.70}},
+    "les bornes sans version lue": {"methode": "PUT", "chemin": "/api/v1/couts/intervalles/${casserole}", "corps": {"borneBasse": 0.70, "borneHaute": 1.20}},
+    "la liste des bornes": {"methode": "GET", "chemin": "/api/v1/couts/intervalles"}
+  }
+}

@@ -6,7 +6,8 @@
     "catalogue.lire",
     "tarification.lire",
     "tarification.charger",
-    "tarification.ecrire"
+    "tarification.ecrire",
+    "cout.lire"
   ],
   "pilote": [
     "referentiel.lire",
@@ -47,7 +48,9 @@
     "recette.lire",
     "recette.ecrire",
     "recette.proposer",
-    "recette.approuver"
+    "recette.approuver",
+    "cout.lire",
+    "cout.ecrire"
   ],
   "collègue des référentiels": [
     "referentiel.lire",
@@ -64,7 +67,8 @@
     "prevision.lire",
     "prevision.presences.saisir",
     "recette.lire",
-    "recette.proposer"
+    "recette.proposer",
+    "cout.lire"
   ],
   "administratrice du contrat": [
     "licences.lire"

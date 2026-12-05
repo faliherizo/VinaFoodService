@@ -17,5 +17,8 @@ public interface VersionRecetteDepot extends Repository<VersionRecetteJpa, Versi
     /** Versions des recettes d'une page (au plus 100 recettes de 99 versions). */
     List<VersionRecetteJpa> findByLocataireIdAndRecetteIdIn(UUID locataireId, Collection<UUID> recettes);
 
+    /** Versions dans un état des recettes d'une page (au plus 100 recettes ; une seule version active par recette). */
+    List<VersionRecetteJpa> findByLocataireIdAndRecetteIdInAndEtat(UUID locataireId, Collection<UUID> recettes, String etat);
+
     Optional<VersionRecetteJpa> findByLocataireIdAndRecetteIdAndNumero(UUID locataireId, UUID recetteId, int numero);
 }

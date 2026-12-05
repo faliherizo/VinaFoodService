@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.catalogue.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.catalogue.application.port.ArticlesConditionnes;
 import ca.vinaitsolution.vinafoodservice.catalogue.application.port.RepertoireArticles;
+import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.ArticleConditionneVue;
 import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.ArticleRepertorieVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
@@ -14,10 +16,11 @@ import java.util.UUID;
 
 /**
  * Articles actifs d'un fournisseur par code produit, en une requête JPQL paramétrée (au plus 5 000 codes, ceux d'une liste de prix) ;
- * servie par l'index unique partiel {@code article_fournisseur_code_uk}.
+ * servie par l'index unique partiel {@code article_fournisseur_code_uk}. Articles actifs des denrées d'une page de recettes chez les
+ * fournisseurs d'un site (VF-06), servis par {@code article_fournisseur_denree_ix} ; une denrée retirée garde ses articles actifs.
  */
 @Component
-public class RepertoireArticlesAdaptateur implements RepertoireArticles {
+public class RepertoireArticlesAdaptateur implements RepertoireArticles, ArticlesConditionnes {
 
     private static final String ACTIFS = """
             select new ca.vinaitsolution.vinafoodservice.catalogue.application.vue.ArticleRepertorieVue(ar.id, d.id, ar.codeProduit,
@@ -26,6 +29,13 @@ public class RepertoireArticlesAdaptateur implements RepertoireArticles {
             where d.locataireId = :locataire and d.estActive = true and ar.estActif = true and ar.fournisseurId = :fournisseur
               and ar.codeProduit in :codes
             order by ar.codeProduit
+            """;
+    private static final String DES_DENREES = """
+            select new ca.vinaitsolution.vinafoodservice.catalogue.application.vue.ArticleConditionneVue(ar.id, d.id, ar.fournisseurId,
+                   ar.codeProduit, ar.format, ar.facteur)
+            from DenreeJpa d join d.articles ar
+            where d.locataireId = :locataire and ar.estActif = true and ar.fournisseurId in :fournisseurs and d.id in :denrees
+            order by d.id, ar.fournisseurId, ar.codeProduit
             """;
 
     private final EntityManager entites;
@@ -45,5 +55,16 @@ public class RepertoireArticlesAdaptateur implements RepertoireArticles {
         portee.appliquer(locataire);
         return entites.createQuery(ACTIFS, ArticleRepertorieVue.class).setParameter("locataire", locataire.valeur())
                 .setParameter("fournisseur", UUID.fromString(fournisseurId)).setParameter("codes", codesProduit).getResultList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ArticleConditionneVue> articlesDesDenrees(LocataireId locataire, Set<UUID> fournisseurs, Set<UUID> denrees) {
+        if (fournisseurs.isEmpty() || denrees.isEmpty()) {
+            return List.of();
+        }
+        portee.appliquer(locataire);
+        return entites.createQuery(DES_DENREES, ArticleConditionneVue.class).setParameter("locataire", locataire.valeur())
+                .setParameter("fournisseurs", fournisseurs).setParameter("denrees", denrees).getResultList();
     }
 }

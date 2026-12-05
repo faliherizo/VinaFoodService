@@ -1,0 +1,36 @@
+{
+  "chemin": "/planification/couts",
+  "site": "DEMO-CAMP — Camp de démonstration",
+  "siteSansContrat": "DEMO-CAF — Cafétéria de démonstration",
+  "date": "2026-12-04",
+  "saute": "Sauté de protéines",
+  "creme": "Poulet à la crème",
+  "farineId": "6b2e0d7c-0000-4000-8000-0000000002a3",
+  "libelles": {
+    "site": "Site",
+    "date": "Date des prix",
+    "tableau": "Coût des recettes au site",
+    "detailSaute": "Détail du coût de Sauté de protéines",
+    "detailCreme": "Détail du coût — Poulet à la crème",
+    "carte": "Intervalles de coût",
+    "modifierBornes": "Modifier les bornes",
+    "typePlat": "Type de plat",
+    "borneBasse": "Borne basse ($ par portion)",
+    "borneHaute": "Borne haute ($ par portion)",
+    "enregistrerBornes": "Enregistrer les bornes",
+    "farineSansPrix": "Farine tout usage : sans prix"
+  },
+  "textes": {
+    "titre": "Coût de revient",
+    "coutSaute": "7,87 $",
+    "portionSaute": "0,79 $",
+    "neutre": "Neutre",
+    "partielCreme": "au moins 8,14 $",
+    "nonClasse": "Non classé (coût partiel)",
+    "bandeau": "ont des ingrédients sans prix",
+    "bornesCasserole": "Casserole : neutre de 0,70 $ à 1,20 $ par portion",
+    "ordre": "La borne haute doit dépasser la borne basse.",
+    "detailPartiel": "Coût partiel : au moins un ingrédient n'a pas de prix au site",
+    "aucunContrat": "Aucun contrat d'approvisionnement ne dessert ce site."
+  }
+}

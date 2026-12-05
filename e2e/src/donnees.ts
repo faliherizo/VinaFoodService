@@ -39,6 +39,7 @@ import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
 import vf05 from "../donnees/vf05-gabarits.json" with { type: "json" };
+import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -730,6 +731,21 @@ export const VF05 = {
 exiger([VF05.sauteId, VF05.pouletId, VF05.tofuId, VF05.dindeId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf05 : identifiants en UUID");
 exiger(VF05.options.length >= 2 && (VF05.options[0] ?? "").endsWith("(prévue)"),
   "vf05.options : la denrée prévue d'abord, suivie d'au moins un substitut");
+
+/** VF-06 — coût de revient au camp de démonstration, à la date des prix figée (EF-08, EF-10, EF-12). */
+export const VF06 = {
+  chemin: texte(vf06.chemin, "vf06.chemin"),
+  site: texte(vf06.site, "vf06.site"),
+  siteSansContrat: texte(vf06.siteSansContrat, "vf06.siteSansContrat"),
+  date: texte(vf06.date, "vf06.date"),
+  saute: texte(vf06.saute, "vf06.saute"),
+  creme: texte(vf06.creme, "vf06.creme"),
+  farineId: texte(vf06.farineId, "vf06.farineId"),
+  libelles: textes(vf06.libelles, "vf06.libelles"),
+  textes: textes(vf06.textes, "vf06.textes"),
+};
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF06.date), "vf06.date au format AAAA-MM-JJ");
+exiger(/^[0-9a-f-]{36}$/.test(VF06.farineId), "vf06.farineId en UUID");
 
 /** Titre du jeu VF-04, où « {} » est remplacé par le numéro de version. */
 export function titreVf04(gabarit: string, numero: number): string {
