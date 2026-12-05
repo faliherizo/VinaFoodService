@@ -4692,6 +4692,64 @@
         "tags" : [ "references-recette-controller" ]
       }
     },
+    "/api/v1/recette/nutrition/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresNutrition",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresNutritionReponse"
+                }
+              }
+            },
+            "description" : "Paramètres et leur version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Unité « gramme » désignée pour la valeur nutritive et sa version (EF-30)",
+        "tags" : [ "parametres-nutrition-controller" ]
+      },
+      "put" : {
+        "operationId" : "designerUniteMasse",
+        "parameters" : [ {
+          "description" : "Version lue (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UniteMasseDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Désigne l'unité qui vaut un gramme, sur la version lue ; recette.approuver sur tout le tenant (EF-30)",
+        "tags" : [ "parametres-nutrition-controller" ]
+      }
+    },
     "/api/v1/recette/recettes" : {
       "get" : {
         "operationId" : "listerRecettes",
@@ -5224,6 +5282,52 @@
         },
         "summary" : "Version d'une recette : contenu, rendement, allergènes calculés, mise à l'échelle (EF-03 à EF-06) ; substitution=rang:denreeId (répétable) choisit une composante substituable sans créer de recette (EF-02)",
         "tags" : [ "recettes-controller" ]
+      }
+    },
+    "/api/v1/recette/recettes/{id}/versions/{numero}/nutrition" : {
+      "get" : {
+        "operationId" : "lireNutritionVersion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "numero",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "substitution",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NutritionVersionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Valeur nutritive par portion d'une version, arrondie pour l'étiquette, avec le % de la valeur quotidienne ; substitution=rang:denreeId (répétable) la calcule sur une variante (EF-30, EF-02)",
+        "tags" : [ "nutrition-recette-controller" ]
       }
     },
     "/api/v1/recette/references" : {
@@ -9046,6 +9150,21 @@
           }
         }
       },
+      "IngredientExcluReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cause" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "IngredientReponse" : {
         "type" : "object",
         "properties" : {
@@ -10254,6 +10373,36 @@
           }
         }
       },
+      "NutrimentRecetteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "arrondie" : {
+            "type" : "number"
+          },
+          "denreesManquantes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "estComplet" : {
+            "type" : "boolean"
+          },
+          "nutriment" : {
+            "type" : "string"
+          },
+          "parPortion" : {
+            "type" : "number"
+          },
+          "pourcentageValeurQuotidienne" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unite" : {
+            "type" : "string"
+          }
+        }
+      },
       "NutrimentReponse" : {
         "type" : "object",
         "properties" : {
@@ -10268,6 +10417,36 @@
             "type" : "number"
           },
           "unite" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NutritionVersionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "arrondi" : {
+            "type" : "string"
+          },
+          "exclus" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IngredientExcluReponse"
+            }
+          },
+          "nutriments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NutrimentRecetteReponse"
+            }
+          },
+          "portionsBase" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "uniteMasseDesignee" : {
+            "type" : "boolean"
+          },
+          "valeursQuotidiennes" : {
             "type" : "string"
           }
         }
@@ -11235,6 +11414,19 @@
           "verrouillageMinutes" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ParametresNutritionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "uniteMasseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -12791,6 +12983,15 @@
             "items" : {
               "$ref" : "#/components/schemas/Type"
             }
+          }
+        }
+      },
+      "UniteMasseDemande" : {
+        "type" : "object",
+        "properties" : {
+          "uniteMasseId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },

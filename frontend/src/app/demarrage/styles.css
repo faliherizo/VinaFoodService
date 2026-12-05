@@ -472,8 +472,11 @@ a.bouton:hover { box-shadow: inset 0 0 0 1px currentColor; text-decoration: unde
 .bandeau-version p { margin: 0; font-weight: 700; }
 .colonnes-recette { display: flex; flex-direction: column; }
 .colonne-principale, .colonne-laterale { display: contents; }
-.carte-allergenes { order: -1; }
+.carte-allergenes, .carte-nutrition { order: -1; }
 .carte-photos { order: -2; }
+/* VF-05b : valeur nutritive par portion, chiffres tabulaires alignés à droite ; « Incomplet » écrit sous la quantité. */
+.tableau-nutrition caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.tableau-nutrition .nombre { text-align: end; font-variant-numeric: tabular-nums; }
 @media (min-width: 1200px) {
   .colonnes-recette { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--espace); align-items: start; }
   .colonne-principale, .colonne-laterale { display: block; }
@@ -498,7 +501,7 @@ a.bouton:hover { box-shadow: inset 0 0 0 1px currentColor; text-decoration: unde
 /* Impression (CA-11) : papier blanc et encre noire, hors des jetons du thème, pour que le thème sombre n'imprime pas sur fond foncé. */
 @media print {
   .lien-evitement, header.bandeau, .fil-ariane, #navigation-principale, .commandes-recette, .commandes-photos, .navigation-photos,
-  .fiche-recette > p:first-child, .formulaire-echelle, .historique-recette { display: none !important; }
+  .fiche-recette > p:first-child, .formulaire-echelle, .historique-recette, .commande-nutrition { display: none !important; }
   body, .contenu, .fiche-recette, .fiche-recette section { background: #fff !important; color: #000 !important; box-shadow: none !important; }
   .cadre, .colonnes-recette { display: block !important; }
   .fiche-recette section { break-inside: avoid; border-color: #000; }

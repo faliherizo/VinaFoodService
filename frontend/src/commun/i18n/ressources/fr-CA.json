@@ -760,7 +760,8 @@
       "recette.photo.texte-invalide": "Saisissez un texte de remplacement de 1 à 250 caractères.",
       "recette.photo.introuvable": "Cette photo n'existe plus : elle a peut-être été retirée. Rechargez la page.",
       "recette.photo.plafond-atteint": "Cette recette compte déjà 10 photos : retirez-en une avant d'en ajouter une autre.",
-      "recette.photo.capacite-depassee": "Trop de photos sont en cours de traitement : réessayez dans quelques instants."
+      "recette.photo.capacite-depassee": "Trop de photos sont en cours de traitement : réessayez dans quelques instants.",
+      "recette.nutrition.unite-inconnue": "Choisissez une unité en vigueur du catalogue des unités."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -5021,6 +5022,25 @@
       "contient": "Contient : {{allergene}}",
       "traces": "Traces : {{allergene}}",
       "sources": "{{allergene}} ({{denrees}})"
+    },
+    "nutrition": {
+      "titre": "Valeur nutritive",
+      "parPortion": "Par portion (recette de {{portions}} portions)",
+      "incomplet": "Incomplet : manque {{denrees}}",
+      "exclus": "Ingrédients non comptés",
+      "cause": {
+        "VALEURS_ABSENTES": "{{nom}} : aucune valeur nutritive déclarée au catalogue",
+        "MASSE_INCONNUE": "{{nom}} : ne se convertit pas en grammes"
+      },
+      "aucunNutriment": "Aucun ingrédient pesable ne déclare de valeurs nutritives.",
+      "normes": "Arrondis de l'étiquette : {{arrondi}}. Valeurs quotidiennes : {{valeursQuotidiennes}}. Calculée sur les ingrédients crus, avant pertes.",
+      "nonDesignee": "La valeur nutritive se calcule quand l'unité de masse « gramme » du tenant est désignée.",
+      "nonDesigneeLecture": "La valeur nutritive se calculera quand une personne autorisée aura désigné l'unité de masse « gramme » du tenant.",
+      "designer": "Désigner l'unité de masse",
+      "titreModale": "Unité de masse « gramme »",
+      "uniteMasse": "Unité qui vaut un gramme",
+      "aideUniteMasse": "Elle vaut pour toutes les recettes du tenant. Chaque denrée doit déclarer une conversion vers cette unité.",
+      "enregistrer": "Désigner cette unité"
     },
     "service": {
       "titre": "Portion et service",

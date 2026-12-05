@@ -201,6 +201,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/recette/recettes/{id}/photos/{photoId}/contenu` | L2 | 300 ms | à mesurer (plan `vf04b-photos`) — binaire réencodé lu du stockage, en cache privé du navigateur un jour (VF-04b) |
 | `PUT /api/v1/recette/recettes/{id}/photos/{photoId}` | E1 | 500 ms | à mesurer (plan `vf04b-photos`) — texte de remplacement sur la version lue (`If-Match`), journal de configuration (VF-04b) |
 | `DELETE /api/v1/recette/recettes/{id}/photos/{photoId}` | E1 | 500 ms | à mesurer (plan `vf04b-photos`) — ligne retirée, puis binaire (VF-04b) |
+| `GET /api/v1/recette/nutrition/parametres` | L1 | 150 ms | à mesurer (plan `vf05b-nutrition`) — unité « gramme » désignée et version du paramètre (VF-05b) |
+| `PUT /api/v1/recette/nutrition/parametres` | E1 | 500 ms | à mesurer (plan `vf05b-nutrition`, groupe d'écritures) — unité en vigueur contrôlée, paramètre remplacé sous `If-Match`, journal de configuration (VF-05b, ADR 0118) |
+| `GET /api/v1/recette/recettes/{id}/versions/{numero}/nutrition` | L2 | 300 ms | à mesurer (plan `vf05b-nutrition`) — contenu effectif de la version ou de la variante (≤ 60 ingrédients), conversions et valeurs des denrées lues en une requête du catalogue, somme en mémoire, arrondis et % VQ (VF-05b) |
 | `GET /api/v1/couts/recettes` | L3 | 1 s | à mesurer (plan `vf06-couts`, pages de 20 recettes comme l'écran) — page de recettes actives chiffrées au site et à la date : compositions, denrées, articles conditionnés et prix en vigueur lus une fois par page (taille ≤ 100 acceptée, ≤ 6 000 denrées), un seul arrondi, intervalles (VF-06) |
 | `GET /api/v1/couts/sites/{siteId}/fournisseurs` | L2 | 300 ms | à mesurer (plan `vf06-couts`) — fournisseurs des contrats non échus qui desservent le site, nommés (VF-06) |
 | `GET /api/v1/couts/intervalles` | L2 | 300 ms | à mesurer (plan `vf06-couts`) — bornes du coût par portion, une par type de plat borné (VF-06) |

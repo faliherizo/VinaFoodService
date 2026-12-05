@@ -47,7 +47,9 @@ import type { CatalogueGateway } from "../../catalogue/application/port/Catalogu
 import { CatalogueGatewayHttp } from "../../catalogue/infrastructure/http/CatalogueGatewayHttp";
 import type { TarificationGateway } from "../../tarification/application/port/TarificationGateway";
 import { TarificationGatewayHttp } from "../../tarification/infrastructure/http/TarificationGatewayHttp";
+import type { NutritionGateway } from "../../recette/application/port/NutritionGateway";
 import type { RecetteGateway } from "../../recette/application/port/RecetteGateway";
+import { NutritionGatewayHttp } from "../../recette/infrastructure/http/NutritionGatewayHttp";
 import { RecetteGatewayHttp } from "../../recette/infrastructure/http/RecetteGatewayHttp";
 import type { CoutGateway } from "../../cout/application/port/CoutGateway";
 import { CoutGatewayHttp } from "../../cout/infrastructure/http/CoutGatewayHttp";
@@ -97,6 +99,8 @@ export interface Dependances {
   readonly tarification: TarificationGateway;
   /** Bottin de recettes : versions, mise à l'échelle, allergènes calculés (VF-04). */
   readonly recette: RecetteGateway;
+  /** Valeur nutritive des recettes et unité « gramme » du tenant (VF-05b). */
+  readonly nutrition: NutritionGateway;
   /** Coût de revient des recettes au site et bornes des intervalles (VF-06). */
   readonly cout: CoutGateway;
 }
@@ -131,6 +135,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     catalogueDenrees: new CatalogueGatewayHttp(http),
     tarification: new TarificationGatewayHttp(http),
     recette: new RecetteGatewayHttp(http),
+    nutrition: new NutritionGatewayHttp(http),
     cout: new CoutGatewayHttp(http),
   };
 }

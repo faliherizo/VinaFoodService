@@ -63,6 +63,9 @@
 | Ustensile de service | Ustensile (louche, cuillère à portion…) tiré du catalogue désigné, qui sert la portion ; au plus 10 par version (EF-06) | `UstensileService` |
 | Gabarit de recette / composante substituable | Recette dont une composante (protéine, légume) se remplace sans créer de recette : la denrée prévue déclare au plus 10 substituts de sa catégorie, chacun avec sa quantité (ADR 0115) | `recette` |
 | Variante (d'un gabarit) | Lecture d'un gabarit où des composantes sont remplacées par leurs substituts ; quantités et allergènes suivent la variante, rien n'est enregistré | `recette` |
+| Unité « gramme » | Unité du catalogue des unités que le tenant désigne comme valant un gramme ; elle pèse chaque ingrédient par les conversions de sa denrée (ADR 0118) | `ParametresNutrition` |
+| Valeur nutritive de la recette | Somme, par portion, des nutriments des ingrédients pesés (variante comprise), arrondie pour l'étiquette ; un nutriment auquel manque une denrée est **incomplet** et la nomme, jamais compté à 0 | `CalculNutrition`, `NutritionVersionVue` |
+| Arrondi d'étiquetage | Règle d'arrondi d'un nutriment sur l'étiquette, par paliers, selon une norme nommée (Santé Canada) | `PolitiqueArrondiEtiquetage` |
 | Gabarit de référentiels | Ensemble versionné de types de référentiels et de leurs valeurs initiales, donné à un tenant à son inscription, qu'il modifie ensuite (ADR 0106) | `referentiel` |
 | Rendement | Part utilisable d'une recette, en pourcentage : (1 − perte à la préparation) × (1 − perte à la cuisson) ; pertes de 0 à 95 % | `Pertes`, `Perte` (`recette`) |
 | Coût de revient | Coût d'une recette ou d'une portion selon les prix des fournisseurs qui desservent le site à la date, calculé à la lecture (ADR 0116) ; un seul arrondi au cent | `cout` (`CalculCoutRecette`, `/api/v1/couts/recettes`) |

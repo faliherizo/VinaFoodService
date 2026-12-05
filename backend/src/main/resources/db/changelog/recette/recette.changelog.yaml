@@ -9,6 +9,9 @@ databaseChangeLog:
       file: photos.sql
       relativeToChangelogFile: true
   - include:
+      file: nutrition.sql
+      relativeToChangelogFile: true
+  - include:
       file: demo.sql
       relativeToChangelogFile: true
   - include:
