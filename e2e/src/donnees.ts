@@ -40,6 +40,7 @@ import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
 import vf04b from "../donnees/vf04b-photos.json" with { type: "json" };
 import vf05 from "../donnees/vf05-gabarits.json" with { type: "json" };
+import vf05b from "../donnees/vf05b-nutrition.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 
@@ -759,6 +760,14 @@ export const VF05 = {
 exiger([VF05.sauteId, VF05.pouletId, VF05.tofuId, VF05.dindeId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf05 : identifiants en UUID");
 exiger(VF05.options.length >= 2 && (VF05.options[0] ?? "").endsWith("(prévue)"),
   "vf05.options : la denrée prévue d'abord, suivie d'au moins un substitut");
+
+/** VF-05b — valeur nutritive par portion du gabarit de démonstration, selon la composante choisie (EF-30, EF-02). */
+export const VF05B = {
+  libelles: textes(vf05b.libelles, "vf05b.libelles"),
+  textes: textes(vf05b.textes, "vf05b.textes"),
+};
+exiger(/^\d[\d\s,]* kcal$/.test(VF05B.textes.energiePoulet) && /^\d[\d\s,]* kcal$/.test(VF05B.textes.energieTofu),
+  "vf05b.textes.energie* : valeur arrondie suivie de son unité");
 
 /** VF-06 — coût de revient au camp de démonstration, à la date des prix figée (EF-08, EF-10, EF-12). */
 export const VF06 = {

@@ -787,7 +787,8 @@
       "menu.regle.accord-invalide": "A pairing links two different families.",
       "menu.regle.parametres-trop-nombreux": "Choose at most 50 values.",
       "menu.configuration.hors-portee": "Only someone who manages all sites configures the rules and dish families.",
-      "cout.bottin.trop-vaste": "The recipe book has too many active recipes to be costed at once."
+      "cout.bottin.trop-vaste": "The recipe book has too many active recipes to be costed at once.",
+      "recette.nutrition.unite-inconnue": "Choose a unit in effect in the units catalogue."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -5273,6 +5274,25 @@
       "contient": "Contains: {{allergene}}",
       "traces": "Traces: {{allergene}}",
       "sources": "{{allergene}} ({{denrees}})"
+    },
+    "nutrition": {
+      "titre": "Nutrition facts",
+      "parPortion": "Per serving (recipe of {{portions}} servings)",
+      "incomplet": "Incomplete: missing {{denrees}}",
+      "exclus": "Ingredients not counted",
+      "cause": {
+        "VALEURS_ABSENTES": "{{nom}}: no nutrition values declared in the catalogue",
+        "MASSE_INCONNUE": "{{nom}}: cannot be converted to grams"
+      },
+      "aucunNutriment": "No weighable ingredient declares nutrition values.",
+      "normes": "Label rounding: {{arrondi}}. Daily values: {{valeursQuotidiennes}}. Calculated on raw ingredients, before losses.",
+      "nonDesignee": "Nutrition facts are calculated once the tenant's \"gram\" mass unit is designated.",
+      "nonDesigneeLecture": "Nutrition facts will be calculated once an authorized person designates the tenant's \"gram\" mass unit.",
+      "designer": "Designate the mass unit",
+      "titreModale": "\"Gram\" mass unit",
+      "uniteMasse": "Unit worth one gram",
+      "aideUniteMasse": "It applies to all the tenant's recipes. Each food must declare a conversion to this unit.",
+      "enregistrer": "Designate this unit"
     },
     "service": {
       "titre": "Serving",

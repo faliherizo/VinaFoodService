@@ -4,9 +4,14 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.recette.application.port.DenreesRecette;
 import ca.vinaitsolution.vinafoodservice.recette.application.vue.DenreeIngredientVue;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.AllergeneId;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.DenreeNutritive;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.PresenceAllergene;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Quantite;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.ValeursDenree;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -26,6 +31,52 @@ public interface DenreesRecetteContrat {
     UUID connaitre(String code, String nom, boolean estActive, Map<UUID, PresenceAllergene> allergenes);
 
     LocataireId locataire();
+
+    /**
+     * Fait connaître une denrée « Poulet » en kg, convertible en {@link #gramme()} (1 g = 0,001 kg), avec 120 kcal pour 100 g ou,
+     * si {@code parPortion}, par portion de 250 g.
+     */
+    UUID connaitreNourrie(boolean parPortion);
+
+    /** Unité « gramme » des conversions de {@link #connaitreNourrie(boolean)}. */
+    UUID gramme();
+
+    @Test
+    default void doitRendreLesDenreesNutritivesAvecLeursConversionsEtLeursValeurs() {
+        // Arrange
+        UUID poulet = connaitreNourrie(false);
+        UUID lait = connaitre("LAI-0002", "Lait 2 %", true, Map.of());
+
+        // Act
+        Map<UUID, DenreeNutritive> nutritives = denrees().denreesNutritives(locataire(), Set.of(poulet, lait, UUID.randomUUID()));
+
+        // Assert
+        assertThat(nutritives).containsOnlyKeys(poulet, lait);
+        assertThat(nutritives.get(lait).valeurs()).isEmpty();
+        DenreeNutritive nourrie = nutritives.get(poulet);
+        assertThat(nourrie.nom()).isEqualTo("Poulet");
+        assertThat(nourrie.masse(new Quantite(new BigDecimal("1.5"), nourrie.principale()), new UniteId(gramme()))).get()
+                .satisfies(masse -> assertThat(masse).isEqualByComparingTo("1500"));
+        assertThat(nourrie.valeurs()).get().satisfies(valeurs -> {
+            assertThat(valeurs.portion()).isEmpty();
+            assertThat(valeurs.quantites().get("ENERGIE")).isEqualByComparingTo("120");
+        });
+    }
+
+    @Test
+    default void doitRendreLaPortionDesValeursDeclareesParPortion() {
+        // Arrange
+        UUID poulet = connaitreNourrie(true);
+
+        // Act
+        DenreeNutritive nourrie = denrees().denreesNutritives(locataire(), Set.of(poulet)).get(poulet);
+
+        // Assert
+        assertThat(nourrie.valeurs().flatMap(ValeursDenree::portion)).get().satisfies(portion -> {
+            assertThat(portion.valeur()).isEqualByComparingTo("250");
+            assertThat(portion.unite()).isEqualTo(new UniteId(gramme()));
+        });
+    }
 
     @Test
     default void doitRendreLesDenreesConnuesRetireesComprisesSansLesInconnues() {

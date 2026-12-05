@@ -2,13 +2,17 @@ package ca.vinaitsolution.vinafoodservice.catalogue.doublure;
 
 import ca.vinaitsolution.vinafoodservice.catalogue.application.port.RepertoireDenrees;
 import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.DenreeRepertorieeVue;
+import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.NutritionRepertorieeVue;
+import ca.vinaitsolution.vinafoodservice.catalogue.application.vue.PortionVue;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.entite.Denree;
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.exception.LectureDenreesTropVaste;
+import ca.vinaitsolution.vinafoodservice.catalogue.domaine.valeur.ValeursNutritives;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -68,6 +72,13 @@ public final class RepertoireDenreesMemoire implements RepertoireDenrees {
                 denree.contenu().conversions().entrySet().stream().collect(Collectors.toMap(entree -> entree.getKey().valeur(),
                         entree -> entree.getValue().valeur())),
                 denree.contenu().fiche().allergenes().entrySet().stream().collect(Collectors.toMap(entree -> entree.getKey().valeur(),
-                        entree -> entree.getValue().name())));
+                        entree -> entree.getValue().name())),
+                denree.contenu().valeursNutritives().map(RepertoireDenreesMemoire::nutrition));
+    }
+
+    private static NutritionRepertorieeVue nutrition(ValeursNutritives valeurs) {
+        return new NutritionRepertorieeVue(valeurs.base().name(),
+                valeurs.portion().map(portion -> new PortionVue(portion.valeur(), portion.unite().valeur())),
+                valeurs.quantites().entrySet().stream().collect(Collectors.toMap(entree -> entree.getKey().name(), Map.Entry::getValue)));
     }
 }

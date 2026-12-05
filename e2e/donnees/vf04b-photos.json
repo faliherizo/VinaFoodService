@@ -1,6 +1,6 @@
 {
   "_description": "VF-04b — photographies de recette (EF-07). Chaque tir crée sa recette par l'API (nom unique), y ajoute, renomme et retire des photographies : le jeu de démonstration reste intact et les quatre largeurs ne se gênent pas. L'image est fictive (32 × 24 px, générée).",
-  "gabaritRecette": "Assiette photographiée ",
+  "gabaritRecette": "Zone d'essai — assiette photographiée ",
   "portionsBase": 10,
   "image": { "chemin": "donnees/photos/assiette-fictive.png", "nom": "assiette-fictive.png", "typeMedia": "image/png" },
   "fichierRefuse": { "nom": "pas-une-image.png", "typeMedia": "image/png", "contenu": "GIF89a, une animation et non une photo" },
