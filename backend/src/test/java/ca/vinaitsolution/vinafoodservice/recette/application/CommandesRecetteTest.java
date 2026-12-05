@@ -246,7 +246,7 @@ class CommandesRecetteTest {
                 RecetteFabrique.modification(0)));
         DenreeIngredientVue lait = denrees.denrees(recette.locataire(), Set.of(RecetteFabrique.LAIT.valeur()))
                 .get(RecetteFabrique.LAIT.valeur());
-        denrees.ajouter(new DenreeIngredientVue(lait.id(), lait.code(), lait.nom(), false, lait.unitePrincipaleId(), lait.conversions(),
+        denrees.ajouter(new DenreeIngredientVue(lait.id(), lait.code(), lait.nom(), false, lait.categorieId(), lait.unitePrincipaleId(), lait.conversions(),
                 lait.allergenes()));
         ActiverBrouillonCommande commande = new ActiverBrouillonCommande(recette.locataire(), recette.id(), new VersionAgregat(1),
                 RecetteFabrique.AUTEUR);
@@ -279,7 +279,7 @@ class CommandesRecetteTest {
                 RecetteFabrique.modification(0)));
         DenreeIngredientVue lait = denrees.denrees(recette.locataire(), Set.of(RecetteFabrique.LAIT.valeur()))
                 .get(RecetteFabrique.LAIT.valeur());
-        denrees.ajouter(new DenreeIngredientVue(lait.id(), lait.code(), lait.nom(), true, lait.unitePrincipaleId(), Map.of(),
+        denrees.ajouter(new DenreeIngredientVue(lait.id(), lait.code(), lait.nom(), true, lait.categorieId(), lait.unitePrincipaleId(), Map.of(),
                 lait.allergenes()));
         ActiverBrouillonCommande commande = new ActiverBrouillonCommande(recette.locataire(), recette.id(), new VersionAgregat(1),
                 RecetteFabrique.AUTEUR);

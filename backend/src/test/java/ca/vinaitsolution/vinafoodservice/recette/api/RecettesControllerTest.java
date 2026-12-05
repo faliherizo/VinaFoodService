@@ -40,6 +40,7 @@ class RecettesControllerTest extends IntegrationPostgres {
     private String laitAllergene;
     private String poulet;
     private String lait;
+    private String categorie;
 
     @BeforeEach
     void preparerLesCataloguesEtLesDenrees() throws Exception {
@@ -52,7 +53,7 @@ class RecettesControllerTest extends IntegrationPostgres {
         ml = valeur(unites, "ML");
         designer("catalogue.unites", unites);
         laitAllergene = designer("catalogue.allergenes", "allergenes", "LAIT");
-        String categorie = designer("catalogue.categories", "categories", "PROTEINES");
+        categorie = designer("catalogue.categories", "categories", "PROTEINES");
         poulet = denree("PRO-0001", "Poitrine de poulet", categorie, kg);
         lait = denree("LAI-0002", "Lait 2 %", categorie, litre);
         envoyer(put("/api/v1/catalogue/denrees/" + lait).header(HttpHeaders.IF_MATCH, "\"0\""), chef, "{\"code\": \"LAI-0002\", "
@@ -117,6 +118,91 @@ class RecettesControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.allergenes[0].allergeneId").value(laitAllergene))
                 .andExpect(jsonPath("$.allergenes[0].presence").value("CONTIENT"))
                 .andExpect(jsonPath("$.allergenes[0].denrees", contains("Lait 2 %")));
+    }
+
+    @Test
+    void doitEnregistrerUnGabaritEtProposerSesComposantes() throws Exception {
+        // Arrange
+        String id = recette("Sauté de protéines");
+        String tofu = denree("PRO-0003", "Tofu ferme", categorie, kg);
+        brouillon(id, "\"0\"", gabarit(tofu)).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = envoyer(get(RECETTES + "/" + id + "/versions/1"), chef);
+
+        // Assert
+        reponse.andExpect(status().isOk())
+                .andExpect(jsonPath("$.estGabarit").value(true))
+                .andExpect(jsonPath("$.ingredients[0].denreeId").value(poulet))
+                .andExpect(jsonPath("$.ingredients[0].categorieId").value(categorie))
+                .andExpect(jsonPath("$.ingredients[0].composantes[*].denreeId", contains(poulet, tofu)))
+                .andExpect(jsonPath("$.ingredients[0].composantes[*].estPrevue", contains(true, false)))
+                .andExpect(jsonPath("$.ingredients[0].composantes[*].estRetenue", contains(true, false)))
+                .andExpect(jsonPath("$.ingredients[0].composantes[1].nom").value("Tofu ferme"))
+                .andExpect(jsonPath("$.ingredients[0].composantes[1].quantite").value(1.2))
+                .andExpect(jsonPath("$.ingredients[1].composantes", hasSize(0)));
+    }
+
+    @Test
+    void doitLireUneVarianteMiseALEchelleSansCreerDeRecette() throws Exception {
+        // Arrange
+        String id = recette("Sauté de protéines");
+        String tofu = denree("PRO-0003", "Tofu ferme", categorie, kg);
+        brouillon(id, "\"0\"", gabarit(tofu)).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = envoyer(get(RECETTES + "/" + id + "/versions/1?portions=20&substitution=1:" + tofu), chef);
+
+        // Assert
+        reponse.andExpect(status().isOk())
+                .andExpect(jsonPath("$.ingredients[0].denreeId").value(tofu))
+                .andExpect(jsonPath("$.ingredients[0].nom").value("Tofu ferme"))
+                .andExpect(jsonPath("$.ingredients[0].quantiteAProduire").value(2.4))
+                .andExpect(jsonPath("$.ingredients[0].composantes[*].estRetenue", contains(false, true)));
+        envoyer(get(RECETTES + "/" + id), chef).andExpect(jsonPath("$.versions", hasSize(1)))
+                .andExpect(header().string(HttpHeaders.ETAG, "\"1\""));
+    }
+
+    @Test
+    void doitRefuserUneSubstitutionMalFormee() throws Exception {
+        // Arrange
+        String id = recette("Sauté de protéines");
+
+        // Act
+        ResultActions reponse = envoyer(get(RECETTES + "/" + id + "/versions/1?substitution=premier:tofu"), chef);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("substitution"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("recette.substitution.invalide"));
+    }
+
+    @Test
+    void doitRefuserUneDenreeQuiNEstPasUnChoixDeLaComposante() throws Exception {
+        // Arrange
+        String id = recette("Sauté de protéines");
+        String tofu = denree("PRO-0003", "Tofu ferme", categorie, kg);
+        brouillon(id, "\"0\"", gabarit(tofu)).andExpect(status().isNoContent());
+
+        // Act
+        ResultActions reponse = envoyer(get(RECETTES + "/" + id + "/versions/1?substitution=1:" + lait), chef);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("recette.substitution.non-prevue"));
+    }
+
+    @Test
+    void doitNommerLeSubstitutFautifDuBrouillon() throws Exception {
+        // Arrange
+        String id = recette("Sauté de protéines");
+
+        // Act
+        ResultActions reponse = brouillon(id, "\"0\"", "{\"portionsBase\": 10, \"ingredients\": [{\"denreeId\": \"" + poulet
+                + "\", \"quantite\": 1.5, \"uniteId\": \"" + kg + "\", \"substituts\": [{\"denreeId\": \"" + UUID.randomUUID()
+                + "\", \"quantite\": 1, \"uniteId\": \"" + kg + "\"}]}]}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[*].code", hasItem("recette.substitut.denree-inconnue")));
     }
 
     @Test
@@ -224,7 +310,8 @@ class RecettesControllerTest extends IntegrationPostgres {
         // Assert
         references.andExpect(status().isOk()).andExpect(jsonPath("$.typesPlat[0].id").value(casserole))
                 .andExpect(jsonPath("$.modesCuisson[0].code").value("FOUR"))
-                .andExpect(jsonPath("$.unites[*].code", contains("KG", "L", "ML")));
+                .andExpect(jsonPath("$.unites[*].code", contains("KG", "L", "ML")))
+                .andExpect(jsonPath("$.categories[0].id").value(categorie));
         envoyer(get("/api/v1/recette/denrees?recherche=lait"), chef).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(lait)).andExpect(jsonPath("$[0].unites", hasSize(2)));
         envoyer(get("/api/v1/recette/denrees?recherche=l"), chef).andExpect(status().isBadRequest());
@@ -285,6 +372,13 @@ class RecettesControllerTest extends IntegrationPostgres {
                 + "\", \"precision\": \"en cubes\"}, {\"denreeId\": \"" + lait + "\", \"quantite\": 500, \"uniteId\": \"" + ml + "\"}], "
                 + "\"etapes\": [\"Saisir le poulet.\", \"Napper et cuire.\"], "
                 + "\"ustensiles\": [{\"ustensileId\": \"" + louche + "\", \"nombre\": 1}]}";
+    }
+
+    /** Gabarit : 1,5 kg de poulet (ou 1,2 kg de tofu), 500 ml de lait, une étape. */
+    private String gabarit(String tofu) {
+        return "{\"portionsBase\": 10, \"ingredients\": [{\"denreeId\": \"" + poulet + "\", \"quantite\": 1.5, \"uniteId\": \"" + kg
+                + "\", \"substituts\": [{\"denreeId\": \"" + tofu + "\", \"quantite\": 1.2, \"uniteId\": \"" + kg + "\"}]}, "
+                + "{\"denreeId\": \"" + lait + "\", \"quantite\": 500, \"uniteId\": \"" + ml + "\"}], \"etapes\": [\"Saisir.\"]}";
     }
 
     private ResultActions brouillon(String id, String version, String corps) throws Exception {

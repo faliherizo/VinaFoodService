@@ -80,7 +80,7 @@ public class RepertoireDenreesAdaptateur implements RepertoireDenrees {
 
     private static DenreeRepertorieeVue vue(DenreeJpa denree) {
         return new DenreeRepertorieeVue(denree.id(), denree.fiche().code(), denree.fiche().nom(), denree.fiche().estActive(),
-                denree.unitePrincipaleId(),
+                denree.fiche().categorieId(), denree.unitePrincipaleId(),
                 denree.conversions().stream().collect(Collectors.toMap(ConversionUniteJpa::uniteId, ConversionUniteJpa::facteur)),
                 denree.allergenes().stream().collect(Collectors.toMap(AllergeneDenreeJpa::allergeneId, AllergeneDenreeJpa::presence)));
     }

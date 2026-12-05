@@ -66,7 +66,7 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitDetruireLesRecettesActivesEtRemplaceesMalgreLeurImmuabilite() throws Exception {
+    void doitDetruireLesRecettesActivesEtRemplaceesEtLesSubstitutsDUnGabaritMalgreLeurImmuabilite() throws Exception {
         // Arrange
         UUID detruit = UUID.randomUUID();
         TenantExporte.preparer(mvc, detruit, "recd-85041299");
@@ -79,6 +79,7 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
         // Assert
         assertThat(decompte).containsEntry("recette.version_recette", 2L).containsKey("recette.ingredient");
         assertThat(compter("recette.ingredient", detruit)).isZero();
+        assertThat(compter("recette.substitut", detruit)).isZero();
         assertThat(compter("recette.recette", detruit)).isZero();
     }
 
@@ -129,7 +130,7 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
                 .activerBrouillon(RecetteFabrique.modification(1));
         recettes.mettreAJour(active, nouvelle.revision().version());
         Recette remplacee = active.ouvrirVersion(RecetteFabrique.modification(2))
-                .modifierBrouillon(RecetteFabrique.complet(), RecetteFabrique.modification(3))
+                .modifierBrouillon(RecetteFabrique.gabarit(), RecetteFabrique.modification(3))
                 .activerBrouillon(RecetteFabrique.modification(4));
         recettes.mettreAJour(remplacee, active.revision().version());
     }

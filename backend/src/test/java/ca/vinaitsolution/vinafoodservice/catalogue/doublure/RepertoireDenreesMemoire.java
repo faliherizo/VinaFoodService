@@ -63,7 +63,8 @@ public final class RepertoireDenreesMemoire implements RepertoireDenrees {
 
     private static DenreeRepertorieeVue vue(Denree denree) {
         return new DenreeRepertorieeVue(denree.id().valeur(), denree.contenu().fiche().code().valeur(),
-                denree.contenu().fiche().nom().valeur(), denree.contenu().estActive(), denree.identite().unitePrincipale().valeur(),
+                denree.contenu().fiche().nom().valeur(), denree.contenu().estActive(),
+                denree.contenu().fiche().categorie().valeur(), denree.identite().unitePrincipale().valeur(),
                 denree.contenu().conversions().entrySet().stream().collect(Collectors.toMap(entree -> entree.getKey().valeur(),
                         entree -> entree.getValue().valeur())),
                 denree.contenu().fiche().allergenes().entrySet().stream().collect(Collectors.toMap(entree -> entree.getKey().valeur(),

@@ -181,7 +181,7 @@ class ContenuValidationTest {
         // Arrange
         RecetteDoublures.Denrees denrees = RecetteDoublures.denrees();
         denrees.ajouter(new DenreeIngredientVue(RecetteDoublures.RETIRE,
-                "X", "Retirée", false, RecetteFabrique.KG.valeur(), Map.of(), Map.of()));
+                "X", "Retirée", false, RecetteDoublures.PROTEINES, RecetteFabrique.KG.valeur(), Map.of(), Map.of()));
         ContenuValidation avecRetiree = new ContenuValidation(RecetteDoublures.references(), denrees);
         ModifierBrouillonCommande.Lignes lignes = new ModifierBrouillonCommande.Lignes(List.of(CommandesRecetteTest.ingredient(
                 RecetteDoublures.RETIRE, "1", RecetteFabrique.KG.valeur(), Optional.of(" "))), List.of(), List.of());

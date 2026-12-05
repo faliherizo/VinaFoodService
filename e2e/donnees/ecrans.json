@@ -180,6 +180,11 @@
       "titre": "Poulet à la crème"
     },
     {
+      "nom": "Fiche d'un gabarit",
+      "chemin": "/planification/recettes/7c3f1e2a-0000-4000-8000-0000000004a4",
+      "titre": "Sauté de protéines"
+    },
+    {
       "nom": "Brouillon de recette",
       "chemin": "/planification/recettes/7c3f1e2a-0000-4000-8000-0000000004a2/brouillon",
       "titre": "Brouillon de Pouding aux biscuits — version 2"

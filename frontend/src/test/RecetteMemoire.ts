@@ -1,8 +1,8 @@
 import { ErreurApi, type ErreurDeChamp } from "../commun/domaine/erreur/ErreursApi";
 import type { RecetteGateway } from "../recette/application/port/RecetteGateway";
 import type {
-  AllergeneCalcule, DenreeProposee, FicheRecette, FiltresBottin, IngredientVersion, NouvelleRecette, PageListe, Recette, RecetteResume,
-  Reference, References, SaisieBrouillon, VersionRecette,
+  AllergeneCalcule, Composante, DenreeProposee, FicheRecette, FiltresBottin, IngredientVersion, NouvelleRecette, PageListe, Recette, RecetteResume,
+  Reference, References, SaisieBrouillon, Substitutions, VersionRecette,
 } from "../recette/domaine/modele/Recette";
 import { versDemandeBrouillon, versNombre } from "../recette/infrastructure/mappeur/mappeurRecette";
 
@@ -27,27 +27,50 @@ export const NOIX = reference("a-noix", "NOIX", ["Noix", "Tree nuts"]);
 export const OEUFS = reference("a-oeuf", "OEUFS", ["Œufs", "Eggs"]);
 export const FOUR = reference("m-four", "FOUR", ["Four", "Oven"]);
 export const LOUCHE = reference("us-louche", "LOUCHE_6", ["Louche n° 6", "No. 6 ladle"]);
+export const SOJA = reference("a-soja", "SOJA", ["Soja", "Soy"]);
+export const PROTEINES = reference("c-pro", "PROTEINES", ["Protéines", "Proteins"]);
+export const LAITIERS = reference("c-lai", "LAITIERS", ["Produits laitiers", "Dairy"]);
+export const EPICERIE = reference("c-epi", "EPICERIE", ["Épicerie", "Grocery"]);
 
 export const REFERENCES_RECETTE: References = { typesPlat: [CASSEROLE, VEGETARIEN, GRILLADE_RETIREE], modesCuisson: [FOUR],
-  ustensiles: [LOUCHE], unites: [KG, G, ML, LITRE, UNITE], allergenes: [LAIT, BLE, GLUTEN, NOIX, OEUFS] };
+  ustensiles: [LOUCHE], unites: [KG, G, ML, LITRE, UNITE], allergenes: [LAIT, BLE, GLUTEN, NOIX, OEUFS, SOJA],
+  categories: [PROTEINES, LAITIERS, EPICERIE] };
 
 /** Denrée du catalogue de la doublure : unités convertibles vers l'unité principale (facteur) et allergènes. */
 interface DenreeCatalogue extends DenreeProposee {
+  readonly categorieId: string;
   readonly facteurs: Readonly<Record<string, number>>;
   readonly allergenes: readonly { readonly allergeneId: string; readonly presence: "CONTIENT" | "TRACES" }[];
 }
 
 export const POULET: DenreeCatalogue = { id: "d-poulet", code: "POULET-DESOSSE", nom: "Poitrine de poulet désossée", unitePrincipaleId: KG.id,
-  unites: [KG.id, G.id], facteurs: { [KG.id]: 1, [G.id]: 0.001 }, allergenes: [] };
-export const LAIT_2: DenreeCatalogue = { id: "d-lait", code: "LAIT-2", nom: "Lait 2 %", unitePrincipaleId: LITRE.id, unites: [LITRE.id, ML.id],
+  categorieId: PROTEINES.id, unites: [KG.id, G.id], facteurs: { [KG.id]: 1, [G.id]: 0.001 }, allergenes: [] };
+export const TOFU: DenreeCatalogue = { id: "d-tofu", code: "TOFU-FERME", nom: "Tofu ferme", unitePrincipaleId: KG.id, categorieId: PROTEINES.id,
+  unites: [KG.id], facteurs: { [KG.id]: 1 }, allergenes: [{ allergeneId: SOJA.id, presence: "CONTIENT" }] };
+export const DINDE: DenreeCatalogue = { id: "d-dinde", code: "DINDE-HACHEE", nom: "Dinde hachée", unitePrincipaleId: KG.id,
+  categorieId: PROTEINES.id, unites: [KG.id], facteurs: { [KG.id]: 1 }, allergenes: [] };
+export const LAIT_2: DenreeCatalogue = { id: "d-lait", code: "LAIT-2", nom: "Lait 2 %", unitePrincipaleId: LITRE.id, categorieId: LAITIERS.id,
+  unites: [LITRE.id, ML.id],
   facteurs: { [LITRE.id]: 1, [ML.id]: 0.001 }, allergenes: [{ allergeneId: LAIT.id, presence: "CONTIENT" }] };
-export const FARINE: DenreeCatalogue = { id: "d-farine", code: "FARINE-TU", nom: "Farine tout usage", unitePrincipaleId: KG.id, unites: [KG.id],
+export const FARINE: DenreeCatalogue = { id: "d-farine", code: "FARINE-TU", nom: "Farine tout usage", unitePrincipaleId: KG.id, categorieId: EPICERIE.id,
+  unites: [KG.id],
   facteurs: { [KG.id]: 1 }, allergenes: [{ allergeneId: BLE.id, presence: "CONTIENT" }, { allergeneId: GLUTEN.id, presence: "CONTIENT" }] };
 export const BISCUITS: DenreeCatalogue = { id: "d-biscuit", code: "BISCUIT-AVOINE", nom: "Biscuits à l'avoine", unitePrincipaleId: UNITE.id,
-  unites: [UNITE.id], facteurs: { [UNITE.id]: 1 },
+  categorieId: EPICERIE.id, unites: [UNITE.id], facteurs: { [UNITE.id]: 1 },
   allergenes: [{ allergeneId: BLE.id, presence: "CONTIENT" }, { allergeneId: OEUFS.id, presence: "CONTIENT" },
     { allergeneId: NOIX.id, presence: "TRACES" }] };
-const DENREES: readonly DenreeCatalogue[] = [POULET, LAIT_2, FARINE, BISCUITS];
+const DENREES: readonly DenreeCatalogue[] = [POULET, TOFU, DINDE, LAIT_2, FARINE, BISCUITS];
+
+interface SubstitutStocke {
+  readonly denreeId: string;
+  readonly quantite: number;
+  readonly uniteId: string;
+}
+
+interface IngredientStocke extends SubstitutStocke {
+  readonly precision: string | null;
+  readonly substituts?: readonly SubstitutStocke[];
+}
 
 /** Contenu stocké d'une version (saisie du brouillon), sans les calculs faits à la lecture. */
 interface ContenuStocke {
@@ -67,7 +90,7 @@ interface ContenuStocke {
   readonly consigneMaintien: string | null;
   readonly temperatureMaintien: number | null;
   readonly dureeMaintien: number | null;
-  readonly ingredients: readonly { readonly denreeId: string; readonly quantite: number; readonly uniteId: string; readonly precision: string | null }[];
+  readonly ingredients: readonly IngredientStocke[];
   readonly etapes: readonly string[];
   readonly ustensiles: readonly { readonly ustensileId: string; readonly nombre: number }[];
 }
@@ -105,6 +128,15 @@ export const POUDING: RecetteStockee = { id: "r-pouding", nom: "Pouding aux bisc
   { ...CONTENU_VIDE, numero: 2, etat: "BROUILLON", creeeLe: "2026-11-20T15:00:00Z", activeeLe: null, remplaceeLe: null,
     ingredients: [{ denreeId: BISCUITS.id, quantite: 24, uniteId: UNITE.id, precision: null },
       { denreeId: LAIT_2.id, quantite: 1, uniteId: LITRE.id, precision: null }], etapes: ["Émietter les biscuits.", "Ajouter le lait."] },
+] };
+
+/** Gabarit (EF-02) : le poulet se remplace par le tofu ou la dinde. */
+export const SAUTE: RecetteStockee = { id: "r-saute", nom: "Sauté de protéines", typePlatId: CASSEROLE.id, version: 2, versions: [
+  { ...CONTENU_VIDE, portionsBase: 10, numero: 1, etat: "ACTIVE", creeeLe: "2026-12-01T15:00:00Z", activeeLe: "2026-12-01T16:00:00Z",
+    remplaceeLe: null, etapes: ["Saisir la protéine.", "Ajouter le lait."],
+    ingredients: [{ denreeId: POULET.id, quantite: 1.5, uniteId: KG.id, precision: "en lanières",
+      substituts: [{ denreeId: TOFU.id, quantite: 1.2, uniteId: KG.id }, { denreeId: DINDE.id, quantite: 1.5, uniteId: KG.id }] },
+    { denreeId: LAIT_2.id, quantite: 300, uniteId: ML.id, precision: null }] },
 ] };
 
 export const CREPES: RecetteStockee = { id: "r-crepes", nom: "Crêpes", typePlatId: VEGETARIEN.id, version: 0, versions: [
@@ -153,7 +185,7 @@ function numeroDe(recette: RecetteStockee, etat: ContenuStocke["etat"]): number 
 }
 
 /** Allergènes calculés : union des denrées des ingrédients ; CONTIENT l'emporte sur TRACES (CA-13). */
-function allergenesDe(contenu: ContenuStocke): readonly AllergeneCalcule[] {
+function allergenesDe(contenu: Pick<ContenuStocke, "ingredients">): readonly AllergeneCalcule[] {
   const sources = contenu.ingredients.map((ingredient) => denree(ingredient.denreeId)).filter((source) => source !== undefined);
   const apports = sources.flatMap((source) => source.allergenes.map((allergene) => ({ ...allergene, nom: source.nom })));
   const calcules = new Map<string, AllergeneCalcule>();
@@ -166,6 +198,27 @@ function allergenesDe(contenu: ContenuStocke): readonly AllergeneCalcule[] {
   return [...calcules.values()];
 }
 
+/** Ligne effective : la denrée prévue, ou le substitut choisi avec sa quantité ; un choix non prévu est refusé (400). */
+function effectif(ingredient: IngredientStocke, choix: string | undefined): IngredientStocke {
+  if (choix === undefined || choix === ingredient.denreeId) return ingredient;
+  const substitut = (ingredient.substituts ?? []).find((candidat) => candidat.denreeId === choix);
+  if (substitut === undefined) throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "substitution", code: "recette.substitution.non-prevue" }]);
+  return { ...substitut, precision: ingredient.precision };
+}
+
+function composante(source: SubstitutStocke, estPrevue: boolean, retenue: string): Composante {
+  const catalogue = denree(source.denreeId);
+  return { denreeId: source.denreeId, code: catalogue?.code ?? null, nom: catalogue?.nom ?? null,
+    quantite: { valeur: source.quantite, uniteId: source.uniteId }, allergenes: catalogue?.allergenes ?? [], estPrevue,
+    estRetenue: source.denreeId === retenue };
+}
+
+function composantesDe(prevu: IngredientStocke | undefined, retenue: string): readonly Composante[] {
+  const substituts = prevu?.substituts ?? [];
+  if (prevu === undefined || substituts.length === 0) return [];
+  return [composante(prevu, true, retenue), ...substituts.map((substitut) => composante(substitut, false, retenue))];
+}
+
 function affichee(recette: RecetteStockee): ContenuStocke | undefined {
   return recette.versions.find((version) => version.etat === "ACTIVE") ?? recette.versions.find((version) => version.etat === "BROUILLON");
 }
@@ -176,7 +229,7 @@ export class RecetteMemoire implements RecetteGateway {
   /** Simule l'enregistrement d'une autre personne entre la lecture et l'écriture (ADR 0040). */
   conflit = false;
   readonly filtres: FiltresBottin[] = [];
-  readonly lectures: { readonly numero: number; readonly portions: number | null }[] = [];
+  readonly lectures: { readonly numero: number; readonly portions: number | null; readonly substitutions?: Substitutions }[] = [];
   readonly brouillons: unknown[] = [];
 
   constructor(private readonly contenu: ContenuRecettes = {}) {
@@ -254,12 +307,12 @@ export class RecetteMemoire implements RecetteGateway {
     });
   }
 
-  lireVersion(id: string, numero: number, portions: number | null): Promise<VersionRecette> {
+  lireVersion(id: string, numero: number, portions: number | null, substitutions: Substitutions = {}): Promise<VersionRecette> {
     return executer(() => {
-      this.lectures.push({ numero, portions });
+      this.lectures.push({ numero, portions, substitutions });
       const contenu = this.recette(id).versions.find((candidate) => candidate.numero === numero);
       if (contenu === undefined) throw new ErreurApi(404, "recette.version.introuvable");
-      return this.versionLue(contenu, portions ?? contenu.portionsBase);
+      return this.versionLue(contenu, portions ?? contenu.portionsBase, substitutions);
     });
   }
 
@@ -306,19 +359,23 @@ export class RecetteMemoire implements RecetteGateway {
       && (filtres.etat === "" || resume.etat === filtres.etat);
   }
 
-  private versionLue(contenu: ContenuStocke, portions: number): VersionRecette {
+  private versionLue(contenu: ContenuStocke, portions: number, substitutions: Substitutions): VersionRecette {
     const facteur = portions / contenu.portionsBase;
-    const ingredients = contenu.ingredients.map((ingredient, rang): IngredientVersion => {
+    const effectifs = contenu.ingredients.map((ingredient, rang) => effectif(ingredient, substitutions[rang + 1]));
+    const ingredients = effectifs.map((ingredient, rang): IngredientVersion => {
       const source = denree(ingredient.denreeId);
       const conversion = source?.facteurs[ingredient.uniteId];
-      return { rang: rang + 1, denreeId: ingredient.denreeId, code: source?.code ?? "", nom: source?.nom ?? "", quantite: ingredient.quantite,
+      return { rang: rang + 1, denreeId: ingredient.denreeId, code: source?.code ?? "", nom: source?.nom ?? "",
+        categorieId: source?.categorieId ?? null, quantite: ingredient.quantite,
         uniteId: ingredient.uniteId, precision: ingredient.precision, quantiteAProduire: arrondir(ingredient.quantite * facteur),
         enUnitePrincipale: conversion === undefined || source === undefined ? null
           : { valeur: arrondir(ingredient.quantite * conversion * facteur), uniteId: source.unitePrincipaleId },
-        conversionAbsente: conversion === undefined };
+        conversionAbsente: conversion === undefined, composantes: composantesDe(contenu.ingredients[rang], ingredient.denreeId) };
     });
     return { ...contenu, rendement: ((100 - contenu.pertePreparation) * (100 - contenu.perteCuisson)) / 100,
-      echelle: { portions, facteur: Math.round(facteur * 10_000) / 10_000 }, ingredients, allergenes: allergenesDe(contenu) };
+      echelle: { portions, facteur: Math.round(facteur * 10_000) / 10_000 },
+      estGabarit: contenu.ingredients.some((ingredient) => (ingredient.substituts ?? []).length > 0), ingredients,
+      allergenes: allergenesDe({ ingredients: effectifs }) };
   }
 
   private erreursFiche(fiche: FicheRecette): readonly ErreurDeChamp[] {

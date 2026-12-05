@@ -500,3 +500,13 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 .zone-recherche-denree { display: grid; gap: 0.5rem; width: 100%; }
 .zone-recherche-denree[hidden] { display: none; }
 .resultats-denrees button { text-align: start; }
+/* Gabarits (VF-05, EF-02) : substituts en retrait sous leur ingrédient (bordure --bordure, 3:1), choix de composante sous le nom de
+ * la ligne, liste pleine largeur pour qu'une option longue ne déborde pas à 390 px. */
+.saisie-substituts { display: grid; gap: 0.5rem; margin: 0; }
+.ligne-substitut { display: grid; gap: 0.5rem; padding-inline-start: var(--espace); border-inline-start: 2px solid var(--bordure); }
+.choix-composante { display: grid; gap: 0.5rem; }
+.ligne-composante td { padding-top: 0; }
+.choix-composante select { width: 100%; max-width: 24rem; }
+.entete-gabarit { display: grid; gap: 0.5rem; margin-bottom: var(--espace); }
+.entete-gabarit p { margin: 0; }
+.entete-gabarit .pastille { margin-inline-start: 0; }

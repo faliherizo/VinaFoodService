@@ -1406,7 +1406,8 @@ def version_lue(requete_suivante):
 
 VF04 = plan("VF-04 — bottin de recettes : listes de choix, bottin filtré et paginé, recherche par nom, fiche, version active mise "
             "à l'échelle (jeu « volume »)", [
-    groupe("Conseillères et chefs (lectures du bottin, 1 500 recettes de 8 ingrédients du jeu « volume »)", "${__P(fils,10)}",
+    groupe("Conseillères et chefs (lectures du bottin, 1 500 recettes de 8 ingrédients et 300 gabarits du jeu « volume »)",
+           "${__P(fils,10)}",
            "${__P(duree,120)}",
            csv("Recettes du jeu volume", "vf04-recettes.csv")
            + requete("GET /api/v1/recette/references", "/api/v1/recette/references", "200")
@@ -1417,7 +1418,11 @@ VF04 = plan("VF-04 — bottin de recettes : listes de choix, bottin filtré et p
            + requete("GET /api/v1/recette/recettes/{id}", RECETTES + "/${recetteId}", "200",
                      enfants=contenu_attendu('"versions"'))
            + requete("GET /api/v1/recette/recettes/{id}/versions/{numero}", RECETTES + "/${recetteId}/versions/1?portions=${portions}",
-                     "200", enfants=contenu_attendu('"echelle"'))),
+                     "200", enfants=contenu_attendu('"echelle"'))
+           # VF-05 : variante d'un gabarit (300 par tenant, 3 substituts à la ligne 1), quantités et allergènes recalculés.
+           + requete("GET /api/v1/recette/recettes/{id}/versions/{numero}",
+                     RECETTES + "/${gabaritId}/versions/1?portions=${portions}&substitution=1%3A${substitutId}", "200",
+                     enfants=contenu_attendu('"estRetenue":true'))),
     preparation("Types de plat désignés du tir (le jeu « volume » ne désigne aucun catalogue)",
                 requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
                         '{"code": "perf-${__P(tir)}-vf04-types-plat", "libelles": {"fr-CA": "Types de plat de mesure"}}',

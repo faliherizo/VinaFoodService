@@ -25,6 +25,7 @@ import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Portions;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Precision;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Preparation;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Quantite;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Substitut;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Temperature;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.TypePlatId;
@@ -34,11 +35,16 @@ import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.UstensileService
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.jpa.ContenuVersionJpa;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.jpa.IngredientJpa;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.jpa.RecetteJpa;
+import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.jpa.SubstitutJpa;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.jpa.UstensileVersionJpa;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.jpa.VersionRecetteJpa;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /** Entités JPA ⇄ agrégat {@link Recette} et contenu d'une version (les valeurs relues de la base sont déjà dans leurs bornes). */
 public final class RecettePersistanceMappeur {
@@ -91,9 +97,24 @@ public final class RecettePersistanceMappeur {
         return new VersionRecetteJpa.Lignes(contenu.ingredients().stream().map(ingredient -> new IngredientJpa(
                         ingredient.denree().valeur(), ingredient.quantite().valeur(), ingredient.quantite().unite().valeur(),
                         ingredient.precision().map(Precision::valeur).orElse(null))).toList(),
+                substituts(contenu.ingredients()),
                 contenu.preparation().etapes().stream().map(Etape::texte).toList(),
                 contenu.ustensiles().stream().map(ustensile -> new UstensileVersionJpa(ustensile.ustensile().valeur(),
                         ustensile.nombre())).toList());
+    }
+
+    /** Substituts à plat, positionnés par le rang de leur ingrédient (à partir de 1) et leur ordre (à partir de 1). */
+    private static List<SubstitutJpa> substituts(List<Ingredient> ingredients) {
+        List<SubstitutJpa> lignes = new ArrayList<>();
+        for (int rang = 1; rang <= ingredients.size(); rang++) {
+            List<Substitut> substituts = ingredients.get(rang - 1).substituts();
+            for (int ordre = 1; ordre <= substituts.size(); ordre++) {
+                Substitut substitut = substituts.get(ordre - 1);
+                lignes.add(new SubstitutJpa(new SubstitutJpa.Position(rang, ordre), substitut.denree().valeur(),
+                        substitut.quantite().valeur(), substitut.quantite().unite().valeur()));
+            }
+        }
+        return lignes;
     }
 
     /** Version telle qu'elle naît : brouillon, avec son contenu et ses lignes (les déclencheurs n'en admettent pas ailleurs). */
@@ -120,7 +141,7 @@ public final class RecettePersistanceMappeur {
         VersionRecetteJpa.Lignes lignes = ligne.lignes();
         return new ContenuVersion(portionnement(contenu.portionnement()), new Preparation(cuisson(contenu.cuisson()),
                 maintien(contenu.maintien()), lignes.etapes().stream().map(Etape::new).toList()),
-                lignes.ingredients().stream().map(RecettePersistanceMappeur::ingredient).toList(),
+                ingredients(lignes),
                 lignes.ustensiles().stream().map(ustensile -> new UstensileService(new UstensileId(ustensile.ustensileId()),
                         ustensile.nombre())).toList());
     }
@@ -142,8 +163,16 @@ public final class RecettePersistanceMappeur {
                 Optional.ofNullable(lu.temperature()).map(Temperature::new), Optional.ofNullable(lu.dureeMaximale()).map(Duree::new));
     }
 
-    private static Ingredient ingredient(IngredientJpa ligne) {
-        return new Ingredient(new DenreeId(ligne.denreeId()), new Quantite(ligne.quantite(), new UniteId(ligne.uniteId())),
-                Optional.ofNullable(ligne.precision()).map(Precision::new));
+    private static List<Ingredient> ingredients(VersionRecetteJpa.Lignes lignes) {
+        Map<Integer, List<Substitut>> parRang = lignes.substituts().stream().sorted(Comparator.comparingInt(SubstitutJpa::ordre))
+                .collect(Collectors.groupingBy(SubstitutJpa::rang, Collectors.mapping(substitut -> new Substitut(
+                        new DenreeId(substitut.denreeId()), new Quantite(substitut.quantite(), new UniteId(substitut.uniteId()))),
+                        Collectors.toList())));
+        List<Ingredient> ingredients = new ArrayList<>();
+        for (IngredientJpa ligne : lignes.ingredients()) {
+            ingredients.add(new Ingredient(new DenreeId(ligne.denreeId()), new Quantite(ligne.quantite(), new UniteId(ligne.uniteId())),
+                    Optional.ofNullable(ligne.precision()).map(Precision::new), parRang.getOrDefault(ingredients.size() + 1, List.of())));
+        }
+        return ingredients;
     }
 }

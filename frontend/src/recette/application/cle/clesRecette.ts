@@ -1,4 +1,10 @@
-import type { FiltresBottin } from "../../domaine/modele/Recette";
+import type { FiltresBottin, Substitutions } from "../../domaine/modele/Recette";
+
+/** Paramètres d'une lecture de version : portions à produire (absentes : celles de base) et composantes choisies (EF-02). */
+export interface LectureVersion {
+  readonly portions: number | null;
+  readonly substitutions: Substitutions;
+}
 
 /** Clés de cache, toujours préfixées du tenant : aucune donnée d'un tenant n'est servie à un autre. */
 export const clesRecette = {
@@ -7,6 +13,6 @@ export const clesRecette = {
   denrees: (locataire: string, recherche: string) => ["recette", locataire, "denrees", recherche] as const,
   bottin: (locataire: string, filtres: FiltresBottin, page: number) => ["recette", locataire, "bottin", filtres, page] as const,
   recette: (locataire: string, id: string) => ["recette", locataire, "recette", id] as const,
-  version: (locataire: string, id: string, numero: number, portions: number | null) =>
-    ["recette", locataire, "recette", id, "version", numero, portions] as const,
+  version: (locataire: string, id: string, numero: number, lecture: LectureVersion) =>
+    ["recette", locataire, "recette", id, "version", numero, lecture.portions, lecture.substitutions] as const,
 };

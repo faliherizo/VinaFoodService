@@ -11,6 +11,7 @@ export interface ReferencesDto {
   readonly ustensiles?: readonly ReferenceDto[] | null;
   readonly unites?: readonly ReferenceDto[] | null;
   readonly allergenes?: readonly ReferenceDto[] | null;
+  readonly categories?: readonly ReferenceDto[] | null;
 }
 
 export interface DenreeProposeeDto {
@@ -23,7 +24,7 @@ export interface DenreeProposeeDto {
 
 type EtatRecetteDto = "ACTIVE" | "PROPOSEE" | "BROUILLON";
 
-interface AllergeneDto {
+export interface AllergeneDto {
   readonly allergeneId: string;
   readonly presence: "CONTIENT" | "TRACES";
 }
@@ -63,17 +64,30 @@ interface QuantiteDto {
   readonly uniteId: string;
 }
 
+export interface ComposanteDto {
+  readonly denreeId: string;
+  readonly code?: string | null;
+  readonly nom?: string | null;
+  readonly quantite: number;
+  readonly uniteId: string;
+  readonly allergenes?: readonly AllergeneDto[] | null;
+  readonly estPrevue: boolean;
+  readonly estRetenue: boolean;
+}
+
 export interface IngredientDto {
   readonly rang: number;
   readonly denreeId: string;
   readonly code: string;
   readonly nom: string;
+  readonly categorieId?: string | null;
   readonly quantite: number;
   readonly uniteId: string;
   readonly precision?: string | null;
   readonly quantiteAProduire: number;
   readonly enUnitePrincipale?: QuantiteDto | null;
   readonly conversionAbsente?: boolean | null;
+  readonly composantes?: readonly ComposanteDto[] | null;
 }
 
 export interface VersionRecetteDto extends JalonsVersionDto {
@@ -90,6 +104,7 @@ export interface VersionRecetteDto extends JalonsVersionDto {
   readonly temperatureMaintien?: number | null;
   readonly dureeMaintien?: number | null;
   readonly echelle: { readonly portions: number; readonly facteur: number };
+  readonly estGabarit?: boolean | null;
   readonly ingredients?: readonly IngredientDto[] | null;
   readonly etapes?: readonly string[] | null;
   readonly ustensiles?: readonly { readonly ustensileId: string; readonly nombre: number }[] | null;

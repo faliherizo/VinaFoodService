@@ -8,6 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.BatchSize;
@@ -70,6 +71,16 @@ public class VersionRecetteJpa {
             @JoinColumn(name = NUMERO_VERSION, referencedColumnName = "numero")})
     private List<IngredientJpa> ingredients = new ArrayList<>();
 
+    // Sac trié : un brouillon dont les substituts changent les réécrit tous (au plus 600 lignes), sinon aucune écriture.
+    @ElementCollection
+    @BatchSize(size = LOT)
+    @OrderBy("rang, ordre")
+    @CollectionTable(schema = "recette", name = "substitut", joinColumns = {
+            @JoinColumn(name = LOCATAIRE, referencedColumnName = LOCATAIRE),
+            @JoinColumn(name = RECETTE, referencedColumnName = RECETTE),
+            @JoinColumn(name = NUMERO_VERSION, referencedColumnName = "numero")})
+    private List<SubstitutJpa> substituts = new ArrayList<>();
+
     @ElementCollection
     @BatchSize(size = LOT)
     @OrderColumn(name = "numero")
@@ -100,7 +111,8 @@ public class VersionRecetteJpa {
     }
 
     /** Lignes de la version. */
-    public record Lignes(List<IngredientJpa> ingredients, List<String> etapes, List<UstensileVersionJpa> ustensiles) {
+    public record Lignes(List<IngredientJpa> ingredients, List<SubstitutJpa> substituts, List<String> etapes,
+                         List<UstensileVersionJpa> ustensiles) {
     }
 
     protected VersionRecetteJpa() {
@@ -126,6 +138,7 @@ public class VersionRecetteJpa {
     public final void actualiser(ContenuVersionJpa nouveau, Lignes lignes) {
         this.contenu = nouveau;
         remplacer(ingredients, lignes.ingredients());
+        remplacer(substituts, lignes.substituts());
         remplacer(etapes, lignes.etapes());
         remplacer(ustensiles, lignes.ustensiles());
     }
@@ -150,6 +163,6 @@ public class VersionRecetteJpa {
     }
 
     public Lignes lignes() {
-        return new Lignes(List.copyOf(ingredients), List.copyOf(etapes), List.copyOf(ustensiles));
+        return new Lignes(List.copyOf(ingredients), List.copyOf(substituts), List.copyOf(etapes), List.copyOf(ustensiles));
     }
 }

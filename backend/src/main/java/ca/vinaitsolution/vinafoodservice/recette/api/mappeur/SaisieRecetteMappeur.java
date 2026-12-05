@@ -7,12 +7,20 @@ import ca.vinaitsolution.vinafoodservice.recette.api.dto.BrouillonRecetteDemande
 import ca.vinaitsolution.vinafoodservice.recette.api.dto.RecettesDemande;
 import ca.vinaitsolution.vinafoodservice.recette.application.commande.ModifierBrouillonCommande;
 import ca.vinaitsolution.vinafoodservice.recette.application.requete.ListerRecettesRequete;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.ContenuVersion;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.EtatRecette;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Substitutions;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Demandes de l'API vers les requêtes et les saisies des commandes, sans validation métier : une liste absente est vide, un
@@ -22,7 +30,10 @@ public final class SaisieRecetteMappeur {
 
     static final String ETAT_INVALIDE = "recette.etat.invalide";
     static final String RECHERCHE_INVALIDE = "recette.recherche.invalide";
+    static final String SUBSTITUTION_INVALIDE = "recette.substitution.invalide";
     private static final int RECHERCHE_MAX = 100;
+    private static final Pattern SUBSTITUTION = Pattern.compile(
+            "([1-9][0-9]?):([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})");
 
     private SaisieRecetteMappeur() {
     }
@@ -64,7 +75,10 @@ public final class SaisieRecetteMappeur {
         return new ModifierBrouillonCommande.Lignes(
                 liste(demande.ingredients()).stream().map(ingredient -> new ModifierBrouillonCommande.IngredientSaisi(
                         Optional.ofNullable(ingredient.denreeId()), Optional.ofNullable(ingredient.quantite()),
-                        Optional.ofNullable(ingredient.uniteId()), Optional.ofNullable(ingredient.precision()))).toList(),
+                        Optional.ofNullable(ingredient.uniteId()), Optional.ofNullable(ingredient.precision()),
+                        liste(ingredient.substituts()).stream().map(substitut -> new ModifierBrouillonCommande.SubstitutSaisi(
+                                Optional.ofNullable(substitut.denreeId()), Optional.ofNullable(substitut.quantite()),
+                                Optional.ofNullable(substitut.uniteId()))).toList())).toList(),
                 liste(demande.etapes()),
                 liste(demande.ustensiles()).stream().map(ustensile -> new ModifierBrouillonCommande.UstensileSaisi(
                         Optional.ofNullable(ustensile.ustensileId()), Optional.ofNullable(ustensile.nombre()))).toList());
@@ -72,5 +86,25 @@ public final class SaisieRecetteMappeur {
 
     private static <T> List<T> liste(List<T> recue) {
         return recue == null ? List.of() : recue.stream().filter(Objects::nonNull).toList();
+    }
+
+    /**
+     * Composantes choisies, chacune {@code rang:denreeId} (EF-02) : au plus une par rang, au plus {@value ContenuVersion#INGREDIENTS_MAX}.
+     *
+     * @throws ValidationEchouee sur {@code substitution} si une valeur est mal formée ou un rang répété
+     */
+    public static Substitutions substitutions(List<String> saisies) {
+        List<String> recues = liste(saisies);
+        if (recues.size() > ContenuVersion.INGREDIENTS_MAX) {
+            throw ValidationEchouee.surLeChamp("substitution", SUBSTITUTION_INVALIDE);
+        }
+        Map<Integer, DenreeId> parRang = new HashMap<>();
+        for (String saisie : recues) {
+            Matcher lu = SUBSTITUTION.matcher(saisie);
+            if (!lu.matches() || parRang.put(Integer.valueOf(lu.group(1)), new DenreeId(UUID.fromString(lu.group(2)))) != null) {
+                throw ValidationEchouee.surLeChamp("substitution", SUBSTITUTION_INVALIDE);
+            }
+        }
+        return new Substitutions(parRang);
     }
 }

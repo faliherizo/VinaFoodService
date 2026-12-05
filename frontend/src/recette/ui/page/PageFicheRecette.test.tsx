@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
-import { CREPES, POULET_A_LA_CREME, RecetteMemoire } from "../../../test/RecetteMemoire";
+import { CREPES, POULET_A_LA_CREME, RecetteMemoire, SAUTE } from "../../../test/RecetteMemoire";
 import { rendreRoute } from "../../../test/rendu";
-import type { Recette, VersionRecette } from "../../domaine/modele/Recette";
+import type { Recette, Substitutions, VersionRecette } from "../../domaine/modele/Recette";
 
 const POULET = "/planification/recettes/r-poulet";
 const POUDING = "/planification/recettes/r-pouding";
@@ -22,10 +22,10 @@ class RecetteRetouchee extends RecetteMemoire {
     return { ...await super.lireRecette(id), ...this.retouches.recette };
   }
 
-  override async lireVersion(id: string, numero: number, portions: number | null): Promise<VersionRecette> {
+  override async lireVersion(id: string, numero: number, portions: number | null, substitutions: Substitutions): Promise<VersionRecette> {
     const retouche = this.retouches.version;
     if (retouche instanceof Error) throw retouche;
-    return { ...await super.lireVersion(id, numero, portions), ...retouche };
+    return { ...await super.lireVersion(id, numero, portions, substitutions), ...retouche };
   }
 }
 
@@ -93,7 +93,7 @@ describe("PageFicheRecette — lecture", () => {
 
   it("signale une conversion absente, une unité principale non précisée et des traces sans source", async () => {
     // Arrange
-    const ingredient = { rang: 1, denreeId: "d", code: "D", nom: "Sel", quantite: 2, uniteId: "u-g", precision: null, quantiteAProduire: 2,
+    const ingredient = { rang: 1, denreeId: "d", code: "D", nom: "Sel", categorieId: null, composantes: [], quantite: 2, uniteId: "u-g", precision: null, quantiteAProduire: 2,
       enUnitePrincipale: null, conversionAbsente: true };
     const recette = new RecetteRetouchee({ version: { ingredients: [ingredient, { ...ingredient, rang: 2, nom: "Poivre", conversionAbsente: false }],
       allergenes: [{ allergeneId: "a-noix", presence: "TRACES", denrees: [] }] } });
@@ -203,7 +203,7 @@ describe("PageFicheRecette — mise à l'échelle", () => {
     expect(rangee("Poitrine de poulet")).toHaveTextContent(/22,2\skg/);
     expect(rangee("Lait 2 %")).toHaveTextContent(/7\s400\sml.*7,4\sl/);
     expect(rangee("Farine")).toHaveTextContent(/0,888\skg/);
-    expect(memoire.lectures.at(-1)).toEqual({ numero: 2, portions: 148 });
+    expect(memoire.lectures.at(-1)).toEqual({ numero: 2, portions: 148, substitutions: {} });
     expect(await violations(container)).toEqual([]);
   });
 
@@ -389,5 +389,108 @@ describe("PageFicheRecette — fiche", () => {
     expect(await screen.findByText("Saisissez un nom de mets de 2 à 120 caractères, sans caractère de contrôle.")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("PageFicheRecette — gabarit (EF-02)", () => {
+  const CHEMIN_SAUTE = "/planification/recettes/r-saute";
+
+  function choix(): HTMLSelectElement {
+    return screen.getByRole("combobox", { name: "Composante de la ligne 1" });
+  }
+
+  function ligne(rang: number): HTMLElement {
+    const trouvee = screen.getAllByRole("row")[rang];
+    if (trouvee === undefined) throw new Error(`aucune rangée ${String(rang)}`);
+    return trouvee;
+  }
+
+  it("présente un gabarit : pastille, catégorie et choix de la composante, la denrée prévue d'abord", async () => {
+    // Act
+    const { container } = rendreRoute(CHEMIN_SAUTE, { configuration: responsable(), recette: new RecetteMemoire({ recettes: [SAUTE] }) });
+
+    // Assert
+    expect(await screen.findByText("Gabarit")).toBeInTheDocument();
+    expect(screen.getByText(/se remplacent pour cette lecture seulement/)).toBeInTheDocument();
+    expect(within(ligne(2)).getByText("Catégorie : Protéines")).toBeInTheDocument();
+    expect(within(ligne(1)).queryByRole("combobox")).not.toBeInTheDocument();
+    expect(within(choix()).getAllByRole("option").map((option) => option.textContent)).toEqual(
+      ["Poitrine de poulet désossée, 1,5 kg (prévue)", "Tofu ferme, 1,2 kg", "Dinde hachée, 1,5 kg"]);
+    expect(choix()).toHaveValue("d-poulet");
+    expect(within(ligne(3)).queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Revenir à la recette prévue" })).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("relit la variante au tofu : quantité et allergènes suivent le substitut, la variante est annoncée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const memoire = new RecetteMemoire({ recettes: [SAUTE] });
+    const { container } = rendreRoute(CHEMIN_SAUTE, { configuration: responsable(), recette: memoire });
+    await screen.findByText("Gabarit");
+
+    // Act
+    await utilisateur.selectOptions(choix(), "d-tofu");
+
+    // Assert
+    expect(await screen.findByText("Variante : 1 composante remplacée. La recette n'est pas modifiée.")).toHaveAttribute("role", "status");
+    expect(await screen.findByText("Contient : Soja (Tofu ferme)")).toBeInTheDocument();
+    expect(ligne(1)).toHaveTextContent(/Tofu ferme.*1,2\skg/);
+    expect(choix()).toHaveValue("d-tofu");
+    expect(memoire.lectures.at(-1)).toEqual({ numero: 1, portions: null, substitutions: { 1: "d-tofu" } });
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("revient à la recette prévue en choisissant la denrée prévue", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const memoire = new RecetteMemoire({ recettes: [SAUTE] });
+    rendreRoute(CHEMIN_SAUTE, { configuration: responsable(), recette: memoire });
+    await screen.findByText("Gabarit");
+    await utilisateur.selectOptions(choix(), "d-dinde");
+    await screen.findByText(/1 composante remplacée/);
+
+    // Act
+    await utilisateur.selectOptions(choix(), "d-poulet");
+
+    // Assert
+    expect(memoire.lectures.at(-1)?.substitutions).toEqual({});
+    expect(screen.queryByText(/composante remplacée/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Revenir à la recette prévue" })).not.toBeInTheDocument();
+  });
+
+  it("revient à la recette prévue par la commande dédiée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const memoire = new RecetteMemoire({ recettes: [SAUTE] });
+    rendreRoute(CHEMIN_SAUTE, { configuration: responsable(), recette: memoire });
+    await screen.findByText("Gabarit");
+    await utilisateur.selectOptions(choix(), "d-tofu");
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Revenir à la recette prévue" }));
+
+    // Assert
+    expect(memoire.lectures.at(-1)?.substitutions).toEqual({});
+    expect(await screen.findByRole("combobox", { name: "Composante de la ligne 1" })).toHaveValue("d-poulet");
+    expect(screen.getByRole("heading", { level: 2, name: "Ingrédients" })).toHaveFocus();
+  });
+
+  it("nomme une composante dont la denrée a quitté le catalogue, sans catégorie connue ; sans choix retenu, la ligne lue", async () => {
+    // Arrange
+    const ingredient = { rang: 1, denreeId: "d-poulet", code: "POULET", nom: "Poulet", categorieId: null, quantite: 1, uniteId: "u-kg",
+      precision: null, quantiteAProduire: 1, enUnitePrincipale: null, conversionAbsente: false,
+      composantes: [{ denreeId: "d-poulet", code: "POULET", nom: "Poulet", quantite: { valeur: 1, uniteId: "u-kg" }, allergenes: [],
+        estPrevue: true, estRetenue: false }, { denreeId: "d-x", code: null, nom: null, quantite: { valeur: 2, uniteId: "u-kg" },
+        allergenes: [], estPrevue: false, estRetenue: false }] };
+    const recette = new RecetteRetouchee({ version: { estGabarit: true, ingredients: [ingredient] } });
+
+    // Act
+    rendreRoute(POULET, { configuration: responsable(), recette });
+
+    // Assert
+    expect(await screen.findByRole("option", { name: "Denrée retirée du catalogue, 2 kg" })).toBeInTheDocument();
+    expect(screen.queryByText(/Catégorie :/)).not.toBeInTheDocument();
+    expect(choix()).toHaveValue("d-poulet");
   });
 });

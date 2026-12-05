@@ -74,6 +74,35 @@ class RecetteRepositoryAdaptateurTest extends IntegrationPostgres implements Rec
                 .hasMessageContaining("immuables");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"DELETE FROM recette.substitut WHERE recette_id = :id",
+            "UPDATE recette.substitut SET quantite = 9 WHERE recette_id = :id",
+            "INSERT INTO recette.substitut SELECT locataire_id, recette_id, numero_version, rang, 3, gen_random_uuid(), 1, unite_id "
+                    + "FROM recette.ingredient WHERE recette_id = :id AND rang = 1"})
+    void doitRefuserDeToucherAuxSubstitutsDUneVersionActive(String ecriture) {
+        // Arrange
+        Recette recette = RecetteFabrique.nouvelle(new LocataireId(UUID.randomUUID()), new RecetteId(UUID.randomUUID()), "Sauté");
+        recettes.ajouter(recette);
+        recettes.mettreAJour(recette.modifierBrouillon(RecetteFabrique.gabarit(), RecetteFabrique.modification(0))
+                .activerBrouillon(RecetteFabrique.modification(1)), recette.revision().version());
+
+        // Act & Assert
+        assertThatThrownBy(() -> proprietaire().sql(ecriture).param("id", recette.id().valeur()).update())
+                .hasMessageContaining("immuables");
+    }
+
+    @Test
+    void doitRefuserUnSubstitutSansIngredientALaValidation() {
+        // Arrange
+        Recette recette = RecetteFabrique.nouvelle(new LocataireId(UUID.randomUUID()), new RecetteId(UUID.randomUUID()), "Sauté");
+        recettes.ajouter(recette);
+
+        // Act & Assert
+        assertThatThrownBy(() -> proprietaire().sql("INSERT INTO recette.substitut SELECT locataire_id, recette_id, numero, 1, 1, "
+                + "gen_random_uuid(), 1, gen_random_uuid() FROM recette.version_recette WHERE recette_id = :id")
+                .param("id", recette.id().valeur()).update()).hasMessageContaining("substitut_ingredient_fk");
+    }
+
     @Test
     void doitRefuserDeuxVersionsActivesALaValidation() {
         // Arrange

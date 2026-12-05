@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * Couche anticorruption : types de plat, modes de cuisson et ustensiles dans les catalogues que le tenant a désignés pour les rôles
- * du bottin (module referentiel) ; unités et allergènes tels que le catalogue des denrées les publie (mêmes valeurs que ses
+ * du bottin (module referentiel) ; unités, allergènes et catégories (EF-02) tels que le catalogue des denrées les publie (mêmes valeurs que ses
  * conversions et ses allergènes). Aucun nom de catalogue n'est connu du logiciel (ADR 0005).
  */
 @Component
@@ -43,6 +43,7 @@ public class ReferencesRecetteAdaptateur implements ReferencesRecette {
         return switch (usage) {
             case UNITES -> catalogue(locataire, ReferencesCatalogue.Usage.UNITES);
             case ALLERGENES -> catalogue(locataire, ReferencesCatalogue.Usage.ALLERGENES);
+            case CATEGORIES -> catalogue(locataire, ReferencesCatalogue.Usage.CATEGORIES);
             default -> designees(locataire, ROLES.get(usage));
         };
     }

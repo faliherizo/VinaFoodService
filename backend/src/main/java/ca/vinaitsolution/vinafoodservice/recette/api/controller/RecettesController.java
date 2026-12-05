@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -74,10 +75,13 @@ public class RecettesController {
 
     @GetMapping(RECETTE + "/versions/{numero}")
     @Operation(operationId = "lireVersionRecette",
-            summary = "Version d'une recette : contenu, rendement, allergènes calculés, mise à l'échelle (EF-03 à EF-06)")
+            summary = "Version d'une recette : contenu, rendement, allergènes calculés, mise à l'échelle (EF-03 à EF-06) ; "
+                    + "substitution=rang:denreeId (répétable) choisit une composante substituable sans créer de recette (EF-02)")
     public VersionRecetteReponse lireVersionRecette(@PathVariable UUID id, @PathVariable int numero,
-                                                    @RequestParam(required = false) Integer portions) {
-        return version.traiter(new LireVersionRequete(contexte.locataireId(), new RecetteId(id), numero, Optional.ofNullable(portions)))
+                                                    @RequestParam(required = false) Integer portions,
+                                                    @RequestParam(name = "substitution", required = false) List<String> substitutions) {
+        return version.traiter(new LireVersionRequete(contexte.locataireId(), new RecetteId(id), numero, Optional.ofNullable(portions),
+                        SaisieRecetteMappeur.substitutions(substitutions)))
                 .map(RecetteMappeur::version).orElseThrow(VersionIntrouvable::new);
     }
 }

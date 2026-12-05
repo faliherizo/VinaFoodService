@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.recette.infrastructure;
 
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.jpa.IngredientJpa;
+import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.jpa.SubstitutJpa;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.jpa.UstensileVersionJpa;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -19,21 +20,30 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class LignesVersionJpaTest {
 
-    private static final UUID DENREE = UUID.randomUUID();
-    private static final UUID UNITE = UUID.randomUUID();
+    private static final UUID DENREE = new UUID(0L, 1L);
+    private static final UUID UNITE = new UUID(0L, 2L);
+    private static final UUID AUTRE = new UUID(0L, 3L);
 
     static Stream<Arguments> comparaisons() {
         IngredientJpa ingredient = new IngredientJpa(DENREE, new BigDecimal("1.5"), UNITE, "en cubes");
         UstensileVersionJpa ustensile = new UstensileVersionJpa(UNITE, 2);
+        SubstitutJpa substitut = new SubstitutJpa(new SubstitutJpa.Position(1, 1), DENREE, new BigDecimal("1.2"), UNITE);
         return Stream.of(
+                Arguments.of(substitut, new SubstitutJpa(new SubstitutJpa.Position(1, 1), DENREE, new BigDecimal("1.200"), UNITE), true),
+                Arguments.of(substitut, new SubstitutJpa(new SubstitutJpa.Position(2, 1), DENREE, new BigDecimal("1.2"), UNITE), false),
+                Arguments.of(substitut, new SubstitutJpa(new SubstitutJpa.Position(1, 2), DENREE, new BigDecimal("1.2"), UNITE), false),
+                Arguments.of(substitut, new SubstitutJpa(new SubstitutJpa.Position(1, 1), AUTRE, new BigDecimal("1.2"), UNITE), false),
+                Arguments.of(substitut, new SubstitutJpa(new SubstitutJpa.Position(1, 1), DENREE, new BigDecimal("1.3"), UNITE), false),
+                Arguments.of(substitut, new SubstitutJpa(new SubstitutJpa.Position(1, 1), DENREE, new BigDecimal("1.2"), AUTRE), false),
+                Arguments.of(substitut, "tofu", false),
                 Arguments.of(ingredient, new IngredientJpa(DENREE, new BigDecimal("1.500"), UNITE, "en cubes"), true),
-                Arguments.of(ingredient, new IngredientJpa(UUID.randomUUID(), new BigDecimal("1.5"), UNITE, "en cubes"), false),
+                Arguments.of(ingredient, new IngredientJpa(AUTRE, new BigDecimal("1.5"), UNITE, "en cubes"), false),
                 Arguments.of(ingredient, new IngredientJpa(DENREE, new BigDecimal("1.6"), UNITE, "en cubes"), false),
-                Arguments.of(ingredient, new IngredientJpa(DENREE, new BigDecimal("1.5"), UUID.randomUUID(), "en cubes"), false),
+                Arguments.of(ingredient, new IngredientJpa(DENREE, new BigDecimal("1.5"), AUTRE, "en cubes"), false),
                 Arguments.of(ingredient, new IngredientJpa(DENREE, new BigDecimal("1.5"), UNITE, null), false),
                 Arguments.of(ingredient, "en cubes", false),
                 Arguments.of(ustensile, new UstensileVersionJpa(UNITE, 2), true),
-                Arguments.of(ustensile, new UstensileVersionJpa(UUID.randomUUID(), 2), false),
+                Arguments.of(ustensile, new UstensileVersionJpa(AUTRE, 2), false),
                 Arguments.of(ustensile, new UstensileVersionJpa(UNITE, 3), false),
                 Arguments.of(ustensile, "louche", false));
     }

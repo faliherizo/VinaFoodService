@@ -28,6 +28,7 @@ COMPTES_SCIM_VOLUME = 10000
 # Jeu « volume » des listes de prix (tarification/volume.sql) : une liste par semaine de 2026 par tenant de mesure.
 LISTES_PRIX_VOLUME = 52
 RECETTES_VOLUME = 1500
+GABARITS_VOLUME = 300
 LIGNES_CHARGEMENT_VF03 = 5000
 PRENOMS = ["Jeanne", "Marc", "Lucie", "Éric", "Sophie", "Louis", "Chloé", "Mathieu", "Émilie", "Gabriel"]
 
@@ -161,13 +162,21 @@ def main():
     ecrire("vf03-chargement.csv", ["fournisseurChargement"], [(uuid_volume(f"{TENANT_VOLUME}P4"),)])
     # VF-04 : recettes du jeu « volume » (recette volume-001 : md5(tenant || 'recette' || n)::uuid, nom « Recette n », version 1
     # active), page du bottin (1 500 recettes, pages de 10), début de nom cherché et portions à produire de la mise à l'échelle.
+    # VF-05 : un gabarit (recette volume-003 : md5(tenant || 'gabarit' || g)::uuid) et son premier substitut de la ligne 1 (denrée
+    # 1 + (n - 1 + 8) % 2000, où n = 1 + (7 g + 251) % 2000 est la denrée prévue), pour la lecture d'une variante. Un hasard propre
+    # garde les colonnes de VF-04 inchangées.
     hasard_vf04 = random.Random(20261206)
+    hasard_vf05 = random.Random(20261207)
     recettes = []
     for _ in range(300):
         rang = 1 + hasard_vf04.randrange(RECETTES_VOLUME)
+        gabarit = 1 + hasard_vf05.randrange(GABARITS_VOLUME)
+        prevue = 1 + (gabarit * 7 + 251) % DENREES_VOLUME
         recettes.append((uuid_volume(f"{TENANT_VOLUME}recette{rang}"), str(1 + hasard_vf04.randrange(RECETTES_VOLUME // 10)),
-                         f"recette {rang // 10}", str(hasard_vf04.choice([48, 120, 148, 320]))))
-    ecrire("vf04-recettes.csv", ["recetteId", "page", "recherche", "portions"], recettes)
+                         f"recette {rang // 10}", str(hasard_vf04.choice([48, 120, 148, 320])),
+                         uuid_volume(f"{TENANT_VOLUME}gabarit{gabarit}"),
+                         uuid_volume(f"{TENANT_VOLUME}denree{1 + (prevue - 1 + 8) % DENREES_VOLUME}")))
+    ecrire("vf04-recettes.csv", ["recetteId", "page", "recherche", "portions", "gabaritId", "substitutId"], recettes)
 
 
 def installation_volume(rang):

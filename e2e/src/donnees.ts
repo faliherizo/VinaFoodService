@@ -38,6 +38,7 @@ import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
+import vf05 from "../donnees/vf05-gabarits.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -713,6 +714,22 @@ exiger([VF04.versionRemplacee, VF04.versionBrouillonPouding].every((numero) => N
 exiger(VF04.titres.activation.includes("{}"), "vf04.titres.activation : le titre nomme la version par {}");
 exiger(Object.values(VF04.allergenes).every((allergene) => allergene.includes(" : ")),
   "vf04.allergenes : présence et allergène écrits (« Contient : Lait »)");
+
+/** VF-05 — gabarit de démonstration « Sauté de protéines » : la protéine se remplace par le tofu ou la dinde (EF-02). */
+export const VF05 = {
+  sauteId: texte(vf05.sauteId, "vf05.sauteId"),
+  saute: texte(vf05.saute, "vf05.saute"),
+  pouletId: texte(vf05.pouletId, "vf05.pouletId"),
+  tofuId: texte(vf05.tofuId, "vf05.tofuId"),
+  dindeId: texte(vf05.dindeId, "vf05.dindeId"),
+  categorie: texte(vf05.categorie, "vf05.categorie"),
+  options: vf05.options.map((option, rang) => texte(option, `vf05.options[${String(rang)}]`)),
+  libelles: textes(vf05.libelles, "vf05.libelles"),
+  textes: textes(vf05.textes, "vf05.textes"),
+};
+exiger([VF05.sauteId, VF05.pouletId, VF05.tofuId, VF05.dindeId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf05 : identifiants en UUID");
+exiger(VF05.options.length >= 2 && (VF05.options[0] ?? "").endsWith("(prévue)"),
+  "vf05.options : la denrée prévue d'abord, suivie d'au moins un substitut");
 
 /** Titre du jeu VF-04, où « {} » est remplacé par le numéro de version. */
 export function titreVf04(gabarit: string, numero: number): string {

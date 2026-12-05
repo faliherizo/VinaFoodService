@@ -44,7 +44,7 @@ public interface RepertoireDenreesContrat {
     }
 
     @Test
-    default void doitRendreLaDenreeAvecSonUniteSesConversionsEtSesAllergenes() {
+    default void doitRendreLaDenreeAvecSaCategorieSonUniteSesConversionsEtSesAllergenes() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         AllergeneId allergene = CatalogueFabrique.allergene();
@@ -59,6 +59,7 @@ public interface RepertoireDenreesContrat {
             assertThat(vue.code()).isEqualTo("LAI-0002");
             assertThat(vue.nom()).isEqualTo("Lait 2 %");
             assertThat(vue.estActive()).isTrue();
+            assertThat(vue.categorieId()).isEqualTo(lait.contenu().fiche().categorie().valeur());
             assertThat(vue.unitePrincipaleId()).isEqualTo(lait.identite().unitePrincipale().valeur());
             assertThat(vue.conversions()).containsOnlyKeys(ml.valeur());
             assertThat(vue.conversions().get(ml.valeur())).isEqualByComparingTo("0.001");

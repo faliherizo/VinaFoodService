@@ -12,10 +12,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Denrée du catalogue vue du bottin (couche anticorruption) : code, nom, état, unité principale, conversions vers l'unité
+ * Denrée du catalogue vue du bottin (couche anticorruption) : code, nom, état, catégorie, unité principale, conversions vers l'unité
  * principale (ADR 0108) et allergènes déclarés.
  */
-public record DenreeIngredientVue(UUID id, String code, String nom, boolean estActive, UUID unitePrincipaleId,
+public record DenreeIngredientVue(UUID id, String code, String nom, boolean estActive, UUID categorieId, UUID unitePrincipaleId,
                                   Map<UUID, BigDecimal> conversions, Map<AllergeneId, PresenceAllergene> allergenes) {
 
     public DenreeIngredientVue {

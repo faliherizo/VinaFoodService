@@ -68,6 +68,25 @@ class PorteeTarificationAdaptateurTest {
     }
 
     @Test
+    void doitRefuserUnePermissionDetenueSansAucunSiteNiFournisseurRattache() {
+        // Arrange
+        PorteeTarificationAdaptateur portee = new PorteeTarificationAdaptateur(new PorteeUtilisateur() {
+            @Override
+            public Optional<Set<UUID>> installationsAutorisees(String permission) {
+                return Optional.of(Set.of());
+            }
+
+            @Override
+            public boolean detient(String permission) {
+                return true;
+            }
+        });
+
+        // Act & Assert
+        assertThatExceptionOfType(TarificationHorsPortee.class).isThrownBy(() -> portee.perimetre(PermissionTarification.LIRE));
+    }
+
+    @Test
     void doitInterrogerLaPorteeDeLaPermissionDemandee() {
         // Arrange
         PorteeTarificationAdaptateur portee = new PorteeTarificationAdaptateur(permission -> "tarification.charger".equals(permission)

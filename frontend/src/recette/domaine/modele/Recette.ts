@@ -14,9 +14,11 @@ export interface References {
   readonly ustensiles: readonly Reference[];
   readonly unites: readonly Reference[];
   readonly allergenes: readonly Reference[];
+  /** Catégories du catalogue : celle d'une composante substituable s'affiche à sa ligne (EF-02). */
+  readonly categories: readonly Reference[];
 }
 
-export const AUCUNE_REFERENCE: References = { typesPlat: [], modesCuisson: [], ustensiles: [], unites: [], allergenes: [] };
+export const AUCUNE_REFERENCE: References = { typesPlat: [], modesCuisson: [], ustensiles: [], unites: [], allergenes: [], categories: [] };
 
 /** État d'une recette : une version active sans brouillon, une active et un brouillon proposé, ou aucune version active. */
 export const ETATS_RECETTE = ["ACTIVE", "PROPOSEE", "BROUILLON"] as const;
@@ -72,19 +74,43 @@ export interface Quantite {
   readonly uniteId: string;
 }
 
-/** Ingrédient mis à l'échelle : quantité à produire dans l'unité de la recette et, si une conversion existe, dans l'unité principale. */
+/**
+ * Choix possible d'une composante substituable (EF-02) : la denrée prévue ou l'un de ses substituts, sa quantité pour les portions
+ * de base et ses allergènes au catalogue ; `nom` et `code` sont absents si la denrée n'est plus au catalogue.
+ */
+export interface Composante {
+  readonly denreeId: string;
+  readonly code: string | null;
+  readonly nom: string | null;
+  readonly quantite: Quantite;
+  readonly allergenes: readonly AllergeneRecette[];
+  readonly estPrevue: boolean;
+  readonly estRetenue: boolean;
+}
+
+/**
+ * Ingrédient mis à l'échelle : quantité à produire dans l'unité de la recette et, si une conversion existe, dans l'unité principale.
+ * La ligne porte la denrée retenue ; une composante substituable liste ses choix, la denrée prévue d'abord (vide sinon).
+ */
 export interface IngredientVersion {
   readonly rang: number;
   readonly denreeId: string;
   readonly code: string;
   readonly nom: string;
+  readonly categorieId: string | null;
   readonly quantite: number;
   readonly uniteId: string;
   readonly precision: string | null;
   readonly quantiteAProduire: number;
   readonly enUnitePrincipale: Quantite | null;
   readonly conversionAbsente: boolean;
+  readonly composantes: readonly Composante[];
 }
+
+/** Choix des composantes d'une lecture : rang de l'ingrédient (à partir de 1) → denrée retenue ; vide : la recette prévue. */
+export type Substitutions = Readonly<Record<number, string>>;
+
+export const AUCUNE_SUBSTITUTION: Substitutions = {};
 
 /** Allergène calculé à la lecture, avec les denrées qui l'apportent. */
 export interface AllergeneCalcule extends AllergeneRecette {
@@ -116,6 +142,8 @@ export interface VersionRecette extends JalonsVersion {
   readonly temperatureMaintien: number | null;
   readonly dureeMaintien: number | null;
   readonly echelle: Echelle;
+  /** Au moins une composante substituable (EF-02). */
+  readonly estGabarit: boolean;
   readonly ingredients: readonly IngredientVersion[];
   readonly etapes: readonly string[];
   readonly ustensiles: readonly UstensileService[];
@@ -160,11 +188,19 @@ export interface DenreeProposee {
   readonly unites: readonly string[];
 }
 
+/** Substitut saisi d'une composante (EF-02) : une denrée de la même catégorie, sa quantité et son unité. */
+export interface SaisieSubstitut {
+  readonly denreeId: string;
+  readonly quantite: string;
+  readonly uniteId: string;
+}
+
 export interface SaisieIngredient {
   readonly denreeId: string;
   readonly quantite: string;
   readonly uniteId: string;
   readonly precision: string;
+  readonly substituts: readonly SaisieSubstitut[];
 }
 
 export interface SaisieUstensile {
@@ -202,13 +238,19 @@ export interface DenreeChoisie {
  * Ligne d'ingrédient du formulaire. `cle` est stable (une ligne déplacée garde sa saisie) ; `unites` : unités que la denrée sait
  * convertir, `null` tant qu'elles ne sont pas connues (ligne reprise de la version lue).
  */
-export interface LigneIngredient {
+export interface LigneIngredient extends LigneSubstitut {
+  readonly precision: string;
+  /** Substituts de la composante (EF-02) ; vide : une denrée fixe. */
+  readonly substituts: readonly LigneSubstitut[];
+}
+
+/** Substitut d'une ligne d'ingrédient du formulaire, mêmes règles de clé et d'unités que la ligne. */
+export interface LigneSubstitut {
   readonly cle: string;
   readonly denree: DenreeChoisie | null;
   readonly unites: readonly string[] | null;
   readonly quantite: string;
   readonly uniteId: string;
-  readonly precision: string;
 }
 
 export interface LigneEtape {

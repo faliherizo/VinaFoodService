@@ -95,6 +95,52 @@ public interface RecetteRepositoryContrat {
     }
 
     @Test
+    default void doitRelireLesSubstitutsDUnGabaritDansLeurOrdre() {
+        // Arrange
+        Recette recette = nouvelle(new LocataireId(UUID.randomUUID()), "Sauté de protéines");
+        recettes().ajouter(recette);
+        Recette gabarit = recette.modifierBrouillon(RecetteFabrique.gabarit(), RecetteFabrique.modification(0));
+
+        // Act
+        recettes().mettreAJour(gabarit, VersionAgregat.INITIALE);
+
+        // Assert
+        assertThat(recettes().charger(recette.locataire(), recette.id())).get().usingRecursiveComparison().isEqualTo(gabarit);
+    }
+
+    @Test
+    default void doitRetirerLesSubstitutsAvecLaComposanteOuLaLigneQuiLesPortait() {
+        // Arrange
+        Recette recette = nouvelle(new LocataireId(UUID.randomUUID()), "Sauté de protéines");
+        recettes().ajouter(recette);
+        Recette gabarit = recette.modifierBrouillon(RecetteFabrique.gabarit(), RecetteFabrique.modification(0));
+        recettes().mettreAJour(gabarit, VersionAgregat.INITIALE);
+        Recette fixe = gabarit.modifierBrouillon(RecetteFabrique.sansLait(), RecetteFabrique.modification(1));
+
+        // Act
+        recettes().mettreAJour(fixe, new VersionAgregat(1));
+
+        // Assert
+        assertThat(recettes().charger(recette.locataire(), recette.id())).get().usingRecursiveComparison().isEqualTo(fixe);
+    }
+
+    @Test
+    default void doitActiverUnGabaritEtGarderSesSubstituts() {
+        // Arrange
+        Recette recette = nouvelle(new LocataireId(UUID.randomUUID()), "Sauté de protéines");
+        recettes().ajouter(recette);
+        Recette gabarit = recette.modifierBrouillon(RecetteFabrique.gabarit(), RecetteFabrique.modification(0));
+        recettes().mettreAJour(gabarit, VersionAgregat.INITIALE);
+        Recette active = gabarit.activerBrouillon(RecetteFabrique.modification(1)).ouvrirVersion(RecetteFabrique.modification(2));
+
+        // Act
+        recettes().mettreAJour(active, new VersionAgregat(1));
+
+        // Assert
+        assertThat(recettes().charger(recette.locataire(), recette.id())).get().usingRecursiveComparison().isEqualTo(active);
+    }
+
+    @Test
     default void doitRefuserUneMiseAJourSurUneVersionDepassee() {
         // Arrange
         Recette recette = nouvelle(new LocataireId(UUID.randomUUID()), "Crêpes");

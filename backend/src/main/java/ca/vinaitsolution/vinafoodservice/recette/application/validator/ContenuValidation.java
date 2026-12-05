@@ -23,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Portions;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Precision;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Preparation;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Quantite;
+import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Substitut;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.Temperature;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.UniteId;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.UstensileId;
@@ -43,7 +44,8 @@ import java.util.function.Supplier;
 /**
  * Valide le contenu d'un brouillon tel que reçu et le rend en valeurs du domaine (EF-03, EF-04, EF-06) : toutes les erreurs sont
  * rendues ensemble, une par motif et par champ de liste. Une valeur de référentiel retirée reste admise si le brouillon courant la
- * portait déjà ; une unité d'ingrédient est l'unité principale de sa denrée ou l'une de ses conversions (ADR 0108).
+ * portait déjà ; une unité d'ingrédient est l'unité principale de sa denrée ou l'une de ses conversions (ADR 0108). Un substitut
+ * (EF-02) est une denrée active de la **même catégorie** que la denrée prévue, dans une unité qu'elle sait convertir.
  */
 public final class ContenuValidation {
 
@@ -51,6 +53,9 @@ public final class ContenuValidation {
     static final String MODE_INCONNU = "recette.mode-cuisson.inconnu";
     static final String DENREE_INCONNUE = "recette.ingredient.denree-inconnue";
     static final String UNITE_SANS_CONVERSION = "recette.ingredient.unite-sans-conversion";
+    static final String SUBSTITUT_INCONNU = "recette.substitut.denree-inconnue";
+    static final String SUBSTITUT_AUTRE_CATEGORIE = "recette.substitut.categorie-differente";
+    static final String SUBSTITUT_SANS_CONVERSION = "recette.substitut.unite-sans-conversion";
     static final String USTENSILE_INCONNU = "recette.ustensile.inconnu";
     static final String NOMBRE_INVALIDE = "recette.ustensile.nombre-invalide";
     // Unité provisoire quand l'unité saisie est refusée : la quantité se valide quand même, pour rendre toutes les erreurs.
@@ -149,9 +154,29 @@ public final class ContenuValidation {
         return etapes;
     }
 
+    /**
+     * Les bornes se vérifient avant de lire le catalogue : la lecture reste bornée à {@value ContenuVersion#INGREDIENTS_MAX}
+     * ingrédients de {@value Ingredient#SUBSTITUTS_MAX} substituts au plus (660 denrées), et une liste trop longue rend le code de
+     * la recette plutôt que celui d'une lecture trop vaste du catalogue (OWASP API4).
+     */
     private List<Ingredient> ingredients(Contexte contexte, List<ModifierBrouillonCommande.IngredientSaisi> saisis) {
+        boolean tropDIngredients = saisis.size() > ContenuVersion.INGREDIENTS_MAX;
+        boolean tropDeSubstituts = saisis.stream().anyMatch(saisi -> saisi.substituts().size() > Ingredient.SUBSTITUTS_MAX);
+        if (tropDIngredients) {
+            contexte.motif("ingredients", ContenuVersion.TROP_D_INGREDIENTS);
+        }
+        if (tropDeSubstituts) {
+            contexte.motif("ingredients", Ingredient.TROP_DE_SUBSTITUTS);
+        }
+        return tropDIngredients || tropDeSubstituts ? List.of() : ingredientsBornes(contexte, saisis);
+    }
+
+    private List<Ingredient> ingredientsBornes(Contexte contexte, List<ModifierBrouillonCommande.IngredientSaisi> saisis) {
         Set<UUID> identifiants = new HashSet<>();
-        saisis.forEach(saisi -> saisi.denreeId().ifPresent(identifiants::add));
+        saisis.forEach(saisi -> {
+            saisi.denreeId().ifPresent(identifiants::add);
+            saisi.substituts().forEach(substitut -> substitut.denreeId().ifPresent(identifiants::add));
+        });
         Map<UUID, DenreeIngredientVue> connues = identifiants.isEmpty() ? Map.of() : denrees.denrees(contexte.locataire(), identifiants);
         List<Ingredient> ingredients = new ArrayList<>();
         for (ModifierBrouillonCommande.IngredientSaisi saisi : saisis) {
@@ -173,10 +198,44 @@ public final class ContenuValidation {
         Optional<Quantite> quantite = contexte.ligne(() -> Quantite.dIngredient(saisi.quantite().orElse(null),
                 unite.map(UniteId::new).orElse(UNITE_PROVISOIRE)));
         Optional<Optional<Precision>> precision = contexte.facultatif(saisi.precision().filter(texte -> !texte.isBlank()), Precision::new);
-        if (denree.isEmpty() || unite.isEmpty() || quantite.isEmpty() || precision.isEmpty()) {
+        Optional<List<Substitut>> substituts = substituts(contexte, saisi.substituts(), denree, connues);
+        if (denree.isEmpty() || unite.isEmpty() || quantite.isEmpty() || precision.isEmpty() || substituts.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(new Ingredient(new DenreeId(denree.get().id()), quantite.get(), precision.get()));
+        return contexte.ligne(() -> new Ingredient(new DenreeId(denree.get().id()), quantite.get(), precision.get(), substituts.get()));
+    }
+
+    /** Vide si un substitut est fautif (motifs collectés) ; sinon les substituts dans l'ordre saisi. */
+    private static Optional<List<Substitut>> substituts(Contexte contexte, List<ModifierBrouillonCommande.SubstitutSaisi> saisis,
+                                                        Optional<DenreeIngredientVue> prevue, Map<UUID, DenreeIngredientVue> connues) {
+        List<Substitut> substituts = new ArrayList<>();
+        for (ModifierBrouillonCommande.SubstitutSaisi saisi : saisis) {
+            substitut(contexte, saisi, prevue, connues).ifPresent(substituts::add);
+        }
+        return substituts.size() == saisis.size() ? Optional.of(substituts) : Optional.empty();
+    }
+
+    private static Optional<Substitut> substitut(Contexte contexte, ModifierBrouillonCommande.SubstitutSaisi saisi,
+                                                 Optional<DenreeIngredientVue> prevue, Map<UUID, DenreeIngredientVue> connues) {
+        Optional<DenreeIngredientVue> denree = saisi.denreeId().map(connues::get).filter(DenreeIngredientVue::estActive);
+        if (denree.isEmpty()) {
+            contexte.motif("ingredients", SUBSTITUT_INCONNU);
+        }
+        boolean memeCategorie = denree.flatMap(substitut -> prevue.map(attendue -> attendue.categorieId().equals(substitut.categorieId())))
+                .orElse(true);
+        if (!memeCategorie) {
+            contexte.motif("ingredients", SUBSTITUT_AUTRE_CATEGORIE);
+        }
+        Optional<UUID> unite = saisi.uniteId().filter(id -> denree.map(connue -> connue.facteurVersPrincipale(id).isPresent()).orElse(true));
+        if (unite.isEmpty()) {
+            contexte.motif("ingredients", SUBSTITUT_SANS_CONVERSION);
+        }
+        Optional<Quantite> quantite = contexte.ligne(() -> Quantite.dIngredient(saisi.quantite().orElse(null),
+                unite.map(UniteId::new).orElse(UNITE_PROVISOIRE)));
+        if (denree.isEmpty() || !memeCategorie || unite.isEmpty() || quantite.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new Substitut(new DenreeId(denree.get().id()), quantite.get()));
     }
 
     private List<UstensileService> ustensiles(Contexte contexte, List<ModifierBrouillonCommande.UstensileSaisi> saisis) {

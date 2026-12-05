@@ -28,7 +28,7 @@ class ReferencesRecetteAdaptateurTest extends IntegrationPostgres implements Ref
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     private static final Map<Usage, String> ROLES = Map.of(Usage.TYPES_PLAT, "recette.types-plat", Usage.MODES_CUISSON,
             "recette.modes-cuisson", Usage.USTENSILES, "recette.ustensiles", Usage.UNITES, "catalogue.unites", Usage.ALLERGENES,
-            "catalogue.allergenes");
+            "catalogue.allergenes", Usage.CATEGORIES, "catalogue.categories");
 
     private final UUID locataire = UUID.randomUUID();
     private final String administratrice = Jetons.porteur(locataire, "referentiel.lire", "referentiel.administrer");

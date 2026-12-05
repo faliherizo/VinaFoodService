@@ -713,6 +713,15 @@
       "recette.ingredient.precision-invalide": "Saisissez une précision d'au plus 100 caractères, sans caractère de contrôle.",
       "recette.ingredient.denree-retiree": "Une denrée du brouillon a été retirée du catalogue : remplacez-la avant d'activer.",
       "recette.ingredients.trop-nombreux": "Une recette compte au plus 60 ingrédients.",
+      "recette.substituts.trop-nombreux": "Une composante compte au plus 10 substituts.",
+      "recette.substitut.en-double": "Chaque substitut est une denrée distincte de la denrée prévue et des autres substituts.",
+      "recette.substitut.denree-inconnue": "Choisissez comme substitut une denrée active du catalogue.",
+      "recette.substitut.categorie-differente": "Choisissez un substitut de la même catégorie que la denrée prévue.",
+      "recette.substitut.unite-sans-conversion": "Choisissez pour chaque substitut une unité que sa denrée sait convertir.",
+      "recette.substitut.denree-retiree": "Un substitut du brouillon a été retiré du catalogue : remplacez-le avant d'activer.",
+      "recette.substitution.non-prevue": "Choisissez la denrée prévue ou l'un de ses substituts.",
+      "recette.substitution.rang-invalide": "Le choix vise un ingrédient qui n'existe pas dans cette version.",
+      "recette.substitution.invalide": "Le choix de composante est mal formé : rechargez la fiche.",
       "recette.etape.texte-invalide": "Rédigez chaque étape en 1 à 1 000 caractères, sans caractère de contrôle.",
       "recette.etapes.trop-nombreuses": "Une recette compte au plus 40 étapes.",
       "recette.ustensile.inconnu": "Choisissez un ustensile de service en vigueur.",
@@ -4945,7 +4954,17 @@
         "aProduire": "Quantité à produire",
         "principale": "En unité principale"
       },
-      "secondaire": "Base : {{base}} · unité principale : {{principale}}"
+      "secondaire": "Base : {{base}} · unité principale : {{principale}}",
+      "gabarit": "Gabarit",
+      "explicationGabarit": "Les composantes substituables se remplacent pour cette lecture seulement : la recette n'est pas modifiée.",
+      "categorie": "Catégorie : {{categorie}}",
+      "choix": "Composante de la ligne {{rang}}",
+      "optionPrevue": "{{nom}}, {{quantite}} (prévue)",
+      "optionSubstitut": "{{nom}}, {{quantite}}",
+      "denreeRetiree": "Denrée retirée du catalogue",
+      "variante_one": "Variante : {{count}} composante remplacée. La recette n'est pas modifiée.",
+      "variante_other": "Variante : {{count}} composantes remplacées. La recette n'est pas modifiée.",
+      "prevue": "Revenir à la recette prévue"
     },
     "preparation": {
       "titre": "Préparation",
@@ -5079,6 +5098,16 @@
         "resultats_other": "{{count}} denrées trouvées",
         "aucune": "Aucune denrée active ne correspond.",
         "option": "{{nom}} — {{code}}"
+      },
+      "substitut": {
+        "legende": "Substituts de l'ingrédient {{rang}}",
+        "aide": "Facultatifs : des denrées de la même catégorie, au plus 10, chacune avec sa quantité pour les portions de base.",
+        "aucun": "Aucun substitut : la denrée est fixe.",
+        "titre": "Substitut {{numero}}",
+        "nomChoisir": "Choisir la denrée du substitut {{numero}} de l'ingrédient {{rang}}",
+        "ajouter": "Ajouter un substitut",
+        "nomAjouter": "Ajouter un substitut à l'ingrédient {{rang}}",
+        "nomRetirer": "Retirer le substitut {{numero}} de l'ingrédient {{rang}}"
       }
     }
   },
