@@ -470,3 +470,24 @@ export async function destinataireDuTransfert(api: APIRequestContext, tenant: st
   if (reponse.status() !== 200) throw new Error(`Lecture des destinataires refusée : ${String(reponse.status())}`);
   return ((await reponse.json()) as DestinatairesLus).elements.find((personne) => personne.nom !== courant)?.nom ?? null;
 }
+
+/** Crée une recette (brouillon) au premier type de plat en vigueur du tenant ; rend son identifiant (VF-04b). */
+export async function creerRecette(api: APIRequestContext, tenant: string, nom: string, portionsBase: number): Promise<string> {
+  const entetes = { Authorization: `Bearer ${jeton(tenant)}` };
+  const references = await api.get(`${ADRESSE_API}/api/v1/recette/references`, { headers: entetes });
+  const typesPlat = ((await references.json()) as { typesPlat: readonly { id: string; estEnVigueur: boolean }[] }).typesPlat;
+  const typePlat = typesPlat.find((type) => type.estEnVigueur);
+  if (typePlat === undefined) throw new Error("Aucun type de plat en vigueur dans le tenant de démonstration.");
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/recette/recettes`, { headers: entetes,
+    data: { nom, typePlatId: typePlat.id, portionsBase } });
+  if (!reponse.ok()) throw new Error(`Recette non créée : ${String(reponse.status())} ${await reponse.text()}`);
+  return ((await reponse.json()) as { id: string }).id;
+}
+
+/** Dépose une photographie par l'API (Arrange) : le binaire tel quel, son type et son texte de remplacement. */
+export async function ajouterPhoto(api: APIRequestContext, tenant: string, recette: string,
+                                   photo: { readonly octets: Buffer; readonly typeMedia: string; readonly texte: string }): Promise<void> {
+  const reponse = await api.post(`${ADRESSE_API}/api/v1/recette/recettes/${recette}/photos?texteRemplacement=${encodeURIComponent(photo.texte)}`,
+    { headers: { Authorization: `Bearer ${jeton(tenant)}`, "Content-Type": photo.typeMedia }, data: photo.octets });
+  if (!reponse.ok()) throw new Error(`Photo non ajoutée : ${String(reponse.status())} ${await reponse.text()}`);
+}

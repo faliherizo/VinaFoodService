@@ -14,6 +14,7 @@ import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Étantdonné;
 import tools.jackson.databind.JsonNode;
 
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -103,7 +104,7 @@ public class EtapesRequetes {
             requete.get("entetes").properties().forEach(entete -> entetes.put(entete.getKey(), entete.getValue().asString()));
         }
         Monde.Reponse reponse = api.executer(jeton, new Api.Requete(requete.get("methode").asString(), requete.get("chemin").asString(),
-                corps(requete), entetes));
+                corps(requete), entetes, binaire(requete)));
         if (requete.has("retenir") && reponse.statut() >= 200 && reponse.statut() < 300) {
             retenir(requete.get("retenir"), reponse);
         }
@@ -117,6 +118,11 @@ public class EtapesRequetes {
         }
         JsonNode corps = requete.get("corps");
         return corps.isString() ? corps.asString() : corps.toString();
+    }
+
+    /** Corps binaire donné en Base64 ({@code corpsBase64}) : une image fictive déposée telle quelle (VF-04b). */
+    private static byte[] binaire(JsonNode requete) {
+        return requete.has("corpsBase64") ? Base64.getDecoder().decode(requete.get("corpsBase64").asString()) : new byte[0];
     }
 
     /**

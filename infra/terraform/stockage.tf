@@ -20,6 +20,27 @@ resource "aws_s3_bucket_versioning" "documents" {
   }
 }
 
+# Photographies de recette (ADR 0117) : sur un seau versionné, un retrait ne pose qu'un marqueur de suppression. Les versions
+# antérieures expirent avec la rétention des sauvegardes, puis le marqueur orphelin disparaît : une photo retirée ou un tenant
+# détruit ne survivent pas au-delà de la fenêtre de restauration déclarée (ADR 0017).
+resource "aws_s3_bucket_lifecycle_configuration" "documents" {
+  bucket     = aws_s3_bucket.documents.id
+  depends_on = [aws_s3_bucket_versioning.documents]
+  rule {
+    id     = "photos-retirees"
+    status = "Enabled"
+    filter {
+      prefix = "photos/"
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = var.retention_sauvegardes_jours
+    }
+    expiration {
+      expired_object_delete_marker = true
+    }
+  }
+}
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "documents" {
   bucket = aws_s3_bucket.documents.id
   rule {

@@ -4,12 +4,14 @@ import type {
   DenreeProposee, FicheRecette, FiltresBottin, NouvelleRecette, PageListe, Recette, RecetteResume, References, SaisieBrouillon,
   Substitutions, VersionRecette,
 } from "../../domaine/modele/Recette";
+import type { DepotPhoto, Photo } from "../../domaine/modele/Photo";
+import { typeDEnvoi } from "../../domaine/regle/photos";
 import type {
-  DenreeProposeeDto, IdentifiantCreeDto, PageDto, RecetteDto, RecetteResumeDto, ReferencesDto, VersionOuverteDto, VersionRecetteDto,
+  DenreeProposeeDto, IdentifiantCreeDto, PageDto, PhotoDto, RecetteDto, RecetteResumeDto, ReferencesDto, VersionOuverteDto, VersionRecetteDto,
 } from "../dto/RecetteDto";
 import {
   versDemandeBrouillon, versDemandeFiche, versDemandeRecette, versDenreeProposee, versPage, versRecette, versReferences, versResume,
-  versParametresSubstitution, versVersion,
+  versParametresSubstitution, versPhoto, versVersion,
 } from "../mappeur/mappeurRecette";
 
 const RECETTE = "/api/v1/recette";
@@ -23,6 +25,10 @@ function requete(valeurs: Readonly<Record<string, string>>): string {
 
 function recette(id: string): string {
   return `${RECETTES}/${encodeURIComponent(id)}`;
+}
+
+function photo(id: string, photoId: string): string {
+  return `${recette(id)}/photos/${encodeURIComponent(photoId)}`;
 }
 
 export class RecetteGatewayHttp implements RecetteGateway {
@@ -73,5 +79,26 @@ export class RecetteGatewayHttp implements RecetteGateway {
 
   async activerBrouillon(id: string, version: number): Promise<void> {
     await this.http.envoyer<unknown>(`${recette(id)}/brouillon/activation`, undefined, version);
+  }
+
+  async listerPhotos(id: string): Promise<readonly Photo[]> {
+    return (await this.http.lire<readonly PhotoDto[]>(`${recette(id)}/photos`)).map(versPhoto);
+  }
+
+  async lirePhoto(id: string, photoId: string): Promise<Blob> {
+    return (await this.http.telecharger(`${photo(id, photoId)}/contenu`)).contenu;
+  }
+
+  async ajouterPhoto(id: string, depot: DepotPhoto): Promise<Photo> {
+    const chemin = `${recette(id)}/photos?${requete({ texteRemplacement: depot.texteRemplacement.trim() })}`;
+    return versPhoto(await this.http.deposer<PhotoDto>(chemin, depot.fichier, typeDEnvoi(depot.fichier)));
+  }
+
+  async modifierTextePhoto(id: string, photoId: string, texteRemplacement: string, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(photo(id, photoId), { texteRemplacement }, version);
+  }
+
+  async retirerPhoto(id: string, photoId: string): Promise<void> {
+    await this.http.supprimer(photo(id, photoId));
   }
 }

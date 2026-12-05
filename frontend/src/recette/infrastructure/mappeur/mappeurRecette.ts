@@ -3,8 +3,9 @@ import type {
   Composante, DenreeProposee, FicheRecette, IngredientVersion, JalonsVersion, NouvelleRecette, PageListe, Recette, RecetteResume, Reference,
   References, SaisieBrouillon, SaisieIngredient, Substitutions, VersionRecette,
 } from "../../domaine/modele/Recette";
+import type { Photo } from "../../domaine/modele/Photo";
 import type {
-  AllergeneDto, ComposanteDto, DenreeProposeeDto, IngredientDto, JalonsVersionDto, PageDto, RecetteDto, RecetteResumeDto, ReferenceDto, ReferencesDto,
+  AllergeneDto, ComposanteDto, DenreeProposeeDto, IngredientDto, JalonsVersionDto, PageDto, PhotoDto, RecetteDto, RecetteResumeDto, ReferenceDto, ReferencesDto,
   VersionRecetteDto,
 } from "../dto/RecetteDto";
 
@@ -161,4 +162,9 @@ export function versDemandeBrouillon(saisie: SaisieBrouillon): unknown {
 export function versParametresSubstitution(substitutions: Substitutions): readonly string[] {
   return Object.entries(substitutions).map(([rang, denree]) => ({ rang: Number(rang), denree }))
     .sort((a, b) => a.rang - b.rang).map(({ rang, denree }) => `${String(rang)}:${denree}`);
+}
+
+export function versPhoto(dto: PhotoDto): Photo {
+  return { id: dto.id, rang: dto.rang, texteRemplacement: dto.texteRemplacement, typeMedia: dto.typeMedia, largeur: dto.largeur,
+    hauteur: dto.hauteur, octets: dto.octets, version: dto.version };
 }

@@ -1,0 +1,36 @@
+{
+  "_description": "VF-04b — photographies de recette (EF-07). Chaque tir crée sa recette par l'API (nom unique), y ajoute, renomme et retire des photographies : le jeu de démonstration reste intact et les quatre largeurs ne se gênent pas. L'image est fictive (32 × 24 px, générée).",
+  "gabaritRecette": "Assiette photographiée ",
+  "portionsBase": 10,
+  "image": { "chemin": "donnees/photos/assiette-fictive.png", "nom": "assiette-fictive.png", "typeMedia": "image/png" },
+  "fichierRefuse": { "nom": "pas-une-image.png", "typeMedia": "image/png", "contenu": "GIF89a, une animation et non une photo" },
+  "texteRemplacement": "Assiette dressée, vue de dessus",
+  "texteModifie": "Portion servie dans une assiette creuse",
+  "secondeTexte": "Portion servie à la louche",
+  "libelles": {
+    "titreCarte": "Photos",
+    "ajouter": "Ajouter une photo",
+    "fichier": "Photo (JPEG ou PNG)",
+    "texte": "Texte de remplacement",
+    "envoyer": "Ajouter la photo",
+    "modifierTexte": "Modifier le texte de remplacement",
+    "enregistrerTexte": "Enregistrer le texte",
+    "retirer": "Retirer la photo",
+    "confirmerRetrait": "Retirer définitivement",
+    "suivante": "Photo suivante",
+    "precedente": "Photo précédente",
+    "imprimer": "Imprimer",
+    "commandesRecette": "Commandes de la recette",
+    "fermer": "Fermer"
+  },
+  "impression": {
+    "sectionsGardees": ["Ingrédients", "Préparation", "Allergènes calculés", "Portion et service"],
+    "historique": "Historique des versions"
+  },
+  "textes": {
+    "aucune": "Aucune photo",
+    "positionDeuxSurDeux": "Photo 2 sur 2",
+    "formatRefuse": "Ce fichier n'est ni un JPEG ni un PNG : choisissez une photo dans l'un de ces formats.",
+    "texteRefuse": "Saisissez un texte de remplacement de 1 à 250 caractères."
+  }
+}

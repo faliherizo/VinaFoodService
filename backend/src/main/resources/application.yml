@@ -69,6 +69,18 @@ springdoc:
 vinafood:
   # Fuseau de la plateforme ; le fuseau propre à chaque tenant arrive avec MT-01.
   fuseau-horaire: America/Toronto
+  # Photographies de recette (VF-04b, ADR 0117) : fichiers sur le poste et en essai ; en exploitation, stockage objet dans le seau
+  # privé de la région canadienne (VINAFOOD_PHOTOS_STOCKAGE=objet, VINAFOOD_PHOTOS_SEAU).
+  photos:
+    stockage: ${VINAFOOD_PHOTOS_STOCKAGE:fichiers}
+    repertoire: ${VINAFOOD_PHOTOS_REPERTOIRE:${java.io.tmpdir}/vinafood-photos}
+    objet:
+      seau: ${VINAFOOD_PHOTOS_SEAU:}
+      region: ${VINAFOOD_PHOTOS_REGION:ca-central-1}
+      point-acces: ${VINAFOOD_PHOTOS_POINT_ACCES:}
+    traitement:
+      simultanes: ${VINAFOOD_PHOTOS_TRAITEMENTS_SIMULTANES:4}
+      attente: ${VINAFOOD_PHOTOS_ATTENTE:2s}
   securite:
     jeton:
       # Émetteur de la console de l'éditeur (ADR 0036) : aucune valeur dans le dépôt. Le fournisseur de chaque tenant est au registre.

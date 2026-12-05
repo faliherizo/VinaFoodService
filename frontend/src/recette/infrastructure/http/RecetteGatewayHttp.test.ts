@@ -144,4 +144,75 @@ describe("RecetteGatewayHttp", () => {
     // Assert
     expect(http.appels).toEqual([{ chemin: `${CHEMIN}/brouillon/activation`, corps: undefined, version: 6 }]);
   });
+
+  it("liste les photographies de la recette", async () => {
+    // Arrange
+    const dto = { id: "p/1", rang: 1, texteRemplacement: "Assiette", typeMedia: "image/png", largeur: 800, hauteur: 600, octets: 9,
+      version: 0 };
+    const http = new ClientHttpFactice({ [`${CHEMIN}/photos`]: () => [dto] });
+
+    // Act
+    const photos = await new RecetteGatewayHttp(http).listerPhotos(ID);
+
+    // Assert
+    expect(photos).toEqual([dto]);
+  });
+
+  it("lit l'image d'une photographie par son identifiant encodé", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${CHEMIN}/photos/p%2F1/contenu`]: () => "octets" });
+
+    // Act
+    const contenu = await new RecetteGatewayHttp(http).lirePhoto(ID, "p/1");
+
+    // Assert
+    expect(await contenu.text()).toBe("octets");
+  });
+
+  it("dépose le fichier sous son type, le texte de remplacement épuré en paramètre", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`DEPOT ${CHEMIN}/photos?texteRemplacement=Assiette+dress%C3%A9e`]: () => ({ id: "p", rang: 1,
+      texteRemplacement: "Assiette dressée", typeMedia: "image/png", largeur: 1, hauteur: 1, octets: 3, version: 0 }) });
+
+    // Act
+    const photo = await new RecetteGatewayHttp(http).ajouterPhoto(ID, { fichier: new Blob(["png"], { type: "image/png" }),
+      texteRemplacement: "  Assiette dressée " });
+
+    // Assert
+    expect([photo.id, http.appels[0]?.corps]).toEqual(["p", { typeMedia: "image/png", texte: "png" }]);
+  });
+
+  it("dépose sans paramètre un texte de remplacement vide, que le serveur refuse en nommant le champ", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`DEPOT ${CHEMIN}/photos?`]: () => ({ id: "p", rang: 1, texteRemplacement: "x",
+      typeMedia: "image/jpeg", largeur: 1, hauteur: 1, octets: 1, version: 0 }) });
+
+    // Act
+    await new RecetteGatewayHttp(http).ajouterPhoto(ID, { fichier: new Blob(["?"]), texteRemplacement: " " });
+
+    // Assert
+    expect(http.appels[0]?.corps).toEqual({ typeMedia: "image/jpeg", texte: "?" });
+  });
+
+  it("remplace le texte de remplacement sur la version lue", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`PUT ${CHEMIN}/photos/p%2F1`]: () => undefined });
+
+    // Act
+    await new RecetteGatewayHttp(http).modifierTextePhoto(ID, "p/1", "Assiette", 3);
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: `PUT ${CHEMIN}/photos/p%2F1`, corps: { texteRemplacement: "Assiette" }, version: 3 }]);
+  });
+
+  it("retire une photographie", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`DELETE ${CHEMIN}/photos/p%2F1`]: () => undefined });
+
+    // Act
+    await new RecetteGatewayHttp(http).retirerPhoto(ID, "p/1");
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: `DELETE ${CHEMIN}/photos/p%2F1`, corps: undefined }]);
+  });
 });

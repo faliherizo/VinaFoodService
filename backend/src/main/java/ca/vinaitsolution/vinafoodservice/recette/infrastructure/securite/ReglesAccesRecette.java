@@ -20,6 +20,7 @@ public class ReglesAccesRecette implements ReglesAcces {
     static final String MODULE = "/api/v1/recette";
     static final String RECETTES = MODULE + "/recettes";
     static final String RECETTE = RECETTES + "/*";
+    static final String PHOTOS = RECETTE + "/photos";
 
     @Override
     public Set<String> permissions() {
@@ -31,6 +32,10 @@ public class ReglesAccesRecette implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, MODULE + "/denrees").hasAuthority(PROPOSER)
                 .requestMatchers(HttpMethod.GET, MODULE + "/references", RECETTES, RECETTE, RECETTE + "/versions/*").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, PHOTOS, PHOTOS + "/*/contenu").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, PHOTOS).hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.PUT, PHOTOS + "/*").hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.DELETE, PHOTOS + "/*").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.POST, RECETTES).hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.PUT, RECETTE).hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.POST, RECETTE + "/versions").hasAuthority(PROPOSER)

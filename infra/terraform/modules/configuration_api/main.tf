@@ -36,6 +36,15 @@ variable "nombre_zones" {
   type = number
 }
 
+variable "seau_documents" {
+  type        = string
+  description = "Seau des documents de la région où l'API s'exécute ; les photographies de recette y vont sous photos/ (ADR 0117)"
+}
+
+variable "region" {
+  type = string
+}
+
 variable "secrets" {
   type = object({
     db_application           = string
@@ -73,6 +82,10 @@ output "environnement" {
     { name = "VINAFOOD_MANDATAIRES_INTERNES", value = local.mandataires_internes },
     # VM-06b (ADR 0058) : réseau privé de la plateforme ; l'API refuse de démarrer si un réseau d'annuaire le recouvre (SSRF).
     { name = "VINAFOOD_RESEAU_PLATEFORME", value = var.cidr_vpc },
+    # VF-04b (ADR 0117) : photographies de recette au stockage objet de la région, sous photos/{tenant}/.
+    { name = "VINAFOOD_PHOTOS_STOCKAGE", value = "objet" },
+    { name = "VINAFOOD_PHOTOS_SEAU", value = var.seau_documents },
+    { name = "VINAFOOD_PHOTOS_REGION", value = var.region },
   ]
 }
 

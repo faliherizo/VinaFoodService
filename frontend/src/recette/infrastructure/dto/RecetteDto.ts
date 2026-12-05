@@ -127,3 +127,15 @@ export interface IdentifiantCreeDto {
 export interface VersionOuverteDto {
   readonly numero: number;
 }
+
+/** Photographie rendue par l'API (VF-04b). */
+export interface PhotoDto {
+  readonly id: string;
+  readonly rang: number;
+  readonly texteRemplacement: string;
+  readonly typeMedia: string;
+  readonly largeur: number;
+  readonly hauteur: number;
+  readonly octets: number;
+  readonly version: number;
+}

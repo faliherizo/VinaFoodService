@@ -63,6 +63,12 @@ resource "aws_iam_role_policy" "tache_api_documents" {
     Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = "${data.aws_s3_bucket.documents.arn}/*" },
+      # Photographies de recette (ADR 0117) : retrait d'une photo et des binaires d'un tenant détruit, sous photos/ seulement.
+      { Effect = "Allow", Action = ["s3:DeleteObject"], Resource = "${data.aws_s3_bucket.documents.arn}/photos/*" },
+      {
+        Effect    = "Allow", Action = ["s3:ListBucket"], Resource = data.aws_s3_bucket.documents.arn
+        Condition = { StringLike = { "s3:prefix" = ["photos/*"] } }
+      },
       { Effect = "Allow", Action = ["kms:Decrypt", "kms:GenerateDataKey"], Resource = [data.aws_kms_alias.releve.target_key_arn] }
     ]
   })
@@ -86,6 +92,8 @@ locals {
 module "configuration_api" {
   source                    = "../modules/configuration_api"
   point_de_terminaison_base = data.aws_db_instance.releve.endpoint
+  seau_documents            = data.aws_s3_bucket.documents.bucket
+  region                    = var.region
   domaine                   = var.domaine
   oidc_emetteur             = var.oidc_emetteur
   oidc_cles                 = var.oidc_cles
