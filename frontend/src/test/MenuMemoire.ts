@@ -1,7 +1,8 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { MenuGateway } from "../menu/application/port/MenuGateway";
 import {
-  VALIDATION_VIERGE, type Controles, type CoutPrevisionnel, type MetsClasse, type ModificationMenu, type ReferencesMenu, type Regle,
+  VALIDATION_VIERGE, type Controles, type CoutPrevisionnel, type MetsClasse, type ModificationMenu, type PopularitesCycle,
+  type ReferencesMenu, type Regle,
   type SaisieRegle, type SaisieRepas, type Strategie,
 } from "../menu/domaine/modele/Composition";
 import {
@@ -28,6 +29,8 @@ export interface ContenuMenu {
   /** Absent : le coût prévisionnel est refusé (404, site hors de la portée de `cout.lire`). */
   readonly cout?: CoutPrevisionnel;
   readonly modifications?: readonly ModificationMenu[];
+  /** Absent : aucun repas n'a de popularité prévue. */
+  readonly popularites?: PopularitesCycle;
   readonly strategies?: readonly Strategie[];
   readonly regles?: readonly Regle[];
 }
@@ -195,6 +198,13 @@ export class MenuMemoire implements MenuGateway {
       this.trouver(id);
       if (this.contenu.cout === undefined) throw new ErreurApi(404, "menu.cycle.introuvable");
       return this.contenu.cout;
+    });
+  }
+
+  lirePopularites(id: string): Promise<PopularitesCycle> {
+    return this.executer(() => {
+      this.trouver(id);
+      return this.contenu.popularites ?? { date: "2026-12-05", repas: [] };
     });
   }
 

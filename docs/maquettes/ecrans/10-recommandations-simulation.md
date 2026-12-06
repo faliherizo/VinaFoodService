@@ -43,3 +43,20 @@ Chaque carte est une `section` titrée ; les facteurs sont une liste ; « Accept
 
 1. Proposition expliquée par ses facteurs (EF-64), acceptée ou refusée par une personne.
 2. Simulation sans effet sur les données réelles (EF-28).
+
+## Écarts de la livraison VF-17
+
+Livrés avec [VF-17](../../stories/VF-17.md) (popularité relative, EF-23). Un écart suivi d'une story se referme avec elle ; les
+autres sont retenus.
+
+- **Propositions et simulation absentes** : la page ne porte que la carte « Popularité relative » ; les cartes de propositions
+  (EF-26, EF-48, EF-49) relèvent de VF-19, la simulation (EF-28) de VF-20.
+- **Filtres ajoutés au-dessus de la carte** : site, repas, jour de référence (aujourd'hui par défaut) et « Choix offerts
+  ensemble » (configurations observées, la plus fréquente d'abord) ; la popularité est relative à ces choix (ADR 0126), il faut
+  donc pouvoir les désigner.
+- **Sous-titre de la carte** : « Stratégie · N services observés retenus · version » au lieu de « saison, contingent » ; la
+  saison, les contingents, les cédules, la fenêtre et les critères relâchés sont dans la liste des facteurs sous les barres
+  (ADR 0104), chacun dit retenu ou relâché.
+- **« Non estimée »** : sous le minimum d'observations, la carte l'écrit avec le nombre de services retenus au lieu des barres.
+- **Commande « Paramètres »** (permission `prevision.parametrer`) : modale `<dialog>` de la stratégie, de la fenêtre, de la
+  saison et du minimum, sous `If-Match` ; absente de la maquette.

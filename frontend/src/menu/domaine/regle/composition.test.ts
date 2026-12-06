@@ -99,7 +99,7 @@ describe("composition", () => {
 
   it.each([
     ["famille", "volaille", "Volaille"], ["famillePremiere", "volaille", "Volaille"], ["familleSeconde", "volaille", "Volaille"],
-    ["typePlatManquant", "soupe", "Soupe"], ["jours", "3", "3"],
+    ["typePlatManquant", "soupe", "Soupe"], ["jours", "3", "3"], ["popularitePrevue", "12.5", "12,5\u00a0%"],
   ])("rend lisible le facteur %s", (code, valeur, attendu) => {
     // Act
     const lisible = valeurDuFacteur({ code, valeur }, REFERENCES, "fr-CA");

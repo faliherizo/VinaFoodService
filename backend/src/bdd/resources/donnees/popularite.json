@@ -1,0 +1,136 @@
+{
+  "_description": "Popularité relative (VF-17) au camp ${camp} : portions servies du poulet à la crème (${recette}, type ${casserole}) aux dîners (${diner}) des derniers jours, inscrites par le chef de cuisine (VF-13). Dates relatives au jour d'exécution. Valeurs fictives.",
+  "requetes": {
+    "le dîner servi il y a 1 jour": {
+      "methode": "PUT",
+      "chemin": "/api/v1/production/productions",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "lignes": [
+          {
+            "recetteId": "${recette}",
+            "planifiee": 60,
+            "produite": 60,
+            "servie": 50
+          }
+        ]
+      }
+    },
+    "le dîner servi il y a 2 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/production/productions",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-2}",
+        "typeRepasId": "${diner}",
+        "lignes": [
+          {
+            "recetteId": "${recette}",
+            "planifiee": 60,
+            "produite": 60,
+            "servie": 48
+          }
+        ]
+      }
+    },
+    "le dîner servi il y a 3 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/production/productions",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-3}",
+        "typeRepasId": "${diner}",
+        "lignes": [
+          {
+            "recetteId": "${recette}",
+            "planifiee": 60,
+            "produite": 60,
+            "servie": 52
+          }
+        ]
+      }
+    },
+    "le dîner servi il y a 4 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/production/productions",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-4}",
+        "typeRepasId": "${diner}",
+        "lignes": [
+          {
+            "recetteId": "${recette}",
+            "planifiee": 60,
+            "produite": 60,
+            "servie": 51
+          }
+        ]
+      }
+    },
+    "le dîner servi il y a 5 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/production/productions",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-5}",
+        "typeRepasId": "${diner}",
+        "lignes": [
+          {
+            "recetteId": "${recette}",
+            "planifiee": 60,
+            "produite": 60,
+            "servie": 49
+          }
+        ]
+      }
+    },
+    "la popularité du dîner": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/popularites?siteId=${camp}&typeRepasId=${diner}"
+    },
+    "la popularité du dîner de demain": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/popularites?siteId=${camp}&typeRepasId=${diner}&jour=${aujourdhui+1}"
+    },
+    "la popularité de neuf types offerts ensemble": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/popularites?siteId=${camp}&typeRepasId=${diner}&typesPlat=00000000-0000-4000-8000-000000000001&typesPlat=00000000-0000-4000-8000-000000000002&typesPlat=00000000-0000-4000-8000-000000000003&typesPlat=00000000-0000-4000-8000-000000000004&typesPlat=00000000-0000-4000-8000-000000000005&typesPlat=00000000-0000-4000-8000-000000000006&typesPlat=00000000-0000-4000-8000-000000000007&typesPlat=00000000-0000-4000-8000-000000000008&typesPlat=00000000-0000-4000-8000-000000000009"
+    },
+    "la popularité d'un site inconnu": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/popularites?siteId=00000000-0000-4000-8000-0000000000ff&typeRepasId=${diner}"
+    },
+    "les paramètres de la popularité": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/popularite/parametres"
+    },
+    "un minimum de 3 services sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/popularite/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "strategie": "parts-observees",
+        "fenetreJours": 365,
+        "ecartSaisonJours": 45,
+        "minimumObservations": 3
+      }
+    },
+    "une stratégie inconnue et une fenêtre trop courte": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/popularite/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "strategie": "au-hasard",
+        "fenetreJours": 7,
+        "ecartSaisonJours": 45,
+        "minimumObservations": 5
+      }
+    }
+  }
+}

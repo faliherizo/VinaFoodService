@@ -71,7 +71,8 @@ public final class MenuPersistanceMappeur {
     /** Menus du cycle (projection des requêtes, ADR 0003) et son site, sans reconstruire l'agrégat. */
     public static MenusDuCycleVue menus(CycleMenusJpa ligne, List<RepasCycleJpa> repas) {
         return new MenusDuCycleVue(new SiteId(ligne.siteId()), new MenusCycle(new DureeCycle(ligne.dureeJours()),
-                ligne.exceptions().stream().map(JourneeExceptionJpa::jour).collect(Collectors.toSet()), new TreeMap<>(composes(repas))));
+                ligne.exceptions().stream().map(JourneeExceptionJpa::jour).collect(Collectors.toSet()), new TreeMap<>(composes(repas))),
+                ligne.debut());
     }
 
     private static Map<RepasDuCycle, List<RecetteId>> composes(List<RepasCycleJpa> repas) {

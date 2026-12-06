@@ -31,6 +31,11 @@
       "titre": "Prévisions de présence"
     },
     {
+      "nom": "Recommandations",
+      "chemin": "/planification/recommandations",
+      "titre": "Recommandations"
+    },
+    {
       "nom": "Cycles de menus",
       "chemin": "/planification/cycles",
       "titre": "Cycles de menus"

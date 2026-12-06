@@ -12,6 +12,7 @@ export const clesMenu = {
   pageMets: (locataire: string, typePlatId: string, page: number) => ["menu", locataire, "mets", typePlatId, page] as const,
   controles: (locataire: string, id: string) => ["menu", locataire, "cycles", id, "controles"] as const,
   coutPrevisionnel: (locataire: string, id: string) => ["menu", locataire, "cycles", id, "cout-previsionnel"] as const,
+  popularites: (locataire: string, id: string) => ["menu", locataire, "cycles", id, "popularites"] as const,
   modifications: (locataire: string, id: string, page: number) => ["menu", locataire, "cycles", id, "modifications", page] as const,
   strategies: (locataire: string) => ["menu", locataire, "strategies"] as const,
   regles: (locataire: string) => ["menu", locataire, "regles"] as const,

@@ -90,6 +90,7 @@
     "reglesComposition": "Règles de composition",
     "journee": "Ma journée",
     "registres": "Registres du site",
+    "recommandations": "Recommandations",
     "inventaire": "Inventaire",
     "prisesInventaire": "Prises d'inventaire",
     "priseInventaire": "Prise d'inventaire",
@@ -842,6 +843,13 @@
       "production.perte.motif-invalide": "Saisissez un motif de 2 à 200 caractères.",
       "production.parametres.seuil-invalide": "Saisissez un seuil entier de 0 à 100 %.",
       "production.parametres.duree-invalide": "Saisissez une durée entière de 1 à 30 jours.",
+      "prevision.popularite.types-trop-nombreux": "Au plus 8 types de plat offerts ensemble.",
+      "prevision.popularite.parametres.strategie-inconnue": "Choisissez une stratégie offerte.",
+      "prevision.popularite.parametres.fenetre-invalide": "L'historique va de 28 à 730 jours.",
+      "prevision.popularite.parametres.ecart-saison-invalide": "La saison va de 7 à 91 jours de part et d'autre.",
+      "prevision.popularite.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
+      "prevision.popularite.trop-vaste": "L'historique de ce site est trop vaste pour être lu d'un coup : réduisez la fenêtre d'historique dans les paramètres.",
+      "production.portions.lecture-trop-vaste": "Trop de portions servies à lire d'un coup : réduisez la fenêtre d'historique dans les paramètres.",
       "inventaire.site.introuvable": "Ce site est introuvable ou hors de votre portée.",
       "inventaire.site.occupe": "L'inventaire de ce site est en cours de mise à jour : réessayez dans un instant.",
       "inventaire.prise.introuvable": "Cette prise d'inventaire est introuvable ou hors de votre portée.",
@@ -3272,6 +3280,19 @@
         "La valeur d'une perte n'est affichée qu'à qui peut lire les coûts du site."
       ]
     },
+    "recommandations": {
+      "titre": "Recommandations",
+      "objet": "Connaître la popularité relative des plats d'un repas pour composer des menus qui seront mangés.",
+      "etapes": [
+        "Choisissez un site, un repas et un jour de référence, puis affichez la popularité.",
+        "Changez les choix offerts ensemble : la popularité d'un plat dépend des autres plats du même repas.",
+        "Lisez les facteurs : saison, contingents présents, cédules, historique et nombre de services observés."
+      ],
+      "notions": [
+        "Part prévue : moyenne des parts servies de chaque type de plat lors des services comparables.",
+        "Repli : avec trop peu de services comparables, la stratégie relâche les contingents, puis la saison, et le dit."
+      ]
+    },
     "inventaire": {
       "titre": "Inventaire",
       "objet": "Connaître l'inventaire théorique de chaque site, sa valeur, son journal de mouvements et le bilan des quantités entrées et utilisées.",
@@ -4875,7 +4896,10 @@
         "ecart": "Écart en jours : {{valeur}}",
         "jourPrecedent": "Servi aussi le jour {{valeur}}",
         "typePlatManquant": "Type de plat manquant : {{valeur}}",
-        "metsNonClasse": "Mets sans intervalle de coût : {{valeur}}"
+        "metsNonClasse": "Mets sans intervalle de coût : {{valeur}}",
+        "popularitePrevue": "Popularité prévue : {{valeur}}",
+        "observations": "Services observés : {{valeur}}",
+        "repasNonEstimes": "Repas visés sans popularité estimée : {{valeur}}"
       }
     },
     "cout": {
@@ -4985,6 +5009,10 @@
       "couverture-types": {
         "nom": "Couverture des types",
         "description": "Chaque repas visé offre au moins un mets de chaque type de plat exigé."
+      },
+      "popularite-minimale": {
+        "nom": "Popularité minimale",
+        "description": "Chaque mets typé d'un repas visé a une popularité prévue d'au moins le seuil (en %)."
       }
     },
     "familles": {
@@ -5002,6 +5030,14 @@
       "legende": "Familles d'aliments du mets",
       "aide": "Au plus 5 familles.",
       "enregistrer": "Enregistrer les familles"
+    },
+    "popularite": {
+      "titre": "Popularité prévue",
+      "prevueMasquee": "Popularité prévue : ",
+      "reference": "Prochain service : {{date}}.",
+      "part": "{{nom}} : {{popularite}}",
+      "facteurs": "Facteurs de la popularité",
+      "aucune": "Aucune popularité prévue : le repas enregistré n'offre aucun mets d'un type de plat."
     }
   },
   "catalogue": {
@@ -5971,6 +6007,88 @@
       "aideDuree": "Date limite proposée pour un surplus (1 à 30 jours).",
       "enregistrer": "Enregistrer les paramètres",
       "rappel": "Version courante : seuil de {{seuil}} %, conservation de {{duree}} jours."
+    }
+  },
+  "popularite": {
+    "strategie": {
+      "parts-observees": "Parts observées"
+    },
+    "facteur": {
+      "AUTRES_CHOIX": {
+        "retenu": "Autres choix offerts au même repas : {{valeur}}",
+        "relache": "Autres choix non retenus : {{valeur}}"
+      },
+      "SITE": {
+        "retenu": "Observations de ce site seulement",
+        "relache": "Observations de tous les sites"
+      },
+      "SAISON": {
+        "retenu": "Saison : du {{debut}} au {{fin}}, chaque année de l'historique",
+        "relache": "Saison non retenue faute d'observations (du {{debut}} au {{fin}})"
+      },
+      "CONTINGENT": {
+        "retenu": "Contingents présents : {{valeur}}",
+        "relache": "Contingents non retenus faute d'observations : {{valeur}}",
+        "aucun": "Aucun contingent présent ce jour-là"
+      },
+      "CEDULE": {
+        "retenu": "Cédules en vigueur : {{valeur}}",
+        "relache": "Cédules non retenues faute d'observations : {{valeur}}",
+        "aucun": "Aucune cédule en vigueur ce jour-là"
+      },
+      "HISTORIQUE": {
+        "retenu": "Historique : du {{debut}} au {{fin}}",
+        "relache": "Historique non retenu : du {{debut}} au {{fin}}"
+      },
+      "OBSERVATIONS": {
+        "retenu": "Services observés retenus : {{valeur}}",
+        "relache": "Services observés : {{valeur}}"
+      }
+    },
+    "repli": "Trop peu d'observations avec tous les critères : la stratégie en a relâché, comme le disent les facteurs.",
+    "nonEstimee": "Trop peu d'observations pour estimer la popularité, même en relâchant les contingents et la saison."
+  },
+  "recommandations": {
+    "titre": "Recommandations",
+    "explication": "La popularité relative des plats d'un repas dépend des autres choix offerts, des contingents présents, de la saison et du site ; elle s'établit à partir des portions servies, et chaque chiffre publie ses facteurs.",
+    "filtres": "Filtres de la popularité",
+    "site": "Site",
+    "choisirSite": "Choisissez un site",
+    "repas": "Repas",
+    "choisirRepas": "Choisissez un repas",
+    "jour": "Jour de référence",
+    "aideJour": "La saison et les contingents présents se lisent à ce jour ; laissé vide, c'est aujourd'hui.",
+    "configuration": "Choix offerts ensemble",
+    "aideConfiguration": "Les types de plat offerts ensemble au même repas ; la liste suit le site et le repas affichés.",
+    "configurationLaPlusObservee": "La plus observée",
+    "configurationOption_one": "{{types}} ({{count}} service observé)",
+    "configurationOption_other": "{{types}} ({{count}} services observés)",
+    "afficher": "Afficher la popularité",
+    "parametresCommande": "Paramètres de la popularité",
+    "choisir": "Choisissez un site et un repas pour afficher la popularité relative de ses plats.",
+    "carte": {
+      "titre": "Popularité relative — {{repas}}",
+      "sousTitre_one": "Stratégie : {{strategie}} · {{count}} service observé retenu · version {{version}} des paramètres",
+      "sousTitre_other": "Stratégie : {{strategie}} · {{count}} services observés retenus · version {{version}} des paramètres",
+      "legende": "Part prévue de chaque type de plat",
+      "valeur": "{{pourcentage}} (de {{minimum}} à {{maximum}})",
+      "aucuneConfiguration": "Aucun service de ce repas n'est observé sur ce site dans l'historique : la popularité s'établit à partir des portions servies.",
+      "typesNonDesignes": "Aucun catalogue de types de plat n'est désigné pour les recettes : les types sont nommés par leur identifiant.",
+      "facteurs": "Facteurs"
+    },
+    "parametres": {
+      "titre": "Paramètres de la popularité",
+      "explication": "La stratégie et ses réglages valent pour tous les sites de votre organisation.",
+      "strategie": "Stratégie",
+      "aideStrategie": "Parts observées : moyenne des parts servies de chaque type de plat lors des services comparables.",
+      "fenetreJours": "Historique (jours)",
+      "aideFenetre": "De 28 à 730 jours.",
+      "ecartSaisonJours": "Saison : jours de part et d'autre du jour de référence",
+      "aideEcartSaison": "De 7 à 91 jours, chaque année de l'historique.",
+      "minimumObservations": "Minimum de services observés",
+      "aideMinimum": "De 1 à 60 ; en deçà, la stratégie relâche les contingents, puis la saison.",
+      "enregistrer": "Enregistrer les paramètres",
+      "rappel": "Version courante : {{strategie}}, {{fenetre}} jours d'historique, saison de ±{{ecart}} jours, {{minimum}} services."
     }
   },
   "inventaire": {

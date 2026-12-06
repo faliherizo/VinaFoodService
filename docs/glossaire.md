@@ -95,7 +95,10 @@
 | Bon de commande | Document PDF/A balisé d'une commande envoyée, rendu à la demande dans la langue demandée, sans les lignes à zéro | `RenduBonPdf`, `GET …/commandes/{id}/bon` |
 | Canal d'envoi | Moyen par lequel un fournisseur apprend qu'un bon lui est émis : courriel avisé (texte générique et lien) et consultation dans le portail ; donnée du tenant | `CanalFournisseur` |
 | Journée thématique | Valeur du catalogue que le tenant désigne pour le rôle `menu.journees-thematiques` | `JourneeThematiqueId` |
-| Popularité relative | Part attendue d'un choix de plat selon les autres choix, le contingent, la saison et le site | `prevision` |
+| Popularité relative | Part attendue d'un type de plat parmi les choix offerts ensemble à un repas d'un site, observée sur les portions servies des services qui offraient les mêmes types, de la même saison et avec les mêmes contingents présents ; publiée avec ses facteurs et son intervalle (ADR 0126) | `EstimationPopularite`, `PolitiquePopulariteObservee` (`prevision`) |
+| Choix offerts (configuration) | Ensemble des types de plat offerts ensemble à un repas (1 à 8) ; deux repas qui offrent les mêmes types ont la même configuration, seule comparable pour la popularité | `ChoixOfferts` |
+| Saison (popularité) | Jours de l'année à au plus *N* jours du jour de référence, quelle que soit l'année (*N* : 7 à 91, réglé par le tenant) ; aucune table mois → saison | `EcartSaison` |
+| Popularité prévue d'un mets | Part prévue de son type de plat, partagée également entre les mets de ce type servis au même repas ; lue par la grille du cycle et la règle `popularite-minimale` | `PopulariteRepas` (`menu`) |
 | Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |
 | Inventaire théorique | Stock calculé d'une denrée à un site : somme des mouvements du journal (entrées, sorties, pertes, transferts, ajustements), dans l'unité principale | `Position`, `PositionVue`, port publié `StocksTheoriques` |
 | Prise d'inventaire | Comptage physique périodique d'un site (une seule en cours par site) ; à la terminaison, chaque écart non nul devient un ajustement | `PriseInventaire`, `LigneComptage` |

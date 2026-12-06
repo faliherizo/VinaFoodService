@@ -52,7 +52,7 @@ public final class CycleMenusLectureMemoire implements CycleMenusLecture {
 
     @Override
     public Optional<MenusDuCycleVue> menus(LocataireId locataire, CycleId cycle) {
-        return cycles.charger(locataire, cycle).map(trouve -> new MenusDuCycleVue(trouve.site(), trouve.menus()));
+        return cycles.charger(locataire, cycle).map(trouve -> new MenusDuCycleVue(trouve.site(), trouve.menus(), trouve.planification().debut()));
     }
 
     private static CycleDetailVue.ValidationVue validation(Validation validation) {

@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.PrevoirJourneeExceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.RetirerJourneeExceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.SoumettreCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.PopularitesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ClassementsLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.CoutsMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.CycleMenusLecture;
@@ -25,6 +26,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.port.SitesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.CalendrierCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ControlerCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.CoutPrevisionnelGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.PopularitesCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.HistoriqueCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.LireCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerCyclesGestionnaire;
@@ -37,6 +39,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.R
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesLectureCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.PopularitesDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RegleValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidation;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCalage;
@@ -46,6 +49,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCouvert
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueEquilibreCout;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueHarmonie;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueNonRedondance;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiquePopulariteMinimale;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueRepetition;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.ClassementMetsRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.CycleMenusRepository;
@@ -124,7 +128,7 @@ public class ConfigurationMenu {
     @Bean
     RegistreStrategies registreStrategiesComposition() {
         return new RegistreStrategies(List.of(new PolitiqueNonRedondance(), new PolitiqueHarmonie(), new PolitiqueEquilibreCout(),
-                new PolitiqueRepetition(), new PolitiqueCouvertureTypes()));
+                new PolitiqueRepetition(), new PolitiqueCouvertureTypes(), new PolitiquePopulariteMinimale()));
     }
 
     @Bean
@@ -159,8 +163,24 @@ public class ConfigurationMenu {
     }
 
     @Bean
-    Controles controles(ReglesLecture regles, ClassementsLecture classements, MetsMenu mets, CoutsMenu couts) {
-        return new Controles(regles, classements, mets, couts, controleCycle(registreStrategiesComposition()));
+    PopularitesDuCycle popularitesDuCycle(PopularitesMenu popularites) {
+        return new PopularitesDuCycle(popularites);
+    }
+
+    @Bean
+    Controles.Chiffres chiffresControles(CoutsMenu couts, PopularitesDuCycle popularites) {
+        return new Controles.Chiffres(couts, popularites);
+    }
+
+    @Bean
+    Controles controles(ReglesLecture regles, ClassementsLecture classements, MetsMenu mets, Controles.Chiffres chiffres) {
+        return new Controles(regles, classements, mets, chiffres, controleCycle(registreStrategiesComposition()));
+    }
+
+    @Bean
+    PopularitesCycleGestionnaire popularitesCycleGestionnaire(AccesLectureCycle acces, MetsMenu mets, PopularitesDuCycle popularites,
+                                                              Horloge horloge) {
+        return new PopularitesCycleGestionnaire(acces, mets, popularites, horloge);
     }
 
     @Bean

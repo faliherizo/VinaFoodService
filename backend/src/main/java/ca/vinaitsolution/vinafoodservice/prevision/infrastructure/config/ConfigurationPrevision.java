@@ -32,6 +32,17 @@ import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.ContingentReposi
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.FacteurRepository;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.ParametresPrevisionRepository;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.PresenceReelleRepository;
+import ca.vinaitsolution.vinafoodservice.prevision.application.commande.gestionnaire.RemplacerParametresPopulariteGestionnaire;
+import ca.vinaitsolution.vinafoodservice.prevision.application.port.PortionsServies;
+import ca.vinaitsolution.vinafoodservice.prevision.application.port.TypesMets;
+import ca.vinaitsolution.vinafoodservice.prevision.application.requete.gestionnaire.EstimerPopulariteGestionnaire;
+import ca.vinaitsolution.vinafoodservice.prevision.application.requete.gestionnaire.LireParametresPopulariteGestionnaire;
+import ca.vinaitsolution.vinafoodservice.prevision.application.service.EstimationsPopularite;
+import ca.vinaitsolution.vinafoodservice.prevision.application.service.SourcesPopularite;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiquePopularite;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiquePopulariteObservee;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiquesPopularite;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.ParametresPopulariteRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -142,5 +153,44 @@ public class ConfigurationPrevision {
                                                               PolitiquesPrevision strategies,
                                                               EnvironnementPrevision environnement) {
         return new PrevoirPresencesGestionnaire(sources, types, strategies, environnement);
+    }
+
+    @Bean
+    PolitiquePopulariteObservee strategiePartsObservees() {
+        return new PolitiquePopulariteObservee();
+    }
+
+    /** Toutes les stratégies de popularité déclarées comme beans (ADR 0104, 0126). */
+    @Bean
+    PolitiquesPopularite registreStrategiesPopularite(List<PolitiquePopularite> strategies) {
+        return new PolitiquesPopularite(strategies);
+    }
+
+    @Bean
+    SourcesPopularite sourcesPopularite(PortionsServies portions, TypesMets types, CedulesSite cedules,
+                                        ParametresPopulariteRepository parametres) {
+        return new SourcesPopularite(portions, types, cedules, parametres);
+    }
+
+    @Bean
+    EstimationsPopularite estimationsPopularite(SourcesPopularite sources, PolitiquesPopularite strategies, Horloge horloge) {
+        return new EstimationsPopularite(sources, strategies, horloge);
+    }
+
+    @Bean
+    EstimerPopulariteGestionnaire estimerPopulariteGestionnaire(EstimationsPopularite estimations, TypesPrevision types,
+                                                                SiteLisible site) {
+        return new EstimerPopulariteGestionnaire(estimations, types, site);
+    }
+
+    @Bean
+    LireParametresPopulariteGestionnaire lireParametresPopulariteGestionnaire(ParametresPopulariteRepository parametres) {
+        return new LireParametresPopulariteGestionnaire(parametres);
+    }
+
+    @Bean
+    RemplacerParametresPopulariteGestionnaire remplacerParametresPopulariteGestionnaire(ParametresPopulariteRepository parametres,
+                                                                                        Horloge horloge) {
+        return new RemplacerParametresPopulariteGestionnaire(parametres, horloge);
     }
 }

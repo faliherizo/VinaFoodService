@@ -64,4 +64,29 @@ describe("PresencesMemoire", () => {
     // Assert
     expect(erreur.erreurs.map((champ) => champ.champ)).toEqual(["strategie", "fenetreJours"]);
   });
+
+  it("rend, sans données, une popularité sans configuration observée et les paramètres par défaut", async () => {
+    // Arrange
+    const memoire = new PresencesMemoire();
+
+    // Act
+    const [popularite, parametres] = await Promise.all([
+      memoire.lirePopularite({ siteId: "s", typeRepasId: "r", jour: "2026-12-05", typesPlat: [] }), memoire.lireParametresPopularite()]);
+
+    // Assert
+    expect(popularite).toEqual({ strategie: "parts-observees", version: 0, typesPlatDesignes: true, typesPlat: [], configurations: [],
+      popularite: null });
+    expect(parametres).toEqual({ strategie: "parts-observees", fenetreJours: 365, ecartSaisonJours: 45, minimumObservations: 5, version: 0 });
+  });
+
+  it("refuse des paramètres de popularité hors bornes, champ par champ, comme l'API", async () => {
+    // Act
+    const erreur = await refus(new PresencesMemoire().remplacerParametresPopularite(
+      { strategie: "autre", fenetreJours: "27", ecartSaisonJours: "92", minimumObservations: "0" }, 0));
+
+    // Assert
+    expect(erreur.erreurs.map((champ) => champ.code)).toEqual(["prevision.popularite.parametres.strategie-inconnue",
+      "prevision.popularite.parametres.fenetre-invalide", "prevision.popularite.parametres.ecart-saison-invalide",
+      "prevision.popularite.parametres.minimum-invalide"]);
+  });
 });

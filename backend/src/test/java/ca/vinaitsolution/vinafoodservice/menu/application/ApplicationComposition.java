@@ -3,12 +3,14 @@ package ca.vinaitsolution.vinafoodservice.menu.application;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.PopularitesDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.ClassementMets;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.RegleComposition;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCouvertureTypes;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueEquilibreCout;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueHarmonie;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueNonRedondance;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiquePopulariteMinimale;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueRepetition;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.ControleCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreStrategies;
@@ -23,26 +25,34 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.BottinMenuFixe;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.ClassementMetsRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CompositionFabrique;
+import ca.vinaitsolution.vinafoodservice.menu.doublure.PopularitesMenuFixes;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.RegleCompositionRepositoryMemoire;
 
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Assemblage d'essai de la composition des menus (VF-08) : les cinq stratégies du logiciel, des règles et des classements fictifs. */
+/** Assemblage d'essai de la composition des menus (VF-08, VF-17) : les six stratégies du logiciel, des règles et des classements fictifs. */
 final class ApplicationComposition {
 
     private ApplicationComposition() {
     }
 
-    /** Registre des cinq stratégies offertes, comme en production. */
+    /** Registre des six stratégies offertes, comme en production. */
     static RegistreStrategies registre() {
         return new RegistreStrategies(List.of(new PolitiqueNonRedondance(), new PolitiqueHarmonie(), new PolitiqueEquilibreCout(),
-                new PolitiqueRepetition(), new PolitiqueCouvertureTypes()));
+                new PolitiqueRepetition(), new PolitiqueCouvertureTypes(), new PolitiquePopulariteMinimale()));
     }
 
     static Controles controles(RegleCompositionRepositoryMemoire regles, ClassementMetsRepositoryMemoire classements, BottinMenuFixe bottin) {
-        return new Controles(regles, classements, bottin, bottin, new ControleCycle(registre()));
+        return controles(regles, classements, bottin, new PopularitesMenuFixes());
+    }
+
+    /** Contrôles qui lisent la popularité prévue des repas dans cette doublure (VF-17). */
+    static Controles controles(RegleCompositionRepositoryMemoire regles, ClassementMetsRepositoryMemoire classements, BottinMenuFixe bottin,
+                               PopularitesMenuFixes popularites) {
+        return new Controles(regles, classements, bottin, new Controles.Chiffres(bottin, new PopularitesDuCycle(popularites)),
+                new ControleCycle(registre()));
     }
 
     /** Règle active du tenant, créée par le chef de production. */

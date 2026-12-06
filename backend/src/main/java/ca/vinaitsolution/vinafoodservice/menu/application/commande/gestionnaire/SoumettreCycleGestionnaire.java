@@ -28,7 +28,7 @@ public class SoumettreCycleGestionnaire {
 
     public VersionEnregistreeVue traiter(SoumettreCycleCommande commande) {
         CycleMenus cycle = acces.exiger(commande.locataire(), commande.cycle(), PermissionMenu.ECRIRE);
-        cycle.soumettre(controles.rapport(cycle.locataire(), new MenusDuCycleVue(cycle.site(), cycle.menus()), horloge.aujourdhui()),
+        cycle.soumettre(controles.rapport(cycle.locataire(), new MenusDuCycleVue(cycle.site(), cycle.menus(), cycle.planification().debut()), horloge.aujourdhui()),
                 new Modification(commande.versionLue(), commande.auteur(), horloge.maintenant()));
         acces.cycles().enregistrer(cycle, commande.versionLue());
         return new VersionEnregistreeVue(cycle.revision().version().numero());

@@ -20,13 +20,14 @@ public class ReglesAccesPrevision implements ReglesAcces {
     static final String CONTINGENTS = "/api/v1/prevision/contingents";
     static final String FACTEURS = "/api/v1/prevision/facteurs";
     static final String PARAMETRES = "/api/v1/prevision/parametres";
+    static final String PARAMETRES_POPULARITE = "/api/v1/prevision/popularite/parametres";
 
     @Override
     public Set<String> permissions() {
         return Set.of(LIRE, ECRIRE, SAISIR_PRESENCES, PARAMETRER);
     }
 
-    /** Fonctions administratives (ENF-10, ADR 0111) : paramètres de la prévision du tenant. */
+    /** Fonctions administratives (ENF-10, ADR 0111) : paramètres de la prévision et de la popularité du tenant. */
     @Override
     public Set<String> permissionsAdministratives() {
         return Set.of(PARAMETRER);
@@ -37,11 +38,12 @@ public class ReglesAccesPrevision implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, CONTINGENTS).hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, CONTINGENTS, CONTINGENTS + "/*/cedules").hasAuthority(ECRIRE)
-                .requestMatchers(HttpMethod.GET, "/api/v1/prevision/previsions", "/api/v1/prevision/types", FACTEURS, PARAMETRES)
+                .requestMatchers(HttpMethod.GET, "/api/v1/prevision/previsions", "/api/v1/prevision/types", FACTEURS, PARAMETRES,
+                        "/api/v1/prevision/popularites", PARAMETRES_POPULARITE)
                 .hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.PUT, "/api/v1/prevision/presences-reelles").hasAuthority(SAISIR_PRESENCES)
                 .requestMatchers(HttpMethod.POST, FACTEURS).hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.DELETE, FACTEURS + "/*").hasAuthority(ECRIRE)
-                .requestMatchers(HttpMethod.PUT, PARAMETRES).hasAuthority(PARAMETRER);
+                .requestMatchers(HttpMethod.PUT, PARAMETRES, PARAMETRES_POPULARITE).hasAuthority(PARAMETRER);
     }
 }
