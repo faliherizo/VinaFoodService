@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Mandataire TCP qui ajoute une latence réseau entre JMeter et l'API (VF-34, ENF-12 « performance selon la géographie »).
+
+Sur macOS, dummynet (dnctl/pfctl) exige les droits d'administration ; ce mandataire n'en demande aucun. Chaque bloc reçu est
+retenu « delai » millisecondes avant d'être transmis, dans chaque sens : un aller-retour coûte donc 2 × délai, et le débit peut
+être plafonné pour simuler une liaison satellitaire ou cellulaire d'une région éloignée. Il ne modélise ni la perte de paquets
+ni la gigue ; c'est un ordre de grandeur, pas une émulation de réseau.
+
+Usage : proxy-latence <port_ecoute> <hote:port_cible> <delai_ms> [debit_kio_s]
+        proxy-latence 8131 localhost:8121 30          # aller-retour de 60 ms (région éloignée reliée par fibre)
+        proxy-latence 8131 localhost:8121 300 256     # 600 ms d'aller-retour, 256 Kio/s (liaison satellitaire géostationnaire)
+puis : PORT=8131 outils/executer.sh vf34-charge 10 300
+"""
+import asyncio
+import sys
+import time
+
+
+async def relayer(lecteur, ecrivain, delai_s, debit):
+    """Retient chaque bloc delai_s secondes (horodatage de réception), puis l'écrit au débit plafonné ; l'ordre est conservé."""
+    file = asyncio.Queue()
+
+    async def recevoir():
+        while bloc := await lecteur.read(65536):
+            await file.put((time.monotonic() + delai_s, bloc))
+        await file.put((None, b""))
+
+    async def emettre():
+        while True:
+            echeance, bloc = await file.get()
+            if echeance is None:
+                break
+            await asyncio.sleep(max(0.0, echeance - time.monotonic()))
+            if debit:
+                await asyncio.sleep(len(bloc) / debit)
+            ecrivain.write(bloc)
+            await ecrivain.drain()
+        ecrivain.close()
+
+    await asyncio.gather(recevoir(), emettre())
+
+
+async def principal(port, cible, delai_ms, debit_kio):
+    hote, port_cible = cible.rsplit(":", 1)
+    delai_s, debit = delai_ms / 1000, debit_kio * 1024
+
+    async def accueillir(lecteur_client, ecrivain_client):
+        lecteur_api, ecrivain_api = await asyncio.open_connection(hote, int(port_cible))
+        await asyncio.gather(relayer(lecteur_client, ecrivain_api, delai_s, debit),
+                             relayer(lecteur_api, ecrivain_client, delai_s, debit), return_exceptions=True)
+
+    serveur = await asyncio.start_server(accueillir, "127.0.0.1", port)
+    async with serveur:
+        await serveur.serve_forever()
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 4:
+        sys.exit(__doc__)
+    asyncio.run(principal(int(sys.argv[1]), sys.argv[2], float(sys.argv[3]), float(sys.argv[4]) if len(sys.argv) > 4 else 0))

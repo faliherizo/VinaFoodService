@@ -60,6 +60,15 @@ def script(nom, code):
             f'{chaine("cacheKey", "true")}{chaine("script", code)}</JSR223PreProcessor><hashTree/>')
 
 
+def partage(nom, code):
+    """Post-traitement Groovy (JSR223PostProcessor) : s'exécute après sa requête et après les extractions qui le précèdent, donc
+    partage aux autres groupes (props) les valeurs que cette requête vient d'extraire. Un préprocesseur s'exécuterait avant la
+    requête : la valeur extraite par celle-ci serait encore absente (VF-34)."""
+    return (f'<JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="{nom}" enabled="true">'
+            f'{chaine("scriptLanguage", "groovy")}{chaine("parameters", "")}{chaine("filename", "")}'
+            f'{chaine("cacheKey", "true")}{chaine("script", code)}</JSR223PostProcessor><hashTree/>')
+
+
 def echantillon_script(nom, code):
     """Échantillonneur JSR223 (Groovy) : un protocole sans échantillonneur natif adapté (trame MLLP, ST-15)."""
     return (f'<JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="{escape(nom)}" enabled="true">'
@@ -459,7 +468,7 @@ MT05 = plan("MT-05 — écritures de configuration journalisées (tête de chaî
     preparation("Catalogue du tir",
                 requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
                         '{"code": "perf-${__P(tir)}-mt05", "libelles": {"fr-CA": "Catalogue de mesure MT-05"}}',
-                        extraire("catalogueMt05", "$.id") + script("Partage du catalogue du tir",
+                        extraire("catalogueMt05", "$.id") + partage("Partage du catalogue du tir",
                                                                     "props.put('catalogueMt05', vars.get('catalogueMt05'))"))),
     groupe("Administrateurs (une valeur ajoutée puis renommée par itération)", "${__P(fils,10)}", "${__P(duree,120)}",
            csv("Codes et libellés des valeurs", "mt05-valeurs.csv") + compteur("compteurValeur")
@@ -1207,7 +1216,7 @@ VF07 = plan("VF-07 — contingents, cédules, cycles de menus calés, journées 
                           '{"siteId": "' + installation_volume_plan() + '", "joursPresents": 14, "joursAbsents": 7, '
                           '"premiereArrivee": "2027-03-01"}')
                 + requete("GET /api/v1/menu/journees-thematiques", "/api/v1/menu/journees-thematiques", "200",
-                          enfants=script("Partage de la journée thématique du tir", PARTAGE_VF07))),
+                          enfants=partage("Partage de la journée thématique du tir", PARTAGE_VF07))),
     groupe("Conseillères et chefs (lectures de planification, sites et cycles du jeu « volume »)", "${__P(fils,10)}",
            "${__P(duree,120)}",
            csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
@@ -1254,7 +1263,7 @@ VF08 = plan("VF-08 — menus d'un cycle : contrôles des règles de composition 
                           '{"code": "BOEUF", "libelles": {"fr-CA": "Bœuf"}, "effetDu": "2020-01-01"}', extraire("boeufVf08", "$.id"))
                 + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
                           '{"role": "menu.familles-aliments", "catalogueId": "${famillesVf08}"}',
-                          enfants=script("Partage des références du tir", PARTAGE_VF08))),
+                          enfants=partage("Partage des références du tir", PARTAGE_VF08))),
     # Cycles du jeu « volume » (menu volume-003) : 63 repas de 2 mets, 5 règles actives (une par stratégie) et 1 500 mets classés.
     groupe("Conseillères et gestion de contrats (contrôles, coût prévisionnel, historique, bottin ; cycles du jeu « volume »)",
            "${__P(fils,10)}", "${__P(duree,120)}",
@@ -1325,7 +1334,7 @@ VF16 = plan("VF-16 — prévision expliquée des présences, saisie du réel, fa
                           extraire("arretVf16", "$.id"))
                 + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
                           '{"role": "prevision.types-travaux", "catalogueId": "${travauxVf16}"}',
-                          enfants=script("Partage des types du tir", PARTAGE_VF16))),
+                          enfants=partage("Partage des types du tir", PARTAGE_VF16))),
     groupe("Conseillères et chefs (prévisions, facteurs, types et paramètres, sites du jeu « volume »)", "${__P(fils,10)}",
            "${__P(duree,120)}",
            csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
@@ -1369,7 +1378,7 @@ VF13 = plan("VF-13 — production du jour, surplus, pertes et paramètres de pro
                           + extraire("causeVf13", "$.causesPerte[0].id"))
                 + requete("GET /api/v1/production/mets", PRODUCTION + "/mets?taille=1", "200",
                           enfants=extraire("metsVf13", "$.elements[0].id")
-                          + script("Partage du site et des références du tir", "vars.put('siteVf13', vars.get('siteId')); " + PARTAGE_VF13))),
+                          + partage("Partage du site et des références du tir", "vars.put('siteVf13', vars.get('siteId')); " + PARTAGE_VF13))),
     groupe("Chefs et gestionnaires (journée, registres, référentiels, sites du jeu « volume »)", "${__P(fils,10)}", "${__P(duree,120)}",
            csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
            + requete("GET /api/v1/production/references", PRODUCTION + "/references?siteId=${siteId}", "200")
@@ -1406,7 +1415,7 @@ VF30 = plan("VF-30 — service de traiteur : références, demandes du site et d
                           enfants=extraire("typeVf30", "$.typesTraiteur[0].id"))
                 + requete("GET /api/v1/traiteur/mets", TRAITEUR + "/mets?taille=1", "200",
                           enfants=extraire("metsVf30", "$.elements[0].id")
-                          + script("Partage du site et des références du tir", "vars.put('siteVf30', vars.get('siteId')); " + PARTAGE_VF30))),
+                          + partage("Partage du site et des références du tir", "vars.put('siteVf30', vars.get('siteId')); " + PARTAGE_VF30))),
     groupe("Chefs, gérants et résidents (lectures, sites du jeu « volume »)", "${__P(fils,10)}", "${__P(duree,120)}",
            csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
            + requete("GET /api/v1/traiteur/references", TRAITEUR + "/references", "200")
@@ -1487,7 +1496,7 @@ VF26 = plan("VF-26 — fédération du tenant : lectures de l'administration ; c
                           + chaine("Header.name", "Authorization") + chaine("Header.value", "Bearer ${jetonScimVf26}")
                           + '</elementProp></collectionProp></HeaderManager><hashTree/>' + extraire("groupeVf26", "$.id"))
                 + requete("GET /api/v1/acces/scim", ACCES + "/scim", "200",
-                          enfants=script("Partage du jeton, du groupe et du corps au volume maximal", CORPS_MEMBRES_VF26))),
+                          enfants=partage("Partage du jeton, du groupe et du corps au volume maximal", CORPS_MEMBRES_VF26))),
     groupe("Client SCIM du tenant (Entra) : création de comptes", "${__P(fils,10)}", "${__P(duree,120)}",
            jeton_scim() + compteur("compteurScimVf26")
            + requete("POST /scim/v2/Users", SCIM + "/Users", "201",
@@ -1596,7 +1605,7 @@ VF04 = plan("VF-04 — bottin de recettes : listes de choix, bottin filtré et p
                           extraire("typePlatVf04", "$.id"))
                 + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
                           '{"role": "recette.types-plat", "catalogueId": "${typesPlatVf04}"}',
-                          enfants=script("Partage du type de plat du tir", PARTAGE_VF04))),
+                          enfants=partage("Partage du type de plat du tir", PARTAGE_VF04))),
     groupe("Chefs (écritures du bottin : création, fiche, brouillon, activation, nouvelle version ; ajout seul)",
            "${__P(filsEcriture,2)}", "${__P(duree,120)}",
            requete("GET /api/v1/recette/denrees", "/api/v1/recette/denrees?recherche=DEN-0", "200",
@@ -1634,7 +1643,7 @@ VF04B = plan("VF-04b — photographies de recette : ajout (JPEG fictif de 4 000 
                           extraire("typePlatVf04", "$.id"))
                 + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
                           '{"role": "recette.types-plat", "catalogueId": "${typesPlatVf04}"}',
-                          enfants=script("Partage du type de plat du tir", PARTAGE_VF04))),
+                          enfants=partage("Partage du type de plat du tir", PARTAGE_VF04))),
     # Une recette par itération : l'album est plafonné à 10 photographies, et l'ajout d'un rang est sérialisé par recette.
     groupe("Conseillères (album d'une recette du tir : ajout, lecture, texte, retrait)", "${__P(filsEcriture,2)}",
            "${__P(duree,120)}",
@@ -1710,7 +1719,7 @@ VF06 = plan("VF-06 — coût de revient : coûts des recettes actives au site (c
                           extraire("typePlatVf06", "$.id"))
                 + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
                           '{"role": "recette.types-plat", "catalogueId": "${typesPlatVf06}"}',
-                          enfants=script("Partage du type de plat du tir", PARTAGE_VF06))),
+                          enfants=partage("Partage du type de plat du tir", PARTAGE_VF06))),
     # Un seul fil d'écriture : deux fils sur le même type de plat se disputeraient la version (409 attendu, non mesuré ici).
     groupe("Conseillère (bornes du type de plat du tir, relues puis remplacées sur la version lue)", "1", "${__P(duree,120)}",
            requete("GET /api/v1/couts/intervalles", COUTS + "/intervalles", "200", enfants=version_des_bornes())
@@ -1753,7 +1762,7 @@ VF11 = plan("VF-11 — inventaire : théorique et valeur de 2 000 denrées au si
                           '{"code": "BRIS", "libelles": {"fr-CA": "Bris"}, "effetDu": "2020-01-01"}', extraire("motifVf11", "$.id"))
                 + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
                           '{"role": "inventaire.motifs-ajustement", "catalogueId": "${motifsVf11}"}',
-                          enfants=script("Partage du motif du tir", PARTAGE_VF11))),
+                          enfants=partage("Partage du motif du tir", PARTAGE_VF11))),
     # Écritures d'un même site sérialisées par verrou consultatif (ADR 0123) : deux fils mesurent l'attente sous contention.
     groupe("Chefs (ajustements motivés au même site, sérialisés)", "2", "${__P(duree,120)}",
            requete("POST /api/v1/inventaire/sites/{siteId}/ajustements", INVENTAIRE + "/sites/" + SITE_VF11 + "/ajustements", "201",
@@ -1837,12 +1846,22 @@ VF10 = plan("VF-10 — réception des commandes : commandes envoyées à recevoi
                      enfants=contenu_attendu('"motifsRetour"'))),
 ])
 
+def preparation_repas_prevision():
+    """Type de repas désigné pour la prévision, lu puis partagé : le plan ne dépend plus d'une propriété posée par un autre plan
+    (VF-34 ; vf17 et vf18 lisaient dinerVf16, que seul le plan vf16 pose, dans son propre processus JMeter)."""
+    return preparation("Type de repas désigné pour la prévision",
+                       requete("GET /api/v1/prevision/types", PREVISION + "/types", "200",
+                               enfants=extraire("repasPrevision", "$.repas[0].id")
+                               + partage("Partage du type de repas", "props.put('repasPrevision', vars.get('repasPrevision'))")))
+
+
 VF17 = plan("VF-17 — popularité relative des plats, paramètres, popularité prévue d'un cycle (jeu « volume »)", [
+    preparation_repas_prevision(),
     groupe("Conseillères et chefs (popularité d'un repas, paramètres, grille du cycle, sites du jeu « volume »)", "${__P(fils,10)}",
            "${__P(duree,120)}",
            csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
            + requete("GET /api/v1/prevision/popularites",
-                     PREVISION + "/popularites?siteId=${siteId}&typeRepasId=${__P(dinerVf16)}&jour=${__timeShift(yyyy-MM-dd,,P1D,,)}",
+                     PREVISION + "/popularites?siteId=${siteId}&typeRepasId=${__P(repasPrevision)}&jour=${__timeShift(yyyy-MM-dd,,P1D,,)}",
                      "200")
            + requete("GET /api/v1/prevision/popularite/parametres", PREVISION + "/popularite/parametres", "200")
            + requete("GET /api/v1/menu/cycles/{id}/popularites", CYCLES + "/${cycleId}/popularites", "200")),
@@ -1893,11 +1912,12 @@ VF20 = plan("VF-20 — simulation de scénarios d'un cycle (calcul sans écritur
 ])
 
 VF18 = plan("VF-18 — quantités recommandées par mets d'un repas, paramètres des quantités (jeu « volume »)", [
+    preparation_repas_prevision(),
     groupe("Chefs et conseillères (quantités du dîner de demain, paramètres, sites du jeu « volume »)", "${__P(fils,10)}",
            "${__P(duree,120)}",
            csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
            + requete("GET /api/v1/prevision/quantites",
-                     PREVISION + "/quantites?siteId=${siteId}&typeRepasId=${__P(dinerVf16)}&jour=${__timeShift(yyyy-MM-dd,,P1D,,)}",
+                     PREVISION + "/quantites?siteId=${siteId}&typeRepasId=${__P(repasPrevision)}&jour=${__timeShift(yyyy-MM-dd,,P1D,,)}",
                      "200", enfants=contenu_attendu('"mets"'))
            + requete("GET /api/v1/prevision/quantites/parametres", PREVISION + "/quantites/parametres", "200")),
     groupe("Conseillère (paramètres des quantités sur la version lue)", "1", "${__P(duree,120)}",
@@ -2094,7 +2114,7 @@ VF23 = plan("VF-23 — transactions intersites : références, recherche de denr
                           extraire("typeChargeVf23", "$.id"))
                 + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
                           '{"role": "finance.types-charge-interne", "catalogueId": "${chargesVf23}"}',
-                          enfants=script("Partage du type du tir", PARTAGE_VF23))),
+                          enfants=partage("Partage du type du tir", PARTAGE_VF23))),
     # Sans seuil, l'envoi expédie aussitôt : sortie sous le verrou de l'émetteur, puis réception sous celui du bénéficiaire —
     # jamais deux verrous de site dans une transaction (ADR 0134) ; deux fils mesurent l'attente sous contention.
     groupe("Chefs (envoi de 0,001 kg du site 1 au site 2, puis réception et charge interne)", "2", "${__P(duree,120)}",
@@ -2164,7 +2184,160 @@ VF15 = plan("VF-15 — tablette hors ligne : sites synchronisables, données du 
 ])
 
 
+def reflexion():
+    """Temps de réflexion d'une personne entre deux écrans (VF-34) : uniforme de reflexion à reflexion + variation ms."""
+    return ('<UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="Réflexion" '
+            f'enabled="true">{chaine("ConstantTimer.delay", "${__P(reflexion,3000)}")}'
+            f'{chaine("RandomTimer.range", "${__P(reflexionVariation,4000)}")}</UniformRandomTimer><hashTree/>')
+
+
+def part(pourcentage):
+    """Fils d'une population : sa part de la charge totale (propriété fils, 50 par défaut), au moins un."""
+    return ("${__groovy(Math.max(1L\\, Math.round(Integer.parseInt(props.getProperty('fils'\\, '50')) * "
+            f"{pourcentage} / 100.0)).toString())}}")
+
+
+def population(nom, pourcentage, contenu):
+    """Groupe d'une population du tir composite : montée progressive, durée du palier, réflexion entre chaque écran."""
+    return groupe(nom, part(pourcentage), "${__P(duree,600)}", reflexion() + contenu, montee="${__P(montee,120)}")
+
+
+# Site propre à chaque chef (un chef par site, comme sur le terrain) : les 22 sites du jeu « volume », dans l'ordre du fil.
+SITE_DU_CHEF = ("def sites = new File(props.getProperty('donnees', 'donnees') + '/vf07-cycles.csv').readLines('UTF-8').drop(1)"
+                ".collect { it.split(';')[0] }.unique().sort()\n"
+                "vars.put('siteChef', sites[ctx.threadNum % sites.size()])")
+PARTAGE_VF34 = ("['siteVf34', 'repasVf34', 'categorieVf34', 'causeVf34', 'metsVf34', 'typeVf34', 'motifVf34', 'catalogueVf34']"
+                ".each { props.put(it, vars.get(it)) }")
+LOT_VF34 = LOT_VF15
+VF34 = plan("VF-34 — tir de charge composite (ENF-12) : six populations en lecture et en écriture, temps de réflexion, "
+            "montée progressive ; 50 utilisateurs simultanés au palier nominal, 100 au palier de dépassement (jeu « volume »)", [
+    preparation("Références du tir : repas, pertes et mets du premier site, type de traiteur, motif d'ajustement, catalogue",
+                csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+                + requete("GET /api/v1/production/references", PRODUCTION + "/references?siteId=${siteId}", "200",
+                          enfants=extraire("repasVf34", "$.typesRepas[0].id") + extraire("categorieVf34", "$.categoriesPerte[0].id")
+                          + extraire("causeVf34", "$.causesPerte[0].id"))
+                + requete("GET /api/v1/production/mets", PRODUCTION + "/mets?taille=1", "200",
+                          enfants=extraire("metsVf34", "$.elements[0].id"))
+                + requete("GET /api/v1/traiteur/references", TRAITEUR + "/references", "200",
+                          enfants=extraire("typeVf34", "$.typesTraiteur[0].id"))
+                + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                          '{"code": "perf-${__P(tir)}-vf34-motifs", "libelles": {"fr-CA": "Motifs d\'ajustement de mesure"}}',
+                          extraire("motifsVf34", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${motifsVf34}/valeurs", "201",
+                          '{"code": "BRIS", "libelles": {"fr-CA": "Bris"}, "effetDu": "2020-01-01"}', extraire("motifVf34", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                          '{"code": "perf-${__P(tir)}-vf34", "libelles": {"fr-CA": "Catalogue de l\'administratrice de mesure"}}',
+                          extraire("catalogueVf34", "$.id"))
+                # Le préprocesseur s'exécute avant sa requête : il partage donc les valeurs extraites par les précédentes.
+                + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
+                          '{"role": "inventaire.motifs-ajustement", "catalogueId": "${motifsVf34}"}',
+                          enfants=partage("Partage des références du tir", "vars.put('siteVf34', vars.get('siteId')); " + PARTAGE_VF34))),
+    # Conseillère en alimentation : bottin, coûts, cycles et menus, prévision ; écrit un cycle calé et sa journée d'exception.
+    population("Conseillères (bottin, coûts, cycles, menus, prévisions ; cycle créé)", 20,
+               csv("Recettes du jeu volume", "vf04-recettes.csv") + csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+               + csv("Sites desservis et pages des coûts", "vf06-couts.csv") + compteur("compteurVf34")
+               + requete("GET /api/v1/recette/recettes", RECETTES + "?page=${page}&taille=10", "200",
+                         enfants=contenu_attendu('"elements"'))
+               + requete("GET /api/v1/recette/recettes/{id}", RECETTES + "/${recetteId}", "200")
+               + requete("GET /api/v1/recette/recettes/{id}/versions/{numero}",
+                         RECETTES + "/${recetteId}/versions/1?portions=${portions}", "200")
+               + requete("GET /api/v1/couts/recettes", COUTS + "/recettes?siteId=${siteId}&page=1&taille=20", "200")
+               + requete("GET /api/v1/menu/cycles", CYCLES + "?siteId=${siteId}&page=1&taille=10", "200")
+               + requete("GET /api/v1/menu/cycles/{id}/calendrier", CYCLES + "/${cycleId}/calendrier?du=2026-11-02&au=2026-11-29", "200")
+               + requete("GET /api/v1/menu/cycles/{id}/controles", CYCLES + "/${cycleId}/controles", "200")
+               + requete("GET /api/v1/menu/cycles/{id}/cout-previsionnel", CYCLES + "/${cycleId}/cout-previsionnel", "200")
+               + requete("GET /api/v1/prevision/previsions",
+                         PREVISION + "/previsions?siteId=${siteId}&du=${__timeShift(yyyy-MM-dd,,P-3D,,)}"
+                         "&au=${__timeShift(yyyy-MM-dd,,P27D,,)}", "200")
+               + requete("POST /api/v1/menu/cycles", CYCLES, "201",
+                         '{"siteId": "${siteId}", "nom": "Cycle PERF-${__P(tir)}-${__threadNum}-${compteurVf34}", "dureeJours": 21, '
+                         '"debut": "2027-01-04"}')),
+    # Chef de cuisine sur tablette, à son site : journée de production, inventaire, données hors ligne ; saisit la production
+    # d'hier, une perte et rejoue un lot de la tablette.
+    population("Chefs de cuisine sur tablette (journée, inventaire, données hors ligne ; production, perte, lot rejoué)", 30,
+               une_fois("Site du chef", script("Site du chef", SITE_DU_CHEF) + requete(
+                   "GET /api/v1/synchronisation/sites", SYNCHRONISATION + "/sites", "200"))
+               + requete("GET /api/v1/production/journee", PRODUCTION + "/journee?siteId=${siteChef}&jour=" + HIER, "200")
+               + requete("GET /api/v1/production/references", PRODUCTION + "/references?siteId=${siteChef}", "200")
+               + requete("PUT /api/v1/production/productions", PRODUCTION + "/productions", "204",
+                         '{"siteId": "${siteChef}", "jour": "' + HIER + '", "typeRepasId": "${__P(repasVf34)}", "lignes": '
+                         '[{"recetteId": "${__P(metsVf34)}", "planifiee": 60, "produite": 62, "servie": ${__Random(40,60,)}}]}')
+               + requete("GET /api/v1/production/pertes",
+                         PRODUCTION + "/pertes?siteId=${siteChef}&du=${__timeShift(yyyy-MM-dd,,P-7D,,)}&au=" + HIER, "200")
+               + requete("POST /api/v1/production/pertes", PRODUCTION + "/pertes", "201",
+                         '{"siteId": "${siteChef}", "jour": "' + HIER + '", "typeRepasId": "${__P(repasVf34)}", '
+                         '"objet": {"nature": "METS", "id": "${__P(metsVf34)}"}, "quantite": 1, '
+                         '"categorieId": "${__P(categorieVf34)}", "causeId": "${__P(causeVf34)}", "confirmerDepassement": true}')
+               + requete("GET /api/v1/inventaire/sites/{siteId}/denrees",
+                         INVENTAIRE + "/sites/" + SITE_VF11 + "/denrees?page=${__Random(1,100,)}&taille=20", "200")
+               + requete("GET /api/v1/inventaire/sites/{siteId}/lots",
+                         INVENTAIRE + "/sites/" + SITE_VF11 + "/lots?aEcheance=true&page=1", "200")
+               + requete("GET /api/v1/approvisionnement/receptions",
+                         APPROVISIONNEMENT + "/receptions?siteId=${siteChef}&page=1&taille=20", "200")
+               + requete("GET /api/v1/synchronisation/sites/{siteId}/paquet", SYNCHRONISATION + "/sites/${siteChef}/paquet", "200")
+               + requete("POST /api/v1/synchronisation/lots", SYNCHRONISATION + "/lots", "200", LOT_VF34,
+                         enfants=contenu_attendu('"resultats"'))),
+    # Le site 1 du jeu porte le stock : ses chefs ajustent l'inventaire, sérialisés par le verrou consultatif du site (ADR 0123).
+    population("Chefs du site 1 (ajustements motivés d'inventaire, sérialisés par site)", 4,
+               requete("GET /api/v1/inventaire/sites/{siteId}", INVENTAIRE + "/sites/" + SITE_VF11, "200")
+               + requete("POST /api/v1/inventaire/sites/{siteId}/ajustements", INVENTAIRE + "/sites/" + SITE_VF11 + "/ajustements",
+                         "201", '{"denreeId": "' + DENREE_VF11 + '", "quantite": -0.001, "uniteId": "' + UNITE_VF11
+                         + '", "motifId": "${__P(motifVf34)}"}')),
+    # Gérant du prestataire : listes et contrats des fournisseurs de ses sites (portée d'organisation, jeton perf-chef-site),
+    # puis tableau de bord, alertes, rapports et budgets (jeton du plan : perf-chef-site ne porte que la tarification).
+    population("Gérants du prestataire (portée de ses sites ; tableau de bord, alertes, rapports, budgets)", 8,
+               requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=GESTIONNAIRE", "200")
+               + requete("GET /api/v1/pilotage/alertes", ALERTES_VF14 + "?page=1&taille=20", "200")
+               + requete("GET /api/v1/pilotage/rapports/couts", RAPPORTS_VF24 + "?" + MOIS_VF24 + "&axe=SITE", "200")
+               + requete("GET /api/v1/finance/budgets/previsionnel", BUDGETS_VF22 + "/previsionnel?siteId=" + SITE_VF11, "200")
+               + requete("GET /api/v1/finance/budgets/consommation",
+                         BUDGETS_VF22 + "/consommation?exercice=2026&frequence=MENSUELLE", "200")
+               + requete("GET /api/v1/finance/controle-prix", FINANCE + "/controle-prix?semaine=" + SEMAINE_VF21 + "&page=1&taille=20",
+                         "200")),
+    population("Gérants du prestataire (tarification de leurs sites, jeton perf-chef-site)", 4,
+               jeton_de("jetonChefSite", "Jeton du gérant du prestataire")
+               + requete("GET /api/v1/tarification/listes-prix", TARIFICATION + "/listes-prix?page=1&taille=10", "200",
+                         enfants=contenu_attendu('"elements"'))
+               + requete("GET /api/v1/tarification/contrats", TARIFICATION + "/contrats?page=1&taille=10", "200")
+               + requete("GET /api/v1/tarification/references", TARIFICATION + "/references", "200",
+                         enfants=contenu_attendu('"SITES"'))),
+    # Fournisseur : ses listes, sa quarantaine ; dépose une liste de prix hebdomadaire (80 lignes de ses articles).
+    population("Fournisseurs (leurs listes et leur quarantaine ; liste de prix hebdomadaire déposée)", 10,
+               jeton_de("jetonFournisseur", "Jeton du fournisseur")
+               + csv("Fournisseur du chargement", "vf03-chargement.csv")
+               + requete("GET /api/v1/tarification/listes-prix", TARIFICATION + "/listes-prix?page=1&taille=10", "200",
+                         enfants=contenu_attendu('"elements"'))
+               + requete("GET /api/v1/tarification/quarantaine", TARIFICATION + "/quarantaine", "200")
+               + requete("GET /api/v1/tarification/references", TARIFICATION + "/references", "200")
+               + requete("POST /api/v1/tarification/listes-prix",
+                         TARIFICATION + "/listes-prix?fournisseurId=${fournisseurChargement}&enVigueurLe=${__time(yyyy-MM-dd,)}", "201",
+                         enfants=entete("Content-Type", "text/csv") + contenu_attendu('"etat"'),
+                         fichier="vf34-liste-prix-80.csv")),
+    # Administratrice du tenant : accès, anomalies, journal des saisies, seuils ; ajoute une valeur à un catalogue du tir.
+    population("Administratrices (accès, anomalies, journal des saisies, catalogues ; valeur ajoutée)", 10,
+               compteur("compteurAdminVf34")
+               + requete("GET /api/v1/acces/utilisateurs", ACCES + "/utilisateurs?taille=50", "200")
+               + requete("GET /api/v1/acces/roles", ACCES + "/roles", "200")
+               + requete("GET /api/v1/pilotage/anomalies", ANOMALIES_VF31 + "?page=1&taille=20", "200")
+               + requete("GET /api/v1/audit/saisies", SAISIES_VF31 + "?page=1&taille=20", "200")
+               + requete("GET /api/v1/pilotage/alertes/parametres", ALERTES_VF14 + "/parametres", "200")
+               + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${__P(catalogueVf34)}/valeurs", "201",
+                         '{"code": "V-${__threadNum}-${compteurAdminVf34}", "libelles": {"fr-CA": "Valeur de mesure"}, '
+                         '"effetDu": "2020-01-01"}')),
+    # Résident d'un camp : ses demandes de traiteur, en dépose une pour dans dix jours et la relit.
+    population("Résidents (leurs demandes de traiteur ; demande déposée puis relue)", 14,
+               requete("GET /api/v1/traiteur/mes-demandes", TRAITEUR + "/mes-demandes", "200")
+               + requete("GET /api/v1/traiteur/references", TRAITEUR + "/references", "200")
+               + requete("POST /api/v1/traiteur/demandes", TRAITEUR + "/demandes", "201",
+                         '{"siteId": "${__P(siteVf34)}", "typeTraiteurId": "${__P(typeVf34)}", "date": "' + DANS_DIX_JOURS + '", '
+                         '"heure": "18:00", "personnes": ${__Random(5,40,)}, "lieu": "Salle commune"}',
+                         extraire("demandeVf34", "$.id"))
+               + requete("GET /api/v1/traiteur/demandes/{id}", TRAITEUR + "/demandes/${demandeVf34}", "200")),
+])
+
+
 if __name__ == "__main__":
+    (PLANS / "vf34-charge.jmx").write_text(VF34, encoding="utf-8")
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")

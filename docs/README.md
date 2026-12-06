@@ -44,7 +44,7 @@ qu'elle décrit (exigence ENF-22). Les documents marqués *généré* se régén
 | Surveillance préventive (règles Prometheus) | [exploitation/surveillance-preventive.md](exploitation/surveillance-preventive.md) |
 | Pannes et déficiences : sévérités S1-S4, escalade, communication | [exploitation/procedure-severites.md](exploitation/procedure-severites.md) |
 | Billetterie | [exploitation/billetterie.md](exploitation/billetterie.md) |
-| Performance : SLI, SLO, SLA ; projet JMeter | [performance/sli-slo-sla.md](performance/sli-slo-sla.md) · [`perf/`](../perf/README.md) |
+| Performance : SLI, SLO, SLA ; projet JMeter | [performance/sli-slo-sla.md](performance/sli-slo-sla.md) · [tir de charge ENF-12](performance/rapport-tir-charge-enf12.md) · [`perf/`](../perf/README.md) |
 
 ## Sécurité
 

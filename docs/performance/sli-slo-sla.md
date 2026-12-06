@@ -50,16 +50,16 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/patients/{id}/identifiants/{identifiantId}/demasquage` | E1 | 500 ms | 1 util. : 265 ms ✔ · nominal : 982 ms ✘ (poste saturé) |
 | `GET /api/v1/parcours/sejours` | L2 | 300 ms | à mesurer (fin de semaine) — séjours d'une installation, filtres et tri par durée |
 | `GET /api/v1/patients/parametres` | L2 | 300 ms | à mesurer (fin de semaine) — catalogue des sexes et ses valeurs |
-| `POST /api/v1/referentiels/designations` | E1 | 500 ms | à mesurer (fin de semaine) — catalogue désigné pour un rôle d'un module |
+| `POST /api/v1/referentiels/designations` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 2 éch.) : p95 31 ms ✔ — catalogue désigné pour un rôle d'un module |
 | `GET /api/v1/plateforme/locataires` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/plateforme/locataires/{id}` | L1 | 150 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/plateforme/locataires` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/plateforme/locataires/{id}/suspension` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/plateforme/locataires/{id}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/acces/permissions` | L2 | 300 ms | à mesurer (fin de semaine) |
-| `GET /api/v1/acces/roles` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/roles` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 106 éch.) : p95 123 ms ✔ · charge 100 util. (`vf34-charge`, 212 éch.) : p95 78 ms ✔ |
 | `POST /api/v1/acces/roles` | E1 | 500 ms | à mesurer (fin de semaine) |
-| `GET /api/v1/acces/utilisateurs` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/acces/utilisateurs` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 107 éch.) : p95 114 ms ✔ · charge 100 util. (`vf34-charge`, 213 éch.) : p95 82 ms ✔ |
 | `POST /api/v1/acces/utilisateurs` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/desactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/acces/utilisateurs/{id}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
@@ -105,33 +105,33 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `DELETE /api/v1/acces/reseaux-internes/{id}` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal de configuration |
 | `DELETE /api/v1/acces/utilisateurs/{id}/second-facteur` | E1 | 300 ms | à mesurer (fin de semaine) — VM-06, journal des accès |
 | `GET /api/v1/acces/journal-acces` | L1 | 150 ms | à mesurer (plan `vm06`, fin de semaine) — VM-06, paginé, du plus récent au plus ancien |
-| `GET /api/v1/acces/scim` | L1 | 150 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, état du jeton SCIM, jamais sa valeur |
-| `POST /api/v1/acces/scim/jeton` | E1 | 300 ms | à mesurer (fin de semaine) — VF-26, émission (révoque le précédent), journal de configuration |
+| `GET /api/v1/acces/scim` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf26`, 922 éch.) : p95 76 ms ✔ — VF-26, état du jeton SCIM, jamais sa valeur |
+| `POST /api/v1/acces/scim/jeton` | E1 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf26`, 1 éch.) : p95 58 ms ✔ — VF-26, émission (révoque le précédent), journal de configuration |
 | `DELETE /api/v1/acces/scim/jeton` | E1 | 300 ms | à mesurer (fin de semaine) — VF-26, révocation, journal de configuration |
-| `GET /api/v1/acces/groupes-provisionnes` | L2 | 300 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, paginé |
+| `GET /api/v1/acces/groupes-provisionnes` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf26`, 921 éch.) : p95 87 ms ✔ — VF-26, paginé |
 | `PUT /api/v1/acces/groupes-provisionnes/{id}/roles` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, recalcul synchrone des rôles des membres (≤ 10 000), journal de configuration |
-| `GET /api/v1/acces/protection-administration` | L1 | 150 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26 |
+| `GET /api/v1/acces/protection-administration` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf26`, 920 éch.) : p95 72 ms ✔ — VF-26 |
 | `PUT /api/v1/acces/protection-administration` | E1 | 300 ms | à mesurer (fin de semaine) — VF-26, journal de configuration |
-| `GET /scim/v2/Users` | L2 | 300 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, filtre `eq`, `count` ≤ 100 |
-| `POST /scim/v2/Users` | E1 | 500 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, client SCIM du tenant (Entra) ; quota par tenant relevé pour le tir (`VINAFOOD_SCIM_PAR_TENANT`), sinon 429 |
+| `GET /scim/v2/Users` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf26`, 53707 éch.) : p95 18 ms ✘ (53409 assertions) — VF-26, filtre `eq`, `count` ≤ 100 |
+| `POST /scim/v2/Users` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf26`, 53712 éch.) : p95 19 ms ✘ (53411 assertions) — VF-26, client SCIM du tenant (Entra) ; quota par tenant relevé pour le tir (`VINAFOOD_SCIM_PAR_TENANT`), sinon 429 |
 | `GET /scim/v2/Users/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — VF-26 |
 | `PATCH /scim/v2/Users/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, client SCIM du tenant (Entra) |
 | `DELETE /scim/v2/Users/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, désactivation, jamais effacement |
 | `GET /scim/v2/Groups` | L2 | 300 ms | à mesurer (fin de semaine) — VF-26, filtre `eq`, `count` ≤ 100 |
-| `POST /scim/v2/Groups` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, membres ≤ 10 000, recalcul synchrone des rôles |
+| `POST /scim/v2/Groups` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf26`, 1 éch.) : p95 84 ms ✔ — VF-26, membres ≤ 10 000, recalcul synchrone des rôles |
 | `GET /scim/v2/Groups/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — VF-26 |
-| `PATCH /scim/v2/Groups/{id}` | E1 | 500 ms | à mesurer (plan `vf26`, fin de semaine) — VF-26, membres ≤ 10 000 (tir au volume maximal : `perf/donnees/vf26-membres.csv`), au plus 100 opérations, recalcul synchrone des rôles |
+| `PATCH /scim/v2/Groups/{id}` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf26`, 3337 éch.) : p95 16 ms ✘ (3337 assertions) — VF-26, membres ≤ 10 000 (tir au volume maximal : `perf/donnees/vf26-membres.csv`), au plus 100 opérations, recalcul synchrone des rôles |
 | `DELETE /scim/v2/Groups/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — VF-26, rôles retirés aux membres |
 | `GET /scim/v2/ServiceProviderConfig` | L1 | 150 ms | à mesurer (fin de semaine) — VF-26, capacités annoncées au client SCIM |
-| `GET /api/v1/licences/releves` | L2 | 300 ms | à mesurer (plan `vf32`, fin de semaine) — VF-32, historique paginé (≤ 100) et filtré par jours, 365 relevés par tenant du jeu « volume » |
-| `GET /api/v1/plateforme/locataires/{id}/licences/releves` | L2 | 300 ms | à mesurer (plan `vf32`, fin de semaine) — VF-32, console : registre puis lecture dans la portée du tenant |
+| `GET /api/v1/licences/releves` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf32`, 29124 éch.) : p95 55 ms ✔ — VF-32, historique paginé (≤ 100) et filtré par jours, 365 relevés par tenant du jeu « volume » |
+| `GET /api/v1/plateforme/locataires/{id}/licences/releves` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf32`, 9629 éch.) : p95 17 ms ✔ — VF-32, console : registre puis lecture dans la portée du tenant |
 | `GET /api/v1/installations` | L2 | 300 ms | 1 util. : 18 ms ✔ · nominal : 41 ms ✔ |
 | `POST /api/v1/installations` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 45 ms ✔ |
 | `POST /api/v1/installations/{id}/fermeture` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 71 ms ✔ — termine désormais les affectations ouvertes du site (VF-01d), à remesurer |
 | `GET /api/v1/installations/{id}` | L1 | 150 ms | à mesurer (plan `mt03`) — un site et sa version (`ETag`) (VF-01d) |
 | `PUT /api/v1/installations/{id}` | E1 | 500 ms | à mesurer (plan `mt03`) — réglage d'un site sur la version lue (`If-Match`) (VF-01d) |
 | `GET /api/v1/installations/{id}/lieux-stockage` | L2 | 300 ms | à mesurer (plan `mt03`) — lieux de stockage d'un site, ex-unités (VF-01a) |
-| `POST /api/v1/installations/{id}/lieux-stockage` | E1 | 500 ms | à mesurer (plan `mt03`) — ouverture d'un lieu typé (VF-01a) |
+| `POST /api/v1/installations/{id}/lieux-stockage` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf13`, 1 éch.) : p95 65 ms ✔ — ouverture d'un lieu typé (VF-01a) |
 | `GET /api/v1/installations/types` | L2 | 300 ms | 1 util. : 17 ms ✔ · nominal : 58 ms ✔ |
 | `GET /api/v1/installations/types-lieux` | L2 | 300 ms | à mesurer (plan `mt03`) — types de lieu de stockage du catalogue désigné (VF-01a) |
 | `GET /api/v1/regions` | L2 | 300 ms | à mesurer (plan `mt03`) — régions du tenant, référentiel borné (VF-01a) |
@@ -143,264 +143,264 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/organisations-partenaires/{partenaire}/affectations/{affectation}/fin` | E1 | 500 ms | à mesurer (plan `mt03`) — fin d'une affectation (VF-01b) |
 | `GET /api/v1/installations/parametres` | L2 | 300 ms | 1 util. : 26 ms ✔ · nominal : 76 ms ✔ |
 | `POST /api/v1/installations/parametres` | E1 | 500 ms | 1 util. : 24 ms ✔ · nominal : 81 ms ✔ |
-| `GET /api/v1/prevision/contingents` | L2 | 300 ms | à mesurer (plan `vf07`) — contingents du tenant et leurs cédules, référentiel borné à 200 contingents (VF-07a) |
-| `POST /api/v1/prevision/contingents` | E1 | 500 ms | à mesurer (plan `vf07`) — création d'un contingent (VF-07a) |
-| `POST /api/v1/prevision/contingents/{id}/cedules` | E1 | 500 ms | à mesurer (plan `vf07`) — cédule d'un contingent sur un site de la portée (VF-07a) |
-| `GET /api/v1/prevision/previsions` | L3 | 1 s | à mesurer (plan `vf16`) — prévision expliquée de 1 à 31 jours × types de repas : cédules, historique de la fenêtre, facteurs (VF-16) |
-| `PUT /api/v1/prevision/presences-reelles` | E1 | 500 ms | à mesurer (plan `vf16`) — présence réelle d'un repas, corrigée sur place (VF-16) |
-| `GET /api/v1/prevision/facteurs` | L2 | 300 ms | à mesurer (plan `vf16`) — facteurs d'un site qui chevauchent la période, bornés à 1 000 (VF-16) |
-| `POST /api/v1/prevision/facteurs` | E1 | 500 ms | à mesurer (plan `vf16`) — déclaration d'un facteur de travaux ou d'événement (VF-16) |
-| `DELETE /api/v1/prevision/facteurs/{id}` | E1 | 500 ms | à mesurer (plan `vf16`) — retrait d'un facteur (VF-16) |
-| `GET /api/v1/prevision/parametres` | L1 | 150 ms | à mesurer (plan `vf16`) — paramètres de prévision et `ETag` (VF-16) |
-| `PUT /api/v1/prevision/parametres` | E1 | 500 ms | à mesurer (plan `vf16`) — stratégie et réglages sous `If-Match`, journal de configuration (VF-16) |
-| `GET /api/v1/prevision/types` | L2 | 300 ms | à mesurer (plan `vf16`) — types de repas, de travaux et d'événements désignés (VF-16) |
-| `GET /api/v1/prevision/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité relative des plats d'un repas, expliquée : portions servies de la fenêtre (≤ 25 000 lignes), types des mets (≤ 1 000), configurations (≤ 20) (VF-17) |
-| `GET /api/v1/prevision/popularite/parametres` | L1 | 150 ms | à mesurer (plan `vf17`) — paramètres de la popularité et `ETag` (VF-17) |
-| `PUT /api/v1/prevision/popularite/parametres` | E1 | 500 ms | à mesurer (plan `vf17`) — stratégie, fenêtre, saison et minimum sous `If-Match`, journal de configuration (VF-17) |
-| `GET /api/v1/prevision/quantites` | L3 | 1 s | à mesurer (plan `vf18`) — quantités recommandées des mets d'un repas, expliquées : prévision des présences du jour, popularité (VF-17), portions servies et présences réelles de la fenêtre (≤ 365 jours), surplus utilisables (≤ 100 mets), mets du menu et demandés (≤ 30) (VF-18) |
-| `GET /api/v1/prevision/quantites/parametres` | L1 | 150 ms | à mesurer (plan `vf18`) — paramètres des quantités et `ETag` (VF-18) |
-| `PUT /api/v1/prevision/quantites/parametres` | E1 | 500 ms | à mesurer (plan `vf18`) — stratégie, fenêtre, minimum et déduction des surplus sous `If-Match`, journal de configuration (VF-18) |
-| `GET /api/v1/menu/journees-thematiques` | L2 | 300 ms | à mesurer (plan `vf07`) — valeurs du catalogue désigné pour le rôle `menu.journees-thematiques` (VF-07b) |
-| `GET /api/v1/menu/calage` | L3 | 1 s | à mesurer (plan `vf07`) — durée proposée et expliquée : cédules en vigueur du site lues par le port publié de `prevision` (VF-07b) |
-| `GET /api/v1/menu/cycles` | L2 | 300 ms | à mesurer (plan `vf07`) — cycles paginés, filtrés par site et par portée (VF-07b) |
-| `POST /api/v1/menu/cycles` | E1 | 500 ms | à mesurer (plan `vf07`) — création d'un cycle calé sur les cédules du site (VF-07b) |
-| `GET /api/v1/menu/cycles/{id}` | L1 | 150 ms | à mesurer (plan `vf07`) — cycle et ses journées d'exception (VF-07b) |
-| `PUT /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | à mesurer (plan `vf07`) — journée d'exception prévue ou remplacée (VF-07b) |
-| `DELETE /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | à mesurer (plan `vf07`) — journée d'exception retirée (VF-07b) |
-| `GET /api/v1/menu/cycles/{id}/calendrier` | L3 | 1 s | à mesurer (plan `vf07`) — calendrier de 1 à 62 jours : jour du cycle, journée d'exception, contingents présents (VF-07b) |
-| `PUT /api/v1/menu/cycles/{id}/repas` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un seul fil d'écriture sur la version relue) — choix d'un repas sous `If-Match`, modification tracée (VF-08) |
-| `POST /api/v1/menu/cycles/{id}/soumission` | E1 | 500 ms | à mesurer (plan `vf08-menus`, fil unique : deux soumissions par cycle du tir) — soumission contrôlée par les règles actives, verrou optimiste (VF-08) |
-| `POST /api/v1/menu/cycles/{id}/approbation` | E1 | 500 ms | à mesurer (plan `vf08-menus`, `jetonApprobateur` : autre personne que la soumettrice) — approbation par la gestion de contrats (VF-08) |
-| `POST /api/v1/menu/cycles/{id}/retour` | E1 | 500 ms | à mesurer (plan `vf08-menus`, `jetonApprobateur`) — retour avec commentaire (VF-08) |
-| `GET /api/v1/menu/cycles/{id}/modifications` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — historique paginé des modifications du menu (VF-08) |
-| `GET /api/v1/menu/cycles/{id}/controles` | L3 | 1 s | à mesurer (plan `vf08-menus`) — règles actives évaluées à la lecture sur tout le cycle, coûts des mets compris (VF-08) |
-| `GET /api/v1/inventaire/valeurs` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — valeur du stock par site lisible, sommée sur le journal (VF-11, EF-31) |
-| `GET /api/v1/inventaire/sites/{siteId}` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — synthèse : valeur, denrées négatives ou hors seuil, dernière prise et prise en cours (VF-11) |
-| `GET /api/v1/inventaire/sites/{siteId}/denrees` | L3 | 1 s | à mesurer (plan `vf11-inventaire`, 2 000 positions) — inventaire théorique et valeur par denrée, paginé (VF-11, EF-33) |
-| `GET /api/v1/inventaire/sites/{siteId}/mouvements` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — journal paginé, filtré par denrée et par jours (VF-11, EF-33) |
-| `GET /api/v1/inventaire/sites/{siteId}/bilan` | L3 | 1 s | à mesurer (plan `vf11-inventaire`) — entrées, utilisations et corrections d'au plus 366 jours (VF-11, EF-35) |
+| `GET /api/v1/prevision/contingents` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf07`, 2684 éch.) : p95 77 ms ✔ — contingents du tenant et leurs cédules, référentiel borné à 200 contingents (VF-07a) |
+| `POST /api/v1/prevision/contingents` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf07`, 1 éch.) : p95 74 ms ✔ — création d'un contingent (VF-07a) |
+| `POST /api/v1/prevision/contingents/{id}/cedules` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf07`, 1 éch.) : p95 59 ms ✔ — cédule d'un contingent sur un site de la portée (VF-07a) |
+| `GET /api/v1/prevision/previsions` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 128 éch.) : p95 189 ms ✔ · charge 100 util. (`vf34-charge`, 253 éch.) : p95 151 ms ✔ · 10 util. (`vf16`, 5181 éch.) : p95 111 ms ✔ — prévision expliquée de 1 à 31 jours × types de repas : cédules, historique de la fenêtre, facteurs (VF-16) |
+| `PUT /api/v1/prevision/presences-reelles` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf16`, 455 éch.) : p95 95 ms ✔ — présence réelle d'un repas, corrigée sur place (VF-16) |
+| `GET /api/v1/prevision/facteurs` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf16`, 5179 éch.) : p95 67 ms ✔ — facteurs d'un site qui chevauchent la période, bornés à 1 000 (VF-16) |
+| `POST /api/v1/prevision/facteurs` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf16`, 455 éch.) : p95 87 ms ✔ — déclaration d'un facteur de travaux ou d'événement (VF-16) |
+| `DELETE /api/v1/prevision/facteurs/{id}` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf16`, 455 éch.) : p95 73 ms ✔ — retrait d'un facteur (VF-16) |
+| `GET /api/v1/prevision/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf16`, 5629 éch.) : p95 60 ms ✔ — paramètres de prévision et `ETag` (VF-16) |
+| `PUT /api/v1/prevision/parametres` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf16`, 454 éch.) : p95 94 ms ✔ — stratégie et réglages sous `If-Match`, journal de configuration (VF-16) |
+| `GET /api/v1/prevision/types` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf16`, 5176 éch.) : p95 94 ms ✔ — types de repas, de travaux et d'événements désignés (VF-16) |
+| `GET /api/v1/prevision/popularites` | L3 | 1 s | VF-34, 6 déc. 2026 : 10 util. (`vf17`, 2350 éch.) : p95 100 ms ✔ — popularité relative des plats d'un repas, expliquée : portions servies de la fenêtre (≤ 25 000 lignes), types des mets (≤ 1 000), configurations (≤ 20) (VF-17) |
+| `GET /api/v1/prevision/popularite/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf17`, 3496 éch.) : p95 58 ms ✔ — paramètres de la popularité et `ETag` (VF-17) |
+| `PUT /api/v1/prevision/popularite/parametres` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf17`, 1146 éch.) : p95 92 ms ✔ — stratégie, fenêtre, saison et minimum sous `If-Match`, journal de configuration (VF-17) |
+| `GET /api/v1/prevision/quantites` | L3 | 1 s | VF-34, 6 déc. 2026 : 10 util. (`vf18`, 9333 éch.) : p95 113 ms ✔ — quantités recommandées des mets d'un repas, expliquées : prévision des présences du jour, popularité (VF-17), portions servies et présences réelles de la fenêtre (≤ 365 jours), surplus utilisables (≤ 100 mets), mets du menu et demandés (≤ 30) (VF-18) |
+| `GET /api/v1/prevision/quantites/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf18`, 10636 éch.) : p95 48 ms ✔ — paramètres des quantités et `ETag` (VF-18) |
+| `PUT /api/v1/prevision/quantites/parametres` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf18`, 1308 éch.) : p95 75 ms ✔ — stratégie, fenêtre, minimum et déduction des surplus sous `If-Match`, journal de configuration (VF-18) |
+| `GET /api/v1/menu/journees-thematiques` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf07`, 2684 éch.) : p95 78 ms ✔ — valeurs du catalogue désigné pour le rôle `menu.journees-thematiques` (VF-07b) |
+| `GET /api/v1/menu/calage` | L3 | 1 s | VF-34, 6 déc. 2026 : 10 util. (`vf07`, 2681 éch.) : p95 85 ms ✔ — durée proposée et expliquée : cédules en vigueur du site lues par le port publié de `prevision` (VF-07b) |
+| `GET /api/v1/menu/cycles` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 132 éch.) : p95 117 ms ✔ · charge 100 util. (`vf34-charge`, 258 éch.) : p95 97 ms ✔ · 10 util. (`vf07`, 2681 éch.) : p95 72 ms ✔ — cycles paginés, filtrés par site et par portée (VF-07b) |
+| `POST /api/v1/menu/cycles` | E1 | 500 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 127 éch.) : p95 168 ms ✔ · charge 100 util. (`vf34-charge`, 250 éch.) : p95 122 ms ✔ · 10 util. (`vf07`, 560 éch.) : p95 96 ms ✔ · 10 util. (`vf08-menus`, 173 éch.) : p95 115 ms ✔ — création d'un cycle calé sur les cédules du site (VF-07b) |
+| `GET /api/v1/menu/cycles/{id}` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf07`, 2679 éch.) : p95 180 ms ✘ (p95 > 150 ms) · 10 util. (`vf08-menus`, 173 éch.) : p95 94 ms ✔ — cycle et ses journées d'exception (VF-07b) |
+| `PUT /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf07`, 560 éch.) : p95 110 ms ✔ — journée d'exception prévue ou remplacée (VF-07b) |
+| `DELETE /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf07`, 559 éch.) : p95 99 ms ✔ — journée d'exception retirée (VF-07b) |
+| `GET /api/v1/menu/cycles/{id}/calendrier` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 132 éch.) : p95 148 ms ✔ · charge 100 util. (`vf34-charge`, 257 éch.) : p95 113 ms ✔ · 10 util. (`vf07`, 2677 éch.) : p95 94 ms ✔ — calendrier de 1 à 62 jours : jour du cycle, journée d'exception, contingents présents (VF-07b) |
+| `PUT /api/v1/menu/cycles/{id}/repas` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 173 éch.) : p95 158 ms ✔ — choix d'un repas sous `If-Match`, modification tracée (VF-08) |
+| `POST /api/v1/menu/cycles/{id}/soumission` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 345 éch.) : p95 229 ms ✔ — soumission contrôlée par les règles actives, verrou optimiste (VF-08) |
+| `POST /api/v1/menu/cycles/{id}/approbation` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 172 éch.) : p95 93 ms ✔ — approbation par la gestion de contrats (VF-08) |
+| `POST /api/v1/menu/cycles/{id}/retour` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 172 éch.) : p95 89 ms ✔ — retour avec commentaire (VF-08) |
+| `GET /api/v1/menu/cycles/{id}/modifications` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1042 éch.) : p95 99 ms ✔ — historique paginé des modifications du menu (VF-08) |
+| `GET /api/v1/menu/cycles/{id}/controles` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 128 éch.) : p95 710 ms ✔ · charge 100 util. (`vf34-charge`, 255 éch.) : p95 544 ms ✔ · 10 util. (`vf08-menus`, 1049 éch.) : p95 522 ms ✔ — règles actives évaluées à la lecture sur tout le cycle, coûts des mets compris (VF-08) |
+| `GET /api/v1/inventaire/valeurs` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf11-inventaire`, 1609 éch.) : p95 91 ms ✔ — valeur du stock par site lisible, sommée sur le journal (VF-11, EF-31) |
+| `GET /api/v1/inventaire/sites/{siteId}` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 136 éch.) : p95 189 ms ✔ · charge 100 util. (`vf34-charge`, 263 éch.) : p95 145 ms ✔ · 10 util. (`vf11-inventaire`, 1603 éch.) : p95 137 ms ✔ — synthèse : valeur, denrées négatives ou hors seuil, dernière prise et prise en cours (VF-11) |
+| `GET /api/v1/inventaire/sites/{siteId}/denrees` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 194 éch.) : p95 603 ms ✔ · charge 100 util. (`vf34-charge`, 386 éch.) : p95 450 ms ✔ · 10 util. (`vf11-inventaire`, 1602 éch.) : p95 385 ms ✔ — inventaire théorique et valeur par denrée, paginé (VF-11, EF-33) |
+| `GET /api/v1/inventaire/sites/{siteId}/mouvements` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf11-inventaire`, 1600 éch.) : p95 120 ms ✔ — journal paginé, filtré par denrée et par jours (VF-11, EF-33) |
+| `GET /api/v1/inventaire/sites/{siteId}/bilan` | L3 | 1 s | VF-34, 6 déc. 2026 : 10 util. (`vf11-inventaire`, 1600 éch.) : p95 109 ms ✔ — entrées, utilisations et corrections d'au plus 366 jours (VF-11, EF-35) |
 | `GET /api/v1/inventaire/references` | L2 | 300 ms | à mesurer — motifs d'ajustement, périodicités et unités désignés du tenant, en vigueur (VF-11, EF-32) |
 | `GET /api/v1/inventaire/parametres` | L2 | 300 ms | à mesurer — seuil d'écart, comptage à l'aveugle et délai d'échéance des lots du tenant, avec sa version (VF-11, VF-12, EF-32, EF-34, EF-63) |
 | `PUT /api/v1/inventaire/parametres` | E1 | 500 ms | à mesurer — remplacement des paramètres à la version lue (`If-Match`), journal de configuration (VF-11, EF-32, EF-63) |
-| `GET /api/v1/inventaire/sites/{siteId}/prises` | L2 | 300 ms | à mesurer — prises du site paginées, de la plus récente (VF-11, EF-32) |
+| `GET /api/v1/inventaire/sites/{siteId}/prises` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf11-inventaire`, 1600 éch.) : p95 81 ms ✔ — prises du site paginées, de la plus récente (VF-11, EF-32) |
 | `GET /api/v1/inventaire/prises/{priseId}` | L2 | 300 ms | à mesurer — une prise : état, lignes comptées, à confirmer et écart valorisé (VF-11, EF-32) |
 | `GET /api/v1/inventaire/prises/{priseId}/lignes` | L3 | 1 s | à mesurer — articles de la prise paginés par nom, théorique révélé selon le comptage à l'aveugle (VF-11, EF-32) |
-| `POST /api/v1/inventaire/sites/{siteId}/ajustements` | E1 | 500 ms | à mesurer (plan `vf11-inventaire`, 2 fils sur un même site : attente du verrou consultatif comprise, 409 au-delà de 15 s) — ajustement motivé (VF-11, EF-32) |
+| `POST /api/v1/inventaire/sites/{siteId}/ajustements` | E1 | 500 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 135 éch.) : p95 239 ms ✔ · charge 100 util. (`vf34-charge`, 261 éch.) : p95 163 ms ✔ · 10 util. (`vf11-inventaire`, 1859 éch.) : p95 171 ms ✔ — ajustement motivé (VF-11, EF-32) |
 | `POST /api/v1/inventaire/sites/{siteId}/prises` | T1 | 2 s | à mesurer — prise commencée sur toutes les denrées du site (une ligne par position) (VF-11, EF-32) |
 | `PUT /api/v1/inventaire/prises/{priseId}/lignes/{denreeId}` | E1 | 500 ms | à mesurer — compte d'une denrée, écart au théorique contrôlé (VF-11, EF-32, EF-63) |
 | `POST /api/v1/inventaire/prises/{priseId}/terminer` | T1 | 2 s | à mesurer — terminaison : écarts figés et ajustements écrits sous verrou du site (VF-11, EF-32) |
-| `GET /api/v1/inventaire/sites/{siteId}/lots` | L2 | 300 ms | à mesurer (plan `vf12-lots-congelation`) — lots du site restants, du premier périmé, filtrés par denrée ou à l'échéance du délai du tenant (VF-12, EF-34) |
-| `POST /api/v1/inventaire/sites/{siteId}/lots` | E1 | 500 ms | à mesurer (plan `vf12-lots-congelation`, 2 fils sur un même site) — inscription d'un lot sur du stock hors lot, sous verrou du site (VF-12, EF-34) |
-| `GET /api/v1/inventaire/sites/{siteId}/congelations` | L2 | 300 ms | à mesurer (plan `vf12-lots-congelation`) — registre de congélation paginé, date limite d'utilisation calculée, du plus urgent (VF-12, EF-44) |
-| `GET /api/v1/inventaire/sites/{siteId}/references-congelation` | L2 | 300 ms | à mesurer (plan `vf12-lots-congelation`) — lieux de stockage, durées de conservation du tenant et surplus congelables (≤ 100) (VF-12, EF-44) |
-| `POST /api/v1/inventaire/sites/{siteId}/congelations` | E1 | 500 ms | à mesurer (plan `vf12-lots-congelation`, 2 fils sur un même site) — congélation d'une denrée (lot enfant) ou d'un surplus, sous verrou du site (VF-12, EF-44) |
+| `GET /api/v1/inventaire/sites/{siteId}/lots` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 190 éch.) : p95 168 ms ✔ · charge 100 util. (`vf34-charge`, 384 éch.) : p95 151 ms ✔ · 10 util. (`vf12-lots-congelation`, 4801 éch.) : p95 201 ms ✔ — lots du site restants, du premier périmé, filtrés par denrée ou à l'échéance du délai du tenant (VF-12, EF-34) |
+| `POST /api/v1/inventaire/sites/{siteId}/lots` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf12-lots-congelation`, 789 éch.) : p95 150 ms ✔ — inscription d'un lot sur du stock hors lot, sous verrou du site (VF-12, EF-34) |
+| `GET /api/v1/inventaire/sites/{siteId}/congelations` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf12-lots-congelation`, 2398 éch.) : p95 209 ms ✔ — registre de congélation paginé, date limite d'utilisation calculée, du plus urgent (VF-12, EF-44) |
+| `GET /api/v1/inventaire/sites/{siteId}/references-congelation` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf12-lots-congelation`, 3184 éch.) : p95 93 ms ✔ — lieux de stockage, durées de conservation du tenant et surplus congelables (≤ 100) (VF-12, EF-44) |
+| `POST /api/v1/inventaire/sites/{siteId}/congelations` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf12-lots-congelation`, 788 éch.) : p95 177 ms ✔ — congélation d'une denrée (lot enfant) ou d'un surplus, sous verrou du site (VF-12, EF-44) |
 | `POST /api/v1/inventaire/congelations/{congelationId}/retraits` | E1 | 500 ms | à mesurer — retrait d'un surplus congelé, en ajout seul (VF-12, EF-44) |
-| `GET /api/v1/finance/references` | L2 | 300 ms | à mesurer (plan `vf23`) — types de charges internes et unités désignés, sites du tenant avec lecture et émission permises, seuil d'approbation (VF-23, EF-54) |
-| `GET /api/v1/finance/denrees` | L2 | 300 ms | à mesurer (plan `vf23`) — au plus 20 denrées actives sur un texte de 2 à 100 caractères (VF-23, EF-54) |
-| `GET /api/v1/finance/mets` | L2 | 300 ms | à mesurer (plan `vf23`) — mets actifs du bottin, paginés, pour la production centralisée (VF-23, EF-54) |
-| `GET /api/v1/finance/transferts` | L2 | 300 ms | à mesurer (plan `vf23`) — transferts envoyés, reçus ou à approuver d'un site de la portée, paginés (VF-23, EF-54) |
+| `GET /api/v1/finance/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 1990 éch.) : p95 193 ms ✔ — types de charges internes et unités désignés, sites du tenant avec lecture et émission permises, seuil d'approbation (VF-23, EF-54) |
+| `GET /api/v1/finance/denrees` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 1990 éch.) : p95 161 ms ✔ — au plus 20 denrées actives sur un texte de 2 à 100 caractères (VF-23, EF-54) |
+| `GET /api/v1/finance/mets` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 1987 éch.) : p95 206 ms ✔ — mets actifs du bottin, paginés, pour la production centralisée (VF-23, EF-54) |
+| `GET /api/v1/finance/transferts` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 3967 éch.) : p95 179 ms ✔ — transferts envoyés, reçus ou à approuver d'un site de la portée, paginés (VF-23, EF-54) |
 | `GET /api/v1/finance/transferts/{id}` | L2 | 300 ms | à mesurer (plan `vf23`) — un transfert : lignes valorisées, actes, charge interne et version (`ETag`) (VF-23, EF-54) |
-| `POST /api/v1/finance/transferts` | E1 | 500 ms | à mesurer (plan `vf23`, attente du verrou consultatif du site émetteur comprise) — envoi de 1 à 100 lignes, numéro réservé, expédition au coût moyen pondéré ou au coût de revient (VF-23, EF-54) |
+| `POST /api/v1/finance/transferts` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 588 éch.) : p95 374 ms ✔ — envoi de 1 à 100 lignes, numéro réservé, expédition au coût moyen pondéré ou au coût de revient (VF-23, EF-54) |
 | `POST /api/v1/finance/transferts/{id}/approbation` | E1 | 500 ms | à mesurer (plan `vf23`) — approbation à la version lue (`If-Match`) puis expédition sous le verrou du site émetteur (VF-23, EF-54) |
 | `POST /api/v1/finance/transferts/{id}/refus` | E1 | 500 ms | à mesurer (plan `vf23`) — refus motivé à la version lue (`If-Match`) (VF-23, EF-54) |
-| `POST /api/v1/finance/transferts/{id}/reception` | E1 | 500 ms | à mesurer (plan `vf23`, attente du verrou consultatif du site bénéficiaire comprise) — réception, entrée au coût d'expédition et charge interne (VF-23, EF-54) |
-| `GET /api/v1/finance/parametres` | L1 | 150 ms | à mesurer — seuil d'approbation des transferts du tenant, avec sa version (VF-23, EF-54) |
+| `POST /api/v1/finance/transferts/{id}/reception` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 586 éch.) : p95 245 ms ✔ — réception, entrée au coût d'expédition et charge interne (VF-23, EF-54) |
+| `GET /api/v1/finance/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 1980 éch.) : p95 143 ms ✔ — seuil d'approbation des transferts du tenant, avec sa version (VF-23, EF-54) |
 | `PUT /api/v1/finance/parametres` | E1 | 500 ms | à mesurer — remplacement du seuil à la version lue (`If-Match`), journal de configuration (VF-23, EF-54) |
-| `GET /api/v1/finance/controle-prix/references` | L2 | 300 ms | à mesurer (plan `vf21`) — périmètre, fournisseurs et sites filtrables, semaine ISO courante et tolérances (VF-21, EF-43) |
-| `GET /api/v1/finance/controle-prix` | L3 | 1 s | à mesurer (plan `vf21`) — contrôle d'une semaine ISO calculé à la lecture, ≤ 300 factures : réceptions en une lecture, prix une lecture par facture, lignes paginées (VF-21, EF-43) |
+| `GET /api/v1/finance/controle-prix/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf21`, 4709 éch.) : p95 79 ms ✔ — périmètre, fournisseurs et sites filtrables, semaine ISO courante et tolérances (VF-21, EF-43) |
+| `GET /api/v1/finance/controle-prix` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 73 éch.) : p95 127 ms ✔ · charge 100 util. (`vf34-charge`, 143 éch.) : p95 93 ms ✔ · 10 util. (`vf21`, 9415 éch.) : p95 72 ms ✔ — contrôle d'une semaine ISO calculé à la lecture, ≤ 300 factures : réceptions en une lecture, prix une lecture par facture, lignes paginées (VF-21, EF-43) |
 | `GET /api/v1/finance/controle-prix/commandes/{numero}` | L2 | 300 ms | à mesurer (plan `vf21`) — commande envoyée à facturer, réception et articles (VF-21, EF-43) |
-| `GET /api/v1/finance/controle-prix/parametres` | L1 | 150 ms | à mesurer (plan `vf21`) — tolérances d'écart et seuil de double contrôle, avec leur version (VF-21, EF-43) |
+| `GET /api/v1/finance/controle-prix/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf21`, 4703 éch.) : p95 64 ms ✔ — tolérances d'écart et seuil de double contrôle, avec leur version (VF-21, EF-43) |
 | `PUT /api/v1/finance/controle-prix/parametres` | E1 | 500 ms | à mesurer — remplacement des tolérances à la version lue (`If-Match`), journal de configuration (VF-21, EF-43) |
 | `POST /api/v1/finance/factures` | E1 | 500 ms | à mesurer — saisie d'une facture de 1 à 100 lignes rattachée à une commande envoyée (VF-21, EF-43) |
-| `GET /api/v1/finance/demandes` | L2 | 300 ms | à mesurer (plan `vf21`) — demandes de crédit et de charge de la portée, paginées (VF-21, EF-43) |
+| `GET /api/v1/finance/demandes` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf21`, 4704 éch.) : p95 67 ms ✔ — demandes de crédit et de charge de la portée, paginées (VF-21, EF-43) |
 | `GET /api/v1/finance/demandes/{id}` | L2 | 300 ms | à mesurer (plan `vf21`) — une demande : lignes et facteurs figés, actes et version (`ETag`) (VF-21, EF-43) |
 | `POST /api/v1/finance/demandes` | E1 | 500 ms | à mesurer — préparation d'un brouillon : contrôle de la facture recalculé, numéro réservé (VF-21, EF-43) |
 | `POST /api/v1/finance/demandes/{id}/emission` | E1 | 500 ms | à mesurer — émission à la version lue (`If-Match`), double contrôle au-delà du seuil, événement publié (VF-21, EF-43) |
 | `POST /api/v1/finance/demandes/{id}/reponse` | E1 | 500 ms | à mesurer — réponse du fournisseur consignée à la version lue (`If-Match`) (VF-21, EF-43) |
 | `POST /api/v1/finance/demandes/{id}/reglement` | E1 | 500 ms | à mesurer — règlement constaté à la version lue (`If-Match`) (VF-21, EF-43) |
-| `GET /api/v1/finance/budgets/references` | L2 | 300 ms | à mesurer (plan `vf22`) — calendrier, sites de la portée et leur prestataire au jour, fréquences, seuils d'alerte, dernière écriture (VF-22, EF-51) |
-| `GET /api/v1/finance/budgets/consommation` | L3 | 1 s | à mesurer (plan `vf22`) — consommation d'un exercice calculée à la lecture : un budget et des cumuls par site, cumuls par jour pour les périodes (VF-22, EF-51, EF-52) |
-| `GET /api/v1/finance/budgets/previsionnel` | L3 | 1 s | à mesurer (plan `vf22`) — six semaines, au plus 20 sites : présences, menus approuvés et coûts publiés lus par ports, journal par jour (VF-22, EF-53) |
+| `GET /api/v1/finance/budgets/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf22`, 1193 éch.) : p95 177 ms ✔ — calendrier, sites de la portée et leur prestataire au jour, fréquences, seuils d'alerte, dernière écriture (VF-22, EF-51) |
+| `GET /api/v1/finance/budgets/consommation` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 73 éch.) : p95 155 ms ✔ · charge 100 util. (`vf34-charge`, 143 éch.) : p95 166 ms ✔ · 10 util. (`vf22`, 2385 éch.) : p95 192 ms ✔ — consommation d'un exercice calculée à la lecture : un budget et des cumuls par site, cumuls par jour pour les périodes (VF-22, EF-51, EF-52) |
+| `GET /api/v1/finance/budgets/previsionnel` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 73 éch.) : p95 548 ms ✔ · charge 100 util. (`vf34-charge`, 143 éch.) : p95 556 ms ✔ · 10 util. (`vf22`, 1191 éch.) : p95 635 ms ✔ — six semaines, au plus 20 sites : présences, menus approuvés et coûts publiés lus par ports, journal par jour (VF-22, EF-53) |
 | `PUT /api/v1/finance/budgets/previsionnel/{siteId}/{semaine}` | E1 | 500 ms | à mesurer — prévisionnel hebdomadaire saisi par le prestataire, en ajout seul (VF-22, EF-53) |
-| `GET /api/v1/finance/budgets` | L2 | 300 ms | à mesurer (plan `vf22`) — budgets de la portée, paginés (VF-22, EF-51) |
-| `GET /api/v1/finance/budgets/{id}` | L2 | 300 ms | à mesurer (plan `vf22`) — un budget : montants courants et approuvés, révisions, version (`ETag`) (VF-22, EF-51) |
+| `GET /api/v1/finance/budgets` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf22`, 1188 éch.) : p95 142 ms ✔ — budgets de la portée, paginés (VF-22, EF-51) |
+| `GET /api/v1/finance/budgets/{id}` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf22`, 1185 éch.) : p95 144 ms ✔ — un budget : montants courants et approuvés, révisions, version (`ETag`) (VF-22, EF-51) |
 | `POST /api/v1/finance/budgets` | E1 | 500 ms | à mesurer — saisie d'un budget annuel en douze montants, révision 1 en brouillon (VF-22, EF-51) |
 | `PUT /api/v1/finance/budgets/{id}` | E1 | 500 ms | à mesurer — nouvelle révision en brouillon à la version lue (`If-Match`) (VF-22, EF-51) |
 | `POST /api/v1/finance/budgets/{id}/approbation` | E1 | 500 ms | à mesurer — approbation par une autre personne que l'auteur, à la version lue (`If-Match`) (VF-22, EF-51) |
-| `GET /api/v1/finance/budgets/ecritures` | L2 | 300 ms | à mesurer (plan `vf22`) — journal immuable des écritures d'un exercice, paginé (VF-22, EF-51) |
-| `GET /api/v1/finance/budgets/comptes-a-payer` | L2 | 300 ms | à mesurer (plan `vf22`) — factures de l'exercice, débours et solde, paginées (VF-22, EF-51) |
+| `GET /api/v1/finance/budgets/ecritures` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf22`, 1184 éch.) : p95 140 ms ✔ — journal immuable des écritures d'un exercice, paginé (VF-22, EF-51) |
+| `GET /api/v1/finance/budgets/comptes-a-payer` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf22`, 1184 éch.) : p95 131 ms ✔ — factures de l'exercice, débours et solde, paginées (VF-22, EF-51) |
 | `POST /api/v1/finance/budgets/comptes-a-payer/{factureId}/debours` | E1 | 500 ms | à mesurer (attente du verrou consultatif de la facture comprise) — débours borné au solde (VF-22, EF-51) |
 | `PUT /api/v1/finance/budgets/parametres` | E1 | 500 ms | à mesurer — seuils d'alerte à la version lue (`If-Match`), journal de configuration (VF-22, EF-52) |
-| `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
-| `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
-| `GET /api/v1/menu/cycles/{id}/recommandations` | L3 | 1 s | à mesurer (plan `vf19`) — propositions expliquées d'une stratégie sur 1 à 28 jours : mets du bottin (≤ 500, 20 candidats par type), surplus (≤ 100), historique servi (≤ 393 jours), admission par les règles bloquantes (VF-19, EF-26, EF-48, EF-49) |
+| `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 128 éch.) : p95 520 ms ✔ · charge 100 util. (`vf34-charge`, 255 éch.) : p95 385 ms ✔ · 10 util. (`vf08-menus`, 1044 éch.) : p95 405 ms ✔ — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
+| `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | VF-34, 6 déc. 2026 : 10 util. (`vf17`, 2348 éch.) : p95 482 ms ✔ — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
+| `GET /api/v1/menu/cycles/{id}/recommandations` | L3 | 1 s | VF-34, 6 déc. 2026 : 10 util. (`vf19`, 1374 éch.) : p95 1526 ms ✘ (p95 > 1000 ms, p99 > 2000 ms) — propositions expliquées d'une stratégie sur 1 à 28 jours : mets du bottin (≤ 500, 20 candidats par type), surplus (≤ 100), historique servi (≤ 393 jours), admission par les règles bloquantes (VF-19, EF-26, EF-48, EF-49) |
 | `POST /api/v1/menu/cycles/{id}/recommandations/decisions` | E1 | 500 ms | à mesurer (hors plan `vf19` : une proposition décidée n'est plus proposée, une décision par proposition) — propositions recalculées, composition du cycle sous `If-Match`, décision en ajout seul (VF-19) |
-| `GET /api/v1/menu/cycles/{id}/recommandations/decisions` | L2 | 300 ms | à mesurer (plan `vf19`) — décisions du cycle paginées, les plus récentes d'abord (VF-19) |
-| `POST /api/v1/menu/cycles/{id}/simulations/calcul` | L3 | 1 s | à mesurer (plan `vf20`) — simulation sans écriture sur 1 à 28 jours : chiffrage des mets (≤ 500), présences prévues (≤ 31 jours), stock théorique (≤ 6 000 denrées), production observée sur 56 jours (≤ 20 000 faits), calcul pur par attribution séquentielle de ≤ 10 variations (VF-20, EF-28) |
+| `GET /api/v1/menu/cycles/{id}/recommandations/decisions` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf19`, 452 éch.) : p95 143 ms ✔ — décisions du cycle paginées, les plus récentes d'abord (VF-19) |
+| `POST /api/v1/menu/cycles/{id}/simulations/calcul` | L3 | 1 s | VF-34, 6 déc. 2026 : 10 util. (`vf20`, 1422 éch.) : p95 366 ms ✔ — simulation sans écriture sur 1 à 28 jours : chiffrage des mets (≤ 500), présences prévues (≤ 31 jours), stock théorique (≤ 6 000 denrées), production observée sur 56 jours (≤ 20 000 faits), calcul pur par attribution séquentielle de ≤ 10 variations (VF-20, EF-28) |
 | `POST /api/v1/menu/cycles/{id}/simulations` | E1 | 1 s | à mesurer (plan `vf20`) — simulation préalable puis scénario en ajout seul (≤ 50 par cycle) (VF-20) |
-| `GET /api/v1/menu/cycles/{id}/simulations` | L2 | 300 ms | à mesurer (plan `vf20`) — scénarios du cycle paginés, les plus récents d'abord (VF-20) |
-| `GET /api/v1/menu/cycles/{id}/simulations/{scenarioId}` | L3 | 1 s | à mesurer (plan `vf20`) — scénario enregistré recalculé sur les données du moment (VF-20) |
-| `GET /api/v1/menu/cycles/{id}/simulations/comparaison` | L3 | 2 s | à mesurer (plan `vf20`) — 2 ou 3 scénarios recalculés côte à côte (VF-20) |
+| `GET /api/v1/menu/cycles/{id}/simulations` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf20`, 1420 éch.) : p95 103 ms ✔ — scénarios du cycle paginés, les plus récents d'abord (VF-20) |
+| `GET /api/v1/menu/cycles/{id}/simulations/{scenarioId}` | L3 | 1 s | VF-34, 6 déc. 2026 : 10 util. (`vf20`, 1420 éch.) : p95 349 ms ✘ (1420 assertions) — scénario enregistré recalculé sur les données du moment (VF-20) |
+| `GET /api/v1/menu/cycles/{id}/simulations/comparaison` | L3 | 2 s | VF-34, 6 déc. 2026 : 10 util. (`vf20`, 1416 éch.) : p95 353 ms ✘ (1416 assertions) — 2 ou 3 scénarios recalculés côte à côte (VF-20) |
 | `POST /api/v1/menu/cycles/{id}/simulations/{scenarioId}/application` | E1 | 500 ms | à mesurer (hors plan `vf20` : un scénario appliqué ne change plus rien) — remplacements composés au cycle sous `If-Match`, admission par les règles (VF-20) |
-| `GET /api/v1/menu/reemplois` | L3 | 1 s | à mesurer (plan `vf19`) — réemploi proposé, accepté, refusé ou « congeler avant » de chaque surplus du site au jour : cycle courant (≤ 20 examinés), stratégie de réemploi (VF-19, EF-48) |
-| `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
-| `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un mets du bottin tiré au hasard, version de son classement lue) — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
-| `GET /api/v1/menu/references` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — types de repas, familles et types de plat du tenant (VF-08) |
-| `GET /api/v1/menu/strategies` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — stratégies de composition offertes (VF-08) |
-| `GET /api/v1/menu/regles` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — règles du tenant, au plus 30 (VF-08) |
-| `POST /api/v1/menu/regles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, une fois par tir : plafond de 30 règles, 25 tirs sur un même jeu « volume ») — règle créée sous verrou du plafond, journal de configuration (VF-08) |
-| `PUT /api/v1/menu/regles/{id}` | E1 | 500 ms | à mesurer (plan `vf08-menus`, règle du tir sur la version rendue) — règle modifiée sous `If-Match`, journal de configuration (VF-08) |
-| `GET /api/v1/production/references` | L2 | 300 ms | à mesurer (plan `vf13`) — types de repas, catégories et causes de pertes, unités désignés, lieux de stockage du site (VF-13) |
-| `GET /api/v1/production/mets` | L2 | 300 ms | à mesurer (plan `vf13`) — mets actifs du bottin, paginés (VF-13) |
-| `GET /api/v1/production/denrees` | L2 | 300 ms | à mesurer (plan `vf13`) — au plus 20 denrées actives sur un texte de 2 à 100 caractères (VF-13) |
-| `GET /api/v1/production/journee` | L2 | 300 ms | à mesurer (plan `vf13`) — productions d'un site un jour (≤ 1 000) et seuil d'écart du tenant (VF-13) |
-| `PUT /api/v1/production/productions` | E1 | 500 ms | à mesurer (plan `vf13`) — 1 à 30 mets d'un repas, écriture native unique par mets (`ON CONFLICT`), `ProductionEnregistree` publié (VF-13) |
-| `GET /api/v1/production/surplus` | L2 | 300 ms | à mesurer (plan `vf13`) — surplus encore utilisables, paginés, par `surplus_site_ix` (VF-13) |
-| `POST /api/v1/production/surplus` | E1 | 500 ms | à mesurer (plan `vf13`) — surplus rattaché à la production du repas, `SurplusDisponible` publié (VF-13) |
-| `GET /api/v1/production/pertes` | L2 | 300 ms | à mesurer (plan `vf13`) — pertes en vigueur d'au plus 31 jours, paginées, par `perte_site_ix` (VF-13) |
-| `POST /api/v1/production/pertes` | E1 | 500 ms | à mesurer (plan `vf13`) — perte classée, contrôle EF-63 et valeur au coût de revient (lecture du coût du mets) (VF-13) |
+| `GET /api/v1/menu/reemplois` | L3 | 1 s | VF-34, 6 déc. 2026 : 10 util. (`vf19`, 452 éch.) : p95 136 ms ✔ — réemploi proposé, accepté, refusé ou « congeler avant » de chaque surplus du site au jour : cycle courant (≤ 20 examinés), stratégie de réemploi (VF-19, EF-48) |
+| `GET /api/v1/menu/mets` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1431 éch.) : p95 127 ms ✔ — mets actifs du bottin et leurs familles, paginés (VF-08) |
+| `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 390 éch.) : p95 154 ms ✔ — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
+| `GET /api/v1/menu/references` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1040 éch.) : p95 118 ms ✔ — types de repas, familles et types de plat du tenant (VF-08) |
+| `GET /api/v1/menu/strategies` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1039 éch.) : p95 70 ms ✔ — stratégies de composition offertes (VF-08) |
+| `GET /api/v1/menu/regles` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1039 éch.) : p95 79 ms ✔ — règles du tenant, au plus 30 (VF-08) |
+| `POST /api/v1/menu/regles` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 1 éch.) : p95 69 ms ✔ — règle créée sous verrou du plafond, journal de configuration (VF-08) |
+| `PUT /api/v1/menu/regles/{id}` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf08-menus`, 391 éch.) : p95 157 ms ✔ — règle modifiée sous `If-Match`, journal de configuration (VF-08) |
+| `GET /api/v1/production/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 198 éch.) : p95 218 ms ✔ · charge 100 util. (`vf34-charge`, 396 éch.) : p95 146 ms ✔ · 10 util. (`vf13`, 3065 éch.) : p95 111 ms ✔ — types de repas, catégories et causes de pertes, unités désignés, lieux de stockage du site (VF-13) |
+| `GET /api/v1/production/mets` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf13`, 3058 éch.) : p95 93 ms ✔ — mets actifs du bottin, paginés (VF-13) |
+| `GET /api/v1/production/denrees` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf13`, 3056 éch.) : p95 66 ms ✔ — au plus 20 denrées actives sur un texte de 2 à 100 caractères (VF-13) |
+| `GET /api/v1/production/journee` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 199 éch.) : p95 122 ms ✔ · charge 100 util. (`vf34-charge`, 400 éch.) : p95 108 ms ✔ · 10 util. (`vf13`, 3061 éch.) : p95 70 ms ✔ — productions d'un site un jour (≤ 1 000) et seuil d'écart du tenant (VF-13) |
+| `PUT /api/v1/production/productions` | E1 | 500 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 197 éch.) : p95 242 ms ✔ · charge 100 util. (`vf34-charge`, 392 éch.) : p95 175 ms ✔ · 10 util. (`vf13`, 401 éch.) : p95 103 ms ✔ — 1 à 30 mets d'un repas, écriture native unique par mets (`ON CONFLICT`), `ProductionEnregistree` publié (VF-13) |
+| `GET /api/v1/production/surplus` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf13`, 3060 éch.) : p95 65 ms ✔ — surplus encore utilisables, paginés, par `surplus_site_ix` (VF-13) |
+| `POST /api/v1/production/surplus` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf13`, 401 éch.) : p95 123 ms ✔ — surplus rattaché à la production du repas, `SurplusDisponible` publié (VF-13) |
+| `GET /api/v1/production/pertes` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 195 éch.) : p95 136 ms ✔ · charge 100 util. (`vf34-charge`, 390 éch.) : p95 99 ms ✔ · 10 util. (`vf13`, 3060 éch.) : p95 69 ms ✔ — pertes en vigueur d'au plus 31 jours, paginées, par `perte_site_ix` (VF-13) |
+| `POST /api/v1/production/pertes` | E1 | 500 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 195 éch.) : p95 328 ms ✔ · charge 100 util. (`vf34-charge`, 387 éch.) : p95 276 ms ✔ · 10 util. (`vf13`, 401 éch.) : p95 202 ms ✔ — perte classée, contrôle EF-63 et valeur au coût de revient (lecture du coût du mets) (VF-13) |
 | `POST /api/v1/production/pertes/{id}/corrections` | E1 | 500 ms | à mesurer (fin de semaine) — correction motivée en ajout seul, unicité par perte corrigée (VF-13) |
-| `GET /api/v1/production/parametres` | L1 | 150 ms | à mesurer (plan `vf13`) — seuil d'écart et durée de conservation, `ETag` (VF-13) |
+| `GET /api/v1/production/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf13`, 3054 éch.) : p95 58 ms ✔ — seuil d'écart et durée de conservation, `ETag` (VF-13) |
 | `PUT /api/v1/production/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — réglages sous `If-Match`, journal de configuration (VF-13) |
-| `GET /api/v1/traiteur/references` | L1 | 150 ms | à mesurer (plan `vf30`) — types de service et unités désignés, sites ouverts de la portée, délai minimal du tenant (VF-30) |
-| `POST /api/v1/traiteur/demandes` | E1 | 500 ms | à mesurer (plan `vf30`) — demande du résident : site et type vérifiés, délai minimal dans le fuseau du site, insertion de la demande et de sa première étape (VF-30) |
-| `GET /api/v1/traiteur/mes-demandes` | L2 | 300 ms | à mesurer (plan `vf30`) — demandes de la personne, paginées, par `demande_demandeur_ix` (VF-30) |
+| `GET /api/v1/traiteur/references` | L1 | 150 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 231 éch.) : p95 151 ms ✘ (p95 > 150 ms) · charge 100 util. (`vf34-charge`, 462 éch.) : p95 126 ms ✔ · 10 util. (`vf30`, 3083 éch.) : p95 75 ms ✔ — types de service et unités désignés, sites ouverts de la portée, délai minimal du tenant (VF-30) |
+| `POST /api/v1/traiteur/demandes` | E1 | 500 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 229 éch.) : p95 160 ms ✔ · charge 100 util. (`vf34-charge`, 455 éch.) : p95 133 ms ✔ · 10 util. (`vf30`, 195 éch.) : p95 79 ms ✔ — demande du résident : site et type vérifiés, délai minimal dans le fuseau du site, insertion de la demande et de sa première étape (VF-30) |
+| `GET /api/v1/traiteur/mes-demandes` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 233 éch.) : p95 124 ms ✔ · charge 100 util. (`vf34-charge`, 465 éch.) : p95 104 ms ✔ · 10 util. (`vf30`, 3076 éch.) : p95 62 ms ✔ — demandes de la personne, paginées, par `demande_demandeur_ix` (VF-30) |
 | `PUT /api/v1/traiteur/demandes/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — modification par le résident sous verrou optimiste, une étape ajoutée (VF-30) |
 | `POST /api/v1/traiteur/demandes/{id}/annulation` | E1 | 500 ms | à mesurer (fin de semaine) — annulation par le résident sous verrou optimiste (VF-30) |
-| `GET /api/v1/traiteur/demandes` | L2 | 300 ms | à mesurer (plan `vf30`) — demandes d'un site de la portée dans les états retenus, paginées, par `demande_site_ix` (VF-30) |
-| `GET /api/v1/traiteur/demandes/{id}` | L2 | 300 ms | à mesurer (plan `vf30`) — détail : au plus 30 articles proposés et 50 étapes, coût masqué sans `cout.lire` (VF-30) |
-| `POST /api/v1/traiteur/demandes/{id}/decisions` | E1 | 500 ms | à mesurer (fin de semaine) — décision du chef ; à l'acceptation, proposition (≤ 30 articles) et coût estimé par une seule lecture des coûts publiés (VF-30) |
-| `POST /api/v1/traiteur/demandes/{id}/service` | E1 | 500 ms | à mesurer (fin de semaine) — service déclaré ; `DemandeTraiteurServie` consigné par l'inventaire dans la même transaction (≤ 30 articles, ingrédients des mets à l'échelle) (VF-30) |
-| `POST /api/v1/traiteur/estimations` | L2 | 300 ms | à mesurer (plan `vf30`) — coût estimé d'une proposition de 1 à 30 articles, sans écriture (VF-30) |
-| `GET /api/v1/traiteur/mets` | L2 | 300 ms | à mesurer (plan `vf30`) — mets actifs du bottin, paginés (VF-30) |
-| `GET /api/v1/traiteur/denrees` | L2 | 300 ms | à mesurer (plan `vf30`) — au plus 20 denrées actives sur un texte de 2 à 100 caractères (VF-30) |
-| `GET /api/v1/traiteur/parametres` | L1 | 150 ms | à mesurer (plan `vf30`) — délai minimal du tenant, `ETag` (VF-30) |
+| `GET /api/v1/traiteur/demandes` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf30`, 3080 éch.) : p95 180 ms ✔ — demandes d'un site de la portée dans les états retenus, paginées, par `demande_site_ix` (VF-30) |
+| `GET /api/v1/traiteur/demandes/{id}` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 228 éch.) : p95 121 ms ✔ · charge 100 util. (`vf34-charge`, 454 éch.) : p95 94 ms ✔ · 10 util. (`vf30`, 195 éch.) : p95 63 ms ✔ — détail : au plus 30 articles proposés et 50 étapes, coût masqué sans `cout.lire` (VF-30) |
+| `POST /api/v1/traiteur/demandes/{id}/decisions` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf30`, 195 éch.) : p95 150 ms ✔ — décision du chef ; à l'acceptation, proposition (≤ 30 articles) et coût estimé par une seule lecture des coûts publiés (VF-30) |
+| `POST /api/v1/traiteur/demandes/{id}/service` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf30`, 194 éch.) : p95 412 ms ✔ — service déclaré ; `DemandeTraiteurServie` consigné par l'inventaire dans la même transaction (≤ 30 articles, ingrédients des mets à l'échelle) (VF-30) |
+| `POST /api/v1/traiteur/estimations` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf30`, 195 éch.) : p95 128 ms ✔ — coût estimé d'une proposition de 1 à 30 articles, sans écriture (VF-30) |
+| `GET /api/v1/traiteur/mets` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf30`, 3077 éch.) : p95 83 ms ✔ — mets actifs du bottin, paginés (VF-30) |
+| `GET /api/v1/traiteur/denrees` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf30`, 3074 éch.) : p95 58 ms ✔ — au plus 20 denrées actives sur un texte de 2 à 100 caractères (VF-30) |
+| `GET /api/v1/traiteur/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf30`, 3072 éch.) : p95 53 ms ✔ — délai minimal du tenant, `ETag` (VF-30) |
 | `PUT /api/v1/traiteur/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — délai minimal sous `If-Match` (VF-30) |
-| `GET /api/v1/pilotage/references` | L2 | 300 ms | à mesurer (plan `vf24`) — sites lisibles (`pilotage.lire` et `cout.lire`, ≤ 200), organisation entière, rapports, périodicités et axes (VF-24) |
-| `GET /api/v1/pilotage/rapports/couts` | T1 | 2 s | à mesurer (plan `vf24`) — rapport calculé à la lecture : ≤ 20 000 agrégats par période, coûts lus par lots de 500 recettes (3 couples version/prix par site), consolidation et page des lignes (VF-24, ADR 0128) |
-| `GET /api/v1/pilotage/rapports/couts/evolution` | T1 | 2 s | à mesurer (plan `vf24`) — 2 à 12 périodes (6 par défaut), un calcul borné par période (VF-24) |
-| `GET /api/v1/pilotage/rapports/couts/export.csv` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-24) |
-| `GET /api/v1/pilotage/rapports/couts/export.pdf` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en PDF/A-2b balisé (VF-24) |
-| `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | à mesurer (plan `vf25`) — ≤ 8 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
-| `GET /api/v1/synchronisation/sites` | L2 | 300 ms | à mesurer (plan `vf15`) — sites actifs du tenant (≤ 200) filtrés par la portée de `synchronisation.synchroniser` (VF-15) |
-| `GET /api/v1/synchronisation/sites/{siteId}/paquet` | L3 | 1 s | à mesurer (plan `vf15`) — données d'un site pour la tablette : ≤ 50 réceptions en cours (deux requêtes), motifs de retour, une prise (≤ 6 000 lignes et leurs denrées) (VF-15, ADR 0153) |
-| `POST /api/v1/synchronisation/lots` | T1 | 2 s | à mesurer (plan `vf15`) — 1 à 100 saisies rejouées dans l'ordre, une transaction par saisie (clé réservée `ON CONFLICT DO NOTHING`, puis commande du module cible) ; un lot nominal de 10 saisies vise 500 ms (VF-15, ADR 0102, 0153) |
-| `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | à mesurer (plan `vf25`) — ≤ 9 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée ; alertes : le calcul des alertes ci-dessous) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
-| `GET /api/v1/pilotage/alertes` | T1 | 2 s | à mesurer (plan `vf14`) — alertes calculées à la lecture sur ≤ 200 sites : par site et par source, ≤ 100 lots, ≤ 100 produits congelés, ≤ 100 surplus à échéance, ≤ 6 000 positions, 7 jours de pertes ; accusés lus en une requête (≤ 20 000 clés) ; une page de ≤ 100 alertes ; une source en échec est annoncée sans éteindre les autres (VF-14, ADR 0149) |
-| `POST /api/v1/pilotage/alertes/accuses` | E1 | 500 ms | à mesurer (plan `vf14`) — recalcul des alertes du seul site désigné, puis un ajout (VF-14, ADR 0150) |
-| `GET /api/v1/pilotage/alertes/parametres` | L2 | 300 ms | à mesurer (plan `vf14`) — 5 réglages, ≤ 500 niveaux critiques nommés en une lecture du catalogue (VF-14) |
-| `PUT /api/v1/pilotage/alertes/parametres` | E1 | 500 ms | à mesurer (plan `vf14`) — écriture conditionnelle, réglages et ≤ 500 niveaux remplacés (VF-14, ADR 0040) |
-| `GET /api/v1/pilotage/alertes/denrees` | L2 | 300 ms | à mesurer (plan `vf14`) — ≤ 20 denrées actives du catalogue dont le nom ou le code contient le texte (VF-14) |
-| `GET /api/v1/pilotage/anomalies` | T1 | 2 s | à mesurer (plan `vf31`) — anomalies calculées à la lecture sur ≤ 200 sites et une fenêtre ≤ 30 jours : par site et par détecteur, ≤ 5 000 saisies tracées, présences et portions sur la fenêtre et ≤ 90 jours d'historique ; rôles des auteurs en une lecture ; traitements lus en une requête ; une page de ≤ 100 anomalies ; un détecteur en échec est annoncé sans éteindre les autres (VF-31, ADR 0155) |
-| `POST /api/v1/pilotage/anomalies/traitements` | E1 | 500 ms | à mesurer (plan `vf31`) — recalcul des anomalies du seul site désigné, puis un ajout (registre en ajout seul, VF-31, ADR 0155) |
-| `GET /api/v1/pilotage/anomalies/parametres` | L2 | 300 ms | à mesurer (plan `vf31`) — 4 réglages versionnés (VF-31) |
-| `PUT /api/v1/pilotage/anomalies/parametres` | E1 | 500 ms | à mesurer (plan `vf31`) — écriture conditionnelle (`If-Match`), 4 réglages remplacés, journal de configuration (VF-31, ADR 0040) |
-| `GET /api/v1/integration/reprises/types` | L1 | 150 ms | à mesurer (plan `vf29`) — gabarits publiés par les modules cibles, en mémoire (VF-29) |
-| `GET /api/v1/integration/reprises/types/{type}/gabarit` | L1 | 150 ms | à mesurer (plan `vf29`) — en-tête CSV fr-CA ou en-CA (VF-29) |
-| `GET /api/v1/integration/reprises/lots` | L2 | 300 ms | à mesurer (plan `vf29`) — lots du tenant paginés, sans le fichier, par `lot_reprise_recents_ix` (VF-29) |
+| `GET /api/v1/pilotage/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf24`, 97 éch.) : p95 105 ms ✔ — sites lisibles (`pilotage.lire` et `cout.lire`, ≤ 200), organisation entière, rapports, périodicités et axes (VF-24) |
+| `GET /api/v1/pilotage/rapports/couts` | T1 | 2 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 73 éch.) : p95 5031 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) · charge 100 util. (`vf34-charge`, 145 éch.) : p95 5420 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) · 10 util. (`vf24`, 372 éch.) : p95 5153 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) — rapport calculé à la lecture : ≤ 20 000 agrégats par période, coûts lus par lots de 500 recettes (3 couples version/prix par site), consolidation et page des lignes (VF-24, ADR 0128) |
+| `GET /api/v1/pilotage/rapports/couts/evolution` | T1 | 2 s | VF-34, 6 déc. 2026 : 10 util. (`vf24`, 90 éch.) : p95 2493 ms ✘ (p95 > 2000 ms) — 2 à 12 périodes (6 par défaut), un calcul borné par période (VF-24) |
+| `GET /api/v1/pilotage/rapports/couts/export.csv` | T1 | 2 s | VF-34, 6 déc. 2026 : 10 util. (`vf24`, 17 éch.) : p95 5236 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-24) |
+| `GET /api/v1/pilotage/rapports/couts/export.pdf` | T1 | 2 s | VF-34, 6 déc. 2026 : 10 util. (`vf24`, 17 éch.) : p95 4909 ms ✘ (p95 > 2000 ms) — rapport entier (≤ 5 000 lignes) en PDF/A-2b balisé (VF-24) |
+| `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 74 éch.) : p95 4784 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) · charge 100 util. (`vf34-charge`, 150 éch.) : p95 4185 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) · 10 util. (`vf25`, 1215 éch.) : p95 4150 ms ✘ (p95 > 2000 ms) — ≤ 8 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
+| `GET /api/v1/synchronisation/sites` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 15 éch.) : p95 112 ms ✔ · charge 100 util. (`vf34-charge`, 30 éch.) : p95 90 ms ✔ · 10 util. (`vf15`, 6079 éch.) : p95 123 ms ✔ — sites actifs du tenant (≤ 200) filtrés par la portée de `synchronisation.synchroniser` (VF-15) |
+| `GET /api/v1/synchronisation/sites/{siteId}/paquet` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 187 éch.) : p95 153 ms ✔ · charge 100 util. (`vf34-charge`, 379 éch.) : p95 122 ms ✔ · 10 util. (`vf15`, 6077 éch.) : p95 182 ms ✔ — données d'un site pour la tablette : ≤ 50 réceptions en cours (deux requêtes), motifs de retour, une prise (≤ 6 000 lignes et leurs denrées) (VF-15, ADR 0153) |
+| `POST /api/v1/synchronisation/lots` | T1 | 2 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 187 éch.) : p95 143 ms ✔ · charge 100 util. (`vf34-charge`, 376 éch.) : p95 102 ms ✔ · 10 util. (`vf15`, 11595 éch.) : p95 161 ms ✔ — 1 à 100 saisies rejouées dans l'ordre, une transaction par saisie (clé réservée `ON CONFLICT DO NOTHING`, puis commande du module cible) ; un lot nominal de 10 saisies vise 500 ms (VF-15, ADR 0102, 0153) |
+| `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 74 éch.) : p95 4784 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) · charge 100 util. (`vf34-charge`, 150 éch.) : p95 4185 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) · 10 util. (`vf25`, 1215 éch.) : p95 4150 ms ✘ (p95 > 2000 ms) — ≤ 9 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée ; alertes : le calcul des alertes ci-dessous) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
+| `GET /api/v1/pilotage/alertes` | T1 | 2 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 74 éch.) : p95 7017 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) · charge 100 util. (`vf34-charge`, 149 éch.) : p95 5364 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) · 10 util. (`vf14`, 271 éch.) : p95 7852 ms ✘ (p95 > 2000 ms, p99 > 5000 ms) — alertes calculées à la lecture sur ≤ 200 sites : par site et par source, ≤ 100 lots, ≤ 100 produits congelés, ≤ 100 surplus à échéance, ≤ 6 000 positions, 7 jours de pertes ; accusés lus en une requête (≤ 20 000 clés) ; une page de ≤ 100 alertes ; une source en échec est annoncée sans éteindre les autres (VF-14, ADR 0149) |
+| `POST /api/v1/pilotage/alertes/accuses` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf14`, 82 éch.) : p95 830 ms ✘ (p95 > 500 ms, p99 > 1000 ms) — recalcul des alertes du seul site désigné, puis un ajout (VF-14, ADR 0150) |
+| `GET /api/v1/pilotage/alertes/parametres` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 103 éch.) : p95 111 ms ✔ · charge 100 util. (`vf34-charge`, 207 éch.) : p95 78 ms ✔ · 10 util. (`vf14`, 352 éch.) : p95 175 ms ✔ — 5 réglages, ≤ 500 niveaux critiques nommés en une lecture du catalogue (VF-14) |
+| `PUT /api/v1/pilotage/alertes/parametres` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf14`, 352 éch.) : p95 291 ms ✔ — écriture conditionnelle, réglages et ≤ 500 niveaux remplacés (VF-14, ADR 0040) |
+| `GET /api/v1/pilotage/alertes/denrees` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf14`, 351 éch.) : p95 165 ms ✔ — ≤ 20 denrées actives du catalogue dont le nom ou le code contient le texte (VF-14) |
+| `GET /api/v1/pilotage/anomalies` | T1 | 2 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 104 éch.) : p95 4063 ms ✘ (p95 > 2000 ms) · charge 100 util. (`vf34-charge`, 209 éch.) : p95 3902 ms ✘ (p95 > 2000 ms) · 10 util. (`vf31`, 666 éch.) : p95 2856 ms ✘ (p95 > 2000 ms) — anomalies calculées à la lecture sur ≤ 200 sites et une fenêtre ≤ 30 jours : par site et par détecteur, ≤ 5 000 saisies tracées, présences et portions sur la fenêtre et ≤ 90 jours d'historique ; rôles des auteurs en une lecture ; traitements lus en une requête ; une page de ≤ 100 anomalies ; un détecteur en échec est annoncé sans éteindre les autres (VF-31, ADR 0155) |
+| `POST /api/v1/pilotage/anomalies/traitements` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf31`, 217 éch.) : p95 242 ms ✔ — recalcul des anomalies du seul site désigné, puis un ajout (registre en ajout seul, VF-31, ADR 0155) |
+| `GET /api/v1/pilotage/anomalies/parametres` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf31`, 1392 éch.) : p95 61 ms ✘ (1392 assertions) — 4 réglages versionnés (VF-31) |
+| `PUT /api/v1/pilotage/anomalies/parametres` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf31`, 1391 éch.) : p95 62 ms ✘ (1391 assertions) — écriture conditionnelle (`If-Match`), 4 réglages remplacés, journal de configuration (VF-31, ADR 0040) |
+| `GET /api/v1/integration/reprises/types` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf29`, 10093 éch.) : p95 51 ms ✔ — gabarits publiés par les modules cibles, en mémoire (VF-29) |
+| `GET /api/v1/integration/reprises/types/{type}/gabarit` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf29`, 10089 éch.) : p95 50 ms ✔ — en-tête CSV fr-CA ou en-CA (VF-29) |
+| `GET /api/v1/integration/reprises/lots` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf29`, 10086 éch.) : p95 60 ms ✔ — lots du tenant paginés, sans le fichier, par `lot_reprise_recents_ix` (VF-29) |
 | `GET /api/v1/integration/reprises/lots/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — lot, compteurs et `ETag` (VF-29) |
 | `GET /api/v1/integration/reprises/lots/{id}/lignes` | L2 | 300 ms | à mesurer (fin de semaine) — lignes paginées et filtrées par statut, erreurs de la page en une requête (VF-29) |
 | `GET /api/v1/integration/reprises/lots/{id}/rapport.csv` | T1 | 2 s | à mesurer (fin de semaine) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-29) |
-| `POST /api/v1/integration/reprises/lots` | T1 | 2 s | à mesurer (plan `vf29`) — fichier ≤ 1 Mio et ≤ 5 000 lignes lu et validé par le module cible sans rien écrire hors du lot (VF-29, ADR 0136) |
+| `POST /api/v1/integration/reprises/lots` | T1 | 2 s | VF-34, 6 déc. 2026 : 10 util. (`vf29`, 360 éch.) : p95 422 ms ✔ — fichier ≤ 1 Mio et ≤ 5 000 lignes lu et validé par le module cible sans rien écrire hors du lot (VF-29, ADR 0136) |
 | `POST /api/v1/integration/reprises/lots/{id}/application` | T1 | 5 s | à mesurer (fin de semaine) — lot entier écrit en une transaction par les commandes du module cible (≤ 5 000 lignes), rejouable (VF-29, ADR 0136) |
-| `GET /api/v1/integration/protocoles` | L1 | 150 ms | à mesurer (plan `vf28`) — stratégies d'échange déployées, en mémoire (VF-28) |
-| `GET /api/v1/integration/fournisseurs-connectables` | L1 | 150 ms | à mesurer (plan `vf28`) — fournisseurs du tenant lus par l'organisation (VF-28) |
-| `GET /api/v1/integration/hotes-autorises` | L1 | 150 ms | à mesurer (plan `vf28`) — une ligne par tenant et `ETag` (VF-28, ADR 0157) |
+| `GET /api/v1/integration/protocoles` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf28`, 5118 éch.) : p95 38 ms ✔ — stratégies d'échange déployées, en mémoire (VF-28) |
+| `GET /api/v1/integration/fournisseurs-connectables` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf28`, 5117 éch.) : p95 43 ms ✔ — fournisseurs du tenant lus par l'organisation (VF-28) |
+| `GET /api/v1/integration/hotes-autorises` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf28`, 5116 éch.) : p95 43 ms ✔ — une ligne par tenant et `ETag` (VF-28, ADR 0157) |
 | `PUT /api/v1/integration/hotes-autorises` | E1 | 500 ms | à mesurer (fin de semaine) — liste remplacée sur la version lue, journalisée (VF-28) |
 | `GET /api/v1/integration/fournisseurs/{fournisseurId}/connecteur` | L1 | 150 ms | à mesurer (fin de semaine) — réglage, santé et `ETag` (VF-28) |
 | `PUT /api/v1/integration/fournisseurs/{fournisseurId}/connecteur` | E1 | 500 ms | à mesurer (fin de semaine) — réglage sur la version lue, hôte vérifié, journalisé ; aucun appel réseau (VF-28) |
 | `POST /api/v1/integration/fournisseurs/{fournisseurId}/connecteur/tirage` | T1 | 20 s | à mesurer avec le serveur fournisseur simulé — appel hors transaction borné par les délais (5 s connexion, 15 s réponse), puis chargement comme un fichier VF-03 (EF-09, ADR 0157) |
 | `POST /api/v1/integration/fournisseurs/{fournisseurId}/connecteur/test` | T1 | 20 s | à mesurer avec le serveur fournisseur simulé — un appel `GET /sante` borné par les délais (VF-28) |
-| `GET /api/v1/integration/connecteurs` | L2 | 300 ms | à mesurer (plan `vf28`) — tableau de bord paginé : réglage, santé et quarantaine de la page en trois requêtes (VF-28) |
-| `GET /api/v1/integration/echanges` | L2 | 300 ms | à mesurer (plan `vf28`) — journal paginé par `echange_recents_ix` (VF-28) |
-| `GET /api/v1/integration/envois-bons` | L2 | 300 ms | à mesurer (plan `vf28`) — envois paginés par `envoi_bon_recents_ix` (EF-37) |
+| `GET /api/v1/integration/connecteurs` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf28`, 5115 éch.) : p95 51 ms ✔ — tableau de bord paginé : réglage, santé et quarantaine de la page en trois requêtes (VF-28) |
+| `GET /api/v1/integration/echanges` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf28`, 5115 éch.) : p95 46 ms ✔ — journal paginé par `echange_recents_ix` (VF-28) |
+| `GET /api/v1/integration/envois-bons` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf28`, 5114 éch.) : p95 46 ms ✔ — envois paginés par `envoi_bon_recents_ix` (EF-37) |
 | `POST /api/v1/integration/envois-bons/{id}/relance` | E1 | 500 ms | à mesurer (fin de semaine) — envoi abandonné remis en attente ; l'appel suit, hors transaction (EF-37) |
-| `GET /api/v1/integration/financier/connecteur` | L1 | 150 ms | à mesurer (plan `vf27`) — réglage, santé, prochains chargements, fraîcheur (deux requêtes `max`) et `ETag` (VF-27) |
+| `GET /api/v1/integration/financier/connecteur` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf27`, 5848 éch.) : p95 51 ms ✔ — réglage, santé, prochains chargements, fraîcheur (deux requêtes `max`) et `ETag` (VF-27) |
 | `PUT /api/v1/integration/financier/connecteur` | E1 | 500 ms | à mesurer (fin de semaine) — réglage sur la version lue, deux hôtes vérifiés, journalisé ; aucun appel réseau (VF-27) |
 | `POST /api/v1/integration/financier/connecteur/test` | T1 | 20 s | à mesurer avec le serveur comptable simulé — jeton OAuth 2.0 puis `GET $metadata`, bornés par les délais (VF-27, ADR 0161) |
-| `GET /api/v1/integration/financier/protocoles` | L1 | 150 ms | à mesurer (plan `vf27`) — stratégies comptables déployées, en mémoire (VF-27) |
-| `GET /api/v1/integration/financier/correspondances` | L2 | 300 ms | à mesurer (plan `vf27`) — correspondances paginées par clé primaire (VF-27) |
+| `GET /api/v1/integration/financier/protocoles` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf27`, 5846 éch.) : p95 39 ms ✔ — stratégies comptables déployées, en mémoire (VF-27) |
+| `GET /api/v1/integration/financier/correspondances` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf27`, 5845 éch.) : p95 47 ms ✔ — correspondances paginées par clé primaire (VF-27) |
 | `PUT /api/v1/integration/financier/correspondances` | E1 | 500 ms | à mesurer (fin de semaine) — objet interne vérifié, unicité par type, journalisée (VF-27) |
 | `DELETE /api/v1/integration/financier/correspondances` | E1 | 500 ms | à mesurer (fin de semaine) — retrait journalisé (VF-27) |
-| `GET /api/v1/integration/financier/objets-internes` | L1 | 150 ms | à mesurer (plan `vf27`) — sites ou fournisseurs du tenant lus par l'organisation (VF-27) |
-| `GET /api/v1/integration/financier/envois` | L2 | 300 ms | à mesurer (plan `vf27`) — boîte d'envoi comptable paginée par `envoi_comptable_recents_ix` (VF-27) |
+| `GET /api/v1/integration/financier/objets-internes` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf27`, 5844 éch.) : p95 45 ms ✔ — sites ou fournisseurs du tenant lus par l'organisation (VF-27) |
+| `GET /api/v1/integration/financier/envois` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf27`, 5841 éch.) : p95 47 ms ✔ — boîte d'envoi comptable paginée par `envoi_comptable_recents_ix` (VF-27) |
 | `POST /api/v1/integration/financier/envois/{id}/relance` | E1 | 500 ms | à mesurer (fin de semaine) — envoi abandonné remis en attente ; l'appel suit, hors transaction (VF-27) |
-| `GET /api/v1/integration/financier/chargements` | L2 | 300 ms | à mesurer (plan `vf27`) — chargements paginés par `chargement_comptable_recents_ix` (VF-27) |
+| `GET /api/v1/integration/financier/chargements` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf27`, 5841 éch.) : p95 48 ms ✔ — chargements paginés par `chargement_comptable_recents_ix` (VF-27) |
 | `GET /api/v1/integration/financier/chargements/{id}/rejets` | L2 | 300 ms | à mesurer (fin de semaine) — quarantaine d'un chargement paginée par rang (VF-27, ADR 0162) |
-| `POST /api/v1/integration/financier/chargements` | T1 | 60 s | à mesurer avec le serveur comptable simulé — lecture paginée (≤ 20 pages, ≤ 5 000 lignes) hors transaction, puis une transaction par ligne importée (VF-27, ADR 0162) |
-| `GET /api/v1/integration/avis-livraison` | L2 | 300 ms | à mesurer (plan `vf28`) — avis paginés et filtrés par portée de sites (EF-41) |
+| `POST /api/v1/integration/financier/chargements` | T1 | 60 s | VF-34, 6 déc. 2026 : 10 util. (`vf27`, 2229 éch.) : p95 76 ms ✔ — lecture paginée (≤ 20 pages, ≤ 5 000 lignes) hors transaction, puis une transaction par ligne importée (VF-27, ADR 0162) |
+| `GET /api/v1/integration/avis-livraison` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf28`, 5113 éch.) : p95 45 ms ✔ — avis paginés et filtrés par portée de sites (EF-41) |
 | `GET /api/v1/integration/avis-livraison/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — avis et commande (≤ 500 lignes) comparés en mémoire (EF-41) |
-| `POST /api/v1/integration/avis-livraison` | E1 | 500 ms | à mesurer (plan `vf28`) — route entrante d'un fournisseur : signature HMAC, corps ≤ 256 Kio, rattachement et comparaison, une transaction (EF-41, ADR 0158) |
-| `GET /api/v1/catalogue/references` | L2 | 300 ms | à mesurer (plan `vf02`) — catégories, unités et allergènes des catalogues désignés, fournisseurs du tenant (VF-02) |
-| `GET /api/v1/catalogue/denrees` | L2 | 300 ms | à mesurer (plan `vf02`) — page de denrées filtrée en base (recherche, catégorie, allergène), 2 000 denrées par tenant de mesure (VF-02) |
+| `POST /api/v1/integration/avis-livraison` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf28`, 4304 éch.) : p95 38 ms ✘ (4304 assertions) — route entrante d'un fournisseur : signature HMAC, corps ≤ 256 Kio, rattachement et comparaison, une transaction (EF-41, ADR 0158) |
+| `GET /api/v1/catalogue/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf02`, 4797 éch.) : p95 93 ms ✔ — catégories, unités et allergènes des catalogues désignés, fournisseurs du tenant (VF-02) |
+| `GET /api/v1/catalogue/denrees` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf02`, 9592 éch.) : p95 100 ms ✔ — page de denrées filtrée en base (recherche, catégorie, allergène), 2 000 denrées par tenant de mesure (VF-02) |
 | `POST /api/v1/catalogue/denrees` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une denrée, journalisée (VF-02) |
-| `GET /api/v1/catalogue/denrees/{id}` | L1 | 150 ms | à mesurer (plan `vf02`) — fiche complète, `ETag` et pourcentages de la valeur quotidienne (VF-02) |
+| `GET /api/v1/catalogue/denrees/{id}` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf02`, 4790 éch.) : p95 80 ms ✔ — fiche complète, `ETag` et pourcentages de la valeur quotidienne (VF-02) |
 | `PUT /api/v1/catalogue/denrees/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — fiche et allergènes sous `If-Match` (VF-02) |
 | `PUT /api/v1/catalogue/denrees/{id}/valeurs-nutritives` | E1 | 500 ms | à mesurer (fin de semaine) — valeurs nutritives sous `If-Match` (VF-02) |
 | `PUT /api/v1/catalogue/denrees/{id}/conversions` | E1 | 500 ms | à mesurer (fin de semaine) — conversions vers l'unité principale sous `If-Match` (VF-02) |
 | `POST /api/v1/catalogue/denrees/{id}/articles` | E1 | 500 ms | à mesurer (fin de semaine) — article d'un fournisseur sous `If-Match` (VF-02) |
 | `POST /api/v1/catalogue/denrees/{id}/articles/{articleId}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) — retrait d'un article sous `If-Match` (VF-02) |
 | `POST /api/v1/catalogue/denrees/{id}/retrait` | E1 | 500 ms | à mesurer (fin de semaine) — retrait d'une denrée sous `If-Match` (VF-02) |
-| `GET /api/v1/tarification/references` | L2 | 300 ms | à mesurer (fin de semaine) — fournisseurs et sites du tenant (VF-03) ; périmètre de l'utilisateur, et pour un chef de site les fournisseurs des contrats de ses sites (requête `DISTINCT` par `site_contrat_site_ix`, 0,5 ms sur 2 000 contrats) (VF-03b) |
+| `GET /api/v1/tarification/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 256 éch.) : p95 117 ms ✔ · charge 100 util. (`vf34-charge`, 496 éch.) : p95 99 ms ✔ · 10 util. (`vf03-prix-contrats`, 2320 éch.) : p95 98 ms ✔ — fournisseurs et sites du tenant (VF-03) ; périmètre de l'utilisateur, et pour un chef de site les fournisseurs des contrats de ses sites (requête `DISTINCT` par `site_contrat_site_ix`, 0,5 ms sur 2 000 contrats) (VF-03b) |
 | `GET /api/v1/tarification/parametres` | L1 | 150 ms | à mesurer (fin de semaine) — seuil de variation du tenant (25 % par défaut) et `ETag` (VF-03) |
 | `PUT /api/v1/tarification/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — seuil sous `If-Match`, journal de configuration (VF-03) |
-| `GET /api/v1/tarification/quarantaine` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — résumé : lignes en quarantaine, listes en examen et rejetées, compté par `liste_prix_etat_ix` (VF-03) |
-| `POST /api/v1/tarification/listes-prix` | T1 | 2 s | à mesurer (plan `vf03-prix-contrats`, second groupe) — fichier CSV de 5 000 lignes (≤ 1 Mio) : contrôle aux frontières, articles du fournisseur, prix en vigueur à la date, liste, lignes et prix dans une transaction (VF-03, ADR 0112) |
-| `GET /api/v1/tarification/listes-prix` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de listes, filtres fournisseur et quarantaine, fin de période déduite de la liste suivante ; 52 listes par tenant de mesure (VF-03) ; périmètre fournisseur ou sites : filtre `fournisseur_id IN` en base par `liste_prix_fournisseur_ix`, plus une lecture des fournisseurs des contrats pour un chef de site ; groupes « périmètre » du plan (VF-03b) |
-| `GET /api/v1/tarification/listes-prix/{id}` | L1 | 150 ms | à mesurer (plan `vf03-prix-contrats`) — fiche d'une liste et `ETag` (VF-03) |
-| `GET /api/v1/tarification/listes-prix/{id}/lignes` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de lignes dans l'ordre du fichier, filtre par statut, erreurs par colonne (VF-03) |
+| `GET /api/v1/tarification/quarantaine` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 167 éch.) : p95 137 ms ✔ · charge 100 util. (`vf34-charge`, 325 éch.) : p95 104 ms ✔ · 10 util. (`vf03-prix-contrats`, 4429 éch.) : p95 83 ms ✔ — résumé : lignes en quarantaine, listes en examen et rejetées, compté par `liste_prix_etat_ix` (VF-03) |
+| `POST /api/v1/tarification/listes-prix` | T1 | 2 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 164 éch.) : p95 266 ms ✔ · charge 100 util. (`vf34-charge`, 321 éch.) : p95 263 ms ✔ · 10 util. (`vf03-prix-contrats`, 53 éch.) : p95 2516 ms ✘ (p95 > 2000 ms) — fichier CSV de 5 000 lignes (≤ 1 Mio) : contrôle aux frontières, articles du fournisseur, prix en vigueur à la date, liste, lignes et prix dans une transaction (VF-03, ADR 0112) |
+| `GET /api/v1/tarification/listes-prix` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 259 éch.) : p95 141 ms ✔ · charge 100 util. (`vf34-charge`, 509 éch.) : p95 105 ms ✔ · 10 util. (`vf03-prix-contrats`, 8688 éch.) : p95 90 ms ✔ — page de listes, filtres fournisseur et quarantaine, fin de période déduite de la liste suivante ; 52 listes par tenant de mesure (VF-03) ; périmètre fournisseur ou sites : filtre `fournisseur_id IN` en base par `liste_prix_fournisseur_ix`, plus une lecture des fournisseurs des contrats pour un chef de site ; groupes « périmètre » du plan (VF-03b) |
+| `GET /api/v1/tarification/listes-prix/{id}` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf03-prix-contrats`, 3179 éch.) : p95 79 ms ✔ — fiche d'une liste et `ETag` (VF-03) |
+| `GET /api/v1/tarification/listes-prix/{id}/lignes` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf03-prix-contrats`, 3175 éch.) : p95 97 ms ✔ — page de lignes dans l'ordre du fichier, filtre par statut, erreurs par colonne (VF-03) |
 | `POST /api/v1/tarification/listes-prix/{id}/lignes/{numero}/acceptation` | E1 | 500 ms | à mesurer (fin de semaine) — ligne en quarantaine acceptée sous `If-Match`, prix ajouté (VF-03) |
 | `POST /api/v1/tarification/listes-prix/{id}/lignes/{numero}/rejet` | E1 | 500 ms | à mesurer (fin de semaine) — ligne en quarantaine rejetée avec motif sous `If-Match` (VF-03) |
-| `GET /api/v1/tarification/contrats` | L2 | 300 ms | à mesurer (plan `vf03-prix-contrats`) — page de contrats d'approvisionnement, filtre fournisseur (VF-03) |
+| `GET /api/v1/tarification/contrats` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 91 éch.) : p95 136 ms ✔ · charge 100 util. (`vf34-charge`, 177 éch.) : p95 113 ms ✔ · 10 util. (`vf03-prix-contrats`, 4252 éch.) : p95 92 ms ✔ — page de contrats d'approvisionnement, filtre fournisseur (VF-03) |
 | `POST /api/v1/tarification/contrats` | E1 | 500 ms | à mesurer (fin de semaine) — contrat, sites desservis (≤ 200), journal de configuration (VF-03) |
 | `GET /api/v1/tarification/contrats/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — fiche, sites, prix convenus (≤ 500) et `ETag` (VF-03) |
 | `POST /api/v1/tarification/contrats/{id}/prix-convenus` | E1 | 500 ms | à mesurer (fin de semaine) — prix convenu sous `If-Match`, journal de configuration (VF-03) |
-| `GET /api/v1/recette/references` | L2 | 300 ms | à mesurer (plan `vf04-recettes`) — types de plats, modes de cuisson, ustensiles et unités des catalogues désignés (VF-04) |
-| `GET /api/v1/recette/denrees` | L2 | 300 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — denrées actives proposées à la saisie (recherche de 2 à 60 caractères) et leurs unités convertibles (VF-04) |
-| `GET /api/v1/recette/recettes` | L2 | 300 ms | à mesurer (plan `vf04-recettes`) — page du bottin, filtres nom (sans égard à la casse), type de plat, état et allergène exclu ; 1 500 recettes par tenant de mesure (VF-04) |
-| `POST /api/v1/recette/recettes` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — fiche et premier brouillon, unicité du mets (VF-04) |
-| `GET /api/v1/recette/recettes/{id}` | L1 | 150 ms | à mesurer (plan `vf04-recettes`) — fiche, historique des versions et `ETag` (VF-04) |
-| `PUT /api/v1/recette/recettes/{id}` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — nom et type de plat sous `If-Match` (VF-04) |
-| `POST /api/v1/recette/recettes/{id}/versions` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — brouillon copié de la version active sous `If-Match` (VF-04) |
-| `GET /api/v1/recette/recettes/{id}/versions/{numero}` | L1 | 150 ms | à mesurer (plan `vf04-recettes`) — version, rendement, allergènes calculés des denrées et mise à l'échelle avec conversion d'unités (≤ 60 ingrédients) (VF-04) ; variante d'un gabarit `substitution=rang:denrée` (≤ 60 choix) : contenu effectif, composantes et denrées des substituts lues en une requête (≤ 660 denrées) (VF-05) |
-| `PUT /api/v1/recette/recettes/{id}/brouillon` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — contenu complet du brouillon remplacé sous `If-Match` (≤ 60 ingrédients) (VF-04) |
-| `POST /api/v1/recette/recettes/{id}/brouillon/activation` | E1 | 500 ms | à mesurer (plan `vf04-recettes`, groupe d'écritures) — brouillon activé, version active remplacée, journal de configuration (VF-04) |
-| `GET /api/v1/recette/recettes/{id}/photos` | L1 | 150 ms | à mesurer (plan `vf04b-photos`) — album d'une recette, au plus 10 photographies (VF-04b) |
-| `POST /api/v1/recette/recettes/{id}/photos` | T1 | 2 s | à mesurer (plan `vf04b-photos`) — binaire ≤ 5 Mio lu, décodé (sous-échantillonné au-delà de 2 048 px), réorienté, réencodé sans métadonnées et déposé au stockage ; ajout du rang (VF-04b, ADR 0117) |
-| `GET /api/v1/recette/recettes/{id}/photos/{photoId}/contenu` | L2 | 300 ms | à mesurer (plan `vf04b-photos`) — binaire réencodé lu du stockage, en cache privé du navigateur un jour (VF-04b) |
-| `PUT /api/v1/recette/recettes/{id}/photos/{photoId}` | E1 | 500 ms | à mesurer (plan `vf04b-photos`) — texte de remplacement sur la version lue (`If-Match`), journal de configuration (VF-04b) |
-| `DELETE /api/v1/recette/recettes/{id}/photos/{photoId}` | E1 | 500 ms | à mesurer (plan `vf04b-photos`) — ligne retirée, puis binaire (VF-04b) |
-| `GET /api/v1/recette/nutrition/parametres` | L1 | 150 ms | à mesurer (plan `vf05b-nutrition`) — unité « gramme » désignée et version du paramètre (VF-05b) |
-| `PUT /api/v1/recette/nutrition/parametres` | E1 | 500 ms | à mesurer (plan `vf05b-nutrition`, groupe d'écritures) — unité en vigueur contrôlée, paramètre remplacé sous `If-Match`, journal de configuration (VF-05b, ADR 0118) |
+| `GET /api/v1/recette/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04-recettes`, 2403 éch.) : p95 165 ms ✔ — types de plats, modes de cuisson, ustensiles et unités des catalogues désignés (VF-04) |
+| `GET /api/v1/recette/denrees` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04-recettes`, 374 éch.) : p95 107 ms ✔ — denrées actives proposées à la saisie (recherche de 2 à 60 caractères) et leurs unités convertibles (VF-04) |
+| `GET /api/v1/recette/recettes` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 136 éch.) : p95 225 ms ✔ · charge 100 util. (`vf34-charge`, 267 éch.) : p95 154 ms ✔ · 10 util. (`vf04-recettes`, 4804 éch.) : p95 178 ms ✔ — page du bottin, filtres nom (sans égard à la casse), type de plat, état et allergène exclu ; 1 500 recettes par tenant de mesure (VF-04) |
+| `POST /api/v1/recette/recettes` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04-recettes`, 374 éch.) : p95 170 ms ✔ · 10 util. (`vf04b-photos`, 176 éch.) : p95 53 ms ✔ — fiche et premier brouillon, unicité du mets (VF-04) |
+| `GET /api/v1/recette/recettes/{id}` | L1 | 150 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 135 éch.) : p95 126 ms ✔ · charge 100 util. (`vf34-charge`, 264 éch.) : p95 105 ms ✔ · 10 util. (`vf04-recettes`, 2775 éch.) : p95 116 ms ✔ — fiche, historique des versions et `ETag` (VF-04) |
+| `PUT /api/v1/recette/recettes/{id}` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04-recettes`, 374 éch.) : p95 187 ms ✔ — nom et type de plat sous `If-Match` (VF-04) |
+| `POST /api/v1/recette/recettes/{id}/versions` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04-recettes`, 372 éch.) : p95 204 ms ✔ — brouillon copié de la version active sous `If-Match` (VF-04) |
+| `GET /api/v1/recette/recettes/{id}/versions/{numero}` | L1 | 150 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 133 éch.) : p95 140 ms ✔ · charge 100 util. (`vf34-charge`, 260 éch.) : p95 119 ms ✔ · 10 util. (`vf04-recettes`, 4797 éch.) : p95 141 ms ✔ — version, rendement, allergènes calculés des denrées et mise à l'échelle avec conversion d'unités (≤ 60 ingrédients) (VF-04) ; variante d'un gabarit `substitution=rang:denrée` (≤ 60 choix) : contenu effectif, composantes et denrées des substituts lues en une requête (≤ 660 denrées) (VF-05) |
+| `PUT /api/v1/recette/recettes/{id}/brouillon` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04-recettes`, 374 éch.) : p95 219 ms ✔ — contenu complet du brouillon remplacé sous `If-Match` (≤ 60 ingrédients) (VF-04) |
+| `POST /api/v1/recette/recettes/{id}/brouillon/activation` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04-recettes`, 373 éch.) : p95 213 ms ✔ — brouillon activé, version active remplacée, journal de configuration (VF-04) |
+| `GET /api/v1/recette/recettes/{id}/photos` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04b-photos`, 175 éch.) : p95 53 ms ✔ — album d'une recette, au plus 10 photographies (VF-04b) |
+| `POST /api/v1/recette/recettes/{id}/photos` | T1 | 2 s | VF-34, 6 déc. 2026 : 10 util. (`vf04b-photos`, 176 éch.) : p95 2251 ms ✘ (p95 > 2000 ms) — binaire ≤ 5 Mio lu, décodé (sous-échantillonné au-delà de 2 048 px), réorienté, réencodé sans métadonnées et déposé au stockage ; ajout du rang (VF-04b, ADR 0117) |
+| `GET /api/v1/recette/recettes/{id}/photos/{photoId}/contenu` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04b-photos`, 175 éch.) : p95 40 ms ✔ — binaire réencodé lu du stockage, en cache privé du navigateur un jour (VF-04b) |
+| `PUT /api/v1/recette/recettes/{id}/photos/{photoId}` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04b-photos`, 175 éch.) : p95 67 ms ✔ — texte de remplacement sur la version lue (`If-Match`), journal de configuration (VF-04b) |
+| `DELETE /api/v1/recette/recettes/{id}/photos/{photoId}` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf04b-photos`, 175 éch.) : p95 54 ms ✔ — ligne retirée, puis binaire (VF-04b) |
+| `GET /api/v1/recette/nutrition/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf05b-nutrition`, 1 éch.) : p95 19 ms ✔ — unité « gramme » désignée et version du paramètre (VF-05b) |
+| `PUT /api/v1/recette/nutrition/parametres` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf05b-nutrition`, 1 éch.) : p95 46 ms ✘ (1 assertions) — unité en vigueur contrôlée, paramètre remplacé sous `If-Match`, journal de configuration (VF-05b, ADR 0118) |
 | `GET /api/v1/recette/recettes/{id}/versions/{numero}/nutrition` | L2 | 300 ms | à mesurer (plan `vf05b-nutrition`) — contenu effectif de la version ou de la variante (≤ 60 ingrédients), conversions et valeurs des denrées lues en une requête du catalogue, somme en mémoire, arrondis et % VQ (VF-05b) |
-| `GET /api/v1/couts/recettes` | L3 | 1 s | à mesurer (plan `vf06-couts`, pages de 20 recettes comme l'écran) — page de recettes actives chiffrées au site et à la date : compositions, denrées, articles conditionnés et prix en vigueur lus une fois par page (taille ≤ 100 acceptée, ≤ 6 000 denrées), un seul arrondi, intervalles (VF-06) |
-| `GET /api/v1/couts/sites/{siteId}/fournisseurs` | L2 | 300 ms | à mesurer (plan `vf06-couts`) — fournisseurs des contrats non échus qui desservent le site, nommés (VF-06) |
-| `GET /api/v1/couts/intervalles` | L2 | 300 ms | à mesurer (plan `vf06-couts`) — bornes du coût par portion, une par type de plat borné (VF-06) |
-| `PUT /api/v1/couts/intervalles/{typePlatId}` | E1 | 500 ms | à mesurer (plan `vf06-couts`, un seul fil d'écriture sur la version relue) — bornes d'un type de plat sous `If-Match`, journal de configuration (VF-06) |
-| `GET /api/v1/approvisionnement/sites/{siteId}/besoins` | L3 | 1 s | à mesurer (plan `vf09-commandes`) — besoins d'une période de 1 à 31 jours calculés à la lecture : menus approuvés, présences prévues, recettes et conversions lues par lots, stock (0 jusqu'à VF-11) et commandes envoyées en attente (VF-09, ADR 0122) |
-| `GET /api/v1/approvisionnement/sites/{siteId}/fournisseurs` | L2 | 300 ms | à mesurer (plan `vf09-commandes`) — fournisseurs sous contrat au site le jour donné (VF-09) |
-| `GET /api/v1/approvisionnement/commandes` | L2 | 300 ms | à mesurer (plan `vf09-commandes`) — page de commandes filtrée par site, fournisseur et état, bilan (montant, lignes) agrégé en base ; portée des sites ou du fournisseur rattaché (VF-09) |
-| `POST /api/v1/approvisionnement/commandes` | T1 | 2 s | à mesurer (plan `vf09-commandes`, un fil) — préparation : calcul des besoins, offres du fournisseur au jour de livraison, numéro du compteur, commande et lignes (≤ 500) dans une transaction (VF-09) |
+| `GET /api/v1/couts/recettes` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 132 éch.) : p95 277 ms ✔ · charge 100 util. (`vf34-charge`, 259 éch.) : p95 219 ms ✔ · 10 util. (`vf06-couts`, 4650 éch.) : p95 229 ms ✔ — page de recettes actives chiffrées au site et à la date : compositions, denrées, articles conditionnés et prix en vigueur lus une fois par page (taille ≤ 100 acceptée, ≤ 6 000 denrées), un seul arrondi, intervalles (VF-06) |
+| `GET /api/v1/couts/sites/{siteId}/fournisseurs` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf06-couts`, 4644 éch.) : p95 103 ms ✔ — fournisseurs des contrats non échus qui desservent le site, nommés (VF-06) |
+| `GET /api/v1/couts/intervalles` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf06-couts`, 5623 éch.) : p95 79 ms ✔ — bornes du coût par portion, une par type de plat borné (VF-06) |
+| `PUT /api/v1/couts/intervalles/{typePlatId}` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf06-couts`, 983 éch.) : p95 135 ms ✔ — bornes d'un type de plat sous `If-Match`, journal de configuration (VF-06) |
+| `GET /api/v1/approvisionnement/sites/{siteId}/besoins` | L3 | 1 s | VF-34, 6 déc. 2026 : 10 util. (`vf09-commandes`, 5266 éch.) : p95 148 ms ✔ — besoins d'une période de 1 à 31 jours calculés à la lecture : menus approuvés, présences prévues, recettes et conversions lues par lots, stock (0 jusqu'à VF-11) et commandes envoyées en attente (VF-09, ADR 0122) |
+| `GET /api/v1/approvisionnement/sites/{siteId}/fournisseurs` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf09-commandes`, 5739 éch.) : p95 92 ms ✔ — fournisseurs sous contrat au site le jour donné (VF-09) |
+| `GET /api/v1/approvisionnement/commandes` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf09-commandes`, 10519 éch.) : p95 77 ms ✔ — page de commandes filtrée par site, fournisseur et état, bilan (montant, lignes) agrégé en base ; portée des sites ou du fournisseur rattaché (VF-09) |
+| `POST /api/v1/approvisionnement/commandes` | T1 | 2 s | VF-34, 6 déc. 2026 : 10 util. (`vf09-commandes`, 477 éch.) : p95 164 ms ✔ — préparation : calcul des besoins, offres du fournisseur au jour de livraison, numéro du compteur, commande et lignes (≤ 500) dans une transaction (VF-09) |
 | `GET /api/v1/approvisionnement/commandes/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — commande, lignes et `ETag` (VF-09) |
 | `PUT /api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}` | E1 | 500 ms | à mesurer (fin de semaine) — quantité commandée sous `If-Match`, mise à jour conditionnelle (VF-09) |
 | `POST /api/v1/approvisionnement/commandes/{id}/soumission` | E1 | 500 ms | à mesurer (fin de semaine) — soumission sous `If-Match` (VF-09) |
 | `POST /api/v1/approvisionnement/commandes/{id}/validation` | E1 | 500 ms | à mesurer (fin de semaine) — validation par une autre personne, événement `BonDeCommandeEmis` et avis préparé dans la boîte d'envoi, même transaction (VF-09) |
 | `POST /api/v1/approvisionnement/commandes/{id}/retour` | E1 | 500 ms | à mesurer (fin de semaine) — retour au chef avec commentaire sous `If-Match` (VF-09) |
 | `GET /api/v1/approvisionnement/commandes/{id}/bon` | T1 | 2 s | à mesurer (fin de semaine) — bon PDF/A-2b balisé rendu à la demande, ≤ 500 lignes (VF-09) |
-| `GET /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | L1 | 150 ms | à mesurer (plan `vf09-commandes`) — canal d'envoi du fournisseur et `ETag` (VF-09) |
-| `PUT /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | E1 | 500 ms | à mesurer (plan `vf09-commandes`, un fil sur la version relue) — courriel du canal sous `If-Match`, journal de configuration (VF-09) |
-| `GET /api/v1/approvisionnement/receptions` | L2 | 300 ms | à mesurer (plan `vf10-receptions`) — page des commandes envoyées visibles et état de leur réception, lu pour la page seulement (VF-10) |
-| `GET /api/v1/approvisionnement/receptions/references` | L1 | 150 ms | à mesurer (plan `vf10-receptions`) — motifs de retour du catalogue désigné (VF-10) |
+| `GET /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf09-commandes`, 477 éch.) : p95 83 ms ✔ — canal d'envoi du fournisseur et `ETag` (VF-09) |
+| `PUT /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf09-commandes`, 476 éch.) : p95 112 ms ✔ — courriel du canal sous `If-Match`, journal de configuration (VF-09) |
+| `GET /api/v1/approvisionnement/receptions` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 187 éch.) : p95 109 ms ✔ · charge 100 util. (`vf34-charge`, 382 éch.) : p95 84 ms ✔ · 10 util. (`vf10-receptions`, 10501 éch.) : p95 124 ms ✔ — page des commandes envoyées visibles et état de leur réception, lu pour la page seulement (VF-10) |
+| `GET /api/v1/approvisionnement/receptions/references` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf10-receptions`, 5244 éch.) : p95 117 ms ✔ — motifs de retour du catalogue désigné (VF-10) |
 | `GET /api/v1/approvisionnement/commandes/{id}/reception` | L1 | 150 ms | à mesurer (plan `vf10-receptions`) — commande, articles attendus, dernier constat de chaque article, demande de remboursement et `ETag` (VF-10) |
 | `POST /api/v1/approvisionnement/commandes/{id}/reception` | E1 | 500 ms | à mesurer (fin de semaine) — commencement avec le bon de livraison, articles figés (VF-10, ADR 0130) |
 | `PUT /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` | E1 | 500 ms | à mesurer (fin de semaine) — constat d'un article en ajout seul sous `If-Match` (VF-10) |
 | `POST /api/v1/approvisionnement/commandes/{id}/reception/attestation` | T1 | 2 s | à mesurer (fin de semaine) — attestation sous `If-Match` : réception figée, mouvements `ENTREE` de l'inventaire (verrou du site), demande de remboursement et avis dans la boîte d'envoi, même transaction (VF-10, ADR 0130) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
-| `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
+| `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ · VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 2 éch.) : p95 329 ms ✔ |
 | `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |
 | `PUT /api/v1/referentiels/catalogues/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — libellés d'un catalogue sous `If-Match` (VM-03) |
 | `GET /api/v1/referentiels/catalogues/{id}/valeurs` | L2 | 300 ms | 1 util. : 21 ms ✔ · nominal : 63 ms ✔ |
-| `POST /api/v1/referentiels/catalogues/{id}/valeurs` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 66 ms ✔ |
+| `POST /api/v1/referentiels/catalogues/{id}/valeurs` | E1 | 500 ms | 1 util. : 20 ms ✔ · nominal : 66 ms ✔ · VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 103 éch.) : p95 162 ms ✔ · charge 100 util. (`vf34-charge`, 205 éch.) : p95 144 ms ✔ |
 | `PUT /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}` | E1 | 500 ms | 1 util. : 21 ms ✔ · nominal : 63 ms ✔ |
 | `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/retrait` | E1 | 500 ms | 1 util. : 19 ms ✔ · nominal : 65 ms ✔ |
 | `POST /api/v1/referentiels/catalogues/{id}/valeurs/{valeurId}/suspension` | E1 | 500 ms | à mesurer (fin de semaine) — suspension d'une valeur |
@@ -410,7 +410,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/referentiels/catalogues/{id}/correspondances/{correspondanceId}/remplacement` | E1 | 500 ms | 1 util. : 29 ms ✔ · nominal : 85 ms ✔ |
 | `GET /api/v1/referentiels/resolutions` | L1 | 150 ms | 1 util. : 11 ms ✔ · nominal : 37 ms ✔ |
 | `POST /api/v1/integration/connecteurs/{code}/messages` | E1 | 500 ms | à mesurer (fin de semaine) — chemin chaud de l’interface |
-| `GET /api/v1/integration/connecteurs` | L2 | 300 ms | à mesurer (fin de semaine) |
+| `GET /api/v1/integration/connecteurs` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf28`, 5115 éch.) : p95 51 ms ✔ |
 | `POST /api/v1/integration/connecteurs` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/integration/connecteurs/{id}/desactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/integration/connecteurs/{id}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
@@ -522,7 +522,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |
-| `GET /api/v1/audit/saisies` | L2 | 300 ms | à mesurer (plan `vf31`) — journal des saisies des sites de la portée, paginé, du plus récent au plus ancien ; rôles des auteurs en une lecture (VF-31, EF-62, ADR 0156) |
+| `GET /api/v1/audit/saisies` | L2 | 300 ms | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 103 éch.) : p95 97 ms ✔ · charge 100 util. (`vf34-charge`, 208 éch.) : p95 100 ms ✔ · 10 util. (`vf31`, 217 éch.) : p95 87 ms ✔ — journal des saisies des sites de la portée, paginé, du plus récent au plus ancien ; rôles des auteurs en une lecture (VF-31, EF-62, ADR 0156) |
 | `POST /api/v1/audit/configuration/exports` | T1 | 2 s | à mesurer (fin de semaine) — au plus 10 000 entrées |
 | `GET /api/v1/configuration/session` | L1 | 150 ms | à mesurer (fin de semaine) — à chaque ouverture de l'application |
 | `GET /api/v1/configuration/aides/{cle}` | L1 | 150 ms | à mesurer (fin de semaine) — un complément par écran |
@@ -563,7 +563,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/plateforme/locataires/{id}/modules` | L1 | 150 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/plateforme/locataires/{id}/modules` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/plateforme/locataires/{id}/fournisseur-identite` | L1 | 150 ms | à mesurer (fin de semaine) |
-| `POST /api/v1/plateforme/locataires/{id}/fournisseur-identite` | E1 | 500 ms | à mesurer (fin de semaine) |
+| `POST /api/v1/plateforme/locataires/{id}/fournisseur-identite` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf26`, 1 éch.) : p95 55 ms ✔ |
 | `GET /api/v1/plateforme/offres` | L1 | 150 ms | à mesurer (fin de semaine) |
 | `POST /api/v1/plateforme/offres` · `POST /api/v1/plateforme/offres/{id}` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/plateforme/modules` | L1 | 150 ms | à mesurer (fin de semaine) |
@@ -595,6 +595,23 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
   doit être refait sur un poste ou un environnement dédié avant d'être présenté au client. Aucune erreur 5xx, aucune assertion
   en échec sur 6 000 requêtes.
 - Rapports : `perf/rapports/` (verdict, tableau de bord JMeter, résultats bruts).
+
+### Mesures de VF-34, 6 décembre 2026 (tir composite ENF-12 et plans des stories, jeu « volume » des services alimentaires)
+
+Les statuts « VF-34 » du tableau ci-dessus viennent de trois sources : le tir composite `vf34-charge` à 50 puis 100 utilisateurs
+(120 s de montée + 600 s, réflexion de 3 à 7 s) et le tir court de chaque plan de story (10 utilisateurs, 120 s, sans réflexion).
+Synthèse, diagnostic et pistes : [rapport du tir de charge ENF-12](rapport-tir-charge-enf12.md).
+
+- **Tenus** : toutes les écritures, et toutes les lectures hors des lectures composées de `pilotage`. Aucune erreur 5xx.
+- **Hors budget** : `GET /api/v1/pilotage/alertes`, `…/anomalies`, `…/tableau-de-bord`, `…/rapports/couts` et ses exports
+  (T1) — cause structurelle mesurée (une transaction par port, par source et par site : 3 954 instructions SQL pour une page
+  d'alertes), pistes au rapport §5 ; `GET /api/v1/menu/cycles/{id}/recommandations` (L3, 1,5 s) ; chargement d'une liste de
+  5 000 lignes rejetée et ajout d'une photo de 3,8 Mio (T1, ≈ 2,3 à 2,5 s, calcul de masse à rendre asynchrone).
+- **Non concluants** (assertion du plan, pas de la performance) : `vf05b-nutrition` (le jeu « volume » ne désigne aucun catalogue
+  d'unités), `vf20` (scénarios du jeu sur un mets inconnu), `vf26` (quota SCIM du tenant non relevé pour le tir : 429),
+  `vf28` (avis non signé : 401 rendu, autre code attendu), `vf31` (paramètres des anomalies : 403 pour l'utilisateur de mesure).
+- Poste de mesure partagé avec d'autres chantiers (charge de 20 à 220 sur 12 cœurs selon le moment) : les temps sont pessimistes
+  et le tir de recette se refera sur la préproduction.
 
 ## 4. Projet de performance
 
