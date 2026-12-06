@@ -5,7 +5,9 @@ public enum PermissionApprovisionnement {
     LIRE("approvisionnement.lire"),
     ECRIRE("approvisionnement.ecrire"),
     VALIDER("approvisionnement.valider"),
-    CONFIGURER("approvisionnement.configurer");
+    CONFIGURER("approvisionnement.configurer"),
+    /** Réception des commandes envoyées : constater, attester (VF-10). */
+    RECEVOIR("approvisionnement.recevoir");
 
     private final String code;
 

@@ -66,6 +66,8 @@ import { PagePriseInventaire } from "../../inventaire/ui/page/PagePriseInventair
 import { PagePrisesInventaire } from "../../inventaire/ui/page/PagePrisesInventaire";
 import { PageCommandes } from "../../approvisionnement/ui/page/PageCommandes";
 import { PageCommande } from "../../approvisionnement/ui/page/PageCommande";
+import { PageReception } from "../../approvisionnement/ui/page/PageReception";
+import { PageReceptions } from "../../approvisionnement/ui/page/PageReceptions";
 import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
@@ -83,7 +85,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/site/registres", libelle: "registres", permission: "production.lire" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
     { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" },
-    { chemin: "/approvisionnement/commandes", libelle: "commandes", permission: "approvisionnement.lire" }] },
+    { chemin: "/approvisionnement/commandes", libelle: "commandes", permission: "approvisionnement.lire" },
+    { chemin: "/approvisionnement/receptions", libelle: "receptions", permission: "approvisionnement.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
     { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" }] },
   { cle: "finances", liens: [{ chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
@@ -267,6 +270,12 @@ function CommandeFournisseur() {
     peutConfigurer={permissions?.has("approvisionnement.configurer") === true} />;
 }
 
+/** Réception d'une commande envoyée (VF-10) : commencer, constater et attester avec `approvisionnement.recevoir`. */
+function ReceptionCommande() {
+  const permissions = usePermissions();
+  return <PageReception peutRecevoir={permissions?.has("approvisionnement.recevoir") === true} />;
+}
+
 /** Catalogue des denrées (VF-02) : écritures proposées seulement avec `catalogue.ecrire`. */
 function CatalogueDenrees() {
   const permissions = usePermissions();
@@ -439,6 +448,9 @@ export const routes: RouteObject[] = [
       { path: "/approvisionnement/commandes", element: <Commandes />, handle: reperes("approvisionnement", "commandes") },
       { path: "/approvisionnement/commandes/:id", element: <CommandeFournisseur />,
         handle: reperes("approvisionnement", "commandes", "commande") },
+      { path: "/approvisionnement/receptions", element: <PageReceptions />, handle: reperes("approvisionnement", "receptions") },
+      { path: "/approvisionnement/receptions/:commande", element: <ReceptionCommande />,
+        handle: reperes("approvisionnement", "receptions", "reception") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },

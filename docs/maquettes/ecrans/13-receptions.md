@@ -49,3 +49,23 @@ Les étapes forment une liste ordonnée avec `aria-current="step"` ; les boutons
 
 1. Parcours en quatre étapes, reprenable.
 2. Non-conformité : motif et quantité retournée obligatoires.
+
+## Écarts de la livraison VF-10
+
+Livrés avec [VF-10](../../stories/VF-10.md) ([ADR 0130](../../adr/0130-reception-des-commandes-attestation-et-entree-en-inventaire.md)).
+Un écart suivi d'une story se referme avec elle ; les autres sont retenus.
+
+- **Lot, lieu de stockage** : non livrés (VF-12). La date de péremption est saisie par article et transportée vers l'inventaire.
+- **Photo de la non-conformité** et **livreur** : non livrés (le nom du livreur est un renseignement personnel sans usage établi).
+- **Hors ligne** (file, conflit présenté dans la fiche 16) : VF-15 ; la tablette fonctionne en ligne.
+- **Qualité** : « Conforme » / « Non conforme » et un motif tiré du catalogue que le tenant désigne
+  (`approvisionnement.motifs-retour`), plutôt qu'un état de qualité distinct.
+- **Enregistrement** : chaque constat est enregistré à l'unité sur la version de la réception ; « Enregistrer et terminer plus
+  tard » devient un lien vers la liste (rien n'est en suspens). « Article précédent / suivant » est remplacé par un bouton
+  « Constater {denrée} » par article, qui ouvre la modale `<dialog>` du constat ; la carte résume le dernier constat.
+- **Substitution** : une case, la description, un prix facultatif, et la décision « Accepter » ou « Refuser et retourner » ; un
+  refus exige le retour de toute la quantité livrée (message annoncé).
+- **Écart au bon** : résumé à l'étape du bon (articles manquants, en trop) et écart par article.
+- **Retours** : tableau avec le total « Remboursement demandé » ; après l'attestation, le numéro `R-AAAA-NNNN` et le jour
+  d'émission de la demande.
+- **Livraison sans commande** : non applicable (on ne reçoit qu'une commande envoyée ; la liste ne montre que celles-là).

@@ -2,6 +2,9 @@ import type { ApprovisionnementGateway } from "../approvisionnement/application/
 import type {
   Acte, Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, Site, Unite,
 } from "../approvisionnement/domaine/modele/Commande";
+import type {
+  ArticleReception, BonLivraison, EcartLivraison, FiltresReceptions, MotifRetour, Reception, ReceptionResume, SaisieConstat,
+} from "../approvisionnement/domaine/modele/Reception";
 import { estModifiable } from "../approvisionnement/domaine/regle/commandes";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
@@ -23,18 +26,34 @@ export interface ContenuApprovisionnement {
   readonly canaux?: Readonly<Record<string, Canal>>;
   readonly auteur?: string;
   readonly panne?: Error;
+  /** Réceptions commencées, par commande (VF-10) ; une commande envoyée sans réception est « à recevoir ». */
+  readonly receptions?: readonly Reception[];
+  readonly motifsRetour?: readonly MotifRetour[];
+}
+
+const RECEPTION_INTROUVABLE = "approvisionnement.reception.introuvable";
+
+function ecart(commandee: number, livree: number): EcartLivraison {
+  if (livree === commandee) return "EXACT";
+  return livree < commandee ? "MANQUANT" : "EN_TROP";
+}
+
+function montant(quantite: number, prix: number): number {
+  return Math.round(quantite * prix * 100) / 100;
 }
 
 /** Doublure en mémoire : mêmes refus que l'API (400 par champ, 404, 409 sur une version dépassée ou un état refusé). */
 export class ApprovisionnementMemoire implements ApprovisionnementGateway {
   private readonly commandes = new Map<string, Commande>();
   private readonly canaux = new Map<string, Canal>();
+  private readonly receptions = new Map<string, Reception>();
   /** Langues des bons téléchargés, dans l'ordre. */
   readonly bons: string[] = [];
 
   constructor(private readonly contenu: ContenuApprovisionnement = {}) {
     for (const commande of contenu.commandes ?? []) this.commandes.set(commande.id, commande);
     for (const [fournisseur, canal] of Object.entries(contenu.canaux ?? {})) this.canaux.set(fournisseur, canal);
+    for (const reception of contenu.receptions ?? []) this.receptions.set(reception.commande.id, reception);
   }
 
   listerSites(): Promise<readonly Site[]> {
@@ -133,6 +152,98 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
     }
     this.canaux.set(fournisseurId, { courriel, version: version + 1 });
     return Promise.resolve();
+  }
+
+  listerReceptions(filtres: FiltresReceptions, page: number): Promise<PageListe<ReceptionResume>> {
+    if (this.contenu.panne !== undefined) return Promise.reject(this.contenu.panne);
+    const retenues = [...this.commandes.values()].filter((commande) => commande.etat === "ENVOYEE"
+      && (filtres.siteId === "" || commande.siteId === filtres.siteId)
+      && (filtres.fournisseurId === "" || commande.fournisseurId === filtres.fournisseurId))
+      .map((commande): ReceptionResume => ({ commande, etat: this.receptions.get(commande.id)?.etat ?? "A_RECEVOIR" }));
+    return Promise.resolve({ elements: retenues.slice((page - 1) * TAILLE, page * TAILLE), page,
+      totalPages: Math.ceil(retenues.length / TAILLE) });
+  }
+
+  listerMotifsRetour(): Promise<readonly MotifRetour[]> {
+    return Promise.resolve(this.contenu.motifsRetour ?? []);
+  }
+
+  lireReception(commandeId: string): Promise<Reception> {
+    const commande = this.commandes.get(commandeId);
+    if (commande?.etat !== "ENVOYEE") return Promise.reject(new ErreurApi(404, RECEPTION_INTROUVABLE));
+    return Promise.resolve(this.receptions.get(commandeId) ?? { commande, etat: "A_RECEVOIR", version: 0, numeroBonLivraison: null,
+      livreeLe: null, commencee: null, attestee: null, montantRetours: 0, remboursement: null,
+      articles: commande.lignesCommandees.filter((ligne) => ligne.quantite > 0).map((ligne): ArticleReception => ({
+        denreeId: ligne.denreeId, denree: ligne.denree, uniteId: ligne.uniteId, codeProduit: ligne.codeProduit, format: ligne.format,
+        facteur: ligne.facteur, commandee: ligne.quantite, prix: ligne.prix, constat: null })) });
+  }
+
+  async commencerReception(commandeId: string, bon: BonLivraison): Promise<void> {
+    const erreurs = [
+      ...(bon.numeroBonLivraison.trim() === "" ? [{ champ: "numeroBonLivraison", code: "approvisionnement.reception.bon-livraison-invalide" }] : []),
+      ...(bon.livreeLe === "" ? [{ champ: "livreeLe", code: "approvisionnement.reception.livraison-invalide" }] : []),
+    ];
+    if (erreurs.length > 0) throw new ErreurApi(400, INVALIDE, erreurs);
+    if (this.receptions.has(commandeId)) throw new ErreurApi(409, "approvisionnement.reception.deja-commencee");
+    const reception = await this.lireReception(commandeId);
+    this.receptions.set(commandeId, { ...reception, etat: "EN_COURS", numeroBonLivraison: bon.numeroBonLivraison.trim(),
+      livreeLe: bon.livreeLe, commencee: this.acte() });
+  }
+
+  constaterArticle(commandeId: string, denreeId: string, saisie: SaisieConstat, version: number): Promise<void> {
+    return this.modifierReception(commandeId, version, (reception) => {
+      if (saisie.quantiteLivree === null) {
+        throw new ErreurApi(400, INVALIDE, [{ champ: "quantiteLivree", code: "approvisionnement.reception.quantite-invalide" }]);
+      }
+      if (!saisie.estConforme && saisie.motifRetourId === "") {
+        throw new ErreurApi(400, INVALIDE, [{ champ: "motifRetourId", code: "approvisionnement.reception.motif-requis" }]);
+      }
+      const retournee = saisie.estConforme ? 0 : saisie.quantiteRetournee ?? 0;
+      if (retournee > saisie.quantiteLivree) {
+        throw new ErreurApi(400, INVALIDE, [{ champ: "quantiteRetournee", code: "approvisionnement.reception.retour-superieur" }]);
+      }
+      const livree = saisie.quantiteLivree;
+      const articles = reception.articles.map((article) => (article.denreeId !== denreeId ? article : { ...article, constat: {
+        quantiteLivree: livree, quantiteRetournee: retournee, quantiteAcceptee: livree - retournee,
+        motifRetourId: saisie.estConforme ? null : saisie.motifRetourId, substitution: saisie.substitution,
+        peremptionLe: saisie.peremptionLe === "" ? null : saisie.peremptionLe, ecart: ecart(article.commandee, livree), saisie: this.acte() } }));
+      if (articles.every((article) => article.denreeId !== denreeId)) {
+        throw new ErreurApi(404, "approvisionnement.commande.ligne-introuvable");
+      }
+      return { ...reception, articles, montantRetours: articles.reduce((total, article) => total
+        + montant(article.constat?.quantiteRetournee ?? 0, article.constat?.substitution?.prix ?? article.prix), 0) };
+    });
+  }
+
+  attesterReception(commandeId: string, version: number): Promise<void> {
+    return this.modifierReception(commandeId, version, (reception) => {
+      if (reception.articles.some((article) => article.constat === null)) {
+        throw new ErreurApi(409, "approvisionnement.reception.articles-a-constater");
+      }
+      const retours = reception.articles.filter((article) => (article.constat?.quantiteRetournee ?? 0) > 0).map((article) => {
+        const quantite = article.constat?.quantiteRetournee ?? 0;
+        const prix = article.constat?.substitution?.prix ?? article.prix;
+        return { denreeId: article.denreeId, denree: article.denree, motifRetourId: article.constat?.motifRetourId ?? "", quantite, prix,
+          montant: montant(quantite, prix) };
+      });
+      return { ...reception, etat: "ATTESTEE", attestee: this.acte(), remboursement: retours.length === 0 ? null
+        : { numero: reception.commande.numero.replace(/^C/, "R"), montant: reception.montantRetours, emiseLe: this.acte().le, retours } };
+    });
+  }
+
+  private modifierReception(commandeId: string, version: number, action: (reception: Reception) => Reception): Promise<void> {
+    const reception = this.receptions.get(commandeId);
+    if (reception === undefined) return Promise.reject(new ErreurApi(404, RECEPTION_INTROUVABLE));
+    if (reception.version !== version) {
+      return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", [], CONFLIT));
+    }
+    if (reception.etat !== "EN_COURS") return Promise.reject(new ErreurApi(409, "approvisionnement.reception.attestee"));
+    try {
+      this.receptions.set(commandeId, { ...action(reception), version: version + 1 });
+      return Promise.resolve();
+    } catch (erreur) {
+      return Promise.reject(erreur instanceof Error ? erreur : new Error(String(erreur)));
+    }
   }
 
   private acte(): Acte {

@@ -276,6 +276,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/approvisionnement/commandes/{id}/bon` | T1 | 2 s | à mesurer (fin de semaine) — bon PDF/A-2b balisé rendu à la demande, ≤ 500 lignes (VF-09) |
 | `GET /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | L1 | 150 ms | à mesurer (plan `vf09-commandes`) — canal d'envoi du fournisseur et `ETag` (VF-09) |
 | `PUT /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | E1 | 500 ms | à mesurer (plan `vf09-commandes`, un fil sur la version relue) — courriel du canal sous `If-Match`, journal de configuration (VF-09) |
+| `GET /api/v1/approvisionnement/receptions` | L2 | 300 ms | à mesurer (plan `vf10-receptions`) — page des commandes envoyées visibles et état de leur réception, lu pour la page seulement (VF-10) |
+| `GET /api/v1/approvisionnement/receptions/references` | L1 | 150 ms | à mesurer (plan `vf10-receptions`) — motifs de retour du catalogue désigné (VF-10) |
+| `GET /api/v1/approvisionnement/commandes/{id}/reception` | L1 | 150 ms | à mesurer (plan `vf10-receptions`) — commande, articles attendus, dernier constat de chaque article, demande de remboursement et `ETag` (VF-10) |
+| `POST /api/v1/approvisionnement/commandes/{id}/reception` | E1 | 500 ms | à mesurer (fin de semaine) — commencement avec le bon de livraison, articles figés (VF-10, ADR 0130) |
+| `PUT /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` | E1 | 500 ms | à mesurer (fin de semaine) — constat d'un article en ajout seul sous `If-Match` (VF-10) |
+| `POST /api/v1/approvisionnement/commandes/{id}/reception/attestation` | T1 | 2 s | à mesurer (fin de semaine) — attestation sous `If-Match` : réception figée, mouvements `ENTREE` de l'inventaire (verrou du site), demande de remboursement et avis dans la boîte d'envoi, même transaction (VF-10, ADR 0130) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
 | `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |

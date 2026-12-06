@@ -1,0 +1,179 @@
+{
+  "_description": "Réception des commandes (VF-10, EF-39 à EF-42) : bon de livraison, constats de qualité et de conformité, retours et substitutions, attestation du chef, entrée en inventaire et demande de remboursement ; intégration production → inventaire (ADR 0131). Données fictives.",
+  "requetes": {
+    "les motifs de retour désignés": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "motifs-retour",
+          "libelles": {
+            "fr-CA": "Motifs de retour",
+            "en-CA": "Return reasons"
+          }
+        },
+        "retenir": "motifsRetour"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${motifsRetour}/valeurs",
+        "corps": {
+          "code": "MAUVAISE_QUALITE",
+          "libelles": {
+            "fr-CA": "Mauvaise qualité",
+            "en-CA": "Poor quality"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "qualite"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "approvisionnement.motifs-retour",
+          "catalogueId": "${motifsRetour}"
+        }
+      }
+    ],
+    "les motifs de retour": {
+      "methode": "GET",
+      "chemin": "/api/v1/approvisionnement/receptions/references"
+    },
+    "les commandes à recevoir": {
+      "methode": "GET",
+      "chemin": "/api/v1/approvisionnement/receptions?siteId=${camp}"
+    },
+    "le commencement de la réception": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception",
+      "corps": {
+        "numeroBonLivraison": "BL-88412",
+        "livreeLe": "${aujourdhui-1}"
+      }
+    },
+    "le commencement sans numéro de bon": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception",
+      "corps": {
+        "livreeLe": "${aujourdhui-1}"
+      }
+    },
+    "la lecture de la réception": {
+      "methode": "GET",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception"
+    },
+    "le poulet livré conforme": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantiteLivree": 1,
+        "estConforme": true,
+        "peremptionLe": "${aujourdhui+5}"
+      }
+    },
+    "la moitié du poulet non conforme, sans motif": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantiteLivree": 1,
+        "estConforme": false,
+        "quantiteRetournee": 0.5
+      }
+    },
+    "la moitié du poulet retournée pour mauvaise qualité": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantiteLivree": 1,
+        "estConforme": false,
+        "motifRetourId": "${qualite}",
+        "quantiteRetournee": 0.5
+      }
+    },
+    "le poulet substitué accepté": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantiteLivree": 1,
+        "estConforme": true,
+        "substitution": {
+          "description": "Poitrine de poulet avec peau",
+          "prix": 85,
+          "estAcceptee": true
+        }
+      }
+    },
+    "un second constat du poulet après l'attestation": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"2\""
+      },
+      "corps": {
+        "quantiteLivree": 2
+      }
+    },
+    "l'attestation de la réception": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/attestation",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "atteste": true
+      }
+    },
+    "l'attestation de la réception sans constat": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/reception/attestation",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "atteste": true
+      }
+    },
+    "la perte de 2 kg de poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/production/pertes",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "objet": {
+          "nature": "DENREE",
+          "id": "${poulet}"
+        },
+        "quantite": 2,
+        "categorieId": "${retours}",
+        "causeId": "${refus}",
+        "commentaire": "Bac échappé",
+        "confirmerDepassement": true
+      },
+      "retenir": "perteDenree"
+    },
+    "la correction de la perte de poulet à 0,5 kg": {
+      "methode": "POST",
+      "chemin": "/api/v1/production/pertes/${perteDenree}/corrections",
+      "corps": {
+        "quantite": 0.5,
+        "categorieId": "${retours}",
+        "causeId": "${refus}",
+        "motif": "Recompte du bac",
+        "confirmerDepassement": true
+      }
+    }
+  }
+}

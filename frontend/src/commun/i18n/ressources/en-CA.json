@@ -96,6 +96,8 @@
     "priseInventaire": "Inventory count",
     "commandes": "Purchase orders",
     "commande": "Purchase order",
+    "receptions": "Receipts",
+    "reception": "Receipt",
     "rapportsCouts": "Reports"
   },
   "commun": {
@@ -887,6 +889,21 @@
       "approvisionnement.besoins.periode-invalide": "Choose a period of 1 to 31 days, from the first to the last menu day.",
       "approvisionnement.site.introuvable": "Site not found.",
       "approvisionnement.fournisseur.introuvable": "Supplier not found.",
+      "approvisionnement.reception.introuvable": "Receipt not found.",
+      "approvisionnement.reception.deja-commencee": "This order's receipt has already started: resume it.",
+      "approvisionnement.reception.commande-non-envoyee": "Only an order approved and sent to the supplier can be received.",
+      "approvisionnement.reception.attestee": "This receipt is attested: it can no longer be changed.",
+      "approvisionnement.reception.articles-a-constater": "Record each ordered item (quantity delivered, even 0) before attesting the receipt.",
+      "approvisionnement.reception.bon-livraison-invalide": "Enter the delivery slip number, 1 to 40 characters.",
+      "approvisionnement.reception.livraison-invalide": "Enter the delivery date, today at the latest.",
+      "approvisionnement.reception.quantite-invalide": "Enter a quantity from 0 to 99,999, with at most 3 decimals (a returned quantity is positive).",
+      "approvisionnement.reception.retour-superieur": "The returned quantity cannot exceed the delivered quantity.",
+      "approvisionnement.reception.substitution-a-retourner": "A refused substitution is returned in full: returned quantity = delivered quantity.",
+      "approvisionnement.reception.substitution-invalide": "Describe the product delivered instead, in 1 to 200 characters.",
+      "approvisionnement.reception.prix-invalide": "Enter a positive price, at most $999,999, with at most 4 decimals.",
+      "approvisionnement.reception.motif-requis": "Choose the reason for the non-compliance.",
+      "approvisionnement.reception.motif-inconnu": "This return reason is not in effect in your organization.",
+      "approvisionnement.reception.attestation-requise": "Check \"I attest receipt of this order\" to attest.",
       "pilotage.site.introuvable": "This site cannot be found or is outside your scope.",
       "pilotage.rapport.axe-hors-portee": "This consolidation is only offered to users who read the whole organization.",
       "pilotage.rapport.trop-vaste": "The report is too large: choose a shorter period, one site or another consolidation.",
@@ -1916,7 +1933,8 @@
       "MESSAGE_EN_EXCEPTION": "Interface message in exception",
       "EVENEMENT_SECURITE": "Security event detected",
       "COMPLICATION": "Complication recorded",
-      "BON_DE_COMMANDE": "Purchase order issued"
+      "BON_DE_COMMANDE": "Purchase order issued",
+      "DEMANDE_REMBOURSEMENT": "Refund request issued"
     },
     "aide": {
       "ALERTE_PORTEUR": "One address per line, at most 20. Notified of each clinical alert issued.",
@@ -3377,6 +3395,34 @@
         "A quantity of 0 removes the item from the purchase order.",
         "Whoever submits an order cannot approve it.",
         "The supplier is notified by email if its sending channel says so; it views the purchase order in the portal."
+      ]
+    },
+    "receptions": {
+      "titre": "Order receipts",
+      "objet": "Find sent orders to receive and follow the status of their receipt.",
+      "etapes": [
+        "Filter the list by site or supplier.",
+        "Choose an order number to start or resume its receipt."
+      ],
+      "notions": [
+        "An order is received once: To receive, then In progress, then Attested.",
+        "The supplier can view the receipt of its orders without changing it."
+      ]
+    },
+    "reception": {
+      "titre": "Receipt",
+      "objet": "At the dock, check each delivered item against the purchase order, return what is non-compliant and attest the receipt.",
+      "etapes": [
+        "Enter the delivery slip number and the delivery date, then choose “Start the receipt”.",
+        "For each item, choose “Record”, enter the quantity delivered, its quality and, if needed, the return reason and quantity, the substitution and the expiry date.",
+        "Check the returns and the refund requested.",
+        "Check “I attest receipt of this order”, then choose “Attest the receipt”."
+      ],
+      "notions": [
+        "A non-compliant item requires a reason and a returned quantity.",
+        "An accepted substitution enters inventory as the ordered item; a refused one is returned in full.",
+        "Attestation freezes the receipt, puts what is kept into inventory and sends the refund request to the supplier.",
+        "Each record is saved immediately: you can finish later."
       ]
     },
     "rapportsCouts": {
@@ -6475,6 +6521,109 @@
       "commentaire": "What needs fixing",
       "aide": "From 1 to 2,000 characters.",
       "envoyer": "Return to the chef"
+    },
+    "receptions": {
+      "titre": "Order receipts",
+      "explication": "Orders sent to suppliers: at the dock, check each delivered item against the purchase order, then attest the receipt.",
+      "aucune": "No order to receive.",
+      "legende": "Sent orders and their receipt status",
+      "colonneReception": "Receipt",
+      "etat": {
+        "A_RECEVOIR": "To receive",
+        "EN_COURS": "In progress",
+        "ATTESTEE": "Attested",
+        "INCONNU": "Unknown status"
+      }
+    },
+    "reception": {
+      "titre": "Receipt",
+      "retourListe": "Back to receipts",
+      "inventaire": "On attestation, what is kept enters inventory and returns become a refund request.",
+      "etapes": "Receipt steps",
+      "etapeCourante": "Step {{rang}} of 4: {{etape}}",
+      "etape": {
+        "bon": "Delivery slip",
+        "articles": "Items",
+        "retours": "Returns",
+        "attestation": "Attestation"
+      },
+      "precedente": "Previous step",
+      "suivante": "Next step",
+      "terminerPlusTard": "Finish later",
+      "bon": {
+        "numero": "Delivery slip number",
+        "aideNumero": "1 to 40 characters, as written on the slip handed over by the driver.",
+        "livreeLe": "Delivery date",
+        "aideLivreeLe": "Today at the latest.",
+        "commencer": "Start the receipt",
+        "nonCommencee": "The receipt has not started.",
+        "recu": "Slip {{numero}}, delivered on {{jour}}; receipt started by {{auteur}}.",
+        "ecarts": "Difference from the purchase order: {{manquants}} item(s) short, {{enTrop}} item(s) over."
+      },
+      "article": {
+        "liste": "Items of the order",
+        "position": "Item {{rang}} of {{total}}",
+        "commande": "Ordered: {{quantite}} × {{format}}, agreed price {{prix}}",
+        "aConstater": "To record",
+        "constate": "Delivered {{livree}}, kept {{gardee}}, returned {{retournee}}",
+        "ecart": {
+          "EXACT": "Quantity matches the order",
+          "MANQUANT": "Quantity short",
+          "EN_TROP": "Quantity over",
+          "INCONNU": "Unknown difference"
+        },
+        "substitution": "Substitution: {{description}}, {{decision}}",
+        "acceptee": "accepted",
+        "refusee": "refused",
+        "peremption": "Expires on {{jour}}",
+        "constater": "Record {{denree}}",
+        "precedent": "Previous item",
+        "suivant": "Next item"
+      },
+      "constat": {
+        "titre": "Record of {{denree}}",
+        "quantiteLivree": "Quantity delivered, in {{format}}",
+        "aideQuantite": "0 to 99,999, with at most 3 decimals; 0 if nothing was delivered.",
+        "qualite": "Quality of item {{denree}}",
+        "conforme": "Compliant",
+        "nonConforme": "Non-compliant",
+        "motif": "Return reason",
+        "choisirMotif": "Choose a reason",
+        "quantiteRetournee": "Quantity returned, in {{format}}",
+        "estSubstitue": "Another product was delivered instead",
+        "description": "Product delivered instead",
+        "prix": "Price per order unit",
+        "aidePrix": "Leave blank if the agreed price applies.",
+        "decision": "Decision on the substitution",
+        "accepter": "Accept",
+        "refuser": "Refuse and return",
+        "aideRefus": "A refused substitution is returned in full: choose “Non-compliant” and return the whole delivered quantity.",
+        "peremption": "Expiry date (optional)",
+        "enregistrer": "Save the record"
+      },
+      "retours": {
+        "legende": "Items returned to the supplier",
+        "aucun": "No returns.",
+        "denree": "Item",
+        "motif": "Reason",
+        "quantite": "Quantity returned",
+        "montant": "Amount",
+        "total": "Refund requested: {{montant}}",
+        "remplacement": "Nothing is replaced: the next delivery is in two weeks.",
+        "demande": "Refund request {{numero}}, issued on {{jour}}."
+      },
+      "attestation": {
+        "recapitulatif": "{{constates}} item(s) recorded out of {{total}}; {{retournes}} item(s) returned.",
+        "aConstater": "Record each item before attesting.",
+        "case": "I attest receipt of this order",
+        "attester": "Attest the receipt",
+        "attesteePar": "Receipt attested by {{auteur}} on {{jour}}: kept items have entered inventory."
+      },
+      "message": {
+        "commencee": "Receipt started.",
+        "constat": "Record of {{denree}} saved.",
+        "attestee": "Receipt attested."
+      }
     }
   },
   "pilotage": {

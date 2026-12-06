@@ -1790,6 +1790,17 @@ VF09 = plan("VF-09 — commandes aux fournisseurs : besoins calculés à la lect
                      '{"courriel": "commandes-${__P(tir)}@fournisseur-mesure.example"}', entete("If-Match", "${versionCanalVf09}"))),
 ])
 
+VF10 = plan("VF-10 — réception des commandes : commandes envoyées à recevoir et état de leur réception, motifs de retour du "
+            "catalogue désigné (jeu « volume », lecture seule ; les écritures se mesurent en fin de semaine sur des commandes envoyées)", [
+    groupe("Chefs (commandes à recevoir au site et dans tout le tenant, motifs de retour)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Sites desservis du jeu volume", "vf06-couts.csv")
+           + requete("GET /api/v1/approvisionnement/receptions", APPROVISIONNEMENT + "/receptions?siteId=${siteId}&page=1&taille=20",
+                     "200", enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/approvisionnement/receptions", APPROVISIONNEMENT + "/receptions?page=1&taille=20", "200")
+           + requete("GET /api/v1/approvisionnement/receptions/references", APPROVISIONNEMENT + "/receptions/references", "200",
+                     enfants=contenu_attendu('"motifsRetour"'))),
+])
+
 VF17 = plan("VF-17 — popularité relative des plats, paramètres, popularité prévue d'un cycle (jeu « volume »)", [
     groupe("Conseillères et chefs (popularité d'un repas, paramètres, grille du cycle, sites du jeu « volume »)", "${__P(fils,10)}",
            "${__P(duree,120)}",
@@ -1866,6 +1877,7 @@ if __name__ == "__main__":
     (PLANS / "vf11-inventaire.jmx").write_text(VF11, encoding="utf-8")
     (PLANS / "vf12-lots-congelation.jmx").write_text(VF12, encoding="utf-8")
     (PLANS / "vf09-commandes.jmx").write_text(VF09, encoding="utf-8")
+    (PLANS / "vf10-receptions.jmx").write_text(VF10, encoding="utf-8")
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")

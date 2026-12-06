@@ -9,16 +9,20 @@ import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestion
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.CommencerPriseGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.CompterGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.CongelerGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.ConsignerPerteGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.ConsignerProductionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.EnregistrerMouvementGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.InscrireLotGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.RemplacerParametresInventaireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.RetirerCongelationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.TerminerPriseGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.CompositionsInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.CongelationsLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.DenreesInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.LieuxInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.LotsLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.MouvementsLecture;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.MouvementsOrigineLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.ParametresInventaireLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.PrisesLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.ReferencesInventaire;
@@ -290,5 +294,17 @@ public class ConfigurationInventaire {
     @Bean
     ReferencesInventaireGestionnaire referencesInventaireGestionnaire(ReferencesInventaire references) {
         return new ReferencesInventaireGestionnaire(references);
+    }
+
+    @Bean
+    ConsignerPerteGestionnaire consignerPerteGestionnaire(EnregistrerMouvementGestionnaire enregistrement, MouvementsOrigineLecture origines,
+                                                          Horloge horloge) {
+        return new ConsignerPerteGestionnaire(enregistrement, origines, horloge);
+    }
+
+    @Bean
+    ConsignerProductionGestionnaire consignerProductionGestionnaire(EnregistrerMouvementGestionnaire enregistrement,
+                                                                    CompositionsInventaire compositions, Horloge horloge) {
+        return new ConsignerProductionGestionnaire(enregistrement, compositions, horloge);
     }
 }
