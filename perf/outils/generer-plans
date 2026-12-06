@@ -482,7 +482,7 @@ MT06 = plan("MT-06 a — session lue à chaque ouverture de l'application ; comp
     groupe("Administrateur (lecture et définition de la composition)", "1", "${__P(duree,120)}",
            requete("GET /api/v1/configuration/tableau-de-bord", CONFIGURATION + "/tableau-de-bord", "200")
            + requete("POST /api/v1/configuration/tableau-de-bord", CONFIGURATION + "/tableau-de-bord", "204",
-                     '{"indicateurs": ["EXCEPTIONS", "CONNECTEURS_ACTIFS"]}')),
+                     '{"indicateurs": ["COMMANDES_A_VALIDER", "COMMANDES_ENVOYEES"]}')),
 ])
 
 
@@ -1877,6 +1877,19 @@ VF24 = plan("VF-24 — rapports de coûts calculés à la lecture : références
 ])
 
 
+TABLEAU_VF25 = "/api/v1/pilotage/tableau-de-bord"
+VF25 = plan("VF-25 — tableaux de bord par profil : profil proposé par le serveur, terrain d'un site, gestionnaire de la semaine, "
+            "direction du mois comparé, organisation (jeu « volume »)", [
+    groupe("Chefs et gérants (terrain, gestionnaire)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25, "200", enfants=contenu_attendu('"indicateurs"'))
+           + requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=TERRAIN&siteId=" + SITE_VF11, "200")
+           + requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=GESTIONNAIRE", "200")),
+    groupe("Gestion de contrats (direction et organisation)", "${__P(fils,3)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=DIRECTION", "200",
+                   enfants=contenu_attendu('"periodeComparee"'))
+           + requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=ORGANISATION", "200")),
+])
+
 LOTS_VF29 = "/api/v1/integration/reprises/lots"
 VF29 = plan("VF-29 — reprise des données : types et gabarits, dépôt d'un lot de denrées validé sans rien écrire (500 lignes), "
             "lots et lignes paginés, rapport CSV (jeu « volume » ; l'application, qui écrit au catalogue, se mesure en fin de semaine)", [
@@ -1913,6 +1926,7 @@ if __name__ == "__main__":
     (PLANS / "vf09-commandes.jmx").write_text(VF09, encoding="utf-8")
     (PLANS / "vf10-receptions.jmx").write_text(VF10, encoding="utf-8")
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
+    (PLANS / "vf25.jmx").write_text(VF25, encoding="utf-8")
     (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")

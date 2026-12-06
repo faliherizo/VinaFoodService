@@ -28,9 +28,7 @@
       "finances": "Finances"
     },
     "tableau": {
-      "explication": "Vue consolidée des services alimentaires dans les sites de votre portée.",
-      "indicateurs": "Indicateurs de la portée",
-      "accesRapides": "Accès rapides"
+      "indicateurs": "Indicateurs de la portée"
     },
     "introuvable": {
       "titre": "Page introuvable",
@@ -918,6 +916,10 @@
       "prevision.quantites.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
       "prevision.quantites.parametres.deduction-absente": "Indiquez si les surplus sont déduits des quantités.",
       "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois.",
+      "pilotage.indicateur.indisponible": "La lecture de cet indicateur a échoué ; les autres restent à jour. Réessayez plus tard.",
+      "pilotage.tableau.profil-invalide": "Choisissez un profil de la liste.",
+      "pilotage.tableau.profil-non-offert": "Ce profil n'est pas offert dans votre portée.",
+      "pilotage.tableau.site-hors-profil": "La vue de l'organisation consolide tous les sites : elle ne se restreint pas à un site.",
       "inventaire.lot.numero-trop-long": "Le numéro de lot dépasse 40 caractères : raccourcissez-le.",
       "inventaire.lot.peremption-requise": "Indiquez la date de péremption du lot.",
       "inventaire.lot.quantite-hors-lot-insuffisante": "Cette quantité dépasse le stock du site qu'aucun lot ne porte encore : réduisez-la.",
@@ -1987,8 +1989,14 @@
       "enregistrer": "Enregistrer le tableau de bord"
     },
     "indicateur": {
-      "EXCEPTIONS": "Messages en exception",
-      "CONNECTEURS_ACTIFS": "Connecteurs actifs"
+      "COUTS_SERVIS": "Coût moyen par portion servie",
+      "PRESENCES_PREVUES": "Présences prévues",
+      "PERTES": "Pertes",
+      "COMMANDES_A_VALIDER": "Commandes à valider",
+      "COMMANDES_ENVOYEES": "Commandes envoyées",
+      "VALEUR_INVENTAIRE": "Valeur de l'inventaire",
+      "DENREES_A_SURVEILLER": "Denrées à surveiller",
+      "CYCLES_EN_VALIDATION": "Cycles de menus en validation"
     },
     "formulaire": {
       "titre": "Formulaires d'événement",
@@ -2623,13 +2631,16 @@
     },
     "tableauDeBord": {
       "titre": "Tableau de bord",
-      "objet": "Vue d'ensemble de l'activité des services alimentaires de votre portée : indicateurs configurés par votre organisation et accès rapides aux vues de travail.",
+      "objet": "Vue d'ensemble des services alimentaires de votre portée, par profil : terrain (un site, aujourd'hui), gestionnaire (la semaine), direction et organisation (le mois, comparé au précédent).",
       "etapes": [
-        "Parcourez les cartes d'indicateurs pour repérer ce qui demande votre attention.",
-        "Activez une carte pour ouvrir l'écran détaillé correspondant."
+        "Choisissez un profil parmi les onglets offerts par vos permissions.",
+        "Au profil terrain ou gestionnaire, choisissez un site pour restreindre les indicateurs.",
+        "Ouvrez « Définition » sur une carte pour lire ce qu'elle mesure et les facteurs qui expliquent sa valeur."
       ],
       "notions": [
-        "Portée : installations sur lesquelles vos permissions s'appliquent."
+        "Portée : sites sur lesquels vos permissions s'appliquent.",
+        "Indicateur indisponible : sa lecture a échoué ; les autres cartes restent à jour.",
+        "Au moins : une partie de la valeur n'a pu être chiffrée."
       ]
     },
     "patients": {
@@ -6897,6 +6908,85 @@
       "csv": "Exporter en CSV",
       "pdf": "Exporter en PDF",
       "enCours": "Export en préparation…"
+    },
+    "tableauDeBord": {
+      "explication": "Indicateurs des sites de votre portée, selon votre profil ; chacun indique sa période et les sites qu'il compte.",
+      "profils": "Profils du tableau de bord",
+      "profil": {
+        "TERRAIN": "Terrain",
+        "GESTIONNAIRE": "Gestionnaire",
+        "DIRECTION": "Direction",
+        "ORGANISATION": "Organisation"
+      },
+      "periodeProfil_one": "{{periode}} · {{count}} site",
+      "periodeProfil_other": "{{periode}} · {{count}} sites",
+      "site": "Site",
+      "tousLesSites": "Tous les sites de ma portée",
+      "personnes_one": "{{nombre}} personne",
+      "personnes_other": "{{nombre}} personnes",
+      "horizon": {
+        "jour": "Aujourd'hui",
+        "instant": "Au {{date}}"
+      },
+      "portee_one": "{{horizon}} · {{count}} site",
+      "portee_other": "{{horizon}} · {{count}} sites",
+      "comparee": "{{periode}} : {{valeur}} ({{ecart}})",
+      "compareeSansEcart": "{{periode}} : {{valeur}}",
+      "partiel": "Montant minimal : un coût manque.",
+      "auMoins": "au moins {{valeur}}",
+      "indisponible": "Indisponible",
+      "aucuneMesure": "Aucune mesure",
+      "definition": "Définition",
+      "parSite": "Par site",
+      "graphique": "Coût moyen par portion, par site · {{periode}}",
+      "voirTableau": "Afficher les données du graphique en tableau",
+      "legendeTableau": "Valeur de chaque indicateur, site par site",
+      "nonCompte": "Non compté pour ce site",
+      "aucunIndicateur": "Aucun indicateur n'est offert dans votre portée. Votre administratrice ou votre administrateur attribue les permissions de lecture.",
+      "aucunIndicateurDuSite": "Aucun indicateur n'est lisible pour ce site : choisissez-en un autre.",
+      "indicateur": {
+        "COUTS_SERVIS": {
+          "titre": "Coût moyen par portion servie",
+          "definition": "Coût des portions servies dans la période, divisé par le nombre de portions ; chaque mets est chiffré au coût de revient du jour de référence de la période, comme dans les rapports de coûts. Un mets sans coût rend le montant minimal."
+        },
+        "PRESENCES_PREVUES": {
+          "titre": "Présences prévues",
+          "definition": "Personnes attendues aujourd'hui, tous repas confondus, selon la méthode de prévision retenue par votre organisation."
+        },
+        "PERTES": {
+          "titre": "Pertes",
+          "definition": "Valeur des pertes consignées dans la période, au coût figé lors de la saisie ; une perte corrigée compte pour sa correction."
+        },
+        "COMMANDES_A_VALIDER": {
+          "titre": "Commandes à valider",
+          "definition": "Commandes aux fournisseurs soumises à la validation et qui attendent une décision."
+        },
+        "COMMANDES_ENVOYEES": {
+          "titre": "Commandes envoyées",
+          "definition": "Commandes envoyées aux fournisseurs dont la livraison est prévue aujourd'hui ou plus tard."
+        },
+        "VALEUR_INVENTAIRE": {
+          "titre": "Valeur de l'inventaire",
+          "definition": "Valeur du stock théorique des sites au coût moyen pondéré, à l'instant de la lecture."
+        },
+        "DENREES_A_SURVEILLER": {
+          "titre": "Denrées à surveiller",
+          "definition": "Denrées au stock théorique négatif, ou dont l'écart au dernier compte dépasse le seuil fixé par votre organisation."
+        },
+        "CYCLES_EN_VALIDATION": {
+          "titre": "Cycles de menus en validation",
+          "definition": "Cycles de menus soumis à la validation et qui attendent la décision d'une autre personne."
+        }
+      },
+      "facteur": {
+        "MONTANT": "Montant servi",
+        "PORTIONS": "Portions servies",
+        "METS_NON_CHIFFRES": "Mets servis sans coût",
+        "PERTES_NON_VALORISEES": "Pertes sans valeur",
+        "DENREES_EN_STOCK": "Denrées en stock",
+        "STOCKS_NEGATIFS": "Stocks négatifs",
+        "ECARTS_HORS_SEUIL": "Écarts hors seuil"
+      }
     }
   },
   "quantites": {

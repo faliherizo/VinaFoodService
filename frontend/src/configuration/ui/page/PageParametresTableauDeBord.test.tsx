@@ -9,13 +9,13 @@ describe("PageParametresTableauDeBord", () => {
   it("compose le tableau : retire, ajoute et ordonne les indicateurs", async () => {
     // Arrange
     const configuration = new ConfigurationMemoire();
-    configuration.retenus = ["EXCEPTIONS", "CONNECTEURS_ACTIFS"];
+    configuration.retenus = ["COMMANDES_A_VALIDER", "COMMANDES_ENVOYEES"];
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/administration/tableau-de-bord", { configuration });
     const composition = await screen.findByRole("region", { name: "Indicateurs retenus" }, { timeout: 5000 });
-    await utilisateur.click(within(composition).getByRole("button", { name: "Monter « Connecteurs actifs »" }));
-    await utilisateur.click(within(composition).getByRole("checkbox", { name: "Messages en exception" }));
-    await utilisateur.click(within(composition).getByRole("checkbox", { name: "Messages en exception" }));
+    await utilisateur.click(within(composition).getByRole("button", { name: "Monter « Commandes envoyées »" }));
+    await utilisateur.click(within(composition).getByRole("checkbox", { name: "Commandes à valider" }));
+    await utilisateur.click(within(composition).getByRole("checkbox", { name: "Commandes à valider" }));
     expect(await violations(container)).toEqual([]);
 
     // Act
@@ -23,21 +23,21 @@ describe("PageParametresTableauDeBord", () => {
 
     // Assert
     await screen.findByText("Composition propre à votre organisation.");
-    expect(configuration.retenus).toEqual(["CONNECTEURS_ACTIFS", "EXCEPTIONS"]);
+    expect(configuration.retenus).toEqual(["COMMANDES_ENVOYEES", "COMMANDES_A_VALIDER"]);
   });
 
   it("descend un indicateur et refuse une composition vide", async () => {
     // Arrange
     const configuration = new ConfigurationMemoire();
-    configuration.retenus = ["EXCEPTIONS"];
+    configuration.retenus = ["COMMANDES_A_VALIDER"];
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/tableau-de-bord", { configuration });
     const composition = await screen.findByRole("region", { name: "Indicateurs retenus" }, { timeout: 5000 });
-    expect(within(composition).getByRole("button", { name: "Descendre « Messages en exception »" })).toBeDisabled();
-    await utilisateur.click(within(composition).getByRole("checkbox", { name: "Connecteurs actifs" }));
-    await utilisateur.click(within(composition).getByRole("button", { name: "Descendre « Messages en exception »" }));
-    await utilisateur.click(within(composition).getByRole("checkbox", { name: "Messages en exception" }));
-    await utilisateur.click(within(composition).getByRole("checkbox", { name: "Connecteurs actifs" }));
+    expect(within(composition).getByRole("button", { name: "Descendre « Commandes à valider »" })).toBeDisabled();
+    await utilisateur.click(within(composition).getByRole("checkbox", { name: "Commandes envoyées" }));
+    await utilisateur.click(within(composition).getByRole("button", { name: "Descendre « Commandes à valider »" }));
+    await utilisateur.click(within(composition).getByRole("checkbox", { name: "Commandes à valider" }));
+    await utilisateur.click(within(composition).getByRole("checkbox", { name: "Commandes envoyées" }));
 
     // Act
     await utilisateur.click(within(composition).getByRole("button", { name: "Enregistrer le tableau de bord" }));

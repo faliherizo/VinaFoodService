@@ -21,14 +21,14 @@ public interface TableauDeBordRepositoryContrat {
     default void doitRemplacerLaCompositionDuTenantSeulement() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
-        tableaux().enregistrer(new TableauDeBord(locataire, List.of(IndicateurTableau.SIGNAUX)));
+        tableaux().enregistrer(new TableauDeBord(locataire, List.of(IndicateurTableau.CYCLES_EN_VALIDATION)));
 
         // Act
-        tableaux().enregistrer(new TableauDeBord(locataire, List.of(IndicateurTableau.EXCEPTIONS, IndicateurTableau.CAS_SUIVIS)));
+        tableaux().enregistrer(new TableauDeBord(locataire, List.of(IndicateurTableau.COMMANDES_A_VALIDER, IndicateurTableau.VALEUR_INVENTAIRE)));
 
         // Assert
         assertThat(tableaux().charger(locataire)).get().extracting(TableauDeBord::indicateurs)
-                .isEqualTo(List.of(IndicateurTableau.EXCEPTIONS, IndicateurTableau.CAS_SUIVIS));
+                .isEqualTo(List.of(IndicateurTableau.COMMANDES_A_VALIDER, IndicateurTableau.VALEUR_INVENTAIRE));
         assertThat(tableaux().charger(new LocataireId(UUID.randomUUID()))).isEqualTo(Optional.empty());
     }
 }

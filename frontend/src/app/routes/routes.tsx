@@ -15,10 +15,8 @@ import { useTranslation } from "react-i18next";
 import { NavigationPrincipale, type GroupeNavigation } from "../../commun/ui/composant/NavigationPrincipale";
 import { useMenuPrincipal } from "../../commun/ui/composant/useMenuPrincipal";
 import { PageIntrouvable } from "../../commun/ui/page/PageIntrouvable";
-import { PageTableauDeBord } from "../../commun/ui/page/PageTableauDeBord";
 import { PageVitrine } from "../../commun/ui/page/PageVitrine";
 import { PageJournal } from "../../audit/ui/page/PageJournal";
-import { IndicateursConfigures } from "../../configuration/ui/composant/IndicateursConfigures";
 import { usePermissions } from "../../configuration/ui/composant/usePermissions";
 import { PageFormulaires } from "../../configuration/ui/page/PageFormulaires";
 import { PageParametresTableauDeBord } from "../../configuration/ui/page/PageParametresTableauDeBord";
@@ -69,6 +67,7 @@ import { PageCommande } from "../../approvisionnement/ui/page/PageCommande";
 import { PageReception } from "../../approvisionnement/ui/page/PageReception";
 import { PageReceptions } from "../../approvisionnement/ui/page/PageReceptions";
 import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
+import { PageTableauDeBordPilotage } from "../../pilotage/ui/page/PageTableauDeBordPilotage";
 import { PageConnecteursReprise } from "../../integration/ui/page/PageConnecteursReprise";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
@@ -113,9 +112,6 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/preuves", libelle: "preuves", permission: "audit.consultations.lire" },
     { chemin: "/administration/securite", libelle: "securite", permission: "securite.evenements.gerer" }] },
 ];
-
-/** Indicateurs du code (MT-06 a, règle 3) : le tenant en choisit et en ordonne, les permissions de l'utilisateur filtrent. */
-const INDICATEURS = {};
 
 /** Repères d'une route pour le fil d'Ariane : groupe de navigation, libellé de la vue, clé d'aide si elle diffère de la vue (MT-11, H-1). */
 interface Reperes {
@@ -328,10 +324,13 @@ function FicheRecette() {
     peutProposer={permissions?.has("recette.proposer") === true} peutApprouver={permissions?.has("recette.approuver") === true} />;
 }
 
-/** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
+/**
+ * Accueil selon la portée : tableau de bord par profil (VF-25 ; indicateurs retenus par le tenant, MT-06 a), ou console pour un
+ * opérateur de la plateforme (MT-01 bis, CA-1).
+ */
 function Accueil() {
   if (useEstOperateurPlateforme()) return <Navigate to="/plateforme/locataires" replace />;
-  return <PageTableauDeBord indicateurs={<IndicateursConfigures catalogue={INDICATEURS} />} />;
+  return <PageTableauDeBordPilotage />;
 }
 
 function Gabarit() {

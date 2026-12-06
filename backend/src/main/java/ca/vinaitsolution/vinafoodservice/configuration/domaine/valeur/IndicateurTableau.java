@@ -4,17 +4,18 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * Indicateurs du tableau de bord (MT-06 a, règle 3) : stratégies fermées du code, chacune exigeant la permission de lecture du
- * module qui la calcule. L'ordre de déclaration est l'ordre par défaut.
+ * Indicateurs du tableau de bord (MT-06 a, règle 3 ; EF-60, ADR 0141) : stratégies fermées du code, calculées par le module
+ * pilotage, chacune exigeant la permission de lecture du module qui la publie. L'ordre de déclaration est l'ordre par défaut.
  */
 public enum IndicateurTableau {
-    CAS_SUIVIS("surveillance.lire"),
-    ALERTES_A_TRAITER("alerte.lire"),
-    ALERTES_EMISES("alerte.lire"),
-    ECLOSIONS_OUVERTES("eclosion.lire"),
-    SIGNAUX("eclosion.lire"),
-    EXCEPTIONS("integration.lire"),
-    CONNECTEURS_ACTIFS("integration.lire");
+    COUTS_SERVIS("pilotage.lire"),
+    PRESENCES_PREVUES("prevision.lire"),
+    PERTES("pilotage.lire"),
+    COMMANDES_A_VALIDER("approvisionnement.lire"),
+    COMMANDES_ENVOYEES("approvisionnement.lire"),
+    VALEUR_INVENTAIRE("inventaire.lire"),
+    DENREES_A_SURVEILLER("inventaire.lire"),
+    CYCLES_EN_VALIDATION("menu.lire");
 
     private final String permission;
 

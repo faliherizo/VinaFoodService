@@ -221,6 +221,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/pilotage/rapports/couts/evolution` | T1 | 2 s | à mesurer (plan `vf24`) — 2 à 12 périodes (6 par défaut), un calcul borné par période (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts/export.csv` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts/export.pdf` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en PDF/A-2b balisé (VF-24) |
+| `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | à mesurer (plan `vf25`) — ≤ 8 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
 | `GET /api/v1/integration/reprises/types` | L1 | 150 ms | à mesurer (plan `vf29`) — gabarits publiés par les modules cibles, en mémoire (VF-29) |
 | `GET /api/v1/integration/reprises/types/{type}/gabarit` | L1 | 150 ms | à mesurer (plan `vf29`) — en-tête CSV fr-CA ou en-CA (VF-29) |
 | `GET /api/v1/integration/reprises/lots` | L2 | 300 ms | à mesurer (plan `vf29`) — lots du tenant paginés, sans le fichier, par `lot_reprise_recents_ix` (VF-29) |

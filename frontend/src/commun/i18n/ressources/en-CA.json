@@ -28,9 +28,7 @@
       "finances": "Finances"
     },
     "tableau": {
-      "explication": "Consolidated view of food services at the sites within your scope.",
-      "indicateurs": "Indicators within your scope",
-      "accesRapides": "Quick access"
+      "indicateurs": "Indicators within your scope"
     },
     "introuvable": {
       "titre": "Page not found",
@@ -918,6 +916,10 @@
       "prevision.quantites.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services.",
       "prevision.quantites.parametres.deduction-absente": "State whether surpluses are deducted from the quantities.",
       "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time.",
+      "pilotage.indicateur.indisponible": "Reading this indicator failed; the others are up to date. Try again later.",
+      "pilotage.tableau.profil-invalide": "Choose a profile from the list.",
+      "pilotage.tableau.profil-non-offert": "This profile is not available within your scope.",
+      "pilotage.tableau.site-hors-profil": "The organization view consolidates all sites: it cannot be limited to one site.",
       "inventaire.lot.numero-trop-long": "The lot number exceeds 40 characters: shorten it.",
       "inventaire.lot.peremption-requise": "Enter the lot's expiry date.",
       "inventaire.lot.quantite-hors-lot-insuffisante": "This quantity exceeds the site stock that no lot holds yet: reduce it.",
@@ -1987,8 +1989,14 @@
       "enregistrer": "Save the dashboard"
     },
     "indicateur": {
-      "EXCEPTIONS": "Messages in exception",
-      "CONNECTEURS_ACTIFS": "Active connectors"
+      "COUTS_SERVIS": "Average cost per serving",
+      "PRESENCES_PREVUES": "Expected attendance",
+      "PERTES": "Losses",
+      "COMMANDES_A_VALIDER": "Orders to approve",
+      "COMMANDES_ENVOYEES": "Orders sent",
+      "VALEUR_INVENTAIRE": "Inventory value",
+      "DENREES_A_SURVEILLER": "Items to watch",
+      "CYCLES_EN_VALIDATION": "Menu cycles awaiting approval"
     },
     "formulaire": {
       "titre": "Event forms",
@@ -2623,13 +2631,16 @@
     },
     "tableauDeBord": {
       "titre": "Dashboard",
-      "objet": "Overview of food service activity in your scope: indicators configured by your organization and quick links to work views.",
+      "objet": "Overview of food services in your scope, by profile: field (one site, today), manager (the week), leadership and organization (the month, compared with the previous one).",
       "etapes": [
-        "Review the indicator cards to spot what needs your attention.",
-        "Activate a card to open the corresponding detailed screen."
+        "Choose a profile among the tabs your permissions offer.",
+        "With the field or manager profile, choose a site to narrow the indicators.",
+        "Open “Definition” on a card to read what it measures and the factors behind its value."
       ],
       "notions": [
-        "Scope: facilities to which your permissions apply."
+        "Scope: sites to which your permissions apply.",
+        "Unavailable indicator: its reading failed; the other cards stay up to date.",
+        "At least: part of the value could not be costed."
       ]
     },
     "patients": {
@@ -6897,6 +6908,85 @@
       "csv": "Export as CSV",
       "pdf": "Export as PDF",
       "enCours": "Preparing the export…"
+    },
+    "tableauDeBord": {
+      "explication": "Indicators for the sites within your scope, by profile; each states its period and the sites it counts.",
+      "profils": "Dashboard profiles",
+      "profil": {
+        "TERRAIN": "Field",
+        "GESTIONNAIRE": "Manager",
+        "DIRECTION": "Leadership",
+        "ORGANISATION": "Organization"
+      },
+      "periodeProfil_one": "{{periode}} · {{count}} site",
+      "periodeProfil_other": "{{periode}} · {{count}} sites",
+      "site": "Site",
+      "tousLesSites": "All sites within my scope",
+      "personnes_one": "{{nombre}} person",
+      "personnes_other": "{{nombre}} people",
+      "horizon": {
+        "jour": "Today",
+        "instant": "As of {{date}}"
+      },
+      "portee_one": "{{horizon}} · {{count}} site",
+      "portee_other": "{{horizon}} · {{count}} sites",
+      "comparee": "{{periode}}: {{valeur}} ({{ecart}})",
+      "compareeSansEcart": "{{periode}}: {{valeur}}",
+      "partiel": "Minimum amount: a cost is missing.",
+      "auMoins": "at least {{valeur}}",
+      "indisponible": "Unavailable",
+      "aucuneMesure": "No measurement",
+      "definition": "Definition",
+      "parSite": "By site",
+      "graphique": "Average cost per serving, by site · {{periode}}",
+      "voirTableau": "Show the chart data as a table",
+      "legendeTableau": "Value of each indicator, site by site",
+      "nonCompte": "Not counted for this site",
+      "aucunIndicateur": "No indicator is available within your scope. Your administrator assigns read permissions.",
+      "aucunIndicateurDuSite": "No indicator can be read for this site: choose another one.",
+      "indicateur": {
+        "COUTS_SERVIS": {
+          "titre": "Average cost per serving",
+          "definition": "Cost of the servings in the period divided by the number of servings; each dish is costed at its unit cost on the period's reference day, as in cost reports. A dish without a cost makes the amount a minimum."
+        },
+        "PRESENCES_PREVUES": {
+          "titre": "Expected attendance",
+          "definition": "People expected today, all meals combined, according to the forecasting method chosen by your organization."
+        },
+        "PERTES": {
+          "titre": "Losses",
+          "definition": "Value of the losses recorded in the period, at the cost fixed when entered; a corrected loss counts for its correction."
+        },
+        "COMMANDES_A_VALIDER": {
+          "titre": "Orders to approve",
+          "definition": "Supplier orders submitted for approval and awaiting a decision."
+        },
+        "COMMANDES_ENVOYEES": {
+          "titre": "Orders sent",
+          "definition": "Orders sent to suppliers whose delivery is scheduled today or later."
+        },
+        "VALEUR_INVENTAIRE": {
+          "titre": "Inventory value",
+          "definition": "Value of the sites' theoretical stock at weighted average cost, at the time of reading."
+        },
+        "DENREES_A_SURVEILLER": {
+          "titre": "Items to watch",
+          "definition": "Items with a negative theoretical stock, or whose variance at the last count exceeds the threshold set by your organization."
+        },
+        "CYCLES_EN_VALIDATION": {
+          "titre": "Menu cycles awaiting approval",
+          "definition": "Menu cycles submitted for approval and awaiting another person's decision."
+        }
+      },
+      "facteur": {
+        "MONTANT": "Amount served",
+        "PORTIONS": "Servings",
+        "METS_NON_CHIFFRES": "Dishes served without a cost",
+        "PERTES_NON_VALORISEES": "Losses without a value",
+        "DENREES_EN_STOCK": "Items in stock",
+        "STOCKS_NEGATIFS": "Negative stocks",
+        "ECARTS_HORS_SEUIL": "Variances over the threshold"
+      }
     }
   },
   "quantites": {
