@@ -1,6 +1,6 @@
 import type {
   CorrectionPerte, Denree, JourneeProduction, Mets, NouveauSurplus, NouvellePerte, PageListe, ParametresProduction, Perte,
-  ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
+  ReemploiSurplus, ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
 } from "../../domaine/modele/Production";
 import type { DemandeRecommandation, RecommandationRepas } from "../../domaine/modele/Recommandation";
 
@@ -33,10 +33,16 @@ export interface ParametresProductionGateway {
   remplacerParametres(reglage: ReglageProduction, version: number): Promise<void>;
 }
 
+/** Réemploi des surplus proposé par le menu (VF-19, EF-48), lu sans dépendre du module menu (couche anticorruption). */
+export interface ReemploisGateway {
+  /** Réemplois des surplus du site utilisables ce jour-là (au plus 100) ; 404 hors de la portée. */
+  reemplois(siteId: string, jour: string): Promise<readonly ReemploiSurplus[]>;
+}
+
 /** Quantités recommandées par la prévision pour les mets d'un repas (VF-18, EF-25, EF-64), lues par son API publiée. */
 export interface RecommandationsGateway {
   recommandation(demande: DemandeRecommandation): Promise<RecommandationRepas>;
 }
 
 export type ProductionGateway = ReferencesProductionGateway & JourneeGateway & RegistresGateway & ParametresProductionGateway
-  & RecommandationsGateway;
+  & ReemploisGateway & RecommandationsGateway;

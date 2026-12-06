@@ -1,0 +1,141 @@
+{
+  "_description": "Recommandations de menus (VF-19) au camp ${camp} : le poulet à la crème ${recette} (seul mets actif, jeu « recettes ») est servi au dîner du jour 2 du cycle d'une semaine commencé aujourd'hui (${cycle}, jeu « menus ») ; le catalogue des types de repas de la production (${typesRepas}, ${diner}) est aussi désigné pour le menu. Le chef de cuisine laisse aujourd'hui un surplus de poulet à la crème (${froid}), utilisable 2 jours. Valeurs fictives.",
+  "requetes": {
+    "les types de repas de la production désignés pour le menu": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/designations",
+      "corps": {
+        "role": "menu.types-repas",
+        "catalogueId": "${typesRepas}"
+      }
+    },
+    "le dîner du jour 2": {
+      "methode": "PUT",
+      "chemin": "/api/v1/menu/cycles/${cycle}/repas",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "jour": 2,
+        "typeRepasId": "${diner}",
+        "choix": [
+          "${recette}"
+        ],
+        "motif": "Menu de départ"
+      }
+    },
+    "le surplus de poulet laissé aujourd'hui": {
+      "methode": "POST",
+      "chemin": "/api/v1/production/surplus",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui}",
+        "typeRepasId": "${diner}",
+        "recetteId": "${recette}",
+        "portions": 12,
+        "utiliserAuPlusTard": "${aujourdhui+2}",
+        "lieuId": "${froid}"
+      }
+    },
+    "les propositions de réemploi": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations?strategie=reemploi-surplus&date=${aujourdhui}&horizonJours=7",
+      "retenir": {
+        "nom": "cle",
+        "chemin": "$.propositions[0].cle"
+      }
+    },
+    "les propositions d'ingrédients communs": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations?strategie=ingredients-communs&date=${aujourdhui}&horizonJours=7"
+    },
+    "les propositions de mets appréciés": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations?strategie=mets-apprecies&date=${aujourdhui}&horizonJours=7"
+    },
+    "les propositions d'une stratégie inconnue": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations?strategie=au-hasard"
+    },
+    "les propositions sur 40 jours": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations?horizonJours=40"
+    },
+    "l'acceptation du réemploi": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations/decisions",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "strategie": "reemploi-surplus",
+        "cle": "${cle}",
+        "decision": "ACCEPTEE",
+        "date": "${aujourdhui}",
+        "horizonJours": 7
+      }
+    },
+    "le refus du réemploi sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations/decisions",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "strategie": "reemploi-surplus",
+        "cle": "${cle}",
+        "decision": "REFUSEE",
+        "date": "${aujourdhui}",
+        "horizonJours": 7
+      }
+    },
+    "le refus motivé du réemploi": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations/decisions",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "strategie": "reemploi-surplus",
+        "cle": "${cle}",
+        "decision": "REFUSEE",
+        "date": "${aujourdhui}",
+        "horizonJours": 7,
+        "motif": "Le dîner du jour 2 est déjà commandé"
+      }
+    },
+    "l'acceptation d'une proposition inconnue": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations/decisions",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "strategie": "reemploi-surplus",
+        "cle": "proposition-inconnue",
+        "decision": "ACCEPTEE",
+        "date": "${aujourdhui}",
+        "horizonJours": 7
+      }
+    },
+    "l'acceptation sans version lue": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations/decisions",
+      "corps": {
+        "strategie": "reemploi-surplus",
+        "cle": "proposition-inconnue",
+        "decision": "ACCEPTEE",
+        "date": "${aujourdhui}",
+        "horizonJours": 7
+      }
+    },
+    "les décisions du cycle": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/cycles/${cycle}/recommandations/decisions?page=1&taille=10"
+    },
+    "les réemplois du registre": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/reemplois?siteId=${camp}&jour=${aujourdhui}"
+    }
+  }
+}

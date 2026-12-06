@@ -44,6 +44,7 @@ import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentif
 import { PageContingents } from "../../prevision/ui/page/PageContingents";
 import { PagePrevisions } from "../../prevision/ui/page/PagePrevisions";
 import { PageRecommandations } from "../../prevision/ui/page/PageRecommandations";
+import { PagePropositions } from "../../menu/ui/page/PagePropositions";
 import { PageCycle } from "../../menu/ui/page/PageCycle";
 import { PageCycles } from "../../menu/ui/page/PageCycles";
 import { PageRegles } from "../../menu/ui/page/PageRegles";
@@ -191,10 +192,16 @@ function Previsions() {
     peutEcrire={permissions?.has("prevision.ecrire") === true} peutParametrer={permissions?.has("prevision.parametrer") === true} />;
 }
 
-/** Recommandations (VF-17) : popularité relative des plats ; paramètres proposés avec `prevision.parametrer`. */
+/**
+ * Recommandations : propositions de changement des cycles avec `menu.lire`, décidées avec `menu.ecrire` (VF-19) ; popularité relative
+ * des plats (VF-17), paramètres proposés avec `prevision.parametrer`.
+ */
 function Recommandations() {
   const permissions = usePermissions();
-  return <PageRecommandations peutParametrer={permissions?.has("prevision.parametrer") === true} />;
+  const propositions = permissions?.has("menu.lire") === true
+    ? <PagePropositions peutDecider={permissions.has("menu.ecrire")} /> : undefined;
+  return <PageRecommandations peutParametrer={permissions?.has("prevision.parametrer") === true}
+    {...(propositions === undefined ? {} : { propositions })} />;
 }
 
 /** Ma journée (VF-13) : saisie avec `production.enregistrer`, paramètres avec `production.parametrer`. */
@@ -207,7 +214,8 @@ function Journee() {
 
 /**
  * Registres du site (VF-13) : saisie et correction avec `production.enregistrer` ; l'onglet « Congélation » (VF-12) est le registre
- * du module inventaire, lu avec `inventaire.lire` et tenu avec `inventaire.ecrire`.
+ * du module inventaire, lu avec `inventaire.lire` et tenu avec `inventaire.ecrire` ; le réemploi proposé par le menu (VF-19) est lu
+ * avec `menu.lire`.
  */
 function RegistresSite() {
   const permissions = usePermissions();
@@ -215,7 +223,7 @@ function RegistresSite() {
   const registreCongelation = permissions?.has("inventaire.lire") === true
     ? (siteId: string) => <PageRegistreCongelation siteId={siteId} peutEnregistrer={peutCongeler} /> : undefined;
   return <PageRegistres peutEnregistrer={permissions?.has("production.enregistrer") === true}
-    {...(registreCongelation === undefined ? {} : { registreCongelation })} />;
+    peutLireReemplois={permissions?.has("menu.lire") === true} {...(registreCongelation === undefined ? {} : { registreCongelation })} />;
 }
 
 /** Demandes de traiteur d'un site (VF-30) : décisions et service avec `traiteur.examiner`, délai minimal avec `traiteur.parametrer`. */

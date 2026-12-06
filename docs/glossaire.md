@@ -112,6 +112,11 @@
 | Paramètres des quantités | Réglages versionnés du tenant : stratégie (`consommation-observee`, `parts-prevues`), fenêtre (7 à 365 jours), minimum de services (1 à 60), déduction des surplus | `ParametresQuantites` |
 | Saison (popularité) | Jours de l'année à au plus *N* jours du jour de référence, quelle que soit l'année (*N* : 7 à 91, réglé par le tenant) ; aucune table mois → saison | `EcartSaison` |
 | Popularité prévue d'un mets | Part prévue de son type de plat, partagée également entre les mets de ce type servis au même repas ; lue par la grille du cycle et la règle `popularite-minimale` | `PopulariteRepas` (`menu`) |
+| Proposition de changement | Remplacement ou ajout d'un mets dans un repas d'un cycle, calculé par une stratégie de recommandation, publié avec ses facteurs et désigné par sa clé ; une personne l'accepte ou la refuse avec un motif (ADR 0143) | `Proposition`, `PolitiqueRecommandation` (`menu`) |
+| Stratégie de recommandation | Algorithme glouton borné du registre : `ingredients-communs` (EF-49), `mets-apprecies` (EF-26), `reemploi-surplus` (EF-48) | `RegistreRecommandations` |
+| Admission (recommandation) | Une proposition est admise si elle n'ajoute aucune violation bloquante des règles de composition du tenant | `AdmissionRegles` |
+| Décision sur une recommandation | Acceptation ou refus motivé d'une proposition, enregistré en ajout seul avec ses facteurs, son auteur et la version du cycle qui en résulte | `DecisionRecommandation` |
+| Réemploi d'un surplus | Proposition datée de servir un surplus à un repas du site avant sa date limite ; acceptée, elle n'écrit pas le cycle ; sans repas convenable, « congeler avant » la date limite (ADR 0144) | `PolitiqueReemploiSurplus`, `ReemploiIntrouvable` |
 | Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |
 | Inventaire théorique | Stock calculé d'une denrée à un site : somme des mouvements du journal (entrées, sorties, pertes, transferts, ajustements), dans l'unité principale | `Position`, `PositionVue`, port publié `StocksTheoriques` |
 | Prise d'inventaire | Comptage physique périodique d'un site (une seule en cours par site) ; à la terminaison, chaque écart non nul devient un ajustement | `PriseInventaire`, `LigneComptage` |

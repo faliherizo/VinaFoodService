@@ -936,6 +936,12 @@
       "inventaire.surplus.inconnu": "Choose a surplus of this site.",
       "inventaire.surplus.perime": "This surplus is past its limit date: it can no longer be frozen.",
       "inventaire.delai-echeance.invalide": "Enter a whole number of days from 1 to 90.",
+      "menu.recommandation.strategie-inconnue": "Choose an offered recommendation strategy.",
+      "menu.recommandation.horizon-invalide": "The horizon must be a whole number from 1 to 28 days.",
+      "menu.recommandation.trop-vaste": "The calculation is too large: shorten the horizon or choose a closer starting day.",
+      "menu.recommandation.motif-requis": "Write the reason for declining, from 1 to 500 characters.",
+      "menu.recommandation.decision-invalide": "The decision must be an acceptance or a refusal.",
+      "menu.recommandation.perimee": "This proposal is no longer proposed: the cycle or its data changed since the calculation. Recalculate the proposals.",
       "integration.reprise.type-inconnu": "Choose a type of data to import: food items, prices or recipes.",
       "integration.reprise.type-introuvable": "Import template not found.",
       "integration.reprise.lot-introuvable": "Import batch not found.",
@@ -3483,13 +3489,17 @@
     },
     "recommandations": {
       "titre": "Recommendations",
-      "objet": "Know the relative popularity of a meal's dishes to compose menus that will be eaten.",
+      "objet": "Propose changes to menu cycles, explained by their factors, and know the relative popularity of a meal's dishes to compose menus that will be eaten.",
       "etapes": [
+        "Choose a cycle and a strategy (common ingredients, well-liked dishes, surplus reuse), then show the proposals.",
+        "Read each proposal's factors, then accept it or decline it with a reason: the decision is recorded.",
         "Choose a site, a meal and a reference day, then show the popularity.",
         "Change the choices offered together: a dish's popularity depends on the other dishes of the same meal.",
         "Read the factors: season, contingents on site, schedules, history and number of observed services."
       ],
       "notions": [
+        "Dated reuse: serve a surplus at a dated meal; accepting it records the decision without changing the cycle.",
+        "Outdated proposal: the cycle changed since the calculation; “Recalculate” reads the proposals again.",
         "Expected share: average share served of each dish type at comparable services.",
         "Fallback: with too few comparable services, the strategy relaxes contingents, then the season, and says so."
       ]
@@ -5323,6 +5333,105 @@
       "part": "{{nom}}: {{popularite}}",
       "facteurs": "Popularity factors",
       "aucune": "No expected popularity: the saved meal offers no dish with a dish type."
+    },
+    "recommandation": {
+      "titre": "Proposed changes",
+      "filtres": "Proposal choices",
+      "cycle": "Menu cycle",
+      "choisirCycle": "Choose a cycle",
+      "optionCycle": "{{nom}} ({{etat}})",
+      "strategieChamp": "Strategy",
+      "date": "Starting day",
+      "aideDate": "Proposals cover the horizon from this day; left empty, it is today.",
+      "horizon": "Horizon (days)",
+      "aideHorizon": "From 1 to 28 days.",
+      "afficher": "Show proposals",
+      "choisir": "Choose a cycle to show its proposed changes.",
+      "periode": "Cycle {{etat}} · version {{version}} · from {{du}} to {{au}}",
+      "facteursAnalyse": "Analysis factors",
+      "facteursProposition": "Factors",
+      "aucune": "No recommendation for this cycle.",
+      "datee": "Dated reuse: accepting it records the decision without changing the cycle.",
+      "nonModifiable": "Accept is unavailable: the cycle is {{etat}}; only a draft or returned cycle can be changed.",
+      "accepterCourt": "Accept",
+      "refuserCourt": "Decline",
+      "accepter": "Accept: {{titre}}",
+      "refuser": "Decline: {{titre}}",
+      "acceptee": "Proposal accepted: {{titre}}.",
+      "refusee": "Proposal declined: {{titre}}.",
+      "proposition": {
+        "remplacement": "Day {{jour}} ({{date}}), {{repas}}: “{{propose}}” instead of “{{remplace}}”",
+        "ajout": "Day {{jour}} ({{date}}), {{repas}}: add “{{propose}}”",
+        "reemploi": "Day {{jour}} ({{date}}), {{repas}}: serve the surplus “{{propose}}” instead of “{{remplace}}”",
+        "reemploiAjout": "Day {{jour}} ({{date}}), {{repas}}: serve the surplus “{{propose}}”"
+      },
+      "perimee": {
+        "titre": "Outdated proposal",
+        "recalculer": "Recalculate"
+      },
+      "introuvables": {
+        "titre": "No reuse found",
+        "surplus": "{{nom}} · {{portions}} portions",
+        "congelerAvant": "freeze before {{date}}"
+      },
+      "refus": {
+        "titre": "Decline: {{titre}}",
+        "formulaire": "Reason for declining",
+        "motif": "Reason (required)",
+        "aide": "From 1 to {{maximum}} characters; the reason is recorded and the proposal will no longer be proposed.",
+        "envoyer": "Decline the proposal"
+      },
+      "strategie": {
+        "ingredients-communs": "Common ingredients",
+        "mets-apprecies": "Well-liked dishes",
+        "reemploi-surplus": "Surplus reuse"
+      },
+      "decision": {
+        "ACCEPTEE": "Accepted",
+        "REFUSEE": "Declined"
+      },
+      "decisions": {
+        "titre": "Recorded decisions",
+        "aucune": "No decision has been recorded for this cycle yet.",
+        "colonne": {
+          "le": "Decided on",
+          "repas": "Meal",
+          "changement": "Change",
+          "strategie": "Strategy",
+          "decision": "Decision",
+          "par": "By"
+        },
+        "repas": "Day {{jour}}, {{repas}} ({{date}})",
+        "changement": {
+          "remplacement": "“{{propose}}” instead of “{{remplace}}”",
+          "ajout": "Added “{{propose}}”",
+          "reemploi": "Surplus “{{propose}}” served"
+        },
+        "motif": "reason: {{motif}}",
+        "metsInconnu": "unnamed dish"
+      },
+      "facteurs": {
+        "horizonJours": "Horizon examined: {{valeur}} days",
+        "evenements": "Event days in the horizon: {{valeur}}",
+        "reglesBloquantes": "Blocking composition rules met: {{valeur}}",
+        "candidatsParType": "Candidate dishes of the same type: {{valeur}}",
+        "surplusPortions": "Surplus available: {{valeur}} portions",
+        "utiliserAuPlusTard": "Use by {{valeur}}",
+        "memeMets": "Same dish as the surplus: {{valeur}}",
+        "joursEvenementEcartes": "Event days left as they are: {{valeur}}",
+        "reglesRespectees": "Composition rules met: {{valeur}}",
+        "repasExamines": "Meals examined: {{valeur}}",
+        "saisonJours": "Season: {{valeur}} days on either side",
+        "indiceRemplace": "Appreciation index of the replaced dish: {{valeur}}",
+        "indicePropose": "Appreciation index of the proposed dish: {{valeur}}",
+        "servicesRemplace": "Observed services of the replaced dish: {{valeur}}",
+        "servicesPropose": "Observed services of the proposed dish: {{valeur}}",
+        "denreesAvant": "Distinct food items in the cycle before: {{valeur}}",
+        "denreesApres": "Distinct food items in the cycle after: {{valeur}}",
+        "denreesPartagees": "Food items shared with the rest of the cycle: {{valeur}}",
+        "coutRemplace": "Cost per portion of the replaced dish: {{valeur}}",
+        "coutPropose": "Cost per portion of the proposed dish: {{valeur}}"
+      }
     }
   },
   "catalogue": {
@@ -6241,7 +6350,16 @@
       "etatReemploi": {
         "AUCUN_PROPOSE": "No reuse proposed"
       },
-      "aucun": "No surplus available."
+      "aucun": "No surplus available.",
+      "reemploiMenu": {
+        "propose": "Proposed: {{date}} · {{repas}}",
+        "proposeSansDate": "Proposed",
+        "accepte": "Accepted by the advisor: {{date}} · {{repas}}",
+        "accepteSansDate": "Accepted by the advisor",
+        "refuse": "Declined",
+        "aucun": "No reuse found",
+        "aucunCongeler": "No reuse found — freeze before {{date}}"
+      }
     },
     "perte": {
       "formulaire": "Record a loss",

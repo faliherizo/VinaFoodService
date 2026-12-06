@@ -7,17 +7,20 @@ import type {
 import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
 } from "../../domaine/modele/Cycle";
+import type { DecisionAPrendre, DecisionEnregistree, DemandeRecommandations, Recommandations } from "../../domaine/modele/Recommandation";
 import type { CalageDto, CalendrierDto, JourneeThematiqueDto, SiteDto } from "../dto/CalendrierDto";
 import type {
   ControlesDto, CoutPrevisionnelDto, MetsDto, ModificationMenuDto, PageDto, PopularitesCycleDto, ReferencesMenuDto, RegleDto,
   StrategieDto,
 } from "../dto/CompositionDto";
 import type { CycleDto, IdentifiantCreeDto, PageCyclesDto } from "../dto/CycleDto";
+import type { DecisionCreeeDto, DecisionDto, RecommandationsDto } from "../dto/RecommandationDto";
 import {
   versControles, versCoutPrevisionnel, versDemandeRegle, versDemandeRepas, versMets, versModification, versPage, versReferences, versRegle,
   versStrategie,
 } from "../mappeur/mappeurComposition";
 import { versPopularites } from "../mappeur/mappeurPopularite";
+import { versDecision, versDemandeDecision, versRecommandations } from "../mappeur/mappeurRecommandation";
 import {
   versCalage, versCycle, versDemandeCycle, versJourCalendrier, versJourneeThematique, versPageCycles, versSite,
 } from "../mappeur/mappeurMenu";
@@ -26,6 +29,8 @@ const MENU = "/api/v1/menu";
 const CYCLES = `${MENU}/cycles`;
 const REGLES = `${MENU}/regles`;
 const TAILLE = 10;
+/** Taille des pages de décisions (contrat VF-19). */
+const TAILLE_DECISIONS = 20;
 
 function requete(parametres: Readonly<Record<string, string>>): string {
   return new URLSearchParams(Object.entries(parametres).filter(([, valeur]) => valeur !== "")).toString();
@@ -136,5 +141,20 @@ export class MenuGatewayHttp implements MenuGateway {
 
   async classerMets(recetteId: string, familles: readonly string[], version: number): Promise<void> {
     await this.http.remplacer<unknown>(`${MENU}/mets/${encodeURIComponent(recetteId)}/familles`, { familles }, version);
+  }
+
+  async lireRecommandations(demande: DemandeRecommandations): Promise<Recommandations> {
+    const parametres = requete({ strategie: demande.strategie, date: demande.date, horizonJours: demande.horizonJours.trim() });
+    return versRecommandations(await this.http.lire<RecommandationsDto>(`${cycle(demande.cycleId)}/recommandations?${parametres}`));
+  }
+
+  async deciderRecommandation(id: string, decision: DecisionAPrendre): Promise<number> {
+    const chemin = `${cycle(id)}/recommandations/decisions`;
+    return (await this.http.envoyer<DecisionCreeeDto>(chemin, versDemandeDecision(decision), decision.version)).version;
+  }
+
+  async listerDecisions(id: string, page: number): Promise<PageListe<DecisionEnregistree>> {
+    const parametres = requete({ page: String(page), taille: String(TAILLE_DECISIONS) });
+    return versPage(await this.http.lire<PageDto<DecisionDto>>(`${cycle(id)}/recommandations/decisions?${parametres}`), versDecision);
   }
 }

@@ -2,7 +2,7 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { ProductionGateway } from "../../application/port/ProductionGateway";
 import type {
   CorrectionPerte, Denree, JourneeProduction, Mets, NouveauSurplus, NouvellePerte, PageListe, ParametresProduction, Perte,
-  ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
+  ReemploiSurplus, ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
 } from "../../domaine/modele/Production";
 import type { DemandeRecommandation, RecommandationRepas } from "../../domaine/modele/Recommandation";
 import type {
@@ -14,10 +14,14 @@ import {
   versDemandeCorrection, versDemandeParametres, versDemandePerte, versDemandeProduction, versDemandeSurplus, versDenree, versJournee,
   versPage, versParametres, versPerte, versReferences, versSite, versSurplus,
 } from "../mappeur/mappeurProduction";
+import type { ReemploisDuJourDto } from "../dto/ReemploiDto";
+import { versReemplois } from "../mappeur/mappeurReemploi";
 import { versRecommandation } from "../mappeur/mappeurRecommandation";
 
 const PRODUCTION = "/api/v1/production";
 const SITES = "/api/v1/installations";
+/** Réemplois publiés par le module menu (VF-19) : seul contrat partagé, traduit par `mappeurReemploi`. */
+const REEMPLOIS = "/api/v1/menu/reemplois";
 const QUANTITES = "/api/v1/prevision/quantites";
 /** Taille des pages lues : celle des listes de l'interface. */
 const TAILLE = "10";
@@ -83,6 +87,10 @@ export class ProductionGatewayHttp implements ProductionGateway {
 
   async remplacerParametres(reglage: ReglageProduction, version: number): Promise<void> {
     await this.http.remplacer<unknown>(`${PRODUCTION}/parametres`, versDemandeParametres(reglage), version);
+  }
+
+  async reemplois(siteId: string, jour: string): Promise<readonly ReemploiSurplus[]> {
+    return versReemplois(await this.http.lire<ReemploisDuJourDto>(`${REEMPLOIS}?${requete({ siteId, jour })}`));
   }
 
   async recommandation(demande: DemandeRecommandation): Promise<RecommandationRepas> {
