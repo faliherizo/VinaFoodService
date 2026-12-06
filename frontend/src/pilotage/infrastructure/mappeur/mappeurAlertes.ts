@@ -5,7 +5,7 @@ import type {
 import { estTypeAlerte, ETATS_ALERTE, GRAVITES_ALERTE, versNombre } from "../../domaine/regle/alertes";
 import type { AlerteDto, AlertesDto, DenreeAlerteDto, ParametresAlertesDto } from "../dto/AlertesDto";
 
-const ECRANS: readonly EcranAlerte[] = ["LOTS", "REGISTRE_CONGELATION", "REGISTRE_SURPLUS", "INVENTAIRE", "RAPPORTS_PERTES"];
+const ECRANS: readonly EcranAlerte[] = ["LOTS", "REGISTRE_CONGELATION", "REGISTRE_SURPLUS", "INVENTAIRE", "RAPPORTS_PERTES", "ANOMALIES"];
 const UNITES: readonly UniteSeuil[] = ["JOURS", "PORTIONS", "POURCENTAGE"];
 
 function connue<T extends string>(valeurs: readonly T[], recue: string, defaut: T): T {

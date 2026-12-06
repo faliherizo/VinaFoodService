@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.SaisieTracee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.CompterCommande;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.ContexteInventaire;
@@ -53,6 +54,7 @@ public class CompterGestionnaire {
      * @throws ValidationEchouee sur {@code denreeId}, {@code quantite} et {@code uniteId}
      * @throws PriseTerminee     si la prise est terminée
      */
+    @SaisieTracee(nature = "inventaire.compte", objet = {"prise", "saisie.denree"}, valeur = "saisie.quantite")
     public void traiter(CompterCommande commande) {
         PriseInventaire prise = depots.prises().charger(commande.locataire(), commande.prise())
                 .filter(trouvee -> contexte.autorise(trouvee.entete().site(), PermissionInventaire.ECRIRE))

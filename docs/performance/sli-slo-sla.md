@@ -256,6 +256,10 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/pilotage/alertes/parametres` | L2 | 300 ms | à mesurer (plan `vf14`) — 5 réglages, ≤ 500 niveaux critiques nommés en une lecture du catalogue (VF-14) |
 | `PUT /api/v1/pilotage/alertes/parametres` | E1 | 500 ms | à mesurer (plan `vf14`) — écriture conditionnelle, réglages et ≤ 500 niveaux remplacés (VF-14, ADR 0040) |
 | `GET /api/v1/pilotage/alertes/denrees` | L2 | 300 ms | à mesurer (plan `vf14`) — ≤ 20 denrées actives du catalogue dont le nom ou le code contient le texte (VF-14) |
+| `GET /api/v1/pilotage/anomalies` | T1 | 2 s | à mesurer (plan `vf31`) — anomalies calculées à la lecture sur ≤ 200 sites et une fenêtre ≤ 30 jours : par site et par détecteur, ≤ 5 000 saisies tracées, présences et portions sur la fenêtre et ≤ 90 jours d'historique ; rôles des auteurs en une lecture ; traitements lus en une requête ; une page de ≤ 100 anomalies ; un détecteur en échec est annoncé sans éteindre les autres (VF-31, ADR 0155) |
+| `POST /api/v1/pilotage/anomalies/traitements` | E1 | 500 ms | à mesurer (plan `vf31`) — recalcul des anomalies du seul site désigné, puis un ajout (registre en ajout seul, VF-31, ADR 0155) |
+| `GET /api/v1/pilotage/anomalies/parametres` | L2 | 300 ms | à mesurer (plan `vf31`) — 4 réglages versionnés (VF-31) |
+| `PUT /api/v1/pilotage/anomalies/parametres` | E1 | 500 ms | à mesurer (plan `vf31`) — écriture conditionnelle (`If-Match`), 4 réglages remplacés, journal de configuration (VF-31, ADR 0040) |
 | `GET /api/v1/integration/reprises/types` | L1 | 150 ms | à mesurer (plan `vf29`) — gabarits publiés par les modules cibles, en mémoire (VF-29) |
 | `GET /api/v1/integration/reprises/types/{type}/gabarit` | L1 | 150 ms | à mesurer (plan `vf29`) — en-tête CSV fr-CA ou en-CA (VF-29) |
 | `GET /api/v1/integration/reprises/lots` | L2 | 300 ms | à mesurer (plan `vf29`) — lots du tenant paginés, sans le fichier, par `lot_reprise_recents_ix` (VF-29) |
@@ -455,6 +459,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |
+| `GET /api/v1/audit/saisies` | L2 | 300 ms | à mesurer (plan `vf31`) — journal des saisies des sites de la portée, paginé, du plus récent au plus ancien ; rôles des auteurs en une lecture (VF-31, EF-62, ADR 0156) |
 | `POST /api/v1/audit/configuration/exports` | T1 | 2 s | à mesurer (fin de semaine) — au plus 10 000 entrées |
 | `GET /api/v1/configuration/session` | L1 | 150 ms | à mesurer (fin de semaine) — à chaque ouverture de l'application |
 | `GET /api/v1/configuration/aides/{cle}` | L1 | 150 ms | à mesurer (fin de semaine) — un complément par écran |

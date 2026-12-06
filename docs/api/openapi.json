@@ -1919,6 +1919,80 @@
         "tags" : [ "dossier-preuves-controller" ]
       }
     },
+    "/api/v1/audit/saisies" : {
+      "get" : {
+        "operationId" : "listerJournalSaisies",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "nature",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "objet",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "debut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fin",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Période ou pagination invalide"
+          }
+        },
+        "summary" : "Journal des saisies des sites de la portée, de la plus récente à la plus ancienne (EF-62)",
+        "tags" : [ "journal-saisies-controller" ]
+      }
+    },
     "/api/v1/catalogue/denrees" : {
       "get" : {
         "operationId" : "listerDenrees",
@@ -6589,6 +6663,232 @@
         },
         "summary" : "Remplace les réglages et les niveaux critiques, sur la version lue (EF-47)",
         "tags" : [ "parametres-alertes-controller" ]
+      }
+    },
+    "/api/v1/pilotage/anomalies" : {
+      "get" : {
+        "operationId" : "listerAnomaliesPilotage",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "depuis",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Type, état, premier jour ou pagination invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site sans anomalie lisible, inconnu ou d'un autre tenant"
+          }
+        },
+        "summary" : "Anomalies de saisie lisibles, filtrées et paginées, de la plus grave à la moins grave (EF-63)",
+        "tags" : [ "anomalies-pilotage-controller" ]
+      }
+    },
+    "/api/v1/pilotage/anomalies/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresAnomalies",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresAnomaliesReponse"
+                }
+              }
+            },
+            "description" : "Paramètres ; ceux par défaut à la version 0 s'ils n'ont jamais été enregistrés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Paramètres de la détection d'anomalies du tenant et leur version (EF-63)",
+        "tags" : [ "parametres-anomalies-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresAnomalies",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresAnomaliesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres remplacés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Réglage invalide, absent ou en double (par champ) ou If-Match illisible"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Configuration des anomalies limitée à des sites : elle vaut pour tout le tenant"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur (nom affiché) et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
+          }
+        },
+        "summary" : "Remplace les réglages de chaque type, sur la version lue (EF-63)",
+        "tags" : [ "parametres-anomalies-controller" ]
+      }
+    },
+    "/api/v1/pilotage/anomalies/traitements" : {
+      "post" : {
+        "operationId" : "traiterAnomaliePilotage",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TraitementAnomalieDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Traitement enregistré (ajout seul)"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Clé, site ou décision absent, décision invalide, motif absent ou trop long"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Aucune anomalie lisible et traitable de cette clé à ce site"
+          }
+        },
+        "summary" : "Prend en charge, justifie ou exclut une anomalie lisible (EF-63)",
+        "tags" : [ "anomalies-pilotage-controller" ]
       }
     },
     "/api/v1/pilotage/rapports/couts" : {
@@ -12984,6 +13284,30 @@
           },
           "type" : {
             "type" : "string"
+          }
+        }
+      },
+      "BorneAnomalieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "maximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "parDefaut" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unite" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -19501,6 +19825,32 @@
           }
         }
       },
+      "ParametresAnomaliesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "reglages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReglageAnomalieDemande"
+            }
+          }
+        }
+      },
+      "ParametresAnomaliesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "reglages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReglageAnomalieReponse"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ParametresConnexionLocaleDemande" : {
         "type" : "object",
         "properties" : {
@@ -21742,6 +22092,42 @@
           }
         }
       },
+      "ReglageAnomalieDemande" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "fenetre" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReglageAnomalieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "fenetre" : {
+            "$ref" : "#/components/schemas/BorneAnomalieReponse"
+          },
+          "seuil" : {
+            "$ref" : "#/components/schemas/BorneAnomalieReponse"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "Regle" : {
         "type" : "object",
         "properties" : {
@@ -22902,6 +23288,24 @@
         "properties" : {
           "texteRemplacement" : {
             "type" : "string"
+          }
+        }
+      },
+      "TraitementAnomalieDemande" : {
+        "type" : "object",
+        "properties" : {
+          "cle" : {
+            "type" : "string"
+          },
+          "decision" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },

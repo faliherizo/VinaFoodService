@@ -1,13 +1,14 @@
 import type {
   AccuseAlerte, DenreeAlerte, FiltresAlertes, PageAlertes, ParametresAlertes, SaisieParametresAlertes,
 } from "../../domaine/modele/Alerte";
+import type { FiltresAnomalies, PageAnomalies, TraitementAnomalie } from "../../domaine/modele/Anomalie";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, ReferencesPilotage } from "../../domaine/modele/Rapport";
 import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 
 /**
  * Rapports de coûts (VF-24 ; EF-13 à EF-16) : périodes, consolidation, comparaison, évolution et attribution, exports ; tableaux
- * de bord par profil (VF-25 ; EF-60) ; alertes métier et leurs paramètres (VF-14 ; EF-47).
+ * de bord par profil (VF-25 ; EF-60) ; alertes métier et leurs paramètres (VF-14 ; EF-47) ; anomalies de saisie (VF-31 ; EF-63).
  */
 export interface PilotageGateway {
   references(): Promise<ReferencesPilotage>;
@@ -28,4 +29,8 @@ export interface PilotageGateway {
   remplacerParametresAlertes(saisie: SaisieParametresAlertes, version: number): Promise<void>;
   /** Denrées actives dont le nom ou le code contient le texte, pour un niveau critique. */
   denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]>;
+  /** Page d'anomalies filtrées, de la plus grave à la moins grave. */
+  anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies>;
+  /** Traitement d'une anomalie (ajout seul). */
+  traiterAnomalie(traitement: TraitementAnomalie): Promise<void>;
 }

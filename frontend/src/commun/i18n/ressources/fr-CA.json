@@ -103,7 +103,10 @@
     "seuilsAlertes": "Seuils des alertes",
     "demandesTraiteur": "Demandes de traiteur",
     "mesDemandesTraiteur": "Mes demandes de traiteur",
-    "nouvelleDemandeTraiteur": "Nouvelle demande de traiteur"
+    "nouvelleDemandeTraiteur": "Nouvelle demande de traiteur",
+    "anomalies": "Anomalies",
+    "journalSaisies": "Journal d'audit des saisies",
+    "ongletsJournaux": "Journaux et anomalies"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -1019,7 +1022,19 @@
       "traiteur.proposition.objet-inconnu": "Cet article n'est plus offert : retirez-le.",
       "traiteur.proposition.quantite-invalide": "Indiquez une quantité supérieure à 0 et d'au plus 100 000.",
       "traiteur.denree.texte-invalide": "Saisissez au moins deux caractères.",
-      "traiteur.parametres.delai-invalide": "Indiquez un délai de 0 à 720 heures."
+      "traiteur.parametres.delai-invalide": "Indiquez un délai de 0 à 720 heures.",
+      "pilotage.anomalie.champ-requis": "Ce champ est requis.",
+      "pilotage.anomalie.decision-invalide": "Choisissez une décision de la liste.",
+      "pilotage.anomalie.introuvable": "Cette anomalie n'est plus détectée : la liste a été relue.",
+      "pilotage.anomalie.motif-requis": "Indiquez pourquoi la valeur est juste ou pourquoi l'exclure des calculs.",
+      "pilotage.anomalie.motif-trop-long": "Le motif compte au plus 500 caractères.",
+      "pilotage.anomalies.actif-requis": "Indiquez si le détecteur est activé.",
+      "pilotage.anomalies.depuis-invalide": "Choisissez un jour d'au plus 30 jours en arrière, et pas dans le futur.",
+      "pilotage.anomalies.fenetre-invalide": "Saisissez une fenêtre entière dans les bornes indiquées.",
+      "pilotage.anomalies.hors-portee": "Les seuils de détection valent pour toute l'organisation : seule une personne qui les configure sur tous les sites peut les modifier.",
+      "pilotage.anomalies.seuil-invalide": "Saisissez un seuil entier dans les bornes indiquées.",
+      "pilotage.anomalies.type-en-double": "Chaque type d'anomalie n'a qu'un réglage.",
+      "pilotage.anomalies.type-invalide": "Choisissez un type d'anomalie de la liste."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2048,6 +2063,39 @@
       "nonConforme": "Non conforme : des tables ne sont pas isolées.",
       "contournement": "Le rôle de l'application peut contourner la sécurité par ligne.",
       "nonIsolees": "Tables non isolées"
+    },
+    "saisies": {
+      "titre": "Journal d'audit des saisies",
+      "explication": "Chaque saisie de terrain (présences, production, comptes d'inventaire) est consignée en ajout seul : quoi, quand, la valeur et son auteur.",
+      "filtres": "Filtrer le journal des saisies",
+      "nature": "Nature",
+      "toutesLesNatures": "Toutes les natures",
+      "objet": "Donnée",
+      "objetAide": "Clé de la donnée, reçue d'une anomalie.",
+      "debut": "Du",
+      "fin": "Au",
+      "filtrer": "Filtrer",
+      "total_zero": "Aucune saisie pour ces critères.",
+      "total_one": "{{count}} saisie.",
+      "total_other": "{{count}} saisies.",
+      "legende": "Saisies, de la plus récente à la plus ancienne",
+      "colonne": {
+        "moment": "Saisie le",
+        "nature": "Nature",
+        "jour": "Jour concerné",
+        "valeur": "Valeur",
+        "auteur": "Auteur"
+      },
+      "natures": {
+        "prevision_presence-reelle": "Présences réelles",
+        "production_repas": "Production d'un repas",
+        "inventaire_compte": "Compte d'inventaire"
+      },
+      "sansJour": "—",
+      "sansValeur": "—",
+      "sansRole": "Rôle non communiqué",
+      "roles_one": "Rôle : {{roles}}",
+      "roles_other": "Rôles : {{roles}}"
     }
   },
   "configuration": {
@@ -3710,6 +3758,30 @@
       "notions": [
         "La demande doit respecter le délai minimal de votre organisation.",
         "Décrivez les restrictions en nombre de personnes, sans nommer personne."
+      ]
+    },
+    "anomalies": {
+      "titre": "Anomalies",
+      "objet": "Examiner les saisies suspectes qui peuvent fausser les analyses et les recommandations.",
+      "etapes": [
+        "Filtrez par type, site, état ou premier jour examiné.",
+        "Ouvrez « Examiner » : lisez les facteurs et les analyses que l'anomalie peut fausser.",
+        "Corrigez la donnée à l'écran indiqué, ou consignez une décision : prise en charge, justifiée ou exclue des calculs (motif exigé)."
+      ],
+      "notions": [
+        "Score robuste : écart à la médiane de l'historique, rapporté à l'écart absolu médian.",
+        "Les seuils et fenêtres de chaque détecteur sont des données de votre organisation."
+      ]
+    },
+    "journalSaisies": {
+      "titre": "Journal d'audit des saisies",
+      "objet": "Retrouver qui a saisi ou corrigé une donnée de terrain, et quand.",
+      "etapes": [
+        "Filtrez par nature de saisie, donnée ou période.",
+        "Parcourez les pages, de la plus récente à la plus ancienne."
+      ],
+      "notions": [
+        "L'auteur est nommé seulement si vous pouvez l'identifier ; sinon, seuls ses rôles sont affichés."
       ]
     }
   },
@@ -7288,7 +7360,8 @@
         "DATE_LIMITE": "Date limite",
         "SURPLUS": "Surplus",
         "INVENTAIRE_CRITIQUE": "Stock critique",
-        "ECART": "Écart"
+        "ECART": "Écart",
+        "ANOMALIE": "Anomalie de saisie"
       },
       "gravite": {
         "CRITIQUE": "Critique",
@@ -7320,7 +7393,33 @@
         "PORTIONS_PERDUES": "Portions perdues",
         "PORTIONS_SERVIES": "Portions servies",
         "PERIODE_DU": "Du",
-        "PERIODE_AU": "Au"
+        "PERIODE_AU": "Au",
+        "TYPE_ANOMALIE": "Type d'anomalie",
+        "CORRECTIONS": "Corrections",
+        "SEUIL_CORRECTIONS": "Seuil (corrections)",
+        "FENETRE_HEURES": "Fenêtre (heures)",
+        "PREMIERE_SAISIE": "Première saisie",
+        "DERNIERE_SAISIE": "Dernière saisie",
+        "VALEURS": "Valeurs successives",
+        "AUTEURS": "Nombre d'auteurs",
+        "ROLES_AUTEURS": "Rôles des auteurs",
+        "VALEUR": "Valeur saisie",
+        "MEDIANE": "Médiane",
+        "DISPERSION": "Écart absolu médian",
+        "SCORE_ROBUSTE": "Score robuste",
+        "SEUIL_SCORE": "Seuil du score",
+        "BORNE_BASSE": "Borne basse attendue",
+        "BORNE_HAUTE": "Borne haute attendue",
+        "OBSERVATIONS": "Jours observés",
+        "FENETRE_JOURS": "Historique (jours)",
+        "REGLE": "Règle",
+        "PRESENCES": "Présences",
+        "PORTIONS_PAR_CONVIVE": "Portions par convive",
+        "SEUIL_PORTIONS_PAR_CONVIVE": "Seuil (portions par convive)",
+        "JOUR_CONCERNE": "Jour concerné",
+        "SAISIE_LE": "Saisie le",
+        "DELAI_JOURS": "Délai (jours)",
+        "CORRECTION": "Correction d'une saisie antérieure"
       },
       "parametres": {
         "titre": "Seuils des alertes",
@@ -7338,7 +7437,8 @@
           "DATE_LIMITE": "Lots périmés encore en stock, et produits congelés qui atteignent leur date limite d'ici le nombre de jours fixé.",
           "SURPLUS": "Surplus de production encore utilisables d'au moins ce nombre de portions.",
           "INVENTAIRE_CRITIQUE": "Stock théorique au niveau critique de la denrée ; avertissement dans la marge fixée au-dessus du niveau.",
-          "ECART": "Écart du dernier compte d'inventaire au théorique, et part des portions perdues sur 7 jours, d'au moins ce pourcentage."
+          "ECART": "Écart du dernier compte d'inventaire au théorique, et part des portions perdues sur 7 jours, d'au moins ce pourcentage.",
+          "ANOMALIE": "Anomalies de saisie encore à examiner, détectées sur ce nombre de derniers jours."
         },
         "niveaux": "Niveaux critiques",
         "explicationNiveaux": "Quantité, dans l'unité principale de la denrée, sous laquelle le stock est critique ; le niveau d'un site prévaut sur celui de tous les sites.",
@@ -7357,6 +7457,76 @@
         "enregistrer": "Enregistrer les seuils",
         "enregistres": "Seuils enregistrés."
       }
+    },
+    "anomalies": {
+      "titre": "Anomalies de saisie",
+      "explication": "Saisies qui s'écartent de l'historique, se contredisent, ont été corrigées à répétition ou modifiées tard. Chaque anomalie dit pourquoi elle est signalée et ce qu'elle peut fausser.",
+      "phrase": "{{type}} : {{nom}} du {{jour}}, {{site}}",
+      "aucune": "Aucune anomalie détectée depuis le {{depuis}}.",
+      "total_one": "{{count}} anomalie depuis le {{depuis}}, dont {{aExaminer}} à examiner.",
+      "total_other": "{{count}} anomalies depuis le {{depuis}}, dont {{aExaminer}} à examiner.",
+      "indisponibles_one": "Un détecteur est indisponible : ses anomalies ne sont pas affichées.",
+      "indisponibles_other": "{{count}} détecteurs sont indisponibles : leurs anomalies ne sont pas affichées.",
+      "legende": "Anomalies, de la plus grave à la moins grave",
+      "colonne": {
+        "type": "Type",
+        "objet": "Donnée",
+        "site": "Site",
+        "jour": "Jour concerné",
+        "etat": "État",
+        "actions": "Actions"
+      },
+      "filtre": {
+        "type": "Type",
+        "tousLesTypes": "Tous les types",
+        "site": "Site",
+        "tousLesSites": "Tous les sites",
+        "etat": "État",
+        "ouvertes": "Ouvertes (à examiner ou prises en charge)",
+        "depuis": "Depuis le"
+      },
+      "type": {
+        "CORRECTIONS_REPETEES": "Corrections répétées",
+        "ECART_HORS_NORME": "Écart hors norme",
+        "SAISIE_INCOHERENTE": "Saisie incohérente",
+        "MODIFICATION_TARDIVE": "Modification tardive"
+      },
+      "etat": {
+        "A_EXAMINER": "À examiner",
+        "PRISE_EN_CHARGE": "Prise en charge",
+        "JUSTIFIEE": "Justifiée",
+        "EXCLUE": "Exclue des calculs"
+      },
+      "decisions": {
+        "PRISE_EN_CHARGE": "Prendre en charge",
+        "JUSTIFIEE": "Justifier (la valeur est juste)",
+        "EXCLUE": "Exclure des calculs"
+      },
+      "regle": {
+        "PORTIONS_SANS_PRESENCE": "Portions servies sans présence saisie",
+        "PORTIONS_PAR_CONVIVE": "Trop de portions servies par convive"
+      },
+      "analyse": {
+        "PREVISION_PRESENCES": "Prévision des présences",
+        "POPULARITE": "Popularité des plats",
+        "QUANTITES_RECOMMANDEES": "Quantités recommandées",
+        "BESOINS_COMMANDES": "Besoins des commandes",
+        "RAPPORTS_COUTS": "Rapports de coûts",
+        "ECARTS_INVENTAIRE": "Écarts d'inventaire"
+      },
+      "examiner": "Examiner",
+      "consulter": "Consulter",
+      "examinerTitre": "Examiner l'anomalie",
+      "facteurs": "Pourquoi elle est signalée",
+      "faussees": "Ce qu'elle peut fausser",
+      "corriger": "Corriger la donnée",
+      "historique": "Historique de la donnée",
+      "decision": "Décision",
+      "motif": "Motif",
+      "aideMotif": "Exigé pour justifier ou exclure ; au plus {{maximum}} caractères.",
+      "enregistrer": "Enregistrer la décision",
+      "oui": "Oui",
+      "non": "Non"
     }
   },
   "finance": {

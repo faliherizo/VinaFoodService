@@ -39,7 +39,10 @@
     "finance.parametrer",
     "finance.transferer",
     "finance.approuver",
-    "pilotage.alertes.configurer"
+    "pilotage.alertes.configurer",
+    "pilotage.anomalies.configurer",
+    "audit.saisies.lire",
+    "audit.saisies.identifier"
   ],
   "administratrice des référentiels": [
     "referentiel.lire",
@@ -68,7 +71,10 @@
     "cout.ecrire",
     "pilotage.lire",
     "finance.lire",
-    "finance.approuver"
+    "finance.approuver",
+    "pilotage.anomalies.lire",
+    "pilotage.anomalies.traiter",
+    "audit.saisies.lire"
   ],
   "collègue des référentiels": [
     "referentiel.lire",

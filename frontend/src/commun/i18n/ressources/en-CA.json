@@ -103,7 +103,10 @@
     "seuilsAlertes": "Alert thresholds",
     "demandesTraiteur": "Catering requests",
     "mesDemandesTraiteur": "My catering requests",
-    "nouvelleDemandeTraiteur": "New catering request"
+    "nouvelleDemandeTraiteur": "New catering request",
+    "anomalies": "Anomalies",
+    "journalSaisies": "Data entry audit log",
+    "ongletsJournaux": "Logs and anomalies"
   },
   "commun": {
     "chargement": "Loading…",
@@ -1019,7 +1022,19 @@
       "traiteur.proposition.objet-inconnu": "This item is no longer offered: remove it.",
       "traiteur.proposition.quantite-invalide": "Enter a quantity above 0 and at most 100,000.",
       "traiteur.denree.texte-invalide": "Type at least two characters.",
-      "traiteur.parametres.delai-invalide": "Enter a notice of 0 to 720 hours."
+      "traiteur.parametres.delai-invalide": "Enter a notice of 0 to 720 hours.",
+      "pilotage.anomalie.champ-requis": "This field is required.",
+      "pilotage.anomalie.decision-invalide": "Choose a decision from the list.",
+      "pilotage.anomalie.introuvable": "This anomaly is no longer detected: the list was reloaded.",
+      "pilotage.anomalie.motif-requis": "State why the value is right or why to exclude it from calculations.",
+      "pilotage.anomalie.motif-trop-long": "The reason has at most 500 characters.",
+      "pilotage.anomalies.actif-requis": "State whether the detector is on.",
+      "pilotage.anomalies.depuis-invalide": "Choose a day at most 30 days back, and not in the future.",
+      "pilotage.anomalies.fenetre-invalide": "Enter a whole-number window within the stated bounds.",
+      "pilotage.anomalies.hors-portee": "Detection thresholds apply to the whole organization: only someone who configures them on all sites can change them.",
+      "pilotage.anomalies.seuil-invalide": "Enter a whole-number threshold within the stated bounds.",
+      "pilotage.anomalies.type-en-double": "Each anomaly type has only one setting.",
+      "pilotage.anomalies.type-invalide": "Choose an anomaly type from the list."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2048,6 +2063,39 @@
       "nonConforme": "Not compliant: some tables are not isolated.",
       "contournement": "The application role can bypass row-level security.",
       "nonIsolees": "Non-isolated tables"
+    },
+    "saisies": {
+      "titre": "Data entry audit log",
+      "explication": "Every field entry (attendance, production, inventory counts) is recorded append-only: what, when, the value and its author.",
+      "filtres": "Filter the data entry log",
+      "nature": "Nature",
+      "toutesLesNatures": "All natures",
+      "objet": "Data",
+      "objetAide": "Data key, received from an anomaly.",
+      "debut": "From",
+      "fin": "To",
+      "filtrer": "Filter",
+      "total_zero": "No entry for these criteria.",
+      "total_one": "{{count}} entry.",
+      "total_other": "{{count}} entries.",
+      "legende": "Entries, from most recent to oldest",
+      "colonne": {
+        "moment": "Entered on",
+        "nature": "Nature",
+        "jour": "Day concerned",
+        "valeur": "Value",
+        "auteur": "Author"
+      },
+      "natures": {
+        "prevision_presence-reelle": "Actual attendance",
+        "production_repas": "Meal production",
+        "inventaire_compte": "Inventory count"
+      },
+      "sansJour": "—",
+      "sansValeur": "—",
+      "sansRole": "Role not disclosed",
+      "roles_one": "Role: {{roles}}",
+      "roles_other": "Roles: {{roles}}"
     }
   },
   "configuration": {
@@ -3710,6 +3758,30 @@
       "notions": [
         "The request must respect your organization's minimum notice.",
         "Describe restrictions as a number of people, without naming anyone."
+      ]
+    },
+    "anomalies": {
+      "titre": "Anomalies",
+      "objet": "Review suspicious entries that may skew analyses and recommendations.",
+      "etapes": [
+        "Filter by type, site, status or first day reviewed.",
+        "Open \"Review\": read the factors and the analyses the anomaly may skew.",
+        "Correct the data on the indicated screen, or record a decision: taken in charge, justified or excluded from calculations (reason required)."
+      ],
+      "notions": [
+        "Robust score: deviation from the history median, divided by the median absolute deviation.",
+        "Each detector's thresholds and windows are your organization's data."
+      ]
+    },
+    "journalSaisies": {
+      "titre": "Data entry audit log",
+      "objet": "Find who entered or corrected field data, and when.",
+      "etapes": [
+        "Filter by entry nature, data or period.",
+        "Browse the pages, from most recent to oldest."
+      ],
+      "notions": [
+        "The author is named only if you may identify them; otherwise only their roles are shown."
       ]
     }
   },
@@ -7288,7 +7360,8 @@
         "DATE_LIMITE": "Use-by date",
         "SURPLUS": "Surplus",
         "INVENTAIRE_CRITIQUE": "Critical stock",
-        "ECART": "Variance"
+        "ECART": "Variance",
+        "ANOMALIE": "Data entry anomaly"
       },
       "gravite": {
         "CRITIQUE": "Critical",
@@ -7320,7 +7393,33 @@
         "PORTIONS_PERDUES": "Portions lost",
         "PORTIONS_SERVIES": "Portions served",
         "PERIODE_DU": "From",
-        "PERIODE_AU": "To"
+        "PERIODE_AU": "To",
+        "TYPE_ANOMALIE": "Anomaly type",
+        "CORRECTIONS": "Corrections",
+        "SEUIL_CORRECTIONS": "Threshold (corrections)",
+        "FENETRE_HEURES": "Window (hours)",
+        "PREMIERE_SAISIE": "First entry",
+        "DERNIERE_SAISIE": "Last entry",
+        "VALEURS": "Successive values",
+        "AUTEURS": "Number of authors",
+        "ROLES_AUTEURS": "Authors' roles",
+        "VALEUR": "Value entered",
+        "MEDIANE": "Median",
+        "DISPERSION": "Median absolute deviation",
+        "SCORE_ROBUSTE": "Robust score",
+        "SEUIL_SCORE": "Score threshold",
+        "BORNE_BASSE": "Expected lower bound",
+        "BORNE_HAUTE": "Expected upper bound",
+        "OBSERVATIONS": "Days observed",
+        "FENETRE_JOURS": "History (days)",
+        "REGLE": "Rule",
+        "PRESENCES": "Attendance",
+        "PORTIONS_PAR_CONVIVE": "Portions per diner",
+        "SEUIL_PORTIONS_PAR_CONVIVE": "Threshold (portions per diner)",
+        "JOUR_CONCERNE": "Day concerned",
+        "SAISIE_LE": "Entered on",
+        "DELAI_JOURS": "Delay (days)",
+        "CORRECTION": "Correction of an earlier entry"
       },
       "parametres": {
         "titre": "Alert thresholds",
@@ -7338,7 +7437,8 @@
           "DATE_LIMITE": "Expired lots still in stock, and frozen products reaching their use-by date within the set number of days.",
           "SURPLUS": "Production surplus still usable, of at least this number of portions.",
           "INVENTAIRE_CRITIQUE": "Theoretical stock at the food item's critical level; a warning within the set margin above it.",
-          "ECART": "Variance of the last inventory count from the theoretical stock, and share of portions lost over 7 days, of at least this percentage."
+          "ECART": "Variance of the last inventory count from the theoretical stock, and share of portions lost over 7 days, of at least this percentage.",
+          "ANOMALIE": "Data entry anomalies still to review, detected over this number of past days."
         },
         "niveaux": "Critical levels",
         "explicationNiveaux": "Quantity, in the food item's main unit, below which stock is critical; a site's level prevails over the all-sites level.",
@@ -7357,6 +7457,76 @@
         "enregistrer": "Save thresholds",
         "enregistres": "Thresholds saved."
       }
+    },
+    "anomalies": {
+      "titre": "Data entry anomalies",
+      "explication": "Entries that deviate from history, contradict each other, were corrected repeatedly or changed late. Each anomaly states why it is reported and what it may skew.",
+      "phrase": "{{type}}: {{nom}} of {{jour}}, {{site}}",
+      "aucune": "No anomaly detected since {{depuis}}.",
+      "total_one": "{{count}} anomaly since {{depuis}}, {{aExaminer}} to review.",
+      "total_other": "{{count}} anomalies since {{depuis}}, {{aExaminer}} to review.",
+      "indisponibles_one": "One detector is unavailable: its anomalies are not shown.",
+      "indisponibles_other": "{{count}} detectors are unavailable: their anomalies are not shown.",
+      "legende": "Anomalies, from most to least severe",
+      "colonne": {
+        "type": "Type",
+        "objet": "Data",
+        "site": "Site",
+        "jour": "Day concerned",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "filtre": {
+        "type": "Type",
+        "tousLesTypes": "All types",
+        "site": "Site",
+        "tousLesSites": "All sites",
+        "etat": "Status",
+        "ouvertes": "Open (to review or taken in charge)",
+        "depuis": "Since"
+      },
+      "type": {
+        "CORRECTIONS_REPETEES": "Repeated corrections",
+        "ECART_HORS_NORME": "Out-of-norm value",
+        "SAISIE_INCOHERENTE": "Inconsistent entry",
+        "MODIFICATION_TARDIVE": "Late change"
+      },
+      "etat": {
+        "A_EXAMINER": "To review",
+        "PRISE_EN_CHARGE": "Taken in charge",
+        "JUSTIFIEE": "Justified",
+        "EXCLUE": "Excluded from calculations"
+      },
+      "decisions": {
+        "PRISE_EN_CHARGE": "Take in charge",
+        "JUSTIFIEE": "Justify (the value is right)",
+        "EXCLUE": "Exclude from calculations"
+      },
+      "regle": {
+        "PORTIONS_SANS_PRESENCE": "Portions served with no attendance entered",
+        "PORTIONS_PAR_CONVIVE": "Too many portions served per diner"
+      },
+      "analyse": {
+        "PREVISION_PRESENCES": "Attendance forecast",
+        "POPULARITE": "Dish popularity",
+        "QUANTITES_RECOMMANDEES": "Recommended quantities",
+        "BESOINS_COMMANDES": "Order requirements",
+        "RAPPORTS_COUTS": "Cost reports",
+        "ECARTS_INVENTAIRE": "Inventory variances"
+      },
+      "examiner": "Review",
+      "consulter": "View",
+      "examinerTitre": "Review the anomaly",
+      "facteurs": "Why it is reported",
+      "faussees": "What it may skew",
+      "corriger": "Correct the data",
+      "historique": "Data history",
+      "decision": "Decision",
+      "motif": "Reason",
+      "aideMotif": "Required to justify or exclude; at most {{maximum}} characters.",
+      "enregistrer": "Record the decision",
+      "oui": "Yes",
+      "non": "No"
     }
   },
   "finance": {

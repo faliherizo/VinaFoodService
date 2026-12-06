@@ -13,6 +13,10 @@ function gateway() {
     page: 2, totalPages: 2, total: 21 }),
     "/api/v1/audit/configuration/verification": () => ({ estIntegre: true, entrees: 2 }),
     "/api/v1/audit/configuration/exports": () => "rang;acteur",
+    "/api/v1/audit/saisies?nature=production.repas&page=2&taille=20": () => ({ elements: [{ id: "t", nature: "production.repas", objet: "o",
+      contenu: {}, saisieLe: "2026-12-04T13:05:00Z", auteur: { roles: ["Chef"] } }, { id: "u", nature: "production.repas", objet: "p",
+      siteId: "s", jour: "2026-12-03", valeur: 12, contenu: { portions: "12" }, saisieLe: "2026-12-04T13:06:00Z", auteur: { nom: "Line", roles: [] } }],
+    page: 2, totalPages: 2, total: 22 }),
   });
   return { http, audit: new AuditGatewayHttp(http) };
 }
@@ -72,5 +76,22 @@ describe("AuditGatewayHttp", () => {
     expect(isolement.estConforme).toBe(true);
     expect(dossier.nom).toBe("preuves");
     expect(http.appels.at(-1)?.corps).toEqual({ debut: "2026-11-01" });
+  });
+
+  it("lit le journal des saisies en n'envoyant que les critères saisis et rend explicites les valeurs absentes", async () => {
+    // Arrange
+    const { audit } = gateway();
+
+    // Act
+    const page = await audit.saisies({ nature: "production.repas", objet: "", debut: "", fin: "" }, 2, 20);
+
+    // Assert
+    expect(page.elements).toEqual([
+      { id: "t", nature: "production.repas", objet: "o", siteId: null, jour: null, valeur: null, contenu: {}, saisieLe: "2026-12-04T13:05:00Z",
+        auteur: { nom: null, roles: ["Chef"] } },
+      { id: "u", nature: "production.repas", objet: "p", siteId: "s", jour: "2026-12-03", valeur: 12, contenu: { portions: "12" },
+        saisieLe: "2026-12-04T13:06:00Z", auteur: { nom: "Line", roles: [] } },
+    ]);
+    expect(page.total).toBe(22);
   });
 });

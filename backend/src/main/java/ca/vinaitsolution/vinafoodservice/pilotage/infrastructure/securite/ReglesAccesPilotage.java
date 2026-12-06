@@ -14,7 +14,9 @@ import java.util.Set;
  * n'entre dans un rapport que si l'utilisateur y lit aussi les coûts (ADR 0101, 0128). Le tableau de bord est ouvert à tout
  * utilisateur authentifié du tenant : chaque indicateur y exige les permissions de lecture de sa source, site par site (ADR 0141) ;
  * de même, chaque type d'alerte n'est calculé que sur les sites où sa source est lisible, et seule une alerte lisible s'accuse
- * (ADR 0149). Les paramètres des alertes exigent leur configuration.
+ * (ADR 0149). Les paramètres des alertes exigent leur configuration. Les anomalies de saisie (VF-31, ADR 0155) exigent leur
+ * lecture, et chaque détecteur la lecture de sa source sur le site ; leur traitement est vérifié site par site, leurs paramètres
+ * exigent leur configuration sur tout le tenant.
  */
 @Component
 public class ReglesAccesPilotage implements ReglesAcces {
@@ -25,10 +27,14 @@ public class ReglesAccesPilotage implements ReglesAcces {
     static final String RAPPORTS = RACINE + "/rapports/couts";
     static final String TABLEAU = RACINE + "/tableau-de-bord";
     static final String ALERTES = RACINE + "/alertes";
+    public static final String LIRE_ANOMALIES = PermissionPilotage.LIRE_ANOMALIES.code();
+    public static final String TRAITER_ANOMALIES = PermissionPilotage.TRAITER_ANOMALIES.code();
+    public static final String CONFIGURER_ANOMALIES = PermissionPilotage.CONFIGURER_ANOMALIES.code();
+    static final String ANOMALIES = RACINE + "/anomalies";
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, CONFIGURER_ALERTES);
+        return Set.of(LIRE, CONFIGURER_ALERTES, LIRE_ANOMALIES, TRAITER_ANOMALIES, CONFIGURER_ANOMALIES);
     }
 
     @Override
@@ -38,6 +44,10 @@ public class ReglesAccesPilotage implements ReglesAcces {
                 .requestMatchers(HttpMethod.POST, ALERTES + "/accuses").authenticated()
                 .requestMatchers(HttpMethod.GET, ALERTES + "/parametres", ALERTES + "/denrees").hasAuthority(CONFIGURER_ALERTES)
                 .requestMatchers(HttpMethod.PUT, ALERTES + "/parametres").hasAuthority(CONFIGURER_ALERTES)
+                .requestMatchers(HttpMethod.GET, ANOMALIES).hasAuthority(LIRE_ANOMALIES)
+                .requestMatchers(HttpMethod.POST, ANOMALIES + "/traitements").hasAuthority(TRAITER_ANOMALIES)
+                .requestMatchers(HttpMethod.GET, ANOMALIES + "/parametres").hasAuthority(CONFIGURER_ANOMALIES)
+                .requestMatchers(HttpMethod.PUT, ANOMALIES + "/parametres").hasAuthority(CONFIGURER_ANOMALIES)
                 .requestMatchers(HttpMethod.GET, RACINE + "/references", RAPPORTS, RAPPORTS + "/evolution",
                 RAPPORTS + "/export.csv", RAPPORTS + "/export.pdf").hasAuthority(LIRE);
     }

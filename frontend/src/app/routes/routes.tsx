@@ -17,6 +17,8 @@ import { useMenuPrincipal } from "../../commun/ui/composant/useMenuPrincipal";
 import { PageIntrouvable } from "../../commun/ui/page/PageIntrouvable";
 import { PageVitrine } from "../../commun/ui/page/PageVitrine";
 import { PageJournal } from "../../audit/ui/page/PageJournal";
+import { PageJournalSaisies } from "../../audit/ui/page/PageJournalSaisies";
+import { OngletsNavigation } from "../../commun/ui/composant/OngletsNavigation";
 import { usePermissions } from "../../configuration/ui/composant/usePermissions";
 import { PageFormulaires } from "../../configuration/ui/page/PageFormulaires";
 import { PageParametresTableauDeBord } from "../../configuration/ui/page/PageParametresTableauDeBord";
@@ -69,6 +71,7 @@ import { PageCommande } from "../../approvisionnement/ui/page/PageCommande";
 import { PageReception } from "../../approvisionnement/ui/page/PageReception";
 import { PageReceptions } from "../../approvisionnement/ui/page/PageReceptions";
 import { PageAlertes } from "../../pilotage/ui/page/PageAlertes";
+import { PageAnomalies } from "../../pilotage/ui/page/PageAnomalies";
 import { PageParametresAlertes } from "../../pilotage/ui/page/PageParametresAlertes";
 import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
 import { PageTableauDeBordPilotage } from "../../pilotage/ui/page/PageTableauDeBordPilotage";
@@ -114,6 +117,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/connecteurs", libelle: "connecteursReprise", permission: "integration.lire" },
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" },
     { chemin: "/administration/partenaires", libelle: "partenaires", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
+    { chemin: "/administration/anomalies", libelle: "anomalies", permission: "pilotage.anomalies.lire" },
+    { chemin: "/administration/saisies", libelle: "journalSaisies", permission: "audit.saisies.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
     { chemin: "/administration/alertes", libelle: "seuilsAlertes", permission: "pilotage.alertes.configurer" },
     { chemin: "/administration/notifications", libelle: "notifications", permission: "notification.administrer" },
@@ -168,6 +173,25 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
     : lien.permissions.some(estPermis));
   return GROUPES.map((groupe) => ({ ...groupe, liens: groupe.liens.filter(lienPermis) }))
     .filter((groupe) => groupe.liens.length > 0);
+}
+
+/** Onglets des journaux et anomalies (maquette 24), dans l'ordre de la maquette ; seuls ceux permis sont offerts. */
+const ONGLETS_JOURNAUX = [{ chemin: "/administration/anomalies", vue: "anomalies", permission: "pilotage.anomalies.lire" },
+  { chemin: "/administration/saisies", vue: "journalSaisies", permission: "audit.saisies.lire" },
+  { chemin: "/administration/journal", vue: "journal", permission: "audit.configuration.lire" }] as const;
+
+/** Journaux et anomalies (VF-31) : un écran par onglet, chacun sa route ; la navigation entre eux précède le contenu. */
+function JournauxEtAnomalies() {
+  const { t } = useTranslation();
+  const permissions = usePermissions();
+  const onglets = ONGLETS_JOURNAUX.filter((onglet) => permissions?.has(onglet.permission) === true)
+    .map((onglet) => ({ chemin: onglet.chemin, libelle: t(`application.${onglet.vue}`) }));
+  return (
+    <>
+      <OngletsNavigation libelle={t("application.ongletsJournaux")} onglets={onglets} className="onglets-journaux" />
+      <Outlet />
+    </>
+  );
 }
 
 /** Annuaire et second facteur (VM-06) : écritures proposées seulement avec `identite.administrer` (le serveur refuse de toute façon). */
@@ -404,9 +428,14 @@ function AideEcranCourant() {
   return courants === undefined ? null : <BoutonAide key={cleAide(courants)} cle={cleAide(courants)} />;
 }
 
+/** Toutes les routes, imbriquées comprises (les onglets des journaux sont regroupés sous un gabarit, VF-31), dans l'ordre. */
+function aplatir(liste: readonly RouteObject[]): readonly RouteObject[] {
+  return liste.flatMap((route) => [route, ...aplatir(route.children ?? [])]);
+}
+
 /** Clés d'aide de toutes les routes de l'application, dans l'ordre des routes (aide de la page d'aide et des compléments). */
 function clesDesRoutes(): readonly string[] {
-  return [...new Set(routes.flatMap((route) => [route, ...(route.children ?? [])]).map((route) => route.handle as unknown)
+  return [...new Set(aplatir(routes).map((route) => route.handle as unknown)
     .filter((handle): handle is Reperes => handle !== undefined && handle !== null).map(cleAide))];
 }
 
@@ -419,7 +448,7 @@ function AidesDeLOrganisation() {
 function AideDesEcransPermis() {
   const permissions = usePermissions();
   const estPlateforme = useEstOperateurPlateforme();
-  const parChemin = new Map(routes.flatMap((route) => route.children ?? []).filter((route) => route.path !== undefined && route.handle !== undefined)
+  const parChemin = new Map(aplatir(routes).filter((route) => route.path !== undefined && route.handle !== undefined)
     .map((route) => [route.path, cleAide(route.handle as Reperes)]));
   const cles = groupesPermis(permissions, estPlateforme).flatMap((groupe) => groupe.liens)
     .map((lien) => parChemin.get(lien.chemin)).filter((cle): cle is string => cle !== undefined);
@@ -447,7 +476,14 @@ export const routes: RouteObject[] = [
       { path: "/administration/licences", element: <PageLicences />, handle: reperes("administration", "licences") },
       { path: "/administration/connecteurs", element: <ConnecteursReprise />, handle: reperes("administration", "connecteursReprise") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },
-      { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
+      {
+        element: <JournauxEtAnomalies />,
+        children: [
+          { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
+          { path: "/administration/anomalies", element: <PageAnomalies />, handle: reperes("administration", "anomalies") },
+          { path: "/administration/saisies", element: <PageJournalSaisies />, handle: reperes("administration", "journalSaisies") },
+        ],
+      },
       { path: "/administration/formulaires", element: <PageFormulaires />, handle: reperes("configuration", "formulaires") },
       { path: "/administration/tableau-de-bord", element: <PageParametresTableauDeBord />, handle: reperes("administration", "tableauDeBordTenant") },
       { path: "/administration/alertes", element: <PageParametresAlertes />, handle: reperes("administration", "seuilsAlertes") },

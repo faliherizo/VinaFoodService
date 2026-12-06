@@ -908,3 +908,19 @@ svg.barre rect { fill: var(--primaire); }
   .tableau-alertes th[scope="row"] { display: block; text-align: start; }
   .tableau-alertes td .actions > * { flex: 1 1 100%; }
 }
+/*
+ * VF-31 : journaux et anomalies (maquette 24). Onglets de navigation (liens, aria-current) qui passent à la ligne à 390 px,
+ * l'onglet courant signalé par sa graisse et une bordure basse --primaire (≥ 3:1, 1.4.11), jamais par la seule couleur ;
+ * type et état d'une anomalie en pastilles écrites (1.4.1) ; décisions de la modale espacées d'au moins 8 px, cibles ≥ 44 px.
+ */
+.onglets-journaux ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 var(--espace); padding: 0; list-style: none; }
+.onglets-journaux a.bouton { border-color: var(--bordure); color: var(--texte); }
+.onglets-journaux a.bouton[aria-current="page"] { border-color: var(--primaire); border-bottom-width: 4px; font-weight: 700; color: var(--titre); }
+.tableau-anomalies .pastille { margin-inline-start: 0; }
+.decisions-anomalie { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 var(--espace); padding: 0; border: 0; }
+.decisions-anomalie .case { flex: 1 1 12rem; }
+.liens-anomalie { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: var(--espace); }
+@media (max-width: 36rem) {
+  .tableau-anomalies th[scope="row"] { display: block; text-align: start; }
+  .tableau-anomalies td .actions > * { flex: 1 1 100%; }
+}

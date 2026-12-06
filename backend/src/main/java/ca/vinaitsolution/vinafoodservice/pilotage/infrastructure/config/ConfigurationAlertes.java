@@ -16,9 +16,11 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnai
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.LireParametresAlertesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.RechercherDenreesAlertesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAlertes;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesAlertes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ReferencesAlertes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceAlertes;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceCongelations;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceEcartsInventaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceLotsPerimes;
@@ -45,10 +47,11 @@ public class ConfigurationAlertes {
 
     /** Registre des sources d'alertes (ADR 0149), dans l'ordre du catalogue des types. */
     @Bean
-    List<SourceAlertes> sourcesAlertes(InventaireAlertesPilotage inventaire, SurplusPilotage surplus, ProductionPilotage production) {
+    List<SourceAlertes> sourcesAlertes(InventaireAlertesPilotage inventaire, SurplusPilotage surplus, ProductionPilotage production,
+                                       CalculAnomalies anomalies) {
         return List.of(new SourceLotsPrioritaires(inventaire), new SourceLotsPerimes(inventaire), new SourceCongelations(inventaire),
                 new SourceSurplus(surplus), new SourceStocksCritiques(inventaire), new SourceEcartsInventaire(inventaire),
-                new SourcePertes(production));
+                new SourcePertes(production), new SourceAnomalies(anomalies));
     }
 
     @Bean
