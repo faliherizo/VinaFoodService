@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.cout.application.port.DenreesCout;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.FournisseursSite;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.OffresSite;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.TypesPlatCout;
+import ca.vinaitsolution.vinafoodservice.cout.application.service.ChiffrageDesRecettes;
 import ca.vinaitsolution.vinafoodservice.cout.application.service.ContexteLecture;
 import ca.vinaitsolution.vinafoodservice.cout.application.validator.BornesValidation;
 import ca.vinaitsolution.vinafoodservice.cout.application.service.SourcesCout;
@@ -39,6 +40,11 @@ public class ConfigurationCout {
     @Bean
     SourcesCout sourcesCout(FournisseursSite fournisseurs, CompositionsCout compositions, DenreesCout denrees, OffresSite offres) {
         return new SourcesCout(fournisseurs, compositions, denrees, offres);
+    }
+
+    @Bean
+    ChiffrageDesRecettes chiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, CalculCoutRecette calcul) {
+        return new ChiffrageDesRecettes(sources, bornes, calcul);
     }
 
     @Bean

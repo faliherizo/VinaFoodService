@@ -76,8 +76,18 @@
 | Calage | Règle qui veut qu'un cycle dure au moins le plus long séjour des cédules en vigueur sur le site à son premier jour (EF-17) | `PolitiqueCalage` |
 | Durée proposée | Durée de cycle recommandée par la stratégie de calage, publiée avec ses facteurs (ADR 0104) | `Calage.dureeProposee` |
 | Journée d'exception | Journée thématique convenue d'un site (bar à pâtes, pizza-poutine), placée sur un jour du cycle | `CycleMenus.exceptions` |
+| Repas du cycle | Un type de repas du tenant (déjeuner, dîner…) un jour du cycle ; il offre de 0 à 8 mets dans l'ordre servi, le premier étant le plat principal | `RepasDuCycle`, `ChoixRepas` (`PUT /api/v1/menu/cycles/{id}/repas`) |
+| Mets | Recette du bottin qui a une version active, offerte dans un repas | `MetsVue`, `RecetteId` (`menu`) |
+| Famille d'aliments | Valeur d'un catalogue que le tenant désigne (poulet, bœuf, pâtes…) ; un mets en porte de 0 à 5 | `FamilleId`, `ClassementMets` |
+| Règle de composition | Stratégie offerte par le logiciel (non-redondance, harmonie, équilibre de coût, répétition, couverture des types de plat), paramétrée par le tenant, de sévérité bloquante ou d'avertissement (ADR 0119) | `RegleComposition`, `PolitiqueComposition` |
+| Accord proscrit | Paire de familles que la règle d'harmonie interdit d'offrir dans un même repas | `Accord` |
+| Sévérité (d'une règle) | `BLOQUANTE` : une violation empêche de soumettre le cycle ; `AVERTISSEMENT` : elle est signalée sans bloquer | `Severite` |
+| Classement des mets | Familles d'aliments qu'un mets porte, tenues par le module `menu` et lues par les règles de non-redondance et d'harmonie ; un mets non classé ne compte pas, et le contrôle le dit | `ClassementMets` (`PUT /api/v1/menu/mets/{recetteId}/familles`) |
+| Gestion de contrats | Personnes du tenant qui valident les cycles de menus (`menu.valider`) : elles approuvent ou retournent un cycle soumis par une autre personne | rôle du tenant, ADR 0120 |
+| Contrôle du cycle | Évaluation à la lecture des règles actives sur tout le cycle ; chaque violation nomme son emplacement, ses mets et ses facteurs (ADR 0104) | `ControleCycle`, `RapportControle` |
+| Validation du cycle | Soumission par l'auteur, puis approbation ou retour avec commentaire par une **autre** personne de la gestion de contrats (ADR 0120) | `Validation`, `EtatCycle` |
+| Coût prévisionnel | Coût par convive d'un repas (parts égales entre ses choix), d'un jour et du cycle, au prix des fournisseurs du site, calculé à la lecture ; « au moins » s'il est partiel (ADR 0121) | `CoutPrevisionnel`, `PolitiqueCoutConvive` |
 | Journée thématique | Valeur du catalogue que le tenant désigne pour le rôle `menu.journees-thematiques` | `JourneeThematiqueId` |
-| Règle de composition | Stratégie codée et paramétrée par le tenant : non-redondance, harmonie, équilibre de coût, répétition, couverture | `menu` |
 | Popularité relative | Part attendue d'un choix de plat selon les autres choix, le contingent, la saison et le site | `prevision` |
 | Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |
 | Inventaire théorique | Stock calculé : prises d'inventaire + entrées − sorties estimées par les recettes produites | `inventaire` |

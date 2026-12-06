@@ -42,6 +42,7 @@ import vf04b from "../donnees/vf04b-photos.json" with { type: "json" };
 import vf05 from "../donnees/vf05-gabarits.json" with { type: "json" };
 import vf05b from "../donnees/vf05b-nutrition.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
+import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -805,3 +806,16 @@ exiger([VF32.periodeVide.du, VF32.periodeVide.au, VF32.periodeInversee.du, VF32.
   "vf32 : jours au format AAAA-MM-JJ");
 exiger(VF32.periodeVide.du <= VF32.periodeVide.au, "vf32.periodeVide : du ≤ au");
 exiger(VF32.periodeInversee.du > VF32.periodeInversee.au, "vf32.periodeInversee : du > au");
+
+/**
+ * VF-08 — menus du cycle d'hiver du camp (menu/demo-002-menus.sql) : la grille, les contrôles, le coût prévisionnel et les
+ * modales s'ouvrent sans rien enregistrer ; le jeu de démonstration reste intact d'un tir à l'autre.
+ */
+export const VF08 = textes(vf08, "vf08");
+exiger([VF08.cycleId, VF08.cycleEnValidationId, VF08.cycleApprouveId, VF08.cycleRetourneId].every((id) => /^[0-9a-f-]{36}$/.test(id)),
+  "vf08 : identifiants des cycles en UUID");
+exiger(VF08.titreRetour.includes(VF08.cycleEnValidation), "vf08.titreRetour nomme le cycle en validation");
+exiger(VF08.reglesChemin.startsWith("/planification/"), "vf08.reglesChemin : écran de la planification");
+exiger(VF08.titreChoix.endsWith(VF08.composer.slice(VF08.composer.indexOf(":") + 2)), "vf08 : la modale de choix nomme le repas composé");
+exiger(VF08.titreHistorique.endsWith(VF08.cycle), "vf08.titreHistorique nomme le cycle");
+exiger(VF08.titreFamilles === VF08.classerMets && VF08.classerMets.endsWith(VF08.metsDuChoix), "vf08 : familles du mets servi au dîner du jour 1");

@@ -2,16 +2,36 @@ package ca.vinaitsolution.vinafoodservice.menu.domaine.entite;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleNonConforme;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleNonModifiable;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleVide;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.TransitionInvalide;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.ValidationParLAuteur;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ChoixRepas;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Commentaire;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.DureeCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.EtatCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.JourneeThematiqueId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.MenusCycle;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ModificationMenu;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Motif;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.NomCycle;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RapportControle;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -20,18 +40,27 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 /**
- * Cycle de menus d'un site (VF-07b) : à partir de son premier jour, les jours du cycle se suivent de 1 à la durée, puis
- * recommencent. Certains jours du cycle sont des journées d'exception convenues avec le site (EF-19).
+ * Cycle de menus d'un site (VF-07b, VF-08) : à partir de son premier jour, les jours du cycle se suivent de 1 à la durée, puis
+ * recommencent. Certains jours sont des journées d'exception (EF-19) ; chaque repas de chaque jour a ses choix (EF-18). Le cycle est
+ * versionné (ADR 0040) et passe par la validation de la gestion de contrats (ADR 0120) ; chaque remplacement d'un repas est tracé
+ * (EF-27) jusqu'à son enregistrement.
  */
 public final class CycleMenus {
 
     public static final String JOUR_HORS_CYCLE = "menu.exception.jour-hors-cycle";
+    public static final String METS_TROP_NOMBREUX = "menu.cycle.mets-trop-nombreux";
+    /** Mets distincts d'un cycle, au plus : le coût et les contrôles les chiffrent en une lecture bornée (ADR 0121). */
+    public static final int METS_MAX = 500;
+    private static final Revision JAMAIS_MODIFIE = new Revision(VersionAgregat.INITIALE, Optional.empty(), Instant.EPOCH);
 
     private final CycleId id;
     private final LocataireId locataire;
     private final Planification planification;
-    private final EtatCycle etat;
+    private EtatCycle etat;
     private final SortedMap<Integer, JourneeThematiqueId> exceptions = new TreeMap<>();
+    private final SortedMap<RepasDuCycle, List<RecetteId>> repas = new TreeMap<>();
+    private Suivi suivi;
+    private final List<ModificationMenu> modifications = new ArrayList<>();
 
     /** Site, nom, durée et premier jour : fixés à la création. */
     public record Planification(SiteId site, NomCycle nom, DureeCycle duree, LocalDate debut) {
@@ -44,12 +73,31 @@ public final class CycleMenus {
         }
     }
 
-    /** État et journées d'exception (jour du cycle → journée thématique). */
-    public record Contenu(EtatCycle etat, Map<Integer, JourneeThematiqueId> exceptions) {
+    /** Version courante (ADR 0040) et validation (ADR 0120). */
+    public record Suivi(Revision revision, Validation validation) {
+
+        public static final Suivi INITIAL = new Suivi(JAMAIS_MODIFIE, Validation.AUCUNE);
+
+        public Suivi {
+            Objects.requireNonNull(revision, "revision");
+            Objects.requireNonNull(validation, "validation");
+        }
+    }
+
+    /** État, journées d'exception (jour du cycle → journée thématique), repas composés et suivi. */
+    public record Contenu(EtatCycle etat, Map<Integer, JourneeThematiqueId> exceptions, Map<RepasDuCycle, List<RecetteId>> repas,
+                          Suivi suivi) {
 
         public Contenu {
             Objects.requireNonNull(etat, "etat");
             exceptions = Map.copyOf(exceptions);
+            repas = Map.copyOf(repas);
+            Objects.requireNonNull(suivi, "suivi");
+        }
+
+        /** Contenu d'un cycle sans repas composé ni suivi (VF-07). */
+        public Contenu(EtatCycle etat, Map<Integer, JourneeThematiqueId> exceptions) {
+            this(etat, exceptions, Map.of(), Suivi.INITIAL);
         }
     }
 
@@ -59,9 +107,11 @@ public final class CycleMenus {
         this.planification = Objects.requireNonNull(planification, "planification");
         this.etat = contenu.etat();
         this.exceptions.putAll(contenu.exceptions());
+        contenu.repas().forEach((repasDuCycle, choix) -> this.repas.put(repasDuCycle, List.copyOf(choix)));
+        this.suivi = contenu.suivi();
     }
 
-    /** Nouveau cycle, en brouillon, sans journée d'exception (VF-07b, CA-6). */
+    /** Nouveau cycle, en brouillon, sans journée d'exception ni repas (VF-07b, CA-6), à la version 0. */
     public static CycleMenus brouillon(CycleId id, LocataireId locataire, Planification planification) {
         return new CycleMenus(id, locataire, planification, new Contenu(EtatCycle.BROUILLON, Map.of()));
     }
@@ -83,6 +133,78 @@ public final class CycleMenus {
         exceptions.remove(jour);
     }
 
+    /**
+     * Remplace les choix d'un repas (EF-18) sur la version lue ; un choix vide efface le repas. Le remplacement est tracé (EF-27).
+     *
+     * @throws CycleNonModifiable   si le cycle est en validation ou approuvé
+     * @throws ValidationEchouee     sur {@code jour} hors du cycle, ou {@code choix} au-delà de {@value #METS_MAX} mets distincts
+     * @throws ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente si la version lue est dépassée
+     */
+    public ModificationMenu composer(RepasDuCycle repasDuCycle, ChoixRepas choix, Optional<Motif> motif, Modification modification) {
+        verifierModifiable(repasDuCycle.jour());
+        Revision suivante = suivi.revision().succeder(modification);
+        List<RecetteId> avant = repas.getOrDefault(repasDuCycle, List.of());
+        SortedMap<RepasDuCycle, List<RecetteId>> apres = new TreeMap<>(repas);
+        apres.remove(repasDuCycle);
+        if (!choix.estVide()) {
+            apres.put(repasDuCycle, choix.mets());
+        }
+        if (apres.values().stream().flatMap(List::stream).distinct().count() > METS_MAX) {
+            throw ValidationEchouee.surLeChamp("choix", METS_TROP_NOMBREUX);
+        }
+        repas.clear();
+        repas.putAll(apres);
+        suivi = new Suivi(suivante, suivi.validation());
+        ModificationMenu trace = new ModificationMenu(repasDuCycle, new ModificationMenu.Changement(avant, choix.mets()), motif,
+                new Acte(modification.auteur(), modification.le()));
+        modifications.add(trace);
+        return trace;
+    }
+
+    /**
+     * Soumet le cycle à la validation (ADR 0120) sur la version lue.
+     *
+     * @throws TransitionInvalide si le cycle n'est ni en brouillon ni retourné
+     * @throws CycleVide          si aucun repas n'est composé
+     * @throws CycleNonConforme   si une règle bloquante est violée
+     */
+    public void soumettre(RapportControle rapport, Modification modification) {
+        Revision suivante = suivi.revision().succeder(modification);
+        if (!etat.seSoumet()) {
+            throw new TransitionInvalide();
+        }
+        if (repas.isEmpty()) {
+            throw new CycleVide();
+        }
+        if (rapport.estBloquant()) {
+            throw new CycleNonConforme();
+        }
+        etat = EtatCycle.EN_VALIDATION;
+        suivi = new Suivi(suivante, Validation.soumise(modification.auteur(), modification.le()));
+    }
+
+    /** Approuve le cycle soumis (gestion de contrats), sur la version lue, par une autre personne que celle qui l'a soumis. */
+    public void approuver(Modification modification) {
+        decider(EtatCycle.APPROUVE, Optional.empty(), modification);
+    }
+
+    /** Retourne le cycle soumis avec un commentaire, sur la version lue, par une autre personne que celle qui l'a soumis. */
+    public void retourner(Commentaire commentaire, Modification modification) {
+        decider(EtatCycle.RETOURNE, Optional.of(Objects.requireNonNull(commentaire, "commentaire")), modification);
+    }
+
+    private void decider(EtatCycle decision, Optional<Commentaire> commentaire, Modification modification) {
+        Revision suivante = suivi.revision().succeder(modification);
+        if (!etat.seDecide()) {
+            throw new TransitionInvalide();
+        }
+        if (suivi.validation().estSoumisePar(modification.auteur())) {
+            throw new ValidationParLAuteur();
+        }
+        etat = decision;
+        suivi = new Suivi(suivante, suivi.validation().decidee(modification.auteur(), modification.le(), commentaire));
+    }
+
     public boolean contientLeJour(int jour) {
         return planification.duree().contient(jour);
     }
@@ -98,6 +220,11 @@ public final class CycleMenus {
 
     public Optional<JourneeThematiqueId> exception(int jour) {
         return Optional.ofNullable(exceptions.get(jour));
+    }
+
+    /** Menus tels que les règles et le coût prévisionnel les lisent. */
+    public MenusCycle menus() {
+        return new MenusCycle(planification.duree(), exceptions.keySet(), repas);
     }
 
     public CycleId id() {
@@ -120,8 +247,26 @@ public final class CycleMenus {
         return etat;
     }
 
+    public Revision revision() {
+        return suivi.revision();
+    }
+
+    public Validation validation() {
+        return suivi.validation();
+    }
+
     /** Journées d'exception, par jour du cycle croissant. */
     public SortedMap<Integer, JourneeThematiqueId> exceptions() {
         return Collections.unmodifiableSortedMap(exceptions);
+    }
+
+    /** Repas composés, par jour puis par type de repas. */
+    public SortedMap<RepasDuCycle, List<RecetteId>> repas() {
+        return Collections.unmodifiableSortedMap(repas);
+    }
+
+    /** Remplacements faits depuis le chargement, à enregistrer avec le cycle (dans la même transaction). */
+    public List<ModificationMenu> modifications() {
+        return List.copyOf(modifications);
     }
 }

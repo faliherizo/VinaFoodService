@@ -7,7 +7,9 @@
     "tarification.lire",
     "tarification.charger",
     "tarification.ecrire",
-    "cout.lire"
+    "cout.lire",
+    "menu.lire",
+    "menu.valider"
   ],
   "pilote": [
     "referentiel.lire",
@@ -41,6 +43,7 @@
     "prevision.ecrire",
     "menu.lire",
     "menu.ecrire",
+    "menu.configurer",
     "prevision.parametrer",
     "catalogue.lire",
     "catalogue.ecrire",

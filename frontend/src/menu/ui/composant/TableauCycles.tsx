@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { formaterDateCivile } from "../../../commun/domaine/regle/formatsLocaux";
 import { nomDuSite, type CycleResume, type Site } from "../../domaine/modele/Cycle";
 
@@ -27,7 +28,7 @@ export function TableauCycles({ cycles, sites, onExceptions, onCalendrier }: Pro
       <tbody>
         {cycles.map((cycle) => (
           <tr key={cycle.id}>
-            <td>{cycle.nom}</td>
+            <td><Link to={`/planification/cycles/${encodeURIComponent(cycle.id)}`}>{cycle.nom}</Link></td>
             <td>{nomDuSite(sites, cycle.siteId)}</td>
             <td>{t("menu.duree", { count: cycle.dureeJours })}</td>
             <td>{formaterDateCivile(cycle.debut, i18n.language)}</td>

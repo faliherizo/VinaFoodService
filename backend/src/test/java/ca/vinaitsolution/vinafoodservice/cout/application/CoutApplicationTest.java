@@ -47,6 +47,7 @@ import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.Offre;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.cout.doublure.BornesIntervalleRepositoryMemoire;
+import ca.vinaitsolution.vinafoodservice.cout.doublure.CompositionsCoutFixes;
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
@@ -247,7 +248,7 @@ class CoutApplicationTest {
 
     static Stream<ThrowingCallable> assemblagesIncomplets() {
         FournisseursSite fournisseurs = (locataire, site, jour) -> List.of();
-        CompositionsCout compositions = (locataire, type, pagination) -> new Page<>(List.of(), 1, 1, 0);
+        CompositionsCout compositions = new CompositionsCoutFixes(List.of());
         DenreesCout denrees = (locataire, ids) -> Map.of();
         OffresSite offres = (locataire, criteres) -> Map.of();
         return Stream.of(() -> new SourcesCout(null, compositions, denrees, offres), () -> new SourcesCout(fournisseurs, null, denrees, offres),
@@ -265,8 +266,8 @@ class CoutApplicationTest {
 
     /** Une recette « Sauté » de 10 portions ; le poulet a une offre de Nord (89,50 $ les 18 kg), la denrée retirée aucune. */
     private SourcesCout sources(List<CompositionVue.Ingredient> ingredients) {
-        CompositionsCout compositions = (locataire, type, pagination) -> new Page<>(List.of(new CompositionVue(
-                UUID.fromString("00000000-0000-0000-0000-0000000000aa"), "Sauté", CASSEROLE, 2, 10, ingredients)), 1, 20, 1);
+        CompositionsCout compositions = new CompositionsCoutFixes(List.of(new CompositionVue(
+                UUID.fromString("00000000-0000-0000-0000-0000000000aa"), "Sauté", CASSEROLE, 2, 10, ingredients)));
         DenreesCout denrees = (locataire, ids) -> Map.of(new DenreeId(POULET), new DenreeCoutVue(POULET, "Poulet", new ConversionsDenree(KG, Map.of())));
         OffresSite offres = (locataire, criteres) -> {
             joursLus.add(criteres.jour());

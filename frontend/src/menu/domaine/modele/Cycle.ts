@@ -1,7 +1,8 @@
 import type { Libelles } from "../../../commun/domaine/modele/Libelles";
+import type { RepasCompose, ValidationCycle } from "./Composition";
 
-/** États d'un cycle (machine d'états du domaine) ; seul le brouillon se modifie. */
-export type EtatCycle = "BROUILLON" | "VALIDE" | "PUBLIE";
+/** États d'un cycle (machine d'états du domaine, ADR 0120) ; seuls le brouillon et le cycle retourné se modifient. */
+export type EtatCycle = "BROUILLON" | "EN_VALIDATION" | "APPROUVE" | "RETOURNE";
 
 /** Cycle de menus d'un site, tel que listé. */
 export interface CycleResume {
@@ -19,8 +20,12 @@ export interface JourneeException {
   readonly journeeThematiqueId: string;
 }
 
+/** Cycle lu : journées d'exception, version (ADR 0040), repas composés et validation (VF-08). */
 export interface Cycle extends CycleResume {
   readonly exceptions: readonly JourneeException[];
+  readonly version: number;
+  readonly repas: readonly RepasCompose[];
+  readonly validation: ValidationCycle;
 }
 
 /** Valeur du catalogue que le tenant a désigné pour les journées thématiques ; seules celles en vigueur se prévoient. */
@@ -90,7 +95,7 @@ export function nomDuSite(sites: readonly Site[], siteId: string): string {
   return site === undefined ? siteId : `${site.code} — ${site.nom}`;
 }
 
-/** Seul un brouillon accepte des journées d'exception. */
+/** Seuls le brouillon et le cycle retourné acceptent des journées d'exception et des menus. */
 export function estModifiable(cycle: Pick<CycleResume, "etat">): boolean {
-  return cycle.etat === "BROUILLON";
+  return cycle.etat === "BROUILLON" || cycle.etat === "RETOURNE";
 }

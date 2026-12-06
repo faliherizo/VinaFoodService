@@ -84,7 +84,8 @@
     "prixContrats": "Prix et contrats",
     "recettes": "Bottin de recettes",
     "federation": "Fédération et provisionnement",
-    "licences": "Licences et utilisation"
+    "licences": "Licences et utilisation",
+    "reglesComposition": "Règles de composition"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -582,7 +583,7 @@
       "menu.cycle.debut-requis": "Saisissez le premier jour du cycle.",
       "menu.cycle.site-inconnu": "Choisissez un site actif de votre organisation.",
       "menu.cycle.introuvable": "Ce cycle de menus est introuvable.",
-      "menu.cycle.non-modifiable": "Ce cycle n'est plus en brouillon : il ne se modifie plus.",
+      "menu.cycle.non-modifiable": "Ce cycle est en validation ou approuvé : ses menus et ses journées d'exception ne se modifient plus.",
       "menu.exception.jour-hors-cycle": "Choisissez un jour compris dans la durée du cycle.",
       "menu.exception.journee-inconnue": "Choisissez une journée thématique en vigueur.",
       "menu.calendrier.periode-invalide": "Choisissez une période de 1 à 62 jours.",
@@ -761,7 +762,33 @@
       "recette.photo.introuvable": "Cette photo n'existe plus : elle a peut-être été retirée. Rechargez la page.",
       "recette.photo.plafond-atteint": "Cette recette compte déjà 10 photos : retirez-en une avant d'en ajouter une autre.",
       "recette.photo.capacite-depassee": "Trop de photos sont en cours de traitement : réessayez dans quelques instants.",
-      "recette.nutrition.unite-inconnue": "Choisissez une unité en vigueur du catalogue des unités."
+      "menu.cycle.mets-trop-nombreux": "Un cycle compte au plus 500 mets distincts : retirez des mets d'autres repas.",
+      "menu.cycle.transition-invalide": "Ce changement d'état n'est pas permis pour ce cycle : relisez son état.",
+      "menu.cycle.vide": "Composez au moins un repas avant de soumettre le cycle.",
+      "menu.cycle.non-conforme": "Le cycle viole au moins une règle bloquante : corrigez les repas signalés dans les contrôles.",
+      "menu.cycle.validation-par-l-auteur": "Une autre personne que celle qui a soumis le cycle doit l'approuver ou le retourner.",
+      "menu.cycle.commentaire-invalide": "Saisissez un commentaire de 1 à 2 000 caractères.",
+      "menu.repas.choix-trop-nombreux": "Un repas offre au plus 8 mets : retirez-en.",
+      "menu.repas.choix-en-double": "Chaque mets n'est offert qu'une fois dans un repas.",
+      "menu.repas.motif-invalide": "Saisissez un motif d'au plus 500 caractères.",
+      "menu.repas.type-repas-inconnu": "Choisissez un type de repas en vigueur.",
+      "menu.repas.mets-inconnu": "Ce mets n'a plus de version active au bottin : retirez-le.",
+      "menu.mets.introuvable": "Ce mets est introuvable ou n'a plus de version active.",
+      "menu.mets.familles-trop-nombreuses": "Choisissez au plus 5 familles.",
+      "menu.mets.famille-inconnue": "Choisissez des familles d'aliments en vigueur.",
+      "menu.regle.introuvable": "Cette règle de composition est introuvable.",
+      "menu.regle.plafond-atteint": "Votre organisation a atteint le nombre maximal de 30 règles : désactivez ou modifiez une règle existante.",
+      "menu.regle.strategie-inconnue": "Choisissez une stratégie offerte.",
+      "menu.regle.severite-invalide": "Choisissez une sévérité : bloquante ou avertissement.",
+      "menu.regle.parametre-requis": "Ce paramètre est requis par la stratégie : renseignez-le.",
+      "menu.regle.seuil-invalide": "Saisissez un seuil entier compris dans les bornes indiquées.",
+      "menu.regle.reference-inconnue": "Choisissez des valeurs en vigueur.",
+      "menu.regle.accord-invalide": "Un accord associe deux familles différentes.",
+      "menu.regle.parametres-trop-nombreux": "Choisissez au plus 50 valeurs.",
+      "menu.configuration.hors-portee": "Seule une personne qui gère tous les sites configure les règles et les familles des mets.",
+      "recette.nutrition.unite-inconnue": "Choisissez une unité en vigueur du catalogue des unités.",
+      "menu.mets.famille-en-double": "Choisissez chaque famille d'aliments une seule fois.",
+      "cout.demande.trop-de-recettes": "Une demande de coût nomme au plus 500 recettes."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3087,6 +3114,34 @@
         "Coût partiel : un ingrédient sans prix ou sans conversion n'est jamais compté à 0 $ ; le coût affiché est un minimum et la recette n'est classée dans aucun intervalle.",
         "Intervalle de coût : le coût par portion est classé « moins cher », « neutre » ou « plus cher » selon les bornes de son type de plat ; les bornes elles-mêmes sont neutres."
       ]
+    },
+    "cycleMenus": {
+      "titre": "Cycle de menus",
+      "objet": "Composer les menus de chaque repas du cycle, les contrôler selon les règles de votre organisation, en estimer le coût, puis les faire valider.",
+      "etapes": [
+        "Choisissez « Composer » dans une cellule pour ajouter, ordonner ou retirer les mets du repas ; le premier est le plat principal.",
+        "Consultez la carte « Contrôles du cycle » : le lien de chaque violation place le focus sur le repas en cause.",
+        "« Soumettre à la validation » envoie le cycle à la gestion de contrats, qui l'approuve ou le retourne avec un commentaire."
+      ],
+      "notions": [
+        "Règle bloquante : tant qu'elle est violée, le cycle ne se soumet pas ; un avertissement n'empêche rien.",
+        "Coût prévisionnel : coût par convive, chaque choix d'un repas comptant à parts égales ; « au moins » signale un coût partiel.",
+        "Historique : chaque remplacement d'un repas est tracé avec son auteur, son instant et son motif."
+      ]
+    },
+    "reglesComposition": {
+      "titre": "Règles de composition",
+      "objet": "Choisir les règles qui contrôlent les menus de tous vos cycles, et classer les mets par familles d'aliments.",
+      "etapes": [
+        "« Ajouter une règle » : choisissez une stratégie offerte, ses paramètres, puis sa sévérité.",
+        "Classez les mets par familles d'aliments : la non-redondance et l'harmonie lisent ces familles.",
+        "Désactivez une règle plutôt que de la supprimer : elle ne contrôle plus rien, mais reste dans l'historique."
+      ],
+      "notions": [
+        "Stratégie : règle offerte par le logiciel (non-redondance, harmonie, équilibre de coût, répétition, couverture des types).",
+        "Paramètres : données de votre organisation (familles, accords proscrits, seuil, types de repas et de plat).",
+        "Sévérité : une règle bloquante empêche la soumission d'un cycle qui la viole ; un avertissement la signale seulement."
+      ]
     }
   },
   "vitrine": {
@@ -4473,8 +4528,9 @@
     },
     "etat": {
       "BROUILLON": "Brouillon",
-      "VALIDE": "Validé",
-      "PUBLIE": "Publié"
+      "EN_VALIDATION": "En validation",
+      "APPROUVE": "Approuvé",
+      "RETOURNE": "Retourné"
     },
     "action": {
       "exceptions": "Journées d'exception de {{nom}}",
@@ -4517,7 +4573,7 @@
       "journee": "Journée thématique",
       "prevoir": "Prévoir la journée",
       "aucunCatalogue": "Aucune journée thématique n'est disponible : l'administration de votre organisation doit désigner son catalogue des journées thématiques.",
-      "nonModifiable": "Ce cycle n'est plus en brouillon : ses journées d'exception ne se modifient plus."
+      "nonModifiable": "Ce cycle est en validation ou approuvé : ses journées d'exception ne se modifient plus."
     },
     "calendrier": {
       "titre": "Calendrier de {{nom}}",
@@ -4534,6 +4590,204 @@
       "aucuneException": "Aucune",
       "aucunContingent": "Aucun",
       "contingent": "{{nom}} ({{effectif}})"
+    },
+    "cycle": {
+      "titre": "Cycle de menus",
+      "retour": "Retour aux cycles de menus",
+      "resume": "{{site}} · {{duree}} · premier jour : {{debut}} · version {{version}}",
+      "soumisPar": "Soumis par {{auteur}}.",
+      "decidePar": "Décidé par {{auteur}}.",
+      "commentaireRetour": "Commentaire de la gestion de contrats",
+      "soumettre": "Soumettre à la validation",
+      "approuver": "Approuver le cycle",
+      "retourner": "Retourner avec commentaires",
+      "historique": "Historique des modifications"
+    },
+    "grille": {
+      "navigation": "Jours affichés",
+      "legende": "Jours {{premier}} à {{dernier}} sur {{duree}}",
+      "precedents_one": "Jour précédent",
+      "precedents_other": "Jours précédents",
+      "suivants_one": "Jour suivant",
+      "suivants_other": "Jours suivants",
+      "repas": "Repas",
+      "jour": "Jour {{jour}}",
+      "exception": "Exception",
+      "nonConforme": "Non conforme",
+      "aucunChoix": "Aucun mets",
+      "metsInactif": "Mets sans version active",
+      "composer": "Composer : {{repas}}, jour {{jour}}",
+      "aucunTypeRepas": "Aucun type de repas n'est disponible : l'administration de votre organisation doit désigner son catalogue des types de repas."
+    },
+    "choix": {
+      "titre": "Choix du repas : {{repas}}, jour {{jour}}",
+      "explication": "Les mets sont servis dans cet ordre ; le premier est le plat principal. Au plus 8 mets par repas.",
+      "liste": "Mets du repas",
+      "aucun": "Aucun mets n'est choisi : enregistrer efface ce repas.",
+      "monter": "Monter {{nom}}",
+      "descendre": "Descendre {{nom}}",
+      "retirer": "Retirer {{nom}}",
+      "ajouter": "Ajouter un mets du bottin",
+      "typePlat": "Type de plat",
+      "tousTypes": "Tous les types de plat",
+      "aucunMets": "Aucun mets actif pour ce type de plat.",
+      "ajouterMets": "Ajouter {{nom}}",
+      "plein": "Ce repas offre déjà {{maximum}} mets : retirez-en un pour en ajouter un autre.",
+      "motif": "Motif de la modification",
+      "aideMotif": "Facultatif, au plus 500 caractères ; il est conservé dans l'historique.",
+      "enregistrer": "Enregistrer le repas"
+    },
+    "controles": {
+      "titre": "Contrôles du cycle",
+      "bloquant": "Au moins une règle bloquante est violée : le cycle ne peut pas être soumis.",
+      "soumissible": "Aucune règle bloquante n'est violée.",
+      "aucuneRegle": "Aucune règle active : rien n'est contrôlé.",
+      "statut": {
+        "CONFORME": "Conforme",
+        "BLOQUANT": "Bloquant",
+        "AVERTISSEMENT": "Avertissement",
+        "INDISPONIBLE": "Stratégie indisponible : règle non évaluée"
+      },
+      "emplacement": "Jour {{jour}}, {{repas}}",
+      "mets": "Mets en cause : {{mets}}",
+      "aller": "Aller au jour {{jour}}, {{repas}}",
+      "facteur": {
+        "famille": "Famille partagée : {{valeur}}",
+        "famillePremiere": "Première famille de l'accord proscrit : {{valeur}}",
+        "familleSeconde": "Seconde famille de l'accord proscrit : {{valeur}}",
+        "seuil": "Seuil de la règle : {{valeur}}",
+        "plusChers": "Mets « plus cher » : {{valeur}}",
+        "nonClasses": "Mets sans intervalle de coût (non comptés) : {{valeur}}",
+        "ecart": "Écart en jours : {{valeur}}",
+        "jourPrecedent": "Servi aussi le jour {{valeur}}",
+        "typePlatManquant": "Type de plat manquant : {{valeur}}",
+        "metsNonClasse": "Mets sans intervalle de coût : {{valeur}}"
+      }
+    },
+    "cout": {
+      "titre": "Coût prévisionnel",
+      "cycle": "Coût du cycle par convive",
+      "moyenne": "Coût moyen par jour",
+      "auMoins": "au moins {{montant}}",
+      "regle": {
+        "parts-egales": "Chaque choix d'un repas compte à parts égales dans son coût par convive."
+      },
+      "incomplets": "Mets sans coût complet : {{mets}}",
+      "jour": "Jour",
+      "coutJour": "Coût par convive"
+    },
+    "historique": {
+      "titre": "Historique des modifications de {{nom}}",
+      "aucune": "Aucun repas n'a encore été modifié.",
+      "repas": "Jour {{jour}}, {{repas}}",
+      "avant": "Avant : {{mets}}",
+      "apres": "Après : {{mets}}",
+      "motif": "Motif : {{motif}}",
+      "auteur": "Par {{auteur}}, le {{instant}}",
+      "aucunChoix": "aucun mets",
+      "metsRetire": "mets retiré du cycle"
+    },
+    "retour": {
+      "titre": "Retourner {{nom}} avec commentaires",
+      "commentaire": "Commentaire",
+      "aide": "De 1 à 2 000 caractères : dites quels repas corriger et pourquoi.",
+      "envoyer": "Retourner le cycle"
+    },
+    "regles": {
+      "titre": "Règles de composition",
+      "explication": "Choisissez, parmi les stratégies offertes, les règles qui contrôlent les menus de tous vos cycles, et leurs paramètres.",
+      "aucune": "Aucune règle de composition n'est définie.",
+      "ajouter": "Ajouter une règle",
+      "intervalles": "Intervalles de coût des types de plat (coût de revient)",
+      "colonne": {
+        "strategie": "Règle",
+        "parametres": "Paramètres",
+        "severite": "Sévérité",
+        "active": "Active",
+        "actions": "Actions"
+      },
+      "severite": {
+        "BLOQUANTE": "Bloquante",
+        "AVERTISSEMENT": "Avertissement"
+      },
+      "active": "Oui",
+      "inactive": "Non",
+      "modifier": "Modifier la règle {{rang}} : {{nom}}",
+      "parametre": {
+        "familles": "Familles : {{valeurs}}",
+        "accord": "{{premiere}} avec {{seconde}}",
+        "seuil": {
+          "equilibre-cout_one": "Au plus {{count}} mets « plus cher » par repas",
+          "equilibre-cout_other": "Au plus {{count}} mets « plus cher » par repas",
+          "repetition_one": "Écart minimal de {{count}} jour",
+          "repetition_other": "Écart minimal de {{count}} jours"
+        },
+        "tousRepas": "Tous les repas",
+        "typesRepas": "Repas : {{valeurs}}",
+        "typesPlat": "Types de plat exigés : {{valeurs}}"
+      },
+      "titreAjout": "Ajouter une règle de composition",
+      "titreModification": "Modifier la règle : {{nom}}",
+      "strategie": "Stratégie",
+      "exige": "{{libelle}} (requis)",
+      "familles": "Familles d'aliments",
+      "accords": "Accords proscrits",
+      "aucunAccord": "Aucun accord proscrit.",
+      "premiere": "Première famille",
+      "seconde": "Seconde famille",
+      "choisirFamille": "Choisissez une famille",
+      "ajouterAccord": "Ajouter l'accord",
+      "retirerAccord": "Retirer l'accord {{premiere}} avec {{seconde}}",
+      "seuil": {
+        "equilibre-cout": "Mets « plus cher » permis par repas",
+        "repetition": "Écart minimal en jours"
+      },
+      "seuilGenerique": "Seuil",
+      "aideSeuil": "Nombre entier de {{minimum}} à {{maximum}}.",
+      "typesRepas": "Types de repas visés",
+      "aideTypesRepas": "Aucun coché : la règle vise tous les repas.",
+      "typesPlat": "Types de plat exigés",
+      "aucuneValeur": "Aucune valeur n'est disponible : l'administration de votre organisation doit désigner ce catalogue.",
+      "estActive": "Règle active",
+      "enregistrer": "Enregistrer la règle"
+    },
+    "strategie": {
+      "non-redondance": {
+        "nom": "Non-redondance",
+        "description": "Deux mets d'une même famille choisie ne s'offrent pas au même repas."
+      },
+      "harmonie": {
+        "nom": "Harmonie",
+        "description": "Deux familles d'un accord proscrit ne s'offrent pas au même repas."
+      },
+      "equilibre-cout": {
+        "nom": "Équilibre de coût",
+        "description": "Un repas n'offre pas plus de mets « plus cher » que le seuil."
+      },
+      "repetition": {
+        "nom": "Répétition",
+        "description": "Un même mets ne revient pas avant l'écart minimal, le cycle recommençant après son dernier jour."
+      },
+      "couverture-types": {
+        "nom": "Couverture des types",
+        "description": "Chaque repas visé offre au moins un mets de chaque type de plat exigé."
+      }
+    },
+    "familles": {
+      "titre": "Familles des mets",
+      "explication": "Classez chaque mets par familles d'aliments (poulet, bœuf, pâtes…) : la non-redondance et l'harmonie les lisent.",
+      "colonne": {
+        "mets": "Mets",
+        "typePlat": "Type de plat",
+        "familles": "Familles"
+      },
+      "aucune": "Aucune famille",
+      "sansType": "Sans type de plat",
+      "classer": "Familles de {{nom}}",
+      "titreModale": "Familles de {{nom}}",
+      "legende": "Familles d'aliments du mets",
+      "aide": "Au plus 5 familles.",
+      "enregistrer": "Enregistrer les familles"
     }
   },
   "catalogue": {

@@ -548,3 +548,32 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
   .tableau-empile.tableau-couts th[scope="row"] { display: block; text-align: start; }
   .tableau-empile.tableau-couts .nombre { text-align: start; }
 }
+/*
+ * Cycles et menus (VF-08, maquette 09) : la grille n'affiche que la fenêtre de jours qui tient dans la largeur (7, 3, 1), elle ne
+ * défile donc jamais latéralement (1.4.10). Repas non conforme : bordure --erreur de 2 px (≥ 3:1, 1.4.11) doublée de la mention
+ * écrite (1.4.1). Choix principal en gras ; jour d'exception mentionné dans son en-tête. Cellule focalisée : contour --primaire.
+ */
+.region-grille { max-width: 100%; }
+.grille-menus { table-layout: fixed; width: 100%; }
+.grille-menus th[scope="row"] { width: 8rem; }
+.grille-menus .jour-exception { box-shadow: inset 0 -3px 0 var(--primaire); }
+.cellule-repas { vertical-align: top; }
+.cellule-repas:focus { outline: 3px solid var(--primaire); outline-offset: -3px; }
+.cellule-repas.non-conforme { border: 2px solid var(--erreur); }
+.cellule-repas ol, .cellule-repas ul { margin: 0 0 0.5rem; padding-inline-start: 1.25rem; display: grid; gap: 0.25rem; }
+.mention-repas { display: block; font-weight: 700; color: var(--erreur); margin-bottom: 0.25rem; }
+.choix-principal { font-weight: 700; }
+.colonnes-cycle { display: grid; gap: var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  margin-top: var(--espace); }
+.colonnes-cycle section { margin: 0; }
+.colonnes-cycle h2 { margin-top: 0; font-size: 1.125rem; }
+.synthese-cout { display: grid; gap: 0.25rem; margin: 0 0 var(--espace); }
+.synthese-cout div { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: var(--espace); }
+.synthese-cout dd { margin: 0; font-variant-numeric: tabular-nums; }
+.liste-controles, .liste-violations { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.liste-violations li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding-inline-start: 0.75rem; border-inline-start: 3px solid var(--bordure); }
+@media (max-width: 36rem) {
+  .grille-menus th[scope="row"] { width: 6rem; }
+  .synthese-cout div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

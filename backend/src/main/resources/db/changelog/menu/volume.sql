@@ -20,3 +20,50 @@ CROSS JOIN generate_series(1, 4) AS c
 CROSS JOIN (VALUES (5), (12)) AS e(jour);
 --rollback DELETE FROM menu.journee_exception WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
 --rollback DELETE FROM menu.cycle_menus WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
+
+
+--changeset vinafood:menu:volume-003-menus-regles-classements context:volume
+-- Jeu « volume » (VF-08) : chaque cycle du volume-002 (88 par tenant de mesure) reçoit ses menus — 21 jours × 3 types de repas
+-- fictifs (md5(tenant || 'VF08-repas' || t), non désignés : seule l'écriture les contrôle), 2 mets chacun tirés des 1 500
+-- recettes actives de recette volume-001 —, soit 5 544 repas et ≈ 126 mets distincts lus par contrôle. Chaque recette est
+-- classée dans une ou deux des 12 familles fictives (md5(tenant || 'VF08-famille' || f)) ; 5 règles actives en avertissement,
+-- une par stratégie, pour que /controles et /cout-previsionnel évaluent toutes les stratégies sans bloquer la soumission
+-- mesurée. Le plafond de 30 règles laisse 25 tirs du plan vf08 (une règle créée par tir) sur un même jeu.
+INSERT INTO menu.repas_cycle (locataire_id, cycle_id, jour, type_repas_id, choix)
+SELECT l.locataire::uuid, md5(l.locataire || 'VF07-Y' || i || '-' || c)::uuid, d, md5(l.locataire || 'VF08-repas' || t)::uuid,
+       ARRAY[md5(l.locataire || 'recette' || (1 + (i * 97 + c * 31 + d * 7 + t * 3) % 1500))::uuid,
+             md5(l.locataire || 'recette' || (1 + (i * 53 + c * 17 + d * 11 + t * 5 + 750) % 1500))::uuid]
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'),
+             ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS l(locataire)
+CROSS JOIN generate_series(1, 22) AS i
+CROSS JOIN generate_series(1, 4) AS c
+CROSS JOIN generate_series(1, 21) AS d
+CROSS JOIN generate_series(1, 3) AS t;
+INSERT INTO menu.classement_mets (locataire_id, recette_id, familles, version, modifie_par, modifie_le)
+SELECT l.locataire::uuid, md5(l.locataire || 'recette' || n)::uuid,
+       CASE WHEN n % 3 = 0
+            THEN ARRAY[md5(l.locataire || 'VF08-famille' || (n % 12))::uuid, md5(l.locataire || 'VF08-famille' || ((n + 5) % 12))::uuid]
+            ELSE ARRAY[md5(l.locataire || 'VF08-famille' || (n % 12))::uuid] END,
+       1, 'volume', TIMESTAMPTZ '2026-12-01 09:00:00-05'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'),
+             ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS l(locataire)
+CROSS JOIN generate_series(1, 1500) AS n;
+INSERT INTO menu.regle_composition (locataire_id, id, strategie, familles, accords_premiere, accords_seconde, seuil, types_repas,
+                                    types_plat, severite, est_active, version, modifie_par, modifie_le)
+SELECT l.locataire::uuid, md5(l.locataire || 'VF08-regle' || r.strategie)::uuid, r.strategie,
+       CASE WHEN r.strategie = 'non-redondance'
+            THEN ARRAY[md5(l.locataire || 'VF08-famille' || 0)::uuid, md5(l.locataire || 'VF08-famille' || 1)::uuid]
+            ELSE '{}'::uuid[] END,
+       CASE WHEN r.strategie = 'harmonie' THEN ARRAY[md5(l.locataire || 'VF08-famille' || 2)::uuid] ELSE '{}'::uuid[] END,
+       CASE WHEN r.strategie = 'harmonie' THEN ARRAY[md5(l.locataire || 'VF08-famille' || 3)::uuid] ELSE '{}'::uuid[] END,
+       r.seuil,
+       CASE WHEN r.strategie = 'couverture-types' THEN ARRAY[md5(l.locataire || 'VF08-repas' || 1)::uuid] ELSE '{}'::uuid[] END,
+       CASE WHEN r.strategie = 'couverture-types' THEN ARRAY[md5(l.locataire || 'type-plat' || 0)::uuid] ELSE '{}'::uuid[] END,
+       'AVERTISSEMENT', TRUE, 0, 'volume', TIMESTAMPTZ '2026-12-01 09:00:00-05'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'),
+             ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS l(locataire)
+CROSS JOIN (VALUES ('non-redondance', NULL::integer), ('harmonie', NULL), ('repetition', 7), ('equilibre-cout', 1),
+                   ('couverture-types', NULL)) AS r(strategie, seuil);
+--rollback DELETE FROM menu.regle_composition WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
+--rollback DELETE FROM menu.classement_mets WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
+--rollback DELETE FROM menu.repas_cycle WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');

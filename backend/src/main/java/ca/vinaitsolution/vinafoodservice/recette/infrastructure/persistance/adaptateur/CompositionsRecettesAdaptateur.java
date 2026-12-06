@@ -17,12 +17,14 @@ import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
@@ -40,6 +42,11 @@ public class CompositionsRecettesAdaptateur implements CompositionsRecettes {
             + " and a.etat = :active)";
     private static final String PAGE = "select r" + FILTRES + " order by r.nomNormalise, r.id";
     private static final String TOTAL = "select count(r)" + FILTRES;
+    private static final String PAR_IDENTIFIANTS = "select r from RecetteJpa r where r.locataireId = :locataire and r.id in :ids"
+            + " and exists (select 1 from VersionRecetteJpa a where a.locataireId = r.locataireId and a.recetteId = r.id"
+            + " and a.etat = :active) order by r.nomNormalise, r.id";
+    /** Identifiants par lecture : borne la liste {@code in} (et ses paramètres liés) quelle que soit la demande. */
+    static final int LOT = 500;
 
     private final VersionRecetteDepot versions;
     private final EntityManager entites;
@@ -58,15 +65,37 @@ public class CompositionsRecettesAdaptateur implements CompositionsRecettes {
         List<RecetteJpa> recettes = parametrer(entites.createQuery(PAGE, RecetteJpa.class), locataire, typePlat)
                 .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
         long total = parametrer(entites.createQuery(TOTAL, Long.class), locataire, typePlat).getSingleResult();
-        Map<UUID, VersionRecetteJpa> actives = recettes.isEmpty() ? Map.of()
-                : versions.findByLocataireIdAndRecetteIdInAndEtat(locataire.valeur(),
-                        recettes.stream().map(recette -> recette.cle().id()).toList(), ACTIVE).stream()
-                .collect(Collectors.toMap(version -> version.cle().recetteId(), Function.identity()));
+        return new Page<>(compositions(locataire, recettes), pagination.page(), pagination.taille(), total);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CompositionRecetteVue> desRecettes(LocataireId locataire, Set<UUID> recettes) {
+        portee.appliquer(locataire);
+        List<UUID> demandees = recettes.stream().sorted().toList();
+        List<RecetteJpa> lues = new ArrayList<>();
+        for (int debut = 0; debut < demandees.size(); debut += LOT) {
+            lues.addAll(entites.createQuery(PAR_IDENTIFIANTS, RecetteJpa.class).setParameter("locataire", locataire.valeur())
+                    .setParameter("ids", demandees.subList(debut, Math.min(debut + LOT, demandees.size())))
+                    .setParameter("active", ACTIVE).getResultList());
+        }
+        lues.sort(Comparator.comparing((RecetteJpa recette) -> recette.fiche().nomNormalise()).thenComparing(recette -> recette.cle().id()));
+        return compositions(locataire, lues);
+    }
+
+    /** Versions actives des recettes lues, en une lecture par lot ; ordre des recettes conservé. */
+    private List<CompositionRecetteVue> compositions(LocataireId locataire, List<RecetteJpa> recettes) {
+        Map<UUID, VersionRecetteJpa> actives = new HashMap<>();
+        List<UUID> identifiants = recettes.stream().map(recette -> recette.cle().id()).toList();
+        for (int debut = 0; debut < identifiants.size(); debut += LOT) {
+            versions.findByLocataireIdAndRecetteIdInAndEtat(locataire.valeur(),
+                    identifiants.subList(debut, Math.min(debut + LOT, identifiants.size())), ACTIVE)
+                    .forEach(version -> actives.put(version.cle().recetteId(), version));
+        }
         // Une activation concurrente peut remplacer la version active entre les deux lectures (READ COMMITTED) : la recette est
-        // alors omise de cette page plutôt que lue sans version (elle revient à la lecture suivante).
-        return new Page<>(recettes.stream().filter(recette -> actives.containsKey(recette.cle().id()))
-                .map(recette -> composition(recette, actives.get(recette.cle().id()))).toList(),
-                pagination.page(), pagination.taille(), total);
+        // alors omise plutôt que lue sans version (elle revient à la lecture suivante).
+        return recettes.stream().filter(recette -> actives.containsKey(recette.cle().id()))
+                .map(recette -> composition(recette, actives.get(recette.cle().id()))).toList();
     }
 
     static CompositionRecetteVue composition(RecetteJpa recette, VersionRecetteJpa active) {

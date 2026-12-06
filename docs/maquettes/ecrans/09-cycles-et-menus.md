@@ -57,3 +57,28 @@ glisser-déposer sans alternative par boutons (2.5.7).
 
 - Cycle : 1. Violation d'une règle bloquante, écrite. 2. Journée d'exception (EF-19). 3. Contrôles et coût prévisionnel.
 - Règles : 1. Stratégies du logiciel, paramètres et sévérité choisis par le tenant (ADR 0005).
+
+## Écarts de la livraison VF-08
+
+Livrés avec [VF-08](../../stories/VF-08.md). Un écart suivi d'une story se referme avec elle ; les autres sont retenus.
+
+- **« Coût prévisionnel » dans l'en-tête** : la carte « Coût prévisionnel » est affichée d'office sous la grille (avec
+  `cout.lire`), sans commande dédiée ; elle donne le coût par convive du cycle, le coût moyen par jour et le coût de chaque
+  jour affiché. **Écart au budget** et lien « détail » : absents, le budget relève du module `finance`.
+- **Case « Afficher les coûts par plat »** (et coûts par plat d'office à 1 680 px) : non livrée ; le coût par portion de
+  chaque mets est rendu par l'API (`cout-previsionnel`) mais la grille ne l'affiche pas (point ouvert).
+- **Motif exigé sur un choix recommandé** (EF-27) : le motif est facultatif ; il deviendra exigé avec les recommandations
+  (VF-19). Même renvoi pour « Composer à partir des recommandations » à l'état « cycle vide » : la cellule écrit « Aucun mets ».
+- **Retour avec commentaire par cellule** : un commentaire global (1 à 2 000 caractères) est livré, affiché dans l'en-tête du
+  cycle retourné (point ouvert).
+- **« Nouvelle version » d'un cycle approuvé** : non livrée ; un cycle approuvé est en lecture seule (point ouvert).
+- **390 px, repas en cartes** : la grille reste un tableau d'un seul jour (repas en lignes), ce qui garde la sémantique
+  `th scope` et la navigation au clavier sans second balisage.
+- **Règles : colonne « Portée » (type de site)** : absente ; toute règle vaut pour tous les sites du tenant (point ouvert).
+- **Règles : carte « Intervalles de coût »** : remplacée par un renvoi vers l'écran du coût de revient (VF-06), seul à écrire
+  les bornes ; la page des règles porte en plus la carte « Familles des mets » (classement des mets, lu par la
+  non-redondance et l'harmonie).
+- **« Un cycle déjà approuvé garde la version des règles qui l'a validé »** : les contrôles s'évaluent toujours sur les
+  règles actives à la lecture (point ouvert).
+- **Historique** : une modale « Historique des modifications » (paginée) ; un mets qui n'est plus servi par le cycle s'y écrit
+  « mets retiré du cycle ».

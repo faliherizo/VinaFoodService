@@ -1219,6 +1219,84 @@ VF07 = plan("VF-07 — contingents, cédules, cycles de menus calés, journées 
 ])
 
 
+PARTAGE_VF08 = ("props.put('dinerVf08', vars.get('dinerVf08')); props.put('volailleVf08', vars.get('volailleVf08')); "
+                "props.put('boeufVf08', vars.get('boeufVf08'))")
+REGLES_MENU = "/api/v1/menu/regles"
+REGLE_VF08 = ('{"strategie": "repetition", "parametres": {"seuil": ${__Random(2,14,)}}, "severite": "AVERTISSEMENT", '
+              '"estActive": false}')
+VF08 = plan("VF-08 — menus d'un cycle : contrôles des règles de composition et coût prévisionnel calculés à la lecture, historique, "
+            "mets du bottin, composition, soumission, retour et approbation par une autre personne, familles d'un mets, règles "
+            "(jeu « volume »)", [
+    preparation("Types de repas et familles d'aliments désignés pour le menu du tir",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-vf08-repas", "libelles": {"fr-CA": "Types de repas du menu de mesure"}}',
+                        extraire("repasVf08", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${repasVf08}/valeurs", "201",
+                          '{"code": "DINER", "libelles": {"fr-CA": "Dîner"}, "effetDu": "2020-01-01"}', extraire("dinerVf08", "$.id"))
+                + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
+                          '{"role": "menu.types-repas", "catalogueId": "${repasVf08}"}')
+                + requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                          '{"code": "perf-${__P(tir)}-vf08-familles", "libelles": {"fr-CA": "Familles d\'aliments de mesure"}}',
+                          extraire("famillesVf08", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${famillesVf08}/valeurs", "201",
+                          '{"code": "VOLAILLE", "libelles": {"fr-CA": "Volaille"}, "effetDu": "2020-01-01"}',
+                          extraire("volailleVf08", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${famillesVf08}/valeurs", "201",
+                          '{"code": "BOEUF", "libelles": {"fr-CA": "Bœuf"}, "effetDu": "2020-01-01"}', extraire("boeufVf08", "$.id"))
+                + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
+                          '{"role": "menu.familles-aliments", "catalogueId": "${famillesVf08}"}',
+                          enfants=script("Partage des références du tir", PARTAGE_VF08))),
+    # Cycles du jeu « volume » (menu volume-003) : 63 repas de 2 mets, 5 règles actives (une par stratégie) et 1 500 mets classés.
+    groupe("Conseillères et gestion de contrats (contrôles, coût prévisionnel, historique, bottin ; cycles du jeu « volume »)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("GET /api/v1/menu/cycles/{id}/controles", CYCLES + "/${cycleId}/controles", "200",
+                     enfants=contenu_attendu('"estBloquant"'))
+           + requete("GET /api/v1/menu/cycles/{id}/cout-previsionnel", CYCLES + "/${cycleId}/cout-previsionnel", "200",
+                     enfants=contenu_attendu('"regle"'))
+           + requete("GET /api/v1/menu/cycles/{id}/modifications", CYCLES + "/${cycleId}/modifications?page=1&taille=20", "200")
+           + requete("GET /api/v1/menu/mets", "/api/v1/menu/mets?page=${__Random(1,20,)}&taille=20", "200")
+           + requete("GET /api/v1/menu/references", "/api/v1/menu/references", "200")
+           + requete("GET /api/v1/menu/strategies", "/api/v1/menu/strategies", "200")
+           + requete("GET /api/v1/menu/regles", REGLES_MENU, "200")),
+    # Un seul fil d'écriture : chaque transition rend la nouvelle version en ETag, renvoyée en If-Match (ADR 0040). La conseillère
+    # (jeton du plan) compose et soumet ; la gestion de contrats (jetonApprobateur, autre personne : CA-12) retourne, puis approuve
+    # la seconde soumission. Les règles du jeu « volume » sont en avertissement : la soumission n'est jamais bloquée.
+    groupe("Conseillère et gestion de contrats (cycle du tir composé, soumis, retourné, resoumis, approuvé)", "1",
+           "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv") + csv("Recettes du jeu volume", "vf04-recettes.csv")
+           + compteur("compteurVf08")
+           + requete("POST /api/v1/menu/cycles", CYCLES, "201",
+                     '{"siteId": "${siteId}", "nom": "Menu PERF-${__P(tir)}-${compteurVf08}", "dureeJours": 21, '
+                     '"debut": "2027-01-04"}', extraire("cycleVf08", "$.id"))
+           + requete("GET /api/v1/menu/cycles/{id}", CYCLES + "/${cycleVf08}", "200", enfants=extraire_entete("versionVf08", "ETag"))
+           + requete("PUT /api/v1/menu/cycles/{id}/repas", CYCLES + "/${cycleVf08}/repas", "204",
+                     '{"jour": 1, "typeRepasId": "${__P(dinerVf08)}", "choix": ["${recetteId}"], "motif": "Mesure"}',
+                     entete("If-Match", "${versionVf08}") + extraire_entete("versionVf08", "ETag"))
+           + requete("POST /api/v1/menu/cycles/{id}/soumission", CYCLES + "/${cycleVf08}/soumission", "204", "{}",
+                     entete("If-Match", "${versionVf08}") + extraire_entete("versionVf08", "ETag"))
+           + requete("POST /api/v1/menu/cycles/{id}/retour", CYCLES + "/${cycleVf08}/retour", "204",
+                     '{"commentaire": "Remplacer un mets du dîner (mesure)"}',
+                     APPROBATEUR + entete("If-Match", "${versionVf08}") + extraire_entete("versionVf08", "ETag"))
+           + requete("POST /api/v1/menu/cycles/{id}/soumission", CYCLES + "/${cycleVf08}/soumission", "204", "{}",
+                     entete("If-Match", "${versionVf08}") + extraire_entete("versionVf08", "ETag"))
+           + requete("POST /api/v1/menu/cycles/{id}/approbation", CYCLES + "/${cycleVf08}/approbation", "204", "{}",
+                     APPROBATEUR + entete("If-Match", "${versionVf08}"))),
+    # Configuration (un fil) : une seule règle créée par tir, inactive (plafond de 30 règles par tenant : 25 tirs sur un même jeu
+    # « volume », qui en compte 5), puis modifiée sur la version lue ; familles d'un mets du bottin sur la version de son classement.
+    groupe("Diététiste (règle du tir modifiée sur la version lue, familles d'un mets)", "1", "${__P(duree,120)}",
+           une_fois("Règle du tir, inactive",
+                    requete("POST /api/v1/menu/regles", REGLES_MENU, "201", REGLE_VF08,
+                            extraire("regleVf08", "$.id") + extraire_entete("versionRegleVf08", "ETag")))
+           + requete("PUT /api/v1/menu/regles/{id}", REGLES_MENU + "/${regleVf08}", "204", REGLE_VF08,
+                     entete("If-Match", "${versionRegleVf08}") + extraire_entete("versionRegleVf08", "ETag"))
+           + requete("GET /api/v1/menu/mets", "/api/v1/menu/mets?page=${__Random(1,1500,)}&taille=1", "200",
+                     enfants=extraire("metsVf08", "$.elements[0].id") + extraire("versionMetsVf08", "$.elements[0].version"))
+           + requete("PUT /api/v1/menu/mets/{recetteId}/familles", "/api/v1/menu/mets/${metsVf08}/familles", "204",
+                     '{"familles": ["${__P(volailleVf08)}", "${__P(boeufVf08)}"]}', entete("If-Match", '"${versionMetsVf08}"'))),
+])
+
+
 PARTAGE_VF16 = "props.put('dinerVf16', vars.get('dinerVf16')); props.put('arretVf16', vars.get('arretVf16'))"
 PREVISION = "/api/v1/prevision"
 VF16 = plan("VF-16 — prévision expliquée des présences, saisie du réel, facteurs, paramètres (jeu « volume »)", [
@@ -1582,6 +1660,7 @@ if __name__ == "__main__":
     (PLANS / "vf05b-nutrition.jmx").write_text(VF05B, encoding="utf-8")
     (PLANS / "vf06-couts.jmx").write_text(VF06, encoding="utf-8")
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
+    (PLANS / "vf08-menus.jmx").write_text(VF08, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

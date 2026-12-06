@@ -1,0 +1,104 @@
+{
+  "_description": "Menus d'un cycle, règles de composition et validation (VF-08). Le camp ${camp}, le contrat de Distribution Nord et le poulet à la crème ${recette} actif (0,75 $ la portion au camp) viennent des jeux « catalogue », « prix-contrats » et « recettes » ; ce jeu désigne les types de repas (${diner}) et les familles d'aliments (${poulet}), crée un cycle de 7 jours au camp (${cycle}) et y compose le dîner. Valeurs fictives.",
+  "requetes": {
+    "les types de repas désignés": [
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/catalogues",
+        "corps": { "code": "types-repas-essai", "libelles": { "fr-CA": "Types de repas" } }, "retenir": "typesRepas"
+      },
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${typesRepas}/valeurs",
+        "corps": { "code": "DINER", "libelles": { "fr-CA": "Dîner", "en-CA": "Lunch" }, "effetDu": "2020-01-01" }, "retenir": "diner"
+      },
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/designations",
+        "corps": { "role": "menu.types-repas", "catalogueId": "${typesRepas}" }
+      }
+    ],
+    "les familles d'aliments désignées": [
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/catalogues",
+        "corps": { "code": "familles-aliments-menu", "libelles": { "fr-CA": "Familles d'aliments" } }, "retenir": "familles"
+      },
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${familles}/valeurs",
+        "corps": { "code": "POULET", "libelles": { "fr-CA": "Poulet", "en-CA": "Chicken" }, "effetDu": "2020-01-01" }, "retenir": "poulet"
+      },
+      {
+        "methode": "POST", "chemin": "/api/v1/referentiels/designations",
+        "corps": { "role": "menu.familles-aliments", "catalogueId": "${familles}" }
+      }
+    ],
+    "le cycle d'une semaine au camp": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles",
+      "corps": { "siteId": "${camp}", "nom": "Cycle d'une semaine", "dureeJours": 7, "debut": "${aujourdhui}" }, "retenir": "cycle"
+    },
+    "la lecture du cycle": { "methode": "GET", "chemin": "/api/v1/menu/cycles/${cycle}" },
+    "le dîner du jour 1": {
+      "methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "jour": 1, "typeRepasId": "${diner}", "choix": ["${recette}"], "motif": "Menu de départ" }
+    },
+    "le même dîner au jour 2": {
+      "methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": { "If-Match": "\"1\"" },
+      "corps": { "jour": 2, "typeRepasId": "${diner}", "choix": ["${recette}"] }
+    },
+    "le dîner du jour 1 sur une version dépassée": {
+      "methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "jour": 1, "typeRepasId": "${diner}", "choix": [] }
+    },
+    "le dîner du jour 1 sans version lue": {
+      "methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas",
+      "corps": { "jour": 1, "typeRepasId": "${diner}", "choix": ["${recette}"] }
+    },
+    "un repas d'un type inconnu": {
+      "methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "jour": 1, "typeRepasId": "6b2e0d7c-0000-4000-8000-0000000008ff", "choix": ["${recette}"] }
+    },
+    "un dîner au jour 8": {
+      "methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "jour": 8, "typeRepasId": "${diner}", "choix": ["${recette}"] }
+    },
+    "l'historique du cycle": { "methode": "GET", "chemin": "/api/v1/menu/cycles/${cycle}/modifications?page=1&taille=10" },
+    "la règle de répétition bloquante": {
+      "methode": "POST", "chemin": "/api/v1/menu/regles",
+      "corps": { "strategie": "repetition", "parametres": { "seuil": 3 }, "severite": "BLOQUANTE", "estActive": true }
+    },
+    "une règle d'une stratégie inconnue": {
+      "methode": "POST", "chemin": "/api/v1/menu/regles",
+      "corps": { "strategie": "au-hasard", "parametres": {}, "severite": "BLOQUANTE", "estActive": true }
+    },
+    "les règles du tenant": { "methode": "GET", "chemin": "/api/v1/menu/regles" },
+    "les stratégies offertes": { "methode": "GET", "chemin": "/api/v1/menu/strategies" },
+    "les contrôles du cycle": { "methode": "GET", "chemin": "/api/v1/menu/cycles/${cycle}/controles" },
+    "le coût prévisionnel du cycle": { "methode": "GET", "chemin": "/api/v1/menu/cycles/${cycle}/cout-previsionnel" },
+    "les mets de la casserole": { "methode": "GET", "chemin": "/api/v1/menu/mets?typePlatId=${casserole}&page=1&taille=10" },
+    "le classement du poulet à la crème": {
+      "methode": "PUT", "chemin": "/api/v1/menu/mets/${recette}/familles", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "familles": ["${poulet}"] }
+    },
+    "le classement du poulet à la crème dans la même famille deux fois": {
+      "methode": "PUT", "chemin": "/api/v1/menu/mets/${recette}/familles", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "familles": ["${poulet}", "${poulet}"] }
+    },
+    "la soumission du cycle composé": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/soumission", "entetes": { "If-Match": "\"1\"" }
+    },
+    "la soumission du cycle vide": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/soumission", "entetes": { "If-Match": "\"0\"" }
+    },
+    "la soumission après deux dîners": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/soumission", "entetes": { "If-Match": "\"2\"" }
+    },
+    "l'approbation du cycle soumis": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/approbation", "entetes": { "If-Match": "\"2\"" }
+    },
+    "le retour du cycle soumis": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/retour", "entetes": { "If-Match": "\"2\"" },
+      "corps": { "commentaire": "Varier le dîner du jour 1." }
+    },
+    "le retour sans commentaire": {
+      "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/retour", "entetes": { "If-Match": "\"2\"" },
+      "corps": { "commentaire": "" }
+    }
+  }
+}

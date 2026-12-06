@@ -7,4 +7,12 @@ export const clesMenu = {
   calage: (locataire: string, siteId: string, debut: string) => ["menu", locataire, "calage", siteId, debut] as const,
   journees: (locataire: string) => ["menu", locataire, "journees-thematiques"] as const,
   sites: (locataire: string) => ["menu", locataire, "sites"] as const,
+  references: (locataire: string) => ["menu", locataire, "references"] as const,
+  mets: (locataire: string) => ["menu", locataire, "mets"] as const,
+  pageMets: (locataire: string, typePlatId: string, page: number) => ["menu", locataire, "mets", typePlatId, page] as const,
+  controles: (locataire: string, id: string) => ["menu", locataire, "cycles", id, "controles"] as const,
+  coutPrevisionnel: (locataire: string, id: string) => ["menu", locataire, "cycles", id, "cout-previsionnel"] as const,
+  modifications: (locataire: string, id: string, page: number) => ["menu", locataire, "cycles", id, "modifications", page] as const,
+  strategies: (locataire: string) => ["menu", locataire, "strategies"] as const,
+  regles: (locataire: string) => ["menu", locataire, "regles"] as const,
 };
