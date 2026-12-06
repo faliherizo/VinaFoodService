@@ -35,6 +35,7 @@ import { ContexteProduction } from "../../production/application/cas-utilisation
 import { ContexteInventaire } from "../../inventaire/application/cas-utilisation/useInventaireGateway";
 import { ContexteApprovisionnement } from "../../approvisionnement/application/cas-utilisation/useApprovisionnementGateway";
 import { ContextePilotage } from "../../pilotage/application/cas-utilisation/usePilotageGateway";
+import { ContexteReprise } from "../../integration/application/cas-utilisation/useRepriseGateway";
 import type { Dependances } from "../composition/creerDependances";
 
 interface Proprietes {
@@ -73,7 +74,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteRecette, dependances.recette), avec(ContexteNutrition, dependances.nutrition),
     avec(ContexteCout, dependances.cout), avec(ContexteProduction, dependances.production),
     avec(ContexteInventaire, dependances.inventaire), avec(ContexteApprovisionnement, dependances.approvisionnement),
-    avec(ContextePilotage, dependances.pilotage)];
+    avec(ContextePilotage, dependances.pilotage), avec(ContexteReprise, dependances.reprise)];
 }
 
 /** Injecte les ports choisis par la composition ; aucun composant ne connaît un adaptateur. */

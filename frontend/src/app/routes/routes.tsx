@@ -69,6 +69,7 @@ import { PageCommande } from "../../approvisionnement/ui/page/PageCommande";
 import { PageReception } from "../../approvisionnement/ui/page/PageReception";
 import { PageReceptions } from "../../approvisionnement/ui/page/PageReceptions";
 import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
+import { PageConnecteursReprise } from "../../integration/ui/page/PageConnecteursReprise";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -101,6 +102,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/annuaire", libelle: "annuaire", permission: "identite.lire" },
     { chemin: "/administration/federation", libelle: "federation", permission: "identite.lire" },
     { chemin: "/administration/licences", libelle: "licences", permission: "licences.lire" },
+    { chemin: "/administration/connecteurs", libelle: "connecteursReprise", permission: "integration.lire" },
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" },
     { chemin: "/administration/partenaires", libelle: "partenaires", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
@@ -307,6 +309,12 @@ function ContratApprovisionnement() {
   return <PageContrat peutEcrire={permissions?.has("tarification.ecrire") === true} />;
 }
 
+/** Connecteurs et reprise des données (VF-29) : dépôt, application et rejeu proposés seulement avec `integration.reprendre`. */
+function ConnecteursReprise() {
+  const permissions = usePermissions();
+  return <PageConnecteursReprise peutReprendre={permissions?.has("integration.reprendre") === true} />;
+}
+
 /** Bottin de recettes (VF-04) : création proposée seulement avec `recette.ecrire`. */
 function BottinRecettes() {
   const permissions = usePermissions();
@@ -405,6 +413,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
       { path: "/administration/federation", element: <Federation />, handle: reperes("administration", "federation") },
       { path: "/administration/licences", element: <PageLicences />, handle: reperes("administration", "licences") },
+      { path: "/administration/connecteurs", element: <ConnecteursReprise />, handle: reperes("administration", "connecteursReprise") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
       { path: "/administration/formulaires", element: <PageFormulaires />, handle: reperes("configuration", "formulaires") },

@@ -1860,6 +1860,22 @@ VF24 = plan("VF-24 — rapports de coûts calculés à la lecture : références
 ])
 
 
+LOTS_VF29 = "/api/v1/integration/reprises/lots"
+VF29 = plan("VF-29 — reprise des données : types et gabarits, dépôt d'un lot de denrées validé sans rien écrire (500 lignes), "
+            "lots et lignes paginés, rapport CSV (jeu « volume » ; l'application, qui écrit au catalogue, se mesure en fin de semaine)", [
+    groupe("Administration (types, gabarit, lots, rapport)", "${__P(fils,2)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/reprises/types", "/api/v1/integration/reprises/types", "200",
+                   enfants=contenu_attendu('"colonnes"'))
+           + requete("GET /api/v1/integration/reprises/types/{type}/gabarit", "/api/v1/integration/reprises/types/denrees/gabarit",
+                     "200")
+           + requete("GET /api/v1/integration/reprises/lots", LOTS_VF29 + "?page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))),
+    groupe("Administration (dépôt d'un lot de 500 denrées, validé sans rien écrire)", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/reprises/lots", LOTS_VF29 + "?type=denrees&activer=false", "201",
+                   enfants=entete("Content-Type", "text/csv") + contenu_attendu('"etat"'), fichier="vf29-denrees-500.csv")),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
@@ -1879,6 +1895,7 @@ if __name__ == "__main__":
     (PLANS / "vf09-commandes.jmx").write_text(VF09, encoding="utf-8")
     (PLANS / "vf10-receptions.jmx").write_text(VF10, encoding="utf-8")
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
+    (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

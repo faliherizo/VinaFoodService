@@ -263,6 +263,11 @@
       "nom": "Réception d'une commande",
       "chemin": "/approvisionnement/receptions/6b2e0d7c-0000-4000-8000-0000000009c3",
       "titre": "C-2026-0003"
+    },
+    {
+      "nom": "Connecteurs et reprise des données",
+      "chemin": "/administration/connecteurs",
+      "titre": "Connecteurs et reprise des données"
     }
   ]
 }

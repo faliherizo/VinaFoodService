@@ -145,3 +145,7 @@
 | Site actif | Site dont la période d'activité couvre le jour du relevé : ouvert au plus tard ce jour, non fermé ce jour (fin exclue) (ADR 0114) | `DenombrementSites` (`organisation`) |
 | Relevé des licences | Instantané quotidien, en ajout seul, des utilisateurs actifs et des sites actifs d'un tenant ; un seul par jour du relevé ; jamais modifié ni supprimé, conservé au-delà de la destruction des données du tenant (ENF-16, ADR 0114) | `ReleveLicences`, `/api/v1/licences/releves` |
 | Jour du relevé | Date civile du tenant, dans son fuseau horaire, à l'instant où le relevé est pris : la période de mesure des licences | `ReleveLicences.jour()` |
+| Reprise des données | Chargement, à l'implantation, des données existantes du client (denrées, prix, recettes) par fichiers CSV suivant un gabarit ; chaque module écrit ses données par ses commandes (ADR 0136) | `CibleReprise` (`integration`), `Reprise…Adaptateur` des modules |
+| Gabarit de reprise | En-tête CSV d'un type de données repris, en fr-CA (qui fait foi) ou en en-CA, et sa clé naturelle | `GabaritRepriseVue`, `/api/v1/integration/reprises/types/{type}/gabarit` |
+| Lot de reprise | Fichier déposé, validé ligne par ligne sans rien écrire, conservé et numéroté (« L-0001 ») ; appliqué en une transaction et rejouable sans doublon | `LotReprise`, `EtatLot` (`integration`) |
+| Clé naturelle (reprise) | Ce qui dit qu'une ligne est déjà présente : code de la denrée ; fournisseur, code produit et date du prix ; nom normalisé du mets | `VerdictLigne.cle`, `StatutLigneReprise.INCHANGEE` |

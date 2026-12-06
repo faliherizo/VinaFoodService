@@ -218,6 +218,14 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/pilotage/rapports/couts/evolution` | T1 | 2 s | à mesurer (plan `vf24`) — 2 à 12 périodes (6 par défaut), un calcul borné par période (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts/export.csv` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts/export.pdf` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en PDF/A-2b balisé (VF-24) |
+| `GET /api/v1/integration/reprises/types` | L1 | 150 ms | à mesurer (plan `vf29`) — gabarits publiés par les modules cibles, en mémoire (VF-29) |
+| `GET /api/v1/integration/reprises/types/{type}/gabarit` | L1 | 150 ms | à mesurer (plan `vf29`) — en-tête CSV fr-CA ou en-CA (VF-29) |
+| `GET /api/v1/integration/reprises/lots` | L2 | 300 ms | à mesurer (plan `vf29`) — lots du tenant paginés, sans le fichier, par `lot_reprise_recents_ix` (VF-29) |
+| `GET /api/v1/integration/reprises/lots/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — lot, compteurs et `ETag` (VF-29) |
+| `GET /api/v1/integration/reprises/lots/{id}/lignes` | L2 | 300 ms | à mesurer (fin de semaine) — lignes paginées et filtrées par statut, erreurs de la page en une requête (VF-29) |
+| `GET /api/v1/integration/reprises/lots/{id}/rapport.csv` | T1 | 2 s | à mesurer (fin de semaine) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-29) |
+| `POST /api/v1/integration/reprises/lots` | T1 | 2 s | à mesurer (plan `vf29`) — fichier ≤ 1 Mio et ≤ 5 000 lignes lu et validé par le module cible sans rien écrire hors du lot (VF-29, ADR 0136) |
+| `POST /api/v1/integration/reprises/lots/{id}/application` | T1 | 5 s | à mesurer (fin de semaine) — lot entier écrit en une transaction par les commandes du module cible (≤ 5 000 lignes), rejouable (VF-29, ADR 0136) |
 | `GET /api/v1/catalogue/references` | L2 | 300 ms | à mesurer (plan `vf02`) — catégories, unités et allergènes des catalogues désignés, fournisseurs du tenant (VF-02) |
 | `GET /api/v1/catalogue/denrees` | L2 | 300 ms | à mesurer (plan `vf02`) — page de denrées filtrée en base (recherche, catégorie, allergène), 2 000 denrées par tenant de mesure (VF-02) |
 | `POST /api/v1/catalogue/denrees` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une denrée, journalisée (VF-02) |

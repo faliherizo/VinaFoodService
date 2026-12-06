@@ -33,18 +33,18 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | VF-15 | Tablette hors ligne (PWA) : téléchargement par site, file locale chiffrée, synchronisation idempotente, conflits ; réception, inventaire, registres | EF-38, 58, ENF-15 | `synchronisation`, client | VF-10, VF-13 | B | À faire |
 | [VF-16](VF-16.md) | Présences prévues et réelles ; facteurs (travaux, événements ; météo reportée au module `integration`) ; prévision de fréquentation par stratégie | EF-55 | `prevision` | VF-07 | C | Fait |
 | [VF-17](VF-17.md) | Popularité relative des plats (autres choix, contingent, saison, site) ; menus composés selon la popularité | EF-23, 24 | `prevision`, `menu` | VF-13, VF-16 | C | Fait |
-| VF-18 | Quantités recommandées par mets, avec leurs facteurs explicatifs | EF-25, 64 | `prevision` | VF-17 | C | À faire |
-| VF-19 | Recommandation de menus (période, événements, site) ; réemploi des surplus proposé ; optimisation des ingrédients communs | EF-26, 48, 49 | `menu` | VF-17, VF-13 | C | À faire |
+| VF-18 | Quantités recommandées par mets, avec leurs facteurs explicatifs | EF-25, 64 | `prevision` | VF-17 | C | En cours |
+| VF-19 | Recommandation de menus (période, événements, site) ; réemploi des surplus proposé ; optimisation des ingrédients communs | EF-26, 48, 49 | `menu` | VF-17, VF-13 | C | En cours |
 | VF-20 | Simulation de scénarios de menus et de production | EF-28 | `menu`, `cout`, `prevision` | VF-19 | C | À faire |
 | VF-21 | Contrôle hebdomadaire des prix facturés contre les prix convenus ; demandes de crédit et de charge | EF-43 | `finance`, `tarification` | VF-10 | D | À faire |
 | VF-22 | Budgets par site et prestataire ; engagements, comptes à payer, débours ; vue du prestataire (budget, prévisionnel hebdomadaire) | EF-51-53 | `finance` | VF-21 | D | À faire |
-| VF-23 | Transactions intersites : transferts, production centralisée, charges internes | EF-54 | `finance`, `inventaire` | VF-11 | D | À faire |
+| VF-23 | Transactions intersites : transferts, production centralisée, charges internes | EF-54 | `finance`, `inventaire` | VF-11 | D | En cours |
 | [VF-24](VF-24.md) | Rapports de coûts : périodes, consolidation, comparaison entre sites et périodes, évolution et attribution des variations ; exports | EF-13-16 | `pilotage`, `cout` | VF-06, VF-13 | D | Fait |
-| VF-25 | Tableaux de bord par profil (terrain, gestionnaire, direction, organisation) | EF-60 | `pilotage` | VF-24 | D | À faire |
+| VF-25 | Tableaux de bord par profil (terrain, gestionnaire, direction, organisation) | EF-60 | `pilotage` | VF-24 | D | En cours |
 | [VF-26](VF-26.md) | Fédération Entra ID / External ID par tenant ; SCIM 2.0 ; groupes → rôles ; MFA de l'administration | ENF-08-10 | `identite` | VF-01b | E | Fait |
 | VF-27 | Connecteur SAP BTP : budgets, engagements, factures, demandes de crédit | EF-56, ENF-04 | `integration`, `finance` | VF-22 | E | À faire |
 | VF-28 | Échanges fournisseurs : listes de prix par API, bons par API, avis de livraison | EF-09, 37, 41 | `integration` | VF-03, VF-09 | E | À faire |
-| VF-29 | Reprise des données : gabarits, validation, lots rejouables, rapport d'erreurs | EF-59 | `integration` | VF-04, VF-11 | E | À faire |
+| [VF-29](VF-29.md) | Reprise des données : gabarits, validation, lots rejouables, rapport d'erreurs | EF-59 | `integration` | VF-04, VF-11 | E | Fait |
 | VF-30 | Service de traiteur : demande du résident, examen, production, sortie d'inventaire | EF-57 | `traiteur` | VF-13 | E | À faire |
 | VF-31 | Contrôles de cohérence et détection d'anomalies (corrections répétées, écarts hors norme) | EF-62, 63 | `pilotage`, `audit` | VF-11, VF-13 | E | À faire |
 | [VF-32](VF-32.md) | Métriques de licence historisées (sites et utilisateurs actifs) | ENF-16 | `locataire` | VF-01a | E | Fait |
@@ -55,17 +55,18 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 28 stories faites (dont VF-00a, stabilisée), 2 en cours, 15 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 29 stories faites (dont VF-00a, stabilisée), 4 en cours, 12 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
-| En cours | VF-23 (transactions intersites), VF-29 (reprise des données) |
+| En cours | VF-18 (quantités recommandées), VF-19 (recommandation de menus), VF-23 (transactions intersites), VF-25 (tableaux de bord) |
 | Prêtes | VF-18 (quantités recommandées), VF-19 (recommandation de menus, réemploi), VF-25 (tableaux de bord), VF-28 (échanges fournisseurs), VF-30 (traiteur), VF-31 (contrôles de cohérence) ; suites de VF-24 : coût par convive, achats, valeur d'inventaire |
 | Prêtes (VF-10 fusionnée) | VF-21 (contrôle des prix facturés), puis VF-22, VF-27 |
 | VF-19 fusionnée | VF-20 (simulation) |
 | Prête (VF-12 et VF-13 fusionnées) | VF-14 (alertes : lots à échéance et registre de congélation exposés) |
 | Prêtes (VF-10 et VF-13 fusionnées) | VF-15 (tablette hors ligne) |
+| VF-23 fusionnée | Suite de VF-29 : cible « inventaire d'ouverture » (`TypeOrigine.REPRISE`) |
 | Lots D et E | VF-34 (charge), VF-35 (intrusion), VF-36 (dossier de proposition) |
 | Fin de série | E2E par exigence fonctionnelle du client (données JSON) |
 

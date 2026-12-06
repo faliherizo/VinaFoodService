@@ -52,11 +52,24 @@ public final class LecteurCsv {
      * @throws ValidationEchouee sur le champ {@value #CHAMP} si le fichier entier est refusé
      */
     public static TableauLu lire(byte[] contenu, List<String> colonnes) {
+        return lireSelonEntetes(contenu, List.of(colonnes));
+    }
+
+    /**
+     * Même contrôle, l'en-tête pouvant être l'un de ceux admis (en-têtes fr-CA et en-CA d'un gabarit de reprise, VF-29) ; ils ont
+     * le même nombre de colonnes, dans le même ordre. Les valeurs suivent cet ordre ; une colonne fautive est nommée par le premier
+     * en-tête admis, qui fait foi.
+     *
+     * @throws ValidationEchouee sur le champ {@value #CHAMP} si le fichier entier est refusé
+     */
+    public static TableauLu lireSelonEntetes(byte[] contenu, List<List<String>> entetes) {
         String[] lignes = texte(contenu).split("\r?\n", -1);
         char separateur = lignes[0].indexOf(';') >= 0 ? ';' : ',';
-        if (!entete(lignes[0], separateur).equals(colonnes)) {
+        List<String> lu = entete(lignes[0], separateur);
+        if (entetes.stream().noneMatch(lu::equals)) {
             throw ValidationEchouee.surLeChamp(CHAMP, ENTETE);
         }
+        List<String> colonnes = entetes.getFirst();
         List<LigneLue> lues = new ArrayList<>();
         for (int indice = 1; indice < lignes.length; indice++) {
             if (!lignes[indice].isBlank()) {

@@ -752,3 +752,13 @@ svg.barre rect { fill: var(--primaire); }
     align-items: center; }
   .tableau-pilotage td[data-libelle]::before { content: attr(data-libelle); font-weight: 700; }
 }
+/*
+ * VF-29 : reprise des données. Gabarits en liste souple (libellé puis bouton, au moins 8 px entre eux) ; le rapport d'un lot
+ * suit la liste des lots, séparé d'elle.
+ */
+.liste-gabarits { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.liste-gabarits li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem var(--espace); }
+.liste-gabarits li span { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.rapport-lot { margin-top: var(--espace); border-top: 1px solid var(--bordure); padding-top: var(--espace); }
+.rapport-lot .actions { margin-bottom: var(--espace); }
+.rapport-lot td { overflow-wrap: anywhere; }

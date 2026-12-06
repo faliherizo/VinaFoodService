@@ -40,6 +40,8 @@ import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.PrixConvenuDepot;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.SiteContratDepot;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.proprietes.ProprietesTarification;
+import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.integration.adaptateur.ReprisePrixAdaptateur;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleReprise;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -84,6 +86,12 @@ public class ConfigurationTarification {
                                                               ChargerListePrixGestionnaire.Ecriture ecriture,
                                                               SerialisationChargements serialisation) {
         return new ChargerListePrixGestionnaire(portee, sources, ecriture, serialisation);
+    }
+
+    /** Cible de la reprise des prix (VF-29, ADR 0136), publiée au module integration. */
+    @Bean
+    CibleReprise reprisePrix(ChargerListePrixGestionnaire.Sources sources, ChargerListePrixGestionnaire chargement, Horloge horloge) {
+        return new ReprisePrixAdaptateur(sources, chargement, horloge);
     }
 
     /**
