@@ -98,7 +98,8 @@
     "reception": "Réception",
     "rapportsCouts": "Rapports",
     "connecteursReprise": "Connecteurs et reprise",
-    "transferts": "Transactions intersites"
+    "transferts": "Transactions intersites",
+    "synchronisation": "Synchronisation"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -974,7 +975,20 @@
       "prevision.quantites.parametres.fenetre-invalide": "L'historique va de 7 à 365 jours.",
       "prevision.quantites.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
       "prevision.quantites.parametres.deduction-absente": "Indiquez si les surplus sont déduits des quantités.",
-      "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois."
+      "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois.",
+      "synchronisation.reseau": "Le réseau est indisponible : les saisies restent en attente et partiront à son retour.",
+      "synchronisation.reauthentification": "Votre session a expiré : reconnectez-vous ; les saisies en attente sont conservées.",
+      "synchronisation.stockage": "Le stockage de la tablette est indisponible.",
+      "synchronisation.site.introuvable": "Ce site est introuvable ou hors de votre portée.",
+      "synchronisation.operation.expiree": "Cette saisie est plus ancienne que la durée de vie des données hors ligne : saisissez-la de nouveau.",
+      "synchronisation.operation.future": "Cette saisie est datée dans le futur : réglez l'heure de la tablette.",
+      "synchronisation.lot.vide": "Envoyez au moins une saisie.",
+      "synchronisation.lot.trop-grand": "Envoyez au plus 100 saisies par lot.",
+      "synchronisation.operation.cle-requise": "Chaque saisie porte son identifiant.",
+      "synchronisation.operation.saisie-requise": "Chaque saisie porte l'heure où elle a été faite.",
+      "synchronisation.operation.type-invalide": "Le type de la saisie est inconnu ou son contenu manque.",
+      "synchronisation.operation.reference-requise": "La saisie ne désigne pas sa réception, sa prise ou sa denrée.",
+      "synchronisation.operation.version-invalide": "La saisie ne porte pas la version lue de la réception."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3604,6 +3618,22 @@
         "Lot : fichier déposé, validé ligne par ligne, puis appliqué en une seule transaction.",
         "Clé naturelle : ce qui identifie une ligne (code de denrée, fournisseur et produit à une date, nom de la recette) ; une clé déjà présente n'est ni recréée ni modifiée.",
         "Rejeu : nouvelle application du même fichier ; seules les lignes devenues valides et absentes sont écrites."
+      ]
+    },
+    "synchronisation": {
+      "titre": "Synchronisation",
+      "objet": "Travailler sur la tablette sans réseau : télécharger les données de son site, saisir les constats de réception et les comptes d'inventaire hors ligne, puis les envoyer au retour du réseau et résoudre les conflits.",
+      "etapes": [
+        "Avant de partir hors ligne, choisissez votre site et téléchargez ses données ; elles restent valides pendant la durée fixée par votre organisation.",
+        "Hors ligne, enregistrez vos constats de réception et vos comptes : ils restent chiffrés sur la tablette, en attente.",
+        "Au retour du réseau, les saisies partent d'elles-mêmes ; « Synchroniser » les envoie tout de suite. Une saisie déjà reçue est ignorée comme doublon.",
+        "Si quelqu'un a modifié la même donnée entre-temps, une carte de conflit montre les deux valeurs : choisissez « Garder ma valeur » ou « Garder celle du serveur ».",
+        "À la déconnexion, les données du site sont effacées s'il ne reste aucune saisie à envoyer."
+      ],
+      "notions": [
+        "Doublon : saisie déjà appliquée par le serveur, ignorée sans effet.",
+        "Conflit : la donnée a changé sur le serveur depuis le téléchargement ; rien n'est écrasé sans votre choix.",
+        "Données expirées : passé la durée de validité, la saisie hors ligne est suspendue jusqu'à un nouveau téléchargement."
       ]
     }
   },
@@ -7313,6 +7343,103 @@
       "deduireNon": "Signaler sans déduire",
       "enregistrer": "Enregistrer les paramètres",
       "rappel": "Version courante : {{strategie}}, {{fenetre}} jours d'historique, {{minimum}} services, surplus : {{deduction}}."
+    }
+  },
+  "synchronisation": {
+    "titre": "Synchronisation",
+    "reseau": {
+      "enLigne": "Réseau : en ligne. Les saisies sont envoyées dès qu'elles sont faites.",
+      "horsLigne": "Réseau : hors ligne. Les saisies restent chiffrées sur la tablette et partiront au retour du réseau."
+    },
+    "bandeau": {
+      "region": "État de la synchronisation",
+      "horsLigne": "Hors ligne —",
+      "enLigne": "En ligne —",
+      "enAttente_zero": "Aucune saisie en attente.",
+      "enAttente_one": "{{count}} saisie en attente.",
+      "enAttente_other": "{{count}} saisies en attente.",
+      "donneesDu": "Données du {{instant}}.",
+      "derniere": "Dernière synchronisation : {{instant}}.",
+      "enCours": "Synchronisation en cours : {{faites}} sur {{total}}.",
+      "conflit_one": "Conflit à résoudre ({{count}}).",
+      "conflit_other": "Conflits à résoudre ({{count}}).",
+      "expire": "Données expirées : reconnectez-vous et téléchargez à nouveau les données du site.",
+      "action": {
+        "reessayer": "Réessayer",
+        "synchroniser": "Synchroniser",
+        "conflit": "Résoudre",
+        "expire": "Télécharger à nouveau"
+      }
+    },
+    "conflit": {
+      "titre_one": "Conflit à résoudre",
+      "titre_other": "{{count}} conflits à résoudre",
+      "maValeur": "Ma valeur",
+      "valeurServeur": "Valeur du serveur",
+      "valeurA": "{{valeur}} (saisie le {{instant}})",
+      "aucuneValeur": "aucune valeur enregistrée",
+      "modifieeParLe": "modifiée par {{auteur}} le {{instant}}",
+      "modifieeLe": "modifiée le {{instant}}",
+      "garderMienne": "Garder ma valeur",
+      "garderServeur": "Garder celle du serveur"
+    },
+    "saisies": {
+      "titre": "Saisies de la session",
+      "aucune": "Aucune saisie pour cette session.",
+      "colonne": {
+        "heure": "Heure",
+        "saisie": "Saisie",
+        "site": "Site",
+        "resultat": "Résultat"
+      },
+      "retirer": "Retirer",
+      "retirerLibelle": "Retirer la saisie refusée « {{saisie}} »"
+    },
+    "statut": {
+      "EN_ATTENTE": "En attente",
+      "APPLIQUEE": "Appliquée",
+      "DOUBLON": "Doublon ignoré (déjà appliquée)",
+      "CONFLIT": "Conflit",
+      "REFUSEE": "Refusée"
+    },
+    "donnees": {
+      "titre": "Données du site",
+      "aucune": "Aucune donnée de site sur cette tablette : téléchargez celles de votre site avant de partir hors ligne.",
+      "site": "Site",
+      "telechargeLe": "Téléchargées le",
+      "valideJusquau": "Valides jusqu'au",
+      "validite_one": "{{instant}} (durée fixée par votre organisation : {{count}} heure)",
+      "validite_other": "{{instant}} (durée fixée par votre organisation : {{count}} heures)",
+      "protection": "Protection",
+      "chiffrement": "Chiffrées sur la tablette ; effacées à la déconnexion s'il ne reste aucune saisie à envoyer.",
+      "choixSite": "Site à télécharger",
+      "telecharger": "Télécharger les données du site",
+      "telechargerDeNouveau": "Télécharger à nouveau les données du site",
+      "requiertReseau": "Le téléchargement demande le réseau."
+    },
+    "saisie": {
+      "titre": "Saisie hors ligne",
+      "titreConstat": "Constat de réception",
+      "titreCompte": "Compte d'inventaire",
+      "reception": "Réception",
+      "receptionBon": "{{numero}} — bon {{bon}}",
+      "article": "Article",
+      "articleCommande": "{{nom}} — {{format}} (commandé : {{quantite}})",
+      "quantiteLivree": "Quantité livrée (unités de commande)",
+      "conforme": "Article conforme",
+      "motif": "Motif du retour",
+      "choisir": "Choisir",
+      "quantiteRetournee": "Quantité retournée",
+      "ajouterConstat": "Enregistrer le constat",
+      "aucuneReception": "Aucune réception attendue dans les données du site.",
+      "denree": "Denrée",
+      "quantiteComptee": "Quantité comptée",
+      "unitePrincipale": "Dans l'unité principale de la denrée.",
+      "ecartConfirme": "Écart confirmé",
+      "ajouterCompte": "Enregistrer le compte",
+      "aucunePrise": "Aucune prise d'inventaire en cours dans les données du site.",
+      "quantiteRequise": "Indiquez une quantité positive ou nulle.",
+      "motifRequis": "Choisissez le motif du retour d'un article non conforme."
     }
   }
 }

@@ -30,7 +30,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-12](VF-12.md) | Lots et péremption ; registre de congélation | EF-34, 44 | `inventaire` | VF-11 | B | Fait |
 | [VF-13](VF-13.md) | Production planifiée, produite, servie ; surplus et réemploi ; pertes, catégories et causes | EF-45, 46, 50 | `production` | VF-11 | B | Fait |
 | VF-14 | Alertes métier configurables : utiliser en priorité, date limite, surplus, inventaire critique, écarts | EF-47 | `pilotage`, `notification` | VF-12, VF-13 | B | En cours |
-| VF-15 | Tablette hors ligne (PWA) : téléchargement par site, file locale chiffrée, synchronisation idempotente, conflits ; réception, inventaire, registres | EF-38, 58, ENF-15 | `synchronisation`, client | VF-10, VF-13 | B | À faire |
+| [VF-15](VF-15.md) | Tablette hors ligne (PWA) : téléchargement par site, file locale chiffrée, synchronisation idempotente, conflits ; réception, inventaire, registres | EF-38, 58, ENF-15 | `synchronisation`, client | VF-10, VF-13 | B | Fait (reste à faire : registres de production et de congélation, lieux de stockage et lots hors ligne ; purge du journal des clés ; e2e, BDD 48 et tir JMeter à jouer) |
 | [VF-16](VF-16.md) | Présences prévues et réelles ; facteurs (travaux, événements ; météo reportée au module `integration`) ; prévision de fréquentation par stratégie | EF-55 | `prevision` | VF-07 | C | Fait |
 | [VF-17](VF-17.md) | Popularité relative des plats (autres choix, contingent, saison, site) ; menus composés selon la popularité | EF-23, 24 | `prevision`, `menu` | VF-13, VF-16 | C | Fait |
 | [VF-18](VF-18.md) | Quantités recommandées par mets, avec leurs facteurs explicatifs | EF-25, 64 | `prevision` | VF-17 | C | Fait |
@@ -55,7 +55,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 33 stories faites (dont VF-00a, stabilisée), 3 en cours, 9 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 34 stories faites (dont VF-00a, stabilisée), 3 en cours, 8 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
@@ -65,7 +65,7 @@ e2e aux 4 largeurs) se jouent une fois en fin de série.
 | VF-21 fusionnée | VF-22 (budgets), puis VF-27 (SAP) |
 | Prête (VF-19 faite) | VF-20 (simulation) |
 | VF-14 fusionnée | Carte des alertes au tableau de bord (si non livrée par VF-14) |
-| Prêtes (VF-10 et VF-13 fusionnées) | VF-15 (tablette hors ligne) |
+| Prêtes (VF-15 fusionnée) | Suites de VF-15 : registres de production et de congélation, lieux de stockage et lots hors ligne ; écran de la durée hors ligne ; purge du journal des clés |
 | Prête (VF-23 fusionnée) | Suite de VF-29 : cible « inventaire d'ouverture » (`TypeOrigine.REPRISE`) ; suites de VF-23 : imputation budgétaire des charges internes (avec VF-22), lots dans les transferts, retour d'un transfert en transit |
 | Lots D et E | VF-34 (charge), VF-35 (intrusion), VF-36 (dossier de proposition) |
 | Fin de série | E2E par exigence fonctionnelle du client (données JSON) |

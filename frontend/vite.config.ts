@@ -51,6 +51,13 @@ export default defineConfig(({ mode }) => {
           "src/test/donneesFinance.ts",
           "src/test/ClientHttpFactice.ts",
           "src/test/contratPatientGateway.ts",
+          "src/test/contratStockageLocal.ts",
+          "src/test/SynchronisationMemoire.ts",
+          "src/test/StockageMemoire.ts",
+          "src/test/ReseauFactice.ts",
+          "src/test/IndexedDbFactice.ts",
+          "src/test/donneesSynchronisation.ts",
+          "src/test/fileSynchronisation.ts",
         ],
         reporter: ["text-summary", "text", "json-summary"],
         // Portes bloquantes : agrégé ET chaque fichier pris isolément (normes §6.3).

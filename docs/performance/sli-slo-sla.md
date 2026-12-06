@@ -237,6 +237,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/pilotage/rapports/couts/export.csv` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts/export.pdf` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en PDF/A-2b balisé (VF-24) |
 | `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | à mesurer (plan `vf25`) — ≤ 8 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
+| `GET /api/v1/synchronisation/sites` | L2 | 300 ms | à mesurer (plan `vf15`) — sites actifs du tenant (≤ 200) filtrés par la portée de `synchronisation.synchroniser` (VF-15) |
+| `GET /api/v1/synchronisation/sites/{siteId}/paquet` | L3 | 1 s | à mesurer (plan `vf15`) — données d'un site pour la tablette : ≤ 50 réceptions en cours (deux requêtes), motifs de retour, une prise (≤ 6 000 lignes et leurs denrées) (VF-15, ADR 0153) |
+| `POST /api/v1/synchronisation/lots` | T1 | 2 s | à mesurer (plan `vf15`) — 1 à 100 saisies rejouées dans l'ordre, une transaction par saisie (clé réservée `ON CONFLICT DO NOTHING`, puis commande du module cible) ; un lot nominal de 10 saisies vise 500 ms (VF-15, ADR 0102, 0153) |
 | `GET /api/v1/integration/reprises/types` | L1 | 150 ms | à mesurer (plan `vf29`) — gabarits publiés par les modules cibles, en mémoire (VF-29) |
 | `GET /api/v1/integration/reprises/types/{type}/gabarit` | L1 | 150 ms | à mesurer (plan `vf29`) — en-tête CSV fr-CA ou en-CA (VF-29) |
 | `GET /api/v1/integration/reprises/lots` | L2 | 300 ms | à mesurer (plan `vf29`) — lots du tenant paginés, sans le fichier, par `lot_reprise_recents_ix` (VF-29) |

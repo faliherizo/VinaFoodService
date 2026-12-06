@@ -1961,6 +1961,24 @@ VF23 = plan("VF-23 — transactions intersites : références, recherche de denr
 ])
 
 
+SYNCHRONISATION = "/api/v1/synchronisation"
+# Lot rejoué par une tablette : un compte d'inventaire sur une prise absente (refusé par le module cible, 200 et statut REFUSEE)
+# mesure le chemin complet sans rien écrire hors du journal des clés : réservation de la clé, fenêtre hors ligne, délégation.
+LOT_VF15 = ('{"operations": [{"operationId": "${__UUID()}", "type": "COMPTE_INVENTAIRE", '
+            '"saisieLe": "${__timeShift(yyyy-MM-dd\'T\'HH:mm:ssXXX,,,,)}", "compte": {"priseId": "${__UUID()}", "denreeId": "'
+            + DENREE_VF11 + '", "quantite": 1, "uniteId": "${__UUID()}", "estConfirme": false}}]}')
+VF15 = plan("VF-15 — tablette hors ligne : sites synchronisables, données du site téléchargées (réceptions en cours, motifs, prise "
+            "en cours), rejeu idempotent d'un lot (jeu « volume »)", [
+    groupe("Chefs (sites, téléchargement des données du site)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/synchronisation/sites", SYNCHRONISATION + "/sites", "200")
+           + requete("GET /api/v1/synchronisation/sites/{siteId}/paquet", SYNCHRONISATION + "/sites/" + SITE_VF11 + "/paquet", "200",
+                     enfants=contenu_attendu('"validite"'))),
+    groupe("Tablettes (rejeu d'un lot, une clé neuve par envoi)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("POST /api/v1/synchronisation/lots", SYNCHRONISATION + "/lots", "200", LOT_VF15,
+                   enfants=contenu_attendu('"resultats"'))),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
@@ -1985,6 +2003,7 @@ if __name__ == "__main__":
     (PLANS / "vf25.jmx").write_text(VF25, encoding="utf-8")
     (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
     (PLANS / "vf23.jmx").write_text(VF23, encoding="utf-8")
+    (PLANS / "vf15.jmx").write_text(VF15, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

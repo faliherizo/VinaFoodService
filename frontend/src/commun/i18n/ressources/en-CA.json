@@ -98,7 +98,8 @@
     "reception": "Receipt",
     "rapportsCouts": "Reports",
     "connecteursReprise": "Connectors and import",
-    "transferts": "Inter-site transactions"
+    "transferts": "Inter-site transactions",
+    "synchronisation": "Synchronization"
   },
   "commun": {
     "chargement": "Loading…",
@@ -974,7 +975,20 @@
       "prevision.quantites.parametres.fenetre-invalide": "The history ranges from 7 to 365 days.",
       "prevision.quantites.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services.",
       "prevision.quantites.parametres.deduction-absente": "State whether surpluses are deducted from the quantities.",
-      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time."
+      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time.",
+      "synchronisation.reseau": "The network is unavailable: entries stay pending and will be sent when it returns.",
+      "synchronisation.reauthentification": "Your session has expired: sign in again; pending entries are kept.",
+      "synchronisation.stockage": "The tablet storage is unavailable.",
+      "synchronisation.site.introuvable": "This site cannot be found or is outside your scope.",
+      "synchronisation.operation.expiree": "This entry is older than the offline data lifetime: enter it again.",
+      "synchronisation.operation.future": "This entry is dated in the future: set the tablet's clock.",
+      "synchronisation.lot.vide": "Send at least one entry.",
+      "synchronisation.lot.trop-grand": "Send at most 100 entries per batch.",
+      "synchronisation.operation.cle-requise": "Each entry carries its identifier.",
+      "synchronisation.operation.saisie-requise": "Each entry carries the time it was made.",
+      "synchronisation.operation.type-invalide": "The entry type is unknown or its content is missing.",
+      "synchronisation.operation.reference-requise": "The entry does not name its receipt, count or food item.",
+      "synchronisation.operation.version-invalide": "The entry does not carry the receipt version it read."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3604,6 +3618,22 @@
         "Batch: a submitted file, validated row by row, then applied in a single transaction.",
         "Natural key: what identifies a row (food item code, supplier and product on a date, recipe name); an existing key is neither recreated nor changed.",
         "Replay: applying the same file again; only rows that have become valid and are absent are written."
+      ]
+    },
+    "synchronisation": {
+      "titre": "Synchronization",
+      "objet": "Work on the tablet without a network: download your site's data, enter receiving checks and inventory counts offline, then send them when the network returns and resolve conflicts.",
+      "etapes": [
+        "Before going offline, choose your site and download its data; it stays valid for the period set by your organization.",
+        "Offline, save your receiving checks and counts: they stay encrypted on the tablet, pending.",
+        "When the network returns, entries are sent automatically; “Synchronize” sends them right away. An entry already received is ignored as a duplicate.",
+        "If someone changed the same data in the meantime, a conflict card shows both values: choose “Keep my value” or “Keep the server value”.",
+        "At sign-out, the site data is erased when no entry remains to be sent."
+      ],
+      "notions": [
+        "Duplicate: entry already applied by the server, ignored without effect.",
+        "Conflict: the data changed on the server since the download; nothing is overwritten without your choice.",
+        "Expired data: past the validity period, offline entry is suspended until a new download."
       ]
     }
   },
@@ -7313,6 +7343,103 @@
       "deduireNon": "Report without deducting",
       "enregistrer": "Save settings",
       "rappel": "Current version: {{strategie}}, {{fenetre}} days of history, {{minimum}} services, surpluses: {{deduction}}."
+    }
+  },
+  "synchronisation": {
+    "titre": "Synchronization",
+    "reseau": {
+      "enLigne": "Network: online. Entries are sent as soon as they are made.",
+      "horsLigne": "Network: offline. Entries stay encrypted on the tablet and will be sent when the network returns."
+    },
+    "bandeau": {
+      "region": "Synchronization status",
+      "horsLigne": "Offline —",
+      "enLigne": "Online —",
+      "enAttente_zero": "No entry pending.",
+      "enAttente_one": "{{count}} entry pending.",
+      "enAttente_other": "{{count}} entries pending.",
+      "donneesDu": "Data from {{instant}}.",
+      "derniere": "Last synchronization: {{instant}}.",
+      "enCours": "Synchronizing: {{faites}} of {{total}}.",
+      "conflit_one": "Conflict to resolve ({{count}}).",
+      "conflit_other": "Conflicts to resolve ({{count}}).",
+      "expire": "Data expired: sign in again and download the site data again.",
+      "action": {
+        "reessayer": "Try again",
+        "synchroniser": "Synchronize",
+        "conflit": "Resolve",
+        "expire": "Download again"
+      }
+    },
+    "conflit": {
+      "titre_one": "Conflict to resolve",
+      "titre_other": "{{count}} conflicts to resolve",
+      "maValeur": "My value",
+      "valeurServeur": "Server value",
+      "valeurA": "{{valeur}} (entered on {{instant}})",
+      "aucuneValeur": "no value recorded",
+      "modifieeParLe": "changed by {{auteur}} on {{instant}}",
+      "modifieeLe": "changed on {{instant}}",
+      "garderMienne": "Keep my value",
+      "garderServeur": "Keep the server value"
+    },
+    "saisies": {
+      "titre": "Entries of this session",
+      "aucune": "No entry for this session.",
+      "colonne": {
+        "heure": "Time",
+        "saisie": "Entry",
+        "site": "Site",
+        "resultat": "Result"
+      },
+      "retirer": "Remove",
+      "retirerLibelle": "Remove the refused entry “{{saisie}}”"
+    },
+    "statut": {
+      "EN_ATTENTE": "Pending",
+      "APPLIQUEE": "Applied",
+      "DOUBLON": "Duplicate ignored (already applied)",
+      "CONFLIT": "Conflict",
+      "REFUSEE": "Refused"
+    },
+    "donnees": {
+      "titre": "Site data",
+      "aucune": "No site data on this tablet: download your site's data before going offline.",
+      "site": "Site",
+      "telechargeLe": "Downloaded on",
+      "valideJusquau": "Valid until",
+      "validite_one": "{{instant}} (period set by your organization: {{count}} hour)",
+      "validite_other": "{{instant}} (period set by your organization: {{count}} hours)",
+      "protection": "Protection",
+      "chiffrement": "Encrypted on the tablet; erased at sign-out when no entry remains to be sent.",
+      "choixSite": "Site to download",
+      "telecharger": "Download the site data",
+      "telechargerDeNouveau": "Download the site data again",
+      "requiertReseau": "Downloading requires the network."
+    },
+    "saisie": {
+      "titre": "Offline entry",
+      "titreConstat": "Receiving check",
+      "titreCompte": "Inventory count",
+      "reception": "Receipt",
+      "receptionBon": "{{numero}} — slip {{bon}}",
+      "article": "Item",
+      "articleCommande": "{{nom}} — {{format}} (ordered: {{quantite}})",
+      "quantiteLivree": "Quantity delivered (order units)",
+      "conforme": "Item compliant",
+      "motif": "Return reason",
+      "choisir": "Choose",
+      "quantiteRetournee": "Quantity returned",
+      "ajouterConstat": "Save the check",
+      "aucuneReception": "No expected receipt in the site data.",
+      "denree": "Food item",
+      "quantiteComptee": "Quantity counted",
+      "unitePrincipale": "In the item's main unit.",
+      "ecartConfirme": "Variance confirmed",
+      "ajouterCompte": "Save the count",
+      "aucunePrise": "No inventory count in progress in the site data.",
+      "quantiteRequise": "Enter a quantity of zero or more.",
+      "motifRequis": "Choose the return reason for a non-compliant item."
     }
   }
 }

@@ -844,3 +844,38 @@ svg.barre rect { fill: var(--primaire); }
   .tableau-transferts [data-libelle]::before { content: attr(data-libelle); font-weight: 700; }
   .tableau-transferts td button { width: 100%; }
 }
+
+/*
+ * VF-15 : synchronisation de la tablette (maquette 16). Indicateur global dans le flux sous le bandeau principal (jamais fixe ni
+ * collant, rien n'est recouvert) : texte --texte sur --fond (contraste du corps de page), genre écrit et souligné d'une bordure
+ * --erreur (conflit, données expirées) ou --primaire, jamais porté par la seule couleur. Cartes de conflit : deux choix de même
+ * taille, côte à côte puis empilés à 390 px ; cibles ≥ 44 px, 8 px entre commandes. Saisies : tableau, puis cartes à 390 px.
+ * À partir de 1280 px, conflits et saisies côte à côte.
+ */
+.bandeau-synchronisation { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem var(--espace); padding: 0.5rem var(--espace);
+  background: var(--fond); color: var(--texte); border-bottom: 1px solid var(--carte); border-inline-start: 6px solid var(--primaire); }
+.bandeau-synchronisation p { margin: 0; flex: 1 1 16rem; font-weight: 600; }
+.bandeau-synchronisation-hors-ligne { border-inline-start-color: var(--bordure); }
+.bandeau-synchronisation-conflit, .bandeau-synchronisation-expire { border-inline-start-color: var(--erreur); }
+.colonnes-synchronisation { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1280px) {
+  .colonnes-synchronisation { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--espace); }
+}
+.carte-conflit { border: 2px solid var(--erreur); border-radius: 8px; padding: var(--espace); margin-bottom: var(--espace); }
+.carte-conflit h3 { margin-top: 0; }
+.valeurs-conflit { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 0.25rem var(--espace); margin: 0 0 var(--espace); }
+.valeurs-conflit dt { font-weight: 700; }
+.valeurs-conflit dd { margin: 0; overflow-wrap: anywhere; }
+.choix-conflit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.resultat-refus { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.saisies-hors-ligne { display: grid; gap: var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+@media (max-width: 36rem) {
+  .valeurs-conflit { grid-template-columns: minmax(0, 1fr); }
+  .choix-conflit { grid-template-columns: minmax(0, 1fr); }
+  table.tableau-saisies, .tableau-saisies tbody, .tableau-saisies tr { display: block; width: 100%; }
+  .tableau-saisies thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableau-saisies tr { border: 1px solid var(--bordure); border-radius: 6px; padding: 0.5rem; margin-bottom: var(--espace); }
+  .tableau-saisies td { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: 0.5rem; border-bottom: 0; padding: 0.25rem 0; }
+  .tableau-saisies td::before { content: attr(data-libelle); font-weight: 700; }
+  .resultat-refus button { width: 100%; }
+}

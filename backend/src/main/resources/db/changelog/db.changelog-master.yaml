@@ -68,3 +68,6 @@ databaseChangeLog:
   - include:
       file: finance/finance.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: synchronisation/synchronisation.changelog.yaml
+      relativeToChangelogFile: true

@@ -47,3 +47,15 @@ des boutons de même taille (aucun choix par défaut implicite).
 ## Annotations
 
 1. Conflit présenté, jamais écrasé en silence.
+
+## Écarts à VF-15
+
+| Écart | Motif |
+|---|---|
+| Les saisies hors ligne (constat de réception, compte d'inventaire) se font sur l'écran de synchronisation, sous les données du site | Les écrans de réception (VF-10) et d'inventaire (VF-11) lisent l'API en ligne ; la saisie hors ligne passe par la file chiffrée, qui seule détient les données du site |
+| Un choix du site précède le téléchargement | La personne peut travailler sur plusieurs sites ; les données d'un seul site sont conservées à la fois |
+| La valeur du serveur d'un conflit est relue dans les données du site retéléchargées après le rejeu ; l'auteur et l'heure viennent de la réponse | La réponse du lot reste une issue par saisie (ADR 0102) ; elle ne transporte pas les données métier |
+| Une saisie refusée peut être retirée de la liste (« Retirer ») | Le refus est définitif pour cette saisie ; la personne en prend connaissance puis la retire |
+| Les saisies en attente sont conservées par tenant, pas par personne ; elles sont effacées à la déconnexion seulement s'il ne reste ni attente ni conflit | Clé non extractible propre au navigateur (ADR 0153) ; une file liée à la personne exigerait un second secret sur la tablette (question au client) |
+| Les quantités sont exprimées dans l'unité principale de la denrée | Les données du site ne portent pas le libellé des unités |
+

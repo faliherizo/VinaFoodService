@@ -10727,6 +10727,85 @@
         "tags" : [ "seuils-detection-controller" ]
       }
     },
+    "/api/v1/synchronisation/lots" : {
+      "post" : {
+        "operationId" : "synchroniserLot",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LotSynchronisationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LotSynchronisationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rejoue dans l'ordre les saisies faites hors ligne : appliquée, doublon, conflit ou refusée, par saisie",
+        "tags" : [ "synchronisation-controller" ]
+      }
+    },
+    "/api/v1/synchronisation/sites" : {
+      "get" : {
+        "operationId" : "listerSitesSynchronisation",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SiteSynchronisableReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sites actifs dont la personne peut télécharger les données",
+        "tags" : [ "donnees-site-controller" ]
+      }
+    },
+    "/api/v1/synchronisation/sites/{siteId}/paquet" : {
+      "get" : {
+        "operationId" : "telechargerPaquetSite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaquetSiteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Données d'un site pour la tablette hors ligne : réceptions en cours, motifs de retour, prise en cours, validité",
+        "tags" : [ "donnees-site-controller" ]
+      }
+    },
     "/api/v1/tarification/contrats" : {
       "get" : {
         "operationId" : "listerContrats",
@@ -11763,6 +11842,27 @@
           }
         }
       },
+      "ArticlePaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "commandee" : {
+            "type" : "number"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "denreeNom" : {
+            "type" : "string"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "livree" : {
+            "type" : "number"
+          }
+        }
+      },
       "ArticleReceptionReponse" : {
         "type" : "object",
         "properties" : {
@@ -12617,6 +12717,33 @@
           }
         }
       },
+      "CompteSynchronisationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "estConfirme" : {
+            "type" : "boolean"
+          },
+          "luLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "priseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "CompteursLotRepriseReponse" : {
         "type" : "object",
         "properties" : {
@@ -12650,6 +12777,18 @@
           },
           "motDePasse" : {
             "type" : "string"
+          }
+        }
+      },
+      "ConflitSynchronisationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "auteur" : {
+            "type" : "string"
+          },
+          "modifieLe" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -12791,6 +12930,40 @@
           },
           "substitution" : {
             "$ref" : "#/components/schemas/SubstitutionReceptionReponse"
+          }
+        }
+      },
+      "ConstatSynchronisationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "commandeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "estConforme" : {
+            "type" : "boolean"
+          },
+          "motifRetourId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "peremptionLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantiteLivree" : {
+            "type" : "number"
+          },
+          "quantiteRetournee" : {
+            "type" : "number"
+          },
+          "versionLue" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -15186,6 +15359,29 @@
           }
         }
       },
+      "LignePrisePaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "compteeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "denreeNom" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "LignePriseReponse" : {
         "type" : "object",
         "properties" : {
@@ -15610,6 +15806,28 @@
           }
         }
       },
+      "LotSynchronisationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "operations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OperationSynchronisationDemande"
+            }
+          }
+        }
+      },
+      "LotSynchronisationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "resultats" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResultatSynchronisationReponse"
+            }
+          }
+        }
+      },
       "Mets" : {
         "type" : "object",
         "properties" : {
@@ -15874,6 +16092,24 @@
           "inactifs" : {
             "type" : "array",
             "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "MotifRetourPaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
               "type" : "string"
             }
           }
@@ -16732,6 +16968,28 @@
           },
           "value" : {
             "$ref" : "#/components/schemas/JsonNode"
+          }
+        }
+      },
+      "OperationSynchronisationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "compte" : {
+            "$ref" : "#/components/schemas/CompteSynchronisationDemande"
+          },
+          "constat" : {
+            "$ref" : "#/components/schemas/ConstatSynchronisationDemande"
+          },
+          "operationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "saisieLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },
@@ -17999,6 +18257,32 @@
           }
         }
       },
+      "PaquetSiteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "motifsRetour" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MotifRetourPaquetReponse"
+            }
+          },
+          "prise" : {
+            "$ref" : "#/components/schemas/PrisePaquetReponse"
+          },
+          "receptions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReceptionPaquetReponse"
+            }
+          },
+          "site" : {
+            "$ref" : "#/components/schemas/SitePaquetReponse"
+          },
+          "validite" : {
+            "$ref" : "#/components/schemas/ValiditePaquetReponse"
+          }
+        }
+      },
       "Parametres" : {
         "type" : "object",
         "properties" : {
@@ -19013,6 +19297,25 @@
           }
         }
       },
+      "PrisePaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "commenceeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LignePrisePaquetReponse"
+            }
+          }
+        }
+      },
       "PriseReponse" : {
         "type" : "object",
         "properties" : {
@@ -19541,6 +19844,35 @@
           },
           "remboursement" : {
             "$ref" : "#/components/schemas/RemboursementReceptionReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ReceptionPaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "articles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ArticlePaquetReponse"
+            }
+          },
+          "commandeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "livreeLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "numeroBonLivraison" : {
+            "type" : "string"
           },
           "version" : {
             "type" : "integer",
@@ -20450,6 +20782,28 @@
           }
         }
       },
+      "ResultatSynchronisationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "conflit" : {
+            "$ref" : "#/components/schemas/ConflitSynchronisationReponse"
+          },
+          "operationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ResumeQuarantaineReponse" : {
         "type" : "object",
         "properties" : {
@@ -20964,7 +21318,31 @@
           }
         }
       },
+      "SitePaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "SitePilotageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SiteSynchronisableReponse" : {
         "type" : "object",
         "properties" : {
           "id" : {
@@ -21844,6 +22222,23 @@
           },
           "soumisPar" : {
             "type" : "string"
+          }
+        }
+      },
+      "ValiditePaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dureeHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "telechargeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "valideJusquau" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },

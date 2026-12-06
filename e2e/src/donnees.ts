@@ -53,6 +53,7 @@ import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
 import vf23 from "../donnees/vf23-transferts.json" with { type: "json" };
+import vf15 from "../donnees/vf15-synchronisation.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 import vf10 from "../donnees/vf10-reception.json" with { type: "json" };
 
@@ -964,6 +965,31 @@ exiger([VF23.transfertRecu, VF23.transfertAApprouver].every((numero) => /^T-\d{4
 exiger(VF23.denree.startsWith(VF23.rechercheDenree) && VF23.rechercheDenree.length >= 2, "vf23.rechercheDenree : début du nom, 2 caractères au moins");
 exiger(VF23.libelles.decider.endsWith(VF23.transfertAApprouver) && VF23.libelles.titreDecision.endsWith(VF23.transfertAApprouver),
   "vf23 : la décision nomme le transfert à approuver");
+
+/**
+ * VF-15 — tablette hors ligne sur le camp de démonstration (paramètre de 48 h, synchronisation/demo.sql). Rien n'est enregistré :
+ * la réception attendue est ajoutée aux données téléchargées et le serveur de synchronisation répond « conflit » par des routes
+ * simulées ; la saisie est abandonnée au profit de la donnée du serveur.
+ */
+export const VF15 = {
+  chemin: texte(vf15.chemin, "vf15.chemin"),
+  site: texte(vf15.site, "vf15.site"),
+  routePaquet: texte(vf15.routePaquet, "vf15.routePaquet"),
+  routeLots: texte(vf15.routeLots, "vf15.routeLots"),
+  reception: vf15.reception,
+  conflit: { auteur: texte(vf15.conflit.auteur, "vf15.conflit.auteur"), modifieLe: texte(vf15.conflit.modifieLe, "vf15.conflit.modifieLe") },
+  quantiteLivree: texte(vf15.quantiteLivree, "vf15.quantiteLivree"),
+  libelles: textes(vf15.libelles, "vf15.libelles"),
+  textes: textes(vf15.textes, "vf15.textes"),
+};
+exiger(VF15.chemin === "/site/synchronisation", "vf15 : écran du groupe « Site au quotidien »");
+exiger(!VF15.site.includes("—") && VF15.site.includes("démonstration"), "vf15.site : nom d'un site de démonstration, jamais un client");
+exiger([VF15.reception.commandeId, ...VF15.reception.articles.map((article) => article.denreeId)].every((id) => /^[0-9a-f-]{36}$/.test(id)),
+  "vf15.reception : identifiants en UUID");
+exiger(VF15.reception.articles.length === 1, "vf15.reception : un seul article (la carte de conflit le nomme)");
+exiger(VF15.libelles.carteConflit === `${VF15.reception.numero} — ${VF15.reception.articles[0]?.denreeNom ?? ""}`,
+  "vf15.libelles.carteConflit : numéro de la réception et denrée");
+exiger(/^\d+$/.test(VF15.quantiteLivree), "vf15.quantiteLivree : entier");
 
 /**
  * VF-09 — commandes du jeu de démonstration (approvisionnement/demo.sql) : un brouillon, une commande à valider et une commande

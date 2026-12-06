@@ -155,6 +155,12 @@
 | Charge interne | Pièce en ajout seul inscrite au site bénéficiaire à la réception : valeur reçue, type désigné par le tenant (`finance.types-charge-interne`) ; imputation budgétaire à venir (VF-22) | `ChargeInterne` (`finance`) |
 | Seuil d'approbation | Valeur (0 à 10 000 000 $, au cent) au-delà de laquelle un transfert attend l'approbation d'une autre personne que l'expéditeur ; vide par défaut ; paramètre versionné du tenant | `SeuilApprobation`, `ParametresFinance` |
 | Tablette hors ligne | Client PWA qui saisit sans réseau et synchronise par commandes idempotentes | ADR 0102 |
+| Données du site | Paquet téléchargé par la tablette pour un site : réceptions en cours, motifs de retour, prise d'inventaire en cours, avec leur validité (durée hors ligne du tenant) | `PaquetSite`, `GET /api/v1/synchronisation/sites/{siteId}/paquet` |
+| File locale | Saisies faites hors ligne, conservées chiffrées dans le navigateur (par tenant) jusqu'à leur synchronisation | `FileSynchronisation`, `StockageChiffre` (ADR 0153) |
+| Synchronisation | Rejeu ordonné de la file vers le serveur, par lots ; une issue par saisie | `SynchroniserLotGestionnaire`, `POST /api/v1/synchronisation/lots` |
+| Doublon | Saisie dont la clé a déjà été appliquée : ignorée, sans second effet | `StatutOperation.DOUBLON` |
+| Conflit (synchronisation) | Saisie faite sur une donnée modifiée entre-temps par une autre personne ou déjà close ; résolue par un choix explicite, jamais écrasée | `StatutOperation.CONFLIT`, `ChoixConflit` |
+| Durée hors ligne | Validité des données du site et ancienneté maximale d'une saisie rejouée ; paramètre du tenant (1 à 720 h, 72 h par défaut) | `DureeHorsLigne` |
 | SCIM (provisionnement) | Protocole (RFC 7643, 7644) par lequel le répertoire du client (Entra ID) crée, modifie et désactive les comptes du tenant et pousse ses groupes | `/scim/v2/**`, `ScimUtilisateursController`, `ScimGroupesController` (ADR 0111) |
 | Jeton SCIM | Secret du tenant présenté par le client de provisionnement ; montré une seule fois à l'émission, seule son empreinte SHA-256 est conservée ; le renouveler révoque le précédent | `JetonScim`, `EmpreinteJetonScim` |
 | Compte provisionné | Utilisateur créé par SCIM, rattaché à son identité externe chez le fournisseur actif du tenant ; supprimé par le répertoire, il est désactivé et non effacé | `CompteProvisionne` |

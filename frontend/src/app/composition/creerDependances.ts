@@ -69,6 +69,12 @@ import type { CataloguesGateway } from "../../referentiel/application/port/Catal
 import type { TypesIdentifiantGateway } from "../../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesGatewayHttp } from "../../referentiel/infrastructure/http/CataloguesGatewayHttp";
 import { TypesIdentifiantGatewayHttp } from "../../referentiel/infrastructure/http/TypesIdentifiantGatewayHttp";
+import { StockageChiffre } from "../../commun/infrastructure/stockage/StockageChiffre";
+import { StockageIndexedDb } from "../../commun/infrastructure/stockage/StockageIndexedDb";
+import { FileSynchronisation } from "../../synchronisation/application/cas-utilisation/useFileSynchronisation";
+import { SynchronisationGatewayHttp } from "../../synchronisation/infrastructure/http/SynchronisationGatewayHttp";
+import type { ClientHttp } from "../../commun/application/port/ClientHttp";
+import { etatReseauNavigateur } from "./etatReseauNavigateur";
 
 /** Ports dont dépend l'interface ; seule la racine de composition choisit leurs adaptateurs (normes §2, D). */
 export interface Dependances {
@@ -125,6 +131,8 @@ export interface Dependances {
   readonly reprise: RepriseGateway;
   /** Transactions intersites : transferts, production centralisée, charges internes (VF-23). */
   readonly finance: FinanceGateway;
+  /** File de synchronisation de la tablette hors ligne (VF-15, ADR 0153). */
+  readonly synchronisation: FileSynchronisation;
 }
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -164,8 +172,22 @@ export function creerDependances(session: Session, langue: () => string, transpo
     approvisionnement: new ApprovisionnementGatewayHttp(http),
     pilotage: new PilotageGatewayHttp(http),
     reprise: new RepriseGatewayHttp(http),
-    finance: new FinanceGatewayHttp(http),
+    finance: new FinanceGatewayHttp(http), synchronisation: fileSynchronisation(http, session),
   };
+}
+
+/**
+ * File de la tablette : une base IndexedDB chiffrée par tenant (ADR 0153), réseau du navigateur, clés d'idempotence aléatoires
+ * (UUID v4) et horloge du poste.
+ */
+function fileSynchronisation(http: ClientHttp, session: Session): FileSynchronisation {
+  return new FileSynchronisation({
+    gateway: new SynchronisationGatewayHttp(http),
+    stockage: (locataire) => new StockageChiffre(new StockageIndexedDb(`vinafood-synchronisation-${locataire}`)),
+    reseau: etatReseauNavigateur(),
+    session,
+    outils: { cle: () => crypto.randomUUID(), maintenant: () => new Date() },
+  });
 }
 
 /** Royaume et client du fournisseur d'identité (ST-14), servis sous /oidc par la même origine ; valeurs de construction du client. */

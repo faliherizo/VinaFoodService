@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { SessionFactice } from "../../test/SessionFactice";
+import { IndexedDbFactice } from "../../test/IndexedDbFactice";
+import { PAQUET } from "../../test/donneesSynchronisation";
 import { creerDependances } from "./creerDependances";
 
 describe("creerDependances", () => {
@@ -75,5 +77,28 @@ describe("creerDependances", () => {
     expect(adresse.searchParams.get("client_id")).toBe("vinafood-sqo");
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
+  });
+});
+
+describe("creerDependances — synchronisation (VF-15)", () => {
+  it("compose la file sur l'API, IndexedDB chiffrée par tenant et des clés UUID", async () => {
+    // Arrange
+    const indexedDb = new IndexedDbFactice();
+    vi.stubGlobal("indexedDB", indexedDb.fabrique());
+    const transport = vi.fn<typeof fetch>().mockImplementation((adresse) => Promise.resolve(new Response(JSON.stringify(
+      (adresse as string).endsWith("/paquet") ? PAQUET : { resultats: [] }), { status: 200 })));
+    const { synchronisation } = creerDependances(new SessionFactice({ jeton: "j", locataire: "t", portee: "locataire",
+      permissionsPlateforme: [] }), () => "fr-CA", transport);
+    await synchronisation.demarrer();
+    await synchronisation.telecharger("site-nord");
+
+    // Act
+    await synchronisation.saisirCompte({ priseId: "prise-1", denreeId: "farine", quantite: 2, uniteId: "kg", estConfirme: false }, "Farine");
+
+    // Assert
+    expect(indexedDb.bases.has("vinafood-synchronisation-t")).toBe(true);
+    expect(synchronisation.instantane().operations[0]?.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(synchronisation.maintenant()).toBeInstanceOf(Date);
+    vi.unstubAllGlobals();
   });
 });

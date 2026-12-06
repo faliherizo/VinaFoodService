@@ -93,7 +93,8 @@
     "approvisionnement.recevoir",
     "pilotage.lire",
     "finance.lire",
-    "finance.transferer"
+    "finance.transferer",
+    "synchronisation.synchroniser"
   ],
   "commis de cuisine": [
     "organisation.lire",

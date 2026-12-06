@@ -58,6 +58,8 @@ import { PageFicheRecette } from "../../recette/ui/page/PageFicheRecette";
 import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette";
 import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
+import { BandeauSynchronisation } from "../../synchronisation/ui/composant/BandeauSynchronisation";
+import { PageSynchronisation } from "../../synchronisation/ui/page/PageSynchronisation";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
 import { PageTransferts } from "../../finance/ui/page/PageTransferts";
 import { PageInventaire } from "../../inventaire/ui/page/PageInventaire";
@@ -71,6 +73,9 @@ import { PageReceptions } from "../../approvisionnement/ui/page/PageReceptions";
 import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
 import { PageTableauDeBordPilotage } from "../../pilotage/ui/page/PageTableauDeBordPilotage";
 import { PageConnecteursReprise } from "../../integration/ui/page/PageConnecteursReprise";
+
+/** Tablette hors ligne (VF-15) : lien « Synchronisation » et indicateur global, réservés à qui peut synchroniser. */
+const PERMISSION_SYNCHRONISATION = "synchronisation.synchroniser";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -91,7 +96,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/approvisionnement/receptions", libelle: "receptions", permission: "approvisionnement.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
     { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" },
-    { chemin: "/site/transferts", libelle: "transferts", permission: "finance.lire" }] },
+    { chemin: "/site/transferts", libelle: "transferts", permission: "finance.lire" },
+    { chemin: "/site/synchronisation", libelle: "synchronisation", permission: PERMISSION_SYNCHRONISATION }] },
   { cle: "finances", liens: [{ chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
@@ -370,6 +376,7 @@ function Gabarit() {
         <BoutonDeconnexion />
       </header>
       <RenouvellementSession />
+      {permissions?.has(PERMISSION_SYNCHRONISATION) === true && <BandeauSynchronisation />}
       <div className={menu.estOuvert ? "cadre" : "cadre cadre-replie"}>
         {menu.estOuvert && <NavigationPrincipale id="navigation-principale" groupes={groupesPermis(permissions, estPlateforme)} onNaviguer={menu.apresNavigation} />}
         <div className="contenu" id="contenu" tabIndex={-1}>
@@ -472,6 +479,7 @@ export const routes: RouteObject[] = [
       { path: "/site/prises-inventaire", element: <PrisesInventaire />, handle: reperes("site", "prisesInventaire") },
       { path: "/site/prises-inventaire/:priseId", element: <PriseInventaire />, handle: reperes("site", "prisesInventaire", "priseInventaire") },
       { path: "/site/transferts", element: <Transferts />, handle: reperes("site", "transferts") },
+      { path: "/site/synchronisation", element: <PageSynchronisation />, handle: reperes("site", "synchronisation") },
       { path: "/approvisionnement/commandes", element: <Commandes />, handle: reperes("approvisionnement", "commandes") },
       { path: "/approvisionnement/commandes/:id", element: <CommandeFournisseur />,
         handle: reperes("approvisionnement", "commandes", "commande") },
