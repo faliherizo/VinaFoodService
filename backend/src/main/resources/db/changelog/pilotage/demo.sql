@@ -27,3 +27,14 @@ CROSS JOIN (VALUES ('6b2e0d7c-0000-4000-8000-0000000000b1', 50), ('6b2e0d7c-0000
 CROSS JOIN (VALUES ('7c3f1e2a-0000-4000-8000-0000000004a1', 'Poulet à la crème', 10),
                    ('7c3f1e2a-0000-4000-8000-0000000004a2', 'Pouding aux biscuits', 0)) AS p(recette, nom, ecart);
 --rollback DELETE FROM production.production WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND saisie_par = 'demonstration' AND jour < current_date;
+
+--changeset vinafood:pilotage:demo-003-composition-tableau-de-bord context:demo
+-- Démonstration VF-25 (données FICTIVES) : composition du tableau de bord du tenant de démonstration (ADR 0141) — le terrain
+-- d'abord (présences, commandes, denrées), puis les coûts et l'inventaire. L'organisation la réordonne à l'écran
+-- « Tableau de bord de l'organisation » ; sans composition enregistrée, les huit indicateurs s'affichent dans l'ordre du code.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO configuration.tableau_de_bord (locataire_id, indicateurs)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '["PRESENCES_PREVUES", "COMMANDES_A_VALIDER", "DENREES_A_SURVEILLER", "COUTS_SERVIS",
+  "PERTES", "VALEUR_INVENTAIRE", "COMMANDES_ENVOYEES", "CYCLES_EN_VALIDATION"]'::jsonb)
+ON CONFLICT (locataire_id) DO NOTHING;
+--rollback DELETE FROM configuration.tableau_de_bord WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';

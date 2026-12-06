@@ -5988,6 +5988,41 @@
         "tags" : [ "references-pilotage-controller" ]
       }
     },
+    "/api/v1/pilotage/tableau-de-bord" : {
+      "get" : {
+        "operationId" : "lireTableauDeBordPilotage",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "profil",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TableauDeBordPilotageReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tableau de bord d'un profil : indicateurs permis, périodes, sites (EF-60)",
+        "tags" : [ "tableau-de-bord-pilotage-controller" ]
+      }
+    },
     "/api/v1/plateforme/locataires" : {
       "get" : {
         "operationId" : "lister_11",
@@ -12997,6 +13032,17 @@
           }
         }
       },
+      "FacteurIndicateurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
       "FacteurPopulariteCycleReponse" : {
         "type" : "object",
         "properties" : {
@@ -13322,6 +13368,57 @@
           },
           "sujetExterne" : {
             "type" : "string"
+          }
+        }
+      },
+      "IndicateurTableauReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacteurIndicateurReponse"
+            }
+          },
+          "horizon" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "nombreSites" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "parSite" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSiteIndicateurReponse"
+            }
+          },
+          "partiel" : {
+            "type" : "boolean"
+          },
+          "periode" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "periodeComparee" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "unite" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "number"
+          },
+          "valeurComparee" : {
+            "type" : "number"
           }
         }
       },
@@ -19443,6 +19540,42 @@
           }
         }
       },
+      "TableauDeBordPilotageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "indicateurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IndicateurTableauReponse"
+            }
+          },
+          "periode" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "periodeComparee" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "profil" : {
+            "type" : "string"
+          },
+          "profils" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SitePilotageReponse"
+            }
+          }
+        }
+      },
       "TableauDeBordReponse" : {
         "type" : "object",
         "properties" : {
@@ -19816,6 +19949,21 @@
           "ordre" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ValeurSiteIndicateurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
           }
         }
       },
