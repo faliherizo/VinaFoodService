@@ -177,7 +177,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/inventaire/sites/{siteId}/mouvements` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — journal paginé, filtré par denrée et par jours (VF-11, EF-33) |
 | `GET /api/v1/inventaire/sites/{siteId}/bilan` | L3 | 1 s | à mesurer (plan `vf11-inventaire`) — entrées, utilisations et corrections d'au plus 366 jours (VF-11, EF-35) |
 | `GET /api/v1/inventaire/references` | L2 | 300 ms | à mesurer — motifs d'ajustement, périodicités et unités désignés du tenant, en vigueur (VF-11, EF-32) |
-| `GET /api/v1/inventaire/parametres` | L2 | 300 ms | à mesurer — seuil d'écart et comptage à l'aveugle du tenant, avec sa version (VF-11, EF-32, EF-63) |
+| `GET /api/v1/inventaire/parametres` | L2 | 300 ms | à mesurer — seuil d'écart, comptage à l'aveugle et délai d'échéance des lots du tenant, avec sa version (VF-11, VF-12, EF-32, EF-34, EF-63) |
 | `PUT /api/v1/inventaire/parametres` | E1 | 500 ms | à mesurer — remplacement des paramètres à la version lue (`If-Match`), journal de configuration (VF-11, EF-32, EF-63) |
 | `GET /api/v1/inventaire/sites/{siteId}/prises` | L2 | 300 ms | à mesurer — prises du site paginées, de la plus récente (VF-11, EF-32) |
 | `GET /api/v1/inventaire/prises/{priseId}` | L2 | 300 ms | à mesurer — une prise : état, lignes comptées, à confirmer et écart valorisé (VF-11, EF-32) |
@@ -186,6 +186,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/inventaire/sites/{siteId}/prises` | T1 | 2 s | à mesurer — prise commencée sur toutes les denrées du site (une ligne par position) (VF-11, EF-32) |
 | `PUT /api/v1/inventaire/prises/{priseId}/lignes/{denreeId}` | E1 | 500 ms | à mesurer — compte d'une denrée, écart au théorique contrôlé (VF-11, EF-32, EF-63) |
 | `POST /api/v1/inventaire/prises/{priseId}/terminer` | T1 | 2 s | à mesurer — terminaison : écarts figés et ajustements écrits sous verrou du site (VF-11, EF-32) |
+| `GET /api/v1/inventaire/sites/{siteId}/lots` | L2 | 300 ms | à mesurer (plan `vf12-lots-congelation`) — lots du site restants, du premier périmé, filtrés par denrée ou à l'échéance du délai du tenant (VF-12, EF-34) |
+| `POST /api/v1/inventaire/sites/{siteId}/lots` | E1 | 500 ms | à mesurer (plan `vf12-lots-congelation`, 2 fils sur un même site) — inscription d'un lot sur du stock hors lot, sous verrou du site (VF-12, EF-34) |
+| `GET /api/v1/inventaire/sites/{siteId}/congelations` | L2 | 300 ms | à mesurer (plan `vf12-lots-congelation`) — registre de congélation paginé, date limite d'utilisation calculée, du plus urgent (VF-12, EF-44) |
+| `GET /api/v1/inventaire/sites/{siteId}/references-congelation` | L2 | 300 ms | à mesurer (plan `vf12-lots-congelation`) — lieux de stockage, durées de conservation du tenant et surplus congelables (≤ 100) (VF-12, EF-44) |
+| `POST /api/v1/inventaire/sites/{siteId}/congelations` | E1 | 500 ms | à mesurer (plan `vf12-lots-congelation`, 2 fils sur un même site) — congélation d'une denrée (lot enfant) ou d'un surplus, sous verrou du site (VF-12, EF-44) |
+| `POST /api/v1/inventaire/congelations/{congelationId}/retraits` | E1 | 500 ms | à mesurer — retrait d'un surplus congelé, en ajout seul (VF-12, EF-44) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
@@ -213,6 +219,14 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/pilotage/rapports/couts/export.csv` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts/export.pdf` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en PDF/A-2b balisé (VF-24) |
 | `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | à mesurer (plan `vf25`) — ≤ 8 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
+| `GET /api/v1/integration/reprises/types` | L1 | 150 ms | à mesurer (plan `vf29`) — gabarits publiés par les modules cibles, en mémoire (VF-29) |
+| `GET /api/v1/integration/reprises/types/{type}/gabarit` | L1 | 150 ms | à mesurer (plan `vf29`) — en-tête CSV fr-CA ou en-CA (VF-29) |
+| `GET /api/v1/integration/reprises/lots` | L2 | 300 ms | à mesurer (plan `vf29`) — lots du tenant paginés, sans le fichier, par `lot_reprise_recents_ix` (VF-29) |
+| `GET /api/v1/integration/reprises/lots/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — lot, compteurs et `ETag` (VF-29) |
+| `GET /api/v1/integration/reprises/lots/{id}/lignes` | L2 | 300 ms | à mesurer (fin de semaine) — lignes paginées et filtrées par statut, erreurs de la page en une requête (VF-29) |
+| `GET /api/v1/integration/reprises/lots/{id}/rapport.csv` | T1 | 2 s | à mesurer (fin de semaine) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-29) |
+| `POST /api/v1/integration/reprises/lots` | T1 | 2 s | à mesurer (plan `vf29`) — fichier ≤ 1 Mio et ≤ 5 000 lignes lu et validé par le module cible sans rien écrire hors du lot (VF-29, ADR 0136) |
+| `POST /api/v1/integration/reprises/lots/{id}/application` | T1 | 5 s | à mesurer (fin de semaine) — lot entier écrit en une transaction par les commandes du module cible (≤ 5 000 lignes), rejouable (VF-29, ADR 0136) |
 | `GET /api/v1/catalogue/references` | L2 | 300 ms | à mesurer (plan `vf02`) — catégories, unités et allergènes des catalogues désignés, fournisseurs du tenant (VF-02) |
 | `GET /api/v1/catalogue/denrees` | L2 | 300 ms | à mesurer (plan `vf02`) — page de denrées filtrée en base (recherche, catégorie, allergène), 2 000 denrées par tenant de mesure (VF-02) |
 | `POST /api/v1/catalogue/denrees` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une denrée, journalisée (VF-02) |
@@ -271,6 +285,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/approvisionnement/commandes/{id}/bon` | T1 | 2 s | à mesurer (fin de semaine) — bon PDF/A-2b balisé rendu à la demande, ≤ 500 lignes (VF-09) |
 | `GET /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | L1 | 150 ms | à mesurer (plan `vf09-commandes`) — canal d'envoi du fournisseur et `ETag` (VF-09) |
 | `PUT /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | E1 | 500 ms | à mesurer (plan `vf09-commandes`, un fil sur la version relue) — courriel du canal sous `If-Match`, journal de configuration (VF-09) |
+| `GET /api/v1/approvisionnement/receptions` | L2 | 300 ms | à mesurer (plan `vf10-receptions`) — page des commandes envoyées visibles et état de leur réception, lu pour la page seulement (VF-10) |
+| `GET /api/v1/approvisionnement/receptions/references` | L1 | 150 ms | à mesurer (plan `vf10-receptions`) — motifs de retour du catalogue désigné (VF-10) |
+| `GET /api/v1/approvisionnement/commandes/{id}/reception` | L1 | 150 ms | à mesurer (plan `vf10-receptions`) — commande, articles attendus, dernier constat de chaque article, demande de remboursement et `ETag` (VF-10) |
+| `POST /api/v1/approvisionnement/commandes/{id}/reception` | E1 | 500 ms | à mesurer (fin de semaine) — commencement avec le bon de livraison, articles figés (VF-10, ADR 0130) |
+| `PUT /api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}` | E1 | 500 ms | à mesurer (fin de semaine) — constat d'un article en ajout seul sous `If-Match` (VF-10) |
+| `POST /api/v1/approvisionnement/commandes/{id}/reception/attestation` | T1 | 2 s | à mesurer (fin de semaine) — attestation sous `If-Match` : réception figée, mouvements `ENTREE` de l'inventaire (verrou du site), demande de remboursement et avis dans la boîte d'envoi, même transaction (VF-10, ADR 0130) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
 | `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |

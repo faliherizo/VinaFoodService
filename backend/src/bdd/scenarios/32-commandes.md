@@ -52,7 +52,7 @@ Fonctionnalité: Commandes aux fournisseurs
     Et le champ « $.besoins[0].enAttente » vaut « 0.0 »
     Et le champ « $.besoins[0].net » vaut « 18.0 »
     Et le champ « $.besoins[0].contributions[0].recette » vaut « Poulet à la crème »
-    Et le champ « $.estStockTenu » vaut « false »
+    Et le champ « $.estStockTenu » vaut « true »
 
   Scénario: EF-36 — La commande préparée arrondit le besoin net à l'unité de commande du fournisseur
     Étant donné « chef de cuisine » a effectué « la commande de demain chez Distribution Nord » du jeu « commandes »

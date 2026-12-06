@@ -4,15 +4,19 @@ import type { ApprovisionnementGateway } from "../../application/port/Approvisio
 import type {
   Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, Site, Unite,
 } from "../../domaine/modele/Commande";
+import type { BonLivraison, FiltresReceptions, MotifRetour, Reception, ReceptionResume, SaisieConstat } from "../../domaine/modele/Reception";
 import type {
-  CanalDto, CommandeDetailDto, CommandePrepareeDto, FournisseurDto, PageCommandesDto, ReferencesRecetteDto, SiteDto,
+  CanalDto, CommandeDetailDto, CommandePrepareeDto, FournisseurDto, PageCommandesDto, PageReceptionsDto, ReceptionDetailDto,
+  ReferencesReceptionDto, ReferencesRecetteDto, SiteDto,
 } from "../dto/ApprovisionnementDto";
 import {
   versCanal, versCommande, versDemandePreparation, versFournisseur, versPageCommandes, versSite, versUnite,
 } from "../mappeur/mappeurApprovisionnement";
+import { versDemandeBon, versDemandeConstat, versMotifRetour, versPageReceptions, versReception } from "../mappeur/mappeurReception";
 
 const RACINE = "/api/v1/approvisionnement";
 const COMMANDES = `${RACINE}/commandes`;
+const RECEPTIONS = `${RACINE}/receptions`;
 const TAILLE = 20;
 
 function requete(parametres: Readonly<Record<string, string>>): string {
@@ -21,6 +25,10 @@ function requete(parametres: Readonly<Record<string, string>>): string {
 
 function commande(id: string): string {
   return `${COMMANDES}/${encodeURIComponent(id)}`;
+}
+
+function reception(commandeId: string): string {
+  return `${commande(commandeId)}/reception`;
 }
 
 export class ApprovisionnementGatewayHttp implements ApprovisionnementGateway {
@@ -81,5 +89,30 @@ export class ApprovisionnementGatewayHttp implements ApprovisionnementGateway {
   async reglerCanal(fournisseurId: string, courriel: string, version: number): Promise<void> {
     await this.http.remplacer<unknown>(`${RACINE}/fournisseurs/${encodeURIComponent(fournisseurId)}/canal`,
       { courriel: courriel === "" ? null : courriel }, version);
+  }
+
+  async listerReceptions(filtres: FiltresReceptions, page: number): Promise<PageListe<ReceptionResume>> {
+    const parametres = requete({ siteId: filtres.siteId, fournisseurId: filtres.fournisseurId, page: String(page), taille: String(TAILLE) });
+    return versPageReceptions(await this.http.lire<PageReceptionsDto>(`${RECEPTIONS}?${parametres}`));
+  }
+
+  async listerMotifsRetour(): Promise<readonly MotifRetour[]> {
+    return ((await this.http.lire<ReferencesReceptionDto>(`${RECEPTIONS}/references`)).motifsRetour ?? []).map(versMotifRetour);
+  }
+
+  async lireReception(commandeId: string): Promise<Reception> {
+    return versReception(await this.http.lire<ReceptionDetailDto>(reception(commandeId)));
+  }
+
+  async commencerReception(commandeId: string, bon: BonLivraison): Promise<void> {
+    await this.http.envoyer<unknown>(reception(commandeId), versDemandeBon(bon));
+  }
+
+  async constaterArticle(commandeId: string, denreeId: string, saisie: SaisieConstat, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${reception(commandeId)}/lignes/${encodeURIComponent(denreeId)}`, versDemandeConstat(saisie), version);
+  }
+
+  async attesterReception(commandeId: string, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(`${reception(commandeId)}/attestation`, { atteste: true }, version);
   }
 }

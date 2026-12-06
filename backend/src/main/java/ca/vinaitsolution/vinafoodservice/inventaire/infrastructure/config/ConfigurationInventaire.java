@@ -8,24 +8,38 @@ import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeL
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.AjusterInventaireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.CommencerPriseGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.CompterGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.CongelerGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.ConsignerPerteGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.ConsignerProductionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.EnregistrerMouvementGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.InscrireLotGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.RemplacerParametresInventaireGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.RetirerCongelationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.TerminerPriseGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.CompositionsInventaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.CongelationsLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.DenreesInventaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.LieuxInventaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.LotsLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.MouvementsLecture;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.MouvementsOrigineLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.ParametresInventaireLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.PrisesLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.ReferencesInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.SerialisationInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.SitesInventaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.SurplusInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.BilanSiteGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.CongelationsSiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.LignePriseGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.LignesPriseGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.LireParametresInventaireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.LirePriseGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.LotsSiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.MouvementsSiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.PositionsSiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.PrisesSiteGestionnaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.ReferencesCongelationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.ReferencesInventaireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.SyntheseSiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.requete.gestionnaire.ValeursSitesGestionnaire;
@@ -33,11 +47,20 @@ import ca.vinaitsolution.vinafoodservice.inventaire.application.service.Contexte
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.EcritureMouvements;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.EnvironnementEcriture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.LecturesInventaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.service.LecturesLots;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.LignesDePrise;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.service.RegistreLots;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.service.SourcesReferencesCongelation;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.validator.AjustementValidation;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.validator.ComptageValidation;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.validator.CongelationValidation;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.validator.LotValidation;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.politique.PolitiqueConsommationLots;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.politique.PolitiqueConsommationPremierPerime;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.politique.PolitiqueValorisation;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.politique.PolitiqueValorisationCoutMoyenPondere;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.CongelationRepository;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.LotRepository;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.MouvementRepository;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.ParametresInventaireRepository;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.PriseInventaireRepository;
@@ -51,7 +74,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
 
-/** Assemblage du module inventaire : la méthode de valorisation est une donnée de configuration (ADR 0124). */
+/**
+ * Assemblage du module inventaire : la méthode de valorisation (ADR 0124) et l'ordre de consommation des lots (ADR 0132) sont des
+ * données de configuration.
+ */
 @Configuration
 public class ConfigurationInventaire {
 
@@ -76,10 +102,83 @@ public class ConfigurationInventaire {
         return new ContexteInventaire(portee, sites);
     }
 
+    /** Premier périmé, premier sorti (ADR 0132) : l'ordre de consommation des lots est une donnée de configuration. */
+    @Bean
+    PolitiqueConsommationLots politiqueConsommationLots() {
+        return new PolitiqueConsommationPremierPerime();
+    }
+
+    @Bean
+    RegistreLots registreLots(LotRepository lots, PolitiqueConsommationLots politique, GenerateurIdentifiant identifiants) {
+        return new RegistreLots(lots, politique, identifiants);
+    }
+
     @Bean
     EcritureMouvements ecritureMouvements(MouvementRepository mouvements, PolitiqueValorisation politique,
-                                          GenerateurIdentifiant identifiants) {
-        return new EcritureMouvements(mouvements, politique, identifiants);
+                                          GenerateurIdentifiant identifiants, RegistreLots lots) {
+        return new EcritureMouvements(mouvements, politique, identifiants, lots);
+    }
+
+    @Bean
+    LotValidation lotValidation(DenreesInventaire denrees, LieuxInventaire lieux) {
+        return new LotValidation(denrees, lieux);
+    }
+
+    @Bean
+    LecturesLots lecturesLots(LotsLecture lots, CongelationsLecture congelations, LieuxInventaire lieux, Horloge horloge) {
+        return new LecturesLots(lots, congelations, lieux, horloge);
+    }
+
+    @Bean
+    InscrireLotGestionnaire inscrireLotGestionnaire(ContexteInventaire contexte, LotValidation validation,
+                                                    EnvironnementEcriture environnement) {
+        return new InscrireLotGestionnaire(contexte, validation, environnement);
+    }
+
+    @Bean
+    CongelationValidation.Sources sourcesCongelation(ReferencesInventaire references, SurplusInventaire surplus, RegistreLots lots) {
+        return new CongelationValidation.Sources(references, surplus, lots);
+    }
+
+    @Bean
+    CongelationValidation congelationValidation(LotValidation lots, CongelationValidation.Sources sources, Horloge horloge) {
+        return new CongelationValidation(lots, sources, horloge);
+    }
+
+    @Bean
+    CongelerGestionnaire congelerGestionnaire(ContexteInventaire contexte, CongelationValidation validation,
+                                              CongelationRepository congelations, EnvironnementEcriture environnement) {
+        return new CongelerGestionnaire(contexte, validation, congelations, environnement);
+    }
+
+    @Bean
+    RetirerCongelationGestionnaire retirerCongelationGestionnaire(ContexteInventaire contexte, CongelationRepository congelations,
+                                                                  EnvironnementEcriture environnement) {
+        return new RetirerCongelationGestionnaire(contexte, congelations, environnement);
+    }
+
+    @Bean
+    LotsSiteGestionnaire lotsSiteGestionnaire(ContexteInventaire contexte, LecturesLots lots, LecturesInventaire lectures,
+                                              DenreesInventaire denrees) {
+        return new LotsSiteGestionnaire(contexte, lots, lectures, denrees);
+    }
+
+    @Bean
+    CongelationsSiteGestionnaire congelationsSiteGestionnaire(ContexteInventaire contexte, LecturesLots lots,
+                                                              LecturesInventaire lectures) {
+        return new CongelationsSiteGestionnaire(contexte, lots, lectures);
+    }
+
+    @Bean
+    SourcesReferencesCongelation sourcesReferencesCongelation(ReferencesInventaire references, SurplusInventaire surplus,
+                                                                           CongelationRepository congelations) {
+        return new SourcesReferencesCongelation(references, surplus, congelations);
+    }
+
+    @Bean
+    ReferencesCongelationGestionnaire referencesCongelationGestionnaire(ContexteInventaire contexte, LecturesLots lots,
+                                                                        SourcesReferencesCongelation sources) {
+        return new ReferencesCongelationGestionnaire(contexte, lots, sources);
     }
 
     @Bean
@@ -101,8 +200,9 @@ public class ConfigurationInventaire {
     }
 
     @Bean
-    EnregistrerMouvementGestionnaire enregistrerMouvementGestionnaire(DenreesInventaire denrees, EnvironnementEcriture environnement) {
-        return new EnregistrerMouvementGestionnaire(denrees, environnement);
+    EnregistrerMouvementGestionnaire enregistrerMouvementGestionnaire(DenreesInventaire denrees, EnvironnementEcriture environnement,
+                                                                      LotValidation lots) {
+        return new EnregistrerMouvementGestionnaire(denrees, environnement, lots);
     }
 
     @Bean
@@ -194,5 +294,17 @@ public class ConfigurationInventaire {
     @Bean
     ReferencesInventaireGestionnaire referencesInventaireGestionnaire(ReferencesInventaire references) {
         return new ReferencesInventaireGestionnaire(references);
+    }
+
+    @Bean
+    ConsignerPerteGestionnaire consignerPerteGestionnaire(EnregistrerMouvementGestionnaire enregistrement, MouvementsOrigineLecture origines,
+                                                          Horloge horloge) {
+        return new ConsignerPerteGestionnaire(enregistrement, origines, horloge);
+    }
+
+    @Bean
+    ConsignerProductionGestionnaire consignerProductionGestionnaire(EnregistrerMouvementGestionnaire enregistrement,
+                                                                    CompositionsInventaire compositions, Horloge horloge) {
+        return new ConsignerProductionGestionnaire(enregistrement, compositions, horloge);
     }
 }

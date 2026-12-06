@@ -39,12 +39,13 @@ public final class ApprovisionnementSql {
 
     /**
      * Quantités en attente, en unité principale : commandes envoyées du site livrées entre aujourd'hui et la fin de la période
-     * (ADR 0122), quantité commandée × facteur de l'article.
+     * (ADR 0122), quantité commandée × facteur de l'article ; une commande dont la réception est attestée est soldée (VF-10, ADR 0130).
      */
     public static final String EN_ATTENTE = "SELECT l.denree_id, sum(l.commandee * l.facteur) FROM approvisionnement.ligne_commande l "
             + "JOIN approvisionnement.commande c ON c.locataire_id = l.locataire_id AND c.id = l.commande_id "
             + "WHERE c.locataire_id = :locataire AND c.site_id = :site AND c.etat = 'ENVOYEE' AND c.livraison_le BETWEEN :du AND :au "
-            + "AND l.denree_id IN (:denrees) GROUP BY l.denree_id";
+            + "AND l.denree_id IN (:denrees) AND NOT EXISTS (SELECT 1 FROM approvisionnement.reception r "
+            + "WHERE r.locataire_id = c.locataire_id AND r.commande_id = c.id AND r.etat = 'ATTESTEE') GROUP BY l.denree_id";
 
     /** Liste des commandes : clauses fixes ajoutées selon les filtres présents, paramètres liés. */
     public static final String COMMANDES = "FROM CommandeJpa c WHERE c.locataireId = :locataire";

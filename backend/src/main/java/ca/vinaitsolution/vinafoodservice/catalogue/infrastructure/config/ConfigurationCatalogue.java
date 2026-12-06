@@ -20,6 +20,9 @@ import ca.vinaitsolution.vinafoodservice.catalogue.domaine.politique.PolitiqueVa
 import ca.vinaitsolution.vinafoodservice.catalogue.domaine.port.DenreeRepository;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.catalogue.application.port.RepertoireDenrees;
+import ca.vinaitsolution.vinafoodservice.catalogue.infrastructure.integration.adaptateur.RepriseDenreesAdaptateur;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleReprise;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -36,6 +39,12 @@ public class ConfigurationCatalogue {
     EditionDenreeGestionnaire.Services servicesEditionDenree(DenreeRepository denrees, ReferencesCatalogue references,
                                                             PorteeCatalogue portee, Horloge horloge) {
         return new EditionDenreeGestionnaire.Services(denrees, references, portee, horloge);
+    }
+
+    /** Cible de la reprise des denrées (VF-29, ADR 0136), publiée au module integration. */
+    @Bean
+    CibleReprise repriseDenrees(ReferencesCatalogue references, RepertoireDenrees repertoire, CreerDenreeGestionnaire creation) {
+        return new RepriseDenreesAdaptateur(references, repertoire, creation);
     }
 
     @Bean

@@ -3,6 +3,9 @@ databaseChangeLog:
       file: schema.sql
       relativeToChangelogFile: true
   - include:
+      file: lots.sql
+      relativeToChangelogFile: true
+  - include:
       file: demo.sql
       relativeToChangelogFile: true
   - include:

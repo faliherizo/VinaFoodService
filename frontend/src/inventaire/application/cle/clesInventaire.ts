@@ -14,6 +14,11 @@ export const clesInventaire = {
   bilan: (locataire: string, siteId: string, periode: Periode, page: number) =>
     ["inventaire", locataire, "site", siteId, "bilan", periode.du, periode.au, page] as const,
   prises: (locataire: string, siteId: string, page: number) => ["inventaire", locataire, "site", siteId, "prises", page] as const,
+  lots: (locataire: string, siteId: string, aEcheance: boolean, page: number) =>
+    ["inventaire", locataire, "site", siteId, "lots", aEcheance, page] as const,
+  referencesCongelation: (locataire: string, siteId: string) => ["inventaire", locataire, "site", siteId, "references-congelation"] as const,
+  congelations: (locataire: string, siteId: string, tout: boolean, page: number) =>
+    ["inventaire", locataire, "site", siteId, "congelations", tout, page] as const,
   prise: (locataire: string, priseId: string) => ["inventaire", locataire, "prise", priseId] as const,
   lignes: (locataire: string, priseId: string, page: number) => ["inventaire", locataire, "prise", priseId, "lignes", page] as const,
 };

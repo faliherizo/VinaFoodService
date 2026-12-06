@@ -38,6 +38,25 @@ valeur ne se supprime pas : elle se ferme à une date (les données historiques 
   tableau des lots (lot, type, date, lignes, rejetées, état : Validé avec erreurs, Appliqué, Rejeté) ; « Rapport »
   (erreurs ligne par ligne), « Appliquer », « Rejouer ». Bandeau qui cite une erreur type et dit quoi corriger.
 
+VF-29 (**fait**) : écran `/administration/connecteurs` (groupe Administration, `integration.lire` ; dépôt, application et
+rejeu avec `integration.reprendre`). Écarts assumés avec la maquette :
+
+- **Pas d'onglets** tant que l'onglet « Connecteurs » n'existe pas (VF-27, VF-28) : un seul onglet serait une liste d'onglets
+  vide de sens. Titre « Connecteurs et reprise des données », puis les sections ci-dessous.
+- **Types proposés** : ceux que l'API publie (denrées, prix, recettes) ; l'inventaire d'ouverture n'est pas encore offert
+  (il exige une origine « reprise » dans le domaine de l'inventaire). Aucun type n'est nommé par le client.
+- **Fichier CSV UTF-8 seulement** (au plus 1 Mio, 5 000 lignes), pas de classeur `.xlsx` : la borne est rappelée sous le champ,
+  un fichier plus lourd est refusé avant l'envoi.
+- **Gabarits** : section dédiée, un bouton « Télécharger le gabarit … » par type, avec ses colonnes dans la langue de
+  l'interface, plutôt qu'un seul bouton « Gabarit » à côté du formulaire (il faudrait d'abord choisir le type).
+- **Activation des recettes** : case « Activer les recettes reprises » proposée pour le seul type recettes (sinon, brouillons).
+- **Verdict annoncé** (`role="status"`) après « Valider le lot » : état et compteurs, et « Rapport du lot … ». Le bandeau
+  « erreur type » est remplacé par le rapport, où chaque erreur nomme sa colonne et dit quoi corriger.
+- **« Rejouer »** est offert sur un lot appliqué comme sur un lot rejeté (« Appliquer » sur un lot validé, avec ou sans
+  erreurs) ; une modale `<dialog>` confirme, rappelle « une seule transaction » et que rien n'est dupliqué.
+- **Rapport** : section sous la liste (résumé, case « Lignes rejetées seulement », lignes paginées, « Télécharger le rapport
+  (CSV) », « Fermer le rapport »), plutôt qu'un écran séparé.
+
 ## Rôles et accès
 
 Écran existant du socle (`/administration/acces`) : rôles du tenant et permissions codées.

@@ -316,4 +316,29 @@ class LecteurCsvTest {
         String debut = "code_produit;prix\nDN-1;";
         return utf8(debut + "9".repeat(taille - debut.length()));
     }
+
+    @Test
+    void doitAdmettreLEnTeteAnglaisDUnGabaritEtNommerLaColonneEnFrancais() {
+        // Arrange
+        byte[] contenu = utf8("Product_Code;Price\nDN-1;=SOMME(A1)");
+
+        // Act
+        TableauLu tableau = LecteurCsv.lireSelonEntetes(contenu, List.of(COLONNES, List.of("product_code", "price")));
+
+        // Assert
+        assertThat(tableau.lignes()).singleElement().extracting(LigneLue::erreur)
+                .isEqualTo(Optional.of(new ErreurLecture(Optional.of("prix"), FORMULE)));
+    }
+
+    @Test
+    void doitRefuserUnEnTeteQuiNEstAucunDeCeuxAdmis() {
+        // Arrange
+        byte[] contenu = utf8("code;nom\nA;B");
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class)
+                .isThrownBy(() -> LecteurCsv.lireSelonEntetes(contenu, List.of(COLONNES, List.of("product_code", "price"))))
+                .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactly(new ErreurChamp("fichier", "integration.fichier.entete"));
+    }
 }

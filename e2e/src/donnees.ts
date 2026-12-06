@@ -39,6 +39,7 @@ import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
+import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -48,7 +49,9 @@ import vf05b from "../donnees/vf05b-nutrition.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
+import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
+import vf10 from "../donnees/vf10-reception.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -884,6 +887,29 @@ exiger([VF11.libelles.plus, VF11.libelles.enregistrerCompte, VF11.libelles.confi
   "vf11 : les commandes de la carte nomment la denrée comptée");
 
 /**
+ * VF-12 — lots et péremption, registre de congélation (EF-34, EF-44) du camp de démonstration (inventaire/demo.sql : lot de farine
+ * proche de sa péremption, surplus de poulet à la crème congelé). Rien n'est enregistré : les saisies envoyées sont refusées par le
+ * serveur (péremption absente, retrait au-delà du reste) ; la date limite calculée s'affiche sans enregistrer.
+ */
+export const VF12 = {
+  chemin: texte(vf12.chemin, "vf12.chemin"),
+  cheminCongelation: texte(vf12.cheminCongelation, "vf12.cheminCongelation"),
+  site: texte(vf12.site, "vf12.site"),
+  lotDemo: texte(vf12.lotDemo, "vf12.lotDemo"),
+  surplusCongele: texte(vf12.surplusCongele, "vf12.surplusCongele"),
+  duree: texte(vf12.duree, "vf12.duree"),
+  quantiteExcessive: texte(vf12.quantiteExcessive, "vf12.quantiteExcessive"),
+  libelles: textes(vf12.libelles, "vf12.libelles"),
+  textes: textes(vf12.textes, "vf12.textes"),
+};
+exiger(VF12.chemin.startsWith("/site/") && VF12.cheminCongelation.startsWith("/site/registres?registre=congelation&siteId="),
+  "vf12 : écrans du groupe « Site au quotidien », registre de congélation d'un site");
+exiger(VF12.site.startsWith("DEMO-"), "vf12.site : site de démonstration, jamais un nom de client");
+exiger(/^\d+$/.test(VF12.quantiteExcessive), "vf12.quantiteExcessive doit être un entier");
+exiger([VF12.libelles.sortir, VF12.libelles.titreRetrait].every((libelle) => libelle.endsWith(VF12.surplusCongele)),
+  "vf12 : la commande et la modale de retrait nomment le surplus congelé");
+
+/**
  * VF-09 — commandes du jeu de démonstration (approvisionnement/demo.sql) : un brouillon, une commande à valider et une commande
  * envoyée du camp de démonstration. Rien n'est enregistré : les saisies refusées ne changent aucun état.
  */
@@ -894,3 +920,37 @@ exiger(VF09.titreRetour.includes(VF09.aValider), "vf09.titreRetour nomme la comm
 exiger(VF09.fichierBon === `${VF09.envoyee}.pdf`, "vf09.fichierBon : numéro de la commande envoyée");
 exiger(VF09.titreCanal.endsWith(VF09.regler.slice(VF09.regler.lastIndexOf(" de ") + 4)), "vf09 : la modale du canal nomme le fournisseur");
 exiger(VF09.listeChemin.startsWith("/approvisionnement/"), "vf09.listeChemin : écran de l'approvisionnement");
+
+/**
+ * VF-10 — réception de la commande envoyée C-2026-0003 du camp de démonstration (approvisionnement/demo.sql, demo-002-receptions),
+ * laissée à réceptionner. Rien n'est enregistré : seul un bon incomplet est envoyé, et refusé.
+ */
+export const VF10 = textes(vf10, "vf10");
+exiger([VF10.envoyeeId, VF10.brouillonId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf10 : identifiants des commandes en UUID");
+exiger(VF10.envoyeeId === VF09.envoyeeId && VF10.envoyee === VF09.envoyee, "vf10 : la commande à recevoir est la commande envoyée de vf09");
+exiger(VF10.brouillonId === VF09.brouillonId, "vf10.brouillonId : le brouillon de vf09, qui ne se réceptionne pas");
+exiger(VF10.listeChemin.startsWith("/approvisionnement/"), "vf10.listeChemin : écran de l'approvisionnement");
+exiger(Number(VF10.cibleTablette) >= 44, "vf10.cibleTablette : au moins 44 px");
+
+/**
+ * VF-29 — reprise des données : lot de démonstration (integration/demo.sql) et deux fichiers FICTIFS de denrées, l'un valide,
+ * l'autre dont chaque ligne est rejetée. Les lots déposés sont seulement validés : rien n'est appliqué, le catalogue de
+ * démonstration reste intact d'un tir à l'autre (l'application elle-même est couverte par les tests du serveur et du client).
+ */
+export const VF29 = {
+  chemin: texte(vf29.chemin, "vf29.chemin"),
+  lotDemonstration: textes(vf29.lotDemonstration, "vf29.lotDemonstration"),
+  fichierValide: textes(vf29.fichierValide, "vf29.fichierValide"),
+  fichierEnErreur: textes(vf29.fichierEnErreur, "vf29.fichierEnErreur"),
+  libelles: textes(vf29.libelles, "vf29.libelles"),
+  titres: textes(vf29.titres, "vf29.titres"),
+  textes: textes(vf29.textes, "vf29.textes"),
+};
+const ENTETE_DENREES = "code;nom;categorie;unite_principale\n";
+exiger(VF29.chemin === "/administration/connecteurs", "vf29.chemin : écran des connecteurs et de la reprise");
+exiger(/^L-\d{4}$/.test(VF29.lotDemonstration.numero), "vf29.lotDemonstration.numero : numéro L-NNNN");
+exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.startsWith(ENTETE_DENREES)
+  && fichier.nom.endsWith(".csv")), "vf29 : fichiers CSV au gabarit des denrées");
+exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.split("\n").slice(1)
+  .every((ligne) => ligne === "" || ligne.startsWith("E2E-VF29-"))), "vf29 : codes fictifs préfixés E2E-VF29-, jamais un code réel");
+exiger(Object.values(VF29.titres).slice(1).every((titre) => titre.includes("{}")), "vf29.titres : le lot est nommé par {}");

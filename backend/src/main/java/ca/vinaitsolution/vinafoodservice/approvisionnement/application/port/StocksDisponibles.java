@@ -9,12 +9,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Stock disponible au site, par denrée et en unité principale (couche anticorruption vers le module inventaire, VF-11) ; une denrée
- * absente compte pour zéro. Tant que l'inventaire n'existe pas, l'adaptateur ne rend rien (point ouvert de VF-09, ADR 0122).
+ * Stock disponible au site, par denrée et en unité principale (couche anticorruption vers l'inventaire théorique, VF-11, ADR 0130) ;
+ * une denrée absente compte pour zéro.
  */
 public interface StocksDisponibles {
 
-    /** Le stock est-il tenu ? Faux tant que l'inventaire n'existe pas : l'écran dit alors que le stock n'est pas retranché. */
+    /** Le stock est-il tenu ? Faux pour un adaptateur sans inventaire : l'écran dit alors que le stock n'est pas retranché. */
     boolean estTenu();
 
     Map<DenreeId, BigDecimal> disponibles(LocataireId locataire, SiteId site, Set<DenreeId> denrees);

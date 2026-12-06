@@ -46,13 +46,13 @@ test.describe("VF-13 — journée du site et registres", () => {
     await verifierSansSuperposition(page, "dialog[open]");
   });
 
-  test("le registre des surplus liste le surplus du jour, la congélation reste indisponible (EF-46)", async ({ page }) => {
+  test("le registre des surplus liste le surplus du jour, à côté du registre de congélation (EF-46, EF-44)", async ({ page }) => {
     // Act
     await page.goto(VF13.cheminSurplus);
 
     // Assert
     await expect(page.getByRole("heading", { level: 1, name: VF13.titreRegistres })).toBeVisible();
-    await expect(page.getByRole("tab", { name: VF13.ongletCongelation })).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByRole("tab", { name: VF13.ongletCongelation })).not.toHaveAttribute("aria-disabled", "true");
     await expect(page.getByRole("table", { name: VF13.surplusDisponibles }).getByText(VF13.surplusDemo)).toBeVisible();
     await expect(page.getByRole("form", { name: VF13.formulaireSurplus })).toBeVisible();
     await verifierConformite(page);

@@ -6,9 +6,12 @@ import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.Enregis
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.DenreesInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.EnvironnementEcriture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.validator.AjustementValidation;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.validator.LotValidation;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.validator.QuantiteValidation;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.DenreeInventaireVue;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.entite.Lot;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.BornesQuantite;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.CaracteristiquesLot;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DemandeMouvement;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Ecriture;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.MouvementId;
@@ -28,15 +31,18 @@ public class EnregistrerMouvementGestionnaire {
 
     private final DenreesInventaire denrees;
     private final EnvironnementEcriture environnement;
+    private final LotValidation lots;
 
-    public EnregistrerMouvementGestionnaire(DenreesInventaire denrees, EnvironnementEcriture environnement) {
+    public EnregistrerMouvementGestionnaire(DenreesInventaire denrees, EnvironnementEcriture environnement, LotValidation lots) {
         this.denrees = denrees;
         this.environnement = environnement;
+        this.lots = lots;
     }
 
     /**
      * @return le mouvement ajouté ; vide si cette origine l'a déjà écrit pour cette denrée
-     * @throws ValidationEchouee sur {@code denreeId}, {@code quantite}, {@code uniteId} ou {@code coutUnitaire}
+     * @throws ValidationEchouee sur {@code denreeId}, {@code quantite}, {@code uniteId}, {@code coutUnitaire} ou {@code lieuId} (lieu
+     *                           du lot hors du site)
      */
     public Optional<MouvementId> traiter(EnregistrerMouvementCommande commande) {
         EnregistrerMouvementCommande.Mouvement mouvement = commande.mouvement();
@@ -47,8 +53,18 @@ public class EnregistrerMouvementGestionnaire {
             if (environnement.ecriture().existe(commande.locataire(), commande.site(), provenance.origine(), mouvement.denree())) {
                 return Optional.empty();
             }
-            return Optional.of(environnement.ecriture().ajouter(ecriture, demande).id());
+            MouvementId ajoute = environnement.ecriture().ajouter(ecriture, demande).id();
+            lotEntrant(mouvement, demande).ifPresent(caracteristiques -> environnement.ecriture().lots().creer(new Lot(
+                    environnement.ecriture().lots().nouvelIdentifiant(), ecriture, demande.denree(), demande.unite(), caracteristiques,
+                    Optional.empty(), Optional.empty()), demande.quantite(), Optional.of(ajoute)));
+            return Optional.of(ajoute);
         });
+    }
+
+    /** Le lot d'une entrée ou d'un transfert entrant qui porte une péremption ou un numéro (VF-12, ADR 0132). */
+    private static Optional<CaracteristiquesLot> lotEntrant(EnregistrerMouvementCommande.Mouvement mouvement, DemandeMouvement demande) {
+        return mouvement.lot().filter(CaracteristiquesLot::estIdentifiable)
+                .filter(lot -> demande.nature().porteUnCoutEntrant(demande.quantite()));
     }
 
     private DemandeMouvement demande(EnregistrerMouvementCommande commande, EnregistrerMouvementCommande.Mouvement mouvement) {
@@ -60,6 +76,7 @@ public class EnregistrerMouvementGestionnaire {
         }
         Optional<BigDecimal> quantite = QuantiteValidation.enUnitePrincipale(denree, mouvement.quantite(), BornesQuantite::estAjustement,
                 erreurs);
+        lots.verifierLieu(commande.locataire(), commande.site(), mouvement.lot().flatMap(CaracteristiquesLot::lieu), erreurs);
         erreurs.verifier();
         BigDecimal enUnitePrincipale = quantite.orElseThrow();
         Optional<BigDecimal> cout = mouvement.coutUnitaire().map(parUniteSaisie -> parUniteSaisie

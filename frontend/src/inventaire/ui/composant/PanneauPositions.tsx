@@ -12,10 +12,12 @@ interface Proprietes {
   readonly peutEcrire: boolean;
   /** « Ajuster avec un motif », parmi les denrées de la page affichée. */
   readonly onAjuster: (positions: readonly PositionDenree[]) => void;
+  /** « Inscrire un lot » (VF-12), parmi les denrées de la page affichée ; absent : la commande n'est pas proposée. */
+  readonly onInscrireLot?: (positions: readonly PositionDenree[]) => void;
 }
 
 /** Onglet « Par denrée » : théorique, dernière prise et son écart, valeur ; ajustement motivé avec `inventaire.ecrire`. */
-export function PanneauPositions({ siteId, references, peutEcrire, onAjuster }: Proprietes) {
+export function PanneauPositions({ siteId, references, peutEcrire, onAjuster, onInscrireLot }: Proprietes) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const positions = usePositions(siteId, page);
@@ -29,6 +31,9 @@ export function PanneauPositions({ siteId, references, peutEcrire, onAjuster }: 
       {peutEcrire && (
         <div className="actions">
           <button type="button" onClick={() => onAjuster(positions.data.elements)}>{t("inventaire.ajustement.ouvrir")}</button>
+          {onInscrireLot !== undefined && (
+            <button type="button" onClick={() => onInscrireLot(positions.data.elements)}>{t("inventaire.lot.ouvrir")}</button>
+          )}
         </div>
       )}
     </>
