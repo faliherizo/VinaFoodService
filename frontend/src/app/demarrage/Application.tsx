@@ -40,6 +40,7 @@ import { ContexteFinance } from "../../finance/application/cas-utilisation/useFi
 import { ContextePilotage } from "../../pilotage/application/cas-utilisation/usePilotageGateway";
 import { ContexteReprise } from "../../integration/application/cas-utilisation/useRepriseGateway";
 import { ContexteEchanges } from "../../integration/application/cas-utilisation/useEchangesGateway";
+import { ContexteConnecteurFinancier } from "../../integration/application/cas-utilisation/useConnecteurFinancierGateway";
 import { ContexteTraiteur } from "../../traiteur/application/cas-utilisation/useTraiteurGateway";
 import { ContexteSynchronisation } from "../../synchronisation/application/cas-utilisation/useFileSynchronisation";
 import type { Dependances } from "../composition/creerDependances";
@@ -82,6 +83,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteInventaire, dependances.inventaire), avec(ContexteApprovisionnement, dependances.approvisionnement),
     avec(ContextePilotage, dependances.pilotage), avec(ContexteReprise, dependances.reprise),
     avec(ContexteEchanges, dependances.echanges),
+    avec(ContexteConnecteurFinancier, dependances.connecteurFinancier),
     avec(ContexteTraiteur, dependances.traiteur), avec(ContexteFinance, dependances.finance),
     avec(ContexteControlePrix, dependances.controlePrix), avec(ContexteSynchronisation, dependances.synchronisation),
     avec(ContexteBudgets, dependances.budgets)];

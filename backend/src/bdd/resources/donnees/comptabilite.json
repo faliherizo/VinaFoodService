@@ -1,0 +1,90 @@
+{
+  "_description": "Connecteur financier (VF-27) : connecteur de démonstration (sans réseau) du tenant, réglage SAP BTP sans secret (hôte autorisé par le jeu « echanges »), chargement des budgets à la demande (codes sans correspondance mis en quarantaine), correspondance du fournisseur ${fournisseur} créé par le jeu « partenaires ». Codes comptables fictifs.",
+  "requetes": {
+    "les stratégies comptables": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/financier/protocoles"
+    },
+    "le connecteur financier de démonstration": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/financier/connecteur",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "protocole": "demonstration",
+        "capacites": [
+          "BUDGETS",
+          "FACTURES",
+          "PAIEMENTS",
+          "ENGAGEMENTS",
+          "DEMANDES"
+        ],
+        "frequenceBudgetsHeures": 0,
+        "frequenceFacturesHeures": 0,
+        "actif": true
+      }
+    },
+    "le connecteur SAP BTP sans secret": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/financier/connecteur",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "protocole": "sap-btp-odata",
+        "adresse": "https://api.fournisseur-fictif.example/odata/v4",
+        "jeton": "https://api.fournisseur-fictif.example/oauth/token",
+        "capacites": [
+          "BUDGETS"
+        ],
+        "frequenceBudgetsHeures": 0,
+        "frequenceFacturesHeures": 0,
+        "actif": true
+      }
+    },
+    "le connecteur financier": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/financier/connecteur"
+    },
+    "le chargement des budgets": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/financier/chargements?type=BUDGETS",
+      "retenir": "chargement"
+    },
+    "les chargements": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/financier/chargements"
+    },
+    "la quarantaine du chargement": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/financier/chargements/${chargement}/rejets"
+    },
+    "la correspondance du fournisseur": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/financier/correspondances",
+      "corps": {
+        "type": "FOURNISSEUR",
+        "code": "FRN-DEMO-01",
+        "interne": "${fournisseur}"
+      }
+    },
+    "une correspondance au code invalide": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/financier/correspondances",
+      "corps": {
+        "type": "FOURNISSEUR",
+        "code": "?FRN",
+        "interne": "${fournisseur}"
+      }
+    },
+    "les correspondances des fournisseurs": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/financier/correspondances?type=FOURNISSEUR"
+    },
+    "la boîte d'envoi comptable": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/financier/envois"
+    }
+  }
+}

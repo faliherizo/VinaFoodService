@@ -42,7 +42,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-24](VF-24.md) | Rapports de coûts : périodes, consolidation, comparaison entre sites et périodes, évolution et attribution des variations ; exports | EF-13-16 | `pilotage`, `cout` | VF-06, VF-13 | D | Fait |
 | [VF-25](VF-25.md) | Tableaux de bord par profil (terrain, gestionnaire, direction, organisation) : indicateurs retenus par le tenant et permis site par site, période publiée, indicateur indisponible annoncé | EF-60 | `pilotage`, `configuration` | VF-24 | D | Fait |
 | [VF-26](VF-26.md) | Fédération Entra ID / External ID par tenant ; SCIM 2.0 ; groupes → rôles ; MFA de l'administration | ENF-08-10 | `identite` | VF-01b | E | Fait |
-| VF-27 | Connecteur SAP BTP : budgets, engagements, factures, demandes de crédit | EF-56, ENF-04 | `integration`, `finance` | VF-22 | E | En cours |
+| [VF-27](VF-27.md) | Connecteur SAP BTP : budgets, engagements, factures, demandes de crédit | EF-56, ENF-04 | `integration`, `finance` | VF-22 | E | Fait |
 | [VF-28](VF-28.md) | Échanges fournisseurs : listes de prix par API, bons par API, avis de livraison | EF-09, 37, 41 | `integration` | VF-03, VF-09 | E | Fait |
 | [VF-29](VF-29.md) | Reprise des données : gabarits, validation, lots rejouables, rapport d'erreurs | EF-59 | `integration` | VF-04, VF-11 | E | Fait |
 | [VF-30](VF-30.md) | Service de traiteur : demande du résident, examen, production, sortie d'inventaire | EF-57 | `traiteur` | VF-13 | E | Fait |
@@ -55,18 +55,18 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 41 stories faites (dont VF-00a, stabilisée), 1 en cours, 3 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 42 stories faites (dont VF-00a, stabilisée), 0 en cours, 3 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
-| En cours | VF-27 (SAP BTP : budgets, engagements, factures, demandes de crédit) |
 | Prêtes | suites de VF-28 : pré-remplissage de la saisie de réception par l'avis de livraison (lecture publiée), épinglage de l'adresse résolue, gestionnaire de secrets interrogé à chaud ; suites de VF-31 : exclusion effective des données exclues dans la prévision et les rapports, détecteurs servi > produit, perte > stock, réception > commandé, prix reçus, modification après clôture, écran des seuils de détection, export des anomalies ; suites de VF-24 : coût par convive, achats, valeur d'inventaire ; suites de VF-25 : composition par profil, budget ; suites de VF-14 : notification des alertes par abonnement, alertes dans la destruction et la portabilité du tenant |
-| Prêtes (VF-21 fusionnée) | VF-27 (SAP ; chargement des factures) ; suites de VF-21 : unicité en base d'une demande en cours par ligne, réponse du fournisseur par le portail, pièce jointe et export CSV du contrôle |
+| Prêtes (VF-21 fusionnée) | Suites de VF-21 : unicité en base d'une demande en cours par ligne, réponse du fournisseur par le portail, pièce jointe et export CSV du contrôle |
 | Prêtes (VF-15 fusionnée) | Suites de VF-15 : registres de production et de congélation, lieux de stockage et lots hors ligne ; écran de la durée hors ligne ; purge du journal des clés |
 | Prêtes (VF-20 faite) | Suites de VF-20 : répartition par popularité observée (port des quantités de VF-18), variation des présences par contingent à l'écran |
 | Prête (VF-23 fusionnée) | Suite de VF-29 : cible « inventaire d'ouverture » (`TypeOrigine.REPRISE`) ; suites de VF-23 : lots dans les transferts, retour d'un transfert en transit |
-| Prêtes (VF-22 fusionnée) | VF-27 (SAP : budgets, engagements, factures et débours importés dans le journal, fraîcheur des données comptables) ; suites de VF-22 : source « budget » des alertes de VF-14, contrepassation de l'ajustement d'une demande refusée, reprise des imputations en échec (outbox), changement de prestataire en cours d'exercice, conversion de devise |
+| Prêtes (VF-22 fusionnée) | Suites de VF-22 : source « budget » des alertes de VF-14, contrepassation de l'ajustement d'une demande refusée, reprise des imputations en échec (outbox), changement de prestataire en cours d'exercice, conversion de devise |
+| Prêtes (VF-27 faite) | Suites de VF-27 : hypothèses SAP BTP H1 à H6 à confirmer avec le client (Q-06) ; rechargement d'une ligne en quarantaine sans modification côté comptable (chargement complet sans `depuis`) ; existence de la denrée d'une correspondance `ARTICLE` ; imputations budgétaires en échec de VF-22 passées par la boîte d'envoi ; serveur comptable simulé pour les tirs JMeter de fin de semaine |
 | Lots D et E | VF-34 (charge), VF-35 (intrusion), VF-36 (dossier de proposition) |
 | VF-30 fusionnée | Suites de VF-30 : notification du résident (port de `notification` adressant une personne par son sujet), facturation des services de traiteur (`finance`), menu du jour de l'espace résident |
 | Fin de série | E2E par exigence fonctionnelle du client (données JSON) |

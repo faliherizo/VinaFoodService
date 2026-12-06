@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { maximum, partDu, repartir, sensEcart, sommeSaisie, versCsv } from "./budgets";
+import type { DonneesComptables, ReferencesBudgets } from "../modele/Budgets";
+import { fraicheurComptable, maximum, partDu, repartir, sensEcart, sommeSaisie, versCsv } from "./budgets";
+
+function references(derniereEcriture: string | null, donneesComptables: DonneesComptables): ReferencesBudgets {
+  return { exerciceCourant: 2026, aujourdhui: "2026-12-06", semaineCourante: "2026-W49", porteeLimitee: false, sites: [], prestataires: [],
+    frequences: [], parametres: { seuilAvertissement: 5, seuilCritique: 10, version: 0 }, derniereEcriture, donneesComptables };
+}
 
 describe("règles des budgets", () => {
   it.each([
@@ -102,5 +108,25 @@ describe("règles des budgets", () => {
       "'+1,'@x",
       "\"a;b\",\"ligne\nsuivante\"",
     ]);
+  });
+
+  it("tire la fraîcheur du connecteur actif, sinon du journal, et ne rapporte l'échec que s'il suit le dernier chargement", () => {
+    // Arrange
+    const charge = "2026-11-25T05:00:00Z";
+    const echec = "2026-11-26T05:00:00Z";
+    const cas = [
+      references("2026-12-02", { connecteurActif: true, dernierChargement: charge, dernierEchec: echec, enRetard: true }),
+      references("2026-12-02", { connecteurActif: true, dernierChargement: charge, dernierEchec: null, enRetard: false }),
+      references("2026-12-02", { connecteurActif: false, dernierChargement: charge, dernierEchec: echec, enRetard: true }),
+      references(null, { connecteurActif: true, dernierChargement: null, dernierEchec: echec, enRetard: true }),
+      references(null, { connecteurActif: true, dernierChargement: null, dernierEchec: null, enRetard: true }),
+    ];
+
+    // Act
+    const fraicheurs = cas.map(fraicheurComptable);
+
+    // Assert
+    expect(fraicheurs).toEqual([{ jour: "2026-11-25", echec: "2026-11-26" }, { jour: "2026-11-25", echec: null },
+      { jour: "2026-12-02", echec: null }, { jour: null, echec: "2026-11-26" }, { jour: null, echec: null }]);
   });
 });

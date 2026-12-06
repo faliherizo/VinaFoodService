@@ -13,6 +13,7 @@ export const REFERENCES_BUDGETS: ReferencesBudgets = {
   frequences: ["HEBDOMADAIRE", "MENSUELLE", "ANNUELLE"],
   parametres: { seuilAvertissement: 5, seuilCritique: 10, version: 1 },
   derniereEcriture: "2026-12-02",
+  donneesComptables: { connecteurActif: false, dernierChargement: null, dernierEchec: null, enRetard: false },
 };
 
 const MONTANTS = { budgetAnnuel: 120000, budgetAuJour: 111000, realise: 108669, engage: 6400, aPayer: 2140, debours: 500, disponible: 4931 };

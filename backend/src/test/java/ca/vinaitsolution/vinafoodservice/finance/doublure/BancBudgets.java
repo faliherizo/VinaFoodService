@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnair
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.PrevisionnelHebdomadaireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ContexteBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.LecturesBudgets;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.FraicheurComptableFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.SitesBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.SourcesPrevisionnel;
@@ -78,7 +79,7 @@ public final class BancBudgets {
     }
 
     public ConsulterConsommationGestionnaire consommation() {
-        return new ConsulterConsommationGestionnaire(new SitesBudgets(sources, sources), new LecturesBudgets(registres, registres),
+        return new ConsulterConsommationGestionnaire(new SitesBudgets(sources, sources), new LecturesBudgets(registres, registres, locataire -> FraicheurComptableFinanceVue.SANS_CONNECTEUR),
                 new ContexteBudgets(portee, horloge));
     }
 

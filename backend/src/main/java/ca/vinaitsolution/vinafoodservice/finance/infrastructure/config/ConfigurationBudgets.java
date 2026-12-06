@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.AchatsFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.BudgetsLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.CoutsRecettesFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.EcrituresLecture;
+import ca.vinaitsolution.vinafoodservice.finance.application.port.FraicheurComptableFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.MenusFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.PrestatairesFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.PresencesFinance;
@@ -121,15 +122,19 @@ public class ConfigurationBudgets {
     }
 
     @Bean
-    ReferencesBudgetsGestionnaire referencesBudgetsGestionnaire(SitesBudgets sites, BudgetsLecture budgets, EcrituresLecture ecritures,
-                                                                ServicesBudgets services) {
-        return new ReferencesBudgetsGestionnaire(sites, new LecturesBudgets(budgets, ecritures), contexte(services));
+    LecturesBudgets lecturesBudgets(BudgetsLecture budgets, EcrituresLecture ecritures, FraicheurComptableFinance comptables) {
+        return new LecturesBudgets(budgets, ecritures, comptables);
     }
 
     @Bean
-    ConsulterConsommationGestionnaire consulterConsommationGestionnaire(SitesBudgets sites, BudgetsLecture budgets,
-                                                                        EcrituresLecture ecritures, ServicesBudgets services) {
-        return new ConsulterConsommationGestionnaire(sites, new LecturesBudgets(budgets, ecritures), contexte(services));
+    ReferencesBudgetsGestionnaire referencesBudgetsGestionnaire(SitesBudgets sites, LecturesBudgets lectures, ServicesBudgets services) {
+        return new ReferencesBudgetsGestionnaire(sites, lectures, contexte(services));
+    }
+
+    @Bean
+    ConsulterConsommationGestionnaire consulterConsommationGestionnaire(SitesBudgets sites, LecturesBudgets lectures,
+                                                                        ServicesBudgets services) {
+        return new ConsulterConsommationGestionnaire(sites, lectures, contexte(services));
     }
 
     @Bean

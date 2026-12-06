@@ -86,6 +86,16 @@ public class JournalRepositoryAdaptateur implements JournalRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean contient(LocataireId locataire, Ecriture ecriture) {
+        portee.appliquer(locataire);
+        return (Boolean) entites.createNativeQuery(BudgetsSql.ECRITURE_INSCRITE).setParameter("locataire", locataire.valeur())
+                .setParameter("source", ecriture.origine().source().name()).setParameter("fait", ecriture.origine().fait())
+                .setParameter("nature", ecriture.mouvement().nature().name()).setParameter("site", ecriture.imputation().site().valeur())
+                .getSingleResult();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<SoldeFacture> solde(LocataireId locataire, FactureId facture) {
         portee.appliquer(locataire);
         List<?> lignes = entites.createNativeQuery(BudgetsSql.SOLDE).setParameter("locataire", locataire.valeur())

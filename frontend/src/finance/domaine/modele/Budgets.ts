@@ -43,6 +43,16 @@ export interface ReferencesBudgets {
   readonly parametres: ParametresBudget;
   /** Jour de la dernière écriture comptable reçue ; `null` : aucune. */
   readonly derniereEcriture: string | null;
+  /** Fraîcheur des données reçues du connecteur financier (VF-27). */
+  readonly donneesComptables: DonneesComptables;
+}
+
+/** Fraîcheur des données comptables : dernier chargement réussi, dernier échoué ; en retard quand l'échec est le plus récent. */
+export interface DonneesComptables {
+  readonly connecteurActif: boolean;
+  readonly dernierChargement: string | null;
+  readonly dernierEchec: string | null;
+  readonly enRetard: boolean;
 }
 
 export interface FiltresBudgets {

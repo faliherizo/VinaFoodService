@@ -296,6 +296,26 @@ public interface RegistresBudgetsContrat {
     }
 
     @Test
+    default void doitReconnaitreUneEcritureDejaInscritePourLeMemeFait() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        SiteId site = FinanceFabrique.site();
+        UUID commande = UUID.randomUUID();
+        Ecriture engagement = BudgetsFabrique.achat(locataire, site, new BudgetsFabrique.Achat(SourceEcriture.COMMANDE,
+                NatureEcriture.ENGAGEMENT, "264", commande, Optional.empty()));
+        journal().inscrire(locataire, List.of(engagement));
+        Ecriture autreSite = BudgetsFabrique.achat(locataire, FinanceFabrique.site(), new BudgetsFabrique.Achat(SourceEcriture.COMMANDE,
+                NatureEcriture.ENGAGEMENT, "264", commande, Optional.empty()));
+
+        // Act
+        List<Boolean> inscrites = List.of(journal().contient(locataire, engagement), journal().contient(locataire, autreSite),
+                journal().contient(FinanceFabrique.locataire(), engagement));
+
+        // Assert
+        assertThat(inscrites).containsExactly(true, false, false);
+    }
+
+    @Test
     default void doitLireLeMontantFactureEtLeSoldeAPayerDUneCommande() {
         // Arrange
         LocataireId locataire = FinanceFabrique.locataire();

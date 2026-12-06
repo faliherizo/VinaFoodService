@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Passage périodique des échanges (ADR 0157) : chaque tenant actif, toutes pages du registre parcourues, est servi hors transaction (les
@@ -23,15 +24,22 @@ public class EchangesPlanifiesAdaptateur {
     private static final Logger JOURNAL = LoggerFactory.getLogger(EchangesPlanifiesAdaptateur.class);
 
     private final RepertoireLocatairesActifs locataires;
-    private final ServirEchangesDusGestionnaire service;
+    private final String passage;
+    private final Consumer<LocataireId> service;
 
     public EchangesPlanifiesAdaptateur(RepertoireLocatairesActifs locataires, ServirEchangesDusGestionnaire service) {
+        this(locataires, "integration.echanges", locataire -> service.traiter(new ServirEchangesDusCommande(locataire)));
+    }
+
+    /** Passage nommé (contexte du journal) servant chaque tenant actif par {@code service} : échanges fournisseurs ou comptables (VF-27). */
+    public EchangesPlanifiesAdaptateur(RepertoireLocatairesActifs locataires, String passage, Consumer<LocataireId> service) {
         this.locataires = locataires;
+        this.passage = passage;
         this.service = service;
     }
 
     public void servir() {
-        try (ContexteJournal.Portee portee = ContexteJournal.passage("integration.echanges")) {
+        try (ContexteJournal.Portee portee = ContexteJournal.passage(passage)) {
             Page<String> page = locataires.actifs(new Pagination(1, Pagination.TAILLE_MAXIMALE));
             page.elements().forEach(this::servir);
             for (int numero = 2; numero <= page.totalPages(); numero++) {
@@ -49,7 +57,7 @@ public class EchangesPlanifiesAdaptateur {
 
     private void servirSansInterrompre(String locataire) {
         try {
-            service.traiter(new ServirEchangesDusCommande(new LocataireId(UUID.fromString(locataire))));
+            service.accept(new LocataireId(UUID.fromString(locataire)));
         } catch (DataAccessException indisponible) {
             JOURNAL.warn("Échanges interrompus pour ce tenant : {}", indisponible.getClass().getSimpleName());
         } catch (RuntimeException imprevue) {

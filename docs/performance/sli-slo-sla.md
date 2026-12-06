@@ -315,6 +315,19 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/integration/echanges` | L2 | 300 ms | à mesurer (plan `vf28`) — journal paginé par `echange_recents_ix` (VF-28) |
 | `GET /api/v1/integration/envois-bons` | L2 | 300 ms | à mesurer (plan `vf28`) — envois paginés par `envoi_bon_recents_ix` (EF-37) |
 | `POST /api/v1/integration/envois-bons/{id}/relance` | E1 | 500 ms | à mesurer (fin de semaine) — envoi abandonné remis en attente ; l'appel suit, hors transaction (EF-37) |
+| `GET /api/v1/integration/financier/connecteur` | L1 | 150 ms | à mesurer (plan `vf27`) — réglage, santé, prochains chargements, fraîcheur (deux requêtes `max`) et `ETag` (VF-27) |
+| `PUT /api/v1/integration/financier/connecteur` | E1 | 500 ms | à mesurer (fin de semaine) — réglage sur la version lue, deux hôtes vérifiés, journalisé ; aucun appel réseau (VF-27) |
+| `POST /api/v1/integration/financier/connecteur/test` | T1 | 20 s | à mesurer avec le serveur comptable simulé — jeton OAuth 2.0 puis `GET $metadata`, bornés par les délais (VF-27, ADR 0161) |
+| `GET /api/v1/integration/financier/protocoles` | L1 | 150 ms | à mesurer (plan `vf27`) — stratégies comptables déployées, en mémoire (VF-27) |
+| `GET /api/v1/integration/financier/correspondances` | L2 | 300 ms | à mesurer (plan `vf27`) — correspondances paginées par clé primaire (VF-27) |
+| `PUT /api/v1/integration/financier/correspondances` | E1 | 500 ms | à mesurer (fin de semaine) — objet interne vérifié, unicité par type, journalisée (VF-27) |
+| `DELETE /api/v1/integration/financier/correspondances` | E1 | 500 ms | à mesurer (fin de semaine) — retrait journalisé (VF-27) |
+| `GET /api/v1/integration/financier/objets-internes` | L1 | 150 ms | à mesurer (plan `vf27`) — sites ou fournisseurs du tenant lus par l'organisation (VF-27) |
+| `GET /api/v1/integration/financier/envois` | L2 | 300 ms | à mesurer (plan `vf27`) — boîte d'envoi comptable paginée par `envoi_comptable_recents_ix` (VF-27) |
+| `POST /api/v1/integration/financier/envois/{id}/relance` | E1 | 500 ms | à mesurer (fin de semaine) — envoi abandonné remis en attente ; l'appel suit, hors transaction (VF-27) |
+| `GET /api/v1/integration/financier/chargements` | L2 | 300 ms | à mesurer (plan `vf27`) — chargements paginés par `chargement_comptable_recents_ix` (VF-27) |
+| `GET /api/v1/integration/financier/chargements/{id}/rejets` | L2 | 300 ms | à mesurer (fin de semaine) — quarantaine d'un chargement paginée par rang (VF-27, ADR 0162) |
+| `POST /api/v1/integration/financier/chargements` | T1 | 60 s | à mesurer avec le serveur comptable simulé — lecture paginée (≤ 20 pages, ≤ 5 000 lignes) hors transaction, puis une transaction par ligne importée (VF-27, ADR 0162) |
 | `GET /api/v1/integration/avis-livraison` | L2 | 300 ms | à mesurer (plan `vf28`) — avis paginés et filtrés par portée de sites (EF-41) |
 | `GET /api/v1/integration/avis-livraison/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — avis et commande (≤ 500 lignes) comparés en mémoire (EF-41) |
 | `POST /api/v1/integration/avis-livraison` | E1 | 500 ms | à mesurer (plan `vf28`) — route entrante d'un fournisseur : signature HMAC, corps ≤ 256 Kio, rattachement et comparaison, une transaction (EF-41, ADR 0158) |

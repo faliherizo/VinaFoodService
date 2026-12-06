@@ -29,6 +29,9 @@ public interface JournalRepository {
     /** Sérialise les débours d'une même facture jusqu'à la fin de la transaction. */
     void verrouillerFacture(LocataireId locataire, FactureId facture);
 
+    /** L'écriture de même source, même fait, même nature et même site est-elle déjà inscrite (rejeu d'un import, VF-27) ? */
+    boolean contient(LocataireId locataire, Ecriture ecriture);
+
     /** Montant, débours saisis et site de la facture ; vide si elle n'existe pas dans le tenant. */
     Optional<SoldeFacture> solde(LocataireId locataire, FactureId facture);
 }

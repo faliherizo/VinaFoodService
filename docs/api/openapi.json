@@ -5653,6 +5653,408 @@
         "tags" : [ "journal-echanges-controller" ]
       }
     },
+    "/api/v1/integration/financier/chargements" : {
+      "get" : {
+        "operationId" : "listerChargementsComptables",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseChargementComptableReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Chargements des budgets, factures et paiements, leurs compteurs et leur échec éventuel (VF-27)",
+        "tags" : [ "journal-comptable-controller" ]
+      },
+      "post" : {
+        "operationId" : "chargerDonneesComptables",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChargementComptableReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Charge à la demande les données comptables d'un type (BUDGETS, FACTURES, PAIEMENTS) modifiées depuis le dernier chargement réussi ; les lignes refusées vont en quarantaine (VF-27)",
+        "tags" : [ "exploitation-connecteur-financier-controller" ]
+      }
+    },
+    "/api/v1/integration/financier/chargements/{id}/rejets" : {
+      "get" : {
+        "operationId" : "listerRejetsChargementComptable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLigneRejeteeComptableReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lignes d'un chargement comptable mises en quarantaine et leur motif (VF-27)",
+        "tags" : [ "journal-comptable-controller" ]
+      }
+    },
+    "/api/v1/integration/financier/connecteur" : {
+      "get" : {
+        "operationId" : "lireConnecteurFinancier",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnecteurFinancierReponse"
+                }
+              }
+            },
+            "description" : "Connecteur et sa version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Connecteur financier du tenant : réglage, santé, prochains chargements, fraîcheur des données comptables et version (VF-27)",
+        "tags" : [ "connecteur-financier-controller" ]
+      },
+      "put" : {
+        "operationId" : "reglerConnecteurFinancier",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConnecteurFinancierDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnecteurFinancierReponse"
+                }
+              }
+            },
+            "description" : "Connecteur réglé et sa nouvelle version",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version du connecteur",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Règle le connecteur financier sur la version lue (If-Match \"0\" pour le premier réglage) ; ses adresses doivent viser des hôtes autorisés du tenant (VF-27)",
+        "tags" : [ "connecteur-financier-controller" ]
+      }
+    },
+    "/api/v1/integration/financier/connecteur/test" : {
+      "post" : {
+        "operationId" : "testerConnecteurFinancier",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatEchangeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Essaie la connexion et l'authentification au système comptable, sans rien échanger (VF-27)",
+        "tags" : [ "exploitation-connecteur-financier-controller" ]
+      }
+    },
+    "/api/v1/integration/financier/correspondances" : {
+      "delete" : {
+        "operationId" : "retirerCorrespondanceComptable",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "code",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Retire la correspondance d'un code du système comptable (VF-27)",
+        "tags" : [ "correspondances-comptables-controller" ]
+      },
+      "get" : {
+        "operationId" : "listerCorrespondancesComptables",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCorrespondanceComptableReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Correspondances entre codes du système comptable et objets du tenant, par type et code (VF-27)",
+        "tags" : [ "referentiels-comptables-controller" ]
+      },
+      "put" : {
+        "operationId" : "definirCorrespondanceComptable",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrespondanceComptableDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Définit la correspondance d'un code du système comptable vers un site, un fournisseur ou une denrée du tenant (VF-27)",
+        "tags" : [ "correspondances-comptables-controller" ]
+      }
+    },
+    "/api/v1/integration/financier/envois" : {
+      "get" : {
+        "operationId" : "listerEnvoisComptables",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseEnvoiComptableReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Boîte d'envoi comptable : engagements et demandes de crédit ou de charge, et leur état (VF-27)",
+        "tags" : [ "journal-comptable-controller" ]
+      }
+    },
+    "/api/v1/integration/financier/envois/{id}/relance" : {
+      "post" : {
+        "operationId" : "relancerEnvoiComptable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Relance un envoi comptable abandonné ; il repart pour ses essais bornés (VF-27)",
+        "tags" : [ "exploitation-connecteur-financier-controller" ]
+      }
+    },
+    "/api/v1/integration/financier/objets-internes" : {
+      "get" : {
+        "operationId" : "listerObjetsInternesComptables",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ObjetInterneComptableReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sites ou fournisseurs du tenant qu'une correspondance peut désigner (VF-27)",
+        "tags" : [ "referentiels-comptables-controller" ]
+      }
+    },
+    "/api/v1/integration/financier/protocoles" : {
+      "get" : {
+        "operationId" : "listerProtocolesComptables",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stratégies d'échange comptable offertes (VF-27)",
+        "tags" : [ "referentiels-comptables-controller" ]
+      }
+    },
     "/api/v1/integration/fournisseurs-connectables" : {
       "get" : {
         "operationId" : "listerFournisseursConnectables",
@@ -16200,6 +16602,35 @@
           }
         }
       },
+      "ChargementComptableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "compteurs" : {
+            "$ref" : "#/components/schemas/CompteursChargementComptableReponse"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "declenchement" : {
+            "type" : "string"
+          },
+          "echec" : {
+            "type" : "string"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "ChoixObservesReponse" : {
         "type" : "object",
         "properties" : {
@@ -16551,6 +16982,27 @@
           }
         }
       },
+      "CompteursChargementComptableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dejaPresentes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "importees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lues" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rejetees" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "CompteursLotRepriseReponse" : {
         "type" : "object",
         "properties" : {
@@ -16681,6 +17133,61 @@
           "utiliserAuPlusTard" : {
             "type" : "string",
             "format" : "date"
+          }
+        }
+      },
+      "ConnecteurFinancierDemande" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "adresse" : {
+            "type" : "string"
+          },
+          "capacites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "frequenceBudgetsHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "frequenceFacturesHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "jeton" : {
+            "type" : "string"
+          },
+          "protocole" : {
+            "type" : "string"
+          },
+          "secret" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ConnecteurFinancierReponse" : {
+        "type" : "object",
+        "properties" : {
+          "fraicheur" : {
+            "$ref" : "#/components/schemas/FraicheurFinanciereReponse"
+          },
+          "prochains" : {
+            "$ref" : "#/components/schemas/ProchainsChargementsFinanciersReponse"
+          },
+          "reglage" : {
+            "$ref" : "#/components/schemas/ReglageFinancierReponse"
+          },
+          "sante" : {
+            "$ref" : "#/components/schemas/SanteFinanciereReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -17144,6 +17651,36 @@
           },
           "quantite" : {
             "type" : "number"
+          }
+        }
+      },
+      "CorrespondanceComptableDemande" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "interne" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CorrespondanceComptableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "interne" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },
@@ -18137,6 +18674,25 @@
           }
         }
       },
+      "DonneesComptablesBudgetsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "connecteurActif" : {
+            "type" : "boolean"
+          },
+          "dernierChargement" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dernierEchec" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "enRetard" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "DossierPreuvesDemande" : {
         "type" : "object",
         "properties" : {
@@ -18469,6 +19025,28 @@
           },
           "suivi" : {
             "$ref" : "#/components/schemas/SuiviEnvoiBonReponse"
+          }
+        }
+      },
+      "EnvoiComptableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "fait" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "suivi" : {
+            "$ref" : "#/components/schemas/SuiviEnvoiComptableReponse"
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },
@@ -19096,6 +19674,22 @@
           },
           "nom" : {
             "type" : "string"
+          }
+        }
+      },
+      "FraicheurFinanciereReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dernierChargement" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dernierEchec" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "enRetard" : {
+            "type" : "boolean"
           }
         }
       },
@@ -20360,6 +20954,21 @@
         "properties" : {
           "quantiteRecue" : {
             "type" : "number"
+          }
+        }
+      },
+      "LigneRejeteeComptableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reference" : {
+            "type" : "string"
           }
         }
       },
@@ -21780,6 +22389,21 @@
           }
         }
       },
+      "ObjetInterneComptableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "ObjetPerteDemande" : {
         "type" : "object",
         "properties" : {
@@ -22106,6 +22730,33 @@
           }
         }
       },
+      "PageReponseChargementComptableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChargementComptableReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseCommandeReponse" : {
         "type" : "object",
         "properties" : {
@@ -22248,6 +22899,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ContratReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseCorrespondanceComptableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CorrespondanceComptableReponse"
             }
           },
           "page" : {
@@ -22673,6 +23351,33 @@
           }
         }
       },
+      "PageReponseEnvoiComptableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EnvoiComptableReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseEvenementSecuriteReponse" : {
         "type" : "object",
         "properties" : {
@@ -22869,6 +23574,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/LigneRapportReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseLigneRejeteeComptableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneRejeteeComptableReponse"
             }
           },
           "page" : {
@@ -25010,6 +25742,23 @@
           }
         }
       },
+      "ProchainsChargementsFinanciersReponse" : {
+        "type" : "object",
+        "properties" : {
+          "budgets" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "factures" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "paiements" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "Production" : {
         "type" : "object",
         "properties" : {
@@ -25829,6 +26578,9 @@
             "type" : "string",
             "format" : "date"
           },
+          "donneesComptables" : {
+            "$ref" : "#/components/schemas/DonneesComptablesBudgetsReponse"
+          },
           "exerciceCourant" : {
             "type" : "integer",
             "format" : "int32"
@@ -26348,6 +27100,40 @@
           "frequenceHeures" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "protocole" : {
+            "type" : "string"
+          },
+          "secret" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReglageFinancierReponse" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "adresse" : {
+            "type" : "string"
+          },
+          "capacites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "frequenceBudgetsHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "frequenceFacturesHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "jeton" : {
+            "type" : "string"
           },
           "protocole" : {
             "type" : "string"
@@ -26889,6 +27675,30 @@
           "quarantaine" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "SanteFinanciereReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dernierCode" : {
+            "type" : "string"
+          },
+          "dernierEchec" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dernierSucces" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "echecsConsecutifs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ouvertJusqua" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -27683,6 +28493,33 @@
         }
       },
       "SuiviEnvoiBonReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dernierCode" : {
+            "type" : "string"
+          },
+          "envoyeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "essais" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "prochainEssai" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "programmeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "SuiviEnvoiComptableReponse" : {
         "type" : "object",
         "properties" : {
           "dernierCode" : {

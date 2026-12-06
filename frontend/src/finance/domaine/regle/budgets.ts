@@ -1,4 +1,4 @@
-import { MOIS_EXERCICE } from "../modele/Budgets";
+import { MOIS_EXERCICE, type ReferencesBudgets } from "../modele/Budgets";
 
 /** Sens d'un écart au budget : il s'écrit (« +4,3 % », « −2,1 % »), jamais par la seule couleur. */
 export type SensEcart = "hausse" | "baisse" | "nul" | "aucun";
@@ -49,4 +49,21 @@ function cellule(valeur: string | number): string {
 /** Fichier CSV (RFC 4180, séparateur virgule, fin de ligne CRLF) : nombres tels quels, textes protégés. */
 export function versCsv(lignes: readonly (readonly (string | number)[])[]): string {
   return lignes.map((ligne) => ligne.map(cellule).join(",")).join("\r\n");
+}
+
+/** Fraîcheur affichée : jour des données comptables et, si l'échange suivant a échoué, jour de cet échec. */
+export interface FraicheurAffichee {
+  readonly jour: string | null;
+  readonly echec: string | null;
+}
+
+/**
+ * Jour des données comptables (VF-27, maquette 18) : celui du dernier chargement réussi du connecteur financier actif, sinon celui
+ * de la dernière écriture du journal ; l'échec n'est rapporté que si l'échange suivant a échoué. Les instants sont lus en UTC.
+ */
+export function fraicheurComptable(references: ReferencesBudgets): FraicheurAffichee {
+  const { connecteurActif, dernierChargement, dernierEchec, enRetard } = references.donneesComptables;
+  const charge = connecteurActif ? dernierChargement : null;
+  return { jour: charge === null ? references.derniereEcriture : charge.slice(0, 10),
+    echec: connecteurActif && enRetard && dernierEchec !== null ? dernierEchec.slice(0, 10) : null };
 }

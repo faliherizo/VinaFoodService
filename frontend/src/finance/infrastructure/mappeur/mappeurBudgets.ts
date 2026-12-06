@@ -9,8 +9,11 @@ import type {
 import { nombreSaisi } from "./mappeurFinance";
 
 export function versReferencesBudgets(dto: ReferencesBudgetsDto): ReferencesBudgets {
+  const { donneesComptables } = dto;
   return { ...dto, sites: dto.sites.map((site) => ({ ...site })), prestataires: dto.prestataires.map((prestataire) => ({ ...prestataire })),
-    frequences: dto.frequences.map((frequence) => frequence as Frequence), parametres: { ...dto.parametres } };
+    frequences: dto.frequences.map((frequence) => frequence as Frequence), parametres: { ...dto.parametres },
+    donneesComptables: { connecteurActif: donneesComptables.connecteurActif, dernierChargement: donneesComptables.dernierChargement ?? null,
+      dernierEchec: donneesComptables.dernierEchec ?? null, enRetard: donneesComptables.enRetard } };
 }
 
 function versMontants(dto: MontantsConsommationDto): MontantsConsommation {

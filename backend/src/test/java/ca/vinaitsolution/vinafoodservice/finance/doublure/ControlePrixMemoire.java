@@ -23,6 +23,8 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DemandeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltreFactures;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureAjustement;
@@ -60,6 +62,13 @@ public final class ControlePrixMemoire implements FactureRepository, DemandeAjus
             throw new NumeroFactureDejaSaisi();
         }
         factures.put(facture.id(), facture);
+    }
+
+    @Override
+    public Optional<FactureId> numero(LocataireId locataire, FournisseurId fournisseur, NumeroFacture numero) {
+        return factures.values().stream().filter(facture -> facture.locataire().equals(locataire)
+                && facture.entete().fournisseur().equals(fournisseur) && facture.entete().emission().numero().equals(numero))
+                .map(FactureFournisseur::id).findFirst();
     }
 
     /** Toutes les factures inscrites, tous tenants confondus, pour les doublures qui les relisent (budgets, VF-22). */

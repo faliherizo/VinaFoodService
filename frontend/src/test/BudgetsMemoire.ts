@@ -30,7 +30,7 @@ export interface DonneesBudgets {
 
 export const REFERENCES_BUDGETS_VIDES: ReferencesBudgets = { exerciceCourant: 2026, aujourdhui: "2026-12-06", semaineCourante: "2026-W49",
   porteeLimitee: false, sites: [], prestataires: [], frequences: ["MENSUELLE"], parametres: { seuilAvertissement: 5, seuilCritique: 10, version: 0 },
-  derniereEcriture: null };
+  derniereEcriture: null, donneesComptables: { connecteurActif: false, dernierChargement: null, dernierEchec: null, enRetard: false } };
 
 const SANS_DONNEES: Consommation = { exercice: 2026, du: "2026-01-01", au: "2026-12-31", aujourdhui: "2026-12-06", partEcoulee: 92.6, devise: "CAD",
   frequence: "MENSUELLE", seuils: { avertissement: 5, critique: 10 }, indicateurs: { budgetAnnuel: 0, budgetAuJour: 0, realise: 0, engage: 0, aPayer: 0,

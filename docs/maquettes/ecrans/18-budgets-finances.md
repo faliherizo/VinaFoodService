@@ -50,7 +50,7 @@ couleur.
 - **Fréquences du domaine** (hebdomadaire, bimensuelle, mensuelle, trimestrielle, annuelle), sans « par quart » : les écritures
   sont datées au jour ; un découpage par quart de travail n'a pas de donnée à agréger (ADR 0159).
 - **Fraîcheur tirée de la dernière écriture du journal** plutôt que du dernier échange avec le connecteur : le connecteur financier
-  arrive avec VF-27 ; le bandeau « l'échange suivant a échoué » viendra avec lui.
+  arrive avec VF-27 ; le bandeau « l'échange suivant a échoué » viendra avec lui. *Levé par VF-27* : voir plus bas.
 - **Export CSV du tableau par site**, côté client, en-têtes dans la langue de l'interface : même contenu que le tableau affiché,
   sans nouvelle route.
 - **Montants compacts** dans les indicateurs et au-dessus des barres (« 120 k$ ») ; montant exact dans les tableaux et dans le
@@ -58,3 +58,11 @@ couleur.
 - **Prévisionnel modifiable seulement quand un site est filtré** : une saisie vaut pour une semaine d'un site ; avec tous les
   sites, le graphique additionne les sites et n'offre pas la saisie. La semaine affiche sa source (calculée ou saisie) et les
   facteurs du calcul (ADR 0104).
+
+## VF-27 — fraîcheur des données comptables
+
+- Sous-titre : « données comptables reçues le … » = jour du **dernier chargement réussi** du connecteur financier actif ; sans
+  connecteur actif ou sans chargement réussi, jour de la dernière écriture du journal (comportement de VF-22).
+- Bandeau `role="note"` quand l'échange suivant a échoué : « Attention : données comptables du … ; l'échange suivant a échoué le … ».
+  Sans aucun chargement réussi : « Attention : aucune donnée comptable chargée ; le dernier échange a échoué le … » (cas absent de
+  la maquette). Le bandeau suit le sous-titre, avant les filtres.
