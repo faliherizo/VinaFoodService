@@ -75,6 +75,8 @@ rapports-tls/
 /docs/dossier-analyse/
 /docs/securite/rapport-tests-penetration.md
 /docs/securite/matrice-couverture-tests-penetration.md
+# Dossier de réponse à un appel (correspondance avec l'appel, feuille de route du contrat, questionnaire de cybersécurité : VF-36).
+/docs/proposition-technique/
 *.pdf
 *.docx
 *.xlsx

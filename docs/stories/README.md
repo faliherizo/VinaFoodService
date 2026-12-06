@@ -51,11 +51,11 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-33](VF-33.md) | Relève inter-régions et exercice documenté ; supervision, alertes d'exploitation, procédure des sévérités S1-S4 et billetterie | ENF-13, 14, 17, 19, EC-16 | `infra` | VF-00a | F | Fait |
 | VF-34 | Tir de charge : 50 utilisateurs simultanés, budgets SLO | ENF-12 | `perf` | lot D | F | En cours |
 | VF-35 | Test d'intrusion de toutes les routes, par population (donneur, prestataire, fournisseur) | ENF-24, 28 | `pentest` | lot E | F | À faire |
-| VF-36 | Dossier de proposition technique : architecture et lieux des données, composantes tierces, dictionnaire de données, feuille de route sur 5 ans, documentation FR, gouvernance de sécurité, SOC 2 Type 1, questionnaire de cybersécurité | ENF-01, 02, 06, 07, 21-23, 30, ES-11 | docs | lot E | F | En cours |
+| [VF-36](VF-36.md) | Dossier de proposition technique : architecture et lieux des données, composantes tierces, dictionnaire de données, feuille de route sur 5 ans, documentation FR, gouvernance de sécurité, SOC 2 Type 1, questionnaire de cybersécurité | ENF-01, 02, 06, 07, 21-23, 30, ES-11 | docs | lot E | F | Fait (partie confidentielle hors dépôt ; écarts d'infrastructure dans la fiche) |
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 42 stories faites (dont VF-00a, stabilisée), 2 en cours, 1 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 43 stories faites (dont VF-00a, stabilisée), 1 en cours (VF-34), 1 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
@@ -68,7 +68,7 @@ e2e aux 4 largeurs) se jouent une fois en fin de série.
 | Prête (VF-23 fusionnée) | Suite de VF-29 : cible « inventaire d'ouverture » (`TypeOrigine.REPRISE`) ; suites de VF-23 : lots dans les transferts, retour d'un transfert en transit |
 | Prêtes (VF-22 fusionnée) | Suites de VF-22 : source « budget » des alertes de VF-14, contrepassation de l'ajustement d'une demande refusée, reprise des imputations en échec (outbox), changement de prestataire en cours d'exercice, conversion de devise |
 | Prêtes (VF-27 faite) | Suites de VF-27 : hypothèses SAP BTP H1 à H6 à confirmer avec le client (Q-06) ; rechargement d'une ligne en quarantaine sans modification côté comptable (chargement complet sans `depuis`) ; existence de la denrée d'une correspondance `ARTICLE` ; imputations budgétaires en échec de VF-22 passées par la boîte d'envoi ; serveur comptable simulé pour les tirs JMeter de fin de semaine |
-| Lots D et E | VF-34 (charge), VF-35 (intrusion), VF-36 (dossier de proposition) |
+| Lots D et E | VF-34 (charge), VF-35 (intrusion) ; suites de VF-36 : expiration du seau des journaux d'accès, retrait du récepteur MLLP hérité, signature des images, balayage planifié, mise à jour automatisée des dépendances, révision de `02-architecture-logicielle.md` |
 | VF-30 fusionnée | Suites de VF-30 : notification du résident (port de `notification` adressant une personne par son sujet), facturation des services de traiteur (`finance`), menu du jour de l'espace résident |
 | Fin de série | E2E par exigence fonctionnelle du client (données JSON) |
 
