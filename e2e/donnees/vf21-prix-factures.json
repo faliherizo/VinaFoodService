@@ -1,0 +1,33 @@
+{
+  "chemin": "/finances/prix-factures?semaine=2026-W49",
+  "semaine": "2026-W49",
+  "facture": "F-2026-0001",
+  "commande": "C-2026-0004",
+  "commandeInconnue": "C-2099-9999",
+  "demande": "CR-2026-0001",
+  "article": "Poitrine de poulet",
+  "libelles": {
+    "titre": "Contrôle des prix facturés",
+    "semaine": "Semaine",
+    "ecartsSeulement": "Écarts seulement",
+    "ongletLignes": "Lignes contrôlées",
+    "ongletDemandes": "Demandes",
+    "ouvrirDemande": "Ouvrir CR-2026-0001",
+    "titreDemande": "Demande CR-2026-0001",
+    "refusee": "Refusée",
+    "saisir": "Saisir une facture",
+    "titreSaisie": "Saisir une facture fournisseur",
+    "numeroCommande": "Numéro de commande",
+    "charger": "Charger la commande",
+    "parametres": "Paramètres de contrôle",
+    "titreParametres": "Paramètres du contrôle des prix",
+    "tolerancePourcentage": "Tolérance (%)",
+    "fermer": "Fermer"
+  },
+  "textes": {
+    "enEcart": "En écart",
+    "emise": "Émise",
+    "commandeIntrouvable": "Commande introuvable ou hors de votre portée",
+    "motifInvalide": "Saisissez un motif de 1 à 500 caractères"
+  }
+}

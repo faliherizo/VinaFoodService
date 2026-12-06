@@ -103,7 +103,8 @@
     "seuilsAlertes": "Seuils des alertes",
     "demandesTraiteur": "Demandes de traiteur",
     "mesDemandesTraiteur": "Mes demandes de traiteur",
-    "nouvelleDemandeTraiteur": "Nouvelle demande de traiteur"
+    "nouvelleDemandeTraiteur": "Nouvelle demande de traiteur",
+    "prixFactures": "Prix facturés"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -1019,7 +1020,27 @@
       "traiteur.proposition.objet-inconnu": "Cet article n'est plus offert : retirez-le.",
       "traiteur.proposition.quantite-invalide": "Indiquez une quantité supérieure à 0 et d'au plus 100 000.",
       "traiteur.denree.texte-invalide": "Saisissez au moins deux caractères.",
-      "traiteur.parametres.delai-invalide": "Indiquez un délai de 0 à 720 heures."
+      "traiteur.parametres.delai-invalide": "Indiquez un délai de 0 à 720 heures.",
+      "finance.controle.semaine-invalide": "Choisissez une semaine au format AAAA-Wss, par exemple 2026-W48",
+      "finance.controle.trop-de-factures": "Trop de factures pour cette semaine : choisissez un fournisseur",
+      "finance.controle.tolerance-invalide": "Saisissez une tolérance de 0 à 100 % (2 décimales) ou de 0 à 100 000 $, au cent",
+      "finance.controle.seuil-invalide": "Saisissez un seuil entre 0 et 10 000 000 $, au cent, ou laissez vide",
+      "finance.commande.introuvable": "Commande introuvable ou hors de votre portée",
+      "finance.facture.introuvable": "Facture introuvable ou hors de votre portée",
+      "finance.facture.numero-deja-saisi": "Ce numéro de facture est déjà saisi pour ce fournisseur",
+      "finance.facture.numero-invalide": "Saisissez le numéro de la facture (1 à 40 caractères)",
+      "finance.facture.date-invalide": "Saisissez la date de la facture",
+      "finance.facture.devise-invalide": "Saisissez un code de devise de 3 lettres, par exemple CAD",
+      "finance.facture.lignes-invalides": "Facturez de 1 à 200 articles de la commande, une fois chacun",
+      "finance.facture.quantite-invalide": "Saisissez une quantité facturée positive d'au plus 3 décimales",
+      "finance.facture.prix-invalide": "Saisissez un prix unitaire facturé positif, d'au plus 4 décimales",
+      "finance.demande.introuvable": "Demande introuvable ou hors de votre portée",
+      "finance.demande.lignes-invalides": "Choisissez des lignes en écart de cette facture",
+      "finance.demande.natures-melangees": "Une demande ne mêle pas crédit et charge : séparez les lignes",
+      "finance.demande.motif-invalide": "Saisissez un motif de 1 à 500 caractères",
+      "finance.demande.ligne-deja-demandee": "Cette ligne fait déjà l'objet d'une demande : relisez le contrôle",
+      "finance.demande.transition-invalide": "Cette demande n'est plus dans un état qui permet cette action : relisez-la",
+      "finance.demande.emission-par-l-auteur": "Au-delà du seuil de double contrôle, une autre personne que celle qui a préparé la demande l'émet"
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3710,6 +3731,37 @@
       "notions": [
         "La demande doit respecter le délai minimal de votre organisation.",
         "Décrivez les restrictions en nombre de personnes, sans nommer personne."
+      ]
+    },
+    "prixFactures": {
+      "titre": "Contrôle des prix facturés",
+      "objet": "Comparer chaque semaine les lignes des factures fournisseur aux prix convenus et aux quantités reçues, puis demander un crédit ou une charge pour chaque écart.",
+      "etapes": [
+        "Choisissez la semaine, au besoin un fournisseur, et cochez « Écarts seulement » pour ne voir que les lignes à traiter.",
+        "Saisissez une facture : chargez sa commande, puis corrigez les quantités et les prix facturés préremplis.",
+        "Pour une ligne en écart, demandez un crédit (surfacturation, quantité facturée au-delà de la reçue) ou une charge (sous-facturation), avec son motif.",
+        "Dans l'onglet « Demandes », émettez la demande préparée, consignez la réponse du fournisseur, puis constatez le règlement."
+      ],
+      "notions": [
+        "Prix convenu : celui du contrat d'approvisionnement en vigueur à la date de livraison, sinon le prix de la liste en vigueur.",
+        "Tolérance : un écart dans la tolérance en pourcentage ou en dollars du tenant est « sous le seuil » et n'appelle aucune demande.",
+        "Réception non attestée : le contrôle de la facture attend l'attestation de la réception.",
+        "Double contrôle : au-delà du seuil du tenant, une autre personne que celle qui l'a préparée émet la demande."
+      ]
+    },
+    "transferts": {
+      "titre": "Transactions intersites",
+      "objet": "Céder des denrées ou des mets d'une production centralisée à un autre site du tenant, qui en porte le coût par une charge interne.",
+      "etapes": [
+        "Choisissez le site de travail.",
+        "« Nouveau transfert » : choisissez la nature, le site destinataire, le type de charge interne et les lignes, puis envoyez.",
+        "Au-delà du seuil du tenant, une autre personne approuve ou refuse le transfert, avec un motif.",
+        "Le site bénéficiaire confirme les quantités reçues et motive un écart ; la charge interne est inscrite."
+      ],
+      "notions": [
+        "Coût moyen pondéré : les denrées sortent au coût moyen du site émetteur.",
+        "Production centralisée : les mets se transfèrent en portions, au coût de revient du jour.",
+        "Charge interne : la valeur reçue, portée au site bénéficiaire."
       ]
     }
   },
@@ -7697,6 +7749,190 @@
       "aideDelai": "De 0 à 720 heures entre la demande et le service.",
       "enregistrer": "Enregistrer les paramètres",
       "rappel": "Version courante : délai minimal de {{heures}} h. Votre saisie est conservée."
+    }
+  },
+  "controlePrix": {
+    "titre": "Contrôle des prix facturés",
+    "explication": "Chaque semaine, chaque ligne de facture est comparée au prix convenu en vigueur à la livraison et à la quantité reçue ; chaque écart appelle un crédit, une charge ou reste sous le seuil.",
+    "onglets": "Contrôle et demandes",
+    "onglet": {
+      "lignes": "Lignes contrôlées",
+      "demandes": "Demandes"
+    },
+    "periode": "Semaine du {{du}} au {{au}}",
+    "filtres": {
+      "semaine": "Semaine",
+      "precedente": "Semaine précédente",
+      "suivante": "Semaine suivante",
+      "aideSemaine": "Format AAAA-Wss, par exemple 2026-W48.",
+      "semaineInvalide": "Semaine mal formée : la précédente reste affichée.",
+      "fournisseur": "Fournisseur",
+      "tous": "Tous",
+      "ecartsSeulement": "Écarts seulement"
+    },
+    "indicateurs": {
+      "libelle": "Indicateurs de la semaine",
+      "factures": "Factures contrôlées",
+      "semaine": "Dans la semaine filtrée",
+      "lignes": "Lignes en écart",
+      "seuil": "Seuil : {{pourcentage}} % ou {{montant}}",
+      "montant": "Montant en écart",
+      "valeurAbsolue": "Somme des écarts, crédits et charges"
+    },
+    "vide": {
+      "factures": "Aucune facture pour cette semaine.",
+      "ecarts": "Aucun écart cette semaine."
+    },
+    "colonne": {
+      "facture": "Facture",
+      "fournisseur": "Fournisseur",
+      "article": "Article",
+      "convenu": "Convenu",
+      "facturePrix": "Facturé",
+      "quantite": "Qté",
+      "ecart": "Écart",
+      "suite": "Suite"
+    },
+    "source": {
+      "CONTRAT": "Contrat",
+      "LISTE_PRIX": "Liste de prix"
+    },
+    "aucunPrix": "Aucun prix convenu",
+    "ecartQuantite": "Livré {{livree}}, facturé {{facturee}}",
+    "ecart": {
+      "vu": {
+        "plus": "+{{montant}}",
+        "moins": "−{{montant}}",
+        "nul": "{{montant}}"
+      },
+      "lu": {
+        "plus": "plus {{montant}}",
+        "moins": "moins {{montant}}",
+        "nul": "aucun écart, {{montant}}"
+      }
+    },
+    "demander": {
+      "CREDIT": "Demander un crédit",
+      "CHARGE": "Demander une charge"
+    },
+    "pour": "— facture {{facture}}, {{article}}",
+    "demandeDeLigne": "{{numero}} · {{etat}}",
+    "statut": {
+      "CONFORME": "Conforme",
+      "SOUS_LE_SEUIL": "Sous le seuil",
+      "EN_ECART": "En écart",
+      "SUSPENDU": "Réception non attestée",
+      "SANS_PRIX": "Sans prix convenu"
+    },
+    "etat": {
+      "BROUILLON": "Brouillon",
+      "EMISE": "Émise",
+      "ACCEPTEE": "Acceptée",
+      "REFUSEE": "Refusée",
+      "REGLEE": "Réglée"
+    },
+    "nature": {
+      "CREDIT": "Crédit",
+      "CHARGE": "Charge"
+    },
+    "preparer": {
+      "titre": {
+        "CREDIT": "Demander un crédit — {{facture}}, {{article}}",
+        "CHARGE": "Demander une charge — {{facture}}, {{article}}"
+      },
+      "montant": "Montant proposé : {{montant}}, calculé à partir des facteurs ci-dessous.",
+      "motif": "Motif",
+      "aideMotif": "Requis, jusqu'à 500 caractères ; le fournisseur le lira.",
+      "confirmer": "Préparer la demande"
+    },
+    "facteurs": {
+      "prixConvenu": "Prix convenu",
+      "source": "Source du prix",
+      "prixFacture": "Prix facturé",
+      "quantiteFacturee": "Quantité facturée",
+      "quantiteRecue": "Quantité reçue",
+      "ecartPrix": "Écart de prix",
+      "ecartQuantite": "Écart de quantité"
+    },
+    "demandes": {
+      "filtreEtat": "État",
+      "tousEtats": "Tous les états",
+      "vide": "Aucune demande.",
+      "ouvrir": "Ouvrir {{numero}}",
+      "colonne": {
+        "numero": "Demande",
+        "nature": "Nature",
+        "fournisseur": "Fournisseur",
+        "facture": "Facture",
+        "montant": "Montant",
+        "etat": "État",
+        "actions": "Actions"
+      }
+    },
+    "detail": {
+      "titre": "Demande {{numero}}",
+      "nature": "Nature",
+      "fournisseur": "Fournisseur",
+      "facture": "Facture",
+      "montant": "Montant",
+      "etat": "État",
+      "motif": "Motif",
+      "motifRefus": "Motif du refus"
+    },
+    "acte": {
+      "preparation": "Préparée par {{par}} le {{le}}",
+      "emission": "Émise par {{par}} le {{le}}",
+      "reponse": "Réponse consignée par {{par}} le {{le}}",
+      "reglement": "Règlement constaté par {{par}} le {{le}}"
+    },
+    "actions": {
+      "emettre": "Émettre la demande",
+      "regler": "Constater le règlement"
+    },
+    "reponse": {
+      "titre": "Réponse du fournisseur",
+      "motif": "Motif du refus",
+      "aideMotif": "Requis si le fournisseur refuse, jusqu'à 500 caractères.",
+      "acceptee": "Acceptée",
+      "refusee": "Refusée"
+    },
+    "saisie": {
+      "ouvrir": "Saisir une facture",
+      "titre": "Saisir une facture fournisseur",
+      "numeroCommande": "Numéro de commande",
+      "aideCommande": "Par exemple C-2026-0003 : les articles de la commande préremplissent la facture.",
+      "charger": "Charger la commande",
+      "commande": "Commande de {{fournisseur}} pour {{site}}.",
+      "receptionNonAttestee": "Réception non attestée : la facture sera enregistrée, son contrôle attendra l'attestation.",
+      "numero": "Numéro de facture",
+      "date": "Date de la facture",
+      "devise": "Devise",
+      "aideDevise": "Code ISO de 3 lettres.",
+      "commandee": "Commandé : {{commandee}} ; reçu : {{recue}}.",
+      "nonRecue": "non attesté",
+      "quantite": "Quantité facturée — {{article}}",
+      "prix": "Prix unitaire facturé — {{article}}",
+      "enregistrer": "Enregistrer la facture"
+    },
+    "parametres": {
+      "ouvrir": "Paramètres de contrôle",
+      "titre": "Paramètres du contrôle des prix",
+      "tolerancePourcentage": "Tolérance (%)",
+      "toleranceMontant": "Tolérance ($)",
+      "seuilDoubleControle": "Seuil de double contrôle ($)",
+      "aide": {
+        "tolerancePourcentage": "De 0 à 100, deux décimales ; celle du contrat s'applique à un prix convenu au contrat.",
+        "toleranceMontant": "De 0 à 100 000 $, au cent.",
+        "seuilDoubleControle": "Au-delà, une autre personne émet la demande ; vide : aucun double contrôle."
+      },
+      "enregistrer": "Enregistrer"
+    },
+    "annonce": {
+      "facture": "Facture {{numero}} enregistrée.",
+      "preparee": "Demande {{numero}} préparée : émettez-la depuis l'onglet « Demandes ».",
+      "emettre": "Demande {{numero}} émise.",
+      "repondre": "Réponse du fournisseur consignée pour {{numero}}.",
+      "regler": "Règlement de {{numero}} constaté."
     }
   }
 }

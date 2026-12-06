@@ -206,6 +206,18 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/finance/transferts/{id}/reception` | E1 | 500 ms | à mesurer (plan `vf23`, attente du verrou consultatif du site bénéficiaire comprise) — réception, entrée au coût d'expédition et charge interne (VF-23, EF-54) |
 | `GET /api/v1/finance/parametres` | L1 | 150 ms | à mesurer — seuil d'approbation des transferts du tenant, avec sa version (VF-23, EF-54) |
 | `PUT /api/v1/finance/parametres` | E1 | 500 ms | à mesurer — remplacement du seuil à la version lue (`If-Match`), journal de configuration (VF-23, EF-54) |
+| `GET /api/v1/finance/controle-prix/references` | L2 | 300 ms | à mesurer (plan `vf21`) — périmètre, fournisseurs et sites filtrables, semaine ISO courante et tolérances (VF-21, EF-43) |
+| `GET /api/v1/finance/controle-prix` | L3 | 1 s | à mesurer (plan `vf21`) — contrôle d'une semaine ISO calculé à la lecture, ≤ 300 factures : réceptions en une lecture, prix une lecture par facture, lignes paginées (VF-21, EF-43) |
+| `GET /api/v1/finance/controle-prix/commandes/{numero}` | L2 | 300 ms | à mesurer (plan `vf21`) — commande envoyée à facturer, réception et articles (VF-21, EF-43) |
+| `GET /api/v1/finance/controle-prix/parametres` | L1 | 150 ms | à mesurer (plan `vf21`) — tolérances d'écart et seuil de double contrôle, avec leur version (VF-21, EF-43) |
+| `PUT /api/v1/finance/controle-prix/parametres` | E1 | 500 ms | à mesurer — remplacement des tolérances à la version lue (`If-Match`), journal de configuration (VF-21, EF-43) |
+| `POST /api/v1/finance/factures` | E1 | 500 ms | à mesurer — saisie d'une facture de 1 à 100 lignes rattachée à une commande envoyée (VF-21, EF-43) |
+| `GET /api/v1/finance/demandes` | L2 | 300 ms | à mesurer (plan `vf21`) — demandes de crédit et de charge de la portée, paginées (VF-21, EF-43) |
+| `GET /api/v1/finance/demandes/{id}` | L2 | 300 ms | à mesurer (plan `vf21`) — une demande : lignes et facteurs figés, actes et version (`ETag`) (VF-21, EF-43) |
+| `POST /api/v1/finance/demandes` | E1 | 500 ms | à mesurer — préparation d'un brouillon : contrôle de la facture recalculé, numéro réservé (VF-21, EF-43) |
+| `POST /api/v1/finance/demandes/{id}/emission` | E1 | 500 ms | à mesurer — émission à la version lue (`If-Match`), double contrôle au-delà du seuil, événement publié (VF-21, EF-43) |
+| `POST /api/v1/finance/demandes/{id}/reponse` | E1 | 500 ms | à mesurer — réponse du fournisseur consignée à la version lue (`If-Match`) (VF-21, EF-43) |
+| `POST /api/v1/finance/demandes/{id}/reglement` | E1 | 500 ms | à mesurer — règlement constaté à la version lue (`If-Match`) (VF-21, EF-43) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
 | `GET /api/v1/menu/cycles/{id}/recommandations` | L3 | 1 s | à mesurer (plan `vf19`) — propositions expliquées d'une stratégie sur 1 à 28 jours : mets du bottin (≤ 500, 20 candidats par type), surplus (≤ 100), historique servi (≤ 393 jours), admission par les règles bloquantes (VF-19, EF-26, EF-48, EF-49) |

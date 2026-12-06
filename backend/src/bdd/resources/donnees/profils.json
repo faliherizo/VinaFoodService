@@ -39,6 +39,7 @@
     "finance.parametrer",
     "finance.transferer",
     "finance.approuver",
+    "finance.controle.lire",
     "pilotage.alertes.configurer"
   ],
   "administratrice des référentiels": [
@@ -68,7 +69,9 @@
     "cout.ecrire",
     "pilotage.lire",
     "finance.lire",
-    "finance.approuver"
+    "finance.approuver",
+    "finance.controle.lire",
+    "finance.controle.emettre"
   ],
   "collègue des référentiels": [
     "referentiel.lire",
@@ -112,7 +115,10 @@
     "organisation.lire",
     "approvisionnement.lire",
     "approvisionnement.valider",
-    "approvisionnement.configurer"
+    "approvisionnement.configurer",
+    "finance.controle.lire",
+    "finance.controle.saisir",
+    "finance.controle.emettre"
   ],
   "administratrice de la reprise": [
     "integration.lire",

@@ -45,7 +45,9 @@ import type { MenuGateway } from "../../menu/application/port/MenuGateway";
 import { MenuGatewayHttp } from "../../menu/infrastructure/http/MenuGatewayHttp";
 import type { ProductionGateway } from "../../production/application/port/ProductionGateway";
 import { ProductionGatewayHttp } from "../../production/infrastructure/http/ProductionGatewayHttp";
+import type { ControlePrixGateway } from "../../finance/application/port/ControlePrixGateway";
 import type { FinanceGateway } from "../../finance/application/port/FinanceGateway";
+import { ControlePrixGatewayHttp } from "../../finance/infrastructure/http/ControlePrixGatewayHttp";
 import { FinanceGatewayHttp } from "../../finance/infrastructure/http/FinanceGatewayHttp";
 import type { PilotageGateway } from "../../pilotage/application/port/PilotageGateway";
 import type { RepriseGateway } from "../../integration/application/port/RepriseGateway";
@@ -129,12 +131,14 @@ export interface Dependances {
   readonly traiteur: TraiteurGateway;
   /** Transactions intersites : transferts, production centralisée, charges internes (VF-23). */
   readonly finance: FinanceGateway;
+  /** Contrôle des prix facturés, demandes de crédit et de charge (VF-21). */
+  readonly controlePrix: ControlePrixGateway;
 }
 
 /** Passerelles des modules métier, composées à part pour garder chaque fonction courte. */
 type PasserellesMetier = Pick<Dependances, "prevision" | "presences" | "menu" | "catalogueDenrees"
   | "tarification" | "recette" | "nutrition" | "cout"
-  | "production" | "inventaire" | "approvisionnement" | "pilotage" | "reprise" | "traiteur" | "finance">;
+  | "production" | "inventaire" | "approvisionnement" | "pilotage" | "reprise" | "traiteur" | "finance" | "controlePrix">;
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
   const http = new ClientHttpFetch(session, langue, transport);
@@ -180,7 +184,7 @@ function passerellesMetier(http: ClientHttpFetch): PasserellesMetier {
     pilotage: new PilotageGatewayHttp(http),
     reprise: new RepriseGatewayHttp(http),
     traiteur: new TraiteurGatewayHttp(http),
-    finance: new FinanceGatewayHttp(http),
+    finance: new FinanceGatewayHttp(http), controlePrix: new ControlePrixGatewayHttp(http),
   };
 }
 

@@ -3153,6 +3153,499 @@
         "tags" : [ "session-demonstration-controller" ]
       }
     },
+    "/api/v1/finance/controle-prix" : {
+      "get" : {
+        "operationId" : "controlerPrixSemaine",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "semaine",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fournisseurId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ecartsSeulement",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ControleHebdomadaireReponse"
+                }
+              }
+            },
+            "description" : "Indicateurs et page des lignes contrôlées"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Semaine manquante ou invalide"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Plus de 300 factures dans la semaine filtrée"
+          }
+        },
+        "summary" : "Lignes des factures d'une semaine ISO contrôlées contre les prix convenus et les quantités reçues, avec leurs facteurs et les indicateurs de la semaine (VF-21)",
+        "tags" : [ "controle-prix-controller" ]
+      }
+    },
+    "/api/v1/finance/controle-prix/commandes/{numero}" : {
+      "get" : {
+        "operationId" : "lireCommandeAFacturer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "numero",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandeAFacturerReponse"
+                }
+              }
+            },
+            "description" : "Commande de la portée de saisie"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Commande inconnue, non envoyée ou hors portée"
+          }
+        },
+        "summary" : "Commande envoyée à facturer : destination, réception et articles",
+        "tags" : [ "controle-prix-controller" ]
+      }
+    },
+    "/api/v1/finance/controle-prix/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresControlePrix",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresControleReponse"
+                }
+              }
+            },
+            "description" : "Paramètres (version 0, tolérances nulles et aucun seuil s'ils n'ont jamais été enregistrés)"
+          }
+        },
+        "summary" : "Tolérances d'écart et seuil de double contrôle ; la version est rendue en ETag",
+        "tags" : [ "parametres-controle-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresControlePrix",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\" la première fois",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresControleDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres enregistrés ; nouvelle version en ETag"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Tolérance ou seuil invalide"
+          }
+        },
+        "summary" : "Remplace les tolérances d'écart et le seuil de double contrôle, sur la version lue",
+        "tags" : [ "parametres-controle-controller" ]
+      }
+    },
+    "/api/v1/finance/controle-prix/references" : {
+      "get" : {
+        "operationId" : "referencesControlePrix",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesControleReponse"
+                }
+              }
+            },
+            "description" : "Références de l'écran de contrôle des prix"
+          }
+        },
+        "summary" : "Périmètre, fournisseurs et sites filtrables, semaine courante et tolérances",
+        "tags" : [ "controle-prix-controller" ]
+      }
+    },
+    "/api/v1/finance/demandes" : {
+      "get" : {
+        "operationId" : "listerDemandesAjustement",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fournisseurId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseDemandeAjustementReponse"
+                }
+              }
+            },
+            "description" : "Page des demandes ; le fournisseur ne voit que les siennes, émises"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "État invalide"
+          }
+        },
+        "summary" : "Demandes de crédit et de charge de la portée, récentes d'abord (VF-21)",
+        "tags" : [ "demandes-ajustement-controller" ]
+      },
+      "post" : {
+        "operationId" : "preparerDemandeAjustement",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PreparationAjustementDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DemandeAjustementCreeeReponse"
+                }
+              }
+            },
+            "description" : "Brouillon numéroté ; nature déduite du sens des écarts"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Lignes absentes, hors facture, non en écart ou de natures mêlées ; motif invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Facture absente du tenant ou hors portée"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Ligne déjà portée par une demande non refusée"
+          }
+        },
+        "summary" : "Prépare un brouillon de demande de crédit ou de charge à partir de lignes en écart",
+        "tags" : [ "transitions-demande-controller" ]
+      }
+    },
+    "/api/v1/finance/demandes/{id}" : {
+      "get" : {
+        "operationId" : "lireDemandeAjustement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DemandeAjustementDetailReponse"
+                }
+              }
+            },
+            "description" : "Demande de la portée de lecture"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Demande absente du tenant ou hors portée"
+          }
+        },
+        "summary" : "Demande, motif, lignes et leurs facteurs, actes ; la version est rendue en ETag",
+        "tags" : [ "demandes-ajustement-controller" ]
+      }
+    },
+    "/api/v1/finance/demandes/{id}/emission" : {
+      "post" : {
+        "operationId" : "emettreDemandeAjustement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag de la demande)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Demande émise ; l'événement DemandeCreditEmise ou DemandeChargeEmise est publié"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Transition invalide, émission par l'auteur au-delà du seuil ou version dépassée"
+          }
+        },
+        "summary" : "Émet un brouillon au fournisseur, sur la version lue",
+        "tags" : [ "transitions-demande-controller" ]
+      }
+    },
+    "/api/v1/finance/demandes/{id}/reglement" : {
+      "post" : {
+        "operationId" : "reglerDemandeAjustement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag de la demande)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Demande réglée"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Transition invalide ou version dépassée"
+          }
+        },
+        "summary" : "Constate le règlement d'une demande acceptée, sur la version lue",
+        "tags" : [ "transitions-demande-controller" ]
+      }
+    },
+    "/api/v1/finance/demandes/{id}/reponse" : {
+      "post" : {
+        "operationId" : "consignerReponseDemandeAjustement",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag de la demande)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReponseFournisseurDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Réponse consignée"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Réponse manquante ou refus sans motif"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Transition invalide ou version dépassée"
+          }
+        },
+        "summary" : "Consigne la réponse du fournisseur : acceptée, ou refusée avec motif",
+        "tags" : [ "transitions-demande-controller" ]
+      }
+    },
     "/api/v1/finance/denrees" : {
       "get" : {
         "operationId" : "rechercherDenreesFinance",
@@ -3191,6 +3684,65 @@
         },
         "summary" : "Denrées actives à transférer, par nom ou code (au plus 20)",
         "tags" : [ "references-finance-controller" ]
+      }
+    },
+    "/api/v1/finance/factures" : {
+      "post" : {
+        "operationId" : "saisirFactureFournisseur",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FactureFournisseurDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FactureSaisieReponse"
+                }
+              }
+            },
+            "description" : "Facture enregistrée ; elle entre dans le contrôle de la semaine de sa date"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Saisie invalide, nommée par champ"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Commande inconnue, non envoyée ou hors portée"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Numéro déjà saisi pour ce fournisseur"
+          }
+        },
+        "summary" : "Enregistre une facture fournisseur et ses lignes, rattachée à une commande",
+        "tags" : [ "factures-controller" ]
       }
     },
     "/api/v1/finance/mets" : {
@@ -12484,6 +13036,18 @@
           }
         }
       },
+      "ActeAjustementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "par" : {
+            "type" : "string"
+          }
+        }
+      },
       "ActeReceptionReponse" : {
         "type" : "object",
         "properties" : {
@@ -12517,6 +13081,23 @@
           },
           "par" : {
             "type" : "string"
+          }
+        }
+      },
+      "ActesAjustementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "emission" : {
+            "$ref" : "#/components/schemas/ActeAjustementReponse"
+          },
+          "preparation" : {
+            "$ref" : "#/components/schemas/ActeAjustementReponse"
+          },
+          "reglement" : {
+            "$ref" : "#/components/schemas/ActeAjustementReponse"
+          },
+          "reponse" : {
+            "$ref" : "#/components/schemas/ReponseAjustementReponse"
           }
         }
       },
@@ -12649,6 +13230,33 @@
           },
           "presence" : {
             "type" : "string"
+          }
+        }
+      },
+      "ArticleAFacturerReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "designation" : {
+            "type" : "string"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "prixCommande" : {
+            "type" : "number"
+          },
+          "quantiteCommandee" : {
+            "type" : "number"
+          },
+          "quantiteRecue" : {
+            "type" : "number"
           }
         }
       },
@@ -13383,6 +13991,45 @@
           }
         }
       },
+      "CommandeAFacturerReponse" : {
+        "type" : "object",
+        "properties" : {
+          "articles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ArticleAFacturerReponse"
+            }
+          },
+          "commandeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fournisseurNom" : {
+            "type" : "string"
+          },
+          "livreeLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "receptionAttestee" : {
+            "type" : "boolean"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteNom" : {
+            "type" : "string"
+          }
+        }
+      },
       "CommandeDetailReponse" : {
         "type" : "object",
         "properties" : {
@@ -13914,6 +14561,28 @@
           }
         }
       },
+      "ControleHebdomadaireReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "indicateurs" : {
+            "$ref" : "#/components/schemas/IndicateursControleReponse"
+          },
+          "lignes" : {
+            "$ref" : "#/components/schemas/PageReponseLigneControleeReponse"
+          },
+          "semaine" : {
+            "type" : "string"
+          }
+        }
+      },
       "ControlesReponse" : {
         "type" : "object",
         "properties" : {
@@ -14360,6 +15029,111 @@
           "expireLe" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "DemandeAjustementCreeeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DemandeAjustementDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "actes" : {
+            "$ref" : "#/components/schemas/ActesAjustementReponse"
+          },
+          "demande" : {
+            "$ref" : "#/components/schemas/DemandeAjustementReponse"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneAjustementReponse"
+            }
+          },
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DemandeAjustementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "devise" : {
+            "type" : "string"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "factureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "factureNumero" : {
+            "type" : "string"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fournisseurNom" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "preparee" : {
+            "$ref" : "#/components/schemas/ActeAjustementReponse"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "DemandeEnCoursReponse" : {
+        "type" : "object",
+        "properties" : {
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
           }
         }
       },
@@ -15373,6 +16147,65 @@
           }
         }
       },
+      "FacteursAjustementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ecartPrix" : {
+            "type" : "number"
+          },
+          "ecartQuantite" : {
+            "type" : "number"
+          },
+          "prixConvenu" : {
+            "type" : "number"
+          },
+          "prixFacture" : {
+            "type" : "number"
+          },
+          "quantiteFacturee" : {
+            "type" : "number"
+          },
+          "quantiteRecue" : {
+            "type" : "number"
+          },
+          "sourcePrix" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FactureFournisseurDemande" : {
+        "type" : "object",
+        "properties" : {
+          "commandeNumero" : {
+            "type" : "string"
+          },
+          "dateFacture" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "devise" : {
+            "type" : "string"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneFactureDemande"
+            }
+          },
+          "numero" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FactureSaisieReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "FamillesMetsDemande" : {
         "type" : "object",
         "properties" : {
@@ -15468,6 +16301,18 @@
             "items" : {
               "$ref" : "#/components/schemas/VersionReponse"
             }
+          }
+        }
+      },
+      "FournisseurControleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
           }
         }
       },
@@ -15697,6 +16542,22 @@
             "type" : "number"
           },
           "valeurComparee" : {
+            "type" : "number"
+          }
+        }
+      },
+      "IndicateursControleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "facturesControlees" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lignesEnEcart" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "montantEnEcart" : {
             "type" : "number"
           }
         }
@@ -16234,6 +17095,24 @@
           }
         }
       },
+      "LigneAjustementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "designation" : {
+            "type" : "string"
+          },
+          "facteurs" : {
+            "$ref" : "#/components/schemas/FacteursAjustementReponse"
+          },
+          "montant" : {
+            "type" : "number"
+          }
+        }
+      },
       "LigneCommandeReponse" : {
         "type" : "object",
         "properties" : {
@@ -16287,6 +17166,95 @@
           }
         }
       },
+      "LigneControleeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "commandeNumero" : {
+            "type" : "string"
+          },
+          "dateFacture" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "demande" : {
+            "$ref" : "#/components/schemas/DemandeEnCoursReponse"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "designation" : {
+            "type" : "string"
+          },
+          "devise" : {
+            "type" : "string"
+          },
+          "ecart" : {
+            "type" : "number"
+          },
+          "ecartPrix" : {
+            "type" : "number"
+          },
+          "ecartQuantite" : {
+            "type" : "number"
+          },
+          "factureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "factureNumero" : {
+            "type" : "string"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fournisseurNom" : {
+            "type" : "string"
+          },
+          "livreeLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "prixConvenu" : {
+            "type" : "number"
+          },
+          "prixFacture" : {
+            "type" : "number"
+          },
+          "quantiteFacturee" : {
+            "type" : "number"
+          },
+          "quantiteRecue" : {
+            "type" : "number"
+          },
+          "receptionAttestee" : {
+            "type" : "boolean"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteNom" : {
+            "type" : "string"
+          },
+          "sourcePrix" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string"
+          },
+          "suite" : {
+            "type" : "string"
+          },
+          "toleranceMontant" : {
+            "type" : "number"
+          },
+          "tolerancePourcentage" : {
+            "type" : "number"
+          }
+        }
+      },
       "LigneCoutReponse" : {
         "type" : "object",
         "properties" : {
@@ -16327,6 +17295,21 @@
             "format" : "uuid"
           },
           "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
+      "LigneFactureDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prixFacture" : {
+            "type" : "number"
+          },
+          "quantiteFacturee" : {
             "type" : "number"
           }
         }
@@ -18369,6 +19352,33 @@
           }
         }
       },
+      "PageReponseDemandeAjustementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DemandeAjustementReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseDemandeTraiteurSiteReponse" : {
         "type" : "object",
         "properties" : {
@@ -18592,6 +19602,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/GroupeProvisionneReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseLigneControleeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneControleeReponse"
             }
           },
           "page" : {
@@ -19549,6 +20586,38 @@
           }
         }
       },
+      "ParametresControleDemande" : {
+        "type" : "object",
+        "properties" : {
+          "seuilDoubleControle" : {
+            "type" : "number"
+          },
+          "toleranceMontant" : {
+            "type" : "number"
+          },
+          "tolerancePourcentage" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ParametresControleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "seuilDoubleControle" : {
+            "type" : "number"
+          },
+          "toleranceMontant" : {
+            "type" : "number"
+          },
+          "tolerancePourcentage" : {
+            "type" : "number"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ParametresFinanceDemande" : {
         "type" : "object",
         "properties" : {
@@ -19782,6 +20851,27 @@
           },
           "strategie" : {
             "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ParametresReferenceControleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "devise" : {
+            "type" : "string"
+          },
+          "seuilDoubleControle" : {
+            "type" : "number"
+          },
+          "toleranceMontant" : {
+            "type" : "number"
+          },
+          "tolerancePourcentage" : {
+            "type" : "number"
           },
           "version" : {
             "type" : "integer",
@@ -20367,6 +21457,25 @@
             "format" : "date-time"
           },
           "valideePar" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PreparationAjustementDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "factureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motif" : {
             "type" : "string"
           }
         }
@@ -21359,6 +22468,32 @@
           }
         }
       },
+      "ReferencesControleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "fournisseurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FournisseurControleReponse"
+            }
+          },
+          "parametres" : {
+            "$ref" : "#/components/schemas/ParametresReferenceControleReponse"
+          },
+          "perimetre" : {
+            "type" : "string"
+          },
+          "semaineCourante" : {
+            "type" : "string"
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteControleReponse"
+            }
+          }
+        }
+      },
       "ReferencesFinanceReponse" : {
         "type" : "object",
         "properties" : {
@@ -21967,6 +23102,35 @@
           }
         }
       },
+      "ReponseAjustementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "acceptee" : {
+            "type" : "boolean"
+          },
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motifRefus" : {
+            "type" : "string"
+          },
+          "par" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReponseFournisseurDemande" : {
+        "type" : "object",
+        "properties" : {
+          "acceptee" : {
+            "type" : "boolean"
+          },
+          "motif" : {
+            "type" : "string"
+          }
+        }
+      },
       "ResolutionCodeReponse" : {
         "type" : "object",
         "properties" : {
@@ -22489,6 +23653,21 @@
           "seuil" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "SiteControleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
           }
         }
       },

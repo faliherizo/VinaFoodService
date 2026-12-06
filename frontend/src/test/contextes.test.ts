@@ -35,6 +35,7 @@ import { usePilotageGateway } from "../pilotage/application/cas-utilisation/useP
 import { useRepriseGateway } from "../integration/application/cas-utilisation/useRepriseGateway";
 import { useTraiteurGateway } from "../traiteur/application/cas-utilisation/useTraiteurGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
+import { useControlePrixGateway } from "../finance/application/cas-utilisation/useControlePrixGateway";
 
 describe("contextes de composition", () => {
   it.each([["session", useSession], ["types d'identifiant", useTypesIdentifiantGateway],
@@ -47,7 +48,7 @@ describe("contextes de composition", () => {
     ["catalogue des denrées", useCatalogueGateway], ["tarification", useTarificationGateway], ["recette", useRecetteGateway], ["valeur nutritive", useNutritionGateway], ["coût", useCoutGateway],
     ["production", useProductionGateway], ["inventaire", useInventaireGateway],
     ["approvisionnement", useApprovisionnementGateway], ["pilotage", usePilotageGateway],
-    ["reprise", useRepriseGateway], ["traiteur", useTraiteurGateway]])(
+    ["reprise", useRepriseGateway], ["traiteur", useTraiteurGateway], ["contrôle des prix", useControlePrixGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);
