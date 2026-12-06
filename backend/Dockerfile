@@ -25,8 +25,7 @@ COPY --from=construction /extrait/spring-boot-loader/ ./
 COPY --from=construction /extrait/snapshot-dependencies/ ./
 COPY --from=construction /extrait/application/ ./
 USER vinafood
-# 2575 : écouteurs MLLP (ST-15), seulement si l'installation en déclare.
-EXPOSE 8121 2575
+EXPOSE 8121
 # Aucun secret dans l'image : base, clés de chiffrement et émetteur de jetons sont fournis à l'exécution
 # (VINAFOOD_DB_URL, VINAFOOD_DB_MOT_DE_PASSE, VINAFOOD_CHIFFREMENT_CLE_MAITRESSE… — voir application.yml).
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"

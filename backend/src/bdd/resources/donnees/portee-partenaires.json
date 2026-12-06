@@ -1,0 +1,9 @@
+{
+  "_description": "Portée d'organisation sur la liste des organisations partenaires (VF-35, ADR 0101) : la gestionnaire de contrats, rattachée au fournisseur Distribution Nord (jeu « catalogue », retenu sous ${fournisseur}), ne voit que lui. Valeurs fictives.",
+  "requetes": {
+    "la liste des organisations partenaires": {
+      "methode": "GET",
+      "chemin": "/api/v1/organisations-partenaires"
+    }
+  }
+}

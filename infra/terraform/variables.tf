@@ -81,12 +81,6 @@ variable "retention_sauvegardes_jours" {
   default = 35
 }
 
-variable "cidr_etablissement" {
-  type        = list(string)
-  description = "Plages des systèmes sources ou du moteur d'interface autorisées sur le port MLLP (flux F2)"
-  default     = []
-}
-
 variable "cidr_annuaires" {
   type        = list(string)
   description = "Réseaux où se trouvent les annuaires LDAPS des organismes, joints par le tunnel IPsec (flux F3, VM-06, ADR 0045) ; hors de ceux-ci, l'API refuse la liaison (SSRF)"

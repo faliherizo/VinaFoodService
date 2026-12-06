@@ -104,20 +104,11 @@ services:
       VINAFOOD_FUSEAU_PAR_DEFAUT: ${VINAFOOD_FUSEAU_PAR_DEFAUT:-America/Toronto}
       VINAFOOD_OIDC_EMETTEURS: http://localhost:5196/oidc/realms/vinafood-demo,http://web:8080/oidc/realms/vinafood-demo,http://localhost:5191/oidc/realms/vinafood-demo
       VINAFOOD_OIDC_CLES: http://identite-oidc:8080/oidc/realms/vinafood-demo/protocol/openid-connect/certs
-      # ST-15 (ADR 0030) : écouteur MLLP de démonstration du tenant local, en clair, publié sur le seul poste (127.0.0.1) et restreint
-      # aux réseaux privés de la pile (la passerelle Docker en fait partie : ne jamais le publier sur toutes les interfaces) ;
-      # une installation réelle déclare ses écouteurs en TLS (magasins et mots de passe fournis par l'exploitation).
-      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_PORT: "2575"
-      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_LOCATAIRE: 0f3c2b1a-0000-4000-8000-00000000d3a0
-      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_CONNECTEUR: E2E-MLLP
-      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_TLS_ACTIF: "false"
-      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_0: 10.0.0.0/8
-      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_1: 172.16.0.0/12
-      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_2: 192.168.0.0/16
-      VINAFOOD_INTEGRATION_MLLP_ECOUTEURS_0_ADRESSESAUTORISEES_3: 127.0.0.0/8
+      # VF-35 : secret de DÉVELOPPEMENT, public, d'un connecteur du tenant voisin (bac à sable de l'essai d'intrusion) : il éprouve le
+      # refus des adresses internes à l'appel (SSRF, ADR 0157) et la signature des avis de livraison (ADR 0158).
+      VINAFOOD_ECHANGES_SECRETS: '{"0f3c2b1a-0000-4000-8000-00000000e2e9/pentest-essai":"pentest-client:secret-de-developpement-pentest-non-confidentiel"}'
     ports:
       - "8123:8121"
-      - "127.0.0.1:25763:2575"
 
   web:
     build:
@@ -150,7 +141,6 @@ services:
     environment:
       VINAFOOD_E2E_API: http://api:8121
       VINAFOOD_E2E_CLIENT: http://web:8080
-      VINAFOOD_E2E_MLLP: api:2575
       VINAFOOD_E2E_ENTRA: http://entra-bac-a-sable:8080
       VINAFOOD_E2E_ENTRA_API: http://entra-bac-a-sable:8080
     volumes:

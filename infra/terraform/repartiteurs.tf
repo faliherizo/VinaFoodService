@@ -1,7 +1,6 @@
 /**
- * F1 : répartiteur HTTPS (TLS 1.2 et 1.3 seulement) derrière un WAF ; HTTP redirigé.
- * F2 : répartiteur réseau MLLP — TLS terminé sur le NLB (port 6661), relayé à l'écouteur MLLP de l'API ; adresse source
- *      conservée pour que le groupe de sécurité des tâches ne laisse entrer que les systèmes de l'établissement.
+ * F1 : répartiteur HTTPS (TLS 1.2 et 1.3 seulement) derrière un WAF ; HTTP redirigé. Seul point d'entrée : le récepteur MLLP hérité
+ *      du socle (NLB, port 6661) est retiré (ADR 0164).
  */
 #trivy:ignore:AVD-AWS-0053 — application web servie aux postes de l'établissement par Internet (F1), derrière le WAF.
 resource "aws_lb" "web" {
@@ -55,39 +54,6 @@ resource "aws_lb_listener" "http_redirection" {
       protocol    = "HTTPS"
       status_code = "HTTP_301"
     }
-  }
-}
-
-#trivy:ignore:AVD-AWS-0053 — le moteur d'interface de l'établissement joint le récepteur par Internet ou par le tunnel ; seules ses plages entrent (groupe de sécurité des tâches).
-resource "aws_lb" "mllp" {
-  name                             = substr("${local.prefixe}-mllp", 0, 32)
-  load_balancer_type               = "network"
-  subnets                          = aws_subnet.public[*].id
-  enable_cross_zone_load_balancing = true
-  enable_deletion_protection       = local.production
-}
-
-resource "aws_lb_target_group" "mllp" {
-  name               = substr("${local.prefixe}-mllp", 0, 32)
-  port               = local.port_mllp
-  protocol           = "TCP"
-  target_type        = "ip"
-  vpc_id             = aws_vpc.principal.id
-  preserve_client_ip = "true"
-  health_check {
-    protocol = "TCP"
-  }
-}
-
-resource "aws_lb_listener" "mllp_tls" {
-  load_balancer_arn = aws_lb.mllp.arn
-  port              = local.port_mllp_tls
-  protocol          = "TLS"
-  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
-  certificate_arn   = var.certificat_arn
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.mllp.arn
   }
 }
 

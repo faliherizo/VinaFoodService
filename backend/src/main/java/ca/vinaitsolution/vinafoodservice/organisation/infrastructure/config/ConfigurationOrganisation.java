@@ -66,8 +66,8 @@ public class ConfigurationOrganisation {
     }
 
     @Bean
-    ListerPartenairesGestionnaire listerPartenairesGestionnaire(PartenaireLecture lecture) {
-        return new ListerPartenairesGestionnaire(lecture);
+    ListerPartenairesGestionnaire listerPartenairesGestionnaire(PartenaireLecture lecture, PorteeUtilisateur portee) {
+        return new ListerPartenairesGestionnaire(lecture, portee);
     }
 
     @Bean

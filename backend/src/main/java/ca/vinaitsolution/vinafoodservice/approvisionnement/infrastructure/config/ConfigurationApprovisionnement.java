@@ -124,8 +124,9 @@ public class ConfigurationApprovisionnement {
     }
 
     @Bean
-    LireCanalGestionnaire lireCanalGestionnaire(CanalFournisseurLecture canaux, FournisseursApprovisionnement fournisseurs) {
-        return new LireCanalGestionnaire(canaux, fournisseurs);
+    LireCanalGestionnaire lireCanalGestionnaire(CanalFournisseurLecture canaux, FournisseursApprovisionnement fournisseurs,
+                                                PorteeUtilisateur portee) {
+        return new LireCanalGestionnaire(canaux, fournisseurs, portee);
     }
 
     @Bean

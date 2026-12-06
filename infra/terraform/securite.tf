@@ -94,26 +94,6 @@ resource "aws_vpc_security_group_ingress_rule" "taches_api_interne" {
   referenced_security_group_id = aws_security_group.taches.id
 }
 
-# Le NLB conserve l'adresse source : la règle MLLP nomme donc les systèmes de l'établissement (F2), jamais 0.0.0.0/0.
-resource "aws_vpc_security_group_ingress_rule" "taches_mllp" {
-  for_each          = toset(var.cidr_etablissement)
-  security_group_id = aws_security_group.taches.id
-  description       = "MLLP des systemes sources (F2)"
-  ip_protocol       = "tcp"
-  from_port         = local.port_mllp
-  to_port           = local.port_mllp
-  cidr_ipv4         = each.value
-}
-
-resource "aws_vpc_security_group_ingress_rule" "taches_mllp_sante" {
-  security_group_id = aws_security_group.taches.id
-  description       = "Sondes de sante du NLB"
-  ip_protocol       = "tcp"
-  from_port         = local.port_mllp
-  to_port           = local.port_mllp
-  cidr_ipv4         = var.cidr_vpc
-}
-
 #trivy:ignore:AVD-AWS-0104 — sortie HTTPS (images, Secrets Manager, JWKS du fournisseur d'identité) et LDAPS par le tunnel (F3) ; le détail est porté par la table de routage et le WAF de l'établissement.
 resource "aws_vpc_security_group_egress_rule" "taches_sortie" {
   security_group_id = aws_security_group.taches.id

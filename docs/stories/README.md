@@ -50,17 +50,17 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-32](VF-32.md) | Métriques de licence historisées (sites et utilisateurs actifs) | ENF-16 | `locataire` | VF-01a | E | Fait |
 | [VF-33](VF-33.md) | Relève inter-régions et exercice documenté ; supervision, alertes d'exploitation, procédure des sévérités S1-S4 et billetterie | ENF-13, 14, 17, 19, EC-16 | `infra` | VF-00a | F | Fait |
 | [VF-34](VF-34.md) | Tir de charge : 50 utilisateurs simultanés, budgets SLO | ENF-12 | `perf` | lot D | F | Fait |
-| VF-35 | Test d'intrusion de toutes les routes, par population (donneur, prestataire, fournisseur) | ENF-24, 28 | `pentest` | lot E | F | À faire |
+| [VF-35](VF-35.md) | Test d'intrusion de toutes les routes, par population (donneur, prestataire, fournisseur) | ENF-24, 28 | `pentest` | lot E | F | Fait (rapport et matrice de couverture hors dépôt ; [ADR 0164](../adr/0164-retrait-du-recepteur-mllp-herite-reduction-de-la-surface-d-attaque.md)) |
 | [VF-36](VF-36.md) | Dossier de proposition technique : architecture et lieux des données, composantes tierces, dictionnaire de données, feuille de route sur 5 ans, documentation FR, gouvernance de sécurité, SOC 2 Type 1, questionnaire de cybersécurité | ENF-01, 02, 06, 07, 21-23, 30, ES-11 | docs | lot E | F | Fait (partie confidentielle hors dépôt ; écarts d'infrastructure dans la fiche) |
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 43 stories faites (dont VF-00a, stabilisée), 1 en cours (VF-34), 1 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 44 stories faites (dont VF-00a, stabilisée), 1 en cours (VF-34), aucune à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
-| En cours | VF-34 (tir de charge, ENF-12) ; VF-36 (dossier de proposition technique) — VF-35 (test d'intrusion) suivra le tir de charge |
+| En cours | VF-34 (tir de charge, ENF-12) ; VF-36 (dossier de proposition technique) |
 | Prêtes | suites de VF-28 : pré-remplissage de la saisie de réception par l'avis de livraison (lecture publiée), épinglage de l'adresse résolue, gestionnaire de secrets interrogé à chaud ; suites de VF-31 : exclusion effective des données exclues dans la prévision et les rapports, détecteurs servi > produit, perte > stock, réception > commandé, prix reçus, modification après clôture, écran des seuils de détection, export des anomalies ; suites de VF-24 : coût par convive, achats, valeur d'inventaire ; suites de VF-25 : composition par profil, budget ; suites de VF-14 : notification des alertes par abonnement, alertes dans la destruction et la portabilité du tenant |
 | Prêtes (VF-21 fusionnée) | Suites de VF-21 : unicité en base d'une demande en cours par ligne, réponse du fournisseur par le portail, pièce jointe et export CSV du contrôle |
 | Prêtes (VF-15 fusionnée) | Suites de VF-15 : registres de production et de congélation, lieux de stockage et lots hors ligne ; écran de la durée hors ligne ; purge du journal des clés |
@@ -68,7 +68,7 @@ e2e aux 4 largeurs) se jouent une fois en fin de série.
 | Prête (VF-23 fusionnée) | Suite de VF-29 : cible « inventaire d'ouverture » (`TypeOrigine.REPRISE`) ; suites de VF-23 : lots dans les transferts, retour d'un transfert en transit |
 | Prêtes (VF-22 fusionnée) | Suites de VF-22 : source « budget » des alertes de VF-14, contrepassation de l'ajustement d'une demande refusée, reprise des imputations en échec (outbox), changement de prestataire en cours d'exercice, conversion de devise |
 | Prêtes (VF-27 faite) | Suites de VF-27 : hypothèses SAP BTP H1 à H6 à confirmer avec le client (Q-06) ; rechargement d'une ligne en quarantaine sans modification côté comptable (chargement complet sans `depuis`) ; existence de la denrée d'une correspondance `ARTICLE` ; imputations budgétaires en échec de VF-22 passées par la boîte d'envoi ; serveur comptable simulé pour les tirs JMeter de fin de semaine |
-| Lots D et E | VF-34 (charge), VF-35 (intrusion) ; suites de VF-36 : expiration du seau des journaux d'accès, retrait du récepteur MLLP hérité, signature des images, balayage planifié, mise à jour automatisée des dépendances, révision de `02-architecture-logicielle.md` |
+| Lots D et E | Suites de VF-35 : portée du prestataire sur la liste des organisations partenaires (à arbitrer), libellés HL7 hérités du client (vitrine, aides, modules du tenant, messages) à retirer ; suites de VF-36 : expiration du seau des journaux d'accès, signature des images, balayage planifié, mise à jour automatisée des dépendances, révision de `02-architecture-logicielle.md` |
 | VF-30 fusionnée | Suites de VF-30 : notification du résident (port de `notification` adressant une personne par son sujet), facturation des services de traiteur (`finance`), menu du jour de l'espace résident |
 | Fin de série | E2E par exigence fonctionnelle du client (données JSON) |
 

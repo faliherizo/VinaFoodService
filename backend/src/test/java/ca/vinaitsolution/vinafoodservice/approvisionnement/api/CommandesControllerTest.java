@@ -429,6 +429,30 @@ class CommandesControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRendreIntrouvableAuFournisseurLeCanalDUnConcurrent() throws Exception {
+        // Arrange
+        String duFournisseur = rattache(jeu.cout.nord);
+
+        // Act
+        ResultActions reponse = envoyer(get(RACINE + "/fournisseurs/" + jeu.cout.sud + "/canal"), duFournisseur);
+
+        // Assert
+        reponse.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitLaisserAuFournisseurLeCanalDuSien() throws Exception {
+        // Arrange
+        String duFournisseur = rattache(jeu.cout.nord);
+
+        // Act
+        ResultActions reponse = envoyer(get(RACINE + "/fournisseurs/" + jeu.cout.nord + "/canal"), duFournisseur);
+
+        // Assert
+        reponse.andExpect(status().isOk());
+    }
+
+    @Test
     void doitReglerLeCanalPuisLeRelire() throws Exception {
         // Act
         ResultActions reponse = reglerCanal("\"0\"", "commandes@nord.example");

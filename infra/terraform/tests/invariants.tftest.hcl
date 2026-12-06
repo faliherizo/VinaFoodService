@@ -90,7 +90,6 @@ variables {
   image_web            = "essai/web:1"
   oidc_emetteur        = "https://identite.example/realms/vinafood"
   oidc_cles            = "https://identite.example/realms/vinafood/certs"
-  cidr_etablissement   = ["198.51.100.0/24"]
   releve_inter_regions = true
 }
 
@@ -117,24 +116,8 @@ run "base_chiffree_multi_zones_et_privee" {
 run "tls_moderne_seulement" {
   command = plan
   assert {
-    condition     = aws_lb_listener.https.ssl_policy == "ELBSecurityPolicy-TLS13-1-2-2021-06" && aws_lb_listener.mllp_tls.ssl_policy == "ELBSecurityPolicy-TLS13-1-2-2021-06"
-    error_message = "TLS 1.2 et 1.3 seulement, sur le web comme sur MLLP."
-  }
-  assert {
-    condition     = aws_lb_listener.mllp_tls.protocol == "TLS" && aws_lb_listener.mllp_tls.port == 6661
-    error_message = "MLLP n'est exposé qu'en TLS, sur 6661."
-  }
-}
-
-run "mllp_limite_aux_systemes_de_l_etablissement" {
-  command = plan
-  assert {
-    condition     = alltrue([for r in aws_vpc_security_group_ingress_rule.taches_mllp : r.cidr_ipv4 != "0.0.0.0/0"])
-    error_message = "Le port MLLP ne s'ouvre qu'aux plages déclarées de l'établissement."
-  }
-  assert {
-    condition     = length(aws_vpc_security_group_ingress_rule.taches_mllp) == 1
-    error_message = "Une règle par plage déclarée."
+    condition     = aws_lb_listener.https.ssl_policy == "ELBSecurityPolicy-TLS13-1-2-2021-06"
+    error_message = "TLS 1.2 et 1.3 seulement."
   }
 }
 
