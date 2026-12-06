@@ -911,7 +911,23 @@
       "pilotage.rapport.periodicite-invalide": "Choisissez une périodicité de la liste.",
       "pilotage.rapport.periode-invalide": "Indiquez une date valide (AAAA-MM-JJ).",
       "pilotage.rapport.axe-invalide": "Choisissez une consolidation de la liste.",
-      "pilotage.rapport.nombre-invalide": "Le nombre de périodes va de 2 à 12."
+      "pilotage.rapport.nombre-invalide": "Le nombre de périodes va de 2 à 12.",
+      "inventaire.lot.numero-trop-long": "Le numéro de lot dépasse 40 caractères : raccourcissez-le.",
+      "inventaire.lot.peremption-requise": "Indiquez la date de péremption du lot.",
+      "inventaire.lot.quantite-hors-lot-insuffisante": "Cette quantité dépasse le stock du site qu'aucun lot ne porte encore : réduisez-la.",
+      "inventaire.lot.inconnu": "Ce lot n'existe pas pour cette denrée à ce site : choisissez-en un autre ou le stock hors lot.",
+      "inventaire.lot.deja-congele": "Ce lot est déjà congelé : choisissez un lot frais.",
+      "inventaire.lieu.inconnu": "Choisissez un lieu de stockage du site.",
+      "inventaire.duree.inconnue": "Choisissez une durée de conservation en vigueur.",
+      "inventaire.emplacement.trop-long": "La précision de l'emplacement dépasse 60 caractères : raccourcissez-la.",
+      "inventaire.congelation.produit-requis": "Choisissez un surplus ou une denrée à congeler.",
+      "inventaire.congelation.date-hors-bornes": "Le jour de congélation doit être aujourd'hui ou dans les 7 derniers jours.",
+      "inventaire.congelation.quantite-depassee": "Cette quantité dépasse ce qui reste : réduisez-la.",
+      "inventaire.congelation.retrait-par-inventaire": "Une denrée congelée sort par les mouvements de l'inventaire (sortie, perte, ajustement), pas par un retrait.",
+      "inventaire.congelation.introuvable": "Cette congélation est introuvable.",
+      "inventaire.surplus.inconnu": "Choisissez un surplus de ce site.",
+      "inventaire.surplus.perime": "Ce surplus a passé sa date limite : il ne peut plus être congelé.",
+      "inventaire.delai-echeance.invalide": "Indiquez un délai entier de 1 à 90 jours."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -5974,7 +5990,7 @@
     },
     "registres": {
       "titre": "Registres du site",
-      "explication": "Surplus et pertes du jour, en ajout seul : une perte se corrige par une nouvelle écriture motivée.",
+      "explication": "Congélation, surplus et pertes du jour, en ajout seul : une perte se corrige par une nouvelle écriture motivée.",
       "onglets": "Registres",
       "onglet": {
         "congelation": "Congélation",
@@ -6148,7 +6164,8 @@
     "onglet": {
       "denrees": "Par denrée",
       "mouvements": "Mouvements",
-      "bilan": "Bilan"
+      "bilan": "Bilan",
+      "lots": "Lots et péremption"
     },
     "auteurInconnu": "Personne inconnue",
     "denreeInconnue": "Denrée retirée du catalogue",
@@ -6259,7 +6276,9 @@
       "seuil": "Seuil d'écart (%)",
       "aideSeuil": "Un compte qui s'écarte du théorique de plus de ce pourcentage est à recompter ou à confirmer (1 à 100).",
       "aveugle": "Comptage à l'aveugle : le théorique n'apparaît qu'en cas d'écart hors seuil",
-      "enregistrer": "Enregistrer les paramètres"
+      "enregistrer": "Enregistrer les paramètres",
+      "delai": "Délai d'échéance (jours)",
+      "aideDelai": "Un lot ou un produit congelé dont la date limite tombe dans ce délai est signalé (1 à 90 jours)."
     },
     "prises": {
       "titre": "Prises d'inventaire",
@@ -6315,6 +6334,95 @@
       "plus": "Ajouter une unité — {{nom}}",
       "enregistrer": "Enregistrer le compte de {{nom}}",
       "confirmer": "Confirmer le compte de {{nom}}"
+    },
+    "echeance": {
+      "lots": {
+        "DEPASSEE": "Péremption dépassée",
+        "PROCHE": "Approche de la péremption"
+      },
+      "congelation": {
+        "DEPASSEE": "Date limite dépassée",
+        "PROCHE": "Utiliser en priorité"
+      }
+    },
+    "lots": {
+      "explication": "Chaque lot garde sa péremption ; les sorties, les pertes et les ajustements prennent d'abord le lot qui périme le plus tôt. La valeur reste celle de la denrée, au coût moyen.",
+      "seulementAEcheance": "Seulement les lots qui approchent de leur péremption ou l'ont passée",
+      "legende": "Lots restants au site, du premier périmé au dernier",
+      "denree": "Denrée",
+      "numero": "Lot du fournisseur",
+      "sansNumero": "sans numéro",
+      "peremption": "Péremption",
+      "restant": "Restant",
+      "lieu": "Lieu de stockage",
+      "congeleLe": "Congelé le",
+      "echeance": "Échéance",
+      "aucuneEcheance": "—",
+      "aucun": "Aucun lot au site : les livraisons reçues avec une péremption en créent.",
+      "aucunAEcheance": "Aucun lot n'approche de sa péremption."
+    },
+    "lot": {
+      "ouvrir": "Inscrire un lot",
+      "titre": "Inscrire un lot",
+      "explication": "Donne une péremption à une partie du stock déjà présent hors lot. Aucun mouvement n'est ajouté au journal.",
+      "denree": "Denrée",
+      "quantite": "Quantité",
+      "aideQuantite": "Au plus le stock du site qu'aucun lot ne porte encore.",
+      "unite": "Unité",
+      "peremption": "Péremption",
+      "numero": "Lot du fournisseur (facultatif)",
+      "aideNumero": "Au plus 40 caractères, tel qu'imprimé sur l'emballage.",
+      "lieu": "Lieu de stockage (facultatif)",
+      "sansLieu": "Aucun lieu précisé",
+      "enregistrer": "Inscrire le lot"
+    },
+    "congelation": {
+      "formulaire": "Nouvelle congélation",
+      "produit": "Produit",
+      "nature": {
+        "surplus": "Surplus de production (en portions)",
+        "denree": "Denrée de l'inventaire"
+      },
+      "surplus": "Surplus",
+      "surplusPropose": "{{nom}} — {{portions}} portions à congeler (utiliser avant le {{limite}})",
+      "aucunSurplus": "Aucun surplus à congeler aujourd'hui",
+      "choisir": "Choisir…",
+      "portions": "Portions",
+      "denree": "Denrée",
+      "lot": "Lot",
+      "horsLot": "Stock hors lot",
+      "lotPropose": "Lot {{numero}}, périme le {{peremption}}",
+      "quantite": "Quantité",
+      "unite": "Unité",
+      "congeleLe": "Congelé le",
+      "duree": "Durée de conservation",
+      "lieu": "Emplacement",
+      "precision": "Précision de l'emplacement (facultatif)",
+      "aidePrecision": "Par exemple « tablette 3 » ; au plus 60 caractères.",
+      "limite": "Utiliser au plus tard (calculée) :",
+      "limiteInconnue": "choisir le jour et la durée",
+      "enregistrer": "Enregistrer la congélation",
+      "enregistree": "Congélation enregistrée.",
+      "auCongelateur": "Au congélateur",
+      "tout": "Tout le registre, produits sortis compris",
+      "aucune": "Rien au congélateur pour ce site.",
+      "legende": "Registre de congélation, de la date limite la plus proche",
+      "restante": "Quantité",
+      "emplacement": "Emplacement",
+      "utiliserAvant": "Utiliser avant",
+      "auteur": "Inscrit par",
+      "actions": "Actions",
+      "deSurplus": "surplus",
+      "deLot": "lot {{numero}}",
+      "enPortions": "{{portions}} portions",
+      "retirer": "Sortir des portions : {{produit}}",
+      "parMouvements": "Sortie par les mouvements de l'inventaire"
+    },
+    "retrait": {
+      "titre": "Sortir du congélateur : {{produit}}",
+      "explication": "Il en reste {{portions}} portions. Le retrait s'ajoute au registre ; l'inscription n'est pas modifiée.",
+      "portions": "Portions sorties",
+      "enregistrer": "Enregistrer le retrait"
     }
   },
   "approvisionnement": {

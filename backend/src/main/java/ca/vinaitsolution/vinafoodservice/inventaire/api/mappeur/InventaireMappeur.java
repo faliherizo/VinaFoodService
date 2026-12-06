@@ -60,7 +60,8 @@ public final class InventaireMappeur {
     }
 
     public static ParametresInventaireReponse parametres(ParametresInventaireVue parametres) {
-        return new ParametresInventaireReponse(parametres.seuilEcart(), parametres.comptageAveugle(), parametres.version());
+        return new ParametresInventaireReponse(parametres.seuilEcart(), parametres.comptageAveugle(), parametres.delaiEcheanceJours(),
+                parametres.version());
     }
 
     public static ValeurSiteReponse valeur(ValeurSiteVue valeur) {
@@ -126,7 +127,7 @@ public final class InventaireMappeur {
         return new QuantiteValeurReponse(totaux.quantite(), montant(totaux.valeur()));
     }
 
-    private static List<ReferenceInventaireReponse> references(List<ReferenceInventaireVue> valeurs) {
+    public static List<ReferenceInventaireReponse> references(List<ReferenceInventaireVue> valeurs) {
         return valeurs.stream().map(valeur -> new ReferenceInventaireReponse(valeur.id(), valeur.code(), valeur.libelles(),
                 valeur.estEnVigueur())).toList();
     }

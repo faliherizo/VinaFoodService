@@ -22,8 +22,16 @@
   alerte écrite.
 - « Ajuster avec un motif » : un ajustement est un mouvement motivé, jamais une réécriture. « Paramètres de l'inventaire »
   (`inventaire.configurer`) : seuil d'écart et comptage à l'aveugle du tenant.
-- **Écarts à VF-11** : ni onglet « Par lieu de stockage » ni « Lots et péremption » (VF-12) ; l'indicateur « lots à
-  échéance » attend VF-12 et « stock critique » VF-14 (alertes).
+- **Écarts à VF-11** : l'indicateur « stock critique » attend VF-14 (alertes).
+- **Lots et péremption (VF-12, EF-34)** : onglet « Lots et péremption » — lots restants du site, du premier périmé au dernier
+  (denrée, lot du fournisseur, péremption, restant, lieu, congelé le, échéance écrite « Approche de la péremption » ou
+  « Péremption dépassée »), case « Seulement les lots qui approchent de leur péremption ou l'ont passée », liste paginée.
+  « Inscrire un lot » (`inventaire.ecrire`) donne une péremption, un numéro et un lieu à une partie du stock hors lot, sans
+  mouvement ; « Paramètres de l'inventaire » ajoute le **délai d'échéance** des lots (1 à 90 jours, 3 par défaut).
+- **Écarts à VF-12** : pas d'onglet « Par lieu de stockage » (le lieu est une colonne de l'onglet des lots) ni d'indicateur
+  « lots à échéance » en tête (la lecture des lots à échéance est exposée aux alertes, VF-14) ; « Inscrire un lot » est une
+  commande de l'onglet « Par denrée » et propose les denrées de la page affichée ; les livraisons reçues créent leurs lots à la
+  réception (VF-10).
 
 ![Prise d'inventaire sur tablette](../svg/14-prise-inventaire-tablette.svg)
 
@@ -32,7 +40,7 @@
 - L'écran « Prises d'inventaire » commence une prise à une périodicité du tenant, propose de **reprendre** la prise en cours
   (une seule par site) et liste l'historique.
 - Progression (« 18 articles comptés sur 42 ») et nombre d'écarts à confirmer ; une liste paginée d'articles, sans onglets par
-  lieu de stockage (VF-12).
+  lieu de stockage (le comptage reste par denrée : un lot n'est pas compté à part, écart à VF-12).
 - Une carte par article : **unité de compte** choisie parmi les conditionnements de la denrée, « − », quantité, « + » (56 px),
   « Enregistrer le compte ».
 - **Comptage à l'aveugle** (paramètre du tenant) : le théorique n'apparaît qu'en cas d'écart hors seuil, avec « Attention :

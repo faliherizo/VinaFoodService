@@ -1,14 +1,18 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { InventaireGateway } from "../../application/port/InventaireGateway";
+import { nombreSaisi } from "../../domaine/regle/quantites";
 import type {
+  Congelation, Lot, ReferencesCongelation, SaisieCongelation, SaisieLot,
   LigneBilan, LignePrise, Mouvement, PageListe, ParametresInventaire, Periode, PositionDenree, Prise, PriseResume, ReferencesInventaire,
   SaisieAjustement, SaisieComptage, SaisieParametres, SyntheseSite, ValeurSite,
 } from "../../domaine/modele/Inventaire";
 import type {
+  CongelationDto, LotDto, ReferencesCongelationDto,
   IdentifiantDto, LigneBilanDto, LignePriseDto, MouvementDto, PageDto, ParametresInventaireDto, PositionDenreeDto, PriseDto,
   PriseResumeDto, ReferencesInventaireDto, SyntheseSiteDto, ValeurSiteDto,
 } from "../dto/InventaireDto";
 import {
+  versCongelation, versDemandeCongelation, versDemandeLot, versLot, versReferencesCongelation,
   versDemandeAjustement, versDemandeComptage, versDemandeParametres, versLigneBilan, versLignePrise, versMouvement, versPage,
   versParametres, versPosition, versPrise, versPriseResume, versReferences, versSynthese, versValeurSite,
 } from "../mappeur/mappeurInventaire";
@@ -96,5 +100,32 @@ export class InventaireGatewayHttp implements InventaireGateway {
 
   async terminerPrise(priseId: string): Promise<Prise> {
     return versPrise(await this.http.envoyer<PriseDto>(`${prise(priseId)}/terminer`));
+  }
+
+  async listerLots(siteId: string, aEcheance: boolean, page: number): Promise<PageListe<Lot>> {
+    const parametres = requete({ aEcheance: aEcheance ? "true" : "", ...pagination(page) });
+    return versPage(await this.http.lire<PageDto<LotDto>>(`${site(siteId)}/lots?${parametres}`), versLot);
+  }
+
+  async inscrireLot(siteId: string, saisie: SaisieLot): Promise<string> {
+    return (await this.http.envoyer<IdentifiantDto>(`${site(siteId)}/lots`, versDemandeLot(saisie))).id;
+  }
+
+  async lireReferencesCongelation(siteId: string): Promise<ReferencesCongelation> {
+    return versReferencesCongelation(await this.http.lire<ReferencesCongelationDto>(`${site(siteId)}/references-congelation`));
+  }
+
+  async listerCongelations(siteId: string, tout: boolean, page: number): Promise<PageListe<Congelation>> {
+    const parametres = requete({ tout: tout ? "true" : "", ...pagination(page) });
+    return versPage(await this.http.lire<PageDto<CongelationDto>>(`${site(siteId)}/congelations?${parametres}`), versCongelation);
+  }
+
+  async congeler(siteId: string, saisie: SaisieCongelation): Promise<string> {
+    return (await this.http.envoyer<IdentifiantDto>(`${site(siteId)}/congelations`, versDemandeCongelation(saisie))).id;
+  }
+
+  async retirerCongelation(congelationId: string, quantite: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${INVENTAIRE}/congelations/${encodeURIComponent(congelationId)}/retraits`,
+      { quantite: nombreSaisi(quantite) });
   }
 }

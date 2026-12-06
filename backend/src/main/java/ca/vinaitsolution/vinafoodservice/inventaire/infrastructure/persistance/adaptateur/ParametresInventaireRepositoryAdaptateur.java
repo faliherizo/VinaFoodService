@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.application.port.ParametresI
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.ParametresInventaireVue;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.entite.ParametresInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.ParametresInventaireRepository;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DelaiEcheance;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SeuilEcart;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.depot.ParametresInventaireDepot;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.sql.InventaireSql;
@@ -41,7 +42,7 @@ public class ParametresInventaireRepositoryAdaptateur implements ParametresInven
     public ParametresInventaire charger(LocataireId locataire) {
         portee.appliquer(locataire);
         return depot.findByLocataireId(locataire.valeur()).map(ligne -> new ParametresInventaire(locataire,
-                        new SeuilEcart(ligne.seuilEcart()), ligne.comptageAveugle(), new Revision(new VersionAgregat(ligne.version()),
+                        new SeuilEcart(ligne.seuilEcart()), ligne.comptageAveugle(), new DelaiEcheance(ligne.delaiEcheance()), new Revision(new VersionAgregat(ligne.version()),
                         Optional.of(new Acteur(ligne.modifiePar())), ligne.modifieLe())))
                 .orElseGet(() -> ParametresInventaire.parDefaut(locataire));
     }
@@ -51,7 +52,8 @@ public class ParametresInventaireRepositoryAdaptateur implements ParametresInven
     public Optional<ParametresInventaireVue> parametres(LocataireId locataire) {
         portee.appliquer(locataire);
         return depot.findByLocataireId(locataire.valeur())
-                .map(ligne -> new ParametresInventaireVue(ligne.seuilEcart(), ligne.comptageAveugle(), ligne.version()));
+                .map(ligne -> new ParametresInventaireVue(ligne.seuilEcart(), ligne.comptageAveugle(), ligne.delaiEcheance(),
+                        ligne.version()));
     }
 
     @Override
@@ -66,6 +68,7 @@ public class ParametresInventaireRepositoryAdaptateur implements ParametresInven
         Revision revision = parametres.revision();
         int ecrites = ecriture.setParameter("locataire", parametres.locataire().valeur())
                 .setParameter("seuil", parametres.seuil().pourcentage()).setParameter("aveugle", parametres.estComptageAveugle())
+                .setParameter("delai", parametres.delaiEcheance().jours())
                 .setParameter("version", revision.version().numero())
                 .setParameter("par", revision.auteur().map(Acteur::sujet).orElseThrow()).setParameter("le", revision.le())
                 .executeUpdate();

@@ -1,0 +1,35 @@
+{
+  "chemin": "/site/inventaire",
+  "cheminCongelation": "/site/registres?registre=congelation&siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
+  "site": "DEMO-CAMP — Camp de démonstration",
+  "lotDemo": "F-2611",
+  "surplusCongele": "Poulet à la crème",
+  "duree": "3 mois",
+  "quantiteExcessive": "100000",
+  "libelles": {
+    "titre": "Inventaire",
+    "titreRegistres": "Registres du site",
+    "choixSite": "Site",
+    "ongletLots": "Lots et péremption",
+    "lots": "Lots restants au site, du premier périmé au dernier",
+    "aEcheance": "Seulement les lots qui approchent de leur péremption ou l'ont passée",
+    "inscrireLot": "Inscrire un lot",
+    "titreLot": "Inscrire un lot",
+    "enregistrerLot": "Inscrire le lot",
+    "ongletCongelation": "Congélation",
+    "formulaire": "Nouvelle congélation",
+    "registre": "Registre de congélation, de la date limite la plus proche",
+    "tout": "Tout le registre, produits sortis compris",
+    "duree": "Durée de conservation",
+    "enregistrer": "Enregistrer la congélation",
+    "sortir": "Sortir des portions : Poulet à la crème",
+    "titreRetrait": "Sortir du congélateur : Poulet à la crème",
+    "portionsSorties": "Portions sorties",
+    "enregistrerRetrait": "Enregistrer le retrait"
+  },
+  "textes": {
+    "peremptionRequise": "Indiquez la date de péremption du lot.",
+    "limiteInconnue": "choisir le jour et la durée",
+    "quantiteDepassee": "Cette quantité dépasse ce qui reste : réduisez-la."
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
@@ -16,6 +16,11 @@ import { ModaleCorrectionPerte } from "../modale/ModaleCorrectionPerte";
 export interface DroitsRegistres {
   /** `production.enregistrer` : saisie des surplus et des pertes, correction des pertes. */
   readonly peutEnregistrer: boolean;
+  /**
+   * Registre de congélation du site, tenu par le module `inventaire` (VF-12) et composé par l'application ; absent, l'onglet
+   * « Congélation » reste affiché mais indisponible.
+   */
+  readonly registreCongelation?: (siteId: string) => ReactNode;
 }
 
 interface Contexte {
@@ -65,34 +70,42 @@ interface ProprietesRegistres {
   readonly typeRepasId: string;
   readonly registre: Registre;
   readonly peutEnregistrer: boolean;
+  readonly registreCongelation: ((siteId: string) => ReactNode) | undefined;
   readonly onRegistre: (registre: string) => void;
 }
 
-/** Onglets Congélation (indisponible : VF-12), Surplus, Pertes ; le registre choisi vit dans l'adresse. */
-function Registres({ siteId, jour, typeRepasId, registre, peutEnregistrer, onRegistre }: ProprietesRegistres) {
+function PanneauDuRegistre({ registre, contexte, registreCongelation }: { readonly registre: Registre; readonly contexte: Contexte;
+  readonly registreCongelation: ((siteId: string) => ReactNode) | undefined }) {
+  if (registre === "congelation" && registreCongelation !== undefined) return <>{registreCongelation(contexte.siteId)}</>;
+  return registre === "pertes" ? <RegistrePertes {...contexte} /> : <RegistreSurplus {...contexte} />;
+}
+
+/** Onglets Congélation (offerte par l'inventaire), Surplus, Pertes ; le registre choisi vit dans l'adresse. */
+function Registres({ siteId, jour, typeRepasId, registre, peutEnregistrer, registreCongelation, onRegistre }: ProprietesRegistres) {
   const { t } = useTranslation();
   const references = useReferencesProduction(siteId);
   if (siteId === "") return <p>{t("production.choix.choisirSite")}</p>;
   if (references.isPending) return <p role="status">{t("commun.chargement")}</p>;
   if (references.isError) return <AlerteErreur erreur={references.error} />;
   const contexte = { siteId, jour, typeRepasId, references: references.data, peutEnregistrer };
-  const onglets = REGISTRES.map((cle) => ({ cle, libelle: t(`production.registres.onglet.${cle}`), indisponible: cle === "congelation" }));
+  const onglets = REGISTRES.map((cle) => ({ cle, libelle: t(`production.registres.onglet.${cle}`),
+    indisponible: cle === "congelation" && registreCongelation === undefined }));
   return (
     <OngletsControles libelle={t("production.registres.onglets")} onglets={onglets} actif={registre} onChoisir={onRegistre}>
-      {registre === "surplus" ? <RegistreSurplus {...contexte} /> : <RegistrePertes {...contexte} />}
+      <PanneauDuRegistre registre={registre} contexte={contexte} registreCongelation={registreCongelation} />
     </OngletsControles>
   );
 }
 
-/** « Registres du site » (VF-13 ; EF-45, EF-46, EF-50) : surplus et pertes en ajout seul ; la congélation viendra avec VF-12. */
-export function PageRegistres({ peutEnregistrer }: DroitsRegistres) {
+/** « Registres du site » (VF-12, VF-13 ; EF-44 à EF-46, EF-50) : congélation, surplus et pertes en ajout seul. */
+export function PageRegistres({ peutEnregistrer, registreCongelation }: DroitsRegistres) {
   const { t } = useTranslation();
   const [parametres, setParametres] = useSearchParams();
   const sites = useSitesProduction().data ?? [];
   const siteId = parametres.get("siteId") ?? "";
   const jour = parametres.get("jour") ?? jourCivil(new Date());
   const repas = parametres.get("repas") ?? "";
-  const registre = registreDemande(parametres.get("registre"));
+  const registre = registreDemande(parametres.get("registre"), registreCongelation !== undefined);
   const naviguer = (suivants: Readonly<Record<string, string>>) => {
     setParametres(new URLSearchParams({ registre, siteId, jour, repas, ...suivants }));
   };
@@ -101,9 +114,9 @@ export function PageRegistres({ peutEnregistrer }: DroitsRegistres) {
       <h1>{t("production.registres.titre")}</h1>
       <p>{t("production.registres.explication")}</p>
       <ChoixSiteJour sites={sites} siteId={siteId} jour={jour} onAfficher={(site, choisi) => naviguer({ siteId: site, jour: choisi })} />
-      <p className="precision">{t("production.registres.congelationIndisponible")}</p>
+      {registreCongelation === undefined && <p className="precision">{t("production.registres.congelationIndisponible")}</p>}
       <Registres siteId={siteId} jour={jour} typeRepasId={repas} registre={registre} peutEnregistrer={peutEnregistrer}
-        onRegistre={(cle) => naviguer({ registre: cle })} />
+        registreCongelation={registreCongelation} onRegistre={(cle) => naviguer({ registre: cle })} />
     </main>
   );
 }

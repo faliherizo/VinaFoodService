@@ -911,7 +911,23 @@
       "pilotage.rapport.periodicite-invalide": "Choose a frequency from the list.",
       "pilotage.rapport.periode-invalide": "Enter a valid date (YYYY-MM-DD).",
       "pilotage.rapport.axe-invalide": "Choose a consolidation from the list.",
-      "pilotage.rapport.nombre-invalide": "The number of periods ranges from 2 to 12."
+      "pilotage.rapport.nombre-invalide": "The number of periods ranges from 2 to 12.",
+      "inventaire.lot.numero-trop-long": "The lot number exceeds 40 characters: shorten it.",
+      "inventaire.lot.peremption-requise": "Enter the lot's expiry date.",
+      "inventaire.lot.quantite-hors-lot-insuffisante": "This quantity exceeds the site stock that no lot holds yet: reduce it.",
+      "inventaire.lot.inconnu": "This lot does not exist for this food item at this site: choose another one or the stock outside any lot.",
+      "inventaire.lot.deja-congele": "This lot is already frozen: choose a fresh lot.",
+      "inventaire.lieu.inconnu": "Choose a storage location of the site.",
+      "inventaire.duree.inconnue": "Choose a storage life currently in effect.",
+      "inventaire.emplacement.trop-long": "The location detail exceeds 60 characters: shorten it.",
+      "inventaire.congelation.produit-requis": "Choose a surplus or a food item to freeze.",
+      "inventaire.congelation.date-hors-bornes": "The freezing day must be today or within the last 7 days.",
+      "inventaire.congelation.quantite-depassee": "This quantity exceeds what remains: reduce it.",
+      "inventaire.congelation.retrait-par-inventaire": "A frozen food item leaves through inventory movements (issue, loss, adjustment), not through a withdrawal.",
+      "inventaire.congelation.introuvable": "This freezing entry cannot be found.",
+      "inventaire.surplus.inconnu": "Choose a surplus of this site.",
+      "inventaire.surplus.perime": "This surplus is past its limit date: it can no longer be frozen.",
+      "inventaire.delai-echeance.invalide": "Enter a whole number of days from 1 to 90."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -5974,7 +5990,7 @@
     },
     "registres": {
       "titre": "Site registers",
-      "explication": "Surpluses and losses of the day, append-only: a loss is corrected by a new entry with a reason.",
+      "explication": "Freezing, surpluses and losses of the day, append-only: a loss is corrected by a new entry with a reason.",
       "onglets": "Registers",
       "onglet": {
         "congelation": "Freezing",
@@ -6148,7 +6164,8 @@
     "onglet": {
       "denrees": "By food item",
       "mouvements": "Movements",
-      "bilan": "Summary"
+      "bilan": "Summary",
+      "lots": "Lots and expiry"
     },
     "auteurInconnu": "Unknown person",
     "denreeInconnue": "Food item removed from the catalogue",
@@ -6259,7 +6276,9 @@
       "seuil": "Variance threshold (%)",
       "aideSeuil": "A count that differs from the theoretical quantity by more than this percentage must be recounted or confirmed (1 to 100).",
       "aveugle": "Blind count: the theoretical quantity appears only when the variance exceeds the threshold",
-      "enregistrer": "Save the settings"
+      "enregistrer": "Save the settings",
+      "delai": "Expiry warning period (days)",
+      "aideDelai": "A lot or frozen product whose limit date falls within this period is flagged (1 to 90 days)."
     },
     "prises": {
       "titre": "Inventory counts",
@@ -6315,6 +6334,95 @@
       "plus": "Add one unit — {{nom}}",
       "enregistrer": "Save the count of {{nom}}",
       "confirmer": "Confirm the count of {{nom}}"
+    },
+    "echeance": {
+      "lots": {
+        "DEPASSEE": "Expired",
+        "PROCHE": "Expiring soon"
+      },
+      "congelation": {
+        "DEPASSEE": "Use-by date passed",
+        "PROCHE": "Use first"
+      }
+    },
+    "lots": {
+      "explication": "Each lot keeps its expiry date; issues, losses and adjustments take the lot that expires first. The value remains that of the food item, at average cost.",
+      "seulementAEcheance": "Only lots that are about to expire or have expired",
+      "legende": "Lots remaining at the site, from first to expire to last",
+      "denree": "Food item",
+      "numero": "Supplier lot",
+      "sansNumero": "no number",
+      "peremption": "Expiry",
+      "restant": "Remaining",
+      "lieu": "Storage location",
+      "congeleLe": "Frozen on",
+      "echeance": "Status",
+      "aucuneEcheance": "—",
+      "aucun": "No lot at the site: deliveries received with an expiry date create them.",
+      "aucunAEcheance": "No lot is about to expire."
+    },
+    "lot": {
+      "ouvrir": "Record a lot",
+      "titre": "Record a lot",
+      "explication": "Gives an expiry date to part of the stock already on hand outside any lot. No movement is added to the journal.",
+      "denree": "Food item",
+      "quantite": "Quantity",
+      "aideQuantite": "At most the site stock that no lot holds yet.",
+      "unite": "Unit",
+      "peremption": "Expiry",
+      "numero": "Supplier lot (optional)",
+      "aideNumero": "At most 40 characters, as printed on the package.",
+      "lieu": "Storage location (optional)",
+      "sansLieu": "No location given",
+      "enregistrer": "Record the lot"
+    },
+    "congelation": {
+      "formulaire": "New freezing entry",
+      "produit": "Product",
+      "nature": {
+        "surplus": "Production surplus (in servings)",
+        "denree": "Inventory food item"
+      },
+      "surplus": "Surplus",
+      "surplusPropose": "{{nom}} — {{portions}} servings to freeze (use before {{limite}})",
+      "aucunSurplus": "No surplus to freeze today",
+      "choisir": "Choose…",
+      "portions": "Servings",
+      "denree": "Food item",
+      "lot": "Lot",
+      "horsLot": "Stock outside any lot",
+      "lotPropose": "Lot {{numero}}, expires {{peremption}}",
+      "quantite": "Quantity",
+      "unite": "Unit",
+      "congeleLe": "Frozen on",
+      "duree": "Storage life",
+      "lieu": "Location",
+      "precision": "Location detail (optional)",
+      "aidePrecision": "For example “shelf 3”; at most 60 characters.",
+      "limite": "Use by (calculated):",
+      "limiteInconnue": "choose the day and the storage life",
+      "enregistrer": "Save the freezing entry",
+      "enregistree": "Freezing entry saved.",
+      "auCongelateur": "In the freezer",
+      "tout": "Whole register, including products taken out",
+      "aucune": "Nothing in the freezer for this site.",
+      "legende": "Freezing register, nearest use-by date first",
+      "restante": "Quantity",
+      "emplacement": "Location",
+      "utiliserAvant": "Use before",
+      "auteur": "Recorded by",
+      "actions": "Actions",
+      "deSurplus": "surplus",
+      "deLot": "lot {{numero}}",
+      "enPortions": "{{portions}} servings",
+      "retirer": "Take out servings: {{produit}}",
+      "parMouvements": "Taken out through inventory movements"
+    },
+    "retrait": {
+      "titre": "Take out of the freezer: {{produit}}",
+      "explication": "{{portions}} servings remain. The withdrawal is added to the register; the entry is not changed.",
+      "portions": "Servings taken out",
+      "enregistrer": "Save the withdrawal"
     }
   },
   "approvisionnement": {

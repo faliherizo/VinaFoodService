@@ -1,4 +1,5 @@
 import type {
+  Congelation, Lot, ReferencesCongelation, SaisieCongelation, SaisieLot,
   LigneBilan, LignePrise, Mouvement, PageListe, ParametresInventaire, Periode, PositionDenree, Prise, PriseResume, ReferencesInventaire,
   SaisieAjustement, SaisieComptage, SaisieParametres, SyntheseSite, ValeurSite,
 } from "../../domaine/modele/Inventaire";
@@ -27,4 +28,15 @@ export interface InventaireGateway {
   listerLignes(priseId: string, page: number): Promise<PageListe<LignePrise>>;
   compter(priseId: string, denreeId: string, saisie: SaisieComptage): Promise<LignePrise>;
   terminerPrise(priseId: string): Promise<Prise>;
+  /** Lots du site restants, du premier périmé (VF-12, EF-34) ; `aEcheance` : ceux qui approchent de leur échéance ou l'ont passée. */
+  listerLots(siteId: string, aEcheance: boolean, page: number): Promise<PageListe<Lot>>;
+  /** Inscrit en lot une partie du stock hors lot ; rend l'identifiant du lot. */
+  inscrireLot(siteId: string, saisie: SaisieLot): Promise<string>;
+  lireReferencesCongelation(siteId: string): Promise<ReferencesCongelation>;
+  /** Registre de congélation (EF-44) par date limite croissante ; `tout` : retirés compris. */
+  listerCongelations(siteId: string, tout: boolean, page: number): Promise<PageListe<Congelation>>;
+  /** Rend l'identifiant de l'inscription. */
+  congeler(siteId: string, saisie: SaisieCongelation): Promise<string>;
+  /** Sort des portions d'un surplus congelé ; une denrée se consomme par les mouvements (409). */
+  retirerCongelation(congelationId: string, quantite: string): Promise<void>;
 }
