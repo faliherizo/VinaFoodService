@@ -49,7 +49,7 @@
 <rect x="272" y="213" width="142.9" height="3" rx="0" class="plein-p"/>
 <text x="343.5" y="199" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">À examiner (2)</text>
 <text x="472.4" y="199" style="font-size:15px;" text-anchor="middle">Acceptées</text>
-<text x="579" y="199" style="font-size:15px;" text-anchor="middle">Refusées</text>
+<text x="608" y="199" style="font-size:15px;" text-anchor="middle">Refusées ou annulées</text>
 <rect x="272" y="228" width="560" height="40" rx="0" class="surface"/>
 <text x="280" y="253" style="font-size:13.5px;font-weight:700;">Demande</text>
 <text x="510" y="253" style="font-size:13.5px;font-weight:700;">Date</text>
@@ -83,7 +83,7 @@
 <rect x="864" y="494" width="102.1" height="44" rx="6" class="btn-p"/>
 <text x="915.1" y="521.2" class="sp" style="font-size:15px;font-weight:700;" text-anchor="middle">Accepter</text>
 <rect x="978.1" y="494" width="237.4" height="44" rx="6" class="btn-s"/>
-<text x="1096.8" y="521.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Proposer une modification</text>
+<text x="1096.8" y="521.2" class="pr" style="font-size:15px;font-weight:700;" text-anchor="middle">Demander une précision</text>
 <rect x="864" y="550" width="201.7" height="44" rx="6" class="btn-d"/>
 <text x="964.8" y="577.2" class="er" style="font-size:15px;font-weight:700;" text-anchor="middle">Refuser avec un motif</text>
 <circle cx="1244" cy="250" r="12" class="annot"/>

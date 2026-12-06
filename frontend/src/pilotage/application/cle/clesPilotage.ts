@@ -1,3 +1,4 @@
+import type { FiltresAlertes } from "../../domaine/modele/Alerte";
 import type { ParametresRapport } from "../../domaine/modele/Rapport";
 import type { ChoixTableau } from "../../domaine/modele/TableauDeBord";
 
@@ -10,4 +11,10 @@ export const clesPilotage = {
   evolution: (locataire: string, parametres: ParametresRapport, jusquAu: string, nombre: number) =>
     ["pilotage", locataire, "evolutions", parametres.rapport, parametres.periodicite, parametres.siteId, jusquAu, nombre] as const,
   tableau: (locataire: string, choix: ChoixTableau) => ["pilotage", locataire, "tableau-de-bord", choix.profil, choix.siteId] as const,
+  /** Préfixe de toutes les lectures d'alertes du tenant, invalidées après un accusé. */
+  alertes: (locataire: string) => ["pilotage", locataire, "alertes"] as const,
+  pageAlertes: (locataire: string, filtres: FiltresAlertes, page: number, taille: number) =>
+    ["pilotage", locataire, "alertes", "liste", filtres.siteId, filtres.type, filtres.gravite, filtres.etat, page, taille] as const,
+  parametresAlertes: (locataire: string) => ["pilotage", locataire, "parametres-alertes"] as const,
+  denreesAlertes: (locataire: string, texte: string) => ["pilotage", locataire, "parametres-alertes", "denrees", texte] as const,
 };

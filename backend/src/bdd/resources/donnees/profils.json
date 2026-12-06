@@ -33,11 +33,14 @@
     "production.parametrer",
     "inventaire.lire",
     "inventaire.configurer",
+    "traiteur.lire",
+    "traiteur.parametrer",
     "finance.lire",
     "finance.parametrer",
     "finance.transferer",
     "finance.approuver",
-    "finance.controle.lire"
+    "finance.controle.lire",
+    "pilotage.alertes.configurer"
   ],
   "administratrice des référentiels": [
     "referentiel.lire",
@@ -95,6 +98,8 @@
     "approvisionnement.ecrire",
     "approvisionnement.recevoir",
     "pilotage.lire",
+    "traiteur.lire",
+    "traiteur.examiner",
     "finance.lire",
     "finance.transferer"
   ],
@@ -121,5 +126,12 @@
     "catalogue.lire",
     "catalogue.ecrire",
     "referentiel.lire"
+  ],
+  "résidente": [
+    "traiteur.demander"
+  ],
+  "voisine de la résidente": [
+    "traiteur.demander",
+    "organisation.lire"
   ]
 }

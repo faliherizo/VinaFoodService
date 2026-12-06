@@ -1,0 +1,447 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
+import { violations } from "../../../test/accessibilite";
+import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
+import { rendreRoute } from "../../../test/rendu";
+import { TraiteurMemoire, type DonneesTraiteur } from "../../../test/TraiteurMemoire";
+import type { DemandeAExaminer, DetailDemande } from "../../domaine/modele/Traiteur";
+
+const SOUMISE: DemandeAExaminer = { id: "d1", typeTraiteurId: "t-pause", date: "2026-12-10", heure: "10:00", personnes: 18,
+  demandeur: "Alex Morin", etat: "SOUMISE", demandeeLe: "2026-12-03T14:12:00Z" };
+const ACCEPTEE: DemandeAExaminer = { ...SOUMISE, id: "d2", typeTraiteurId: "t-bbq", personnes: 60, demandeur: null, etat: "ACCEPTEE" };
+const DETAIL_SOUMISE: DetailDemande = { id: "d1", siteId: "s-lac", typeTraiteurId: "t-pause", date: "2026-12-10", heure: "10:00",
+  personnes: 18, lieu: "Salle de réunion B", restrictions: "2 sans gluten", remarques: "Muffins aux bleuets", etat: "SOUMISE",
+  demandeur: "Alex Morin", demandeeLe: "2026-12-03T14:12:00Z", message: null, proposition: [], coutEstime: null,
+  historique: [{ etat: "SOUMISE", le: "2026-12-03T14:12:00Z", message: null }] };
+const DETAIL_ACCEPTEE: DetailDemande = { ...DETAIL_SOUMISE, id: "d2", typeTraiteurId: "t-bbq", personnes: 60, restrictions: null,
+  remarques: null, demandeur: null, etat: "ACCEPTEE", message: "Confirmé",
+  proposition: [{ nature: "METS", objetId: "m-burger", nom: "Burgers", quantite: 60, uniteId: null },
+    { nature: "DENREE", objetId: "c-cafe", nom: "Café", quantite: 1.5, uniteId: "u-kg" }],
+  coutEstime: { montant: 312.4, estPartiel: false },
+  historique: [{ etat: "SOUMISE", le: "2026-12-03T14:12:00Z", message: null }, { etat: "ACCEPTEE", le: "2026-12-04T09:00:00Z",
+    message: "Confirmé" }] };
+const DONNEES: DonneesTraiteur = { demandesSite: [SOUMISE, ACCEPTEE], details: [DETAIL_SOUMISE, DETAIL_ACCEPTEE],
+  mets: [{ id: "m-muffin", nom: "Muffins" }, { id: "m-burger", nom: "Burgers" }],
+  denrees: [{ id: "c-cafe", nom: "Café moulu", unitePrincipaleId: "u-kg" }, { id: "c-the", nom: "Thé noir", unitePrincipaleId: "u-kg" }],
+  parametres: { delaiMinimalHeures: 72, version: 3 } };
+
+function rendre(chemin = "/site/traiteur", donnees: DonneesTraiteur = DONNEES, permissions: readonly string[] = ["traiteur.examiner",
+  "traiteur.parametrer"]) {
+  const configuration = new ConfigurationMemoire();
+  configuration.permissions = [...TOUTES_PERMISSIONS, "traiteur.lire", ...permissions];
+  const traiteur = new TraiteurMemoire(donnees);
+  return { ...rendreRoute(chemin, { traiteur, configuration }), traiteur };
+}
+
+const SITE = "/site/traiteur?siteId=s-lac";
+
+describe("PageDemandesTraiteur — liste", () => {
+  it("fait d'abord choisir le site, puis affiche les demandes à examiner ; conforme", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, traiteur } = rendre();
+    const choix = await screen.findByRole("form", { name: "Site examiné" });
+    expect(screen.getByText("Choisissez un site pour afficher ses demandes.")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.selectOptions(within(choix).getByLabelText("Site (obligatoire)"), "s-lac");
+
+    // Act
+    await utilisateur.click(within(choix).getByRole("button", { name: "Afficher" }));
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Demandes du site" });
+    expect(within(tableau).getByRole("button", { name: "Examiner : Pause-café, 18 pers." })).toBeInTheDocument();
+    expect(tableau).toHaveTextContent("Alex Morin");
+    expect(await screen.findByRole("tab", { name: "À examiner (1)", selected: true })).toBeInTheDocument();
+    expect(traiteur.lectures[0]).toEqual({ siteId: "s-lac", etats: ["SOUMISE", "PRECISION_DEMANDEE"], page: 1 });
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("change d'onglet au clavier et nomme le demandeur inconnu", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre(SITE);
+    await screen.findByRole("table", { name: "Demandes du site" });
+    screen.getByRole("tab", { name: /À examiner/ }).focus();
+
+    // Act
+    await utilisateur.keyboard("{ArrowRight}");
+
+    // Assert
+    expect(await screen.findByRole("tab", { name: "Acceptées", selected: true })).toHaveFocus();
+    expect(await screen.findByRole("button", { name: "Examiner : BBQ, 60 pers." })).toBeInTheDocument();
+    expect(screen.getByRole("table")).toHaveTextContent("Demandeur inconnu");
+    await utilisateur.keyboard("{End}");
+    expect(await screen.findByText("Aucune demande dans cet onglet.")).toBeInTheDocument();
+    await utilisateur.keyboard("{Home}{ArrowLeft}{Enter}");
+    expect(screen.getByRole("tab", { name: "Refusées ou annulées", selected: true })).toHaveFocus();
+  });
+
+  it("ouvre un onglet au clic et pagine ses demandes", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const nombreuses = Array.from({ length: 11 }, (_valeur, rang) => ({ ...ACCEPTEE, id: `a${String(rang)}`, personnes: rang + 1 }));
+    rendre(SITE, { ...DONNEES, demandesSite: nombreuses });
+    await utilisateur.click(await screen.findByRole("tab", { name: "Acceptées" }));
+    await screen.findByRole("button", { name: "Examiner : BBQ, 1 pers." });
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Page suivante" }));
+
+    // Assert
+    expect(await screen.findByRole("button", { name: "Examiner : BBQ, 11 pers." })).toBeInTheDocument();
+  });
+
+  it("signale une panne de lecture des demandes du site", async () => {
+    // Act
+    rendre(SITE, { ...DONNEES, pannes: { demandes: new ErreurApi(500, "commun.erreur-interne") } });
+
+    // Assert
+    expect(await screen.findByRole("alert")).toHaveTextContent("Une erreur inattendue s'est produite.");
+  });
+
+  it("signale une panne des références et cache les paramètres sans permission", async () => {
+    // Act
+    rendre(SITE, { pannes: { references: new ErreurApi(500, "commun.erreur-interne") } }, []);
+
+    // Assert
+    expect(await screen.findByRole("alert")).toHaveTextContent("Une erreur inattendue s'est produite.");
+    expect(screen.queryByRole("button", { name: "Paramètres" })).toBeNull();
+  });
+});
+
+describe("PageDemandesTraiteur — détail et décisions", () => {
+  it("ouvre le détail d'une demande à examiner : demandeur, restrictions, remarques, proposition vide ; conforme", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendre(SITE);
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Examiner : Pause-café, 18 pers." }));
+
+    // Assert
+    const detail = await screen.findByRole("region", { name: "Détail de la demande" });
+    expect(await within(detail).findByRole("heading", { level: 2, name: "Pause-café · 18 pers." })).toBeInTheDocument();
+    expect(detail).toHaveTextContent("Alex Morin · demandée le");
+    expect(detail).toHaveTextContent("Restrictions : 2 sans gluten");
+    expect(detail).toHaveTextContent("Remarques : Muffins aux bleuets");
+    expect(within(detail).getByText("Aucun article proposé pour l'instant.")).toBeInTheDocument();
+    expect(within(detail).getByRole("button", { name: "Estimer le coût" })).toBeDisabled();
+    expect(screen.getByRole("row", { current: true })).toHaveTextContent("Alex Morin");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("compose une proposition (mets, denrée), en change et en retire une ligne, puis l'estime et l'accepte", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, traiteur } = rendre(`${SITE}&demande=d1`, { ...DONNEES, estimation: { montant: 45.5, estPartiel: true } });
+    const detail = await screen.findByRole("region", { name: "Détail de la demande" });
+    await within(detail).findByRole("option", { name: "Muffins" });
+    await utilisateur.selectOptions(within(detail).getByLabelText("Mets"), "m-muffin");
+    await utilisateur.click(within(detail).getByRole("button", { name: "Ajouter le mets" }));
+    await utilisateur.type(within(detail).getByLabelText("Rechercher une denrée"), "ca");
+    await within(detail).findByRole("option", { name: "Café moulu" });
+    await utilisateur.selectOptions(within(detail).getByLabelText("Denrée"), "c-cafe");
+    await utilisateur.click(within(detail).getByRole("button", { name: "Ajouter la denrée" }));
+    await utilisateur.clear(within(detail).getByLabelText("Quantité, Café moulu (kg)"));
+    await utilisateur.type(within(detail).getByLabelText("Quantité, Café moulu (kg)"), "2");
+    await utilisateur.click(within(detail).getByRole("button", { name: "Estimer le coût" }));
+    expect(await within(detail).findByText(/Coût estimé partiel : 45,50\s\$/)).toBeInTheDocument();
+    expect(traiteur.estimations[0]).toMatchObject({ siteId: "s-lac", date: "2026-12-10" });
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.type(within(detail).getByLabelText("Message au résident"), "Livraison à 9 h 45");
+
+    // Act
+    await utilisateur.click(within(detail).getByRole("button", { name: "Accepter" }));
+
+    // Assert
+    expect(await screen.findByText("Demande acceptée. Le résident en est avisé dans ses demandes.")).toBeInTheDocument();
+    expect(traiteur.decisions[0]).toEqual({ demandeId: "d1", decision: "ACCEPTER", message: "Livraison à 9 h 45", proposition: [
+      { nature: "METS", objetId: "m-muffin", nom: "Muffins", quantite: "18", uniteId: null },
+      { nature: "DENREE", objetId: "c-cafe", nom: "Café moulu", quantite: "2", uniteId: "u-kg" }] });
+    expect(await within(detail).findByText("Acceptée")).toBeInTheDocument();
+  });
+
+  it("retire une ligne, ce qui efface l'estimation, et refuse une acceptation sans proposition", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre(`${SITE}&demande=d1`);
+    const detail = await screen.findByRole("region", { name: "Détail de la demande" });
+    await within(detail).findByRole("option", { name: "Muffins" });
+    await utilisateur.selectOptions(within(detail).getByLabelText("Mets"), "m-muffin");
+    await utilisateur.click(within(detail).getByRole("button", { name: "Ajouter le mets" }));
+    await utilisateur.click(within(detail).getByRole("button", { name: "Estimer le coût" }));
+    await within(detail).findByText(/Coût estimé : 61,20/);
+    await utilisateur.click(within(detail).getByRole("button", { name: "Retirer Muffins" }));
+
+    // Act
+    await utilisateur.click(within(detail).getByRole("button", { name: "Accepter" }));
+
+    // Assert
+    expect(within(detail).queryByText(/Coût estimé/)).toBeNull();
+    expect(await within(detail).findByText("Proposez au moins un mets ou une denrée avant d'accepter.")).toBeInTheDocument();
+  });
+
+  it("reprend la proposition déjà saisie et n'offre plus d'ajout à trente articles", async () => {
+    // Arrange
+    const pleine = Array.from({ length: 30 }, (_valeur, rang) => ({ nature: "METS" as const, objetId: `m${String(rang)}`,
+      nom: `Mets ${String(rang + 1)}`, quantite: 18, uniteId: null }));
+
+    // Act
+    rendre(`${SITE}&demande=d1`, { ...DONNEES, details: [{ ...DETAIL_SOUMISE, proposition: pleine }] });
+
+    // Assert
+    const detail = await screen.findByRole("region", { name: "Détail de la demande" });
+    expect(await within(detail).findByText("Une proposition compte au plus 30 articles.")).toBeInTheDocument();
+    expect(within(detail).getByLabelText("Quantité, Mets 30 (portions)")).toHaveValue(18);
+    expect(within(detail).queryByRole("button", { name: "Ajouter le mets" })).toBeNull();
+  });
+
+  it("parcourt les pages du bottin des mets", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const mets = Array.from({ length: 11 }, (_valeur, rang) => ({ id: `m${String(rang)}`, nom: `Mets ${String(rang + 1)}` }));
+    rendre(`${SITE}&demande=d1`, { ...DONNEES, mets });
+    const detail = await screen.findByRole("region", { name: "Détail de la demande" });
+    await within(detail).findByRole("option", { name: "Mets 1" });
+
+    // Act
+    await utilisateur.click(within(detail).getByRole("button", { name: "Mets suivants" }));
+
+    // Assert
+    expect(await within(detail).findByRole("option", { name: "Mets 11" })).toBeInTheDocument();
+    await utilisateur.click(within(detail).getByRole("button", { name: "Mets précédents" }));
+    expect(await within(detail).findByRole("option", { name: "Mets 1" })).toBeInTheDocument();
+  });
+
+  it("nomme l'erreur d'une ligne de la proposition et signale une panne d'estimation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre(`${SITE}&demande=d1`, { ...DONNEES, pannes: { estimation: new ErreurApi(500, "commun.erreur-interne"),
+      decision: new ErreurApi(400, "commun.validation.invalide", [{ champ: "proposition[0].quantite",
+        code: "traiteur.proposition.quantite-invalide" }]) } });
+    const detail = await screen.findByRole("region", { name: "Détail de la demande" });
+    await within(detail).findByRole("option", { name: "Muffins" });
+    await utilisateur.selectOptions(within(detail).getByLabelText("Mets"), "m-muffin");
+    await utilisateur.click(within(detail).getByRole("button", { name: "Ajouter le mets" }));
+    await utilisateur.click(within(detail).getByRole("button", { name: "Estimer le coût" }));
+    expect(await within(detail).findByRole("alert")).toHaveTextContent("Une erreur inattendue s'est produite.");
+
+    // Act
+    await utilisateur.click(within(detail).getByRole("button", { name: "Accepter" }));
+
+    // Assert
+    const quantite = within(detail).getByLabelText("Quantité, Muffins (portions)");
+    await waitFor(() => { expect(quantite).toHaveAttribute("aria-invalid", "true"); });
+    expect(quantite).toHaveAccessibleDescription("Indiquez une quantité supérieure à 0 et d'au plus 100 000.");
+  });
+
+  it("demande une précision : le message est exigé, puis l'état change", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { traiteur } = rendre(`${SITE}&demande=d1`);
+    const detail = await screen.findByRole("region", { name: "Détail de la demande" });
+    await utilisateur.click(await within(detail).findByRole("button", { name: "Demander une précision" }));
+    const message = within(detail).getByLabelText("Message au résident");
+    await waitFor(() => { expect(message).toHaveAttribute("aria-invalid", "true"); });
+    expect(message).toHaveAccessibleDescription(/Écrivez un message au résident\./);
+    await utilisateur.type(message, "Quel local exactement ?");
+
+    // Act
+    await utilisateur.click(within(detail).getByRole("button", { name: "Demander une précision" }));
+
+    // Assert
+    expect(await screen.findByText("Précision demandée au résident.")).toBeInTheDocument();
+    expect(traiteur.decisions[0]).toMatchObject({ decision: "DEMANDER_PRECISION", message: "Quel local exactement ?" });
+    expect(await within(detail).findByText("Précision demandée : Quel local exactement ?")).toBeInTheDocument();
+    expect(within(detail).queryByRole("button", { name: "Accepter" })).toBeNull();
+    expect(within(detail).getByRole("button", { name: "Refuser avec un motif" })).toBeInTheDocument();
+  });
+
+  it("refuse avec un motif dans une modale conforme, puis porte le focus sur le détail, la commande ayant disparu", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, traiteur } = rendre(`${SITE}&demande=d1`);
+    const detail = await screen.findByRole("region", { name: "Détail de la demande" });
+    await utilisateur.click(await within(detail).findByRole("button", { name: "Refuser avec un motif" }));
+    const modale = await screen.findByRole("dialog", { name: "Refuser la demande" });
+    await utilisateur.click(within(modale).getByRole("button", { name: "Refuser la demande" }));
+    expect(await within(modale).findByText("Écrivez un message au résident.")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.type(within(modale).getByLabelText("Motif du refus (obligatoire)"), "Délai trop court");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Refuser la demande" }));
+
+    // Assert
+    expect(await screen.findByText("Demande refusée. Le résident lira le motif dans ses demandes.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(traiteur.decisions[0]).toMatchObject({ demandeId: "d1", decision: "REFUSER", message: "Délai trop court", proposition: [] });
+    expect(within(detail).queryByRole("button", { name: "Refuser avec un motif" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Détail de la demande" })).toHaveFocus();
+  });
+
+  it("ferme la modale de refus sans rien décider", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { traiteur } = rendre(`${SITE}&demande=d1`);
+    await utilisateur.click(await screen.findByRole("button", { name: "Refuser avec un motif" }));
+    const modale = await screen.findByRole("dialog", { name: "Refuser la demande" });
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Fermer" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
+    expect(traiteur.decisions).toEqual([]);
+    expect(screen.getByRole("button", { name: "Refuser avec un motif" })).toHaveFocus();
+  });
+
+  it("montre la proposition retenue et son coût figé d'une demande acceptée, puis la marque servie", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, traiteur } = rendre(`${SITE}&onglet=acceptees&demande=d2`);
+    const detail = await screen.findByRole("region", { name: "Détail de la demande" });
+    const retenue = await within(detail).findByRole("region", { name: "Proposition retenue" });
+    expect(retenue).toHaveTextContent("Burgers : 60 portions");
+    expect(retenue).toHaveTextContent("Café : 1.5 kg");
+    expect(retenue).toHaveTextContent(/Coût estimé : 312,40\s\$/);
+    expect(detail).toHaveTextContent("Demandeur inconnu");
+    expect(detail).toHaveTextContent("Restrictions : aucune");
+    expect(detail).toHaveTextContent("Message du chef : Confirmé");
+    expect(within(detail).getByText("Historique de la demande")).toBeInTheDocument();
+    expect(detail).toHaveTextContent("Acceptée, le");
+    expect(detail).toHaveTextContent("— Confirmé");
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(detail).getByRole("button", { name: "Marquer comme servie" }));
+
+    // Assert
+    expect(await screen.findByText("Demande servie : la sortie d'inventaire est enregistrée.")).toBeInTheDocument();
+    expect(traiteur.services).toEqual(["d2"]);
+  });
+
+  it.each([[{ montant: null, estPartiel: false }, "Le coût n'est pas affiché : vous n'avez pas accès aux coûts de ce site."],
+    [{ montant: 10, estPartiel: true }, "Coût estimé partiel"]])("écrit le coût figé %j", async (coutEstime, attendu) => {
+    // Act
+    rendre(`${SITE}&onglet=acceptees&demande=d2`, { ...DONNEES, details: [{ ...DETAIL_ACCEPTEE, coutEstime }] });
+
+    // Assert
+    expect(await screen.findByText(new RegExp(attendu))).toBeInTheDocument();
+  });
+
+  it("signale une panne du service", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre(`${SITE}&onglet=acceptees&demande=d2`, { ...DONNEES, pannes: { service: new ErreurApi(409,
+      "traiteur.demande.transition-invalide") } });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Marquer comme servie" }));
+
+    // Assert
+    expect(await screen.findByRole("alert")).toHaveTextContent("Cette demande a changé d'état entre-temps");
+  });
+
+  it("en simple lecture, ne propose ni décision ni service", async () => {
+    // Act
+    rendre(`${SITE}&onglet=acceptees&demande=d2`, DONNEES, []);
+
+    // Assert
+    expect(await screen.findByRole("region", { name: "Proposition retenue" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Marquer comme servie" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Refuser avec un motif" })).toBeNull();
+  });
+
+  it("dit qu'une demande est introuvable, puis ferme le détail", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre(`${SITE}&demande=inconnue&page=x`);
+    expect(await screen.findByText("Cette demande est introuvable.")).toBeInTheDocument();
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Fermer le détail" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("region", { name: "Détail de la demande" })).toBeNull(); });
+  });
+});
+
+describe("PageDemandesTraiteur — paramètres", () => {
+  it("enregistre le délai minimal dans une modale conforme", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, traiteur } = rendre();
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+    const modale = await screen.findByRole("dialog", { name: "Paramètres du service de traiteur" });
+    const delai = await within(modale).findByLabelText("Délai minimal en heures (obligatoire)");
+    expect(delai).toHaveValue(72);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.clear(delai);
+    await utilisateur.type(delai, "48");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les paramètres" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
+    expect(traiteur.remplacements).toEqual([{ delaiMinimalHeures: "48", version: 3 }]);
+    expect(screen.getByRole("button", { name: "Paramètres" })).toHaveFocus();
+  });
+
+  it("nomme un délai invalide", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre();
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+    const modale = await screen.findByRole("dialog", { name: "Paramètres du service de traiteur" });
+    const delai = await within(modale).findByLabelText("Délai minimal en heures (obligatoire)");
+    await utilisateur.clear(delai);
+    await utilisateur.type(delai, "900");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les paramètres" }));
+
+    // Assert
+    expect(await within(modale).findByText("Indiquez un délai de 0 à 720 heures.")).toBeInTheDocument();
+  });
+
+  it("nomme l'auteur d'un conflit de version, recharge sans effacer la saisie, puis enregistre", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { traiteur } = rendre();
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+    const modale = await screen.findByRole("dialog", { name: "Paramètres du service de traiteur" });
+    const delai = await within(modale).findByLabelText("Délai minimal en heures (obligatoire)");
+    traiteur.modifierParAutrui(96);
+    await utilisateur.clear(delai);
+    await utilisateur.type(delai, "48");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les paramètres" }));
+    expect(await within(modale).findByText(/Autre administratrice/)).toBeInTheDocument();
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: /Recharger/ }));
+
+    // Assert
+    expect(await within(modale).findByText("Version courante : délai minimal de 96 h. Votre saisie est conservée.")).toBeInTheDocument();
+    expect(delai).toHaveValue(48);
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les paramètres" }));
+    await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
+    expect(traiteur.remplacements).toEqual([{ delaiMinimalHeures: "48", version: 4 }]);
+  });
+
+  it("signale une panne de lecture des paramètres", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre("/site/traiteur", { pannes: { parametres: new ErreurApi(500, "commun.erreur-interne") } });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+
+    // Assert
+    expect(await within(await screen.findByRole("dialog")).findByRole("alert")).toHaveTextContent("Une erreur inattendue s'est produite.");
+  });
+});

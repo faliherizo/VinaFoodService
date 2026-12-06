@@ -597,6 +597,16 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 .carte-a-utiliser h2 { margin-top: 0; font-size: 1.125rem; }
 .liste-a-utiliser { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.5rem; }
 .actions.colonne { flex-direction: column; align-items: stretch; }
+/*
+ * Propositions des recommandations (VF-19, maquette 10) : une colonne à 390 et 768 px, deux colonnes sur grand écran (1 680 px) ;
+ * chaque carte garde ses commandes espacées de 8 px.
+ */
+.carte-propositions { display: grid; gap: var(--espace); margin-bottom: var(--espace); }
+.carte-propositions h2:focus { outline-offset: 4px; }
+.grille-propositions { display: grid; gap: var(--espace); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 90rem) { .grille-propositions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.carte-proposition h3 { margin-top: 0; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.carte-proposition h4 { margin-bottom: 0.25rem; font-size: 1rem; }
 .commandes-fin-service { margin-top: var(--espace); }
 .pleine-largeur { width: 100%; max-width: none; }
 .formulaire-registre { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace); }
@@ -786,6 +796,51 @@ svg.barre rect { fill: var(--primaire); }
 .rapport-lot td { overflow-wrap: anywhere; }
 
 /*
+ * VF-30 : service de traiteur (maquette 20). Espace résident conçu à 390 px, en une colonne de 40 rem centrée au-delà ; cartes de
+ * demande à l'état écrit (1.4.1) ; commandes pleine largeur dans le formulaire, espacées d'au moins 8 px, cibles ≥ 44 px. Examen :
+ * tableau et carte de détail côte à côte dès 1 200 px, empilés en deçà ; à 390 px, chaque ligne du tableau devient une carte.
+ */
+.espace-resident { max-width: 40rem; margin-inline: auto; }
+.lien-commande { justify-content: center; padding: 0 var(--espace); border: 2px solid var(--primaire); border-radius: 6px;
+  background: var(--fond); color: var(--primaire); font-weight: 600; text-decoration: none; }
+.lien-commande.principal { background: var(--primaire); color: var(--sur-primaire); }
+.lien-commande:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.formulaire-traiteur input, .formulaire-traiteur select, .formulaire-traiteur textarea { max-width: none; }
+.formulaire-traiteur .actions.colonne > * { width: 100%; }
+.cartes-demandes { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--espace); }
+.carte-demande { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace); }
+.carte-demande h2 { margin: 0 0 0.5rem; font-size: 1.125rem; color: var(--titre); }
+.carte-demande p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+.carte-demande .pastille, .detail-demande .pastille { margin-inline-start: 0; }
+.confirmation { border: 2px solid var(--primaire); border-radius: 6px; padding: var(--espace); }
+.disposition-examen { display: grid; gap: var(--espace); }
+@media (min-width: 1200px) {
+  .disposition-examen { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+}
+.detail-demande { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace); display: grid;
+  gap: 0.5rem; }
+.detail-demande h2, .detail-demande h3 { margin: 0; }
+.detail-demande p { margin: 0; overflow-wrap: anywhere; }
+.detail-demande textarea { max-width: none; min-height: 5rem; }
+.detail-demande summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+.examen-demande, .proposition, .ajouts-proposition { display: grid; gap: 0.5rem; }
+.lignes-proposition { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.ligne-proposition { display: grid; gap: 0.25rem; }
+.ajout-article { border: 1px solid var(--bordure); border-radius: 6px; padding: var(--espace); display: grid; gap: 0.5rem; min-width: 0; }
+.ajout-article input, .ajout-article select { max-width: none; }
+
+.tableau-demandes caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+@media (max-width: 36rem) {
+  .tableau-demandes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableau-demandes tbody tr { display: grid; gap: 0.25rem; border: 1px solid var(--bordure); border-radius: 6px; padding: 0.5rem;
+    margin-bottom: var(--espace); }
+  .tableau-demandes td { border-bottom: none; padding: 0.25rem 0; display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    gap: 0.5rem; }
+  .tableau-demandes td::before { content: attr(data-libelle); font-weight: 600; }
+  .tableau-demandes td button { width: 100%; }
+}
+
+/*
  * VF-23 (maquette 19) : transactions intersites. Choix du site et « Nouveau transfert » sur une même barre qui passe à la ligne
  * plutôt que de déborder ; bandeau de seuil bordé (jamais la seule couleur, 1.4.1). Contenu en deux niveaux : nature, puis objet.
  * Montants en chiffres tabulaires. Sous 48 rem, chaque transfert devient une carte dont chaque cellule écrit son en-tête
@@ -871,4 +926,22 @@ svg.barre rect { fill: var(--primaire); }
 @media (max-width: 36rem) {
   .facteurs-ecart, .resume-demande { grid-template-columns: minmax(0, 1fr); }
   .barre-controle .actions > button, .chargement-commande > button { flex: 1 1 100%; }
+}
+/* Alertes métier (VF-14, maquette 01) : carte du tableau de bord, liste et paramètres ; tout reste dans le flux. */
+.carte-alertes { display: grid; gap: 0.5rem; margin-block: var(--espace); padding: var(--espace); border: 1px solid var(--bordure);
+  border-radius: 8px; }
+.carte-alertes h2 { margin: 0; }
+.liste-alertes { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.liste-alertes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem var(--espace); }
+.facteurs-alerte summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+.facteurs-alerte .facteurs-indicateur { min-width: min(100%, 16rem); }
+.reglages-alertes { display: grid; gap: var(--espace); }
+.reglage-alerte { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end; margin: 0; padding: var(--espace); border: 1px solid var(--bordure); border-radius: 8px; min-width: 0; }
+.niveaux-critiques li { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end; padding-block: 0.5rem; border-bottom: 1px solid var(--bordure); }
+.niveaux-critiques { margin: 0; padding: 0; list-style: none; }
+@media (max-width: 36rem) {
+  .tableau-alertes th[scope="row"] { display: block; text-align: start; }
+  .tableau-alertes td .actions > * { flex: 1 1 100%; }
 }

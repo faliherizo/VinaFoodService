@@ -1,0 +1,20 @@
+{
+  "chemin": "/alertes",
+  "titre": "Alertes",
+  "filtreEtat": "État",
+  "etatTraitee": "Traitée",
+  "filtreGravite": "Gravité",
+  "graviteCritique": "Critique",
+  "accueil": "/",
+  "carte": "Alertes",
+  "toutes": "Toutes les alertes",
+  "cheminParametres": "/administration/alertes",
+  "titreParametres": "Seuils des alertes",
+  "reglageSurplus": "Surplus",
+  "seuilPortions": "Seuil (portions)",
+  "seuilInvalide": "0",
+  "enregistrer": "Enregistrer les seuils",
+  "erreurSeuil": "Saisissez un seuil entier dans les bornes indiquées.",
+  "rechercheDenree": "Ajouter une denrée",
+  "texteDenree": "far"
+}

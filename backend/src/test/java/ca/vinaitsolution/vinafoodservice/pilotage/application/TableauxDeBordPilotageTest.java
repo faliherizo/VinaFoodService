@@ -284,7 +284,7 @@ class TableauxDeBordPilotageTest {
         // Arrange
         banc.toutLeTenant();
         banc.composition.clear();
-        banc.composition.addAll(List.of("ALERTES", "CYCLES_EN_VALIDATION"));
+        banc.composition.addAll(List.of("STOCKS_RETIRES", "CYCLES_EN_VALIDATION"));
 
         // Act
         TableauDeBordPilotageVue tableau = lire(Optional.of("TERRAIN"), Optional.empty());

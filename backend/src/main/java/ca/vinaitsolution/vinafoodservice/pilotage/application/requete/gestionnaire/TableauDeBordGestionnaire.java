@@ -51,7 +51,7 @@ public class TableauDeBordGestionnaire {
         this.horloge = Objects.requireNonNull(horloge, "horloge");
     }
 
-    @LectureComposeeBornee(borne = "≤ 200 sites ; ≤ 8 indicateurs, chacun sous les bornes de sa source (rapport : ≤ 20 000 agrégats)")
+    @LectureComposeeBornee(borne = "≤ 200 sites ; ≤ 9 indicateurs, chacun sous les bornes de sa source (rapport : ≤ 20 000 agrégats)")
     public TableauDeBordPilotageVue traiter(TableauDeBordRequete requete) {
         LocalDate aujourdhui = horloge.aujourdhui();
         List<SitePilotageVue> sites = lectures.sites().sites(requete.locataire());

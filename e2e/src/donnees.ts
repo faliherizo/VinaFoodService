@@ -33,14 +33,17 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
+import vf14 from "../donnees/vf14-alertes.json" with { type: "json" };
 import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
+import vf19 from "../donnees/vf19-recommandations.json" with { type: "json" };
 import vf18 from "../donnees/vf18-quantites.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
+import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -569,6 +572,16 @@ exiger(VF25.chemin === "/", "vf25.chemin doit viser l'accueil");
 exiger(VF25.cheminProfilInconnu.startsWith("/?profil="), "vf25.cheminProfilInconnu doit demander un profil à l'accueil");
 
 /**
+ * VF-14 — alertes métier (EF-47) : liste `/alertes` (filtres dans l'adresse), carte du tableau de bord et seuils du tenant. Le
+ * contenu de la liste dépend de l'instant (alertes calculées à la lecture) : les tirs ne vérifient que ce qui ne varie pas. Seul un
+ * enregistrement refusé (seuil hors bornes) est tenté : rien n'est écrit.
+ */
+export const VF14 = textes(vf14, "vf14");
+exiger(VF14.chemin === "/alertes", "vf14.chemin doit viser la liste des alertes");
+exiger(VF14.cheminParametres === "/administration/alertes", "vf14.cheminParametres doit viser les seuils des alertes");
+exiger(VF14.texteDenree.length >= 2, "vf14.texteDenree doit compter au moins deux caractères");
+
+/**
  * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les
  * modales s'ouvrent sans rien enregistrer.
  */
@@ -867,6 +880,20 @@ exiger(VF17.titreCarte.endsWith(VF17.repas), "vf17.titreCarte nomme le repas cho
 exiger(VF17.titreChoix.endsWith(VF17.composer.slice(VF17.composer.indexOf(":") + 2)), "vf17 : la modale de choix nomme le repas composé");
 
 /**
+ * VF-19 — recommandations expliquées du cycle d'hiver du camp de démonstration (menu/demo) : propositions affichées, modale de
+ * refus contrôlée sans être envoyée, réemploi des surplus lu dans le registre. Rien n'est décidé : le jeu reste intact d'un tir à
+ * l'autre (accepter modifierait le cycle de démonstration).
+ */
+export const VF19 = textes(vf19, "vf19");
+exiger(VF19.chemin === VF17.chemin, "vf19.chemin : l'écran des recommandations de vf17");
+exiger(VF19.cycleId === VF17.cycleId, "vf19.cycleId : le cycle d'hiver de vf17");
+exiger(["ingredients-communs", "mets-apprecies", "reemploi-surplus"].includes(VF19.strategie), "vf19.strategie : stratégie du registre");
+exiger(VF19.strategieReemploi === "reemploi-surplus", "vf19.strategieReemploi : stratégie du réemploi des surplus");
+exiger(VF19.cheminSurplus === VF13.cheminSurplus, "vf19.cheminSurplus : le registre des surplus de vf13");
+exiger(VF19.accepter.endsWith(": ") && VF19.refuser.endsWith(": "), "vf19 : « Accepter » et « Refuser » précèdent le nom de la proposition");
+exiger(VF19.reemploi.startsWith("^"), "vf19.reemploi : expression ancrée au début de la cellule");
+
+/**
  * VF-18 — quantités recommandées par mets (EF-25, EF-64) sur le jeu de démonstration : présences réelles et paramètres de
  * `prevision demo-002`, portions servies de `production demo-003`, souper du jour 1 du cycle d'été approuvé (`menu demo-003`,
  * premier jour servi le 7 juin 2027). Rien n'est enregistré.
@@ -1022,3 +1049,14 @@ exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.con
 exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.split("\n").slice(1)
   .every((ligne) => ligne === "" || ligne.startsWith("E2E-VF29-"))), "vf29 : codes fictifs préfixés E2E-VF29-, jamais un code réel");
 exiger(Object.values(VF29.titres).slice(1).every((titre) => titre.includes("{}")), "vf29.titres : le lot est nommé par {}");
+
+/**
+ * VF-30 — espace résident et examen des demandes de traiteur (EF du service de traiteur) : seuls des refus sont provoqués
+ * (champs vides, délai minimal), si bien qu'aucune demande n'est enregistrée et que le jeu de démonstration reste intact.
+ */
+export const VF30 = textes(vf30, "vf30");
+exiger(VF30.cheminMesDemandes === "/resident/traiteur" && VF30.cheminNouvelleDemande.startsWith(VF30.cheminMesDemandes),
+  "vf30 : écrans de l'espace résident sous /resident/traiteur");
+exiger(VF30.cheminExamen.startsWith("/site/traiteur?siteId="), "vf30.cheminExamen : examen d'un site désigné");
+exiger(/^\d{2}:\d{2}$/.test(VF30.heureFictive) && /^\d+$/.test(VF30.personnesFictives), "vf30 : heure HH:MM et nombre entier");
+exiger(VF30.lieuFictif.includes("E2E-VF30"), "vf30.lieuFictif : lieu fictif marqué E2E-VF30");

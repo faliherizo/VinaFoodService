@@ -6,6 +6,11 @@
       "titre": "Tableau de bord"
     },
     {
+      "nom": "Alertes",
+      "chemin": "/alertes",
+      "titre": "Alertes"
+    },
+    {
       "nom": "Types d'identifiant",
       "chemin": "/administration/types-identifiant",
       "titre": "Types d'identifiant patient"
@@ -33,6 +38,16 @@
     {
       "nom": "Recommandations",
       "chemin": "/planification/recommandations",
+      "titre": "Recommandations"
+    },
+    {
+      "nom": "Recommandations — propositions du cycle",
+      "chemin": "/planification/recommandations?cycle=6b2e0d7c-0000-4000-8000-0000000007c1&strategie=ingredients-communs",
+      "titre": "Recommandations"
+    },
+    {
+      "nom": "Recommandations — réemploi des surplus",
+      "chemin": "/planification/recommandations?cycle=6b2e0d7c-0000-4000-8000-0000000007c1&strategie=reemploi-surplus",
       "titre": "Recommandations"
     },
     {
@@ -149,6 +164,11 @@
       "nom": "Tableau de bord de l'organisation",
       "chemin": "/administration/tableau-de-bord",
       "titre": "Tableau de bord de l'organisation"
+    },
+    {
+      "nom": "Seuils des alertes",
+      "chemin": "/administration/alertes",
+      "titre": "Seuils des alertes"
     },
     {
       "nom": "Formulaires d'événement",
@@ -273,6 +293,21 @@
       "nom": "Connecteurs et reprise des données",
       "chemin": "/administration/connecteurs",
       "titre": "Connecteurs et reprise des données"
+    },
+    {
+      "nom": "Mes demandes de traiteur",
+      "chemin": "/resident/traiteur",
+      "titre": "Mes demandes"
+    },
+    {
+      "nom": "Nouvelle demande de traiteur",
+      "chemin": "/resident/traiteur/nouvelle",
+      "titre": "Nouvelle demande"
+    },
+    {
+      "nom": "Demandes de traiteur",
+      "chemin": "/site/traiteur?siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
+      "titre": "Demandes de traiteur"
     },
     {
       "nom": "Transactions intersites",

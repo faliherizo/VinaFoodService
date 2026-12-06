@@ -75,10 +75,24 @@ La livraison VF-25 sert les profils et les indicateurs (EF-60, [ADR 0141](../../
 | Quatre indicateurs fixes, composition par profil | **Huit** indicateurs retenus et ordonnés par le tenant (écran « Tableau de bord de l'organisation »), une composition pour tous les profils | Composition par profil reportée (point ouvert de VF-25). |
 | Coût moyen par repas, contre le budget | Coût moyen **par portion servie** (rapport VF-24), comparé au mois précédent pour la direction et l'organisation | Les présences ne sont pas des repas servis ; le budget relève de `finance` (VF-23). |
 | Présences : écart moyen sur 7 jours ; pertes : % des achats ; commandes en retard | Présences prévues du jour ; valeur des pertes de la période ; commandes à valider et commandes envoyées à livrer | Les sources publiées ne rendent pas encore ces ratios (prévision réalisée, achats facturés, échéance de validation). |
-| Carte « Alertes » et liste `/alertes` | Absentes | Les alertes relèvent de VF-14. |
+| Carte « Alertes » et liste `/alertes` | Absentes | Les alertes relèvent de VF-14 (livrées depuis, écarts ci-dessous). |
 | « Sites aujourd'hui » : prestataire, production, réceptions, tablette | Tableau « Par site » : valeur de chaque indicateur ventilé, site par site ; le graphique du coût par portion le précède | Réceptions et tablette relèvent de VF-10 et de la synchronisation ; non publiées. |
 | Sélecteur de site du bandeau | Champ « Site » dans la page (terrain et gestionnaire), absent pour l'organisation | Le bandeau n'a pas de sélecteur de site ; le choix vit dans l'adresse (`?profil=…&site=…`). |
 | Chaque carte charge indépendamment | Un seul appel ; une source en échec rend sa carte « Indisponible », motif annoncé (`role="status"`) | Même effet pour la personne (une panne n'éteint pas le tableau), un appel au lieu de huit. |
 | — | Chaque carte publie sa période, le nombre de sites comptés, « au moins » pour une valeur partielle, et sous « Définition » ce qu'elle mesure et ses facteurs | Recommandations et indicateurs explicables (ADR 0104). |
 
 À 390 px, le tableau « Par site » s'empile en cartes (une par site, indicateurs nommés) ; aucune page ne défile latéralement.
+
+## Écarts de la livraison VF-14
+
+La livraison VF-14 sert les alertes (EF-47, [ADR 0149](../../adr/0149-alertes-metier-calculees-a-la-lecture-registre-de-sources.md),
+[ADR 0150](../../adr/0150-accuses-d-alerte-en-ajout-seul.md)). Écarts justifiés à la maquette :
+
+| Maquette | Livraison | Motif |
+|---|---|---|
+| Carte « Alertes » : les quatre plus **récentes** | Les quatre plus **graves** (critique, avertissement, information), puis par échéance | Les alertes sont calculées à la lecture : elles n'ont pas de date de création, et la gravité dit ce qui presse. |
+| Genres « Critique », « Date limite », « Surplus », « Écart » | Cinq types (utiliser en priorité, date limite, surplus, inventaire critique, écart) **et** une gravité écrite (« Critique », « Avertissement », « Information ») | « Critique » est une gravité, pas un type ; les deux se lisent sans dépendre de la couleur. |
+| Lien « Voir » vers inventaire, registre, facture | « Voir » vers l'inventaire du site, le registre de congélation, des surplus ou des pertes | Aucune alerte de facture : l'écart de prix facturé relève de VF-21. |
+| Liste `/alertes` : genre, objet, site, date, état « nouvelle / vue / traitée » | Même tableau, plus la gravité et les facteurs (lot, échéance, seuil appliqué, quantité) ; filtres site, type, gravité, état ; « Marquer vue » et « Traiter » (modale `<dialog>`, motif exigé) | Recommandations explicables (ADR 0104) ; un traitement se motive (ADR 0150). |
+| — | Les quantités des facteurs portent le code de l'unité (« KG ») | Libellé de l'unité non publié par le port des unités (point ouvert de VF-14). |
+| — | Une source en panne est annoncée (`role="status"`) ; les autres alertes restent affichées | Même règle que les indicateurs (ADR 0141). |

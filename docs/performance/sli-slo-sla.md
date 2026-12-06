@@ -220,6 +220,10 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/finance/demandes/{id}/reglement` | E1 | 500 ms | à mesurer — règlement constaté à la version lue (`If-Match`) (VF-21, EF-43) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
+| `GET /api/v1/menu/cycles/{id}/recommandations` | L3 | 1 s | à mesurer (plan `vf19`) — propositions expliquées d'une stratégie sur 1 à 28 jours : mets du bottin (≤ 500, 20 candidats par type), surplus (≤ 100), historique servi (≤ 393 jours), admission par les règles bloquantes (VF-19, EF-26, EF-48, EF-49) |
+| `POST /api/v1/menu/cycles/{id}/recommandations/decisions` | E1 | 500 ms | à mesurer (hors plan `vf19` : une proposition décidée n'est plus proposée, une décision par proposition) — propositions recalculées, composition du cycle sous `If-Match`, décision en ajout seul (VF-19) |
+| `GET /api/v1/menu/cycles/{id}/recommandations/decisions` | L2 | 300 ms | à mesurer (plan `vf19`) — décisions du cycle paginées, les plus récentes d'abord (VF-19) |
+| `GET /api/v1/menu/reemplois` | L3 | 1 s | à mesurer (plan `vf19`) — réemploi proposé, accepté, refusé ou « congeler avant » de chaque surplus du site au jour : cycle courant (≤ 20 examinés), stratégie de réemploi (VF-19, EF-48) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
 | `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un mets du bottin tiré au hasard, version de son classement lue) — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
 | `GET /api/v1/menu/references` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — types de repas, familles et types de plat du tenant (VF-08) |
@@ -239,12 +243,31 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/production/pertes/{id}/corrections` | E1 | 500 ms | à mesurer (fin de semaine) — correction motivée en ajout seul, unicité par perte corrigée (VF-13) |
 | `GET /api/v1/production/parametres` | L1 | 150 ms | à mesurer (plan `vf13`) — seuil d'écart et durée de conservation, `ETag` (VF-13) |
 | `PUT /api/v1/production/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — réglages sous `If-Match`, journal de configuration (VF-13) |
+| `GET /api/v1/traiteur/references` | L1 | 150 ms | à mesurer (plan `vf30`) — types de service et unités désignés, sites ouverts de la portée, délai minimal du tenant (VF-30) |
+| `POST /api/v1/traiteur/demandes` | E1 | 500 ms | à mesurer (plan `vf30`) — demande du résident : site et type vérifiés, délai minimal dans le fuseau du site, insertion de la demande et de sa première étape (VF-30) |
+| `GET /api/v1/traiteur/mes-demandes` | L2 | 300 ms | à mesurer (plan `vf30`) — demandes de la personne, paginées, par `demande_demandeur_ix` (VF-30) |
+| `PUT /api/v1/traiteur/demandes/{id}` | E1 | 500 ms | à mesurer (fin de semaine) — modification par le résident sous verrou optimiste, une étape ajoutée (VF-30) |
+| `POST /api/v1/traiteur/demandes/{id}/annulation` | E1 | 500 ms | à mesurer (fin de semaine) — annulation par le résident sous verrou optimiste (VF-30) |
+| `GET /api/v1/traiteur/demandes` | L2 | 300 ms | à mesurer (plan `vf30`) — demandes d'un site de la portée dans les états retenus, paginées, par `demande_site_ix` (VF-30) |
+| `GET /api/v1/traiteur/demandes/{id}` | L2 | 300 ms | à mesurer (plan `vf30`) — détail : au plus 30 articles proposés et 50 étapes, coût masqué sans `cout.lire` (VF-30) |
+| `POST /api/v1/traiteur/demandes/{id}/decisions` | E1 | 500 ms | à mesurer (fin de semaine) — décision du chef ; à l'acceptation, proposition (≤ 30 articles) et coût estimé par une seule lecture des coûts publiés (VF-30) |
+| `POST /api/v1/traiteur/demandes/{id}/service` | E1 | 500 ms | à mesurer (fin de semaine) — service déclaré ; `DemandeTraiteurServie` consigné par l'inventaire dans la même transaction (≤ 30 articles, ingrédients des mets à l'échelle) (VF-30) |
+| `POST /api/v1/traiteur/estimations` | L2 | 300 ms | à mesurer (plan `vf30`) — coût estimé d'une proposition de 1 à 30 articles, sans écriture (VF-30) |
+| `GET /api/v1/traiteur/mets` | L2 | 300 ms | à mesurer (plan `vf30`) — mets actifs du bottin, paginés (VF-30) |
+| `GET /api/v1/traiteur/denrees` | L2 | 300 ms | à mesurer (plan `vf30`) — au plus 20 denrées actives sur un texte de 2 à 100 caractères (VF-30) |
+| `GET /api/v1/traiteur/parametres` | L1 | 150 ms | à mesurer (plan `vf30`) — délai minimal du tenant, `ETag` (VF-30) |
+| `PUT /api/v1/traiteur/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — délai minimal sous `If-Match` (VF-30) |
 | `GET /api/v1/pilotage/references` | L2 | 300 ms | à mesurer (plan `vf24`) — sites lisibles (`pilotage.lire` et `cout.lire`, ≤ 200), organisation entière, rapports, périodicités et axes (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts` | T1 | 2 s | à mesurer (plan `vf24`) — rapport calculé à la lecture : ≤ 20 000 agrégats par période, coûts lus par lots de 500 recettes (3 couples version/prix par site), consolidation et page des lignes (VF-24, ADR 0128) |
 | `GET /api/v1/pilotage/rapports/couts/evolution` | T1 | 2 s | à mesurer (plan `vf24`) — 2 à 12 périodes (6 par défaut), un calcul borné par période (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts/export.csv` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts/export.pdf` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en PDF/A-2b balisé (VF-24) |
-| `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | à mesurer (plan `vf25`) — ≤ 8 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
+| `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | à mesurer (plan `vf25`) — ≤ 9 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée ; alertes : le calcul des alertes ci-dessous) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
+| `GET /api/v1/pilotage/alertes` | T1 | 2 s | à mesurer (plan `vf14`) — alertes calculées à la lecture sur ≤ 200 sites : par site et par source, ≤ 100 lots, ≤ 100 produits congelés, ≤ 100 surplus à échéance, ≤ 6 000 positions, 7 jours de pertes ; accusés lus en une requête (≤ 20 000 clés) ; une page de ≤ 100 alertes ; une source en échec est annoncée sans éteindre les autres (VF-14, ADR 0149) |
+| `POST /api/v1/pilotage/alertes/accuses` | E1 | 500 ms | à mesurer (plan `vf14`) — recalcul des alertes du seul site désigné, puis un ajout (VF-14, ADR 0150) |
+| `GET /api/v1/pilotage/alertes/parametres` | L2 | 300 ms | à mesurer (plan `vf14`) — 5 réglages, ≤ 500 niveaux critiques nommés en une lecture du catalogue (VF-14) |
+| `PUT /api/v1/pilotage/alertes/parametres` | E1 | 500 ms | à mesurer (plan `vf14`) — écriture conditionnelle, réglages et ≤ 500 niveaux remplacés (VF-14, ADR 0040) |
+| `GET /api/v1/pilotage/alertes/denrees` | L2 | 300 ms | à mesurer (plan `vf14`) — ≤ 20 denrées actives du catalogue dont le nom ou le code contient le texte (VF-14) |
 | `GET /api/v1/integration/reprises/types` | L1 | 150 ms | à mesurer (plan `vf29`) — gabarits publiés par les modules cibles, en mémoire (VF-29) |
 | `GET /api/v1/integration/reprises/types/{type}/gabarit` | L1 | 150 ms | à mesurer (plan `vf29`) — en-tête CSV fr-CA ou en-CA (VF-29) |
 | `GET /api/v1/integration/reprises/lots` | L2 | 300 ms | à mesurer (plan `vf29`) — lots du tenant paginés, sans le fichier, par `lot_reprise_recents_ix` (VF-29) |

@@ -77,6 +77,8 @@ import { FinanceMemoire } from "./FinanceMemoire";
 import { PilotageMemoire } from "./PilotageMemoire";
 import type { RepriseGateway } from "../integration/application/port/RepriseGateway";
 import { RepriseMemoire } from "./RepriseMemoire";
+import type { TraiteurGateway } from "../traiteur/application/port/TraiteurGateway";
+import { TraiteurMemoire } from "./TraiteurMemoire";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -125,6 +127,7 @@ interface Options {
   readonly approvisionnement?: ApprovisionnementGateway;
   readonly pilotage?: PilotageGateway;
   readonly reprise?: RepriseGateway;
+  readonly traiteur?: TraiteurGateway;
   readonly finance?: FinanceGateway;
   readonly controlePrix?: ControlePrixGateway;
   readonly langue?: string;
@@ -156,6 +159,7 @@ function defauts() {
     approvisionnement: new ApprovisionnementMemoire(),
     pilotage: new PilotageMemoire(),
     reprise: new RepriseMemoire(),
+    traiteur: new TraiteurMemoire(),
     finance: new FinanceMemoire(),
     controlePrix: new ControlePrixMemoire(),
   };

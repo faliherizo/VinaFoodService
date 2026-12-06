@@ -67,3 +67,25 @@ CROSS JOIN (VALUES ('non-redondance', NULL::integer), ('harmonie', NULL), ('repe
 --rollback DELETE FROM menu.regle_composition WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
 --rollback DELETE FROM menu.classement_mets WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
 --rollback DELETE FROM menu.repas_cycle WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
+
+
+--changeset vinafood:menu:volume-004-decisions-recommandation context:volume
+-- Jeu « volume » (VF-19) : sur chaque cycle du volume-002 (88 par tenant de mesure), 5 décisions refusées de la stratégie
+-- « ingrédients communs » (jours 1 à 5, premier type de repas fictif du volume-003), soit 1 320 décisions : la page des décisions
+-- et les clés exclues des propositions se lisent sur un historique non vide. Mets fictifs (md5), motif fictif.
+INSERT INTO menu.decision_recommandation (locataire_id, id, cycle_id, cle, strategie, decision, jour, type_repas_id, date_service,
+                                          remplace_id, remplace_nom, propose_id, propose_nom, surplus_id, gain, facteurs_codes,
+                                          facteurs_valeurs, motif, version_cycle, decide_par, decide_le)
+SELECT l.locataire::uuid, md5(l.locataire || 'VF19-D' || i || '-' || c || '-' || d)::uuid, md5(l.locataire || 'VF07-Y' || i || '-' || c)::uuid,
+       'ingredients-communs|' || d || '|' || md5(l.locataire || 'VF08-repas' || 1)::uuid || '|' || md5(l.locataire || 'VF19-R' || d)::uuid
+           || '|' || md5(l.locataire || 'VF19-P' || d)::uuid || '|-|-',
+       'ingredients-communs', 'REFUSEE', d, md5(l.locataire || 'VF08-repas' || 1)::uuid, DATE '2026-11-02' + 28 * (c - 1) + d - 1,
+       md5(l.locataire || 'VF19-R' || d)::uuid, 'Mets remplacé ' || d, md5(l.locataire || 'VF19-P' || d)::uuid, 'Mets proposé ' || d,
+       NULL, 1, ARRAY['denreesAvant', 'denreesApres', 'denreesPartagees', 'reglesRespectees'], ARRAY['120', '119', '6', 'true'],
+       'Refus de mesure', 0, 'volume', TIMESTAMPTZ '2026-12-01 09:00:00-05' + make_interval(mins => d)
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'),
+             ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS l(locataire)
+CROSS JOIN generate_series(1, 22) AS i
+CROSS JOIN generate_series(1, 4) AS c
+CROSS JOIN generate_series(1, 5) AS d;
+--rollback DELETE FROM menu.decision_recommandation WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
