@@ -5,33 +5,46 @@
 | Exigences | EF-31 (valeur de l'inventaire), EF-32 (prises d'inventaire), EF-33 (inventaire théorique), EF-34 (péremption, lots), EF-35 (quantités et valeur), EF-47 (alertes), EF-63 (cohérence des saisies) |
 | Stories | VF-11 (inventaire), VF-12 (lots, péremption), VF-14 (alertes), VF-15 (tablette) |
 | Rôles | Chef : **E** ; conseiller, gestion de contrats, gérant : **L** |
-| Routes | `/site/inventaire`, `/site/prises-inventaire` |
+| Routes | `/site/inventaire`, `/site/prises-inventaire`, `/site/prises-inventaire/:priseId` |
 | Maquettes | [inventaire, portable](../svg/14-inventaire-portable.svg) · [prise d'inventaire, tablette](../svg/14-prise-inventaire-tablette.svg) |
 
 ![Inventaire d'un site](../svg/14-inventaire-portable.svg)
 
 ## Inventaire (portable)
 
-- Indicateurs : valeur de l'inventaire (EF-31), écart à la dernière prise, lots à échéance dans 7 jours, stock critique.
-- Onglets : **Par denrée** · **Par lieu de stockage** · **Lots et péremption** (lot, date de péremption, quantité, lieu) ·
-  **Mouvements** (ajout seul : réception, production, perte, transfert, ajustement ; date, auteur, motif).
-- Tableau par denrée : denrée, lieu, théorique (EF-33), dernière prise, écart, valeur, alerte écrite.
-- « Ajuster avec un motif » : un ajustement est un mouvement motivé, jamais une réécriture.
+- Choix du site (`?site=`) parmi ceux de la portée ; sans site, la valeur de chaque site de la portée (EF-31).
+- Indicateurs : valeur de l'inventaire (EF-31), **écart constaté** à la dernière prise terminée (en dollars),
+  **denrées à surveiller** (stock négatif, écart hors seuil), prise en cours (et qui l'a commencée).
+- Onglets : **Par denrée** · **Mouvements** (ajout seul : réception, production, perte, transfert, ajustement ; date, auteur,
+  motif et commentaire ; par période) · **Bilan** (EF-35 : quantités entrées, utilisées et corrigées, et leur valeur, par
+  période).
+- Tableau par denrée : denrée, théorique (EF-33), dernière prise (quantité et date), écart (quantité et pourcentage), valeur,
+  alerte écrite.
+- « Ajuster avec un motif » : un ajustement est un mouvement motivé, jamais une réécriture. « Paramètres de l'inventaire »
+  (`inventaire.configurer`) : seuil d'écart et comptage à l'aveugle du tenant.
+- **Écarts à VF-11** : ni onglet « Par lieu de stockage » ni « Lots et péremption » (VF-12) ; l'indicateur « lots à
+  échéance » attend VF-12 et « stock critique » VF-14 (alertes).
 
 ![Prise d'inventaire sur tablette](../svg/14-prise-inventaire-tablette.svg)
 
 ## Prise d'inventaire (tablette)
 
-- Progression (« 18 articles comptés sur 42 ») ; onglets par lieu de stockage avec leur nombre d'articles.
-- Une carte par article : unité de compte, « − », quantité, « + » (56 px).
+- L'écran « Prises d'inventaire » commence une prise à une périodicité du tenant, propose de **reprendre** la prise en cours
+  (une seule par site) et liste l'historique.
+- Progression (« 18 articles comptés sur 42 ») et nombre d'écarts à confirmer ; une liste paginée d'articles, sans onglets par
+  lieu de stockage (VF-12).
+- Une carte par article : **unité de compte** choisie parmi les conditionnements de la denrée, « − », quantité, « + » (56 px),
+  « Enregistrer le compte ».
 - **Comptage à l'aveugle** (paramètre du tenant) : le théorique n'apparaît qu'en cas d'écart hors seuil, avec « Attention :
-  écart de −85 % au théorique : recompter ou confirmer » (EF-63).
-- « Suspendre la prise » (reprise plus tard, même hors ligne), « Terminer le lieu ».
+  écart de −85 % au théorique : recompter ou confirmer » (EF-63) et « Confirmer le compte ».
+- « Suspendre la prise » revient aux prises du site (la prise reste en cours et se reprend) ; « Terminer la prise » est refusé
+  tant qu'un écart reste à confirmer ou que rien n'est compté. Hors ligne : VF-15.
 
 ## États
 
-Prise en cours par un autre appareil : « Prise commencée par M. Tremblay à 07:40 : la reprendre ? ». Hors ligne : la prise
-continue, mise en file. Vide : « Aucun article dans ce lieu de stockage ».
+Prise en cours par un autre appareil : « Prise hebdomadaire commencée par Marc Tremblay le … » avec « Reprendre la prise ».
+Prise terminée : cartes en lecture seule, théorique affiché, « Retour aux prises ». Hors ligne (VF-15) : la prise continue,
+mise en file. Vide : « Aucun article à compter dans cette prise ».
 
 ## Accessibilité propre
 

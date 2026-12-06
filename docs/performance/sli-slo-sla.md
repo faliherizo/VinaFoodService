@@ -168,6 +168,15 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/menu/cycles/{id}/retour` | E1 | 500 ms | à mesurer (plan `vf08-menus`, `jetonApprobateur`) — retour avec commentaire (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/modifications` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — historique paginé des modifications du menu (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/controles` | L3 | 1 s | à mesurer (plan `vf08-menus`) — règles actives évaluées à la lecture sur tout le cycle, coûts des mets compris (VF-08) |
+| `GET /api/v1/inventaire/valeurs` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — valeur du stock par site lisible, sommée sur le journal (VF-11, EF-31) |
+| `GET /api/v1/inventaire/sites/{siteId}` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — synthèse : valeur, denrées négatives ou hors seuil, dernière prise et prise en cours (VF-11) |
+| `GET /api/v1/inventaire/sites/{siteId}/denrees` | L3 | 1 s | à mesurer (plan `vf11-inventaire`, 2 000 positions) — inventaire théorique et valeur par denrée, paginé (VF-11, EF-33) |
+| `GET /api/v1/inventaire/sites/{siteId}/mouvements` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — journal paginé, filtré par denrée et par jours (VF-11, EF-33) |
+| `GET /api/v1/inventaire/sites/{siteId}/bilan` | L3 | 1 s | à mesurer (plan `vf11-inventaire`) — entrées, utilisations et corrections d'au plus 366 jours (VF-11, EF-35) |
+| `POST /api/v1/inventaire/sites/{siteId}/ajustements` | E1 | 500 ms | à mesurer (plan `vf11-inventaire`, 2 fils sur un même site : attente du verrou consultatif comprise, 409 au-delà de 15 s) — ajustement motivé (VF-11, EF-32) |
+| `POST /api/v1/inventaire/sites/{siteId}/prises` | T1 | 2 s | à mesurer — prise commencée sur toutes les denrées du site (une ligne par position) (VF-11, EF-32) |
+| `PUT /api/v1/inventaire/prises/{priseId}/lignes/{denreeId}` | E1 | 500 ms | à mesurer — compte d'une denrée, écart au théorique contrôlé (VF-11, EF-32, EF-63) |
+| `POST /api/v1/inventaire/prises/{priseId}/terminer` | T1 | 2 s | à mesurer — terminaison : écarts figés et ajustements écrits sous verrou du site (VF-11, EF-32) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
 | `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un mets du bottin tiré au hasard, version de son classement lue) — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |

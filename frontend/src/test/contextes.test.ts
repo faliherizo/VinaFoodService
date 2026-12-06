@@ -28,6 +28,7 @@ import { useTarificationGateway } from "../tarification/application/cas-utilisat
 import { useNutritionGateway } from "../recette/application/cas-utilisation/useNutrition";
 import { useRecetteGateway } from "../recette/application/cas-utilisation/useRecetteGateway";
 import { useCoutGateway } from "../cout/application/cas-utilisation/useCoutGateway";
+import { useInventaireGateway } from "../inventaire/application/cas-utilisation/useInventaireGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 
 describe("contextes de composition", () => {
@@ -38,7 +39,7 @@ describe("contextes de composition", () => {
     ["connexion", useConnexionGateway], ["connexion locale", useConnexionLocaleGateway], ["fournisseur d'identité", useFournisseurIdentite],
     ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway], ["fédération", useFederationGateway], ["licences", useLicencesGateway],
     ["prévision", usePrevisionGateway], ["présences", usePresencesGateway], ["menu", useMenuGateway],
-    ["catalogue des denrées", useCatalogueGateway], ["tarification", useTarificationGateway], ["recette", useRecetteGateway], ["valeur nutritive", useNutritionGateway], ["coût", useCoutGateway]])(
+    ["catalogue des denrées", useCatalogueGateway], ["tarification", useTarificationGateway], ["recette", useRecetteGateway], ["valeur nutritive", useNutritionGateway], ["coût", useCoutGateway], ["inventaire", useInventaireGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

@@ -63,6 +63,8 @@ import { NutritionMemoire } from "./NutritionMemoire";
 import { RecetteMemoire } from "./RecetteMemoire";
 import type { CoutGateway } from "../cout/application/port/CoutGateway";
 import { CoutMemoire } from "./CoutMemoire";
+import type { InventaireGateway } from "../inventaire/application/port/InventaireGateway";
+import { InventaireMemoire } from "./InventaireMemoire";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -106,6 +108,7 @@ interface Options {
   readonly recette?: RecetteGateway;
   readonly nutrition?: NutritionGateway;
   readonly cout?: CoutGateway;
+  readonly inventaire?: InventaireGateway;
   readonly langue?: string;
 }
 
@@ -130,6 +133,7 @@ function defauts() {
     recette: new RecetteMemoire(),
     nutrition: new NutritionMemoire(),
     cout: new CoutMemoire(),
+    inventaire: new InventaireMemoire(),
   };
 }
 
@@ -144,6 +148,12 @@ export function rendreRoute(chemin: string, options: Options = {}): RenderResult
     </Application>,
   );
   return { ...rendu, routeur };
+}
+
+/** Rend un composant isolé dans l'application (session, cache, doublures), sans routeur. */
+export function rendreDansApplication(element: ReactElement, options: Options = {}): RenderResult {
+  const { langue, ...surcharges } = options;
+  return render(<Application dependances={{ ...defauts(), ...surcharges }} i18n={creerI18n(langue)}>{element}</Application>);
 }
 
 /** Rend un composant isolé avec les traductions (fr-CA). */

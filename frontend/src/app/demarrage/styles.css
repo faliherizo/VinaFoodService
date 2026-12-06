@@ -577,3 +577,32 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
   .grille-menus th[scope="row"] { width: 6rem; }
   .synthese-cout div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+/*
+ * Inventaire (VF-11, maquette 14) : montants et quantités alignés à droite en chiffres tabulaires, tableaux empilés sous 36 rem
+ * (1.4.10). Prise d'inventaire : cartes d'articles en grille fluide, « − » et « + » de 56 px séparés de 8 px du champ, message
+ * d'écart hors seuil écrit et bordé --erreur (≥ 3:1, jamais la seule couleur, 1.4.1). Rien n'est fixe ni superposé.
+ */
+.tableau-inventaire .nombre { text-align: end; font-variant-numeric: tabular-nums; }
+.detail-quantite { display: block; }
+.barre-inventaire { display: flex; flex-wrap: wrap; align-items: end; gap: var(--espace); margin-bottom: var(--espace); }
+.barre-inventaire .champ { flex: 1 1 16rem; }
+.choix-periode { border: 1px solid var(--carte); border-radius: 8px; padding: var(--espace); margin: 0 0 var(--espace); display: grid;
+  gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.choix-periode legend { font-weight: 700; padding: 0 0.25rem; }
+.choix-periode > p { grid-column: 1 / -1; margin: 0; }
+.cartes-articles { list-style: none; padding: 0; margin: 0 0 var(--espace); display: grid; gap: var(--espace);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.carte-article { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace); display: grid;
+  gap: 0.5rem; align-content: start; }
+.carte-article h3 { margin: 0; font-size: 1.125rem; }
+.carte-article form { margin: 0; }
+.etat-article { margin: 0; color: var(--secondaire); }
+.compteur { display: flex; align-items: center; gap: 0.5rem; }
+.compteur input { flex: 1 1 auto; min-width: 0; min-height: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+.compteur .pas { min-width: 56px; min-height: 56px; padding: 0; font-size: 1.5rem; font-weight: 700; }
+.message-ecart { margin: 0; padding: 0.5rem 0.75rem; border: 2px solid var(--erreur); border-radius: 6px; }
+.actions-prise { margin-top: var(--espace); }
+@media (max-width: 36rem) {
+  .tableau-empile.tableau-inventaire th[scope="row"] { display: block; text-align: start; }
+  .tableau-empile.tableau-inventaire .nombre { text-align: start; }
+}
