@@ -335,6 +335,11 @@
       "titre": "Contrôle des prix facturés"
     },
     {
+      "nom": "Budgets et information financière",
+      "chemin": "/finances/budgets?exercice=2026",
+      "titre": "Budgets et information financière"
+    },
+    {
       "nom": "Synchronisation de la tablette",
       "chemin": "/site/synchronisation",
       "titre": "Synchronisation"

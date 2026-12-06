@@ -1,0 +1,126 @@
+{
+  "_description": "Budgets et information financière (VF-22) : budget d'un exercice futur (2099, pour que le prestataire affecté depuis hier le desserve au 1er janvier) du camp servi par Cuisine du lac, révision, approbation par une autre personne, consommation, prévisionnel hebdomadaire saisi par le gérant du prestataire, seuils d'alerte. S'appuie sur le jeu « portee-organisation » (${camp}, ${cafeteria}, ${prestataire}). Valeurs fictives.",
+  "requetes": {
+    "le rattachement du gérant au prestataire": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/utilisateurs/${gerant}/organisation",
+      "corps": { "partenaireId": "${prestataire}" }
+    },
+    "le budget 2099 du camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets",
+      "corps": {
+        "siteId": "${camp}",
+        "prestataireId": "${prestataire}",
+        "exercice": 2099,
+        "montants": [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+      },
+      "retenir": "budget"
+    },
+    "le budget 2099 de la cafétéria": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets",
+      "corps": {
+        "siteId": "${cafeteria}",
+        "prestataireId": "${prestataire}",
+        "exercice": 2099,
+        "montants": [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+      }
+    },
+    "un budget sans exercice valide ni douze montants": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets",
+      "corps": {
+        "siteId": "${camp}",
+        "prestataireId": "${prestataire}",
+        "exercice": 1999,
+        "montants": [1000, 1000]
+      }
+    },
+    "l'approbation du budget": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets/${budget}/approbation",
+      "entetes": { "If-Match": "\"0\"" }
+    },
+    "l'approbation de la révision": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets/${budget}/approbation",
+      "entetes": { "If-Match": "\"2\"" }
+    },
+    "la révision du budget à 1 100 $ par mois": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/budgets/${budget}",
+      "entetes": { "If-Match": "\"1\"" },
+      "corps": { "montants": [1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100] }
+    },
+    "la révision du budget sans version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/budgets/${budget}",
+      "corps": { "montants": [1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100] }
+    },
+    "la lecture du budget": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/${budget}"
+    },
+    "les budgets 2099 en brouillon": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets?exercice=2099&etat=BROUILLON"
+    },
+    "la consommation 2099 du camp par trimestre": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/consommation?exercice=2099&siteId=${camp}&frequence=TRIMESTRIELLE"
+    },
+    "la consommation par quart": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/consommation?frequence=PAR_QUART"
+    },
+    "les références des budgets": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/references"
+    },
+    "le prévisionnel de la semaine au camp à 6 400 $": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/budgets/previsionnel/${camp}/${semaine}",
+      "corps": { "montant": 6400 }
+    },
+    "le prévisionnel de la semaine à la cafétéria": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/budgets/previsionnel/${cafeteria}/${semaine}",
+      "corps": { "montant": 100 }
+    },
+    "le prévisionnel négatif au camp": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/budgets/previsionnel/${camp}/${semaine}",
+      "corps": { "montant": -1 }
+    },
+    "le prévisionnel hebdomadaire du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/previsionnel?siteId=${camp}&semaine=${semaine}"
+    },
+    "les seuils d'alerte à 3 % et 8 %": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/budgets/parametres",
+      "entetes": { "If-Match": "\"0\"" },
+      "corps": { "seuilAvertissement": 3, "seuilCritique": 8 }
+    },
+    "un seuil critique sous l'avertissement": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/budgets/parametres",
+      "entetes": { "If-Match": "\"0\"" },
+      "corps": { "seuilAvertissement": 9, "seuilCritique": 8 }
+    },
+    "le débours d'une facture inconnue": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets/comptes-a-payer/7d1f0c2e-0000-4000-8000-000000000001/debours",
+      "corps": { "date": "${aujourdhui}", "montant": 10 }
+    },
+    "le journal 2099": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/ecritures?exercice=2099"
+    },
+    "les comptes à payer 2099": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/comptes-a-payer?exercice=2099"
+    }
+  }
+}

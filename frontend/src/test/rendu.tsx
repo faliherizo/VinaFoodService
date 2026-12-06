@@ -73,6 +73,8 @@ import type { ControlePrixGateway } from "../finance/application/port/ControlePr
 import type { FinanceGateway } from "../finance/application/port/FinanceGateway";
 import type { PilotageGateway } from "../pilotage/application/port/PilotageGateway";
 import { ControlePrixMemoire } from "./ControlePrixMemoire";
+import type { BudgetsGateway } from "../finance/application/port/BudgetsGateway";
+import { BudgetsMemoire } from "./BudgetsMemoire";
 import { FinanceMemoire } from "./FinanceMemoire";
 import { PilotageMemoire } from "./PilotageMemoire";
 import type { RepriseGateway } from "../integration/application/port/RepriseGateway";
@@ -135,6 +137,7 @@ interface Options {
   readonly traiteur?: TraiteurGateway;
   readonly finance?: FinanceGateway;
   readonly controlePrix?: ControlePrixGateway;
+  readonly budgets?: BudgetsGateway;
   readonly synchronisation?: FileSynchronisation;
   readonly langue?: string;
 }
@@ -169,6 +172,7 @@ function defauts() {
     traiteur: new TraiteurMemoire(),
     finance: new FinanceMemoire(),
     controlePrix: new ControlePrixMemoire(),
+    budgets: new BudgetsMemoire(),
     synchronisation: fileDeTest({ enLigne: false }).file,
   };
 }

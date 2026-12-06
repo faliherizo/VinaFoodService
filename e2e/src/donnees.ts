@@ -59,6 +59,7 @@ import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
 import vf23 from "../donnees/vf23-transferts.json" with { type: "json" };
 import vf21 from "../donnees/vf21-prix-factures.json" with { type: "json" };
+import vf22 from "../donnees/vf22-budgets.json" with { type: "json" };
 import vf15 from "../donnees/vf15-synchronisation.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 import vf10 from "../donnees/vf10-reception.json" with { type: "json" };
@@ -1019,6 +1020,26 @@ exiger([VF21.commande, VF21.commandeInconnue].every((numero) => /^C-\d{4}-\d{4}$
 exiger(/^CR-\d{4}-\d{4}$/.test(VF21.demande), "vf21.demande : numéro CR-AAAA-NNNN");
 exiger(VF21.libelles.ouvrirDemande.endsWith(VF21.demande) && VF21.libelles.titreDemande.endsWith(VF21.demande),
   "vf21 : l'ouverture et la modale nomment la demande");
+
+/**
+ * VF-22 — budgets du jeu de démonstration (finance/demo.sql) : le camp de démonstration a un budget 2026 approuvé ; la facture
+ * F-2026-0001 reste en partie à payer. Rien n'est enregistré : le débours sans montant est refusé par le serveur, et les seuils ne
+ * sont pas remplacés.
+ */
+export const VF22 = {
+  chemin: texte(vf22.chemin, "vf22.chemin"),
+  exercice: texte(vf22.exercice, "vf22.exercice"),
+  site: texte(vf22.site, "vf22.site"),
+  facture: texte(vf22.facture, "vf22.facture"),
+  libelles: textes(vf22.libelles, "vf22.libelles"),
+  textes: textes(vf22.textes, "vf22.textes"),
+};
+exiger(VF22.chemin === `/finances/budgets?exercice=${VF22.exercice}`, "vf22 : écran du groupe « Finances », ouvert sur l'exercice de démonstration");
+exiger(/^\d{4}$/.test(VF22.exercice), "vf22.exercice : année AAAA");
+exiger(/^F-\d{4}-\d{4}$/.test(VF22.facture), "vf22.facture : numéro F-AAAA-NNNN fictif");
+exiger(VF22.libelles.ouvrirBudget.endsWith(`${VF22.site} ${VF22.exercice}`) && VF22.libelles.titreBudget.endsWith(`${VF22.site} ${VF22.exercice}`),
+  "vf22 : l'ouverture et la modale nomment le budget du site de démonstration");
+exiger(VF22.libelles.debourser.endsWith(VF22.facture) && VF22.libelles.titreDebours.endsWith(VF22.facture), "vf22 : le débours nomme la facture");
 
 /**
  * VF-15 — tablette hors ligne sur le camp de démonstration (paramètre de 48 h, synchronisation/demo.sql). Rien n'est enregistré :

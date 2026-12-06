@@ -35,6 +35,7 @@ import { ContexteProduction } from "../../production/application/cas-utilisation
 import { ContexteInventaire } from "../../inventaire/application/cas-utilisation/useInventaireGateway";
 import { ContexteApprovisionnement } from "../../approvisionnement/application/cas-utilisation/useApprovisionnementGateway";
 import { ContexteControlePrix } from "../../finance/application/cas-utilisation/useControlePrixGateway";
+import { ContexteBudgets } from "../../finance/application/cas-utilisation/useBudgetsGateway";
 import { ContexteFinance } from "../../finance/application/cas-utilisation/useFinanceGateway";
 import { ContextePilotage } from "../../pilotage/application/cas-utilisation/usePilotageGateway";
 import { ContexteReprise } from "../../integration/application/cas-utilisation/useRepriseGateway";
@@ -82,7 +83,8 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContextePilotage, dependances.pilotage), avec(ContexteReprise, dependances.reprise),
     avec(ContexteEchanges, dependances.echanges),
     avec(ContexteTraiteur, dependances.traiteur), avec(ContexteFinance, dependances.finance),
-    avec(ContexteControlePrix, dependances.controlePrix), avec(ContexteSynchronisation, dependances.synchronisation)];
+    avec(ContexteControlePrix, dependances.controlePrix), avec(ContexteSynchronisation, dependances.synchronisation),
+    avec(ContexteBudgets, dependances.budgets)];
 }
 
 /** Injecte les ports choisis par la composition ; aucun composant ne connaît un adaptateur. */

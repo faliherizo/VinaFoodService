@@ -48,7 +48,7 @@ class ConsignationEvenementsTest extends IntegrationPostgres {
     void doitMettreEnInventaireLesEntreesDUneReceptionAttesteeUneSeuleFois() {
         // Arrange
         UUID reception = UUID.randomUUID();
-        ReceptionAttestee attestee = new ReceptionAttestee(locataire, reception, jeu.site,
+        ReceptionAttestee attestee = new ReceptionAttestee(locataire, new ReceptionAttestee.Origine(reception, UUID.randomUUID(), jeu.site),
                 new ReceptionAttestee.Attestation(new Acteur("chef-essai"), ATTESTEE),
                 List.of(new ReceptionAttestee.Entree(jeu.poulet, new BigDecimal("18"), jeu.kg, new BigDecimal("4.972222"),
                         Optional.of(JOUR.plusDays(5)))));
@@ -69,7 +69,7 @@ class ConsignationEvenementsTest extends IntegrationPostgres {
     @Test
     void doitCreerALEntreeLeLotDeChaqueLigneRecueAvecUnePeremption() {
         // Arrange
-        ReceptionAttestee attestee = new ReceptionAttestee(locataire, UUID.randomUUID(), jeu.site,
+        ReceptionAttestee attestee = new ReceptionAttestee(locataire, new ReceptionAttestee.Origine(UUID.randomUUID(), UUID.randomUUID(), jeu.site),
                 new ReceptionAttestee.Attestation(new Acteur("chef-essai"), ATTESTEE),
                 List.of(new ReceptionAttestee.Entree(jeu.poulet, new BigDecimal("18"), jeu.kg, new BigDecimal("4.972222"),
                         Optional.of(JOUR.plusDays(5))),

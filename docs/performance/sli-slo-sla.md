@@ -218,6 +218,19 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/finance/demandes/{id}/emission` | E1 | 500 ms | à mesurer — émission à la version lue (`If-Match`), double contrôle au-delà du seuil, événement publié (VF-21, EF-43) |
 | `POST /api/v1/finance/demandes/{id}/reponse` | E1 | 500 ms | à mesurer — réponse du fournisseur consignée à la version lue (`If-Match`) (VF-21, EF-43) |
 | `POST /api/v1/finance/demandes/{id}/reglement` | E1 | 500 ms | à mesurer — règlement constaté à la version lue (`If-Match`) (VF-21, EF-43) |
+| `GET /api/v1/finance/budgets/references` | L2 | 300 ms | à mesurer (plan `vf22`) — calendrier, sites de la portée et leur prestataire au jour, fréquences, seuils d'alerte, dernière écriture (VF-22, EF-51) |
+| `GET /api/v1/finance/budgets/consommation` | L3 | 1 s | à mesurer (plan `vf22`) — consommation d'un exercice calculée à la lecture : un budget et des cumuls par site, cumuls par jour pour les périodes (VF-22, EF-51, EF-52) |
+| `GET /api/v1/finance/budgets/previsionnel` | L3 | 1 s | à mesurer (plan `vf22`) — six semaines, au plus 20 sites : présences, menus approuvés et coûts publiés lus par ports, journal par jour (VF-22, EF-53) |
+| `PUT /api/v1/finance/budgets/previsionnel/{siteId}/{semaine}` | E1 | 500 ms | à mesurer — prévisionnel hebdomadaire saisi par le prestataire, en ajout seul (VF-22, EF-53) |
+| `GET /api/v1/finance/budgets` | L2 | 300 ms | à mesurer (plan `vf22`) — budgets de la portée, paginés (VF-22, EF-51) |
+| `GET /api/v1/finance/budgets/{id}` | L2 | 300 ms | à mesurer (plan `vf22`) — un budget : montants courants et approuvés, révisions, version (`ETag`) (VF-22, EF-51) |
+| `POST /api/v1/finance/budgets` | E1 | 500 ms | à mesurer — saisie d'un budget annuel en douze montants, révision 1 en brouillon (VF-22, EF-51) |
+| `PUT /api/v1/finance/budgets/{id}` | E1 | 500 ms | à mesurer — nouvelle révision en brouillon à la version lue (`If-Match`) (VF-22, EF-51) |
+| `POST /api/v1/finance/budgets/{id}/approbation` | E1 | 500 ms | à mesurer — approbation par une autre personne que l'auteur, à la version lue (`If-Match`) (VF-22, EF-51) |
+| `GET /api/v1/finance/budgets/ecritures` | L2 | 300 ms | à mesurer (plan `vf22`) — journal immuable des écritures d'un exercice, paginé (VF-22, EF-51) |
+| `GET /api/v1/finance/budgets/comptes-a-payer` | L2 | 300 ms | à mesurer (plan `vf22`) — factures de l'exercice, débours et solde, paginées (VF-22, EF-51) |
+| `POST /api/v1/finance/budgets/comptes-a-payer/{factureId}/debours` | E1 | 500 ms | à mesurer (attente du verrou consultatif de la facture comprise) — débours borné au solde (VF-22, EF-51) |
+| `PUT /api/v1/finance/budgets/parametres` | E1 | 500 ms | à mesurer — seuils d'alerte à la version lue (`If-Match`), journal de configuration (VF-22, EF-52) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
 | `GET /api/v1/menu/cycles/{id}/recommandations` | L3 | 1 s | à mesurer (plan `vf19`) — propositions expliquées d'une stratégie sur 1 à 28 jours : mets du bottin (≤ 500, 20 candidats par type), surplus (≤ 100), historique servi (≤ 393 jours), admission par les règles bloquantes (VF-19, EF-26, EF-48, EF-49) |

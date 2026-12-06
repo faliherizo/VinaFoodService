@@ -286,3 +286,148 @@ GRANT SELECT, INSERT ON finance.demande_ajustement TO ${role_application};
 GRANT UPDATE (etat, version, modifie_par, modifie_le, emise_par, emise_le, reponse_par, reponse_le, motif_refus, reglee_par, reglee_le)
     ON finance.demande_ajustement TO ${role_application};
 --rollback DROP TABLE finance.parametres_controle, finance.compteur_demande, finance.ligne_ajustement, finance.demande_ajustement, finance.ligne_facture, finance.facture;
+
+--changeset vinafood:finance:003-budgets-journal
+-- VF-22 (EF-51 à EF-53 ; ADR 0159, ADR 0160) : budgets par site et par exercice, servis par un prestataire. Chaque saisie ajoute une
+-- révision (montants mensuels, en ajout seul) ; seule l'approbation de la révision courante s'écrit après coup. Le journal financier
+-- porte des écritures immuables (engagements, comptes à payer, débours, charges internes, ajustements), uniques par fait, nature et
+-- site : un événement rejoué n'inscrit rien. Les prévisionnels hebdomadaires saisis par les prestataires s'ajoutent, le plus récent
+-- fait foi. Sites, prestataires et commandes : références logiques, sans clé étrangère entre modules.
+CREATE TABLE finance.budget (
+    locataire_id      UUID          NOT NULL,
+    id                UUID          NOT NULL,
+    site_id           UUID          NOT NULL,
+    prestataire_id    UUID          NOT NULL,
+    prestataire_nom   VARCHAR(200)  NOT NULL,
+    exercice          SMALLINT      NOT NULL,
+    devise            CHAR(3)       NOT NULL,
+    revision_courante INTEGER       NOT NULL,
+    version           BIGINT        NOT NULL,
+    modifie_par       VARCHAR(255)  NOT NULL,
+    modifie_le        TIMESTAMPTZ   NOT NULL,
+    CONSTRAINT budget_pk PRIMARY KEY (locataire_id, id),
+    -- Un budget par site et par exercice : deux saisies simultanées, la seconde est refusée.
+    CONSTRAINT budget_site_exercice_uk UNIQUE (locataire_id, site_id, exercice),
+    CONSTRAINT budget_exercice_ck CHECK (exercice BETWEEN 2000 AND 2100),
+    CONSTRAINT budget_devise_ck CHECK (devise ~ '^[A-Z]{3}$'),
+    CONSTRAINT budget_revision_ck CHECK (revision_courante >= 1),
+    CONSTRAINT budget_version_ck CHECK (version >= 0)
+);
+CREATE INDEX budget_exercice_ix ON finance.budget (locataire_id, exercice, site_id);
+CREATE TABLE finance.revision_budget (
+    locataire_id   UUID           NOT NULL,
+    budget_id      UUID           NOT NULL,
+    numero         INTEGER        NOT NULL,
+    montant_annuel NUMERIC(14, 2) NOT NULL,
+    saisie_par     VARCHAR(255)   NOT NULL,
+    saisie_le      TIMESTAMPTZ    NOT NULL,
+    approuvee_par  VARCHAR(255),
+    approuvee_le   TIMESTAMPTZ,
+    CONSTRAINT revision_budget_pk PRIMARY KEY (locataire_id, budget_id, numero),
+    CONSTRAINT revision_budget_fk FOREIGN KEY (locataire_id, budget_id) REFERENCES finance.budget (locataire_id, id),
+    CONSTRAINT revision_budget_numero_ck CHECK (numero >= 1),
+    CONSTRAINT revision_budget_montant_ck CHECK (montant_annuel BETWEEN 0 AND 1200000000),
+    CONSTRAINT revision_budget_approbation_ck CHECK ((approuvee_par IS NULL) = (approuvee_le IS NULL)),
+    -- Séparation des tâches (ADR 0159) : l'auteur d'une révision ne l'approuve pas, même en contournant l'application.
+    CONSTRAINT revision_budget_auteur_ck CHECK (approuvee_par IS NULL OR approuvee_par <> saisie_par)
+);
+CREATE TABLE finance.montant_budget (
+    locataire_id UUID           NOT NULL,
+    budget_id    UUID           NOT NULL,
+    revision     INTEGER        NOT NULL,
+    mois         SMALLINT       NOT NULL,
+    montant      NUMERIC(12, 2) NOT NULL,
+    CONSTRAINT montant_budget_pk PRIMARY KEY (locataire_id, budget_id, revision, mois),
+    CONSTRAINT montant_budget_fk FOREIGN KEY (locataire_id, budget_id, revision)
+        REFERENCES finance.revision_budget (locataire_id, budget_id, numero),
+    CONSTRAINT montant_budget_mois_ck CHECK (mois BETWEEN 1 AND 12),
+    CONSTRAINT montant_budget_montant_ck CHECK (montant BETWEEN 0 AND 100000000)
+);
+CREATE TABLE finance.ecriture (
+    locataire_id UUID           NOT NULL,
+    id           UUID           NOT NULL,
+    site_id      UUID           NOT NULL,
+    date_effet   DATE           NOT NULL,
+    nature       VARCHAR(16)    NOT NULL,
+    montant      NUMERIC(14, 2) NOT NULL,
+    devise       CHAR(3)        NOT NULL,
+    source       VARCHAR(10)    NOT NULL,
+    fait_id      UUID           NOT NULL,
+    reference    VARCHAR(40)    NOT NULL,
+    commande_id  UUID,
+    facture_id   UUID,
+    inscrite_par VARCHAR(255)   NOT NULL,
+    inscrite_le  TIMESTAMPTZ    NOT NULL,
+    CONSTRAINT ecriture_pk PRIMARY KEY (locataire_id, id),
+    -- Idempotence des abonnés (ADR 0160) : un fait n'inscrit qu'une écriture par nature et par site.
+    CONSTRAINT ecriture_fait_uk UNIQUE (locataire_id, source, fait_id, nature, site_id),
+    CONSTRAINT ecriture_nature_ck CHECK (nature IN ('ENGAGEMENT', 'COMPTE_A_PAYER', 'DEBOURS', 'CHARGE_INTERNE', 'AJUSTEMENT')),
+    CONSTRAINT ecriture_source_ck CHECK (source IN ('COMMANDE', 'RECEPTION', 'FACTURE', 'DEBOURS', 'TRANSFERT', 'DEMANDE')),
+    CONSTRAINT ecriture_montant_ck CHECK (montant <> 0 AND (nature <> 'DEBOURS' OR montant > 0)),
+    CONSTRAINT ecriture_devise_ck CHECK (devise ~ '^[A-Z]{3}$')
+);
+CREATE INDEX ecriture_date_ix ON finance.ecriture (locataire_id, date_effet, site_id);
+CREATE INDEX ecriture_commande_ix ON finance.ecriture (locataire_id, commande_id) WHERE commande_id IS NOT NULL;
+CREATE INDEX ecriture_facture_ix ON finance.ecriture (locataire_id, facture_id) WHERE facture_id IS NOT NULL;
+CREATE INDEX facture_commande_ix ON finance.facture (locataire_id, commande_id);
+CREATE TABLE finance.previsionnel_saisi (
+    locataire_id UUID           NOT NULL,
+    site_id      UUID           NOT NULL,
+    lundi        DATE           NOT NULL,
+    semaine      CHAR(8)        NOT NULL,
+    montant      NUMERIC(12, 2) NOT NULL,
+    saisi_par    VARCHAR(255)   NOT NULL,
+    saisi_le     TIMESTAMPTZ    NOT NULL,
+    CONSTRAINT previsionnel_saisi_pk PRIMARY KEY (locataire_id, site_id, lundi, saisi_le),
+    CONSTRAINT previsionnel_saisi_lundi_ck CHECK (EXTRACT(ISODOW FROM lundi) = 1),
+    CONSTRAINT previsionnel_saisi_montant_ck CHECK (montant BETWEEN 0 AND 10000000)
+);
+CREATE TABLE finance.parametres_budget (
+    locataire_id        UUID          NOT NULL,
+    seuil_avertissement NUMERIC(5, 2) NOT NULL,
+    seuil_critique      NUMERIC(5, 2) NOT NULL,
+    version             BIGINT        NOT NULL,
+    modifie_par         VARCHAR(255)  NOT NULL,
+    modifie_le          TIMESTAMPTZ   NOT NULL,
+    CONSTRAINT parametres_budget_pk PRIMARY KEY (locataire_id),
+    CONSTRAINT parametres_budget_seuils_ck CHECK (seuil_avertissement BETWEEN 0 AND 100 AND seuil_critique BETWEEN 0 AND 100
+        AND seuil_critique >= seuil_avertissement),
+    CONSTRAINT parametres_budget_version_ck CHECK (version >= 1)
+);
+ALTER TABLE finance.budget ENABLE ROW LEVEL SECURITY;
+ALTER TABLE finance.budget FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON finance.budget
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE finance.revision_budget ENABLE ROW LEVEL SECURITY;
+ALTER TABLE finance.revision_budget FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON finance.revision_budget
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE finance.montant_budget ENABLE ROW LEVEL SECURITY;
+ALTER TABLE finance.montant_budget FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON finance.montant_budget
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE finance.ecriture ENABLE ROW LEVEL SECURITY;
+ALTER TABLE finance.ecriture FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON finance.ecriture
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE finance.previsionnel_saisi ENABLE ROW LEVEL SECURITY;
+ALTER TABLE finance.previsionnel_saisi FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON finance.previsionnel_saisi
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE finance.parametres_budget ENABLE ROW LEVEL SECURITY;
+ALTER TABLE finance.parametres_budget FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON finance.parametres_budget
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT ON finance.budget, finance.revision_budget TO ${role_application};
+GRANT UPDATE (revision_courante, version, modifie_par, modifie_le) ON finance.budget TO ${role_application};
+GRANT UPDATE (approuvee_par, approuvee_le) ON finance.revision_budget TO ${role_application};
+GRANT SELECT, INSERT ON finance.montant_budget, finance.ecriture, finance.previsionnel_saisi TO ${role_application};
+GRANT SELECT, INSERT, UPDATE ON finance.parametres_budget TO ${role_application};
+--rollback DROP TABLE finance.parametres_budget, finance.previsionnel_saisi, finance.ecriture, finance.montant_budget, finance.revision_budget, finance.budget;
+--rollback DROP INDEX finance.facture_commande_ix;

@@ -1,0 +1,31 @@
+{
+  "chemin": "/finances/budgets?exercice=2026",
+  "exercice": "2026",
+  "site": "Camp de démonstration",
+  "facture": "F-2026-0001",
+  "libelles": {
+    "titre": "Budgets et information financière",
+    "indicateurs": "Indicateurs de l'exercice",
+    "ongletSites": "Par site",
+    "ongletBudgets": "Budgets",
+    "ongletComptes": "Comptes à payer",
+    "ongletJournal": "Journal",
+    "afficherTableau": "Afficher en tableau",
+    "tableauPrevisionnel": "Prévisionnel hebdomadaire et réel",
+    "ouvrirBudget": "Ouvrir le budget Camp de démonstration 2026",
+    "titreBudget": "Budget Camp de démonstration 2026",
+    "debourser": "Saisir un débours — F-2026-0001",
+    "titreDebours": "Saisir un débours — F-2026-0001",
+    "montantDebours": "Montant payé",
+    "enregistrerDebours": "Enregistrer le débours",
+    "seuils": "Seuils d'alerte",
+    "titreSeuils": "Seuils d'alerte des budgets",
+    "seuilAvertissement": "Seuil d'avertissement (%)",
+    "fermer": "Fermer"
+  },
+  "textes": {
+    "approuve": "Approuvé",
+    "statuts": "Conforme|Avertissement|Critique|Sans budget",
+    "montantInvalide": "Saisissez un montant positif, au cent."
+  }
+}

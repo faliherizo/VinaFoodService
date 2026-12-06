@@ -71,7 +71,7 @@ public final class BancControlePrix {
 
     public SaisirFactureGestionnaire saisir() {
         return new SaisirFactureGestionnaire(registres, new SaisirFactureGestionnaire.Sources(sources, sources),
-                new SaisirFactureGestionnaire.Services(portee, horloge, identifiants));
+                new SaisirFactureGestionnaire.Services(portee, horloge, identifiants, evenements::add));
     }
 
     public PreparerDemandeGestionnaire preparer() {
