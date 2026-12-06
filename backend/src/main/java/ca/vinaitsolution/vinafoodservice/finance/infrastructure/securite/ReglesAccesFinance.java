@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.finance.infrastructure.securite;
 
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.securite.ReglesAcces;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionControlePrix;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionFinance;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -11,7 +12,8 @@ import java.util.Set;
 
 /**
  * Matrice route × permission du module finance (ADR 0007) ; la portée d'organisation filtre chaque site (ADR 0101) : l'émetteur pour
- * envoyer et décider, le bénéficiaire pour recevoir, l'un ou l'autre pour lire.
+ * envoyer et décider, le bénéficiaire pour recevoir, l'un ou l'autre pour lire. Contrôle des prix facturés (VF-21) : le fournisseur
+ * rattaché ne détient que la lecture, filtrée sur ses factures et ses demandes émises.
  */
 @Component
 public class ReglesAccesFinance implements ReglesAcces {
@@ -20,16 +22,21 @@ public class ReglesAccesFinance implements ReglesAcces {
     public static final String TRANSFERER = PermissionFinance.TRANSFERER.code();
     public static final String APPROUVER = PermissionFinance.APPROUVER.code();
     public static final String PARAMETRER = PermissionFinance.PARAMETRER.code();
+    public static final String LIRE_CONTROLE = PermissionControlePrix.LIRE.code();
+    public static final String SAISIR_CONTROLE = PermissionControlePrix.SAISIR.code();
+    public static final String EMETTRE_DEMANDE = PermissionControlePrix.EMETTRE.code();
     static final String RACINE = "/api/v1/finance";
+    static final String CONTROLE = RACINE + "/controle-prix";
+    static final String DEMANDES = RACINE + "/demandes";
     static final String TRANSFERTS = RACINE + "/transferts";
     static final String PARAMETRES = RACINE + "/parametres";
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, TRANSFERER, APPROUVER, PARAMETRER);
+        return Set.of(LIRE, TRANSFERER, APPROUVER, PARAMETRER, LIRE_CONTROLE, SAISIR_CONTROLE, EMETTRE_DEMANDE);
     }
 
-    /** Fonctions administratives (ENF-10, ADR 0111) : paramètres financiers du tenant. */
+    /** Fonctions administratives (ENF-10, ADR 0111) : paramètres financiers du tenant, tolérances de contrôle des prix comprises. */
     @Override
     public Set<String> permissionsAdministratives() {
         return Set.of(PARAMETRER);
@@ -42,6 +49,12 @@ public class ReglesAccesFinance implements ReglesAcces {
                         TRANSFERTS + "/*", PARAMETRES).hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, TRANSFERTS, TRANSFERTS + "/*/reception").hasAuthority(TRANSFERER)
                 .requestMatchers(HttpMethod.POST, TRANSFERTS + "/*/approbation", TRANSFERTS + "/*/refus").hasAuthority(APPROUVER)
-                .requestMatchers(HttpMethod.PUT, PARAMETRES).hasAuthority(PARAMETRER);
+                .requestMatchers(HttpMethod.PUT, PARAMETRES, CONTROLE + "/parametres").hasAuthority(PARAMETRER)
+                .requestMatchers(HttpMethod.GET, CONTROLE, CONTROLE + "/references", CONTROLE + "/parametres", DEMANDES, DEMANDES + "/*")
+                .hasAuthority(LIRE_CONTROLE)
+                .requestMatchers(HttpMethod.GET, CONTROLE + "/commandes/*").hasAuthority(SAISIR_CONTROLE)
+                .requestMatchers(HttpMethod.POST, RACINE + "/factures", DEMANDES, DEMANDES + "/*/reponse", DEMANDES + "/*/reglement")
+                .hasAuthority(SAISIR_CONTROLE)
+                .requestMatchers(HttpMethod.POST, DEMANDES + "/*/emission").hasAuthority(EMETTRE_DEMANDE);
     }
 }

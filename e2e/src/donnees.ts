@@ -33,6 +33,7 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
+import vf14 from "../donnees/vf14-alertes.json" with { type: "json" };
 import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
@@ -43,6 +44,7 @@ import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
+import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -54,6 +56,7 @@ import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
 import vf23 from "../donnees/vf23-transferts.json" with { type: "json" };
+import vf21 from "../donnees/vf21-prix-factures.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 import vf10 from "../donnees/vf10-reception.json" with { type: "json" };
 
@@ -570,6 +573,16 @@ exiger(VF25.chemin === "/", "vf25.chemin doit viser l'accueil");
 exiger(VF25.cheminProfilInconnu.startsWith("/?profil="), "vf25.cheminProfilInconnu doit demander un profil à l'accueil");
 
 /**
+ * VF-14 — alertes métier (EF-47) : liste `/alertes` (filtres dans l'adresse), carte du tableau de bord et seuils du tenant. Le
+ * contenu de la liste dépend de l'instant (alertes calculées à la lecture) : les tirs ne vérifient que ce qui ne varie pas. Seul un
+ * enregistrement refusé (seuil hors bornes) est tenté : rien n'est écrit.
+ */
+export const VF14 = textes(vf14, "vf14");
+exiger(VF14.chemin === "/alertes", "vf14.chemin doit viser la liste des alertes");
+exiger(VF14.cheminParametres === "/administration/alertes", "vf14.cheminParametres doit viser les seuils des alertes");
+exiger(VF14.texteDenree.length >= 2, "vf14.texteDenree doit compter au moins deux caractères");
+
+/**
  * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les
  * modales s'ouvrent sans rien enregistrer.
  */
@@ -979,6 +992,32 @@ exiger(VF23.libelles.decider.endsWith(VF23.transfertAApprouver) && VF23.libelles
   "vf23 : la décision nomme le transfert à approuver");
 
 /**
+ * VF-21 — contrôle des prix facturés du jeu de démonstration (finance/demo.sql) : la facture F-2026-0001 de la commande C-2026-0003,
+ * datée dans la semaine 2026-W49, porte une ligne en écart déjà couverte par la demande de crédit émise CR-2026-0001. Rien n'est
+ * enregistré : la commande inconnue et le refus sans motif sont refusés par le serveur, et les paramètres ne sont pas remplacés.
+ */
+export const VF21 = {
+  chemin: texte(vf21.chemin, "vf21.chemin"),
+  semaine: texte(vf21.semaine, "vf21.semaine"),
+  facture: texte(vf21.facture, "vf21.facture"),
+  commande: texte(vf21.commande, "vf21.commande"),
+  commandeInconnue: texte(vf21.commandeInconnue, "vf21.commandeInconnue"),
+  demande: texte(vf21.demande, "vf21.demande"),
+  article: texte(vf21.article, "vf21.article"),
+  libelles: textes(vf21.libelles, "vf21.libelles"),
+  textes: textes(vf21.textes, "vf21.textes"),
+};
+exiger(VF21.chemin.startsWith("/finances/prix-factures?semaine=") && VF21.chemin.endsWith(VF21.semaine),
+  "vf21 : écran du groupe « Finances », ouvert sur la semaine de démonstration");
+exiger(/^\d{4}-W\d{2}$/.test(VF21.semaine), "vf21.semaine : semaine ISO AAAA-Www");
+exiger(/^F-\d{4}-\d{4}$/.test(VF21.facture), "vf21.facture : numéro F-AAAA-NNNN fictif");
+exiger([VF21.commande, VF21.commandeInconnue].every((numero) => /^C-\d{4}-\d{4}$/.test(numero)) && VF21.commande !== VF21.commandeInconnue,
+  "vf21 : numéros de commande C-AAAA-NNNN distincts");
+exiger(/^CR-\d{4}-\d{4}$/.test(VF21.demande), "vf21.demande : numéro CR-AAAA-NNNN");
+exiger(VF21.libelles.ouvrirDemande.endsWith(VF21.demande) && VF21.libelles.titreDemande.endsWith(VF21.demande),
+  "vf21 : l'ouverture et la modale nomment la demande");
+
+/**
  * VF-09 — commandes du jeu de démonstration (approvisionnement/demo.sql) : un brouillon, une commande à valider et une commande
  * envoyée du camp de démonstration. Rien n'est enregistré : les saisies refusées ne changent aucun état.
  */
@@ -1023,3 +1062,14 @@ exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.con
 exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.split("\n").slice(1)
   .every((ligne) => ligne === "" || ligne.startsWith("E2E-VF29-"))), "vf29 : codes fictifs préfixés E2E-VF29-, jamais un code réel");
 exiger(Object.values(VF29.titres).slice(1).every((titre) => titre.includes("{}")), "vf29.titres : le lot est nommé par {}");
+
+/**
+ * VF-30 — espace résident et examen des demandes de traiteur (EF du service de traiteur) : seuls des refus sont provoqués
+ * (champs vides, délai minimal), si bien qu'aucune demande n'est enregistrée et que le jeu de démonstration reste intact.
+ */
+export const VF30 = textes(vf30, "vf30");
+exiger(VF30.cheminMesDemandes === "/resident/traiteur" && VF30.cheminNouvelleDemande.startsWith(VF30.cheminMesDemandes),
+  "vf30 : écrans de l'espace résident sous /resident/traiteur");
+exiger(VF30.cheminExamen.startsWith("/site/traiteur?siteId="), "vf30.cheminExamen : examen d'un site désigné");
+exiger(/^\d{2}:\d{2}$/.test(VF30.heureFictive) && /^\d+$/.test(VF30.personnesFictives), "vf30 : heure HH:MM et nombre entier");
+exiger(VF30.lieuFictif.includes("E2E-VF30"), "vf30.lieuFictif : lieu fictif marqué E2E-VF30");

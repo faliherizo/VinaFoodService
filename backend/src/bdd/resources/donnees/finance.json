@@ -1,5 +1,5 @@
 {
-  "_description": "Transactions intersites (VF-23 ; EF-54) : cafétéria, types de charge interne désignés, envois de denrées du camp à la cafétéria, seuil d'approbation, approbation par une autre personne, réception et charge interne. Données fictives.",
+  "_description": "Transactions intersites (VF-23 ; EF-54) : cafétéria, types de charge interne désignés, envois de denrées du camp à la cafétéria, seuil d'approbation, approbation par une autre personne, réception et charge interne. Données fictives. Contrôle des prix facturés (VF-21 ; EF-43) : facture du poulet reçu, contrôle de la semaine ISO, tolérances et seuil de double contrôle, demandes de crédit et de charge et leur cycle de vie.",
   "requetes": {
     "la cafétéria": {
       "methode": "POST",
@@ -182,6 +182,302 @@
     "le journal de la cafétéria": {
       "methode": "GET",
       "chemin": "/api/v1/inventaire/sites/${cafeteria}/mouvements"
+    },
+    "la lecture du numéro de la commande": {
+      "methode": "GET",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}",
+      "retenir": {
+        "nom": "numeroCommande",
+        "chemin": "$.commande.numero"
+      }
+    },
+    "la commande à facturer": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/controle-prix/commandes/${numeroCommande}"
+    },
+    "la facture du poulet à 95,50 $": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/factures",
+      "corps": {
+        "numero": "F-77812",
+        "dateFacture": "${aujourdhui}",
+        "commandeNumero": "${numeroCommande}",
+        "devise": "CAD",
+        "lignes": [
+          {
+            "denreeId": "${poulet}",
+            "quantiteFacturee": 1,
+            "prixFacture": 95.5
+          }
+        ]
+      },
+      "retenir": "facture"
+    },
+    "la facture du poulet à 85,50 $": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/factures",
+      "corps": {
+        "numero": "F-77813",
+        "dateFacture": "${aujourdhui}",
+        "commandeNumero": "${numeroCommande}",
+        "devise": "CAD",
+        "lignes": [
+          {
+            "denreeId": "${poulet}",
+            "quantiteFacturee": 1,
+            "prixFacture": 85.5
+          }
+        ]
+      },
+      "retenir": "facture"
+    },
+    "la facture de 2 caisses de poulet au prix de la liste": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/factures",
+      "corps": {
+        "numero": "F-77814",
+        "dateFacture": "${aujourdhui}",
+        "commandeNumero": "${numeroCommande}",
+        "devise": "CAD",
+        "lignes": [
+          {
+            "denreeId": "${poulet}",
+            "quantiteFacturee": 2,
+            "prixFacture": 89.5
+          }
+        ]
+      },
+      "retenir": "facture"
+    },
+    "la facture du poulet au prix de la liste": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/factures",
+      "corps": {
+        "numero": "F-77815",
+        "dateFacture": "${aujourdhui}",
+        "commandeNumero": "${numeroCommande}",
+        "devise": "CAD",
+        "lignes": [
+          {
+            "denreeId": "${poulet}",
+            "quantiteFacturee": 1,
+            "prixFacture": 89.5
+          }
+        ]
+      },
+      "retenir": "facture"
+    },
+    "la même facture saisie une seconde fois": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/factures",
+      "corps": {
+        "numero": "F-77812",
+        "dateFacture": "${aujourdhui}",
+        "commandeNumero": "${numeroCommande}",
+        "devise": "CAD",
+        "lignes": [
+          {
+            "denreeId": "${poulet}",
+            "quantiteFacturee": 1,
+            "prixFacture": 95.5
+          }
+        ]
+      }
+    },
+    "la facture sans ligne": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/factures",
+      "corps": {
+        "numero": "F-77816",
+        "dateFacture": "${aujourdhui}",
+        "commandeNumero": "${numeroCommande}",
+        "devise": "CAD",
+        "lignes": []
+      }
+    },
+    "la facture d'une commande inconnue": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/factures",
+      "corps": {
+        "numero": "F-77817",
+        "dateFacture": "${aujourdhui}",
+        "commandeNumero": "C-2099-9999",
+        "devise": "CAD",
+        "lignes": [
+          {
+            "denreeId": "${poulet}",
+            "quantiteFacturee": 1,
+            "prixFacture": 95.5
+          }
+        ]
+      }
+    },
+    "la facture d'un prix négatif": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/factures",
+      "corps": {
+        "numero": "F-77818",
+        "dateFacture": "${aujourdhui}",
+        "commandeNumero": "${numeroCommande}",
+        "devise": "CAD",
+        "lignes": [
+          {
+            "denreeId": "${poulet}",
+            "quantiteFacturee": 1,
+            "prixFacture": -1
+          }
+        ]
+      }
+    },
+    "le contrôle de la semaine": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/controle-prix?semaine=${semaine}"
+    },
+    "le contrôle des écarts de la semaine": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/controle-prix?semaine=${semaine}&ecartsSeulement=true"
+    },
+    "le contrôle sans semaine": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/controle-prix"
+    },
+    "les références du contrôle": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/controle-prix/references"
+    },
+    "la tolérance de 10 $": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/controle-prix/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "tolerancePourcentage": 0,
+        "toleranceMontant": 10,
+        "seuilDoubleControle": null
+      }
+    },
+    "le seuil de double contrôle à 5 $": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/controle-prix/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "tolerancePourcentage": 0,
+        "toleranceMontant": 0,
+        "seuilDoubleControle": 5
+      }
+    },
+    "une tolérance de 150 %": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/controle-prix/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "tolerancePourcentage": 150,
+        "toleranceMontant": 0,
+        "seuilDoubleControle": null
+      }
+    },
+    "la demande sur le poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes",
+      "corps": {
+        "factureId": "${facture}",
+        "denreeIds": [
+          "${poulet}"
+        ],
+        "motif": "Prix facturé au-dessus du prix de la liste"
+      },
+      "retenir": "demande"
+    },
+    "une seconde demande sur le poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes",
+      "corps": {
+        "factureId": "${facture}",
+        "denreeIds": [
+          "${poulet}"
+        ],
+        "motif": "Prix facturé au-dessus du prix de la liste"
+      }
+    },
+    "la demande sur le poulet sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes",
+      "corps": {
+        "factureId": "${facture}",
+        "denreeIds": [
+          "${poulet}"
+        ],
+        "motif": ""
+      }
+    },
+    "l'émission de la demande": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes/${demande}/emission",
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "l'émission de la demande sans version": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes/${demande}/emission"
+    },
+    "l'acceptation de la demande": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes/${demande}/reponse",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "acceptee": true
+      }
+    },
+    "le refus de la demande sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes/${demande}/reponse",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "acceptee": false
+      }
+    },
+    "le refus motivé de la demande": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes/${demande}/reponse",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "acceptee": false,
+        "motif": "Le prix de 95,50 $ figure à l'avenant du contrat"
+      }
+    },
+    "le règlement de la demande": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes/${demande}/reglement",
+      "entetes": {
+        "If-Match": "\"2\""
+      }
+    },
+    "le règlement de la demande émise": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/demandes/${demande}/reglement",
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "la lecture de la demande": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/demandes/${demande}"
+    },
+    "les demandes émises": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/demandes?etat=EMISE"
     }
   }
 }

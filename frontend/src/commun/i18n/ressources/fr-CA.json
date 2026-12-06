@@ -25,7 +25,8 @@
       "planification": "Planification des repas",
       "approvisionnement": "Approvisionnement",
       "site": "Site au quotidien",
-      "finances": "Finances"
+      "finances": "Finances",
+      "resident": "Espace résident"
     },
     "tableau": {
       "indicateurs": "Indicateurs de la portée"
@@ -98,7 +99,12 @@
     "reception": "Réception",
     "rapportsCouts": "Rapports",
     "connecteursReprise": "Connecteurs et reprise",
-    "transferts": "Transactions intersites"
+    "transferts": "Transactions intersites",
+    "seuilsAlertes": "Seuils des alertes",
+    "demandesTraiteur": "Demandes de traiteur",
+    "mesDemandesTraiteur": "Mes demandes de traiteur",
+    "nouvelleDemandeTraiteur": "Nouvelle demande de traiteur",
+    "prixFactures": "Prix facturés"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -975,6 +981,66 @@
       "prevision.quantites.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
       "prevision.quantites.parametres.deduction-absente": "Indiquez si les surplus sont déduits des quantités.",
       "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois.",
+      "pilotage.alertes.type-invalide": "Choisissez un genre d'alerte de la liste.",
+      "pilotage.alertes.gravite-invalide": "Choisissez une gravité de la liste.",
+      "pilotage.alerte.etat-invalide": "Choisissez « vue » ou « traitée ».",
+      "pilotage.alerte.motif-requis": "Indiquez ce qui a été fait pour traiter l'alerte.",
+      "pilotage.alerte.motif-trop-long": "Le motif compte au plus 500 caractères.",
+      "pilotage.alerte.champ-requis": "Ce champ est requis.",
+      "pilotage.alerte.introuvable": "Cette alerte n'est plus active : la liste a été relue.",
+      "pilotage.alertes.hors-portee": "Les seuils des alertes valent pour toute l'organisation : seule une personne qui les configure sur tous les sites peut les modifier.",
+      "pilotage.alertes.seuil-invalide": "Saisissez un seuil entier dans les bornes indiquées.",
+      "pilotage.alertes.quantite-invalide": "Saisissez une quantité de 0 à 1 000 000, avec au plus trois décimales.",
+      "pilotage.alertes.actif-requis": "Indiquez si l'alerte est activée.",
+      "pilotage.alertes.type-en-double": "Chaque genre d'alerte n'a qu'un réglage.",
+      "pilotage.alertes.niveau-en-double": "Cette denrée a déjà un niveau critique pour ce site.",
+      "pilotage.alertes.niveaux-trop-nombreux": "Au plus 500 niveaux critiques.",
+      "pilotage.alertes.denree-requise": "Choisissez une denrée.",
+      "pilotage.alertes.denree-inconnue": "Cette denrée n'est pas au catalogue.",
+      "pilotage.alertes.site-inconnu": "Choisissez un site de votre organisation.",
+      "pilotage.alertes.texte-invalide": "Tapez de 2 à 100 caractères.",
+      "traiteur.demande.site-inconnu": "Choisissez un site ouvert à vos demandes.",
+      "traiteur.demande.type-inconnu": "Choisissez un type de service offert.",
+      "traiteur.demande.date-requise": "Indiquez la date du service.",
+      "traiteur.demande.heure-requise": "Indiquez l'heure du service.",
+      "traiteur.demande.delai-insuffisant": "La demande doit être faite plus tôt : respectez le délai minimal indiqué.",
+      "traiteur.demande.personnes-invalides": "Indiquez un nombre de personnes de 1 à 500.",
+      "traiteur.demande.lieu-invalide": "Indiquez le lieu, en 120 caractères au plus.",
+      "traiteur.demande.restrictions-invalides": "Les restrictions comptent au plus 300 caractères.",
+      "traiteur.demande.remarques-invalides": "Les remarques comptent au plus 500 caractères.",
+      "traiteur.demande.transition-invalide": "Cette demande a changé d'état entre-temps : cette action n'est plus permise. Rechargez la page.",
+      "traiteur.demande.introuvable": "Cette demande est introuvable.",
+      "traiteur.site.introuvable": "Ce site est introuvable.",
+      "traiteur.site-requis": "Choisissez un site.",
+      "traiteur.decision.inconnue": "Choisissez une décision.",
+      "traiteur.decision.message-requis": "Écrivez un message au résident.",
+      "traiteur.decision.message-invalide": "Le message compte de 2 à 500 caractères.",
+      "traiteur.decision.proposition-requise": "Proposez au moins un mets ou une denrée avant d'accepter.",
+      "traiteur.proposition.nature-inconnue": "Cet article n'est ni un mets ni une denrée.",
+      "traiteur.proposition.objet-inconnu": "Cet article n'est plus offert : retirez-le.",
+      "traiteur.proposition.quantite-invalide": "Indiquez une quantité supérieure à 0 et d'au plus 100 000.",
+      "traiteur.denree.texte-invalide": "Saisissez au moins deux caractères.",
+      "traiteur.parametres.delai-invalide": "Indiquez un délai de 0 à 720 heures.",
+      "finance.controle.semaine-invalide": "Choisissez une semaine au format AAAA-Wss, par exemple 2026-W48",
+      "finance.controle.trop-de-factures": "Trop de factures pour cette semaine : choisissez un fournisseur",
+      "finance.controle.tolerance-invalide": "Saisissez une tolérance de 0 à 100 % (2 décimales) ou de 0 à 100 000 $, au cent",
+      "finance.controle.seuil-invalide": "Saisissez un seuil entre 0 et 10 000 000 $, au cent, ou laissez vide",
+      "finance.commande.introuvable": "Commande introuvable ou hors de votre portée",
+      "finance.facture.introuvable": "Facture introuvable ou hors de votre portée",
+      "finance.facture.numero-deja-saisi": "Ce numéro de facture est déjà saisi pour ce fournisseur",
+      "finance.facture.numero-invalide": "Saisissez le numéro de la facture (1 à 40 caractères)",
+      "finance.facture.date-invalide": "Saisissez la date de la facture",
+      "finance.facture.devise-invalide": "Saisissez un code de devise de 3 lettres, par exemple CAD",
+      "finance.facture.lignes-invalides": "Facturez de 1 à 200 articles de la commande, une fois chacun",
+      "finance.facture.quantite-invalide": "Saisissez une quantité facturée positive d'au plus 3 décimales",
+      "finance.facture.prix-invalide": "Saisissez un prix unitaire facturé positif, d'au plus 4 décimales",
+      "finance.demande.introuvable": "Demande introuvable ou hors de votre portée",
+      "finance.demande.lignes-invalides": "Choisissez des lignes en écart de cette facture",
+      "finance.demande.natures-melangees": "Une demande ne mêle pas crédit et charge : séparez les lignes",
+      "finance.demande.motif-invalide": "Saisissez un motif de 1 à 500 caractères",
+      "finance.demande.ligne-deja-demandee": "Cette ligne fait déjà l'objet d'une demande : relisez le contrôle",
+      "finance.demande.transition-invalide": "Cette demande n'est plus dans un état qui permet cette action : relisez-la",
+      "finance.demande.emission-par-l-auteur": "Au-delà du seuil de double contrôle, une autre personne que celle qui a préparé la demande l'émet",
       "menu.simulation.champ-exige": "Un champ exigé par cette variation est vide.",
       "menu.simulation.comparaison-invalide": "Choisissez de 2 à 3 scénarios distincts à comparer.",
       "menu.simulation.introuvable": "Ce scénario est introuvable.",
@@ -2043,7 +2109,8 @@
       "COMMANDES_ENVOYEES": "Commandes envoyées",
       "VALEUR_INVENTAIRE": "Valeur de l'inventaire",
       "DENREES_A_SURVEILLER": "Denrées à surveiller",
-      "CYCLES_EN_VALIDATION": "Cycles de menus en validation"
+      "CYCLES_EN_VALIDATION": "Cycles de menus en validation",
+      "ALERTES": "Alertes"
     },
     "formulaire": {
       "titre": "Formulaires d'événement",
@@ -3036,13 +3103,19 @@
     },
     "alertes": {
       "titre": "Alertes",
-      "objet": "Revoir les opportunités d'intervention dépistées par les règles de l'organisation.",
+      "objet": "Repérer ce qui demande une action dans les sites de votre portée : produits à utiliser en priorité, dates limites, surplus, stocks critiques et écarts.",
       "etapes": [
+        "Filtrez par site, genre, gravité ou état.",
+        "Ouvrez « Pourquoi » pour lire les facteurs : échéance, quantité, seuil appliqué.",
+        "Choisissez « Voir » pour agir sur l'objet ; marquez l'alerte vue, ou traitée avec le motif de ce qui a été fait.",
         "Filtrez par état, priorité ou nouvelles du jour.",
         "Ouvrez le dossier de l'usager pour revoir le contexte.",
         "Marquez l'alerte vue, reportez-la à une date, ou déclarez-la impertinente avec son motif."
       ],
       "notions": [
+        "Les alertes sont recalculées à chaque lecture : une alerte disparaît d'elle-même quand sa cause disparaît.",
+        "Les seuils sont fixés par votre organisation (Administration, « Seuils des alertes »).",
+        "Une alerte traitée quitte la liste des alertes actives ; le filtre « État » la retrouve.",
         "Une seule alerte ouverte par usager et par règle : un nouveau constat l'actualise sans la dupliquer.",
         "Une alerte reportée revient « nouvelle » à la date choisie.",
         "La priorité vient de l'échelle de l'organisation ; son rang est affiché en texte."
@@ -3623,6 +3696,91 @@
         "Lot : fichier déposé, validé ligne par ligne, puis appliqué en une seule transaction.",
         "Clé naturelle : ce qui identifie une ligne (code de denrée, fournisseur et produit à une date, nom de la recette) ; une clé déjà présente n'est ni recréée ni modifiée.",
         "Rejeu : nouvelle application du même fichier ; seules les lignes devenues valides et absentes sont écrites."
+      ]
+    },
+    "seuilsAlertes": {
+      "titre": "Seuils des alertes",
+      "objet": "Activer chaque genre d'alerte, fixer son seuil et les niveaux critiques des denrées.",
+      "etapes": [
+        "Cochez les genres d'alerte à activer et saisissez leur seuil dans les bornes indiquées.",
+        "Ajoutez une denrée par sa recherche, puis son niveau critique et, au besoin, son site.",
+        "Enregistrez : en cas de modification concurrente, rechargez et reprenez."
+      ],
+      "notions": [
+        "Niveau critique : quantité, dans l'unité principale de la denrée, sous laquelle le stock est critique.",
+        "Les seuils valent pour toute l'organisation ; chaque enregistrement est inscrit au journal de configuration."
+      ]
+    },
+    "demandesTraiteur": {
+      "titre": "Demandes de traiteur",
+      "objet": "Examiner les demandes de service de traiteur des résidents d'un site, puis les servir.",
+      "etapes": [
+        "Choisissez le site, puis l'onglet « À examiner ».",
+        "Ouvrez une demande avec « Examiner » ; composez la proposition (mets en portions, denrées dans leur unité) et estimez son coût.",
+        "Acceptez, demandez une précision au résident ou refusez avec un motif.",
+        "Une fois le service rendu, marquez la demande comme servie : la sortie d'inventaire est enregistrée."
+      ],
+      "notions": [
+        "Le résident voit l'état de sa demande et votre message dans « Mes demandes ».",
+        "Le coût estimé n'est affiché qu'à qui lit les coûts du site.",
+        "Le délai minimal est un paramètre de votre organisation."
+      ]
+    },
+    "mesDemandesTraiteur": {
+      "titre": "Mes demandes de traiteur",
+      "objet": "Suivre vos demandes de service de traiteur.",
+      "etapes": [
+        "Choisissez « Nouvelle demande » pour demander un service.",
+        "Suivez l'état de chaque demande : en examen, précision demandée, acceptée, refusée, servie ou annulée.",
+        "Modifiez une demande en examen ou dont une précision est demandée ; annulez-la tant qu'elle n'est pas servie."
+      ],
+      "notions": [
+        "Vous ne voyez que vos propres demandes.",
+        "Le motif d'un refus ou la précision demandée s'affiche sur la carte de la demande."
+      ]
+    },
+    "nouvelleDemandeTraiteur": {
+      "titre": "Nouvelle demande de traiteur",
+      "objet": "Demander un service de traiteur pour un événement.",
+      "etapes": [
+        "Choisissez le site et le type de service.",
+        "Indiquez la date, l'heure, le nombre de personnes et le lieu.",
+        "Ajoutez au besoin les restrictions alimentaires et vos remarques, puis envoyez la demande."
+      ],
+      "notions": [
+        "La demande doit respecter le délai minimal de votre organisation.",
+        "Décrivez les restrictions en nombre de personnes, sans nommer personne."
+      ]
+    },
+    "prixFactures": {
+      "titre": "Contrôle des prix facturés",
+      "objet": "Comparer chaque semaine les lignes des factures fournisseur aux prix convenus et aux quantités reçues, puis demander un crédit ou une charge pour chaque écart.",
+      "etapes": [
+        "Choisissez la semaine, au besoin un fournisseur, et cochez « Écarts seulement » pour ne voir que les lignes à traiter.",
+        "Saisissez une facture : chargez sa commande, puis corrigez les quantités et les prix facturés préremplis.",
+        "Pour une ligne en écart, demandez un crédit (surfacturation, quantité facturée au-delà de la reçue) ou une charge (sous-facturation), avec son motif.",
+        "Dans l'onglet « Demandes », émettez la demande préparée, consignez la réponse du fournisseur, puis constatez le règlement."
+      ],
+      "notions": [
+        "Prix convenu : celui du contrat d'approvisionnement en vigueur à la date de livraison, sinon le prix de la liste en vigueur.",
+        "Tolérance : un écart dans la tolérance en pourcentage ou en dollars du tenant est « sous le seuil » et n'appelle aucune demande.",
+        "Réception non attestée : le contrôle de la facture attend l'attestation de la réception.",
+        "Double contrôle : au-delà du seuil du tenant, une autre personne que celle qui l'a préparée émet la demande."
+      ]
+    },
+    "transferts": {
+      "titre": "Transactions intersites",
+      "objet": "Céder des denrées ou des mets d'une production centralisée à un autre site du tenant, qui en porte le coût par une charge interne.",
+      "etapes": [
+        "Choisissez le site de travail.",
+        "« Nouveau transfert » : choisissez la nature, le site destinataire, le type de charge interne et les lignes, puis envoyez.",
+        "Au-delà du seuil du tenant, une autre personne approuve ou refuse le transfert, avec un motif.",
+        "Le site bénéficiaire confirme les quantités reçues et motive un écart ; la charge interne est inscrite."
+      ],
+      "notions": [
+        "Coût moyen pondéré : les denrées sortent au coût moyen du site émetteur.",
+        "Production centralisée : les mets se transfèrent en portions, au coût de revient du jour.",
+        "Charge interne : la valeur reçue, portée au site bénéficiaire."
       ]
     }
   },
@@ -7278,6 +7436,10 @@
         "CYCLES_EN_VALIDATION": {
           "titre": "Cycles de menus en validation",
           "definition": "Cycles de menus soumis à la validation et qui attendent la décision d'une autre personne."
+        },
+        "ALERTES": {
+          "titre": "Alertes actives",
+          "definition": "Alertes nouvelles ou vues des sites comptés, calculées à l'instant selon les seuils de votre organisation ; les facteurs les répartissent par gravité."
         }
       },
       "facteur": {
@@ -7287,7 +7449,127 @@
         "PERTES_NON_VALORISEES": "Pertes sans valeur",
         "DENREES_EN_STOCK": "Denrées en stock",
         "STOCKS_NEGATIFS": "Stocks négatifs",
-        "ECARTS_HORS_SEUIL": "Écarts hors seuil"
+        "ECARTS_HORS_SEUIL": "Écarts hors seuil",
+        "CRITIQUE": "Critiques",
+        "AVERTISSEMENT": "Avertissements",
+        "INFORMATION": "Informations"
+      }
+    },
+    "alertes": {
+      "titre": "Alertes",
+      "carte": "Alertes",
+      "explication": "Alertes des sites de votre portée, calculées à l'instant selon les seuils de votre organisation, de la plus grave à la moins grave.",
+      "phrase": "{{gravite}} : {{nom}}, {{type}}, {{site}}.",
+      "voir": "Voir",
+      "voirNom": "l'alerte {{nom}}",
+      "toutes_one": "Toutes les alertes ({{count}})",
+      "toutes_other": "Toutes les alertes ({{count}})",
+      "aucune": "Aucune alerte",
+      "total_zero": "Aucune alerte",
+      "total_one": "{{count}} alerte",
+      "total_other": "{{count}} alertes",
+      "indisponibles_one": "Une source d'alertes est indisponible : ses alertes manquent, les autres sont affichées.",
+      "indisponibles_other": "{{count}} sources d'alertes sont indisponibles : leurs alertes manquent, les autres sont affichées.",
+      "legende": "Alertes de la page, de la plus grave à la moins grave",
+      "sansEcheance": "Aujourd'hui",
+      "pourquoi": "Pourquoi",
+      "marquerVue": "Marquer vue",
+      "traiter": "Traiter",
+      "traiterTitre": "Traiter l'alerte",
+      "motif": "Motif du traitement",
+      "aideMotif": "Ce qui a été fait (au plus {{maximum}} caractères) ; l'alerte quitte la liste des alertes actives.",
+      "confirmerTraitement": "Marquer traitée",
+      "colonne": {
+        "genre": "Genre",
+        "objet": "Objet",
+        "site": "Site",
+        "date": "Date",
+        "etat": "État",
+        "actions": "Actions"
+      },
+      "filtre": {
+        "site": "Site",
+        "tousLesSites": "Tous les sites",
+        "type": "Genre",
+        "tousLesTypes": "Tous les genres",
+        "gravite": "Gravité",
+        "toutesLesGravites": "Toutes les gravités",
+        "etat": "État",
+        "actives": "Nouvelles et vues"
+      },
+      "type": {
+        "UTILISER_EN_PRIORITE": "Utiliser en priorité",
+        "DATE_LIMITE": "Date limite",
+        "SURPLUS": "Surplus",
+        "INVENTAIRE_CRITIQUE": "Stock critique",
+        "ECART": "Écart"
+      },
+      "gravite": {
+        "CRITIQUE": "Critique",
+        "AVERTISSEMENT": "Avertissement",
+        "INFORMATION": "Information"
+      },
+      "etat": {
+        "NOUVELLE": "Nouvelle",
+        "VUE": "Vue",
+        "TRAITEE": "Traitée"
+      },
+      "facteur": {
+        "PEREMPTION": "Péremption",
+        "DATE_LIMITE": "Date limite",
+        "JOURS_RESTANTS": "Jours restants",
+        "SEUIL_JOURS": "Seuil (jours)",
+        "QUANTITE_RESTANTE": "Quantité restante",
+        "UNITE": "Unité",
+        "NUMERO_LOT": "Numéro de lot",
+        "PORTIONS": "Portions",
+        "SEUIL_PORTIONS": "Seuil (portions)",
+        "STOCK_THEORIQUE": "Stock théorique",
+        "NIVEAU_CRITIQUE": "Niveau critique",
+        "MARGE_POURCENTAGE": "Marge d'avertissement (%)",
+        "QUANTITE_COMPTEE": "Quantité comptée",
+        "COMPTE_LE": "Compté le",
+        "ECART_POURCENTAGE": "Écart (%)",
+        "SEUIL_POURCENTAGE": "Seuil (%)",
+        "PORTIONS_PERDUES": "Portions perdues",
+        "PORTIONS_SERVIES": "Portions servies",
+        "PERIODE_DU": "Du",
+        "PERIODE_AU": "Au"
+      },
+      "parametres": {
+        "titre": "Seuils des alertes",
+        "explication": "Activez chaque genre d'alerte et fixez son seuil ; les niveaux critiques déclenchent l'alerte de stock critique. Chaque enregistrement est versionné et inscrit au journal de configuration.",
+        "reglages": "Genres d'alerte",
+        "actif": "Activée",
+        "seuil": {
+          "JOURS": "Seuil (jours)",
+          "PORTIONS": "Seuil (portions)",
+          "POURCENTAGE": "Seuil (%)"
+        },
+        "bornes": "Entre {{minimum}} et {{maximum}} ; {{parDefaut}} par défaut.",
+        "definition": {
+          "UTILISER_EN_PRIORITE": "Lots en stock qui périment d'ici le nombre de jours fixé (premier périmé, premier sorti).",
+          "DATE_LIMITE": "Lots périmés encore en stock, et produits congelés qui atteignent leur date limite d'ici le nombre de jours fixé.",
+          "SURPLUS": "Surplus de production encore utilisables d'au moins ce nombre de portions.",
+          "INVENTAIRE_CRITIQUE": "Stock théorique au niveau critique de la denrée ; avertissement dans la marge fixée au-dessus du niveau.",
+          "ECART": "Écart du dernier compte d'inventaire au théorique, et part des portions perdues sur 7 jours, d'au moins ce pourcentage."
+        },
+        "niveaux": "Niveaux critiques",
+        "explicationNiveaux": "Quantité, dans l'unité principale de la denrée, sous laquelle le stock est critique ; le niveau d'un site prévaut sur celui de tous les sites.",
+        "aucunNiveau": "Aucun niveau critique : l'alerte de stock critique ne se déclenche pour aucune denrée.",
+        "denreeRetiree": "Denrée retirée du catalogue",
+        "site": "Site",
+        "tousLesSites": "Tous les sites",
+        "quantite": "Niveau critique",
+        "retirer": "Retirer",
+        "rechercher": "Ajouter une denrée",
+        "aideRecherche": "Tapez au moins deux caractères du nom ou du code.",
+        "proposees_zero": "Aucune denrée trouvée.",
+        "proposees_one": "{{count}} denrée proposée.",
+        "proposees_other": "{{count}} denrées proposées.",
+        "ajouter": "Ajouter {{nom}}",
+        "enregistrer": "Enregistrer les seuils",
+        "enregistres": "Seuils enregistrés."
       }
     }
   },
@@ -7475,6 +7757,344 @@
       "deduireNon": "Signaler sans déduire",
       "enregistrer": "Enregistrer les paramètres",
       "rappel": "Version courante : {{strategie}}, {{fenetre}} jours d'historique, {{minimum}} services, surplus : {{deduction}}."
+    }
+  },
+  "traiteur": {
+    "sousTitre": "Service de traiteur",
+    "choisir": "Choisir…",
+    "demande": {
+      "titre": "Nouvelle demande",
+      "site": "Site (obligatoire)",
+      "type": "Type de service (obligatoire)",
+      "date": "Date (obligatoire)",
+      "heure": "Heure (obligatoire)",
+      "personnes": "Nombre de personnes (obligatoire)",
+      "lieu": "Lieu (obligatoire)",
+      "restrictions": "Restrictions alimentaires",
+      "remarques": "Mets souhaités ou remarques",
+      "aideDelai": "Au moins {{heures}} h à l'avance.",
+      "aideRestrictions": "Allergies et intolérances, en nombre de personnes (ex. « 2 sans gluten ») : ne nommez personne.",
+      "envoyer": "Envoyer la demande",
+      "annulerSaisie": "Annuler",
+      "aucunType": "Aucun type de service de traiteur n'est offert pour l'instant. Votre organisation doit d'abord désigner ses types de service.",
+      "aucunSite": "Aucun site n'est ouvert à vos demandes pour l'instant.",
+      "envoyee": "Votre demande est envoyée. Elle est en examen ; son état s'affiche ci-dessous."
+    },
+    "etat": {
+      "SOUMISE": "En examen",
+      "PRECISION_DEMANDEE": "Précision demandée",
+      "ACCEPTEE": "Acceptée",
+      "REFUSEE": "Refusée",
+      "SERVIE": "Servie",
+      "ANNULEE": "Annulée"
+    },
+    "carte": {
+      "objet": "{{type}} · {{personnes}} pers.",
+      "moment": "{{moment}} · {{lieu}} · {{site}}",
+      "message": {
+        "SOUMISE": "Message : {{message}}",
+        "PRECISION_DEMANDEE": "Précision demandée : {{message}}",
+        "ACCEPTEE": "Message du chef : {{message}}",
+        "REFUSEE": "Motif : {{message}}",
+        "SERVIE": "Message du chef : {{message}}",
+        "ANNULEE": "Message : {{message}}"
+      },
+      "modifier": "Modifier la demande {{objet}}",
+      "annuler": "Annuler la demande {{objet}}"
+    },
+    "mesDemandes": {
+      "titre": "Mes demandes",
+      "aucune": "Vous n'avez encore fait aucune demande de traiteur.",
+      "nouvelle": "Nouvelle demande"
+    },
+    "modification": {
+      "titre": "Modifier la demande",
+      "explication": "Votre demande modifiée repasse en examen. Le site ne change pas.",
+      "enregistrer": "Enregistrer les modifications"
+    },
+    "annulation": {
+      "titre": "Annuler la demande",
+      "explication": "Annuler la demande « {{objet}} » ? Le chef en sera avisé ; cette action est définitive.",
+      "confirmer": "Annuler la demande",
+      "annoncee": "Demande « {{objet}} » annulée."
+    },
+    "examen": {
+      "titre": "Demandes de traiteur",
+      "explication": "Une demande acceptée crée une production et sa sortie d'inventaire une fois servie.",
+      "choixSite": "Site examiné",
+      "afficher": "Afficher",
+      "choisirSite": "Choisissez un site pour afficher ses demandes.",
+      "onglets": "Demandes par état",
+      "onglet": {
+        "aExaminer": "À examiner ({{nombre}})",
+        "acceptees": "Acceptées",
+        "refusees": "Refusées ou annulées"
+      },
+      "aucune": "Aucune demande dans cet onglet.",
+      "legende": "Demandes du site",
+      "colonne": {
+        "demande": "Demande",
+        "date": "Date",
+        "personnes": "Personnes",
+        "etat": "État",
+        "action": "Action"
+      },
+      "demandeurInconnu": "Demandeur inconnu",
+      "examiner": "Examiner : {{type}}, {{personnes}} pers."
+    },
+    "proposition": {
+      "titre": "Proposition",
+      "aucune": "Aucun article proposé pour l'instant.",
+      "pleine": "Une proposition compte au plus {{maximum}} articles.",
+      "portions": "portions",
+      "quantite": "Quantité, {{nom}} ({{unite}})",
+      "retirer": "Retirer {{nom}}",
+      "ajouterMets": "Ajouter un mets du bottin",
+      "mets": "Mets",
+      "metsPrecedents": "Mets précédents",
+      "metsSuivants": "Mets suivants",
+      "ajouterLeMets": "Ajouter le mets",
+      "ajouterDenree": "Ajouter une denrée",
+      "rechercherDenree": "Rechercher une denrée",
+      "aideDenree": "Saisissez au moins deux caractères du nom ou du code.",
+      "denree": "Denrée",
+      "denreesTrouvees": "Choisir parmi {{nombre}} denrées…",
+      "ajouterLaDenree": "Ajouter la denrée",
+      "retenue": "Proposition retenue",
+      "ligne": "{{nom}} : {{quantite}} {{unite}}"
+    },
+    "cout": {
+      "estimer": "Estimer le coût",
+      "estime": "Coût estimé : {{montant}}",
+      "partiel": "Coût estimé partiel : {{montant}} (un prix ou une denrée n'est pas chiffré)",
+      "nonVisible": "Le coût n'est pas affiché : vous n'avez pas accès aux coûts de ce site."
+    },
+    "decision": {
+      "message": "Message au résident",
+      "aideMessage": "Facultatif pour une acceptation ; obligatoire pour demander une précision.",
+      "accepter": "Accepter",
+      "preciser": "Demander une précision",
+      "refuser": "Refuser avec un motif",
+      "annonce": {
+        "ACCEPTER": "Demande acceptée. Le résident en est avisé dans ses demandes.",
+        "REFUSER": "Demande refusée. Le résident lira le motif dans ses demandes.",
+        "DEMANDER_PRECISION": "Précision demandée au résident."
+      }
+    },
+    "refus": {
+      "titre": "Refuser la demande",
+      "explication": "Le motif est montré au résident dans « Mes demandes ».",
+      "motif": "Motif du refus (obligatoire)",
+      "confirmer": "Refuser la demande"
+    },
+    "service": {
+      "explication": "Une fois le service rendu, la demande est servie : les mets et les denrées proposés sortent de l'inventaire du site.",
+      "servir": "Marquer comme servie",
+      "annonce": "Demande servie : la sortie d'inventaire est enregistrée."
+    },
+    "detail": {
+      "titre": "Détail de la demande",
+      "demandeur": "{{demandeur}} · demandée le {{instant}}",
+      "moment": "Le {{moment}} · {{lieu}}",
+      "restrictions": "Restrictions : {{restrictions}}",
+      "aucune": "aucune",
+      "remarques": "Remarques : {{remarques}}",
+      "historique": "Historique de la demande",
+      "etape": "{{etat}}, le {{instant}}",
+      "fermer": "Fermer le détail"
+    },
+    "parametres": {
+      "ouvrir": "Paramètres",
+      "titre": "Paramètres du service de traiteur",
+      "explication": "Le délai minimal s'applique à toute nouvelle demande et à toute modification.",
+      "delai": "Délai minimal en heures (obligatoire)",
+      "aideDelai": "De 0 à 720 heures entre la demande et le service.",
+      "enregistrer": "Enregistrer les paramètres",
+      "rappel": "Version courante : délai minimal de {{heures}} h. Votre saisie est conservée."
+    }
+  },
+  "controlePrix": {
+    "titre": "Contrôle des prix facturés",
+    "explication": "Chaque semaine, chaque ligne de facture est comparée au prix convenu en vigueur à la livraison et à la quantité reçue ; chaque écart appelle un crédit, une charge ou reste sous le seuil.",
+    "onglets": "Contrôle et demandes",
+    "onglet": {
+      "lignes": "Lignes contrôlées",
+      "demandes": "Demandes"
+    },
+    "periode": "Semaine du {{du}} au {{au}}",
+    "filtres": {
+      "semaine": "Semaine",
+      "precedente": "Semaine précédente",
+      "suivante": "Semaine suivante",
+      "aideSemaine": "Format AAAA-Wss, par exemple 2026-W48.",
+      "semaineInvalide": "Semaine mal formée : la précédente reste affichée.",
+      "fournisseur": "Fournisseur",
+      "tous": "Tous",
+      "ecartsSeulement": "Écarts seulement"
+    },
+    "indicateurs": {
+      "libelle": "Indicateurs de la semaine",
+      "factures": "Factures contrôlées",
+      "semaine": "Dans la semaine filtrée",
+      "lignes": "Lignes en écart",
+      "seuil": "Seuil : {{pourcentage}} % ou {{montant}}",
+      "montant": "Montant en écart",
+      "valeurAbsolue": "Somme des écarts, crédits et charges"
+    },
+    "vide": {
+      "factures": "Aucune facture pour cette semaine.",
+      "ecarts": "Aucun écart cette semaine."
+    },
+    "colonne": {
+      "facture": "Facture",
+      "fournisseur": "Fournisseur",
+      "article": "Article",
+      "convenu": "Convenu",
+      "facturePrix": "Facturé",
+      "quantite": "Qté",
+      "ecart": "Écart",
+      "suite": "Suite"
+    },
+    "source": {
+      "CONTRAT": "Contrat",
+      "LISTE_PRIX": "Liste de prix"
+    },
+    "aucunPrix": "Aucun prix convenu",
+    "ecartQuantite": "Livré {{livree}}, facturé {{facturee}}",
+    "ecart": {
+      "vu": {
+        "plus": "+{{montant}}",
+        "moins": "−{{montant}}",
+        "nul": "{{montant}}"
+      },
+      "lu": {
+        "plus": "plus {{montant}}",
+        "moins": "moins {{montant}}",
+        "nul": "aucun écart, {{montant}}"
+      }
+    },
+    "demander": {
+      "CREDIT": "Demander un crédit",
+      "CHARGE": "Demander une charge"
+    },
+    "pour": "— facture {{facture}}, {{article}}",
+    "demandeDeLigne": "{{numero}} · {{etat}}",
+    "statut": {
+      "CONFORME": "Conforme",
+      "SOUS_LE_SEUIL": "Sous le seuil",
+      "EN_ECART": "En écart",
+      "SUSPENDU": "Réception non attestée",
+      "SANS_PRIX": "Sans prix convenu"
+    },
+    "etat": {
+      "BROUILLON": "Brouillon",
+      "EMISE": "Émise",
+      "ACCEPTEE": "Acceptée",
+      "REFUSEE": "Refusée",
+      "REGLEE": "Réglée"
+    },
+    "nature": {
+      "CREDIT": "Crédit",
+      "CHARGE": "Charge"
+    },
+    "preparer": {
+      "titre": {
+        "CREDIT": "Demander un crédit — {{facture}}, {{article}}",
+        "CHARGE": "Demander une charge — {{facture}}, {{article}}"
+      },
+      "montant": "Montant proposé : {{montant}}, calculé à partir des facteurs ci-dessous.",
+      "motif": "Motif",
+      "aideMotif": "Requis, jusqu'à 500 caractères ; le fournisseur le lira.",
+      "confirmer": "Préparer la demande"
+    },
+    "facteurs": {
+      "prixConvenu": "Prix convenu",
+      "source": "Source du prix",
+      "prixFacture": "Prix facturé",
+      "quantiteFacturee": "Quantité facturée",
+      "quantiteRecue": "Quantité reçue",
+      "ecartPrix": "Écart de prix",
+      "ecartQuantite": "Écart de quantité"
+    },
+    "demandes": {
+      "filtreEtat": "État",
+      "tousEtats": "Tous les états",
+      "vide": "Aucune demande.",
+      "ouvrir": "Ouvrir {{numero}}",
+      "colonne": {
+        "numero": "Demande",
+        "nature": "Nature",
+        "fournisseur": "Fournisseur",
+        "facture": "Facture",
+        "montant": "Montant",
+        "etat": "État",
+        "actions": "Actions"
+      }
+    },
+    "detail": {
+      "titre": "Demande {{numero}}",
+      "nature": "Nature",
+      "fournisseur": "Fournisseur",
+      "facture": "Facture",
+      "montant": "Montant",
+      "etat": "État",
+      "motif": "Motif",
+      "motifRefus": "Motif du refus"
+    },
+    "acte": {
+      "preparation": "Préparée par {{par}} le {{le}}",
+      "emission": "Émise par {{par}} le {{le}}",
+      "reponse": "Réponse consignée par {{par}} le {{le}}",
+      "reglement": "Règlement constaté par {{par}} le {{le}}"
+    },
+    "actions": {
+      "emettre": "Émettre la demande",
+      "regler": "Constater le règlement"
+    },
+    "reponse": {
+      "titre": "Réponse du fournisseur",
+      "motif": "Motif du refus",
+      "aideMotif": "Requis si le fournisseur refuse, jusqu'à 500 caractères.",
+      "acceptee": "Acceptée",
+      "refusee": "Refusée"
+    },
+    "saisie": {
+      "ouvrir": "Saisir une facture",
+      "titre": "Saisir une facture fournisseur",
+      "numeroCommande": "Numéro de commande",
+      "aideCommande": "Par exemple C-2026-0003 : les articles de la commande préremplissent la facture.",
+      "charger": "Charger la commande",
+      "commande": "Commande de {{fournisseur}} pour {{site}}.",
+      "receptionNonAttestee": "Réception non attestée : la facture sera enregistrée, son contrôle attendra l'attestation.",
+      "numero": "Numéro de facture",
+      "date": "Date de la facture",
+      "devise": "Devise",
+      "aideDevise": "Code ISO de 3 lettres.",
+      "commandee": "Commandé : {{commandee}} ; reçu : {{recue}}.",
+      "nonRecue": "non attesté",
+      "quantite": "Quantité facturée — {{article}}",
+      "prix": "Prix unitaire facturé — {{article}}",
+      "enregistrer": "Enregistrer la facture"
+    },
+    "parametres": {
+      "ouvrir": "Paramètres de contrôle",
+      "titre": "Paramètres du contrôle des prix",
+      "tolerancePourcentage": "Tolérance (%)",
+      "toleranceMontant": "Tolérance ($)",
+      "seuilDoubleControle": "Seuil de double contrôle ($)",
+      "aide": {
+        "tolerancePourcentage": "De 0 à 100, deux décimales ; celle du contrat s'applique à un prix convenu au contrat.",
+        "toleranceMontant": "De 0 à 100 000 $, au cent.",
+        "seuilDoubleControle": "Au-delà, une autre personne émet la demande ; vide : aucun double contrôle."
+      },
+      "enregistrer": "Enregistrer"
+    },
+    "annonce": {
+      "facture": "Facture {{numero}} enregistrée.",
+      "preparee": "Demande {{numero}} préparée : émettez-la depuis l'onglet « Demandes ».",
+      "emettre": "Demande {{numero}} émise.",
+      "repondre": "Réponse du fournisseur consignée pour {{numero}}.",
+      "regler": "Règlement de {{numero}} constaté."
     }
   }
 }

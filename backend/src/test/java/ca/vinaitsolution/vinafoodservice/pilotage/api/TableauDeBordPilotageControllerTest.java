@@ -57,7 +57,7 @@ class TableauDeBordPilotageControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.profils", contains("TERRAIN", "GESTIONNAIRE", "DIRECTION", "ORGANISATION")))
                 .andExpect(jsonPath("$.siteId").value(nullValue()))
                 .andExpect(jsonPath("$.sites", hasSize(3)))
-                .andExpect(jsonPath("$.indicateurs", hasSize(8)))
+                .andExpect(jsonPath("$.indicateurs", hasSize(9)))
                 .andExpect(jsonPath("$.indicateurs[0].code").value("COUTS_SERVIS"))
                 .andExpect(jsonPath("$.indicateurs[?(@.code == 'PRESENCES_PREVUES')].valeur").value(contains(20)))
                 .andExpect(jsonPath("$.indicateurs[?(@.code == 'PRESENCES_PREVUES')].horizon").value(contains("JOUR")))

@@ -1,0 +1,81 @@
+{
+  "_description": "Service de traiteur (VF-30) au camp ${camp} : type de service désigné par le tenant, demande d'une résidente, examen et service par le chef de cuisine avec le poulet à la crème du bottin (${recette}). Dates relatives au jour d'exécution. Valeurs fictives.",
+  "requetes": {
+    "les types de service de traiteur désignés": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {"code": "types-traiteur", "libelles": {"fr-CA": "Types de service de traiteur"}},
+        "retenir": "typesTraiteur"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${typesTraiteur}/valeurs",
+        "corps": {"code": "BUFFET", "libelles": {"fr-CA": "Buffet froid"}, "effetDu": "2020-01-01"},
+        "retenir": "buffet"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {"role": "traiteur.types", "catalogueId": "${typesTraiteur}"}
+      }
+    ],
+    "les références du traiteur": {"methode": "GET", "chemin": "/api/v1/traiteur/references"},
+    "la demande d'un buffet pour l'anniversaire": {
+      "methode": "POST",
+      "chemin": "/api/v1/traiteur/demandes",
+      "corps": {"siteId": "${camp}", "typeTraiteurId": "${buffet}", "date": "${aujourdhui+10}", "heure": "18:00", "personnes": 20,
+        "lieu": "Salle commune", "restrictions": "Sans arachides", "remarques": "Anniversaire d'équipe"},
+      "retenir": "demande"
+    },
+    "la demande d'un buffet pour demain": {
+      "methode": "POST",
+      "chemin": "/api/v1/traiteur/demandes",
+      "corps": {"siteId": "${camp}", "typeTraiteurId": "${buffet}", "date": "${aujourdhui+1}", "heure": "18:00", "personnes": 20,
+        "lieu": "Salle commune"}
+    },
+    "la demande sans personnes ni lieu": {
+      "methode": "POST",
+      "chemin": "/api/v1/traiteur/demandes",
+      "corps": {"siteId": "${camp}", "typeTraiteurId": "${buffet}", "date": "${aujourdhui+10}", "heure": "18:00", "personnes": 0,
+        "lieu": " "}
+    },
+    "mes demandes": {"methode": "GET", "chemin": "/api/v1/traiteur/mes-demandes"},
+    "les demandes soumises du camp": {"methode": "GET", "chemin": "/api/v1/traiteur/demandes?siteId=${camp}&etats=SOUMISE"},
+    "la demande": {"methode": "GET", "chemin": "/api/v1/traiteur/demandes/${demande}"},
+    "l'acceptation avec 20 portions de poulet à la crème": {
+      "methode": "POST",
+      "chemin": "/api/v1/traiteur/demandes/${demande}/decisions",
+      "corps": {"decision": "ACCEPTER", "message": "Avec plaisir", "proposition": [{"nature": "METS", "objetId": "${recette}", "quantite": 20}]}
+    },
+    "le refus motivé": {
+      "methode": "POST",
+      "chemin": "/api/v1/traiteur/demandes/${demande}/decisions",
+      "corps": {"decision": "REFUSER", "message": "Cuisine fermée ce soir-là"}
+    },
+    "le refus sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/traiteur/demandes/${demande}/decisions",
+      "corps": {"decision": "REFUSER"}
+    },
+    "la demande de précision": {
+      "methode": "POST",
+      "chemin": "/api/v1/traiteur/demandes/${demande}/decisions",
+      "corps": {"decision": "DEMANDER_PRECISION", "message": "Combien de végétariens ?"}
+    },
+    "la réponse avec 25 personnes": {
+      "methode": "PUT",
+      "chemin": "/api/v1/traiteur/demandes/${demande}",
+      "corps": {"typeTraiteurId": "${buffet}", "date": "${aujourdhui+10}", "heure": "18:00", "personnes": 25, "lieu": "Salle commune",
+        "restrictions": "Sans arachides ; 5 végétariens"}
+    },
+    "l'annulation": {"methode": "POST", "chemin": "/api/v1/traiteur/demandes/${demande}/annulation"},
+    "le service": {"methode": "POST", "chemin": "/api/v1/traiteur/demandes/${demande}/service"},
+    "le délai minimal à 24 heures sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/traiteur/parametres",
+      "entetes": {"If-Match": "\"0\""},
+      "corps": {"delaiMinimalHeures": 24}
+    }
+  }
+}

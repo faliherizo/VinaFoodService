@@ -45,11 +45,15 @@ import type { MenuGateway } from "../../menu/application/port/MenuGateway";
 import { MenuGatewayHttp } from "../../menu/infrastructure/http/MenuGatewayHttp";
 import type { ProductionGateway } from "../../production/application/port/ProductionGateway";
 import { ProductionGatewayHttp } from "../../production/infrastructure/http/ProductionGatewayHttp";
+import type { ControlePrixGateway } from "../../finance/application/port/ControlePrixGateway";
 import type { FinanceGateway } from "../../finance/application/port/FinanceGateway";
+import { ControlePrixGatewayHttp } from "../../finance/infrastructure/http/ControlePrixGatewayHttp";
 import { FinanceGatewayHttp } from "../../finance/infrastructure/http/FinanceGatewayHttp";
 import type { PilotageGateway } from "../../pilotage/application/port/PilotageGateway";
 import type { RepriseGateway } from "../../integration/application/port/RepriseGateway";
 import { RepriseGatewayHttp } from "../../integration/infrastructure/http/RepriseGatewayHttp";
+import type { TraiteurGateway } from "../../traiteur/application/port/TraiteurGateway";
+import { TraiteurGatewayHttp } from "../../traiteur/infrastructure/http/TraiteurGatewayHttp";
 import { PilotageGatewayHttp } from "../../pilotage/infrastructure/http/PilotageGatewayHttp";
 import type { CatalogueGateway } from "../../catalogue/application/port/CatalogueGateway";
 import { CatalogueGatewayHttp } from "../../catalogue/infrastructure/http/CatalogueGatewayHttp";
@@ -123,9 +127,18 @@ export interface Dependances {
   /** Rapports de coûts : périodes, consolidation, comparaison, évolution et attribution, exports (VF-24). */
   readonly pilotage: PilotageGateway;
   readonly reprise: RepriseGateway;
+  /** Service de traiteur : demandes des résidents, examen, service et sortie d'inventaire (VF-30). */
+  readonly traiteur: TraiteurGateway;
   /** Transactions intersites : transferts, production centralisée, charges internes (VF-23). */
   readonly finance: FinanceGateway;
+  /** Contrôle des prix facturés, demandes de crédit et de charge (VF-21). */
+  readonly controlePrix: ControlePrixGateway;
 }
+
+/** Passerelles des modules métier, composées à part pour garder chaque fonction courte. */
+type PasserellesMetier = Pick<Dependances, "prevision" | "presences" | "menu" | "catalogueDenrees"
+  | "tarification" | "recette" | "nutrition" | "cout"
+  | "production" | "inventaire" | "approvisionnement" | "pilotage" | "reprise" | "traiteur" | "finance" | "controlePrix">;
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
   const http = new ClientHttpFetch(session, langue, transport);
@@ -151,6 +164,12 @@ export function creerDependances(session: Session, langue: () => string, transpo
     portabilite: new PortabiliteGatewayHttp(http),
     plateforme: new PlateformeGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),
+    ...passerellesMetier(http),
+  };
+}
+
+function passerellesMetier(http: ClientHttpFetch): PasserellesMetier {
+  return {
     prevision: new PrevisionGatewayHttp(http),
     presences: new PresencesGatewayHttp(http),
     menu: new MenuGatewayHttp(http),
@@ -164,7 +183,8 @@ export function creerDependances(session: Session, langue: () => string, transpo
     approvisionnement: new ApprovisionnementGatewayHttp(http),
     pilotage: new PilotageGatewayHttp(http),
     reprise: new RepriseGatewayHttp(http),
-    finance: new FinanceGatewayHttp(http),
+    traiteur: new TraiteurGatewayHttp(http),
+    finance: new FinanceGatewayHttp(http), controlePrix: new ControlePrixGatewayHttp(http),
   };
 }
 

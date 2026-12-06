@@ -15,7 +15,8 @@ public enum IndicateurTableau {
     COMMANDES_ENVOYEES("approvisionnement.lire"),
     VALEUR_INVENTAIRE("inventaire.lire"),
     DENREES_A_SURVEILLER("inventaire.lire"),
-    CYCLES_EN_VALIDATION("menu.lire");
+    CYCLES_EN_VALIDATION("menu.lire"),
+    ALERTES("inventaire.lire");
 
     private final String permission;
 

@@ -1,0 +1,297 @@
+package ca.vinaitsolution.vinafoodservice.finance.api;
+
+import ca.vinaitsolution.vinafoodservice.cout.doublure.CoutJeuEssai;
+import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
+import ca.vinaitsolution.vinafoodservice.support.Jetons;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.util.UUID;
+
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Contrôle des prix facturés de bout en bout sur PostgreSQL réel (VF-21, EF-43) : prix convenu au contrat lu par le port publié de la
+ * tarification, réception attestée lue par celui de l'approvisionnement, saisie d'une facture, écart et ses facteurs, cycle de vie
+ * d'une demande de crédit avec double contrôle, portée d'organisation, versions et refus par défaut.
+ */
+class ControlePrixControllerTest extends IntegrationPostgres {
+
+    private static final String FINANCE = "/api/v1/finance";
+    private static final String CONTROLE = FINANCE + "/controle-prix";
+    private static final String DEMANDES = FINANCE + "/demandes";
+    private static final String SEMAINE = "2026-W49";
+    private static final String COMMANDE = "C-2026-0101";
+    private static final String EN_ATTENTE = "C-2026-0102";
+
+    private CoutJeuEssai jeu;
+    private String acheteur;
+    private String verificatrice;
+    private String lecteur;
+    private String ailleurs;
+
+    @BeforeEach
+    void preparer() {
+        jeu = new CoutJeuEssai(proprietaire()).preparer();
+        acheteur = Jetons.porteur(jeu.locataire, "finance.controle.lire", "finance.controle.saisir", "finance.controle.emettre",
+                "finance.parametrer");
+        verificatrice = Jetons.porteur(jeu.locataire, "finance.controle.lire", "finance.controle.saisir", "finance.controle.emettre");
+        lecteur = Jetons.porteur(jeu.locataire, "finance.controle.lire");
+        ailleurs = Jetons.porteurLimite(jeu.locataire, jeu.autreSite, "finance.controle.lire");
+        proprietaire().sql("""
+                INSERT INTO tarification.prix_convenu (locataire_id, contrat_id, article_id, rang, denree_id, code_produit, designation,
+                                                       format, prix, tolerance)
+                SELECT c.locataire_id, c.id, :article, 1, :denree, 'N-44120', 'Poitrine de poulet', 'Caisse de 18', 88.0000, 2.00
+                FROM tarification.contrat c WHERE c.locataire_id = :t AND c.numero = 'CA-NORD'
+                """).param("t", jeu.locataire).param("article", jeu.pouletNord).param("denree", jeu.poulet).update();
+        UUID commande = commande(COMMANDE, jeu.poulet, jeu.pouletNord);
+        commande(EN_ATTENTE, jeu.lait, jeu.laitNord);
+        UUID reception = UUID.randomUUID();
+        proprietaire().sql("""
+                INSERT INTO approvisionnement.reception (locataire_id, id, commande_id, bon_livraison, livree_le, etat, version,
+                                                         commencee_par, commencee_le, modifie_par, modifie_le)
+                VALUES (:t, :id, :c, 'BL-1', DATE '2026-11-30', 'EN_COURS', 0, 'essai', now(), 'essai', now())
+                """).param("t", jeu.locataire).param("id", reception).param("c", commande).update();
+        proprietaire().sql("""
+                INSERT INTO approvisionnement.constat_reception (locataire_id, reception_id, denree_id, rang, quantite_livree,
+                                                                 quantite_retournee, saisi_par, saisi_le)
+                VALUES (:t, :r, :d, 1, 3, 0, 'essai', now())
+                """).param("t", jeu.locataire).param("r", reception).param("d", jeu.poulet).update();
+        proprietaire().sql("""
+                UPDATE approvisionnement.reception SET etat = 'ATTESTEE', version = 1, attestee_par = 'essai', attestee_le = now()
+                WHERE locataire_id = :t AND id = :id
+                """).param("t", jeu.locataire).param("id", reception).update();
+    }
+
+    private UUID commande(String numero, UUID denree, UUID article) {
+        UUID id = UUID.randomUUID();
+        proprietaire().sql("""
+                INSERT INTO approvisionnement.commande (locataire_id, id, numero, site_id, fournisseur_id, periode_du, periode_au,
+                                                        livraison_le, etat, version, prepare_par, prepare_le, modifie_par, modifie_le,
+                                                        envoyee_le)
+                VALUES (:t, :id, :numero, :site, :f, DATE '2026-11-30', DATE '2026-12-06', DATE '2026-11-30', 'ENVOYEE', 2, 'essai', now(),
+                        'essai', now(), now())
+                """).param("t", jeu.locataire).param("id", id).param("numero", numero).param("site", jeu.site).param("f", jeu.nord)
+                .update();
+        proprietaire().sql("""
+                INSERT INTO approvisionnement.ligne_commande (locataire_id, commande_id, denree_id, denree_nom, unite_id, article_id,
+                                                              code_produit, format, facteur, besoin_menus, stock, en_attente, proposee,
+                                                              commandee, prix)
+                VALUES (:t, :c, :d, 'Poitrine de poulet', :kg, :a, 'N-44120', 'Caisse de 18', 18, 50, 0, 0, 3, 3, 88)
+                """).param("t", jeu.locataire).param("c", id).param("d", denree).param("kg", jeu.kg).param("a", article).update();
+        return id;
+    }
+
+    private String facture(String numero, String commande, UUID denree, String prix) {
+        return """
+                {"numero": "%s", "dateFacture": "2026-11-30", "commandeNumero": "%s",
+                 "lignes": [{"denreeId": "%s", "quantiteFacturee": 3, "prixFacture": %s}]}
+                """.formatted(numero, commande, denree, prix);
+    }
+
+    private String demandeEnEcart() throws Exception {
+        String facture = idCree(envoyer(post(FINANCE + "/factures"), acheteur, facture("F-77812", COMMANDE, jeu.poulet, "92")));
+        return idCree(envoyer(post(DEMANDES), acheteur, """
+                {"factureId": "%s", "denreeIds": ["%s"], "motif": "Prix facturé au-dessus du prix convenu"}
+                """.formatted(facture, jeu.poulet)));
+    }
+
+    @Test
+    void doitControlerLaSemaineAvecLePrixConvenuEtLaQuantiteRecue() throws Exception {
+        // Arrange
+        envoyer(post(FINANCE + "/factures"), acheteur, facture("F-77812", COMMANDE, jeu.poulet, "92"))
+                .andExpect(status().isCreated()).andExpect(header().string(HttpHeaders.LOCATION, startsWith(FINANCE + "/factures/")));
+        envoyer(post(FINANCE + "/factures"), acheteur, facture("F-77813", EN_ATTENTE, jeu.lait, "21.40")).andExpect(status().isCreated());
+
+        // Act
+        ResultActions controle = envoyer(get(CONTROLE).param("semaine", SEMAINE), lecteur);
+
+        // Assert
+        controle.andExpect(status().isOk())
+                .andExpect(jsonPath("$.semaine").value(SEMAINE))
+                .andExpect(jsonPath("$.du").value("2026-11-30"))
+                .andExpect(jsonPath("$.indicateurs.facturesControlees").value(1))
+                .andExpect(jsonPath("$.indicateurs.lignesEnEcart").value(1))
+                .andExpect(jsonPath("$.indicateurs.montantEnEcart").value(12.0))
+                .andExpect(jsonPath("$.lignes.total").value(2))
+                .andExpect(jsonPath("$.lignes.elements[0].factureNumero").value("F-77812"))
+                .andExpect(jsonPath("$.lignes.elements[0].fournisseurNom").value("Distribution Nord"))
+                .andExpect(jsonPath("$.lignes.elements[0].siteNom").value("CAMP"))
+                .andExpect(jsonPath("$.lignes.elements[0].receptionAttestee").value(true))
+                .andExpect(jsonPath("$.lignes.elements[0].livreeLe").value("2026-11-30"))
+                .andExpect(jsonPath("$.lignes.elements[0].quantiteRecue").value(3.0))
+                .andExpect(jsonPath("$.lignes.elements[0].prixConvenu").value(88.0))
+                .andExpect(jsonPath("$.lignes.elements[0].sourcePrix").value("CONTRAT"))
+                .andExpect(jsonPath("$.lignes.elements[0].tolerancePourcentage").value(2.0))
+                .andExpect(jsonPath("$.lignes.elements[0].ecartPrix").value(12.0))
+                .andExpect(jsonPath("$.lignes.elements[0].statut").value("EN_ECART"))
+                .andExpect(jsonPath("$.lignes.elements[0].suite").value("CREDIT"))
+                .andExpect(jsonPath("$.lignes.elements[0].demande").value(nullValue()))
+                .andExpect(jsonPath("$.lignes.elements[1].statut").value("SUSPENDU"))
+                .andExpect(jsonPath("$.lignes.elements[1].prixConvenu").value(nullValue()));
+        envoyer(get(CONTROLE).param("semaine", SEMAINE), ailleurs).andExpect(status().isOk())
+                .andExpect(jsonPath("$.lignes.total").value(0));
+    }
+
+    @Test
+    void doitPreparerEmettrePuisReglerUneDemandeDeCreditAvecDoubleControle() throws Exception {
+        // Arrange
+        envoyer(put(CONTROLE + "/parametres").header(HttpHeaders.IF_MATCH, "\"0\""), acheteur,
+                "{\"tolerancePourcentage\": 1, \"toleranceMontant\": 5, \"seuilDoubleControle\": 10}")
+                .andExpect(status().isNoContent()).andExpect(header().string(HttpHeaders.ETAG, "\"1\""));
+        String demande = demandeEnEcart();
+        envoyer(post(DEMANDES + "/" + demande + "/emission").header(HttpHeaders.IF_MATCH, "\"0\""), acheteur)
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("finance.demande.emission-par-l-auteur"));
+        envoyer(post(DEMANDES + "/" + demande + "/emission").header(HttpHeaders.IF_MATCH, "\"0\""), verificatrice)
+                .andExpect(status().isNoContent()).andExpect(header().string(HttpHeaders.ETAG, "\"1\""));
+        envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur, "{\"acceptee\": false}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("motif"));
+        envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur, "{\"acceptee\": true}")
+                .andExpect(status().isNoContent()).andExpect(header().string(HttpHeaders.ETAG, "\"2\""));
+
+        // Act
+        ResultActions reglement = envoyer(post(DEMANDES + "/" + demande + "/reglement").header(HttpHeaders.IF_MATCH, "\"2\""), acheteur);
+
+        // Assert
+        reglement.andExpect(status().isNoContent()).andExpect(header().string(HttpHeaders.ETAG, "\"3\""));
+        envoyer(get(DEMANDES + "/" + demande), lecteur).andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.ETAG, "\"3\""))
+                .andExpect(jsonPath("$.demande.numero").value(matchesPattern("CR-\\d{4}-0001")))
+                .andExpect(jsonPath("$.demande.nature").value("CREDIT"))
+                .andExpect(jsonPath("$.demande.etat").value("REGLEE"))
+                .andExpect(jsonPath("$.demande.factureNumero").value("F-77812"))
+                .andExpect(jsonPath("$.demande.montant").value(12.0))
+                .andExpect(jsonPath("$.demande.devise").value("CAD"))
+                .andExpect(jsonPath("$.motif").value("Prix facturé au-dessus du prix convenu"))
+                .andExpect(jsonPath("$.lignes[0].facteurs.prixConvenu").value(88.0))
+                .andExpect(jsonPath("$.lignes[0].facteurs.sourcePrix").value("CONTRAT"))
+                .andExpect(jsonPath("$.actes.preparation.par").value(Jetons.sujet("finance.controle.lire", "finance.controle.saisir",
+                        "finance.controle.emettre", "finance.parametrer")))
+                .andExpect(jsonPath("$.actes.emission.par").value(Jetons.sujet("finance.controle.lire", "finance.controle.saisir",
+                        "finance.controle.emettre")))
+                .andExpect(jsonPath("$.actes.reponse.acceptee").value(true))
+                .andExpect(jsonPath("$.actes.reglement.le").exists());
+        envoyer(get(DEMANDES).param("etat", "REGLEE"), lecteur).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.elements[0].id").value(demande));
+        envoyer(get(CONTROLE).param("semaine", SEMAINE).param("ecartsSeulement", "true"), lecteur)
+                .andExpect(jsonPath("$.lignes.elements[0].demande.etat").value("REGLEE"));
+        envoyer(get(DEMANDES + "/" + demande), ailleurs).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitPresenterLaCommandeAFacturerEtNommerUneCommandeIntrouvable() throws Exception {
+        // Act
+        ResultActions commande = envoyer(get(CONTROLE + "/commandes/" + COMMANDE), acheteur);
+
+        // Assert
+        commande.andExpect(status().isOk())
+                .andExpect(jsonPath("$.numero").value(COMMANDE))
+                .andExpect(jsonPath("$.fournisseurNom").value("Distribution Nord"))
+                .andExpect(jsonPath("$.siteNom").value("CAMP"))
+                .andExpect(jsonPath("$.receptionAttestee").value(true))
+                .andExpect(jsonPath("$.articles[0].codeProduit").value("N-44120"))
+                .andExpect(jsonPath("$.articles[0].quantiteRecue").value(3.0))
+                .andExpect(jsonPath("$.articles[0].prixCommande").value(88.0));
+        envoyer(get(CONTROLE + "/commandes/C-2099-9999"), acheteur).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("finance.commande.introuvable"));
+    }
+
+    @Test
+    void doitRendreLesReferencesEtLesParametresParDefaut() throws Exception {
+        // Arrange
+        envoyer(post(FINANCE + "/factures"), acheteur, facture("F-77812", COMMANDE, jeu.poulet, "92")).andExpect(status().isCreated());
+
+        // Act
+        ResultActions references = envoyer(get(CONTROLE + "/references"), lecteur);
+
+        // Assert
+        references.andExpect(status().isOk())
+                .andExpect(jsonPath("$.perimetre").value("TENANT"))
+                .andExpect(jsonPath("$.semaineCourante").value(matchesPattern("\\d{4}-W\\d{2}")))
+                .andExpect(jsonPath("$.parametres.devise").value("CAD"))
+                .andExpect(jsonPath("$.fournisseurs[0].id").value(jeu.nord.toString()))
+                .andExpect(jsonPath("$.fournisseurs[0].nom").value("Distribution Nord"))
+                .andExpect(jsonPath("$.parametres.seuilDoubleControle").value(nullValue()))
+                .andExpect(jsonPath("$.sites.length()").value(3));
+        envoyer(get(CONTROLE + "/parametres"), lecteur).andExpect(status().isOk()).andExpect(header().string(HttpHeaders.ETAG, "\"0\""))
+                .andExpect(jsonPath("$.tolerancePourcentage").value(0.0));
+    }
+
+    @Test
+    void doitNommerLesErreursDeSaisieEtRefuserUnNumeroDejaSaisi() throws Exception {
+        // Arrange
+        envoyer(post(FINANCE + "/factures"), acheteur, facture("F-1", COMMANDE, jeu.poulet, "92")).andExpect(status().isCreated());
+
+        // Act
+        ResultActions invalide = envoyer(post(FINANCE + "/factures"), acheteur, facture("F-2", COMMANDE, jeu.poulet, "0"));
+
+        // Assert
+        invalide.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("lignes[0].prixFacture"));
+        envoyer(post(FINANCE + "/factures"), acheteur, facture("F-1", COMMANDE, jeu.poulet, "92")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("finance.facture.numero-deja-saisi"));
+        envoyer(post(FINANCE + "/factures"), acheteur, "{\"numero\": \"F-3\", \"dateFacture\": \"2026-11-30\", \"commandeNumero\": \""
+                + COMMANDE + "\", \"lignes\": [null]}").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("lignes"));
+    }
+
+    @Test
+    void doitRefuserUneDemandeSurUneLigneDejaDemandeeOuSansEcart() throws Exception {
+        // Arrange
+        demandeEnEcart();
+        String facture = idCree(envoyer(post(FINANCE + "/factures"), acheteur, facture("F-88", COMMANDE, jeu.poulet, "88")));
+
+        // Act
+        ResultActions sansEcart = envoyer(post(DEMANDES), acheteur, "{\"factureId\": \"%s\", \"denreeIds\": [\"%s\", null], \"motif\": \"x\"}"
+                .formatted(facture, jeu.poulet));
+
+        // Assert
+        sansEcart.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("finance.demande.lignes-invalides"));
+        envoyer(post(DEMANDES), acheteur, "{\"factureId\": \"%s\", \"denreeIds\": [], \"motif\": \"x\"}".formatted(UUID.randomUUID()))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("finance.facture.introuvable"));
+    }
+
+    @Test
+    void doitExigerLaVersionLueEtRefuserParDefaut() throws Exception {
+        // Arrange
+        String demande = demandeEnEcart();
+
+        // Act
+        ResultActions sansVersion = envoyer(post(DEMANDES + "/" + demande + "/emission"), verificatrice);
+
+        // Assert
+        sansVersion.andExpect(status().isPreconditionRequired());
+        envoyer(post(DEMANDES + "/" + demande + "/reglement").header(HttpHeaders.IF_MATCH, "\"0\""), acheteur)
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("finance.demande.transition-invalide"));
+        envoyer(post(DEMANDES + "/" + demande + "/emission").header(HttpHeaders.IF_MATCH, "\"0\""), lecteur).andExpect(status().isForbidden());
+        envoyer(put(CONTROLE + "/parametres").header(HttpHeaders.IF_MATCH, "\"0\""), verificatrice, "{}").andExpect(status().isForbidden());
+        envoyer(get(CONTROLE).param("semaine", "2026-49"), lecteur).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("semaine"));
+        envoyer(get(DEMANDES).param("etat", "OUVERTE"), lecteur).andExpect(status().isBadRequest());
+        envoyer(get(DEMANDES + "/" + UUID.randomUUID()), lecteur).andExpect(status().isNotFound());
+    }
+
+    private ResultActions envoyer(MockHttpServletRequestBuilder requete, String jeton) throws Exception {
+        return mvc.perform(requete.header(HttpHeaders.AUTHORIZATION, jeton));
+    }
+
+    private ResultActions envoyer(MockHttpServletRequestBuilder requete, String jeton, String corps) throws Exception {
+        return mvc.perform(requete.header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON).content(corps));
+    }
+
+    private static String idCree(ResultActions reponse) throws Exception {
+        return JsonPath.read(reponse.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+    }
+}

@@ -5,6 +5,7 @@ import { RangeeIndicateurs } from "../../../commun/ui/composant/Indicateurs";
 import { useTableauDeBord } from "../../application/cas-utilisation/usePilotage";
 import type { ChoixTableau, ProfilTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 import { choixDemande, periodiciteDuProfil, versAdresse } from "../../domaine/regle/tableauDeBord";
+import { CarteAlertes } from "../composant/CarteAlertes";
 import { CarteIndicateur } from "../composant/CarteIndicateur";
 import { OngletsProfils } from "../composant/OngletsProfils";
 import { useFormatsRapport } from "../composant/useFormatsRapport";
@@ -78,6 +79,7 @@ export function PageTableauDeBordPilotage() {
       {tableau.isPending && <p role="status">{t("commun.chargement")}</p>}
       {tableau.isError && <AlerteErreur erreur={tableau.error} />}
       {donnees?.profil === null && <p role="status">{t("pilotage.tableauDeBord.aucunIndicateur")}</p>}
+      <CarteAlertes />
       {donnees !== undefined && profil !== null && (
         <OngletsProfils profils={donnees.profils} actif={profil} formats={rapport}
           onChoisir={(suivant) => { choisir({ profil: suivant, siteId: null }); }}>
