@@ -5,6 +5,7 @@
 #   écrans    : Playwright (axe-core WCAG 2.2 AA, géométrie à quatre largeurs)
 #   pentest   : la suite d'intrusion contre la pile docker compose construite dans l'exécuteur
 #   infra     : terraform fmt, validate et test (fournisseurs simulés)
+#   documentation : dictionnaire de données à jour du schéma, de l'OpenAPI et des écrans (ENF-07), essais du générateur
 name: CI
 
 on:
@@ -73,6 +74,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: rapport-e2e, path: e2e/playwright-report, if-no-files-found: ignore }
+
+  documentation:
+    name: Documentation générée (dictionnaire de données)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 -m unittest discover -s scripts/tests
+      # Un changeset, une route ou une fiche d'écran ajoutés sans régénérer le dictionnaire font échouer la porte.
+      - run: python3 scripts/generer_dictionnaire_donnees.py --verifier
 
   infra:
     name: Infrastructure (terraform fmt, validate, test)
