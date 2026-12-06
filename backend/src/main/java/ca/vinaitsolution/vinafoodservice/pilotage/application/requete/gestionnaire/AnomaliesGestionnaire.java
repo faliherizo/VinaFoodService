@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureCo
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.AnomaliesRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ResultatAnomalies;
@@ -22,16 +23,18 @@ import java.util.function.Predicate;
 /**
  * Anomalies lisibles par l'utilisateur (EF-63, maquette 24) : détectées à la lecture sur les jours examinés, filtrées par site, type
  * et état (sans état demandé : les anomalies ouvertes), de la plus grave à la moins grave, puis paginées ; avec le nombre
- * d'anomalies encore à examiner.
+ * d'anomalies encore à examiner ; tous les détecteurs lisent dans une seule transaction en lecture seule (VF-34b, ADR 0163).
  */
 public class AnomaliesGestionnaire {
 
     private final CalculAnomalies calcul;
     private final Horloge horloge;
+    private final LectureUniquePilotage lecture;
 
-    public AnomaliesGestionnaire(CalculAnomalies calcul, Horloge horloge) {
+    public AnomaliesGestionnaire(CalculAnomalies calcul, Horloge horloge, LectureUniquePilotage lecture) {
         this.calcul = Objects.requireNonNull(calcul, "calcul");
         this.horloge = Objects.requireNonNull(horloge, "horloge");
+        this.lecture = Objects.requireNonNull(lecture, "lecture");
     }
 
     /**
@@ -46,7 +49,7 @@ public class AnomaliesGestionnaire {
         Optional<TypeAnomalie> type = filtres.type().map(saisi -> AnomaliesValidation.type("type", saisi));
         Optional<EtatAnomalie> etat = filtres.etat().map(saisi -> AnomaliesValidation.etat("etat", saisi));
         LocalDate depuis = AnomaliesValidation.depuis(filtres.depuis(), horloge.aujourdhui());
-        ResultatAnomalies resultat = calcul.anomalies(requete.locataire(), filtres.site(), depuis);
+        ResultatAnomalies resultat = lecture.lire(() -> calcul.anomalies(requete.locataire(), filtres.site(), depuis));
         Predicate<AnomalieVue> retenue = vue -> type.map(vue.anomalie().type()::equals).orElse(true)
                 && etat.map(vue.etat()::equals).orElseGet(() -> vue.etat().estOuverte());
         List<AnomalieVue> filtrees = resultat.anomalies().stream().filter(retenue).toList();

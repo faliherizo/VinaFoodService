@@ -26,6 +26,12 @@ public final class InventaireSql {
 
     public static final String POSITIONS_DENREES = POSITIONS + " AND denree_id IN (:denrees) GROUP BY denree_id";
 
+    /** Positions de plusieurs sites en une requête (VF-34b, ADR 0163) : mêmes sommes que {@link #POSITIONS_SITE}, par site. */
+    public static final String POSITIONS_DES_SITES = "SELECT site_id, denree_id, SUM(quantite) AS quantite, SUM(valeur) AS valeur, "
+            + "(ARRAY_AGG(cout_unitaire ORDER BY survenu_le DESC, id DESC) FILTER (WHERE nature = 'ENTREE' "
+            + "OR (nature = 'TRANSFERT' AND quantite > 0)))[1] AS dernier_cout FROM inventaire.mouvement "
+            + "WHERE locataire_id = :locataire AND site_id IN (:sites) GROUP BY site_id, denree_id";
+
     public static final String STOCKS = "SELECT site_id, SUM(valeur) AS valeur, COUNT(*) FILTER (WHERE quantite <> 0) AS denrees "
             + "FROM (SELECT site_id, denree_id, SUM(quantite) AS quantite, SUM(valeur) AS valeur FROM inventaire.mouvement "
             + "WHERE locataire_id = :locataire GROUP BY site_id, denree_id) positions GROUP BY site_id";
@@ -93,6 +99,13 @@ public final class InventaireSql {
             + "l.theorique FROM inventaire.ligne_comptage l JOIN inventaire.prise p ON p.locataire_id = l.locataire_id "
             + "AND p.id = l.prise_id WHERE l.locataire_id = :locataire AND p.site_id = :site AND p.etat = 'TERMINEE' "
             + "AND l.quantite IS NOT NULL AND l.theorique IS NOT NULL ORDER BY l.denree_id, p.terminee_le DESC, p.id DESC";
+
+    /** Derniers comptes de plusieurs sites en une requête (VF-34b, ADR 0163) : le plus récent par site et par denrée. */
+    public static final String DERNIERS_COMPTAGES_DES_SITES = "SELECT DISTINCT ON (p.site_id, l.denree_id) p.site_id, l.denree_id, "
+            + "l.quantite, p.terminee_le, l.theorique FROM inventaire.ligne_comptage l JOIN inventaire.prise p "
+            + "ON p.locataire_id = l.locataire_id AND p.id = l.prise_id WHERE l.locataire_id = :locataire AND p.site_id IN (:sites) "
+            + "AND p.etat = 'TERMINEE' AND l.quantite IS NOT NULL AND l.theorique IS NOT NULL "
+            + "ORDER BY p.site_id, l.denree_id, p.terminee_le DESC, p.id DESC";
 
     public static final String INSERTION_PARAMETRES = "INSERT INTO inventaire.parametres (locataire_id, seuil_ecart, comptage_aveugle, "
             + "delai_echeance, version, modifie_par, modifie_le) VALUES (:locataire, :seuil, :aveugle, :delai, :version, :par, :le) "

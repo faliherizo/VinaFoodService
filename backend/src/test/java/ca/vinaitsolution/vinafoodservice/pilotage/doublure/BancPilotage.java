@@ -42,6 +42,7 @@ public final class BancPilotage {
     public final ProductionPilotageMemoire production = new ProductionPilotageMemoire();
     public final Couts couts = new Couts();
     public final Rendu rendu = new Rendu();
+    public final LectureUniqueDirecte lecture = new LectureUniqueDirecte();
     public final HorlogeReglable horloge = new HorlogeReglable(Instant.parse("2026-12-05T15:00:00Z"));
     /** Sites où valent les permissions de pilotage et de coût ; vide : tout le tenant. */
     public Optional<Set<UUID>> sitesPilotage = Optional.empty();
@@ -113,15 +114,15 @@ public final class BancPilotage {
     }
 
     public RapportCoutsGestionnaire rapport() {
-        return new RapportCoutsGestionnaire(assemblage());
+        return new RapportCoutsGestionnaire(assemblage(), lecture);
     }
 
     public ExporterRapportGestionnaire export() {
-        return new ExporterRapportGestionnaire(assemblage(), rendu);
+        return new ExporterRapportGestionnaire(assemblage(), rendu, lecture);
     }
 
     public EvolutionCoutsGestionnaire evolution() {
-        return new EvolutionCoutsGestionnaire(portee(), calcul(), horloge);
+        return new EvolutionCoutsGestionnaire(portee(), calcul(), horloge, lecture);
     }
 
     public void servir(UUID site, LocalDate jour, UUID recette, String portions) {

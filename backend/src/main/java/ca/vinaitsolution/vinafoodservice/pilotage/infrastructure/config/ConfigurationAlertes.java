@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionna
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.AccusesAlertesLecture;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.DenreesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.InventaireAlertesPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ProductionPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SitesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SurplusPilotage;
@@ -66,8 +67,8 @@ public class ConfigurationAlertes {
     }
 
     @Bean
-    AlertesGestionnaire alertesGestionnaire(CalculAlertes calcul) {
-        return new AlertesGestionnaire(calcul);
+    AlertesGestionnaire alertesGestionnaire(CalculAlertes calcul, LectureUniquePilotage lecture) {
+        return new AlertesGestionnaire(calcul, lecture);
     }
 
     @Bean

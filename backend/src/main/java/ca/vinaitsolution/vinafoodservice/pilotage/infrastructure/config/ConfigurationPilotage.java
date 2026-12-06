@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CompositionPi
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CyclesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.InventairePilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PresencesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PrestatairesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ProductionPilotage;
@@ -71,18 +72,20 @@ public class ConfigurationPilotage {
     }
 
     @Bean
-    RapportCoutsGestionnaire rapportCoutsGestionnaire(AssemblageRapport assemblage) {
-        return new RapportCoutsGestionnaire(assemblage);
+    RapportCoutsGestionnaire rapportCoutsGestionnaire(AssemblageRapport assemblage, LectureUniquePilotage lecture) {
+        return new RapportCoutsGestionnaire(assemblage, lecture);
     }
 
     @Bean
-    ExporterRapportGestionnaire exporterRapportGestionnaire(AssemblageRapport assemblage, RenduRapport rendu) {
-        return new ExporterRapportGestionnaire(assemblage, rendu);
+    ExporterRapportGestionnaire exporterRapportGestionnaire(AssemblageRapport assemblage, RenduRapport rendu,
+                                                            LectureUniquePilotage lecture) {
+        return new ExporterRapportGestionnaire(assemblage, rendu, lecture);
     }
 
     @Bean
-    EvolutionCoutsGestionnaire evolutionCoutsGestionnaire(PorteePilotage portee, CalculRapport calcul, Horloge horloge) {
-        return new EvolutionCoutsGestionnaire(portee, calcul, horloge);
+    EvolutionCoutsGestionnaire evolutionCoutsGestionnaire(PorteePilotage portee, CalculRapport calcul, Horloge horloge,
+                                                          LectureUniquePilotage lecture) {
+        return new EvolutionCoutsGestionnaire(portee, calcul, horloge, lecture);
     }
 
     /** Sources de lecture des indicateurs, par module publiant. */
@@ -103,8 +106,8 @@ public class ConfigurationPilotage {
     }
 
     @Bean
-    LecturesTableau lecturesTableau(SitesPilotage sites, CompositionPilotage composition) {
-        return new LecturesTableau(sites, composition);
+    LecturesTableau lecturesTableau(SitesPilotage sites, CompositionPilotage composition, LectureUniquePilotage lecture) {
+        return new LecturesTableau(sites, composition, lecture);
     }
 
     /** Registre des indicateurs (ADR 0141) : un indicateur ajouté au logiciel s'inscrit ici avec sa source. */

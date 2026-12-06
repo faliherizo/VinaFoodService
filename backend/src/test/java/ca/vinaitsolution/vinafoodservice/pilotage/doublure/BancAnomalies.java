@@ -6,7 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.RemplacerParametresAnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.TraiterAnomalieGestionnaire;
-import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresJoursSite;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresJoursSites;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PortionsServiesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PresencesReellesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SaisiesPilotage;
@@ -69,7 +69,10 @@ public final class BancAnomalies {
     public final TraitementsAnomaliesMemoire traitements = new TraitementsAnomaliesMemoire();
     public final Map<String, Optional<Set<UUID>>> permissions = new HashMap<>();
     public final List<Set<Acteur>> lecturesRoles = new ArrayList<>();
+    public final LectureUniqueDirecte lecture = new LectureUniqueDirecte();
     public boolean presencesEnPanne;
+    public int lecturesSaisies;
+    public int lecturesLibelles;
 
     /** Toutes les lectures des détecteurs et la gestion des anomalies, sur le tenant entier. */
     public BancAnomalies toutLeTenant() {
@@ -94,11 +97,16 @@ public final class BancAnomalies {
         return sites().getFirst();
     }
 
-    /** Saisies du site sur la fenêtre, de la plus ancienne à la plus récente, comme le port publié. */
+    /** Saisies des sites sur la fenêtre, par site, de la plus ancienne à la plus récente, comme le port publié. */
     public SaisiesPilotage lecteurSaisies() {
-        return (locataire, criteres) -> saisies.getOrDefault(criteres.site(), List.of()).stream()
-                .filter(saisie -> !saisie.le().isBefore(criteres.depuis()) && saisie.le().isBefore(criteres.jusqua()))
-                .sorted(Comparator.comparing(SaisiePilotageVue::le)).toList();
+        return (locataire, criteres) -> {
+            lecturesSaisies++;
+            Map<UUID, List<SaisiePilotageVue>> lues = new HashMap<>();
+            BancAlertes.parSite(saisies, criteres.sites(), saisie -> !saisie.le().isBefore(criteres.depuis())
+                    && saisie.le().isBefore(criteres.jusqua())).forEach((site, duSite) -> lues.put(site, duSite.stream()
+                    .sorted(Comparator.comparing(SaisiePilotageVue::le)).toList()));
+            return lues;
+        };
     }
 
     public PresencesReellesPilotage lecteurPresences() {
@@ -114,9 +122,10 @@ public final class BancAnomalies {
         return (locataire, criteres) -> dans(portions, criteres);
     }
 
-    private static List<ValeurRepasPilotageVue> dans(Map<UUID, List<ValeurRepasPilotageVue>> parSite, CriteresJoursSite criteres) {
-        return parSite.getOrDefault(criteres.site(), List.of()).stream()
-                .filter(valeur -> !valeur.jour().isBefore(criteres.du()) && !valeur.jour().isAfter(criteres.au())).toList();
+    private static Map<UUID, List<ValeurRepasPilotageVue>> dans(Map<UUID, List<ValeurRepasPilotageVue>> parSite,
+                                                                CriteresJoursSites criteres) {
+        return BancAlertes.parSite(parSite, criteres.sites(), valeur -> !valeur.jour().isBefore(criteres.du())
+                && !valeur.jour().isAfter(criteres.au()));
     }
 
     public RolesActeurs lecteurRoles() {
@@ -129,7 +138,10 @@ public final class BancAnomalies {
     }
 
     public ObjetsSaisis objets() {
-        return new ObjetsSaisis((locataire, langue) -> Map.of(diner, "Dîner", souper, "Souper"));
+        return new ObjetsSaisis((locataire, langue) -> {
+            lecturesLibelles++;
+            return Map.of(diner, "Dîner", souper, "Souper");
+        });
     }
 
     public AuteursAnomalies auteurs() {
@@ -137,19 +149,19 @@ public final class BancAnomalies {
     }
 
     public List<DetecteurAnomalies> detecteurs() {
-        return List.of(new DetecteurCorrectionsRepetees(lecteurSaisies(), objets(), auteurs()),
-                new DetecteurPresencesHorsNorme(lecteurPresences(), objets()), new DetecteurPortionsHorsNorme(lecteurPortions(), objets()),
-                new DetecteurSaisiesIncoherentes(new DetecteurSaisiesIncoherentes.Sources(lecteurPresences(), lecteurPortions()), objets()),
-                new DetecteurModificationsTardives(lecteurSaisies(), objets(), auteurs()));
+        return List.of(new DetecteurCorrectionsRepetees(lecteurSaisies(), auteurs()), new DetecteurPresencesHorsNorme(lecteurPresences()),
+                new DetecteurPortionsHorsNorme(lecteurPortions()),
+                new DetecteurSaisiesIncoherentes(new DetecteurSaisiesIncoherentes.Sources(lecteurPresences(), lecteurPortions())),
+                new DetecteurModificationsTardives(lecteurSaisies(), auteurs()));
     }
 
     public CalculAnomalies calcul() {
-        return new CalculAnomalies(new LecturesAnomalies(locataire -> sites(), parametres, traitements), portee(), detecteurs(),
+        return new CalculAnomalies(new LecturesAnomalies(locataire -> sites(), parametres, traitements, objets()), portee(), detecteurs(),
                 new TempsDetection(horloge, ZoneOffset.UTC));
     }
 
     public AnomaliesGestionnaire anomalies() {
-        return new AnomaliesGestionnaire(calcul(), horloge);
+        return new AnomaliesGestionnaire(calcul(), horloge, lecture);
     }
 
     public TraiterAnomalieGestionnaire traiter() {

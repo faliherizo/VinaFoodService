@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
@@ -21,6 +22,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.MouvementId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SoldeLot;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.mappeur.LignesParSiteMappeur;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.sql.LotsSql;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -33,7 +35,9 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -114,13 +118,29 @@ public class LotRepositoryAdaptateur implements LotRepository, LotsLecture {
         portee.appliquer(locataire);
         long total = filtre(jdbc.sql(LotsSql.COMPTE_LOTS), locataire, site, criteres).query(Long.class).single();
         List<LotLuVue> elements = filtre(jdbc.sql(LotsSql.LOTS), locataire, site, criteres).param("taille", pagination.taille())
-                .param("decalage", pagination.decalage()).query((ligne, rang) -> new LotLuVue(ligne.getObject("id", UUID.class),
-                        ligne.getObject("denree_id", UUID.class), ligne.getObject("unite_id", UUID.class),
-                        Optional.ofNullable(ligne.getString("numero")), Optional.ofNullable(ligne.getObject("peremption", LocalDate.class)),
-                        Optional.ofNullable(ligne.getObject("lieu_id", UUID.class)),
-                        Optional.ofNullable(ligne.getObject("congele_le", LocalDate.class)), ligne.getBigDecimal("restant"),
-                        ligne.getObject("cree_le", OffsetDateTime.class).toInstant())).list();
+                .param("decalage", pagination.decalage()).query((ligne, rang) -> lotLu(ligne)).list();
         return new Page<>(elements, pagination.page(), pagination.taille(), total);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @LectureComposeeBornee(borne = "≤ 200 sites ; par site, les « parSite » (≤ 100) premiers lots à échéance")
+    public Map<SiteId, List<LotLuVue>> lotsAEcheance(LocataireId locataire, Set<SiteId> sites, LocalDate auPlusTard, int parSite) {
+        if (sites.isEmpty()) {
+            return Map.of();
+        }
+        portee.appliquer(locataire);
+        return LignesParSiteMappeur.regrouper(jdbc.sql(LotsSql.LOTS_A_ECHEANCE_DES_SITES).param("locataire", locataire.valeur())
+                .param("sites", LignesParSiteMappeur.identifiants(sites)).param("horizon", auPlusTard).param("parSite", parSite)
+                .query((ligne, rang) -> Map.entry(LignesParSiteMappeur.site(ligne), lotLu(ligne))).list());
+    }
+
+    private static LotLuVue lotLu(ResultSet ligne) throws SQLException {
+        return new LotLuVue(ligne.getObject("id", UUID.class), ligne.getObject("denree_id", UUID.class),
+                ligne.getObject("unite_id", UUID.class), Optional.ofNullable(ligne.getString("numero")),
+                Optional.ofNullable(ligne.getObject("peremption", LocalDate.class)), Optional.ofNullable(ligne.getObject("lieu_id", UUID.class)),
+                Optional.ofNullable(ligne.getObject("congele_le", LocalDate.class)), ligne.getBigDecimal("restant"),
+                ligne.getObject("cree_le", OffsetDateTime.class).toInstant());
     }
 
     private static JdbcClient.StatementSpec filtre(JdbcClient.StatementSpec requete, LocataireId locataire, SiteId site,

@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Banc des alertes (VF-14) : deux sites, horloge au 5 décembre 2026, lectures de l'inventaire, de la production et des surplus
@@ -64,6 +65,7 @@ public final class BancAlertes {
     public final AccusesAlertesMemoire accuses = new AccusesAlertesMemoire();
     public final Map<UUID, DenreePilotageVue> denrees = new HashMap<>();
     public final Map<String, Optional<Set<UUID>>> permissions = new HashMap<>();
+    public final LectureUniqueDirecte lecture = new LectureUniqueDirecte();
     public boolean surplusEnPanne;
 
     /** Lectures de l'inventaire fixées par site, filtrées comme le port publié. */
@@ -74,37 +76,52 @@ public final class BancAlertes {
         public final Map<UUID, List<PositionAlerteVue>> positions = new HashMap<>();
         public boolean enPanne;
 
+        public int lectures;
+
         @Override
-        public List<EcheanceAlerteVue> lots(LocataireId locataire, CriteresSurveillance.Echeances echeances) {
+        public Map<UUID, List<EcheanceAlerteVue>> lots(LocataireId locataire, CriteresSurveillance.Echeances echeances) {
             verifier();
             return echues(lots, echeances);
         }
 
         @Override
-        public List<EcheanceAlerteVue> congelations(LocataireId locataire, CriteresSurveillance.Echeances echeances) {
+        public Map<UUID, List<EcheanceAlerteVue>> congelations(LocataireId locataire, CriteresSurveillance.Echeances echeances) {
             verifier();
             return echues(congelations, echeances);
         }
 
         @Override
-        public List<PositionAlerteVue> positions(LocataireId locataire, CriteresSurveillance.Positions demande) {
+        public Map<UUID, List<PositionAlerteVue>> positions(LocataireId locataire, CriteresSurveillance.Positions demande) {
             verifier();
-            return positions.getOrDefault(demande.site(), List.of()).stream().filter(position -> demande.denrees()
-                    .contains(position.denreeId()) || demande.ecartMinimumPourcentage().flatMap(minimum -> position.dernierCompte()
+            return parSite(positions, demande.sites(), position -> demande.denrees().contains(position.denreeId())
+                    || demande.ecartMinimumPourcentage().flatMap(minimum -> position.dernierCompte()
                     .flatMap(PositionAlerteVue.Compte::ecartPourcentage).filter(ecart -> ecart.abs().compareTo(BigDecimal.valueOf(minimum))
-                            >= 0)).isPresent()).toList();
+                            >= 0)).isPresent());
         }
 
         private void verifier() {
+            lectures++;
             if (enPanne) {
                 throw new IllegalStateException("inventaire indisponible");
             }
         }
 
-        private static List<EcheanceAlerteVue> echues(Map<UUID, List<EcheanceAlerteVue>> parSite, CriteresSurveillance.Echeances demande) {
-            return parSite.getOrDefault(demande.site(), List.of()).stream()
-                    .filter(objet -> !objet.echeance().isAfter(demande.auPlusTard())).toList();
+        private static Map<UUID, List<EcheanceAlerteVue>> echues(Map<UUID, List<EcheanceAlerteVue>> parSite,
+                                                                 CriteresSurveillance.Echeances demande) {
+            return parSite(parSite, demande.sites(), objet -> !objet.echeance().isAfter(demande.auPlusTard()));
         }
+    }
+
+    /** Lignes des sites demandés retenues par le filtre, par site, comme les ports publiés ; un site sans ligne est absent. */
+    public static <T> Map<UUID, List<T>> parSite(Map<UUID, List<T>> lignes, Set<UUID> sites, Predicate<T> retenue) {
+        Map<UUID, List<T>> lues = new HashMap<>();
+        lignes.forEach((site, duSite) -> {
+            List<T> retenues = duSite.stream().filter(retenue).toList();
+            if (sites.contains(site) && !retenues.isEmpty()) {
+                lues.put(site, retenues);
+            }
+        });
+        return lues;
     }
 
     /** Toutes les lectures des sources, sur le tenant entier. */
@@ -132,8 +149,7 @@ public final class BancAlertes {
             if (surplusEnPanne) {
                 throw new IllegalStateException("production indisponible");
             }
-            return surplus.getOrDefault(jour.site(), List.of()).stream().filter(objet -> !objet.echeance().isBefore(jour.auPlusTard()))
-                    .toList();
+            return parSite(surplus, jour.sites(), objet -> !objet.echeance().isBefore(jour.auPlusTard()));
         };
         List<SourceAlertes> sources = List.of(new SourceLotsPrioritaires(inventaire), new SourceLotsPerimes(inventaire),
                 new SourceCongelations(inventaire), new SourceSurplus(lecteurSurplus), new SourceStocksCritiques(inventaire),
@@ -143,7 +159,7 @@ public final class BancAlertes {
     }
 
     public AlertesGestionnaire alertes() {
-        return new AlertesGestionnaire(calcul());
+        return new AlertesGestionnaire(calcul(), lecture);
     }
 
     public AccuserAlerteGestionnaire accuser() {

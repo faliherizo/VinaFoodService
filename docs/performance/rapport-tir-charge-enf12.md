@@ -106,7 +106,7 @@ valeurs de catalogue (≈ 140 lectures identiques par requête). Le coût croît
 Le rapport de coûts, rapide seul, ne dépasse que sous la contention de ces lectures et d'un poste saturé.
 
 Aucune correction locale et sûre ne ramène ces lectures sous 2 s : ce n'est ni un index, ni une requête JPA, ni une pagination.
-Pistes, par ordre de gain attendu (à décider par ADR, hors VF-34) :
+Pistes, par ordre de gain attendu (décidées par l'[ADR 0163](../adr/0163-lectures-composees-du-pilotage-multi-sites-en-une-transaction.md) : 1 à 3 appliquées par VF-34b, 4 en étape suivante ; mesures au §9) :
 
 1. **Lecture multi-sites par source** : les ports publiés (`SurveillanceInventairePubliee`, surplus, production, prévision,
    journal des saisies) acceptent l'ensemble des sites lisibles et rendent leurs lignes en une requête par source, regroupées
@@ -224,8 +224,54 @@ qu'ENF-12 demande asynchrones ; `GET /api/v1/menu/cycles/{id}` (L1 : 180 ms pour
 
 - Poste partagé et saturé : refaire le tir sur la préproduction AWS (API et base dimensionnées, générateur sur une autre machine),
   depuis ca-central-1 puis depuis un point éloigné.
-- Lectures `pilotage` hors budget T1 : pistes du §5, à arbitrer par ADR.
+- Lectures `pilotage` hors budget T1 : corrigées par VF-34b (§9, ADR 0163) ; la cible globale des lectures (p95 < 300 ms) reste
+  non tenue à cause du tableau de bord et du rapport de coûts, dont des termes restent proportionnels au nombre de sites.
 - Jeu « volume » sans comptes par rôle : les populations autres que fournisseur et gérant n'exercent pas leur portée réelle.
 - Plans non concluants `vf05b-nutrition`, `vf20`, `vf26`, `vf28`, `vf31` (§7) : jeu « volume » ou attente du plan à corriger.
 - Calculs de masse synchrones (chargement de 5 000 lignes, photo, recommandations) : à rendre asynchrones (ENF-12).
 - Compression HTTP et `If-None-Match` sur les références : non activés (§6).
+
+## 9. Correction VF-34b
+
+[ADR 0163](../adr/0163-lectures-composees-du-pilotage-multi-sites-en-une-transaction.md) applique les pistes 1 à 3 du §5 :
+
+- les ports publiés consommés par `pilotage` lisent **tous les sites en une requête par source** (inventaire : lots,
+  congélations, positions, comptes et état ; surplus ; portions servies ; saisies tracées ; présences réelles), bornes gardées
+  par site ;
+- chaque lecture composée (alertes, anomalies, tableau de bord, rapport de coûts, export et évolution) s'exécute dans **une
+  transaction en lecture seule** que les ports rejoignent ; le tenant reste posé par chaque port et la RLS reste forcée ;
+- les libellés des types de repas sont **lus une fois par détection** d'anomalies.
+
+### Un utilisateur (même méthode qu'au §5)
+
+| Lecture | Instructions SQL avant → après | Transactions avant → après | Temps avant → après |
+|---|---:|---:|---|
+| `GET /api/v1/pilotage/alertes` | 2 353 → 85 | 568 → 7 | 2,95 à 4,12 s → 0,69 à 0,85 s |
+| `GET /api/v1/pilotage/tableau-de-bord?profil=GESTIONNAIRE` | ≈ 1 820 → ≈ 690 | ≈ 410 → 7 | 2,34 à 2,70 s → 1,01 à 1,82 s |
+| `GET /api/v1/pilotage/anomalies` | ≈ 1 400 → 54 | ≈ 350 → 7 | 1,54 à 1,95 s → 0,35 à 0,60 s |
+| `GET /api/v1/pilotage/rapports/couts` (axe site) | ≈ 310 → 168 | ≈ 77 → 7 | 0,26 à 0,52 s → 0,25 à 0,37 s |
+
+Les comptes « avant » de ce tableau, repris sur `develop` juste avant la correction, diffèrent de ceux du §5, pris plus tôt sur
+la même base ; seule la comparaison avant/après de ce tableau vaut. Charge du poste : 47,9 avant, 17,7 après (moyenne sur 1 min).
+
+Ce qui reste proportionnel au nombre de sites : au tableau de bord, 22 × ≈ 14 requêtes (présences prévues lues par
+`PrevisionsPubliees`, coûts de l'indicateur financier) ; au rapport de coûts, une lecture de coûts par site. Ces lectures
+partagent désormais la transaction unique ; elles sont la prochaine cible, avant le calcul asynchrone matérialisé (ADR 0163).
+
+### Tir court à 50 utilisateurs (`vf34-charge 50 300`)
+
+Détail : [`perf/rapports/2026-12-06_vf34b/verdict.md`](../../perf/rapports/2026-12-06_vf34b/verdict.md). 2 416 échantillons,
+0 erreur, poste à 11,5 à 19,1 de charge.
+
+| Opération (T1, 2 s) | p95 VF-34 | p95 VF-34b | Statut |
+|---|---:|---:|---|
+| `GET /api/v1/pilotage/alertes` | 7 017 ms | 577 ms | Tenu |
+| `GET /api/v1/pilotage/anomalies` | 4 063 ms | 640 ms | Tenu |
+| `GET /api/v1/pilotage/tableau-de-bord` | 4 784 ms | 1 179 ms | Tenu |
+| `GET /api/v1/pilotage/rapports/couts` | 5 031 ms | 1 303 ms | Tenu |
+| Lectures, toutes (cible ENF-12 < 300 ms) | 1 183 ms | 483 ms (222 ms hors `pilotage`) | **Non tenue** |
+| Écritures (cible < 800 ms) | 227 ms | 157 ms | Tenue |
+
+Le tir est court (300 s) et pris sous une charge du poste plus faible que celui de VF-34 : le tir de recette complet (50 puis
+100 utilisateurs, 720 s) se rejoue en fin de série.
+

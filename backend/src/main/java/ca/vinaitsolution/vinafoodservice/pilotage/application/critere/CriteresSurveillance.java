@@ -6,26 +6,32 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Ce qu'on surveille à un site : échéances au plus tard tel jour ; denrées suivies et écart minimal du dernier compte. */
+/**
+ * Ce qu'on surveille à des sites, lus en une fois (VF-34b) : échéances au plus tard tel jour ; denrées suivies et écart minimal du
+ * dernier compte.
+ */
 public final class CriteresSurveillance {
 
     private CriteresSurveillance() {
     }
 
-    /** Site et dernier jour d'échéance retenu. */
-    public record Echeances(UUID site, LocalDate auPlusTard) {
+    /** Sites et dernier jour d'échéance retenu. */
+    public record Echeances(Set<UUID> sites, LocalDate auPlusTard) {
 
         public Echeances {
-            Objects.requireNonNull(site, "site");
+            sites = Set.copyOf(sites);
             Objects.requireNonNull(auPlusTard, "auPlusTard");
         }
     }
 
-    /** Site, denrées suivies (niveaux critiques) et écart minimal du dernier compte, en pourcentage (vide : aucun écart retenu). */
-    public record Positions(UUID site, Set<UUID> denrees, Optional<Integer> ecartMinimumPourcentage) {
+    /**
+     * Sites, denrées suivies (niveaux critiques, tous sites confondus) et écart minimal du dernier compte, en pourcentage (vide :
+     * aucun écart retenu).
+     */
+    public record Positions(Set<UUID> sites, Set<UUID> denrees, Optional<Integer> ecartMinimumPourcentage) {
 
         public Positions {
-            Objects.requireNonNull(site, "site");
+            sites = Set.copyOf(sites);
             denrees = Set.copyOf(denrees);
             Objects.requireNonNull(ecartMinimumPourcentage, "ecartMinimumPourcentage");
         }

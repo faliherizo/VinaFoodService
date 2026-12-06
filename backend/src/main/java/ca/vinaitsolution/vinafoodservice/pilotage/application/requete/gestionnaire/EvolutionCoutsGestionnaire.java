@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionna
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.EvolutionCoutsRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.FaitRapport;
@@ -25,22 +26,31 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-/** Évolution d'un rapport dans le temps (EF-16) : le total de chacune des dernières périodes, sur les sites de la portée. */
+/**
+ * Évolution d'un rapport dans le temps (EF-16) : le total de chacune des dernières périodes, sur les sites de la portée, lu dans une
+ * seule transaction en lecture seule (VF-34b, ADR 0163).
+ */
 public class EvolutionCoutsGestionnaire {
 
     private final PorteePilotage portee;
     private final CalculRapport calcul;
     private final Horloge horloge;
+    private final LectureUniquePilotage lecture;
 
-    public EvolutionCoutsGestionnaire(PorteePilotage portee, CalculRapport calcul, Horloge horloge) {
+    public EvolutionCoutsGestionnaire(PorteePilotage portee, CalculRapport calcul, Horloge horloge, LectureUniquePilotage lecture) {
         this.portee = Objects.requireNonNull(portee, "portee");
         this.calcul = Objects.requireNonNull(calcul, "calcul");
         this.horloge = Objects.requireNonNull(horloge, "horloge");
+        this.lecture = Objects.requireNonNull(lecture, "lecture");
     }
 
     @LectureComposeeBornee(borne = "≤ 12 périodes ; pour chacune, les bornes du rapport (≤ 200 sites, ≤ 20 000 agrégats)")
     public EvolutionVue traiter(EvolutionCoutsRequete requete) {
         SerieEvolution serie = ParametresRapportValidation.serie(requete.serie(), requete.nombre());
+        return lecture.lire(() -> evolution(requete, serie));
+    }
+
+    private EvolutionVue evolution(EvolutionCoutsRequete requete, SerieEvolution serie) {
         Set<UUID> sites = portee.perimetre(requete.locataire(), requete.site()).stream().map(SitePilotageVue::id)
                 .collect(Collectors.toSet());
         Periode derniere = serie.periodicite().periode(requete.jusquAu().orElseGet(horloge::aujourdhui));

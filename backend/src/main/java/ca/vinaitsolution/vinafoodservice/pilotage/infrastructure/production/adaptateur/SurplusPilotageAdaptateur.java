@@ -3,15 +3,18 @@ package ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.production.ada
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresSurveillance;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.mappeur.ParSiteMappeur;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SurplusPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EcheanceAlerteVue;
 import ca.vinaitsolution.vinafoodservice.production.application.port.SurplusPublies;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
-/** Surplus utilisables d'un site, lus par le port publié de la production (VF-12, VF-14) ; en portions. */
+/** Surplus utilisables de plusieurs sites, lus en une fois par le port publié de la production (VF-12, VF-14, VF-34b) ; en portions. */
 @Component
 public class SurplusPilotageAdaptateur implements SurplusPilotage {
 
@@ -24,10 +27,10 @@ public class SurplusPilotageAdaptateur implements SurplusPilotage {
     }
 
     @Override
-    @LectureComposeeBornee(borne = "≤ 100 surplus d'un site")
-    public List<EcheanceAlerteVue> utilisables(LocataireId locataire, CriteresSurveillance.Echeances jour) {
-        return surplus.utilisables(locataire, jour.site().toString(), jour.auPlusTard(), SURPLUS_MAX).stream()
-                .map(disponible -> new EcheanceAlerteVue(disponible.id(), disponible.nomMets(), Optional.empty(),
-                        disponible.utiliserAuPlusTard(), disponible.portions(), Optional.empty())).toList();
+    @LectureComposeeBornee(borne = "≤ 200 sites ; par site, ≤ 100 surplus")
+    public Map<UUID, List<EcheanceAlerteVue>> utilisables(LocataireId locataire, CriteresSurveillance.Echeances jour) {
+        return ParSiteMappeur.traduire(surplus.utilisablesDesSites(locataire, ParSiteMappeur.textes(jour.sites()), jour.auPlusTard(),
+                SURPLUS_MAX), disponible -> new EcheanceAlerteVue(disponible.id(), disponible.nomMets(), Optional.empty(),
+                disponible.utiliserAuPlusTard(), disponible.portions(), Optional.empty()));
     }
 }

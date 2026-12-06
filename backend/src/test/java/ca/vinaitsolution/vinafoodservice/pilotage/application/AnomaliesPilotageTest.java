@@ -106,6 +106,18 @@ class AnomaliesPilotageTest {
     }
 
     @Test
+    void doitLireLesSaisiesEtLesLibellesSansRepeterLesLecturesParSiteDansUneSeuleLecture() {
+        // Act
+        AnomaliesPilotageVue vue = banc.anomalies().traiter(requete(Optional.empty(), Optional.empty()));
+
+        // Assert
+        assertThat(vue.sites()).hasSize(2);
+        assertThat(banc.lecturesSaisies).isEqualTo(2);
+        assertThat(banc.lecturesLibelles).isEqualTo(1);
+        assertThat(banc.lecture.lectures()).isEqualTo(1);
+    }
+
+    @Test
     void doitTirerLEtatDuDernierTraitementEtMasquerLesAnomaliesClosesParDefaut() {
         // Arrange
         String incoherence = cle(TypeAnomalie.SAISIE_INCOHERENTE);
@@ -349,7 +361,7 @@ class AnomaliesPilotageTest {
         // Arrange
         traiter(cle(TypeAnomalie.CORRECTIONS_REPETEES), EtatAnomalie.PRISE_EN_CHARGE, MAINTENANT);
         SourceAnomalies source = new SourceAnomalies(banc.calcul());
-        ContexteAlertes contexte = new ContexteAlertes(banc.locataire, banc.siteCamp(), BancAnomalies.AUJOURDHUI,
+        ContexteAlertes contexte = new ContexteAlertes(banc.locataire, List.of(banc.siteCamp()), BancAnomalies.AUJOURDHUI,
                 ParametresAlertes.parDefaut(banc.locataire), Map.of());
 
         // Act

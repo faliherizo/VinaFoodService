@@ -36,6 +36,7 @@ import java.util.UUID;
 public final class BancTableauDeBord {
 
     public final BancPilotage rapports = new BancPilotage();
+    public final LectureUniqueDirecte lecture = new LectureUniqueDirecte();
     public final List<String> composition = new ArrayList<>(Arrays.stream(IndicateurPilotage.values()).map(Enum::name).toList());
     public final Map<String, Optional<Set<UUID>>> permissions = new HashMap<>();
     public final List<EtatInventairePilotageVue> inventaires = new ArrayList<>();
@@ -59,7 +60,7 @@ public final class BancTableauDeBord {
         PorteeUtilisateur portee = permission -> permissions.getOrDefault(permission, Optional.of(Set.of()));
         return new TableauDeBordGestionnaire(new LecturesTableau(locataire -> List.of(
                 new SitePilotageVue(rapports.camp, "Camp Lac-Vert"), new SitePilotageVue(rapports.cafeteria, "Cafétéria Centre-Nord")),
-                locataire -> List.copyOf(composition)), new PorteeTableau(portee), sources(), rapports.horloge);
+                locataire -> List.copyOf(composition), lecture), new PorteeTableau(portee), sources(), rapports.horloge);
     }
 
     private Map<IndicateurPilotage, SourceIndicateur> sources() {
