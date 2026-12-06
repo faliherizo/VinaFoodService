@@ -989,6 +989,450 @@
         "tags" : [ "second-facteur-administration-controller" ]
       }
     },
+    "/api/v1/approvisionnement/commandes" : {
+      "get" : {
+        "operationId" : "listerCommandes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fournisseurId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BROUILLON", "A_VALIDER", "ENVOYEE" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCommandeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Commandes visibles, filtrées par site, fournisseur et état, paginées",
+        "tags" : [ "commandes-controller" ]
+      },
+      "post" : {
+        "operationId" : "preparerCommande",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleCommandeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandePrepareeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prépare une commande au fournisseur à partir des besoins calculés du site",
+        "tags" : [ "commandes-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}" : {
+      "get" : {
+        "operationId" : "lireCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandeDetailReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "CommandeFournisseur et ses lignes ; la version est rendue en ETag",
+        "tags" : [ "lecture-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/bon" : {
+      "get" : {
+        "operationId" : "telechargerBonCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "langue",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "fr-CA"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bon de commande envoyé, en PDF accessible (fr-CA ou en-CA)",
+        "tags" : [ "lecture-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}" : {
+      "put" : {
+        "operationId" : "modifierQuantiteCommandee",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "denreeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuantiteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fixe la quantité commandée d'une denrée, en unités de commande",
+        "tags" : [ "quantites-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/retour" : {
+      "post" : {
+        "operationId" : "retournerCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RetourCommandeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Retourne une commande soumise au chef avec un commentaire, sur la version lue",
+        "tags" : [ "validation-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/soumission" : {
+      "post" : {
+        "operationId" : "soumettreCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Soumet la commande à la validation, sur la version lue",
+        "tags" : [ "validation-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/validation" : {
+      "post" : {
+        "operationId" : "validerCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Valide une commande soumise par une autre personne et l'envoie au fournisseur, sur la version lue",
+        "tags" : [ "validation-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal" : {
+      "get" : {
+        "operationId" : "lireCanalFournisseur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fournisseurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CanalReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Canal d'envoi des bons du fournisseur ; la version est rendue en ETag",
+        "tags" : [ "canal-fournisseur-controller" ]
+      },
+      "put" : {
+        "operationId" : "reglerCanalFournisseur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fournisseurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue du canal (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CanalDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Règle le courriel avisé des bons du fournisseur, sur la version lue",
+        "tags" : [ "canal-fournisseur-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/sites/{siteId}/besoins" : {
+      "get" : {
+        "operationId" : "calculerBesoins",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BesoinsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Besoins du site : menus approuvés × présences prévues − stock disponible − quantités en attente",
+        "tags" : [ "besoins-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/sites/{siteId}/fournisseurs" : {
+      "get" : {
+        "operationId" : "listerFournisseursDuSite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jour",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FournisseurSousContratReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fournisseurs sous contrat qui desservent le site au jour donné",
+        "tags" : [ "besoins-controller" ]
+      }
+    },
     "/api/v1/audit/configuration" : {
       "get" : {
         "operationId" : "lister_31",
@@ -2852,6 +3296,559 @@
           }
         },
         "tags" : [ "lieu-stockage-controller" ]
+      }
+    },
+    "/api/v1/inventaire/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresInventaire",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresInventaireReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Seuil d'écart et comptage à l'aveugle, avec leur version",
+        "tags" : [ "parametres-inventaire-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresInventaire",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"3\" ; \"0\" la première fois",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresInventaireDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Paramètres de l'inventaire, sur la version lue",
+        "tags" : [ "parametres-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/prises/{priseId}" : {
+      "get" : {
+        "operationId" : "lirePriseInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "priseId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Une prise d'inventaire et son avancement",
+        "tags" : [ "prises-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/prises/{priseId}/lignes" : {
+      "get" : {
+        "operationId" : "listerLignesPrise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "priseId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLignePriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Articles d'une prise, par nom ; théorique révélé selon le comptage à l'aveugle",
+        "tags" : [ "lignes-prise-controller" ]
+      }
+    },
+    "/api/v1/inventaire/prises/{priseId}/lignes/{denreeId}" : {
+      "put" : {
+        "operationId" : "compterDenree",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "priseId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "denreeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComptageDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LignePriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Compte d'une denrée ; un écart hors seuil reste à confirmer (EF-63)",
+        "tags" : [ "comptage-prise-controller" ]
+      }
+    },
+    "/api/v1/inventaire/prises/{priseId}/terminer" : {
+      "post" : {
+        "operationId" : "terminerPriseInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "priseId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Termine la prise : écarts figés et ajustés au journal",
+        "tags" : [ "prises-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/references" : {
+      "get" : {
+        "operationId" : "lireReferencesInventaire",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesInventaireReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Motifs d'ajustement, périodicités et unités du tenant",
+        "tags" : [ "references-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/sites/{siteId}" : {
+      "get" : {
+        "operationId" : "lireSyntheseInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyntheseSiteReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Valeur, denrées à surveiller, dernière prise et prise en cours d'un site",
+        "tags" : [ "site-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/sites/{siteId}/ajustements" : {
+      "post" : {
+        "operationId" : "ajusterInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AjustementDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ajustement motivé : un mouvement de plus, jamais une réécriture",
+        "tags" : [ "mouvements-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/sites/{siteId}/bilan" : {
+      "get" : {
+        "operationId" : "lireBilanInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseBilanDenreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Quantités entrées et utilisées avec leur valeur, par denrée (EF-35)",
+        "tags" : [ "site-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/sites/{siteId}/denrees" : {
+      "get" : {
+        "operationId" : "listerPositionsInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponsePositionDenreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Inventaire théorique et valeur par denrée d'un site (EF-33, EF-31)",
+        "tags" : [ "site-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/sites/{siteId}/mouvements" : {
+      "get" : {
+        "operationId" : "listerMouvementsInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "denreeId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseMouvementReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mouvements d'un site, du plus récent, filtrés par denrée et par jours",
+        "tags" : [ "mouvements-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/sites/{siteId}/prises" : {
+      "get" : {
+        "operationId" : "listerPrisesInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponsePriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prises d'inventaire d'un site, de la plus récente (EF-32)",
+        "tags" : [ "prises-site-controller" ]
+      },
+      "post" : {
+        "operationId" : "commencerPriseInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PriseDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Commence une prise d'inventaire du site (EF-32)",
+        "tags" : [ "prises-site-controller" ]
+      }
+    },
+    "/api/v1/inventaire/valeurs" : {
+      "get" : {
+        "operationId" : "listerValeursInventaire",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ValeurSiteReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Valeur de l'inventaire complet de chaque site de la portée (EF-31)",
+        "tags" : [ "references-inventaire-controller" ]
       }
     },
     "/api/v1/licences/releves" : {
@@ -5128,6 +6125,561 @@
         },
         "summary" : "Types de repas, de travaux et d'événements désignés (VF-16)",
         "tags" : [ "prevision-presences-controller" ]
+      }
+    },
+    "/api/v1/production/denrees" : {
+      "get" : {
+        "operationId" : "rechercherDenreesProduction",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "texte",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Texte de moins de 2 ou de plus de 100 caractères"
+          }
+        },
+        "summary" : "Au plus 20 denrées actives dont le nom ou le code contient le texte (VF-13)",
+        "tags" : [ "references-production-controller" ]
+      }
+    },
+    "/api/v1/production/journee" : {
+      "get" : {
+        "operationId" : "lireJourneeProduction",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jour",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JourneeProductionReponse"
+                }
+              }
+            },
+            "description" : "Productions par repas puis mets, en portions"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée de lecture"
+          }
+        },
+        "summary" : "Productions d'un site pour un jour, et le seuil d'écart du tenant (VF-13)",
+        "tags" : [ "journee-production-controller" ]
+      }
+    },
+    "/api/v1/production/mets" : {
+      "get" : {
+        "operationId" : "listerMetsProduction",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseMetsProductionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mets du bottin ayant une version active, par nom (VF-13)",
+        "tags" : [ "references-production-controller" ]
+      }
+    },
+    "/api/v1/production/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresProduction",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresProductionReponse"
+                }
+              }
+            },
+            "description" : "Paramètres ; ceux par défaut à la version 0 s'ils n'ont jamais été enregistrés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Paramètres de production du tenant et leur version (VF-13)",
+        "tags" : [ "parametres-production-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresProduction",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresProductionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres remplacés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Réglage invalide (par champ) ou If-Match illisible"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur (nom affiché) et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
+          }
+        },
+        "summary" : "Remplace le seuil d'écart et la durée de conservation, sur la version lue (VF-13)",
+        "tags" : [ "parametres-production-controller" ]
+      }
+    },
+    "/api/v1/production/pertes" : {
+      "get" : {
+        "operationId" : "listerPertes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponsePerteReponse"
+                }
+              }
+            },
+            "description" : "Récentes d'abord ; valeur rendue à qui lit les coûts du site"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Période invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée de lecture"
+          }
+        },
+        "summary" : "Pertes en vigueur d'un site sur une période d'au plus 31 jours (VF-13)",
+        "tags" : [ "perte-controller" ]
+      },
+      "post" : {
+        "operationId" : "enregistrerPerte",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PerteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "Perte inscrite ; PerteEnregistree publié"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Saisie invalide, nommée par champ ; production.perte.depasse-production à confirmer (EF-63)"
+          }
+        },
+        "summary" : "Inscrit une perte au registre (VF-13, EF-46, EF-50)",
+        "tags" : [ "perte-controller" ]
+      }
+    },
+    "/api/v1/production/pertes/{id}/corrections" : {
+      "post" : {
+        "operationId" : "corrigerPerte",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrectionPerteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "Correction inscrite ; elle remplace la perte dans le registre"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Saisie invalide, nommée par champ"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Perte absente du tenant ou d'un site hors portée"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Perte déjà corrigée : seule l'écriture en vigueur se corrige"
+          }
+        },
+        "summary" : "Corrige une perte par une nouvelle écriture motivée (VF-13, EF-63)",
+        "tags" : [ "correction-perte-controller" ]
+      }
+    },
+    "/api/v1/production/productions" : {
+      "put" : {
+        "operationId" : "enregistrerProduction",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProductionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Production enregistrée"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Saisie invalide, nommée par champ (lignes[i].…) ; motif exigé au-delà du seuil d'écart"
+          }
+        },
+        "summary" : "Production d'un repas, mets par mets ; corrige la saisie précédente (VF-13)",
+        "tags" : [ "journee-production-controller" ]
+      }
+    },
+    "/api/v1/production/references" : {
+      "get" : {
+        "operationId" : "lireReferencesProduction",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesProductionReponse"
+                }
+              }
+            },
+            "description" : "Valeurs des catalogues désignés, retirées comprises ; rôles non désignés nommés"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée de lecture"
+          }
+        },
+        "summary" : "Types de repas, catégories et causes de pertes, unités et lieux d'un site (VF-13)",
+        "tags" : [ "references-production-controller" ]
+      }
+    },
+    "/api/v1/production/surplus" : {
+      "get" : {
+        "operationId" : "listerSurplus",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jour",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée de lecture"
+          }
+        },
+        "summary" : "Surplus d'un site encore utilisables le jour donné, par date limite (VF-13)",
+        "tags" : [ "surplus-controller" ]
+      },
+      "post" : {
+        "operationId" : "enregistrerSurplus",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SurplusDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "Surplus inscrit ; SurplusDisponible publié"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Saisie invalide, nommée par champ"
+          }
+        },
+        "summary" : "Inscrit un surplus au registre (VF-13, EF-45)",
+        "tags" : [ "surplus-controller" ]
       }
     },
     "/api/v1/recette/denrees" : {
@@ -7837,6 +9389,18 @@
           }
         }
       },
+      "ActeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "par" : {
+            "type" : "string"
+          }
+        }
+      },
       "ActivationTypeIdentifiantDemande" : {
         "type" : "object",
         "properties" : {
@@ -7867,6 +9431,29 @@
             "format" : "uuid"
           },
           "installationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "AjustementDemande" : {
+        "type" : "object",
+        "properties" : {
+          "commentaire" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motifId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "uniteId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -8002,6 +9589,105 @@
           "roleId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "BesoinReponse" : {
+        "type" : "object",
+        "properties" : {
+          "contributions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContributionReponse"
+            }
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "enAttente" : {
+            "type" : "number"
+          },
+          "estPartiel" : {
+            "type" : "boolean"
+          },
+          "menus" : {
+            "type" : "number"
+          },
+          "net" : {
+            "type" : "number"
+          },
+          "stock" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "BesoinsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "besoins" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BesoinReponse"
+            }
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "estPrevisionDesignee" : {
+            "type" : "boolean"
+          },
+          "estStockTenu" : {
+            "type" : "boolean"
+          },
+          "lacunes" : {
+            "$ref" : "#/components/schemas/LacunesReponse"
+          },
+          "repartition" : {
+            "type" : "string"
+          },
+          "strategiePrevision" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BilanDenreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "corrections" : {
+            "$ref" : "#/components/schemas/QuantiteValeurReponse"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "entrees" : {
+            "$ref" : "#/components/schemas/QuantiteValeurReponse"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "unitePrincipaleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "utilisations" : {
+            "$ref" : "#/components/schemas/QuantiteValeurReponse"
           }
         }
       },
@@ -8191,6 +9877,26 @@
           }
         }
       },
+      "CanalDemande" : {
+        "type" : "object",
+        "properties" : {
+          "courriel" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CanalReponse" : {
+        "type" : "object",
+        "properties" : {
+          "courriel" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "Capacite" : {
         "type" : "object",
         "properties" : {
@@ -8365,6 +10071,100 @@
           }
         }
       },
+      "CommandeDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "commande" : {
+            "$ref" : "#/components/schemas/CommandeReponse"
+          },
+          "commentaire" : {
+            "type" : "string"
+          },
+          "decision" : {
+            "$ref" : "#/components/schemas/ActeReponse"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "envoyeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneCommandeReponse"
+            }
+          },
+          "preparation" : {
+            "$ref" : "#/components/schemas/ActeReponse"
+          },
+          "soumission" : {
+            "$ref" : "#/components/schemas/ActeReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "CommandePrepareeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CommandeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "etat" : {
+            "type" : "string"
+          },
+          "fournisseur" : {
+            "type" : "string"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lignes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "livraisonLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "site" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ComplementAideDemande" : {
         "type" : "object",
         "properties" : {
@@ -8420,6 +10220,21 @@
           },
           "nom" : {
             "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ComptageDemande" : {
+        "type" : "object",
+        "properties" : {
+          "confirme" : {
+            "type" : "boolean"
           },
           "quantite" : {
             "type" : "number"
@@ -8584,6 +10399,24 @@
           }
         }
       },
+      "ContributionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "portions" : {
+            "type" : "number"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "recette" : {
+            "type" : "string"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ControlesReponse" : {
         "type" : "object",
         "properties" : {
@@ -8634,6 +10467,40 @@
             "items" : {
               "$ref" : "#/components/schemas/ConversionDemande"
             }
+          }
+        }
+      },
+      "Correction" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
+          },
+          "perteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "CorrectionPerteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "categorieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "causeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "confirmerDepassement" : {
+            "type" : "boolean"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
           }
         }
       },
@@ -8967,6 +10834,47 @@
           "unitePrincipaleId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "DernierComptageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ecart" : {
+            "type" : "number"
+          },
+          "ecartPourcentage" : {
+            "type" : "number"
+          },
+          "estHorsSeuil" : {
+            "type" : "boolean"
+          },
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
+      "DernierePriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ecartValeur" : {
+            "type" : "number"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodiciteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "termineeLe" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -9639,6 +11547,18 @@
           }
         }
       },
+      "FournisseurSousContratReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "GroupeProvisionneReponse" : {
         "type" : "object",
         "properties" : {
@@ -9750,6 +11670,19 @@
           "rang" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "IngredientLacuneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -9961,6 +11894,29 @@
           }
         }
       },
+      "JourneeProductionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "productions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Production"
+            }
+          },
+          "seuilEcartPourcentage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "JourneeThematiqueReponse" : {
         "type" : "object",
         "properties" : {
@@ -10061,6 +12017,56 @@
           }
         }
       },
+      "LacunesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientsInconvertibles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IngredientLacuneReponse"
+            }
+          },
+          "joursSansMenu" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "date"
+            }
+          },
+          "recettesIntrouvables" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "repasSansPrevision" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RepasLacuneReponse"
+            }
+          }
+        }
+      },
+      "Lieu" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "typeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "LieuStockageReponse" : {
         "type" : "object",
         "properties" : {
@@ -10133,6 +12139,59 @@
           }
         }
       },
+      "LigneCommandeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "articleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "besoinMenus" : {
+            "type" : "number"
+          },
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "enAttente" : {
+            "type" : "number"
+          },
+          "facteur" : {
+            "type" : "number"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "net" : {
+            "type" : "number"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "proposee" : {
+            "type" : "number"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "stock" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "LigneCoutReponse" : {
         "type" : "object",
         "properties" : {
@@ -10186,6 +12245,47 @@
           }
         }
       },
+      "LignePriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "aConfirmer" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ecart" : {
+            "type" : "number"
+          },
+          "ecartPourcentage" : {
+            "type" : "number"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "theorique" : {
+            "type" : "number"
+          },
+          "unitePrincipaleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
       "LignePrixReponse" : {
         "type" : "object",
         "properties" : {
@@ -10232,6 +12332,27 @@
             "type" : "string"
           },
           "variation" : {
+            "type" : "number"
+          }
+        }
+      },
+      "LigneProductionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motifEcart" : {
+            "type" : "string"
+          },
+          "planifiee" : {
+            "type" : "number"
+          },
+          "produite" : {
+            "type" : "number"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "servie" : {
             "type" : "number"
           }
         }
@@ -10361,6 +12482,18 @@
           "recetteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "MetsProductionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
           }
         }
       },
@@ -10569,6 +12702,55 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "MouvementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "auteur" : {
+            "type" : "string"
+          },
+          "commentaire" : {
+            "type" : "string"
+          },
+          "coutUnitaire" : {
+            "type" : "number"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motifId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "nomDenree" : {
+            "type" : "string"
+          },
+          "origine" : {
+            "$ref" : "#/components/schemas/OrigineReponse"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "survenuLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
           }
         }
       },
@@ -10920,6 +13102,31 @@
           }
         }
       },
+      "NouvelleCommandeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "livraisonLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouvelleCorrespondanceDemande" : {
         "type" : "object",
         "properties" : {
@@ -11158,6 +13365,33 @@
           }
         }
       },
+      "ObjetPerteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nature" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ObjetPerteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "OffreCreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -11339,6 +13573,72 @@
           "partenaireId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "OrigineReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PageReponseBilanDenreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BilanDenreeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseCommandeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommandeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -11720,6 +14020,33 @@
           }
         }
       },
+      "PageReponseLignePriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LignePriseReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseLignePrixReponse" : {
         "type" : "object",
         "properties" : {
@@ -11801,6 +14128,33 @@
           }
         }
       },
+      "PageReponseMetsProductionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MetsProductionReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseMetsReponse" : {
         "type" : "object",
         "properties" : {
@@ -11855,6 +14209,33 @@
           }
         }
       },
+      "PageReponseMouvementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MouvementReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseNotificationReponse" : {
         "type" : "object",
         "properties" : {
@@ -11882,6 +14263,33 @@
           }
         }
       },
+      "PageReponsePerteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PerteReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponsePlageReseauReponse" : {
         "type" : "object",
         "properties" : {
@@ -11889,6 +14297,60 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PlageReseauReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponsePositionDenreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PositionDenreeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponsePriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PriseReponse"
             }
           },
           "page" : {
@@ -12214,6 +14676,34 @@
           }
         }
       },
+      "ParametresInventaireDemande" : {
+        "type" : "object",
+        "properties" : {
+          "comptageAveugle" : {
+            "type" : "boolean"
+          },
+          "seuilEcart" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ParametresInventaireReponse" : {
+        "type" : "object",
+        "properties" : {
+          "comptageAveugle" : {
+            "type" : "boolean"
+          },
+          "seuilEcart" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ParametresNutritionReponse" : {
         "type" : "object",
         "properties" : {
@@ -12275,6 +14765,36 @@
           },
           "strategie" : {
             "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ParametresProductionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "dureeConservationSurplusJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuilEcartPourcentage" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ParametresProductionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dureeConservationSurplusJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuilEcartPourcentage" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "version" : {
             "type" : "integer",
@@ -12387,6 +14907,105 @@
           }
         }
       },
+      "PerteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "categorieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "causeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "commentaire" : {
+            "type" : "string"
+          },
+          "confirmerDepassement" : {
+            "type" : "boolean"
+          },
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "objet" : {
+            "$ref" : "#/components/schemas/ObjetPerteDemande"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "PerteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "categorieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "causeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "commentaire" : {
+            "type" : "string"
+          },
+          "correction" : {
+            "$ref" : "#/components/schemas/Correction"
+          },
+          "depassementConfirme" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "objet" : {
+            "$ref" : "#/components/schemas/ObjetPerteReponse"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "saisieLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
+          },
+          "valeurPartielle" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "PhotoReponse" : {
         "type" : "object",
         "properties" : {
@@ -12453,6 +15072,40 @@
         "type" : "object",
         "properties" : {
           "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
+      "PositionDenreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "alerte" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "coutUnitaire" : {
+            "type" : "number"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "dernierComptage" : {
+            "$ref" : "#/components/schemas/DernierComptageReponse"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "theorique" : {
+            "type" : "number"
+          },
+          "unitePrincipaleId" : {
             "type" : "string",
             "format" : "uuid"
           },
@@ -12550,6 +15203,85 @@
           }
         }
       },
+      "PriseDemande" : {
+        "type" : "object",
+        "properties" : {
+          "periodiciteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "PriseEnCoursReponse" : {
+        "type" : "object",
+        "properties" : {
+          "commenceeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "commenceePar" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodiciteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "PriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "aCompter" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "aConfirmer" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "commenceeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "commenceePar" : {
+            "type" : "string"
+          },
+          "comptageAveugle" : {
+            "type" : "boolean"
+          },
+          "comptees" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodiciteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seuilEcart" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "termineeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "PrixConvenuDemande" : {
         "type" : "object",
         "properties" : {
@@ -12612,6 +15344,74 @@
           "type" : {
             "type" : "string",
             "format" : "uri"
+          }
+        }
+      },
+      "Production" : {
+        "type" : "object",
+        "properties" : {
+          "ecartPourcentage" : {
+            "type" : "number"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "motifEcart" : {
+            "type" : "string"
+          },
+          "nomMets" : {
+            "type" : "string"
+          },
+          "planifiee" : {
+            "type" : "number"
+          },
+          "produite" : {
+            "type" : "number"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "saisieLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "saisiePar" : {
+            "type" : "string"
+          },
+          "servie" : {
+            "type" : "number"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ProductionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneProductionDemande"
+            }
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -12687,12 +15487,31 @@
           }
         }
       },
+      "QuantiteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
       "QuantiteReponse" : {
         "type" : "object",
         "properties" : {
           "uniteId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
+      "QuantiteValeurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "quantite" : {
+            "type" : "number"
           },
           "valeur" : {
             "type" : "number"
@@ -12803,6 +15622,48 @@
           }
         }
       },
+      "Reference" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "enVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ReferenceInventaireReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "ReferenceMenuReponse" : {
         "type" : "object",
         "properties" : {
@@ -12866,6 +15727,29 @@
           }
         }
       },
+      "ReferencesInventaireReponse" : {
+        "type" : "object",
+        "properties" : {
+          "motifs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceInventaireReponse"
+            }
+          },
+          "periodicites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceInventaireReponse"
+            }
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceInventaireReponse"
+            }
+          }
+        }
+      },
       "ReferencesMenuReponse" : {
         "type" : "object",
         "properties" : {
@@ -12885,6 +15769,47 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ReferenceMenuReponse"
+            }
+          }
+        }
+      },
+      "ReferencesProductionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cataloguesManquants" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "categoriesPerte" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Reference"
+            }
+          },
+          "causesPerte" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Reference"
+            }
+          },
+          "lieux" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Lieu"
+            }
+          },
+          "typesRepas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Reference"
+            }
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Reference"
             }
           }
         }
@@ -13196,6 +16121,19 @@
           }
         }
       },
+      "RepasLacuneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "RepasReponse" : {
         "type" : "object",
         "properties" : {
@@ -13240,6 +16178,14 @@
           "listesRejetees" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "RetourCommandeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "commentaire" : {
+            "type" : "string"
           }
         }
       },
@@ -13744,11 +16690,77 @@
           }
         }
       },
+      "SurplusDemande" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "portions" : {
+            "type" : "number"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "utiliserAuPlusTard" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
       "SuspensionLocataireDemande" : {
         "type" : "object",
         "properties" : {
           "motif" : {
             "type" : "string"
+          }
+        }
+      },
+      "SyntheseSiteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dernierePrise" : {
+            "$ref" : "#/components/schemas/DernierePriseReponse"
+          },
+          "nombreDenrees" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nombreHorsSeuil" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nombreNegatifs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "priseEnCours" : {
+            "$ref" : "#/components/schemas/PriseEnCoursReponse"
+          },
+          "seuilEcart" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
           }
         }
       },
@@ -14118,6 +17130,28 @@
           "ordre" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ValeurSiteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "nombreDenrees" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
           }
         }
       },

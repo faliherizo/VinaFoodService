@@ -91,7 +91,9 @@
     "registres": "Site registers",
     "inventaire": "Inventory",
     "prisesInventaire": "Inventory counts",
-    "priseInventaire": "Inventory count"
+    "priseInventaire": "Inventory count",
+    "commandes": "Purchase orders",
+    "commande": "Purchase order"
   },
   "commun": {
     "chargement": "Loading…",
@@ -854,7 +856,27 @@
       "inventaire.periodicite.inconnue": "Choose an active frequency.",
       "inventaire.seuil.invalide": "Enter a whole threshold from 1 to 100%.",
       "inventaire.periode.invalide": "Correct the period: the first day comes before the last, and it spans at most 366 days.",
-      "inventaire.cout.invalide": "A receipt's unit cost is required and cannot be negative."
+      "inventaire.cout.invalide": "A receipt's unit cost is required and cannot be negative.",
+      "approvisionnement.commande.introuvable": "Order not found.",
+      "approvisionnement.commande.ligne-introuvable": "This food item is not on the order.",
+      "approvisionnement.commande.site-requis": "Choose the site to supply.",
+      "approvisionnement.commande.fournisseur-requis": "Choose the supplier.",
+      "approvisionnement.commande.livraison-invalide": "Choose a delivery date from today onward.",
+      "approvisionnement.commande.fournisseur-sans-contrat": "This supplier has no contract serving this site on the delivery date.",
+      "approvisionnement.commande.aucune-ligne": "This supplier offers none of the period's net needs: there is no order to prepare.",
+      "approvisionnement.commande.lignes-trop-nombreuses": "An order has at most 500 lines: shorten the period.",
+      "approvisionnement.commande.quantite-invalide": "Enter a quantity from 0 to 99,999, with at most 3 decimals.",
+      "approvisionnement.commande.commentaire-invalide": "Explain the return in 1 to 2,000 characters.",
+      "approvisionnement.commande.non-modifiable": "This order is under validation or sent: it can no longer be changed.",
+      "approvisionnement.commande.transition-invalide": "This order is not in the state required for this action.",
+      "approvisionnement.commande.vide": "All quantities are zero: order at least one food item.",
+      "approvisionnement.commande.validation-par-l-auteur": "Someone other than the person who submitted the order validates or returns it.",
+      "approvisionnement.commande.bon-indisponible": "The purchase order exists only once the order is validated and sent.",
+      "approvisionnement.canal.courriel-invalide": "Enter a valid email address, or leave the field empty for the portal only.",
+      "approvisionnement.canal.hors-portee": "Only someone who manages every site sets a supplier's sending channel.",
+      "approvisionnement.besoins.periode-invalide": "Choose a period of 1 to 31 days, from the first to the last menu day.",
+      "approvisionnement.site.introuvable": "Site not found.",
+      "approvisionnement.fournisseur.introuvable": "Supplier not found."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1859,7 +1881,8 @@
       "ALERTE_PORTEUR": "New clinical alert",
       "MESSAGE_EN_EXCEPTION": "Interface message in exception",
       "EVENEMENT_SECURITE": "Security event detected",
-      "COMPLICATION": "Complication recorded"
+      "COMPLICATION": "Complication recorded",
+      "BON_DE_COMMANDE": "Purchase order issued"
     },
     "aide": {
       "ALERTE_PORTEUR": "One address per line, at most 20. Notified of each clinical alert issued.",
@@ -3278,6 +3301,35 @@
       "notions": [
         "Blind count: the theoretical quantity is shown only when the variance exceeds your organization's threshold.",
         "When the count is completed, each variance becomes a journal adjustment; an item not counted is not adjusted."
+      ]
+    },
+    "commandes": {
+      "titre": "Supplier purchase orders",
+      "objet": "Prepare orders from approved menus and forecast attendance, then follow their approval and sending.",
+      "etapes": [
+        "Choose “Prepare an order”, then the site, the menu days covered and the delivery date.",
+        "Choose a supplier under contract on that day: the order includes the food items it offers.",
+        "Filter the list by site, supplier or status to find an order."
+      ],
+      "notions": [
+        "Need: planned menus × forecast attendance − inventory − orders awaiting delivery.",
+        "An order moves from Draft to Awaiting approval, then to Sent; the advisor may return it to the chef."
+      ]
+    },
+    "commande": {
+      "titre": "Purchase order",
+      "objet": "Adjust the proposed quantities, submit the order, approve it and send the purchase order to the supplier.",
+      "etapes": [
+        "If needed, correct a line's ordered quantity, in the supplier's order units, then save it.",
+        "Choose “Submit to the advisor” when the order is ready.",
+        "The advisor chooses “Approve and send” or “Return to the chef” with what needs fixing.",
+        "Once sent, download the purchase order as a PDF."
+      ],
+      "notions": [
+        "Proposed: computed quantity, rounded up to the order unit; it stays visible when you change it.",
+        "A quantity of 0 removes the item from the purchase order.",
+        "Whoever submits an order cannot approve it.",
+        "The supplier is notified by email if its sending channel says so; it views the purchase order in the portal."
       ]
     }
   },
@@ -6074,6 +6126,104 @@
       "plus": "Add one unit — {{nom}}",
       "enregistrer": "Save the count of {{nom}}",
       "confirmer": "Confirm the count of {{nom}}"
+    }
+  },
+  "approvisionnement": {
+    "titre": "Supplier purchase orders",
+    "explication": "Proposed quantities come from approved menus, forecast attendance, inventory and orders awaiting delivery.",
+    "preparer": "Prepare an order",
+    "aucuneCommande": "No orders.",
+    "legende": "Orders, most recent first",
+    "inconnu": "Unknown",
+    "filtre": {
+      "site": "Site",
+      "tousLesSites": "All sites",
+      "fournisseur": "Supplier",
+      "tousLesFournisseurs": "All suppliers",
+      "aideFournisseur": "Choose a site first: only its suppliers under contract are listed.",
+      "etat": "Status",
+      "tousLesEtats": "All statuses"
+    },
+    "etat": {
+      "BROUILLON": "Draft",
+      "A_VALIDER": "Awaiting approval",
+      "ENVOYEE": "Sent",
+      "INCONNU": "Unknown status"
+    },
+    "colonne": {
+      "numero": "Number",
+      "fournisseur": "Supplier",
+      "site": "Site",
+      "livraison": "Planned delivery",
+      "lignes": "Lines",
+      "montant": "Amount",
+      "etat": "Status"
+    },
+    "preparation": {
+      "titre": "Prepare an order",
+      "explication": "The order takes the net need of the period's approved menus for the food items the supplier offers.",
+      "siteId": "Site",
+      "fournisseurId": "Supplier",
+      "du": "First menu day covered",
+      "au": "Last menu day covered",
+      "livraisonLe": "Planned delivery on",
+      "choisirSite": "Choose a site",
+      "choisirFournisseur": "Choose a supplier",
+      "aideFournisseur": "Choose the site and the delivery date: only suppliers under contract on that day are listed.",
+      "aucunFournisseur": "No supplier is under contract for this site on that date.",
+      "preparer": "Prepare the order"
+    },
+    "commande": {
+      "titre": "Purchase order",
+      "retourListe": "Back to orders",
+      "resume": "{{fournisseur}} · {{site}} · delivery on {{livraison}}",
+      "periode": "Menus from {{du}} to {{au}}",
+      "soumisePar": "Submitted by {{auteur}}",
+      "decidePar": "Last decision by {{auteur}}",
+      "commentaireRetour": "Returned to the chef:",
+      "formule": "Need = planned menus × forecast attendance − inventory − orders awaiting delivery.",
+      "soumettre": "Submit to the advisor",
+      "valider": "Approve and send",
+      "retourner": "Return to the chef",
+      "bon": "Download the purchase order (PDF)"
+    },
+    "indicateur": {
+      "montant": "Estimated amount",
+      "lignes": "Lines ordered",
+      "jours": "Menu days covered",
+      "auteur": "Prepared by",
+      "legende": "Order indicators"
+    },
+    "ligne": {
+      "legende": "Order lines, by food item",
+      "denree": "Food item",
+      "besoin": "Menu need",
+      "stock": "Inventory",
+      "enAttente": "Awaiting delivery",
+      "net": "To order",
+      "commande": "Ordered",
+      "prix": "Agreed price",
+      "montant": "Amount",
+      "quantite": "Quantity ordered, {{denree}}, in {{format}}",
+      "enregistrer": "Save the quantity of {{denree}}",
+      "proposee": "Proposed: {{quantite}}"
+    },
+    "canal": {
+      "bandeau": "Sending channel:",
+      "portail": "the supplier views its purchase orders in the portal.",
+      "courrielEt": "email notice to {{courriel}} and purchase order in the portal.",
+      "fige": "A sent purchase order can no longer change.",
+      "regler": "Set the sending channel of {{fournisseur}}",
+      "titre": "Sending channel of {{fournisseur}}",
+      "courriel": "Email notified of issued purchase orders",
+      "aide": "Leave empty so the supplier views its purchase orders in the portal only.",
+      "enregistrer": "Save the channel"
+    },
+    "retour": {
+      "titre": "Return order {{numero}} to the chef",
+      "commentaire": "What needs fixing",
+      "aide": "From 1 to 2,000 characters.",
+      "envoyer": "Return to the chef"
     }
   }
 }

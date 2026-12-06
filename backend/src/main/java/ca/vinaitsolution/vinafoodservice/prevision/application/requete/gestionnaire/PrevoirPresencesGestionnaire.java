@@ -3,17 +3,12 @@ package ca.vinaitsolution.vinafoodservice.prevision.application.requete.gestionn
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.prevision.application.port.TypesPrevision;
 import ca.vinaitsolution.vinafoodservice.prevision.application.requete.PrevoirPresencesRequete;
-import ca.vinaitsolution.vinafoodservice.prevision.application.service.CalculPrevisions;
 import ca.vinaitsolution.vinafoodservice.prevision.application.service.EnvironnementPrevision;
 import ca.vinaitsolution.vinafoodservice.prevision.application.service.PeriodeConsultation;
+import ca.vinaitsolution.vinafoodservice.prevision.application.service.PrevisionSite;
 import ca.vinaitsolution.vinafoodservice.prevision.application.service.SourcesPrevision;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.PrevisionPresencesVue;
-import ca.vinaitsolution.vinafoodservice.prevision.application.vue.TypePrevisionVue;
-import ca.vinaitsolution.vinafoodservice.prevision.domaine.entite.ParametresPrevision;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiquesPrevision;
-
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Prévision des présences d'un site de la portée de lecture, sur 1 à 31 jours (VF-16, CA-5 à CA-9) : la stratégie choisie par
@@ -23,16 +18,12 @@ public class PrevoirPresencesGestionnaire {
 
     static final int JOURS_MAXIMUM = 31;
 
-    private final SourcesPrevision sources;
-    private final TypesPrevision types;
-    private final PolitiquesPrevision strategies;
+    private final PrevisionSite prevision;
     private final EnvironnementPrevision environnement;
 
     public PrevoirPresencesGestionnaire(SourcesPrevision sources, TypesPrevision types, PolitiquesPrevision strategies,
                                         EnvironnementPrevision environnement) {
-        this.sources = sources;
-        this.types = types;
-        this.strategies = strategies;
+        this.prevision = new PrevisionSite(sources, types, strategies, environnement.horloge());
         this.environnement = environnement;
     }
 
@@ -40,17 +31,6 @@ public class PrevoirPresencesGestionnaire {
     public PrevisionPresencesVue traiter(PrevoirPresencesRequete requete) {
         environnement.site().verifier(requete.locataire(), requete.site());
         PeriodeConsultation.verifier(requete.du(), requete.au(), JOURS_MAXIMUM, PeriodeConsultation.PREVISION_INVALIDE);
-        ParametresPrevision parametres = sources.parametres().charger(requete.locataire())
-                .orElseGet(() -> ParametresPrevision.parDefaut(requete.locataire()));
-        String strategie = parametres.reglage().strategie().code();
-        long version = parametres.revision().version().numero();
-        Optional<List<TypePrevisionVue>> repas = types.types(requete.locataire(), TypesPrevision.ROLE_REPAS);
-        if (repas.isEmpty()) {
-            return new PrevisionPresencesVue(strategie, version, false, List.of());
-        }
-        List<TypePrevisionVue> enVigueur = repas.get().stream().filter(TypePrevisionVue::estEnVigueur).toList();
-        CalculPrevisions calcul = CalculPrevisions.charger(sources, requete, parametres.reglage(), environnement.horloge());
-        return new PrevisionPresencesVue(strategie, version, true,
-                calcul.lignes(strategies.strategie(parametres.reglage().strategie()), enVigueur));
+        return prevision.prevoir(requete);
     }
 }

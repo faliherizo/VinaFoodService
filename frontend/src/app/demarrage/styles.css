@@ -651,4 +651,19 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 @media (max-width: 36rem) {
   .tableau-empile.tableau-inventaire th[scope="row"] { display: block; text-align: start; }
   .tableau-empile.tableau-inventaire .nombre { text-align: start; }
+/*
+ * Commandes (VF-09, maquette 12) : montants et quantités alignés à droite en chiffres tabulaires ; sous 36 rem, chaque ligne
+ * devient une carte libellée (tableau-empile) et les nombres s'alignent au début. Saisie « Commandé » : champ et bouton séparés de
+ * 8 px, qui passent à la ligne plutôt que de déborder ; formule du besoin écrite en toutes lettres.
+ */
+.tableau-commandes .nombre { text-align: end; font-variant-numeric: tabular-nums; }
+.tableau-commandes small { font-weight: 400; color: var(--secondaire); }
+.saisie-quantite { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem; }
+.saisie-quantite input { width: 7rem; min-height: var(--cible); text-align: end; }
+.saisie-quantite .erreur-champ { flex-basis: 100%; margin: 0; }
+.formule-besoin { font-weight: 600; }
+@media (max-width: 36rem) {
+  .tableau-empile.tableau-commandes th[scope="row"] { display: block; text-align: start; }
+  .tableau-empile.tableau-commandes .nombre { text-align: start; }
+  .saisie-quantite { justify-content: flex-start; }
 }

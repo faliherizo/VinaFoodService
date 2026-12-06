@@ -91,7 +91,9 @@
     "registres": "Registres du site",
     "inventaire": "Inventaire",
     "prisesInventaire": "Prises d'inventaire",
-    "priseInventaire": "Prise d'inventaire"
+    "priseInventaire": "Prise d'inventaire",
+    "commandes": "Commandes",
+    "commande": "Commande"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -854,7 +856,27 @@
       "inventaire.periodicite.inconnue": "Choisissez une périodicité en vigueur.",
       "inventaire.seuil.invalide": "Saisissez un seuil entier de 1 à 100 %.",
       "inventaire.periode.invalide": "Corrigez la période : le premier jour précède le dernier, et elle compte au plus 366 jours.",
-      "inventaire.cout.invalide": "Le coût unitaire d'une entrée est exigé et ne peut être négatif."
+      "inventaire.cout.invalide": "Le coût unitaire d'une entrée est exigé et ne peut être négatif.",
+      "approvisionnement.commande.introuvable": "Commande introuvable.",
+      "approvisionnement.commande.ligne-introuvable": "Cette denrée ne figure pas à la commande.",
+      "approvisionnement.commande.site-requis": "Choisissez le site à approvisionner.",
+      "approvisionnement.commande.fournisseur-requis": "Choisissez le fournisseur.",
+      "approvisionnement.commande.livraison-invalide": "Choisissez une date de livraison à partir d'aujourd'hui.",
+      "approvisionnement.commande.fournisseur-sans-contrat": "Ce fournisseur n'a pas de contrat qui dessert ce site à la date de livraison.",
+      "approvisionnement.commande.aucune-ligne": "Aucun besoin net de la période n'est offert par ce fournisseur : aucune commande à préparer.",
+      "approvisionnement.commande.lignes-trop-nombreuses": "Une commande compte au plus 500 lignes : réduisez la période.",
+      "approvisionnement.commande.quantite-invalide": "Saisissez une quantité de 0 à 99 999, avec au plus 3 décimales.",
+      "approvisionnement.commande.commentaire-invalide": "Expliquez le retour en 1 à 2 000 caractères.",
+      "approvisionnement.commande.non-modifiable": "Cette commande est en validation ou envoyée : elle ne se modifie plus.",
+      "approvisionnement.commande.transition-invalide": "Cette commande n'est pas dans l'état requis pour cette action.",
+      "approvisionnement.commande.vide": "Toutes les quantités sont à zéro : commandez au moins une denrée.",
+      "approvisionnement.commande.validation-par-l-auteur": "Une autre personne que celle qui l'a soumise valide ou retourne la commande.",
+      "approvisionnement.commande.bon-indisponible": "Le bon de commande n'existe qu'une fois la commande validée et envoyée.",
+      "approvisionnement.canal.courriel-invalide": "Saisissez une adresse courriel valide, ou laissez le champ vide pour le portail seulement.",
+      "approvisionnement.canal.hors-portee": "Seule une personne qui gère tous les sites règle le canal d'envoi d'un fournisseur.",
+      "approvisionnement.besoins.periode-invalide": "Choisissez une période de 1 à 31 jours, du premier au dernier jour de menus.",
+      "approvisionnement.site.introuvable": "Site introuvable.",
+      "approvisionnement.fournisseur.introuvable": "Fournisseur introuvable."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1859,7 +1881,8 @@
       "ALERTE_PORTEUR": "Nouvelle alerte clinique",
       "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
       "EVENEMENT_SECURITE": "Événement de sécurité détecté",
-      "COMPLICATION": "Complication saisie"
+      "COMPLICATION": "Complication saisie",
+      "BON_DE_COMMANDE": "Bon de commande émis"
     },
     "aide": {
       "ALERTE_PORTEUR": "Une adresse par ligne, au plus 20. Prévenues à chaque alerte clinique émise.",
@@ -3278,6 +3301,35 @@
       "notions": [
         "Comptage à l'aveugle : le théorique ne s'affiche qu'en cas d'écart au-delà du seuil de votre organisation.",
         "À la fin de la prise, chaque écart devient un ajustement du journal ; un article non compté n'est pas ajusté."
+      ]
+    },
+    "commandes": {
+      "titre": "Commandes aux fournisseurs",
+      "objet": "Préparer les commandes à partir des menus approuvés et des présences prévues, puis suivre leur validation et leur envoi.",
+      "etapes": [
+        "Choisissez « Préparer une commande », puis le site, les jours de menus couverts et la date de livraison.",
+        "Choisissez un fournisseur sous contrat ce jour-là : la commande reprend les denrées qu'il offre.",
+        "Filtrez la liste par site, fournisseur ou état pour retrouver une commande."
+      ],
+      "notions": [
+        "Besoin : menus prévus × présences prévues − inventaire − commandes en attente de livraison.",
+        "Une commande passe de Brouillon à À valider, puis à Envoyée ; le conseiller peut la retourner au chef."
+      ]
+    },
+    "commande": {
+      "titre": "Commande",
+      "objet": "Ajuster les quantités proposées, soumettre la commande, la valider et envoyer le bon au fournisseur.",
+      "etapes": [
+        "Corrigez au besoin la quantité commandée d'une ligne, en unités de commande du fournisseur, puis enregistrez-la.",
+        "Choisissez « Soumettre au conseiller » quand la commande est prête.",
+        "Le conseiller choisit « Valider et envoyer » ou « Retourner au chef » avec ce qu'il faut corriger.",
+        "Une fois envoyée, téléchargez le bon de commande en PDF."
+      ],
+      "notions": [
+        "Proposée : quantité calculée, arrondie à l'unité de commande supérieure ; elle reste affichée quand vous la modifiez.",
+        "Une quantité de 0 retire la denrée du bon.",
+        "Celle ou celui qui soumet une commande ne peut pas la valider.",
+        "Le fournisseur est avisé par courriel si son canal d'envoi le prévoit ; il consulte le bon dans le portail."
       ]
     }
   },
@@ -6074,6 +6126,104 @@
       "plus": "Ajouter une unité — {{nom}}",
       "enregistrer": "Enregistrer le compte de {{nom}}",
       "confirmer": "Confirmer le compte de {{nom}}"
+    }
+  },
+  "approvisionnement": {
+    "titre": "Commandes aux fournisseurs",
+    "explication": "Les quantités proposées découlent des menus approuvés, des présences prévues, de l'inventaire et des commandes en attente.",
+    "preparer": "Préparer une commande",
+    "aucuneCommande": "Aucune commande.",
+    "legende": "Commandes, de la plus récente à la plus ancienne",
+    "inconnu": "Inconnu",
+    "filtre": {
+      "site": "Site",
+      "tousLesSites": "Tous les sites",
+      "fournisseur": "Fournisseur",
+      "tousLesFournisseurs": "Tous les fournisseurs",
+      "aideFournisseur": "Choisissez d'abord un site : seuls ses fournisseurs sous contrat sont proposés.",
+      "etat": "État",
+      "tousLesEtats": "Tous les états"
+    },
+    "etat": {
+      "BROUILLON": "Brouillon",
+      "A_VALIDER": "À valider",
+      "ENVOYEE": "Envoyée",
+      "INCONNU": "État inconnu"
+    },
+    "colonne": {
+      "numero": "Numéro",
+      "fournisseur": "Fournisseur",
+      "site": "Site",
+      "livraison": "Livraison prévue",
+      "lignes": "Lignes",
+      "montant": "Montant",
+      "etat": "État"
+    },
+    "preparation": {
+      "titre": "Préparer une commande",
+      "explication": "La commande reprend le besoin net des menus approuvés de la période pour les denrées que le fournisseur offre.",
+      "siteId": "Site",
+      "fournisseurId": "Fournisseur",
+      "du": "Premier jour de menus couvert",
+      "au": "Dernier jour de menus couvert",
+      "livraisonLe": "Livraison prévue le",
+      "choisirSite": "Choisissez un site",
+      "choisirFournisseur": "Choisissez un fournisseur",
+      "aideFournisseur": "Choisissez le site et la date de livraison : seuls les fournisseurs sous contrat ce jour-là sont proposés.",
+      "aucunFournisseur": "Aucun fournisseur n'est sous contrat pour ce site à cette date.",
+      "preparer": "Préparer la commande"
+    },
+    "commande": {
+      "titre": "Commande",
+      "retourListe": "Retour aux commandes",
+      "resume": "{{fournisseur}} · {{site}} · livraison le {{livraison}}",
+      "periode": "Menus du {{du}} au {{au}}",
+      "soumisePar": "Soumise par {{auteur}}",
+      "decidePar": "Dernière décision par {{auteur}}",
+      "commentaireRetour": "Retournée au chef :",
+      "formule": "Besoin = menus prévus × présences prévues − inventaire − commandes en attente.",
+      "soumettre": "Soumettre au conseiller",
+      "valider": "Valider et envoyer",
+      "retourner": "Retourner au chef",
+      "bon": "Télécharger le bon de commande (PDF)"
+    },
+    "indicateur": {
+      "montant": "Montant estimé",
+      "lignes": "Lignes commandées",
+      "jours": "Jours de menus couverts",
+      "auteur": "Préparée par",
+      "legende": "Indicateurs de la commande"
+    },
+    "ligne": {
+      "legende": "Lignes de la commande, par denrée",
+      "denree": "Denrée",
+      "besoin": "Besoin des menus",
+      "stock": "Inventaire",
+      "enAttente": "En attente",
+      "net": "À commander",
+      "commande": "Commandé",
+      "prix": "Prix convenu",
+      "montant": "Montant",
+      "quantite": "Quantité commandée, {{denree}}, en {{format}}",
+      "enregistrer": "Enregistrer la quantité de {{denree}}",
+      "proposee": "Proposée : {{quantite}}"
+    },
+    "canal": {
+      "bandeau": "Canal d'envoi :",
+      "portail": "le fournisseur consulte ses bons dans le portail.",
+      "courrielEt": "avis par courriel à {{courriel}} et bon dans le portail.",
+      "fige": "Un bon envoyé ne se modifie plus.",
+      "regler": "Régler le canal d'envoi de {{fournisseur}}",
+      "titre": "Canal d'envoi de {{fournisseur}}",
+      "courriel": "Courriel avisé des bons émis",
+      "aide": "Laissez vide pour que le fournisseur consulte ses bons dans le portail seulement.",
+      "enregistrer": "Enregistrer le canal"
+    },
+    "retour": {
+      "titre": "Retourner la commande {{numero}} au chef",
+      "commentaire": "Ce qu'il faut corriger",
+      "aide": "De 1 à 2 000 caractères.",
+      "envoyer": "Retourner au chef"
     }
   }
 }

@@ -22,6 +22,15 @@ def code_attendu(code):
             '</ResponseAssertion><hashTree/>')
 
 
+def code_parmi(codes):
+    """Code de réponse parmi plusieurs issues métier admises (expression régulière), ex. « 201|422 »."""
+    return (f'<ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Code {codes}" enabled="true">'
+            f'<collectionProp name="Asserion.test_strings"><stringProp name="0">{codes}</stringProp></collectionProp>'
+            f'{chaine("Assertion.custom_message", "")}{chaine("Assertion.test_field", "Assertion.response_code")}'
+            '<boolProp name="Assertion.assume_success">true</boolProp><intProp name="Assertion.test_type">1</intProp>'
+            '</ResponseAssertion><hashTree/>')
+
+
 def extraire(variable, expression):
     return (f'<JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="{variable}" '
             f'enabled="true">{chaine("JSONPostProcessor.referenceNames", variable)}'
@@ -79,7 +88,7 @@ def requete(operation, chemin, code, corps=None, enfants="", fichier=None, type_
             f'{chaine("HTTPSampler.protocol", "http")}{chaine("HTTPSampler.path", chemin)}'
             f'{chaine("HTTPSampler.method", methode)}<boolProp name="HTTPSampler.follow_redirects">false</boolProp>'
             '<boolProp name="HTTPSampler.use_keepalive">true</boolProp></HTTPSamplerProxy>'
-            f'<hashTree>{code_attendu(code)}{enfants}</hashTree>')
+            f'<hashTree>{code_parmi(code) if "|" in code else code_attendu(code)}{enfants}</hashTree>')
 
 
 def csv(nom, fichier):
@@ -1716,6 +1725,43 @@ VF11 = plan("VF-11 — inventaire : théorique et valeur de 2 000 denrées au si
                    + '", "motifId": "${__P(motifVf11)}"}')),
 ])
 
+
+APPROVISIONNEMENT = "/api/v1/approvisionnement"
+PERIODE_VF09 = "du=${__time(yyyy-MM-dd,)}&au=${__timeShift(yyyy-MM-dd,,P6D,,)}"
+
+
+
+VF09 = plan("VF-09 — commandes aux fournisseurs : besoins calculés à la lecture (menus approuvés × présences prévues − stock − en "
+            "attente), fournisseurs du site, liste des commandes, préparation et canal d'envoi (jeu « volume »)", [
+    groupe("Chefs et conseillers (besoins d'une semaine au site, fournisseurs du site, commandes du site et du tenant)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Sites desservis du jeu volume", "vf06-couts.csv")
+           + requete("GET /api/v1/approvisionnement/sites/{siteId}/besoins",
+                     APPROVISIONNEMENT + "/sites/${siteId}/besoins?" + PERIODE_VF09, "200", enfants=contenu_attendu('"lacunes"'))
+           + requete("GET /api/v1/approvisionnement/sites/{siteId}/fournisseurs", APPROVISIONNEMENT + "/sites/${siteId}/fournisseurs",
+                     "200")
+           + requete("GET /api/v1/approvisionnement/commandes", APPROVISIONNEMENT + "/commandes?siteId=${siteId}&page=1&taille=20",
+                     "200")
+           + requete("GET /api/v1/approvisionnement/commandes", APPROVISIONNEMENT + "/commandes?page=1&taille=20", "200")),
+    # Un seul fil d'écriture. La préparation calcule les besoins et retient les offres du fournisseur : 201 si un besoin net est
+    # offert, 422 (approvisionnement.commande.aucune-ligne) sinon ; les deux issues sont mesurées. Le canal du fournisseur est relu,
+    # puis réglé sur la version lue (ADR 0040).
+    groupe("Chef et configuratrice (préparation au site, canal du premier fournisseur réglé sur la version lue)", "1",
+           "${__P(duree,120)}",
+           csv("Sites desservis du jeu volume", "vf06-couts.csv")
+           + requete("GET /api/v1/approvisionnement/sites/{siteId}/fournisseurs", APPROVISIONNEMENT + "/sites/${siteId}/fournisseurs",
+                     "200", enfants=extraire("fournisseurVf09", "$[0].id"))
+           + requete("POST /api/v1/approvisionnement/commandes", APPROVISIONNEMENT + "/commandes", "201|422",
+                     '{"siteId": "${siteId}", "fournisseurId": "${fournisseurVf09}", "du": "${__time(yyyy-MM-dd,)}", '
+                     '"au": "${__timeShift(yyyy-MM-dd,,P6D,,)}", "livraisonLe": "${__time(yyyy-MM-dd,)}"}')
+           + requete("GET /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal",
+                     APPROVISIONNEMENT + "/fournisseurs/${fournisseurVf09}/canal", "200",
+                     enfants=extraire_entete("versionCanalVf09", "ETag"))
+           + requete("PUT /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal",
+                     APPROVISIONNEMENT + "/fournisseurs/${fournisseurVf09}/canal", "204",
+                     '{"courriel": "commandes-${__P(tir)}@fournisseur-mesure.example"}', entete("If-Match", "${versionCanalVf09}"))),
+])
+
 LICENCES = "/api/v1/licences/releves"
 VF32 = plan("VF-32 — licences historisées : historique paginé et filtré du tenant, lecture par la console dans la portée du tenant "
             "(365 relevés par tenant, jeu « volume »)", [
@@ -1746,6 +1792,7 @@ if __name__ == "__main__":
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
     (PLANS / "vf08-menus.jmx").write_text(VF08, encoding="utf-8")
     (PLANS / "vf11-inventaire.jmx").write_text(VF11, encoding="utf-8")
+    (PLANS / "vf09-commandes.jmx").write_text(VF09, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

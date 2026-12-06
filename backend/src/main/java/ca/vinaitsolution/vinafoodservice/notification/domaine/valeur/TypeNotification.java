@@ -3,26 +3,38 @@ package ca.vinaitsolution.vinafoodservice.notification.domaine.valeur;
 import java.util.Arrays;
 import java.util.Optional;
 
-/** Types de notification (MT-08 a, règle 1) : stratégies du code, chacune avec la vue de l'application vers laquelle elle mène. */
+/**
+ * Types de notification (MT-08 a, règle 1) : stratégies du code, chacune avec la vue de l'application vers laquelle elle mène. Un type
+ * désignable est envoyé aux destinataires que le tenant désigne ; les autres sont adressés par l'événement lui-même (ADR 0122).
+ */
 public enum TypeNotification {
-    ALERTE_PORTEUR("/alertes"),
-    MESSAGE_EN_EXCEPTION("/administration/integration"),
+    ALERTE_PORTEUR("/alertes", true),
+    MESSAGE_EN_EXCEPTION("/administration/integration", true),
     /** Événement de sécurité détecté (ST-12 a) : signalement immédiat de CT-10.15.04 b. */
-    EVENEMENT_SECURITE("/administration/securite"),
+    EVENEMENT_SECURITE("/administration/securite", true),
     /** Complication saisie d'un formulaire désigné par le tenant (ST-23, ADR 0035) : mène au rapport des événements. */
-    COMPLICATION("/analytique/evenements");
+    COMPLICATION("/analytique/evenements", true),
+    /** Bon de commande émis (EF-37, ADR 0122) : avis au courriel du canal du fournisseur, qui consulte le bon dans le portail. */
+    BON_DE_COMMANDE("/approvisionnement/commandes", false);
 
     private final String chemin;
+    private final boolean estDesignable;
 
-    TypeNotification(String chemin) {
+    TypeNotification(String chemin, boolean estDesignable) {
         this.chemin = chemin;
+        this.estDesignable = estDesignable;
     }
 
     public String chemin() {
         return chemin;
     }
 
-    public static Optional<TypeNotification> parNom(String nom) {
-        return Arrays.stream(values()).filter(type -> type.name().equals(nom)).findFirst();
+    public boolean estDesignable() {
+        return estDesignable;
+    }
+
+    /** Type dont le tenant désigne les destinataires ; vide pour un nom inconnu ou un type adressé par son événement. */
+    public static Optional<TypeNotification> designable(String nom) {
+        return Arrays.stream(values()).filter(TypeNotification::estDesignable).filter(type -> type.name().equals(nom)).findFirst();
     }
 }

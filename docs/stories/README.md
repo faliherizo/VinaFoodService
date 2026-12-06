@@ -24,7 +24,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-06](VF-06.md) | Coût de revient : recette, portion, selon fournisseur et site ; intervalles de coût ; ingrédients sans prix signalés | EF-08, 10, 12 | `cout` | VF-03, VF-04 | A | Fait |
 | [VF-07](VF-07.md) | Contingents, cédules (jours présents et absents) ; cycle de menus par site calé sur les cédules ; journées d'exception | EF-17, 19 | `prevision`, `menu` | VF-01a | A | Fait |
 | [VF-08](VF-08.md) | Menus d'un cycle ; règles de composition par stratégie (non-redondance, harmonie, équilibre de coût, répétition, couverture des types) ; validation par la gestion de contrats ; coût prévisionnel du menu et du cycle | EF-11, 18, 20-22, 27 | `menu`, `cout` | VF-06, VF-07 | A | Fait |
-| VF-09 | Commandes : besoins calculés (menus × présences prévues − inventaire − en attente), validation, bon de commande PDF envoyé (boîte d'envoi) | EF-36, 37 | `approvisionnement`, `notification` | VF-08 | A | En cours (branche `feature/VF-09`, depuis VF-08) |
+| [VF-09](VF-09.md) | Commandes : besoins calculés (menus × présences prévues − inventaire − en attente), validation, bon de commande PDF envoyé (boîte d'envoi) | EF-36, 37 | `approvisionnement`, `notification` | VF-08 | A | Fait |
 | VF-10 | Réception : qualité, conformité au bon, substitutions, retours, attestation, demande de remboursement ; mise en inventaire par événement | EF-39-42 | `approvisionnement`, `inventaire` | VF-09 | A | À faire |
 | [VF-11](VF-11.md) | Inventaire : mouvements (ajout seul), inventaire théorique, prises d'inventaire périodiques, écarts et ajustements motivés, valeur par site | EF-31-33, 35 | `inventaire` | VF-10 | B | Fait |
 | VF-12 | Lots et péremption ; registre de congélation | EF-34, 44 | `inventaire` | VF-11 | B | À faire |
@@ -55,13 +55,13 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 5 décembre 2026 : 23 stories faites (dont VF-00a, stabilisée), 3 en cours, 19 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 5 décembre 2026 : 24 stories faites (dont VF-00a, stabilisée), 2 en cours, 19 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
-| En cours | VF-09 (commandes), VF-17 (popularité), VF-24 (rapports de coûts) |
-| VF-09 fusionnée | VF-10 (réception), VF-28 (échanges fournisseurs) |
+| En cours | VF-17 (popularité), VF-24 (rapports de coûts) |
+| Prêtes (VF-09 fusionnée) | VF-10 (réception), VF-28 (échanges fournisseurs) |
 | VF-10 fusionnée | VF-21 (contrôle des prix facturés), puis VF-22, VF-27 |
 | Prêtes (VF-11 fusionnée) | VF-12 (lots, congélation), VF-23 (transactions intersites), VF-29 (reprise des données) |
 | Prêtes (VF-13 fusionnée) | VF-18 et VF-19 (après VF-17) → VF-20 ; VF-25 (après VF-24) ; VF-30 (traiteur) ; VF-31 (VF-11 aussi) |

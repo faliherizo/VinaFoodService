@@ -67,6 +67,8 @@ import type { ProductionGateway } from "../production/application/port/Productio
 import { ProductionMemoire } from "./ProductionMemoire";
 import type { InventaireGateway } from "../inventaire/application/port/InventaireGateway";
 import { InventaireMemoire } from "./InventaireMemoire";
+import type { ApprovisionnementGateway } from "../approvisionnement/application/port/ApprovisionnementGateway";
+import { ApprovisionnementMemoire } from "./ApprovisionnementMemoire";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -112,6 +114,7 @@ interface Options {
   readonly cout?: CoutGateway;
   readonly production?: ProductionGateway;
   readonly inventaire?: InventaireGateway;
+  readonly approvisionnement?: ApprovisionnementGateway;
   readonly langue?: string;
 }
 
@@ -138,6 +141,7 @@ function defauts() {
     cout: new CoutMemoire(),
     production: new ProductionMemoire(),
     inventaire: new InventaireMemoire(),
+    approvisionnement: new ApprovisionnementMemoire(),
   };
 }
 

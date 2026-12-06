@@ -87,6 +87,13 @@
 | Contrôle du cycle | Évaluation à la lecture des règles actives sur tout le cycle ; chaque violation nomme son emplacement, ses mets et ses facteurs (ADR 0104) | `ControleCycle`, `RapportControle` |
 | Validation du cycle | Soumission par l'auteur, puis approbation ou retour avec commentaire par une **autre** personne de la gestion de contrats (ADR 0120) | `Validation`, `EtatCycle` |
 | Coût prévisionnel | Coût par convive d'un repas (parts égales entre ses choix), d'un jour et du cycle, au prix des fournisseurs du site, calculé à la lecture ; « au moins » s'il est partiel (ADR 0121) | `CoutPrevisionnel`, `PolitiqueCoutConvive` |
+| Besoin (d'une denrée) | Quantité d'une denrée, en unité principale, qu'exigent les menus approuvés d'une période au site : portions des recettes × présences prévues de chaque repas, réparties entre ses choix ; « partiel » si une lacune (repas sans prévision, ingrédient inconvertible) l'empêche d'être complet (ADR 0122) | `Besoin`, `RapportBesoins`, `CalculBesoins` (`approvisionnement`) |
+| Besoin net | Besoin des menus − stock disponible − quantité en attente, jamais négatif ; base de la quantité proposée | `Besoin.net()` |
+| Quantité en attente | Quantité d'une denrée commandée par une commande **envoyée** du site dont la livraison tombe entre aujourd'hui et la fin de la période ; la réception (VF-10) la soldera | `QuantitesEnAttente` |
+| Commande (au fournisseur) | Engagement d'achat d'un site auprès d'un fournisseur sous contrat, préparé depuis les besoins nets et figé à la préparation ; numéro `C-AAAA-NNNN` ; états Brouillon, À valider, Envoyée (ADR 0122) | `CommandeFournisseur`, `EtatCommandeFournisseur` |
+| Quantité proposée | Besoin net divisé par le facteur de l'article retenu, arrondi à l'unité de commande supérieure ; reste affichée quand le chef ajuste la quantité commandée | `LigneCommandeFournisseur` |
+| Bon de commande | Document PDF/A balisé d'une commande envoyée, rendu à la demande dans la langue demandée, sans les lignes à zéro | `RenduBonPdf`, `GET …/commandes/{id}/bon` |
+| Canal d'envoi | Moyen par lequel un fournisseur apprend qu'un bon lui est émis : courriel avisé (texte générique et lien) et consultation dans le portail ; donnée du tenant | `CanalFournisseur` |
 | Journée thématique | Valeur du catalogue que le tenant désigne pour le rôle `menu.journees-thematiques` | `JourneeThematiqueId` |
 | Popularité relative | Part attendue d'un choix de plat selon les autres choix, le contingent, la saison et le site | `prevision` |
 | Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |

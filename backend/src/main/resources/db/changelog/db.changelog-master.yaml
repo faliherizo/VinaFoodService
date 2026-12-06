@@ -56,3 +56,6 @@ databaseChangeLog:
   - include:
       file: production/production.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: approvisionnement/approvisionnement.changelog.yaml
+      relativeToChangelogFile: true

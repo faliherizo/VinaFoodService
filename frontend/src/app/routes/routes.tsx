@@ -62,6 +62,8 @@ import { PageRegistres } from "../../production/ui/page/PageRegistres";
 import { PageInventaire } from "../../inventaire/ui/page/PageInventaire";
 import { PagePriseInventaire } from "../../inventaire/ui/page/PagePriseInventaire";
 import { PagePrisesInventaire } from "../../inventaire/ui/page/PagePrisesInventaire";
+import { PageCommandes } from "../../approvisionnement/ui/page/PageCommandes";
+import { PageCommande } from "../../approvisionnement/ui/page/PageCommande";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -76,7 +78,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "site", liens: [{ chemin: "/site/journee", libelle: "journee", permission: "production.lire" },
     { chemin: "/site/registres", libelle: "registres", permission: "production.lire" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
-    { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" }] },
+    { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" },
+    { chemin: "/approvisionnement/commandes", libelle: "commandes", permission: "approvisionnement.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
     { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
@@ -230,6 +233,20 @@ function PrisesInventaire() {
 function PriseInventaire() {
   const permissions = usePermissions();
   return <PagePriseInventaire peutEcrire={permissions?.has("inventaire.ecrire") === true} />;
+}
+
+/** Commandes aux fournisseurs (VF-09) : préparation proposée seulement avec `approvisionnement.ecrire`. */
+function Commandes() {
+  const permissions = usePermissions();
+  return <PageCommandes peutEcrire={permissions?.has("approvisionnement.ecrire") === true} />;
+}
+
+/** Commande (VF-09) : quantités et soumission avec `approvisionnement.ecrire`, décision avec `.valider`, canal avec `.configurer`. */
+function CommandeFournisseur() {
+  const permissions = usePermissions();
+  return <PageCommande peutEcrire={permissions?.has("approvisionnement.ecrire") === true}
+    peutValider={permissions?.has("approvisionnement.valider") === true}
+    peutConfigurer={permissions?.has("approvisionnement.configurer") === true} />;
 }
 
 /** Catalogue des denrées (VF-02) : écritures proposées seulement avec `catalogue.ecrire`. */
@@ -399,6 +416,9 @@ export const routes: RouteObject[] = [
       { path: "/site/inventaire", element: <Inventaire />, handle: reperes("site", "inventaire") },
       { path: "/site/prises-inventaire", element: <PrisesInventaire />, handle: reperes("site", "prisesInventaire") },
       { path: "/site/prises-inventaire/:priseId", element: <PriseInventaire />, handle: reperes("site", "prisesInventaire", "priseInventaire") },
+      { path: "/approvisionnement/commandes", element: <Commandes />, handle: reperes("approvisionnement", "commandes") },
+      { path: "/approvisionnement/commandes/:id", element: <CommandeFournisseur />,
+        handle: reperes("approvisionnement", "commandes", "commande") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },

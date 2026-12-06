@@ -45,6 +45,7 @@ import vf05b from "../donnees/vf05b-nutrition.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
+import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -852,3 +853,15 @@ exiger([VF11.periodeInversee.du, VF11.periodeInversee.au].every((jour) => /^\d{4
 exiger(VF11.periodeInversee.du > VF11.periodeInversee.au, "vf11.periodeInversee : du > au");
 exiger([VF11.libelles.plus, VF11.libelles.enregistrerCompte, VF11.libelles.confirmerCompte].every((libelle) => libelle.endsWith(VF11.denree)),
   "vf11 : les commandes de la carte nomment la denrée comptée");
+
+/**
+ * VF-09 — commandes du jeu de démonstration (approvisionnement/demo.sql) : un brouillon, une commande à valider et une commande
+ * envoyée du camp de démonstration. Rien n'est enregistré : les saisies refusées ne changent aucun état.
+ */
+export const VF09 = textes(vf09, "vf09");
+exiger([VF09.brouillonId, VF09.aValiderId, VF09.envoyeeId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf09 : identifiants des commandes en UUID");
+exiger([VF09.brouillon, VF09.aValider, VF09.envoyee].every((numero) => /^C-\d{4}-\d{4}$/.test(numero)), "vf09 : numéros C-AAAA-NNNN");
+exiger(VF09.titreRetour.includes(VF09.aValider), "vf09.titreRetour nomme la commande à valider");
+exiger(VF09.fichierBon === `${VF09.envoyee}.pdf`, "vf09.fichierBon : numéro de la commande envoyée");
+exiger(VF09.titreCanal.endsWith(VF09.regler.slice(VF09.regler.lastIndexOf(" de ") + 4)), "vf09 : la modale du canal nomme le fournisseur");
+exiger(VF09.listeChemin.startsWith("/approvisionnement/"), "vf09.listeChemin : écran de l'approvisionnement");

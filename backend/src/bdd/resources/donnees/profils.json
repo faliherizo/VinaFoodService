@@ -79,7 +79,9 @@
     "production.lire",
     "production.enregistrer",
     "inventaire.lire",
-    "inventaire.ecrire"
+    "inventaire.ecrire",
+    "approvisionnement.lire",
+    "approvisionnement.ecrire"
   ],
   "commis de cuisine": [
     "organisation.lire",
@@ -88,5 +90,11 @@
   ],
   "administratrice du contrat": [
     "licences.lire"
+  ],
+  "conseiller aux achats": [
+    "organisation.lire",
+    "approvisionnement.lire",
+    "approvisionnement.valider",
+    "approvisionnement.configurer"
   ]
 }

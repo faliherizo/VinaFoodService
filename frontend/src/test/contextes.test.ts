@@ -30,6 +30,7 @@ import { useRecetteGateway } from "../recette/application/cas-utilisation/useRec
 import { useCoutGateway } from "../cout/application/cas-utilisation/useCoutGateway";
 import { useProductionGateway } from "../production/application/cas-utilisation/useProductionGateway";
 import { useInventaireGateway } from "../inventaire/application/cas-utilisation/useInventaireGateway";
+import { useApprovisionnementGateway } from "../approvisionnement/application/cas-utilisation/useApprovisionnementGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 
 describe("contextes de composition", () => {
@@ -41,7 +42,8 @@ describe("contextes de composition", () => {
     ["connexion par l'annuaire", useConnexionAnnuaireGateway], ["second facteur", useSecondFacteurGateway], ["annuaire", useAnnuaireGateway], ["fédération", useFederationGateway], ["licences", useLicencesGateway],
     ["prévision", usePrevisionGateway], ["présences", usePresencesGateway], ["menu", useMenuGateway],
     ["catalogue des denrées", useCatalogueGateway], ["tarification", useTarificationGateway], ["recette", useRecetteGateway], ["valeur nutritive", useNutritionGateway], ["coût", useCoutGateway],
-    ["production", useProductionGateway], ["inventaire", useInventaireGateway]])(
+    ["production", useProductionGateway], ["inventaire", useInventaireGateway],
+    ["approvisionnement", useApprovisionnementGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

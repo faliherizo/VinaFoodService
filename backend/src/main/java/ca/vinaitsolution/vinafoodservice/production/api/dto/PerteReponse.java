@@ -10,12 +10,12 @@ import java.util.UUID;
  * nulle si elle ne se calcule pas (denrée) ou si le lecteur ne lit pas les coûts du site ; {@code correction} est nulle pour une
  * écriture d'origine.
  */
-public record PerteReponse(UUID id, LocalDate jour, UUID typeRepasId, Objet objet, BigDecimal quantite, UUID uniteId, UUID categorieId,
+public record PerteReponse(UUID id, LocalDate jour, UUID typeRepasId, ObjetPerteReponse objet, BigDecimal quantite, UUID uniteId, UUID categorieId,
                            UUID causeId, UUID lieuId, String commentaire, BigDecimal valeur, boolean valeurPartielle,
                            boolean depassementConfirme, Correction correction, Instant saisieLe) {
 
     /** {@code METS} ou {@code DENREE}, identifiant et nom au moment de l'écriture. */
-    public record Objet(String nature, UUID id, String nom) {
+    public record ObjetPerteReponse(String nature, UUID id, String nom) {
     }
 
     /** La perte corrigée par cette écriture, et le motif. */

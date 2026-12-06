@@ -29,7 +29,7 @@ class JournalConfigurationArchitectureTest {
             "CloreEvenementGestionnaire", "CompleterRubriquesGestionnaire", "ConfigurerAnnuaireGestionnaire",
             "CreerCatalogueGestionnaire", "CreerCorrespondanceGestionnaire", "CreerFormulaireGestionnaire",
             "CreerInstallationGestionnaire", "CreerRegionGestionnaire", "CreerRoleGestionnaire", "CreerTypeIdentifiantGestionnaire",
-            "OuvrirLieuStockageGestionnaire", "CreerValeurCatalogueGestionnaire", "DefinirComplementAideGestionnaire",
+            "OuvrirLieuStockageGestionnaire", "ReglerCanalGestionnaire", "CreerValeurCatalogueGestionnaire", "DefinirComplementAideGestionnaire",
             "DefinirDestinatairesGestionnaire", "DefinirDureesGestionnaire",
             "DefinirParametresConnexionLocaleGestionnaire", "DefinirParametresSessionGestionnaire",
             "DefinirSeuilsGestionnaire", "DefinirTableauDeBordGestionnaire", "DesactiverTypeIdentifiantGestionnaire",

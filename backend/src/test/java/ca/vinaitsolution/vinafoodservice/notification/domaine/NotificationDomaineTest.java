@@ -67,13 +67,15 @@ class NotificationDomaineTest {
     @Test
     void doitTrouverUnTypeParSonNomEtSaVue() {
         // Act
-        Optional<TypeNotification> type = TypeNotification.parNom("MESSAGE_EN_EXCEPTION");
+        Optional<TypeNotification> type = TypeNotification.designable("MESSAGE_EN_EXCEPTION");
 
         // Assert
         assertThat(type).contains(TypeNotification.MESSAGE_EN_EXCEPTION);
         assertThat(type.orElseThrow().chemin()).isEqualTo("/administration/integration");
         assertThat(TypeNotification.ALERTE_PORTEUR.chemin()).isEqualTo("/alertes");
-        assertThat(TypeNotification.parNom("INCONNU")).isEmpty();
+        assertThat(TypeNotification.designable("INCONNU")).isEmpty();
+        assertThat(TypeNotification.designable("BON_DE_COMMANDE")).isEmpty();
+        assertThat(TypeNotification.BON_DE_COMMANDE.estDesignable()).isFalse();
     }
 
     @Test

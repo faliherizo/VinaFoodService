@@ -47,7 +47,7 @@ public class DestinatairesRepositoryAdaptateur implements DestinatairesRepositor
     public Destinataires charger(LocataireId locataire) {
         portee.appliquer(locataire);
         return depot.findById(locataire.valeur()).map(jpa -> new Destinataires(locataire, json.readValue(jpa.parType(), PAR_TYPE).entrySet()
-                .stream().filter(entree -> TypeNotification.parNom(entree.getKey()).isPresent())
+                .stream().filter(entree -> TypeNotification.designable(entree.getKey()).isPresent())
                 .collect(Collectors.toMap(entree -> TypeNotification.valueOf(entree.getKey()), entree -> adresses(entree.getValue())))))
                 .orElseGet(() -> Destinataires.aucun(locataire));
     }
