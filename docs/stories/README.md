@@ -53,10 +53,11 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-34b](VF-34b.md) | Correctif de performance : lectures composées du pilotage (alertes, tableau de bord, anomalies, rapport de coûts) sous leur budget — lecture multi-sites par source, transaction unique, références mémoïsées | ENF-12 | `pilotage` et ports des modules sources | VF-34 | F | Fait |
 | [VF-35](VF-35.md) | Test d'intrusion de toutes les routes, par population (donneur, prestataire, fournisseur) | ENF-24, 28 | `pentest` | lot E | F | Fait (rapport et matrice de couverture hors dépôt ; [ADR 0164](../adr/0164-retrait-du-recepteur-mllp-herite-reduction-de-la-surface-d-attaque.md)) |
 | [VF-36](VF-36.md) | Dossier de proposition technique : architecture et lieux des données, composantes tierces, dictionnaire de données, feuille de route sur 5 ans, documentation FR, gouvernance de sécurité, SOC 2 Type 1, questionnaire de cybersécurité | ENF-01, 02, 06, 07, 21-23, 30, ES-11 | docs | lot E | F | Fait (partie confidentielle hors dépôt ; écarts d'infrastructure dans la fiche) |
+| VF-37 | E2E par exigence fonctionnelle : un jeu JSON par EF (EF-01 à EF-64), exécuteur générique, porte de complétude, rapport de couverture ; suite e2e complète aux 4 largeurs | EF-01 à EF-64 | `e2e` | toutes | F | En cours |
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 46 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b), aucune en cours, 0 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 46 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b), 1 en cours (VF-37, e2e par exigence). Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
