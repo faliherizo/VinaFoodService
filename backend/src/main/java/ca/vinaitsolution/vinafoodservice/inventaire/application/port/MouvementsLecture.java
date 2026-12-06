@@ -16,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -29,6 +30,10 @@ public interface MouvementsLecture {
     /** Positions de ces denrées au site (≤ 6 000) ; une denrée sans mouvement est absente. */
     @ReferentielBorne
     List<PositionVue> positionsDesDenrees(LocataireId locataire, SiteId site, Set<DenreeId> denrees);
+
+    /** Positions de chaque site demandé, en une lecture (VF-34b, ADR 0163) ; un site sans mouvement est absent. */
+    @LectureComposeeBornee(borne = "≤ 200 sites ; par site, ≤ 6 000 positions (catalogue)")
+    Map<SiteId, List<PositionVue>> positionsDesSites(LocataireId locataire, Set<SiteId> sites);
 
     /** Valeur et nombre de denrées en stock de chaque site qui a un mouvement (≤ 200 sites). */
     @ReferentielBorne

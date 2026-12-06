@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Paginatio
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.AccuserAlerteCommande;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ProductionPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.AlertesRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DemandeMesure;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.FacteursAlerte;
@@ -14,8 +15,6 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AlerteVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AlertesPilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EcheanceAlerteVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.PositionAlerteVue;
-import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancAlertes;
-import ca.vinaitsolution.vinafoodservice.pilotage.doublure.ProductionPilotageContrat;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.entite.ParametresAlertes;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.AlerteIntrouvable;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.SitePilotageIntrouvable;
@@ -27,6 +26,8 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.NatureObjetAler
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.ProfilTableau;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.ReglageAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
+import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancAlertes;
+import ca.vinaitsolution.vinafoodservice.pilotage.doublure.ProductionPilotageContrat;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,6 +38,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancAlertes.AUJOURDHUI;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -403,6 +405,45 @@ class AlertesPilotageTest {
         assertThat(mesure.parSite()).containsEntry(banc.cafeteria, BigDecimal.ZERO);
     }
 
+    @Test
+    void doitLireChaqueSourceDInventaireUneFoisPourTousLesSitesDansUneSeuleLecture() {
+        // Arrange
+        banc.ajouter(banc.inventaire.lots, banc.camp, banc.echeance("Lait", AUJOURDHUI.minusDays(1), "4", Optional.empty()));
+        banc.ajouter(banc.inventaire.lots, banc.cafeteria, banc.echeance("Crème", AUJOURDHUI.minusDays(1), "2", Optional.empty()));
+
+        // Act
+        AlertesPilotageVue page = lister(filtres(Optional.empty()), new Pagination(1, 20));
+
+        // Assert
+        assertThat(page.page().elements()).extracting(vue -> vue.alerte().siteId()).contains(banc.camp, banc.cafeteria);
+        assertThat(banc.inventaire.lectures).isEqualTo(4);
+        assertThat(banc.lecture.lectures()).isEqualTo(1);
+    }
+
+    @Test
+    void doitAnnoncerLesPertesIndisponiblesAuDelaDesServicesLisiblesEnUneLecture() {
+        // Arrange
+        repeterAuDelaDesFaits(() -> servir(banc.camp, "1"));
+
+        // Act
+        ResultatAlertes resultat = banc.calcul().alertes(banc.locataire, Optional.empty());
+
+        // Assert
+        assertThat(resultat.indisponibles()).containsExactly("PERTES");
+    }
+
+    @Test
+    void doitAnnoncerLesPertesIndisponiblesAuDelaDesPertesLisiblesEnUneLecture() {
+        // Arrange
+        repeterAuDelaDesFaits(() -> perdre(banc.cafeteria, "1"));
+
+        // Act
+        ResultatAlertes resultat = banc.calcul().alertes(banc.locataire, Optional.empty());
+
+        // Assert
+        assertThat(resultat.indisponibles()).containsExactly("PERTES");
+    }
+
     private List<Alerte> alertes(TypeAlerte type) {
         return banc.calcul().alertes(banc.locataire, Optional.empty()).alertes().stream().map(AlerteVue::alerte)
                 .filter(alerte -> alerte.type() == type).toList();
@@ -429,6 +470,11 @@ class AlertesPilotageTest {
 
     private ParametresAlertes niveaux(Map<UUID, String> niveaux) {
         return ParametresFixes.avec(banc.locataire, List.of(), niveaux);
+    }
+
+    /** Un fait de plus que la borne des agrégats lus en une fois. */
+    private static void repeterAuDelaDesFaits(Runnable fait) {
+        IntStream.rangeClosed(0, ProductionPilotage.FAITS_MAX).forEach(rang -> fait.run());
     }
 
     private void servir(UUID site, String portions) {

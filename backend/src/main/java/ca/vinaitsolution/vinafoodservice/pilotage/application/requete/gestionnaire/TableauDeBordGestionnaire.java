@@ -32,7 +32,8 @@ import java.util.stream.Collectors;
 /**
  * Tableau de bord d'un profil (EF-60, ADR 0141) : indicateurs retenus par le tenant, lisibles par l'utilisateur sur au moins un site
  * du périmètre, chacun mesuré par sa source sur ses seuls sites lisibles. Une source qui échoue rend son indicateur indisponible,
- * annoncé avec son motif, sans éteindre les autres.
+ * annoncé avec son motif, sans éteindre les autres. Toutes les sources sont lues dans une seule transaction en lecture seule (VF-34b,
+ * ADR 0163).
  */
 public class TableauDeBordGestionnaire {
 
@@ -53,6 +54,10 @@ public class TableauDeBordGestionnaire {
 
     @LectureComposeeBornee(borne = "≤ 200 sites ; ≤ 9 indicateurs, chacun sous les bornes de sa source (rapport : ≤ 20 000 agrégats)")
     public TableauDeBordPilotageVue traiter(TableauDeBordRequete requete) {
+        return lectures.lecture().lire(() -> composer(requete));
+    }
+
+    private TableauDeBordPilotageVue composer(TableauDeBordRequete requete) {
         LocalDate aujourdhui = horloge.aujourdhui();
         List<SitePilotageVue> sites = lectures.sites().sites(requete.locataire());
         Map<IndicateurPilotage, List<SitePilotageVue>> lisibles = portee.lisibles(IndicateurPilotage.retenus(

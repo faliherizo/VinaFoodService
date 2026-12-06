@@ -9,12 +9,14 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.NatureObjetAler
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Inventaire critique (EF-47, VF-11) : denrées dont le stock théorique est au niveau critique fixé par le tenant (pour le site, ou
@@ -45,19 +47,35 @@ public record SourceStocksCritiques(InventaireAlertesPilotage inventaire) implem
 
     @Override
     public List<Alerte> alertes(ContexteAlertes contexte) {
-        Map<UUID, BigDecimal> niveaux = contexte.parametres().niveauxDuSite(contexte.site().id());
+        Map<UUID, Map<UUID, BigDecimal>> niveaux = new LinkedHashMap<>();
+        contexte.sites().forEach(site -> {
+            Map<UUID, BigDecimal> duSite = contexte.parametres().niveauxDuSite(site.id());
+            if (!duSite.isEmpty()) {
+                niveaux.put(site.id(), duSite);
+            }
+        });
         if (niveaux.isEmpty()) {
             return List.of();
         }
         int marge = contexte.seuil(type());
-        return inventaire.positions(contexte.locataire(), new CriteresSurveillance.Positions(contexte.site().id(), niveaux.keySet(),
-                        Optional.empty())).stream().filter(position -> niveaux.containsKey(position.denreeId()))
-                .flatMap(position -> alerte(position, niveaux.get(position.denreeId()), marge, contexte).stream()).toList();
+        Set<UUID> suivies = niveaux.values().stream().flatMap(duSite -> duSite.keySet().stream()).collect(Collectors.toSet());
+        Map<UUID, List<PositionAlerteVue>> lues = inventaire.positions(contexte.locataire(), new CriteresSurveillance.Positions(
+                niveaux.keySet(), suivies, Optional.empty()));
+        return niveaux.entrySet().stream().flatMap(site -> lues.getOrDefault(site.getKey(), List.of()).stream()
+                .filter(position -> site.getValue().containsKey(position.denreeId()))
+                .flatMap(position -> alerte(new Suivi(site.getKey(), position, site.getValue().get(position.denreeId())), marge, contexte)
+                        .stream())).toList();
     }
 
-    private Optional<Alerte> alerte(PositionAlerteVue position, BigDecimal niveau, int marge, ContexteAlertes contexte) {
+    /** Position d'une denrée suivie à un site et son niveau critique. */
+    private record Suivi(UUID site, PositionAlerteVue position, BigDecimal niveau) {
+    }
+
+    private Optional<Alerte> alerte(Suivi suivi, int marge, ContexteAlertes contexte) {
+        PositionAlerteVue position = suivi.position();
+        BigDecimal niveau = suivi.niveau();
         return PolitiqueGraviteAlertes.selonNiveau(position.theorique(), niveau, marge).map(gravite -> new Alerte(
-                new Alerte.Constat(type(), gravite, contexte.aujourdhui().toString()), contexte.site().id(),
+                new Alerte.Constat(type(), gravite, contexte.aujourdhui().toString()), suivi.site(),
                 new Alerte.Objet(NatureObjetAlerte.DENREE, position.denreeId(), position.nom()), Optional.empty(),
                 new FacteursAlerte().nombre(FacteursAlerte.STOCK_THEORIQUE, position.theorique())
                         .nombre(FacteursAlerte.NIVEAU_CRITIQUE, niveau).entier(FacteursAlerte.MARGE_POURCENTAGE, marge)

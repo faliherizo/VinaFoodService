@@ -24,6 +24,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Position;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.PriseId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.TypeOrigine;
+import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.mappeur.LignesParSiteMappeur;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.sql.InventaireSql;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -110,6 +111,19 @@ public class MouvementRepositoryAdaptateur implements MouvementRepository, Mouve
         portee.appliquer(locataire);
         return jdbc.sql(InventaireSql.POSITIONS_SITE).param("locataire", locataire.valeur()).param("site", site.valeur())
                 .query((ligne, rang) -> positionVue(ligne)).list();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @LectureComposeeBornee(borne = "≤ 200 sites ; par site, ≤ 6 000 positions (catalogue)")
+    public Map<SiteId, List<PositionVue>> positionsDesSites(LocataireId locataire, Set<SiteId> sites) {
+        if (sites.isEmpty()) {
+            return Map.of();
+        }
+        portee.appliquer(locataire);
+        return LignesParSiteMappeur.regrouper(jdbc.sql(InventaireSql.POSITIONS_DES_SITES).param("locataire", locataire.valeur())
+                .param("sites", LignesParSiteMappeur.identifiants(sites))
+                .query((ligne, rang) -> Map.entry(LignesParSiteMappeur.site(ligne), positionVue(ligne))).list());
     }
 
     @Override

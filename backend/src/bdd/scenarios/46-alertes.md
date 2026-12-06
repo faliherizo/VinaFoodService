@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-47 (alertes : produits à utiliser en priorité, date limite, surplus, inventaire critique, écarts ; seuils configurables) — [VF-14](../../../docs/stories/VF-14.md) | [`alertes.json`](../resources/donnees/alertes.json), [`lots-congelation.json`](../resources/donnees/lots-congelation.json), [`inventaire.json`](../resources/donnees/inventaire.json), [`catalogue.json`](../resources/donnees/catalogue.json), [`prix-contrats.json`](../resources/donnees/prix-contrats.json) | `EtapesLots`, `EtapesRequetes`, `EtapesCommunes` |
+| EF-47 (alertes : produits à utiliser en priorité, date limite, surplus, inventaire critique, écarts ; seuils configurables) — [VF-14](../../../docs/stories/VF-14.md) ; ENF-12 (lecture de tous les sites en une fois) — [VF-34b](../../../docs/stories/VF-34b.md) | [`alertes.json`](../resources/donnees/alertes.json), [`lots-congelation.json`](../resources/donnees/lots-congelation.json), [`inventaire.json`](../resources/donnees/inventaire.json), [`catalogue.json`](../resources/donnees/catalogue.json), [`prix-contrats.json`](../resources/donnees/prix-contrats.json) | `EtapesLots`, `EtapesRequetes`, `EtapesCommunes` |
 
 **Ce que le client attend.** Le chef de cuisine voit, pour les sites de sa portée, ce qui demande son attention : les produits à
 utiliser en priorité, les dates limites dépassées ou imminentes, les surplus disponibles, les denrées sous leur niveau critique et
@@ -121,4 +121,22 @@ Fonctionnalité: Alertes métier configurables
   Scénario: EF-47 — Un site hors de la portée n'existe pas
     Quand « chef de cuisine » effectue « les alertes d'un site inconnu » du jeu « alertes »
     Alors la réponse a le statut 404
+```
+
+## Tous les sites en une lecture (ENF-12, VF-34b)
+
+Chaque source est lue une fois pour tous les sites lisibles, dans une seule transaction en lecture seule, puis ses lignes sont
+regroupées par site (ADR 0163) : le résultat est celui d'une lecture site par site, en un nombre de requêtes qui ne croît plus avec
+le nombre de sites.
+
+```gherkin
+  Scénario: ENF-12 — Les alertes de tous les sites se lisent en une fois, chaque site avec les siennes
+    Étant donné « pilote » a effectué « le chantier » du jeu « cout-de-revient »
+    Et la réception en lot « L-4471 » de « 10 kg de poulet » au « camp », périmant dans « 2 » jours
+    Et la réception en lot « L-4480 » de « 6 kg de poulet » au « chantier », périmant dans « 1 » jours
+    Quand « chef de cuisine » effectue « les alertes de tous les sites » du jeu « alertes »
+    Alors la réponse a le statut 200
+    Et le champ « $.alertes.total » vaut « 2 »
+    Et le champ « $.sites » compte 2 éléments
+    Et le champ « $.indisponibles » compte 0 élément
 ```

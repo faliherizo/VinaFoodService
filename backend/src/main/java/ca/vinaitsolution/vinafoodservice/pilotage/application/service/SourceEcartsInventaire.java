@@ -10,9 +10,11 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Écart significatif d'inventaire (EF-47, VF-11, EF-33) : denrées dont le compte de la dernière prise terminée s'écarte du théorique
@@ -43,14 +45,16 @@ public record SourceEcartsInventaire(InventaireAlertesPilotage inventaire) imple
     @Override
     public List<Alerte> alertes(ContexteAlertes contexte) {
         int seuil = contexte.seuil(type());
-        return inventaire.positions(contexte.locataire(), new CriteresSurveillance.Positions(contexte.site().id(), Set.of(),
-                Optional.of(seuil))).stream().flatMap(position -> alerte(position, seuil, contexte).stream()).toList();
+        Map<UUID, List<PositionAlerteVue>> lues = inventaire.positions(contexte.locataire(), new CriteresSurveillance.Positions(
+                contexte.identifiants(), Set.of(), Optional.of(seuil)));
+        return contexte.sites().stream().flatMap(site -> lues.getOrDefault(site.id(), List.of()).stream()
+                .flatMap(position -> alerte(site.id(), position, seuil, contexte).stream())).toList();
     }
 
-    private Optional<Alerte> alerte(PositionAlerteVue position, int seuil, ContexteAlertes contexte) {
+    private Optional<Alerte> alerte(UUID site, PositionAlerteVue position, int seuil, ContexteAlertes contexte) {
         return position.dernierCompte().flatMap(compte -> compte.ecartPourcentage().flatMap(ecart ->
                 PolitiqueGraviteAlertes.selonEcart(ecart, seuil).map(gravite -> new Alerte(
-                        new Alerte.Constat(type(), gravite, compte.le().toString()), contexte.site().id(),
+                        new Alerte.Constat(type(), gravite, compte.le().toString()), site,
                         new Alerte.Objet(NatureObjetAlerte.DENREE, position.denreeId(), position.nom()), Optional.empty(),
                         facteurs(position, compte, seuil, contexte)))));
     }

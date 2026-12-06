@@ -12,15 +12,16 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurP
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurSaisiesIncoherentes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.FenetreDetection;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ObjetsSaisis;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ReferencesDetection;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SaisiePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.ValeurRepasPilotageVue;
-import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Alerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Anomalie;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.GraviteAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.NatureObjetAnomalie;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.ReglageAnomalie;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAnomalie;
+import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancAnomalies;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -54,8 +55,9 @@ class DetecteursAnomaliesTest {
     }
 
     private ContexteDetection contexte(ReglageAnomalie reglage) {
-        return new ContexteDetection(banc.locataire, banc.siteCamp(), new FenetreDetection(BancAnomalies.AUJOURDHUI.minusDays(13),
-                BancAnomalies.AUJOURDHUI, MAINTENANT, ZoneOffset.UTC), reglage);
+        return new ContexteDetection(banc.locataire, List.of(banc.siteCamp()), new FenetreDetection(BancAnomalies.AUJOURDHUI.minusDays(13),
+                BancAnomalies.AUJOURDHUI, MAINTENANT, ZoneOffset.UTC), reglage, new ReferencesDetection(() -> banc.objets()
+                .libelles(banc.locataire)));
     }
 
     private void saisir(LocalDate jour, int valeur, Acteur auteur, Instant le) {
@@ -76,7 +78,7 @@ class DetecteursAnomaliesTest {
                 : BancAnomalies.CHEF, MAINTENANT.minusSeconds(10_800).plusSeconds(rang * 1_500L)));
 
         // Act
-        List<Anomalie> anomalies = new DetecteurCorrectionsRepetees(banc.lecteurSaisies(), banc.objets(), banc.auteurs())
+        List<Anomalie> anomalies = new DetecteurCorrectionsRepetees(banc.lecteurSaisies(), banc.auteurs())
                 .detecter(contexte(TypeAnomalie.CORRECTIONS_REPETEES));
 
         // Assert
@@ -105,7 +107,7 @@ class DetecteursAnomaliesTest {
         saisir(AVANT_HIER, 150, BancAnomalies.CHEF, MAINTENANT.minusSeconds(3_600));
 
         // Act
-        List<Anomalie> anomalies = new DetecteurCorrectionsRepetees(banc.lecteurSaisies(), banc.objets(), banc.auteurs())
+        List<Anomalie> anomalies = new DetecteurCorrectionsRepetees(banc.lecteurSaisies(), banc.auteurs())
                 .detecter(contexte(TypeAnomalie.CORRECTIONS_REPETEES));
 
         // Assert
@@ -123,7 +125,7 @@ class DetecteursAnomaliesTest {
                 "bon-1", Optional.empty(), Optional.empty(), BancAnomalies.CHEF, MAINTENANT.minusSeconds(rang * 60L))));
 
         // Act
-        List<Anomalie> anomalies = new DetecteurCorrectionsRepetees(banc.lecteurSaisies(), banc.objets(), banc.auteurs())
+        List<Anomalie> anomalies = new DetecteurCorrectionsRepetees(banc.lecteurSaisies(), banc.auteurs())
                 .detecter(contexte(TypeAnomalie.CORRECTIONS_REPETEES));
 
         // Assert
@@ -139,7 +141,7 @@ class DetecteursAnomaliesTest {
                         BancAnomalies.CHEF, MAINTENANT.minusSeconds(rang * 60L))));
 
         // Act
-        List<Anomalie> anomalies = new DetecteurCorrectionsRepetees(banc.lecteurSaisies(), banc.objets(), banc.auteurs())
+        List<Anomalie> anomalies = new DetecteurCorrectionsRepetees(banc.lecteurSaisies(), banc.auteurs())
                 .detecter(contexte(TypeAnomalie.CORRECTIONS_REPETEES));
 
         // Assert
@@ -173,7 +175,7 @@ class DetecteursAnomaliesTest {
         saisir(ilYaDixJours, 151, BancAnomalies.CHEF, MAINTENANT.minusSeconds(3_600));
 
         // Act
-        List<Anomalie> anomalies = new DetecteurModificationsTardives(banc.lecteurSaisies(), banc.objets(), banc.auteurs())
+        List<Anomalie> anomalies = new DetecteurModificationsTardives(banc.lecteurSaisies(), banc.auteurs())
                 .detecter(contexte(TypeAnomalie.MODIFICATION_TARDIVE));
 
         // Assert
@@ -199,7 +201,7 @@ class DetecteursAnomaliesTest {
                 Optional.of(LocalDate.of(2026, 1, 1)), Optional.empty(), BancAnomalies.CHEF, MAINTENANT));
 
         // Act
-        List<Anomalie> anomalies = new DetecteurModificationsTardives(banc.lecteurSaisies(), banc.objets(), banc.auteurs())
+        List<Anomalie> anomalies = new DetecteurModificationsTardives(banc.lecteurSaisies(), banc.auteurs())
                 .detecter(contexte(TypeAnomalie.MODIFICATION_TARDIVE));
 
         // Assert
@@ -217,7 +219,7 @@ class DetecteursAnomaliesTest {
         saisir(BancAnomalies.AUJOURDHUI, 150, BancAnomalies.CHEF, MAINTENANT);
 
         // Act
-        List<Anomalie> anomalies = new DetecteurModificationsTardives(banc.lecteurSaisies(), banc.objets(), banc.auteurs())
+        List<Anomalie> anomalies = new DetecteurModificationsTardives(banc.lecteurSaisies(), banc.auteurs())
                 .detecter(contexte(TypeAnomalie.MODIFICATION_TARDIVE));
 
         // Assert
@@ -233,7 +235,7 @@ class DetecteursAnomaliesTest {
         banc.ajouter(banc.presences, banc.camp, new ValeurRepasPilotageVue(AVANT_HIER, banc.diner, BigDecimal.valueOf(310)));
 
         // Act
-        List<Anomalie> anomalies = new DetecteurPresencesHorsNorme(banc.lecteurPresences(), banc.objets())
+        List<Anomalie> anomalies = new DetecteurPresencesHorsNorme(banc.lecteurPresences())
                 .detecter(contexte(TypeAnomalie.ECART_HORS_NORME));
 
         // Assert
@@ -258,7 +260,7 @@ class DetecteursAnomaliesTest {
         banc.ajouter(banc.portions, banc.camp, new ValeurRepasPilotageVue(BancAnomalies.AUJOURDHUI, banc.souper, BigDecimal.valueOf(20)));
 
         // Act
-        List<Anomalie> anomalies = new DetecteurPortionsHorsNorme(banc.lecteurPortions(), banc.objets())
+        List<Anomalie> anomalies = new DetecteurPortionsHorsNorme(banc.lecteurPortions())
                 .detecter(contexte(TypeAnomalie.ECART_HORS_NORME));
 
         // Assert
@@ -283,7 +285,7 @@ class DetecteursAnomaliesTest {
 
         // Act
         List<Anomalie> anomalies = new DetecteurSaisiesIncoherentes(new DetecteurSaisiesIncoherentes.Sources(banc.lecteurPresences(),
-                banc.lecteurPortions()), banc.objets()).detecter(contexte(TypeAnomalie.SAISIE_INCOHERENTE));
+                banc.lecteurPortions())).detecter(contexte(TypeAnomalie.SAISIE_INCOHERENTE));
 
         // Assert
         assertThat(anomalies).hasSize(2).allSatisfy(anomalie -> assertThat(anomalie.gravite()).isEqualTo(GraviteAlerte.CRITIQUE));
@@ -304,7 +306,7 @@ class DetecteursAnomaliesTest {
 
         // Act
         List<Anomalie> anomalies = new DetecteurSaisiesIncoherentes(new DetecteurSaisiesIncoherentes.Sources(banc.lecteurPresences(),
-                banc.lecteurPortions()), banc.objets()).detecter(contexte(TypeAnomalie.SAISIE_INCOHERENTE));
+                banc.lecteurPortions())).detecter(contexte(TypeAnomalie.SAISIE_INCOHERENTE));
 
         // Assert
         assertThat(anomalies).isEmpty();

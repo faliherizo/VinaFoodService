@@ -29,8 +29,15 @@ final class SeriesHorsNorme {
     private SeriesHorsNorme() {
     }
 
-    /** Ce qu'il faut pour écrire une anomalie : la nature de la donnée, le contexte et les libellés des repas. */
-    record Cadre(NatureObjetAnomalie nature, ContexteDetection contexte, Map<UUID, String> libelles) {
+    /** Ce qu'il faut pour écrire une anomalie : la nature de la donnée, le contexte, le site examiné et les libellés des repas. */
+    record Cadre(NatureObjetAnomalie nature, ContexteDetection contexte, UUID site, Map<UUID, String> libelles) {
+    }
+
+    /** Écarts de chaque site du contexte, à partir des valeurs lues pour tous les sites en une fois. */
+    static List<Anomalie> detecterParSite(Map<UUID, List<ValeurRepasPilotageVue>> lues, NatureObjetAnomalie nature,
+                                          ContexteDetection contexte) {
+        return contexte.sites().stream().flatMap(site -> detecter(lues.getOrDefault(site.id(), List.of()), new Cadre(nature, contexte,
+                site.id(), contexte.references().libelles())).stream()).toList();
     }
 
     static List<Anomalie> detecter(List<ValeurRepasPilotageVue> valeurs, Cadre cadre) {
@@ -62,9 +69,9 @@ final class SeriesHorsNorme {
                 .nombre("SCORE_ROBUSTE", ecart.score()).nombre("SEUIL_SCORE", seuil).nombre("BORNE_BASSE", norme.borneBasse())
                 .nombre("BORNE_HAUTE", norme.borneHaute()).entier("OBSERVATIONS", norme.observations())
                 .entier("FENETRE_JOURS", contexte.reglage().fenetre()).liste();
-        String cle = ObjetsSaisis.cleRepas(contexte.site().id(), jalon.jour(), jalon.repas());
+        String cle = ObjetsSaisis.cleRepas(cadre.site(), jalon.jour(), jalon.repas());
         return new Anomalie(new Anomalie.Constat(TypeAnomalie.ECART_HORS_NORME, PolitiqueEcartRobuste.gravite(ecart, seuil),
-                REPERE), contexte.site().id(), ObjetsSaisis.objet(cadre.nature(), cle, cadre.libelles()), jalon.jour(), facteurs,
+                REPERE), cadre.site(), ObjetsSaisis.objet(cadre.nature(), cle, cadre.libelles()), jalon.jour(), facteurs,
                 cadre.nature().faussees());
     }
 }

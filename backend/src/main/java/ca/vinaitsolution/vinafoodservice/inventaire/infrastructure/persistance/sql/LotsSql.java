@@ -37,6 +37,18 @@ public final class LotsSql {
 
     public static final String COMPTE_LOTS = "SELECT COUNT(*)" + LOTS_EN_STOCK;
 
+    /**
+     * Lots en stock de plusieurs sites dont la péremption tombe au plus tard à l'horizon (VF-34b, ADR 0163) : par site, les
+     * {@code :parSite} premiers périmés, en une requête.
+     */
+    public static final String LOTS_A_ECHEANCE_DES_SITES = "SELECT site_id, id, denree_id, unite_id, numero, peremption, lieu_id, "
+            + "congele_le, cree_le, restant FROM (SELECT lots.*, ROW_NUMBER() OVER (PARTITION BY site_id ORDER BY peremption, cree_le, "
+            + "id) AS rang FROM (SELECT l.site_id, l.id, l.denree_id, l.unite_id, l.numero, l.peremption, l.lieu_id, l.congele_le, "
+            + "l.cree_le, SUM(i.quantite) AS restant FROM inventaire.lot l JOIN inventaire.imputation_lot i "
+            + "ON i.locataire_id = l.locataire_id AND i.lot_id = l.id WHERE l.locataire_id = :locataire AND l.site_id IN (:sites) "
+            + "AND l.peremption <= :horizon GROUP BY l.locataire_id, l.id HAVING SUM(i.quantite) > 0) lots) classes "
+            + "WHERE rang <= :parSite ORDER BY site_id, rang";
+
     public static final String AJOUT_CONGELATION = "INSERT INTO inventaire.congelation (locataire_id, id, site_id, type_produit, "
             + "nom_produit, denree_id, lot_id, surplus_id, quantite, unite_id, congele_le, duree_id, duree_code, lieu_id, nom_lieu, "
             + "precision_emplacement, utiliser_au_plus_tard, auteur, enregistre_le) VALUES (:locataire, :id, :site, :type, :nom, "
@@ -60,13 +72,24 @@ public final class LotsSql {
             + "WHERE locataire_id = :locataire AND surplus_id = :surplus";
 
     /** Restant : celui du lot congelé pour une denrée ; la quantité moins les retraits pour un surplus. */
-    private static final String REGISTRE = " FROM (SELECT " + COLONNES_CONGELATION + ", l.numero AS numero_lot, "
+    private static final String INSCRIPTIONS = " FROM (SELECT " + COLONNES_CONGELATION + ", l.numero AS numero_lot, "
             + "CASE WHEN c.type_produit = 'DENREE' THEN (SELECT COALESCE(SUM(i.quantite), 0) FROM inventaire.imputation_lot i "
             + "WHERE i.locataire_id = c.locataire_id AND i.lot_id = c.lot_id) ELSE c.quantite - (SELECT COALESCE(SUM(r.quantite), 0) "
             + "FROM inventaire.retrait_congelation r WHERE r.locataire_id = c.locataire_id AND r.congelation_id = c.id) END AS restante "
             + "FROM inventaire.congelation c LEFT JOIN inventaire.lot l ON l.locataire_id = c.locataire_id AND l.id = c.lot_id "
-            + "WHERE c.locataire_id = :locataire AND c.site_id = :site) registre "
+            + "WHERE c.locataire_id = :locataire";
+
+    private static final String REGISTRE = INSCRIPTIONS + " AND c.site_id = :site) registre "
             + "WHERE (CAST(:seulementAuCongelateur AS boolean) = false OR restante > 0)";
+
+    /**
+     * Inscriptions encore au congélateur de plusieurs sites dont la date limite tombe au plus tard à l'horizon (VF-34b, ADR 0163) :
+     * par site, les {@code :parSite} premières à échéance, en une requête.
+     */
+    public static final String CONGELATIONS_A_ECHEANCE_DES_SITES = "SELECT * FROM (SELECT registre.*, ROW_NUMBER() OVER (PARTITION BY "
+            + "site_id ORDER BY utiliser_au_plus_tard, enregistre_le, id) AS rang" + INSCRIPTIONS + " AND c.site_id IN (:sites) "
+            + "AND c.utiliser_au_plus_tard <= :horizon) registre WHERE restante > 0) classes WHERE rang <= :parSite "
+            + "ORDER BY site_id, rang";
 
     public static final String CONGELATIONS = "SELECT *" + REGISTRE
             + " ORDER BY utiliser_au_plus_tard, enregistre_le, id LIMIT :taille OFFSET :decalage";

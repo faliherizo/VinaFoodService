@@ -2,9 +2,11 @@ package ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionna
 
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.RenduRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.ExporterRapportRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.AssemblageRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ParametresRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.RapportProduit;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.validator.ParametresRapportValidation;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.ExportVue;
@@ -14,7 +16,10 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.RapportTropV
 import java.util.Locale;
 import java.util.Objects;
 
-/** Export d'un rapport entier en CSV (sans formule) ou en PDF balisé ; au-delà de {@value #LIGNES_MAX} lignes, refus explicite. */
+/**
+ * Export d'un rapport entier en CSV (sans formule) ou en PDF balisé ; au-delà de {@value #LIGNES_MAX} lignes, refus explicite. Le
+ * rapport est lu dans une seule transaction en lecture seule (VF-34b, ADR 0163), mis en forme hors de celle-ci.
+ */
 public class ExporterRapportGestionnaire {
 
     public static final int LIGNES_MAX = 5_000;
@@ -23,16 +28,18 @@ public class ExporterRapportGestionnaire {
 
     private final AssemblageRapport assemblage;
     private final RenduRapport rendu;
+    private final LectureUniquePilotage lecture;
 
-    public ExporterRapportGestionnaire(AssemblageRapport assemblage, RenduRapport rendu) {
+    public ExporterRapportGestionnaire(AssemblageRapport assemblage, RenduRapport rendu, LectureUniquePilotage lecture) {
         this.assemblage = Objects.requireNonNull(assemblage, "assemblage");
         this.rendu = Objects.requireNonNull(rendu, "rendu");
+        this.lecture = Objects.requireNonNull(lecture, "lecture");
     }
 
     @LectureComposeeBornee(borne = "celles du rapport ; ≤ 5 000 lignes exportées")
     public ExportVue traiter(ExporterRapportRequete requete) {
-        RapportProduit produit = assemblage.produire(requete.locataire(), ParametresRapportValidation.rapport(requete.parametres()),
-                requete.langue());
+        ParametresRapport parametres = ParametresRapportValidation.rapport(requete.parametres());
+        RapportProduit produit = lecture.lire(() -> assemblage.produire(requete.locataire(), parametres, requete.langue()));
         if (produit.lignes().size() > LIGNES_MAX) {
             throw new RapportTropVaste();
         }

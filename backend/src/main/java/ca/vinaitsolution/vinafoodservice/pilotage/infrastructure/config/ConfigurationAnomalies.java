@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisate
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RolesActeurs;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.RemplacerParametresAnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.TraiterAnomalieGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PortionsServiesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PresencesReellesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SaisiesPilotage;
@@ -55,10 +56,10 @@ public class ConfigurationAnomalies {
     /** Registre des détecteurs d'anomalies (ADR 0155), dans l'ordre du catalogue des types. */
     @Bean
     List<DetecteurAnomalies> detecteursAnomalies(SaisiesPilotage saisies, DetecteurSaisiesIncoherentes.Sources sources,
-                                                 ObjetsSaisis objets, AuteursAnomalies auteurs) {
-        return List.of(new DetecteurCorrectionsRepetees(saisies, objets, auteurs),
-                new DetecteurPresencesHorsNorme(sources.presences(), objets), new DetecteurPortionsHorsNorme(sources.portions(), objets),
-                new DetecteurSaisiesIncoherentes(sources, objets), new DetecteurModificationsTardives(saisies, objets, auteurs));
+                                                 AuteursAnomalies auteurs) {
+        return List.of(new DetecteurCorrectionsRepetees(saisies, auteurs), new DetecteurPresencesHorsNorme(sources.presences()),
+                new DetecteurPortionsHorsNorme(sources.portions()), new DetecteurSaisiesIncoherentes(sources),
+                new DetecteurModificationsTardives(saisies, auteurs));
     }
 
     @Bean
@@ -68,8 +69,8 @@ public class ConfigurationAnomalies {
 
     @Bean
     LecturesAnomalies lecturesAnomalies(SitesPilotage sites, ParametresAnomaliesRepository parametres,
-                                        TraitementsAnomaliesLecture traitements) {
-        return new LecturesAnomalies(sites, parametres, traitements);
+                                        TraitementsAnomaliesLecture traitements, ObjetsSaisis objets) {
+        return new LecturesAnomalies(sites, parametres, traitements, objets);
     }
 
     @Bean
@@ -84,8 +85,8 @@ public class ConfigurationAnomalies {
     }
 
     @Bean
-    AnomaliesGestionnaire anomaliesGestionnaire(CalculAnomalies calcul, Horloge horloge) {
-        return new AnomaliesGestionnaire(calcul, horloge);
+    AnomaliesGestionnaire anomaliesGestionnaire(CalculAnomalies calcul, Horloge horloge, LectureUniquePilotage lecture) {
+        return new AnomaliesGestionnaire(calcul, horloge, lecture);
     }
 
     @Bean

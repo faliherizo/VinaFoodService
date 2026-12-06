@@ -19,8 +19,11 @@ public final class TracesSaisiesSql {
     public static final String AVANT = " AND saisie_le < :avant";
     public static final String PORTEE = " AND site_id IN (:sites)";
     public static final String PLUS_RECENTES = " ORDER BY saisie_le DESC, id DESC LIMIT :taille OFFSET :decalage";
-    /** Saisies d'un site sur une fenêtre, de la plus ancienne à la plus récente ; une de plus que la borne signale le dépassement. */
-    public static final String PUBLIEES = COLONNES + SOURCE + SITE + DEPUIS + AVANT + " ORDER BY saisie_le, id LIMIT :limite";
+    /**
+     * Saisies de plusieurs sites sur une fenêtre (VF-34b), par site puis de la plus ancienne à la plus récente ; une de plus que la
+     * borne signale le dépassement.
+     */
+    public static final String PUBLIEES = COLONNES + SOURCE + PORTEE + DEPUIS + AVANT + " ORDER BY site_id, saisie_le, id LIMIT :limite";
 
     private TracesSaisiesSql() {
     }
