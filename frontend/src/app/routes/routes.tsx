@@ -58,6 +58,7 @@ import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette
 import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
+import { PagePrixFactures } from "../../finance/ui/page/PagePrixFactures";
 import { PageTransferts } from "../../finance/ui/page/PageTransferts";
 import { PageInventaire } from "../../inventaire/ui/page/PageInventaire";
 import { PageRegistreCongelation } from "../../inventaire/ui/page/PageRegistreCongelation";
@@ -91,7 +92,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
     { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" },
     { chemin: "/site/transferts", libelle: "transferts", permission: "finance.lire" }] },
-  { cle: "finances", liens: [{ chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
+  { cle: "finances", liens: [{ chemin: "/finances/prix-factures", libelle: "prixFactures", permission: "finance.controle.lire" },
+    { chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
@@ -262,6 +264,14 @@ function Transferts() {
   const permissions = usePermissions();
   return <PageTransferts peutTransferer={permissions?.has("finance.transferer") === true} peutApprouver={permissions?.has("finance.approuver") === true}
     peutParametrer={permissions?.has("finance.parametrer") === true} />;
+}
+
+/** Contrôle des prix facturés (VF-21) : saisie avec `finance.controle.saisir`, émission avec `finance.controle.emettre`, tolérances
+ * avec `finance.parametrer`. */
+function PrixFactures() {
+  const permissions = usePermissions();
+  return <PagePrixFactures peutSaisir={permissions?.has("finance.controle.saisir") === true}
+    peutEmettre={permissions?.has("finance.controle.emettre") === true} peutParametrer={permissions?.has("finance.parametrer") === true} />;
 }
 
 /** Commandes aux fournisseurs (VF-09) : préparation proposée seulement avec `approvisionnement.ecrire`. */
@@ -452,6 +462,7 @@ export const routes: RouteObject[] = [
       { path: "/site/journee", element: <Journee />, handle: reperes("site", "journee") },
       { path: "/site/registres", element: <RegistresSite />, handle: reperes("site", "registres") },
       { path: "/finances/rapports", element: <PageRapportsCouts />, handle: reperes("finances", "rapportsCouts") },
+      { path: "/finances/prix-factures", element: <PrixFactures />, handle: reperes("finances", "prixFactures") },
       { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
       { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,
         handle: reperes("approvisionnement", "catalogueDenrees", "ficheDenree") },

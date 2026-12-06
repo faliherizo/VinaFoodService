@@ -98,7 +98,8 @@
     "reception": "Receipt",
     "rapportsCouts": "Reports",
     "connecteursReprise": "Connectors and import",
-    "transferts": "Inter-site transactions"
+    "transferts": "Inter-site transactions",
+    "prixFactures": "Invoiced prices"
   },
   "commun": {
     "chargement": "Loading…",
@@ -968,7 +969,27 @@
       "prevision.quantites.parametres.fenetre-invalide": "The history ranges from 7 to 365 days.",
       "prevision.quantites.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services.",
       "prevision.quantites.parametres.deduction-absente": "State whether surpluses are deducted from the quantities.",
-      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time."
+      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time.",
+      "finance.controle.semaine-invalide": "Choose a week in the YYYY-Www format, for example 2026-W48",
+      "finance.controle.trop-de-factures": "Too many invoices for this week: choose a supplier",
+      "finance.controle.tolerance-invalide": "Enter a tolerance from 0 to 100% (2 decimals) or from $0 to $100,000, to the cent",
+      "finance.controle.seuil-invalide": "Enter a threshold between $0 and $10,000,000, to the cent, or leave it empty",
+      "finance.commande.introuvable": "Order not found or outside your scope",
+      "finance.facture.introuvable": "Invoice not found or outside your scope",
+      "finance.facture.numero-deja-saisi": "This invoice number is already entered for this supplier",
+      "finance.facture.numero-invalide": "Enter the invoice number (1 to 40 characters)",
+      "finance.facture.date-invalide": "Enter the invoice date",
+      "finance.facture.devise-invalide": "Enter a 3-letter currency code, for example CAD",
+      "finance.facture.lignes-invalides": "Invoice 1 to 200 items of the order, once each",
+      "finance.facture.quantite-invalide": "Enter a positive invoiced quantity with at most 3 decimals",
+      "finance.facture.prix-invalide": "Enter a positive invoiced unit price with at most 4 decimals",
+      "finance.demande.introuvable": "Request not found or outside your scope",
+      "finance.demande.lignes-invalides": "Choose lines of this invoice that have a variance",
+      "finance.demande.natures-melangees": "A request does not mix credit and charge: split the lines",
+      "finance.demande.motif-invalide": "Enter a reason of 1 to 500 characters",
+      "finance.demande.ligne-deja-demandee": "This line already has a request: reload the control",
+      "finance.demande.transition-invalide": "This request is no longer in a state that allows this action: reload it",
+      "finance.demande.emission-par-l-auteur": "Above the dual-control threshold, a person other than the one who prepared the request issues it"
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3594,6 +3615,37 @@
         "Batch: a submitted file, validated row by row, then applied in a single transaction.",
         "Natural key: what identifies a row (food item code, supplier and product on a date, recipe name); an existing key is neither recreated nor changed.",
         "Replay: applying the same file again; only rows that have become valid and are absent are written."
+      ]
+    },
+    "prixFactures": {
+      "titre": "Invoiced price control",
+      "objet": "Compare supplier invoice lines each week with the agreed prices and the quantities received, then request a credit or a charge for each variance.",
+      "etapes": [
+        "Choose the week, a supplier if needed, and tick “Variances only” to see only the lines to handle.",
+        "Enter an invoice: load its order, then correct the prefilled invoiced quantities and prices.",
+        "For a line with a variance, request a credit (overbilling, quantity invoiced above the quantity received) or a charge (underbilling), with its reason.",
+        "In the “Requests” tab, issue the prepared request, record the supplier's answer, then record the settlement."
+      ],
+      "notions": [
+        "Agreed price: the supply contract price in force on the delivery date, otherwise the price list in force.",
+        "Tolerance: a variance within the tenant's percentage or dollar tolerance is “below threshold” and calls for no request.",
+        "Receipt not attested: the invoice control waits for the receipt to be attested.",
+        "Dual control: above the tenant's threshold, a person other than the one who prepared it issues the request."
+      ]
+    },
+    "transferts": {
+      "titre": "Inter-site transactions",
+      "objet": "Transfer food items, or dishes from a central production, to another site of the tenant, which bears the cost through an internal charge.",
+      "etapes": [
+        "Choose the work site.",
+        "“New transfer”: choose the type, the receiving site, the internal charge type and the lines, then send.",
+        "Above the tenant's threshold, another person approves or refuses the transfer, with a reason.",
+        "The receiving site confirms the quantities received and explains a variance; the internal charge is recorded."
+      ],
+      "notions": [
+        "Weighted average cost: food items leave at the sending site's average cost.",
+        "Central production: dishes are transferred in portions, at the day's cost price.",
+        "Internal charge: the value received, charged to the receiving site."
       ]
     }
   },
@@ -7195,6 +7247,190 @@
       "deduireNon": "Report without deducting",
       "enregistrer": "Save settings",
       "rappel": "Current version: {{strategie}}, {{fenetre}} days of history, {{minimum}} services, surpluses: {{deduction}}."
+    }
+  },
+  "controlePrix": {
+    "titre": "Invoiced price control",
+    "explication": "Each week, every invoice line is compared with the agreed price in force on delivery and with the quantity received; every variance calls for a credit, a charge or stays below the threshold.",
+    "onglets": "Control and requests",
+    "onglet": {
+      "lignes": "Controlled lines",
+      "demandes": "Requests"
+    },
+    "periode": "Week of {{du}} to {{au}}",
+    "filtres": {
+      "semaine": "Week",
+      "precedente": "Previous week",
+      "suivante": "Next week",
+      "aideSemaine": "Format YYYY-Www, for example 2026-W48.",
+      "semaineInvalide": "Malformed week: the previous one stays displayed.",
+      "fournisseur": "Supplier",
+      "tous": "All",
+      "ecartsSeulement": "Variances only"
+    },
+    "indicateurs": {
+      "libelle": "Week indicators",
+      "factures": "Invoices controlled",
+      "semaine": "In the filtered week",
+      "lignes": "Lines with a variance",
+      "seuil": "Threshold: {{pourcentage}}% or {{montant}}",
+      "montant": "Amount in variance",
+      "valeurAbsolue": "Sum of variances, credits and charges"
+    },
+    "vide": {
+      "factures": "No invoice for this week.",
+      "ecarts": "No variance this week."
+    },
+    "colonne": {
+      "facture": "Invoice",
+      "fournisseur": "Supplier",
+      "article": "Item",
+      "convenu": "Agreed",
+      "facturePrix": "Invoiced",
+      "quantite": "Qty",
+      "ecart": "Variance",
+      "suite": "Follow-up"
+    },
+    "source": {
+      "CONTRAT": "Contract",
+      "LISTE_PRIX": "Price list"
+    },
+    "aucunPrix": "No agreed price",
+    "ecartQuantite": "Delivered {{livree}}, invoiced {{facturee}}",
+    "ecart": {
+      "vu": {
+        "plus": "+{{montant}}",
+        "moins": "−{{montant}}",
+        "nul": "{{montant}}"
+      },
+      "lu": {
+        "plus": "plus {{montant}}",
+        "moins": "minus {{montant}}",
+        "nul": "no variance, {{montant}}"
+      }
+    },
+    "demander": {
+      "CREDIT": "Request a credit",
+      "CHARGE": "Request a charge"
+    },
+    "pour": "— invoice {{facture}}, {{article}}",
+    "demandeDeLigne": "{{numero}} · {{etat}}",
+    "statut": {
+      "CONFORME": "Compliant",
+      "SOUS_LE_SEUIL": "Below threshold",
+      "EN_ECART": "Variance",
+      "SUSPENDU": "Receipt not attested",
+      "SANS_PRIX": "No agreed price"
+    },
+    "etat": {
+      "BROUILLON": "Draft",
+      "EMISE": "Issued",
+      "ACCEPTEE": "Accepted",
+      "REFUSEE": "Refused",
+      "REGLEE": "Settled"
+    },
+    "nature": {
+      "CREDIT": "Credit",
+      "CHARGE": "Charge"
+    },
+    "preparer": {
+      "titre": {
+        "CREDIT": "Request a credit — {{facture}}, {{article}}",
+        "CHARGE": "Request a charge — {{facture}}, {{article}}"
+      },
+      "montant": "Proposed amount: {{montant}}, computed from the factors below.",
+      "motif": "Reason",
+      "aideMotif": "Required, up to 500 characters; the supplier will read it.",
+      "confirmer": "Prepare the request"
+    },
+    "facteurs": {
+      "prixConvenu": "Agreed price",
+      "source": "Price source",
+      "prixFacture": "Invoiced price",
+      "quantiteFacturee": "Invoiced quantity",
+      "quantiteRecue": "Quantity received",
+      "ecartPrix": "Price variance",
+      "ecartQuantite": "Quantity variance"
+    },
+    "demandes": {
+      "filtreEtat": "Status",
+      "tousEtats": "All statuses",
+      "vide": "No request.",
+      "ouvrir": "Open {{numero}}",
+      "colonne": {
+        "numero": "Request",
+        "nature": "Type",
+        "fournisseur": "Supplier",
+        "facture": "Invoice",
+        "montant": "Amount",
+        "etat": "Status",
+        "actions": "Actions"
+      }
+    },
+    "detail": {
+      "titre": "Request {{numero}}",
+      "nature": "Type",
+      "fournisseur": "Supplier",
+      "facture": "Invoice",
+      "montant": "Amount",
+      "etat": "Status",
+      "motif": "Reason",
+      "motifRefus": "Refusal reason"
+    },
+    "acte": {
+      "preparation": "Prepared by {{par}} on {{le}}",
+      "emission": "Issued by {{par}} on {{le}}",
+      "reponse": "Answer recorded by {{par}} on {{le}}",
+      "reglement": "Settlement recorded by {{par}} on {{le}}"
+    },
+    "actions": {
+      "emettre": "Issue the request",
+      "regler": "Record the settlement"
+    },
+    "reponse": {
+      "titre": "Supplier's answer",
+      "motif": "Refusal reason",
+      "aideMotif": "Required if the supplier refuses, up to 500 characters.",
+      "acceptee": "Accepted",
+      "refusee": "Refused"
+    },
+    "saisie": {
+      "ouvrir": "Enter an invoice",
+      "titre": "Enter a supplier invoice",
+      "numeroCommande": "Order number",
+      "aideCommande": "For example C-2026-0003: the order items prefill the invoice.",
+      "charger": "Load the order",
+      "commande": "Order from {{fournisseur}} for {{site}}.",
+      "receptionNonAttestee": "Receipt not attested: the invoice will be saved, its control will wait for the attestation.",
+      "numero": "Invoice number",
+      "date": "Invoice date",
+      "devise": "Currency",
+      "aideDevise": "3-letter ISO code.",
+      "commandee": "Ordered: {{commandee}}; received: {{recue}}.",
+      "nonRecue": "not attested",
+      "quantite": "Invoiced quantity — {{article}}",
+      "prix": "Invoiced unit price — {{article}}",
+      "enregistrer": "Save the invoice"
+    },
+    "parametres": {
+      "ouvrir": "Control settings",
+      "titre": "Price control settings",
+      "tolerancePourcentage": "Tolerance (%)",
+      "toleranceMontant": "Tolerance ($)",
+      "seuilDoubleControle": "Dual-control threshold ($)",
+      "aide": {
+        "tolerancePourcentage": "From 0 to 100, two decimals; the contract's applies to a contract price.",
+        "toleranceMontant": "From $0 to $100,000, to the cent.",
+        "seuilDoubleControle": "Above it, another person issues the request; empty: no dual control."
+      },
+      "enregistrer": "Save"
+    },
+    "annonce": {
+      "facture": "Invoice {{numero}} saved.",
+      "preparee": "Request {{numero}} prepared: issue it from the “Requests” tab.",
+      "emettre": "Request {{numero}} issued.",
+      "repondre": "Supplier's answer recorded for {{numero}}.",
+      "regler": "Settlement of {{numero}} recorded."
     }
   }
 }

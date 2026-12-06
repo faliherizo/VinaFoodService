@@ -36,7 +36,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-18](VF-18.md) | Quantités recommandées par mets, avec leurs facteurs explicatifs | EF-25, 64 | `prevision` | VF-17 | C | Fait |
 | VF-19 | Recommandation de menus (période, événements, site) ; réemploi des surplus proposé ; optimisation des ingrédients communs | EF-26, 48, 49 | `menu` | VF-17, VF-13 | C | En cours |
 | VF-20 | Simulation de scénarios de menus et de production | EF-28 | `menu`, `cout`, `prevision` | VF-19 | C | À faire |
-| VF-21 | Contrôle hebdomadaire des prix facturés contre les prix convenus ; demandes de crédit et de charge | EF-43 | `finance`, `tarification` | VF-10 | D | À faire |
+| [VF-21](VF-21.md) | Contrôle hebdomadaire des prix facturés contre les prix convenus ; demandes de crédit et de charge | EF-43 | `finance`, `tarification` | VF-10 | D | Fait |
 | VF-22 | Budgets par site et prestataire ; engagements, comptes à payer, débours ; vue du prestataire (budget, prévisionnel hebdomadaire) | EF-51-53 | `finance` | VF-21 | D | À faire |
 | [VF-23](VF-23.md) | Transactions intersites : transferts, production centralisée, charges internes | EF-54 | `finance`, `inventaire` | VF-11 | D | Fait |
 | [VF-24](VF-24.md) | Rapports de coûts : périodes, consolidation, comparaison entre sites et périodes, évolution et attribution des variations ; exports | EF-13-16 | `pilotage`, `cout` | VF-06, VF-13 | D | Fait |
@@ -55,14 +55,14 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 32 stories faites (dont VF-00a, stabilisée), 2 en cours, 11 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 33 stories faites (dont VF-00a, stabilisée), 2 en cours, 10 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
 | En cours | VF-19 (recommandation de menus), VF-30 (traiteur) |
 | Prêtes | VF-28 (échanges fournisseurs), VF-31 (contrôles de cohérence) ; suites de VF-24 : coût par convive, achats, valeur d'inventaire ; suites de VF-25 : composition par profil, budget |
-| Prêtes (VF-10 fusionnée) | VF-21 (contrôle des prix facturés), puis VF-22, VF-27 |
+| Prêtes (VF-21 fusionnée) | VF-22 (budgets ; abonné à `DemandeCreditEmise` et `DemandeChargeEmise`), VF-27 (SAP ; chargement des factures) ; suites de VF-21 : unicité en base d'une demande en cours par ligne, réponse du fournisseur par le portail, pièce jointe et export CSV du contrôle |
 | VF-19 fusionnée | VF-20 (simulation) |
 | Prête (VF-12 et VF-13 fusionnées) | VF-14 (alertes : lots à échéance et registre de congélation exposés ; puis leur carte au tableau de bord de VF-25) |
 | Prêtes (VF-10 et VF-13 fusionnées) | VF-15 (tablette hors ligne) |

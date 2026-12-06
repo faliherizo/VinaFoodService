@@ -52,6 +52,7 @@ import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
 import vf23 from "../donnees/vf23-transferts.json" with { type: "json" };
+import vf21 from "../donnees/vf21-prix-factures.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 import vf10 from "../donnees/vf10-reception.json" with { type: "json" };
 
@@ -949,6 +950,32 @@ exiger([VF23.transfertRecu, VF23.transfertAApprouver].every((numero) => /^T-\d{4
 exiger(VF23.denree.startsWith(VF23.rechercheDenree) && VF23.rechercheDenree.length >= 2, "vf23.rechercheDenree : début du nom, 2 caractères au moins");
 exiger(VF23.libelles.decider.endsWith(VF23.transfertAApprouver) && VF23.libelles.titreDecision.endsWith(VF23.transfertAApprouver),
   "vf23 : la décision nomme le transfert à approuver");
+
+/**
+ * VF-21 — contrôle des prix facturés du jeu de démonstration (finance/demo.sql) : la facture F-2026-0001 de la commande C-2026-0003,
+ * datée dans la semaine 2026-W49, porte une ligne en écart déjà couverte par la demande de crédit émise CR-2026-0001. Rien n'est
+ * enregistré : la commande inconnue et le refus sans motif sont refusés par le serveur, et les paramètres ne sont pas remplacés.
+ */
+export const VF21 = {
+  chemin: texte(vf21.chemin, "vf21.chemin"),
+  semaine: texte(vf21.semaine, "vf21.semaine"),
+  facture: texte(vf21.facture, "vf21.facture"),
+  commande: texte(vf21.commande, "vf21.commande"),
+  commandeInconnue: texte(vf21.commandeInconnue, "vf21.commandeInconnue"),
+  demande: texte(vf21.demande, "vf21.demande"),
+  article: texte(vf21.article, "vf21.article"),
+  libelles: textes(vf21.libelles, "vf21.libelles"),
+  textes: textes(vf21.textes, "vf21.textes"),
+};
+exiger(VF21.chemin.startsWith("/finances/prix-factures?semaine=") && VF21.chemin.endsWith(VF21.semaine),
+  "vf21 : écran du groupe « Finances », ouvert sur la semaine de démonstration");
+exiger(/^\d{4}-W\d{2}$/.test(VF21.semaine), "vf21.semaine : semaine ISO AAAA-Www");
+exiger(/^F-\d{4}-\d{4}$/.test(VF21.facture), "vf21.facture : numéro F-AAAA-NNNN fictif");
+exiger([VF21.commande, VF21.commandeInconnue].every((numero) => /^C-\d{4}-\d{4}$/.test(numero)) && VF21.commande !== VF21.commandeInconnue,
+  "vf21 : numéros de commande C-AAAA-NNNN distincts");
+exiger(/^CR-\d{4}-\d{4}$/.test(VF21.demande), "vf21.demande : numéro CR-AAAA-NNNN");
+exiger(VF21.libelles.ouvrirDemande.endsWith(VF21.demande) && VF21.libelles.titreDemande.endsWith(VF21.demande),
+  "vf21 : l'ouverture et la modale nomment la demande");
 
 /**
  * VF-09 — commandes du jeu de démonstration (approvisionnement/demo.sql) : un brouillon, une commande à valider et une commande
