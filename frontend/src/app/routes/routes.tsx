@@ -58,6 +58,7 @@ import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette
 import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
+import { PageTransferts } from "../../finance/ui/page/PageTransferts";
 import { PageInventaire } from "../../inventaire/ui/page/PageInventaire";
 import { PageRegistreCongelation } from "../../inventaire/ui/page/PageRegistreCongelation";
 import { PagePriseInventaire } from "../../inventaire/ui/page/PagePriseInventaire";
@@ -88,7 +89,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/approvisionnement/commandes", libelle: "commandes", permission: "approvisionnement.lire" },
     { chemin: "/approvisionnement/receptions", libelle: "receptions", permission: "approvisionnement.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
-    { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" }] },
+    { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" },
+    { chemin: "/site/transferts", libelle: "transferts", permission: "finance.lire" }] },
   { cle: "finances", liens: [{ chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
@@ -252,6 +254,14 @@ function PrisesInventaire() {
 function PriseInventaire() {
   const permissions = usePermissions();
   return <PagePriseInventaire peutEcrire={permissions?.has("inventaire.ecrire") === true} />;
+}
+
+/** Transactions intersites (VF-23) : envoi et réception avec `finance.transferer`, décision avec `finance.approuver`, seuil avec
+ * `finance.parametrer`. */
+function Transferts() {
+  const permissions = usePermissions();
+  return <PageTransferts peutTransferer={permissions?.has("finance.transferer") === true} peutApprouver={permissions?.has("finance.approuver") === true}
+    peutParametrer={permissions?.has("finance.parametrer") === true} />;
 }
 
 /** Commandes aux fournisseurs (VF-09) : préparation proposée seulement avec `approvisionnement.ecrire`. */
@@ -453,6 +463,7 @@ export const routes: RouteObject[] = [
       { path: "/site/inventaire", element: <Inventaire />, handle: reperes("site", "inventaire") },
       { path: "/site/prises-inventaire", element: <PrisesInventaire />, handle: reperes("site", "prisesInventaire") },
       { path: "/site/prises-inventaire/:priseId", element: <PriseInventaire />, handle: reperes("site", "prisesInventaire", "priseInventaire") },
+      { path: "/site/transferts", element: <Transferts />, handle: reperes("site", "transferts") },
       { path: "/approvisionnement/commandes", element: <Commandes />, handle: reperes("approvisionnement", "commandes") },
       { path: "/approvisionnement/commandes/:id", element: <CommandeFournisseur />,
         handle: reperes("approvisionnement", "commandes", "commande") },

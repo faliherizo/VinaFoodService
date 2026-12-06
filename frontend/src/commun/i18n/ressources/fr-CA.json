@@ -97,7 +97,8 @@
     "receptions": "Réceptions",
     "reception": "Réception",
     "rapportsCouts": "Rapports",
-    "connecteursReprise": "Connecteurs et reprise"
+    "connecteursReprise": "Connecteurs et reprise",
+    "transferts": "Transactions intersites"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -941,7 +942,28 @@
       "recette.reprise.fiche-incoherente": "Le type de plat ou les portions diffèrent de la première ligne de cette recette.",
       "recette.reprise.denree-requise": "Indiquez la denrée de cet ingrédient.",
       "recette.reprise.ligne-vide": "Indiquez un ingrédient ou une étape sur cette ligne.",
-      "recette.reprise.recette-rejetee": "Une autre ligne de cette recette est en erreur : la recette entière est rejetée."
+      "recette.reprise.recette-rejetee": "Une autre ligne de cette recette est en erreur : la recette entière est rejetée.",
+      "inventaire.transfert.stock-insuffisant": "Le stock théorique du site émetteur ne suffit plus : une autre sortie vient d'avoir lieu. Relisez le stock et réessayez",
+      "inventaire.transfert.deja-ecrit": "Ce transfert vient d'être traité par une autre personne : relisez-le",
+      "finance.transfert.introuvable": "Transfert introuvable",
+      "finance.site.introuvable": "Site introuvable ou hors de votre portée",
+      "finance.transfert.transition-invalide": "Ce transfert n'est plus dans un état qui permet cette action : relisez-le",
+      "finance.transfert.approbation-par-l-auteur": "La personne qui a envoyé un transfert ne peut ni l'approuver ni le refuser",
+      "finance.transfert.nature-invalide": "Choisissez la nature : transfert de denrées ou production centralisée",
+      "finance.transfert.site-invalide": "Choisissez un site ouvert du tenant",
+      "finance.transfert.meme-site": "Le site destinataire doit différer du site émetteur",
+      "finance.transfert.type-charge-invalide": "Choisissez un type de charge interne en vigueur",
+      "finance.transfert.lignes-invalides": "Ajoutez de 1 à 100 lignes",
+      "finance.transfert.objet-invalide": "Choisissez une denrée ou un mets actif, une seule fois par transfert",
+      "finance.transfert.quantite-invalide": "Saisissez une quantité positive d'au plus 3 décimales",
+      "finance.transfert.stock-insuffisant": "La quantité dépasse le stock théorique du site émetteur",
+      "finance.transfert.cout-indisponible": "Le coût de revient de ce mets est incomplet au site émetteur : complétez les prix de ses ingrédients",
+      "finance.transfert.motif-invalide": "Saisissez un motif de 1 à 500 caractères",
+      "finance.transfert.motif-requis": "Motivez l'écart entre les quantités envoyées et reçues",
+      "finance.transfert.quantite-recue-invalide": "Saisissez une quantité reçue entre 0 et la quantité envoyée",
+      "finance.transfert.sens-invalide": "Choisissez les transferts envoyés, reçus ou à approuver",
+      "finance.recherche.texte-invalide": "Saisissez de 2 à 100 caractères",
+      "finance.parametres.seuil-invalide": "Saisissez un seuil entre 0 et 10 000 000 $, au cent"
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -6119,7 +6141,7 @@
     },
     "registres": {
       "titre": "Registres du site",
-      "explication": "Congélation, surplus et pertes du jour, en ajout seul : une perte se corrige par une nouvelle écriture motivée.",
+      "explication": "Surplus et pertes du jour, en ajout seul : une perte se corrige par une nouvelle écriture motivée.",
       "onglets": "Registres",
       "onglet": {
         "congelation": "Congélation",
@@ -6946,6 +6968,112 @@
         "STOCKS_NEGATIFS": "Stocks négatifs",
         "ECARTS_HORS_SEUIL": "Écarts hors seuil"
       }
+    }
+  },
+  "finance": {
+    "titre": "Transactions intersites",
+    "explication": "Transferts de denrées entre sites au coût moyen pondéré du site émetteur, production centralisée au coût de revient, et charges internes du site bénéficiaire.",
+    "site": "Site de travail",
+    "choisirSite": "Choisissez un site",
+    "invitationSite": "Choisissez un site pour consulter ses transferts.",
+    "onglets": "Transferts du site",
+    "onglet": {
+      "ENVOYES": "Envoyés",
+      "RECUS": "Reçus",
+      "A_APPROUVER_one": "À approuver ({{count}})",
+      "A_APPROUVER_other": "À approuver ({{count}})"
+    },
+    "vide": {
+      "ENVOYES": "Aucun transfert envoyé.",
+      "RECUS": "Aucun transfert reçu.",
+      "A_APPROUVER": "Aucun transfert n'attend d'approbation."
+    },
+    "colonne": {
+      "transfert": "Transfert",
+      "site": "Autre site",
+      "contenu": "Contenu",
+      "valeur": "Valeur",
+      "charge": "Charge interne",
+      "etat": "État",
+      "actions": "Actions"
+    },
+    "nature": {
+      "DENREES": "Transfert de denrées",
+      "PRODUCTION_CENTRALISEE": "Production centralisée"
+    },
+    "etat": {
+      "A_APPROUVER": "À approuver",
+      "EN_TRANSIT": "En transit",
+      "RECU": "Reçu",
+      "REFUSE": "Refusé"
+    },
+    "portions": "portions",
+    "aucuneCharge": "—",
+    "autresLignes_one": "et {{count}} autre ligne",
+    "autresLignes_other": "et {{count}} autres lignes",
+    "recevoir": "Recevoir {{numero}}",
+    "decider": "Approuver ou refuser {{numero}}",
+    "bandeau": {
+      "seuil": "Au-delà de {{montant}}, un transfert attend l'approbation d'une autre personne avant de quitter le site.",
+      "sansSeuil": "Aucun seuil d'approbation : un transfert quitte le site dès son envoi.",
+      "reception": "La réception par le site bénéficiaire confirme les quantités et inscrit la charge interne."
+    },
+    "envoye": {
+      "A_APPROUVER": "Transfert {{numero}} envoyé : il attend l'approbation.",
+      "EN_TRANSIT": "Transfert {{numero}} envoyé : il est en transit."
+    },
+    "nouveau": {
+      "ouvrir": "Nouveau transfert",
+      "titre": "Nouveau transfert",
+      "explication": "Les denrées sortent de l'inventaire au coût moyen pondéré du site ; les mets d'une production centralisée sont valorisés au coût de revient du jour. La valeur est calculée à l'envoi.",
+      "nature": "Nature",
+      "destinataire": "Site destinataire",
+      "choisirDestinataire": "Choisissez le site destinataire",
+      "typeCharge": "Type de charge interne",
+      "choisirType": "Choisissez le type de charge",
+      "ajoutLigne": "Ajouter une ligne",
+      "rechercheDenree": "Rechercher une denrée",
+      "aideRecherche": "Au moins deux caractères du nom.",
+      "denree": "Denrée",
+      "mets": "Mets",
+      "choisirObjet": "Choisissez",
+      "ajouter": "Ajouter la ligne",
+      "aucuneLigne": "Aucune ligne : ajoutez une denrée ou un mets.",
+      "quantiteDe": "Quantité — {{nom}}",
+      "unite": "Unité : {{unite}}",
+      "retirer": "Retirer {{nom}}",
+      "envoyer": "Envoyer le transfert"
+    },
+    "detail": {
+      "nature": "Nature",
+      "emetteur": "Site émetteur",
+      "beneficiaire": "Site bénéficiaire",
+      "valeur": "Valeur"
+    },
+    "decision": {
+      "titre": "Approuver ou refuser le transfert {{numero}}",
+      "separation": "La personne qui a envoyé le transfert ne peut ni l'approuver ni le refuser.",
+      "motif": "Motif du refus",
+      "aideMotif": "Requis pour refuser, jusqu'à 500 caractères.",
+      "approuver": "Approuver et expédier",
+      "refuser": "Refuser"
+    },
+    "reception": {
+      "titre": "Recevoir le transfert {{numero}}",
+      "explication": "Saisissez les quantités reçues ; la charge interne du site suit la valeur reçue.",
+      "quantiteRecue": "Quantité reçue — {{nom}}",
+      "envoyee": "Envoyée : {{quantite}}",
+      "motif": "Motif d'écart (facultatif)",
+      "motifRequis": "Motif d'écart (requis)",
+      "aideMotif": "Requis si une quantité reçue diffère de la quantité envoyée.",
+      "confirmer": "Confirmer la réception"
+    },
+    "seuil": {
+      "ouvrir": "Seuil d'approbation",
+      "titre": "Seuil d'approbation des transferts",
+      "montant": "Seuil ($)",
+      "aide": "Vide : aucun transfert n'attend d'approbation.",
+      "enregistrer": "Enregistrer"
     }
   }
 }

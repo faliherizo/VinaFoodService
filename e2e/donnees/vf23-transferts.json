@@ -1,0 +1,38 @@
+{
+  "chemin": "/site/transferts",
+  "siteEmetteur": "DEMO-CAMP — Camp de démonstration",
+  "siteBeneficiaire": "DEMO-CAF — Cafétéria de démonstration",
+  "transfertRecu": "T-2026-0001",
+  "transfertAApprouver": "T-2026-0002",
+  "denree": "Farine tout usage",
+  "rechercheDenree": "Farine",
+  "libelles": {
+    "titre": "Transactions intersites",
+    "choixSite": "Site de travail",
+    "onglets": "Transferts du site",
+    "ongletEnvoyes": "Envoyés",
+    "ongletRecus": "Reçus",
+    "ongletAApprouver": "À approuver",
+    "nouveau": "Nouveau transfert",
+    "rechercher": "Rechercher une denrée",
+    "objet": "Denrée",
+    "ajouter": "Ajouter la ligne",
+    "envoyer": "Envoyer le transfert",
+    "decider": "Approuver ou refuser T-2026-0002",
+    "titreDecision": "Approuver ou refuser le transfert T-2026-0002",
+    "refuser": "Refuser",
+    "seuil": "Seuil d'approbation",
+    "titreSeuil": "Seuil d'approbation des transferts",
+    "fermer": "Fermer"
+  },
+  "textes": {
+    "invitation": "Choisissez un site pour consulter ses transferts.",
+    "bandeau": "un transfert attend l'approbation d'une autre personne",
+    "recu": "Reçu",
+    "aApprouver": "À approuver",
+    "destinataireInvalide": "Choisissez un site ouvert du tenant",
+    "typeInvalide": "Choisissez un type de charge interne en vigueur",
+    "quantiteInvalide": "Saisissez une quantité positive d'au plus 3 décimales",
+    "motifInvalide": "Saisissez un motif de 1 à 500 caractères"
+  }
+}

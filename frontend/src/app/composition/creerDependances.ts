@@ -45,6 +45,8 @@ import type { MenuGateway } from "../../menu/application/port/MenuGateway";
 import { MenuGatewayHttp } from "../../menu/infrastructure/http/MenuGatewayHttp";
 import type { ProductionGateway } from "../../production/application/port/ProductionGateway";
 import { ProductionGatewayHttp } from "../../production/infrastructure/http/ProductionGatewayHttp";
+import type { FinanceGateway } from "../../finance/application/port/FinanceGateway";
+import { FinanceGatewayHttp } from "../../finance/infrastructure/http/FinanceGatewayHttp";
 import type { PilotageGateway } from "../../pilotage/application/port/PilotageGateway";
 import type { RepriseGateway } from "../../integration/application/port/RepriseGateway";
 import { RepriseGatewayHttp } from "../../integration/infrastructure/http/RepriseGatewayHttp";
@@ -121,6 +123,8 @@ export interface Dependances {
   /** Rapports de coûts : périodes, consolidation, comparaison, évolution et attribution, exports (VF-24). */
   readonly pilotage: PilotageGateway;
   readonly reprise: RepriseGateway;
+  /** Transactions intersites : transferts, production centralisée, charges internes (VF-23). */
+  readonly finance: FinanceGateway;
 }
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -160,6 +164,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     approvisionnement: new ApprovisionnementGatewayHttp(http),
     pilotage: new PilotageGatewayHttp(http),
     reprise: new RepriseGatewayHttp(http),
+    finance: new FinanceGatewayHttp(http),
   };
 }
 

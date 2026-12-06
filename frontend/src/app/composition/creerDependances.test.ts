@@ -36,6 +36,7 @@ describe("creerDependances", () => {
     expect(dependances.production).toBeDefined();
     expect(dependances.pilotage).toBeDefined();
     expect(dependances.reprise).toBeDefined();
+    expect(dependances.finance).toBeDefined();
   });
 
   it("sert le fournisseur d'identité sous /oidc de la même origine, royaume et client par défaut (ST-14)", async () => {

@@ -192,6 +192,17 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/inventaire/sites/{siteId}/references-congelation` | L2 | 300 ms | à mesurer (plan `vf12-lots-congelation`) — lieux de stockage, durées de conservation du tenant et surplus congelables (≤ 100) (VF-12, EF-44) |
 | `POST /api/v1/inventaire/sites/{siteId}/congelations` | E1 | 500 ms | à mesurer (plan `vf12-lots-congelation`, 2 fils sur un même site) — congélation d'une denrée (lot enfant) ou d'un surplus, sous verrou du site (VF-12, EF-44) |
 | `POST /api/v1/inventaire/congelations/{congelationId}/retraits` | E1 | 500 ms | à mesurer — retrait d'un surplus congelé, en ajout seul (VF-12, EF-44) |
+| `GET /api/v1/finance/references` | L2 | 300 ms | à mesurer (plan `vf23`) — types de charges internes et unités désignés, sites du tenant avec lecture et émission permises, seuil d'approbation (VF-23, EF-54) |
+| `GET /api/v1/finance/denrees` | L2 | 300 ms | à mesurer (plan `vf23`) — au plus 20 denrées actives sur un texte de 2 à 100 caractères (VF-23, EF-54) |
+| `GET /api/v1/finance/mets` | L2 | 300 ms | à mesurer (plan `vf23`) — mets actifs du bottin, paginés, pour la production centralisée (VF-23, EF-54) |
+| `GET /api/v1/finance/transferts` | L2 | 300 ms | à mesurer (plan `vf23`) — transferts envoyés, reçus ou à approuver d'un site de la portée, paginés (VF-23, EF-54) |
+| `GET /api/v1/finance/transferts/{id}` | L2 | 300 ms | à mesurer (plan `vf23`) — un transfert : lignes valorisées, actes, charge interne et version (`ETag`) (VF-23, EF-54) |
+| `POST /api/v1/finance/transferts` | E1 | 500 ms | à mesurer (plan `vf23`, attente du verrou consultatif du site émetteur comprise) — envoi de 1 à 100 lignes, numéro réservé, expédition au coût moyen pondéré ou au coût de revient (VF-23, EF-54) |
+| `POST /api/v1/finance/transferts/{id}/approbation` | E1 | 500 ms | à mesurer (plan `vf23`) — approbation à la version lue (`If-Match`) puis expédition sous le verrou du site émetteur (VF-23, EF-54) |
+| `POST /api/v1/finance/transferts/{id}/refus` | E1 | 500 ms | à mesurer (plan `vf23`) — refus motivé à la version lue (`If-Match`) (VF-23, EF-54) |
+| `POST /api/v1/finance/transferts/{id}/reception` | E1 | 500 ms | à mesurer (plan `vf23`, attente du verrou consultatif du site bénéficiaire comprise) — réception, entrée au coût d'expédition et charge interne (VF-23, EF-54) |
+| `GET /api/v1/finance/parametres` | L1 | 150 ms | à mesurer — seuil d'approbation des transferts du tenant, avec sa version (VF-23, EF-54) |
+| `PUT /api/v1/finance/parametres` | E1 | 500 ms | à mesurer — remplacement du seuil à la version lue (`If-Match`), journal de configuration (VF-23, EF-54) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
