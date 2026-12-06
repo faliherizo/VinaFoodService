@@ -34,6 +34,7 @@ import { useApprovisionnementGateway } from "../approvisionnement/application/ca
 import { usePilotageGateway } from "../pilotage/application/cas-utilisation/usePilotageGateway";
 import { useRepriseGateway } from "../integration/application/cas-utilisation/useRepriseGateway";
 import { useEchangesGateway } from "../integration/application/cas-utilisation/useEchangesGateway";
+import { useConnecteurFinancierGateway } from "../integration/application/cas-utilisation/useConnecteurFinancierGateway";
 import { useTraiteurGateway } from "../traiteur/application/cas-utilisation/useTraiteurGateway";
 import { useSession } from "../commun/application/cas-utilisation/useSession";
 import { useControlePrixGateway } from "../finance/application/cas-utilisation/useControlePrixGateway";
@@ -50,7 +51,7 @@ describe("contextes de composition", () => {
     ["catalogue des denrées", useCatalogueGateway], ["tarification", useTarificationGateway], ["recette", useRecetteGateway], ["valeur nutritive", useNutritionGateway], ["coût", useCoutGateway],
     ["production", useProductionGateway], ["inventaire", useInventaireGateway],
     ["approvisionnement", useApprovisionnementGateway], ["pilotage", usePilotageGateway],
-    ["reprise", useRepriseGateway], ["echanges", useEchangesGateway], ["traiteur", useTraiteurGateway], ["contrôle des prix", useControlePrixGateway], ["budgets", useBudgetsGateway]])(
+    ["reprise", useRepriseGateway], ["echanges", useEchangesGateway], ["connecteur financier", useConnecteurFinancierGateway], ["traiteur", useTraiteurGateway], ["contrôle des prix", useControlePrixGateway], ["budgets", useBudgetsGateway]])(
     "signale l'absence du fournisseur %s", (_nom, crochet: () => unknown) => {
       // Act & Assert
       expect(() => renderHook(crochet)).toThrow(/absent/);

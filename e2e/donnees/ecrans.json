@@ -305,6 +305,11 @@
       "titre": "Connecteurs et reprise des données"
     },
     {
+      "nom": "Connecteur financier (onglet Connecteur financier)",
+      "chemin": "/administration/connecteurs?onglet=financier",
+      "titre": "Connecteurs et reprise des données"
+    },
+    {
       "nom": "Reprise des données (onglet Reprise)",
       "chemin": "/administration/connecteurs?onglet=reprise",
       "titre": "Connecteurs et reprise des données"

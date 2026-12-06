@@ -65,3 +65,34 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('VF28-A1')::uuid, '6b2e0d7c-
         '[{"code":"DN-44120","quantite":2,"remplace":null},{"code":"DN-20410","quantite":1,"remplace":null}]',
         TIMESTAMPTZ '2026-11-28 15:00:00-05');
 --rollback DELETE FROM integration.avis_livraison WHERE id = md5('VF28-A1')::uuid; DELETE FROM integration.echange WHERE id IN (md5('VF28-E1')::uuid, md5('VF28-E2')::uuid); DELETE FROM integration.sante_connecteur WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0'; DELETE FROM integration.connecteur_fournisseur WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0'; DELETE FROM integration.hotes_autorises WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0'; DELETE FROM identite.permission_role WHERE permission IN ('integration.connecter', 'integration.avis.lire') AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
+
+
+--changeset vinafood:integration:demo-003-connecteur-financier context:demo
+-- Démonstration VF-27 (données FICTIVES) : le premier tenant de démonstration a un connecteur financier « demonstration » (aucun appel
+-- réseau, aucun secret) qui assure tous les échanges, chargés à la demande seulement (fréquences 0 : rien ne s'importe au démarrage) ;
+-- ses correspondances relient le centre de coûts fictif CC-DEMO-01 au camp de démonstration et le fournisseur fictif FRN-DEMO-01 au
+-- fournisseur de démonstration. Un chargement des budgets passé a une ligne en quarantaine (centre de coûts CC-DEMO-99 sans
+-- correspondance) ; l'engagement de la commande fictive C-2026-0003 a été envoyé.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO integration.connecteur_comptable (locataire_id, protocole, adresse, jeton, secret_reference, capacites, frequence_budgets_heures,
+                                              frequence_factures_heures, actif, version, modifie_par, modifie_le, dernier_succes,
+                                              dernier_echec, dernier_code, echecs_consecutifs, ouvert_jusqua, prochain_budgets,
+                                              prochain_factures, prochain_paiements)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'demonstration', NULL, NULL, NULL, 'BUDGETS,FACTURES,PAIEMENTS,ENGAGEMENTS,DEMANDES', 0, 0,
+        true, 1, 'demonstration', TIMESTAMPTZ '2026-12-01 09:00:00-05', TIMESTAMPTZ '2026-12-01 09:10:00-05', NULL, NULL, 0, NULL, NULL,
+        NULL, NULL);
+INSERT INTO integration.correspondance_comptable (locataire_id, type, code, interne_id)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'CENTRE_COUTS', 'CC-DEMO-01', '6b2e0d7c-0000-4000-8000-0000000000b1'),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'FOURNISSEUR', 'FRN-DEMO-01', '6b2e0d7c-0000-4000-8000-0000000000e2');
+INSERT INTO integration.chargement_comptable (locataire_id, id, type, declenchement, debut, fin, echec, lues, importees, deja_presentes,
+                                              rejetees)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('VF27-C1')::uuid, 'BUDGETS', 'MANUEL', TIMESTAMPTZ '2026-12-01 09:10:00-05',
+        TIMESTAMPTZ '2026-12-01 09:10:02-05', NULL, 2, 0, 1, 1);
+INSERT INTO integration.ligne_rejetee_comptable (locataire_id, chargement_id, rang, reference, motif)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('VF27-C1')::uuid, 2, 'BUD-DEMO-X2026', 'integration.comptable.centre-couts-inconnu');
+INSERT INTO integration.envoi_comptable (locataire_id, id, type, fait_id, reference, site_id, fournisseur_id, date_effet, montant, devise,
+                                         etat, essais, prochain_essai, dernier_code, programme_le, envoye_le)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('VF27-V1')::uuid, 'ENGAGEMENT', '6b2e0d7c-0000-4000-8000-0000000009c3', 'C-2026-0003',
+        '6b2e0d7c-0000-4000-8000-0000000000b1', '6b2e0d7c-0000-4000-8000-0000000000e2', DATE '2026-11-27', 412.50, 'CAD', 'ENVOYE', 1, NULL,
+        NULL, TIMESTAMPTZ '2026-11-27 10:00:00-05', TIMESTAMPTZ '2026-11-27 10:00:03-05');
+--rollback DELETE FROM integration.envoi_comptable WHERE id = md5('VF27-V1')::uuid; DELETE FROM integration.ligne_rejetee_comptable WHERE chargement_id = md5('VF27-C1')::uuid; DELETE FROM integration.chargement_comptable WHERE id = md5('VF27-C1')::uuid; DELETE FROM integration.correspondance_comptable WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0'; DELETE FROM integration.connecteur_comptable WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';

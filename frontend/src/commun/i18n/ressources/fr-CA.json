@@ -1145,7 +1145,31 @@
       "integration.echanges.reseau": "Fournisseur injoignable",
       "integration.echanges.secret-absent": "Le secret référencé est absent du gestionnaire de secrets",
       "integration.echanges.secret-invalide": "Nom de secret invalide (minuscules, chiffres, . _ -, 1 à 63 caractères)",
-      "integration.echanges.secret-requis": "Recevoir les avis de livraison exige un secret référencé"
+      "integration.echanges.secret-requis": "Recevoir les avis de livraison exige un secret référencé",
+      "finance.facture.fournisseur-discordant": "La facture nomme un autre fournisseur que celui de la commande réglée",
+      "integration.comptable.article-inconnu": "Code d'article comptable sans correspondance : ajoutez-la dans l'onglet Connecteur financier",
+      "integration.comptable.authentification-refusee": "Le système comptable a refusé l'identité du connecteur : vérifiez le client OAuth et son secret",
+      "integration.comptable.cadence-sans-echange": "Une fréquence de chargement exige l'échange correspondant (budgets, ou factures et paiements)",
+      "integration.comptable.capacite-inconnue": "Échange inconnu : choisissez parmi les budgets, factures, paiements, engagements et demandes",
+      "integration.comptable.capacite-non-offerte": "Le connecteur financier n'assure pas cet échange",
+      "integration.comptable.capacites-vides": "Choisissez au moins un échange assuré par le connecteur financier",
+      "integration.comptable.centre-couts-inconnu": "Centre de coûts sans correspondance : associez-le à un site dans l'onglet Connecteur financier",
+      "integration.comptable.chargement-introuvable": "Chargement comptable introuvable",
+      "integration.comptable.code-invalide": "Code comptable invalide : de 1 à 40 lettres, chiffres, . _ / -, commençant par une lettre ou un chiffre",
+      "integration.comptable.connecteur-introuvable": "Aucun connecteur financier n'est réglé",
+      "integration.comptable.correspondance-en-conflit": "Cet objet a déjà un code de ce type : retirez d'abord l'autre correspondance",
+      "integration.comptable.correspondance-introuvable": "Correspondance introuvable",
+      "integration.comptable.correspondances-trop-nombreuses": "Au plus 5 000 correspondances par tenant",
+      "integration.comptable.envoi-introuvable": "Envoi comptable introuvable",
+      "integration.comptable.fournisseur-inconnu": "Fournisseur comptable sans correspondance : associez-le à un fournisseur dans l'onglet Connecteur financier",
+      "integration.comptable.interne-requis": "Choisissez l'objet que désigne ce code",
+      "integration.comptable.jeton-requis": "Saisissez l'adresse du serveur de jetons OAuth 2.0",
+      "integration.comptable.objet-interne-inconnu": "Ce site ou ce fournisseur n'existe pas dans le tenant",
+      "integration.comptable.reference-requise": "La ligne reçue n'a pas de référence de document",
+      "integration.comptable.refus-systeme": "Le système comptable a refusé la demande",
+      "integration.comptable.secret-requis": "Saisissez le nom de référence du secret client OAuth 2.0",
+      "integration.comptable.type-chargement-invalide": "Type de chargement inconnu : BUDGETS, FACTURES ou PAIEMENTS",
+      "integration.comptable.type-correspondance-invalide": "Type de correspondance inconnu : CENTRE_COUTS, FOURNISSEUR ou ARTICLE"
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1999,6 +2023,162 @@
         "MANQUANT": "Manquant",
         "SUBSTITUTION": "Substitution",
         "NON_COMMANDE": "Non commandé"
+      },
+      "ongletFinancier": "Connecteur financier"
+    },
+    "financier": {
+      "titre": "Connecteur financier",
+      "explication": "Le connecteur financier relie le tenant à son système comptable : il charge les budgets, les factures et les paiements, et envoie les engagements et les demandes de crédit ou de charge. Chaque code comptable est associé à un site, un fournisseur ou une denrée ; une ligne sans correspondance est mise en quarantaine avec son motif. Le secret reste au coffre : on n'en saisit que le nom.",
+      "aucun": "Aucun connecteur financier n'est réglé.",
+      "regler": "Régler le connecteur financier",
+      "tester": "Tester la connexion",
+      "reglage": {
+        "titre": "Régler le connecteur financier",
+        "protocole": "Stratégie d'échange (obligatoire)",
+        "adresse": "Adresse du service OData",
+        "jeton": "Adresse du serveur de jetons OAuth 2.0",
+        "secret": "Nom du secret client au coffre",
+        "aide": {
+          "adresse": "https:// sur un hôte autorisé ; facultative pour la démonstration.",
+          "jeton": "https:// sur un hôte autorisé ; exigée avec l'adresse du service.",
+          "secret": "Le nom seulement, jamais la valeur : l'exploitation dépose au coffre « identifiant:secret » du client OAuth.",
+          "frequence": "0 : à la demande seulement ; au plus 168 heures."
+        },
+        "capacites": "Échanges assurés (au moins un)",
+        "frequenceBudgetsHeures": "Fréquence de chargement des budgets, en heures",
+        "frequenceFacturesHeures": "Fréquence de chargement des factures et paiements, en heures",
+        "actif": "Connecteur actif",
+        "enregistrer": "Enregistrer le connecteur"
+      },
+      "protocoles": {
+        "demonstration": "Démonstration (sans réseau)",
+        "sap-btp-odata": "SAP BTP (OData v4)"
+      },
+      "capacite": {
+        "BUDGETS": "Budgets",
+        "FACTURES": "Factures",
+        "PAIEMENTS": "Paiements",
+        "ENGAGEMENTS": "Engagements",
+        "DEMANDES": "Demandes de crédit ou de charge"
+      },
+      "etat": {
+        "INACTIF": "Inactif",
+        "SUSPENDU": "Suspendu (échecs répétés)",
+        "EN_ERREUR": "En erreur",
+        "EN_SERVICE": "En service",
+        "JAMAIS": "Jamais servi"
+      },
+      "essai": {
+        "SUCCES": "Connexion au système comptable réussie.",
+        "ECHEC": "Connexion au système comptable en échec.",
+        "REFUSE": "Connexion au système comptable refusée."
+      },
+      "chargement": {
+        "type": {
+          "BUDGETS": "Budgets",
+          "FACTURES": "Factures",
+          "PAIEMENTS": "Paiements"
+        },
+        "reussi": "{{type}} chargés : {{lues}} lignes lues, {{importees}} importées, {{dejaPresentes}} déjà présentes, {{rejetees}} en quarantaine.",
+        "echoue": "Chargement « {{type}} » en échec.",
+        "charger": {
+          "BUDGETS": "Charger les budgets",
+          "FACTURES": "Charger les factures",
+          "PAIEMENTS": "Charger les paiements"
+        }
+      },
+      "resume": {
+        "etat": "État",
+        "protocole": "Stratégie",
+        "fraicheur": "Données comptables du",
+        "jamais": "Aucun chargement réussi",
+        "enRetard": "l'échange suivant a échoué le {{le}}",
+        "prochains": "Prochains chargements",
+        "prochainsDetail": "Budgets : {{budgets}} · factures : {{factures}} · paiements : {{paiements}}",
+        "aLaDemande": "à la demande"
+      },
+      "correspondances": {
+        "titre": "Correspondances comptables",
+        "explication": "Chaque code du système comptable désigne un objet du tenant : centre de coûts → site, fournisseur → fournisseur, article → denrée.",
+        "filtre": "Type de correspondance",
+        "tous": "Tous les types",
+        "types": {
+          "CENTRE_COUTS": "Centre de coûts",
+          "FOURNISSEUR": "Fournisseur",
+          "ARTICLE": "Article"
+        },
+        "resultats_one": "{{count}} correspondance",
+        "resultats_other": "{{count}} correspondances",
+        "retiree": "Correspondance {{code}} retirée.",
+        "ajouter": "Ajouter une correspondance",
+        "retirer": "Retirer",
+        "retirerLe": "Retirer la correspondance {{code}}",
+        "colonne": {
+          "type": "Type",
+          "code": "Code comptable",
+          "interne": "Objet du tenant",
+          "actions": "Actions"
+        },
+        "type": "Type (obligatoire)",
+        "code": "Code comptable (obligatoire)",
+        "aideCode": "De 1 à 40 lettres, chiffres, . _ / -, tel qu'il figure dans le système comptable.",
+        "denree": "Identifiant de la denrée (obligatoire)",
+        "aideDenree": "Identifiant de la denrée au catalogue, tel qu'affiché dans sa fiche.",
+        "interne": {
+          "CENTRE_COUTS": "Site (obligatoire)",
+          "FOURNISSEUR": "Fournisseur (obligatoire)"
+        },
+        "choisir": "Choisir",
+        "enregistrer": "Enregistrer la correspondance"
+      },
+      "envois": {
+        "titre": "Boîte d'envoi comptable",
+        "type": {
+          "ENGAGEMENT": "Engagement",
+          "DEMANDE_CREDIT": "Demande de crédit",
+          "DEMANDE_CHARGE": "Demande de charge"
+        },
+        "colonne": {
+          "type": "Envoi",
+          "reference": "Référence",
+          "etat": "État",
+          "essais": "Essais",
+          "quand": "Envoyé le ou prochain essai",
+          "actions": "Actions"
+        },
+        "relancerLe": "Relancer l'envoi {{reference}}",
+        "relance": "Envoi {{reference}} relancé : il repart pour ses essais."
+      },
+      "chargements": {
+        "titre": "Chargements comptables",
+        "resultats_one": "{{count}} chargement",
+        "resultats_other": "{{count}} chargements",
+        "colonne": {
+          "type": "Données",
+          "fin": "Terminé le",
+          "declenchement": "Déclenchement",
+          "issue": "Issue",
+          "lues": "Lues",
+          "importees": "Importées",
+          "dejaPresentes": "Déjà présentes",
+          "rejetees": "En quarantaine",
+          "actions": "Actions"
+        },
+        "declenchement": {
+          "PLANIFIE": "Planifié",
+          "MANUEL": "À la demande"
+        }
+      },
+      "quarantaine": {
+        "voir": "Quarantaine",
+        "voirDe": "Quarantaine du chargement {{type}} du {{fin}}",
+        "titre": "Quarantaine — {{type}} du {{fin}}",
+        "colonne": {
+          "rang": "Ligne",
+          "reference": "Référence",
+          "motif": "Motif et correction"
+        },
+        "fermer": "Fermer la quarantaine"
       }
     }
   },
@@ -8870,6 +9050,10 @@
       "debours": "Débours de la facture {{numero}} enregistré.",
       "previsionnel": "Prévisionnel de la semaine {{semaine}} enregistré pour {{site}}.",
       "parametres": "Seuils d'alerte enregistrés."
+    },
+    "fraicheur": {
+      "echec": "Attention : données comptables du {{jour}} ; l'échange suivant a échoué le {{echec}}.",
+      "echecSansDonnees": "Attention : aucune donnée comptable chargée ; le dernier échange a échoué le {{echec}}."
     }
   }
 }

@@ -29,6 +29,8 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilDoubleContr
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourcePrixConvenu;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ToleranceEcart;
 import org.junit.jupiter.api.Test;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 
 import java.util.List;
 import java.util.Optional;
@@ -107,6 +109,23 @@ public interface RegistresControlePrixContrat {
 
         // Act & Assert
         assertThatExceptionOfType(NumeroFactureDejaSaisi.class).isThrownBy(() -> saisie(locataire, "F-1002", destination));
+    }
+
+    @Test
+    default void doitRetrouverUneFactureParSonFournisseurEtSonNumero() {
+        // Arrange
+        LocataireId locataire = locataire();
+        ControlePrixFabrique.Destination destination = ControlePrixFabrique.Destination.nouvelle();
+        FactureFournisseur facture = saisie(locataire, "F-1003", destination);
+        saisie(locataire, "F-1003", ControlePrixFabrique.Destination.nouvelle());
+
+        // Act
+        Optional<FactureId> trouvee = factures().numero(locataire, destination.fournisseur(), new NumeroFacture("F-1003"));
+
+        // Assert
+        assertThat(trouvee).contains(facture.id());
+        assertThat(List.of(factures().numero(locataire(), destination.fournisseur(), new NumeroFacture("F-1003")),
+                factures().numero(locataire, destination.fournisseur(), new NumeroFacture("F-9999")))).containsOnly(Optional.empty());
     }
 
     @Test

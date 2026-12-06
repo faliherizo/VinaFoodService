@@ -1,0 +1,32 @@
+{
+  "chemin": "/administration/connecteurs?onglet=financier",
+  "cheminBudgets": "/finances/budgets?exercice=2026",
+  "centreCouts": "CC-DEMO-01",
+  "fournisseur": "FRN-DEMO-01",
+  "budgetRejete": "BUD-DEMO-X2026",
+  "commande": "C-2026-0003",
+  "libelles": {
+    "ongletFinancier": "Connecteur financier",
+    "regler": "Régler le connecteur financier",
+    "tester": "Tester la connexion",
+    "ajouterCorrespondance": "Ajouter une correspondance",
+    "fermer": "Fermer",
+    "fermerQuarantaine": "Fermer la quarantaine"
+  },
+  "titres": {
+    "page": "Connecteurs et reprise des données",
+    "connecteur": "Connecteur financier",
+    "correspondances": "Correspondances comptables",
+    "envois": "Boîte d'envoi comptable",
+    "chargements": "Chargements comptables",
+    "quarantaine": "Quarantaine du chargement {}"
+  },
+  "textes": {
+    "strategie": "Démonstration (sans réseau)",
+    "budgets": "Budgets",
+    "connexionReussie": "Connexion au système comptable réussie.",
+    "secretAuCoffre": "Le nom seulement, jamais la valeur",
+    "motifCentreCouts": "Centre de coûts sans correspondance : associez-le à un site dans l'onglet Connecteur financier",
+    "fraicheurBudgets": "données comptables reçues le 1 décembre 2026"
+  }
+}

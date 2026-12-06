@@ -281,7 +281,7 @@ describe("PageConnecteursReprise — connecteurs fournisseurs", () => {
     expect(await screen.findByRole("heading", { name: "Journal des échanges" })).toBeInTheDocument();
   });
 
-  it("passe à l'onglet de la reprise au clavier", async () => {
+  it("passe à l'onglet de la reprise au clavier, le dernier depuis le premier", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     rendre();
@@ -289,7 +289,7 @@ describe("PageConnecteursReprise — connecteurs fournisseurs", () => {
     onglet.focus();
 
     // Act
-    await utilisateur.keyboard("{ArrowRight}");
+    await utilisateur.keyboard("{ArrowLeft}");
 
     // Assert
     expect(screen.getByRole("tab", { name: "Reprise des données", selected: true })).toHaveFocus();

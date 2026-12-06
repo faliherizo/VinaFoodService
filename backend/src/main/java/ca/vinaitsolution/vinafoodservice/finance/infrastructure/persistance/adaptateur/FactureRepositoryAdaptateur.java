@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.ControlePrixPersistanceMappeur;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.sql.ControlePrixSql;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -65,6 +66,15 @@ public class FactureRepositoryAdaptateur implements FactureRepository {
                 .setParameter("facture", facture.id().valeur()).setParameter("rang", rang).setParameter("denree", ligne.denree().valeur())
                 .setParameter("designation", ligne.designation()).setParameter("quantite", ligne.quantite())
                 .setParameter("prix", ligne.prix()).executeUpdate();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<FactureId> numero(LocataireId locataire, FournisseurId fournisseur, NumeroFacture numero) {
+        portee.appliquer(locataire);
+        return entites.createNativeQuery(ControlePrixSql.FACTURE_PAR_NUMERO).setParameter("locataire", locataire.valeur())
+                .setParameter("fournisseur", fournisseur.valeur()).setParameter("numero", numero.valeur()).getResultList().stream()
+                .findFirst().map(id -> new FactureId((UUID) id));
     }
 
     @Override

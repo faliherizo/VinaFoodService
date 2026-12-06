@@ -22,7 +22,8 @@ function gateway() {
   const http = new ClientHttpFactice({
     [`${BUDGETS}/references`]: () => ({ exerciceCourant: 2026, aujourdhui: "2026-12-06", semaineCourante: "2026-W49", porteeLimitee: true,
       sites: [{ id: "camp", code: "CAMP", nom: "Camp", prestataireId: null, prestataireNom: null }], prestataires: [{ id: "p", nom: "Saveurs" }],
-      frequences: ["MENSUELLE"], parametres: { seuilAvertissement: 5, seuilCritique: 10, version: 0 }, derniereEcriture: null }),
+      frequences: ["MENSUELLE"], parametres: { seuilAvertissement: 5, seuilCritique: 10, version: 0 }, derniereEcriture: null,
+      donneesComptables: { connecteurActif: true, dernierChargement: "2026-11-25T05:00:00Z", enRetard: false } }),
     [`${BUDGETS}/consommation?exercice=2026&frequence=MENSUELLE`]: () => ({ exercice: 2026, du: "2026-01-01", au: "2026-12-31",
       aujourdhui: "2026-12-06", partEcoulee: 92.9, devise: "CAD", frequence: "MENSUELLE", seuils: { avertissement: 5, critique: 10 },
       indicateurs: MONTANTS, sites: [{ ...MONTANTS, siteId: "camp", siteCode: "CAMP", siteNom: "Camp", prestataireId: "p",
@@ -54,7 +55,8 @@ describe("BudgetsGatewayHttp", () => {
     const references = await budgets.lireReferences();
 
     // Assert
-    expect(references).toMatchObject({ exerciceCourant: 2026, porteeLimitee: true, frequences: ["MENSUELLE"], derniereEcriture: null });
+    expect(references).toMatchObject({ exerciceCourant: 2026, porteeLimitee: true, frequences: ["MENSUELLE"], derniereEcriture: null,
+      donneesComptables: { connecteurActif: true, dernierChargement: "2026-11-25T05:00:00Z", dernierEchec: null, enRetard: false } });
     expect(references.parametres.version).toBe(0);
   });
 

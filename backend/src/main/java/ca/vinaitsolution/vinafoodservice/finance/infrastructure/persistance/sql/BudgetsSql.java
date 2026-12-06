@@ -72,6 +72,9 @@ public final class BudgetsSql {
             + ":date, :nature, :montant, :devise, :source, :fait, :reference, :commande, :facture, :par, :le) "
             + "ON CONFLICT (locataire_id, source, fait_id, nature, site_id) DO NOTHING";
 
+    public static final String ECRITURE_INSCRITE = "SELECT EXISTS (SELECT 1 FROM finance.ecriture WHERE locataire_id = :locataire "
+            + "AND source = :source AND fait_id = :fait AND nature = :nature AND site_id = :site)";
+
     /** Verrou consultatif de transaction : sérialise les imputations d'une même commande ou les débours d'une même facture. */
     public static final String VERROU = "SELECT pg_advisory_xact_lock(hashtextextended(:cle, 0))";
 

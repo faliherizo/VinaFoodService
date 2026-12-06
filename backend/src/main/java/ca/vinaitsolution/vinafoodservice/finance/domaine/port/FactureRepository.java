@@ -3,6 +3,8 @@ package ca.vinaitsolution.vinafoodservice.finance.domaine.port;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltreFactures;
 
 import java.util.List;
@@ -20,6 +22,9 @@ public interface FactureRepository {
     void ajouter(FactureFournisseur facture);
 
     Optional<FactureFournisseur> charger(LocataireId locataire, FactureId facture);
+
+    /** Facture de ce numéro chez ce fournisseur (un paiement reçu du système comptable la désigne ainsi, VF-27). */
+    Optional<FactureId> numero(LocataireId locataire, FournisseurId fournisseur, NumeroFacture numero);
 
     /** Factures datées dans la semaine du filtre, par date, fournisseur et numéro ; au plus {@code filtre.limite()}. */
     List<FactureFournisseur> deLaSemaine(LocataireId locataire, FiltreFactures filtre);

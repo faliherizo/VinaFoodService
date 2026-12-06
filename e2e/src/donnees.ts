@@ -43,6 +43,7 @@ import vf18 from "../donnees/vf18-quantites.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
+import vf27 from "../donnees/vf27-sap.json" with { type: "json" };
 import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
@@ -1111,6 +1112,29 @@ exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.con
 exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.split("\n").slice(1)
   .every((ligne) => ligne === "" || ligne.startsWith("E2E-VF29-"))), "vf29 : codes fictifs préfixés E2E-VF29-, jamais un code réel");
 exiger(Object.values(VF29.titres).slice(1).every((titre) => titre.includes("{}")), "vf29.titres : le lot est nommé par {}");
+
+/**
+ * VF-27 — connecteur financier (EF-56, ENF-04) : connecteur « demonstration », correspondances, chargement en quarantaine et engagement
+ * envoyé du jeu de démonstration (integration/demo.sql). Seul un essai de connexion est provoqué (il ne touche que la santé du
+ * connecteur) ; aucun chargement n'est déclenché, les modales se referment sans rien enregistrer : le jeu reste intact d'un tir à l'autre.
+ */
+export const VF27 = {
+  chemin: texte(vf27.chemin, "vf27.chemin"),
+  cheminBudgets: texte(vf27.cheminBudgets, "vf27.cheminBudgets"),
+  centreCouts: texte(vf27.centreCouts, "vf27.centreCouts"),
+  fournisseur: texte(vf27.fournisseur, "vf27.fournisseur"),
+  budgetRejete: texte(vf27.budgetRejete, "vf27.budgetRejete"),
+  commande: texte(vf27.commande, "vf27.commande"),
+  libelles: textes(vf27.libelles, "vf27.libelles"),
+  titres: textes(vf27.titres, "vf27.titres"),
+  textes: textes(vf27.textes, "vf27.textes"),
+};
+exiger(VF27.chemin === "/administration/connecteurs?onglet=financier", "vf27.chemin : onglet du connecteur financier de l'écran des connecteurs");
+exiger(VF27.cheminBudgets.startsWith("/finances/budgets"), "vf27.cheminBudgets : écran des budgets (fraîcheur des données comptables)");
+exiger([VF27.centreCouts, VF27.fournisseur, VF27.budgetRejete].every((code) => code.includes("-DEMO-")),
+  "vf27 : codes comptables fictifs du jeu de démonstration (-DEMO-), jamais un code réel");
+exiger(/^C-\d{4}-\d{4}$/.test(VF27.commande), "vf27.commande : numéro C-AAAA-NNNN");
+exiger(VF27.titres.quarantaine.includes("{}"), "vf27.titres.quarantaine : le type de données est nommé par {}");
 
 /**
  * VF-28 — échanges fournisseurs (EF-09, EF-37, EF-41) : connecteur de démonstration, journal et avis de livraison du jeu de

@@ -20,6 +20,7 @@ import java.security.cert.Certificate;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -40,8 +41,8 @@ public final class FournisseurSimule implements AutoCloseable {
         }
     }
 
-    /** Requête reçue : méthode, chemin, en-têtes utiles et corps. */
-    public record Recue(String methode, String chemin, Map<String, String> entetes, String corps) {
+    /** Requête reçue : méthode, chemin, en-têtes utiles, corps et chaîne de requête brute (vide si absente). */
+    public record Recue(String methode, String chemin, Map<String, String> entetes, String corps, String requete) {
     }
 
     private final HttpsServer serveur;
@@ -106,7 +107,8 @@ public final class FournisseurSimule implements AutoCloseable {
                 entetes.put(nom, valeur);
             }
         });
-        recues.add(new Recue(echange.getRequestMethod(), echange.getRequestURI().getPath(), entetes, corps));
+        recues.add(new Recue(echange.getRequestMethod(), echange.getRequestURI().getPath(), entetes, corps,
+                Optional.ofNullable(echange.getRequestURI().getRawQuery()).orElse("")));
         Reponse reponse = reponses.getOrDefault(echange.getRequestURI().getPath(), new Reponse(404, "{}", Duration.ZERO));
         attendre(reponse.delai());
         byte[] octets = reponse.corps().getBytes(StandardCharsets.UTF_8);

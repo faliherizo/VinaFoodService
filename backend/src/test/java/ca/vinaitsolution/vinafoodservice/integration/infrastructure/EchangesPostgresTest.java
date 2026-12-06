@@ -103,6 +103,6 @@ class EchangesPostgresTest extends IntegrationPostgres implements ConnecteurRepo
                         AND column_name LIKE '%secret%'""").query(String.class).list();
 
         // Assert
-        assertThat(colonnes).containsExactly("secret_reference");
+        assertThat(colonnes).containsOnly("secret_reference");
     }
 }

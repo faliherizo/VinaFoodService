@@ -20,7 +20,7 @@ public record ReferencesBudgetsVue(Calendrier calendrier, boolean porteeLimitee,
     public record SiteReferenceVue(UUID id, String code, String nom, Optional<PrestataireSiteFinanceVue> prestataire) {
     }
 
-    /** Seuils et dernière écriture du journal. */
-    public record Etat(ParametresBudgetVue parametres, Optional<LocalDate> derniereEcriture) {
+    /** Seuils, dernière écriture du journal et fraîcheur des données comptables (VF-27). */
+    public record Etat(ParametresBudgetVue parametres, Optional<LocalDate> derniereEcriture, FraicheurComptableFinanceVue comptables) {
     }
 }

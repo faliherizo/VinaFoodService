@@ -66,12 +66,29 @@ l'adresse). L'onglet « Connecteurs » se limite aux **connecteurs fournisseurs*
 - **Tableau des connecteurs** par fournisseur : protocole, capacités (prix, bons), état (actif, en erreur, disjoncteur ouvert,
   désactivé), dernier succès, prochain tirage ; « Régler », « Tester », « Tirer les prix », « Journal ». La modale de réglage
   ne demande que le **nom** du secret au coffre, jamais sa valeur. Connecteurs financier, météo et fédération : hors VF-28
-  (le dernier vit dans « Rôles et accès », VF-26).
+  (le financier a son onglet, VF-27 ; le dernier vit dans « Rôles et accès », VF-26).
 - **Journal** d'un fournisseur sous le tableau (filtre par type d'échange, résumés sans contenu échangé ni secret), plutôt
   qu'un écran séparé.
 - **Envois de bons** (état, tentatives, prochaine reprise, « Relancer » d'un envoi abandonné) et **avis de livraison** reçus
   (« Écarts de l'avis … » ouvre la comparaison à la commande, chaque écart expliqué) : deux sections ajoutées.
 - Le pré-remplissage de la réception par l'avis n'est pas encore affiché dans l'écran de réception (API livrée).
+
+VF-27 (**fait**) : onglet « Connecteur financier » entre « Connecteurs » et « Reprise des données » (`?onglet=financier`), sur
+le même écran et les mêmes permissions (`integration.lire`, écriture avec `integration.connecter`). Écarts assumés :
+
+- **Onglet dédié** plutôt qu'une ligne « financier » au tableau des connecteurs : le connecteur financier est unique pour le tenant
+  et porte ses correspondances, sa boîte d'envoi et ses chargements, qui ne tiennent pas dans une rangée.
+- **Résumé** du connecteur (état : en service, en erreur avec la cause, suspendu, inactif, jamais servi ; stratégie ; données
+  comptables du … et « l'échange suivant a échoué le … » ; prochains chargements, « à la demande » pour une fréquence 0) ;
+  « Régler le connecteur financier » (modale `<dialog>` : stratégie, adresse OData, adresse du serveur de jetons OAuth 2.0, **nom**
+  du secret au coffre, échanges assurés, deux fréquences, activation), « Tester la connexion », « Charger les budgets / factures /
+  paiements » selon les échanges assurés ; issues annoncées (`aria-live`).
+- **Correspondances comptables** : filtre par type, tableau paginé (type, code comptable, objet du tenant), « Ajouter une
+  correspondance » (modale : type, code, site ou fournisseur choisi dans une liste ; denrée désignée par son identifiant), « Retirer ».
+- **Boîte d'envoi comptable** (engagements, demandes de crédit ou de charge) : filtre par état, essais, cause du dernier échec,
+  « Relancer » un envoi abandonné ; elle remplace « Journal » de la maquette pour ce connecteur.
+- **Chargements comptables** : tableau paginé (données, fin, déclenchement, issue, lues, importées, déjà présentes, en quarantaine)
+  et « Quarantaine » d'un chargement, ouverte sous le tableau : ligne, référence du document, motif qui dit quoi corriger.
 
 ## Rôles et accès
 

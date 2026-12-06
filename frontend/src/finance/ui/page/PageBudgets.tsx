@@ -5,7 +5,7 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useEnregistrerFichier } from "../../../commun/ui/composant/useEnregistrerFichier";
 import { useConsommation, usePrevisionnel, useReferencesBudgets } from "../../application/cas-utilisation/useBudgets";
 import type { CompteAPayer, Consommation, FiltresBudgets as Filtres, Frequence, ReferencesBudgets, SemainePrevisionnel } from "../../domaine/modele/Budgets";
-import { versCsv } from "../../domaine/regle/budgets";
+import { fraicheurComptable, versCsv } from "../../domaine/regle/budgets";
 import { FiltresBudgets } from "../composant/FiltresBudgets";
 import { GraphiquePrevisionnel } from "../composant/GraphiquePrevisionnel";
 import { IndicateursBudgets } from "../composant/IndicateursBudgets";
@@ -157,10 +157,14 @@ function Barre({ references, filtres, changer, consommation, droits, ouvrir }: {
   const { t } = useTranslation();
   const jour = useFormatJour();
   const exporter = useExporter();
+  const fraicheur = fraicheurComptable(references);
   return (
     <>
-      <p className="periode-controle">{references.derniereEcriture === null ? t("budgets.sousTitreSansEcriture", { exercice: filtres.exercice })
-        : t("budgets.sousTitre", { exercice: filtres.exercice, jour: jour(references.derniereEcriture) })}</p>
+      <p className="periode-controle">{fraicheur.jour === null ? t("budgets.sousTitreSansEcriture", { exercice: filtres.exercice })
+        : t("budgets.sousTitre", { exercice: filtres.exercice, jour: jour(fraicheur.jour) })}</p>
+      {fraicheur.echec !== null && <p className="avertissement" role="note">{fraicheur.jour === null
+        ? t("budgets.fraicheur.echecSansDonnees", { echec: jour(fraicheur.echec) })
+        : t("budgets.fraicheur.echec", { jour: jour(fraicheur.jour), echec: jour(fraicheur.echec) })}</p>}
       <div className="barre-controle">
         <FiltresBudgets t={t} references={references} filtres={filtres} onChanger={changer} />
         <div className="actions">

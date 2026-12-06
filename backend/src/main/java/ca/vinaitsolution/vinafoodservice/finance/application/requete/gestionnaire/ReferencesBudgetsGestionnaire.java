@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 
 /**
  * Références de l'écran des budgets (VF-22) : sites de la portée de {@code finance.budget.lire} et leur prestataire au jour, prestataires
- * de ces sites, fréquences de consolidation, seuils du tenant et date de la dernière écriture.
+ * de ces sites, fréquences de consolidation, seuils du tenant, date de la dernière écriture et fraîcheur des données comptables (VF-27).
  */
 public class ReferencesBudgetsGestionnaire {
 
@@ -52,6 +52,7 @@ public class ReferencesBudgetsGestionnaire {
                 SemaineIso.de(aujourdhui).toString()), portee.isPresent(), retenus,
                 prestataires.values().stream().sorted(Comparator.comparing(PrestataireSiteFinanceVue::nom)).toList(),
                 Arrays.stream(Frequence.values()).map(Frequence::name).toList(),
-                new ReferencesBudgetsVue.Etat(parametres, lectures.ecritures().derniereEcriture(requete.locataire())));
+                new ReferencesBudgetsVue.Etat(parametres, lectures.ecritures().derniereEcriture(requete.locataire()),
+                        lectures.comptables().fraicheur(requete.locataire())));
     }
 }

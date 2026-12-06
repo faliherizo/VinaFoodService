@@ -18,6 +18,9 @@ public final class ControlePrixSql {
 
     public static final String FACTURE = COLONNES_FACTURE + "AND f.id = :id";
 
+    public static final String FACTURE_PAR_NUMERO = "SELECT f.id FROM finance.facture f WHERE f.locataire_id = :locataire "
+            + "AND f.fournisseur_id = :fournisseur AND f.numero = :numero";
+
     /** Factures d'une semaine, filtrées par fournisseur et par sites, une de plus que la borne pour détecter le débordement. */
     public static final String FACTURES_SEMAINE = COLONNES_FACTURE + "AND f.date_facture BETWEEN :du AND :au "
             + "AND (:tousFournisseurs OR f.fournisseur_id = :fournisseur) AND (:tousSites OR f.site_id IN (:sites)) "

@@ -13,6 +13,7 @@ import { TableauLots } from "../composant/TableauLots";
 import { ModaleApplication } from "../modale/ModaleApplication";
 import { PageConnecteursFournisseurs } from "./PageConnecteursFournisseurs";
 import { Onglets } from "../composant/Onglets";
+import { PageConnecteurFinancier } from "./PageConnecteurFinancier";
 
 interface ProprietesReprise {
   /** `integration.reprendre` : dépôt, application et rejeu proposés ; sinon, consultation des lots et des rapports. */
@@ -78,12 +79,12 @@ function OngletReprise({ peutReprendre }: ProprietesReprise) {
   );
 }
 
-/** Onglets dans leur ordre ; `?onglet=reprise` ouvre directement la reprise (lien direct, essais de bout en bout). */
-const ONGLETS: readonly string[] = ["connecteurs", "reprise"];
+/** Onglets dans leur ordre ; `?onglet=financier` ou `?onglet=reprise` ouvre directement l'onglet (lien direct, essais de bout en bout). */
+const ONGLETS: readonly string[] = ["connecteurs", "financier", "reprise"];
 
 /**
  * Connecteurs et reprise des données (maquette 23) : onglet « Connecteurs » (VF-28 : connecteurs fournisseurs, journal, envois
- * de bons, avis de livraison) et onglet « Reprise des données » (VF-29).
+ * de bons, avis de livraison), onglet « Connecteur financier » (VF-27) et onglet « Reprise des données » (VF-29).
  */
 export function PageConnecteursReprise({ peutReprendre, peutConnecter }: Proprietes) {
   const { t } = useTranslation();
@@ -95,6 +96,7 @@ export function PageConnecteursReprise({ peutReprendre, peutConnecter }: Proprie
       <h1>{t("integration.reprise.titre")}</h1>
       <Onglets libelle={t("integration.echanges.onglets")} actif={actif} onChanger={setActif} onglets={[
         { cle: "connecteurs", libelle: t("integration.echanges.ongletConnecteurs"), contenu: <PageConnecteursFournisseurs peutConnecter={peutConnecter} /> },
+        { cle: "financier", libelle: t("integration.echanges.ongletFinancier"), contenu: <PageConnecteurFinancier peutConnecter={peutConnecter} /> },
         { cle: "reprise", libelle: t("integration.echanges.ongletReprise"), contenu: <OngletReprise peutReprendre={peutReprendre} /> },
       ]} />
     </main>

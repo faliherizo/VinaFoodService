@@ -25,6 +25,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.EcritureVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresBudgetVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrestataireSiteFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrevisionnelHebdomadaireVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.FraicheurComptableFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ReferencesBudgetsVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.CalculPrevisionnel;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.ConsommationBudget;
@@ -47,7 +48,12 @@ public final class BudgetsApiMappeur {
                 vue.porteeLimitee(), vue.sites().stream().map(BudgetsApiMappeur::site).toList(),
                 vue.prestataires().stream().map(prestataire -> new PrestataireBudgetReponse(prestataire.prestataireId(),
                         prestataire.nom())).toList(), vue.frequences(), parametres(vue.etat().parametres()),
-                vue.etat().derniereEcriture().orElse(null));
+                vue.etat().derniereEcriture().orElse(null), donneesComptables(vue.etat().comptables()));
+    }
+
+    static ReferencesBudgetsReponse.DonneesComptablesBudgetsReponse donneesComptables(FraicheurComptableFinanceVue vue) {
+        return new ReferencesBudgetsReponse.DonneesComptablesBudgetsReponse(vue.connecteurActif(), vue.dernierChargement().orElse(null),
+                vue.dernierEchec().orElse(null), vue.enRetard());
     }
 
     public static ParametresBudgetReponse parametres(ParametresBudgetVue vue) {

@@ -24,7 +24,7 @@ interface ProprietesChamp {
 }
 
 /** Champ libellé ; l'erreur de l'API sur ce champ est affichée dessous et reliée (WCAG 3.3.1). */
-function Champ({ libelle, champ, erreur, aide, children }: ProprietesChamp) {
+export function Champ({ libelle, champ, erreur, aide, children }: ProprietesChamp) {
   const { t } = useTranslation();
   const id = useId();
   const code = erreur instanceof ErreurApi ? erreur.erreurDuChamp(champ) : undefined;

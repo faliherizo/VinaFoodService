@@ -10,6 +10,8 @@ export interface ReferencesBudgetsDto {
   readonly frequences: readonly string[];
   readonly parametres: { readonly seuilAvertissement: number; readonly seuilCritique: number; readonly version: number };
   readonly derniereEcriture: string | null;
+  readonly donneesComptables: { readonly connecteurActif: boolean; readonly dernierChargement?: string | null;
+    readonly dernierEchec?: string | null; readonly enRetard: boolean };
 }
 
 export interface MontantsConsommationDto {

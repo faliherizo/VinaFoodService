@@ -4,10 +4,14 @@ import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.journal.ContexteJournal;
+import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ServirEchangesComptablesDusGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ServirEchangesDusGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.ExpeditionBons;
+import ca.vinaitsolution.vinafoodservice.integration.application.service.ExpeditionComptable;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.TirageListesPrix;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.port.ConnecteurComptableRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.ConnecteurRepository;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.port.EnvoiComptableRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.EnvoiBonRepository;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.config.ConfigurationPlanificationEchanges;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.planification.adaptateur.EchangesPlanifiesAdaptateur;
@@ -25,6 +29,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,6 +43,10 @@ class EchangesPlanifiesTest {
     private final ServirEchangesDusGestionnaire service = new ServirEchangesDusGestionnaire(
             new ServirEchangesDusGestionnaire.Sources(connecteurs(), envois()), new TirageListesPrix(null, null, null, null),
             new ExpeditionBons(null, null, null, null), new HorlogeReglable(Instant.parse("2026-12-01T14:00:00Z")));
+    private final ServirEchangesComptablesDusGestionnaire serviceComptable = new ServirEchangesComptablesDusGestionnaire(
+            new ServirEchangesComptablesDusGestionnaire.Sources(doublure(ConnecteurComptableRepository.class),
+                    doublure(EnvoiComptableRepository.class)), null, new ExpeditionComptable(null, null, null, null),
+            new HorlogeReglable(Instant.parse("2026-12-01T14:00:00Z")));
 
     @Test
     void doitServirChaqueTenantActifDeToutesLesPages() {
@@ -98,7 +107,7 @@ class EchangesPlanifiesTest {
     void doitPlanifierLePassageALaCadenceConfiguree() {
         // Arrange
         RepertoireLocatairesActifs aucun = pagination -> new Page<>(List.of(), 1, 1, 0);
-        ConfigurationPlanificationEchanges configuration = new ConfigurationPlanificationEchanges(aucun, service,
+        ConfigurationPlanificationEchanges configuration = new ConfigurationPlanificationEchanges(aucun, service, serviceComptable,
                 new ProprietesEchanges(null, false, null, null, 0, true, Duration.ofSeconds(30)));
         ScheduledTaskRegistrar registre = new ScheduledTaskRegistrar();
 
@@ -106,8 +115,34 @@ class EchangesPlanifiesTest {
         configuration.configureTasks(registre);
 
         // Assert
-        assertThat(registre.getFixedDelayTaskList()).singleElement()
-                .satisfies(tache -> assertThat(tache.getIntervalDuration()).isEqualTo(Duration.ofSeconds(30)));
+        assertThat(registre.getFixedDelayTaskList()).hasSize(2)
+                .allSatisfy(tache -> assertThat(tache.getIntervalDuration()).isEqualTo(Duration.ofSeconds(30)));
+    }
+
+    @Test
+    void doitServirLesEchangesComptablesDeChaqueTenantActif() {
+        // Arrange
+        UUID tenant = UUID.randomUUID();
+        ConfigurationPlanificationEchanges configuration = new ConfigurationPlanificationEchanges(pagination -> new Page<>(
+                List.of(tenant.toString()), 1, 1, 1), service, serviceComptable, new ProprietesEchanges(null, false, null, null, 0, true,
+                Duration.ofSeconds(30)));
+        ScheduledTaskRegistrar registre = new ScheduledTaskRegistrar();
+        configuration.configureTasks(registre);
+        Runnable passageComptable = registre.getFixedDelayTaskList().getLast().getRunnable();
+
+        // Act
+        passageComptable.run();
+
+        // Assert
+        assertThat(servis).containsExactly(tenant, tenant);
+    }
+
+    /** Registre qui note le tenant servi à chaque réservation, ne rend rien d'échu et aucun connecteur. */
+    @SuppressWarnings("unchecked")
+    private <T> T doublure(Class<T> port) {
+        return (T) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{port},
+                (proxy, methode, arguments) -> methode.getReturnType() == Optional.class ? Optional.empty()
+                        : reserver((LocataireId) arguments[0]));
     }
 
     /** Registre des connecteurs qui note le tenant servi et rien à tirer ; le tenant {@link #EN_PANNE} a sa base indisponible. */

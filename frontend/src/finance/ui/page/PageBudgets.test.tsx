@@ -72,6 +72,34 @@ describe("PageBudgets — information financière (EF-51, EF-53)", () => {
     expect(await screen.findByText("Prévisionnel hebdomadaire et réel")).toBeInTheDocument();
   });
 
+  it("tire la fraîcheur du connecteur financier et signale l'échange suivant échoué", async () => {
+    // Arrange
+    const references = { ...REFERENCES_BUDGETS, donneesComptables: { connecteurActif: true, dernierChargement: "2026-11-25T05:00:00Z",
+      dernierEchec: "2026-11-26T05:00:00Z", enRetard: true } };
+
+    // Act
+    const { container } = rendre({ ...contenuBudgets(), references });
+
+    // Assert
+    expect(await screen.findByText("Exercice 2026 · données comptables reçues le 25 novembre 2026")).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Attention : données comptables du 25 novembre 2026 ; l'échange suivant a échoué le 26 novembre 2026.");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("signale un échec sans aucune donnée comptable chargée", async () => {
+    // Arrange
+    const references = { ...REFERENCES_BUDGETS, derniereEcriture: null, donneesComptables: { connecteurActif: true, dernierChargement: null,
+      dernierEchec: "2026-11-26T05:00:00Z", enRetard: true } };
+
+    // Act
+    rendre({ ...contenuBudgets(), references });
+
+    // Assert
+    expect(await screen.findByText("Attention : aucune donnée comptable chargée ; le dernier échange a échoué le 26 novembre 2026."))
+      .toBeInTheDocument();
+  });
+
   it("ne propose pas le filtre Prestataire à un prestataire limité à ses sites", async () => {
     // Act
     rendre({ ...contenuBudgets(), references: { ...REFERENCES_BUDGETS, porteeLimitee: true, derniereEcriture: null } }, ["finance.budget.lire"],

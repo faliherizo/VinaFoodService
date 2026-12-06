@@ -112,6 +112,11 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .forEach(ecritures::add);
     }
 
+    @Override
+    public boolean contient(LocataireId locataire, Ecriture ecriture) {
+        return ecritures.stream().anyMatch(existante -> existante.locataire().equals(locataire) && estMemeFait(existante, ecriture));
+    }
+
     private static boolean estMemeFait(Ecriture une, Ecriture autre) {
         return une.locataire().equals(autre.locataire()) && une.origine().source() == autre.origine().source()
                 && une.origine().fait().equals(autre.origine().fait()) && une.mouvement().nature() == autre.mouvement().nature()

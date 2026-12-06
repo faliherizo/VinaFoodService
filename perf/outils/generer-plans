@@ -2047,6 +2047,28 @@ VF28 = plan("VF-28 — échanges fournisseurs : stratégies, fournisseurs connec
                    entete("X-Vinafood-Fournisseur", "00000000-0000-4000-8000-000000000000"))),
 ])
 
+FINANCIER_VF27 = "/api/v1/integration/financier"
+VF27 = plan("VF-27 — connecteur financier : réglage et fraîcheur, stratégies, correspondances, objets internes, boîte d'envoi et "
+            "chargements paginés ; chargement des budgets à la demande par la stratégie de démonstration, lignes sans correspondance en "
+            "quarantaine (jeu « volume » ; réglages, essais SAP BTP et relances se mesurent en fin de semaine avec le serveur comptable "
+            "simulé)", [
+    groupe("Administration (connecteur, correspondances, boîte d'envoi, chargements)", "${__P(fils,3)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/financier/connecteur", FINANCIER_VF27 + "/connecteur", "200",
+                   enfants=contenu_attendu('"fraicheur"'))
+           + requete("GET /api/v1/integration/financier/protocoles", FINANCIER_VF27 + "/protocoles", "200",
+                     enfants=contenu_attendu('"demonstration"'))
+           + requete("GET /api/v1/integration/financier/correspondances", FINANCIER_VF27 + "/correspondances?page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/integration/financier/objets-internes", FINANCIER_VF27 + "/objets-internes?type=CENTRE_COUTS", "200")
+           + requete("GET /api/v1/integration/financier/envois", FINANCIER_VF27 + "/envois?page=1&taille=20", "200")
+           + requete("GET /api/v1/integration/financier/chargements", FINANCIER_VF27 + "/chargements?page=1&taille=20", "200")),
+    # Chargement à la demande (ADR 0162) : la stratégie de démonstration rend deux budgets dont aucun centre de coûts n'a de
+    # correspondance dans les tenants de mesure ; les deux lignes vont en quarantaine, rien n'est écrit en finance.
+    groupe("Chargement des budgets à la demande", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/financier/chargements", FINANCIER_VF27 + "/chargements?type=BUDGETS", "200",
+                   enfants=contenu_attendu('"compteurs"'))),
+])
+
 FINANCE = "/api/v1/finance"
 SITE_DEST_VF23 = uuid_volume("0f3c2b1a-0000-4000-8000-0000000001f0I2")
 PARTAGE_VF23 = "props.put('typeChargeVf23', vars.get('typeChargeVf23'))"
@@ -2166,6 +2188,7 @@ if __name__ == "__main__":
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
     (PLANS / "vf25.jmx").write_text(VF25, encoding="utf-8")
     (PLANS / "vf14.jmx").write_text(VF14, encoding="utf-8")
+    (PLANS / "vf27.jmx").write_text(VF27, encoding="utf-8")
     (PLANS / "vf28.jmx").write_text(VF28, encoding="utf-8")
     (PLANS / "vf31.jmx").write_text(VF31, encoding="utf-8")
     (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
