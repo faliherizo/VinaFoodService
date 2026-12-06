@@ -48,6 +48,8 @@ import { ProductionGatewayHttp } from "../../production/infrastructure/http/Prod
 import type { PilotageGateway } from "../../pilotage/application/port/PilotageGateway";
 import type { RepriseGateway } from "../../integration/application/port/RepriseGateway";
 import { RepriseGatewayHttp } from "../../integration/infrastructure/http/RepriseGatewayHttp";
+import type { TraiteurGateway } from "../../traiteur/application/port/TraiteurGateway";
+import { TraiteurGatewayHttp } from "../../traiteur/infrastructure/http/TraiteurGatewayHttp";
 import { PilotageGatewayHttp } from "../../pilotage/infrastructure/http/PilotageGatewayHttp";
 import type { CatalogueGateway } from "../../catalogue/application/port/CatalogueGateway";
 import { CatalogueGatewayHttp } from "../../catalogue/infrastructure/http/CatalogueGatewayHttp";
@@ -121,6 +123,8 @@ export interface Dependances {
   /** Rapports de coûts : périodes, consolidation, comparaison, évolution et attribution, exports (VF-24). */
   readonly pilotage: PilotageGateway;
   readonly reprise: RepriseGateway;
+  /** Service de traiteur : demandes des résidents, examen, service et sortie d'inventaire (VF-30). */
+  readonly traiteur: TraiteurGateway;
 }
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -160,6 +164,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     approvisionnement: new ApprovisionnementGatewayHttp(http),
     pilotage: new PilotageGatewayHttp(http),
     reprise: new RepriseGatewayHttp(http),
+    traiteur: new TraiteurGatewayHttp(http),
   };
 }
 

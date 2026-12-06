@@ -762,3 +762,48 @@ svg.barre rect { fill: var(--primaire); }
 .rapport-lot { margin-top: var(--espace); border-top: 1px solid var(--bordure); padding-top: var(--espace); }
 .rapport-lot .actions { margin-bottom: var(--espace); }
 .rapport-lot td { overflow-wrap: anywhere; }
+
+/*
+ * VF-30 : service de traiteur (maquette 20). Espace résident conçu à 390 px, en une colonne de 40 rem centrée au-delà ; cartes de
+ * demande à l'état écrit (1.4.1) ; commandes pleine largeur dans le formulaire, espacées d'au moins 8 px, cibles ≥ 44 px. Examen :
+ * tableau et carte de détail côte à côte dès 1 200 px, empilés en deçà ; à 390 px, chaque ligne du tableau devient une carte.
+ */
+.espace-resident { max-width: 40rem; margin-inline: auto; }
+.lien-commande { justify-content: center; padding: 0 var(--espace); border: 2px solid var(--primaire); border-radius: 6px;
+  background: var(--fond); color: var(--primaire); font-weight: 600; text-decoration: none; }
+.lien-commande.principal { background: var(--primaire); color: var(--sur-primaire); }
+.lien-commande:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.formulaire-traiteur input, .formulaire-traiteur select, .formulaire-traiteur textarea { max-width: none; }
+.formulaire-traiteur .actions.colonne > * { width: 100%; }
+.cartes-demandes { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--espace); }
+.carte-demande { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace); }
+.carte-demande h2 { margin: 0 0 0.5rem; font-size: 1.125rem; color: var(--titre); }
+.carte-demande p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+.carte-demande .pastille, .detail-demande .pastille { margin-inline-start: 0; }
+.confirmation { border: 2px solid var(--primaire); border-radius: 6px; padding: var(--espace); }
+.disposition-examen { display: grid; gap: var(--espace); }
+@media (min-width: 1200px) {
+  .disposition-examen { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+}
+.detail-demande { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace); display: grid;
+  gap: 0.5rem; }
+.detail-demande h2, .detail-demande h3 { margin: 0; }
+.detail-demande p { margin: 0; overflow-wrap: anywhere; }
+.detail-demande textarea { max-width: none; min-height: 5rem; }
+.detail-demande summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+.examen-demande, .proposition, .ajouts-proposition { display: grid; gap: 0.5rem; }
+.lignes-proposition { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.ligne-proposition { display: grid; gap: 0.25rem; }
+.ajout-article { border: 1px solid var(--bordure); border-radius: 6px; padding: var(--espace); display: grid; gap: 0.5rem; min-width: 0; }
+.ajout-article input, .ajout-article select { max-width: none; }
+
+.tableau-demandes caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+@media (max-width: 36rem) {
+  .tableau-demandes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableau-demandes tbody tr { display: grid; gap: 0.25rem; border: 1px solid var(--bordure); border-radius: 6px; padding: 0.5rem;
+    margin-bottom: var(--espace); }
+  .tableau-demandes td { border-bottom: none; padding: 0.25rem 0; display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    gap: 0.5rem; }
+  .tableau-demandes td::before { content: attr(data-libelle); font-weight: 600; }
+  .tableau-demandes td button { width: 100%; }
+}

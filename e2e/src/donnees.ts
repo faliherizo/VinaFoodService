@@ -39,6 +39,7 @@ import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
+import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -945,3 +946,14 @@ exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.con
 exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.split("\n").slice(1)
   .every((ligne) => ligne === "" || ligne.startsWith("E2E-VF29-"))), "vf29 : codes fictifs préfixés E2E-VF29-, jamais un code réel");
 exiger(Object.values(VF29.titres).slice(1).every((titre) => titre.includes("{}")), "vf29.titres : le lot est nommé par {}");
+
+/**
+ * VF-30 — espace résident et examen des demandes de traiteur (EF du service de traiteur) : seuls des refus sont provoqués
+ * (champs vides, délai minimal), si bien qu'aucune demande n'est enregistrée et que le jeu de démonstration reste intact.
+ */
+export const VF30 = textes(vf30, "vf30");
+exiger(VF30.cheminMesDemandes === "/resident/traiteur" && VF30.cheminNouvelleDemande.startsWith(VF30.cheminMesDemandes),
+  "vf30 : écrans de l'espace résident sous /resident/traiteur");
+exiger(VF30.cheminExamen.startsWith("/site/traiteur?siteId="), "vf30.cheminExamen : examen d'un site désigné");
+exiger(/^\d{2}:\d{2}$/.test(VF30.heureFictive) && /^\d+$/.test(VF30.personnesFictives), "vf30 : heure HH:MM et nombre entier");
+exiger(VF30.lieuFictif.includes("E2E-VF30"), "vf30.lieuFictif : lieu fictif marqué E2E-VF30");
