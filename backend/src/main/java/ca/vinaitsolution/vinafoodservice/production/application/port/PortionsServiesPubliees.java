@@ -1,11 +1,13 @@
 package ca.vinaitsolution.vinafoodservice.production.application.port;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.production.application.vue.PortionServieVue;
 import ca.vinaitsolution.vinafoodservice.production.domaine.exception.LecturePortionsTropVaste;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -35,6 +37,25 @@ public interface PortionsServiesPubliees {
             Objects.requireNonNull(du, "du");
             Objects.requireNonNull(au, "au");
             typesRepas = Set.copyOf(typesRepas);
+        }
+    }
+
+    /**
+     * Portions servies de plusieurs sites en une lecture (VF-34b, ADR 0163), regroupées par site, chaque liste triée par jour, type
+     * de repas puis mets ; un site sans service saisi est absent.
+     *
+     * @throws LecturePortionsTropVaste au-delà de {@value #LIGNES_MAX} lignes pour un site : refus explicite, jamais une lecture tronquée
+     */
+    @LectureComposeeBornee(borne = "≤ 200 sites ; par site, ≤ 25 000 lignes de mets servis")
+    Map<UUID, List<PortionServieVue>> serviesDesSites(LocataireId locataire, DemandeSites demande);
+
+    /** Sites et période (du premier au dernier jour inclus), tous types de repas. */
+    record DemandeSites(Set<UUID> sites, LocalDate du, LocalDate au) {
+
+        public DemandeSites {
+            sites = Set.copyOf(sites);
+            Objects.requireNonNull(du, "du");
+            Objects.requireNonNull(au, "au");
         }
     }
 }

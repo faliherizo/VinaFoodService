@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
@@ -22,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.EtatPrise;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.PeriodiciteId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.PriseId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.mappeur.LignesParSiteMappeur;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.sql.InventaireSql;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -36,6 +38,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -156,8 +159,25 @@ public class PriseInventaireRepositoryAdaptateur implements PriseInventaireRepos
     public List<DernierComptageVue> derniersComptages(LocataireId locataire, SiteId site) {
         portee.appliquer(locataire);
         return jdbc.sql(InventaireSql.DERNIERS_COMPTAGES).param("locataire", locataire.valeur()).param("site", site.valeur())
-                .query((ligne, rang) -> new DernierComptageVue(ligne.getObject("denree_id", UUID.class), ligne.getBigDecimal("quantite"),
-                        ligne.getObject("terminee_le", OffsetDateTime.class).toInstant(), ligne.getBigDecimal("theorique"))).list();
+                .query((ligne, rang) -> dernierComptage(ligne)).list();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @LectureComposeeBornee(borne = "≤ 200 sites ; par site, ≤ 6 000 derniers comptes (catalogue)")
+    public Map<SiteId, List<DernierComptageVue>> derniersComptagesDesSites(LocataireId locataire, Set<SiteId> sites) {
+        if (sites.isEmpty()) {
+            return Map.of();
+        }
+        portee.appliquer(locataire);
+        return LignesParSiteMappeur.regrouper(jdbc.sql(InventaireSql.DERNIERS_COMPTAGES_DES_SITES).param("locataire", locataire.valeur())
+                .param("sites", LignesParSiteMappeur.identifiants(sites))
+                .query((ligne, rang) -> Map.entry(LignesParSiteMappeur.site(ligne), dernierComptage(ligne))).list());
+    }
+
+    private static DernierComptageVue dernierComptage(ResultSet ligne) throws SQLException {
+        return new DernierComptageVue(ligne.getObject("denree_id", UUID.class), ligne.getBigDecimal("quantite"),
+                ligne.getObject("terminee_le", OffsetDateTime.class).toInstant(), ligne.getBigDecimal("theorique"));
     }
 
     private Optional<PriseLueVue> priseDuSite(String requete, LocataireId locataire, SiteId site) {

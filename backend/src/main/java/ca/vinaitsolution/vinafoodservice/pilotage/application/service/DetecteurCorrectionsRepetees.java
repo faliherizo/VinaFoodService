@@ -31,12 +31,10 @@ public class DetecteurCorrectionsRepetees implements DetecteurAnomalies {
     static final String FLECHE = " → ";
 
     private final SaisiesPilotage saisies;
-    private final ObjetsSaisis objets;
     private final AuteursAnomalies auteurs;
 
-    public DetecteurCorrectionsRepetees(SaisiesPilotage saisies, ObjetsSaisis objets, AuteursAnomalies auteurs) {
+    public DetecteurCorrectionsRepetees(SaisiesPilotage saisies, AuteursAnomalies auteurs) {
         this.saisies = Objects.requireNonNull(saisies, "saisies");
-        this.objets = Objects.requireNonNull(objets, "objets");
         this.auteurs = Objects.requireNonNull(auteurs, "auteurs");
     }
 
@@ -55,8 +53,8 @@ public class DetecteurCorrectionsRepetees implements DetecteurAnomalies {
         return Set.of();
     }
 
-    /** Rafale suspecte d'une donnée et ses saisies. */
-    private record Suspecte(NatureObjetAnomalie nature, String cle, PolitiqueCorrectionsRepetees.Rafale rafale,
+    /** Rafale suspecte d'une donnée d'un site et ses saisies. */
+    private record Suspecte(UUID site, NatureObjetAnomalie nature, String cle, PolitiqueCorrectionsRepetees.Rafale rafale,
                             List<SaisiePilotageVue> saisies) {
     }
 
@@ -64,23 +62,34 @@ public class DetecteurCorrectionsRepetees implements DetecteurAnomalies {
     public List<Anomalie> detecter(ContexteDetection contexte) {
         Duration fenetre = Duration.ofHours(contexte.reglage().fenetre());
         Instant examineDepuis = contexte.fenetre().debutDu(contexte.fenetre().depuis());
-        List<SaisiePilotageVue> lues = saisies.saisies(contexte.locataire(), new CriteresSaisiesPilotage(contexte.site().id(),
+        Map<UUID, List<SaisiePilotageVue>> lues = saisies.saisies(contexte.locataire(), new CriteresSaisiesPilotage(contexte.identifiants(),
                 examineDepuis.minus(fenetre), contexte.fenetre().maintenant().plusMillis(1)));
-        Map<String, List<SaisiePilotageVue>> parDonnee = lues.stream().filter(saisie -> NatureObjetAnomalie.deLaSaisie(saisie.nature())
-                .isPresent()).collect(Collectors.groupingBy(saisie -> saisie.nature() + "#" + saisie.objet(), LinkedHashMap::new,
-                Collectors.toList()));
         List<Suspecte> suspectes = new ArrayList<>();
-        parDonnee.values().forEach(donnee -> PolitiqueCorrectionsRepetees.rafale(donnee.stream().map(SaisiePilotageVue::le).toList(),
-                        fenetre, contexte.reglage().seuil()).filter(rafale -> !rafale.derniere().isBefore(examineDepuis))
-                .ifPresent(rafale -> suspectes.add(new Suspecte(NatureObjetAnomalie.deLaSaisie(donnee.getFirst().nature()).orElseThrow(),
-                        donnee.getFirst().objet(), rafale, dansLaRafale(donnee, rafale)))));
+        contexte.sites().forEach(site -> suspectes.addAll(suspectes(site.id(), lues.getOrDefault(site.id(), List.of()),
+                new Rafales(fenetre, examineDepuis, contexte.reglage().seuil()))));
         if (suspectes.isEmpty()) {
             return List.of();
         }
         Map<Acteur, List<String>> roles = auteurs.lire(contexte.locataire(), suspectes.stream()
                 .flatMap(suspecte -> suspecte.saisies().stream().map(SaisiePilotageVue::auteur)).collect(Collectors.toSet()));
-        Map<UUID, String> libelles = objets.libelles(contexte.locataire());
+        Map<UUID, String> libelles = contexte.references().libelles();
         return suspectes.stream().map(suspecte -> anomalie(contexte, suspecte, roles, libelles)).toList();
+    }
+
+    /** Fenêtre d'une rafale, début des jours examinés et seuil de corrections. */
+    private record Rafales(Duration fenetre, Instant examineDepuis, int seuil) {
+    }
+
+    private static List<Suspecte> suspectes(UUID site, List<SaisiePilotageVue> lues, Rafales rafales) {
+        Map<String, List<SaisiePilotageVue>> parDonnee = lues.stream().filter(saisie -> NatureObjetAnomalie.deLaSaisie(saisie.nature())
+                .isPresent()).collect(Collectors.groupingBy(saisie -> saisie.nature() + "#" + saisie.objet(), LinkedHashMap::new,
+                Collectors.toList()));
+        List<Suspecte> suspectes = new ArrayList<>();
+        parDonnee.values().forEach(donnee -> PolitiqueCorrectionsRepetees.rafale(donnee.stream().map(SaisiePilotageVue::le).toList(),
+                        rafales.fenetre(), rafales.seuil()).filter(rafale -> !rafale.derniere().isBefore(rafales.examineDepuis()))
+                .ifPresent(rafale -> suspectes.add(new Suspecte(site, NatureObjetAnomalie.deLaSaisie(donnee.getFirst().nature())
+                        .orElseThrow(), donnee.getFirst().objet(), rafale, dansLaRafale(donnee, rafale)))));
+        return suspectes;
     }
 
     private static List<SaisiePilotageVue> dansLaRafale(List<SaisiePilotageVue> donnee, PolitiqueCorrectionsRepetees.Rafale rafale) {
@@ -108,7 +117,7 @@ public class DetecteurCorrectionsRepetees implements DetecteurAnomalies {
         }
         SaisiePilotageVue derniere = rafaleSaisies.getLast();
         return new Anomalie(new Anomalie.Constat(type(), PolitiqueCorrectionsRepetees.gravite(rafale, contexte.reglage().seuil()),
-                rafale.premiere().toString()), contexte.site().id(), ObjetsSaisis.objet(suspecte.nature(), suspecte.cle(), libelles),
+                rafale.premiere().toString()), suspecte.site(), ObjetsSaisis.objet(suspecte.nature(), suspecte.cle(), libelles),
                 derniere.jour().orElseGet(() -> contexte.fenetre().jourDe(derniere.le())), facteurs.liste(),
                 suspecte.nature().faussees());
     }

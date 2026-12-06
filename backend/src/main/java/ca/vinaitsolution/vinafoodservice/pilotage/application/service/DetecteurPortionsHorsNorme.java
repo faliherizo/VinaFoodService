@@ -1,6 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.application.service;
 
-import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresJoursSite;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresJoursSites;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PortionsServiesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Anomalie;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.NatureObjetAnomalie;
@@ -14,11 +14,9 @@ import java.util.Set;
 public class DetecteurPortionsHorsNorme implements DetecteurAnomalies {
 
     private final PortionsServiesPilotage portions;
-    private final ObjetsSaisis objets;
 
-    public DetecteurPortionsHorsNorme(PortionsServiesPilotage portions, ObjetsSaisis objets) {
+    public DetecteurPortionsHorsNorme(PortionsServiesPilotage portions) {
         this.portions = Objects.requireNonNull(portions, "portions");
-        this.objets = Objects.requireNonNull(objets, "objets");
     }
 
     @Override
@@ -39,8 +37,7 @@ public class DetecteurPortionsHorsNorme implements DetecteurAnomalies {
     @Override
     public List<Anomalie> detecter(ContexteDetection contexte) {
         FenetreDetection fenetre = contexte.fenetre();
-        return SeriesHorsNorme.detecter(portions.portions(contexte.locataire(), new CriteresJoursSite(contexte.site().id(),
-                        fenetre.depuis().minusDays(contexte.reglage().fenetre()), fenetre.aujourdhui())),
-                new SeriesHorsNorme.Cadre(NatureObjetAnomalie.PRODUCTION, contexte, objets.libelles(contexte.locataire())));
+        return SeriesHorsNorme.detecterParSite(portions.portions(contexte.locataire(), new CriteresJoursSites(contexte.identifiants(),
+                fenetre.depuis().minusDays(contexte.reglage().fenetre()), fenetre.aujourdhui())), NatureObjetAnomalie.PRODUCTION, contexte);
     }
 }

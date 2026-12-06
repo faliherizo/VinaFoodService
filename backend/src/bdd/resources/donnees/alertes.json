@@ -1,6 +1,10 @@
 {
-  "_description": "Alertes métier configurables (VF-14, EF-47) : le camp ${camp}, la poitrine de poulet ${poulet} et ses lots inscrits par les jeux « prix-contrats », « catalogue » et « lots-congelation ». Paramètres par défaut à la version 0. Valeurs fictives.",
+  "_description": "Alertes métier configurables (VF-14, EF-47) : le camp ${camp}, la poitrine de poulet ${poulet} et ses lots inscrits par les jeux « prix-contrats », « catalogue » et « lots-congelation ». Le chantier ${chantier} (jeu « cout-de-revient ») pour la lecture multi-sites (VF-34b). Paramètres par défaut à la version 0. Valeurs fictives.",
   "requetes": {
+    "les alertes de tous les sites": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes"
+    },
     "les alertes du camp": {
       "methode": "GET",
       "chemin": "/api/v1/pilotage/alertes?siteId=${camp}",

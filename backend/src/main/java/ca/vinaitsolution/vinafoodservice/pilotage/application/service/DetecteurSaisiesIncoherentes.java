@@ -1,6 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.application.service;
 
-import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresJoursSite;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresJoursSites;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PortionsServiesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PresencesReellesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.ValeurRepasPilotageVue;
@@ -32,16 +32,14 @@ public class DetecteurSaisiesIncoherentes implements DetecteurAnomalies {
 
     private final PresencesReellesPilotage presences;
     private final PortionsServiesPilotage portions;
-    private final ObjetsSaisis objets;
 
     /** Présences et portions servies lues. */
     public record Sources(PresencesReellesPilotage presences, PortionsServiesPilotage portions) {
     }
 
-    public DetecteurSaisiesIncoherentes(Sources sources, ObjetsSaisis objets) {
+    public DetecteurSaisiesIncoherentes(Sources sources) {
         this.presences = Objects.requireNonNull(sources.presences(), "presences");
         this.portions = Objects.requireNonNull(sources.portions(), "portions");
-        this.objets = Objects.requireNonNull(objets, "objets");
     }
 
     @Override
@@ -65,19 +63,27 @@ public class DetecteurSaisiesIncoherentes implements DetecteurAnomalies {
 
     @Override
     public List<Anomalie> detecter(ContexteDetection contexte) {
-        CriteresJoursSite jours = new CriteresJoursSite(contexte.site().id(), contexte.fenetre().depuis(), contexte.fenetre().aujourdhui());
-        Map<Repas, BigDecimal> presents = presences.presences(contexte.locataire(), jours).stream().collect(Collectors.toMap(
+        CriteresJoursSites jours = new CriteresJoursSites(contexte.identifiants(), contexte.fenetre().depuis(),
+                contexte.fenetre().aujourdhui());
+        Map<UUID, List<ValeurRepasPilotageVue>> presentes = presences.presences(contexte.locataire(), jours);
+        Map<UUID, List<ValeurRepasPilotageVue>> servies = portions.portions(contexte.locataire(), jours);
+        return contexte.sites().stream().flatMap(site -> detecter(contexte, site.id(), presentes.getOrDefault(site.id(), List.of()),
+                servies.getOrDefault(site.id(), List.of())).stream()).toList();
+    }
+
+    private List<Anomalie> detecter(ContexteDetection contexte, UUID site, List<ValeurRepasPilotageVue> presentes,
+                                    List<ValeurRepasPilotageVue> servies) {
+        Map<Repas, BigDecimal> presents = presentes.stream().collect(Collectors.toMap(
                 valeur -> new Repas(valeur.jour(), valeur.typeRepasId()), ValeurRepasPilotageVue::valeur, BigDecimal::add));
-        Map<UUID, String> libelles = objets.libelles(contexte.locataire());
-        return portions.portions(contexte.locataire(), jours).stream().flatMap(servi -> {
+        return servies.stream().flatMap(servi -> {
             Repas repas = new Repas(servi.jour(), servi.typeRepasId());
             return Optional.ofNullable(presents.get(repas)).flatMap(present -> regle(present, servi.valeur(), contexte.reglage().seuil()))
-                    .map(regle -> anomalie(contexte, servi, presents.get(repas), new Libelle(regle, libelles))).stream();
+                    .map(regle -> anomalie(contexte, new Constat(site, servi, presents.get(repas)), regle)).stream();
         }).toList();
     }
 
-    /** Règle enfreinte et libellés des repas. */
-    private record Libelle(String regle, Map<UUID, String> libelles) {
+    /** Repas servi d'un site et sa présence saisie. */
+    private record Constat(UUID site, ValeurRepasPilotageVue servi, BigDecimal presences) {
     }
 
     static Optional<String> regle(BigDecimal presences, BigDecimal servies, int seuil) {
@@ -87,16 +93,18 @@ public class DetecteurSaisiesIncoherentes implements DetecteurAnomalies {
         return servies.compareTo(presences.multiply(BigDecimal.valueOf(seuil))) > 0 ? Optional.of(PAR_CONVIVE) : Optional.empty();
     }
 
-    private Anomalie anomalie(ContexteDetection contexte, ValeurRepasPilotageVue servi, BigDecimal presences, Libelle libelle) {
-        FacteursAnomalie facteurs = new FacteursAnomalie().texte("REGLE", libelle.regle()).nombre("PRESENCES", presences)
+    private Anomalie anomalie(ContexteDetection contexte, Constat constat, String regle) {
+        ValeurRepasPilotageVue servi = constat.servi();
+        BigDecimal presences = constat.presences();
+        FacteursAnomalie facteurs = new FacteursAnomalie().texte("REGLE", regle).nombre("PRESENCES", presences)
                 .nombre("PORTIONS_SERVIES", servi.valeur());
         if (presences.signum() > 0) {
             facteurs.nombre("PORTIONS_PAR_CONVIVE", servi.valeur().divide(presences, 2, RoundingMode.HALF_UP));
         }
         facteurs.entier("SEUIL_PORTIONS_PAR_CONVIVE", contexte.reglage().seuil());
-        String cle = ObjetsSaisis.cleRepas(contexte.site().id(), servi.jour(), servi.typeRepasId());
-        return new Anomalie(new Anomalie.Constat(type(), PolitiqueGraviteAnomalies.incoherence(), libelle.regle()), contexte.site().id(),
-                ObjetsSaisis.objet(NatureObjetAnomalie.PRODUCTION, cle, libelle.libelles()), servi.jour(), facteurs.liste(),
+        String cle = ObjetsSaisis.cleRepas(constat.site(), servi.jour(), servi.typeRepasId());
+        return new Anomalie(new Anomalie.Constat(type(), PolitiqueGraviteAnomalies.incoherence(), regle), constat.site(),
+                ObjetsSaisis.objet(NatureObjetAnomalie.PRODUCTION, cle, contexte.references().libelles()), servi.jour(), facteurs.liste(),
                 NatureObjetAnomalie.PRODUCTION.faussees());
     }
 }

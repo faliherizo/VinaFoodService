@@ -26,12 +26,10 @@ import java.util.stream.Collectors;
 public class DetecteurModificationsTardives implements DetecteurAnomalies {
 
     private final SaisiesPilotage saisies;
-    private final ObjetsSaisis objets;
     private final AuteursAnomalies auteurs;
 
-    public DetecteurModificationsTardives(SaisiesPilotage saisies, ObjetsSaisis objets, AuteursAnomalies auteurs) {
+    public DetecteurModificationsTardives(SaisiesPilotage saisies, AuteursAnomalies auteurs) {
         this.saisies = Objects.requireNonNull(saisies, "saisies");
-        this.objets = Objects.requireNonNull(objets, "objets");
         this.auteurs = Objects.requireNonNull(auteurs, "auteurs");
     }
 
@@ -53,26 +51,32 @@ public class DetecteurModificationsTardives implements DetecteurAnomalies {
     @Override
     public List<Anomalie> detecter(ContexteDetection contexte) {
         FenetreDetection fenetre = contexte.fenetre();
-        List<SaisiePilotageVue> lues = saisies.saisies(contexte.locataire(), new CriteresSaisiesPilotage(contexte.site().id(),
+        Map<UUID, List<SaisiePilotageVue>> lues = saisies.saisies(contexte.locataire(), new CriteresSaisiesPilotage(contexte.identifiants(),
                 fenetre.debutDu(fenetre.depuis()), fenetre.maintenant().plusMillis(1)));
-        Set<String> dejaSaisies = new HashSet<>();
-        List<Tardive> tardives = lues.stream().filter(saisie -> NatureObjetAnomalie.deLaSaisie(saisie.nature()).isPresent())
-                .flatMap(saisie -> {
-                    boolean estCorrection = !dejaSaisies.add(saisie.nature() + "#" + saisie.objet());
-                    return saisie.jour().map(jour -> new Tardive(saisie, ChronoUnit.DAYS.between(jour, fenetre.jourDe(saisie.le())),
-                            estCorrection)).filter(tardive -> tardive.delai() > contexte.reglage().seuil()).stream();
-                }).toList();
+        List<Tardive> tardives = contexte.sites().stream().flatMap(site -> tardives(site.id(), lues.getOrDefault(site.id(), List.of()),
+                contexte).stream()).toList();
         if (tardives.isEmpty()) {
             return List.of();
         }
         Map<Acteur, List<String>> roles = auteurs.lire(contexte.locataire(), tardives.stream().map(tardive -> tardive.saisie().auteur())
                 .collect(Collectors.toSet()));
-        Map<UUID, String> libelles = objets.libelles(contexte.locataire());
+        Map<UUID, String> libelles = contexte.references().libelles();
         return tardives.stream().map(tardive -> anomalie(contexte, tardive, roles, libelles)).toList();
     }
 
-    /** Saisie tardive, son délai en jours et si elle corrige une saisie antérieure. */
-    private record Tardive(SaisiePilotageVue saisie, long delai, boolean estCorrection) {
+    private static List<Tardive> tardives(UUID site, List<SaisiePilotageVue> lues, ContexteDetection contexte) {
+        FenetreDetection fenetre = contexte.fenetre();
+        Set<String> dejaSaisies = new HashSet<>();
+        return lues.stream().filter(saisie -> NatureObjetAnomalie.deLaSaisie(saisie.nature()).isPresent())
+                .flatMap(saisie -> {
+                    boolean estCorrection = !dejaSaisies.add(saisie.nature() + "#" + saisie.objet());
+                    return saisie.jour().map(jour -> new Tardive(site, saisie, ChronoUnit.DAYS.between(jour, fenetre.jourDe(saisie.le())),
+                            estCorrection)).filter(tardive -> tardive.delai() > contexte.reglage().seuil()).stream();
+                }).toList();
+    }
+
+    /** Saisie tardive d'un site, son délai en jours et si elle corrige une saisie antérieure. */
+    private record Tardive(UUID site, SaisiePilotageVue saisie, long delai, boolean estCorrection) {
     }
 
     private Anomalie anomalie(ContexteDetection contexte, Tardive tardive, Map<Acteur, List<String>> roles, Map<UUID, String> libelles) {
@@ -87,7 +91,7 @@ public class DetecteurModificationsTardives implements DetecteurAnomalies {
         }
         NatureObjetAnomalie nature = NatureObjetAnomalie.deLaSaisie(saisie.nature()).orElseThrow();
         return new Anomalie(new Anomalie.Constat(type(), PolitiqueGraviteAnomalies.tardive(tardive.delai(), contexte.reglage().seuil()),
-                saisie.le().toString()), contexte.site().id(), ObjetsSaisis.objet(nature, saisie.objet(), libelles),
+                saisie.le().toString()), tardive.site(), ObjetsSaisis.objet(nature, saisie.objet(), libelles),
                 saisie.jour().orElseThrow(), facteurs.liste(), nature.faussees());
     }
 }

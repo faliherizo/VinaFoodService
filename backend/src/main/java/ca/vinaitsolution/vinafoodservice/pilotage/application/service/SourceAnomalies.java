@@ -44,7 +44,7 @@ public class SourceAnomalies implements SourceAlertes {
 
     @Override
     public List<Alerte> alertes(ContexteAlertes contexte) {
-        return calcul.anomaliesDuSite(contexte.locataire(), contexte.site(), contexte.aujourdhui().minusDays(contexte.seuil(type()) - 1L))
+        return calcul.anomaliesDesSites(contexte.locataire(), contexte.sites(), contexte.aujourdhui().minusDays(contexte.seuil(type()) - 1L))
                 .stream().filter(vue -> vue.etat() == EtatAnomalie.A_EXAMINER).map(AnomalieVue::anomalie).map(this::alerte).toList();
     }
 

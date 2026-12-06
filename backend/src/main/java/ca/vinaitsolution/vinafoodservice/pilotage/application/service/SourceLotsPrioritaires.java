@@ -2,13 +2,16 @@ package ca.vinaitsolution.vinafoodservice.pilotage.application.service;
 
 import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresSurveillance;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.InventaireAlertesPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EcheanceAlerteVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Alerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.NatureObjetAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Produits à utiliser en priorité (EF-47, VF-12) : lots en stock dont la péremption tombe aujourd'hui ou dans les N jours du seuil
@@ -38,11 +41,12 @@ public record SourceLotsPrioritaires(InventaireAlertesPilotage inventaire) imple
     @Override
     public List<Alerte> alertes(ContexteAlertes contexte) {
         int seuil = contexte.seuil(type());
-        return inventaire.lots(contexte.locataire(), new CriteresSurveillance.Echeances(contexte.site().id(),
-                        contexte.aujourdhui().plusDays(seuil))).stream()
-                .filter(lot -> !lot.echeance().isBefore(contexte.aujourdhui()))
-                .map(lot -> AlertesEcheances.alerte(new AlertesEcheances.Visee(type(), NatureObjetAlerte.LOT), lot, contexte,
-                        AlertesEcheances.facteurs(lot, FacteursAlerte.PEREMPTION, contexte).entier(FacteursAlerte.SEUIL_JOURS, seuil)
-                                .texte(FacteursAlerte.NUMERO_LOT, lot.repere()))).toList();
+        Map<UUID, List<EcheanceAlerteVue>> lus = inventaire.lots(contexte.locataire(), new CriteresSurveillance.Echeances(
+                contexte.identifiants(), contexte.aujourdhui().plusDays(seuil)));
+        return AlertesEcheances.parSite(lus, contexte).filter(lot -> !lot.getValue().echeance().isBefore(contexte.aujourdhui()))
+                .map(lot -> AlertesEcheances.alerte(new AlertesEcheances.Visee(type(), NatureObjetAlerte.LOT), lot.getValue(), contexte,
+                        new AlertesEcheances.Lieu(lot.getKey(), AlertesEcheances.facteurs(lot.getValue(), FacteursAlerte.PEREMPTION,
+                                contexte).entier(FacteursAlerte.SEUIL_JOURS, seuil).texte(FacteursAlerte.NUMERO_LOT, lot.getValue().repere()))))
+                .toList();
     }
 }

@@ -6,11 +6,16 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresSu
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EcheanceAlerteVue;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
-/** Surplus de production d'un site encore utilisables au jour donné (couche anticorruption vers la production, VF-14). */
+/** Surplus de production de plusieurs sites encore utilisables au jour donné (couche anticorruption vers la production, VF-14). */
 public interface SurplusPilotage {
 
-    /** Surplus inscrits au plus tard ce jour et encore utilisables ce jour, par date limite croissante (les 100 premiers). */
-    @LectureComposeeBornee(borne = "≤ 100 surplus d'un site")
-    List<EcheanceAlerteVue> utilisables(LocataireId locataire, CriteresSurveillance.Echeances jour);
+    /**
+     * Par site, les surplus inscrits au plus tard ce jour et encore utilisables ce jour, par date limite croissante (les 100 premiers),
+     * lus en une fois (VF-34b) ; un site sans surplus est absent.
+     */
+    @LectureComposeeBornee(borne = "≤ 200 sites ; par site, ≤ 100 surplus")
+    Map<UUID, List<EcheanceAlerteVue>> utilisables(LocataireId locataire, CriteresSurveillance.Echeances jour);
 }

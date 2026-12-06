@@ -23,9 +23,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Détection des anomalies à la lecture (EF-63, ADR 0155) : chaque détecteur d'un type activé par le tenant examine, un à un, les
- * sites où l'utilisateur lit les anomalies et détient toutes les permissions du détecteur (ADR 0101) ; un détecteur en échec est
- * annoncé par son code sans éteindre les autres. L'état de chaque anomalie vient de son dernier traitement.
+ * Détection des anomalies à la lecture (EF-63, ADR 0155) : chaque détecteur d'un type activé par le tenant examine ensemble, en une
+ * lecture par source (VF-34b, ADR 0163), les sites où l'utilisateur lit les anomalies et détient toutes les permissions du détecteur
+ * (ADR 0101) ; un détecteur en échec est annoncé par son code sans éteindre les autres. Les libellés des repas sont lus une fois par
+ * détection. L'état de chaque anomalie vient de son dernier traitement.
  */
 public class CalculAnomalies {
 
@@ -65,10 +66,10 @@ public class CalculAnomalies {
         return new ResultatAnomalies(detection.anomalies(), lisibles, detection.indisponibles());
     }
 
-    /** Anomalies d'un seul site (alerte VF-14 « Anomalie »), chacune sous les permissions de son détecteur ; détecteurs en échec tus. */
-    @LectureComposeeBornee(borne = "un site ; par détecteur, ≤ 5 000 saisies ou ≤ 121 jours de présences et de portions")
-    public List<AnomalieVue> anomaliesDuSite(LocataireId locataire, SitePilotageVue site, LocalDate depuis) {
-        return detecter(locataire, List.of(site), temps.depuis(depuis)).anomalies();
+    /** Anomalies de ces sites (alerte VF-14 « Anomalie »), chacune sous les permissions de son détecteur ; détecteurs en échec tus. */
+    @LectureComposeeBornee(borne = "≤ 200 sites ; une lecture par détecteur, par site ≤ 5 000 saisies ou ≤ 121 jours de présences")
+    public List<AnomalieVue> anomaliesDesSites(LocataireId locataire, List<SitePilotageVue> sites, LocalDate depuis) {
+        return detecter(locataire, sites, temps.depuis(depuis)).anomalies();
     }
 
     /** Anomalies détectées et codes des détecteurs en échec. */
@@ -79,18 +80,19 @@ public class CalculAnomalies {
         ParametresAnomalies parametres = lectures.parametres().charger(locataire).orElseGet(() -> ParametresAnomalies.parDefaut(locataire));
         List<AnomalieVue> sansEtat = new ArrayList<>();
         Set<String> indisponibles = new TreeSet<>();
+        ReferencesDetection references = new ReferencesDetection(() -> lectures.objets().libelles(locataire));
         for (DetecteurAnomalies detecteur : detecteurs) {
-            if (!parametres.reglage(detecteur.type()).estActif()) {
+            List<SitePilotageVue> examines = sites.stream().filter(site -> autorise(detecteur, site)).toList();
+            if (!parametres.reglage(detecteur.type()).estActif() || examines.isEmpty()) {
                 continue;
             }
-            sites.stream().filter(site -> autorise(detecteur, site)).forEach(site -> {
-                try {
-                    detecteur.detecter(new ContexteDetection(locataire, site, fenetre, parametres.reglage(detecteur.type())))
-                            .forEach(anomalie -> sansEtat.add(new AnomalieVue(anomalie, site.nom(), EtatAnomalie.A_EXAMINER)));
-                } catch (RuntimeException echec) {
-                    indisponibles.add(detecteur.code());
-                }
-            });
+            Map<UUID, String> noms = examines.stream().collect(Collectors.toMap(SitePilotageVue::id, SitePilotageVue::nom));
+            try {
+                detecteur.detecter(new ContexteDetection(locataire, examines, fenetre, parametres.reglage(detecteur.type()), references))
+                        .forEach(anomalie -> sansEtat.add(new AnomalieVue(anomalie, noms.get(anomalie.siteId()), EtatAnomalie.A_EXAMINER)));
+            } catch (RuntimeException echec) {
+                indisponibles.add(detecteur.code());
+            }
         }
         return new Detection(avecEtats(locataire, sansEtat), indisponibles);
     }

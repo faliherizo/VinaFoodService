@@ -50,18 +50,19 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-32](VF-32.md) | Métriques de licence historisées (sites et utilisateurs actifs) | ENF-16 | `locataire` | VF-01a | E | Fait |
 | [VF-33](VF-33.md) | Relève inter-régions et exercice documenté ; supervision, alertes d'exploitation, procédure des sévérités S1-S4 et billetterie | ENF-13, 14, 17, 19, EC-16 | `infra` | VF-00a | F | Fait |
 | [VF-34](VF-34.md) | Tir de charge : 50 utilisateurs simultanés, budgets SLO | ENF-12 | `perf` | lot D | F | Fait |
-| VF-34b | Correctif de performance : lectures composées du pilotage (alertes, tableau de bord, anomalies, rapport de coûts) sous leur budget — lecture multi-sites par source, transaction unique, références mémoïsées | ENF-12 | `pilotage` et ports des modules sources | VF-34 | F | En cours |
+| [VF-34b](VF-34b.md) | Correctif de performance : lectures composées du pilotage (alertes, tableau de bord, anomalies, rapport de coûts) sous leur budget — lecture multi-sites par source, transaction unique, références mémoïsées | ENF-12 | `pilotage` et ports des modules sources | VF-34 | F | Fait |
 | VF-35 | Test d'intrusion de toutes les routes, par population (donneur, prestataire, fournisseur) | ENF-24, 28 | `pentest` | lot E | F | En cours |
 | [VF-36](VF-36.md) | Dossier de proposition technique : architecture et lieux des données, composantes tierces, dictionnaire de données, feuille de route sur 5 ans, documentation FR, gouvernance de sécurité, SOC 2 Type 1, questionnaire de cybersécurité | ENF-01, 02, 06, 07, 21-23, 30, ES-11 | docs | lot E | F | Fait (partie confidentielle hors dépôt ; écarts d'infrastructure dans la fiche) |
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 44 stories faites (dont VF-00a, stabilisée), 2 en cours (VF-34b, VF-35), 0 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 45 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b), 1 en cours (VF-35), 0 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
-| En cours | VF-34b (performance des lectures du pilotage, ENF-12) ; VF-35 (test d'intrusion, ENF-24, 28) |
+| En cours | VF-35 (test d'intrusion, ENF-24, 28) |
+| Prêtes (VF-34b faite) | Suites de VF-34b : présences prévues du tableau de bord et coûts du rapport lus pour tous les sites en une fois ; calcul asynchrone matérialisé des alertes et anomalies si le tir de recette à 200 sites l'exige (ADR 0163) ; tir de recette complet `vf34-charge` (50 puis 100 utilisateurs, 720 s) |
 | Prêtes | suites de VF-28 : pré-remplissage de la saisie de réception par l'avis de livraison (lecture publiée), épinglage de l'adresse résolue, gestionnaire de secrets interrogé à chaud ; suites de VF-31 : exclusion effective des données exclues dans la prévision et les rapports, détecteurs servi > produit, perte > stock, réception > commandé, prix reçus, modification après clôture, écran des seuils de détection, export des anomalies ; suites de VF-24 : coût par convive, achats, valeur d'inventaire ; suites de VF-25 : composition par profil, budget ; suites de VF-14 : notification des alertes par abonnement, alertes dans la destruction et la portabilité du tenant |
 | Prêtes (VF-21 fusionnée) | Suites de VF-21 : unicité en base d'une demande en cours par ligne, réponse du fournisseur par le portail, pièce jointe et export CSV du contrôle |
 | Prêtes (VF-15 fusionnée) | Suites de VF-15 : registres de production et de congélation, lieux de stockage et lots hors ligne ; écran de la durée hors ligne ; purge du journal des clés |

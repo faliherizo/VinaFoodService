@@ -28,7 +28,7 @@ public final class ObjetsSaisis {
         this.typesRepas = Objects.requireNonNull(typesRepas, "typesRepas");
     }
 
-    /** Libellés des types de repas du tenant, lus une fois par détection. */
+    /** Libellés des types de repas du tenant ; lus une fois par détection, au travers de {@link ReferencesDetection}. */
     public Map<UUID, String> libelles(LocataireId locataire) {
         return typesRepas.libelles(locataire, LANGUE);
     }
