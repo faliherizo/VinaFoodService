@@ -846,6 +846,8 @@
       "prevision.popularite.parametres.fenetre-invalide": "L'historique va de 28 à 730 jours.",
       "prevision.popularite.parametres.ecart-saison-invalide": "La saison va de 7 à 91 jours de part et d'autre.",
       "prevision.popularite.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
+      "prevision.popularite.trop-vaste": "L'historique de ce site est trop vaste pour être lu d'un coup : réduisez la fenêtre d'historique dans les paramètres.",
+      "production.portions.lecture-trop-vaste": "Trop de portions servies à lire d'un coup : réduisez la fenêtre d'historique dans les paramètres.",
       "inventaire.site.introuvable": "Ce site est introuvable ou hors de votre portée.",
       "inventaire.site.occupe": "L'inventaire de ce site est en cours de mise à jour : réessayez dans un instant.",
       "inventaire.prise.introuvable": "Cette prise d'inventaire est introuvable ou hors de votre portée.",

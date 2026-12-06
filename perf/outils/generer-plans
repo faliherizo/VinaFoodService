@@ -1762,6 +1762,25 @@ VF09 = plan("VF-09 — commandes aux fournisseurs : besoins calculés à la lect
                      '{"courriel": "commandes-${__P(tir)}@fournisseur-mesure.example"}', entete("If-Match", "${versionCanalVf09}"))),
 ])
 
+VF17 = plan("VF-17 — popularité relative des plats, paramètres, popularité prévue d'un cycle (jeu « volume »)", [
+    groupe("Conseillères et chefs (popularité d'un repas, paramètres, grille du cycle, sites du jeu « volume »)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("GET /api/v1/prevision/popularites",
+                     PREVISION + "/popularites?siteId=${siteId}&typeRepasId=${__P(dinerVf16)}&jour=${__timeShift(yyyy-MM-dd,,P1D,,)}",
+                     "200")
+           + requete("GET /api/v1/prevision/popularite/parametres", PREVISION + "/popularite/parametres", "200")
+           + requete("GET /api/v1/menu/cycles/{id}/popularites", CYCLES + "/${cycleId}/popularites", "200")),
+    groupe("Conseillère (paramètres de la popularité sur la version lue)", "1", "${__P(duree,120)}",
+           # ADR 0040 : version lue en ETag, renvoyée en If-Match ; 204 attendu (une seule conseillère).
+           requete("GET /api/v1/prevision/popularite/parametres", PREVISION + "/popularite/parametres", "200",
+                   enfants=extraire_entete("versionPopulariteVf17", "ETag"))
+           + requete("PUT /api/v1/prevision/popularite/parametres", PREVISION + "/popularite/parametres", "204",
+                     '{"strategie": "parts-observees", "fenetreJours": 365, "ecartSaisonJours": 45, "minimumObservations": 5}',
+                     entete("If-Match", "${versionPopulariteVf17}"))),
+])
+
+
 LICENCES = "/api/v1/licences/releves"
 VF32 = plan("VF-32 — licences historisées : historique paginé et filtré du tenant, lecture par la console dans la portée du tenant "
             "(365 relevés par tenant, jeu « volume »)", [
@@ -1782,6 +1801,7 @@ if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
+    (PLANS / "vf17.jmx").write_text(VF17, encoding="utf-8")
     (PLANS / "vf13.jmx").write_text(VF13, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
     (PLANS / "vf03-prix-contrats.jmx").write_text(VF03, encoding="utf-8")

@@ -390,7 +390,7 @@ class CompositionMenuControllerTest extends IntegrationPostgres {
 
         // Assert
         references.andExpect(status().isOk()).andExpect(jsonPath("$.typesRepas[0].code").value("DINER"));
-        envoyer(get("/api/v1/menu/strategies"), auteur).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(5)));
+        envoyer(get("/api/v1/menu/strategies"), auteur).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(6)));
     }
 
     @Test

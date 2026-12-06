@@ -154,6 +154,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/prevision/parametres` | L1 | 150 ms | à mesurer (plan `vf16`) — paramètres de prévision et `ETag` (VF-16) |
 | `PUT /api/v1/prevision/parametres` | E1 | 500 ms | à mesurer (plan `vf16`) — stratégie et réglages sous `If-Match`, journal de configuration (VF-16) |
 | `GET /api/v1/prevision/types` | L2 | 300 ms | à mesurer (plan `vf16`) — types de repas, de travaux et d'événements désignés (VF-16) |
+| `GET /api/v1/prevision/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité relative des plats d'un repas, expliquée : portions servies de la fenêtre (≤ 25 000 lignes), types des mets (≤ 1 000), configurations (≤ 20) (VF-17) |
+| `GET /api/v1/prevision/popularite/parametres` | L1 | 150 ms | à mesurer (plan `vf17`) — paramètres de la popularité et `ETag` (VF-17) |
+| `PUT /api/v1/prevision/popularite/parametres` | E1 | 500 ms | à mesurer (plan `vf17`) — stratégie, fenêtre, saison et minimum sous `If-Match`, journal de configuration (VF-17) |
 | `GET /api/v1/menu/journees-thematiques` | L2 | 300 ms | à mesurer (plan `vf07`) — valeurs du catalogue désigné pour le rôle `menu.journees-thematiques` (VF-07b) |
 | `GET /api/v1/menu/calage` | L3 | 1 s | à mesurer (plan `vf07`) — durée proposée et expliquée : cédules en vigueur du site lues par le port publié de `prevision` (VF-07b) |
 | `GET /api/v1/menu/cycles` | L2 | 300 ms | à mesurer (plan `vf07`) — cycles paginés, filtrés par site et par portée (VF-07b) |
@@ -184,6 +187,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `PUT /api/v1/inventaire/prises/{priseId}/lignes/{denreeId}` | E1 | 500 ms | à mesurer — compte d'une denrée, écart au théorique contrôlé (VF-11, EF-32, EF-63) |
 | `POST /api/v1/inventaire/prises/{priseId}/terminer` | T1 | 2 s | à mesurer — terminaison : écarts figés et ajustements écrits sous verrou du site (VF-11, EF-32) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
+| `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
 | `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un mets du bottin tiré au hasard, version de son classement lue) — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
 | `GET /api/v1/menu/references` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — types de repas, familles et types de plat du tenant (VF-08) |
@@ -476,6 +480,7 @@ voisins), pour mesurer avec la RLS et des index réellement partagés.
 | Structure (VF-01a) | 4 régions, 22 sites (capacité de 60 à 270 couverts) et 20 lieux de stockage par site (`organisation volume-001`, `volume-003`) | camps et cafétérias d'un donneur d'ordre | `mt03` |
 | Contingents et cédules (VF-07a) | 88 contingents (4 par site), 176 cédules (14-7 puis 21-7) (`prevision volume-002`) ; plafonds de 200 et 1 000 | équipes d'un chantier ou d'un camp en rotation | `vf07` |
 | Présences réelles, facteurs, paramètres de prévision (VF-16) | 5 940 présences réelles (22 sites × 3 repas × 90 jours), 44 facteurs, 1 jeu de paramètres (`prevision volume-003`), types désignés (`referentiel volume-vf16-types-prevision`) ; plafond de 1 000 facteurs | un camp nourri trois fois par jour, fenêtre d'historique la plus large pleine | `vf16` |
+| Popularité relative (VF-17) | 1 jeu de paramètres de popularité par tenant de volume (`prevision volume-004`) ; portions servies de la production (VF-13) ; plafonds de 25 000 portions lues, 1 000 mets, 500 repas par cycle | un camp dont on lit un an de services pour prévoir la part de chaque choix | `vf17` |
 | Listes de prix (VF-03) | 52 listes appliquées (une par semaine de 2026) des fournisseurs P4 à P8 du jeu catalogue, ≈ 80 lignes et autant de prix chacune (≈ 4 200 prix) (`tarification volume-001`) ; plafonds de 5 000 lignes par liste, 200 sites et 500 prix convenus par contrat | un fournisseur par famille, une liste par semaine | `vf03-prix-contrats` |
 | Cycles de menus (VF-07b) | 88 cycles de 21 jours (4 par site), 176 journées d'exception (`menu volume-002`) | un cycle par période et par site | `vf07` |
 | Menus, règles et classements (VF-08) | 5 544 repas (`menu.repas_cycle` : 88 cycles × 21 jours × 3 types de repas, 2 mets chacun), 1 500 classements de mets (`menu.classement_mets`, 1 ou 2 des 12 familles fictives), 5 règles actives en avertissement, une par stratégie (`menu.regle_composition`) (`menu volume-003`) ; `menu.modification_menu` vide au chargement, alimentée par le plan ; plafonds de 30 règles par tenant et de 120 jours par cycle ; mets du cycle lus dans le bottin par identifiants (lots de 500 sous `in`, ADR 0121) | un menu de 3 semaines par site, 60 à 150 mets distincts par cycle | `vf08-menus` |

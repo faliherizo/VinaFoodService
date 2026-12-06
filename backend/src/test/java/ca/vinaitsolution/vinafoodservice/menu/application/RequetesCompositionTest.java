@@ -270,13 +270,14 @@ class RequetesCompositionTest {
     }
 
     @Test
-    void doitListerLesCinqStrategiesEtLeursBornes() {
+    void doitListerLesSixStrategiesEtLeursBornes() {
         // Act
         List<StrategieVue> strategies = new ListerStrategiesGestionnaire(ApplicationComposition.registre()).traiter();
 
         // Assert
         assertThat(strategies).extracting(StrategieVue::code)
-                .containsExactly("couverture-types", "equilibre-cout", "harmonie", "non-redondance", "repetition");
+                .containsExactly("couverture-types", "equilibre-cout", "harmonie", "non-redondance", "popularite-minimale",
+                        "repetition");
         assertThat(strategies).filteredOn(strategie -> "repetition".equals(strategie.code())).singleElement()
                 .extracting(StrategieVue::seuil).isEqualTo(Optional.of(new BornesSeuil(1, 120)));
     }

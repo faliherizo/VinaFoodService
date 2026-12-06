@@ -24,6 +24,16 @@ public record DureeCycle(Integer jours) {
         return ecoules < 0 ? OptionalInt.empty() : OptionalInt.of((int) (ecoules % jours) + 1);
     }
 
+    /**
+     * Prochaine date où l'on sert ce jour du cycle (à partir de 1), à partir d'une date incluse, pour un cycle commencé à ce premier
+     * jour ; jamais avant le premier jour (VF-17 : la popularité d'un repas du cycle se prévoit à la date où il sera servi).
+     */
+    public LocalDate prochaineDate(LocalDate debut, int jour, LocalDate aPartirDe) {
+        LocalDate depart = aPartirDe.isBefore(debut) ? debut : aPartirDe;
+        long position = ChronoUnit.DAYS.between(debut, depart) % jours;
+        return depart.plusDays(Math.floorMod(jour - 1 - position, jours));
+    }
+
     /** Ce jour (à partir de 1) appartient-il au cycle ? */
     public boolean contient(int jour) {
         return jour >= 1 && jour <= jours;

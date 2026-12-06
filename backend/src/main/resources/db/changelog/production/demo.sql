@@ -60,3 +60,21 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '6b2e0d7c-0000-4000-8000-0000000
 --rollback DELETE FROM production.surplus WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM production.production WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM production.parametres WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+
+--changeset vinafood:production:demo-003-historique-servi context:demo
+-- Démonstration VF-17 (données FICTIVES) : quatre semaines de services observés sur le camp fictif, au dîner et au souper des 28
+-- jours qui précèdent la migration. Deux mets offerts ensemble : « Sauté de protéines » (casserole, environ 62 % des portions
+-- servies) et « Pouding aux biscuits » (végétarien, environ 38 %) — la configuration que le cycle d'hiver sert au dîner du jour 2
+-- et au souper du jour 1. La popularité relative (VF-17) se calcule à la lecture sur ces portions servies.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO production.production (locataire_id, id, site_id, jour, type_repas_id, recette_id, nom_mets, planifiee, produite, servie,
+                                   motif_ecart, saisie_par, saisie_le)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('demo-vf17-servi' || r.code || m.recette || d)::uuid,
+       '6b2e0d7c-0000-4000-8000-0000000000b1'::uuid, current_date - d,
+       md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'type-repas/' || r.code)::uuid, m.recette::uuid, m.nom,
+       m.planifiee, m.planifiee, m.base + d % m.variation, NULL, 'demonstration', now() - make_interval(days => d)
+FROM generate_series(1, 28) AS d
+CROSS JOIN (VALUES ('DINER'), ('SOUPER')) AS r(code)
+CROSS JOIN (VALUES ('7c3f1e2a-0000-4000-8000-0000000004a4', 'Sauté de protéines', 36, 31, 3),
+                   ('7c3f1e2a-0000-4000-8000-0000000004a2', 'Pouding aux biscuits', 24, 19, 2)) AS m(recette, nom, planifiee, base, variation);
+--rollback DELETE FROM production.production WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND saisie_par = 'demonstration' AND jour < current_date;

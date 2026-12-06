@@ -82,3 +82,13 @@ Livrés avec [VF-08](../../stories/VF-08.md). Un écart suivi d'une story se ref
   règles actives à la lecture (point ouvert).
 - **Historique** : une modale « Historique des modifications » (paginée) ; un mets qui n'est plus servi par le cycle s'y écrit
   « mets retiré du cycle ».
+
+## Écarts de la livraison VF-17
+
+Livrés avec [VF-17](../../stories/VF-17.md) (menus composés selon la popularité, EF-24).
+
+- **Popularité prévue dans la grille** : chaque mets d'un repas estimé porte sa popularité prévue (« 31 % », nom accessible
+  « Popularité prévue : 31 % ») ; la maquette n'en montre pas. Un repas non estimé n'affiche rien.
+- **Modale « Choisir les plats »** : une section « Popularité prévue » rappelle la part de chaque mets du repas et ses facteurs.
+- **Règles** : la stratégie « Popularité minimale » (seuil 1 à 50 %, types de repas visés) s'ajoute aux cinq stratégies de
+  VF-08 ; ses violations nomment la popularité prévue, le seuil et les services observés.
