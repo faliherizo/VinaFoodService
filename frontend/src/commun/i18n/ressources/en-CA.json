@@ -963,7 +963,12 @@
       "finance.transfert.quantite-recue-invalide": "Enter a received quantity between 0 and the quantity sent",
       "finance.transfert.sens-invalide": "Choose sent, received or pending-approval transfers",
       "finance.recherche.texte-invalide": "Enter 2 to 100 characters",
-      "finance.parametres.seuil-invalide": "Enter a threshold between $0 and $10,000,000, to the cent"
+      "finance.parametres.seuil-invalide": "Enter a threshold between $0 and $10,000,000, to the cent",
+      "prevision.quantites.parametres.strategie-inconnue": "Choose an offered quantity strategy.",
+      "prevision.quantites.parametres.fenetre-invalide": "The history ranges from 7 to 365 days.",
+      "prevision.quantites.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services.",
+      "prevision.quantites.parametres.deduction-absente": "State whether surpluses are deducted from the quantities.",
+      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -6220,6 +6225,42 @@
       "aideDuree": "Use-by date proposed for a surplus (1 to 30 days).",
       "enregistrer": "Save the settings",
       "rappel": "Current version: {{seuil}}% threshold, {{duree}}-day holding period."
+    },
+    "recommande": {
+      "colonne": "Recommended",
+      "chargement": "Reading recommended quantities…",
+      "presences": "Expected attendance — {{repas}}: {{nombre}}",
+      "presencesInconnues": "Expected attendance — {{repas}}: no forecast",
+      "intervalle": "Between {{minimum}} and {{maximum}} people.",
+      "presencesRepli": "Not enough history: forecast equals the contingents.",
+      "menuNonPublie": "No approved menu for this meal: only planned dishes have a recommended quantity.",
+      "portions_one": "{{count}} portion",
+      "portions_other": "{{count}} portions",
+      "pourquoi": "Why this number?",
+      "pourquoiDe": "Why this number? {{mets}}",
+      "pourquoiTitre": "Why this number? {{mets}}",
+      "resume": "{{mets}}: {{portions}} portions recommended, between {{minimum}} and {{maximum}}.",
+      "strategie": "Strategy applied: {{strategie}}.",
+      "strategies": {
+        "consommation-observee": "Observed consumption",
+        "parts-prevues": "Planned shares"
+      },
+      "repli": "Not enough history: the quantity assumes equal shares or one portion per diner, as the factors state.",
+      "legendeFacteurs": "Factors of the quantity, in calculation order",
+      "facteur": "Factor",
+      "valeur": "Value",
+      "effet": "Effect (portions)",
+      "fondement": "Observed services",
+      "nonRetenu": "Not applied",
+      "observations_one": "{{count}} service observed",
+      "observations_other": "{{count}} services observed",
+      "source": {
+        "FREQUENTATION": "Expected attendance",
+        "POPULARITE": "Dish popularity",
+        "CONSOMMATION": "Portions served per diner",
+        "SURPLUS": "Usable surpluses"
+      },
+      "preRemplir": "Prefill with the recommended"
     }
   },
   "popularite": {
@@ -7074,6 +7115,86 @@
       "montant": "Threshold ($)",
       "aide": "Empty: no transfer awaits approval.",
       "enregistrer": "Save"
+    }
+  },
+  "quantites": {
+    "titre": "Recommended quantities — {{repas}}, {{date}}",
+    "legende": "Recommended quantities by dish — {{repas}}, {{date}}",
+    "voir": "Quantities",
+    "voirDe": "Recommended quantities: {{repas}}, {{date}}",
+    "parametresCommande": "Quantity settings",
+    "sousTitre": "Strategy: {{strategie}} · settings version {{version}}",
+    "base": "Basis: {{prevision}} people expected, between {{minimum}} and {{maximum}}.",
+    "surplusDeduits": "The site's usable surpluses are deducted from the quantities.",
+    "surplusNonDeduits": "The site's usable surpluses are reported without being deducted.",
+    "menuNonPublie": "No approved menu for this meal.",
+    "aucunePresence": "No attendance is forecast for this meal: no quantity can be recommended.",
+    "aucunMets": "No dish to recommend for this meal.",
+    "metsInconnu": "Dish unknown to the recipe book",
+    "horsMenu": "(off menu)",
+    "sansValeur": "—",
+    "aucuneQuantite": "No quantity",
+    "portions_one": "{{nombre}} portion",
+    "portions_other": "{{nombre}} portions",
+    "intervalle": "{{minimum}} to {{maximum}}",
+    "repliCourt": "(equal shares or no history)",
+    "pourquoi": "Why this number?",
+    "pourquoiDe": "Why this number? {{mets}}",
+    "pourquoiTitre": "Why this number? {{mets}}",
+    "pourquoiResume": "{{mets}}: {{portions}} portions recommended, between {{minimum}} and {{maximum}}.",
+    "strategieLigne": "Strategy applied: {{strategie}}.",
+    "repli": "Not enough history: the quantity assumes equal shares or one portion per diner, as the factors state.",
+    "nonRetenu": "Not applied",
+    "colonne": {
+      "mets": "Dish",
+      "part": "Popularity",
+      "recommande": "Recommended",
+      "intervalle": "Range",
+      "explication": "Explanation",
+      "quantites": "Quantities"
+    },
+    "strategie": {
+      "consommation-observee": "Observed consumption",
+      "parts-prevues": "Planned shares"
+    },
+    "source": {
+      "FREQUENTATION": "Expected attendance",
+      "POPULARITE": "Dish popularity",
+      "CONSOMMATION": "Portions served per diner",
+      "SURPLUS": "Usable surpluses"
+    },
+    "fondement": {
+      "FREQUENTATION_one": "Attendance forecast for the meal",
+      "FREQUENTATION_other": "Attendance forecast for the meal",
+      "POPULARITE_one": "Share of the dish type, split among its dishes; {{count}} service observed",
+      "POPULARITE_other": "Share of the dish type, split among its dishes; {{count}} services observed",
+      "CONSOMMATION_one": "Portions served over actual attendance; {{count}} service observed",
+      "CONSOMMATION_other": "Portions served over actual attendance; {{count}} services observed",
+      "SURPLUS_one": "Site surpluses usable that day",
+      "SURPLUS_other": "Site surpluses usable that day"
+    },
+    "facteurs": {
+      "legende": "Factors of the quantity, in calculation order",
+      "facteur": "Factor",
+      "valeur": "Value",
+      "effet": "Effect (portions)",
+      "fondement": "Basis"
+    },
+    "parametres": {
+      "titre": "Quantity settings",
+      "explication": "The strategy and its settings apply to every site of your organization.",
+      "strategie": "Strategy",
+      "aideStrategie": "Observed consumption: portions served per diner over the history; planned shares: one portion per diner.",
+      "fenetreJours": "History (days)",
+      "aideFenetre": "From 7 to 365 days.",
+      "minimumObservations": "Minimum observed services",
+      "aideMinimum": "From 1 to 60; below that, the strategy counts one portion per diner.",
+      "deduireSurplus": "Usable surpluses",
+      "aideDeduire": "Deduct the site's surpluses from the quantities, or only report them.",
+      "deduireOui": "Deduct from quantities",
+      "deduireNon": "Report without deducting",
+      "enregistrer": "Save settings",
+      "rappel": "Current version: {{strategie}}, {{fenetre}} days of history, {{minimum}} services, surpluses: {{deduction}}."
     }
   }
 }

@@ -28,7 +28,7 @@ public final class PopulariteMappeur {
                 vue.popularite().map(PopulariteMappeur::popularite).orElse(null));
     }
 
-    static PopulariteReponse popularite(PopulariteVue vue) {
+    public static PopulariteReponse popularite(PopulariteVue vue) {
         PopulariteVue.Estimation estimation = vue.estimation();
         return new PopulariteReponse(vue.jour(), vue.typeRepasId(), vue.typesPlat(), estimation.strategie(), estimation.estimee(),
                 estimation.repli(), estimation.observations(), estimation.parts().stream().map(part -> new PartPopulariteReponse(

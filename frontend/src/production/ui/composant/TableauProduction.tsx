@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type { LigneProduction, SaisieLigneProduction } from "../../domaine/modele/Production";
+import type { RecommandationRepas } from "../../domaine/modele/Recommandation";
 import { estAjustee, motifExige } from "../../domaine/regle/production";
+import { recommandationDe, type MetsQuantifie } from "../../domaine/regle/recommandation";
 
 type Champ = "planifiee" | "produite" | "servie" | "motifEcart";
 
@@ -16,6 +18,9 @@ interface Proprietes {
   readonly peutLireRecettes: boolean;
   readonly onChanger: (rang: number, champ: Champ, valeur: string) => void;
   readonly onRetirer: (rang: number) => void;
+  /** Quantités recommandées (VF-18) ; `null` : colonne absente (sans permission de lire les prévisions). */
+  readonly recommandation: RecommandationRepas | null;
+  readonly onPourquoi: (nomMets: string, mets: MetsQuantifie, commande: HTMLElement) => void;
 }
 
 interface ProprietesChamp {
@@ -64,7 +69,24 @@ function LigneLue({ ligne, enregistree, seuil }: { readonly ligne: SaisieLignePr
   );
 }
 
-interface ProprietesLigne extends Omit<Proprietes, "lignes" | "enregistrees" | "peutLireRecettes"> {
+/** Cellule « Recommandé » : portions et explication, ou un tiret si la prévision n'a rien pu recommander. */
+function CelluleRecommande({ ligne, mets, onPourquoi }: { readonly ligne: SaisieLigneProduction; readonly mets: MetsQuantifie | null;
+  readonly onPourquoi: Proprietes["onPourquoi"] }) {
+  const { t } = useTranslation();
+  return (
+    <td data-libelle={t("production.recommande.colonne")}>
+      {mets === null ? "—" : (
+        <>
+          <span>{t("production.recommande.portions", { count: mets.quantite.portions })}</span>
+          <button type="button" onClick={(evenement) => onPourquoi(ligne.nomMets, mets, evenement.currentTarget)}
+            aria-label={t("production.recommande.pourquoiDe", { mets: ligne.nomMets })}>{t("production.recommande.pourquoi")}</button>
+        </>
+      )}
+    </td>
+  );
+}
+
+interface ProprietesLigne extends Omit<Proprietes, "lignes" | "enregistrees" | "peutLireRecettes" | "recommandation" | "onPourquoi"> {
   readonly ligne: SaisieLigneProduction;
   readonly rang: number;
   readonly enregistree: LigneProduction | undefined;
@@ -99,12 +121,13 @@ function LigneSaisie({ ligne, rang, enregistree, seuil, erreur, onChanger, onRet
   );
 }
 
-function EnteteProduction() {
+function EnteteProduction({ avecRecommande }: { readonly avecRecommande: boolean }) {
   const { t } = useTranslation();
   return (
     <thead>
       <tr>
         <th scope="col">{t("production.journee.mets")}</th>
+        {avecRecommande && <th scope="col">{t("production.recommande.colonne")}</th>}
         <th scope="col">{t("production.journee.planifiee")}</th>
         <th scope="col">{t("production.journee.produite")}</th>
         <th scope="col">{t("production.journee.servie")}</th>
@@ -116,17 +139,17 @@ function EnteteProduction() {
 }
 
 /**
- * Production d'un repas (VF-13) : mets, planifiée, produite, servie (en portions), état écrit et motif d'écart. Une carte par
- * mets sur un écran étroit (les cellules portent leur libellé).
+ * Production d'un repas (VF-13) : mets, recommandé (VF-18), planifiée, produite, servie (en portions), état écrit et motif
+ * d'écart. Une carte par mets sur un écran étroit (les cellules portent leur libellé).
  */
-export function TableauProduction({ lignes, enregistrees, seuil, erreur, peutEnregistrer, peutLireRecettes, onChanger, onRetirer }:
-Proprietes) {
+export function TableauProduction({ lignes, enregistrees, seuil, erreur, peutEnregistrer, peutLireRecettes, onChanger, onRetirer,
+  recommandation, onPourquoi }: Proprietes) {
   const { t } = useTranslation();
   if (lignes.length === 0) return <p>{t("production.journee.aucunMets")}</p>;
   return (
     <table className="tableau-production">
       <caption>{t("production.journee.legende", { seuil })}</caption>
-      <EnteteProduction />
+      <EnteteProduction avecRecommande={recommandation !== null} />
       <tbody>
         {lignes.map((ligne, rang) => {
           const enregistree = enregistrees.find((candidate) => candidate.recetteId === ligne.recetteId);
@@ -140,6 +163,9 @@ Proprietes) {
                   </Link>
                 )}
               </th>
+              {recommandation !== null && (
+                <CelluleRecommande ligne={ligne} mets={recommandationDe(recommandation, ligne.recetteId)} onPourquoi={onPourquoi} />
+              )}
               {peutEnregistrer
                 ? <LigneSaisie ligne={ligne} rang={rang} enregistree={enregistree} seuil={seuil} erreur={erreur} onChanger={onChanger}
                   onRetirer={onRetirer} peutEnregistrer />

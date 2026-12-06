@@ -43,6 +43,21 @@ import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiquePo
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiquePopulariteObservee;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiquesPopularite;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.ParametresPopulariteRepository;
+import ca.vinaitsolution.vinafoodservice.prevision.application.commande.gestionnaire.RemplacerParametresQuantitesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.prevision.application.port.MetsConnus;
+import ca.vinaitsolution.vinafoodservice.prevision.application.port.MetsOfferts;
+import ca.vinaitsolution.vinafoodservice.prevision.application.port.SurplusUtilisables;
+import ca.vinaitsolution.vinafoodservice.prevision.application.requete.gestionnaire.LireParametresQuantitesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.prevision.application.requete.gestionnaire.RecommanderQuantitesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.prevision.application.service.EnvironnementQuantites;
+import ca.vinaitsolution.vinafoodservice.prevision.application.service.PrevisionSite;
+import ca.vinaitsolution.vinafoodservice.prevision.application.service.RecommandationQuantites;
+import ca.vinaitsolution.vinafoodservice.prevision.application.service.SourcesQuantites;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiqueQuantites;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiqueQuantitesConsommationObservee;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiqueQuantitesPartsPrevues;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiquesQuantites;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.ParametresQuantitesRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -192,5 +207,64 @@ public class ConfigurationPrevision {
     RemplacerParametresPopulariteGestionnaire remplacerParametresPopulariteGestionnaire(ParametresPopulariteRepository parametres,
                                                                                         Horloge horloge) {
         return new RemplacerParametresPopulariteGestionnaire(parametres, horloge);
+    }
+
+    @Bean
+    PolitiqueQuantitesPartsPrevues strategiePartsPrevues() {
+        return new PolitiqueQuantitesPartsPrevues();
+    }
+
+    @Bean
+    PolitiqueQuantitesConsommationObservee strategieConsommationObservee() {
+        return new PolitiqueQuantitesConsommationObservee();
+    }
+
+    /** Toutes les stratégies de quantités déclarées comme beans (ADR 0104, 0138). */
+    @Bean
+    PolitiquesQuantites registreStrategiesQuantites(List<PolitiqueQuantites> strategies) {
+        return new PolitiquesQuantites(strategies);
+    }
+
+    @Bean
+    SourcesQuantites sourcesQuantites(MetsOfferts menus, MetsConnus mets, SurplusUtilisables surplus,
+                                      ParametresQuantitesRepository parametres) {
+        return new SourcesQuantites(menus, mets, surplus, parametres);
+    }
+
+    @Bean
+    EnvironnementQuantites environnementQuantites(PolitiquesQuantites strategies, PrevisionsDesQuantites previsions) {
+        return new EnvironnementQuantites(strategies, previsions.site(), previsions.reelles());
+    }
+
+    /** Prévision des présences (VF-16) lue par les quantités, et les présences réelles qu'elles observent. */
+    record PrevisionsDesQuantites(PrevisionSite site, PresenceReelleRepository reelles) {
+    }
+
+    @Bean
+    PrevisionsDesQuantites previsionsDesQuantites(SourcesPrevision sources, TypesPrevision types, PolitiquesPrevision strategies,
+                                                  EnvironnementPrevision environnement) {
+        return new PrevisionsDesQuantites(new PrevisionSite(sources, types, strategies, environnement.horloge()), sources.presences());
+    }
+
+    @Bean
+    RecommandationQuantites recommandationQuantites(SourcesQuantites sources, EstimationsPopularite popularite,
+                                                    EnvironnementQuantites environnement) {
+        return new RecommandationQuantites(sources, popularite, environnement);
+    }
+
+    @Bean
+    RecommanderQuantitesGestionnaire recommanderQuantitesGestionnaire(RecommandationQuantites recommandation, SiteLisible site) {
+        return new RecommanderQuantitesGestionnaire(recommandation, site);
+    }
+
+    @Bean
+    LireParametresQuantitesGestionnaire lireParametresQuantitesGestionnaire(ParametresQuantitesRepository parametres) {
+        return new LireParametresQuantitesGestionnaire(parametres);
+    }
+
+    @Bean
+    RemplacerParametresQuantitesGestionnaire remplacerParametresQuantitesGestionnaire(ParametresQuantitesRepository parametres,
+                                                                                      Horloge horloge) {
+        return new RemplacerParametresQuantitesGestionnaire(parametres, horloge);
     }
 }
