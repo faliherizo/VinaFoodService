@@ -1,0 +1,184 @@
+{
+  "_description": "Commandes aux fournisseurs (VF-09, EF-36, EF-37) : besoins calculés des menus approuvés et des présences prévues, préparation, ajustement, validation par une autre personne, bon PDF et avis au courriel du canal. Données fictives.",
+  "requetes": {
+    "la désignation des types de repas pour la prévision": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/designations",
+      "corps": {
+        "role": "prevision.types-repas",
+        "catalogueId": "${typesRepas}"
+      }
+    },
+    "l'équipe de 120 au camp": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/prevision/contingents",
+        "corps": {
+          "nom": "Équipe A",
+          "effectif": 120
+        },
+        "retenir": "equipe"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/prevision/contingents/${equipe}/cedules",
+        "corps": {
+          "siteId": "${camp}",
+          "joursPresents": 7,
+          "joursAbsents": 0,
+          "premiereArrivee": "${aujourdhui-40}"
+        }
+      }
+    ],
+    "la stratégie des contingents": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "strategie": "contingents",
+        "fenetreJours": 28,
+        "minimumObservations": 5
+      }
+    },
+    "le cycle approuvé qui sert le poulet à la crème demain au dîner": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/menu/cycles",
+        "corps": {
+          "siteId": "${camp}",
+          "nom": "Cycle d'une semaine",
+          "dureeJours": 7,
+          "debut": "${aujourdhui+1}"
+        },
+        "retenir": "cycle"
+      },
+      {
+        "methode": "PUT",
+        "chemin": "/api/v1/menu/cycles/${cycle}/repas",
+        "entetes": {
+          "If-Match": "\"0\""
+        },
+        "corps": {
+          "jour": 1,
+          "typeRepasId": "${diner}",
+          "choix": [
+            "${recette}"
+          ],
+          "motif": "Menu de départ"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/menu/cycles/${cycle}/soumission",
+        "entetes": {
+          "If-Match": "\"1\""
+        }
+      }
+    ],
+    "l'approbation du cycle": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/approbation",
+      "entetes": {
+        "If-Match": "\"2\""
+      }
+    },
+    "les besoins de demain au camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/approvisionnement/sites/${camp}/besoins?du=${aujourdhui+1}&au=${aujourdhui+1}"
+    },
+    "la commande de demain chez Distribution Nord": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes",
+      "corps": {
+        "siteId": "${camp}",
+        "fournisseurId": "${fournisseur}",
+        "du": "${aujourdhui+1}",
+        "au": "${aujourdhui+1}",
+        "livraisonLe": "${aujourdhui+1}"
+      },
+      "retenir": "commande"
+    },
+    "la commande sans fournisseur": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes",
+      "corps": {
+        "siteId": "${camp}",
+        "du": "${aujourdhui+1}",
+        "au": "${aujourdhui+1}",
+        "livraisonLe": "${aujourdhui+1}"
+      }
+    },
+    "la lecture de la commande": {
+      "methode": "GET",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}"
+    },
+    "deux caisses de poulet": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantite": 2
+      }
+    },
+    "deux caisses de poulet sur une version dépassée": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/lignes/${poulet}",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "quantite": 3
+      }
+    },
+    "la soumission de la commande": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/soumission",
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "la validation de la commande": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/validation",
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "le retour de la commande": {
+      "methode": "POST",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/retour",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "commentaire": "Une caisse suffit."
+      }
+    },
+    "le bon de commande": {
+      "methode": "GET",
+      "chemin": "/api/v1/approvisionnement/commandes/${commande}/bon?langue=fr-CA"
+    },
+    "le canal courriel de Distribution Nord": {
+      "methode": "PUT",
+      "chemin": "/api/v1/approvisionnement/fournisseurs/${fournisseur}/canal",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "courriel": "commandes@distribution-nord.example"
+      }
+    },
+    "les commandes envoyées": {
+      "methode": "GET",
+      "chemin": "/api/v1/approvisionnement/commandes?etat=ENVOYEE"
+    },
+    "la boîte d'envoi": {
+      "methode": "GET",
+      "chemin": "/api/v1/notifications"
+    }
+  }
+}

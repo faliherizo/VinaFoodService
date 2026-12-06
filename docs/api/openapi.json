@@ -989,6 +989,450 @@
         "tags" : [ "second-facteur-administration-controller" ]
       }
     },
+    "/api/v1/approvisionnement/commandes" : {
+      "get" : {
+        "operationId" : "listerCommandes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fournisseurId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BROUILLON", "A_VALIDER", "ENVOYEE" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCommandeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Commandes visibles, filtrées par site, fournisseur et état, paginées",
+        "tags" : [ "commandes-controller" ]
+      },
+      "post" : {
+        "operationId" : "preparerCommande",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleCommandeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandePrepareeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Prépare une commande au fournisseur à partir des besoins calculés du site",
+        "tags" : [ "commandes-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}" : {
+      "get" : {
+        "operationId" : "lireCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommandeDetailReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "CommandeFournisseur et ses lignes ; la version est rendue en ETag",
+        "tags" : [ "lecture-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/bon" : {
+      "get" : {
+        "operationId" : "telechargerBonCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "langue",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "fr-CA"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Bon de commande envoyé, en PDF accessible (fr-CA ou en-CA)",
+        "tags" : [ "lecture-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}" : {
+      "put" : {
+        "operationId" : "modifierQuantiteCommandee",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "denreeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuantiteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fixe la quantité commandée d'une denrée, en unités de commande",
+        "tags" : [ "quantites-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/retour" : {
+      "post" : {
+        "operationId" : "retournerCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RetourCommandeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Retourne une commande soumise au chef avec un commentaire, sur la version lue",
+        "tags" : [ "validation-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/soumission" : {
+      "post" : {
+        "operationId" : "soumettreCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Soumet la commande à la validation, sur la version lue",
+        "tags" : [ "validation-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/validation" : {
+      "post" : {
+        "operationId" : "validerCommande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la commande (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Valide une commande soumise par une autre personne et l'envoie au fournisseur, sur la version lue",
+        "tags" : [ "validation-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal" : {
+      "get" : {
+        "operationId" : "lireCanalFournisseur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fournisseurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CanalReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Canal d'envoi des bons du fournisseur ; la version est rendue en ETag",
+        "tags" : [ "canal-fournisseur-controller" ]
+      },
+      "put" : {
+        "operationId" : "reglerCanalFournisseur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fournisseurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue du canal (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CanalDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Règle le courriel avisé des bons du fournisseur, sur la version lue",
+        "tags" : [ "canal-fournisseur-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/sites/{siteId}/besoins" : {
+      "get" : {
+        "operationId" : "calculerBesoins",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "du",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "au",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BesoinsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Besoins du site : menus approuvés × présences prévues − stock disponible − quantités en attente",
+        "tags" : [ "besoins-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/sites/{siteId}/fournisseurs" : {
+      "get" : {
+        "operationId" : "listerFournisseursDuSite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jour",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FournisseurSousContratReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fournisseurs sous contrat qui desservent le site au jour donné",
+        "tags" : [ "besoins-controller" ]
+      }
+    },
     "/api/v1/audit/configuration" : {
       "get" : {
         "operationId" : "lister_31",
@@ -7837,6 +8281,18 @@
           }
         }
       },
+      "ActeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "par" : {
+            "type" : "string"
+          }
+        }
+      },
       "ActivationTypeIdentifiantDemande" : {
         "type" : "object",
         "properties" : {
@@ -8002,6 +8458,77 @@
           "roleId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "BesoinReponse" : {
+        "type" : "object",
+        "properties" : {
+          "contributions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContributionReponse"
+            }
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "enAttente" : {
+            "type" : "number"
+          },
+          "estPartiel" : {
+            "type" : "boolean"
+          },
+          "menus" : {
+            "type" : "number"
+          },
+          "net" : {
+            "type" : "number"
+          },
+          "stock" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "BesoinsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "besoins" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BesoinReponse"
+            }
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "estPrevisionDesignee" : {
+            "type" : "boolean"
+          },
+          "estStockTenu" : {
+            "type" : "boolean"
+          },
+          "lacunes" : {
+            "$ref" : "#/components/schemas/LacunesReponse"
+          },
+          "repartition" : {
+            "type" : "string"
+          },
+          "strategiePrevision" : {
+            "type" : "string"
           }
         }
       },
@@ -8191,6 +8718,26 @@
           }
         }
       },
+      "CanalDemande" : {
+        "type" : "object",
+        "properties" : {
+          "courriel" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CanalReponse" : {
+        "type" : "object",
+        "properties" : {
+          "courriel" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "Capacite" : {
         "type" : "object",
         "properties" : {
@@ -8362,6 +8909,100 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "CommandeDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "commande" : {
+            "$ref" : "#/components/schemas/CommandeReponse"
+          },
+          "commentaire" : {
+            "type" : "string"
+          },
+          "decision" : {
+            "$ref" : "#/components/schemas/ActeReponse"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "envoyeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneCommandeReponse"
+            }
+          },
+          "preparation" : {
+            "$ref" : "#/components/schemas/ActeReponse"
+          },
+          "soumission" : {
+            "$ref" : "#/components/schemas/ActeReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "CommandePrepareeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CommandeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "etat" : {
+            "type" : "string"
+          },
+          "fournisseur" : {
+            "type" : "string"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lignes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "livraisonLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "site" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -8581,6 +9222,24 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "ContributionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "portions" : {
+            "type" : "number"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "recette" : {
+            "type" : "string"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -9639,6 +10298,18 @@
           }
         }
       },
+      "FournisseurSousContratReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "GroupeProvisionneReponse" : {
         "type" : "object",
         "properties" : {
@@ -9750,6 +10421,19 @@
           "rang" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "IngredientLacuneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -10061,6 +10745,37 @@
           }
         }
       },
+      "LacunesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientsInconvertibles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IngredientLacuneReponse"
+            }
+          },
+          "joursSansMenu" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "date"
+            }
+          },
+          "recettesIntrouvables" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "repasSansPrevision" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RepasLacuneReponse"
+            }
+          }
+        }
+      },
       "LieuStockageReponse" : {
         "type" : "object",
         "properties" : {
@@ -10128,6 +10843,59 @@
             "type" : "string"
           },
           "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "LigneCommandeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "articleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "besoinMenus" : {
+            "type" : "number"
+          },
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "enAttente" : {
+            "type" : "number"
+          },
+          "facteur" : {
+            "type" : "number"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "net" : {
+            "type" : "number"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "proposee" : {
+            "type" : "number"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "stock" : {
+            "type" : "number"
+          },
+          "uniteId" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -10920,6 +11688,31 @@
           }
         }
       },
+      "NouvelleCommandeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fournisseurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "livraisonLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "NouvelleCorrespondanceDemande" : {
         "type" : "object",
         "properties" : {
@@ -11339,6 +12132,33 @@
           "partenaireId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "PageReponseCommandeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommandeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -12687,6 +13507,14 @@
           }
         }
       },
+      "QuantiteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
       "QuantiteReponse" : {
         "type" : "object",
         "properties" : {
@@ -13196,6 +14024,19 @@
           }
         }
       },
+      "RepasLacuneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "RepasReponse" : {
         "type" : "object",
         "properties" : {
@@ -13240,6 +14081,14 @@
           "listesRejetees" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "RetourCommandeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "commentaire" : {
+            "type" : "string"
           }
         }
       },

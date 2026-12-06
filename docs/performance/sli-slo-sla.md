@@ -222,6 +222,18 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/couts/sites/{siteId}/fournisseurs` | L2 | 300 ms | à mesurer (plan `vf06-couts`) — fournisseurs des contrats non échus qui desservent le site, nommés (VF-06) |
 | `GET /api/v1/couts/intervalles` | L2 | 300 ms | à mesurer (plan `vf06-couts`) — bornes du coût par portion, une par type de plat borné (VF-06) |
 | `PUT /api/v1/couts/intervalles/{typePlatId}` | E1 | 500 ms | à mesurer (plan `vf06-couts`, un seul fil d'écriture sur la version relue) — bornes d'un type de plat sous `If-Match`, journal de configuration (VF-06) |
+| `GET /api/v1/approvisionnement/sites/{siteId}/besoins` | L3 | 1 s | à mesurer (plan `vf09-commandes`) — besoins d'une période de 1 à 31 jours calculés à la lecture : menus approuvés, présences prévues, recettes et conversions lues par lots, stock (0 jusqu'à VF-11) et commandes envoyées en attente (VF-09, ADR 0122) |
+| `GET /api/v1/approvisionnement/sites/{siteId}/fournisseurs` | L2 | 300 ms | à mesurer (plan `vf09-commandes`) — fournisseurs sous contrat au site le jour donné (VF-09) |
+| `GET /api/v1/approvisionnement/commandes` | L2 | 300 ms | à mesurer (plan `vf09-commandes`) — page de commandes filtrée par site, fournisseur et état, bilan (montant, lignes) agrégé en base ; portée des sites ou du fournisseur rattaché (VF-09) |
+| `POST /api/v1/approvisionnement/commandes` | T1 | 2 s | à mesurer (plan `vf09-commandes`, un fil) — préparation : calcul des besoins, offres du fournisseur au jour de livraison, numéro du compteur, commande et lignes (≤ 500) dans une transaction (VF-09) |
+| `GET /api/v1/approvisionnement/commandes/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — commande, lignes et `ETag` (VF-09) |
+| `PUT /api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}` | E1 | 500 ms | à mesurer (fin de semaine) — quantité commandée sous `If-Match`, mise à jour conditionnelle (VF-09) |
+| `POST /api/v1/approvisionnement/commandes/{id}/soumission` | E1 | 500 ms | à mesurer (fin de semaine) — soumission sous `If-Match` (VF-09) |
+| `POST /api/v1/approvisionnement/commandes/{id}/validation` | E1 | 500 ms | à mesurer (fin de semaine) — validation par une autre personne, événement `BonDeCommandeEmis` et avis préparé dans la boîte d'envoi, même transaction (VF-09) |
+| `POST /api/v1/approvisionnement/commandes/{id}/retour` | E1 | 500 ms | à mesurer (fin de semaine) — retour au chef avec commentaire sous `If-Match` (VF-09) |
+| `GET /api/v1/approvisionnement/commandes/{id}/bon` | T1 | 2 s | à mesurer (fin de semaine) — bon PDF/A-2b balisé rendu à la demande, ≤ 500 lignes (VF-09) |
+| `GET /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | L1 | 150 ms | à mesurer (plan `vf09-commandes`) — canal d'envoi du fournisseur et `ETag` (VF-09) |
+| `PUT /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | E1 | 500 ms | à mesurer (plan `vf09-commandes`, un fil sur la version relue) — courriel du canal sous `If-Match`, journal de configuration (VF-09) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
 | `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |

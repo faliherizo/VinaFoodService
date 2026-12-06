@@ -63,6 +63,8 @@ import { NutritionMemoire } from "./NutritionMemoire";
 import { RecetteMemoire } from "./RecetteMemoire";
 import type { CoutGateway } from "../cout/application/port/CoutGateway";
 import { CoutMemoire } from "./CoutMemoire";
+import type { ApprovisionnementGateway } from "../approvisionnement/application/port/ApprovisionnementGateway";
+import { ApprovisionnementMemoire } from "./ApprovisionnementMemoire";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -106,6 +108,7 @@ interface Options {
   readonly recette?: RecetteGateway;
   readonly nutrition?: NutritionGateway;
   readonly cout?: CoutGateway;
+  readonly approvisionnement?: ApprovisionnementGateway;
   readonly langue?: string;
 }
 
@@ -130,6 +133,7 @@ function defauts() {
     recette: new RecetteMemoire(),
     nutrition: new NutritionMemoire(),
     cout: new CoutMemoire(),
+    approvisionnement: new ApprovisionnementMemoire(),
   };
 }
 

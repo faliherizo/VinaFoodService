@@ -50,3 +50,6 @@ databaseChangeLog:
   - include:
       file: cout/cout.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: approvisionnement/approvisionnement.changelog.yaml
+      relativeToChangelogFile: true

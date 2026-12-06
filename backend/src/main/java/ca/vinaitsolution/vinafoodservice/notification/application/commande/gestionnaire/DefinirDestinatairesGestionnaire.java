@@ -38,14 +38,14 @@ public class DefinirDestinatairesGestionnaire {
         }
         Map<TypeNotification, Set<AdresseCourriel>> parType = commande.destinataires().entrySet().stream()
                 .filter(entree -> !entree.getValue().isEmpty())
-                .collect(Collectors.toMap(entree -> TypeNotification.parNom(entree.getKey()).orElseThrow(), entree -> entree.getValue().stream()
+                .collect(Collectors.toMap(entree -> TypeNotification.designable(entree.getKey()).orElseThrow(), entree -> entree.getValue().stream()
                         .map(String::strip).map(AdresseCourriel::new).collect(Collectors.toSet())));
         destinataires.enregistrer(new Destinataires(commande.locataire(), parType));
     }
 
     private static Optional<ErreurChamp> erreur(String nom, List<String> adresses) {
         String champ = "destinataires." + nom;
-        if (TypeNotification.parNom(nom).isEmpty()) {
+        if (TypeNotification.designable(nom).isEmpty()) {
             return Optional.of(new ErreurChamp(champ, TYPE_INCONNU));
         }
         if (adresses.stream().map(String::strip).distinct().count() > Destinataires.MAXIMUM) {

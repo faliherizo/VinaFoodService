@@ -43,6 +43,7 @@ import vf05 from "../donnees/vf05-gabarits.json" with { type: "json" };
 import vf05b from "../donnees/vf05b-nutrition.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
+import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -819,3 +820,15 @@ exiger(VF08.reglesChemin.startsWith("/planification/"), "vf08.reglesChemin : éc
 exiger(VF08.titreChoix.endsWith(VF08.composer.slice(VF08.composer.indexOf(":") + 2)), "vf08 : la modale de choix nomme le repas composé");
 exiger(VF08.titreHistorique.endsWith(VF08.cycle), "vf08.titreHistorique nomme le cycle");
 exiger(VF08.titreFamilles === VF08.classerMets && VF08.classerMets.endsWith(VF08.metsDuChoix), "vf08 : familles du mets servi au dîner du jour 1");
+
+/**
+ * VF-09 — commandes du jeu de démonstration (approvisionnement/demo.sql) : un brouillon, une commande à valider et une commande
+ * envoyée du camp de démonstration. Rien n'est enregistré : les saisies refusées ne changent aucun état.
+ */
+export const VF09 = textes(vf09, "vf09");
+exiger([VF09.brouillonId, VF09.aValiderId, VF09.envoyeeId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf09 : identifiants des commandes en UUID");
+exiger([VF09.brouillon, VF09.aValider, VF09.envoyee].every((numero) => /^C-\d{4}-\d{4}$/.test(numero)), "vf09 : numéros C-AAAA-NNNN");
+exiger(VF09.titreRetour.includes(VF09.aValider), "vf09.titreRetour nomme la commande à valider");
+exiger(VF09.fichierBon === `${VF09.envoyee}.pdf`, "vf09.fichierBon : numéro de la commande envoyée");
+exiger(VF09.titreCanal.endsWith(VF09.regler.slice(VF09.regler.lastIndexOf(" de ") + 4)), "vf09 : la modale du canal nomme le fournisseur");
+exiger(VF09.listeChemin.startsWith("/approvisionnement/"), "vf09.listeChemin : écran de l'approvisionnement");

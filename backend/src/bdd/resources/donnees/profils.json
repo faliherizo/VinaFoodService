@@ -71,9 +71,17 @@
     "prevision.presences.saisir",
     "recette.lire",
     "recette.proposer",
-    "cout.lire"
+    "cout.lire",
+    "approvisionnement.lire",
+    "approvisionnement.ecrire"
   ],
   "administratrice du contrat": [
     "licences.lire"
+  ],
+  "conseiller aux achats": [
+    "organisation.lire",
+    "approvisionnement.lire",
+    "approvisionnement.valider",
+    "approvisionnement.configurer"
   ]
 }

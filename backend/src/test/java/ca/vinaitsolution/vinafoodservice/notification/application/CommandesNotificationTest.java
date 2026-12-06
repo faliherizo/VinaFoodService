@@ -5,9 +5,11 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.notification.application.commande.AdresserNotificationCommande;
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.DefinirDestinatairesCommande;
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.ExpedierNotificationsCommande;
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.PreparerNotificationsCommande;
+import ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire.AdresserNotificationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire.DefinirDestinatairesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire.ExpedierNotificationsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire.PreparerNotificationsGestionnaire;
@@ -94,6 +96,31 @@ class CommandesNotificationTest {
                         "ALERTE_PORTEUR", List.of("pas-une-adresse"))))
                 .extracting(ValidationEchouee::erreurs).isEqualTo(List.of(new ErreurChamp("destinataires.ALERTE_PORTEUR",
                         "notification.adresse-invalide"), new ErreurChamp("destinataires.INCONNU", "notification.type-inconnu")));
+    }
+
+    @Test
+    void doitRefuserDeDesignerLesDestinatairesDUnTypeAdresseParSonEvenement() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definir(Map.of("BON_DE_COMMANDE", List.of("a@exemple.ca"))))
+                .extracting(ValidationEchouee::erreurs).isEqualTo(List.of(new ErreurChamp("destinataires.BON_DE_COMMANDE",
+                        "notification.type-inconnu")));
+    }
+
+    @Test
+    void doitPreparerLaNotificationPourLAdresseDeLEvenement() {
+        // Arrange
+        AdresserNotificationGestionnaire adressage = new AdresserNotificationGestionnaire(notifications, UUID::randomUUID,
+                NotificationFabrique.horloge());
+
+        // Act
+        adressage.traiter(new AdresserNotificationCommande(locataire, "BON_DE_COMMANDE", "commandes@fournisseur-fictif.example"));
+
+        // Assert
+        assertThat(lister()).singleElement().satisfies(vue -> {
+            assertThat(vue.type()).isEqualTo("BON_DE_COMMANDE");
+            assertThat(vue.destinataire()).isEqualTo("commandes@fournisseur-fictif.example");
+            assertThat(vue.statut()).isEqualTo("EN_ATTENTE");
+        });
     }
 
     @Test
