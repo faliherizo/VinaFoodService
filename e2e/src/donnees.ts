@@ -32,6 +32,7 @@ import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf13 from "../donnees/vf13-production.json" with { type: "json" };
+import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
@@ -542,6 +543,14 @@ export const VF07 = {
  */
 export const VF13 = textes(vf13, "vf13");
 exiger(/^\d+$/.test(VF13.quantiteExcessive), "vf13.quantiteExcessive doit être un entier");
+
+/**
+ * VF-24 — rapports de coûts : textes de l'écran et rapport sans donnée (année 2021, antérieure au jeu de démonstration). Les
+ * périodes comparées (les deux mois révolus) sont calculées au tir : le jeu de démonstration (pilotage/demo.sql) sert au dîner des
+ * deux sites fictifs les 120 jours qui précèdent la migration. Rien n'est écrit : un rapport se lit, un export se télécharge.
+ */
+export const VF24 = textes(vf24, "vf24");
+exiger(VF24.cheminAucuneDonnee.startsWith(`${VF24.chemin}?`), "vf24.cheminAucuneDonnee doit viser l'écran des rapports");
 
 /**
  * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les

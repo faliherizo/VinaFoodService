@@ -1778,6 +1778,30 @@ VF32 = plan("VF-32 — licences historisées : historique paginé et filtré du 
 ])
 
 
+RAPPORTS_VF24 = "/api/v1/pilotage/rapports/couts"
+MOIS_VF24 = ("rapport=SERVI&periodicite=MENSUELLE&periodeA=${__timeShift(yyyy-MM-dd,,P-1M,,)}"
+             "&periodeB=${__timeShift(yyyy-MM-dd,,P-2M,,)}")
+VF24 = plan("VF-24 — rapports de coûts calculés à la lecture : références, mois comparé au précédent consolidé par site, par "
+            "recette (page), par organisation et pour un site, évolution de 6 mois, exports CSV et PDF (jeu « volume »)", [
+    groupe("Gestion de contrats et conseillers (rapports comparés, évolution)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/references", "/api/v1/pilotage/references", "200", enfants=contenu_attendu('"sites"'))
+           + requete("GET /api/v1/pilotage/rapports/couts", RAPPORTS_VF24 + "?" + MOIS_VF24 + "&axe=SITE", "200",
+                     enfants=contenu_attendu('"explication"'))
+           + requete("GET /api/v1/pilotage/rapports/couts", RAPPORTS_VF24 + "?" + MOIS_VF24 + "&axe=RECETTE&page=1&taille=20", "200")
+           + requete("GET /api/v1/pilotage/rapports/couts", RAPPORTS_VF24 + "?" + MOIS_VF24 + "&axe=ORGANISATION", "200")
+           + requete("GET /api/v1/pilotage/rapports/couts", RAPPORTS_VF24 + "?" + MOIS_VF24 + "&axe=MENU&siteId=" + SITE_VF11, "200")
+           + requete("GET /api/v1/pilotage/rapports/couts/evolution",
+                     RAPPORTS_VF24 + "/evolution?rapport=SERVI&periodicite=MENSUELLE&nombre=6", "200",
+                     enfants=contenu_attendu('"points"'))),
+    # Exports du rapport entier (≤ 5 000 lignes) : un seul fil, comme un gestionnaire qui télécharge.
+    groupe("Gestion de contrats (exports CSV et PDF du mois par recette)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/rapports/couts/export.csv", RAPPORTS_VF24 + "/export.csv?" + MOIS_VF24 + "&axe=RECETTE",
+                   "200")
+           + requete("GET /api/v1/pilotage/rapports/couts/export.pdf", RAPPORTS_VF24 + "/export.pdf?" + MOIS_VF24 + "&axe=RECETTE",
+                     "200")),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
@@ -1793,6 +1817,7 @@ if __name__ == "__main__":
     (PLANS / "vf08-menus.jmx").write_text(VF08, encoding="utf-8")
     (PLANS / "vf11-inventaire.jmx").write_text(VF11, encoding="utf-8")
     (PLANS / "vf09-commandes.jmx").write_text(VF09, encoding="utf-8")
+    (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

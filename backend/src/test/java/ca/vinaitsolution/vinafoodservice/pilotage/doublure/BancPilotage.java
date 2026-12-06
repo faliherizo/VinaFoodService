@@ -1,0 +1,131 @@
+package ca.vinaitsolution.vinafoodservice.pilotage.doublure;
+
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.RenduRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.EvolutionCoutsGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ExporterRapportGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.RapportCoutsGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ReferencesPilotageGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.AssemblageRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteePilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.PrestatairePilotageVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.RapportCoutsVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SitePilotageVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.CoutUnitaire;
+import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/** Banc d'essai du pilotage : doublures des ports, portée réglable, horloge fixée au 5 décembre 2026. */
+public final class BancPilotage {
+
+    public static final LocalDate AUJOURDHUI = LocalDate.of(2026, 12, 5);
+
+    public final LocataireId locataire = new LocataireId(UUID.randomUUID());
+    public final UUID camp = UUID.randomUUID();
+    public final UUID cafeteria = UUID.randomUUID();
+    public final UUID diner = UUID.randomUUID();
+    public final UUID souper = UUID.randomUUID();
+    public final UUID prestataire = UUID.randomUUID();
+    public final ProductionPilotageMemoire production = new ProductionPilotageMemoire();
+    public final Couts couts = new Couts();
+    public final Rendu rendu = new Rendu();
+    public final HorlogeReglable horloge = new HorlogeReglable(Instant.parse("2026-12-05T15:00:00Z"));
+    /** Sites où valent les permissions de pilotage et de coût ; vide : tout le tenant. */
+    public Optional<Set<UUID>> sitesPilotage = Optional.empty();
+    public Optional<Set<UUID>> sitesCout = Optional.empty();
+
+    /** Coûts par portion fixés par site, jour de version, jour des prix et recette ; demandes retenues. */
+    public static final class Couts implements CoutsPilotage {
+
+        public final List<Demande> demandes = new ArrayList<>();
+        private final Map<List<Object>, CoutUnitaire> fixes = new HashMap<>();
+
+        public void fixer(UUID site, Jours jours, UUID recette, String montant) {
+            fixes.put(List.of(site, jours.version(), jours.prix(), recette), new CoutUnitaire(new BigDecimal(montant), false));
+        }
+
+        /** Jour de la version et jour des prix d'un coût fixé. */
+        public record Jours(LocalDate version, LocalDate prix) {
+        }
+
+        @Override
+        public Map<UUID, CoutUnitaire> couts(LocataireId locataire, Demande demande) {
+            demandes.add(demande);
+            Map<UUID, CoutUnitaire> rendus = new HashMap<>();
+            demande.recettes().forEach(recette -> Optional.ofNullable(fixes.get(List.of(demande.site(), demande.jourVersion(),
+                    demande.jourPrix(), recette))).ifPresent(cout -> rendus.put(recette, cout)));
+            return rendus;
+        }
+    }
+
+    /** Rendu qui retient le rapport reçu. */
+    public static final class Rendu implements RenduRapport {
+
+        public RapportCoutsVue recu;
+        public String langue;
+
+        @Override
+        public byte[] csv(RapportCoutsVue rapport, String langue) {
+            recu = rapport;
+            this.langue = langue;
+            return new byte[] {'c'};
+        }
+
+        @Override
+        public byte[] pdf(RapportCoutsVue rapport, String langue) {
+            recu = rapport;
+            this.langue = langue;
+            return new byte[] {'p'};
+        }
+    }
+
+    public PorteePilotage portee() {
+        PorteeUtilisateur portee = permission -> permission.equals("pilotage.lire") ? sitesPilotage : sitesCout;
+        return new PorteePilotage(portee, locataire -> List.of(new SitePilotageVue(camp, "Camp Lac-Vert"),
+                new SitePilotageVue(cafeteria, "Cafétéria Centre-Nord")));
+    }
+
+    public AssemblageRapport assemblage() {
+        return new AssemblageRapport(portee(), calcul(), new AssemblageRapport.Sources((locataire, jour) ->
+                List.of(new PrestatairePilotageVue(camp, prestataire, "Services Boréal")),
+                (locataire, langue) -> Map.of(diner, "Dîner " + langue)), horloge);
+    }
+
+    public CalculRapport calcul() {
+        return new CalculRapport(production, couts);
+    }
+
+    public ReferencesPilotageGestionnaire references() {
+        return new ReferencesPilotageGestionnaire(portee());
+    }
+
+    public RapportCoutsGestionnaire rapport() {
+        return new RapportCoutsGestionnaire(assemblage());
+    }
+
+    public ExporterRapportGestionnaire export() {
+        return new ExporterRapportGestionnaire(assemblage(), rendu);
+    }
+
+    public EvolutionCoutsGestionnaire evolution() {
+        return new EvolutionCoutsGestionnaire(portee(), calcul(), horloge);
+    }
+
+    public void servir(UUID site, LocalDate jour, UUID recette, String portions) {
+        production.servir(locataire, new ProductionPilotageContrat.Servi(site, jour, diner, recette, "Mets " + recette.toString()
+                .substring(0, 4), new BigDecimal(portions)));
+    }
+}

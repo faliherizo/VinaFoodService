@@ -4856,6 +4856,328 @@
         "tags" : [ "affectation-controller" ]
       }
     },
+    "/api/v1/pilotage/rapports/couts" : {
+      "get" : {
+        "operationId" : "produireRapportCouts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "rapport",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodicite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeA",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeB",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "axe",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RapportCoutsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport de coûts consolidé, comparé et attribué (EF-13 à EF-16)",
+        "tags" : [ "rapports-couts-controller" ]
+      }
+    },
+    "/api/v1/pilotage/rapports/couts/evolution" : {
+      "get" : {
+        "operationId" : "lireEvolutionCouts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "rapport",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodicite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jusquAu",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nombre",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EvolutionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Évolution d'un rapport de coûts sur les dernières périodes (EF-16)",
+        "tags" : [ "rapports-couts-controller" ]
+      }
+    },
+    "/api/v1/pilotage/rapports/couts/export.csv" : {
+      "get" : {
+        "operationId" : "exporterRapportCoutsCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "rapport",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodicite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeA",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeB",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "axe",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport de coûts entier en CSV (sans formule)",
+        "tags" : [ "rapports-couts-controller" ]
+      }
+    },
+    "/api/v1/pilotage/rapports/couts/export.pdf" : {
+      "get" : {
+        "operationId" : "exporterRapportCoutsPdf",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "rapport",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodicite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeA",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeB",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "axe",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport de coûts entier en PDF balisé (PDF/UA)",
+        "tags" : [ "rapports-couts-controller" ]
+      }
+    },
+    "/api/v1/pilotage/references" : {
+      "get" : {
+        "operationId" : "lireReferencesPilotage",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesPilotageReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sites lisibles et axes de consolidation ouverts (EF-14)",
+        "tags" : [ "references-pilotage-controller" ]
+      }
+    },
     "/api/v1/plateforme/locataires" : {
       "get" : {
         "operationId" : "lister_11",
@@ -9592,6 +9914,20 @@
           }
         }
       },
+      "AttributionVariationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ingredients" : {
+            "type" : "number"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "recettes" : {
+            "type" : "number"
+          }
+        }
+      },
       "BesoinReponse" : {
         "type" : "object",
         "properties" : {
@@ -11274,6 +11610,47 @@
           }
         }
       },
+      "EvolutionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "periodicite" : {
+            "type" : "string"
+          },
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PointEvolutionReponse"
+            }
+          },
+          "rapport" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExplicationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dateReferenceA" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dateReferenceB" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "methode" : {
+            "type" : "string"
+          },
+          "metsNonChiffres" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pertesNonValorisees" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "ExportDemande" : {
         "type" : "object",
         "properties" : {
@@ -12353,6 +12730,54 @@
             "format" : "uuid"
           },
           "servie" : {
+            "type" : "number"
+          }
+        }
+      },
+      "LigneRapportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "attribution" : {
+            "$ref" : "#/components/schemas/AttributionVariationReponse"
+          },
+          "cle" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "coutUnitaireA" : {
+            "type" : "number"
+          },
+          "coutUnitaireB" : {
+            "type" : "number"
+          },
+          "ecart" : {
+            "type" : "number"
+          },
+          "ecartMoyenne" : {
+            "type" : "number"
+          },
+          "ecartPourcentage" : {
+            "type" : "number"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "montantA" : {
+            "type" : "number"
+          },
+          "montantB" : {
+            "type" : "number"
+          },
+          "partielA" : {
+            "type" : "boolean"
+          },
+          "partielB" : {
+            "type" : "boolean"
+          },
+          "quantiteA" : {
+            "type" : "number"
+          },
+          "quantiteB" : {
             "type" : "number"
           }
         }
@@ -14074,6 +14499,33 @@
           }
         }
       },
+      "PageReponseLigneRapportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneRapportReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseListePrixReponse" : {
         "type" : "object",
         "properties" : {
@@ -14907,6 +15359,19 @@
           }
         }
       },
+      "PeriodeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
       "PerteDemande" : {
         "type" : "object",
         "properties" : {
@@ -15053,6 +15518,31 @@
           },
           "plage" : {
             "type" : "string"
+          }
+        }
+      },
+      "PointEvolutionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "coutUnitaire" : {
+            "type" : "number"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "partiel" : {
+            "type" : "boolean"
+          },
+          "quantite" : {
+            "type" : "number"
           }
         }
       },
@@ -15518,6 +16008,35 @@
           }
         }
       },
+      "RapportCoutsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "axe" : {
+            "type" : "string"
+          },
+          "explication" : {
+            "$ref" : "#/components/schemas/ExplicationReponse"
+          },
+          "lignes" : {
+            "$ref" : "#/components/schemas/PageReponseLigneRapportReponse"
+          },
+          "periodeA" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "periodeB" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "periodicite" : {
+            "type" : "string"
+          },
+          "rapport" : {
+            "type" : "string"
+          },
+          "total" : {
+            "$ref" : "#/components/schemas/LigneRapportReponse"
+          }
+        }
+      },
       "RapportDemande" : {
         "type" : "object",
         "properties" : {
@@ -15769,6 +16288,38 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ReferenceMenuReponse"
+            }
+          }
+        }
+      },
+      "ReferencesPilotageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "axes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "organisationEntiere" : {
+            "type" : "boolean"
+          },
+          "periodicites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "rapports" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SitePilotageReponse"
             }
           }
         }
@@ -16642,6 +17193,18 @@
           "seuil" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "SitePilotageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
           }
         }
       },

@@ -64,6 +64,7 @@ import { PagePriseInventaire } from "../../inventaire/ui/page/PagePriseInventair
 import { PagePrisesInventaire } from "../../inventaire/ui/page/PagePrisesInventaire";
 import { PageCommandes } from "../../approvisionnement/ui/page/PageCommandes";
 import { PageCommande } from "../../approvisionnement/ui/page/PageCommande";
+import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -82,6 +83,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/approvisionnement/commandes", libelle: "commandes", permission: "approvisionnement.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
     { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" }] },
+  { cle: "finances", liens: [{ chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
@@ -405,6 +407,7 @@ export const routes: RouteObject[] = [
         handle: reperes("planification", "recettes", "brouillonRecette") },
       { path: "/site/journee", element: <Journee />, handle: reperes("site", "journee") },
       { path: "/site/registres", element: <RegistresSite />, handle: reperes("site", "registres") },
+      { path: "/finances/rapports", element: <PageRapportsCouts />, handle: reperes("finances", "rapportsCouts") },
       { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
       { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,
         handle: reperes("approvisionnement", "catalogueDenrees", "ficheDenree") },

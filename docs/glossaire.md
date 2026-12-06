@@ -112,6 +112,11 @@
 | Perte | Mets (en portions) ou denrée (dans son unité principale) jeté sur un site, avec sa **catégorie** et sa **cause** (référentiels du tenant), sa valeur figée à l'écriture pour un mets ; registre en ajout seul | `Perte`, `ObjetPerte` (`production`), `PerteEnregistree` |
 | Correction (d'une perte) | Nouvelle écriture motivée qui remplace une perte (quantité, catégorie, cause ; zéro l'annule) ; une seule par perte, l'écriture en vigueur est la dernière | `Perte.Correction`, `CorrigerPerteGestionnaire` |
 | Dépassement de la production | Perte d'un mets supérieure au produit du même mets (au même repas, sinon sur la journée) ; acceptée seulement si la personne la confirme (EF-63), confirmation retenue | `DepassementProduction`, `Perte.Evaluation.depassementConfirme` |
+| Rapport de coûts | Coût des portions servies (`SERVI`) ou valeur des pertes (`PERTES`) d'une période, consolidé par un axe et comparé à une seconde période ; calculé à la lecture (ADR 0128) | `RapportCoutsVue`, `TypeRapport` (`pilotage`) |
+| Périodicité | Durée d'une période de rapport : quotidienne, hebdomadaire (lundi ISO), mensuelle, trimestrielle, annuelle ; invariant du domaine | `Periodicite`, `Periode` |
+| Jour de référence | Jour dont la version de recette et les prix chiffrent une période : son dernier jour, ramené à aujourd'hui pour la période en cours | `Periode.dateReference` |
+| Axe de consolidation | Regroupement des lignes d'un rapport : recette, menu (type de repas), site, prestataire, organisation | `AxeConsolidation` |
+| Attribution des variations | Décomposition séquentielle de l'écart entre deux périodes : part des recettes servies (quantités), des ingrédients (version de recette), des prix ; leur somme égale l'écart | `Attribution`, `CoutsUnitaires` |
 | Transaction intersites | Transfert de denrées ou production centralisée, imputée au site bénéficiaire | `finance` |
 | Tablette hors ligne | Client PWA qui saisit sans réseau et synchronise par commandes idempotentes | ADR 0102 |
 | SCIM (provisionnement) | Protocole (RFC 7643, 7644) par lequel le répertoire du client (Entra ID) crée, modifie et désactive les comptes du tenant et pousse ses groupes | `/scim/v2/**`, `ScimUtilisateursController`, `ScimGroupesController` (ADR 0111) |

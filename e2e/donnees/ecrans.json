@@ -61,6 +61,16 @@
       "titre": "Registres du site"
     },
     {
+      "nom": "Rapports de coûts",
+      "chemin": "/finances/rapports",
+      "titre": "Rapports de coûts"
+    },
+    {
+      "nom": "Rapports de coûts — aucune donnée",
+      "chemin": "/finances/rapports?rapport=SERVI&periodicite=ANNUELLE&periodeA=2021-06-01&axe=SITE",
+      "titre": "Rapports de coûts"
+    },
+    {
       "nom": "Catalogue des denrées",
       "chemin": "/approvisionnement/catalogue",
       "titre": "Catalogue des denrées"
