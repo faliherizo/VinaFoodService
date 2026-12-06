@@ -14,17 +14,23 @@ export interface ReferencesInventaire {
   readonly unites: readonly Reference[];
 }
 
-/** Paramètres du tenant : seuil d'écart (en %) au-delà duquel un compte est à confirmer, comptage à l'aveugle. */
+/**
+ * Paramètres du tenant : seuil d'écart (en %) au-delà duquel un compte est à confirmer, comptage à l'aveugle, et délai (en jours)
+ * en deçà duquel un lot ou un produit congelé approche de son échéance (VF-12).
+ */
 export interface ParametresInventaire {
   readonly seuilEcart: number;
   readonly comptageAveugle: boolean;
+  /** Absent d'un serveur antérieur à VF-12. */
+  readonly delaiEcheanceJours?: number;
   readonly version: number;
 }
 
-/** Saisie des paramètres, telle qu'écrite (le serveur valide). */
+/** Saisie des paramètres, telle qu'écrite (le serveur valide) ; sans délai d'échéance, le serveur garde celui du tenant. */
 export interface SaisieParametres {
   readonly seuilEcart: string;
   readonly comptageAveugle: boolean;
+  readonly delaiEcheanceJours?: string;
 }
 
 /** Valeur de l'inventaire d'un site de la portée (EF-31). */
@@ -196,4 +202,109 @@ export interface PageListe<T> {
   readonly elements: readonly T[];
   readonly page: number;
   readonly totalPages: number;
+}
+
+/** Échéance d'une date limite (péremption, utiliser avant) au regard du délai du tenant : invariant du domaine, libellé traduit. */
+export const ECHEANCES = ["DEPASSEE", "PROCHE"] as const;
+
+export type Echeance = (typeof ECHEANCES)[number];
+
+export interface LieuLot {
+  readonly id: string;
+  readonly nom: string | null;
+}
+
+/** Lot d'une denrée au site (VF-12, EF-34) : ce qui en reste, dans l'unité principale ; il ne porte pas de valeur propre. */
+export interface Lot {
+  readonly id: string;
+  readonly denreeId: string;
+  readonly code: string;
+  readonly nom: string;
+  readonly uniteId: string;
+  readonly numero: string | null;
+  readonly quantiteRestante: number;
+  readonly peremption: string | null;
+  readonly congeleLe: string | null;
+  readonly lieu: LieuLot | null;
+  readonly echeance: Echeance | null;
+}
+
+/** Inscription en lot d'une partie du stock présent hors lot, telle que saisie (le serveur valide). */
+export interface SaisieLot {
+  readonly denreeId: string;
+  readonly quantite: string;
+  readonly uniteId: string;
+  readonly peremption: string;
+  readonly numero: string;
+  readonly lieuId: string;
+}
+
+/** Lieu de stockage du site (données du tenant). */
+export interface LieuStockage {
+  readonly id: string;
+  readonly code: string;
+  readonly nom: string;
+}
+
+/** Surplus de production encore utilisable, avec les portions qui restent à congeler. */
+export interface SurplusCongelable {
+  readonly id: string;
+  readonly nomMets: string;
+  readonly portions: number;
+  readonly portionsCongelables: number;
+  readonly jour: string;
+  readonly utiliserAuPlusTard: string;
+}
+
+/** Ce que propose la saisie d'une congélation : lieux du site, durées de conservation du tenant, surplus congelables. */
+export interface ReferencesCongelation {
+  readonly lieux: readonly LieuStockage[];
+  readonly durees: readonly Reference[];
+  readonly surplus: readonly SurplusCongelable[];
+}
+
+export type TypeProduitCongele = "DENREE" | "SURPLUS";
+
+export interface ProduitCongele {
+  readonly type: TypeProduitCongele;
+  readonly nom: string;
+  readonly denreeId: string | null;
+  readonly lotId: string | null;
+  readonly numeroLot: string | null;
+  readonly surplusId: string | null;
+}
+
+/** Inscription au registre de congélation (VF-12, EF-44), en ajout seul ; la date limite est calculée par le serveur. */
+export interface Congelation {
+  readonly id: string;
+  readonly produit: ProduitCongele;
+  readonly quantite: number;
+  readonly restante: number;
+  readonly uniteId: string | null;
+  readonly congeleLe: string;
+  readonly duree: { readonly id: string; readonly code: string };
+  readonly emplacement: { readonly lieuId: string; readonly nomLieu: string; readonly precision: string | null };
+  readonly utiliserAuPlusTard: string;
+  readonly echeance: Echeance | null;
+  readonly auteur: string | null;
+  readonly enregistreLe: string;
+}
+
+/** Nature de ce qu'on congèle : invariant du domaine, libellé traduit. */
+export const PRODUITS_CONGELABLES = ["surplus", "denree"] as const;
+
+export type ProduitCongelable = (typeof PRODUITS_CONGELABLES)[number];
+
+/** Congélation telle que saisie : un surplus (en portions) ou une denrée (d'un lot, ou du stock hors lot). */
+export interface SaisieCongelation {
+  readonly produit: ProduitCongelable;
+  readonly surplusId: string;
+  readonly denreeId: string;
+  readonly lotId: string;
+  readonly quantite: string;
+  readonly uniteId: string;
+  readonly congeleLe: string;
+  readonly dureeId: string;
+  readonly lieuId: string;
+  readonly precision: string;
 }

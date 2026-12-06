@@ -26,6 +26,9 @@ public class ParametresInventaireJpa {
     @Column(name = "comptage_aveugle", nullable = false)
     private boolean comptageAveugle;
 
+    @Column(name = "delai_echeance", nullable = false)
+    private int delaiEcheance;
+
     @Column(nullable = false)
     private long version;
 
@@ -44,6 +47,10 @@ public class ParametresInventaireJpa {
 
     public boolean comptageAveugle() {
         return comptageAveugle;
+    }
+
+    public int delaiEcheance() {
+        return delaiEcheance;
     }
 
     public long version() {

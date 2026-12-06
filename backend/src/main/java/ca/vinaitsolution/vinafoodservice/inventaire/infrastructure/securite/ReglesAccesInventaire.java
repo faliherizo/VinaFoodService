@@ -29,9 +29,11 @@ public class ReglesAccesInventaire implements ReglesAcces {
     public void appliquer(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, INVENTAIRE + "/references", INVENTAIRE + "/parametres", INVENTAIRE + "/valeurs",
-                        SITE, SITE + "/denrees", SITE + "/mouvements", SITE + "/bilan", SITE + "/prises", PRISE, PRISE + "/lignes")
+                        SITE, SITE + "/denrees", SITE + "/mouvements", SITE + "/bilan", SITE + "/prises", PRISE, PRISE + "/lignes",
+                        SITE + "/lots", SITE + "/congelations", SITE + "/references-congelation")
                 .hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.POST, SITE + "/ajustements", SITE + "/prises", PRISE + "/terminer").hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.POST, SITE + "/ajustements", SITE + "/prises", PRISE + "/terminer", SITE + "/lots",
+                        SITE + "/congelations", INVENTAIRE + "/congelations/*/retraits").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.PUT, PRISE + "/lignes/*").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.PUT, INVENTAIRE + "/parametres").hasAuthority(CONFIGURER);
     }

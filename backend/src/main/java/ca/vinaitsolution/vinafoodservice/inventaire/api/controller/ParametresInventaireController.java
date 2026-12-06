@@ -45,7 +45,7 @@ public class ParametresInventaireController {
     }
 
     @GetMapping(PARAMETRES)
-    @Operation(operationId = "lireParametresInventaire", summary = "Seuil d'écart et comptage à l'aveugle, avec leur version")
+    @Operation(operationId = "lireParametresInventaire", summary = "Seuil d'écart, comptage à l'aveugle et délai d'échéance, avec leur version")
     public ResponseEntity<ParametresInventaireReponse> parametres() {
         ParametresInventaireReponse parametres = InventaireMappeur.parametres(lecture.traiter(new LireParametresInventaireRequete(contexte.locataireId())));
         return ResponseEntity.ok().eTag(VersionTraducteur.etiquette(new VersionAgregat(parametres.version()))).body(parametres);
@@ -59,7 +59,8 @@ public class ParametresInventaireController {
                                                     @RequestHeader(name = VersionTraducteur.SI_CORRESPOND, required = false) String siCorrespond,
                                                     @RequestBody ParametresInventaireDemande demande) {
         long version = remplacement.traiter(new RemplacerParametresInventaireCommande(contexte.locataireId(),
-                Optional.ofNullable(demande.seuilEcart()), Optional.ofNullable(demande.comptageAveugle()),
+                new RemplacerParametresInventaireCommande.Reglage(Optional.ofNullable(demande.seuilEcart()),
+                        Optional.ofNullable(demande.comptageAveugle()), Optional.ofNullable(demande.delaiEcheanceJours())),
                 VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond)), utilisateur.acteur())).version();
         return ResponseEntity.noContent().header(HttpHeaders.ETAG, VersionTraducteur.etiquette(new VersionAgregat(version))).build();
     }

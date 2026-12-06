@@ -60,7 +60,7 @@ limite calculée est en lecture seule (`output`), pas un champ désactivé.
 Livrés avec [VF-13](../../stories/VF-13.md) ; chaque écart se referme avec la story nommée.
 
 - Onglet **Congélation** affiché mais indisponible (`aria-disabled`, sauté par les flèches) avec la mention écrite « Le
-  registre de congélation n'est pas encore offert. » : VF-12.
+  registre de congélation n'est pas encore offert. » : **refermé par VF-12** (indisponible seulement sans `inventaire.lire`).
 - Bandeau d'état de connexion et colonne d'état de synchronisation (En attente, Synchronisée) : VF-15. L'enregistrement est
   en ligne ; la confirmation « Surplus enregistré. » / « Perte enregistrée. » est annoncée (`role="status"`).
 - Surplus : la **conservation** n'est pas un champ ; elle découle du type du lieu de stockage choisi (aide du champ). La date
@@ -73,3 +73,19 @@ Livrés avec [VF-13](../../stories/VF-13.md) ; chaque écart se referme avec la 
   reste en ajout seul.
 - Choix du site et du jour en tête d'écran, partagé avec la fiche 02 ; l'adresse garde le registre, le site, le jour et le
   repas (`?registre=pertes&siteId=…&jour=…&repas=…`), ce qui permet les liens de fin de service de « Ma journée ».
+
+## Écarts de la livraison VF-12
+
+Livrés avec [VF-12](../../stories/VF-12.md) (EF-44 ; ADR 0133).
+
+- **Produit** : choix écrit entre « Surplus de production (en portions) » — un surplus utilisable du site, congelé par un geste
+  explicite du chef — et « Denrée de l'inventaire » — une denrée, son lot (ou le stock hors lot) et son unité. La maquette ne
+  montre qu'un champ « Produit » libre.
+- **Durée de conservation** : seules les valeurs en vigueur du catalogue désigné pour `inventaire.durees-conservation` dont le
+  code est une durée ISO 8601 lisible (`P14D`, `P3M`) sont proposées ; la **date limite calculée** est montrée en `output`
+  (« choisir le jour et la durée » tant qu'elle ne peut l'être) et recalculée par le serveur.
+- **Emplacement** : lieu de stockage du site (port publié d'organisation) et précision facultative (« tablette 3 »).
+- **Tableau « Au congélateur »** : ajoute la colonne « Inscrit par » et la case « Tout le registre, produits sortis compris » ;
+  « Utiliser en priorité » ou « Date limite dépassée » sont écrits. Un surplus en sort par « Sortir des portions : … »
+  (modale, retrait en ajout seul) ; une denrée sort par les mouvements de l'inventaire (mention écrite), jamais par le registre.
+- Bandeau de connexion et enregistrement hors ligne : VF-15 ; l'écran est en ligne, cibles de 56 px pour la tablette.

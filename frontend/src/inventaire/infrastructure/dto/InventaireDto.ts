@@ -15,12 +15,14 @@ export interface ReferencesInventaireDto {
 export interface ParametresInventaireDto {
   readonly seuilEcart: number;
   readonly comptageAveugle: boolean;
+  readonly delaiEcheanceJours?: number | null;
   readonly version: number;
 }
 
 export interface ParametresDemandeDto {
   readonly seuilEcart: number | null;
   readonly comptageAveugle: boolean;
+  readonly delaiEcheanceJours?: number | null;
 }
 
 export interface ValeurSiteDto {
@@ -147,4 +149,66 @@ export interface ComptageDemandeDto {
   readonly quantite: number | null;
   readonly uniteId: string;
   readonly confirme: boolean;
+}
+
+export interface LotDto {
+  readonly id: string;
+  readonly denreeId: string;
+  readonly code?: string | null;
+  readonly nom?: string | null;
+  readonly uniteId: string;
+  readonly numero?: string | null;
+  readonly quantiteRestante: number;
+  readonly peremption?: string | null;
+  readonly congeleLe?: string | null;
+  readonly lieu?: { readonly id: string; readonly nom?: string | null } | null;
+  readonly echeance?: string | null;
+}
+
+export interface LotDemandeDto {
+  readonly denreeId: string;
+  readonly quantite: number | null;
+  readonly uniteId: string;
+  readonly peremption: string | null;
+  readonly numero: string | null;
+  readonly lieuId: string | null;
+}
+
+export interface ReferencesCongelationDto {
+  readonly lieux?: readonly { readonly id: string; readonly code: string; readonly nom: string }[] | null;
+  readonly durees?: readonly ReferenceDto[] | null;
+  readonly surplus?: readonly {
+    readonly id: string; readonly nomMets: string; readonly portions: number; readonly portionsCongelables: number;
+    readonly jour: string; readonly utiliserAuPlusTard: string;
+  }[] | null;
+}
+
+export interface CongelationDto {
+  readonly id: string;
+  readonly produit: {
+    readonly type: string; readonly nom: string; readonly denreeId?: string | null; readonly lotId?: string | null;
+    readonly numeroLot?: string | null; readonly surplusId?: string | null;
+  };
+  readonly quantite: number;
+  readonly restante: number;
+  readonly uniteId?: string | null;
+  readonly congeleLe: string;
+  readonly duree: { readonly id: string; readonly code: string };
+  readonly emplacement: { readonly lieuId: string; readonly nomLieu: string; readonly precision?: string | null };
+  readonly utiliserAuPlusTard: string;
+  readonly echeance?: string | null;
+  readonly auteur?: string | null;
+  readonly enregistreLe: string;
+}
+
+export interface CongelationDemandeDto {
+  readonly surplusId: string | null;
+  readonly denreeId: string | null;
+  readonly lotId: string | null;
+  readonly quantite: number | null;
+  readonly uniteId: string | null;
+  readonly congeleLe: string | null;
+  readonly dureeId: string | null;
+  readonly lieuId: string | null;
+  readonly precision: string | null;
 }

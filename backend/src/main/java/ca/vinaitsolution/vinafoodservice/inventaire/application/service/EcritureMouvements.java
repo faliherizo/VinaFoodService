@@ -16,19 +16,26 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
 import java.util.Map;
 
 /**
- * Écrit au journal un mouvement valorisé selon la position de sa denrée (ADR 0124). Appelé sous le verrou du site : la position lue
- * est celle que le mouvement modifie.
+ * Écrit au journal un mouvement valorisé selon la position de sa denrée (ADR 0124) ; une sortie consomme les lots de la denrée par
+ * péremption la plus proche (ADR 0132). Appelé sous le verrou du site : la position lue est celle que le mouvement modifie.
  */
 public class EcritureMouvements {
 
     private final MouvementRepository mouvements;
     private final PolitiqueValorisation politique;
     private final GenerateurIdentifiant identifiants;
+    private final RegistreLots lots;
 
-    public EcritureMouvements(MouvementRepository mouvements, PolitiqueValorisation politique, GenerateurIdentifiant identifiants) {
+    public EcritureMouvements(MouvementRepository mouvements, PolitiqueValorisation politique, GenerateurIdentifiant identifiants,
+                              RegistreLots lots) {
         this.mouvements = mouvements;
         this.politique = politique;
         this.identifiants = identifiants;
+        this.lots = lots;
+    }
+
+    public RegistreLots lots() {
+        return lots;
     }
 
     /** Valorise sur la position courante de la denrée et ajoute. */
@@ -41,6 +48,9 @@ public class EcritureMouvements {
         MouvementInventaire mouvement = new MouvementInventaire(new MouvementId(identifiants.nouveau()), ecriture, demande,
                 politique.valoriser(demande, position));
         mouvements.ajouter(mouvement);
+        if (demande.quantite().signum() < 0) {
+            lots.consommer(ecriture, demande.denree(), demande.quantite().negate(), mouvement.id());
+        }
         return mouvement;
     }
 

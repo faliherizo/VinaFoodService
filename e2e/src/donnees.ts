@@ -47,6 +47,7 @@ import vf05b from "../donnees/vf05b-nutrition.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
+import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
@@ -873,6 +874,29 @@ exiger([VF11.periodeInversee.du, VF11.periodeInversee.au].every((jour) => /^\d{4
 exiger(VF11.periodeInversee.du > VF11.periodeInversee.au, "vf11.periodeInversee : du > au");
 exiger([VF11.libelles.plus, VF11.libelles.enregistrerCompte, VF11.libelles.confirmerCompte].every((libelle) => libelle.endsWith(VF11.denree)),
   "vf11 : les commandes de la carte nomment la denrée comptée");
+
+/**
+ * VF-12 — lots et péremption, registre de congélation (EF-34, EF-44) du camp de démonstration (inventaire/demo.sql : lot de farine
+ * proche de sa péremption, surplus de poulet à la crème congelé). Rien n'est enregistré : les saisies envoyées sont refusées par le
+ * serveur (péremption absente, retrait au-delà du reste) ; la date limite calculée s'affiche sans enregistrer.
+ */
+export const VF12 = {
+  chemin: texte(vf12.chemin, "vf12.chemin"),
+  cheminCongelation: texte(vf12.cheminCongelation, "vf12.cheminCongelation"),
+  site: texte(vf12.site, "vf12.site"),
+  lotDemo: texte(vf12.lotDemo, "vf12.lotDemo"),
+  surplusCongele: texte(vf12.surplusCongele, "vf12.surplusCongele"),
+  duree: texte(vf12.duree, "vf12.duree"),
+  quantiteExcessive: texte(vf12.quantiteExcessive, "vf12.quantiteExcessive"),
+  libelles: textes(vf12.libelles, "vf12.libelles"),
+  textes: textes(vf12.textes, "vf12.textes"),
+};
+exiger(VF12.chemin.startsWith("/site/") && VF12.cheminCongelation.startsWith("/site/registres?registre=congelation&siteId="),
+  "vf12 : écrans du groupe « Site au quotidien », registre de congélation d'un site");
+exiger(VF12.site.startsWith("DEMO-"), "vf12.site : site de démonstration, jamais un nom de client");
+exiger(/^\d+$/.test(VF12.quantiteExcessive), "vf12.quantiteExcessive doit être un entier");
+exiger([VF12.libelles.sortir, VF12.libelles.titreRetrait].every((libelle) => libelle.endsWith(VF12.surplusCongele)),
+  "vf12 : la commande et la modale de retrait nomment le surplus congelé");
 
 /**
  * VF-09 — commandes du jeu de démonstration (approvisionnement/demo.sql) : un brouillon, une commande à valider et une commande

@@ -1,0 +1,188 @@
+{
+  "_description": "Lots et péremption, registre de congélation (VF-12 ; EF-34, EF-44) : durées de conservation désignées, congélateur du camp, lots, délai d'échéance, congélations et retraits. Données fictives.",
+  "requetes": {
+    "les durées de conservation désignées": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "durees-conservation-essai",
+          "libelles": {
+            "fr-CA": "Durées de conservation"
+          }
+        },
+        "retenir": "durees"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${durees}/valeurs",
+        "corps": {
+          "code": "P14D",
+          "libelles": {
+            "fr-CA": "14 jours"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "quatorzeJours"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${durees}/valeurs",
+        "corps": {
+          "code": "P3M",
+          "libelles": {
+            "fr-CA": "3 mois"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "troisMois"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "inventaire.durees-conservation",
+          "catalogueId": "${durees}"
+        }
+      }
+    ],
+    "le congélateur du camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations/${camp}/lieux-stockage",
+      "corps": {
+        "code": "CONG-1",
+        "nom": "Congélateur 1"
+      },
+      "retenir": "congelateur"
+    },
+    "les lots du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/lots"
+    },
+    "les lots à échéance du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/lots?aEcheance=true"
+    },
+    "le délai d'échéance à 15 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/inventaire/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "seuilEcart": 10,
+        "comptageAveugle": true,
+        "delaiEcheanceJours": 15
+      }
+    },
+    "le délai d'échéance à 120 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/inventaire/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "seuilEcart": 10,
+        "comptageAveugle": true,
+        "delaiEcheanceJours": 120
+      }
+    },
+    "l'inscription en lot de 6 kg de poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/sites/${camp}/lots",
+      "corps": {
+        "denreeId": "${poulet}",
+        "quantite": 6,
+        "uniteId": "${kg}",
+        "peremption": "${aujourdhui+5}",
+        "numero": "B-12",
+        "lieuId": "${congelateur}"
+      }
+    },
+    "l'inscription en lot sans péremption": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/sites/${camp}/lots",
+      "corps": {
+        "denreeId": "${poulet}",
+        "quantite": 6,
+        "uniteId": "${kg}"
+      }
+    },
+    "l'inscription en lot de 40 kg de poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/sites/${camp}/lots",
+      "corps": {
+        "denreeId": "${poulet}",
+        "quantite": 40,
+        "uniteId": "${kg}",
+        "peremption": "${aujourdhui+5}"
+      }
+    },
+    "les références de congélation du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/references-congelation"
+    },
+    "la congélation de 4 kg de poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/sites/${camp}/congelations",
+      "corps": {
+        "denreeId": "${poulet}",
+        "quantite": 4,
+        "uniteId": "${kg}",
+        "congeleLe": "${aujourdhui}",
+        "dureeId": "${quatorzeJours}",
+        "lieuId": "${congelateur}",
+        "precision": "Tablette 3"
+      },
+      "retenir": "congelation"
+    },
+    "la congélation de 4 kg du lot": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/sites/${camp}/congelations",
+      "corps": {
+        "denreeId": "${poulet}",
+        "quantite": 4,
+        "uniteId": "${kg}",
+        "congeleLe": "${aujourdhui}",
+        "dureeId": "${quatorzeJours}",
+        "lieuId": "${congelateur}",
+        "precision": "Tablette 3",
+        "lotId": "${lot}"
+      },
+      "retenir": "congelation"
+    },
+    "la congélation de 40 kg de poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/sites/${camp}/congelations",
+      "corps": {
+        "denreeId": "${poulet}",
+        "quantite": 40,
+        "uniteId": "${kg}",
+        "congeleLe": "${aujourdhui}",
+        "dureeId": "${quatorzeJours}",
+        "lieuId": "${congelateur}",
+        "precision": "Tablette 3"
+      },
+      "retenir": "congelation"
+    },
+    "le registre de congélation du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/congelations"
+    },
+    "le retrait d'un kilo de la congélation": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/congelations/${congelation}/retraits",
+      "corps": {
+        "quantite": 1
+      }
+    },
+    "le premier lot du camp retenu": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/lots",
+      "retenir": {
+        "nom": "lot",
+        "chemin": "$.elements[0].id"
+      }
+    }
+  }
+}

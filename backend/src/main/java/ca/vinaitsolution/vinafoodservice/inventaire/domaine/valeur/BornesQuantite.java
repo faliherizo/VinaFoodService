@@ -18,6 +18,11 @@ public final class BornesQuantite {
         return quantite.filter(BornesQuantite::dansLesBornes).filter(valeur -> valeur.signum() != 0).isPresent();
     }
 
+    /** Une quantité entrée, inscrite en lot ou congelée : présente, positive, dans les bornes. */
+    public static boolean estPositive(Optional<BigDecimal> quantite) {
+        return quantite.filter(BornesQuantite::dansLesBornes).filter(valeur -> valeur.signum() > 0).isPresent();
+    }
+
     /** Un comptage : présent, positif ou nul, dans les bornes. */
     public static boolean estComptage(Optional<BigDecimal> quantite) {
         return quantite.filter(BornesQuantite::dansLesBornes).filter(valeur -> valeur.signum() >= 0).isPresent();

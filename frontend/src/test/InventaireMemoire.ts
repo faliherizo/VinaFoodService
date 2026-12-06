@@ -1,6 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { InventaireGateway } from "../inventaire/application/port/InventaireGateway";
 import type {
+  Congelation, Lot, ReferencesCongelation, SaisieCongelation, SaisieLot,
   LigneBilan, LignePrise, Mouvement, PageListe, ParametresInventaire, Periode, PositionDenree, Prise, PriseResume, ReferencesInventaire,
   SaisieAjustement, SaisieComptage, SaisieParametres, SyntheseSite, ValeurSite,
 } from "../inventaire/domaine/modele/Inventaire";
@@ -24,13 +25,17 @@ export interface ContenuInventaire {
   readonly prises?: readonly PriseResume[];
   readonly prise?: Prise;
   readonly lignes?: readonly LignePrise[];
+  readonly lots?: readonly Lot[];
+  readonly referencesCongelation?: ReferencesCongelation;
+  readonly congelations?: readonly Congelation[];
   readonly panne?: Error;
 }
 
 type ContenuComplet = Required<Omit<ContenuInventaire, "panne" | "synthese" | "prise">> & Pick<ContenuInventaire, "panne" | "synthese" | "prise">;
 
 const VIDE: ContenuComplet = { references: { motifs: [], periodicites: [], unites: [] },
-  parametres: { seuilEcart: 10, comptageAveugle: true, version: 0 }, valeurs: [], positions: [], mouvements: [], bilan: [], prises: [], lignes: [] };
+  parametres: { seuilEcart: 10, comptageAveugle: true, version: 0 }, valeurs: [], positions: [], mouvements: [], bilan: [],
+  prises: [], lignes: [], lots: [], referencesCongelation: { lieux: [], durees: [], surplus: [] }, congelations: [] };
 
 function page<T>(elements: readonly T[], numero: number): PageListe<T> {
   return { elements: elements.slice((numero - 1) * TAILLE, numero * TAILLE), page: numero, totalPages: Math.max(1, Math.ceil(elements.length / TAILLE)) };
@@ -39,6 +44,12 @@ function page<T>(elements: readonly T[], numero: number): PageListe<T> {
 /** Écart en % au théorique ; `null` sur un théorique nul. */
 function pourcentage(compte: number, theorique: number): number | null {
   return theorique === 0 ? null : Math.round(((compte - theorique) / theorique) * 1000) / 10;
+}
+
+/** Saisie d'un entier compris entre les bornes (incluses). */
+function entierEntre(saisie: string, minimum: number, maximum: number): boolean {
+  const valeur = nombreSaisi(saisie);
+  return valeur !== null && Number.isInteger(valeur) && valeur >= minimum && valeur <= maximum;
 }
 
 /** Doublure en mémoire de l'API de l'inventaire : mêmes refus que le serveur (400 par champ, 404, 409). */
@@ -52,6 +63,11 @@ export class InventaireMemoire implements InventaireGateway {
   readonly comptages: { denreeId: string; saisie: SaisieComptage }[] = [];
   readonly parametresEnregistres: { saisie: SaisieParametres; version: number }[] = [];
   readonly periodes: Periode[] = [];
+  readonly lotsInscrits: SaisieLot[] = [];
+  readonly congelationsInscrites: SaisieCongelation[] = [];
+  readonly retraits: { congelationId: string; quantite: string }[] = [];
+  readonly filtresLots: boolean[] = [];
+  readonly filtresCongelations: boolean[] = [];
 
   constructor(contenu: ContenuInventaire = {}) {
     this.contenu = { ...VIDE, ...contenu };
@@ -90,9 +106,11 @@ export class InventaireMemoire implements InventaireGateway {
     if (version !== this.contenu.parametres.version) {
       return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", [], { auteur: "Autre personne", modifieLe: "2026-12-04T15:00:00Z" }));
     }
-    const seuil = nombreSaisi(saisie.seuilEcart);
-    if (seuil === null || !Number.isInteger(seuil) || seuil < 1 || seuil > 100) {
+    if (!entierEntre(saisie.seuilEcart, 1, 100)) {
       return Promise.reject(new ErreurApi(400, INVALIDE, [{ champ: "seuilEcart", code: "inventaire.seuil.invalide" }]));
+    }
+    if (saisie.delaiEcheanceJours !== undefined && !entierEntre(saisie.delaiEcheanceJours, 1, 90)) {
+      return Promise.reject(new ErreurApi(400, INVALIDE, [{ champ: "delaiEcheanceJours", code: "inventaire.delai-echeance.invalide" }]));
     }
     return Promise.resolve();
   }
@@ -212,6 +230,75 @@ export class InventaireMemoire implements InventaireGateway {
       if (prise.aConfirmer > 0) throw new ErreurApi(409, "inventaire.prise.ecarts-a-confirmer");
       this.prise = { ...prise, etat: "TERMINEE", termineeLe: "2026-12-04T14:00:00Z" };
       return this.prise;
+    });
+  }
+
+  listerLots(siteId: string, aEcheance: boolean, numero: number): Promise<PageListe<Lot>> {
+    this.filtresLots.push(aEcheance);
+    return this.lecture(() => {
+      this.exigerSite(siteId);
+      return page(this.contenu.lots.filter((lot) => !aEcheance || lot.echeance !== null), numero);
+    });
+  }
+
+  inscrireLot(siteId: string, saisie: SaisieLot): Promise<string> {
+    this.lotsInscrits.push(saisie);
+    const quantite = nombreSaisi(saisie.quantite);
+    const erreurs = [
+      ...(saisie.denreeId === "" ? [{ champ: "denreeId", code: "inventaire.denree.inconnue" }] : []),
+      ...(quantite === null || quantite <= 0 ? [{ champ: "quantite", code: "inventaire.quantite.invalide" }] : []),
+      ...(saisie.peremption === "" ? [{ champ: "peremption", code: "inventaire.lot.peremption-requise" }] : []),
+    ];
+    if (erreurs.length > 0) return Promise.reject(new ErreurApi(400, INVALIDE, erreurs));
+    return this.lecture(() => {
+      this.exigerSite(siteId);
+      return `l-${String(this.lotsInscrits.length)}`;
+    });
+  }
+
+  lireReferencesCongelation(siteId: string): Promise<ReferencesCongelation> {
+    return this.lecture(() => {
+      this.exigerSite(siteId);
+      return this.contenu.referencesCongelation;
+    });
+  }
+
+  listerCongelations(siteId: string, tout: boolean, numero: number): Promise<PageListe<Congelation>> {
+    this.filtresCongelations.push(tout);
+    return this.lecture(() => {
+      this.exigerSite(siteId);
+      return page(this.contenu.congelations.filter((congelation) => tout || congelation.restante > 0), numero);
+    });
+  }
+
+  congeler(siteId: string, saisie: SaisieCongelation): Promise<string> {
+    this.congelationsInscrites.push(saisie);
+    const quantite = nombreSaisi(saisie.quantite);
+    const produit = saisie.produit === "surplus" ? saisie.surplusId : saisie.denreeId;
+    const erreurs = [
+      ...(produit === "" ? [{ champ: "produit", code: "inventaire.congelation.produit-requis" }] : []),
+      ...(quantite === null || quantite <= 0 ? [{ champ: "quantite", code: "inventaire.quantite.invalide" }] : []),
+      ...(saisie.dureeId === "" ? [{ champ: "dureeId", code: "inventaire.duree.inconnue" }] : []),
+      ...(saisie.lieuId === "" ? [{ champ: "lieuId", code: "inventaire.lieu.inconnu" }] : []),
+    ];
+    if (erreurs.length > 0) return Promise.reject(new ErreurApi(400, INVALIDE, erreurs));
+    return this.lecture(() => {
+      this.exigerSite(siteId);
+      return `c-${String(this.congelationsInscrites.length)}`;
+    });
+  }
+
+  retirerCongelation(congelationId: string, quantite: string): Promise<void> {
+    this.retraits.push({ congelationId, quantite });
+    return this.lecture(() => {
+      const congelation = this.contenu.congelations.find((candidate) => candidate.id === congelationId);
+      if (congelation === undefined) throw new ErreurApi(404, "inventaire.congelation.introuvable");
+      if (congelation.produit.type === "DENREE") throw new ErreurApi(409, "inventaire.congelation.retrait-par-inventaire");
+      const retrait = nombreSaisi(quantite);
+      if (retrait === null || retrait <= 0) throw new ErreurApi(400, INVALIDE, [{ champ: "quantite", code: "inventaire.quantite.invalide" }]);
+      if (retrait > congelation.restante) {
+        throw new ErreurApi(400, INVALIDE, [{ champ: "quantite", code: "inventaire.congelation.quantite-depassee" }]);
+      }
     });
   }
 }
