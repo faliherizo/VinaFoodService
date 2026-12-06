@@ -66,6 +66,11 @@
       "titre": "Registres du site"
     },
     {
+      "nom": "Registre de congélation",
+      "chemin": "/site/registres?registre=congelation&siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
+      "titre": "Registres du site"
+    },
+    {
       "nom": "Rapports de coûts",
       "chemin": "/finances/rapports",
       "titre": "Rapports de coûts"

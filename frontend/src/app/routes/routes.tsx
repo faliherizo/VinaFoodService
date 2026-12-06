@@ -61,6 +61,7 @@ import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
 import { PageInventaire } from "../../inventaire/ui/page/PageInventaire";
+import { PageRegistreCongelation } from "../../inventaire/ui/page/PageRegistreCongelation";
 import { PagePriseInventaire } from "../../inventaire/ui/page/PagePriseInventaire";
 import { PagePrisesInventaire } from "../../inventaire/ui/page/PagePrisesInventaire";
 import { PageCommandes } from "../../approvisionnement/ui/page/PageCommandes";
@@ -196,10 +197,17 @@ function Journee() {
     peutLirePrevisions={permissions?.has("prevision.lire") === true} />;
 }
 
-/** Registres du site (VF-13) : saisie et correction avec `production.enregistrer`. */
+/**
+ * Registres du site (VF-13) : saisie et correction avec `production.enregistrer` ; l'onglet « Congélation » (VF-12) est le registre
+ * du module inventaire, lu avec `inventaire.lire` et tenu avec `inventaire.ecrire`.
+ */
 function RegistresSite() {
   const permissions = usePermissions();
-  return <PageRegistres peutEnregistrer={permissions?.has("production.enregistrer") === true} />;
+  const peutCongeler = permissions?.has("inventaire.ecrire") === true;
+  const registreCongelation = permissions?.has("inventaire.lire") === true
+    ? (siteId: string) => <PageRegistreCongelation siteId={siteId} peutEnregistrer={peutCongeler} /> : undefined;
+  return <PageRegistres peutEnregistrer={permissions?.has("production.enregistrer") === true}
+    {...(registreCongelation === undefined ? {} : { registreCongelation })} />;
 }
 
 /** Cycles de menus (VF-07b) : écritures proposées seulement avec `menu.ecrire`. */

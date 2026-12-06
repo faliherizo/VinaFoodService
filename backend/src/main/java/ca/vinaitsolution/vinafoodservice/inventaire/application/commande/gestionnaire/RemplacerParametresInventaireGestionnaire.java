@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.VersionEnreg
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.entite.ParametresInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.exception.ParametresHorsPortee;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.ParametresInventaireRepository;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DelaiEcheance;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.PermissionInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SeuilEcart;
 
@@ -36,7 +37,9 @@ public class RemplacerParametresInventaireGestionnaire {
 
     /**
      * @throws ParametresHorsPortee si {@code inventaire.configurer} ne vaut pas sur tout le tenant
-     * @throws ValidationEchouee    sur {@code seuilEcart} et {@code comptageAveugle}
+     * Un délai d'échéance absent garde celui du tenant : un client qui ne le connaît pas ne le remet pas à sa valeur par défaut.
+     *
+     * @throws ValidationEchouee    sur {@code seuilEcart}, {@code comptageAveugle} et {@code delaiEcheanceJours}
      */
     @ModificationConfiguration(domaine = "inventaire.parametres.remplacer")
     public VersionEnregistreeVue traiter(RemplacerParametresInventaireCommande commande) {
@@ -44,13 +47,17 @@ public class RemplacerParametresInventaireGestionnaire {
             throw new ParametresHorsPortee();
         }
         ErreursValidation erreurs = new ErreursValidation();
-        Optional<SeuilEcart> seuil = erreurs.champ(() -> new SeuilEcart(commande.seuilEcart().orElse(0)));
-        if (commande.comptageAveugle().isEmpty()) {
+        RemplacerParametresInventaireCommande.Reglage reglage = commande.reglage();
+        ParametresInventaire courants = parametres.charger(commande.locataire());
+        Optional<SeuilEcart> seuil = erreurs.champ(() -> new SeuilEcart(reglage.seuilEcart().orElse(0)));
+        Optional<DelaiEcheance> delai = erreurs.champ(() -> reglage.delaiEcheanceJours().map(DelaiEcheance::new)
+                .orElse(courants.delaiEcheance()));
+        if (reglage.comptageAveugle().isEmpty()) {
             erreurs.ajouter("comptageAveugle", COMPTAGE_REQUIS);
         }
         erreurs.verifier();
-        ParametresInventaire nouveaux = parametres.charger(commande.locataire()).remplacer(seuil.orElseThrow(),
-                commande.comptageAveugle().orElseThrow(), new Modification(commande.versionLue(), commande.auteur(), horloge.maintenant()));
+        ParametresInventaire nouveaux = courants.remplacer(seuil.orElseThrow(),
+                reglage.comptageAveugle().orElseThrow(), delai.orElseThrow(), new Modification(commande.versionLue(), commande.auteur(), horloge.maintenant()));
         parametres.enregistrer(nouveaux, commande.versionLue());
         return new VersionEnregistreeVue(nouveaux.revision().version().numero());
     }

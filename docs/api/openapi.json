@@ -3298,6 +3298,37 @@
         "tags" : [ "lieu-stockage-controller" ]
       }
     },
+    "/api/v1/inventaire/congelations/{congelationId}/retraits" : {
+      "post" : {
+        "operationId" : "retirerCongelation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "congelationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RetraitCongelationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sort du congélateur des portions d'un surplus congelé",
+        "tags" : [ "congelations-controller" ]
+      }
+    },
     "/api/v1/inventaire/parametres" : {
       "get" : {
         "operationId" : "lireParametresInventaire",
@@ -3313,7 +3344,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Seuil d'écart et comptage à l'aveugle, avec leur version",
+        "summary" : "Seuil d'écart, comptage à l'aveugle et délai d'échéance, avec leur version",
         "tags" : [ "parametres-inventaire-controller" ]
       },
       "put" : {
@@ -3637,6 +3668,93 @@
         "tags" : [ "site-inventaire-controller" ]
       }
     },
+    "/api/v1/inventaire/sites/{siteId}/congelations" : {
+      "get" : {
+        "operationId" : "listerCongelations",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tout",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCongelationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Registre de congélation : au congélateur, ou tout le registre (« tout »)",
+        "tags" : [ "registre-congelation-controller" ]
+      },
+      "post" : {
+        "operationId" : "congeler",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CongelationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Inscrit une congélation ; la date limite d'utilisation est calculée",
+        "tags" : [ "congelations-controller" ]
+      }
+    },
     "/api/v1/inventaire/sites/{siteId}/denrees" : {
       "get" : {
         "operationId" : "listerPositionsInventaire",
@@ -3679,6 +3797,101 @@
         },
         "summary" : "Inventaire théorique et valeur par denrée d'un site (EF-33, EF-31)",
         "tags" : [ "site-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/sites/{siteId}/lots" : {
+      "get" : {
+        "operationId" : "listerLotsInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "denreeId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "aEcheance",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLotReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lots d'un site par péremption ; « aEcheance » : ceux qui approchent de leur échéance",
+        "tags" : [ "lots-inventaire-controller" ]
+      },
+      "post" : {
+        "operationId" : "inscrireLotInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LotDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Inscrit en lot une partie du stock présent hors lot (péremption exigée)",
+        "tags" : [ "lots-inventaire-controller" ]
       }
     },
     "/api/v1/inventaire/sites/{siteId}/mouvements" : {
@@ -3827,6 +4040,34 @@
         },
         "summary" : "Commence une prise d'inventaire du site (EF-32)",
         "tags" : [ "prises-site-controller" ]
+      }
+    },
+    "/api/v1/inventaire/sites/{siteId}/references-congelation" : {
+      "get" : {
+        "operationId" : "lireReferencesCongelation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesCongelationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lieux de stockage, durées de conservation et surplus congelables d'un site",
+        "tags" : [ "registre-congelation-controller" ]
       }
     },
     "/api/v1/inventaire/valeurs" : {
@@ -10863,6 +11104,91 @@
           }
         }
       },
+      "CongelationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "congeleLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "dureeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lotId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "precision" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "surplusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "CongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "auteur" : {
+            "type" : "string"
+          },
+          "congeleLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "duree" : {
+            "$ref" : "#/components/schemas/DureeCongelationReponse"
+          },
+          "echeance" : {
+            "type" : "string"
+          },
+          "emplacement" : {
+            "$ref" : "#/components/schemas/EmplacementCongelationReponse"
+          },
+          "enregistreLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "produit" : {
+            "$ref" : "#/components/schemas/ProduitCongeleReponse"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "restante" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "utiliserAuPlusTard" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
       "ConsultationReponse" : {
         "type" : "object",
         "properties" : {
@@ -11638,6 +11964,18 @@
           }
         }
       },
+      "DureeCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "DureesDemande" : {
         "type" : "object",
         "properties" : {
@@ -11716,6 +12054,21 @@
           "portions" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "EmplacementCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nomLieu" : {
+            "type" : "string"
+          },
+          "precision" : {
+            "type" : "string"
           }
         }
       },
@@ -12733,6 +13086,33 @@
           }
         }
       },
+      "LieuCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LieuLotReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "LieuStockageReponse" : {
         "type" : "object",
         "properties" : {
@@ -13181,6 +13561,76 @@
           },
           "statut" : {
             "type" : "string"
+          }
+        }
+      },
+      "LotDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "peremption" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "LotReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "congeleLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "echeance" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lieu" : {
+            "$ref" : "#/components/schemas/LieuLotReponse"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "peremption" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantiteRestante" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -14356,6 +14806,33 @@
           }
         }
       },
+      "PageReponseCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CongelationReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseConsultationReponse" : {
         "type" : "object",
         "properties" : {
@@ -14849,6 +15326,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/LocataireReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseLotReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LotReponse"
             }
           },
           "page" : {
@@ -15423,6 +15927,10 @@
           "comptageAveugle" : {
             "type" : "boolean"
           },
+          "delaiEcheanceJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "seuilEcart" : {
             "type" : "integer",
             "format" : "int32"
@@ -15434,6 +15942,10 @@
         "properties" : {
           "comptageAveugle" : {
             "type" : "boolean"
+          },
+          "delaiEcheanceJours" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "seuilEcart" : {
             "type" : "integer",
@@ -16401,6 +16913,32 @@
           }
         }
       },
+      "ProduitCongeleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lotId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "numeroLot" : {
+            "type" : "string"
+          },
+          "surplusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "ProfilDemonstrationReponse" : {
         "type" : "object",
         "properties" : {
@@ -16738,6 +17276,29 @@
             "type" : "object",
             "additionalProperties" : {
               "type" : "string"
+            }
+          }
+        }
+      },
+      "ReferencesCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "durees" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceInventaireReponse"
+            }
+          },
+          "lieux" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LieuCongelationReponse"
+            }
+          },
+          "surplus" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurplusCongelableReponse"
             }
           }
         }
@@ -17244,6 +17805,14 @@
           }
         }
       },
+      "RetraitCongelationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
       "RetraitValeurCatalogueDemande" : {
         "type" : "object",
         "properties" : {
@@ -17746,6 +18315,32 @@
           "uniteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "SurplusCongelableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nomMets" : {
+            "type" : "string"
+          },
+          "portions" : {
+            "type" : "number"
+          },
+          "portionsCongelables" : {
+            "type" : "number"
+          },
+          "utiliserAuPlusTard" : {
+            "type" : "string",
+            "format" : "date"
           }
         }
       },

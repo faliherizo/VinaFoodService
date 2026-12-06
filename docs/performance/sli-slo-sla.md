@@ -177,7 +177,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/inventaire/sites/{siteId}/mouvements` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — journal paginé, filtré par denrée et par jours (VF-11, EF-33) |
 | `GET /api/v1/inventaire/sites/{siteId}/bilan` | L3 | 1 s | à mesurer (plan `vf11-inventaire`) — entrées, utilisations et corrections d'au plus 366 jours (VF-11, EF-35) |
 | `GET /api/v1/inventaire/references` | L2 | 300 ms | à mesurer — motifs d'ajustement, périodicités et unités désignés du tenant, en vigueur (VF-11, EF-32) |
-| `GET /api/v1/inventaire/parametres` | L2 | 300 ms | à mesurer — seuil d'écart et comptage à l'aveugle du tenant, avec sa version (VF-11, EF-32, EF-63) |
+| `GET /api/v1/inventaire/parametres` | L2 | 300 ms | à mesurer — seuil d'écart, comptage à l'aveugle et délai d'échéance des lots du tenant, avec sa version (VF-11, VF-12, EF-32, EF-34, EF-63) |
 | `PUT /api/v1/inventaire/parametres` | E1 | 500 ms | à mesurer — remplacement des paramètres à la version lue (`If-Match`), journal de configuration (VF-11, EF-32, EF-63) |
 | `GET /api/v1/inventaire/sites/{siteId}/prises` | L2 | 300 ms | à mesurer — prises du site paginées, de la plus récente (VF-11, EF-32) |
 | `GET /api/v1/inventaire/prises/{priseId}` | L2 | 300 ms | à mesurer — une prise : état, lignes comptées, à confirmer et écart valorisé (VF-11, EF-32) |
@@ -186,6 +186,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/inventaire/sites/{siteId}/prises` | T1 | 2 s | à mesurer — prise commencée sur toutes les denrées du site (une ligne par position) (VF-11, EF-32) |
 | `PUT /api/v1/inventaire/prises/{priseId}/lignes/{denreeId}` | E1 | 500 ms | à mesurer — compte d'une denrée, écart au théorique contrôlé (VF-11, EF-32, EF-63) |
 | `POST /api/v1/inventaire/prises/{priseId}/terminer` | T1 | 2 s | à mesurer — terminaison : écarts figés et ajustements écrits sous verrou du site (VF-11, EF-32) |
+| `GET /api/v1/inventaire/sites/{siteId}/lots` | L2 | 300 ms | à mesurer (plan `vf12-lots-congelation`) — lots du site restants, du premier périmé, filtrés par denrée ou à l'échéance du délai du tenant (VF-12, EF-34) |
+| `POST /api/v1/inventaire/sites/{siteId}/lots` | E1 | 500 ms | à mesurer (plan `vf12-lots-congelation`, 2 fils sur un même site) — inscription d'un lot sur du stock hors lot, sous verrou du site (VF-12, EF-34) |
+| `GET /api/v1/inventaire/sites/{siteId}/congelations` | L2 | 300 ms | à mesurer (plan `vf12-lots-congelation`) — registre de congélation paginé, date limite d'utilisation calculée, du plus urgent (VF-12, EF-44) |
+| `GET /api/v1/inventaire/sites/{siteId}/references-congelation` | L2 | 300 ms | à mesurer (plan `vf12-lots-congelation`) — lieux de stockage, durées de conservation du tenant et surplus congelables (≤ 100) (VF-12, EF-44) |
+| `POST /api/v1/inventaire/sites/{siteId}/congelations` | E1 | 500 ms | à mesurer (plan `vf12-lots-congelation`, 2 fils sur un même site) — congélation d'une denrée (lot enfant) ou d'un surplus, sous verrou du site (VF-12, EF-44) |
+| `POST /api/v1/inventaire/congelations/{congelationId}/retraits` | E1 | 500 ms | à mesurer — retrait d'un surplus congelé, en ajout seul (VF-12, EF-44) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
