@@ -13,6 +13,9 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('0f3c2b1a-0000-4000-8000-000
 --rollback DELETE FROM identite.permission_role WHERE permission = 'pilotage.lire' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
 
 --changeset vinafood:pilotage:demo-002-historique-production context:demo
+--validCheckSum: ANY
+-- Les jours déjà servis par la démonstration VF-17 (production/demo.sql, même site, même dîner, même mets) sont gardés tels
+-- quels : la contrainte production_mets_uk interdit un second relevé, et ce changeset échouait sur une base vierge.
 -- Démonstration VF-24 (données FICTIVES) : quatre mois de dîners servis avant le jour de la migration sur le camp et la
 -- cafétéria fictifs (deux mets, portions variant d'un jour à l'autre), pour que les rapports comparent des sites et des périodes
 -- et que l'évolution ait des points. Le jour de la migration reste celui du jeu VF-13.
@@ -25,7 +28,8 @@ SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('VF24-P' || s.site || p
 FROM generate_series(1, 120) AS d
 CROSS JOIN (VALUES ('6b2e0d7c-0000-4000-8000-0000000000b1', 50), ('6b2e0d7c-0000-4000-8000-0000000000b2', 30)) AS s(site, base)
 CROSS JOIN (VALUES ('7c3f1e2a-0000-4000-8000-0000000004a1', 'Poulet à la crème', 10),
-                   ('7c3f1e2a-0000-4000-8000-0000000004a2', 'Pouding aux biscuits', 0)) AS p(recette, nom, ecart);
+                   ('7c3f1e2a-0000-4000-8000-0000000004a2', 'Pouding aux biscuits', 0)) AS p(recette, nom, ecart)
+ON CONFLICT ON CONSTRAINT production_mets_uk DO NOTHING;
 --rollback DELETE FROM production.production WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND saisie_par = 'demonstration' AND jour < current_date;
 
 --changeset vinafood:pilotage:demo-003-composition-tableau-de-bord context:demo
