@@ -81,7 +81,8 @@
     "inventaire.lire",
     "inventaire.ecrire",
     "approvisionnement.lire",
-    "approvisionnement.ecrire"
+    "approvisionnement.ecrire",
+    "approvisionnement.recevoir"
   ],
   "commis de cuisine": [
     "organisation.lire",

@@ -227,13 +227,13 @@ class AnticorruptionApprovisionnementTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitCompterUnStockNulTantQueLInventaireNEstPasTenu() {
+    void doitNeRienRendreDUneDenreeSansMouvementAuStockTenu() {
         // Act
         Map<DenreeId, BigDecimal> disponibles = stocks.disponibles(locataire, site, Set.of(new DenreeId(jeu.cout.poulet)));
 
         // Assert
-        assertThat(disponibles).isEmpty();
-        assertThat(stocks.estTenu()).isFalse();
+        assertThat(disponibles.getOrDefault(new DenreeId(jeu.cout.poulet), BigDecimal.ZERO)).isEqualByComparingTo("0");
+        assertThat(stocks.estTenu()).isTrue();
     }
 
     @Test

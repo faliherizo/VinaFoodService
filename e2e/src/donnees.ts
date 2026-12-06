@@ -46,6 +46,7 @@ import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
+import vf10 from "../donnees/vf10-reception.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -865,3 +866,14 @@ exiger(VF09.titreRetour.includes(VF09.aValider), "vf09.titreRetour nomme la comm
 exiger(VF09.fichierBon === `${VF09.envoyee}.pdf`, "vf09.fichierBon : numéro de la commande envoyée");
 exiger(VF09.titreCanal.endsWith(VF09.regler.slice(VF09.regler.lastIndexOf(" de ") + 4)), "vf09 : la modale du canal nomme le fournisseur");
 exiger(VF09.listeChemin.startsWith("/approvisionnement/"), "vf09.listeChemin : écran de l'approvisionnement");
+
+/**
+ * VF-10 — réception de la commande envoyée C-2026-0003 du camp de démonstration (approvisionnement/demo.sql, demo-002-receptions),
+ * laissée à réceptionner. Rien n'est enregistré : seul un bon incomplet est envoyé, et refusé.
+ */
+export const VF10 = textes(vf10, "vf10");
+exiger([VF10.envoyeeId, VF10.brouillonId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf10 : identifiants des commandes en UUID");
+exiger(VF10.envoyeeId === VF09.envoyeeId && VF10.envoyee === VF09.envoyee, "vf10 : la commande à recevoir est la commande envoyée de vf09");
+exiger(VF10.brouillonId === VF09.brouillonId, "vf10.brouillonId : le brouillon de vf09, qui ne se réceptionne pas");
+exiger(VF10.listeChemin.startsWith("/approvisionnement/"), "vf10.listeChemin : écran de l'approvisionnement");
+exiger(Number(VF10.cibleTablette) >= 44, "vf10.cibleTablette : au moins 44 px");

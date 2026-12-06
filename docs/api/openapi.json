@@ -1188,6 +1188,156 @@
         "tags" : [ "quantites-commande-controller" ]
       }
     },
+    "/api/v1/approvisionnement/commandes/{id}/reception" : {
+      "get" : {
+        "operationId" : "lireReception",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReceptionDetailReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Réception d'une commande envoyée ; la version est rendue en ETag",
+        "tags" : [ "reception-commande-controller" ]
+      },
+      "post" : {
+        "operationId" : "commencerReception",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleReceptionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReceptionCommenceeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Commence la réception d'une commande envoyée avec son bon de livraison",
+        "tags" : [ "reception-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/reception/attestation" : {
+      "post" : {
+        "operationId" : "attesterReception",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la réception (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AttestationReceptionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Atteste la réception : met en inventaire ce qui est gardé et demande le remboursement des retours",
+        "tags" : [ "reception-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}" : {
+      "put" : {
+        "operationId" : "constaterArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "denreeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la réception (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConstatReceptionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Constate un article livré (quantité, qualité, substitution, péremption)",
+        "tags" : [ "reception-commande-controller" ]
+      }
+    },
     "/api/v1/approvisionnement/commandes/{id}/retour" : {
       "post" : {
         "operationId" : "retournerCommande",
@@ -1348,6 +1498,77 @@
         },
         "summary" : "Règle le courriel avisé des bons du fournisseur, sur la version lue",
         "tags" : [ "canal-fournisseur-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/receptions" : {
+      "get" : {
+        "operationId" : "listerReceptions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fournisseurId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseReceptionResumeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Commandes envoyées visibles et état de leur réception, paginées",
+        "tags" : [ "receptions-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/receptions/references" : {
+      "get" : {
+        "operationId" : "referencesReception",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesReceptionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Motifs de retour du catalogue désigné par le tenant",
+        "tags" : [ "receptions-controller" ]
       }
     },
     "/api/v1/approvisionnement/sites/{siteId}/besoins" : {
@@ -9389,6 +9610,18 @@
           }
         }
       },
+      "ActeReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "par" : {
+            "type" : "string"
+          }
+        }
+      },
       "ActeReponse" : {
         "type" : "object",
         "properties" : {
@@ -9513,6 +9746,40 @@
           }
         }
       },
+      "ArticleReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "commandee" : {
+            "type" : "number"
+          },
+          "constat" : {
+            "$ref" : "#/components/schemas/ConstatReceptionReponse"
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "facteur" : {
+            "type" : "number"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ArticleReponse" : {
         "type" : "object",
         "properties" : {
@@ -9539,6 +9806,14 @@
           "uniteCommandeId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "AttestationReceptionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "atteste" : {
+            "type" : "boolean"
           }
         }
       },
@@ -10269,6 +10544,62 @@
           },
           "motDePasse" : {
             "type" : "string"
+          }
+        }
+      },
+      "ConstatReceptionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "estConforme" : {
+            "type" : "boolean"
+          },
+          "motifRetourId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "peremptionLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantiteLivree" : {
+            "type" : "number"
+          },
+          "quantiteRetournee" : {
+            "type" : "number"
+          },
+          "substitution" : {
+            "$ref" : "#/components/schemas/SubstitutionReceptionDemande"
+          }
+        }
+      },
+      "ConstatReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ecart" : {
+            "type" : "string"
+          },
+          "motifRetourId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "peremptionLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantiteAcceptee" : {
+            "type" : "number"
+          },
+          "quantiteLivree" : {
+            "type" : "number"
+          },
+          "quantiteRetournee" : {
+            "type" : "number"
+          },
+          "saisie" : {
+            "$ref" : "#/components/schemas/ActeReceptionReponse"
+          },
+          "substitution" : {
+            "$ref" : "#/components/schemas/SubstitutionReceptionReponse"
           }
         }
       },
@@ -12705,6 +13036,27 @@
           }
         }
       },
+      "MotifRetourReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "MouvementReponse" : {
         "type" : "object",
         "properties" : {
@@ -13214,6 +13566,18 @@
             "type" : "string"
           },
           "plage" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NouvelleReceptionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "livreeLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "numeroBonLivraison" : {
             "type" : "string"
           }
         }
@@ -14398,6 +14762,33 @@
           }
         }
       },
+      "PageReponseReceptionResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReceptionResumeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseRecetteResumeReponse" : {
         "type" : "object",
         "properties" : {
@@ -15548,6 +15939,66 @@
           }
         }
       },
+      "ReceptionCommenceeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ReceptionDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "articles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ArticleReceptionReponse"
+            }
+          },
+          "attestee" : {
+            "$ref" : "#/components/schemas/ActeReceptionReponse"
+          },
+          "commande" : {
+            "$ref" : "#/components/schemas/CommandeReponse"
+          },
+          "commencee" : {
+            "$ref" : "#/components/schemas/ActeReceptionReponse"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "livreeLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "montantRetours" : {
+            "type" : "number"
+          },
+          "numeroBonLivraison" : {
+            "type" : "string"
+          },
+          "remboursement" : {
+            "$ref" : "#/components/schemas/RemboursementReceptionReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ReceptionResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "commande" : {
+            "$ref" : "#/components/schemas/CommandeReponse"
+          },
+          "etatReception" : {
+            "type" : "string"
+          }
+        }
+      },
       "RecetteReponse" : {
         "type" : "object",
         "properties" : {
@@ -15814,6 +16265,17 @@
           }
         }
       },
+      "ReferencesReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "motifsRetour" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MotifRetourReponse"
+            }
+          }
+        }
+      },
       "ReferencesRecetteReponse" : {
         "type" : "object",
         "properties" : {
@@ -16070,6 +16532,27 @@
           }
         }
       },
+      "RemboursementReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "emiseLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "retours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RetourReceptionReponse"
+            }
+          }
+        }
+      },
       "RemplacementCorrespondanceDemande" : {
         "type" : "object",
         "properties" : {
@@ -16194,6 +16677,31 @@
         "properties" : {
           "commentaire" : {
             "type" : "string"
+          }
+        }
+      },
+      "RetourReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "motifRetourId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "quantite" : {
+            "type" : "number"
           }
         }
       },
@@ -16687,6 +17195,34 @@
           "uniteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "SubstitutionReceptionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "estAcceptee" : {
+            "type" : "boolean"
+          },
+          "prix" : {
+            "type" : "number"
+          }
+        }
+      },
+      "SubstitutionReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "estAcceptee" : {
+            "type" : "boolean"
+          },
+          "prix" : {
+            "type" : "number"
           }
         }
       },

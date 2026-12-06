@@ -1,5 +1,16 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.config;
 
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.AttesterReceptionGestionnaire;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.CommencerReceptionGestionnaire;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.ConstaterArticleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.ReceptionLecture;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.ReferencesApprovisionnement;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.LireReceptionGestionnaire;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.ListerReceptionsGestionnaire;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.requete.gestionnaire.ReferencesReceptionGestionnaire;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.service.AccesReceptions;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.application.validator.ConstatValidation;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.ReceptionRepository;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.DeciderCommandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.ModifierQuantiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.PreparerCommandeGestionnaire;
@@ -165,5 +176,44 @@ public class ConfigurationApprovisionnement {
     ReglerCanalGestionnaire reglerCanalGestionnaire(CanalFournisseurRepository canaux, FournisseursApprovisionnement fournisseurs,
                                                     PorteeUtilisateur portee, Horloge horloge) {
         return new ReglerCanalGestionnaire(canaux, fournisseurs, new ReglerCanalGestionnaire.Services(portee, horloge));
+    }
+
+    @Bean
+    AccesReceptions accesReceptions(ReceptionRepository receptions, PorteeUtilisateur portee) {
+        return new AccesReceptions(receptions, portee);
+    }
+
+    @Bean
+    CommencerReceptionGestionnaire commencerReceptionGestionnaire(AccesCommandes acces, ReceptionRepository receptions, Horloge horloge,
+                                                                  GenerateurIdentifiant generateur) {
+        return new CommencerReceptionGestionnaire(acces, receptions, new CommencerReceptionGestionnaire.Services(horloge, generateur));
+    }
+
+    @Bean
+    ConstaterArticleGestionnaire constaterArticleGestionnaire(AccesReceptions acces, ReferencesApprovisionnement references,
+                                                              Horloge horloge) {
+        return new ConstaterArticleGestionnaire(acces, new ConstatValidation(references), horloge);
+    }
+
+    @Bean
+    AttesterReceptionGestionnaire attesterReceptionGestionnaire(AccesReceptions acces, CanalFournisseurLecture canaux,
+                                                                DeciderCommandeGestionnaire.Services services) {
+        return new AttesterReceptionGestionnaire(acces, canaux, new AttesterReceptionGestionnaire.Services(services.horloge(),
+                services.unite(), services.publicateur()));
+    }
+
+    @Bean
+    LireReceptionGestionnaire lireReceptionGestionnaire(LireCommandeGestionnaire commandes, ReceptionLecture receptions) {
+        return new LireReceptionGestionnaire(commandes, receptions);
+    }
+
+    @Bean
+    ListerReceptionsGestionnaire listerReceptionsGestionnaire(ListerCommandesGestionnaire commandes, ReceptionLecture receptions) {
+        return new ListerReceptionsGestionnaire(commandes, receptions);
+    }
+
+    @Bean
+    ReferencesReceptionGestionnaire referencesReceptionGestionnaire(ReferencesApprovisionnement references) {
+        return new ReferencesReceptionGestionnaire(references);
     }
 }

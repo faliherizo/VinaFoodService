@@ -15,7 +15,9 @@ public enum TypeNotification {
     /** Complication saisie d'un formulaire désigné par le tenant (ST-23, ADR 0035) : mène au rapport des événements. */
     COMPLICATION("/analytique/evenements", true),
     /** Bon de commande émis (EF-37, ADR 0122) : avis au courriel du canal du fournisseur, qui consulte le bon dans le portail. */
-    BON_DE_COMMANDE("/approvisionnement/commandes", false);
+    BON_DE_COMMANDE("/approvisionnement/commandes", false),
+    /** Demande de remboursement des retours d'une réception (EF-40, ADR 0130) : avis au courriel du canal du fournisseur. */
+    DEMANDE_REMBOURSEMENT("/approvisionnement/receptions", false);
 
     private final String chemin;
     private final boolean estDesignable;

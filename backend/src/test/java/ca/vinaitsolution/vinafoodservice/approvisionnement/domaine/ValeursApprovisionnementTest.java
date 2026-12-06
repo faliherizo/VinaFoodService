@@ -294,7 +294,7 @@ class ValeursApprovisionnementTest {
 
         // Assert
         assertThat(codes).containsExactly("approvisionnement.lire", "approvisionnement.ecrire", "approvisionnement.valider",
-                "approvisionnement.configurer");
+                "approvisionnement.configurer", "approvisionnement.recevoir");
     }
 
     @Test

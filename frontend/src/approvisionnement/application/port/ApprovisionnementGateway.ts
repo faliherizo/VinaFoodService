@@ -2,6 +2,7 @@ import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTe
 import type {
   Canal, Commande, CommandeResume, FiltresCommandes, Fournisseur, PageListe, Preparation, Site, Unite,
 } from "../../domaine/modele/Commande";
+import type { BonLivraison, FiltresReceptions, MotifRetour, Reception, ReceptionResume, SaisieConstat } from "../../domaine/modele/Reception";
 
 /** Commandes aux fournisseurs (VF-09, EF-36, EF-37) : préparation depuis les besoins, ajustement, validation, bon PDF, canal d'envoi. */
 export interface ApprovisionnementGateway {
@@ -21,4 +22,12 @@ export interface ApprovisionnementGateway {
   telechargerBon(id: string, langue: string): Promise<FichierTelecharge>;
   lireCanal(fournisseurId: string): Promise<Canal>;
   reglerCanal(fournisseurId: string, courriel: string, version: number): Promise<void>;
+  /** Commandes envoyées visibles et état de leur réception (VF-10, EF-39 à EF-42). */
+  listerReceptions(filtres: FiltresReceptions, page: number): Promise<PageListe<ReceptionResume>>;
+  /** Motifs de retour du catalogue désigné par le tenant. */
+  listerMotifsRetour(): Promise<readonly MotifRetour[]>;
+  lireReception(commandeId: string): Promise<Reception>;
+  commencerReception(commandeId: string, bon: BonLivraison): Promise<void>;
+  constaterArticle(commandeId: string, denreeId: string, saisie: SaisieConstat, version: number): Promise<void>;
+  attesterReception(commandeId: string, version: number): Promise<void>;
 }

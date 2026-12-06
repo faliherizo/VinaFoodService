@@ -63,7 +63,7 @@ class CommandesControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isOk())
                 .andExpect(jsonPath("$.repartition").value("parts-egales"))
-                .andExpect(jsonPath("$.estStockTenu").value(false))
+                .andExpect(jsonPath("$.estStockTenu").value(true))
                 .andExpect(jsonPath("$.estPrevisionDesignee").value(true))
                 .andExpect(jsonPath("$.besoins", hasSize(3)))
                 .andExpect(jsonPath("$.besoins[?(@.denreeId == '" + jeu.cout.poulet + "')].menus").value(9.0))
