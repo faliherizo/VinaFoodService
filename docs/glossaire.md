@@ -90,8 +90,13 @@
 | Journée thématique | Valeur du catalogue que le tenant désigne pour le rôle `menu.journees-thematiques` | `JourneeThematiqueId` |
 | Popularité relative | Part attendue d'un choix de plat selon les autres choix, le contingent, la saison et le site | `prevision` |
 | Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |
-| Inventaire théorique | Stock calculé : prises d'inventaire + entrées − sorties estimées par les recettes produites | `inventaire` |
-| Prise d'inventaire | Comptage physique périodique d'un site ; l'écart corrige le théorique | `inventaire` |
+| Inventaire théorique | Stock calculé d'une denrée à un site : somme des mouvements du journal (entrées, sorties, pertes, transferts, ajustements), dans l'unité principale | `Position`, `PositionVue`, port publié `StocksTheoriques` |
+| Prise d'inventaire | Comptage physique périodique d'un site (une seule en cours par site) ; à la terminaison, chaque écart non nul devient un ajustement | `PriseInventaire`, `LigneComptage` |
+| Mouvement d'inventaire | Ligne du journal d'un site, en ajout seul : nature, quantité signée, coût unitaire et valeur figés, motif ou origine | `MouvementInventaire`, `NatureMouvement` (ADR 0123) |
+| Ajustement | Mouvement qui corrige le théorique, jamais une réécriture : motivé (catalogue `inventaire.motifs-ajustement`) ou issu d'une prise | `NatureMouvement.AJUSTEMENT` |
+| Écart hors seuil | Compte dont l'écart au théorique dépasse le seuil du tenant (10 % par défaut) : à confirmer avant de terminer la prise (EF-63) | `Ecart`, `SeuilEcart` |
+| Comptage à l'aveugle | Prise où le théorique n'est révélé qu'après le compte, pour ne pas l'influencer ; paramètre du tenant | `ParametresInventaire.estComptageAveugle` |
+| Coût moyen pondéré | Valorisation : une entrée vaut son coût d'achat, toute autre sortie le coût moyen de la position ; valeur figée sur le mouvement | `PolitiqueValorisationCoutMoyenPondere` (ADR 0124) |
 | Production (d'un mets) | Portions **planifiées**, **produites** et **servies** d'un mets à un repas d'un site ; une seule par repas et par mets, corrigée sur place par une nouvelle saisie ; état `PREVU`, `PRODUIT` ou `SERVI` | `Production`, `QuantitesProduction`, `EtatProduction` (`production`) |
 | Écart planifié / produit | \|produit − planifié\| / planifié × 100, au dixième ; au-delà du seuil du tenant, ou pour un mets non planifié produit, un motif est exigé (EF-27, EF-63) | `QuantitesProduction.ecartPourcentage`, `exigeMotif` |
 | Seuil d'écart | Pourcentage entier (0 à 100, 10 par défaut) au-delà duquel l'écart planifié / produit se motive ; paramètre versionné du tenant | `SeuilEcart`, `ParametresProduction` |

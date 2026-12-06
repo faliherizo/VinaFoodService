@@ -55,6 +55,8 @@ import { NutritionGatewayHttp } from "../../recette/infrastructure/http/Nutritio
 import { RecetteGatewayHttp } from "../../recette/infrastructure/http/RecetteGatewayHttp";
 import type { CoutGateway } from "../../cout/application/port/CoutGateway";
 import { CoutGatewayHttp } from "../../cout/infrastructure/http/CoutGatewayHttp";
+import type { InventaireGateway } from "../../inventaire/application/port/InventaireGateway";
+import { InventaireGatewayHttp } from "../../inventaire/infrastructure/http/InventaireGatewayHttp";
 import type { CataloguesGateway } from "../../referentiel/application/port/CataloguesGateway";
 import type { TypesIdentifiantGateway } from "../../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesGatewayHttp } from "../../referentiel/infrastructure/http/CataloguesGatewayHttp";
@@ -107,6 +109,8 @@ export interface Dependances {
   readonly cout: CoutGateway;
   /** Production planifiée, produite, servie ; registres des surplus et des pertes (VF-13). */
   readonly production: ProductionGateway;
+  /** Inventaire des sites : valeur, théorique, mouvements, bilan, ajustements et prises d'inventaire (VF-11). */
+  readonly inventaire: InventaireGateway;
 }
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -142,6 +146,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     nutrition: new NutritionGatewayHttp(http),
     cout: new CoutGatewayHttp(http),
     production: new ProductionGatewayHttp(http),
+    inventaire: new InventaireGatewayHttp(http),
   };
 }
 

@@ -163,44 +163,43 @@ def reception():
 
 def inventaire():
     t = Toile("14-inventaire-portable", PORTABLE, 900, "Maquette — Inventaire d'un site (portable 1280 px)",
-              "Valeur de l'inventaire, inventaire théorique contre dernière prise, écarts, lots et alertes de péremption.")
+              "Valeur de l'inventaire, théorique contre dernière prise, écart constaté, denrées à surveiller ; journal et bilan.")
     c = coque_portable(t, "conseiller", "Inventaire", ["Accueil", "Site au quotidien", "Inventaire"],
-                       "Inventaire — Camp Lac-Vert", "Théorique : dernière prise + entrées − sorties estimées par les recettes produites",
-                       actions=[("Exporter", "s")])
+                       "Inventaire — Camp Lac-Vert", "Théorique : dernière prise + entrées − sorties (journal des mouvements en ajout seul)",
+                       actions=[("Paramètres de l'inventaire", "s")])
     x, y, l = c["x"], c["y"], c["l"]
     w = (l - 3 * 16) / 4
-    indicateur(t, x, y, w, 110, "Valeur de l'inventaire", "48 215 $", "Au 3 déc., 08:00")
-    indicateur(t, x + w + 16, y, w, 110, "Écart à la dernière prise", "−1,8 %", "Prise du 30 nov.")
-    indicateur(t, x + 2 * (w + 16), y, w, 110, "Lots à échéance (7 j)", "6", "Dont 2 demain", "attention")
-    indicateur(t, x + 3 * (w + 16), y, w, 110, "Stock critique", "2", "Sous le seuil", "erreur")
+    indicateur(t, x, y, w, 110, "Valeur de l'inventaire", "48 215 $", "42 denrées")
+    indicateur(t, x + w + 16, y, w, 110, "Écart constaté", "−2,36 $", "Prise du 30 novembre")
+    indicateur(t, x + 2 * (w + 16), y, w, 110, "Denrées à surveiller", "2", "1 stock négatif, 1 écart > 10 %", "erreur")
+    indicateur(t, x + 3 * (w + 16), y, w, 110, "Prise en cours", "Aucune", "Prises d'inventaire de ce site")
     y += 126
-    y += onglets(t, x, y, l, ["Par denrée", "Par lieu de stockage", "Lots et péremption", "Mouvements"], 0)
-    y = tableau(t, x, y, [("Denrée", 200, "g"), ("Lieu", 170, "g"), ("Théorique", 110, "d"), ("Dernière prise", 130, "d"),
-                          ("Écart", 90, "d"), ("Valeur", 110, "d"), ("Alerte", 182, "g")], [
-        ["Farine tout usage", "Sec S-1", "3 kg", "5 kg", "−40 %", "3,54 $", ("b", "erreur", "Stock critique")],
-        ["Saumon frais", "Chambre froide CF-1", "4 kg", "—", "—", "79,20 $", ("b", "attention", "Date limite demain")],
-        ["Bœuf haché mi-maigre", "Congélateur C-2", "12,5 kg", "13 kg", "−3,8 %", "141,50 $", "—"],
-        ["Beurre non salé", "Chambre froide CF-1", "10 kg", "10 kg", "0 %", "95,00 $", "—"],
-        ["Riz étuvé", "Sec S-1", "42 kg", "45 kg", "−6,7 %", "88,20 $", ("b", "info", "Écart à expliquer")]], hl=52)
-    pagination(t, x, y + 16, "Page 1 de 12")
+    y += onglets(t, x, y, l, ["Par denrée", "Mouvements", "Bilan"], 0)
+    y = tableau(t, x, y, [("Denrée", 250, "g"), ("Théorique", 120, "d"), ("Dernière prise", 190, "d"), ("Écart", 150, "d"),
+                          ("Valeur", 110, "d"), ("Alerte", 172, "g")], [
+        ["Farine tout usage", "3 kg", "5 kg le 30 nov.", "−2 kg (−40 %)", "3,54 $", ("b", "info", "Écart à expliquer")],
+        ["Saumon frais", "−1 kg", "Jamais comptée", "—", "−19,80 $", ("b", "erreur", "Stock négatif")],
+        ["Bœuf haché mi-maigre", "12,5 kg", "13 kg le 30 nov.", "−0,5 kg (−3,8 %)", "141,50 $", "Aucune"],
+        ["Beurre non salé", "10 kg", "10 kg le 30 nov.", "0 kg (0 %)", "95,00 $", "Aucune"],
+        ["Riz étuvé", "42 kg", "45 kg le 30 nov.", "−3 kg (−6,7 %)", "88,20 $", "Aucune"]], hl=52)
+    pagination(t, x, y + 16, "Page 1 de 3")
     boutons_droite(t, x + l, y + 16, [("Ajuster avec un motif", "s")])
-    annot(t, x + 590, y - 5 * 52 - 20, 1)
+    annot(t, x + 630, y - 5 * 52 - 20, 1)
     return t
 
 
 def prise_inventaire():
     t = Toile("14-prise-inventaire-tablette", TABLETTE, HAUTEUR_TABLETTE, "Maquette — Prise d'inventaire (tablette 768 px)",
-              "Comptage par lieu de stockage avec boutons de 56 px, progression, contrôle de cohérence d'un écart ; en ligne.")
-    c = coque_tablette(t, "Prise d'inventaire hebdomadaire", ["Site au quotidien", "Prises d'inventaire"], "en_ligne",
-                       "Tout est synchronisé · 08:14", "Camp Lac-Vert · 18 articles comptés sur 42")
+              "Comptage article par article avec boutons de 56 px, progression, contrôle de cohérence d'un écart ; en ligne.")
+    c = coque_tablette(t, "Prise d'inventaire — hebdomadaire", ["Site au quotidien", "Prises d'inventaire"], "en_ligne",
+                       "Tout est synchronisé · 08:14", "Camp Lac-Vert · 18 articles comptés sur 42. 1 écart reste à confirmer.")
     x, y, l = c["x"], c["y"], c["l"]
-    y += onglets(t, x, y, l, ["Chambre froide CF-1 (12)", "Congélateur C-2 (14)", "Sec S-1 (16)"], 0, 16)
     articles = [("Beurre non salé", "Unité de compte : bloc de 454 g", "22", None),
                 ("Crème 35 %", "Unité de compte : contenant de 2 L", "6", None),
-                ("Fromage cheddar", "Unité de compte : kg", "1", "Écart de −85 % au théorique (6,8 kg) : recompter ou confirmer"),
+                ("Fromage cheddar", "Unité de compte : kg", "1", "écart de −85 % au théorique (6,8 kg) : recompter ou confirmer."),
                 ("Lait 2 %", "Unité de compte : contenant de 4 L", "", None)]
     for nom, unite, valeur, ecart in articles:
-        h = 140 if ecart else 92
+        h = 140 + T + 12 if ecart else 92
         t.rect(x, y, l, h, "carte", 8)
         t.texte(x + 16, y + 36, nom, "", 17, True)
         t.texte(x + 16, y + 62, unite, "s", 14)
@@ -211,12 +210,13 @@ def prise_inventaire():
         if ecart:
             t.texte(x + 16, y + 112, "Attention : " + ecart, "er", 14, True, max_l=l - 48)
             annot(t, x + l - 18, y + 107, 1)
+            boutons(t, x + 16, y + 132, [("Enregistrer le compte", "s"), ("Confirmer le compte", "p")], h=T)
         y += h + 12
     y += 4
     largeur = (l - 12) / 2
     bouton(t, x, y, "Suspendre la prise", "s", h=T, l=largeur)
-    bouton(t, x + largeur + 12, y, "Terminer le lieu", "p", h=T, l=largeur)
-    t.texte(x, y + T + 28, "Comptage à l'aveugle : le théorique n'apparaît qu'en cas d'écart hors seuil.", "s", 14)
+    bouton(t, x + largeur + 12, y, "Terminer la prise", "p", h=T, l=largeur)
+    t.texte(x, y + T + 28, "Comptage à l'aveugle : le théorique n'apparaît qu'en cas d'écart de plus de 10 %.", "s", 14)
     return t
 
 

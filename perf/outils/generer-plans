@@ -1673,6 +1673,49 @@ VF06 = plan("VF-06 — coût de revient : coûts des recettes actives au site (c
                      '{"borneBasse": 0.70, "borneHaute": 1.20}', entete("If-Match", '"${versionVf06}"'))),
 ])
 
+INVENTAIRE = "/api/v1/inventaire"
+
+
+def uuid_volume(graine):
+    """Identifiant du jeu « volume » : md5(graine)::uuid, comme dans les changesets."""
+    empreinte = hashlib.md5(graine.encode("utf-8")).hexdigest()
+    return f"{empreinte[:8]}-{empreinte[8:12]}-{empreinte[12:16]}-{empreinte[16:20]}-{empreinte[20:]}"
+
+
+SITE_VF11 = installation_volume_plan()
+DENREE_VF11 = uuid_volume("0f3c2b1a-0000-4000-8000-0000000001f0denree1")
+UNITE_VF11 = uuid_volume("0f3c2b1a-0000-4000-8000-0000000001f0unite1")
+PARTAGE_VF11 = "props.put('motifVf11', vars.get('motifVf11'))"
+VF11 = plan("VF-11 — inventaire : théorique et valeur de 2 000 denrées au site, journal paginé, bilan, ajustements motivés "
+            "sérialisés par site (jeu « volume »)", [
+    groupe("Chefs et gestion (lectures de l'inventaire du site : 2 000 positions, journal, bilan de 30 jours)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/inventaire/valeurs", INVENTAIRE + "/valeurs", "200", enfants=contenu_attendu('"valeur"'))
+           + requete("GET /api/v1/inventaire/sites/{siteId}", INVENTAIRE + "/sites/" + SITE_VF11, "200")
+           + requete("GET /api/v1/inventaire/sites/{siteId}/denrees",
+                     INVENTAIRE + "/sites/" + SITE_VF11 + "/denrees?page=${__Random(1,100,)}&taille=20", "200",
+                     enfants=contenu_attendu('"theorique"'))
+           + requete("GET /api/v1/inventaire/sites/{siteId}/mouvements",
+                     INVENTAIRE + "/sites/" + SITE_VF11 + "/mouvements?page=${__Random(1,100,)}", "200")
+           + requete("GET /api/v1/inventaire/sites/{siteId}/bilan", INVENTAIRE + "/sites/" + SITE_VF11 + "/bilan?page=1&taille=20",
+                     "200")
+           + requete("GET /api/v1/inventaire/sites/{siteId}/prises", INVENTAIRE + "/sites/" + SITE_VF11 + "/prises", "200")),
+    preparation("Motifs d'ajustement désignés du tir (le jeu « volume » n'en désigne aucun)",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-vf11-motifs", "libelles": {"fr-CA": "Motifs d\'ajustement de mesure"}}',
+                        extraire("motifsVf11", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${motifsVf11}/valeurs", "201",
+                          '{"code": "BRIS", "libelles": {"fr-CA": "Bris"}, "effetDu": "2020-01-01"}', extraire("motifVf11", "$.id"))
+                + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
+                          '{"role": "inventaire.motifs-ajustement", "catalogueId": "${motifsVf11}"}',
+                          enfants=script("Partage du motif du tir", PARTAGE_VF11))),
+    # Écritures d'un même site sérialisées par verrou consultatif (ADR 0123) : deux fils mesurent l'attente sous contention.
+    groupe("Chefs (ajustements motivés au même site, sérialisés)", "2", "${__P(duree,120)}",
+           requete("POST /api/v1/inventaire/sites/{siteId}/ajustements", INVENTAIRE + "/sites/" + SITE_VF11 + "/ajustements", "201",
+                   '{"denreeId": "' + DENREE_VF11 + '", "quantite": -0.001, "uniteId": "' + UNITE_VF11
+                   + '", "motifId": "${__P(motifVf11)}"}')),
+])
+
 LICENCES = "/api/v1/licences/releves"
 VF32 = plan("VF-32 — licences historisées : historique paginé et filtré du tenant, lecture par la console dans la portée du tenant "
             "(365 relevés par tenant, jeu « volume »)", [
@@ -1702,6 +1745,7 @@ if __name__ == "__main__":
     (PLANS / "vf06-couts.jmx").write_text(VF06, encoding="utf-8")
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
     (PLANS / "vf08-menus.jmx").write_text(VF08, encoding="utf-8")
+    (PLANS / "vf11-inventaire.jmx").write_text(VF11, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

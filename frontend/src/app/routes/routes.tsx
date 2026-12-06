@@ -59,6 +59,9 @@ import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette
 import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
+import { PageInventaire } from "../../inventaire/ui/page/PageInventaire";
+import { PagePriseInventaire } from "../../inventaire/ui/page/PagePriseInventaire";
+import { PagePrisesInventaire } from "../../inventaire/ui/page/PagePrisesInventaire";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -74,6 +77,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/site/registres", libelle: "registres", permission: "production.lire" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
     { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" }] },
+  { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
+    { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
@@ -207,6 +212,24 @@ function ReglesComposition() {
 function CoutsRecettes() {
   const permissions = usePermissions();
   return <PageCoutsRecettes peutEcrire={permissions?.has("cout.ecrire") === true} />;
+}
+
+/** Inventaire (VF-11) : ajustements avec `inventaire.ecrire`, paramètres du tenant avec `inventaire.configurer`. */
+function Inventaire() {
+  const permissions = usePermissions();
+  return <PageInventaire peutEcrire={permissions?.has("inventaire.ecrire") === true} peutConfigurer={permissions?.has("inventaire.configurer") === true} />;
+}
+
+/** Prises d'inventaire (VF-11) : commencer, compter et terminer avec `inventaire.ecrire`. */
+function PrisesInventaire() {
+  const permissions = usePermissions();
+  return <PagePrisesInventaire peutEcrire={permissions?.has("inventaire.ecrire") === true} />;
+}
+
+/** Une prise d'inventaire (VF-11) : comptage avec `inventaire.ecrire`, sinon lecture seule. */
+function PriseInventaire() {
+  const permissions = usePermissions();
+  return <PagePriseInventaire peutEcrire={permissions?.has("inventaire.ecrire") === true} />;
 }
 
 /** Catalogue des denrées (VF-02) : écritures proposées seulement avec `catalogue.ecrire`. */
@@ -373,6 +396,9 @@ export const routes: RouteObject[] = [
         handle: reperes("approvisionnement", "prixContrats", "listePrix") },
       { path: "/approvisionnement/prix/contrats/:id", element: <ContratApprovisionnement />,
         handle: reperes("approvisionnement", "prixContrats", "contratApprovisionnement") },
+      { path: "/site/inventaire", element: <Inventaire />, handle: reperes("site", "inventaire") },
+      { path: "/site/prises-inventaire", element: <PrisesInventaire />, handle: reperes("site", "prisesInventaire") },
+      { path: "/site/prises-inventaire/:priseId", element: <PriseInventaire />, handle: reperes("site", "prisesInventaire", "priseInventaire") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },
