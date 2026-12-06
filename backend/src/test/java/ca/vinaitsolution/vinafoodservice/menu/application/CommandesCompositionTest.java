@@ -39,6 +39,7 @@ import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -110,6 +111,18 @@ class CommandesCompositionTest {
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> composition.traiter(commande))
                 .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
                 .extracting(ErreurChamp::champ).containsExactly("jour", "typeRepasId", "choix[1]", "motif");
+    }
+
+    @Test
+    void doitRefuserUnChoixAbsentASonRangSansRienComposer() {
+        // Arrange
+        cycles.ajouter(cycle);
+        ComposerRepasCommande commande = composer(1, diner, Arrays.asList(pate.valeur(), null), Optional.empty());
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> composition.traiter(commande))
+                .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactly(new ErreurChamp("choix[1]", RepasValidation.METS_INCONNU));
     }
 
     @Test

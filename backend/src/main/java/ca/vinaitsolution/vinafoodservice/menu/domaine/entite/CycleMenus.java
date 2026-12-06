@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleNonModifiab
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleVide;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.TransitionInvalide;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.ValidationParLAuteur;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ChoixRepas;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Commentaire;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
@@ -155,7 +156,7 @@ public final class CycleMenus {
         repas.putAll(apres);
         suivi = new Suivi(suivante, suivi.validation());
         ModificationMenu trace = new ModificationMenu(repasDuCycle, new ModificationMenu.Changement(avant, choix.mets()), motif,
-                new Validation.Evenement(modification.auteur(), modification.le()));
+                new Acte(modification.auteur(), modification.le()));
         modifications.add(trace);
         return trace;
     }

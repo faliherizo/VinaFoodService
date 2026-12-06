@@ -1,16 +1,17 @@
 package ca.vinaitsolution.vinafoodservice.menu.application.service;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.ClassementsLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.CoutsMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.MetsMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.ReglesLecture;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.ClassementVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CoutMetsVue;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.MenusDuCycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.MetsVue;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.ClassementMets;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.RegleComposition;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.port.ClassementMetsRepository;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.ControleCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CaracteristiquesMets;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamilleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamillesDuMets;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.IntervalleMets;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RapportControle;
@@ -27,33 +28,36 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Contrôle d'un cycle par les règles actives du tenant (VF-08, CA-6 à CA-11) : réunit les caractéristiques de ses mets — type de plat
- * du bottin, familles du classement, intervalle de coût au site et à la date (seulement si une règle l'exige) — puis applique les
- * stratégies. Un mets sans version active n'a aucune caractéristique.
+ * Contrôle des menus d'un cycle par les règles actives du tenant (VF-08, CA-6 à CA-11) : réunit les caractéristiques de ses mets —
+ * type de plat du bottin, familles du classement, intervalle de coût au site et à la date (seulement si une règle l'exige) — puis
+ * applique les stratégies. Tout est lu par des ports de lecture (ADR 0003) : la requête des contrôles ne charge aucun agrégat, et la
+ * soumission (commande) lui passe les menus de son agrégat. Un mets sans version active n'a aucune caractéristique.
  */
-public record Controles(RegleCompositionRepository regles, ClassementMetsRepository classements, MetsMenu mets, CoutsMenu couts,
-                        ControleCycle controle) {
+public record Controles(ReglesLecture regles, ClassementsLecture classements, MetsMenu mets, CoutsMenu couts, ControleCycle controle) {
 
-    public RapportControle rapport(CycleMenus cycle, LocalDate date) {
-        List<RegleAppliquee> appliquees = regles.actives(cycle.locataire()).stream().map(RegleComposition::appliquee).toList();
+    public RapportControle rapport(LocataireId locataire, MenusDuCycleVue cycle, LocalDate date) {
+        List<RegleAppliquee> appliquees = regles.actives(locataire);
         Set<RecetteId> servis = cycle.menus().mets();
         if (appliquees.isEmpty() || servis.isEmpty()) {
             return controle.controler(appliquees, cycle.menus(), Map.of());
         }
-        Map<RecetteId, MetsVue> actifs = mets.actifs(cycle.locataire(), servis);
-        Map<RecetteId, ClassementMets> classes = classements.classements(cycle.locataire(), servis);
+        Map<RecetteId, MetsVue> actifs = mets.actifs(locataire, servis);
+        Map<RecetteId, FamillesDuMets> classes = classements.familles(locataire, servis).stream()
+                .collect(Collectors.toMap(classement -> new RecetteId(classement.recetteId()), Controles::familles));
         Map<RecetteId, CoutMetsVue> chiffres = controle.exigeCouts(appliquees)
-                ? couts.couts(cycle.locataire(), cycle.site(), date, servis) : Map.of();
+                ? couts.couts(locataire, cycle.site(), date, servis) : Map.of();
         Map<RecetteId, CaracteristiquesMets> caracteristiques = servis.stream().collect(Collectors.toMap(Function.identity(),
-                recette -> caracteristiques(Optional.ofNullable(actifs.get(recette)), Optional.ofNullable(classes.get(recette)),
-                        Optional.ofNullable(chiffres.get(recette)))));
+                recette -> caracteristiques(Optional.ofNullable(actifs.get(recette)),
+                        classes.getOrDefault(recette, FamillesDuMets.AUCUNE), Optional.ofNullable(chiffres.get(recette)))));
         return controle.controler(appliquees, cycle.menus(), caracteristiques);
     }
 
-    private static CaracteristiquesMets caracteristiques(Optional<MetsVue> actif, Optional<ClassementMets> classement,
-                                                         Optional<CoutMetsVue> cout) {
-        return new CaracteristiquesMets(actif.flatMap(vue -> Optional.ofNullable(vue.typePlatId())).map(TypePlatId::new),
-                classement.map(ClassementMets::familles).orElse(FamillesDuMets.AUCUNE),
+    private static FamillesDuMets familles(ClassementVue classement) {
+        return new FamillesDuMets(classement.familles().stream().map(FamilleId::new).collect(Collectors.toSet()));
+    }
+
+    private static CaracteristiquesMets caracteristiques(Optional<MetsVue> actif, FamillesDuMets familles, Optional<CoutMetsVue> cout) {
+        return new CaracteristiquesMets(actif.flatMap(vue -> Optional.ofNullable(vue.typePlatId())).map(TypePlatId::new), familles,
                 cout.flatMap(CoutMetsVue::intervalle).flatMap(IntervalleMets::deNom));
     }
 }

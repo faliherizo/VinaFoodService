@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.SoumettreCycleCommande;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.MenusDuCycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.VersionEnregistreeVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.PermissionMenu;
@@ -27,7 +28,7 @@ public class SoumettreCycleGestionnaire {
 
     public VersionEnregistreeVue traiter(SoumettreCycleCommande commande) {
         CycleMenus cycle = acces.exiger(commande.locataire(), commande.cycle(), PermissionMenu.ECRIRE);
-        cycle.soumettre(controles.rapport(cycle, horloge.aujourdhui()),
+        cycle.soumettre(controles.rapport(cycle.locataire(), new MenusDuCycleVue(cycle.site(), cycle.menus()), horloge.aujourdhui()),
                 new Modification(commande.versionLue(), commande.auteur(), horloge.maintenant()));
         acces.cycles().enregistrer(cycle, commande.versionLue());
         return new VersionEnregistreeVue(cycle.revision().version().numero());

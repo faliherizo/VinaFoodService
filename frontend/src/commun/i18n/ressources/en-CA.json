@@ -776,7 +776,6 @@
       "menu.mets.introuvable": "This dish cannot be found or no longer has an active version.",
       "menu.mets.familles-trop-nombreuses": "Choose at most 5 families.",
       "menu.mets.famille-inconnue": "Choose food families in effect.",
-      "menu.mets.bottin-trop-vaste": "The recipe book has too many active dishes to be read at once.",
       "menu.regle.introuvable": "This composition rule cannot be found.",
       "menu.regle.plafond-atteint": "Your organization has reached the maximum of 30 rules: deactivate or change an existing rule.",
       "menu.regle.strategie-inconnue": "Choose an offered strategy.",
@@ -787,8 +786,9 @@
       "menu.regle.accord-invalide": "A pairing links two different families.",
       "menu.regle.parametres-trop-nombreux": "Choose at most 50 values.",
       "menu.configuration.hors-portee": "Only someone who manages all sites configures the rules and dish families.",
-      "cout.bottin.trop-vaste": "The recipe book has too many active recipes to be costed at once.",
-      "recette.nutrition.unite-inconnue": "Choose a unit in effect in the units catalogue."
+      "recette.nutrition.unite-inconnue": "Choose a unit in effect in the units catalogue.",
+      "menu.mets.famille-en-double": "Choose each food family only once.",
+      "cout.demande.trop-de-recettes": "A cost request names at most 500 recipes."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -4645,7 +4645,8 @@
       "statut": {
         "CONFORME": "Compliant",
         "BLOQUANT": "Blocking",
-        "AVERTISSEMENT": "Warning"
+        "AVERTISSEMENT": "Warning",
+        "INDISPONIBLE": "Strategy unavailable: rule not evaluated"
       },
       "emplacement": "Day {{jour}}, {{repas}}",
       "mets": "Dishes at fault: {{mets}}",
@@ -4659,7 +4660,8 @@
         "nonClasses": "Dishes without a cost range (not counted): {{valeur}}",
         "ecart": "Gap in days: {{valeur}}",
         "jourPrecedent": "Also served on day {{valeur}}",
-        "typePlatManquant": "Missing dish type: {{valeur}}"
+        "typePlatManquant": "Missing dish type: {{valeur}}",
+        "metsNonClasse": "Dish without a cost range: {{valeur}}"
       }
     },
     "cout": {

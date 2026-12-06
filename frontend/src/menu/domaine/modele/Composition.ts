@@ -118,9 +118,14 @@ export interface ResultatRegle {
   readonly regleId: string;
   readonly strategie: string;
   readonly severite: Severite;
-  readonly statut: "CONFORME" | "NON_CONFORME";
+  /** `STRATEGIE_INDISPONIBLE` : la stratégie n'est plus offerte, la règle n'est pas évaluée (bloquante, elle bloque la soumission). */
+  readonly statut: StatutRegle;
   readonly violations: readonly Violation[];
+  /** Facteurs de la règle entière, publiés même sans violation (ex. mets non classés de l'équilibre de coût). */
+  readonly facteurs: readonly Facteur[];
 }
+
+export type StatutRegle = "CONFORME" | "NON_CONFORME" | "STRATEGIE_INDISPONIBLE";
 
 /** Contrôle d'un cycle à la date des prix. */
 export interface Controles {

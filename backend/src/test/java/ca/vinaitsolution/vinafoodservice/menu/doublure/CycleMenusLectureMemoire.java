@@ -8,7 +8,9 @@ import ca.vinaitsolution.vinafoodservice.menu.application.port.CycleMenusLecture
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleDetailVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.JourneeExceptionVue;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.MenusDuCycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Commentaire;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
@@ -48,10 +50,15 @@ public final class CycleMenusLectureMemoire implements CycleMenusLecture {
                 validation(trouve.validation())));
     }
 
+    @Override
+    public Optional<MenusDuCycleVue> menus(LocataireId locataire, CycleId cycle) {
+        return cycles.charger(locataire, cycle).map(trouve -> new MenusDuCycleVue(trouve.site(), trouve.menus()));
+    }
+
     private static CycleDetailVue.ValidationVue validation(Validation validation) {
         return new CycleDetailVue.ValidationVue(validation.soumission().map(evenement -> evenement.par().sujet()),
-                validation.soumission().map(Validation.Evenement::le), validation.decision().map(evenement -> evenement.par().sujet()),
-                validation.decision().map(Validation.Evenement::le), validation.commentaire().map(Commentaire::valeur));
+                validation.soumission().map(Acte::le), validation.decision().map(evenement -> evenement.par().sujet()),
+                validation.decision().map(Acte::le), validation.commentaire().map(Commentaire::valeur));
     }
 
     private static CycleVue vue(CycleMenus cycle) {

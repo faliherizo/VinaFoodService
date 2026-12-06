@@ -15,13 +15,16 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -29,6 +32,10 @@ import java.util.stream.Collectors;
  * références et leurs coûts ; tout ce qui n'est pas déclaré est inconnu.
  */
 public final class BottinMenuFixe implements MetsMenu, ReferencesMenu, CoutsMenu {
+
+    /** Ordre du bottin publié : nom (sans casse), puis identifiant. */
+    private static final Comparator<MetsVue> PAR_NOM = Comparator.comparing((MetsVue vue) -> vue.nom().toLowerCase(Locale.ROOT))
+            .thenComparing(MetsVue::id);
 
     private final List<MetsVue> mets = new ArrayList<>();
     private final Map<Usage, List<ReferenceMenuVue>> references = new EnumMap<>(Usage.class);
@@ -40,6 +47,11 @@ public final class BottinMenuFixe implements MetsMenu, ReferencesMenu, CoutsMenu
         MetsVue vue = new MetsVue(UUID.randomUUID(), nom, typePlat);
         mets.add(vue);
         return new RecetteId(vue.id());
+    }
+
+    /** Recette que le bottin connaît sans version active : jamais rendue comme mets ; rend son identifiant. */
+    public RecetteId metsSansVersionActive() {
+        return new RecetteId(UUID.randomUUID());
     }
 
     /** Valeur en vigueur (ou retirée) pour cet usage ; rend son identifiant. */
@@ -60,10 +72,16 @@ public final class BottinMenuFixe implements MetsMenu, ReferencesMenu, CoutsMenu
 
     @Override
     public Page<MetsVue> mets(LocataireId locataire, Optional<TypePlatId> typePlat, Pagination pagination) {
-        List<MetsVue> retenus = mets.stream()
+        List<MetsVue> retenus = mets.stream().sorted(PAR_NOM)
                 .filter(vue -> typePlat.map(type -> type.valeur().equals(vue.typePlatId())).orElse(true)).toList();
         return new Page<>(retenus.stream().skip(pagination.decalage()).limit(pagination.taille()).toList(), pagination.page(),
                 pagination.taille(), retenus.size());
+    }
+
+    @Override
+    public Map<RecetteId, MetsVue> actifs(LocataireId locataire, Set<RecetteId> recettes) {
+        return mets.stream().filter(vue -> recettes.contains(new RecetteId(vue.id())))
+                .collect(Collectors.toUnmodifiableMap(vue -> new RecetteId(vue.id()), Function.identity()));
     }
 
     @Override

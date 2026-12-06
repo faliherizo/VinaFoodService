@@ -3,7 +3,6 @@ package ca.vinaitsolution.vinafoodservice.menu.domaine;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.BottinMetsTropVaste;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.ParametrageHorsPortee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleNonConforme;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleVide;
@@ -13,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.RegleIntrouvable
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.TransitionInvalide;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.ValidationParLAuteur;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Accord;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.BornesSeuil;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CaracteristiquesMets;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ChoixRepas;
@@ -406,7 +406,7 @@ class ValeursCompositionTest {
         // Arrange
         ModificationMenu trace = new ModificationMenu(new RepasDuCycle(1, diner),
                 new ModificationMenu.Changement(List.of(), List.of(CompositionFabrique.recette())), Optional.empty(),
-                new Validation.Evenement(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
+                new Acte(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
 
         // Act
         List<Object> auteur = List.of(trace.par(), trace.le());
@@ -520,8 +520,8 @@ class ValeursCompositionTest {
         // Arrange
         List<Violation> violations = violee ? List.of(new Violation(new RepasDuCycle(1, diner), List.of(),
                 List.of(new Facteur("famille", "poulet")))) : List.of();
-        ResultatRegle resultat = new ResultatRegle(CompositionFabrique.regle("non-redondance",
-                CompositionFabrique.seuil(Optional.empty()), severite), violations);
+        ResultatRegle resultat = ResultatRegle.evaluee(CompositionFabrique.regle("non-redondance",
+                CompositionFabrique.seuil(Optional.empty()), severite), violations, List.of());
 
         // Act
         RapportControle rapport = new RapportControle(List.of(resultat));
@@ -580,13 +580,12 @@ class ValeursCompositionTest {
     void doitNommerSesPermissionsEtSesErreurs() {
         // Act
         List<String> codes = List.of(PermissionMenu.VALIDER.code(), PermissionMenu.CONFIGURER.code(), Parametre.SEUIL.champ(),
-                new BottinMetsTropVaste().code(), new ParametrageHorsPortee().code(), new CycleNonConforme().code(),
+                new ParametrageHorsPortee().code(), new CycleNonConforme().code(),
                 new CycleVide().code(), new MetsIntrouvable().code(), new PlafondReglesAtteint().code(), new RegleIntrouvable().code(),
                 new TransitionInvalide().code(), new ValidationParLAuteur().code());
 
         // Assert
-        assertThat(codes).containsExactly("menu.valider", "menu.configurer", "parametres.seuil", "menu.mets.bottin-trop-vaste",
-                "menu.configuration.hors-portee", "menu.cycle.non-conforme", "menu.cycle.vide", "menu.mets.introuvable",
+        assertThat(codes).containsExactly("menu.valider", "menu.configurer", "parametres.seuil", "menu.configuration.hors-portee", "menu.cycle.non-conforme", "menu.cycle.vide", "menu.mets.introuvable",
                 "menu.regle.plafond-atteint", "menu.regle.introuvable", "menu.cycle.transition-invalide",
                 "menu.cycle.validation-par-l-auteur");
     }

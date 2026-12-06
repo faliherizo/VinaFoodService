@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.menu.infrastructure.config;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ClasserMetsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ComposerRepasGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.CreerCycleGestionnaire;
@@ -34,6 +35,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.L
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ProposerCalageGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ReferencesMenuGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesCycle;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesLectureCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RegleValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidation;
@@ -51,6 +53,9 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepos
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.CalculCoutPrevisionnel;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.ControleCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreStrategies;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.adaptateur.CycleMenusRepositoryAdaptateur;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.CycleMenusDepot;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.RepasCycleDepot;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -134,12 +139,27 @@ public class ConfigurationMenu {
     }
 
     @Bean
+    CycleMenusRepositoryAdaptateur.Depots depotsCycles(CycleMenusDepot cycles, RepasCycleDepot repas) {
+        return new CycleMenusRepositoryAdaptateur.Depots(cycles, repas);
+    }
+
+    @Bean
+    CycleMenusRepositoryAdaptateur.Services servicesCycles(PorteeLocataire portee, GenerateurIdentifiant generateur) {
+        return new CycleMenusRepositoryAdaptateur.Services(portee, generateur);
+    }
+
+    @Bean
     AccesCycle accesCycle(CycleMenusRepository cycles, PorteeUtilisateur portee) {
         return new AccesCycle(cycles, portee);
     }
 
     @Bean
-    Controles controles(RegleCompositionRepository regles, ClassementMetsRepository classements, MetsMenu mets, CoutsMenu couts) {
+    AccesLectureCycle accesLectureCycle(CycleMenusLecture lecture, PorteeUtilisateur portee) {
+        return new AccesLectureCycle(lecture, portee);
+    }
+
+    @Bean
+    Controles controles(ReglesLecture regles, ClassementsLecture classements, MetsMenu mets, CoutsMenu couts) {
         return new Controles(regles, classements, mets, couts, controleCycle(registreStrategiesComposition()));
     }
 
@@ -201,18 +221,18 @@ public class ConfigurationMenu {
     }
 
     @Bean
-    ControlerCycleGestionnaire controlerCycleGestionnaire(AccesCycle acces, Controles controles, Horloge horloge) {
+    ControlerCycleGestionnaire controlerCycleGestionnaire(AccesLectureCycle acces, Controles controles, Horloge horloge) {
         return new ControlerCycleGestionnaire(acces, controles, horloge);
     }
 
     @Bean
-    CoutPrevisionnelGestionnaire coutPrevisionnelGestionnaire(AccesCycle acces, CoutsMenu couts, CalculCoutPrevisionnel calcul,
+    CoutPrevisionnelGestionnaire coutPrevisionnelGestionnaire(AccesLectureCycle acces, CoutsMenu couts, CalculCoutPrevisionnel calcul,
                                                               Horloge horloge) {
         return new CoutPrevisionnelGestionnaire(acces, couts, calcul, horloge);
     }
 
     @Bean
-    HistoriqueCycleGestionnaire historiqueCycleGestionnaire(AccesCycle acces, HistoriqueMenusLecture historique) {
+    HistoriqueCycleGestionnaire historiqueCycleGestionnaire(AccesLectureCycle acces, HistoriqueMenusLecture historique) {
         return new HistoriqueCycleGestionnaire(acces, historique);
     }
 }

@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.menu.domaine.politique;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.BornesSeuil;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CaracteristiquesMets;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CodeStrategie;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Facteur;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.MenusCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Parametre;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
@@ -48,6 +49,14 @@ public interface PolitiqueComposition {
 
     /** Violations du cycle ; un mets absent de {@code mets} est inconnu (ni type, ni famille, ni intervalle). */
     List<Violation> evaluer(MenusCycle menus, Map<RecetteId, CaracteristiquesMets> mets, ParametresRegle parametres);
+
+    /**
+     * Facteurs qui valent pour toute la règle, violée ou non (ADR 0104) : ce que la stratégie n'a pas pu juger, par exemple. Aucun
+     * par défaut.
+     */
+    default List<Facteur> facteurs(MenusCycle menus, Map<RecetteId, CaracteristiquesMets> mets, ParametresRegle parametres) {
+        return List.of();
+    }
 
     /** Repas composés des types de repas visés, dans l'ordre du cycle. */
     static SortedMap<RepasDuCycle, List<RecetteId>> repasVises(MenusCycle menus, ParametresRegle parametres) {

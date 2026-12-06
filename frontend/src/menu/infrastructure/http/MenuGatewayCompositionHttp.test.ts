@@ -21,8 +21,9 @@ function gateway() {
     [`${CYCLE}/retour`]: () => undefined,
     [`${CYCLE}/controles`]: () => ({ date: "2026-11-02", estBloquant: true, regles: [
       { regleId: "r", strategie: "repetition", severite: "BLOQUANTE", statut: "NON_CONFORME",
-        violations: [{ jour: 1, typeRepasId: "diner", mets: null, facteurs: null }] },
-      { regleId: "s", strategie: "harmonie", severite: "AVERTISSEMENT", statut: "CONFORME", violations: null }] }),
+        violations: [{ jour: 1, typeRepasId: "diner", mets: null, facteurs: null }], facteurs: [{ code: "seuil", valeur: "2" }] },
+      { regleId: "s", strategie: "harmonie", severite: "AVERTISSEMENT", statut: "STRATEGIE_INDISPONIBLE", violations: null,
+        facteurs: null }] }),
     [`${CYCLE}/cout-previsionnel`]: () => ({ date: "2026-11-02", regle: "PARTS_EGALES", cout: 15, estPartiel: true, moyenneParJour: 7.5,
       jours: [{ jour: 1, cout: 8, estPartiel: false, repas: [{ typeRepasId: "diner", cout: 8, estPartiel: false }] },
         { jour: 2, cout: 7, estPartiel: true, repas: null }], metsIncomplets: ["m2"] }),
@@ -108,8 +109,8 @@ describe("MenuGatewayHttp — composition", () => {
     // Assert
     expect(controles).toEqual({ date: "2026-11-02", estBloquant: true, regles: [
       { regleId: "r", strategie: "repetition", severite: "BLOQUANTE", statut: "NON_CONFORME",
-        violations: [{ jour: 1, typeRepasId: "diner", mets: [], facteurs: [] }] },
-      { regleId: "s", strategie: "harmonie", severite: "AVERTISSEMENT", statut: "CONFORME", violations: [] }] });
+        violations: [{ jour: 1, typeRepasId: "diner", mets: [], facteurs: [] }], facteurs: [{ code: "seuil", valeur: "2" }] },
+      { regleId: "s", strategie: "harmonie", severite: "AVERTISSEMENT", statut: "STRATEGIE_INDISPONIBLE", violations: [], facteurs: [] }] });
   });
 
   it("lit le coût prévisionnel jour par jour", async () => {

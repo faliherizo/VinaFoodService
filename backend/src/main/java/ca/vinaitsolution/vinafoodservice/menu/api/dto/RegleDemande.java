@@ -7,7 +7,7 @@ import java.util.UUID;
 public record RegleDemande(String strategie, Parametres parametres, String severite, boolean estActive) {
 
     /** Paramètres saisis. */
-    public record Parametres(List<UUID> familles, List<AccordReponse> accords, Integer seuil, List<UUID> typesRepas,
+    public record Parametres(List<UUID> familles, List<AccordDemande> accords, Integer seuil, List<UUID> typesRepas,
                              List<UUID> typesPlat) {
     }
 }

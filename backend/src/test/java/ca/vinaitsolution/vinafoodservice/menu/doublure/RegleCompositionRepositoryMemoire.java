@@ -5,7 +5,9 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ReglesLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.RegleComposition;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.PlafondReglesAtteint;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepository;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleAppliquee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
 
 import java.util.Comparator;
@@ -21,6 +23,9 @@ public final class RegleCompositionRepositoryMemoire implements RegleComposition
 
     @Override
     public void ajouter(RegleComposition regle) {
+        if (du(regle.locataire()).size() >= RegleComposition.PLAFOND) {
+            throw new PlafondReglesAtteint();
+        }
         regles.put(List.of(regle.locataire(), regle.id()), regle);
     }
 
@@ -39,13 +44,8 @@ public final class RegleCompositionRepositoryMemoire implements RegleComposition
     }
 
     @Override
-    public long nombre(LocataireId locataire) {
-        return du(locataire).size();
-    }
-
-    @Override
-    public List<RegleComposition> actives(LocataireId locataire) {
-        return du(locataire).stream().filter(regle -> regle.definition().estActive()).toList();
+    public List<RegleAppliquee> actives(LocataireId locataire) {
+        return du(locataire).stream().filter(regle -> regle.definition().estActive()).map(RegleComposition::appliquee).toList();
     }
 
     @Override

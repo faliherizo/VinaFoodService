@@ -92,13 +92,13 @@ function CommandesCycle({ cycle, permissions, enRechargement, onRecharger, onOuv
     <>
       <div className="actions commandes-recette">
         {seSoumet && (
-          <button type="submit" disabled={transition.isPending}
+          <button type="button" className="principal" disabled={transition.isPending}
             onClick={() => transition.mutate({ nature: "soumission", version: cycle.version })}>
             {t("menu.cycle.soumettre")}
           </button>
         )}
         {seDecide && (
-          <button type="submit" disabled={transition.isPending}
+          <button type="button" className="principal" disabled={transition.isPending}
             onClick={() => transition.mutate({ nature: "approbation", version: cycle.version })}>
             {t("menu.cycle.approuver")}
           </button>

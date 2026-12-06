@@ -3,8 +3,13 @@ package ca.vinaitsolution.vinafoodservice.menu.application.commande;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Parametre;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -21,15 +26,36 @@ public record DefinirRegleCommande(LocataireId locataire, Optional<RegleId> regl
     public record Saisie(String strategie, Parametres parametres, String severite, boolean estActive) {
     }
 
-    /** Paramètres saisis ; ceux que la stratégie n'admet pas sont ignorés. */
+    /**
+     * Paramètres saisis ; ceux que la stratégie n'admet pas sont ignorés. Une valeur absente ({@code null}) est gardée pour que la
+     * validation la refuse sur son champ ({@code parametres.*}), jamais en erreur interne.
+     */
     public record Parametres(Set<UUID> familles, List<AccordSaisi> accords, Optional<Integer> seuil, Set<UUID> typesRepas,
                              Set<UUID> typesPlat) {
 
         public Parametres {
-            familles = Set.copyOf(familles);
-            accords = List.copyOf(accords);
-            typesRepas = Set.copyOf(typesRepas);
-            typesPlat = Set.copyOf(typesPlat);
+            familles = Collections.unmodifiableSet(new HashSet<>(familles));
+            accords = Collections.unmodifiableList(new ArrayList<>(accords));
+            typesRepas = Collections.unmodifiableSet(new HashSet<>(typesRepas));
+            typesPlat = Collections.unmodifiableSet(new HashSet<>(typesPlat));
+        }
+
+        /** Paramètres dont une valeur saisie est absente (accord absent ou à moitié saisi compris). */
+        public Set<Parametre> incomplets() {
+            Set<Parametre> incomplets = EnumSet.noneOf(Parametre.class);
+            ajouterSiAbsente(incomplets, Parametre.FAMILLES, familles);
+            ajouterSiAbsente(incomplets, Parametre.TYPES_REPAS, typesRepas);
+            ajouterSiAbsente(incomplets, Parametre.TYPES_PLAT, typesPlat);
+            if (accords.stream().anyMatch(accord -> accord == null || accord.premiere() == null || accord.seconde() == null)) {
+                incomplets.add(Parametre.ACCORDS);
+            }
+            return Set.copyOf(incomplets);
+        }
+
+        private static void ajouterSiAbsente(Set<Parametre> incomplets, Parametre parametre, Set<UUID> valeurs) {
+            if (valeurs.contains(null)) {
+                incomplets.add(parametre);
+            }
         }
     }
 

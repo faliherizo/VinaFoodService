@@ -7811,6 +7811,19 @@
           }
         }
       },
+      "AccordDemande" : {
+        "type" : "object",
+        "properties" : {
+          "premiere" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seconde" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "AccordReponse" : {
         "type" : "object",
         "properties" : {
@@ -12064,7 +12077,7 @@
           "accords" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/AccordReponse"
+              "$ref" : "#/components/schemas/AccordDemande"
             }
           },
           "familles" : {
@@ -13014,6 +13027,12 @@
       "Regle" : {
         "type" : "object",
         "properties" : {
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacteurViolation"
+            }
+          },
           "regleId" : {
             "type" : "string",
             "format" : "uuid"

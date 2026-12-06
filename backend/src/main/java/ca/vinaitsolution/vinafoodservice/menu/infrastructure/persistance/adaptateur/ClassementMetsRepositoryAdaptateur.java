@@ -23,10 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -74,14 +72,6 @@ public class ClassementMetsRepositoryAdaptateur implements ClassementMetsReposit
             throw charger(classement.locataire(), classement.recette()).map(ClassementMets::revision)
                     .orElseGet(() -> new Revision(VersionAgregat.INITIALE, Optional.empty(), Instant.EPOCH)).concurrente();
         }
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Map<RecetteId, ClassementMets> classements(LocataireId locataire, Set<RecetteId> recettes) {
-        portee.appliquer(locataire);
-        return lignes(locataire, recettes).stream().map(ClassementMetsRepositoryAdaptateur::classement)
-                .collect(Collectors.toMap(ClassementMets::recette, Function.identity()));
     }
 
     @Override

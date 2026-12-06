@@ -26,6 +26,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleAppliquee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ResultatRegle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.StatutRegle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Violation;
@@ -34,10 +35,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -279,7 +282,55 @@ class StrategiesCompositionTest {
     }
 
     @Test
-    void doitControlerLesReglesBloquantesDAbordEtIgnorerUneStrategieRetiree() {
+    void doitPublierLesMetsNonClassesDeLaRegleMemeSansViolation() {
+        // Arrange
+        MenusCycle menus = CompositionFabrique.menus(7, Map.of(new RepasDuCycle(1, diner), List.of(puree, pouletRoti, volAuVent)));
+        Map<RecetteId, CaracteristiquesMets> mets = Map.of(pouletRoti, CompositionFabrique.metsDansIntervalle(IntervalleMets.PLUS_CHER));
+        List<RecetteId> nonClasses = Stream.of(puree, volAuVent).sorted(Comparator.comparing(RecetteId::valeur))
+                .toList();
+
+        // Act
+        List<Facteur> facteurs = new PolitiqueEquilibreCout().facteurs(menus, mets, CompositionFabrique.seuil(Optional.empty()));
+
+        // Assert
+        assertThat(facteurs).containsExactly(new Facteur("nonClasses", "2"),
+                new Facteur("metsNonClasse", nonClasses.get(0).valeur().toString()),
+                new Facteur("metsNonClasse", nonClasses.get(1).valeur().toString()));
+    }
+
+    @Test
+    void doitNePublierAucunFacteurDeRegleQuandTousLesMetsSontClasses() {
+        // Arrange
+        MenusCycle menus = CompositionFabrique.menus(7, Map.of(new RepasDuCycle(1, diner), List.of(pouletRoti)));
+        Map<RecetteId, CaracteristiquesMets> mets = Map.of(pouletRoti, CompositionFabrique.metsDansIntervalle(IntervalleMets.PLUS_CHER));
+
+        // Act
+        List<Facteur> facteurs = new PolitiqueEquilibreCout().facteurs(menus, mets, CompositionFabrique.seuil(Optional.empty()));
+
+        // Assert
+        assertThat(facteurs).isEmpty();
+    }
+
+    @Test
+    void doitPorterLesFacteursDeLaRegleAuResultatEtNeRienPublierPourUneAutreStrategie() {
+        // Arrange
+        MenusCycle menus = CompositionFabrique.menus(7, Map.of(new RepasDuCycle(1, diner), List.of(puree)));
+        RegleAppliquee equilibre = CompositionFabrique.regle("equilibre-cout", CompositionFabrique.seuil(Optional.empty()),
+                Severite.AVERTISSEMENT);
+        RegleAppliquee repetition = CompositionFabrique.regle("repetition", CompositionFabrique.seuil(Optional.of(2)),
+                Severite.AVERTISSEMENT);
+
+        // Act
+        RapportControle rapport = new ControleCycle(registre).controler(List.of(equilibre, repetition), menus, Map.of());
+
+        // Assert
+        assertThat(rapport.resultats()).extracting(ResultatRegle::facteurs)
+                .containsExactly(List.of(new Facteur("nonClasses", "1"), new Facteur("metsNonClasse", puree.valeur().toString())),
+                        List.of());
+    }
+
+    @Test
+    void doitControlerLesReglesBloquantesDAbordEtSignalerUneStrategieRetiree() {
         // Arrange
         MenusCycle menus = CompositionFabrique.menus(7, Map.of(new RepasDuCycle(1, diner), List.of(pouletRoti, volAuVent)));
         Map<RecetteId, CaracteristiquesMets> mets = Map.of(pouletRoti, deFamille(poulet), volAuVent, deFamille(poulet));
@@ -294,9 +345,10 @@ class StrategiesCompositionTest {
         RapportControle rapport = new ControleCycle(registre).controler(List.of(avertissement, retiree, bloquante), menus, mets);
 
         // Assert
-        assertThat(rapport.resultats()).extracting(ResultatRegle::regle).containsExactly(bloquante, avertissement);
-        assertThat(rapport.resultats()).extracting(ResultatRegle::estConforme).containsExactly(true, false);
-        assertThat(rapport.estBloquant()).isFalse();
+        assertThat(rapport.resultats()).extracting(ResultatRegle::regle).containsExactly(bloquante, retiree, avertissement);
+        assertThat(rapport.resultats()).extracting(ResultatRegle::statut)
+                .containsExactly(StatutRegle.CONFORME, StatutRegle.STRATEGIE_INDISPONIBLE, StatutRegle.NON_CONFORME);
+        assertThat(rapport.estBloquant()).isTrue();
     }
 
     @Test

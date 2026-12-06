@@ -87,7 +87,8 @@ export interface ControlesDto {
     readonly regleId: string;
     readonly strategie: string;
     readonly severite: SeveriteDto;
-    readonly statut: "CONFORME" | "NON_CONFORME";
+    readonly statut: "CONFORME" | "NON_CONFORME" | "STRATEGIE_INDISPONIBLE";
+    readonly facteurs?: readonly { readonly code: string; readonly valeur: string }[] | null;
     readonly violations?: readonly {
       readonly jour: number;
       readonly typeRepasId: string;

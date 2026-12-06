@@ -32,6 +32,10 @@ soumis**.
 - `menu.modification_menu` reçoit, dans la transaction du remplacement, les choix avant et après, le motif, l'auteur (sujet) et
   l'instant ; le rôle applicatif n'a que `SELECT, INSERT`.
 - `menu.valider` décide ; celui qui a soumis ne décide pas (séparation des tâches).
+- Les journées d'exception (routes de VF-07, sans `If-Match`) passent sous la **même version** : l'adaptateur incrémente la
+  version du cycle par une mise à jour conditionnelle sur la version chargée **et** un état modifiable. Zéro ligne : 409
+  `menu.cycle.non-modifiable` si le cycle a été soumis entre-temps, sinon 409 de version concurrente. Une journée d'exception
+  ne peut donc plus changer un cycle en validation ni écraser une composition simultanée.
 
 ## Conséquences
 
@@ -40,7 +44,8 @@ soumis**.
 - **Négatives** : une seule version pour tout le cycle — deux personnes qui composent deux jours différents se gênent (409,
   rechargement). Un tenant d'une seule personne ne peut pas approuver ses propres cycles.
 - **Suivi** : version par repas si les conflits gênent (mesure en exploitation) ; nouvelle version d'un cycle approuvé ;
-  publication aux chefs ; journées d'exception sous la même version (les routes de VF-07 ne l'exigent pas encore).
+  publication aux chefs ; `If-Match` sur les routes des journées d'exception (le verrou est pris sur la version chargée,
+  pas encore sur la version lue par le client) et auteur de la révision mis à jour par ces routes.
 
 ## Options écartées
 

@@ -3,10 +3,12 @@ package ca.vinaitsolution.vinafoodservice.menu.infrastructure;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.port.CoutsPublies;
 import ca.vinaitsolution.vinafoodservice.cout.doublure.CoutJeuEssai;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.exception.DemandeDeCoutTropVaste;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.CoutsMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CoutMetsVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.menu.doublure.CoutsMenuContrat;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,13 +22,13 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
  * Coûts des mets vus du menu sur PostgreSQL réel (VF-08, ADR 0121) : le port publié du coût de revient chiffre les recettes nommées
- * comme l'écran du coût (même jeu d'essai que VF-06), à la date et au site demandés.
+ * comme l'écran du coût (même jeu d'essai que VF-06), à la date et au site demandés ; même contrat que la doublure.
  */
-class CoutsMenuAdaptateurTest extends IntegrationPostgres {
+class CoutsMenuAdaptateurTest extends IntegrationPostgres implements CoutsMenuContrat {
 
     @Autowired
     private CoutsMenu couts;
@@ -38,6 +40,17 @@ class CoutsMenuAdaptateurTest extends IntegrationPostgres {
     void preparerLeJeu() {
         jeu = new CoutJeuEssai(proprietaire()).preparer();
         locataire = new LocataireId(jeu.locataire);
+    }
+
+    @Override
+    public CoutsMenu couts() {
+        return couts;
+    }
+
+    @Override
+    public JeuCouts jeuCouts() {
+        return new JeuCouts(locataire, new SiteId(jeu.site), CoutJeuEssai.JOUR, new RecetteId(jeu.saute), new RecetteId(jeu.pouding),
+                new RecetteId(jeu.crepes));
     }
 
     @Test
@@ -69,30 +82,11 @@ class CoutsMenuAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitNeRienChiffrerSansRecetteDemandee() {
-        // Act
-        Map<RecetteId, CoutMetsVue> lus = couts.couts(locataire, new SiteId(jeu.site), CoutJeuEssai.JOUR, Set.of());
-
-        // Assert
-        assertThat(lus).isEmpty();
-    }
-
-    @Test
     void doitRefuserUneDemandeDePlusDeCinqCentsRecettes() {
         // Arrange
         Set<UUID> recettes = IntStream.range(0, CoutsPublies.RECETTES_MAX + 1).mapToObj(rang -> UUID.randomUUID()).collect(Collectors.toSet());
 
         // Act & Assert
-        assertThatIllegalArgumentException().isThrownBy(() -> new CoutsPublies.Demande(jeu.site, CoutJeuEssai.JOUR, recettes));
-    }
-
-    @Test
-    void doitDirePartielUnMetsDontAucuneQuantiteNeSeConvertit() {
-        // Act
-        Map<RecetteId, CoutMetsVue> lus = couts.couts(locataire, new SiteId(jeu.site), CoutJeuEssai.JOUR, Set.of(new RecetteId(jeu.pouding)));
-
-        // Assert
-        assertThat(lus.get(new RecetteId(jeu.pouding))).extracting(CoutMetsVue::estPartiel, CoutMetsVue::intervalle)
-                .containsExactly(true, Optional.empty());
+        assertThatExceptionOfType(DemandeDeCoutTropVaste.class).isThrownBy(() -> new CoutsPublies.Demande(jeu.site, CoutJeuEssai.JOUR, recettes));
     }
 }

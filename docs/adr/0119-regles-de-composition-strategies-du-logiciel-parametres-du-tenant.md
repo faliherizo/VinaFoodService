@@ -32,11 +32,21 @@ des mets tenu par le module `menu`** (0 à 5 familles par mets, valeurs du catal
   0104). Cinq stratégies : `non-redondance`, `harmonie`, `equilibre-cout`, `repetition`, `couverture-types`. Elles sont
   injectées dans un `RegistreStrategies` par la configuration : une nouvelle stratégie s'ajoute par une classe et un bean, sans
   toucher les gestionnaires (OCP).
-- Les paramètres sont un record typé (`ParametresRegle`) enregistré en `jsonb` ; chaque stratégie n'en lit que ce qu'elle exige.
+- Les paramètres sont un record typé (`ParametresRegle`) enregistré en **colonnes typées**, jamais en JSON libre : familles,
+  types de repas et types de plat en `uuid[]`, seuil en `integer`, accords proscrits en deux tableaux parallèles
+  (`accords_premiere`, `accords_seconde`) dont une contrainte impose la même cardinalité ; chaque stratégie n'en lit que ce
+  qu'elle exige.
 - Sévérité `BLOQUANTE` (empêche la soumission) ou `AVERTISSEMENT` ; une règle se désactive, elle ne se supprime pas.
-- Au plus 30 règles par tenant ; écritures sur tout le tenant seulement, sous verrou de version (ADR 0040), journalisées.
+- Au plus 30 règles par tenant ; écritures sur tout le tenant seulement, sous verrou de version (ADR 0040), journalisées. Le
+  plafond est tenu **atomiquement** par le port d'écriture : l'adaptateur prend un verrou consultatif transactionnel par tenant
+  (`pg_advisory_xact_lock`) avant de compter puis d'insérer, si bien que deux créations simultanées ne dépassent jamais 30.
 - L'équilibre de coût lit l'intervalle du coût par portion **au site du cycle et à la date des prix** par le port publié
-  `cout.CoutsPublies` ; un mets non classé ne compte pas et la violation le dit.
+  `cout.CoutsPublies` ; un mets non classé ne compte pas et la règle le dit, **même sans violation** : chaque résultat de règle
+  porte ses propres facteurs (`nonClasses`, nombre de mets non classés, et un facteur `metsNonClasse` par mets), en plus des
+  facteurs de chaque violation.
+- Chaque règle active reçoit un statut : `CONFORME`, `NON_CONFORME` ou `STRATEGIE_INDISPONIBLE`. Une règle dont la stratégie
+  n'est plus offerte par le logiciel n'est **jamais ignorée en silence** : elle est rendue non évaluée et, si elle est
+  bloquante, elle bloque la soumission jusqu'à ce que le tenant la désactive ou la remplace.
 
 ## Conséquences
 

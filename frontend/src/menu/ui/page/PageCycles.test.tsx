@@ -138,17 +138,29 @@ describe("PageCycles", () => {
     expect(screen.getByText("Page 2 sur 2")).toBeInTheDocument();
   });
 
-  it("propose une durée calée sur les cédules, l'explique et l'applique", async () => {
+  it("propose une durée calée sur les cédules et l'explique", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute(CHEMIN, { menu: menu([], { calage: CALAGE }), configuration: redacteur() });
+
+    // Act
     await ouvrirCreation(utilisateur);
+
+    // Assert
     const proposition = await within(modale()).findByRole("region", { name: "Durée proposée" });
     expect(proposition).toHaveTextContent("Durée proposée : 14 jours.");
     expect(proposition).toHaveTextContent("Le séjour le plus long est de 10 jours");
     expect(within(proposition).getByRole("list", { name: "Cédules prises en compte" }))
       .toHaveTextContent("Équipe A : 10 jours présents, 4 jours absents");
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("applique la durée proposée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu([], { calage: CALAGE }), configuration: redacteur() });
+    await ouvrirCreation(utilisateur);
+    const proposition = await within(modale()).findByRole("region", { name: "Durée proposée" });
 
     // Act
     await utilisateur.click(within(proposition).getByRole("button", { name: "Appliquer la durée de 14 jours" }));
@@ -188,12 +200,23 @@ describe("PageCycles", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("invite à choisir le site et le premier jour, puis signale l'absence de cédule", async () => {
+  it("invite à choisir le site et le premier jour pour obtenir la durée proposée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: redacteur() });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Nouveau cycle" }));
+
+    // Assert
+    expect(within(modale()).getByText("Choisissez le site et le premier jour pour obtenir la durée proposée.")).toBeInTheDocument();
+  });
+
+  it("signale l'absence de cédule en vigueur sur le site choisi", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     rendreRoute(CHEMIN, { menu: menu(), configuration: redacteur() });
     await utilisateur.click(await screen.findByRole("button", { name: "Nouveau cycle" }));
-    expect(within(modale()).getByText("Choisissez le site et le premier jour pour obtenir la durée proposée.")).toBeInTheDocument();
 
     // Act
     await ouvrirCreationSansBouton(utilisateur);
@@ -214,17 +237,44 @@ describe("PageCycles", () => {
     expect(await within(modale()).findByRole("alert")).toHaveTextContent("Vous n'avez pas la permission pour cette action.");
   });
 
-  it("liste les journées d'exception du cycle et en prévoit une nouvelle", async () => {
+  it("liste les journées d'exception du cycle sans proposer une journée thématique retirée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { menu: menu(), configuration: redacteur() });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Journées d'exception de Cycle hiver" }));
+
+    // Assert
+    expect(await within(modale()).findByRole("list", { name: "Journées d'exception du cycle" })).toHaveTextContent("Jour 5 : Bar à pâtes");
+    expect(within(within(modale()).getByLabelText("Journée thématique")).queryByRole("option", { name: "Ancienne" })).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("choisit le jour et la journée thématique d'une exception, sans violation d'accessibilité", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute(CHEMIN, { menu: menu(), configuration: redacteur() });
     await utilisateur.click(await screen.findByRole("button", { name: "Journées d'exception de Cycle hiver" }));
-    expect(await within(modale()).findByRole("list", { name: "Journées d'exception du cycle" })).toHaveTextContent("Jour 5 : Bar à pâtes");
-    const journee = within(modale()).getByLabelText("Journée thématique");
-    expect(within(journee).queryByRole("option", { name: "Ancienne" })).not.toBeInTheDocument();
+    await within(modale()).findByRole("list", { name: "Journées d'exception du cycle" });
     await utilisateur.selectOptions(within(modale()).getByLabelText("Jour du cycle"), "Jour 12");
-    await utilisateur.selectOptions(journee, "BBQ");
+
+    // Act
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Journée thématique"), "BBQ");
+
+    // Assert
+    expect(within(modale()).getByLabelText("Journée thématique")).toHaveDisplayValue("BBQ");
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("prévoit une nouvelle journée d'exception", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: redacteur() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Journées d'exception de Cycle hiver" }));
+    await within(modale()).findByRole("list", { name: "Journées d'exception du cycle" });
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Jour du cycle"), "Jour 12");
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Journée thématique"), "BBQ");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Prévoir la journée" }));

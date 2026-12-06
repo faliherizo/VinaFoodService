@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /** Trace d'un remplacement des choix d'un repas (EF-27) : avant, après, motif, auteur et instant ; jamais modifiée. */
-public record ModificationMenu(RepasDuCycle repas, Changement changement, Optional<Motif> motif, Validation.Evenement auteur) {
+public record ModificationMenu(RepasDuCycle repas, Changement changement, Optional<Motif> motif, Acte auteur) {
 
     /** Choix avant et après le remplacement. */
     public record Changement(List<RecetteId> avant, List<RecetteId> apres) {

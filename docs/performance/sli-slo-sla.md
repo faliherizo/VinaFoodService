@@ -163,19 +163,19 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `DELETE /api/v1/menu/cycles/{id}/exceptions/{jour}` | E1 | 500 ms | à mesurer (plan `vf07`) — journée d'exception retirée (VF-07b) |
 | `GET /api/v1/menu/cycles/{id}/calendrier` | L3 | 1 s | à mesurer (plan `vf07`) — calendrier de 1 à 62 jours : jour du cycle, journée d'exception, contingents présents (VF-07b) |
 | `PUT /api/v1/menu/cycles/{id}/repas` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un seul fil d'écriture sur la version relue) — choix d'un repas sous `If-Match`, modification tracée (VF-08) |
-| `POST /api/v1/menu/cycles/{id}/soumission` | E1 | 500 ms | à mesurer — soumission contrôlée par les règles actives (VF-08) |
-| `POST /api/v1/menu/cycles/{id}/approbation` | E1 | 500 ms | à mesurer — approbation par la gestion de contrats (VF-08) |
-| `POST /api/v1/menu/cycles/{id}/retour` | E1 | 500 ms | à mesurer — retour avec commentaire (VF-08) |
+| `POST /api/v1/menu/cycles/{id}/soumission` | E1 | 500 ms | à mesurer (plan `vf08-menus`, fil unique : deux soumissions par cycle du tir) — soumission contrôlée par les règles actives, verrou optimiste (VF-08) |
+| `POST /api/v1/menu/cycles/{id}/approbation` | E1 | 500 ms | à mesurer (plan `vf08-menus`, `jetonApprobateur` : autre personne que la soumettrice) — approbation par la gestion de contrats (VF-08) |
+| `POST /api/v1/menu/cycles/{id}/retour` | E1 | 500 ms | à mesurer (plan `vf08-menus`, `jetonApprobateur`) — retour avec commentaire (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/modifications` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — historique paginé des modifications du menu (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/controles` | L3 | 1 s | à mesurer (plan `vf08-menus`) — règles actives évaluées à la lecture sur tout le cycle, coûts des mets compris (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
-| `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | à mesurer — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
+| `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un mets du bottin tiré au hasard, version de son classement lue) — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
 | `GET /api/v1/menu/references` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — types de repas, familles et types de plat du tenant (VF-08) |
 | `GET /api/v1/menu/strategies` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — stratégies de composition offertes (VF-08) |
 | `GET /api/v1/menu/regles` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — règles du tenant, au plus 30 (VF-08) |
-| `POST /api/v1/menu/regles` | E1 | 500 ms | à mesurer — règle créée, journal de configuration (VF-08) |
-| `PUT /api/v1/menu/regles/{id}` | E1 | 500 ms | à mesurer — règle modifiée sous `If-Match`, journal de configuration (VF-08) |
+| `POST /api/v1/menu/regles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, une fois par tir : plafond de 30 règles, 25 tirs sur un même jeu « volume ») — règle créée sous verrou du plafond, journal de configuration (VF-08) |
+| `PUT /api/v1/menu/regles/{id}` | E1 | 500 ms | à mesurer (plan `vf08-menus`, règle du tir sur la version rendue) — règle modifiée sous `If-Match`, journal de configuration (VF-08) |
 | `GET /api/v1/catalogue/references` | L2 | 300 ms | à mesurer (plan `vf02`) — catégories, unités et allergènes des catalogues désignés, fournisseurs du tenant (VF-02) |
 | `GET /api/v1/catalogue/denrees` | L2 | 300 ms | à mesurer (plan `vf02`) — page de denrées filtrée en base (recherche, catégorie, allergène), 2 000 denrées par tenant de mesure (VF-02) |
 | `POST /api/v1/catalogue/denrees` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une denrée, journalisée (VF-02) |
@@ -439,6 +439,7 @@ voisins), pour mesurer avec la RLS et des index réellement partagés.
 | Présences réelles, facteurs, paramètres de prévision (VF-16) | 5 940 présences réelles (22 sites × 3 repas × 90 jours), 44 facteurs, 1 jeu de paramètres (`prevision volume-003`), types désignés (`referentiel volume-vf16-types-prevision`) ; plafond de 1 000 facteurs | un camp nourri trois fois par jour, fenêtre d'historique la plus large pleine | `vf16` |
 | Listes de prix (VF-03) | 52 listes appliquées (une par semaine de 2026) des fournisseurs P4 à P8 du jeu catalogue, ≈ 80 lignes et autant de prix chacune (≈ 4 200 prix) (`tarification volume-001`) ; plafonds de 5 000 lignes par liste, 200 sites et 500 prix convenus par contrat | un fournisseur par famille, une liste par semaine | `vf03-prix-contrats` |
 | Cycles de menus (VF-07b) | 88 cycles de 21 jours (4 par site), 176 journées d'exception (`menu volume-002`) | un cycle par période et par site | `vf07` |
+| Menus, règles et classements (VF-08) | 5 544 repas (`menu.repas_cycle` : 88 cycles × 21 jours × 3 types de repas, 2 mets chacun), 1 500 classements de mets (`menu.classement_mets`, 1 ou 2 des 12 familles fictives), 5 règles actives en avertissement, une par stratégie (`menu.regle_composition`) (`menu volume-003`) ; `menu.modification_menu` vide au chargement, alimentée par le plan ; plafonds de 30 règles par tenant et de 120 jours par cycle ; mets du cycle lus dans le bottin par identifiants (lots de 500 sous `in`, ADR 0121) | un menu de 3 semaines par site, 60 à 150 mets distincts par cycle | `vf08-menus` |
 | Recettes et gabarits (VF-04, VF-05) | 1 500 recettes actives de 8 ingrédients et 5 étapes, une sur dix avec un brouillon (`recette volume-001`) ; 300 gabarits actifs dont la ligne 1 déclare 3 substituts de la même catégorie (`recette volume-003`, 900 substituts) ; plafonds de 60 ingrédients, 10 substituts par ingrédient et 99 versions par recette | bottin d'un donneur d'ordre : quelques centaines à 2 000 mets, un sur cinq servi en variantes | `vf04-recettes` |
 | Catalogues `pathogene` / correspondances SIL-P | 300 valeurs / 5 000 correspondances | table de codes d'un laboratoire | `mt04` |
 | Antimicrobiens (VM-01) | 400 molécules, 3 DDD datées chacune (2 voies, une révision), 1 sur 4 sous surveillance (période close + période en cours) | formulaire d'un établissement : 150 à 300 molécules, révisions OMS annuelles | `vm01` |

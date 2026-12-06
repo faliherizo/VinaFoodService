@@ -17,8 +17,11 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamilleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamillesDuMets;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.PermissionMenu;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -28,6 +31,7 @@ import java.util.stream.Collectors;
 public class ClasserMetsGestionnaire {
 
     public static final String FAMILLE_INCONNUE = "menu.mets.famille-inconnue";
+    public static final String FAMILLE_EN_DOUBLE = "menu.mets.famille-en-double";
 
     private final ClassementMetsRepository classements;
     private final MetsMenu mets;
@@ -65,13 +69,19 @@ public class ClasserMetsGestionnaire {
         return new VersionEnregistreeVue(classement.revision().version().numero());
     }
 
+    /** Familles distinctes (CA-3 : un doublon est refusé, jamais fusionné), connues et en vigueur ; erreurs sur {@code familles}. */
     private FamillesDuMets valider(ClasserMetsCommande commande) {
         ErreursValidation erreurs = new ErreursValidation();
-        Optional<FamillesDuMets> familles = erreurs.champ(() -> new FamillesDuMets(
-                commande.familles().stream().map(FamilleId::new).collect(Collectors.toSet())));
-        if (!references.enVigueur(commande.locataire(), ReferencesMenu.Usage.FAMILLES).containsAll(commande.familles())) {
+        List<UUID> saisies = commande.familles();
+        if (saisies.contains(null)
+                || !references.enVigueur(commande.locataire(), ReferencesMenu.Usage.FAMILLES).containsAll(saisies)) {
             erreurs.ajouter("familles", FAMILLE_INCONNUE);
         }
+        if (saisies.stream().distinct().count() < saisies.size()) {
+            erreurs.ajouter("familles", FAMILLE_EN_DOUBLE);
+        }
+        Optional<FamillesDuMets> familles = erreurs.champ(() -> new FamillesDuMets(
+                saisies.stream().filter(Objects::nonNull).map(FamilleId::new).collect(Collectors.toSet())));
         erreurs.verifier();
         return familles.orElseThrow();
     }

@@ -28,7 +28,11 @@ Calcul : (α) enregistré ; (β) **à la lecture**, au site du cycle et à une d
   restent exactes ; chaque montant rendu est arrondi au cent une seule fois.
 - Un mets partiel ou sans coût (plus de version active) n'est jamais compté à 0 $ : il rend partiels son repas, son jour et le
   cycle (« au moins »), et il est listé.
-- `cout.CoutsPublies` chiffre au plus 500 mets par appel ; `cout` ne dépend jamais de `menu`.
+- `cout.CoutsPublies` chiffre au plus 500 mets par appel (au-delà : 422 `cout.demande.trop-de-recettes`) ; `cout` ne dépend
+  jamais de `menu`.
+- Les mets du cycle sont lus dans le bottin **par leurs identifiants** (`recette.CompositionsRecettes.desRecettes`, requête
+  `in` par lots de 500), jamais en parcourant tout le bottin : le coût d'une lecture suit la taille du cycle, pas celle du
+  bottin, et aucun plafond de bottin n'existe plus.
 
 ## Conséquences
 

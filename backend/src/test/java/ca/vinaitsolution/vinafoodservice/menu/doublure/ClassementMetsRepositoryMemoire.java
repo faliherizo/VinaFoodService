@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** Doublure des classements des mets ; mêmes garanties que l'adaptateur JPA (suite de contrat). */
@@ -43,14 +42,8 @@ public final class ClassementMetsRepositoryMemoire implements ClassementMetsRepo
     }
 
     @Override
-    public Map<RecetteId, ClassementMets> classements(LocataireId locataire, Set<RecetteId> recettes) {
-        return recettes.stream().map(recette -> charger(locataire, recette)).flatMap(Optional::stream)
-                .collect(Collectors.toMap(ClassementMets::recette, Function.identity()));
-    }
-
-    @Override
     public List<ClassementVue> familles(LocataireId locataire, Set<RecetteId> recettes) {
-        return classements(locataire, recettes).values().stream()
+        return recettes.stream().map(recette -> charger(locataire, recette)).flatMap(Optional::stream)
                 .map(classement -> new ClassementVue(classement.recette().valeur(),
                         classement.familles().familles().stream().map(FamilleId::valeur).collect(Collectors.toSet()),
                         classement.revision().version().numero()))

@@ -3,10 +3,12 @@ package ca.vinaitsolution.vinafoodservice.menu.doublure;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.HistoriqueMenusLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.ModificationMenuVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleNonModifiable;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.CycleMenusRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ModificationMenu;
@@ -42,9 +44,16 @@ public final class CycleMenusRepositoryMemoire implements CycleMenusRepository, 
     @Override
     public void mettreAJour(CycleMenus cycle) {
         CycleMenus courant = cycles.get(List.of(cycle.locataire(), cycle.id()));
+        if (!courant.etat().estModifiable()) {
+            throw new CycleNonModifiable();
+        }
+        Revision revision = courant.revision();
+        if (!revision.version().equals(cycle.revision().version())) {
+            throw revision.concurrente();
+        }
         cycles.replace(List.of(cycle.locataire(), cycle.id()), new CycleMenus(cycle.id(), cycle.locataire(), cycle.planification(),
-                new CycleMenus.Contenu(courant.etat(), cycle.exceptions(), courant.repas(),
-                        new CycleMenus.Suivi(courant.revision(), courant.validation()))));
+                new CycleMenus.Contenu(courant.etat(), cycle.exceptions(), courant.repas(), new CycleMenus.Suivi(
+                        new Revision(revision.version().suivante(), revision.auteur(), revision.le()), courant.validation()))));
     }
 
     @Override

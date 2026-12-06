@@ -6,19 +6,22 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ReglesLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.RegleComposition;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.PlafondReglesAtteint;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Accord;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CodeStrategie;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleAppliquee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -99,11 +102,37 @@ public interface RegleCompositionRepositoryContrat {
         regles().ajouter(regle(new LocataireId(UUID.randomUUID()), "repetition", CompositionFabrique.seuil(Optional.of(3)), true));
 
         // Act
-        List<RegleComposition> actives = regles().actives(locataire);
+        List<RegleAppliquee> actives = lecture().actives(locataire);
 
         // Assert
-        assertThat(actives).extracting(RegleComposition::id).containsExactly(active.id());
-        assertThat(regles().nombre(locataire)).isEqualTo(2);
+        assertThat(actives).containsExactly(active.appliquee());
+    }
+
+    @Test
+    default void doitRefuserLaRegleQuiDepasseLePlafondDuTenant() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        IntStream.range(0, RegleComposition.PLAFOND).forEach(rang -> regles().ajouter(regle(locataire, "repetition",
+                CompositionFabrique.seuil(Optional.of(3)), false)));
+        RegleComposition derniere = regle(locataire, "repetition", CompositionFabrique.seuil(Optional.of(3)), true);
+
+        // Act & Assert
+        assertThatExceptionOfType(PlafondReglesAtteint.class).isThrownBy(() -> regles().ajouter(derniere));
+    }
+
+    @Test
+    default void doitCompterLePlafondParTenant() {
+        // Arrange
+        LocataireId plein = new LocataireId(UUID.randomUUID());
+        IntStream.range(0, RegleComposition.PLAFOND).forEach(rang -> regles().ajouter(regle(plein, "repetition",
+                CompositionFabrique.seuil(Optional.of(3)), false)));
+        LocataireId voisin = new LocataireId(UUID.randomUUID());
+
+        // Act
+        regles().ajouter(regle(voisin, "repetition", CompositionFabrique.seuil(Optional.of(3)), true));
+
+        // Assert
+        assertThat(List.of(lecture().regles(plein).size(), lecture().regles(voisin).size())).containsExactly(RegleComposition.PLAFOND, 1);
     }
 
     @Test
@@ -126,6 +155,6 @@ public interface RegleCompositionRepositoryContrat {
     private static RegleComposition regle(LocataireId locataire, String strategie, ParametresRegle parametres, boolean estActive) {
         return RegleComposition.creer(new RegleId(UUID.randomUUID()), locataire,
                 new RegleComposition.Definition(new CodeStrategie(strategie), parametres, Severite.AVERTISSEMENT, estActive),
-                new Validation.Evenement(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
+                new Acte(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
     }
 }

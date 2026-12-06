@@ -7,12 +7,15 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleDetailVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.JourneeExceptionVue;
+import ca.vinaitsolution.vinafoodservice.menu.application.vue.MenusDuCycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Commentaire;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CycleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.DureeCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.EtatCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.JourneeThematiqueId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.MenusCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.NomCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
@@ -27,6 +30,7 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /** Entités JPA ⇄ agrégats et vues du module menu. */
@@ -57,13 +61,22 @@ public final class MenuPersistanceMappeur {
     public static CycleMenus cycle(CycleMenusJpa ligne, List<RepasCycleJpa> repas) {
         Map<Integer, JourneeThematiqueId> exceptions = ligne.exceptions().stream().collect(Collectors.toMap(JourneeExceptionJpa::jour,
                 exception -> new JourneeThematiqueId(exception.journeeThematiqueId())));
-        Map<RepasDuCycle, List<RecetteId>> composes = repas.stream().collect(Collectors.toMap(
-                compose -> new RepasDuCycle(compose.jour(), new TypeRepasId(compose.typeRepasId())),
-                compose -> compose.choix().stream().map(RecetteId::new).toList()));
+        Map<RepasDuCycle, List<RecetteId>> composes = composes(repas);
         return new CycleMenus(new CycleId(ligne.id()), new LocataireId(ligne.locataireId()),
                 new CycleMenus.Planification(new SiteId(ligne.siteId()), new NomCycle(ligne.nom()), new DureeCycle(ligne.dureeJours()),
                         ligne.debut()), new CycleMenus.Contenu(EtatCycle.valueOf(ligne.etat()), exceptions, composes,
                 suivi(ligne.suivi())));
+    }
+
+    /** Menus du cycle (projection des requêtes, ADR 0003) et son site, sans reconstruire l'agrégat. */
+    public static MenusDuCycleVue menus(CycleMenusJpa ligne, List<RepasCycleJpa> repas) {
+        return new MenusDuCycleVue(new SiteId(ligne.siteId()), new MenusCycle(new DureeCycle(ligne.dureeJours()),
+                ligne.exceptions().stream().map(JourneeExceptionJpa::jour).collect(Collectors.toSet()), new TreeMap<>(composes(repas))));
+    }
+
+    private static Map<RepasDuCycle, List<RecetteId>> composes(List<RepasCycleJpa> repas) {
+        return repas.stream().collect(Collectors.toMap(compose -> new RepasDuCycle(compose.jour(), new TypeRepasId(compose.typeRepasId())),
+                compose -> compose.choix().stream().map(RecetteId::new).toList()));
     }
 
     private static CycleMenus.Suivi suivi(CycleMenusJpa.Suivi suivi) {
@@ -74,12 +87,12 @@ public final class MenuPersistanceMappeur {
                 suivi.decision().map(MenuPersistanceMappeur::evenement), suivi.commentaireRetour().map(Commentaire::new)));
     }
 
-    private static CycleMenusJpa.Evenement evenement(Validation.Evenement evenement) {
+    private static CycleMenusJpa.Evenement evenement(Acte evenement) {
         return new CycleMenusJpa.Evenement(evenement.par().sujet(), evenement.le());
     }
 
-    private static Validation.Evenement evenement(CycleMenusJpa.Evenement evenement) {
-        return new Validation.Evenement(new Acteur(evenement.par()), evenement.le());
+    private static Acte evenement(CycleMenusJpa.Evenement evenement) {
+        return new Acte(new Acteur(evenement.par()), evenement.le());
     }
 
     public static CycleVue vue(CycleMenusJpa ligne) {

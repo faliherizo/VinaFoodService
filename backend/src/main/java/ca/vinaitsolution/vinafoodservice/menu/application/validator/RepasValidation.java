@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.IntStream;
 
 /**
@@ -47,13 +48,24 @@ public final class RepasValidation {
                 || !references.enVigueur(cycle.locataire(), ReferencesMenu.Usage.TYPES_REPAS).contains(saisi.typeRepasId())) {
             erreurs.ajouter("typeRepasId", TYPE_REPAS_INCONNU);
         }
-        List<RecetteId> choisis = saisi.choix().stream().map(RecetteId::new).toList();
-        Optional<ChoixRepas> choix = erreurs.champ(() -> new ChoixRepas(choisis));
-        choix.ifPresent(retenus -> verifierActifs(cycle.locataire(), choisis, erreurs));
+        Optional<ChoixRepas> choix = choix(cycle.locataire(), saisi.choix(), erreurs);
         Optional<Optional<Motif>> motif = erreurs.champ(() -> Motif.facultatif(commande.motif()));
         erreurs.verifier();
         return new RepasValidee(new RepasDuCycle(saisi.jour(), new TypeRepasId(saisi.typeRepasId())), choix.orElseThrow(),
                 motif.orElseThrow());
+    }
+
+    /** Choix saisis : un choix absent est un mets inconnu à son rang ({@code choix[i]}), jamais une erreur interne. */
+    private Optional<ChoixRepas> choix(LocataireId locataire, List<UUID> saisis, ErreursValidation erreurs) {
+        List<Integer> absents = IntStream.range(0, saisis.size()).filter(rang -> saisis.get(rang) == null).boxed().toList();
+        if (!absents.isEmpty()) {
+            absents.forEach(rang -> erreurs.ajouter("choix[" + rang + "]", METS_INCONNU));
+            return Optional.empty();
+        }
+        List<RecetteId> choisis = saisis.stream().map(RecetteId::new).toList();
+        Optional<ChoixRepas> choix = erreurs.champ(() -> new ChoixRepas(choisis));
+        choix.ifPresent(retenus -> verifierActifs(locataire, choisis, erreurs));
+        return choix;
     }
 
     private void verifierActifs(LocataireId locataire, List<RecetteId> choisis, ErreursValidation erreurs) {

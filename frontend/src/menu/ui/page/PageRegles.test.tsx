@@ -88,6 +88,24 @@ function modale(): HTMLElement {
   return screen.getByRole("dialog");
 }
 
+type Utilisateur = ReturnType<typeof userEvent.setup>;
+
+/** Ouvre l'ajout d'une règle et choisit sa stratégie. */
+async function ajouterRegle(utilisateur: Utilisateur, strategie: string): Promise<void> {
+  await utilisateur.click(await screen.findByRole("button", { name: "Ajouter une règle" }));
+  await utilisateur.selectOptions(within(modale()).getByLabelText("Stratégie"), strategie);
+}
+
+/** Ajoute deux accords proscrits à l'harmonie : Porc avec Pâtes, puis Volaille avec Bœuf. */
+async function ajouterDeuxAccords(utilisateur: Utilisateur): Promise<void> {
+  await utilisateur.selectOptions(within(modale()).getByLabelText("Première famille"), "Porc");
+  await utilisateur.selectOptions(within(modale()).getByLabelText("Seconde famille"), "Pâtes");
+  await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter l'accord" }));
+  await utilisateur.selectOptions(within(modale()).getByLabelText("Première famille"), "Volaille");
+  await utilisateur.selectOptions(within(modale()).getByLabelText("Seconde famille"), "Bœuf");
+  await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter l'accord" }));
+}
+
 function regles(): HTMLElement {
   const [premier] = screen.getAllByRole("table");
   return premier ?? document.body;
@@ -133,20 +151,52 @@ describe("PageRegles", () => {
     expect(await screen.findByText("Aucun mets actif pour ce type de plat.")).toBeInTheDocument();
   });
 
-  it("nomme le paramètre requis puis le seuil hors bornes, puis ajoute la règle de répétition", async () => {
+  it("explique la stratégie choisie", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
+    await utilisateur.click(await screen.findByRole("button", { name: "Ajouter une règle" }));
+
+    // Act
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Stratégie"), "Répétition");
+
+    // Assert
+    expect(within(modale()).getByText(/Un même mets ne revient pas avant l'écart minimal/)).toBeInTheDocument();
+  });
+
+  it("nomme le paramètre requis par la stratégie, sans violation d'accessibilité", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
-    await utilisateur.click(await screen.findByRole("button", { name: "Ajouter une règle" }));
-    await utilisateur.selectOptions(within(modale()).getByLabelText("Stratégie"), "Répétition");
-    expect(within(modale()).getByText(/Un même mets ne revient pas avant l'écart minimal/)).toBeInTheDocument();
+    await ajouterRegle(utilisateur, "Répétition");
+
+    // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la règle" }));
+
+    // Assert
     expect(await within(modale()).findByText("Ce paramètre est requis par la stratégie : renseignez-le.")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("refuse un seuil hors des bornes de la stratégie", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
+    await ajouterRegle(utilisateur, "Répétition");
     await utilisateur.type(within(modale()).getByLabelText("Écart minimal en jours (requis)"), "45");
+
+    // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la règle" }));
+
+    // Assert
     expect(await within(modale()).findByText("Saisissez un seuil entier compris dans les bornes indiquées.")).toBeInTheDocument();
-    await utilisateur.clear(within(modale()).getByLabelText("Écart minimal en jours (requis)"));
+  });
+
+  it("ajoute la règle de répétition, bloquante, et ferme la modale", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
+    await ajouterRegle(utilisateur, "Répétition");
     await utilisateur.type(within(modale()).getByLabelText("Écart minimal en jours (requis)"), "3");
     await utilisateur.click(within(modale()).getByLabelText("Bloquante"));
 
@@ -158,23 +208,44 @@ describe("PageRegles", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("compose les accords proscrits de l'harmonie, en retire un, puis enregistre", async () => {
+  it("dit qu'aucun accord n'est proscrit et désactive l'ajout tant qu'aucune paire n'est choisie", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
+    await utilisateur.click(await screen.findByRole("button", { name: "Ajouter une règle" }));
+
+    // Act
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Stratégie"), "Harmonie");
+
+    // Assert
+    expect(within(modale()).getByText("Aucun accord proscrit.")).toBeInTheDocument();
+    expect(within(modale()).getByRole("button", { name: "Ajouter l'accord" })).toBeDisabled();
+  });
+
+  it("retire un accord proscrit, sans violation d'accessibilité dans la modale", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
-    await utilisateur.click(await screen.findByRole("button", { name: "Ajouter une règle" }));
-    await utilisateur.selectOptions(within(modale()).getByLabelText("Stratégie"), "Harmonie");
-    expect(within(modale()).getByText("Aucun accord proscrit.")).toBeInTheDocument();
-    expect(within(modale()).getByRole("button", { name: "Ajouter l'accord" })).toBeDisabled();
-    await utilisateur.selectOptions(within(modale()).getByLabelText("Première famille"), "Porc");
-    await utilisateur.selectOptions(within(modale()).getByLabelText("Seconde famille"), "Pâtes");
-    await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter l'accord" }));
-    await utilisateur.selectOptions(within(modale()).getByLabelText("Première famille"), "Volaille");
-    await utilisateur.selectOptions(within(modale()).getByLabelText("Seconde famille"), "Bœuf");
-    await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter l'accord" }));
+    await ajouterRegle(utilisateur, "Harmonie");
+    await ajouterDeuxAccords(utilisateur);
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Retirer l'accord Volaille avec Bœuf" }));
+
+    // Assert
+    expect(within(modale()).queryByRole("button", { name: "Retirer l'accord Volaille avec Bœuf" })).not.toBeInTheDocument();
+    expect(within(modale()).getByRole("button", { name: "Retirer l'accord Porc avec Pâtes" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("enregistre l'harmonie avec ses accords proscrits et ses repas", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
+    await ajouterRegle(utilisateur, "Harmonie");
+    await ajouterDeuxAccords(utilisateur);
     await utilisateur.click(within(modale()).getByRole("button", { name: "Retirer l'accord Volaille avec Bœuf" }));
     await utilisateur.click(within(modale()).getByRole("checkbox", { name: "Dîner" }));
-    expect(await violations(container)).toEqual([]);
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la règle" }));
@@ -198,14 +269,25 @@ describe("PageRegles", () => {
     expect(accords).toHaveAccessibleDescription("Ce paramètre est requis par la stratégie : renseignez-le.");
   });
 
+  it("ouvre une règle existante avec sa stratégie figée, ses familles cochées et sans famille retirée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier la règle 1 : Non-redondance" }));
+
+    // Assert
+    expect(within(modale()).getByLabelText("Stratégie")).toBeDisabled();
+    expect(within(modale()).getByRole("checkbox", { name: "Volaille" })).toBeChecked();
+    expect(within(modale()).queryByRole("checkbox", { name: "Ancienne" })).not.toBeInTheDocument();
+  });
+
   it("modifie une règle sans changer sa stratégie, et la désactive", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier la règle 1 : Non-redondance" }));
-    expect(within(modale()).getByLabelText("Stratégie")).toBeDisabled();
-    expect(within(modale()).getByRole("checkbox", { name: "Volaille" })).toBeChecked();
-    expect(within(modale()).queryByRole("checkbox", { name: "Ancienne" })).not.toBeInTheDocument();
     await utilisateur.click(within(modale()).getByRole("checkbox", { name: "Porc" }));
     await utilisateur.click(within(modale()).getByRole("checkbox", { name: "Règle active" }));
 
@@ -217,15 +299,29 @@ describe("PageRegles", () => {
       .toHaveTextContent("Familles : Volaille et PorcTous les repasAvertissementNon"));
   });
 
-  it("annonce un conflit de version sur la règle ; recharger ferme la modale", async () => {
+  it("annonce un conflit de version sur la règle, sans violation d'accessibilité", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute(CHEMIN, { menu: new MenuEnConflit([], { references: REFERENCES, strategies: STRATEGIES, regles: [REGLE] }),
       configuration: avec("menu.configurer") });
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier la règle 1 : Non-redondance" }));
+
+    // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la règle" }));
+
+    // Assert
     expect(await within(modale()).findByText(/Camille Roy a enregistré une autre version/)).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("ferme la modale de la règle en rechargeant la version courante après un conflit", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: new MenuEnConflit([], { references: REFERENCES, strategies: STRATEGIES, regles: [REGLE] }),
+      configuration: avec("menu.configurer") });
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier la règle 1 : Non-redondance" }));
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer la règle" }));
+    await within(modale()).findByText(/Camille Roy a enregistré une autre version/);
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Recharger la version courante" }));
@@ -256,14 +352,27 @@ describe("PageRegles", () => {
     expect(await screen.findByRole("button", { name: "Ajouter une règle" })).toBeDisabled();
   });
 
-  it("classe un mets dans ses familles", async () => {
+  it("coche une famille d'un mets, sans violation d'accessibilité dans la modale", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
     await utilisateur.click(await screen.findByRole("button", { name: "Familles de Soupe aux pois" }));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("checkbox", { name: "Légumes" }));
+
+    // Assert
+    expect(within(modale()).getByRole("checkbox", { name: "Légumes" })).toBeChecked();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("classe un mets dans ses familles", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.configurer") });
+    await utilisateur.click(await screen.findByRole("button", { name: "Familles de Soupe aux pois" }));
     await utilisateur.click(within(modale()).getByRole("checkbox", { name: "Légumes" }));
     await utilisateur.click(within(modale()).getByRole("checkbox", { name: "Porc" }));
-    expect(await violations(container)).toEqual([]);
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les familles" }));
@@ -306,7 +415,21 @@ describe("PageRegles", () => {
 
     // Assert
     expect(await within(modale()).findByText(/Camille Roy a enregistré une autre version/)).toBeInTheDocument();
+  });
+
+  it("ferme la modale des familles en rechargeant la version courante après un conflit", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: new MenuEnConflit([], { references: REFERENCES, strategies: STRATEGIES, mets: [PATE] }),
+      configuration: avec("menu.configurer") });
+    await utilisateur.click(await screen.findByRole("button", { name: "Familles de Pâté chinois" }));
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer les familles" }));
+    await within(modale()).findByText(/Camille Roy a enregistré une autre version/);
+
+    // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Recharger la version courante" }));
+
+    // Assert
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

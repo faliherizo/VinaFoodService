@@ -11,10 +11,12 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Violation;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Équilibre de coût (EF-22) : un repas qui offre plus de mets « plus cher » (intervalles d'EF-12 au site du cycle) que le seuil — un
@@ -28,6 +30,7 @@ public final class PolitiqueEquilibreCout implements PolitiqueComposition {
     static final String FACTEUR_SEUIL = "seuil";
     static final String FACTEUR_PLUS_CHERS = "plusChers";
     static final String FACTEUR_NON_CLASSES = "nonClasses";
+    static final String FACTEUR_METS_NON_CLASSE = "metsNonClasse";
 
     @Override
     public CodeStrategie code() {
@@ -54,6 +57,23 @@ public final class PolitiqueEquilibreCout implements PolitiqueComposition {
         int seuil = parametres.seuil().orElse(BORNES.minimum());
         return PolitiqueComposition.repasVises(menus, parametres).entrySet().stream()
                 .map(repas -> violation(repas.getKey(), repas.getValue(), seuil, mets)).flatMap(Optional::stream).toList();
+    }
+
+    /**
+     * Mets servis aux repas visés qui ne sont pas classés (coût partiel, type sans bornes, coût non lu) : ils ne comptent jamais
+     * parmi les « plus cher », et la règle le dit même quand elle est respectée (facteur {@value #FACTEUR_NON_CLASSES} : leur
+     * nombre ; un facteur {@value #FACTEUR_METS_NON_CLASSE} par mets, dans l'ordre de leurs identifiants).
+     */
+    @Override
+    public List<Facteur> facteurs(MenusCycle menus, Map<RecetteId, CaracteristiquesMets> mets, ParametresRegle parametres) {
+        List<RecetteId> nonClasses = PolitiqueComposition.repasVises(menus, parametres).values().stream().flatMap(List::stream)
+                .distinct().filter(recette -> !PolitiqueComposition.de(mets, recette).estClasse())
+                .sorted(Comparator.comparing(RecetteId::valeur)).toList();
+        if (nonClasses.isEmpty()) {
+            return List.of();
+        }
+        return Stream.concat(Stream.of(new Facteur(FACTEUR_NON_CLASSES, String.valueOf(nonClasses.size()))),
+                nonClasses.stream().map(recette -> new Facteur(FACTEUR_METS_NON_CLASSE, recette.valeur().toString()))).toList();
     }
 
     private static Optional<Violation> violation(RepasDuCycle repas, List<RecetteId> choix, int seuil,

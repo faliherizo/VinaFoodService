@@ -24,6 +24,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.L
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerStrategiesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ReferencesMenuGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesCycle;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesLectureCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CoutPrevisionnelVue;
@@ -215,7 +216,7 @@ class RequetesCompositionTest {
         // Arrange
         composer(List.of(pate));
         composer(List.of(filet));
-        HistoriqueCycleGestionnaire historique = new HistoriqueCycleGestionnaire(new AccesCycle(cycles, TOUT_LE_TENANT), cycles);
+        HistoriqueCycleGestionnaire historique = new HistoriqueCycleGestionnaire(new AccesLectureCycle(new CycleMenusLectureMemoire(cycles), TOUT_LE_TENANT), cycles);
 
         // Act
         Optional<Page<ModificationMenuVue>> page = historique.traiter(new HistoriqueCycleRequete(locataire, cycle.id(), new Pagination(1, 10)));
@@ -231,7 +232,7 @@ class RequetesCompositionTest {
     void doitTaireLHistoriqueDUnCycleHorsPortee() {
         // Arrange
         cycles.ajouter(cycle);
-        HistoriqueCycleGestionnaire historique = new HistoriqueCycleGestionnaire(new AccesCycle(cycles, HORS_PORTEE), cycles);
+        HistoriqueCycleGestionnaire historique = new HistoriqueCycleGestionnaire(new AccesLectureCycle(new CycleMenusLectureMemoire(cycles), HORS_PORTEE), cycles);
 
         // Act
         Optional<Page<ModificationMenuVue>> page = historique.traiter(new HistoriqueCycleRequete(locataire, cycle.id(), new Pagination(1, 10)));
@@ -252,8 +253,8 @@ class RequetesCompositionTest {
 
         // Assert
         assertThat(page.elements()).extracting(vue -> vue.mets().nom(), MetsClasseVue::familles, MetsClasseVue::version)
-                .containsExactly(org.assertj.core.groups.Tuple.tuple("Pâté chinois", Set.of(volaille), 1L),
-                        org.assertj.core.groups.Tuple.tuple("Filet mignon", Set.of(), 0L));
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("Filet mignon", Set.of(), 0L),
+                        org.assertj.core.groups.Tuple.tuple("Pâté chinois", Set.of(volaille), 1L));
     }
 
     @Test
@@ -295,11 +296,11 @@ class RequetesCompositionTest {
     }
 
     private ControlerCycleGestionnaire controle(PorteeUtilisateur portee) {
-        return new ControlerCycleGestionnaire(new AccesCycle(cycles, portee), controles, horloge);
+        return new ControlerCycleGestionnaire(new AccesLectureCycle(new CycleMenusLectureMemoire(cycles), portee), controles, horloge);
     }
 
     private CoutPrevisionnelGestionnaire cout(PorteeUtilisateur portee) {
-        return new CoutPrevisionnelGestionnaire(new AccesCycle(cycles, portee), bottin,
+        return new CoutPrevisionnelGestionnaire(new AccesLectureCycle(new CycleMenusLectureMemoire(cycles), portee), bottin,
                 new CalculCoutPrevisionnel(new PolitiqueCoutConvivePartsEgales()), horloge);
     }
 

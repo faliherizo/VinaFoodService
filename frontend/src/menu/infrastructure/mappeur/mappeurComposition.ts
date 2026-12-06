@@ -73,6 +73,7 @@ export function versControles(dto: ControlesDto): Controles {
     regleId: regle.regleId, strategie: regle.strategie, severite: regle.severite, statut: regle.statut,
     violations: (regle.violations ?? []).map((violation) => ({ jour: violation.jour, typeRepasId: violation.typeRepasId,
       mets: [...(violation.mets ?? [])], facteurs: [...(violation.facteurs ?? [])] })),
+    facteurs: [...(regle.facteurs ?? [])],
   })) };
 }
 

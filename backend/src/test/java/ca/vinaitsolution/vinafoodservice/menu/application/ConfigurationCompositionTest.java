@@ -1,6 +1,5 @@
 package ca.vinaitsolution.vinafoodservice.menu.application;
 
-import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente;
@@ -11,14 +10,11 @@ import ca.vinaitsolution.vinafoodservice.menu.application.commande.ClasserMetsCo
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.DefinirRegleCommande;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ClasserMetsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DefinirRegleGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.MetsMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ReferencesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RegleValidation;
-import ca.vinaitsolution.vinafoodservice.menu.application.vue.MetsVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleEnregistreeVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.VersionEnregistreeVue;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.BottinMetsTropVaste;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.ParametrageHorsPortee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.MetsIntrouvable;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.PlafondReglesAtteint;
@@ -37,8 +33,9 @@ import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -202,6 +199,24 @@ class ConfigurationCompositionTest {
     }
 
     @Test
+    void doitRefuserChaqueValeurAbsenteSurSonParametreSansErreurInterne() {
+        // Arrange
+        Set<UUID> familleAbsente = new HashSet<>(Arrays.asList(volaille, null));
+        Set<UUID> referenceAbsente = new HashSet<>(Arrays.asList((UUID) null));
+        DefinirRegleCommande.Parametres saisis = new DefinirRegleCommande.Parametres(familleAbsente,
+                List.of(new DefinirRegleCommande.AccordSaisi(volaille, null)), Optional.empty(), referenceAbsente, referenceAbsente);
+        DefinirRegleCommande commande = regle(Optional.empty(), saisie("harmonie", saisis));
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> definition.traiter(commande))
+                .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactlyInAnyOrder(new ErreurChamp("parametres.familles", RegleValidation.REFERENCE_INCONNUE),
+                        new ErreurChamp("parametres.accords", RegleValidation.REFERENCE_INCONNUE),
+                        new ErreurChamp("parametres.typesRepas", RegleValidation.REFERENCE_INCONNUE),
+                        new ErreurChamp("parametres.typesPlat", RegleValidation.REFERENCE_INCONNUE));
+    }
+
+    @Test
     void doitNommerLeTypeDePlatInconnu() {
         // Arrange
         DefinirRegleCommande commande = regle(Optional.empty(), saisie("couverture-types", new DefinirRegleCommande.Parametres(Set.of(), List.of(),
@@ -228,7 +243,7 @@ class ConfigurationCompositionTest {
     @Test
     void doitClasserUnMetsJamaisClasse() {
         // Act
-        VersionEnregistreeVue version = classement.traiter(classer(Set.of(volaille, boeuf), VersionAgregat.INITIALE));
+        VersionEnregistreeVue version = classement.traiter(classer(List.of(volaille, boeuf), VersionAgregat.INITIALE));
 
         // Assert
         assertThat(version).isEqualTo(new VersionEnregistreeVue(1));
@@ -239,8 +254,8 @@ class ConfigurationCompositionTest {
     @Test
     void doitReclasserSurLaVersionLueEtRefuserUneVersionDepassee() {
         // Arrange
-        classement.traiter(classer(Set.of(volaille), VersionAgregat.INITIALE));
-        ClasserMetsCommande perimee = classer(Set.of(boeuf), VersionAgregat.INITIALE);
+        classement.traiter(classer(List.of(volaille), VersionAgregat.INITIALE));
+        ClasserMetsCommande perimee = classer(List.of(boeuf), VersionAgregat.INITIALE);
 
         // Act & Assert
         assertThatExceptionOfType(ModificationConcurrente.class).isThrownBy(() -> classement.traiter(perimee));
@@ -249,7 +264,7 @@ class ConfigurationCompositionTest {
     @Test
     void doitRefuserUneFamilleRetireeOuInconnue() {
         // Arrange
-        ClasserMetsCommande commande = classer(Set.of(volaille, retiree), VersionAgregat.INITIALE);
+        ClasserMetsCommande commande = classer(List.of(volaille, retiree), VersionAgregat.INITIALE);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> classement.traiter(commande))
@@ -258,21 +273,43 @@ class ConfigurationCompositionTest {
     }
 
     @Test
+    void doitRefuserUneFamilleAbsente() {
+        // Arrange
+        ClasserMetsCommande commande = classer(Arrays.asList(volaille, null), VersionAgregat.INITIALE);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> classement.traiter(commande))
+                .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactly(new ErreurChamp("familles", ClasserMetsGestionnaire.FAMILLE_INCONNUE));
+    }
+
+    @Test
+    void doitRefuserUneFamilleChoisieDeuxFois() {
+        // Arrange
+        ClasserMetsCommande commande = classer(List.of(volaille, boeuf, volaille), VersionAgregat.INITIALE);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> classement.traiter(commande))
+                .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
+                .containsExactly(new ErreurChamp("familles", ClasserMetsGestionnaire.FAMILLE_EN_DOUBLE));
+    }
+
+    @Test
     void doitRefuserPlusDeCinqFamilles() {
         // Arrange
-        Set<UUID> six = Set.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+        List<UUID> six = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
         ClasserMetsCommande commande = classer(six, VersionAgregat.INITIALE);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> classement.traiter(commande))
                 .extracting(ValidationEchouee::erreurs, InstanceOfAssertFactories.list(ErreurChamp.class))
-                .extracting(ErreurChamp::code).containsExactly("menu.mets.familles-trop-nombreuses", ClasserMetsGestionnaire.FAMILLE_INCONNUE);
+                .extracting(ErreurChamp::code).containsExactly(ClasserMetsGestionnaire.FAMILLE_INCONNUE, "menu.mets.familles-trop-nombreuses");
     }
 
     @Test
     void doitRefuserDeClasserUnMetsSansVersionActive() {
         // Arrange
-        ClasserMetsCommande commande = new ClasserMetsCommande(locataire, CompositionFabrique.recette(), Set.of(volaille), VersionAgregat.INITIALE,
+        ClasserMetsCommande commande = new ClasserMetsCommande(locataire, CompositionFabrique.recette(), List.of(volaille), VersionAgregat.INITIALE,
                 CompositionFabrique.CHEF);
 
         // Act & Assert
@@ -283,34 +320,10 @@ class ConfigurationCompositionTest {
     void doitReserverLeClassementAQuiGereTousLesSites() {
         // Arrange
         ClasserMetsGestionnaire limite = classement(UN_SITE);
-        ClasserMetsCommande commande = classer(Set.of(volaille), VersionAgregat.INITIALE);
+        ClasserMetsCommande commande = classer(List.of(volaille), VersionAgregat.INITIALE);
 
         // Act & Assert
         assertThatExceptionOfType(ParametrageHorsPortee.class).isThrownBy(() -> limite.traiter(commande));
-    }
-
-    @Test
-    void doitTrouverLesMetsActifsAuFilDesPages() {
-        // Arrange
-        IntStream.range(0, 150).forEach(rang -> bottin.mets("Mets " + rang, null));
-        RecetteId dernier = bottin.mets("Dernier", null);
-        RecetteId inactif = CompositionFabrique.recette();
-
-        // Act
-        Map<RecetteId, MetsVue> actifs = bottin.actifs(locataire, Set.of(pate, dernier, inactif));
-
-        // Assert
-        assertThat(actifs).containsOnlyKeys(pate, dernier);
-    }
-
-    @Test
-    void doitBornerLeParcoursDuBottin() {
-        // Arrange
-        MetsMenu immense = (tenant, typePlat, pagination) -> new Page<>(List.of(), pagination.page(), pagination.taille(), 1_000_000);
-        Set<RecetteId> cherches = Set.of(CompositionFabrique.recette());
-
-        // Act & Assert
-        assertThatExceptionOfType(BottinMetsTropVaste.class).isThrownBy(() -> immense.actifs(locataire, cherches));
     }
 
     private DefinirRegleGestionnaire definition(PorteeUtilisateur portee) {
@@ -326,7 +339,7 @@ class ConfigurationCompositionTest {
         return new DefinirRegleCommande(locataire, regle, saisie, VersionAgregat.INITIALE, CompositionFabrique.CHEF);
     }
 
-    private ClasserMetsCommande classer(Set<UUID> familles, VersionAgregat versionLue) {
+    private ClasserMetsCommande classer(List<UUID> familles, VersionAgregat versionLue) {
         return new ClasserMetsCommande(locataire, pate, familles, versionLue, CompositionFabrique.CHEF);
     }
 

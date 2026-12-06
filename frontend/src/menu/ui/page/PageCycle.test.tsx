@@ -33,8 +33,13 @@ const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dure
 const SOUMIS: Cycle = { ...HIVER, etat: "EN_VALIDATION", validation: { ...VALIDATION_VIERGE, soumisPar: "Alex Morin", soumisLe: "2026-12-04T14:00:00Z" } };
 const CONTROLES: Controles = { date: "2026-12-05", estBloquant: false, regles: [
   { regleId: "r1", strategie: "non-redondance", severite: "AVERTISSEMENT", statut: "NON_CONFORME",
-    violations: [{ jour: 9, typeRepasId: "t-souper", mets: ["m-tarte"], facteurs: [{ code: "famille", valeur: "f-volaille" }] }] },
-  { regleId: "r2", strategie: "repetition", severite: "BLOQUANTE", statut: "CONFORME", violations: [] }] };
+    violations: [{ jour: 9, typeRepasId: "t-souper", mets: ["m-tarte"], facteurs: [{ code: "famille", valeur: "f-volaille" }] }], facteurs: [] },
+  { regleId: "r2", strategie: "repetition", severite: "BLOQUANTE", statut: "CONFORME", violations: [], facteurs: [] }] };
+/** Équilibre de coût conforme qui nomme ses mets non classés ; harmonie dont la stratégie n'est plus offerte, bloquante. */
+const CONTROLES_EXPLIQUES: Controles = { date: "2026-12-05", estBloquant: true, regles: [
+  { regleId: "r3", strategie: "equilibre-cout", severite: "AVERTISSEMENT", statut: "CONFORME", violations: [],
+    facteurs: [{ code: "nonClasses", valeur: "2" }, { code: "metsNonClasse", valeur: "m-tarte" }, { code: "metsNonClasse", valeur: "m-ancien" }] },
+  { regleId: "r4", strategie: "harmonie", severite: "BLOQUANTE", statut: "STRATEGIE_INDISPONIBLE", violations: [], facteurs: [] }] };
 const COUT: CoutPrevisionnel = { date: "2026-12-05", regle: "parts-egales", cout: 15.5, estPartiel: true, moyenneParJour: 7.75,
   jours: [{ jour: 1, cout: 8, estPartiel: false, repas: [] }, { jour: 9, cout: 7.5, estPartiel: true, repas: [] }], metsIncomplets: ["m-tarte", "m-ancien"] };
 const CONFLIT = new ErreurApi(409, "commun.conflit.modification-concurrente", [], { auteur: "Camille Roy", modifieLe: "2026-12-04T15:30:00Z" });
@@ -81,6 +86,17 @@ function largeur(pixels: number): void {
 
 afterEach(() => largeur(1024));
 
+type Utilisateur = ReturnType<typeof userEvent.setup>;
+
+/** Compose le dîner du jour 2 (Pâté chinois, puis Soupe aux pois montée en tête) avec un motif, sans l'enregistrer. */
+async function composerDinerDuJour2(utilisateur: Utilisateur): Promise<void> {
+  await utilisateur.click(await screen.findByRole("button", { name: "Composer : Dîner, jour 2" }));
+  await utilisateur.click(await within(modale()).findByRole("button", { name: "Ajouter Pâté chinois" }));
+  await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter Soupe aux pois" }));
+  await utilisateur.click(within(modale()).getByRole("button", { name: "Monter Soupe aux pois" }));
+  await utilisateur.type(within(modale()).getByLabelText("Motif de la modification"), "Livraison manquée");
+}
+
 describe("PageCycle", () => {
   it("affiche la grille de la semaine, l'exception, l'état, les contrôles expliqués et le coût partiel", async () => {
     // Act
@@ -106,6 +122,22 @@ describe("PageCycle", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("dit d'une règle conforme ses mets non classés et d'une règle dont la stratégie n'est plus offerte qu'elle n'est pas évaluée", async () => {
+    // Arrange
+    const doublure = menu(HIVER, { controles: CONTROLES_EXPLIQUES });
+
+    // Act
+    const { container } = rendreRoute(CHEMIN, { menu: doublure, configuration: avec("menu.ecrire") });
+
+    // Assert
+    const controles = await screen.findByRole("region", { name: "Contrôles du cycle" });
+    expect(await within(controles).findByText("Mets sans intervalle de coût (non comptés) : 2")).toBeInTheDocument();
+    expect(within(controles).getByText("Mets sans intervalle de coût : Tarte au sucre")).toBeInTheDocument();
+    expect(within(controles).getByText("Mets sans intervalle de coût : Mets sans version active")).toBeInTheDocument();
+    expect(controles).toHaveTextContent("HarmonieStratégie indisponible : règle non évaluée");
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("mène d'une violation au repas en cause : la fenêtre change et la cellule reçoit le focus", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
@@ -120,20 +152,38 @@ describe("PageCycle", () => {
     expect(document.activeElement).toHaveTextContent("Non conformeTarte au sucre");
   });
 
-  it("passe aux jours suivants puis revient, chaque bouton désactivé à sa borne", async () => {
+  it("désactive « Jours précédents » sur la première semaine du cycle", async () => {
+    // Act
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec() });
+
+    // Assert
+    expect(await screen.findByRole("button", { name: "Jours précédents" })).toBeDisabled();
+  });
+
+  it("passe aux jours suivants et désactive « Jours suivants » à la borne du cycle", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     rendreRoute(CHEMIN, { menu: menu(), configuration: avec() });
-    const precedents = await screen.findByRole("button", { name: "Jours précédents" });
-    expect(precedents).toBeDisabled();
 
     // Act
-    await utilisateur.click(screen.getByRole("button", { name: "Jours suivants" }));
+    await utilisateur.click(await screen.findByRole("button", { name: "Jours suivants" }));
 
     // Assert
     expect(await screen.findByRole("table", { name: "Jours 8 à 14 sur 14" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Jours suivants" })).toBeDisabled();
+  });
+
+  it("revient aux jours précédents", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec() });
+    await utilisateur.click(await screen.findByRole("button", { name: "Jours suivants" }));
+    await screen.findByRole("table", { name: "Jours 8 à 14 sur 14" });
+
+    // Act
     await utilisateur.click(screen.getByRole("button", { name: "Jours précédents" }));
+
+    // Assert
     expect(await screen.findByRole("table", { name: "Jours 1 à 7 sur 14" })).toBeInTheDocument();
   });
 
@@ -150,19 +200,54 @@ describe("PageCycle", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("compose un repas dans l'ordre servi, avec un motif tracé dans l'historique", async () => {
+  it("dit qu'enregistrer un repas sans mets l'efface", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.ecrire") });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Composer : Dîner, jour 2" }));
+
+    // Assert
+    expect(within(modale()).getByText("Aucun mets n'est choisi : enregistrer efface ce repas.")).toBeInTheDocument();
+  });
+
+  it("ne propose plus d'ajouter un mets déjà choisi", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.ecrire") });
+    await utilisateur.click(await screen.findByRole("button", { name: "Composer : Dîner, jour 2" }));
+    const ajout = await within(modale()).findByRole("button", { name: "Ajouter Pâté chinois" });
+
+    // Act
+    await utilisateur.click(ajout);
+
+    // Assert
+    expect(within(modale()).getByRole("button", { name: "Ajouter Pâté chinois" })).toBeDisabled();
+  });
+
+  it("monte un choix dans l'ordre servi, sans violation d'accessibilité dans la modale", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.ecrire") });
+    await utilisateur.click(await screen.findByRole("button", { name: "Composer : Dîner, jour 2" }));
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Ajouter Pâté chinois" }));
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter Soupe aux pois" }));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Monter Soupe aux pois" }));
+
+    // Assert
+    expect(within(modale()).getByRole("list", { name: "Mets du repas" })).toHaveTextContent(/^Soupe aux pois.*Pâté chinois/);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("enregistre le repas composé dans l'ordre servi et ferme la modale", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const doublure = menu();
-    const { container } = rendreRoute(CHEMIN, { menu: doublure, configuration: avec("menu.ecrire") });
-    await utilisateur.click(await screen.findByRole("button", { name: "Composer : Dîner, jour 2" }));
-    expect(within(modale()).getByText("Aucun mets n'est choisi : enregistrer efface ce repas.")).toBeInTheDocument();
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Ajouter Pâté chinois" }));
-    await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter Soupe aux pois" }));
-    await utilisateur.click(within(modale()).getByRole("button", { name: "Monter Soupe aux pois" }));
-    await utilisateur.type(within(modale()).getByLabelText("Motif de la modification"), "Livraison manquée");
-    expect(within(modale()).getByRole("button", { name: "Ajouter Pâté chinois" })).toBeDisabled();
-    expect(await violations(container)).toEqual([]);
+    rendreRoute(CHEMIN, { menu: doublure, configuration: avec("menu.ecrire") });
+    await composerDinerDuJour2(utilisateur);
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le repas" }));
@@ -170,7 +255,20 @@ describe("PageCycle", () => {
     // Assert
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(doublure.cycle("c-hiver")?.repas.find((repas) => repas.jour === 2 && repas.typeRepasId === "t-diner")?.choix.map((mets) => mets.id)).toEqual(["m-soupe", "m-pate"]);
+  });
+
+  it("trace dans l'historique le motif, l'avant et l'après d'un repas composé", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.ecrire") });
+    await composerDinerDuJour2(utilisateur);
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le repas" }));
+    await screen.findByText(/version 3$/);
+
+    // Act
     await utilisateur.click(screen.getByRole("button", { name: "Historique des modifications" }));
+
+    // Assert
     expect(await within(modale()).findByText("Motif : Livraison manquée")).toBeInTheDocument();
     expect(within(modale()).getByText("Avant : aucun mets")).toBeInTheDocument();
     expect(within(modale()).getByText("Après : Soupe aux pois et Pâté chinois")).toBeInTheDocument();
@@ -207,16 +305,28 @@ describe("PageCycle", () => {
     expect(await within(modale()).findByRole("button", { name: "Ajouter Tarte au sucre" })).toBeDisabled();
   });
 
-  it("nomme sous le choix un mets sans version active, puis enregistre une fois celui-ci retiré", async () => {
+  it("nomme sous le choix un mets sans version active, sans violation d'accessibilité", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute(CHEMIN, { menu: menu(), configuration: avec("menu.ecrire") });
+    await utilisateur.click(await screen.findByRole("button", { name: "Composer : Souper, jour 2" }));
+
+    // Act
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le repas" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Ce mets n'a plus de version active au bottin : retirez-le.")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("enregistre le repas une fois le mets sans version active retiré", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const doublure = menu();
-    const { container } = rendreRoute(CHEMIN, { menu: doublure, configuration: avec("menu.ecrire") });
+    rendreRoute(CHEMIN, { menu: doublure, configuration: avec("menu.ecrire") });
     await utilisateur.click(await screen.findByRole("button", { name: "Composer : Souper, jour 2" }));
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le repas" }));
-    expect(await within(modale()).findByText("Ce mets n'a plus de version active au bottin : retirez-le.")).toBeInTheDocument();
-    expect(await violations(container)).toEqual([]);
-
+    await within(modale()).findByText("Ce mets n'a plus de version active au bottin : retirez-le.");
     await utilisateur.click(within(modale()).getByRole("button", { name: "Retirer Mets sans version active" }));
 
     // Act
@@ -233,9 +343,22 @@ describe("PageCycle", () => {
     const { container } = rendreRoute(CHEMIN, { menu: new MenuEnConflit([HIVER], { sites: [CAMP], references: REFERENCES, mets: METS }),
       configuration: avec("menu.ecrire") });
     await utilisateur.click(await screen.findByRole("button", { name: "Composer : Dîner, jour 1" }));
+
+    // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le repas" }));
+
+    // Assert
     expect(await within(modale()).findByText(/Camille Roy a enregistré une autre version/)).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("recharge la version courante du repas après un conflit", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: new MenuEnConflit([HIVER], { sites: [CAMP], references: REFERENCES, mets: METS }), configuration: avec("menu.ecrire") });
+    await utilisateur.click(await screen.findByRole("button", { name: "Composer : Dîner, jour 1" }));
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le repas" }));
+    await within(modale()).findByText(/Camille Roy a enregistré une autre version/);
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Recharger la version courante" }));
@@ -290,14 +413,21 @@ describe("PageCycle", () => {
     expect(screen.queryByText(/Camille Roy/)).not.toBeInTheDocument();
   });
 
+  it("nomme la personne qui a soumis le cycle", async () => {
+    // Act
+    rendreRoute(CHEMIN, { menu: menu(SOUMIS), configuration: avec("menu.valider") });
+
+    // Assert
+    expect(await screen.findByText("Soumis par Alex Morin.")).toBeInTheDocument();
+  });
+
   it("approuve un cycle soumis par une autre personne", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     rendreRoute(CHEMIN, { menu: menu(SOUMIS), configuration: avec("menu.valider") });
-    expect(await screen.findByText("Soumis par Alex Morin.")).toBeInTheDocument();
 
     // Act
-    await utilisateur.click(screen.getByRole("button", { name: "Approuver le cycle" }));
+    await utilisateur.click(await screen.findByRole("button", { name: "Approuver le cycle" }));
 
     // Assert
     expect(await screen.findByText("Approuvé")).toBeInTheDocument();
@@ -318,16 +448,26 @@ describe("PageCycle", () => {
     expect(await screen.findByText("Une autre personne que celle qui a soumis le cycle doit l'approuver ou le retourner.")).toBeInTheDocument();
   });
 
-  it("exige un commentaire pour retourner le cycle, puis le retourne et l'affiche", async () => {
+  it("exige un commentaire pour retourner le cycle, en nommant le champ", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute(CHEMIN, { menu: menu(SOUMIS), configuration: avec("menu.valider") });
     await utilisateur.click(await screen.findByRole("button", { name: "Retourner avec commentaires" }));
+
+    // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Retourner le cycle" }));
+
+    // Assert
     expect(await within(modale()).findByText("Saisissez un commentaire de 1 à 2 000 caractères.")).toBeInTheDocument();
     expect(within(modale()).getByLabelText("Commentaire")).toHaveAttribute("aria-invalid", "true");
     expect(await violations(container)).toEqual([]);
+  });
 
+  it("retourne le cycle avec un commentaire et affiche celui-ci", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(SOUMIS), configuration: avec("menu.valider") });
+    await utilisateur.click(await screen.findByRole("button", { name: "Retourner avec commentaires" }));
     await utilisateur.type(within(modale()).getByLabelText("Commentaire"), "Trop de porc au souper du jour 9.");
 
     // Act
@@ -371,12 +511,24 @@ describe("PageCycle", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("dit qu'aucun repas n'a été modifié, puis ferme l'historique", async () => {
+  it("dit dans l'historique qu'aucun repas n'a été modifié", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendreRoute(CHEMIN, { menu: menu(), configuration: avec() });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Historique des modifications" }));
+
+    // Assert
+    expect(await within(modale()).findByText("Aucun repas n'a encore été modifié.")).toBeInTheDocument();
+  });
+
+  it("ferme l'historique", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
     rendreRoute(CHEMIN, { menu: menu(), configuration: avec() });
     await utilisateur.click(await screen.findByRole("button", { name: "Historique des modifications" }));
-    expect(await within(modale()).findByText("Aucun repas n'a encore été modifié.")).toBeInTheDocument();
+    await within(modale()).findByText("Aucun repas n'a encore été modifié.");
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Fermer" }));

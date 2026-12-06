@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueNonRedo
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueRepetition;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.ControleCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreStrategies;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CodeStrategie;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamilleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamillesDuMets;
@@ -19,7 +20,6 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.BottinMenuFixe;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.ClassementMetsRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CompositionFabrique;
@@ -49,7 +49,7 @@ final class ApplicationComposition {
     static RegleComposition regle(LocataireId locataire, String strategie, ParametresRegle parametres, Severite severite) {
         return RegleComposition.creer(new RegleId(UUID.randomUUID()), locataire,
                 new RegleComposition.Definition(new CodeStrategie(strategie), parametres, severite, true),
-                new Validation.Evenement(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
+                new Acte(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
     }
 
     /** Mets classé dans ces familles, à la version 1. */

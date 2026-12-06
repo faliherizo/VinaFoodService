@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleNonModifiab
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.CycleVide;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.TransitionInvalide;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.ValidationParLAuteur;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ChoixRepas;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CodeStrategie;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Commentaire;
@@ -193,8 +194,8 @@ class CycleMenusCompositionTest {
         // Arrange
         CycleMenus cycle = composeAuJour(1, List.of(soupe));
         RegleAppliquee regle = CompositionFabrique.regle("non-redondance", CompositionFabrique.familles(Set.of()), Severite.BLOQUANTE);
-        RapportControle bloquant = new RapportControle(List.of(new ResultatRegle(regle,
-                List.of(new Violation(new RepasDuCycle(1, diner), List.of(soupe), List.of(new Facteur("famille", "f")))))));
+        RapportControle bloquant = new RapportControle(List.of(ResultatRegle.evaluee(regle,
+                List.of(new Violation(new RepasDuCycle(1, diner), List.of(soupe), List.of(new Facteur("famille", "f")))), List.of())));
         Modification modification = CompositionFabrique.modification(1, CompositionFabrique.CHEF);
 
         // Act & Assert
@@ -232,7 +233,7 @@ class CycleMenusCompositionTest {
 
         // Assert
         assertThat(cycle.etat()).isEqualTo(EtatCycle.APPROUVE);
-        assertThat(cycle.validation().decision()).contains(new Validation.Evenement(CompositionFabrique.CONTRATS,
+        assertThat(cycle.validation().decision()).contains(new Acte(CompositionFabrique.CONTRATS,
                 CompositionFabrique.MAINTENANT));
         assertThat(cycle.validation().commentaire()).isEmpty();
     }
@@ -312,7 +313,7 @@ class CycleMenusCompositionTest {
 
         // Act
         RegleComposition regle = RegleComposition.creer(new RegleId(UUID.randomUUID()), locataire, definition,
-                new Validation.Evenement(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
+                new Acte(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
 
         // Assert
         assertThat(regle.revision().version()).isEqualTo(VersionAgregat.INITIALE);
@@ -325,7 +326,7 @@ class CycleMenusCompositionTest {
     void doitModifierUneRegleSurLaVersionLue() {
         // Arrange
         RegleComposition regle = RegleComposition.creer(new RegleId(UUID.randomUUID()), locataire, definition(Severite.AVERTISSEMENT),
-                new Validation.Evenement(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
+                new Acte(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
 
         // Act
         RegleComposition modifiee = regle.modifier(definition(Severite.BLOQUANTE),
@@ -340,7 +341,7 @@ class CycleMenusCompositionTest {
     void doitRefuserDeModifierUneRegleSurUneVersionDepassee() {
         // Arrange
         RegleComposition regle = RegleComposition.creer(new RegleId(UUID.randomUUID()), locataire, definition(Severite.AVERTISSEMENT),
-                new Validation.Evenement(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
+                new Acte(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT));
         RegleComposition.Definition nouvelle = definition(Severite.BLOQUANTE);
         Modification perimee = CompositionFabrique.modification(4, CompositionFabrique.CHEF);
 

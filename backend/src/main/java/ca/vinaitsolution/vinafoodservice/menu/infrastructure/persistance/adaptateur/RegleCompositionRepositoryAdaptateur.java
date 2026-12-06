@@ -8,11 +8,13 @@ import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeL
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ReglesLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.RegleComposition;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.PlafondReglesAtteint;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Accord;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CodeStrategie;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamilleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleAppliquee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
@@ -51,6 +53,13 @@ public class RegleCompositionRepositoryAdaptateur implements RegleCompositionRep
     @Transactional
     public void ajouter(RegleComposition regle) {
         portee.appliquer(regle.locataire());
+        // Verrou consultatif de transaction par tenant (libéré à la fin de la transaction) : le compte et l'insertion qui suivent
+        // sont sérialisés entre créations simultanées, sinon deux 30e règles passeraient le plafond (READ COMMITTED).
+        entites.createNativeQuery(MenuSql.VERROU_REGLES).setParameter("cle", MenuSql.CLE_VERROU_REGLES + regle.locataire().valeur())
+                .getResultList();
+        if (depot.countByLocataireId(regle.locataire().valeur()) >= RegleComposition.PLAFOND) {
+            throw new PlafondReglesAtteint();
+        }
         ecriture(MenuSql.INSERTION_REGLE, regle).executeUpdate();
     }
 
@@ -73,17 +82,10 @@ public class RegleCompositionRepositoryAdaptateur implements RegleCompositionRep
 
     @Override
     @Transactional(readOnly = true)
-    public long nombre(LocataireId locataire) {
-        portee.appliquer(locataire);
-        return depot.countByLocataireId(locataire.valeur());
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<RegleComposition> actives(LocataireId locataire) {
+    public List<RegleAppliquee> actives(LocataireId locataire) {
         portee.appliquer(locataire);
         return depot.findByLocataireIdAndEstActiveTrue(locataire.valeur()).stream().map(RegleCompositionRepositoryAdaptateur::regle)
-                .toList();
+                .map(RegleComposition::appliquee).toList();
     }
 
     @Override

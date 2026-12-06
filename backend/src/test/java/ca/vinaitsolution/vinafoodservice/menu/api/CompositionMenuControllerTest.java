@@ -6,6 +6,8 @@ import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -14,6 +16,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -113,6 +116,21 @@ class CompositionMenuControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("typeRepasId"));
+    }
+
+    @Test
+    void doitIgnorerUnChoixAbsentSansErreurServeur() throws Exception {
+        // Arrange
+        String cycle = cycle();
+        String diner = typesRepas();
+
+        // Act
+        ResultActions reponse = composer(cycle, "\"0\"", "{\"jour\": 1, \"typeRepasId\": \"" + diner + "\", \"choix\": [\""
+                + jeu.saute + "\", null], \"motif\": \"Essai\"}");
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        envoyer(get(CYCLES + "/" + cycle), auteur).andExpect(jsonPath("$.repas[0].choix[*].id", contains(jeu.saute.toString())));
     }
 
     @Test
@@ -240,7 +258,24 @@ class CompositionMenuControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.estBloquant").value(false))
                 .andExpect(jsonPath("$.regles[0].strategie").value("repetition"))
-                .andExpect(jsonPath("$.regles[0].statut").value("CONFORME"));
+                .andExpect(jsonPath("$.regles[0].statut").value("CONFORME"))
+                .andExpect(jsonPath("$.regles[0].facteurs", hasSize(0)));
+    }
+
+    @Test
+    void doitNommerLesMetsNonClassesDUneRegleDEquilibreDesCouts() throws Exception {
+        // Arrange
+        String cycle = cycleCompose();
+        regle("{\"strategie\": \"equilibre-cout\", \"parametres\": {\"seuil\": 1}, \"severite\": \"AVERTISSEMENT\", "
+                + "\"estActive\": true}").andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = envoyer(get(CYCLES + "/" + cycle + "/controles?date=2026-12-04"), auteur);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.regles[0].strategie").value("equilibre-cout"))
+                .andExpect(jsonPath("$.regles[0].facteurs[0].code").value("nonClasses"))
+                .andExpect(jsonPath("$.regles[0].facteurs[1].code").value("metsNonClasse"));
     }
 
     @Test
@@ -298,6 +333,51 @@ class CompositionMenuControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isPreconditionRequired());
+    }
+
+    @Test
+    void doitIgnorerUneFamilleAbsenteSansErreurServeur() throws Exception {
+        // Arrange
+        String poulet = famille();
+
+        // Act
+        ResultActions reponse = envoyer(put("/api/v1/menu/mets/" + jeu.saute + "/familles").header(SI_CORRESPOND, "\"0\""),
+                configuratrice, "{\"familles\": [null, \"" + poulet + "\"]}");
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        envoyer(get("/api/v1/menu/mets?page=1&taille=20"), auteur)
+                .andExpect(jsonPath("$.elements[?(@.id == '" + jeu.saute + "')].familles[*]", contains(poulet)));
+    }
+
+    @Test
+    void doitRefuserUneFamilleChoisieDeuxFois() throws Exception {
+        // Arrange
+        String poulet = famille();
+
+        // Act
+        ResultActions reponse = envoyer(put("/api/v1/menu/mets/" + jeu.saute + "/familles").header(SI_CORRESPOND, "\"0\""),
+                configuratrice, "{\"familles\": [\"" + poulet + "\", \"" + poulet + "\"]}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("familles"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("menu.mets.famille-en-double"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "non-redondance | {\"familles\": [null]} | parametres.familles",
+            "harmonie | {\"accords\": [null]} | parametres.accords",
+            "couverture-types | {\"typesRepas\": [null]} | parametres.typesRepas",
+            "couverture-types | {\"typesPlat\": [null]} | parametres.typesPlat"})
+    void doitRefuserUnParametreDeRegleVideApresSesValeursAbsentes(String strategie, String parametres, String champ) throws Exception {
+        // Act
+        ResultActions reponse = regle("{\"strategie\": \"" + strategie + "\", \"parametres\": " + parametres
+                + ", \"severite\": \"AVERTISSEMENT\", \"estActive\": true}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[*].champ", hasItem(champ)))
+                .andExpect(jsonPath("$.erreurs[*].code", hasItem("menu.regle.parametre-requis")));
     }
 
     @Test

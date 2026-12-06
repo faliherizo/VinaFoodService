@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.port.HistoriqueMenusLe
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.ModificationMenuVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.CycleMenus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.CycleMenusRepository;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ChoixRepas;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Commentaire;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.EtatCycle;
@@ -95,8 +96,8 @@ public interface CompositionCyclesContrat {
         // Assert
         assertThat(relu).get().satisfies(cycle -> assertThat(cycle.etat()).isEqualTo(EtatCycle.RETOURNE))
                 .extracting(CycleMenus::validation).isEqualTo(new Validation(
-                        Optional.of(new Validation.Evenement(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT)),
-                        Optional.of(new Validation.Evenement(CompositionFabrique.CONTRATS, CompositionFabrique.MAINTENANT)),
+                        Optional.of(new Acte(CompositionFabrique.CHEF, CompositionFabrique.MAINTENANT)),
+                        Optional.of(new Acte(CompositionFabrique.CONTRATS, CompositionFabrique.MAINTENANT)),
                         Optional.of(new Commentaire("Trop de porc"))));
     }
 

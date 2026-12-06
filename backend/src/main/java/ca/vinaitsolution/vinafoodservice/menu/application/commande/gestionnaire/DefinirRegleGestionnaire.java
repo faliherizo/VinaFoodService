@@ -13,9 +13,9 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.ParametrageHorsP
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.PlafondReglesAtteint;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.exception.RegleIntrouvable;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepository;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.PermissionMenu;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
 
 /**
  * Crée ou modifie une règle de composition (VF-08, CA-5 ; ADR 0119) ; consigné au journal de configuration. Les règles valent pour
@@ -61,11 +61,8 @@ public class DefinirRegleGestionnaire {
     }
 
     private RegleComposition creer(DefinirRegleCommande commande, RegleComposition.Definition definition) {
-        if (regles.nombre(commande.locataire()) >= RegleComposition.PLAFOND) {
-            throw new PlafondReglesAtteint();
-        }
         RegleComposition creee = RegleComposition.creer(new RegleId(services.generateur().nouveau()), commande.locataire(), definition,
-                new Validation.Evenement(commande.auteur(), services.horloge().maintenant()));
+                new Acte(commande.auteur(), services.horloge().maintenant()));
         regles.ajouter(creee);
         return creee;
     }

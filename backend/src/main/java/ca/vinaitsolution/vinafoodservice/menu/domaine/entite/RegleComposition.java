@@ -3,12 +3,12 @@ package ca.vinaitsolution.vinafoodservice.menu.domaine.entite;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CodeStrategie;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleAppliquee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Severite;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Validation;
 
 import java.util.Objects;
 
@@ -39,7 +39,7 @@ public record RegleComposition(RegleId id, LocataireId locataire, Definition def
     }
 
     /** Nouvelle règle, à la version 0, créée par cet auteur à cet instant. */
-    public static RegleComposition creer(RegleId id, LocataireId locataire, Definition definition, Validation.Evenement creation) {
+    public static RegleComposition creer(RegleId id, LocataireId locataire, Definition definition, Acte creation) {
         return new RegleComposition(id, locataire, definition, Revision.initiale(creation.par(), creation.le()));
     }
 

@@ -53,8 +53,10 @@ public final class RegleValidation {
         if (severite.isEmpty()) {
             erreurs.ajouter("severite", SEVERITE_INVALIDE);
         }
-        Optional<ParametresRegle> parametres = erreurs.champ(() -> parametres(saisie.parametres()))
-                .map(saisis -> politique.map(choisie -> saisis.restreintsA(choisie.parametresAdmis())).orElse(saisis));
+        Set<Parametre> incomplets = saisie.parametres().incomplets();
+        incomplets.forEach(parametre -> erreurs.ajouter(parametre.champ(), REFERENCE_INCONNUE));
+        Optional<ParametresRegle> parametres = (incomplets.isEmpty() ? erreurs.champ(() -> parametres(saisie.parametres()))
+                : Optional.<ParametresRegle>empty()).map(saisis -> politique.map(choisie -> saisis.restreintsA(choisie.parametresAdmis())).orElse(saisis));
         parametres.ifPresent(retenus -> verifierReferences(locataire, retenus, erreurs));
         politique.ifPresent(choisie -> parametres.ifPresent(retenus -> registre.erreurs(choisie, retenus)
                 .forEach(erreur -> erreurs.ajouter(erreur.champ(), erreur.code()))));

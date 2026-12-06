@@ -76,6 +76,10 @@
       "methode": "PUT", "chemin": "/api/v1/menu/mets/${recette}/familles", "entetes": { "If-Match": "\"0\"" },
       "corps": { "familles": ["${poulet}"] }
     },
+    "le classement du poulet à la crème dans la même famille deux fois": {
+      "methode": "PUT", "chemin": "/api/v1/menu/mets/${recette}/familles", "entetes": { "If-Match": "\"0\"" },
+      "corps": { "familles": ["${poulet}", "${poulet}"] }
+    },
     "la soumission du cycle composé": {
       "methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/soumission", "entetes": { "If-Match": "\"1\"" }
     },

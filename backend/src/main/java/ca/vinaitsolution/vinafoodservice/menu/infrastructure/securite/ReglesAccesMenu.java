@@ -1,7 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.menu.infrastructure.securite;
 
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.securite.ReglesAcces;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.CoutsMenu;
+import ca.vinaitsolution.vinafoodservice.cout.application.port.CoutsPublies;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.PermissionMenu;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -34,7 +34,7 @@ public class ReglesAccesMenu implements ReglesAcces {
         autorisations.requestMatchers(HttpMethod.GET, CYCLES, CYCLE, CYCLE + "/calendrier", MENU + "/calage",
                         MENU + "/journees-thematiques", MENU + "/references", MENU + "/strategies", MENU + "/regles", MENU + "/mets",
                         CYCLE + "/modifications", CYCLE + "/controles").hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.GET, CYCLE + "/cout-previsionnel").hasAuthority(CoutsMenu.PERMISSION_COUTS)
+                .requestMatchers(HttpMethod.GET, CYCLE + "/cout-previsionnel").hasAuthority(CoutsPublies.PERMISSION_LECTURE)
                 .requestMatchers(HttpMethod.POST, CYCLES, CYCLE + "/soumission").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.PUT, EXCEPTION, CYCLE + "/repas").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.DELETE, EXCEPTION).hasAuthority(ECRIRE)

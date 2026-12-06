@@ -137,6 +137,12 @@ Fonctionnalité: Menus d'un cycle, règles de composition et validation
     Quand « conseillère en alimentation » effectue « le classement du poulet à la crème » du jeu « menus »
     Alors la réponse a le statut 204
     Et l'en-tête « ETag » vaut « "1" »
+
+  Scénario: EF-20 — Une famille choisie deux fois pour un mets est refusée, jamais fusionnée
+    Étant donné « pilote » a effectué « les familles d'aliments désignées » du jeu « menus »
+    Quand « conseillère en alimentation » effectue « le classement du poulet à la crème dans la même famille deux fois » du jeu « menus »
+    Alors la réponse a le statut 400
+    Et l'erreur nomme le champ « familles » avec le code « menu.mets.famille-en-double »
 ```
 
 ## Validation par la gestion de contrats (EF-21)

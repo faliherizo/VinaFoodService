@@ -15,7 +15,8 @@ import java.util.Objects;
 
 /**
  * Contrôle d'un cycle par les règles actives du tenant (EF-20 à EF-22) : chaque règle est évaluée par sa stratégie ; une règle dont
- * la stratégie n'est plus offerte est ignorée. Ordre : bloquantes d'abord, puis par stratégie, puis par identifiant.
+ * la stratégie n'est plus offerte est dite « stratégie indisponible » (jamais ignorée : bloquante, elle
+ * bloque la soumission). Ordre : bloquantes d'abord, puis par stratégie, puis par identifiant.
  */
 public final class ControleCycle {
 
@@ -29,8 +30,10 @@ public final class ControleCycle {
     }
 
     public RapportControle controler(List<RegleAppliquee> regles, MenusCycle menus, Map<RecetteId, CaracteristiquesMets> mets) {
-        return new RapportControle(regles.stream().sorted(ORDRE).flatMap(regle -> registre.strategie(regle.strategie())
-                .map(politique -> new ResultatRegle(regle, politique.evaluer(menus, mets, regle.parametres()))).stream()).toList());
+        return new RapportControle(regles.stream().sorted(ORDRE).map(regle -> registre.strategie(regle.strategie())
+                .map(politique -> ResultatRegle.evaluee(regle, politique.evaluer(menus, mets, regle.parametres()),
+                        politique.facteurs(menus, mets, regle.parametres())))
+                .orElseGet(() -> ResultatRegle.indisponible(regle))).toList());
     }
 
     /** Une des règles lit-elle l'intervalle du coût des mets ? Sinon, aucun coût n'est calculé pour le contrôle. */

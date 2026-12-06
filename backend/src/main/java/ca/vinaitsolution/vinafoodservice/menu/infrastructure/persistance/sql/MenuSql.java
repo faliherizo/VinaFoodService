@@ -16,18 +16,31 @@ public final class MenuSql {
             + "c.decideLe = :decideLe, c.commentaireRetour = :commentaire "
             + "where c.locataireId = :locataire and c.id = :id and c.version = :versionLue";
 
+    /**
+     * Journées d'exception d'un cycle encore modifiable, sur la version lue (VF-08, revue C9) : la version est incrémentée ; 0 ligne si
+     * le cycle a été soumis, approuvé, ou modifié depuis la lecture.
+     */
+    public static final String VERROU_EXCEPTIONS = "update CycleMenusJpa c set c.version = c.version + 1 "
+            + "where c.locataireId = :locataire and c.id = :id and c.version = :versionLue and c.etat in :modifiables";
+
     /** Repas remplacé : sa ligne est supprimée avant l'insertion des nouveaux choix. */
     public static final String SUPPRESSION_REPAS = "DELETE FROM menu.repas_cycle WHERE locataire_id = :locataire "
             + "AND cycle_id = :cycle AND jour = :jour AND type_repas_id = :typeRepas";
 
-    /** Remplacement ajouté à l'historique (ajout seul, EF-27) ; l'identifiant de la ligne est tiré par la base. */
+    /** Remplacement ajouté à l'historique (ajout seul, EF-27) ; l'identifiant de la ligne vient du générateur injecté (règle 6). */
     public static final String INSERTION_MODIFICATION = "INSERT INTO menu.modification_menu (locataire_id, id, cycle_id, jour, "
-            + "type_repas_id, avant, apres, motif, auteur, le) VALUES (:locataire, gen_random_uuid(), :cycle, :jour, :typeRepas, "
+            + "type_repas_id, avant, apres, motif, auteur, le) VALUES (:locataire, :id, :cycle, :jour, :typeRepas, "
             + "CAST(:avant AS uuid[]), CAST(:apres AS uuid[]), CAST(:motif AS varchar), :auteur, :le)";
 
     /** Choix d'un repas remplacé. */
     public static final String INSERTION_REPAS = "INSERT INTO menu.repas_cycle (locataire_id, cycle_id, jour, type_repas_id, choix) "
             + "VALUES (:locataire, :cycle, :jour, :typeRepas, CAST(:choix AS uuid[]))";
+
+    /** Préfixe de la clé du verrou consultatif des créations de règles d'un tenant (plafond, VF-08 revue). */
+    public static final String CLE_VERROU_REGLES = "menu.regle_composition:";
+
+    /** Verrou consultatif de transaction sur le hachage de la clé (tenant) : sérialise le compte et l'insertion d'une règle. */
+    public static final String VERROU_REGLES = "SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtextextended(:cle, 0))) AS verrou";
 
     /** Nouvelle règle, à la version 0. */
     public static final String INSERTION_REGLE = "INSERT INTO menu.regle_composition (locataire_id, id, strategie, familles, "

@@ -7,7 +7,7 @@ import {
 
 const CONTROLES: Controles = { date: "2026-11-02", estBloquant: false, regles: [
   { regleId: "r", strategie: "non-redondance", severite: "AVERTISSEMENT", statut: "NON_CONFORME",
-    violations: [{ jour: 1, typeRepasId: "diner", mets: ["a", "b"], facteurs: [{ code: "famille", valeur: "poulet" }] }] },
+    violations: [{ jour: 1, typeRepasId: "diner", mets: ["a", "b"], facteurs: [{ code: "famille", valeur: "poulet" }] }], facteurs: [] },
 ] };
 const VOLAILLE: ReferenceMenu = { id: "volaille", code: "VOL", libelles: { "fr-CA": "Volaille", "en-CA": "Poultry" }, estEnVigueur: true };
 const DINER: ReferenceMenu = { id: "diner", code: "DIN", libelles: { "fr-CA": "Dîner" }, estEnVigueur: true };

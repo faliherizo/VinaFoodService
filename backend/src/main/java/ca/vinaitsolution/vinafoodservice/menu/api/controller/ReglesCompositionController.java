@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.annotation.Referenti
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteLocataire;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ContexteUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
-import ca.vinaitsolution.vinafoodservice.menu.api.dto.AccordReponse;
+import ca.vinaitsolution.vinafoodservice.menu.api.dto.AccordDemande;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.IdentifiantCreeReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.RegleDemande;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.RegleReponse;
@@ -99,8 +99,9 @@ public class ReglesCompositionController {
                 new HashSet<>(liste(parametres.typesPlat()))), demande.severite(), demande.estActive());
     }
 
-    private static DefinirRegleCommande.AccordSaisi accord(AccordReponse accord) {
-        return new DefinirRegleCommande.AccordSaisi(accord.premiere(), accord.seconde());
+    /** Un accord absent ({@code null}) reste absent : la validation le refuse sur {@code parametres.accords}. */
+    private static DefinirRegleCommande.AccordSaisi accord(AccordDemande accord) {
+        return accord == null ? null : new DefinirRegleCommande.AccordSaisi(accord.premiere(), accord.seconde());
     }
 
     private static <T> List<T> liste(List<T> valeurs) {

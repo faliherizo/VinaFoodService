@@ -28,7 +28,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -71,7 +70,7 @@ public class MetsMenuController {
                                             @RequestHeader(name = VersionTraducteur.SI_CORRESPOND, required = false) String siCorrespond,
                                             @RequestBody FamillesMetsDemande demande) {
         long version = classement.traiter(new ClasserMetsCommande(contexte.locataireId(), new RecetteId(recetteId),
-                new HashSet<>(Optional.ofNullable(demande.familles()).orElse(List.of())),
+                Optional.ofNullable(demande.familles()).orElse(List.of()),
                 VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond)), utilisateur.acteur())).version();
         return ResponseEntity.noContent().header(HttpHeaders.ETAG, VersionTraducteur.etiquette(new VersionAgregat(version))).build();
     }

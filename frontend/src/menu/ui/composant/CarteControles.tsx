@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { formaterListe } from "../../../commun/domaine/regle/formatsLocaux";
-import type { Controles, ReferencesMenu, ResultatRegle, Violation } from "../../domaine/modele/Composition";
+import type { Controles, Facteur, ReferencesMenu, ResultatRegle, Violation } from "../../domaine/modele/Composition";
 import { libelleDe, valeurDuFacteur } from "../../domaine/regle/composition";
+
+/** Facteur de l'équilibre de coût qui nomme un mets sans intervalle (sa valeur est l'identifiant du mets). */
+const FACTEUR_METS = "metsNonClasse";
 
 interface Proprietes {
   readonly controles: Controles;
@@ -11,10 +14,22 @@ interface Proprietes {
   readonly onAller: (jour: number, typeRepasId: string) => void;
 }
 
-/** Résultat écrit d'une règle : « Conforme », sinon « Bloquant » ou « Avertissement » selon sa sévérité (jamais la couleur seule). */
+/**
+ * Résultat écrit d'une règle : « Conforme », « Stratégie indisponible », sinon « Bloquant » ou « Avertissement » selon sa sévérité
+ * (jamais la couleur seule).
+ */
 function statutDe(regle: ResultatRegle): string {
   if (regle.statut === "CONFORME") return "CONFORME";
+  if (regle.statut === "STRATEGIE_INDISPONIBLE") return "INDISPONIBLE";
   return regle.severite === "BLOQUANTE" ? "BLOQUANT" : "AVERTISSEMENT";
+}
+
+/** Facteur écrit ; un mets non classé est nommé (un mets sans version active est dit tel), jamais par son identifiant. */
+function texteDuFacteur(facteur: Facteur, { references, noms }: Pick<Proprietes, "references" | "noms">,
+  t: ReturnType<typeof useTranslation>["t"], langue: string): string {
+  const valeur = facteur.code === FACTEUR_METS ? noms.get(facteur.valeur) ?? t("menu.grille.metsInactif")
+    : valeurDuFacteur(facteur, references, langue);
+  return t(`menu.controles.facteur.${facteur.code}`, { valeur });
 }
 
 interface ProprietesViolation extends Omit<Proprietes, "controles"> {
@@ -32,9 +47,7 @@ function ElementViolation({ violation, references, noms, onAller }: ProprietesVi
       {mets.length > 0 && <p>{t("menu.controles.mets", { mets: formaterListe(mets, i18n.language) })}</p>}
       <ul>
         {violation.facteurs.map((facteur) => (
-          <li key={`${facteur.code}-${facteur.valeur}`}>
-            {t(`menu.controles.facteur.${facteur.code}`, { valeur: valeurDuFacteur(facteur, references, i18n.language) })}
-          </li>
+          <li key={`${facteur.code}-${facteur.valeur}`}>{texteDuFacteur(facteur, { references, noms }, t, i18n.language)}</li>
         ))}
       </ul>
       <button type="button" onClick={() => onAller(violation.jour, violation.typeRepasId)}>
@@ -46,7 +59,7 @@ function ElementViolation({ violation, references, noms, onAller }: ProprietesVi
 
 /** Carte « Contrôles du cycle » (EF-20 à EF-22) : chaque règle active, son résultat écrit et l'emplacement de ses violations. */
 export function CarteControles({ controles, references, noms, onAller }: Proprietes) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <section aria-labelledby="titre-controles">
       <h2 id="titre-controles">{t("menu.controles.titre")}</h2>
@@ -59,6 +72,13 @@ export function CarteControles({ controles, references, noms, onAller }: Proprie
                 <strong>{t(`menu.strategie.${regle.strategie}.nom`, { defaultValue: regle.strategie })}</strong>
                 <span className="pastille">{t(`menu.controles.statut.${statutDe(regle)}`)}</span>
               </p>
+              {regle.facteurs.length > 0 && (
+                <ul className="liste-facteurs">
+                  {regle.facteurs.map((facteur) => (
+                    <li key={`${facteur.code}-${facteur.valeur}`}>{texteDuFacteur(facteur, { references, noms }, t, i18n.language)}</li>
+                  ))}
+                </ul>
+              )}
               {regle.violations.length > 0 && (
                 <ul className="liste-violations">
                   {regle.violations.map((violation) => (

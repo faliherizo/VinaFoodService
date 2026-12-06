@@ -776,7 +776,6 @@
       "menu.mets.introuvable": "Ce mets est introuvable ou n'a plus de version active.",
       "menu.mets.familles-trop-nombreuses": "Choisissez au plus 5 familles.",
       "menu.mets.famille-inconnue": "Choisissez des familles d'aliments en vigueur.",
-      "menu.mets.bottin-trop-vaste": "Le bottin compte trop de mets actifs pour être parcouru en une lecture.",
       "menu.regle.introuvable": "Cette règle de composition est introuvable.",
       "menu.regle.plafond-atteint": "Votre organisation a atteint le nombre maximal de 30 règles : désactivez ou modifiez une règle existante.",
       "menu.regle.strategie-inconnue": "Choisissez une stratégie offerte.",
@@ -787,8 +786,9 @@
       "menu.regle.accord-invalide": "Un accord associe deux familles différentes.",
       "menu.regle.parametres-trop-nombreux": "Choisissez au plus 50 valeurs.",
       "menu.configuration.hors-portee": "Seule une personne qui gère tous les sites configure les règles et les familles des mets.",
-      "cout.bottin.trop-vaste": "Le bottin compte trop de recettes actives pour être chiffré en une lecture.",
-      "recette.nutrition.unite-inconnue": "Choisissez une unité en vigueur du catalogue des unités."
+      "recette.nutrition.unite-inconnue": "Choisissez une unité en vigueur du catalogue des unités.",
+      "menu.mets.famille-en-double": "Choisissez chaque famille d'aliments une seule fois.",
+      "cout.demande.trop-de-recettes": "Une demande de coût nomme au plus 500 recettes."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -4645,7 +4645,8 @@
       "statut": {
         "CONFORME": "Conforme",
         "BLOQUANT": "Bloquant",
-        "AVERTISSEMENT": "Avertissement"
+        "AVERTISSEMENT": "Avertissement",
+        "INDISPONIBLE": "Stratégie indisponible : règle non évaluée"
       },
       "emplacement": "Jour {{jour}}, {{repas}}",
       "mets": "Mets en cause : {{mets}}",
@@ -4659,7 +4660,8 @@
         "nonClasses": "Mets sans intervalle de coût (non comptés) : {{valeur}}",
         "ecart": "Écart en jours : {{valeur}}",
         "jourPrecedent": "Servi aussi le jour {{valeur}}",
-        "typePlatManquant": "Type de plat manquant : {{valeur}}"
+        "typePlatManquant": "Type de plat manquant : {{valeur}}",
+        "metsNonClasse": "Mets sans intervalle de coût : {{valeur}}"
       }
     },
     "cout": {

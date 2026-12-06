@@ -13,7 +13,6 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -102,12 +101,13 @@ public interface ClassementMetsRepositoryContrat {
         classements().enregistrer(premier, VersionAgregat.INITIALE);
         classements().enregistrer(autre, VersionAgregat.INITIALE);
         RecetteId jamaisClasse = CompositionFabrique.recette();
+        classements().enregistrer(classe(new LocataireId(UUID.randomUUID()), jamaisClasse, 0), VersionAgregat.INITIALE);
 
         // Act
-        Map<RecetteId, ClassementMets> lus = classements().classements(locataire, Set.of(premier.recette(), jamaisClasse));
+        List<ClassementVue> lus = lecture().familles(locataire, Set.of(premier.recette(), jamaisClasse));
 
         // Assert
-        assertThat(lus).containsOnlyKeys(premier.recette());
+        assertThat(lus).extracting(ClassementVue::recetteId).containsExactly(premier.recette().valeur());
     }
 
     @Test

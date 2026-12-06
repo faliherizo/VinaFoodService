@@ -27,6 +27,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.StrategieVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.BornesSeuil;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CoutPrevisionnel;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Facteur;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamilleId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.MontantPrevu;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Parametre;
@@ -102,14 +103,18 @@ public final class CompositionMenuMappeur {
 
     private static ControlesReponse.Regle resultat(ResultatRegle resultat) {
         return new ControlesReponse.Regle(resultat.regle().id().valeur(), resultat.regle().strategie().valeur(),
-                resultat.regle().severite().name(), resultat.estConforme() ? "CONFORME" : "NON_CONFORME",
-                resultat.violations().stream().map(CompositionMenuMappeur::violation).toList());
+                resultat.regle().severite().name(), resultat.statut().name(),
+                resultat.violations().stream().map(CompositionMenuMappeur::violation).toList(), facteurs(resultat.facteurs()));
     }
 
     private static ControlesReponse.Violation violation(Violation violation) {
         return new ControlesReponse.Violation(violation.repas().jour(), violation.repas().typeRepas().valeur(),
                 violation.mets().stream().map(RecetteId::valeur).toList(),
-                violation.facteurs().stream().map(facteur -> new ControlesReponse.FacteurViolation(facteur.code(), facteur.valeur())).toList());
+                facteurs(violation.facteurs()));
+    }
+
+    private static List<ControlesReponse.FacteurViolation> facteurs(List<Facteur> facteurs) {
+        return facteurs.stream().map(facteur -> new ControlesReponse.FacteurViolation(facteur.code(), facteur.valeur())).toList();
     }
 
     public static CoutPrevisionnelReponse cout(CoutPrevisionnelVue vue) {

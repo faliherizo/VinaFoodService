@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.cout.application.port;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.application.vue.CoutPublieVue;
+import ca.vinaitsolution.vinafoodservice.cout.domaine.exception.DemandeDeCoutTropVaste;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -24,7 +25,11 @@ public interface CoutsPublies {
 
     List<CoutPublieVue> couts(LocataireId locataire, Demande demande);
 
-    /** Site, date des prix et recettes à chiffrer (au plus {@value #RECETTES_MAX}). */
+    /**
+     * Site, date des prix et recettes à chiffrer (au plus {@value #RECETTES_MAX}).
+     *
+     * @throws DemandeDeCoutTropVaste au-delà de {@value #RECETTES_MAX} recettes : refus explicite, jamais une demande tronquée
+     */
     record Demande(UUID site, LocalDate jour, Set<UUID> recettes) {
 
         public Demande {
@@ -32,7 +37,7 @@ public interface CoutsPublies {
             Objects.requireNonNull(jour, "jour");
             recettes = Set.copyOf(recettes);
             if (recettes.size() > RECETTES_MAX) {
-                throw new IllegalArgumentException("Plus de " + RECETTES_MAX + " recettes à chiffrer");
+                throw new DemandeDeCoutTropVaste();
             }
         }
     }

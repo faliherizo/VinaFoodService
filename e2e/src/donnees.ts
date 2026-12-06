@@ -812,7 +812,9 @@ exiger(VF32.periodeInversee.du > VF32.periodeInversee.au, "vf32.periodeInversee 
  * modales s'ouvrent sans rien enregistrer ; le jeu de démonstration reste intact d'un tir à l'autre.
  */
 export const VF08 = textes(vf08, "vf08");
-exiger(/^[0-9a-f-]{36}$/.test(VF08.cycleId), "vf08.cycleId doit être un UUID");
+exiger([VF08.cycleId, VF08.cycleEnValidationId, VF08.cycleApprouveId, VF08.cycleRetourneId].every((id) => /^[0-9a-f-]{36}$/.test(id)),
+  "vf08 : identifiants des cycles en UUID");
+exiger(VF08.titreRetour.includes(VF08.cycleEnValidation), "vf08.titreRetour nomme le cycle en validation");
 exiger(VF08.reglesChemin.startsWith("/planification/"), "vf08.reglesChemin : écran de la planification");
 exiger(VF08.titreChoix.endsWith(VF08.composer.slice(VF08.composer.indexOf(":") + 2)), "vf08 : la modale de choix nomme le repas composé");
 exiger(VF08.titreHistorique.endsWith(VF08.cycle), "vf08.titreHistorique nomme le cycle");

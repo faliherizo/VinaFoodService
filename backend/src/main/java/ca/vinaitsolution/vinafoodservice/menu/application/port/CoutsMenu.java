@@ -11,12 +11,10 @@ import java.util.Set;
 
 /**
  * Coûts des mets au site et à la date des prix, vus du menu (couche anticorruption vers le coût de revient, ADR 0121). Aucune
- * portée n'est appliquée : le lecteur exige {@link #PERMISSION_COUTS} sur le site avant d'exposer un montant.
+ * portée n'est appliquée : le lecteur exige la permission de lecture des coûts publiée par le coût de revient
+ * ({@code CoutsPublies.PERMISSION_LECTURE}) sur le site avant d'exposer un montant.
  */
 public interface CoutsMenu {
-
-    /** Permission de lecture des coûts (module coût). */
-    String PERMISSION_COUTS = "cout.lire";
 
     /** Au plus 500 mets ; un mets sans version active est absent du résultat. */
     Map<RecetteId, CoutMetsVue> couts(LocataireId locataire, SiteId site, LocalDate jour, Set<RecetteId> recettes);
