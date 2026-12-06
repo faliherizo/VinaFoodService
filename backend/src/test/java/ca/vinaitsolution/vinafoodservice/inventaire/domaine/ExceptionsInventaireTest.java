@@ -12,6 +12,8 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.exception.PriseDejaE
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.exception.PriseIntrouvable;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.exception.PriseTerminee;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.exception.SiteInventaireIntrouvable;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.exception.StockInsuffisant;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.exception.TransfertDejaEcrit;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -31,7 +33,9 @@ class ExceptionsInventaireTest {
                 Arguments.of(new AucunComptage(), ConflitMetier.class, "inventaire.prise.aucun-comptage"),
                 Arguments.of(new EcartsAConfirmer(), ConflitMetier.class, "inventaire.prise.ecarts-a-confirmer"),
                 Arguments.of(new InventaireOccupe(), ConflitMetier.class, "inventaire.site.occupe"),
-                Arguments.of(new ParametresHorsPortee(), AccesInterdit.class, "inventaire.parametres.hors-portee"));
+                Arguments.of(new ParametresHorsPortee(), AccesInterdit.class, "inventaire.parametres.hors-portee"),
+                Arguments.of(new StockInsuffisant(), ConflitMetier.class, "inventaire.transfert.stock-insuffisant"),
+                Arguments.of(new TransfertDejaEcrit(), ConflitMetier.class, "inventaire.transfert.deja-ecrit"));
     }
 
     @ParameterizedTest
