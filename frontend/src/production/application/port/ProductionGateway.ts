@@ -2,6 +2,7 @@ import type {
   CorrectionPerte, Denree, JourneeProduction, Mets, NouveauSurplus, NouvellePerte, PageListe, ParametresProduction, Perte,
   ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
 } from "../../domaine/modele/Production";
+import type { DemandeRecommandation, RecommandationRepas } from "../../domaine/modele/Recommandation";
 
 /** Sites, référentiels, mets et denrées lus par la production (VF-13). */
 export interface ReferencesProductionGateway {
@@ -32,4 +33,10 @@ export interface ParametresProductionGateway {
   remplacerParametres(reglage: ReglageProduction, version: number): Promise<void>;
 }
 
-export type ProductionGateway = ReferencesProductionGateway & JourneeGateway & RegistresGateway & ParametresProductionGateway;
+/** Quantités recommandées par la prévision pour les mets d'un repas (VF-18, EF-25, EF-64), lues par son API publiée. */
+export interface RecommandationsGateway {
+  recommandation(demande: DemandeRecommandation): Promise<RecommandationRepas>;
+}
+
+export type ProductionGateway = ReferencesProductionGateway & JourneeGateway & RegistresGateway & ParametresProductionGateway
+  & RecommandationsGateway;

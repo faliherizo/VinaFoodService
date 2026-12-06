@@ -4,13 +4,16 @@ import type {
   Facteur, NouveauFacteur, ParametresPrevision, PeriodeSite, PrevisionPresences, ReglagePrevision, SaisiePresence, TypesPrevision,
 } from "../../domaine/modele/Prevision";
 import type { DemandePopularite, ParametresPopularite, PopulariteSite, ReglagePopularite } from "../../domaine/modele/Popularite";
+import type { DemandeQuantites, ParametresQuantites, QuantitesRepas, ReglageQuantites } from "../../domaine/modele/Quantites";
 import type { IdentifiantCreeDto } from "../dto/IdentifiantCreeDto";
 import type { ParametresPopulariteDto, PopulariteSiteDto } from "../dto/PopulariteDto";
+import type { ParametresQuantitesDto, QuantitesRepasDto } from "../dto/QuantitesDto";
 import type { FacteurDto, ParametresPrevisionDto, PrevisionPresencesDto, TypesPrevisionDto } from "../dto/PrevisionDto";
 import {
   versDemandeFacteur, versDemandeParametres, versDemandePresence, versFacteur, versParametres, versPrevision, versTypes,
 } from "../mappeur/mappeurPresences";
 import { versDemandeParametresPopularite, versParametresPopularite, versPopulariteSite } from "../mappeur/mappeurPopularite";
+import { versDemandeParametresQuantites, versParametresQuantites, versQuantites } from "../mappeur/mappeurQuantites";
 
 const PREVISION = "/api/v1/prevision";
 
@@ -23,6 +26,14 @@ function parametresPopularite(demande: DemandePopularite): string {
   const parametres = new URLSearchParams({ siteId: demande.siteId, typeRepasId: demande.typeRepasId });
   if (demande.jour !== "") parametres.append("jour", demande.jour);
   demande.typesPlat.forEach((type) => parametres.append("typesPlat", type));
+  return parametres.toString();
+}
+
+/** Site, repas et jour ; chaque mets à ajouter au menu en paramètre répété (aucun : ceux du menu approuvé). */
+function parametresQuantites(demande: DemandeQuantites): string {
+  const parametres = new URLSearchParams({ siteId: demande.siteId, typeRepasId: demande.typeRepasId });
+  if (demande.jour !== "") parametres.append("jour", demande.jour);
+  demande.recettes.forEach((recette) => parametres.append("recettes", recette));
   return parametres.toString();
 }
 
@@ -71,5 +82,17 @@ export class PresencesGatewayHttp implements PrevisionPresencesGateway {
 
   async remplacerParametresPopularite(reglage: ReglagePopularite, version: number): Promise<void> {
     await this.http.remplacer<unknown>(`${PREVISION}/popularite/parametres`, versDemandeParametresPopularite(reglage), version);
+  }
+
+  async lireQuantites(demande: DemandeQuantites): Promise<QuantitesRepas> {
+    return versQuantites(await this.http.lire<QuantitesRepasDto>(`${PREVISION}/quantites?${parametresQuantites(demande)}`));
+  }
+
+  async lireParametresQuantites(): Promise<ParametresQuantites> {
+    return versParametresQuantites(await this.http.lire<ParametresQuantitesDto>(`${PREVISION}/quantites/parametres`));
+  }
+
+  async remplacerParametresQuantites(reglage: ReglageQuantites, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${PREVISION}/quantites/parametres`, versDemandeParametresQuantites(reglage), version);
   }
 }

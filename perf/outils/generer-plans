@@ -1781,6 +1781,23 @@ VF17 = plan("VF-17 — popularité relative des plats, paramètres, popularité 
 ])
 
 
+VF18 = plan("VF-18 — quantités recommandées par mets d'un repas, paramètres des quantités (jeu « volume »)", [
+    groupe("Chefs et conseillères (quantités du dîner de demain, paramètres, sites du jeu « volume »)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("GET /api/v1/prevision/quantites",
+                     PREVISION + "/quantites?siteId=${siteId}&typeRepasId=${__P(dinerVf16)}&jour=${__timeShift(yyyy-MM-dd,,P1D,,)}",
+                     "200", enfants=contenu_attendu('"mets"'))
+           + requete("GET /api/v1/prevision/quantites/parametres", PREVISION + "/quantites/parametres", "200")),
+    groupe("Conseillère (paramètres des quantités sur la version lue)", "1", "${__P(duree,120)}",
+           # ADR 0040 : version lue en ETag, renvoyée en If-Match ; 204 attendu (une seule conseillère).
+           requete("GET /api/v1/prevision/quantites/parametres", PREVISION + "/quantites/parametres", "200",
+                   enfants=extraire_entete("versionQuantitesVf18", "ETag"))
+           + requete("PUT /api/v1/prevision/quantites/parametres", PREVISION + "/quantites/parametres", "204",
+                     '{"strategie": "consommation-observee", "fenetreJours": 56, "minimumObservations": 5, "deduireSurplus": false}',
+                     entete("If-Match", "${versionQuantitesVf18}"))),
+])
+
 LICENCES = "/api/v1/licences/releves"
 VF32 = plan("VF-32 — licences historisées : historique paginé et filtré du tenant, lecture par la console dans la portée du tenant "
             "(365 relevés par tenant, jeu « volume »)", [
@@ -1826,6 +1843,7 @@ if __name__ == "__main__":
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf17.jmx").write_text(VF17, encoding="utf-8")
+    (PLANS / "vf18.jmx").write_text(VF18, encoding="utf-8")
     (PLANS / "vf13.jmx").write_text(VF13, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
     (PLANS / "vf03-prix-contrats.jmx").write_text(VF03, encoding="utf-8")

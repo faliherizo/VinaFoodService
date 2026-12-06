@@ -4,6 +4,7 @@ import type {
   CorrectionPerte, Denree, JourneeProduction, Mets, NouveauSurplus, NouvellePerte, PageListe, ParametresProduction, Perte,
   ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
 } from "../../domaine/modele/Production";
+import type { DemandeRecommandation, RecommandationRepas } from "../../domaine/modele/Recommandation";
 import { clesProduction } from "../cle/clesProduction";
 import { useProductionGateway } from "./useProductionGateway";
 
@@ -129,4 +130,15 @@ UseMutationResult<void, Error, { readonly reglage: ReglageProduction; readonly v
 export function useRechargerParametresProduction(): UseMutationResult<ParametresProduction, Error, void> {
   const gateway = useProductionGateway();
   return useMutation({ mutationFn: () => gateway.lireParametres() });
+}
+
+/**
+ * Quantités recommandées des mets d'un repas (VF-18), lues seulement avec la permission de lire les prévisions ; une
+ * recommandation est un conseil, son échec n'empêche jamais de saisir la production.
+ */
+export function useRecommandation(demande: DemandeRecommandation, permise: boolean): UseQueryResult<RecommandationRepas> {
+  const gateway = useProductionGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesProduction.recommandation(session.locataire(), demande), queryFn: () => gateway.recommandation(demande),
+    enabled: permise });
 }

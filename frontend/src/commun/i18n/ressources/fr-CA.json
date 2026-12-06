@@ -894,7 +894,12 @@
       "pilotage.rapport.periodicite-invalide": "Choisissez une périodicité de la liste.",
       "pilotage.rapport.periode-invalide": "Indiquez une date valide (AAAA-MM-JJ).",
       "pilotage.rapport.axe-invalide": "Choisissez une consolidation de la liste.",
-      "pilotage.rapport.nombre-invalide": "Le nombre de périodes va de 2 à 12."
+      "pilotage.rapport.nombre-invalide": "Le nombre de périodes va de 2 à 12.",
+      "prevision.quantites.parametres.strategie-inconnue": "Choisissez une stratégie de quantités offerte.",
+      "prevision.quantites.parametres.fenetre-invalide": "L'historique va de 7 à 365 jours.",
+      "prevision.quantites.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
+      "prevision.quantites.parametres.deduction-absente": "Indiquez si les surplus sont déduits des quantités.",
+      "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -6007,6 +6012,42 @@
       "aideDuree": "Date limite proposée pour un surplus (1 à 30 jours).",
       "enregistrer": "Enregistrer les paramètres",
       "rappel": "Version courante : seuil de {{seuil}} %, conservation de {{duree}} jours."
+    },
+    "recommande": {
+      "colonne": "Recommandé",
+      "chargement": "Lecture des quantités recommandées…",
+      "presences": "Présences prévues — {{repas}} : {{nombre}}",
+      "presencesInconnues": "Présences prévues — {{repas}} : aucune prévision",
+      "intervalle": "Entre {{minimum}} et {{maximum}} personnes.",
+      "presencesRepli": "Historique insuffisant : prévision égale aux contingents.",
+      "menuNonPublie": "Aucun menu approuvé pour ce repas : seuls les mets planifiés ont une quantité recommandée.",
+      "portions_one": "{{count}} portion",
+      "portions_other": "{{count}} portions",
+      "pourquoi": "Pourquoi ce chiffre ?",
+      "pourquoiDe": "Pourquoi ce chiffre ? {{mets}}",
+      "pourquoiTitre": "Pourquoi ce chiffre ? {{mets}}",
+      "resume": "{{mets}} : {{portions}} portions recommandées, entre {{minimum}} et {{maximum}}.",
+      "strategie": "Stratégie appliquée : {{strategie}}.",
+      "strategies": {
+        "consommation-observee": "Consommation observée",
+        "parts-prevues": "Parts prévues"
+      },
+      "repli": "Historique insuffisant : la quantité suppose des parts égales ou une portion par convive, comme le disent les facteurs.",
+      "legendeFacteurs": "Facteurs de la quantité, dans l'ordre du calcul",
+      "facteur": "Facteur",
+      "valeur": "Valeur",
+      "effet": "Effet (portions)",
+      "fondement": "Services observés",
+      "nonRetenu": "Non retenu",
+      "observations_one": "{{count}} service observé",
+      "observations_other": "{{count}} services observés",
+      "source": {
+        "FREQUENTATION": "Présences prévues",
+        "POPULARITE": "Popularité du mets",
+        "CONSOMMATION": "Portions servies par convive",
+        "SURPLUS": "Surplus utilisables"
+      },
+      "preRemplir": "Pré-remplir avec le recommandé"
     }
   },
   "popularite": {
@@ -6481,6 +6522,86 @@
       "csv": "Exporter en CSV",
       "pdf": "Exporter en PDF",
       "enCours": "Export en préparation…"
+    }
+  },
+  "quantites": {
+    "titre": "Quantités recommandées — {{repas}}, {{date}}",
+    "legende": "Quantités recommandées par mets — {{repas}}, {{date}}",
+    "voir": "Quantités",
+    "voirDe": "Quantités recommandées : {{repas}}, {{date}}",
+    "parametresCommande": "Paramètres des quantités",
+    "sousTitre": "Stratégie : {{strategie}} · version {{version}} des paramètres",
+    "base": "Base : {{prevision}} personnes prévues, entre {{minimum}} et {{maximum}}.",
+    "surplusDeduits": "Les surplus utilisables du site sont déduits des quantités.",
+    "surplusNonDeduits": "Les surplus utilisables du site sont signalés sans être déduits.",
+    "menuNonPublie": "Aucun menu approuvé pour ce repas.",
+    "aucunePresence": "Aucune présence n'est prévue pour ce repas : aucune quantité ne peut être recommandée.",
+    "aucunMets": "Aucun mets à recommander pour ce repas.",
+    "metsInconnu": "Mets inconnu du bottin",
+    "horsMenu": "(hors menu)",
+    "sansValeur": "—",
+    "aucuneQuantite": "Aucune quantité",
+    "portions_one": "{{nombre}} portion",
+    "portions_other": "{{nombre}} portions",
+    "intervalle": "{{minimum}} à {{maximum}}",
+    "repliCourt": "(parts égales ou sans historique)",
+    "pourquoi": "Pourquoi ce chiffre ?",
+    "pourquoiDe": "Pourquoi ce chiffre ? {{mets}}",
+    "pourquoiTitre": "Pourquoi ce chiffre ? {{mets}}",
+    "pourquoiResume": "{{mets}} : {{portions}} portions recommandées, entre {{minimum}} et {{maximum}}.",
+    "strategieLigne": "Stratégie appliquée : {{strategie}}.",
+    "repli": "Historique insuffisant : la quantité suppose des parts égales ou une portion par convive, comme le disent les facteurs.",
+    "nonRetenu": "Non retenu",
+    "colonne": {
+      "mets": "Mets",
+      "part": "Popularité",
+      "recommande": "Recommandé",
+      "intervalle": "Intervalle",
+      "explication": "Explication",
+      "quantites": "Quantités"
+    },
+    "strategie": {
+      "consommation-observee": "Consommation observée",
+      "parts-prevues": "Parts prévues"
+    },
+    "source": {
+      "FREQUENTATION": "Présences prévues",
+      "POPULARITE": "Popularité du mets",
+      "CONSOMMATION": "Portions servies par convive",
+      "SURPLUS": "Surplus utilisables"
+    },
+    "fondement": {
+      "FREQUENTATION_one": "Prévision des présences du repas",
+      "FREQUENTATION_other": "Prévision des présences du repas",
+      "POPULARITE_one": "Part du type de plat, partagée entre ses mets ; {{count}} service observé",
+      "POPULARITE_other": "Part du type de plat, partagée entre ses mets ; {{count}} services observés",
+      "CONSOMMATION_one": "Portions servies sur présences réelles ; {{count}} service observé",
+      "CONSOMMATION_other": "Portions servies sur présences réelles ; {{count}} services observés",
+      "SURPLUS_one": "Surplus du site utilisables ce jour-là",
+      "SURPLUS_other": "Surplus du site utilisables ce jour-là"
+    },
+    "facteurs": {
+      "legende": "Facteurs de la quantité, dans l'ordre du calcul",
+      "facteur": "Facteur",
+      "valeur": "Valeur",
+      "effet": "Effet (portions)",
+      "fondement": "Fondement"
+    },
+    "parametres": {
+      "titre": "Paramètres des quantités",
+      "explication": "La stratégie et ses réglages valent pour tous les sites de votre organisation.",
+      "strategie": "Stratégie",
+      "aideStrategie": "Consommation observée : portions servies par convive sur l'historique ; parts prévues : une portion par convive.",
+      "fenetreJours": "Historique (jours)",
+      "aideFenetre": "De 7 à 365 jours.",
+      "minimumObservations": "Minimum de services observés",
+      "aideMinimum": "De 1 à 60 ; en deçà, la stratégie compte une portion par convive.",
+      "deduireSurplus": "Surplus utilisables",
+      "aideDeduire": "Déduire les surplus du site des quantités, ou seulement les signaler.",
+      "deduireOui": "Déduire des quantités",
+      "deduireNon": "Signaler sans déduire",
+      "enregistrer": "Enregistrer les paramètres",
+      "rappel": "Version courante : {{strategie}}, {{fenetre}} jours d'historique, {{minimum}} services, surplus : {{deduction}}."
     }
   }
 }

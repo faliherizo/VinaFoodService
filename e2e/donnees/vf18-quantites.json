@@ -1,0 +1,16 @@
+{
+  "chemin": "/planification/previsions",
+  "site": "DEMO-CAMP — Camp de démonstration",
+  "afficher": "Afficher la prévision",
+  "quantitesDuSouper": "Quantités recommandées : Souper, 7 juin 2027",
+  "titreQuantites": "Quantités recommandées — Souper, 7 juin 2027",
+  "pourquoi": "Pourquoi ce chiffre ?",
+  "titreFacteurs": "Facteurs de la quantité, dans l'ordre du calcul",
+  "parametres": "Paramètres des quantités",
+  "journee": "/site/journee?siteId=6b2e0d7c-0000-4000-8000-0000000000b1&jour=2027-06-07&repas=0f3e2954-cb5c-b9dc-b299-fa478b555244",
+  "presences": "Présences prévues — souper",
+  "colonne": "Recommandé",
+  "preRemplir": "Pré-remplir avec le recommandé",
+  "jourMenuApprouve": "2027-06-07",
+  "tableauQuantites": "Quantités recommandées par mets — Souper, 7 juin 2027"
+}

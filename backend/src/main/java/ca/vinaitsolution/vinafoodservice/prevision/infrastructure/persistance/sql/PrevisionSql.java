@@ -32,6 +32,16 @@ public final class PrevisionSql {
             + "fenetre_jours = :fenetre, ecart_saison_jours = :saison, minimum_observations = :minimum, version = :version, "
             + "modifie_par = :par, modifie_le = :le WHERE locataire_id = :locataire AND version = :versionLue";
 
+    /** Première écriture des paramètres des quantités recommandées (version 1), sans effet si une autre l'a devancée. */
+    public static final String INSERTION_PARAMETRES_QUANTITES = "INSERT INTO prevision.parametres_quantites (locataire_id, strategie, "
+            + "fenetre_jours, minimum_observations, deduire_surplus, version, modifie_par, modifie_le) VALUES (:locataire, :strategie, "
+            + ":fenetre, :minimum, :deduire, :version, :par, :le) ON CONFLICT (locataire_id) DO NOTHING";
+
+    /** Écriture conditionnelle des paramètres des quantités recommandées sur la version lue (ADR 0040). */
+    public static final String MISE_A_JOUR_PARAMETRES_QUANTITES = "UPDATE prevision.parametres_quantites SET strategie = :strategie, "
+            + "fenetre_jours = :fenetre, minimum_observations = :minimum, deduire_surplus = :deduire, version = :version, "
+            + "modifie_par = :par, modifie_le = :le WHERE locataire_id = :locataire AND version = :versionLue";
+
     private PrevisionSql() {
     }
 }

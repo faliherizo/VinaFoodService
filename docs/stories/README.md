@@ -33,7 +33,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | VF-15 | Tablette hors ligne (PWA) : téléchargement par site, file locale chiffrée, synchronisation idempotente, conflits ; réception, inventaire, registres | EF-38, 58, ENF-15 | `synchronisation`, client | VF-10, VF-13 | B | À faire |
 | [VF-16](VF-16.md) | Présences prévues et réelles ; facteurs (travaux, événements ; météo reportée au module `integration`) ; prévision de fréquentation par stratégie | EF-55 | `prevision` | VF-07 | C | Fait |
 | [VF-17](VF-17.md) | Popularité relative des plats (autres choix, contingent, saison, site) ; menus composés selon la popularité | EF-23, 24 | `prevision`, `menu` | VF-13, VF-16 | C | Fait |
-| VF-18 | Quantités recommandées par mets, avec leurs facteurs explicatifs | EF-25, 64 | `prevision` | VF-17 | C | À faire |
+| [VF-18](VF-18.md) | Quantités recommandées par mets, avec leurs facteurs explicatifs | EF-25, 64 | `prevision` | VF-17 | C | Fait |
 | VF-19 | Recommandation de menus (période, événements, site) ; réemploi des surplus proposé ; optimisation des ingrédients communs | EF-26, 48, 49 | `menu` | VF-17, VF-13 | C | À faire |
 | VF-20 | Simulation de scénarios de menus et de production | EF-28 | `menu`, `cout`, `prevision` | VF-19 | C | À faire |
 | VF-21 | Contrôle hebdomadaire des prix facturés contre les prix convenus ; demandes de crédit et de charge | EF-43 | `finance`, `tarification` | VF-10 | D | À faire |
@@ -55,13 +55,13 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 26 stories faites (dont VF-00a, stabilisée), 4 en cours, 15 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 27 stories faites (dont VF-00a, stabilisée), 4 en cours, 14 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
 | En cours | VF-10 (réception), VF-12 (lots, congélation), VF-23 (transactions intersites), VF-29 (reprise des données) |
-| Prêtes | VF-18 (quantités recommandées), VF-19 (recommandation de menus, réemploi), VF-25 (tableaux de bord), VF-28 (échanges fournisseurs), VF-30 (traiteur), VF-31 (contrôles de cohérence) ; suites de VF-24 : coût par convive, achats, valeur d'inventaire |
+| Prêtes | VF-19 (recommandation de menus, réemploi ; déduction des surplus par défaut dans les quantités de VF-18), VF-25 (tableaux de bord), VF-28 (échanges fournisseurs), VF-30 (traiteur), VF-31 (contrôles de cohérence) ; suites de VF-24 : coût par convive, achats, valeur d'inventaire |
 | VF-10 fusionnée | VF-21 (contrôle des prix facturés), puis VF-22, VF-27 |
 | VF-19 fusionnée | VF-20 (simulation) |
 | VF-12 et VF-13 | VF-14 (alertes) |

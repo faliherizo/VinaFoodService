@@ -21,13 +21,14 @@ public class ReglesAccesPrevision implements ReglesAcces {
     static final String FACTEURS = "/api/v1/prevision/facteurs";
     static final String PARAMETRES = "/api/v1/prevision/parametres";
     static final String PARAMETRES_POPULARITE = "/api/v1/prevision/popularite/parametres";
+    static final String PARAMETRES_QUANTITES = "/api/v1/prevision/quantites/parametres";
 
     @Override
     public Set<String> permissions() {
         return Set.of(LIRE, ECRIRE, SAISIR_PRESENCES, PARAMETRER);
     }
 
-    /** Fonctions administratives (ENF-10, ADR 0111) : paramètres de la prévision et de la popularité du tenant. */
+    /** Fonctions administratives (ENF-10, ADR 0111) : paramètres de la prévision, de la popularité et des quantités du tenant. */
     @Override
     public Set<String> permissionsAdministratives() {
         return Set.of(PARAMETRER);
@@ -39,11 +40,11 @@ public class ReglesAccesPrevision implements ReglesAcces {
         autorisations.requestMatchers(HttpMethod.GET, CONTINGENTS).hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, CONTINGENTS, CONTINGENTS + "/*/cedules").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.GET, "/api/v1/prevision/previsions", "/api/v1/prevision/types", FACTEURS, PARAMETRES,
-                        "/api/v1/prevision/popularites", PARAMETRES_POPULARITE)
+                        "/api/v1/prevision/popularites", PARAMETRES_POPULARITE, "/api/v1/prevision/quantites", PARAMETRES_QUANTITES)
                 .hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.PUT, "/api/v1/prevision/presences-reelles").hasAuthority(SAISIR_PRESENCES)
                 .requestMatchers(HttpMethod.POST, FACTEURS).hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.DELETE, FACTEURS + "/*").hasAuthority(ECRIRE)
-                .requestMatchers(HttpMethod.PUT, PARAMETRES, PARAMETRES_POPULARITE).hasAuthority(PARAMETRER);
+                .requestMatchers(HttpMethod.PUT, PARAMETRES, PARAMETRES_POPULARITE, PARAMETRES_QUANTITES).hasAuthority(PARAMETRER);
     }
 }

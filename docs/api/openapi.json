@@ -6669,6 +6669,189 @@
         "tags" : [ "prevision-presences-controller" ]
       }
     },
+    "/api/v1/prevision/quantites" : {
+      "get" : {
+        "operationId" : "recommanderQuantites",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "typeRepasId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jour",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "recettes",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuantitesRecommandeesReponse"
+                }
+              }
+            },
+            "description" : "Mets du menu approuvé puis mets demandés, chacun avec sa quantité et ses facteurs"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Plus de 30 mets demandés (champ recettes)"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée de lecture"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Historique trop vaste (portions servies ou mets au-delà des bornes)"
+          }
+        },
+        "summary" : "Quantités recommandées des mets d'un repas d'un site, expliquées (VF-18)",
+        "tags" : [ "quantites-recommandees-controller" ]
+      }
+    },
+    "/api/v1/prevision/quantites/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresQuantites",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresQuantitesReponse"
+                }
+              }
+            },
+            "description" : "Paramètres ; ceux par défaut à la version 0 s'ils n'ont jamais été enregistrés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Paramètres des quantités recommandées du tenant et leur version (VF-18)",
+        "tags" : [ "parametres-quantites-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresQuantites",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresQuantitesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres remplacés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Réglage invalide (par champ) ou If-Match illisible"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur (nom affiché) et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
+          }
+        },
+        "summary" : "Remplace la stratégie des quantités recommandées et ses réglages, sur la version lue (VF-18)",
+        "tags" : [ "parametres-quantites-controller" ]
+      }
+    },
     "/api/v1/prevision/types" : {
       "get" : {
         "operationId" : "listerTypesPrevision",
@@ -12005,6 +12188,28 @@
           }
         }
       },
+      "FacteurQuantiteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "effet" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "observations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "retenu" : {
+            "type" : "boolean"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
       "FacteurReponse" : {
         "type" : "object",
         "properties" : {
@@ -12221,6 +12426,35 @@
             "format" : "uuid"
           },
           "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FrequentationRepasReponse" : {
+        "type" : "object",
+        "properties" : {
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Facteur"
+            }
+          },
+          "maximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prevision" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repli" : {
+            "type" : "boolean"
+          },
+          "strategie" : {
             "type" : "string"
           }
         }
@@ -13208,6 +13442,28 @@
           },
           "nom" : {
             "type" : "string"
+          }
+        }
+      },
+      "MetsRecommandeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "auMenu" : {
+            "type" : "boolean"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "$ref" : "#/components/schemas/QuantiteRecommandeeReponse"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -15587,6 +15843,48 @@
           }
         }
       },
+      "ParametresQuantitesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "deduireSurplus" : {
+            "type" : "boolean"
+          },
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimumObservations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ParametresQuantitesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "deduireSurplus" : {
+            "type" : "boolean"
+          },
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimumObservations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ParametresRegleReponse" : {
         "type" : "object",
         "properties" : {
@@ -16481,6 +16779,38 @@
           }
         }
       },
+      "QuantiteRecommandeeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacteurQuantiteReponse"
+            }
+          },
+          "maximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "part" : {
+            "type" : "number"
+          },
+          "portions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repli" : {
+            "type" : "boolean"
+          },
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
       "QuantiteReponse" : {
         "type" : "object",
         "properties" : {
@@ -16501,6 +16831,44 @@
           },
           "valeur" : {
             "type" : "number"
+          }
+        }
+      },
+      "QuantitesRecommandeesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "deduireSurplus" : {
+            "type" : "boolean"
+          },
+          "frequentation" : {
+            "$ref" : "#/components/schemas/FrequentationRepasReponse"
+          },
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "menuPublie" : {
+            "type" : "boolean"
+          },
+          "mets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MetsRecommandeReponse"
+            }
+          },
+          "popularite" : {
+            "$ref" : "#/components/schemas/PopulariteReponse"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

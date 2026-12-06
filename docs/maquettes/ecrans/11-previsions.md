@@ -52,3 +52,12 @@ indiquez le motif de l'ajustement ».
   et les événements du site) et « Paramètres » (stratégie du tenant, versionnée) ouvrent chacune une modale `<dialog>`,
   proposée selon la permission. Le tableau « Quantités recommandées » et l'ajustement avec motif viendront avec VF-18
   ([VF-16](../../stories/VF-16.md#écran--maquette-11-previsions)).
+- **VF-18** ([VF-18](../../stories/VF-18.md)) : la colonne « Quantités » du tableau des présences affiche, sous celui-ci, la
+  section « Quantités recommandées — repas, date » du repas choisi : présences de départ, stratégie et sa version, déduction ou
+  non des surplus, puis le tableau mets, popularité (part du mets), recommandé (portions entières), intervalle et « Pourquoi ce
+  chiffre ? ». La modale des facteurs de la quantité liste présences prévues, popularité, portions servies par convive et
+  surplus utilisables, avec valeur, effet en portions (la somme des effets est la quantité) et services observés. La commande
+  « Paramètres des quantités » (permission `prevision.parametrer`) règle la stratégie, la fenêtre, le minimum et la déduction
+  des surplus. **Écart** : les colonnes « ajusté par le chef » et « motif » ne sont pas sur cet écran ; l'ajustement motivé
+  se fait dans « Ma journée » (planifiée contre produite, EF-27, fiche 02), où le recommandé pré-remplit la planifiée.
+  L'ajustement motivé de la **prévision des présences** dans la modale reste à faire.

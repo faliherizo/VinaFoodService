@@ -35,6 +35,7 @@ import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
+import vf18 from "../donnees/vf18-quantites.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
@@ -850,6 +851,21 @@ exiger(VF17.chemin.startsWith("/planification/"), "vf17.chemin : écran de la pl
 exiger(/^[0-9a-f-]{36}$/.test(VF17.cycleId), "vf17.cycleId doit être un UUID");
 exiger(VF17.titreCarte.endsWith(VF17.repas), "vf17.titreCarte nomme le repas choisi");
 exiger(VF17.titreChoix.endsWith(VF17.composer.slice(VF17.composer.indexOf(":") + 2)), "vf17 : la modale de choix nomme le repas composé");
+
+/**
+ * VF-18 — quantités recommandées par mets (EF-25, EF-64) sur le jeu de démonstration : présences réelles et paramètres de
+ * `prevision demo-002`, portions servies de `production demo-003`, souper du jour 1 du cycle d'été approuvé (`menu demo-003`,
+ * premier jour servi le 7 juin 2027). Rien n'est enregistré.
+ */
+export const VF18 = textes(vf18, "vf18");
+exiger(VF18.chemin === VF16.chemin, "vf18.chemin : l'écran des prévisions (fiche 11)");
+exiger(VF18.journee.startsWith("/site/journee?siteId="), "vf18.journee : « Ma journée » d'un site (fiche 02)");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF18.jourMenuApprouve), "vf18.jourMenuApprouve : jour ISO servi par le cycle approuvé (menu demo-003)");
+exiger(VF18.journee.includes(`jour=${VF18.jourMenuApprouve}`), "vf18.journee : « Ma journée » du jour servi par le cycle approuvé");
+exiger(VF18.titreQuantites.endsWith(VF18.quantitesDuSouper.slice(VF18.quantitesDuSouper.indexOf(":") + 2)),
+  "vf18 : la section des quantités nomme le repas choisi");
+exiger(VF18.tableauQuantites.endsWith(VF18.quantitesDuSouper.slice(VF18.quantitesDuSouper.indexOf(":") + 2)),
+  "vf18 : le tableau des quantités nomme le repas choisi");
 
 /**
  * VF-11 — inventaire du camp de démonstration (inventaire/demo-*.sql) : entrées, une prise hebdomadaire terminée, motifs et

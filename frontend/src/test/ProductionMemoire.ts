@@ -4,6 +4,7 @@ import type {
   CorrectionPerte, Denree, JourneeProduction, Mets, NouveauSurplus, NouvellePerte, PageListe, ParametresProduction, Perte,
   ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
 } from "../production/domaine/modele/Production";
+import type { DemandeRecommandation, RecommandationRepas } from "../production/domaine/modele/Recommandation";
 
 const INVALIDE = "commun.validation.invalide";
 const TAILLE = 10;
@@ -23,7 +24,7 @@ function page<T>(elements: readonly T[], numero: number): PageListe<T> {
 }
 
 /** Lectures que la doublure peut faire échouer. */
-export type LectureProduction = "journee" | "surplus" | "pertes" | "mets" | "denrees" | "parametres";
+export type LectureProduction = "journee" | "surplus" | "pertes" | "mets" | "denrees" | "parametres" | "recommandation";
 
 /** Données servies par la doublure. */
 export interface DonneesProduction {
@@ -35,6 +36,8 @@ export interface DonneesProduction {
   readonly surplus?: readonly Surplus[];
   readonly pertes?: readonly Perte[];
   readonly parametres?: ParametresProduction;
+  /** Recommandation rendue pour une demande ; absente : repas non prévu, sans menu. */
+  readonly recommandation?: (demande: DemandeRecommandation) => RecommandationRepas;
   /** Les lectures des références échouent. */
   readonly panneReferences?: Error;
   /** L'enregistrement de la production échoue de cette erreur. */
@@ -56,6 +59,8 @@ export class ProductionMemoire implements ProductionGateway {
   readonly pertesEnregistrees: NouvellePerte[] = [];
   readonly corrections: CorrectionPerte[] = [];
   readonly recherches: string[] = [];
+  /** Demandes de recommandation reçues, dans l'ordre. */
+  readonly demandesRecommandation: DemandeRecommandation[] = [];
   /** Lectures en panne ; un essai peut en ajouter en cours de route. */
   readonly pannes: Map<LectureProduction, Error>;
   private parametres: ParametresProduction;
@@ -170,6 +175,11 @@ export class ProductionMemoire implements ProductionGateway {
     if (nature === "METS" && !confirme && Number(quantite) > produite) {
       refuser([{ champ: "quantite", code: "production.perte.depasse-production" }]);
     }
+  }
+
+  recommandation(demande: DemandeRecommandation): Promise<RecommandationRepas> {
+    this.demandesRecommandation.push(demande);
+    return this.lire("recommandation", () => this.donnees.recommandation?.(demande) ?? { menuPublie: false, presences: null, mets: [] });
   }
 
   private lire<T>(lecture: LectureProduction, valeur: () => T): Promise<T> {
