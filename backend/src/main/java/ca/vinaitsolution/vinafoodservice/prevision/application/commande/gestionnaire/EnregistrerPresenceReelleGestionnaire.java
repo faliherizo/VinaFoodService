@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.prevision.application.commande.gestionnaire;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.SaisieTracee;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.validator.ErreursValidation;
@@ -43,6 +44,8 @@ public class EnregistrerPresenceReelleGestionnaire {
         this.generateur = generateur;
     }
 
+    @SaisieTracee(nature = "prevision.presence-reelle", objet = {"saisie.siteId", "saisie.jour", "saisie.typeRepasId"},
+            site = "saisie.siteId", jour = "saisie.jour", valeur = "saisie.nombre")
     public void traiter(EnregistrerPresenceReelleCommande commande) {
         EnregistrerPresenceReelleCommande.Saisie saisie = commande.saisie();
         ErreursValidation erreurs = new ErreursValidation();

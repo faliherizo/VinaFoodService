@@ -3,6 +3,8 @@ import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTe
 import type { AuditGateway } from "../../application/port/AuditGateway";
 import type { AttestationIsolement, Consultation, CriteresConsultations } from "../../domaine/modele/Preuves";
 import type { CriteresJournal, DemandeExportJournal, EntreeJournal, Page, VerificationChaine, VersionJournal } from "../../domaine/modele/Journal";
+import type { CriteresSaisies, TraceSaisie } from "../../domaine/modele/Saisies";
+import type { TraceSaisieDto } from "../dto/SaisiesDto";
 import type { EcartDto, EntreeJournalDto, PageDto, VerificationDto } from "../dto/JournalDto";
 
 const RACINE = "/api/v1/audit/configuration";
@@ -15,6 +17,11 @@ function requete(valeurs: Readonly<Record<string, string>>): string {
 function entree(dto: EntreeJournalDto): EntreeJournal {
   return { rang: dto.rang, horodatage: dto.horodatage, acteur: dto.acteur, domaine: dto.domaine, objet: dto.objet, version: dto.version,
     contenu: dto.contenu, empreinte: dto.empreinte };
+}
+
+function trace(dto: TraceSaisieDto): TraceSaisie {
+  return { id: dto.id, nature: dto.nature, objet: dto.objet, siteId: dto.siteId ?? null, jour: dto.jour ?? null, valeur: dto.valeur ?? null,
+    contenu: dto.contenu, saisieLe: dto.saisieLe, auteur: { nom: dto.auteur.nom ?? null, roles: dto.auteur.roles } };
 }
 
 export class AuditGatewayHttp implements AuditGateway {
@@ -51,5 +58,11 @@ export class AuditGatewayHttp implements AuditGateway {
 
   dossierPreuves(debut: string, fin: string): Promise<FichierTelecharge> {
     return this.http.telecharger(`${AUDIT}/preuves`, Object.fromEntries(Object.entries({ debut, fin }).filter(([, valeur]) => valeur !== "")));
+  }
+
+  async saisies(criteres: CriteresSaisies, page: number, taille: number): Promise<Page<TraceSaisie>> {
+    const dto = await this.http.lire<PageDto<TraceSaisieDto>>(`${AUDIT}/saisies?${requete({ ...criteres, page: String(page),
+      taille: String(taille) })}`);
+    return { ...dto, elements: dto.elements.map(trace) };
   }
 }

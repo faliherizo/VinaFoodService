@@ -54,6 +54,8 @@ import { FinanceGatewayHttp } from "../../finance/infrastructure/http/FinanceGat
 import type { PilotageGateway } from "../../pilotage/application/port/PilotageGateway";
 import type { RepriseGateway } from "../../integration/application/port/RepriseGateway";
 import { RepriseGatewayHttp } from "../../integration/infrastructure/http/RepriseGatewayHttp";
+import type { EchangesGateway } from "../../integration/application/port/EchangesGateway";
+import { EchangesGatewayHttp } from "../../integration/infrastructure/http/EchangesGatewayHttp";
 import type { TraiteurGateway } from "../../traiteur/application/port/TraiteurGateway";
 import { TraiteurGatewayHttp } from "../../traiteur/infrastructure/http/TraiteurGatewayHttp";
 import { PilotageGatewayHttp } from "../../pilotage/infrastructure/http/PilotageGatewayHttp";
@@ -75,6 +77,12 @@ import type { CataloguesGateway } from "../../referentiel/application/port/Catal
 import type { TypesIdentifiantGateway } from "../../referentiel/application/port/TypesIdentifiantGateway";
 import { CataloguesGatewayHttp } from "../../referentiel/infrastructure/http/CataloguesGatewayHttp";
 import { TypesIdentifiantGatewayHttp } from "../../referentiel/infrastructure/http/TypesIdentifiantGatewayHttp";
+import { StockageChiffre } from "../../commun/infrastructure/stockage/StockageChiffre";
+import { StockageIndexedDb } from "../../commun/infrastructure/stockage/StockageIndexedDb";
+import { FileSynchronisation } from "../../synchronisation/application/cas-utilisation/useFileSynchronisation";
+import { SynchronisationGatewayHttp } from "../../synchronisation/infrastructure/http/SynchronisationGatewayHttp";
+import type { ClientHttp } from "../../commun/application/port/ClientHttp";
+import { etatReseauNavigateur } from "./etatReseauNavigateur";
 
 /** Ports dont dépend l'interface ; seule la racine de composition choisit leurs adaptateurs (normes §2, D). */
 export interface Dependances {
@@ -129,6 +137,8 @@ export interface Dependances {
   /** Rapports de coûts : périodes, consolidation, comparaison, évolution et attribution, exports (VF-24). */
   readonly pilotage: PilotageGateway;
   readonly reprise: RepriseGateway;
+  /** Échanges fournisseurs : connecteurs, hôtes autorisés, journal, envois de bons, avis de livraison (VF-28). */
+  readonly echanges: EchangesGateway;
   /** Service de traiteur : demandes des résidents, examen, service et sortie d'inventaire (VF-30). */
   readonly traiteur: TraiteurGateway;
   /** Transactions intersites : transferts, production centralisée, charges internes (VF-23). */
@@ -137,12 +147,14 @@ export interface Dependances {
   readonly controlePrix: ControlePrixGateway;
   /** Budgets, engagements, comptes à payer, débours et prévisionnel hebdomadaire (VF-22). */
   readonly budgets: BudgetsGateway;
+  /** File de synchronisation de la tablette hors ligne (VF-15, ADR 0153). */
+  readonly synchronisation: FileSynchronisation;
 }
 
 /** Passerelles des modules métier, composées à part pour garder chaque fonction courte. */
 type PasserellesMetier = Pick<Dependances, "prevision" | "presences" | "menu" | "catalogueDenrees"
   | "tarification" | "recette" | "nutrition" | "cout"
-  | "production" | "inventaire" | "approvisionnement" | "pilotage" | "reprise" | "traiteur" | "finance" | "controlePrix" | "budgets">;
+  | "production" | "inventaire" | "approvisionnement" | "pilotage" | "reprise" | "echanges" | "traiteur" | "finance" | "controlePrix" | "budgets">;
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
   const http = new ClientHttpFetch(session, langue, transport);
@@ -168,6 +180,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     portabilite: new PortabiliteGatewayHttp(http),
     plateforme: new PlateformeGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),
+    synchronisation: fileSynchronisation(http, session),
     ...passerellesMetier(http),
   };
 }
@@ -187,10 +200,25 @@ function passerellesMetier(http: ClientHttpFetch): PasserellesMetier {
     approvisionnement: new ApprovisionnementGatewayHttp(http),
     pilotage: new PilotageGatewayHttp(http),
     reprise: new RepriseGatewayHttp(http),
+    echanges: new EchangesGatewayHttp(http),
     traiteur: new TraiteurGatewayHttp(http),
     finance: new FinanceGatewayHttp(http), controlePrix: new ControlePrixGatewayHttp(http),
     budgets: new BudgetsGatewayHttp(http),
   };
+}
+
+/**
+ * File de la tablette : une base IndexedDB chiffrée par tenant (ADR 0153), réseau du navigateur, clés d'idempotence aléatoires
+ * (UUID v4) et horloge du poste.
+ */
+function fileSynchronisation(http: ClientHttp, session: Session): FileSynchronisation {
+  return new FileSynchronisation({
+    gateway: new SynchronisationGatewayHttp(http),
+    stockage: (locataire) => new StockageChiffre(new StockageIndexedDb(`vinafood-synchronisation-${locataire}`)),
+    reseau: etatReseauNavigateur(),
+    session,
+    outils: { cle: () => crypto.randomUUID(), maintenant: () => new Date() },
+  });
 }
 
 /** Royaume et client du fournisseur d'identité (ST-14), servis sous /oidc par la même origine ; valeurs de construction du client. */

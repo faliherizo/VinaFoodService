@@ -2,6 +2,9 @@ package ca.vinaitsolution.vinafoodservice.audit.api.mappeur;
 
 import ca.vinaitsolution.vinafoodservice.audit.api.dto.EcartReponse;
 import ca.vinaitsolution.vinafoodservice.audit.api.dto.EntreeJournalReponse;
+import ca.vinaitsolution.vinafoodservice.audit.api.dto.TraceSaisieReponse;
+import ca.vinaitsolution.vinafoodservice.audit.application.vue.TraceSaisieVue;
+import ca.vinaitsolution.vinafoodservice.audit.domaine.valeur.TraceSaisie;
 import ca.vinaitsolution.vinafoodservice.audit.api.dto.VerificationChaineReponse;
 import ca.vinaitsolution.vinafoodservice.audit.api.dto.VersionJournalReponse;
 import ca.vinaitsolution.vinafoodservice.audit.application.vue.EntreeJournalVue;
@@ -34,6 +37,13 @@ public final class AuditMappeur {
     public static EntreeJournalReponse entree(EntreeJournalVue vue) {
         return new EntreeJournalReponse(vue.rang(), vue.horodatage(), vue.acteur(), vue.domaine(), vue.objet(), vue.version(),
                 vue.contenu(), vue.chainage().precedente(), vue.chainage().empreinte());
+    }
+
+    public static TraceSaisieReponse trace(TraceSaisieVue vue) {
+        TraceSaisie trace = vue.trace();
+        return new TraceSaisieReponse(trace.id(), trace.nature(), trace.repere().objet(), trace.repere().site().orElse(null),
+                trace.repere().jour().orElse(null), trace.valeur().orElse(null), trace.contenu(), trace.signature().le(),
+                new TraceSaisieReponse.AuteurSaisieReponse(vue.nomAuteur().orElse(null), vue.rolesAuteur()));
     }
 
     public static <T, R> PageReponse<R> page(Page<T> page, Function<T, R> conversion) {

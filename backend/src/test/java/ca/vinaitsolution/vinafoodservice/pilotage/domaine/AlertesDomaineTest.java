@@ -64,7 +64,7 @@ class AlertesDomaineTest {
         List<ReglageAlerte> parDefaut = List.of(TypeAlerte.values()).stream().map(TypeAlerte::reglageParDefaut).toList();
 
         // Assert
-        assertThat(parDefaut).extracting(ReglageAlerte::seuil).containsExactly(3, 1, 1, 20, 10);
+        assertThat(parDefaut).extracting(ReglageAlerte::seuil).containsExactly(3, 1, 1, 20, 10, 7);
         assertThat(parDefaut).allMatch(ReglageAlerte::estActif);
         assertThat(TypeAlerte.ECART.bornes().unite()).isEqualTo(UniteSeuil.POURCENTAGE);
         assertThat(TypeAlerte.SURPLUS.bornes().admet(0)).isFalse();

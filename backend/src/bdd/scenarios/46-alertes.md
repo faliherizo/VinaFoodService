@@ -93,7 +93,7 @@ Fonctionnalité: Alertes métier configurables
     Quand « pilote » effectue « les paramètres des alertes » du jeu « alertes »
     Alors la réponse a le statut 200
     Et l'en-tête « ETag » vaut « "0" »
-    Et le champ « $.reglages » compte 5 éléments
+    Et le champ « $.reglages » compte 6 éléments
     Et le champ « $.niveaux » compte 0 élément
 
   Scénario: EF-47 — Un seuil hors de ses bornes est refusé, champ par champ

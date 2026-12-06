@@ -1,0 +1,57 @@
+import { useState } from "react";
+import { useSearchParams } from "react-router";
+import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { Pagination } from "../../../commun/ui/composant/Pagination";
+import { useAnomalies } from "../../application/cas-utilisation/useAnomalies";
+import type { Anomalie, FiltresAnomalies } from "../../domaine/modele/Anomalie";
+import { ANOMALIES_PAR_PAGE, filtresAnomalies, versAdresseAnomalies } from "../../domaine/regle/anomalies";
+import { FiltresListeAnomalies } from "../composant/FiltresListeAnomalies";
+import { TableauAnomalies } from "../composant/TableauAnomalies";
+import { useFormatsAnomalies, type FormatsAnomalies } from "../composant/useFormatsAnomalies";
+import { ModaleExaminerAnomalie } from "../modale/ModaleExaminerAnomalie";
+
+/** Détecteurs en échec : annoncés, les anomalies des autres détecteurs restent affichées. */
+function Indisponibles({ detecteurs, formats }: { readonly detecteurs: readonly string[]; readonly formats: FormatsAnomalies }) {
+  if (detecteurs.length === 0) return null;
+  return <p role="status" className="precision">{formats.t("pilotage.anomalies.indisponibles", { count: detecteurs.length })}</p>;
+}
+
+/**
+ * Anomalies de saisie (VF-31 ; EF-63, maquette 24) : liste paginée de la plus grave à la moins grave, filtres par type, site, état
+ * et premier jour (dans l'adresse), examen d'une anomalie (facteurs, analyses faussées, correction, historique) et décision.
+ */
+export function PageAnomalies() {
+  const formats = useFormatsAnomalies();
+  const { t } = formats;
+  const [adresse, setAdresse] = useSearchParams();
+  const { filtres, page } = filtresAnomalies((nom) => adresse.get(nom));
+  const anomalies = useAnomalies(filtres, page, ANOMALIES_PAR_PAGE);
+  const [aExaminer, setAExaminer] = useState<Anomalie | null>(null);
+  const naviguer = (suivants: FiltresAnomalies, suivante: number) => { setAdresse(new URLSearchParams(versAdresseAnomalies(suivants, suivante))); };
+  const donnees = anomalies.data;
+  return (
+    <main aria-busy={anomalies.isPending || anomalies.isPlaceholderData}>
+      <h1>{t("pilotage.anomalies.titre")}</h1>
+      <p>{t("pilotage.anomalies.explication")}</p>
+      <FiltresListeAnomalies filtres={filtres} sites={donnees?.sites ?? []} formats={formats} onChanger={(suivants) => { naviguer(suivants, 1); }} />
+      {anomalies.isPending && <p role="status">{t("commun.chargement")}</p>}
+      {anomalies.isError && <AlerteErreur erreur={anomalies.error} />}
+      {donnees !== undefined && (
+        <>
+          <Indisponibles detecteurs={donnees.indisponibles} formats={formats} />
+          <p role="status" aria-live="polite">
+            {donnees.total === 0 ? t("pilotage.anomalies.aucune", { depuis: formats.date(donnees.depuis) })
+              : t("pilotage.anomalies.total", { count: donnees.total, aExaminer: donnees.aExaminer, depuis: formats.date(donnees.depuis) })}
+          </p>
+          {donnees.anomalies.length > 0 && (
+            <>
+              <TableauAnomalies anomalies={donnees.anomalies} formats={formats} onExaminer={setAExaminer} />
+              <Pagination page={donnees.page} totalPages={donnees.totalPages} onChanger={(suivante) => { naviguer(filtres, suivante); }} />
+            </>
+          )}
+        </>
+      )}
+      {aExaminer !== null && <ModaleExaminerAnomalie anomalie={aExaminer} formats={formats} onFermer={() => { setAExaminer(null); }} />}
+    </main>
+  );
+}

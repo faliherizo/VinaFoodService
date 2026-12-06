@@ -167,26 +167,7 @@ class BudgetsControllerTest extends IntegrationPostgres {
         String id = idCree(envoyer(post(BUDGETS), gestion, budget(EXERCICE, "100")));
         envoyer(post(BUDGETS + "/" + id + "/approbation").header(HttpHeaders.IF_MATCH, "\"0\""), approbation)
                 .andExpect(status().isNoContent());
-        UUID commande = commande();
-        evenements.publishEvent(new BonDeCommandeEmis(locataire, commande, Optional.empty()));
-        UUID reception = reception(commande);
-        evenements.publishEvent(new ReceptionAttestee(locataire, new ReceptionAttestee.Origine(reception, commande, jeu.site),
-                new ReceptionAttestee.Attestation(new Acteur("essai"), Instant.now()), List.of()));
-        String facture = idCree(envoyer(post(FINANCE + "/factures"), acheteur, """
-                {"numero": "F-2026-0201", "dateFacture": "2026-11-30", "commandeNumero": "%s",
-                 "lignes": [{"denreeId": "%s", "quantiteFacturee": 3, "prixFacture": 92}]}
-                """.formatted(COMMANDE, jeu.poulet)));
-        evenements.publishEvent(new BonDeCommandeEmis(locataire, commande, Optional.empty()));
-        evenements.publishEvent(new ChargeInterneInscrite(locataire, UUID.randomUUID(), "T-2026-0201",
-                new ChargeInterneInscrite.Sites(jeu.site, jeu.autreSite), new BigDecimal("9.00"), Instant.parse("2026-12-01T13:00:00Z")));
-        DemandeCreditEmise.Destinataire destinataire = new DemandeCreditEmise.Destinataire(jeu.nord, jeu.site);
-        evenements.publishEvent(new DemandeCreditEmise(locataire, UUID.randomUUID(), "CR-2026-0201", destinataire,
-                new DemandeCreditEmise.Somme(new BigDecimal("12.00"), "CAD"), Instant.parse("2026-12-01T16:30:00Z")));
-        evenements.publishEvent(new DemandeChargeEmise(locataire, UUID.randomUUID(), "CH-2026-0201", destinataire,
-                new DemandeCreditEmise.Somme(new BigDecimal("5.00"), "CAD"), Instant.parse("2026-12-02T16:30:00Z")));
-        envoyer(post(BUDGETS + "/comptes-a-payer/" + facture + "/debours"), gestion, """
-                {"date": "2026-12-02", "montant": 100, "reference": "CHQ-1"}
-                """).andExpect(status().isCreated()).andExpect(jsonPath("$.id").isString());
+        imputerUnAchatFactureEtDebourse();
 
         // Act
         ResultActions consommation = envoyer(get(BUDGETS + "/consommation").param("exercice", EXERCICE).param("siteId",
@@ -220,6 +201,30 @@ class BudgetsControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.prestataires[0].nom").value("Cuisine boréale"))
                 .andExpect(jsonPath("$.derniereEcriture").isString())
                 .andExpect(jsonPath("$.parametres.version").value(0));
+    }
+
+    /** Commande envoyée, reçue et facturée, charge interne, crédit et charge émis, puis débours de 100 $ sur la facture. */
+    private void imputerUnAchatFactureEtDebourse() throws Exception {
+        UUID commande = commande();
+        evenements.publishEvent(new BonDeCommandeEmis(locataire, commande, Optional.empty()));
+        UUID reception = reception(commande);
+        evenements.publishEvent(new ReceptionAttestee(locataire, new ReceptionAttestee.Origine(reception, commande, jeu.site),
+                new ReceptionAttestee.Attestation(new Acteur("essai"), Instant.now()), List.of()));
+        String facture = idCree(envoyer(post(FINANCE + "/factures"), acheteur, """
+                {"numero": "F-2026-0201", "dateFacture": "2026-11-30", "commandeNumero": "%s",
+                 "lignes": [{"denreeId": "%s", "quantiteFacturee": 3, "prixFacture": 92}]}
+                """.formatted(COMMANDE, jeu.poulet)));
+        evenements.publishEvent(new BonDeCommandeEmis(locataire, commande, Optional.empty()));
+        evenements.publishEvent(new ChargeInterneInscrite(locataire, UUID.randomUUID(), "T-2026-0201",
+                new ChargeInterneInscrite.Sites(jeu.site, jeu.autreSite), new BigDecimal("9.00"), Instant.parse("2026-12-01T13:00:00Z")));
+        DemandeCreditEmise.Destinataire destinataire = new DemandeCreditEmise.Destinataire(jeu.nord, jeu.site);
+        evenements.publishEvent(new DemandeCreditEmise(locataire, UUID.randomUUID(), "CR-2026-0201", destinataire,
+                new DemandeCreditEmise.Somme(new BigDecimal("12.00"), "CAD"), Instant.parse("2026-12-01T16:30:00Z")));
+        evenements.publishEvent(new DemandeChargeEmise(locataire, UUID.randomUUID(), "CH-2026-0201", destinataire,
+                new DemandeCreditEmise.Somme(new BigDecimal("5.00"), "CAD"), Instant.parse("2026-12-02T16:30:00Z")));
+        envoyer(post(BUDGETS + "/comptes-a-payer/" + facture + "/debours"), gestion, """
+                {"date": "2026-12-02", "montant": 100, "reference": "CHQ-1"}
+                """).andExpect(status().isCreated()).andExpect(jsonPath("$.id").isString());
     }
 
     @Test

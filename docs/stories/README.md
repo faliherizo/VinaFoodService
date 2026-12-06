@@ -30,12 +30,12 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-12](VF-12.md) | Lots et péremption ; registre de congélation | EF-34, 44 | `inventaire` | VF-11 | B | Fait |
 | [VF-13](VF-13.md) | Production planifiée, produite, servie ; surplus et réemploi ; pertes, catégories et causes | EF-45, 46, 50 | `production` | VF-11 | B | Fait |
 | [VF-14](VF-14.md) | Alertes métier configurables : utiliser en priorité, date limite, surplus, inventaire critique, écarts | EF-47 | `pilotage`, `notification` | VF-12, VF-13 | B | Fait (reste à faire : notification par abonnement, e2e et tirs JMeter à jouer) |
-| VF-15 | Tablette hors ligne (PWA) : téléchargement par site, file locale chiffrée, synchronisation idempotente, conflits ; réception, inventaire, registres | EF-38, 58, ENF-15 | `synchronisation`, client | VF-10, VF-13 | B | En cours |
+| [VF-15](VF-15.md) | Tablette hors ligne (PWA) : téléchargement par site, file locale chiffrée, synchronisation idempotente, conflits ; réception, inventaire, registres | EF-38, 58, ENF-15 | `synchronisation`, client | VF-10, VF-13 | B | Fait (reste à faire : registres de production et de congélation, lieux de stockage et lots hors ligne ; purge du journal des clés ; e2e, BDD 48 et tir JMeter à jouer) |
 | [VF-16](VF-16.md) | Présences prévues et réelles ; facteurs (travaux, événements ; météo reportée au module `integration`) ; prévision de fréquentation par stratégie | EF-55 | `prevision` | VF-07 | C | Fait |
 | [VF-17](VF-17.md) | Popularité relative des plats (autres choix, contingent, saison, site) ; menus composés selon la popularité | EF-23, 24 | `prevision`, `menu` | VF-13, VF-16 | C | Fait |
 | [VF-18](VF-18.md) | Quantités recommandées par mets, avec leurs facteurs explicatifs | EF-25, 64 | `prevision` | VF-17 | C | Fait |
 | [VF-19](VF-19.md) | Recommandation de menus (période, événements, site) ; réemploi des surplus proposé ; optimisation des ingrédients communs | EF-26, 48, 49 | `menu` | VF-17, VF-13 | C | Fait |
-| VF-20 | Simulation de scénarios de menus et de production | EF-28 | `menu`, `cout`, `prevision` | VF-19 | C | En cours |
+| [VF-20](VF-20.md) | Simulation de scénarios de menus et de production | EF-28 | `menu`, `cout`, `prevision` | VF-19 | C | Fait |
 | [VF-21](VF-21.md) | Contrôle hebdomadaire des prix facturés contre les prix convenus ; demandes de crédit et de charge | EF-43 | `finance`, `tarification` | VF-10 | D | Fait |
 | [VF-22](VF-22.md) | Budgets par site et prestataire ; engagements, comptes à payer, débours ; vue du prestataire (budget, prévisionnel hebdomadaire) | EF-51-53 | `finance` | VF-21 | D | Fait |
 | [VF-23](VF-23.md) | Transactions intersites : transferts, production centralisée, charges internes | EF-54 | `finance`, `inventaire` | VF-11 | D | Fait |
@@ -43,10 +43,10 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-25](VF-25.md) | Tableaux de bord par profil (terrain, gestionnaire, direction, organisation) : indicateurs retenus par le tenant et permis site par site, période publiée, indicateur indisponible annoncé | EF-60 | `pilotage`, `configuration` | VF-24 | D | Fait |
 | [VF-26](VF-26.md) | Fédération Entra ID / External ID par tenant ; SCIM 2.0 ; groupes → rôles ; MFA de l'administration | ENF-08-10 | `identite` | VF-01b | E | Fait |
 | VF-27 | Connecteur SAP BTP : budgets, engagements, factures, demandes de crédit | EF-56, ENF-04 | `integration`, `finance` | VF-22 | E | À faire |
-| VF-28 | Échanges fournisseurs : listes de prix par API, bons par API, avis de livraison | EF-09, 37, 41 | `integration` | VF-03, VF-09 | E | En cours |
+| [VF-28](VF-28.md) | Échanges fournisseurs : listes de prix par API, bons par API, avis de livraison | EF-09, 37, 41 | `integration` | VF-03, VF-09 | E | Fait |
 | [VF-29](VF-29.md) | Reprise des données : gabarits, validation, lots rejouables, rapport d'erreurs | EF-59 | `integration` | VF-04, VF-11 | E | Fait |
 | [VF-30](VF-30.md) | Service de traiteur : demande du résident, examen, production, sortie d'inventaire | EF-57 | `traiteur` | VF-13 | E | Fait |
-| VF-31 | Contrôles de cohérence et détection d'anomalies (corrections répétées, écarts hors norme) | EF-62, 63 | `pilotage`, `audit` | VF-11, VF-13 | E | En cours |
+| [VF-31](VF-31.md) | Contrôles de cohérence et détection d'anomalies (corrections répétées, écarts hors norme) ; journal d'audit des saisies | EF-62, 63 | `pilotage`, `audit` | VF-11, VF-13 | E | Fait |
 | [VF-32](VF-32.md) | Métriques de licence historisées (sites et utilisateurs actifs) | ENF-16 | `locataire` | VF-01a | E | Fait |
 | [VF-33](VF-33.md) | Relève inter-régions et exercice documenté ; supervision, alertes d'exploitation, procédure des sévérités S1-S4 et billetterie | ENF-13, 14, 17, 19, EC-16 | `infra` | VF-00a | F | Fait |
 | VF-34 | Tir de charge : 50 utilisateurs simultanés, budgets SLO | ENF-12 | `perf` | lot D | F | À faire |
@@ -55,14 +55,15 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 37 stories faites (dont VF-00a, stabilisée), 4 en cours, 4 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 41 stories faites (dont VF-00a, stabilisée), 0 en cours, 4 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
-| En cours | VF-15 (tablette hors ligne), VF-20 (simulation), VF-28 (échanges fournisseurs), VF-31 (contrôles de cohérence) |
-| Prêtes | suites de VF-24 : coût par convive, achats, valeur d'inventaire ; suites de VF-25 : composition par profil, budget ; suites de VF-14 : notification des alertes par abonnement, alertes dans la destruction et la portabilité du tenant |
+| Prêtes | suites de VF-28 : pré-remplissage de la saisie de réception par l'avis de livraison (lecture publiée), épinglage de l'adresse résolue, gestionnaire de secrets interrogé à chaud ; suites de VF-31 : exclusion effective des données exclues dans la prévision et les rapports, détecteurs servi > produit, perte > stock, réception > commandé, prix reçus, modification après clôture, écran des seuils de détection, export des anomalies ; suites de VF-24 : coût par convive, achats, valeur d'inventaire ; suites de VF-25 : composition par profil, budget ; suites de VF-14 : notification des alertes par abonnement, alertes dans la destruction et la portabilité du tenant |
 | Prêtes (VF-21 fusionnée) | VF-27 (SAP ; chargement des factures) ; suites de VF-21 : unicité en base d'une demande en cours par ligne, réponse du fournisseur par le portail, pièce jointe et export CSV du contrôle |
+| Prêtes (VF-15 fusionnée) | Suites de VF-15 : registres de production et de congélation, lieux de stockage et lots hors ligne ; écran de la durée hors ligne ; purge du journal des clés |
+| Prêtes (VF-20 faite) | Suites de VF-20 : répartition par popularité observée (port des quantités de VF-18), variation des présences par contingent à l'écran |
 | Prête (VF-23 fusionnée) | Suite de VF-29 : cible « inventaire d'ouverture » (`TypeOrigine.REPRISE`) ; suites de VF-23 : lots dans les transferts, retour d'un transfert en transit |
 | Prêtes (VF-22 fusionnée) | VF-27 (SAP : budgets, engagements, factures et débours importés dans le journal, fraîcheur des données comptables) ; suites de VF-22 : source « budget » des alertes de VF-14, contrepassation de l'ajustement d'une demande refusée, reprise des imputations en échec (outbox), changement de prestataire en cours d'exercice, conversion de devise |
 | Lots D et E | VF-34 (charge), VF-35 (intrusion), VF-36 (dossier de proposition) |

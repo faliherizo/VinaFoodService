@@ -42,7 +42,8 @@ VF-29 (**fait**) : écran `/administration/connecteurs` (groupe Administration, 
 rejeu avec `integration.reprendre`). Écarts assumés avec la maquette :
 
 - **Pas d'onglets** tant que l'onglet « Connecteurs » n'existe pas (VF-27, VF-28) : un seul onglet serait une liste d'onglets
-  vide de sens. Titre « Connecteurs et reprise des données », puis les sections ci-dessous.
+  vide de sens. Titre « Connecteurs et reprise des données », puis les sections ci-dessous. *Levé par VF-28* : les deux
+  onglets existent (voir plus bas).
 - **Types proposés** : ceux que l'API publie (denrées, prix, recettes) ; l'inventaire d'ouverture n'est pas encore offert
   (il exige une origine « reprise » dans le domaine de l'inventaire). Aucun type n'est nommé par le client.
 - **Fichier CSV UTF-8 seulement** (au plus 1 Mio, 5 000 lignes), pas de classeur `.xlsx` : la borne est rappelée sous le champ,
@@ -56,6 +57,21 @@ rejeu avec `integration.reprendre`). Écarts assumés avec la maquette :
   erreurs) ; une modale `<dialog>` confirme, rappelle « une seule transaction » et que rien n'est dupliqué.
 - **Rapport** : section sous la liste (résumé, case « Lignes rejetées seulement », lignes paginées, « Télécharger le rapport
   (CSV) », « Fermer le rapport »), plutôt qu'un écran séparé.
+
+VF-28 (**fait**) : onglets « Connecteurs » et « Reprise des données » (`?onglet=reprise`, onglet actif conservé dans
+l'adresse). L'onglet « Connecteurs » se limite aux **connecteurs fournisseurs** (EF-09, EF-37, EF-41). Écarts assumés :
+
+- **Hôtes autorisés** du tenant en tête d'onglet (au plus 20, « Modifier les hôtes autorisés » en modale `<dialog>`) : c'est
+  la liste contre laquelle chaque URL de connecteur est validée (SSRF), absente de la maquette.
+- **Tableau des connecteurs** par fournisseur : protocole, capacités (prix, bons), état (actif, en erreur, disjoncteur ouvert,
+  désactivé), dernier succès, prochain tirage ; « Régler », « Tester », « Tirer les prix », « Journal ». La modale de réglage
+  ne demande que le **nom** du secret au coffre, jamais sa valeur. Connecteurs financier, météo et fédération : hors VF-28
+  (le dernier vit dans « Rôles et accès », VF-26).
+- **Journal** d'un fournisseur sous le tableau (filtre par type d'échange, résumés sans contenu échangé ni secret), plutôt
+  qu'un écran séparé.
+- **Envois de bons** (état, tentatives, prochaine reprise, « Relancer » d'un envoi abandonné) et **avis de livraison** reçus
+  (« Écarts de l'avis … » ouvre la comparaison à la commande, chaque écart expliqué) : deux sections ajoutées.
+- Le pré-remplissage de la réception par l'avis n'est pas encore affiché dans l'écran de réception (API livrée).
 
 ## Rôles et accès
 

@@ -28,6 +28,8 @@ const PAR_MODULE = [
 
 const TRANSVERSES = [
   ["infrastructure-authentification", "src/commun/infrastructure/authentification"],
+  // Stockage persistant chiffré du navigateur (IndexedDB + WebCrypto), adaptateur de `StockageLocal` (VF-15, ADR 0153).
+  ["infrastructure-stockage", "src/commun/infrastructure/stockage"],
   ["i18n-configuration", "src/commun/i18n/configuration"],
   ["i18n-ressources", "src/commun/i18n/ressources"],
   ["app-composition", "src/app/composition"],
@@ -88,12 +90,14 @@ const POLITIQUES = [
   autoriser("infrastructure-http", memeModule(...DOMAINE, "application-port", "infrastructure-dto", "infrastructure-mappeur",
     "infrastructure-http")),
   autoriser("infrastructure-authentification", memeModule(...DOMAINE, "application-port")),
+  autoriser("infrastructure-stockage", { element: { type: "application-port", captured: { module: "commun" } } },
+    elements("infrastructure-stockage")),
   autoriser("i18n-configuration", elements("i18n-configuration", "i18n-ressources")),
   autoriser("ui-composant", memeModule(...DOMAINE, "application-cas-utilisation", "ui-composant")),
   autoriser("ui-modale", memeModule(...DOMAINE, "application-cas-utilisation", "ui-composant", "ui-modale")),
   autoriser("ui-page", memeModule(...DOMAINE, "application-cas-utilisation", "ui-composant", "ui-modale")),
   autoriser("app-composition", elements(...DOMAINE, "application-port", "application-cas-utilisation", "infrastructure-http",
-    "infrastructure-authentification", "i18n-configuration", "app-routes", "app-composition")),
+    "infrastructure-authentification", "infrastructure-stockage", "i18n-configuration", "app-routes", "app-composition")),
   autoriser("app-routes", elements(...DOMAINE, "ui-page", "ui-composant", "app-routes")),
   autoriser("app-demarrage", elements(...DOMAINE, "application-port", "application-cas-utilisation",
     "infrastructure-authentification", "i18n-configuration", "app-composition", "app-routes", "app-demarrage")),
@@ -153,6 +157,12 @@ export default defineConfig(
     files: ["src/**/*.test.{ts,tsx}", "src/test/contrat*.ts"],
     plugins: { vinafood },
     rules: { "vinafood/structure-aaa": "error" },
+  },
+  {
+    // Service worker (VF-15) : JavaScript servi tel quel, hors du projet TypeScript, dans la portée d'un service worker.
+    files: ["public/**/*.js"],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { ...globals.serviceworker } },
   },
   {
     files: ["eslint.config.js", "outils/**/*.js"],

@@ -12,7 +12,11 @@ import {
 import type {
   DecisionAPrendre, DecisionEnregistree, DemandeRecommandations, FacteurRecommandation, Proposition, Recommandations, ReemploiIntrouvable,
 } from "../menu/domaine/modele/Recommandation";
+import type {
+  ComparaisonScenarios, DemandeSimulation, NouveauScenario, ScenarioResume, Simulation,
+} from "../menu/domaine/modele/Simulation";
 import { repasDe } from "../menu/domaine/regle/composition";
+import { SimulationsMemoire, type ContenuSimulations } from "./SimulationsMemoire";
 
 const INVALIDE = "commun.validation.invalide";
 const TAILLE = 10;
@@ -44,6 +48,8 @@ export interface ContenuMenu {
   /** La lecture des recommandations échoue de cette erreur (ex. 422 `menu.recommandation.trop-vaste`). */
   readonly panneRecommandations?: Error;
   readonly decisions?: readonly DecisionEnregistree[];
+  /** Simulation de scénarios (VF-20). */
+  readonly simulations?: ContenuSimulations;
 }
 
 /** Stratégies du registre côté serveur (VF-19). */
@@ -78,6 +84,8 @@ export class MenuMemoire implements MenuGateway {
   private compteur = 0;
   /** Périodes demandées au calendrier, dans l'ordre. */
   readonly periodes: { du: string; au: string }[] = [];
+  /** Simulation de scénarios sur les cycles de cette doublure (VF-20). */
+  readonly simulations: SimulationsMemoire;
 
   constructor(cycles: readonly Cycle[] = [], private readonly contenu: ContenuMenu = {}) {
     this.cycles = [...cycles];
@@ -85,6 +93,8 @@ export class MenuMemoire implements MenuGateway {
     this.regles = [...(contenu.regles ?? [])];
     this.modifications = [...(contenu.modifications ?? [])];
     this.decisions = [...(contenu.decisions ?? [])];
+    this.simulations = new SimulationsMemoire({ trouver: (id) => this.trouver(id), remplacer: (cycle) => this.remplacer(cycle) },
+      contenu.simulations);
   }
 
   /** Cycle tel qu'enregistré dans la doublure (après les écritures). */
@@ -311,6 +321,30 @@ export class MenuMemoire implements MenuGateway {
       return { elements: this.decisions.slice((page - 1) * TAILLE, page * TAILLE), page,
         totalPages: Math.max(1, Math.ceil(this.decisions.length / TAILLE)) };
     });
+  }
+
+  simuler(demande: DemandeSimulation): Promise<Simulation> {
+    return this.simulations.simuler(demande);
+  }
+
+  enregistrerScenario(nouveau: NouveauScenario): Promise<string> {
+    return this.simulations.enregistrerScenario(nouveau);
+  }
+
+  listerScenarios(cycle: string, page: number): Promise<PageListe<ScenarioResume>> {
+    return this.simulations.listerScenarios(cycle, page);
+  }
+
+  lireScenario(cycle: string, scenario: string): Promise<Simulation> {
+    return this.simulations.lireScenario(cycle, scenario);
+  }
+
+  comparerScenarios(cycle: string, scenarios: readonly string[]): Promise<ComparaisonScenarios> {
+    return this.simulations.comparerScenarios(cycle, scenarios);
+  }
+
+  appliquerScenario(cycle: string, scenario: string, version: number): Promise<number> {
+    return this.simulations.appliquerScenario(cycle, scenario, version);
   }
 
   private validerDemande(demande: DemandeRecommandations): void {

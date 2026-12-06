@@ -1,0 +1,22 @@
+{
+  "chemin": "/administration/anomalies",
+  "titre": "Anomalies de saisie",
+  "onglets": "Journaux et anomalies",
+  "ongletAnomalies": "Anomalies",
+  "ongletSaisies": "Journal d'audit des saisies",
+  "ongletConfiguration": "Journal de configuration",
+  "filtreType": "Type",
+  "typeHorsNorme": "Écart hors norme",
+  "filtreEtat": "État",
+  "etatExclue": "Exclue des calculs",
+  "cheminSaisies": "/administration/saisies",
+  "titreSaisies": "Journal d'audit des saisies",
+  "filtreNature": "Nature",
+  "naturePresences": "Présences réelles",
+  "debut": "Du",
+  "fin": "Au",
+  "debutFictif": "2026-12-05",
+  "finFictive": "2026-12-01",
+  "filtrer": "Filtrer",
+  "erreurPeriode": "La période va du début à la fin et compte au plus 366 jours."
+}

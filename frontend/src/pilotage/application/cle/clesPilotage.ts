@@ -1,4 +1,5 @@
 import type { FiltresAlertes } from "../../domaine/modele/Alerte";
+import type { FiltresAnomalies } from "../../domaine/modele/Anomalie";
 import type { ParametresRapport } from "../../domaine/modele/Rapport";
 import type { ChoixTableau } from "../../domaine/modele/TableauDeBord";
 
@@ -17,4 +18,8 @@ export const clesPilotage = {
     ["pilotage", locataire, "alertes", "liste", filtres.siteId, filtres.type, filtres.gravite, filtres.etat, page, taille] as const,
   parametresAlertes: (locataire: string) => ["pilotage", locataire, "parametres-alertes"] as const,
   denreesAlertes: (locataire: string, texte: string) => ["pilotage", locataire, "parametres-alertes", "denrees", texte] as const,
+  /** Préfixe de toutes les lectures d'anomalies du tenant, invalidées après un traitement. */
+  anomalies: (locataire: string) => ["pilotage", locataire, "anomalies"] as const,
+  pageAnomalies: (locataire: string, filtres: FiltresAnomalies, page: number, taille: number) =>
+    ["pilotage", locataire, "anomalies", "liste", filtres.siteId, filtres.type, filtres.etat, filtres.depuis, page, taille] as const,
 };

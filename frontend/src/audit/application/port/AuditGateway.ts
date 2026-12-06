@@ -1,5 +1,6 @@
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { AttestationIsolement, Consultation, CriteresConsultations } from "../../domaine/modele/Preuves";
+import type { CriteresSaisies, TraceSaisie } from "../../domaine/modele/Saisies";
 import type { CriteresJournal, DemandeExportJournal, EntreeJournal, Page, VerificationChaine, VersionJournal } from "../../domaine/modele/Journal";
 
 /** Journal de configuration du tenant (MT-05, UI-43). */
@@ -12,4 +13,6 @@ export interface AuditGateway {
   consultations(criteres: CriteresConsultations, page: number): Promise<Page<Consultation>>;
   isolement(): Promise<AttestationIsolement>;
   dossierPreuves(debut: string, fin: string): Promise<FichierTelecharge>;
+  /** Journal des saisies des sites de la portée, de la plus récente à la plus ancienne (VF-31 ; EF-62). */
+  saisies(criteres: CriteresSaisies, page: number, taille: number): Promise<Page<TraceSaisie>>;
 }

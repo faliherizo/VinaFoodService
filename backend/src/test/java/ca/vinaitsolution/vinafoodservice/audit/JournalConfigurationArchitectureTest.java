@@ -26,6 +26,7 @@ class JournalConfigurationArchitectureTest {
             "AccepterInvitationGestionnaire", "ActiverTypeIdentifiantGestionnaire", "AffecterPartenaireGestionnaire",
             "AjouterCorrespondanceGestionnaire", "CreerPartenaireGestionnaire", "TerminerAffectationGestionnaire",
             "AjouterPlageGestionnaire", "AppliquerGabaritGestionnaire", "AppliquerLotGestionnaire", "ValiderLotGestionnaire",
+            "ReglerConnecteurGestionnaire", "DefinirHotesAutorisesGestionnaire",
             "AttribuerRoleGestionnaire", "ChangerEtatUtilisateurGestionnaire",
             "CloreEvenementGestionnaire", "CompleterRubriquesGestionnaire", "ConfigurerAnnuaireGestionnaire",
             "CreerCatalogueGestionnaire", "CreerCorrespondanceGestionnaire", "CreerFormulaireGestionnaire",
@@ -58,7 +59,7 @@ class JournalConfigurationArchitectureTest {
             "RemplacerParametresInventaireGestionnaire", "RemplacerParametresPopulariteGestionnaire",
             "RemplacerParametresFinanceGestionnaire",
             "RemplacerParametresControleGestionnaire", "RemplacerParametresBudgetGestionnaire",
-            "RemplacerParametresQuantitesGestionnaire", "RemplacerParametresAlertesGestionnaire");
+            "RemplacerParametresQuantitesGestionnaire", "RemplacerParametresAlertesGestionnaire", "RemplacerParametresAnomaliesGestionnaire");
 
     private static final List<String> MODULES_SANS_JOURNAL = List.of(".traiteur.");
 

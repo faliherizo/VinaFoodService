@@ -22,6 +22,7 @@ public class ReglesAccesMenu implements ReglesAcces {
     static final String CYCLES = MENU + "/cycles";
     static final String CYCLE = CYCLES + "/*";
     static final String EXCEPTION = CYCLE + "/exceptions/*";
+    static final String SIMULATIONS = CYCLE + "/simulations";
 
     @Override
     public Set<String> permissions() {
@@ -34,9 +35,11 @@ public class ReglesAccesMenu implements ReglesAcces {
         autorisations.requestMatchers(HttpMethod.GET, CYCLES, CYCLE, CYCLE + "/calendrier", MENU + "/calage",
                         MENU + "/journees-thematiques", MENU + "/references", MENU + "/strategies", MENU + "/regles", MENU + "/mets",
                         CYCLE + "/modifications", CYCLE + "/controles", CYCLE + "/popularites", CYCLE + "/recommandations",
-                        CYCLE + "/recommandations/decisions", MENU + "/reemplois").hasAuthority(LIRE)
+                        CYCLE + "/recommandations/decisions", MENU + "/reemplois", SIMULATIONS, SIMULATIONS + "/*").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.POST, SIMULATIONS + "/calcul").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.GET, CYCLE + "/cout-previsionnel").hasAuthority(CoutsPublies.PERMISSION_LECTURE)
-                .requestMatchers(HttpMethod.POST, CYCLES, CYCLE + "/soumission", CYCLE + "/recommandations/decisions").hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.POST, CYCLES, CYCLE + "/soumission", CYCLE + "/recommandations/decisions", SIMULATIONS,
+                        SIMULATIONS + "/*/application").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.PUT, EXCEPTION, CYCLE + "/repas").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.DELETE, EXCEPTION).hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.POST, CYCLE + "/approbation", CYCLE + "/retour").hasAuthority(VALIDER)

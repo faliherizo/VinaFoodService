@@ -76,6 +76,21 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueMetsApp
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueReemploiSurplus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.DecisionRecommandationRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreRecommandations;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.AppliquerScenarioGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.EnregistrerScenarioGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.ChiffragesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.PertesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.PresencesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.ScenariosLecture;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.StocksMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ComparerScenariosGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.LireScenarioGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerScenariosGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.SimulerGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.Simulateur;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.SourcesSimulation;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.port.ScenarioSimulationRepository;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.service.SimulateurScenario;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -325,5 +340,70 @@ public class ConfigurationMenu {
     DeciderRecommandationGestionnaire deciderRecommandationGestionnaire(AccesCycle acces, Recommandeur recommandeur,
                                                                         DeciderRecommandationGestionnaire.Services services) {
         return new DeciderRecommandationGestionnaire(acces, recommandeur, services);
+    }
+
+    @Bean
+    SimulateurScenario simulateurScenario() {
+        return new SimulateurScenario();
+    }
+
+    @Bean
+    SourcesSimulation.Previsions previsionsSimulation(PresencesMenu presences, RotationsSite rotations) {
+        return new SourcesSimulation.Previsions(presences, rotations);
+    }
+
+    @Bean
+    SourcesSimulation.Production productionSimulation(StocksMenu stocks, PertesMenu pertes) {
+        return new SourcesSimulation.Production(stocks, pertes);
+    }
+
+    @Bean
+    SourcesSimulation sourcesSimulation(ChiffragesMenu chiffrages, SourcesSimulation.Previsions previsions,
+                                        SourcesSimulation.Production production, PorteeUtilisateur portee) {
+        return new SourcesSimulation(chiffrages, previsions, production, portee);
+    }
+
+    @Bean
+    Simulateur simulateur(SourcesSimulation sources, SimulateurScenario calcul, Horloge horloge) {
+        return new Simulateur(sources, calcul, horloge);
+    }
+
+    @Bean
+    SimulerGestionnaire simulerGestionnaire(AccesLectureCycle acces, Simulateur simulateur) {
+        return new SimulerGestionnaire(acces, simulateur);
+    }
+
+    @Bean
+    ListerScenariosGestionnaire listerScenariosGestionnaire(AccesLectureCycle acces, ScenariosLecture scenarios) {
+        return new ListerScenariosGestionnaire(acces, scenarios);
+    }
+
+    @Bean
+    LireScenarioGestionnaire lireScenarioGestionnaire(AccesLectureCycle acces, ScenariosLecture scenarios, Simulateur simulateur) {
+        return new LireScenarioGestionnaire(acces, scenarios, simulateur);
+    }
+
+    @Bean
+    ComparerScenariosGestionnaire comparerScenariosGestionnaire(AccesLectureCycle acces, ScenariosLecture scenarios,
+                                                                Simulateur simulateur) {
+        return new ComparerScenariosGestionnaire(acces, scenarios, simulateur);
+    }
+
+    @Bean
+    EnregistrerScenarioGestionnaire enregistrerScenarioGestionnaire(AccesLectureCycle acces, Simulateur simulateur,
+                                                                    ScenarioSimulationRepository scenarios,
+                                                                    GenerateurIdentifiant generateur) {
+        return new EnregistrerScenarioGestionnaire(acces, simulateur, scenarios, generateur);
+    }
+
+    @Bean
+    AppliquerScenarioGestionnaire.Services servicesApplicationScenario(UniteDeTravailMenu unite, Horloge horloge) {
+        return new AppliquerScenarioGestionnaire.Services(unite, horloge);
+    }
+
+    @Bean
+    AppliquerScenarioGestionnaire appliquerScenarioGestionnaire(AccesCycle acces, ScenarioSimulationRepository scenarios,
+                                                                Controles controles, AppliquerScenarioGestionnaire.Services services) {
+        return new AppliquerScenarioGestionnaire(acces, scenarios, controles, services);
     }
 }

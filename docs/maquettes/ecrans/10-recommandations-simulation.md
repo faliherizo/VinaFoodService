@@ -80,3 +80,25 @@ d'une story se referme avec elle ; les autres sont retenus.
 - **Tableau « Décisions enregistrées »** (date, repas, changement, stratégie, décision, motif, auteur) sous les cartes.
 - **Refus** : modale `<dialog>` à motif obligatoire (1 à 500 caractères) ; le refus **exclut** la proposition, il ne pondère pas
   encore la stratégie (point ouvert de l'ADR 0143).
+
+## Écarts de la livraison VF-20
+
+Livrés avec [VF-20](../../stories/VF-20.md) (simulation de scénarios, EF-28 ; ADR 0151, 0152). Un écart suivi d'une story se
+referme avec elle ; les autres sont retenus.
+
+- **Carte « Simulation de scénarios »** sous les propositions de changement, à toutes les largeurs : le volet de droite à 1 680 px
+  n'est pas livré, les tableaux de résultats demandant toute la largeur.
+- **Période** : « jours du cycle » remplacé par un premier jour simulé et un nombre de jours (1 à 28), comme les propositions
+  de VF-19.
+- **Variations** : au lieu de la seule variation des présences, une liste de variations (au plus dix) de quatre natures —
+  présences (nombre absolu ou pourcentage), remplacement d'un mets (mets proposé choisi page par page dans le bottin), prix d'une
+  denrée, part d'un mets. La variation des présences **par contingent** est admise par l'API mais pas encore offerte à l'écran.
+- **Calcul synchrone**, borné (ADR 0151) : pas de progression en pourcentage ; « Simulation en cours… » est annoncé dans une zone
+  `role="status"`, et un calcul trop vaste est refusé par un message qui dit quoi réduire.
+- **Résultats** : en plus du tableau actuel / scénario / écart (l'écart écrit « hausse », « baisse » ou « stable », jamais par la
+  seule couleur), un tableau de l'effet de chaque variation, les portions par mets, les besoins et achats par denrée, puis les
+  facteurs du calcul et l'instant du calcul. Sans permission de lire les coûts, les montants sont absents et le dit.
+- **Scénarios enregistrés** : tableau paginé (nom, période, variations, auteur et instant) avec « Relire » (recalculé sur les
+  données du moment) et des cases « Comparer » ; « Comparer la sélection » (2 ou 3) affiche un tableau côte à côte.
+- **Appliquer au cycle** : offert sur un scénario relu qui remplace au moins un mets d'un cycle modifiable, après confirmation
+  dans une modale `<dialog>` ; seuls les remplacements s'appliquent, et la raison est écrite quand le scénario ne s'applique pas.

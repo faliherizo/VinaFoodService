@@ -889,6 +889,66 @@ svg.barre rect { fill: var(--primaire); }
   .tableau-transferts [data-libelle]::before { content: attr(data-libelle); font-weight: 700; }
   .tableau-transferts td button { width: 100%; }
 }
+/*
+ * Simulation de scénarios (VF-20, maquette 10) : champs sur une colonne à 390 px, deux à partir de 48 rem ; variations empilées,
+ * montants et quantités alignés à droite en chiffres tabulaires ; commandes espacées de 8 px.
+ */
+.carte-simulation { display: grid; gap: var(--espace); margin-top: var(--espace); }
+.carte-simulation h2:focus, .carte-simulation h3:focus { outline-offset: 4px; }
+.formulaire-simulation { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace);
+  grid-template-columns: minmax(0, 1fr); gap: var(--espace); }
+.formulaire-simulation > fieldset { border: 1px solid var(--carte); border-radius: 8px; margin: 0; min-width: 0; }
+@media (min-width: 48rem) {
+  .formulaire-simulation { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .formulaire-simulation > .pleine-largeur { grid-column: 1 / -1; }
+}
+.variations-simulees { display: grid; gap: var(--espace); }
+.variation-simulee { border: 1px solid var(--bordure); border-radius: 8px; margin: 0; min-width: 0; display: grid; gap: 0.5rem; }
+.variation-simulee legend { font-weight: 700; padding: 0 0.25rem; }
+.choix-mets-propose { display: grid; gap: 0.5rem; justify-items: start; }
+.resultat-simulation { display: grid; gap: var(--espace); min-width: 0; }
+.resultat-simulation p { margin: 0; }
+.tableau-simulation { width: 100%; table-layout: fixed; }
+.tableau-simulation th, .tableau-simulation td { overflow-wrap: anywhere; }
+.tableau-simulation .nombre { text-align: end; font-variant-numeric: tabular-nums; }
+@media (max-width: 47.99rem) {
+  .tableau-simulation .nombre { text-align: start; }
+  .tableau-simulation .case { min-height: var(--cible); }
+}
+
+/*
+ * VF-15 : synchronisation de la tablette (maquette 16). Indicateur global dans le flux sous le bandeau principal (jamais fixe ni
+ * collant, rien n'est recouvert) : texte --texte sur --fond (contraste du corps de page), genre écrit et souligné d'une bordure
+ * --erreur (conflit, données expirées) ou --primaire, jamais porté par la seule couleur. Cartes de conflit : deux choix de même
+ * taille, côte à côte puis empilés à 390 px ; cibles ≥ 44 px, 8 px entre commandes. Saisies : tableau, puis cartes à 390 px.
+ * À partir de 1280 px, conflits et saisies côte à côte.
+ */
+.bandeau-synchronisation { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem var(--espace); padding: 0.5rem var(--espace);
+  background: var(--fond); color: var(--texte); border-bottom: 1px solid var(--carte); border-inline-start: 6px solid var(--primaire); }
+.bandeau-synchronisation p { margin: 0; flex: 1 1 16rem; font-weight: 600; }
+.bandeau-synchronisation-hors-ligne { border-inline-start-color: var(--bordure); }
+.bandeau-synchronisation-conflit, .bandeau-synchronisation-expire { border-inline-start-color: var(--erreur); }
+.colonnes-synchronisation { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1280px) {
+  .colonnes-synchronisation { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--espace); }
+}
+.carte-conflit { border: 2px solid var(--erreur); border-radius: 8px; padding: var(--espace); margin-bottom: var(--espace); }
+.carte-conflit h3 { margin-top: 0; }
+.valeurs-conflit { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 0.25rem var(--espace); margin: 0 0 var(--espace); }
+.valeurs-conflit dt { font-weight: 700; }
+.valeurs-conflit dd { margin: 0; overflow-wrap: anywhere; }
+.choix-conflit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.resultat-refus { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.saisies-hors-ligne { display: grid; gap: var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+@media (max-width: 36rem) {
+  .valeurs-conflit { grid-template-columns: minmax(0, 1fr); }
+  .choix-conflit { grid-template-columns: minmax(0, 1fr); }
+  table.tableau-saisies, .tableau-saisies tbody, .tableau-saisies tr { display: block; width: 100%; }
+  .tableau-saisies thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableau-saisies tr { border: 1px solid var(--bordure); border-radius: 6px; padding: 0.5rem; margin-bottom: var(--espace); }
+  .tableau-saisies td { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: 0.5rem; border-bottom: 0; padding: 0.25rem 0; }
+  .tableau-saisies td::before { content: attr(data-libelle); font-weight: 700; }
+  .resultat-refus button { width: 100%; }
 
 /* Contrôle des prix facturés (VF-21, maquette 17) : filtres, indicateurs, lignes contrôlées en cartes sous 48rem. */
 .barre-controle { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--espace); margin-bottom: var(--espace); }
@@ -972,3 +1032,19 @@ svg.barre rect { fill: var(--primaire); }
 .mois-budget { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .mois-budget .champ input { width: 100%; max-width: none; }
 main > section > button { margin-top: 0.5rem; }
+/*
+ * VF-31 : journaux et anomalies (maquette 24). Onglets de navigation (liens, aria-current) qui passent à la ligne à 390 px,
+ * l'onglet courant signalé par sa graisse et une bordure basse --primaire (≥ 3:1, 1.4.11), jamais par la seule couleur ;
+ * type et état d'une anomalie en pastilles écrites (1.4.1) ; décisions de la modale espacées d'au moins 8 px, cibles ≥ 44 px.
+ */
+.onglets-journaux ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 var(--espace); padding: 0; list-style: none; }
+.onglets-journaux a.bouton { border-color: var(--bordure); color: var(--texte); }
+.onglets-journaux a.bouton[aria-current="page"] { border-color: var(--primaire); border-bottom-width: 4px; font-weight: 700; color: var(--titre); }
+.tableau-anomalies .pastille { margin-inline-start: 0; }
+.decisions-anomalie { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 var(--espace); padding: 0; border: 0; }
+.decisions-anomalie .case { flex: 1 1 12rem; }
+.liens-anomalie { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: var(--espace); }
+@media (max-width: 36rem) {
+  .tableau-anomalies th[scope="row"] { display: block; text-align: start; }
+  .tableau-anomalies td .actions > * { flex: 1 1 100%; }
+}

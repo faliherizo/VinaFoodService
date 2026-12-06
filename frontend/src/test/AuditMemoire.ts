@@ -2,6 +2,7 @@ import type { AuditGateway } from "../audit/application/port/AuditGateway";
 import type { CriteresJournal, DemandeExportJournal, EntreeJournal, Page, VerificationChaine, VersionJournal } from "../audit/domaine/modele/Journal";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { AttestationIsolement, Consultation, CriteresConsultations } from "../audit/domaine/modele/Preuves";
+import type { CriteresSaisies, TraceSaisie } from "../audit/domaine/modele/Saisies";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 
 /** Doublure en mémoire du journal : entrées et versions fixées par le test, mêmes refus par champ que l'API. */
@@ -64,5 +65,19 @@ export class AuditMemoire implements AuditGateway {
     }
     this.dossiers.push({ debut, fin });
     return Promise.resolve({ nom: `dossier-preuves-${debut}_${fin}.zip`, contenu: new Blob(["zip"]) });
+  }
+
+  tracesSaisies: TraceSaisie[] = [];
+  readonly demandesSaisies: { criteres: CriteresSaisies; page: number; taille: number }[] = [];
+
+  saisies(criteres: CriteresSaisies, page: number, taille: number): Promise<Page<TraceSaisie>> {
+    this.demandesSaisies.push({ criteres, page, taille });
+    if (criteres.debut !== "" && criteres.fin !== "" && criteres.fin < criteres.debut) {
+      return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "fin", code: "audit.journal.periode-invalide" }]));
+    }
+    const retenues = this.tracesSaisies.filter((trace) => (criteres.nature === "" || trace.nature === criteres.nature)
+      && (criteres.objet === "" || trace.objet === criteres.objet));
+    return Promise.resolve({ elements: retenues.slice((page - 1) * taille, page * taille), page,
+      totalPages: Math.max(1, Math.ceil(retenues.length / taille)), total: retenues.length });
   }
 }

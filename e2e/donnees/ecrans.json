@@ -161,6 +161,16 @@
       "titre": "Journal de configuration"
     },
     {
+      "nom": "Anomalies",
+      "chemin": "/administration/anomalies",
+      "titre": "Anomalies de saisie"
+    },
+    {
+      "nom": "Journal d'audit des saisies",
+      "chemin": "/administration/saisies",
+      "titre": "Journal d'audit des saisies"
+    },
+    {
       "nom": "Tableau de bord de l'organisation",
       "chemin": "/administration/tableau-de-bord",
       "titre": "Tableau de bord de l'organisation"
@@ -290,8 +300,13 @@
       "titre": "C-2026-0003"
     },
     {
-      "nom": "Connecteurs et reprise des données",
+      "nom": "Connecteurs fournisseurs (onglet Connecteurs)",
       "chemin": "/administration/connecteurs",
+      "titre": "Connecteurs et reprise des données"
+    },
+    {
+      "nom": "Reprise des données (onglet Reprise)",
+      "chemin": "/administration/connecteurs?onglet=reprise",
       "titre": "Connecteurs et reprise des données"
     },
     {
@@ -323,6 +338,11 @@
       "nom": "Budgets et information financière",
       "chemin": "/finances/budgets?exercice=2026",
       "titre": "Budgets et information financière"
+    },
+    {
+      "nom": "Synchronisation de la tablette",
+      "chemin": "/site/synchronisation",
+      "titre": "Synchronisation"
     }
   ]
 }

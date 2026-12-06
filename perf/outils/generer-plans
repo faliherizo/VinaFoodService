@@ -1875,6 +1875,23 @@ VF19 = plan("VF-19 — recommandations de menus expliquées (ingrédients commun
                      enfants=contenu_attendu('"reemplois"'))),
 ])
 
+VF20 = plan("VF-20 — simulation de scénarios d'un cycle (calcul sans écriture, scénarios enregistrés relus et comparés ; jeu "
+            "« volume », 3 scénarios par cycle)", [
+    groupe("Conseillères (simulation d'une hausse des présences, liste, relecture et comparaison des scénarios du cycle)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("POST /api/v1/menu/cycles/{id}/simulations/calcul", CYCLES + "/${cycleId}/simulations/calcul", "200",
+                     '{"horizonJours": 7, "variations": [{"nature": "presences", "mode": "POURCENTAGE", "valeur": 10}]}',
+                     enfants=contenu_attendu('"facteurs"'))
+           + requete("GET /api/v1/menu/cycles/{id}/simulations", CYCLES + "/${cycleId}/simulations?page=1&taille=10", "200",
+                     enfants=extraire("scenarioVf20", "$.elements[0].id") + extraire("autreScenarioVf20", "$.elements[1].id"))
+           + requete("GET /api/v1/menu/cycles/{id}/simulations/{scenarioId}", CYCLES + "/${cycleId}/simulations/${scenarioVf20}",
+                     "200", enfants=contenu_attendu('"calculeLe"'))
+           + requete("GET /api/v1/menu/cycles/{id}/simulations/comparaison",
+                     CYCLES + "/${cycleId}/simulations/comparaison?ids=${scenarioVf20}&ids=${autreScenarioVf20}", "200",
+                     enfants=contenu_attendu('"simulations"'))),
+])
+
 VF18 = plan("VF-18 — quantités recommandées par mets d'un repas, paramètres des quantités (jeu « volume »)", [
     groupe("Chefs et conseillères (quantités du dîner de demain, paramètres, sites du jeu « volume »)", "${__P(fils,10)}",
            "${__P(duree,120)}",
@@ -1967,6 +1984,30 @@ VF14 = plan("VF-14 — alertes métier : liste calculée à la lecture sur les s
            + requete("GET /api/v1/pilotage/alertes/denrees", ALERTES_VF14 + "/denrees?texte=den", "200")),
 ])
 
+ANOMALIES_VF31 = "/api/v1/pilotage/anomalies"
+SAISIES_VF31 = "/api/v1/audit/saisies"
+VF31 = plan("VF-31 — anomalies de saisie calculées à la lecture (cinq détecteurs sur les sites de la portée), filtres, traitement en "
+            "ajout seul, paramètres lus et remplacés sur la version lue, journal d'audit des saisies (jeu « volume »)", [
+    groupe("Conseillers (anomalies de tous les sites, d'un site, d'un type ; journal des saisies)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/anomalies", ANOMALIES_VF31 + "?page=1&taille=20", "200",
+                   enfants=contenu_attendu('"anomalies"') + extraire("cleVf31", "$.anomalies.elements[0].cle")
+                   + extraire("siteVf31", "$.anomalies.elements[0].site.id"))
+           + requete("GET /api/v1/pilotage/anomalies", ANOMALIES_VF31 + "?siteId=" + SITE_VF11 + "&page=1&taille=20", "200")
+           + requete("GET /api/v1/pilotage/anomalies", ANOMALIES_VF31 + "?type=CORRECTIONS_REPETEES&page=1&taille=20", "200")
+           + requete("GET /api/v1/audit/saisies", SAISIES_VF31 + "?nature=prevision.presence-reelle&page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))
+           # Traitement en ajout seul (ADR 0155) : 204 sur la première anomalie lue ; 404 si le jeu n'en rend aucune ce jour-là.
+           + requete("POST /api/v1/pilotage/anomalies/traitements", ANOMALIES_VF31 + "/traitements", "204|404",
+                     '{"cle": "${cleVf31}", "siteId": "${siteVf31}", "decision": "PRISE_EN_CHARGE"}')),
+    # ADR 0040 : version lue en ETag, renvoyée en If-Match ; 204 attendu (un seul administrateur, aucune écriture concurrente).
+    groupe("Administration (seuils de détection)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/anomalies/parametres", ANOMALIES_VF31 + "/parametres", "200",
+                   enfants=extraire_entete("versionAnomaliesVf31", "ETag"))
+           + requete("PUT /api/v1/pilotage/anomalies/parametres", ANOMALIES_VF31 + "/parametres", "204",
+                     '{"reglages": [{"type": "CORRECTIONS_REPETEES", "actif": true, "seuil": 3, "fenetre": 24}]}',
+                     entete("If-Match", "${versionAnomaliesVf31}"))),
+])
+
 LOTS_VF29 = "/api/v1/integration/reprises/lots"
 VF29 = plan("VF-29 — reprise des données : types et gabarits, dépôt d'un lot de denrées validé sans rien écrire (500 lignes), "
             "lots et lignes paginés, rapport CSV (jeu « volume » ; l'application, qui écrit au catalogue, se mesure en fin de semaine)", [
@@ -1982,6 +2023,29 @@ VF29 = plan("VF-29 — reprise des données : types et gabarits, dépôt d'un lo
                    enfants=entete("Content-Type", "text/csv") + contenu_attendu('"etat"'), fichier="vf29-denrees-500.csv")),
 ])
 
+
+INTEGRATION_VF28 = "/api/v1/integration"
+AVIS_VF28 = ('{"numeroAvis": "ASN-PERF-${__P(tir)}", "numeroCommande": "C-2026-0001", '
+             '"lignes": [{"codeProduit": "DN-44120", "quantite": 1}]}')
+VF28 = plan("VF-28 — échanges fournisseurs : stratégies, fournisseurs connectables, hôtes autorisés, tableau de bord des connecteurs, "
+            "journal, envois de bons et avis de livraison paginés ; refus d'un avis non signé (jeu « volume » ; réglages, tirages et "
+            "relances se mesurent en fin de semaine avec le serveur fournisseur simulé)", [
+    groupe("Administration (références, connecteurs, journal, envois, avis)", "${__P(fils,3)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/protocoles", INTEGRATION_VF28 + "/protocoles", "200",
+                   enfants=contenu_attendu('"demonstration"'))
+           + requete("GET /api/v1/integration/fournisseurs-connectables", INTEGRATION_VF28 + "/fournisseurs-connectables", "200")
+           + requete("GET /api/v1/integration/hotes-autorises", INTEGRATION_VF28 + "/hotes-autorises", "200",
+                     enfants=contenu_attendu('"hotes"'))
+           + requete("GET /api/v1/integration/connecteurs", INTEGRATION_VF28 + "/connecteurs?page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/integration/echanges", INTEGRATION_VF28 + "/echanges?page=1&taille=20", "200")
+           + requete("GET /api/v1/integration/envois-bons", INTEGRATION_VF28 + "/envois-bons?page=1&taille=20", "200")
+           + requete("GET /api/v1/integration/avis-livraison", INTEGRATION_VF28 + "/avis-livraison?page=1&taille=20", "200")),
+    # Route entrante d'un fournisseur (ADR 0158) : sans signature, le refus unique 401 est mesuré ; aucun avis n'est écrit.
+    groupe("Système d'un fournisseur (avis de livraison non signé, refusé)", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/avis-livraison", INTEGRATION_VF28 + "/avis-livraison", "401", AVIS_VF28,
+                   entete("X-Vinafood-Fournisseur", "00000000-0000-4000-8000-000000000000"))),
+])
 
 FINANCE = "/api/v1/finance"
 SITE_DEST_VF23 = uuid_volume("0f3c2b1a-0000-4000-8000-0000000001f0I2")
@@ -2017,7 +2081,6 @@ VF23 = plan("VF-23 — transactions intersites : références, recherche de denr
            + requete("POST /api/v1/finance/transferts/{id}/reception", FINANCE + "/transferts/${transfertVf23}/reception", "204",
                      '{"lignes": [{"quantiteRecue": 0.001}]}', enfants=entete("If-Match", '"0"'))),
 ])
-
 
 
 # Semaine ISO courante (AAAA-Www) : le contrôle porte sur les factures datées dans la semaine (ADR 0147).
@@ -2061,6 +2124,23 @@ VF22 = plan("VF-22 — budgets et information financière : références, consom
                      "200")),
 ])
 
+SYNCHRONISATION = "/api/v1/synchronisation"
+# Lot rejoué par une tablette : un compte d'inventaire sur une prise absente (refusé par le module cible, 200 et statut REFUSEE)
+# mesure le chemin complet sans rien écrire hors du journal des clés : réservation de la clé, fenêtre hors ligne, délégation.
+LOT_VF15 = ('{"operations": [{"operationId": "${__UUID()}", "type": "COMPTE_INVENTAIRE", '
+            '"saisieLe": "${__timeShift(yyyy-MM-dd\'T\'HH:mm:ssXXX,,,,)}", "compte": {"priseId": "${__UUID()}", "denreeId": "'
+            + DENREE_VF11 + '", "quantite": 1, "uniteId": "${__UUID()}", "estConfirme": false}}]}')
+VF15 = plan("VF-15 — tablette hors ligne : sites synchronisables, données du site téléchargées (réceptions en cours, motifs, prise "
+            "en cours), rejeu idempotent d'un lot (jeu « volume »)", [
+    groupe("Chefs (sites, téléchargement des données du site)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/synchronisation/sites", SYNCHRONISATION + "/sites", "200")
+           + requete("GET /api/v1/synchronisation/sites/{siteId}/paquet", SYNCHRONISATION + "/sites/" + SITE_VF11 + "/paquet", "200",
+                     enfants=contenu_attendu('"validite"'))),
+    groupe("Tablettes (rejeu d'un lot, une clé neuve par envoi)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("POST /api/v1/synchronisation/lots", SYNCHRONISATION + "/lots", "200", LOT_VF15,
+                   enfants=contenu_attendu('"resultats"'))),
+])
+
 
 if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
@@ -2068,6 +2148,7 @@ if __name__ == "__main__":
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf17.jmx").write_text(VF17, encoding="utf-8")
     (PLANS / "vf19.jmx").write_text(VF19, encoding="utf-8")
+    (PLANS / "vf20.jmx").write_text(VF20, encoding="utf-8")
     (PLANS / "vf18.jmx").write_text(VF18, encoding="utf-8")
     (PLANS / "vf13.jmx").write_text(VF13, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
@@ -2085,11 +2166,14 @@ if __name__ == "__main__":
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
     (PLANS / "vf25.jmx").write_text(VF25, encoding="utf-8")
     (PLANS / "vf14.jmx").write_text(VF14, encoding="utf-8")
+    (PLANS / "vf28.jmx").write_text(VF28, encoding="utf-8")
+    (PLANS / "vf31.jmx").write_text(VF31, encoding="utf-8")
     (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
     (PLANS / "vf30.jmx").write_text(VF30, encoding="utf-8")
     (PLANS / "vf23.jmx").write_text(VF23, encoding="utf-8")
     (PLANS / "vf21.jmx").write_text(VF21, encoding="utf-8")
     (PLANS / "vf22.jmx").write_text(VF22, encoding="utf-8")
+    (PLANS / "vf15.jmx").write_text(VF15, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

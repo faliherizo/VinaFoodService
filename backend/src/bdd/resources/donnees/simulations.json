@@ -1,0 +1,171 @@
+{
+  "_description": "Simulation de scénarios (VF-20) sur le cycle d'une semaine du camp ${cycle} (jeu « menus ») dont le dîner du jour 2 sert le poulet à la crème ${recette} (jeu « recommandations ») : variations des présences, remplacement, scénarios enregistrés (${scenario}, ${autreScenario}) recalculés à la lecture, comparaison et application. Valeurs fictives.",
+  "requetes": {
+    "la simulation d'une hausse des présences de 10 %": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations/calcul",
+      "corps": {
+        "date": "${aujourdhui}",
+        "horizonJours": 7,
+        "variations": [
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          }
+        ]
+      }
+    },
+    "la simulation d'un remplacement par le même mets": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations/calcul",
+      "corps": {
+        "date": "${aujourdhui}",
+        "horizonJours": 7,
+        "variations": [
+          {
+            "nature": "remplacement",
+            "remplaceId": "${recette}",
+            "proposeId": "${recette}"
+          }
+        ]
+      }
+    },
+    "la simulation de onze variations": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations/calcul",
+      "corps": {
+        "date": "${aujourdhui}",
+        "horizonJours": 7,
+        "variations": [
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          },
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          },
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          },
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          },
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          },
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          },
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          },
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          },
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          },
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          },
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          }
+        ]
+      }
+    },
+    "le scénario de hausse de 10 %": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations",
+      "corps": {
+        "nom": "Hausse de 10 %",
+        "date": "${aujourdhui}",
+        "horizonJours": 7,
+        "variations": [
+          {
+            "nature": "presences",
+            "mode": "POURCENTAGE",
+            "valeur": 10
+          }
+        ]
+      },
+      "retenir": "scenario"
+    },
+    "le scénario de baisse de 5 couverts": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations",
+      "corps": {
+        "nom": "Baisse de 5 couverts",
+        "date": "${aujourdhui}",
+        "horizonJours": 7,
+        "variations": [
+          {
+            "nature": "presences",
+            "mode": "ABSOLU",
+            "valeur": -5
+          }
+        ]
+      },
+      "retenir": "autreScenario"
+    },
+    "un scénario sans nom": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations",
+      "corps": {
+        "nom": " ",
+        "date": "${aujourdhui}",
+        "horizonJours": 7,
+        "variations": []
+      }
+    },
+    "les scénarios du cycle": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations"
+    },
+    "la relecture du scénario": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations/${scenario}"
+    },
+    "la comparaison des deux scénarios": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations/comparaison?ids=${scenario}&ids=${autreScenario}"
+    },
+    "la comparaison d'un seul scénario": {
+      "methode": "GET",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations/comparaison?ids=${scenario}"
+    },
+    "l'application du scénario": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations/${scenario}/application",
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "l'application du scénario sans version lue": {
+      "methode": "POST",
+      "chemin": "/api/v1/menu/cycles/${cycle}/simulations/${scenario}/application"
+    }
+  }
+}

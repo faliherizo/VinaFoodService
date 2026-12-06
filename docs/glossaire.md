@@ -118,6 +118,9 @@
 | Décision sur une recommandation | Acceptation ou refus motivé d'une proposition, enregistré en ajout seul avec ses facteurs, son auteur et la version du cycle qui en résulte | `DecisionRecommandation` |
 | Réemploi d'un surplus | Proposition datée de servir un surplus à un repas du site avant sa date limite ; acceptée, elle n'écrit pas le cycle ; sans repas convenable, « congeler avant » la date limite (ADR 0144) | `PolitiqueReemploiSurplus`, `ReemploiIntrouvable` |
 | Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |
+| Scénario de simulation | Variations appliquées à une période d'un cycle sans rien écrire : enregistré par sa seule définition (nom, période, variations, auteur, instant), recalculé à chaque lecture ; seuls ses remplacements s'appliquent au cycle (ADR 0151) | `ScenarioSimulation`, `SimulateurScenario` (`menu`) |
+| Variation (simulation) | Changement d'un scénario : remplacement d'un mets, présences (absolu ou pourcentage, site ou contingent), prix d'une denrée, part d'un mets ; au plus dix, appliquées dans l'ordre | `Variation`, `Variations` |
+| Attribution séquentielle | Effet d'une variation : différence des bilans arrondis avant et après elle, les variations s'appliquant dans l'ordre ; la somme des effets égale l'écart total | `EffetVariation` (ADR 0128, 0151) |
 | Inventaire théorique | Stock calculé d'une denrée à un site : somme des mouvements du journal (entrées, sorties, pertes, transferts, ajustements), dans l'unité principale | `Position`, `PositionVue`, port publié `StocksTheoriques` |
 | Prise d'inventaire | Comptage physique périodique d'un site (une seule en cours par site) ; à la terminaison, chaque écart non nul devient un ajustement | `PriseInventaire`, `LigneComptage` |
 | Mouvement d'inventaire | Ligne du journal d'un site, en ajout seul : nature, quantité signée, coût unitaire et valeur figés, motif ou origine | `MouvementInventaire`, `NatureMouvement` (ADR 0123) |
@@ -155,6 +158,11 @@
 | Type d'alerte | Stratégie du code que le tenant active et règle par un seuil dans ses bornes (jours, portions, pourcentage) | `TypeAlerte`, `ReglageAlerte`, `BornesSeuil` |
 | Gravité (d'une alerte) | Critique, avertissement ou information ; invariant du domaine (échéance passée, écart d'au moins deux fois le seuil, stock au niveau critique…) | `GraviteAlerte`, `PolitiqueGraviteAlertes` |
 | Accusé (d'alerte) | Trace qu'une alerte a été vue, ou traitée avec un motif ; ajout seul, le dernier fait l'état | `AccuseAlerte`, `EtatAlerte` (ADR 0150) |
+| Anomalie (de saisie) | Saisie de terrain qui peut fausser les analyses ou les recommandations : corrigée à répétition, hors norme, incohérente ou faite tard ; calculée à la lecture, jamais stockée, avec sa gravité, ses facteurs (auteur réduit au rôle), les analyses qu'elle peut fausser et l'écran où corriger | `Anomalie`, `TypeAnomalie` (`pilotage`, ADR 0155) |
+| Détecteur (d'anomalies) | Stratégie du code, au registre, qui examine un site par les ports publiés ; le tenant active son type et règle son seuil et sa fenêtre | `DetecteurAnomalies`, `ReglageAnomalie` |
+| Score robuste | Écart d'une valeur à la médiane de son historique, rapporté à l'écart absolu médian (0,6745 × écart / MAD) ; hors norme au-delà du seuil du tenant | `PolitiqueEcartRobuste` |
+| Traitement (d'anomalie) | Décision sur une anomalie, en ajout seul : prise en charge, justifiée ou exclue des calculs (ces deux dernières motivées) ; la dernière fait l'état | `TraitementAnomalie`, `EtatAnomalie` (ADR 0155) |
+| Trace de saisie | Entrée en ajout seul du journal des saisies : nature, donnée, site, jour, valeur, auteur (sujet) et instant, écrite dans la transaction de la saisie | `TraceSaisie`, `@SaisieTracee` (`audit`, ADR 0156) |
 | Niveau critique | Quantité d'une denrée, dans son unité principale, à laquelle ou sous laquelle son stock est critique, pour un site ou tous les sites ; donnée du tenant | `NiveauCritique` |
 | Denrée à surveiller | Denrée d'un site en stock négatif ou dont le dernier compte s'écarte du théorique au-delà du seuil du tenant | `SourceDenreesASurveiller` |
 | Axe de consolidation | Regroupement des lignes d'un rapport : recette, menu (type de repas), site, prestataire, organisation | `AxeConsolidation` |
@@ -183,6 +191,12 @@
 | Fréquence de consolidation | Découpage d'un exercice en périodes : hebdomadaire (semaines ISO), bimensuelle, mensuelle, trimestrielle, annuelle (EF-53) | `Frequence`, `PeriodeBudget` |
 | Prévisionnel hebdomadaire | Coût prévu d'une semaine d'un site : présences prévues × coût par convive du menu approuvé, avec ses facteurs ; remplaçable par une saisie du prestataire (EF-52) | `CalculPrevisionnel`, `PrevisionnelSaisi` |
 | Tablette hors ligne | Client PWA qui saisit sans réseau et synchronise par commandes idempotentes | ADR 0102 |
+| Données du site | Paquet téléchargé par la tablette pour un site : réceptions en cours, motifs de retour, prise d'inventaire en cours, avec leur validité (durée hors ligne du tenant) | `PaquetSite`, `GET /api/v1/synchronisation/sites/{siteId}/paquet` |
+| File locale | Saisies faites hors ligne, conservées chiffrées dans le navigateur (par tenant) jusqu'à leur synchronisation | `FileSynchronisation`, `StockageChiffre` (ADR 0153) |
+| Synchronisation | Rejeu ordonné de la file vers le serveur, par lots ; une issue par saisie | `SynchroniserLotGestionnaire`, `POST /api/v1/synchronisation/lots` |
+| Doublon | Saisie dont la clé a déjà été appliquée : ignorée, sans second effet | `StatutOperation.DOUBLON` |
+| Conflit (synchronisation) | Saisie faite sur une donnée modifiée entre-temps par une autre personne ou déjà close ; résolue par un choix explicite, jamais écrasée | `StatutOperation.CONFLIT`, `ChoixConflit` |
+| Durée hors ligne | Validité des données du site et ancienneté maximale d'une saisie rejouée ; paramètre du tenant (1 à 720 h, 72 h par défaut) | `DureeHorsLigne` |
 | SCIM (provisionnement) | Protocole (RFC 7643, 7644) par lequel le répertoire du client (Entra ID) crée, modifie et désactive les comptes du tenant et pousse ses groupes | `/scim/v2/**`, `ScimUtilisateursController`, `ScimGroupesController` (ADR 0111) |
 | Jeton SCIM | Secret du tenant présenté par le client de provisionnement ; montré une seule fois à l'émission, seule son empreinte SHA-256 est conservée ; le renouveler révoque le précédent | `JetonScim`, `EmpreinteJetonScim` |
 | Compte provisionné | Utilisateur créé par SCIM, rattaché à son identité externe chez le fournisseur actif du tenant ; supprimé par le répertoire, il est désactivé et non effacé | `CompteProvisionne` |
@@ -197,3 +211,8 @@
 | Gabarit de reprise | En-tête CSV d'un type de données repris, en fr-CA (qui fait foi) ou en en-CA, et sa clé naturelle | `GabaritRepriseVue`, `/api/v1/integration/reprises/types/{type}/gabarit` |
 | Lot de reprise | Fichier déposé, validé ligne par ligne sans rien écrire, conservé et numéroté (« L-0001 ») ; appliqué en une transaction et rejouable sans doublon | `LotReprise`, `EtatLot` (`integration`) |
 | Clé naturelle (reprise) | Ce qui dit qu'une ligne est déjà présente : code de la denrée ; fournisseur, code produit et date du prix ; nom normalisé du mets | `VerdictLigne.cle`, `StatutLigneReprise.INCHANGEE` |
+| Connecteur fournisseur | Liaison réglée par le tenant avec un fournisseur : stratégie d'échange, adresse sur un hôte autorisé, nom du secret au coffre, échanges assurés (prix, bons, avis), fréquence de tirage ; santé suivie (dernier succès, échecs, disjoncteur) | `Connecteur`, `ConnecteurFournisseur` (port à stratégies), `SanteConnecteur` (`integration`) |
+| Hôtes autorisés | Noms d'hôte (exacts ou `*.domaine`) que les connecteurs du tenant peuvent appeler ; toute adresse de réseau interne est refusée (SSRF) | `HotesAutorises`, `ListeHotesAutorises`, `/api/v1/integration/hotes-autorises` |
+| Envoi de bon | Bon de commande émis à transmettre par API au fournisseur : programmé dans la transaction de l'émission, envoyé hors transaction, idempotent par numéro de commande, reprises bornées puis abandon relançable | `EnvoiBon`, `EtatEnvoi` (`integration`) |
+| Avis de livraison (ASN) | Annonce, signée par le fournisseur, de ce qu'il livre pour une commande ; comparée à la commande, chaque écart expliqué (quantité, manquant, substitution, non commandé) | `AvisLivraison`, `Ecart`, `TypeEcart` (`integration`) |
+| Journal d'échanges | Trace résumée de chaque échange avec un fournisseur (type, issue, durée, volume, code, référence), sans contenu, secret ni donnée personnelle | `Echange`, `/api/v1/integration/echanges` |
