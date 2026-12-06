@@ -2,7 +2,7 @@ import { ErreurApi, type ErreurDeChamp } from "../commun/domaine/erreur/ErreursA
 import type { ProductionGateway } from "../production/application/port/ProductionGateway";
 import type {
   CorrectionPerte, Denree, JourneeProduction, Mets, NouveauSurplus, NouvellePerte, PageListe, ParametresProduction, Perte,
-  ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
+  ReemploiSurplus, ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
 } from "../production/domaine/modele/Production";
 
 const INVALIDE = "commun.validation.invalide";
@@ -23,7 +23,7 @@ function page<T>(elements: readonly T[], numero: number): PageListe<T> {
 }
 
 /** Lectures que la doublure peut faire échouer. */
-export type LectureProduction = "journee" | "surplus" | "pertes" | "mets" | "denrees" | "parametres";
+export type LectureProduction = "journee" | "surplus" | "pertes" | "mets" | "denrees" | "parametres" | "reemplois";
 
 /** Données servies par la doublure. */
 export interface DonneesProduction {
@@ -34,6 +34,8 @@ export interface DonneesProduction {
   readonly journee?: JourneeProduction;
   readonly surplus?: readonly Surplus[];
   readonly pertes?: readonly Perte[];
+  /** Réemplois proposés par le menu (VF-19) ; absent : aucun surplus n'en a. */
+  readonly reemplois?: readonly ReemploiSurplus[];
   readonly parametres?: ParametresProduction;
   /** Les lectures des références échouent. */
   readonly panneReferences?: Error;
@@ -105,6 +107,10 @@ export class ProductionMemoire implements ProductionGateway {
 
   surplus(_siteId: string, _jour: string, numero: number): Promise<PageListe<Surplus>> {
     return this.lire("surplus", () => page(this.donnees.surplus ?? [], numero));
+  }
+
+  reemplois(): Promise<readonly ReemploiSurplus[]> {
+    return this.lire("reemplois", () => [...(this.donnees.reemplois ?? [])]);
   }
 
   enregistrerSurplus(nouveau: NouveauSurplus): Promise<string> {

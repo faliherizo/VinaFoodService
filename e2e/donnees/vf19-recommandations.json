@@ -1,0 +1,21 @@
+{
+  "chemin": "/planification/recommandations",
+  "cycleId": "6b2e0d7c-0000-4000-8000-0000000007c1",
+  "cycle": "Cycle d'hiver du camp",
+  "strategie": "ingredients-communs",
+  "strategieReemploi": "reemploi-surplus",
+  "champCycle": "Cycle de menus",
+  "afficher": "Afficher les propositions",
+  "titreSection": "Propositions de changement",
+  "facteurs": "Facteurs",
+  "debutProposition": "Jour ",
+  "accepter": "Accepter : ",
+  "refuser": "Refuser : ",
+  "refuserProposition": "Refuser la proposition",
+  "motif": "Motif (obligatoire)",
+  "motifRequis": "Écrivez le motif du refus, de 1 à 500 caractères.",
+  "decisions": "Décisions enregistrées",
+  "cheminSurplus": "/site/registres?registre=surplus&siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
+  "surplusDisponibles": "Surplus disponibles",
+  "reemploi": "^(Proposé|Accepté par le conseiller|Refusé|Aucun réemploi trouvé)"
+}

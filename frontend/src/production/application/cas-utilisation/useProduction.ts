@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type UseMutationResult, type Use
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
   CorrectionPerte, Denree, JourneeProduction, Mets, NouveauSurplus, NouvellePerte, PageListe, ParametresProduction, Perte,
-  ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
+  ReemploiSurplus, ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
 } from "../../domaine/modele/Production";
 import { clesProduction } from "../cle/clesProduction";
 import { useProductionGateway } from "./useProductionGateway";
@@ -55,6 +55,14 @@ export function useSurplus(siteId: string, jour: string, page: number): UseQuery
   const session = useSession();
   return useQuery({ queryKey: clesProduction.surplusDuJour(session.locataire(), siteId, jour, page),
     queryFn: () => gateway.surplus(siteId, jour, page), enabled: siteId !== "" });
+}
+
+/** Réemplois proposés par le menu pour les surplus du site ce jour-là ; rien n'est demandé sans `menu.lire`. */
+export function useReemplois(siteId: string, jour: string, estPermis: boolean): UseQueryResult<readonly ReemploiSurplus[]> {
+  const gateway = useProductionGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesProduction.reemplois(session.locataire(), siteId, jour), queryFn: () => gateway.reemplois(siteId, jour),
+    enabled: estPermis && siteId !== "", retry: false });
 }
 
 /** Pertes en vigueur du site ce jour-là, par page. */

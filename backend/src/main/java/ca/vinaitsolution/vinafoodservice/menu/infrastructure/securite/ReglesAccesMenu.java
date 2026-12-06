@@ -33,9 +33,10 @@ public class ReglesAccesMenu implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, CYCLES, CYCLE, CYCLE + "/calendrier", MENU + "/calage",
                         MENU + "/journees-thematiques", MENU + "/references", MENU + "/strategies", MENU + "/regles", MENU + "/mets",
-                        CYCLE + "/modifications", CYCLE + "/controles", CYCLE + "/popularites").hasAuthority(LIRE)
+                        CYCLE + "/modifications", CYCLE + "/controles", CYCLE + "/popularites", CYCLE + "/recommandations",
+                        CYCLE + "/recommandations/decisions", MENU + "/reemplois").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.GET, CYCLE + "/cout-previsionnel").hasAuthority(CoutsPublies.PERMISSION_LECTURE)
-                .requestMatchers(HttpMethod.POST, CYCLES, CYCLE + "/soumission").hasAuthority(ECRIRE)
+                .requestMatchers(HttpMethod.POST, CYCLES, CYCLE + "/soumission", CYCLE + "/recommandations/decisions").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.PUT, EXCEPTION, CYCLE + "/repas").hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.DELETE, EXCEPTION).hasAuthority(ECRIRE)
                 .requestMatchers(HttpMethod.POST, CYCLE + "/approbation", CYCLE + "/retour").hasAuthority(VALIDER)

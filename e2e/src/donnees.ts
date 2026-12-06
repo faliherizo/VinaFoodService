@@ -35,6 +35,7 @@ import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
+import vf19 from "../donnees/vf19-recommandations.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
@@ -852,6 +853,20 @@ exiger(VF17.chemin.startsWith("/planification/"), "vf17.chemin : écran de la pl
 exiger(/^[0-9a-f-]{36}$/.test(VF17.cycleId), "vf17.cycleId doit être un UUID");
 exiger(VF17.titreCarte.endsWith(VF17.repas), "vf17.titreCarte nomme le repas choisi");
 exiger(VF17.titreChoix.endsWith(VF17.composer.slice(VF17.composer.indexOf(":") + 2)), "vf17 : la modale de choix nomme le repas composé");
+
+/**
+ * VF-19 — recommandations expliquées du cycle d'hiver du camp de démonstration (menu/demo) : propositions affichées, modale de
+ * refus contrôlée sans être envoyée, réemploi des surplus lu dans le registre. Rien n'est décidé : le jeu reste intact d'un tir à
+ * l'autre (accepter modifierait le cycle de démonstration).
+ */
+export const VF19 = textes(vf19, "vf19");
+exiger(VF19.chemin === VF17.chemin, "vf19.chemin : l'écran des recommandations de vf17");
+exiger(VF19.cycleId === VF17.cycleId, "vf19.cycleId : le cycle d'hiver de vf17");
+exiger(["ingredients-communs", "mets-apprecies", "reemploi-surplus"].includes(VF19.strategie), "vf19.strategie : stratégie du registre");
+exiger(VF19.strategieReemploi === "reemploi-surplus", "vf19.strategieReemploi : stratégie du réemploi des surplus");
+exiger(VF19.cheminSurplus === VF13.cheminSurplus, "vf19.cheminSurplus : le registre des surplus de vf13");
+exiger(VF19.accepter.endsWith(": ") && VF19.refuser.endsWith(": "), "vf19 : « Accepter » et « Refuser » précèdent le nom de la proposition");
+exiger(VF19.reemploi.startsWith("^"), "vf19.reemploi : expression ancrée au début de la cellule");
 
 /**
  * VF-11 — inventaire du camp de démonstration (inventaire/demo-*.sql) : entrées, une prise hebdomadaire terminée, motifs et

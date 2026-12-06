@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.menu.application.vue.ClassementVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.CoutMetsVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.MenusDuCycleVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.MetsVue;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.service.AdmissionRegles;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.ControleCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.CaracteristiquesMets;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamilleId;
@@ -21,6 +22,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RegleAppliquee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,17 +49,45 @@ public record Controles(ReglesLecture regles, ClassementsLecture classements, Me
         if (appliquees.isEmpty() || servis.isEmpty()) {
             return controle.controler(appliquees, cycle.menus(), Map.of());
         }
-        Map<RecetteId, MetsVue> actifs = mets.actifs(locataire, servis);
-        Map<RecetteId, FamillesDuMets> classes = classements.familles(locataire, servis).stream()
+        Lus lus = lire(locataire, cycle, date, new Demande(appliquees, servis));
+        return controle.controler(appliquees, cycle.menus(), lus.caracteristiques(), lus.popularites());
+    }
+
+    /**
+     * Admission d'un changement des menus du cycle par les règles actives (VF-19, ADR 0143) : caractéristiques des mets du cycle et
+     * des mets {@code autres} (candidats, surplus), lues une fois ; sans règle active, tout est admis sans rien lire.
+     */
+    public AdmissionRegles admission(LocataireId locataire, MenusDuCycleVue cycle, LocalDate date, Set<RecetteId> autres) {
+        List<RegleAppliquee> appliquees = regles.actives(locataire);
+        if (appliquees.isEmpty()) {
+            return new AdmissionRegles(controle, List.of(), Map.of(), new AdmissionRegles.Etat(cycle.menus(), PopularitesCycle.AUCUNE));
+        }
+        Set<RecetteId> connus = new HashSet<>(cycle.menus().mets());
+        connus.addAll(autres);
+        Lus lus = lire(locataire, cycle, date, new Demande(appliquees, connus));
+        return new AdmissionRegles(controle, appliquees, lus.caracteristiques(), new AdmissionRegles.Etat(cycle.menus(), lus.popularites()));
+    }
+
+    /** Règles actives et mets dont on lit les caractéristiques. */
+    private record Demande(List<RegleAppliquee> regles, Set<RecetteId> mets) {
+    }
+
+    /** Caractéristiques des mets et popularité prévue des repas (lue seulement si une règle la lit). */
+    private record Lus(Map<RecetteId, CaracteristiquesMets> caracteristiques, PopularitesCycle popularites) {
+    }
+
+    private Lus lire(LocataireId locataire, MenusDuCycleVue cycle, LocalDate date, Demande demande) {
+        Map<RecetteId, MetsVue> actifs = mets.actifs(locataire, demande.mets());
+        Map<RecetteId, FamillesDuMets> classes = classements.familles(locataire, demande.mets()).stream()
                 .collect(Collectors.toMap(classement -> new RecetteId(classement.recetteId()), Controles::familles));
-        Map<RecetteId, CoutMetsVue> coutsLus = controle.exigeCouts(appliquees)
-                ? chiffres.couts().couts(locataire, cycle.site(), date, servis) : Map.of();
-        Map<RecetteId, CaracteristiquesMets> caracteristiques = servis.stream().collect(Collectors.toMap(Function.identity(),
+        Map<RecetteId, CoutMetsVue> coutsLus = controle.exigeCouts(demande.regles())
+                ? chiffres.couts().couts(locataire, cycle.site(), date, demande.mets()) : Map.of();
+        Map<RecetteId, CaracteristiquesMets> caracteristiques = demande.mets().stream().collect(Collectors.toMap(Function.identity(),
                 recette -> caracteristiques(Optional.ofNullable(actifs.get(recette)),
                         classes.getOrDefault(recette, FamillesDuMets.AUCUNE), Optional.ofNullable(coutsLus.get(recette)))));
-        PopularitesCycle popularites = controle.exigePopularites(appliquees) ? popularites(locataire, cycle, date, types(actifs))
-                : PopularitesCycle.AUCUNE;
-        return controle.controler(appliquees, cycle.menus(), caracteristiques, popularites);
+        PopularitesCycle popularites = controle.exigePopularites(demande.regles())
+                ? popularites(locataire, cycle, date, types(actifs)) : PopularitesCycle.AUCUNE;
+        return new Lus(caracteristiques, popularites);
     }
 
     /** Popularité prévue des repas (VF-17), lue seulement si une règle active la lit. */

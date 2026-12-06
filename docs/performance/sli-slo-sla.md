@@ -194,6 +194,10 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/inventaire/congelations/{congelationId}/retraits` | E1 | 500 ms | à mesurer — retrait d'un surplus congelé, en ajout seul (VF-12, EF-44) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
+| `GET /api/v1/menu/cycles/{id}/recommandations` | L3 | 1 s | à mesurer (plan `vf19`) — propositions expliquées d'une stratégie sur 1 à 28 jours : mets du bottin (≤ 500, 20 candidats par type), surplus (≤ 100), historique servi (≤ 393 jours), admission par les règles bloquantes (VF-19, EF-26, EF-48, EF-49) |
+| `POST /api/v1/menu/cycles/{id}/recommandations/decisions` | E1 | 500 ms | à mesurer (hors plan `vf19` : une proposition décidée n'est plus proposée, une décision par proposition) — propositions recalculées, composition du cycle sous `If-Match`, décision en ajout seul (VF-19) |
+| `GET /api/v1/menu/cycles/{id}/recommandations/decisions` | L2 | 300 ms | à mesurer (plan `vf19`) — décisions du cycle paginées, les plus récentes d'abord (VF-19) |
+| `GET /api/v1/menu/reemplois` | L3 | 1 s | à mesurer (plan `vf19`) — réemploi proposé, accepté, refusé ou « congeler avant » de chaque surplus du site au jour : cycle courant (≤ 20 examinés), stratégie de réemploi (VF-19, EF-48) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
 | `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un mets du bottin tiré au hasard, version de son classement lue) — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
 | `GET /api/v1/menu/references` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — types de repas, familles et types de plat du tenant (VF-08) |

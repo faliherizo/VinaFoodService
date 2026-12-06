@@ -81,7 +81,7 @@ export interface PageListe<T> {
   readonly totalPages: number;
 }
 
-/** Surplus encore utilisable ; son réemploi n'est pas encore proposé par le menu (VF-19). */
+/** Surplus encore utilisable ; `reemploi` est l'état tenu par la production, le réemploi proposé se lit du menu (VF-19). */
 export interface Surplus {
   readonly id: string;
   readonly jour: string;
@@ -93,6 +93,22 @@ export interface Surplus {
   readonly lieuId: string;
   readonly nomLieu: string | null;
   readonly reemploi: string;
+}
+
+/** État du réemploi d'un surplus tel que le menu le propose (EF-48). */
+export type EtatReemploi = "PROPOSE" | "ACCEPTE" | "REFUSE" | "AUCUN";
+
+/**
+ * Réemploi d'un surplus, lu du module menu par la couche anticorruption : repas daté proposé (jour du cycle, type de repas), ou
+ * aucun réemploi et la date avant laquelle congeler.
+ */
+export interface ReemploiSurplus {
+  readonly surplusId: string;
+  readonly etat: EtatReemploi;
+  readonly date: string | null;
+  readonly jourCycle: number | null;
+  readonly typeRepasId: string | null;
+  readonly congelerAvant: string | null;
 }
 
 export type NatureObjetPerte = "METS" | "DENREE";

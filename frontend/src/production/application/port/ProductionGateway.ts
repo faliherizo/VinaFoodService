@@ -1,6 +1,6 @@
 import type {
   CorrectionPerte, Denree, JourneeProduction, Mets, NouveauSurplus, NouvellePerte, PageListe, ParametresProduction, Perte,
-  ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
+  ReemploiSurplus, ReferencesProduction, ReglageProduction, SaisieProductionRepas, Site, Surplus,
 } from "../../domaine/modele/Production";
 
 /** Sites, référentiels, mets et denrées lus par la production (VF-13). */
@@ -32,4 +32,11 @@ export interface ParametresProductionGateway {
   remplacerParametres(reglage: ReglageProduction, version: number): Promise<void>;
 }
 
-export type ProductionGateway = ReferencesProductionGateway & JourneeGateway & RegistresGateway & ParametresProductionGateway;
+/** Réemploi des surplus proposé par le menu (VF-19, EF-48), lu sans dépendre du module menu (couche anticorruption). */
+export interface ReemploisGateway {
+  /** Réemplois des surplus du site utilisables ce jour-là (au plus 100) ; 404 hors de la portée. */
+  reemplois(siteId: string, jour: string): Promise<readonly ReemploiSurplus[]>;
+}
+
+export type ProductionGateway = ReferencesProductionGateway & JourneeGateway & RegistresGateway & ParametresProductionGateway
+  & ReemploisGateway;

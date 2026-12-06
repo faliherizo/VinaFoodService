@@ -36,6 +36,16 @@
       "titre": "Recommandations"
     },
     {
+      "nom": "Recommandations — propositions du cycle",
+      "chemin": "/planification/recommandations?cycle=6b2e0d7c-0000-4000-8000-0000000007c1&strategie=ingredients-communs",
+      "titre": "Recommandations"
+    },
+    {
+      "nom": "Recommandations — réemploi des surplus",
+      "chemin": "/planification/recommandations?cycle=6b2e0d7c-0000-4000-8000-0000000007c1&strategie=reemploi-surplus",
+      "titre": "Recommandations"
+    },
+    {
       "nom": "Cycles de menus",
       "chemin": "/planification/cycles",
       "titre": "Cycles de menus"
