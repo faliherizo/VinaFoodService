@@ -62,3 +62,6 @@ databaseChangeLog:
   - include:
       file: pilotage/pilotage.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: integration/integration.changelog.yaml
+      relativeToChangelogFile: true

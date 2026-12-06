@@ -71,6 +71,8 @@ import type { ApprovisionnementGateway } from "../approvisionnement/application/
 import { ApprovisionnementMemoire } from "./ApprovisionnementMemoire";
 import type { PilotageGateway } from "../pilotage/application/port/PilotageGateway";
 import { PilotageMemoire } from "./PilotageMemoire";
+import type { RepriseGateway } from "../integration/application/port/RepriseGateway";
+import { RepriseMemoire } from "./RepriseMemoire";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -118,6 +120,7 @@ interface Options {
   readonly inventaire?: InventaireGateway;
   readonly approvisionnement?: ApprovisionnementGateway;
   readonly pilotage?: PilotageGateway;
+  readonly reprise?: RepriseGateway;
   readonly langue?: string;
 }
 
@@ -146,6 +149,7 @@ function defauts() {
     inventaire: new InventaireMemoire(),
     approvisionnement: new ApprovisionnementMemoire(),
     pilotage: new PilotageMemoire(),
+    reprise: new RepriseMemoire(),
   };
 }
 

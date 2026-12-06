@@ -1,0 +1,83 @@
+{
+  "_description": "Reprise des données (VF-29) : un lot de denrées dont une ligne est valide (REP-0001) et une autre porte une catégorie inconnue, déposé en corps brut text/csv ; son identifiant est retenu (${lot}). Valeurs fictives.",
+  "requetes": {
+    "les types repris": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/reprises/types"
+    },
+    "le gabarit anglais des denrées": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/reprises/types/denrees/gabarit",
+      "entetes": {
+        "Accept-Language": "en-CA"
+      }
+    },
+    "le lot de denrées": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=denrees",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "code;nom;categorie;unite_principale\nREP-0001;Riz basmati fictif;VIANDES;KG\nREP-0002;Orge fictive;INCONNUE;KG\n",
+      "retenir": "lot"
+    },
+    "un second lot identique": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=denrees",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "code;nom;categorie;unite_principale\nREP-0001;Riz basmati fictif;VIANDES;KG\nREP-0002;Orge fictive;INCONNUE;KG\n"
+    },
+    "un lot au gabarit d'une liste de prix": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=denrees",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "code_produit;prix\nDN-44120;89,50\n"
+    },
+    "un lot d'un type inconnu": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=meteo",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "code;nom;categorie;unite_principale\nREP-0001;Riz basmati fictif;VIANDES;KG\nREP-0002;Orge fictive;INCONNUE;KG\n"
+    },
+    "les lignes rejetées du lot": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/reprises/lots/${lot}/lignes?statut=REJETEE"
+    },
+    "le rapport du lot": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/reprises/lots/${lot}/rapport.csv"
+    },
+    "le lot": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/reprises/lots/${lot}"
+    },
+    "l'application du lot": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots/${lot}/application",
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "le rejeu du lot": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots/${lot}/application",
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "la denrée reprise": {
+      "methode": "GET",
+      "chemin": "/api/v1/catalogue/denrees?recherche=REP-0001"
+    },
+    "les lots": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/reprises/lots?page=1&taille=20"
+    }
+  }
+}

@@ -31,6 +31,13 @@ public interface RepertoireDenrees {
      */
     Set<UUID> contenantAllergene(LocataireId locataire, String allergeneId);
 
+    /**
+     * Denrées désignées par leur code produit (VF-29, reprise des données), retirées comprises ; la casse est ignorée (un code est
+     * conservé en majuscules). Au plus {@value #IDENTIFIANTS_MAX} codes, sinon
+     * {@link ca.vinaitsolution.vinafoodservice.catalogue.domaine.exception.LectureDenreesTropVaste}. Un code inconnu ne rend rien.
+     */
+    List<DenreeRepertorieeVue> parCodes(LocataireId locataire, Set<String> codes);
+
     /** Denrées actives dont le nom ou le code contient le texte (sans casse), triées par nom ; au plus {@value #PROPOSITIONS_MAX}. */
     List<DenreeRepertorieeVue> rechercher(LocataireId locataire, String texte);
 }

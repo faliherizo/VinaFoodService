@@ -96,7 +96,8 @@
     "priseInventaire": "Inventory count",
     "commandes": "Purchase orders",
     "commande": "Purchase order",
-    "rapportsCouts": "Reports"
+    "rapportsCouts": "Reports",
+    "connecteursReprise": "Connectors and import"
   },
   "commun": {
     "chargement": "Loading…",
@@ -910,7 +911,18 @@
       "inventaire.congelation.introuvable": "This freezing entry cannot be found.",
       "inventaire.surplus.inconnu": "Choose a surplus of this site.",
       "inventaire.surplus.perime": "This surplus is past its limit date: it can no longer be frozen.",
-      "inventaire.delai-echeance.invalide": "Enter a whole number of days from 1 to 90."
+      "inventaire.delai-echeance.invalide": "Enter a whole number of days from 1 to 90.",
+      "integration.reprise.type-inconnu": "Choose a type of data to import: food items, prices or recipes.",
+      "integration.reprise.type-introuvable": "Import template not found.",
+      "integration.reprise.lot-introuvable": "Import batch not found.",
+      "integration.reprise.portee-refusee": "Only the client's administration, across all its sites, imports data.",
+      "integration.reprise.doublon": "This key already appears earlier in the file: keep a single row.",
+      "integration.reprise.date-invalide": "Enter a date in YYYY-MM-DD format.",
+      "recette.reprise.ligne-non-rattachee": "Name the recipe this row belongs to.",
+      "recette.reprise.fiche-incoherente": "The dish type or portions differ from the first row of this recipe.",
+      "recette.reprise.denree-requise": "Enter the food item of this ingredient.",
+      "recette.reprise.ligne-vide": "Enter an ingredient or a step on this row.",
+      "recette.reprise.recette-rejetee": "Another row of this recipe has an error: the whole recipe is rejected."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1503,6 +1515,97 @@
         "SANS_EFFET": "Message {{controle}} replayed: accepted, no effect.",
         "EXCEPTION": "Message {{controle}} replayed: still in exception. {{motif}}",
         "doublon": "Message {{controle}} replayed: already processed, nothing new was recorded."
+      }
+    },
+    "reprise": {
+      "titre": "Connectors and data import",
+      "explication": "Data from a former system is imported in batches: a batch is validated row by row without writing anything, then applied; a batch can be replayed without duplicating anything.",
+      "types": {
+        "denrees": "Food items",
+        "prix": "Supplier prices",
+        "recettes": "Recipes",
+        "inventaire": "Opening inventory"
+      },
+      "etat": {
+        "VALIDE": "Validated",
+        "VALIDE_AVEC_ERREURS": "Validated with errors",
+        "REJETE": "Rejected",
+        "APPLIQUE": "Applied"
+      },
+      "statut": {
+        "A_APPLIQUER": "To apply",
+        "INCHANGEE": "Already present",
+        "APPLIQUEE": "Applied",
+        "REJETEE": "Rejected"
+      },
+      "gabarits": {
+        "titre": "Templates",
+        "colonnes": "{{type}}: {{colonnes}}",
+        "telecharger": "Download the {{type}} template"
+      },
+      "depot": {
+        "titre": "New import batch",
+        "explication": "Fill in the template of the data type, save it as UTF-8 CSV, then validate the batch: nothing is written before it is applied.",
+        "type": "Data type (required)",
+        "choisir": "Choose a type",
+        "fichier": "CSV file (required)",
+        "aideFichier": "UTF-8 CSV file of the template, at most 1 MiB and 5,000 rows.",
+        "activer": "Activate the imported recipes (otherwise they stay as drafts)",
+        "valider": "Validate the batch",
+        "enCours": "Validating the batch…",
+        "resultat": "Batch {{numero}}: {{etat}}. {{total}} rows: {{aAppliquer}} to apply, {{inchangees}} already present, {{rejetees}} rejected."
+      },
+      "lots": {
+        "titre": "Import batches",
+        "resultats_one": "{{count}} batch",
+        "resultats_other": "{{count}} batches",
+        "colonne": {
+          "lot": "Batch",
+          "type": "Type",
+          "depose": "Submitted on",
+          "lignes": "Rows",
+          "rejetees": "Rejected",
+          "etat": "Status",
+          "actions": "Actions"
+        },
+        "rapport": "Report",
+        "rapportDu": "Report of batch {{numero}}",
+        "appliquer": "Apply",
+        "rejouer": "Replay",
+        "appliquerLe": "Apply batch {{numero}}",
+        "rejouerLe": "Replay batch {{numero}}"
+      },
+      "lignes": {
+        "resultats_one": "{{count}} row",
+        "resultats_other": "{{count}} rows",
+        "erreurColonne": "Column {{colonne}}: {{message}}",
+        "colonne": {
+          "ligne": "Row",
+          "cle": "Key",
+          "statut": "Status and errors"
+        }
+      },
+      "rapport": {
+        "titre": "Report of batch {{numero}}",
+        "compteurs": "{{total}} in all: {{aAppliquer}} to apply, {{inchangees}} already present, {{appliquees}} applied, {{rejetees}} rejected",
+        "applications": "Applications",
+        "telecharger": "Download the report (CSV)",
+        "fermer": "Close the report",
+        "seulementRejetees": "Rejected rows only"
+      },
+      "application": {
+        "explication": {
+          "appliquer_one": "{{count}} row out of {{total}} will be written in a single transaction.",
+          "appliquer_other": "{{count}} rows out of {{total}} will be written in a single transaction.",
+          "rejouer_one": "The {{total}} rows of the file will be checked again; those that have become valid will be written in a single transaction.",
+          "rejouer_other": "The {{total}} rows of the file will be checked again; those that have become valid will be written in a single transaction."
+        },
+        "idempotence": "A row whose key already exists stays unchanged: nothing is duplicated.",
+        "confirmer": {
+          "appliquer": "Apply the batch",
+          "rejouer": "Replay the batch"
+        },
+        "resultat": "Batch {{numero}} applied: {{appliquees}} rows applied, {{inchangees}} already present, {{rejetees}} rejected."
       }
     }
   },
@@ -3392,6 +3495,21 @@
         "Reference day: the last day of the period, at most today; that day's prices and recipe versions cost the portions served.",
         "Attribution of variances: the variance splits into “due to recipes”, “due to ingredients” and “due to prices”, which add up to the variance.",
         "“≥” amount: a cost or value is missing; the amount shown is a minimum."
+      ]
+    },
+    "connecteursReprise": {
+      "titre": "Connectors and data import",
+      "objet": "Import data from a former system (food items, prices, recipes) in batches that are validated before being applied, without ever duplicating anything.",
+      "etapes": [
+        "Download the template of the data type and fill it in; save it as UTF-8 CSV.",
+        "Choose the type, attach the file, then choose “Validate the batch”: nothing is written at this step.",
+        "Open the batch report: each rejected row says which column to fix; download it if needed.",
+        "Apply the batch; after completing the reference data, replay it: rows already imported stay unchanged."
+      ],
+      "notions": [
+        "Batch: a submitted file, validated row by row, then applied in a single transaction.",
+        "Natural key: what identifies a row (food item code, supplier and product on a date, recipe name); an existing key is neither recreated nor changed.",
+        "Replay: applying the same file again; only rows that have become valid and are absent are written."
       ]
     }
   },

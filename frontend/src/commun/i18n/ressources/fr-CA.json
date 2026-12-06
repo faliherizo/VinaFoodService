@@ -96,7 +96,8 @@
     "priseInventaire": "Prise d'inventaire",
     "commandes": "Commandes",
     "commande": "Commande",
-    "rapportsCouts": "Rapports"
+    "rapportsCouts": "Rapports",
+    "connecteursReprise": "Connecteurs et reprise"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -910,7 +911,18 @@
       "inventaire.congelation.introuvable": "Cette congélation est introuvable.",
       "inventaire.surplus.inconnu": "Choisissez un surplus de ce site.",
       "inventaire.surplus.perime": "Ce surplus a passé sa date limite : il ne peut plus être congelé.",
-      "inventaire.delai-echeance.invalide": "Indiquez un délai entier de 1 à 90 jours."
+      "inventaire.delai-echeance.invalide": "Indiquez un délai entier de 1 à 90 jours.",
+      "integration.reprise.type-inconnu": "Choisissez un type de données à reprendre : denrées, prix ou recettes.",
+      "integration.reprise.type-introuvable": "Gabarit de reprise introuvable.",
+      "integration.reprise.lot-introuvable": "Lot de reprise introuvable.",
+      "integration.reprise.portee-refusee": "Seule l'administration du client, sur l'ensemble de ses sites, reprend des données.",
+      "integration.reprise.doublon": "Cette clé apparaît déjà plus haut dans le fichier : gardez une seule ligne.",
+      "integration.reprise.date-invalide": "Saisissez une date au format AAAA-MM-JJ.",
+      "recette.reprise.ligne-non-rattachee": "Nommez la recette à laquelle cette ligne appartient.",
+      "recette.reprise.fiche-incoherente": "Le type de plat ou les portions diffèrent de la première ligne de cette recette.",
+      "recette.reprise.denree-requise": "Indiquez la denrée de cet ingrédient.",
+      "recette.reprise.ligne-vide": "Indiquez un ingrédient ou une étape sur cette ligne.",
+      "recette.reprise.recette-rejetee": "Une autre ligne de cette recette est en erreur : la recette entière est rejetée."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1503,6 +1515,97 @@
         "SANS_EFFET": "Message {{controle}} rejoué : accepté, sans effet.",
         "EXCEPTION": "Message {{controle}} rejoué : toujours en exception. {{motif}}",
         "doublon": "Message {{controle}} rejoué : déjà traité, rien n'a été enregistré de nouveau."
+      }
+    },
+    "reprise": {
+      "titre": "Connecteurs et reprise des données",
+      "explication": "Les données d'un ancien système se reprennent par lots : un lot se valide ligne par ligne sans rien écrire, puis s'applique ; un lot se rejoue sans rien dupliquer.",
+      "types": {
+        "denrees": "Denrées",
+        "prix": "Prix des fournisseurs",
+        "recettes": "Recettes",
+        "inventaire": "Inventaire d'ouverture"
+      },
+      "etat": {
+        "VALIDE": "Validé",
+        "VALIDE_AVEC_ERREURS": "Validé avec erreurs",
+        "REJETE": "Rejeté",
+        "APPLIQUE": "Appliqué"
+      },
+      "statut": {
+        "A_APPLIQUER": "À appliquer",
+        "INCHANGEE": "Déjà présente",
+        "APPLIQUEE": "Appliquée",
+        "REJETEE": "Rejetée"
+      },
+      "gabarits": {
+        "titre": "Gabarits",
+        "colonnes": "{{type}} : {{colonnes}}",
+        "telecharger": "Télécharger le gabarit {{type}}"
+      },
+      "depot": {
+        "titre": "Nouveau lot de reprise",
+        "explication": "Remplissez le gabarit du type de données, enregistrez-le en CSV UTF-8, puis validez le lot : rien n'est écrit avant l'application.",
+        "type": "Type de données (obligatoire)",
+        "choisir": "Choisir un type",
+        "fichier": "Fichier CSV (obligatoire)",
+        "aideFichier": "Fichier CSV UTF-8 du gabarit, au plus 1 Mio et 5 000 lignes.",
+        "activer": "Activer les recettes reprises (sinon, elles restent en brouillon)",
+        "valider": "Valider le lot",
+        "enCours": "Validation du lot en cours…",
+        "resultat": "Lot {{numero}} : {{etat}}. {{total}} lignes : {{aAppliquer}} à appliquer, {{inchangees}} déjà présentes, {{rejetees}} rejetées."
+      },
+      "lots": {
+        "titre": "Lots de reprise",
+        "resultats_one": "{{count}} lot",
+        "resultats_other": "{{count}} lots",
+        "colonne": {
+          "lot": "Lot",
+          "type": "Type",
+          "depose": "Déposé le",
+          "lignes": "Lignes",
+          "rejetees": "Rejetées",
+          "etat": "État",
+          "actions": "Actions"
+        },
+        "rapport": "Rapport",
+        "rapportDu": "Rapport du lot {{numero}}",
+        "appliquer": "Appliquer",
+        "rejouer": "Rejouer",
+        "appliquerLe": "Appliquer le lot {{numero}}",
+        "rejouerLe": "Rejouer le lot {{numero}}"
+      },
+      "lignes": {
+        "resultats_one": "{{count}} ligne",
+        "resultats_other": "{{count}} lignes",
+        "erreurColonne": "Colonne {{colonne}} : {{message}}",
+        "colonne": {
+          "ligne": "Ligne",
+          "cle": "Clé",
+          "statut": "Statut et erreurs"
+        }
+      },
+      "rapport": {
+        "titre": "Rapport du lot {{numero}}",
+        "compteurs": "{{total}} en tout : {{aAppliquer}} à appliquer, {{inchangees}} déjà présentes, {{appliquees}} appliquées, {{rejetees}} rejetées",
+        "applications": "Applications",
+        "telecharger": "Télécharger le rapport (CSV)",
+        "fermer": "Fermer le rapport",
+        "seulementRejetees": "Lignes rejetées seulement"
+      },
+      "application": {
+        "explication": {
+          "appliquer_one": "{{count}} ligne sur {{total}} sera écrite en une seule transaction.",
+          "appliquer_other": "{{count}} lignes sur {{total}} seront écrites en une seule transaction.",
+          "rejouer_one": "Les {{total}} lignes du fichier seront contrôlées à nouveau ; celles devenues valides seront écrites en une seule transaction.",
+          "rejouer_other": "Les {{total}} lignes du fichier seront contrôlées à nouveau ; celles devenues valides seront écrites en une seule transaction."
+        },
+        "idempotence": "Une ligne dont la clé existe déjà reste inchangée : rien n'est dupliqué.",
+        "confirmer": {
+          "appliquer": "Appliquer le lot",
+          "rejouer": "Rejouer le lot"
+        },
+        "resultat": "Lot {{numero}} appliqué : {{appliquees}} lignes appliquées, {{inchangees}} déjà présentes, {{rejetees}} rejetées."
       }
     }
   },
@@ -3392,6 +3495,21 @@
         "Jour de référence : le dernier jour de la période, au plus aujourd'hui ; prix et versions de recette de ce jour chiffrent les portions servies.",
         "Attribution des variations : l'écart se décompose en « dû aux recettes », « dû aux ingrédients » et « dû aux prix », dont la somme vaut l'écart.",
         "Montant « ≥ » : un coût ou une valeur manque ; le montant affiché est un minimum."
+      ]
+    },
+    "connecteursReprise": {
+      "titre": "Connecteurs et reprise des données",
+      "objet": "Reprendre les données d'un ancien système (denrées, prix, recettes) par lots validés avant d'être appliqués, sans jamais rien dupliquer.",
+      "etapes": [
+        "Téléchargez le gabarit du type de données et remplissez-le ; enregistrez-le en CSV UTF-8.",
+        "Choisissez le type, joignez le fichier, puis choisissez « Valider le lot » : rien n'est écrit à cette étape.",
+        "Ouvrez le rapport du lot : chaque ligne rejetée dit quelle colonne corriger ; téléchargez-le au besoin.",
+        "Appliquez le lot ; après correction du référentiel, rejouez-le : les lignes déjà reprises restent inchangées."
+      ],
+      "notions": [
+        "Lot : fichier déposé, validé ligne par ligne, puis appliqué en une seule transaction.",
+        "Clé naturelle : ce qui identifie une ligne (code de denrée, fournisseur et produit à une date, nom de la recette) ; une clé déjà présente n'est ni recréée ni modifiée.",
+        "Rejeu : nouvelle application du même fichier ; seules les lignes devenues valides et absentes sont écrites."
       ]
     }
   },

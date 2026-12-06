@@ -38,6 +38,7 @@ import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
+import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -909,3 +910,26 @@ exiger(VF09.titreRetour.includes(VF09.aValider), "vf09.titreRetour nomme la comm
 exiger(VF09.fichierBon === `${VF09.envoyee}.pdf`, "vf09.fichierBon : numéro de la commande envoyée");
 exiger(VF09.titreCanal.endsWith(VF09.regler.slice(VF09.regler.lastIndexOf(" de ") + 4)), "vf09 : la modale du canal nomme le fournisseur");
 exiger(VF09.listeChemin.startsWith("/approvisionnement/"), "vf09.listeChemin : écran de l'approvisionnement");
+
+/**
+ * VF-29 — reprise des données : lot de démonstration (integration/demo.sql) et deux fichiers FICTIFS de denrées, l'un valide,
+ * l'autre dont chaque ligne est rejetée. Les lots déposés sont seulement validés : rien n'est appliqué, le catalogue de
+ * démonstration reste intact d'un tir à l'autre (l'application elle-même est couverte par les tests du serveur et du client).
+ */
+export const VF29 = {
+  chemin: texte(vf29.chemin, "vf29.chemin"),
+  lotDemonstration: textes(vf29.lotDemonstration, "vf29.lotDemonstration"),
+  fichierValide: textes(vf29.fichierValide, "vf29.fichierValide"),
+  fichierEnErreur: textes(vf29.fichierEnErreur, "vf29.fichierEnErreur"),
+  libelles: textes(vf29.libelles, "vf29.libelles"),
+  titres: textes(vf29.titres, "vf29.titres"),
+  textes: textes(vf29.textes, "vf29.textes"),
+};
+const ENTETE_DENREES = "code;nom;categorie;unite_principale\n";
+exiger(VF29.chemin === "/administration/connecteurs", "vf29.chemin : écran des connecteurs et de la reprise");
+exiger(/^L-\d{4}$/.test(VF29.lotDemonstration.numero), "vf29.lotDemonstration.numero : numéro L-NNNN");
+exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.startsWith(ENTETE_DENREES)
+  && fichier.nom.endsWith(".csv")), "vf29 : fichiers CSV au gabarit des denrées");
+exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.split("\n").slice(1)
+  .every((ligne) => ligne === "" || ligne.startsWith("E2E-VF29-"))), "vf29 : codes fictifs préfixés E2E-VF29-, jamais un code réel");
+exiger(Object.values(VF29.titres).slice(1).every((titre) => titre.includes("{}")), "vf29.titres : le lot est nommé par {}");

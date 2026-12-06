@@ -3298,6 +3298,298 @@
         "tags" : [ "lieu-stockage-controller" ]
       }
     },
+    "/api/v1/integration/reprises/lots" : {
+      "get" : {
+        "operationId" : "listerLotsReprise",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLotRepriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lots de reprise, du plus récent au plus ancien (EF-59)",
+        "tags" : [ "lots-reprise-controller" ]
+      },
+      "post" : {
+        "operationId" : "validerLotReprise",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "activer",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LotRepriseReponse"
+                }
+              }
+            },
+            "description" : "Lot validé, avec ou sans lignes rejetées",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version du lot, à renvoyer en If-Match pour l'appliquer",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Dépose un fichier CSV selon le gabarit du type et le valide ligne par ligne sans rien écrire ; le lot et son rapport sont conservés (EF-59)",
+        "tags" : [ "depot-lot-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/lots/{id}" : {
+      "get" : {
+        "operationId" : "lireLotReprise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LotRepriseReponse"
+                }
+              }
+            },
+            "description" : "Lot et sa version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Lot de reprise, ses compteurs et sa version (EF-59)",
+        "tags" : [ "lots-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/lots/{id}/application" : {
+      "post" : {
+        "operationId" : "appliquerLotReprise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LotRepriseReponse"
+                }
+              }
+            },
+            "description" : "Lot appliqué et sa nouvelle version",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version du lot",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Applique ou rejoue un lot en une transaction, sur la version lue ; rien ne se duplique (EF-59)",
+        "tags" : [ "application-lot-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/lots/{id}/lignes" : {
+      "get" : {
+        "operationId" : "listerLignesLotReprise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "statut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "A_APPLIQUER", "INCHANGEE", "APPLIQUEE", "REJETEE" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLigneLotRepriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport d'un lot ligne par ligne et colonne par colonne, filtré par statut (EF-59)",
+        "tags" : [ "lots-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/lots/{id}/rapport.csv" : {
+      "get" : {
+        "operationId" : "telechargerRapportLotReprise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport d'un lot en CSV (sans formule), une ligne par erreur, dans la langue de la requête (EF-59)",
+        "tags" : [ "rapport-lot-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/types" : {
+      "get" : {
+        "operationId" : "listerTypesReprise",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TypeRepriseReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Types de données repris (denrées, prix, recettes, inventaire d'ouverture) et colonnes de leur gabarit (EF-59)",
+        "tags" : [ "gabarits-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/types/{type}/gabarit" : {
+      "get" : {
+        "operationId" : "telechargerGabaritReprise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Gabarit CSV d'un type de données (en-tête seul, sans formule) dans la langue de la requête (EF-59)",
+        "tags" : [ "gabarits-reprise-controller" ]
+      }
+    },
     "/api/v1/inventaire/congelations/{congelationId}/retraits" : {
       "post" : {
         "operationId" : "retirerCongelation",
@@ -10903,6 +11195,20 @@
           }
         }
       },
+      "ColonneGabaritRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nomEn" : {
+            "type" : "string"
+          },
+          "nomFr" : {
+            "type" : "string"
+          },
+          "obligatoire" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "CommandeDetailReponse" : {
         "type" : "object",
         "properties" : {
@@ -11090,6 +11396,31 @@
         "properties" : {
           "estRattache" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "CompteursLotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "aAppliquer" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "appliquees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inchangees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rejetees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -12148,6 +12479,17 @@
           "version" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ErreurLigneLotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "colonne" : {
+            "type" : "string"
           }
         }
       },
@@ -13270,6 +13612,27 @@
           }
         }
       },
+      "LigneLotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cle" : {
+            "type" : "string"
+          },
+          "erreurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ErreurLigneLotRepriseReponse"
+            }
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        }
+      },
       "LignePrefacture" : {
         "type" : "object",
         "properties" : {
@@ -13631,6 +13994,47 @@
           "uniteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "LotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "activer" : {
+            "type" : "boolean"
+          },
+          "applications" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "appliqueLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deposeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lignes" : {
+            "$ref" : "#/components/schemas/CompteursLotRepriseReponse"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -15211,6 +15615,33 @@
           }
         }
       },
+      "PageReponseLigneLotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneLotRepriseReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseLignePriseReponse" : {
         "type" : "object",
         "properties" : {
@@ -15353,6 +15784,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/LotReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseLotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LotRepriseReponse"
             }
           },
           "page" : {
@@ -18668,6 +19126,23 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "TypeRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cleNaturelle" : {
+            "type" : "string"
+          },
+          "colonnes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ColonneGabaritRepriseReponse"
+            }
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },

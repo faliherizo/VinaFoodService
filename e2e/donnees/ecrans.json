@@ -253,6 +253,11 @@
       "nom": "Commande à un fournisseur",
       "chemin": "/approvisionnement/commandes/6b2e0d7c-0000-4000-8000-0000000009c1",
       "titre": "C-2026-0001"
+    },
+    {
+      "nom": "Connecteurs et reprise des données",
+      "chemin": "/administration/connecteurs",
+      "titre": "Connecteurs et reprise des données"
     }
   ]
 }

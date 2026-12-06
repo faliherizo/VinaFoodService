@@ -197,4 +197,40 @@ public interface RepertoireDenreesContrat {
         // Assert
         assertThat(vues).isEmpty();
     }
+
+    @Test
+    default void doitRendreLesDenreesDesigneesParLeurCodeSansTenirCompteDeLaCasse() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Denree riz = CatalogueFabrique.denree(locataire, "RIZ-0001");
+        denrees().ajouter(riz);
+        denrees().ajouter(CatalogueFabrique.denree(locataire, "PAT-0002"));
+        denrees().ajouter(CatalogueFabrique.denree(new LocataireId(UUID.randomUUID()), "INC-0003"));
+
+        // Act
+        List<DenreeRepertorieeVue> vues = repertoire().parCodes(locataire, Set.of("riz-0001", "INC-0003", "ZZZ-9999"));
+
+        // Assert
+        assertThat(vues).extracting(DenreeRepertorieeVue::id).containsExactly(riz.id().valeur());
+    }
+
+    @Test
+    default void doitBornerLeNombreDeCodesLus() {
+        // Arrange
+        Set<String> trop = IntStream.rangeClosed(0, RepertoireDenrees.IDENTIFIANTS_MAX).mapToObj(rang -> "C-" + rang)
+                .collect(Collectors.toSet());
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+
+        // Act & Assert
+        assertThatExceptionOfType(LectureDenreesTropVaste.class).isThrownBy(() -> repertoire().parCodes(locataire, trop));
+    }
+
+    @Test
+    default void doitRendreUneListeVideSansCode() {
+        // Act
+        List<DenreeRepertorieeVue> vues = repertoire().parCodes(new LocataireId(UUID.randomUUID()), Set.of());
+
+        // Assert
+        assertThat(vues).isEmpty();
+    }
 }
