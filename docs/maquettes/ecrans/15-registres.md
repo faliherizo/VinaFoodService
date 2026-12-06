@@ -54,3 +54,22 @@ limite calculée est en lecture seule (`output`), pas un champ désactivé.
 ## Annotations
 
 1. Une saisie, un enregistrement local idempotent (ADR 0102).
+
+## Écarts de la livraison VF-13
+
+Livrés avec [VF-13](../../stories/VF-13.md) ; chaque écart se referme avec la story nommée.
+
+- Onglet **Congélation** affiché mais indisponible (`aria-disabled`, sauté par les flèches) avec la mention écrite « Le
+  registre de congélation n'est pas encore offert. » : VF-12.
+- Bandeau d'état de connexion et colonne d'état de synchronisation (En attente, Synchronisée) : VF-15. L'enregistrement est
+  en ligne ; la confirmation « Surplus enregistré. » / « Perte enregistrée. » est annoncée (`role="status"`).
+- Surplus : la **conservation** n'est pas un champ ; elle découle du type du lieu de stockage choisi (aide du champ). La date
+  limite est facultative ; sans date, la limite par défaut calculée par la durée de conservation du tenant est montrée en
+  `output`. La quantité d'un mets est en **portions** (les unités kg / L valent pour les denrées).
+- Réemploi : la colonne affiche « Aucun réemploi proposé » jusqu'à VF-19 (proposition de réemploi et acceptation par le
+  conseiller, EF-48).
+- Pertes : le tableau ajoute la catégorie et la **valeur** de la perte (« au moins … » quand un prix manque) ; une perte se
+  corrige par une **nouvelle écriture motivée** (commande « Corriger : … », modale), jamais par modification. Le registre
+  reste en ajout seul.
+- Choix du site et du jour en tête d'écran, partagé avec la fiche 02 ; l'adresse garde le registre, le site, le jour et le
+  repas (`?registre=pertes&siteId=…&jour=…&repas=…`), ce qui permet les liens de fin de service de « Ma journée ».

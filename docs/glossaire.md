@@ -92,8 +92,14 @@
 | Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |
 | Inventaire théorique | Stock calculé : prises d'inventaire + entrées − sorties estimées par les recettes produites | `inventaire` |
 | Prise d'inventaire | Comptage physique périodique d'un site ; l'écart corrige le théorique | `inventaire` |
-| Surplus | Production non servie, réemployable ou congelée | `production` |
-| Perte | Denrée ou production jetée, valorisée, avec sa catégorie et sa cause | `production` |
+| Production (d'un mets) | Portions **planifiées**, **produites** et **servies** d'un mets à un repas d'un site ; une seule par repas et par mets, corrigée sur place par une nouvelle saisie ; état `PREVU`, `PRODUIT` ou `SERVI` | `Production`, `QuantitesProduction`, `EtatProduction` (`production`) |
+| Écart planifié / produit | \|produit − planifié\| / planifié × 100, au dixième ; au-delà du seuil du tenant, ou pour un mets non planifié produit, un motif est exigé (EF-27, EF-63) | `QuantitesProduction.ecartPourcentage`, `exigeMotif` |
+| Seuil d'écart | Pourcentage entier (0 à 100, 10 par défaut) au-delà duquel l'écart planifié / produit se motive ; paramètre versionné du tenant | `SeuilEcart`, `ParametresProduction` |
+| Surplus | Portions d'un mets non servies à un repas, rangées dans un lieu de stockage jusqu'à une date limite d'utilisation ; écriture en ajout seul, rattachée à la production du même repas et du même mets ; réemployable (VF-19) ou congelée (VF-12) | `Surplus` (`production`), `SurplusDisponible` |
+| Durée de conservation (d'un surplus) | Nombre de jours (1 à 30, 2 par défaut) ajouté au jour du repas pour la date limite d'un surplus saisi sans date ; paramètre versionné du tenant | `DureeConservation` |
+| Perte | Mets (en portions) ou denrée (dans son unité principale) jeté sur un site, avec sa **catégorie** et sa **cause** (référentiels du tenant), sa valeur figée à l'écriture pour un mets ; registre en ajout seul | `Perte`, `ObjetPerte` (`production`), `PerteEnregistree` |
+| Correction (d'une perte) | Nouvelle écriture motivée qui remplace une perte (quantité, catégorie, cause ; zéro l'annule) ; une seule par perte, l'écriture en vigueur est la dernière | `Perte.Correction`, `CorrigerPerteGestionnaire` |
+| Dépassement de la production | Perte d'un mets supérieure au produit du même mets (au même repas, sinon sur la journée) ; acceptée seulement si la personne la confirme (EF-63), confirmation retenue | `DepassementProduction`, `Perte.Evaluation.depassementConfirme` |
 | Transaction intersites | Transfert de denrées ou production centralisée, imputée au site bénéficiaire | `finance` |
 | Tablette hors ligne | Client PWA qui saisit sans réseau et synchronise par commandes idempotentes | ADR 0102 |
 | SCIM (provisionnement) | Protocole (RFC 7643, 7644) par lequel le répertoire du client (Entra ID) crée, modifie et désactive les comptes du tenant et pousse ses groupes | `/scim/v2/**`, `ScimUtilisateursController`, `ScimGroupesController` (ADR 0111) |

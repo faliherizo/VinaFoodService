@@ -176,6 +176,18 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/menu/regles` | L1 | 150 ms | à mesurer (plan `vf08-menus`) — règles du tenant, au plus 30 (VF-08) |
 | `POST /api/v1/menu/regles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, une fois par tir : plafond de 30 règles, 25 tirs sur un même jeu « volume ») — règle créée sous verrou du plafond, journal de configuration (VF-08) |
 | `PUT /api/v1/menu/regles/{id}` | E1 | 500 ms | à mesurer (plan `vf08-menus`, règle du tir sur la version rendue) — règle modifiée sous `If-Match`, journal de configuration (VF-08) |
+| `GET /api/v1/production/references` | L2 | 300 ms | à mesurer (plan `vf13`) — types de repas, catégories et causes de pertes, unités désignés, lieux de stockage du site (VF-13) |
+| `GET /api/v1/production/mets` | L2 | 300 ms | à mesurer (plan `vf13`) — mets actifs du bottin, paginés (VF-13) |
+| `GET /api/v1/production/denrees` | L2 | 300 ms | à mesurer (plan `vf13`) — au plus 20 denrées actives sur un texte de 2 à 100 caractères (VF-13) |
+| `GET /api/v1/production/journee` | L2 | 300 ms | à mesurer (plan `vf13`) — productions d'un site un jour (≤ 1 000) et seuil d'écart du tenant (VF-13) |
+| `PUT /api/v1/production/productions` | E1 | 500 ms | à mesurer (plan `vf13`) — 1 à 30 mets d'un repas, écriture native unique par mets (`ON CONFLICT`), `ProductionEnregistree` publié (VF-13) |
+| `GET /api/v1/production/surplus` | L2 | 300 ms | à mesurer (plan `vf13`) — surplus encore utilisables, paginés, par `surplus_site_ix` (VF-13) |
+| `POST /api/v1/production/surplus` | E1 | 500 ms | à mesurer (plan `vf13`) — surplus rattaché à la production du repas, `SurplusDisponible` publié (VF-13) |
+| `GET /api/v1/production/pertes` | L2 | 300 ms | à mesurer (plan `vf13`) — pertes en vigueur d'au plus 31 jours, paginées, par `perte_site_ix` (VF-13) |
+| `POST /api/v1/production/pertes` | E1 | 500 ms | à mesurer (plan `vf13`) — perte classée, contrôle EF-63 et valeur au coût de revient (lecture du coût du mets) (VF-13) |
+| `POST /api/v1/production/pertes/{id}/corrections` | E1 | 500 ms | à mesurer (fin de semaine) — correction motivée en ajout seul, unicité par perte corrigée (VF-13) |
+| `GET /api/v1/production/parametres` | L1 | 150 ms | à mesurer (plan `vf13`) — seuil d'écart et durée de conservation, `ETag` (VF-13) |
+| `PUT /api/v1/production/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — réglages sous `If-Match`, journal de configuration (VF-13) |
 | `GET /api/v1/catalogue/references` | L2 | 300 ms | à mesurer (plan `vf02`) — catégories, unités et allergènes des catalogues désignés, fournisseurs du tenant (VF-02) |
 | `GET /api/v1/catalogue/denrees` | L2 | 300 ms | à mesurer (plan `vf02`) — page de denrées filtrée en base (recherche, catégorie, allergène), 2 000 denrées par tenant de mesure (VF-02) |
 | `POST /api/v1/catalogue/denrees` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une denrée, journalisée (VF-02) |

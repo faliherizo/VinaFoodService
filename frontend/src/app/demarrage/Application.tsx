@@ -31,6 +31,7 @@ import { ContexteTarification } from "../../tarification/application/cas-utilisa
 import { ContexteNutrition } from "../../recette/application/cas-utilisation/useNutrition";
 import { ContexteRecette } from "../../recette/application/cas-utilisation/useRecetteGateway";
 import { ContexteCout } from "../../cout/application/cas-utilisation/useCoutGateway";
+import { ContexteProduction } from "../../production/application/cas-utilisation/useProductionGateway";
 import type { Dependances } from "../composition/creerDependances";
 
 interface Proprietes {
@@ -67,7 +68,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteCatalogue, dependances.catalogueDenrees),
     avec(ContexteTarification, dependances.tarification),
     avec(ContexteRecette, dependances.recette), avec(ContexteNutrition, dependances.nutrition),
-    avec(ContexteCout, dependances.cout)];
+    avec(ContexteCout, dependances.cout), avec(ContexteProduction, dependances.production)];
 }
 
 /** Injecte les ports choisis par la composition ; aucun composant ne connaît un adaptateur. */

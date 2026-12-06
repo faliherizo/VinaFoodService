@@ -27,7 +27,9 @@
     "retention.administrer",
     "retention.archives.lire",
     "portabilite.exporter",
-    "securite.evenements.gerer"
+    "securite.evenements.gerer",
+    "production.lire",
+    "production.parametrer"
   ],
   "administratrice des référentiels": [
     "referentiel.lire",
@@ -71,7 +73,14 @@
     "prevision.presences.saisir",
     "recette.lire",
     "recette.proposer",
-    "cout.lire"
+    "cout.lire",
+    "production.lire",
+    "production.enregistrer"
+  ],
+  "commis de cuisine": [
+    "organisation.lire",
+    "production.lire",
+    "production.enregistrer"
   ],
   "administratrice du contrat": [
     "licences.lire"

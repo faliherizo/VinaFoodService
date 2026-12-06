@@ -1345,6 +1345,46 @@ VF16 = plan("VF-16 — prévision expliquée des présences, saisie du réel, fa
 ])
 
 
+PARTAGE_VF13 = "['siteVf13', 'lieuVf13', 'repasVf13', 'categorieVf13', 'causeVf13', 'metsVf13'].each { props.put(it, vars.get(it)) }"
+PRODUCTION = "/api/v1/production"
+HIER = "${__timeShift(yyyy-MM-dd,,P-1D,,)}"
+VF13 = plan("VF-13 — production du jour, surplus, pertes et paramètres de production (jeu « volume »)", [
+    # Le jeu « volume » désigne types de repas, catégories et causes de pertes ; la préparation lit celles du premier site du jeu
+    # et y range un lieu de stockage du tir (destination des surplus).
+    preparation("Site, lieu de stockage, références et mets du tir",
+                csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+                + requete("POST /api/v1/installations/{id}/lieux-stockage", INSTALLATIONS + "/${siteId}/lieux-stockage", "201",
+                          '{"code": "PERF-${__P(tir)}-VF13", "nom": "Chambre froide de mesure"}', extraire("lieuVf13", "$.id"))
+                + requete("GET /api/v1/production/references", PRODUCTION + "/references?siteId=${siteId}", "200",
+                          enfants=extraire("repasVf13", "$.typesRepas[0].id") + extraire("categorieVf13", "$.categoriesPerte[0].id")
+                          + extraire("causeVf13", "$.causesPerte[0].id"))
+                + requete("GET /api/v1/production/mets", PRODUCTION + "/mets?taille=1", "200",
+                          enfants=extraire("metsVf13", "$.elements[0].id")
+                          + script("Partage du site et des références du tir", "vars.put('siteVf13', vars.get('siteId')); " + PARTAGE_VF13))),
+    groupe("Chefs et gestionnaires (journée, registres, référentiels, sites du jeu « volume »)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("GET /api/v1/production/references", PRODUCTION + "/references?siteId=${siteId}", "200")
+           + requete("GET /api/v1/production/journee", PRODUCTION + "/journee?siteId=${siteId}&jour=" + HIER, "200")
+           + requete("GET /api/v1/production/surplus", PRODUCTION + "/surplus?siteId=${siteId}&jour=" + HIER, "200")
+           + requete("GET /api/v1/production/pertes",
+                     PRODUCTION + "/pertes?siteId=${siteId}&du=${__timeShift(yyyy-MM-dd,,P-7D,,)}&au=" + HIER, "200")
+           + requete("GET /api/v1/production/mets", PRODUCTION + "/mets", "200")
+           + requete("GET /api/v1/production/denrees", PRODUCTION + "/denrees?texte=po", "200")
+           + requete("GET /api/v1/production/parametres", PRODUCTION + "/parametres", "200")),
+    groupe("Chef de cuisine (production d'hier corrigée sur place, surplus et perte confirmée)", "1", "${__P(duree,120)}",
+           requete("PUT /api/v1/production/productions", PRODUCTION + "/productions", "204",
+                   '{"siteId": "${__P(siteVf13)}", "jour": "' + HIER + '", "typeRepasId": "${__P(repasVf13)}", "lignes": '
+                   '[{"recetteId": "${__P(metsVf13)}", "planifiee": 60, "produite": 62, "servie": 50}]}')
+           + requete("POST /api/v1/production/surplus", PRODUCTION + "/surplus", "201",
+                     '{"siteId": "${__P(siteVf13)}", "jour": "' + HIER + '", "typeRepasId": "${__P(repasVf13)}", '
+                     '"recetteId": "${__P(metsVf13)}", "portions": 12, "lieuId": "${__P(lieuVf13)}"}')
+           + requete("POST /api/v1/production/pertes", PRODUCTION + "/pertes", "201",
+                     '{"siteId": "${__P(siteVf13)}", "jour": "' + HIER + '", "typeRepasId": "${__P(repasVf13)}", '
+                     '"objet": {"nature": "METS", "id": "${__P(metsVf13)}"}, "quantite": 3, "categorieId": "${__P(categorieVf13)}", '
+                     '"causeId": "${__P(causeVf13)}", "confirmerDepassement": true}')),
+])
+
+
 DENREES = "/api/v1/catalogue/denrees"
 VF02 = plan("VF-02 — catalogue des denrées : listes de choix, liste filtrée et paginée, recherche par code fournisseur, fiche "
             "(jeu « volume »)", [
@@ -1653,6 +1693,7 @@ if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
+    (PLANS / "vf13.jmx").write_text(VF13, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
     (PLANS / "vf03-prix-contrats.jmx").write_text(VF03, encoding="utf-8")
     (PLANS / "vf04-recettes.jmx").write_text(VF04, encoding="utf-8")

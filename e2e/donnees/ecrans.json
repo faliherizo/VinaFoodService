@@ -51,6 +51,16 @@
       "titre": "Coût de revient"
     },
     {
+      "nom": "Ma journée",
+      "chemin": "/site/journee?siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
+      "titre": "Ma journée"
+    },
+    {
+      "nom": "Registres du site",
+      "chemin": "/site/registres?registre=surplus&siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
+      "titre": "Registres du site"
+    },
+    {
       "nom": "Catalogue des denrées",
       "chemin": "/approvisionnement/catalogue",
       "titre": "Catalogue des denrées"

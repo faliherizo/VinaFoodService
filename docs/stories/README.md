@@ -28,7 +28,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | VF-10 | Réception : qualité, conformité au bon, substitutions, retours, attestation, demande de remboursement ; mise en inventaire par événement | EF-39-42 | `approvisionnement`, `inventaire` | VF-09 | A | À faire |
 | VF-11 | Inventaire : mouvements (ajout seul), inventaire théorique, prises d'inventaire périodiques, écarts et ajustements motivés, valeur par site | EF-31-33, 35 | `inventaire` | VF-10 | B | À faire |
 | VF-12 | Lots et péremption ; registre de congélation | EF-34, 44 | `inventaire` | VF-11 | B | À faire |
-| VF-13 | Production planifiée, produite, servie ; surplus et réemploi ; pertes, catégories et causes | EF-45, 46, 50 | `production` | VF-11 | B | À faire |
+| [VF-13](VF-13.md) | Production planifiée, produite, servie ; surplus et réemploi ; pertes, catégories et causes | EF-45, 46, 50 | `production` | VF-11 | B | Fait |
 | VF-14 | Alertes métier configurables : utiliser en priorité, date limite, surplus, inventaire critique, écarts | EF-47 | `pilotage`, `notification` | VF-12, VF-13 | B | À faire |
 | VF-15 | Tablette hors ligne (PWA) : téléchargement par site, file locale chiffrée, synchronisation idempotente, conflits ; réception, inventaire, registres | EF-38, 58, ENF-15 | `synchronisation`, client | VF-10, VF-13 | B | À faire |
 | [VF-16](VF-16.md) | Présences prévues et réelles ; facteurs (travaux, événements ; météo reportée au module `integration`) ; prévision de fréquentation par stratégie | EF-55 | `prevision` | VF-07 | C | Fait |

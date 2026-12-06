@@ -56,3 +56,24 @@ production et « À utiliser en priorité » côte à côte.
 1. Présences prévues et facteurs (EF-55, EF-64).
 2. Recommandé contre ajusté : l'ajustement est tracé.
 3. Commandes de fin de service, pleine largeur, 56 px.
+
+## Écarts de la livraison VF-13
+
+Livrés avec [VF-13](../../stories/VF-13.md) ; chaque écart se referme avec la story nommée.
+
+- Carte « Présences prévues » et colonne « Recommandé » : absentes jusqu'à VF-18 (quantités recommandées). D'ici là, le
+  tableau compte les colonnes **Planifiée**, **Produite** et **Servie** (en portions), qui portent EF-45 ; l'écart planifié /
+  produit au-delà du seuil du tenant demande le motif (EF-27, EF-63) et l'état écrit « ajusté » le signale.
+- Bandeau d'état de connexion, file locale et message « en attente de synchronisation » : VF-15 (tablette hors ligne,
+  ADR 0102). L'enregistrement est aujourd'hui en ligne, un envoi par repas ; la confirmation est annoncée (`role="status"`).
+- « À utiliser en priorité » ne liste que les surplus du site ; les dates limites des lots en stock (EF-47) viennent avec
+  VF-11 et VF-14.
+- « Saisir les présences réelles » mène à l'écran des prévisions (fiche 11), qui porte cette saisie ; affiché seulement avec la
+  permission de lire les prévisions.
+- Commande « Paramètres » ajoutée (permission `production.parametrer`) : seuil d'écart et durée de conservation des surplus
+  sont des données du tenant (ADR 0005), il leur faut un écran.
+- Choix du site et du jour en tête d'écran : le chef d'un site unique le retrouve présélectionné par l'adresse
+  (`?siteId=…&jour=…&repas=…`), qui garde aussi le repas actif.
+- « Ajouter un mets » (bottin paginé) : un mets non planifié peut être produit ; il se retire tant qu'il n'est pas enregistré.
+- Aucun menu publié pour le repas : le message devient « Aucun mets n'est encore planifié pour ce repas. » tant que la
+  planification ne vient pas des menus publiés (VF-18).

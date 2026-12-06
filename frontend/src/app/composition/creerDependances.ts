@@ -43,6 +43,8 @@ import { PresencesGatewayHttp } from "../../prevision/infrastructure/http/Presen
 import { PrevisionGatewayHttp } from "../../prevision/infrastructure/http/PrevisionGatewayHttp";
 import type { MenuGateway } from "../../menu/application/port/MenuGateway";
 import { MenuGatewayHttp } from "../../menu/infrastructure/http/MenuGatewayHttp";
+import type { ProductionGateway } from "../../production/application/port/ProductionGateway";
+import { ProductionGatewayHttp } from "../../production/infrastructure/http/ProductionGatewayHttp";
 import type { CatalogueGateway } from "../../catalogue/application/port/CatalogueGateway";
 import { CatalogueGatewayHttp } from "../../catalogue/infrastructure/http/CatalogueGatewayHttp";
 import type { TarificationGateway } from "../../tarification/application/port/TarificationGateway";
@@ -103,6 +105,8 @@ export interface Dependances {
   readonly nutrition: NutritionGateway;
   /** Coût de revient des recettes au site et bornes des intervalles (VF-06). */
   readonly cout: CoutGateway;
+  /** Production planifiée, produite, servie ; registres des surplus et des pertes (VF-13). */
+  readonly production: ProductionGateway;
 }
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
@@ -137,6 +141,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     recette: new RecetteGatewayHttp(http),
     nutrition: new NutritionGatewayHttp(http),
     cout: new CoutGatewayHttp(http),
+    production: new ProductionGatewayHttp(http),
   };
 }
 

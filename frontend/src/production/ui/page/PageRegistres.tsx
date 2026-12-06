@@ -1,0 +1,109 @@
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
+import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { useReferencesProduction, useSitesProduction } from "../../application/cas-utilisation/useProduction";
+import type { Perte, ReferencesProduction } from "../../domaine/modele/Production";
+import { jourCivil, REGISTRES, registreDemande, type Registre } from "../../domaine/regle/production";
+import { ChoixSiteJour } from "../composant/ChoixSiteJour";
+import { FormulairePerte } from "../composant/FormulairePerte";
+import { FormulaireSurplus } from "../composant/FormulaireSurplus";
+import { OngletsControles } from "../composant/OngletsControles";
+import { TableauPertes } from "../composant/TableauPertes";
+import { TableauSurplus } from "../composant/TableauSurplus";
+import { ModaleCorrectionPerte } from "../modale/ModaleCorrectionPerte";
+
+export interface DroitsRegistres {
+  /** `production.enregistrer` : saisie des surplus et des pertes, correction des pertes. */
+  readonly peutEnregistrer: boolean;
+}
+
+interface Contexte {
+  readonly siteId: string;
+  readonly jour: string;
+  readonly typeRepasId: string;
+  readonly references: ReferencesProduction;
+  readonly peutEnregistrer: boolean;
+}
+
+/** Ramène le focus sur la commande qui a ouvert la modale, une fois celle-ci fermée (WCAG 2.4.3). */
+function useRetourFocus(ouverte: boolean): (commande: HTMLElement) => void {
+  const origine = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!ouverte) origine.current?.focus();
+  }, [ouverte]);
+  return (commande) => {
+    origine.current = commande;
+  };
+}
+
+function RegistreSurplus({ siteId, jour, typeRepasId, references, peutEnregistrer }: Contexte) {
+  return (
+    <div className="disposition-registre">
+      {peutEnregistrer && <FormulaireSurplus siteId={siteId} jour={jour} typeRepasId={typeRepasId} references={references} />}
+      <TableauSurplus siteId={siteId} jour={jour} references={references} />
+    </div>
+  );
+}
+
+function RegistrePertes({ siteId, jour, typeRepasId, references, peutEnregistrer }: Contexte) {
+  const [aCorriger, setACorriger] = useState<Perte | null>(null);
+  const retenirOrigine = useRetourFocus(aCorriger !== null);
+  return (
+    <div className="disposition-registre">
+      {peutEnregistrer && <FormulairePerte siteId={siteId} jour={jour} typeRepasId={typeRepasId} references={references} />}
+      <TableauPertes siteId={siteId} jour={jour} references={references} peutEnregistrer={peutEnregistrer}
+        onCorriger={(perte, commande) => { retenirOrigine(commande); setACorriger(perte); }} />
+      {aCorriger !== null && <ModaleCorrectionPerte perte={aCorriger} references={references} onFermer={() => setACorriger(null)} />}
+    </div>
+  );
+}
+
+interface ProprietesRegistres {
+  readonly siteId: string;
+  readonly jour: string;
+  readonly typeRepasId: string;
+  readonly registre: Registre;
+  readonly peutEnregistrer: boolean;
+  readonly onRegistre: (registre: string) => void;
+}
+
+/** Onglets Congélation (indisponible : VF-12), Surplus, Pertes ; le registre choisi vit dans l'adresse. */
+function Registres({ siteId, jour, typeRepasId, registre, peutEnregistrer, onRegistre }: ProprietesRegistres) {
+  const { t } = useTranslation();
+  const references = useReferencesProduction(siteId);
+  if (siteId === "") return <p>{t("production.choix.choisirSite")}</p>;
+  if (references.isPending) return <p role="status">{t("commun.chargement")}</p>;
+  if (references.isError) return <AlerteErreur erreur={references.error} />;
+  const contexte = { siteId, jour, typeRepasId, references: references.data, peutEnregistrer };
+  const onglets = REGISTRES.map((cle) => ({ cle, libelle: t(`production.registres.onglet.${cle}`), indisponible: cle === "congelation" }));
+  return (
+    <OngletsControles libelle={t("production.registres.onglets")} onglets={onglets} actif={registre} onChoisir={onRegistre}>
+      {registre === "surplus" ? <RegistreSurplus {...contexte} /> : <RegistrePertes {...contexte} />}
+    </OngletsControles>
+  );
+}
+
+/** « Registres du site » (VF-13 ; EF-45, EF-46, EF-50) : surplus et pertes en ajout seul ; la congélation viendra avec VF-12. */
+export function PageRegistres({ peutEnregistrer }: DroitsRegistres) {
+  const { t } = useTranslation();
+  const [parametres, setParametres] = useSearchParams();
+  const sites = useSitesProduction().data ?? [];
+  const siteId = parametres.get("siteId") ?? "";
+  const jour = parametres.get("jour") ?? jourCivil(new Date());
+  const repas = parametres.get("repas") ?? "";
+  const registre = registreDemande(parametres.get("registre"));
+  const naviguer = (suivants: Readonly<Record<string, string>>) => {
+    setParametres(new URLSearchParams({ registre, siteId, jour, repas, ...suivants }));
+  };
+  return (
+    <main>
+      <h1>{t("production.registres.titre")}</h1>
+      <p>{t("production.registres.explication")}</p>
+      <ChoixSiteJour sites={sites} siteId={siteId} jour={jour} onAfficher={(site, choisi) => naviguer({ siteId: site, jour: choisi })} />
+      <p className="precision">{t("production.registres.congelationIndisponible")}</p>
+      <Registres siteId={siteId} jour={jour} typeRepasId={repas} registre={registre} peutEnregistrer={peutEnregistrer}
+        onRegistre={(cle) => naviguer({ registre: cle })} />
+    </main>
+  );
+}

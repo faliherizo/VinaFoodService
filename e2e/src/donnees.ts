@@ -31,6 +31,7 @@ import ef003 from "../donnees/ef003-edition-concurrente.json" with { type: "json
 import vm02 from "../donnees/vm02-connexion-locale.json" with { type: "json" };
 import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
+import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
@@ -531,6 +532,14 @@ export const VF07 = {
   dureeProposee: texte(vf07.dureeProposee, "vf07.dureeProposee"),
   exception: texte(vf07.exception, "vf07.exception"),
 };
+
+/**
+ * VF-13 — journée du site et registres : site du jeu de démonstration (production/demo.sql : productions du jour au dîner, un
+ * surplus de riz pilaf, deux pertes). Rien n'est enregistré : la perte excessive est refusée par le serveur (EF-63) tant
+ * qu'elle n'est pas confirmée, et l'essai revient corriger la quantité au lieu de confirmer.
+ */
+export const VF13 = textes(vf13, "vf13");
+exiger(/^\d+$/.test(VF13.quantiteExcessive), "vf13.quantiteExcessive doit être un entier");
 
 /**
  * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les
