@@ -36,6 +36,7 @@ describe("creerDependances", () => {
     expect(dependances.production).toBeDefined();
     expect(dependances.pilotage).toBeDefined();
     expect(dependances.reprise).toBeDefined();
+    expect(dependances.traiteur).toBeDefined();
     expect(dependances.finance).toBeDefined();
   });
 

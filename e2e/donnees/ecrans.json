@@ -295,6 +295,21 @@
       "titre": "Connecteurs et reprise des données"
     },
     {
+      "nom": "Mes demandes de traiteur",
+      "chemin": "/resident/traiteur",
+      "titre": "Mes demandes"
+    },
+    {
+      "nom": "Nouvelle demande de traiteur",
+      "chemin": "/resident/traiteur/nouvelle",
+      "titre": "Nouvelle demande"
+    },
+    {
+      "nom": "Demandes de traiteur",
+      "chemin": "/site/traiteur?siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
+      "titre": "Demandes de traiteur"
+    },
+    {
       "nom": "Transactions intersites",
       "chemin": "/site/transferts?site=6b2e0d7c-0000-4000-8000-0000000000b1",
       "titre": "Transactions intersites"
