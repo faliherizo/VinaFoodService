@@ -31,7 +31,7 @@ public record ReceptionAttestee(LocataireId locataire, UUID reception, UUID site
 
     /**
      * Denrée gardée : quantité positive dans son unité principale, coût par unité principale (prix figé de la commande ou de la
-     * substitution), date de péremption reçue (les lots sont l'affaire de VF-12).
+     * substitution), date de péremption reçue, qui identifie le lot créé à l'entrée (VF-12).
      */
     public record Entree(UUID denree, BigDecimal quantite, UUID unite, BigDecimal coutUnitaire, Optional<LocalDate> peremption) {
 

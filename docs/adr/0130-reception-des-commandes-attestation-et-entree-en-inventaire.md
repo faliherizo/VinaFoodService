@@ -41,7 +41,7 @@ attente** (exclusion dans la requête de lecture).
   dernier constat fait foi.
 - Attestation (case cochée exigée) : tous les articles constatés ; la réception passe `ATTESTEE` et se fige ; elle publie, dans la
   même unité de travail, `ReceptionAttestee` (entrées : quantité gardée × facteur, en unité de la denrée ; coût = prix effectif ÷
-  facteur à 6 décimales ; péremption transportée) et, s'il y a des retours, une demande de remboursement `R-AAAA-NNNN` (numéro de
+  facteur à 6 décimales ; la péremption crée le lot à l'entrée, VF-12) et, s'il y a des retours, une demande de remboursement `R-AAAA-NNNN` (numéro de
   la commande, montant au cent) avec l'événement `DemandeRemboursementEmise`, qui place un avis `DEMANDE_REMBOURSEMENT` au courriel
   du canal du fournisseur (boîte d'envoi). L'abonné d'`inventaire` écrit un `ENTREE` d'origine `RECEPTION` par denrée ; il est
   synchrone : un refus de l'inventaire annule l'attestation, et un événement rejoué n'écrit rien.
@@ -66,5 +66,5 @@ attente** (exclusion dans la requête de lecture).
 - **Négatives** : une livraison partielle solde toute la commande (le reliquat n'est pas « en attente ») — conforme au besoin (rien
   n'est remplacé), à revoir si un tenant accepte les reliquats ; une substitution par une autre denrée du catalogue n'est pas
   modélisée.
-- **À suivre** : lots et lieux de stockage à la réception (VF-12, la péremption est déjà transportée) ; saisie hors ligne sur la
+- **À suivre** : numéro de lot du fournisseur et lieu de stockage saisis au constat (le lot de VF-12 est déjà créé à partir de la péremption) ; saisie hors ligne sur la
   tablette (VF-15) ; photo de la non-conformité ; facture et rapprochement (story financière).

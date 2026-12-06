@@ -67,6 +67,24 @@ class ConsignationEvenementsTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitCreerALEntreeLeLotDeChaqueLigneRecueAvecUnePeremption() {
+        // Arrange
+        ReceptionAttestee attestee = new ReceptionAttestee(locataire, UUID.randomUUID(), jeu.site,
+                new ReceptionAttestee.Attestation(new Acteur("chef-essai"), ATTESTEE),
+                List.of(new ReceptionAttestee.Entree(jeu.poulet, new BigDecimal("18"), jeu.kg, new BigDecimal("4.972222"),
+                        Optional.of(JOUR.plusDays(5))),
+                        new ReceptionAttestee.Entree(jeu.lait, new BigDecimal("4"), jeu.litre, new BigDecimal("1.5"), Optional.empty())));
+
+        // Act
+        publication.publishEvent(attestee);
+
+        // Assert
+        assertThat(lots()).singleElement().satisfies(lot -> assertThat(lot).containsEntry("denree_id", jeu.poulet)
+                .containsEntry("site_id", jeu.site).containsEntry("peremption", JOUR.plusDays(5).toString()).containsEntry("numero", null));
+        assertThat(mouvements()).hasSize(2);
+    }
+
+    @Test
     void doitSortirLesIngredientsALEchelleDesPortionsProduites() {
         // Arrange
         UUID production = UUID.randomUUID();
@@ -195,6 +213,11 @@ class ConsignationEvenementsTest extends IntegrationPostgres {
     private List<Map<String, Object>> mouvements() {
         return proprietaire().sql("SELECT denree_id, nature, quantite, cout_unitaire, origine_type, origine_id, auteur FROM inventaire.mouvement "
                 + "WHERE locataire_id = :t").param("t", jeu.locataire).query().listOfRows();
+    }
+
+    private List<Map<String, Object>> lots() {
+        return proprietaire().sql("SELECT denree_id, site_id, numero, peremption::text AS peremption FROM inventaire.lot WHERE locataire_id = :t")
+                .param("t", jeu.locataire).query().listOfRows();
     }
 
     private BigDecimal quantite(UUID denree) {
