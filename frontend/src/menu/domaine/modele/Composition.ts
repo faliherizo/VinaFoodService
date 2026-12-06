@@ -176,3 +176,37 @@ export interface SaisieRepas {
   readonly choix: readonly string[];
   readonly motif: string;
 }
+
+/** Critère d'une popularité prévue, publié par la prévision comme facteur (ADR 0104) ; `retenu` dit s'il a filtré. */
+export type SourcePopularite = "AUTRES_CHOIX" | "SITE" | "SAISON" | "CONTINGENT" | "CEDULE" | "HISTORIQUE" | "OBSERVATIONS";
+
+export interface FacteurPopularite {
+  readonly source: SourcePopularite;
+  readonly retenu: boolean;
+  readonly valeurs: readonly string[];
+}
+
+/** Popularité prévue d'un mets du repas, en pourcentage ; `null` si son type est inconnu ou si le repas n'est pas estimé. */
+export interface PopulariteMets {
+  readonly recetteId: string;
+  readonly typePlatId: string | null;
+  readonly popularite: number | null;
+}
+
+/** Popularité prévue d'un repas composé du cycle (EF-24), à sa prochaine date de service. */
+export interface PopulariteRepas {
+  readonly jour: number;
+  readonly typeRepasId: string;
+  readonly dateReference: string;
+  readonly estimee: boolean;
+  readonly repli: boolean;
+  readonly observations: number;
+  readonly mets: readonly PopulariteMets[];
+  readonly facteurs: readonly FacteurPopularite[];
+}
+
+/** Popularités prévues des repas composés du cycle, à partir d'une date ; un repas sans mets typé est absent. */
+export interface PopularitesCycle {
+  readonly date: string;
+  readonly repas: readonly PopulariteRepas[];
+}

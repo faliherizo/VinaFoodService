@@ -33,6 +33,7 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
+import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
@@ -828,3 +829,13 @@ exiger(VF08.reglesChemin.startsWith("/planification/"), "vf08.reglesChemin : éc
 exiger(VF08.titreChoix.endsWith(VF08.composer.slice(VF08.composer.indexOf(":") + 2)), "vf08 : la modale de choix nomme le repas composé");
 exiger(VF08.titreHistorique.endsWith(VF08.cycle), "vf08.titreHistorique nomme le cycle");
 exiger(VF08.titreFamilles === VF08.classerMets && VF08.classerMets.endsWith(VF08.metsDuChoix), "vf08 : familles du mets servi au dîner du jour 1");
+
+/**
+ * VF-17 — popularité relative du camp de démonstration (prevision/demo, menu/demo) : quatre semaines de dîners et de soupers où le
+ * sauté de protéines et le pouding aux biscuits sont offerts ensemble. Rien n'est enregistré : le jeu reste intact d'un tir à l'autre.
+ */
+export const VF17 = textes(vf17, "vf17");
+exiger(VF17.chemin.startsWith("/planification/"), "vf17.chemin : écran de la planification");
+exiger(/^[0-9a-f-]{36}$/.test(VF17.cycleId), "vf17.cycleId doit être un UUID");
+exiger(VF17.titreCarte.endsWith(VF17.repas), "vf17.titreCarte nomme le repas choisi");
+exiger(VF17.titreChoix.endsWith(VF17.composer.slice(VF17.composer.indexOf(":") + 2)), "vf17 : la modale de choix nomme le repas composé");

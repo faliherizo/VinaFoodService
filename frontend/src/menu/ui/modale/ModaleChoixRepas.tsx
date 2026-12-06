@@ -1,15 +1,17 @@
 import { useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
+import { formaterDateCivile } from "../../../commun/domaine/regle/formatsLocaux";
 import { AlerteConflitVersion } from "../../../commun/ui/composant/AlerteConflitVersion";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
-import { useComposerRepas, useMets } from "../../application/cas-utilisation/useComposition";
-import type { ReferencesMenu } from "../../domaine/modele/Composition";
+import { useComposerRepas, useMets, usePopularites } from "../../application/cas-utilisation/useComposition";
+import type { PopulariteRepas, ReferencesMenu } from "../../domaine/modele/Composition";
 import type { Cycle } from "../../domaine/modele/Cycle";
 import { CHOIX_MAXIMUM, deplacer, libelleDe, repasDe } from "../../domaine/regle/composition";
+import { formaterPopularite, populariteDuRepas, texteFacteurPopularite } from "../../domaine/regle/popularite";
 import { FiltreTypePlat } from "../composant/FiltreTypePlat";
 
 interface Proprietes {
@@ -104,6 +106,63 @@ function AjoutMets({ references, choix, onAjouter }: ProprietesAjout) {
   );
 }
 
+interface ProprietesPopularite {
+  readonly repas: PopulariteRepas;
+  readonly noms: ReadonlyMap<string, string>;
+  readonly references: ReferencesMenu;
+}
+
+/** Parts prévues des mets typés du repas enregistré, repli annoncé, puis les facteurs écrits (ADR 0104). */
+function DetailPopularite({ repas, noms, references }: ProprietesPopularite) {
+  const { t, i18n } = useTranslation();
+  return (
+    <>
+      <p>{t("menu.popularite.reference", { date: formaterDateCivile(repas.dateReference, i18n.language) })}</p>
+      {!repas.estimee && <p>{t("popularite.nonEstimee")}</p>}
+      {repas.estimee && repas.repli && <p>{t("popularite.repli")}</p>}
+      {repas.estimee && (
+        <ul>
+          {repas.mets.flatMap((mets) => (mets.popularite === null ? [] : [{ id: mets.recetteId, part: mets.popularite }])).map((mets) => (
+            <li key={mets.id}>{t("menu.popularite.part", { nom: noms.get(mets.id) ?? t("menu.grille.metsInactif"),
+              popularite: formaterPopularite(mets.part, i18n.language) })}</li>
+          ))}
+        </ul>
+      )}
+      <ul className="liste-facteurs" aria-label={t("menu.popularite.facteurs")}>
+        {repas.facteurs.map((facteur) => {
+          const texte = texteFacteurPopularite(facteur, references.typesPlat, i18n.language);
+          return <li key={facteur.source}>{t(texte.cle, texte.valeurs)}</li>;
+        })}
+      </ul>
+    </>
+  );
+}
+
+interface ProprietesSection {
+  readonly cycle: Cycle;
+  readonly jour: number;
+  readonly typeRepasId: string;
+  readonly references: ReferencesMenu;
+}
+
+/** Section « Popularité prévue » du repas tel qu'il est enregistré (EF-24) : aide à composer, jamais une contrainte. */
+function SectionPopularite({ cycle, jour, typeRepasId, references }: ProprietesSection) {
+  const { t } = useTranslation();
+  const popularites = usePopularites(cycle.id);
+  const repas = populariteDuRepas(popularites.data, jour, typeRepasId);
+  const noms = new Map((repasDe(cycle.repas, jour, typeRepasId)?.choix ?? [])
+    .flatMap((mets) => (mets.nom === null ? [] : [[mets.id, mets.nom] as const])));
+  return (
+    <section aria-labelledby="titre-popularite-repas">
+      <h3 id="titre-popularite-repas">{t("menu.popularite.titre")}</h3>
+      {popularites.isPending && <p role="status">{t("commun.chargement")}</p>}
+      {popularites.isError && <AlerteErreur erreur={popularites.error} />}
+      {popularites.isSuccess && (repas === undefined ? <p>{t("menu.popularite.aucune")}</p>
+        : <DetailPopularite repas={repas} noms={noms} references={references} />)}
+    </section>
+  );
+}
+
 /** Erreur hors des champs : conflit de version (relire sans effacer la saisie), sinon le refus annoncé par son code. */
 function ErreurComposition({ erreur, onRecharger, enRechargement }: { readonly erreur: Error; readonly onRecharger: () => void;
   readonly enRechargement: boolean }) {
@@ -134,6 +193,7 @@ export function ModaleChoixRepas({ cycle, jour, typeRepasId, references, onRecha
     <ModaleDialogue titre={t("menu.choix.titre", { repas, jour })} onFermer={onFermer}>
       <p>{t("menu.choix.explication")}</p>
       <ListeChoix choix={choix} erreur={composition.error} onChanger={setChoix} />
+      <SectionPopularite cycle={cycle} jour={jour} typeRepasId={typeRepasId} references={references} />
       <AjoutMets references={references} choix={choix} onAjouter={(ajout) => setChoix([...choix, ajout])} />
       <form onSubmit={enregistrer} noValidate>
         <ChampFormulaire libelle={t("menu.choix.motif")} aide={t("menu.choix.aideMotif")} nom="motif" erreur={composition.error} />

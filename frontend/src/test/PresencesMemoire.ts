@@ -4,9 +4,15 @@ import type {
   Facteur, NatureFacteur, NouveauFacteur, ParametresPrevision, PeriodeSite, PrevisionPresences, ReglagePrevision, SaisiePresence,
   TypesPrevision,
 } from "../prevision/domaine/modele/Prevision";
+import type {
+  DemandePopularite, ParametresPopularite, PopulariteSite, ReglagePopularite,
+} from "../prevision/domaine/modele/Popularite";
 
 const INVALIDE = "commun.validation.invalide";
 const STRATEGIES = ["contingents", "correction-ecarts"];
+const STRATEGIES_POPULARITE = ["parts-observees"];
+const POPULARITE_VIERGE: PopulariteSite = { strategie: "parts-observees", version: 0, typesPlatDesignes: true, typesPlat: [],
+  configurations: [], popularite: null };
 
 function entier(saisie: string, minimum: number, maximum: number): boolean {
   const valeur = Number(saisie);
@@ -25,6 +31,9 @@ export interface DonneesPresences {
   readonly parametres?: ParametresPrevision;
   /** La lecture de la prévision échoue. */
   readonly panne?: Error;
+  /** Popularité rendue pour une demande ; absente : aucune configuration observée. */
+  readonly popularite?: (demande: DemandePopularite) => PopulariteSite;
+  readonly parametresPopularite?: ParametresPopularite;
   /** Le site n'est plus ouvert (fermé entre-temps) : saisie et déclaration refusées sur `siteId`. */
   readonly siteFerme?: boolean;
 }
@@ -38,6 +47,11 @@ export class PresencesMemoire implements PrevisionPresencesGateway {
   readonly periodes: PeriodeSite[] = [];
   private facteurs: Facteur[];
   private parametres: ParametresPrevision;
+  private parametresPopularite: ParametresPopularite;
+  /** Demandes de popularité reçues, dans l'ordre. */
+  readonly demandesPopularite: DemandePopularite[] = [];
+  /** Défini par un essai : la lecture de la popularité échoue. */
+  pannePopularite: Error | undefined;
   private compteur = 0;
   /** Défini par un essai : la lecture des paramètres échoue (ex. au rechargement après un conflit). */
   panneParametres: Error | undefined;
@@ -47,6 +61,8 @@ export class PresencesMemoire implements PrevisionPresencesGateway {
   constructor(private readonly donnees: DonneesPresences = {}) {
     this.facteurs = [...(donnees.facteurs ?? [])];
     this.parametres = donnees.parametres ?? { strategie: "correction-ecarts", fenetreJours: 28, minimumObservations: 5, version: 0 };
+    this.parametresPopularite = donnees.parametresPopularite ?? { strategie: "parts-observees", fenetreJours: 365, ecartSaisonJours: 45,
+      minimumObservations: 5, version: 0 };
   }
 
   /** Une autre personne enregistre les paramètres : la version lue par l'écran devient dépassée. */
@@ -126,6 +142,41 @@ export class PresencesMemoire implements PrevisionPresencesGateway {
       }
       this.parametres = { strategie: reglage.strategie, fenetreJours: Number(reglage.fenetreJours),
         minimumObservations: Number(reglage.minimumObservations), version: version + 1 };
+    });
+  }
+
+  /** Une autre personne enregistre les paramètres de la popularité : la version lue par l'écran devient dépassée. */
+  remplacerPopulariteAilleurs(parametres: ParametresPopularite): void {
+    this.parametresPopularite = parametres;
+  }
+
+  lirePopularite(demande: DemandePopularite): Promise<PopulariteSite> {
+    this.demandesPopularite.push(demande);
+    if (this.pannePopularite !== undefined) return Promise.reject(this.pannePopularite);
+    return Promise.resolve(this.donnees.popularite?.(demande) ?? POPULARITE_VIERGE);
+  }
+
+  lireParametresPopularite(): Promise<ParametresPopularite> {
+    if (this.panneParametres !== undefined) return Promise.reject(this.panneParametres);
+    return Promise.resolve(this.parametresPopularite);
+  }
+
+  remplacerParametresPopularite(reglage: ReglagePopularite, version: number): Promise<void> {
+    return this.executer(() => {
+      refuser([
+        ...(STRATEGIES_POPULARITE.includes(reglage.strategie) ? []
+          : [{ champ: "strategie", code: "prevision.popularite.parametres.strategie-inconnue" }]),
+        ...(entier(reglage.fenetreJours, 28, 730) ? [] : [{ champ: "fenetreJours", code: "prevision.popularite.parametres.fenetre-invalide" }]),
+        ...(entier(reglage.ecartSaisonJours, 7, 91) ? []
+          : [{ champ: "ecartSaisonJours", code: "prevision.popularite.parametres.ecart-saison-invalide" }]),
+        ...(entier(reglage.minimumObservations, 1, 60) ? []
+          : [{ champ: "minimumObservations", code: "prevision.popularite.parametres.minimum-invalide" }]),
+      ]);
+      if (version !== this.parametresPopularite.version) {
+        throw new ErreurApi(409, "commun.conflit.modification-concurrente", [], { auteur: "Bruno Gagnon", modifieLe: "2026-11-27T14:03:00Z" });
+      }
+      this.parametresPopularite = { strategie: reglage.strategie, fenetreJours: Number(reglage.fenetreJours),
+        ecartSaisonJours: Number(reglage.ecartSaisonJours), minimumObservations: Number(reglage.minimumObservations), version: version + 1 };
     });
   }
 

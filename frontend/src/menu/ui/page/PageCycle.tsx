@@ -6,7 +6,7 @@ import { formaterDateCivile } from "../../../commun/domaine/regle/formatsLocaux"
 import { AlerteConflitVersion } from "../../../commun/ui/composant/AlerteConflitVersion";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import {
-  useControles, useCoutPrevisionnel, useReferencesComposition, useTransitionCycle,
+  useControles, useCoutPrevisionnel, usePopularites, useReferencesComposition, useTransitionCycle,
 } from "../../application/cas-utilisation/useComposition";
 import { useCycle } from "../../application/cas-utilisation/useCycles";
 import { useSites } from "../../application/cas-utilisation/useReferencesMenu";
@@ -199,11 +199,12 @@ interface ProprietesGrille {
 function GrilleCycle({ cycle, types, jours, focus, onFocalise, onComposer }: ProprietesGrille) {
   const { t } = useTranslation();
   const controles = useControles(cycle.id);
+  const popularites = usePopularites(cycle.id);
   if (types.length === 0) return <p>{t("menu.grille.aucunTypeRepas")}</p>;
   return (
     <div className="region-grille">
-      <GrilleMenus cycle={cycle} types={types} jours={jours} controles={controles.data} onComposer={onComposer} focus={focus}
-        onFocalise={onFocalise} />
+      <GrilleMenus cycle={cycle} types={types} jours={jours} controles={controles.data} popularites={popularites.data}
+        onComposer={onComposer} focus={focus} onFocalise={onFocalise} />
     </div>
   );
 }

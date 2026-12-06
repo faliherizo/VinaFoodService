@@ -1,0 +1,16 @@
+{
+  "chemin": "/planification/recommandations",
+  "titrePage": "Recommandations",
+  "site": "DEMO-CAMP — Camp de démonstration",
+  "repas": "Dîner",
+  "afficher": "Afficher la popularité",
+  "titreCarte": "Popularité relative — Dîner",
+  "facteurs": "Facteurs",
+  "parametres": "Paramètres de la popularité",
+  "cycleId": "6b2e0d7c-0000-4000-8000-0000000007c1",
+  "composer": "Composer : Souper, jour 1",
+  "titreChoix": "Choix du repas : Souper, jour 1",
+  "sectionPopularite": "Popularité prévue",
+  "metsPopulaire": "Sauté de protéines",
+  "metsMoinsPopulaire": "Pouding aux biscuits"
+}

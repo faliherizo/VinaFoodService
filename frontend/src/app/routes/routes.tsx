@@ -45,6 +45,7 @@ import { PageCatalogues } from "../../referentiel/ui/page/PageCatalogues";
 import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentifiant";
 import { PageContingents } from "../../prevision/ui/page/PageContingents";
 import { PagePrevisions } from "../../prevision/ui/page/PagePrevisions";
+import { PageRecommandations } from "../../prevision/ui/page/PageRecommandations";
 import { PageCycle } from "../../menu/ui/page/PageCycle";
 import { PageCycles } from "../../menu/ui/page/PageCycles";
 import { PageRegles } from "../../menu/ui/page/PageRegles";
@@ -68,6 +69,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/planification/contingents", libelle: "contingents", permission: "prevision.lire" },
     { chemin: "/planification/previsions", libelle: "previsions", permission: "prevision.lire" },
     { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" },
+    { chemin: "/planification/recommandations", libelle: "recommandations", permission: "prevision.lire" },
     { chemin: "/planification/regles", libelle: "reglesComposition", permission: "menu.lire" },
     { chemin: "/planification/couts", libelle: "couts", permission: "cout.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/journee", libelle: "journee", permission: "production.lire" },
@@ -168,6 +170,12 @@ function Previsions() {
   const permissions = usePermissions();
   return <PagePrevisions peutSaisir={permissions?.has("prevision.presences.saisir") === true}
     peutEcrire={permissions?.has("prevision.ecrire") === true} peutParametrer={permissions?.has("prevision.parametrer") === true} />;
+}
+
+/** Recommandations (VF-17) : popularité relative des plats ; paramètres proposés avec `prevision.parametrer`. */
+function Recommandations() {
+  const permissions = usePermissions();
+  return <PageRecommandations peutParametrer={permissions?.has("prevision.parametrer") === true} />;
 }
 
 /** Ma journée (VF-13) : saisie avec `production.enregistrer`, paramètres avec `production.parametrer`. */
@@ -356,6 +364,7 @@ export const routes: RouteObject[] = [
       { path: "/planification/contingents", element: <Contingents />, handle: reperes("planification", "contingents") },
       { path: "/planification/previsions", element: <Previsions />, handle: reperes("planification", "previsions") },
       { path: "/planification/cycles", element: <Cycles />, handle: reperes("planification", "cycles") },
+      { path: "/planification/recommandations", element: <Recommandations />, handle: reperes("planification", "recommandations") },
       { path: "/planification/cycles/:id", element: <CycleMenus />, handle: reperes("planification", "cycles", "cycleMenus") },
       { path: "/planification/regles", element: <ReglesComposition />, handle: reperes("planification", "reglesComposition") },
       { path: "/planification/couts", element: <CoutsRecettes />, handle: reperes("planification", "couts") },

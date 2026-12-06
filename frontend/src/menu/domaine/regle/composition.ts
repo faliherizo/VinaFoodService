@@ -10,11 +10,19 @@ export function libelleDe(references: readonly ReferenceMenu[], id: string, lang
 /** Facteurs dont la valeur est une famille d'aliments ou un type de plat, à nommer par son libellé (ADR 0104). */
 const FACTEURS_FAMILLE = new Set(["famille", "famillePremiere", "familleSeconde"]);
 const FACTEURS_TYPE_PLAT = new Set(["typePlatManquant"]);
+/** Facteur de la popularité minimale dont la valeur est un pourcentage décimal publié avec un point (« 12.5 »). */
+const FACTEUR_POURCENTAGE = "popularitePrevue";
 
-/** Valeur lisible d'un facteur : libellé de la famille ou du type de plat, sinon la valeur publiée (nombre, jour). */
+/**
+ * Valeur lisible d'un facteur : libellé de la famille ou du type de plat, pourcentage selon la langue, sinon la valeur publiée
+ * (nombre, jour).
+ */
 export function valeurDuFacteur(facteur: Facteur, references: ReferencesMenu, langue: string): string {
   if (FACTEURS_FAMILLE.has(facteur.code)) return libelleDe(references.familles, facteur.valeur, langue);
   if (FACTEURS_TYPE_PLAT.has(facteur.code)) return libelleDe(references.typesPlat, facteur.valeur, langue);
+  if (facteur.code === FACTEUR_POURCENTAGE) {
+    return new Intl.NumberFormat(langue, { style: "percent", maximumFractionDigits: 1 }).format(Number(facteur.valeur) / 100);
+  }
   return facteur.valeur;
 }
 

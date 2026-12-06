@@ -1,20 +1,23 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { MenuGateway } from "../../application/port/MenuGateway";
 import type {
-  Controles, CoutPrevisionnel, MetsClasse, ModificationMenu, ReferencesMenu, Regle, SaisieRegle, SaisieRepas, Strategie,
+  Controles, CoutPrevisionnel, MetsClasse, ModificationMenu, PopularitesCycle, ReferencesMenu, Regle, SaisieRegle, SaisieRepas,
+  Strategie,
 } from "../../domaine/modele/Composition";
 import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
 } from "../../domaine/modele/Cycle";
 import type { CalageDto, CalendrierDto, JourneeThematiqueDto, SiteDto } from "../dto/CalendrierDto";
 import type {
-  ControlesDto, CoutPrevisionnelDto, MetsDto, ModificationMenuDto, PageDto, ReferencesMenuDto, RegleDto, StrategieDto,
+  ControlesDto, CoutPrevisionnelDto, MetsDto, ModificationMenuDto, PageDto, PopularitesCycleDto, ReferencesMenuDto, RegleDto,
+  StrategieDto,
 } from "../dto/CompositionDto";
 import type { CycleDto, IdentifiantCreeDto, PageCyclesDto } from "../dto/CycleDto";
 import {
   versControles, versCoutPrevisionnel, versDemandeRegle, versDemandeRepas, versMets, versModification, versPage, versReferences, versRegle,
   versStrategie,
 } from "../mappeur/mappeurComposition";
+import { versPopularites } from "../mappeur/mappeurPopularite";
 import {
   versCalage, versCycle, versDemandeCycle, versJourCalendrier, versJourneeThematique, versPageCycles, versSite,
 } from "../mappeur/mappeurMenu";
@@ -104,6 +107,10 @@ export class MenuGatewayHttp implements MenuGateway {
 
   async lireCoutPrevisionnel(id: string): Promise<CoutPrevisionnel> {
     return versCoutPrevisionnel(await this.http.lire<CoutPrevisionnelDto>(`${cycle(id)}/cout-previsionnel`));
+  }
+
+  async lirePopularites(id: string): Promise<PopularitesCycle> {
+    return versPopularites(await this.http.lire<PopularitesCycleDto>(`${cycle(id)}/popularites`));
   }
 
   async listerModifications(id: string, page: number): Promise<PageListe<ModificationMenu>> {

@@ -88,7 +88,8 @@
     "licences": "Licences and usage",
     "reglesComposition": "Menu composition rules",
     "journee": "My day",
-    "registres": "Site registers"
+    "registres": "Site registers",
+    "recommandations": "Recommendations"
   },
   "commun": {
     "chargement": "Loading…",
@@ -834,7 +835,12 @@
       "production.perte.deja-corrigee": "This loss has already been corrected: correct its latest entry.",
       "production.perte.motif-invalide": "Enter a reason of 2 to 200 characters.",
       "production.parametres.seuil-invalide": "Enter a whole threshold from 0 to 100%.",
-      "production.parametres.duree-invalide": "Enter a whole period from 1 to 30 days."
+      "production.parametres.duree-invalide": "Enter a whole period from 1 to 30 days.",
+      "prevision.popularite.types-trop-nombreux": "At most 8 dish types offered together.",
+      "prevision.popularite.parametres.strategie-inconnue": "Choose an offered strategy.",
+      "prevision.popularite.parametres.fenetre-invalide": "History ranges from 28 to 730 days.",
+      "prevision.popularite.parametres.ecart-saison-invalide": "The season ranges from 7 to 91 days on either side.",
+      "prevision.popularite.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3218,6 +3224,19 @@
         "Menu planning will propose reusing surpluses in upcoming menus.",
         "The value of a loss is shown only to people who can read the site's costs."
       ]
+    },
+    "recommandations": {
+      "titre": "Recommendations",
+      "objet": "Know the relative popularity of a meal's dishes to compose menus that will be eaten.",
+      "etapes": [
+        "Choose a site, a meal and a reference day, then show the popularity.",
+        "Change the choices offered together: a dish's popularity depends on the other dishes of the same meal.",
+        "Read the factors: season, contingents on site, schedules, history and number of observed services."
+      ],
+      "notions": [
+        "Expected share: average share served of each dish type at comparable services.",
+        "Fallback: with too few comparable services, the strategy relaxes contingents, then the season, and says so."
+      ]
     }
   },
   "vitrine": {
@@ -4737,7 +4756,10 @@
         "ecart": "Gap in days: {{valeur}}",
         "jourPrecedent": "Also served on day {{valeur}}",
         "typePlatManquant": "Missing dish type: {{valeur}}",
-        "metsNonClasse": "Dish without a cost range: {{valeur}}"
+        "metsNonClasse": "Dish without a cost range: {{valeur}}",
+        "popularitePrevue": "Expected popularity: {{valeur}}",
+        "observations": "Observed services: {{valeur}}",
+        "repasNonEstimes": "Targeted meals without estimated popularity: {{valeur}}"
       }
     },
     "cout": {
@@ -4847,6 +4869,10 @@
       "couverture-types": {
         "nom": "Type coverage",
         "description": "Each targeted meal offers at least one dish of each required dish type."
+      },
+      "popularite-minimale": {
+        "nom": "Minimum popularity",
+        "description": "Every typed dish of a targeted meal has an expected popularity of at least the threshold (in %)."
       }
     },
     "familles": {
@@ -4864,6 +4890,14 @@
       "legende": "Food families of the dish",
       "aide": "At most 5 families.",
       "enregistrer": "Save the families"
+    },
+    "popularite": {
+      "titre": "Expected popularity",
+      "prevueMasquee": "Expected popularity: ",
+      "reference": "Next service: {{date}}.",
+      "part": "{{nom}}: {{popularite}}",
+      "facteurs": "Popularity factors",
+      "aucune": "No expected popularity: the saved meal offers no dish with a dish type."
     }
   },
   "catalogue": {
@@ -5833,6 +5867,88 @@
       "aideDuree": "Use-by date proposed for a surplus (1 to 30 days).",
       "enregistrer": "Save the settings",
       "rappel": "Current version: {{seuil}}% threshold, {{duree}}-day holding period."
+    }
+  },
+  "popularite": {
+    "strategie": {
+      "parts-observees": "Observed shares"
+    },
+    "facteur": {
+      "AUTRES_CHOIX": {
+        "retenu": "Other choices offered at the same meal: {{valeur}}",
+        "relache": "Other choices not applied: {{valeur}}"
+      },
+      "SITE": {
+        "retenu": "Observations from this site only",
+        "relache": "Observations from all sites"
+      },
+      "SAISON": {
+        "retenu": "Season: {{debut}} to {{fin}}, every year of the history",
+        "relache": "Season not applied for lack of observations ({{debut}} to {{fin}})"
+      },
+      "CONTINGENT": {
+        "retenu": "Contingents on site: {{valeur}}",
+        "relache": "Contingents not applied for lack of observations: {{valeur}}",
+        "aucun": "No contingent on site that day"
+      },
+      "CEDULE": {
+        "retenu": "Schedules in force: {{valeur}}",
+        "relache": "Schedules not applied for lack of observations: {{valeur}}",
+        "aucun": "No schedule in force that day"
+      },
+      "HISTORIQUE": {
+        "retenu": "History: {{debut}} to {{fin}}",
+        "relache": "History not applied: {{debut}} to {{fin}}"
+      },
+      "OBSERVATIONS": {
+        "retenu": "Observed services used: {{valeur}}",
+        "relache": "Observed services: {{valeur}}"
+      }
+    },
+    "repli": "Too few observations with every criterion: the strategy relaxed some, as the factors state.",
+    "nonEstimee": "Too few observations to estimate popularity, even after relaxing contingents and season."
+  },
+  "recommandations": {
+    "titre": "Recommendations",
+    "explication": "The relative popularity of a meal's dishes depends on the other choices offered, the contingents on site, the season and the site; it is drawn from the servings served, and every figure publishes its factors.",
+    "filtres": "Popularity filters",
+    "site": "Site",
+    "choisirSite": "Choose a site",
+    "repas": "Meal",
+    "choisirRepas": "Choose a meal",
+    "jour": "Reference day",
+    "aideJour": "The season and the contingents on site are read on this day; left blank, it is today.",
+    "configuration": "Choices offered together",
+    "aideConfiguration": "Dish types offered together at the same meal; the list follows the site and meal displayed.",
+    "configurationLaPlusObservee": "The most observed",
+    "configurationOption_one": "{{types}} ({{count}} observed service)",
+    "configurationOption_other": "{{types}} ({{count}} observed services)",
+    "afficher": "Show popularity",
+    "parametresCommande": "Popularity settings",
+    "choisir": "Choose a site and a meal to show the relative popularity of its dishes.",
+    "carte": {
+      "titre": "Relative popularity — {{repas}}",
+      "sousTitre_one": "Strategy: {{strategie}} · {{count}} observed service used · settings version {{version}}",
+      "sousTitre_other": "Strategy: {{strategie}} · {{count}} observed services used · settings version {{version}}",
+      "legende": "Expected share of each dish type",
+      "valeur": "{{pourcentage}} ({{minimum}} to {{maximum}})",
+      "aucuneConfiguration": "No service of this meal is observed at this site in the history: popularity is drawn from the servings served.",
+      "typesNonDesignes": "No dish type catalogue is designated for recipes: types are named by their identifier.",
+      "facteurs": "Factors"
+    },
+    "parametres": {
+      "titre": "Popularity settings",
+      "explication": "The strategy and its settings apply to every site of your organization.",
+      "strategie": "Strategy",
+      "aideStrategie": "Observed shares: average share served of each dish type at comparable services.",
+      "fenetreJours": "History (days)",
+      "aideFenetre": "From 28 to 730 days.",
+      "ecartSaisonJours": "Season: days on either side of the reference day",
+      "aideEcartSaison": "From 7 to 91 days, every year of the history.",
+      "minimumObservations": "Minimum observed services",
+      "aideMinimum": "From 1 to 60; below it, the strategy relaxes contingents, then the season.",
+      "enregistrer": "Save settings",
+      "rappel": "Current version: {{strategie}}, {{fenetre}} days of history, season of ±{{ecart}} days, {{minimum}} services."
     }
   }
 }

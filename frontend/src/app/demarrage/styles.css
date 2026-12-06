@@ -563,6 +563,8 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 .cellule-repas ol, .cellule-repas ul { margin: 0 0 0.5rem; padding-inline-start: 1.25rem; display: grid; gap: 0.25rem; }
 .mention-repas { display: block; font-weight: 700; color: var(--erreur); margin-bottom: 0.25rem; }
 .choix-principal { font-weight: 700; }
+/* VF-17 : popularité prévue d'un mets sous son nom, en texte courant (contraste du corps), jamais en gras ni par la couleur seule. */
+.popularite-mets { display: block; font-weight: 400; font-variant-numeric: tabular-nums; }
 .colonnes-cycle { display: grid; gap: var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   margin-top: var(--espace); }
 .colonnes-cycle section { margin: 0; }
