@@ -577,3 +577,50 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
   .grille-menus th[scope="row"] { width: 6rem; }
   .synthese-cout div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+/*
+ * VF-13 (maquettes 02 et 15) : journée du site et registres, utilisés en cuisine sur tablette — commandes et champs portés à
+ * 56 px (au-delà des 44 px exigés). Saisie et liste côte à côte dès 1 280 px, l'une sous l'autre en deçà. Sous 48 rem, chaque
+ * ligne de tableau devient une carte dont chaque cellule écrit son en-tête (data-libelle) : aucun défilement horizontal à 390 px.
+ */
+.disposition-journee, .disposition-registre { display: grid; gap: var(--espace); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 80rem) {
+  .disposition-journee { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); align-items: start; }
+  .disposition-registre { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+}
+.disposition-journee button, .disposition-journee a.bouton, .disposition-journee input, .disposition-journee select,
+.disposition-registre button, .disposition-registre input, .disposition-registre select { min-height: 56px; }
+.disposition-registre .case input { width: 56px; height: 56px; }
+.carte-a-utiliser { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace); margin: 0; }
+.carte-a-utiliser h2 { margin-top: 0; font-size: 1.125rem; }
+.liste-a-utiliser { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.5rem; }
+.actions.colonne { flex-direction: column; align-items: stretch; }
+.commandes-fin-service { margin-top: var(--espace); }
+.pleine-largeur { width: 100%; max-width: none; }
+.formulaire-registre { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace); }
+.formulaire-registre fieldset { border: 1px solid var(--carte); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem;
+  margin: 0; }
+@media (min-width: 48rem) { .formulaire-registre { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; } }
+@media (min-width: 48rem) {
+  .formulaire-registre > fieldset, .formulaire-registre > .pleine-largeur, .formulaire-registre > [role="status"],
+  .formulaire-registre > [role="alert"], .formulaire-registre > .avertissement { grid-column: 1 / -1; }
+}
+.tableau-production caption, .tableau-registre caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.tableau-production th[scope="row"] span { display: block; }
+.tableau-production td input { max-width: none; }
+.tableau-production td button { margin-top: 0.5rem; }
+@media (max-width: 47.99rem) {
+  table.tableau-production, .tableau-production tbody, .tableau-production tr,
+  table.tableau-registre, .tableau-registre tbody, .tableau-registre tr { display: block; width: 100%; }
+  .tableau-production thead, .tableau-registre thead { position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; }
+  .tableau-production tr, .tableau-registre tr { border: 1px solid var(--bordure); border-radius: 6px; padding: 0.5rem;
+    margin-bottom: var(--espace); }
+  .tableau-production th, .tableau-production td, .tableau-registre th, .tableau-registre td { display: block; border-bottom: 0;
+    padding: 0.25rem 0; }
+  .tableau-production td[data-libelle], .tableau-registre td[data-libelle] { display: grid;
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); gap: 0.5rem; align-items: center; }
+  .tableau-production td[data-libelle]::before, .tableau-registre td[data-libelle]::before { content: attr(data-libelle);
+    font-weight: 700; }
+  .tableau-production td button, .tableau-registre td button { width: 100%; }
+}

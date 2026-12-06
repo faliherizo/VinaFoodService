@@ -28,7 +28,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | VF-10 | Réception : qualité, conformité au bon, substitutions, retours, attestation, demande de remboursement ; mise en inventaire par événement | EF-39-42 | `approvisionnement`, `inventaire` | VF-09 | A | À faire |
 | VF-11 | Inventaire : mouvements (ajout seul), inventaire théorique, prises d'inventaire périodiques, écarts et ajustements motivés, valeur par site | EF-31-33, 35 | `inventaire` | VF-10 | B | En cours (branche `feature/VF-11`, depuis VF-08) |
 | VF-12 | Lots et péremption ; registre de congélation | EF-34, 44 | `inventaire` | VF-11 | B | À faire |
-| VF-13 | Production planifiée, produite, servie ; surplus et réemploi ; pertes, catégories et causes | EF-45, 46, 50 | `production` | VF-11 | B | En cours (branche `feature/VF-13`, depuis develop) |
+| [VF-13](VF-13.md) | Production planifiée, produite, servie ; surplus et réemploi ; pertes, catégories et causes | EF-45, 46, 50 | `production` | VF-11 | B | Fait |
 | VF-14 | Alertes métier configurables : utiliser en priorité, date limite, surplus, inventaire critique, écarts | EF-47 | `pilotage`, `notification` | VF-12, VF-13 | B | À faire |
 | VF-15 | Tablette hors ligne (PWA) : téléchargement par site, file locale chiffrée, synchronisation idempotente, conflits ; réception, inventaire, registres | EF-38, 58, ENF-15 | `synchronisation`, client | VF-10, VF-13 | B | À faire |
 | [VF-16](VF-16.md) | Présences prévues et réelles ; facteurs (travaux, événements ; météo reportée au module `integration`) ; prévision de fréquentation par stratégie | EF-55 | `prevision` | VF-07 | C | Fait |
@@ -55,16 +55,16 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 5 décembre 2026 : 21 stories faites (dont VF-00a, stabilisée), 3 en cours, 21 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 5 décembre 2026 : 22 stories faites (dont VF-00a, stabilisée), 2 en cours, 21 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
-| En cours | VF-09 (commandes), VF-11 (inventaire), VF-13 (production, surplus, pertes) |
+| En cours | VF-09 (commandes), VF-11 (inventaire) |
 | VF-09 fusionnée | VF-10 (réception), VF-28 (échanges fournisseurs) |
 | VF-10 fusionnée | VF-21 (contrôle des prix facturés), puis VF-22, VF-27 |
 | VF-11 fusionnée | VF-12 (lots, congélation), VF-23 (transactions intersites), VF-29 (reprise des données) |
-| VF-13 fusionnée | VF-17 → VF-18, VF-19 → VF-20 ; VF-24 → VF-25 ; VF-30 (traiteur) ; VF-31 (VF-11 aussi) |
+| Prêtes (VF-13 fusionnée) | VF-17 → VF-18, VF-19 → VF-20 ; VF-24 → VF-25 ; VF-30 (traiteur) ; VF-31 (VF-11 aussi) |
 | VF-12 et VF-13 | VF-14 (alertes) |
 | VF-10 et VF-13 | VF-15 (tablette hors ligne) |
 | Lots D et E | VF-34 (charge), VF-35 (intrusion), VF-36 (dossier de proposition) |

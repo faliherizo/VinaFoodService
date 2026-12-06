@@ -1,0 +1,306 @@
+{
+  "_description": "Production, surplus et pertes (VF-13) au camp ${camp} : poulet à la crème du bottin (${recette}), dîner, catégories et causes de pertes désignées par le tenant, chambre froide du camp. Dates relatives au jour d'exécution. Valeurs fictives.",
+  "requetes": {
+    "les référentiels de la production désignés": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "types-repas-production",
+          "libelles": {
+            "fr-CA": "Types de repas"
+          }
+        },
+        "retenir": "typesRepas"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${typesRepas}/valeurs",
+        "corps": {
+          "code": "DINER",
+          "libelles": {
+            "fr-CA": "Dîner"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "diner"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "production.types-repas",
+          "catalogueId": "${typesRepas}"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "categories-perte",
+          "libelles": {
+            "fr-CA": "Catégories de pertes"
+          }
+        },
+        "retenir": "categories"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${categories}/valeurs",
+        "corps": {
+          "code": "RETOURS_CABARETS",
+          "libelles": {
+            "fr-CA": "Retours de cabarets"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "retours"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "production.categories-perte",
+          "catalogueId": "${categories}"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "causes-perte",
+          "libelles": {
+            "fr-CA": "Causes de pertes"
+          }
+        },
+        "retenir": "causes"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${causes}/valeurs",
+        "corps": {
+          "code": "REFUS_USAGERS",
+          "libelles": {
+            "fr-CA": "Refus des usagers"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "refus"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "production.causes-perte",
+          "catalogueId": "${causes}"
+        }
+      }
+    ],
+    "une catégorie retirée": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "categories-anciennes",
+          "libelles": {
+            "fr-CA": "Anciennes catégories"
+          }
+        },
+        "retenir": "anciennes"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${anciennes}/valeurs",
+        "corps": {
+          "code": "ANCIENNE",
+          "libelles": {
+            "fr-CA": "Ancienne"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "ancienne"
+      }
+    ],
+    "la chambre froide du camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations/${camp}/lieux-stockage",
+      "corps": {
+        "code": "FROID",
+        "nom": "Chambre froide"
+      },
+      "retenir": "froid"
+    },
+    "la production du dîner d'hier": {
+      "methode": "PUT",
+      "chemin": "/api/v1/production/productions",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "lignes": [
+          {
+            "recetteId": "${recette}",
+            "planifiee": 60,
+            "produite": 62,
+            "servie": 50
+          }
+        ]
+      }
+    },
+    "une production d'hier très au-dessus du planifié, sans motif": {
+      "methode": "PUT",
+      "chemin": "/api/v1/production/productions",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "lignes": [
+          {
+            "recetteId": "${recette}",
+            "planifiee": 60,
+            "produite": 80
+          }
+        ]
+      }
+    },
+    "une production d'hier très au-dessus du planifié, motivée": {
+      "methode": "PUT",
+      "chemin": "/api/v1/production/productions",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "lignes": [
+          {
+            "recetteId": "${recette}",
+            "planifiee": 60,
+            "produite": 80,
+            "motifEcart": "Équipe de relève arrivée"
+          }
+        ]
+      }
+    },
+    "la journée d'hier": {
+      "methode": "GET",
+      "chemin": "/api/v1/production/journee?siteId=${camp}&jour=${aujourdhui-1}"
+    },
+    "le surplus de poulet à la chambre froide": {
+      "methode": "POST",
+      "chemin": "/api/v1/production/surplus",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "recetteId": "${recette}",
+        "portions": 12,
+        "lieuId": "${froid}"
+      }
+    },
+    "les surplus utilisables hier": {
+      "methode": "GET",
+      "chemin": "/api/v1/production/surplus?siteId=${camp}&jour=${aujourdhui-1}"
+    },
+    "la perte de 3 portions": {
+      "methode": "POST",
+      "chemin": "/api/v1/production/pertes",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "objet": {
+          "nature": "METS",
+          "id": "${recette}"
+        },
+        "quantite": 3,
+        "categorieId": "${retours}",
+        "causeId": "${refus}",
+        "commentaire": "Bac de service non servi",
+        "confirmerDepassement": false
+      },
+      "retenir": "perte"
+    },
+    "la perte de 70 portions": {
+      "methode": "POST",
+      "chemin": "/api/v1/production/pertes",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "objet": {
+          "nature": "METS",
+          "id": "${recette}"
+        },
+        "quantite": 70,
+        "categorieId": "${retours}",
+        "causeId": "${refus}",
+        "commentaire": "Bac de service non servi",
+        "confirmerDepassement": false
+      }
+    },
+    "la perte de 70 portions confirmée": {
+      "methode": "POST",
+      "chemin": "/api/v1/production/pertes",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "objet": {
+          "nature": "METS",
+          "id": "${recette}"
+        },
+        "quantite": 70,
+        "categorieId": "${retours}",
+        "causeId": "${refus}",
+        "commentaire": "Bac de service non servi",
+        "confirmerDepassement": true
+      }
+    },
+    "la perte classée dans une catégorie retirée": {
+      "methode": "POST",
+      "chemin": "/api/v1/production/pertes",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "objet": {
+          "nature": "METS",
+          "id": "${recette}"
+        },
+        "quantite": 3,
+        "categorieId": "${ancienne}",
+        "causeId": "${refus}",
+        "commentaire": "Bac de service non servi",
+        "confirmerDepassement": false
+      }
+    },
+    "les pertes d'hier": {
+      "methode": "GET",
+      "chemin": "/api/v1/production/pertes?siteId=${camp}&du=${aujourdhui-1}&au=${aujourdhui-1}"
+    },
+    "la correction de la perte à 2 portions": {
+      "methode": "POST",
+      "chemin": "/api/v1/production/pertes/${perte}/corrections",
+      "corps": {
+        "quantite": 2,
+        "categorieId": "${retours}",
+        "causeId": "${refus}",
+        "motif": "Recompte du bac"
+      }
+    },
+    "le seuil d'écart à 50 % sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/production/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "seuilEcartPourcentage": 50,
+        "dureeConservationSurplusJours": 3
+      }
+    },
+    "les paramètres de production": {
+      "methode": "GET",
+      "chemin": "/api/v1/production/parametres"
+    }
+  }
+}

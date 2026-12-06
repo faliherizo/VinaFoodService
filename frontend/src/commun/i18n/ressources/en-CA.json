@@ -23,7 +23,8 @@
       "compte": "My account",
       "antibiogouvernance": "Food services",
       "planification": "Meal planning",
-      "approvisionnement": "Procurement"
+      "approvisionnement": "Procurement",
+      "site": "Daily site operations"
     },
     "tableau": {
       "explication": "Consolidated view of food services at the sites within your scope.",
@@ -85,7 +86,9 @@
     "recettes": "Recipe book",
     "federation": "Federation and provisioning",
     "licences": "Licences and usage",
-    "reglesComposition": "Menu composition rules"
+    "reglesComposition": "Menu composition rules",
+    "journee": "My day",
+    "registres": "Site registers"
   },
   "commun": {
     "chargement": "Loading…",
@@ -788,7 +791,50 @@
       "menu.configuration.hors-portee": "Only someone who manages all sites configures the rules and dish families.",
       "recette.nutrition.unite-inconnue": "Choose a unit in effect in the units catalogue.",
       "menu.mets.famille-en-double": "Choose each food family only once.",
-      "cout.demande.trop-de-recettes": "A cost request names at most 500 recipes."
+      "cout.demande.trop-de-recettes": "A cost request names at most 500 recipes.",
+      "production.site.introuvable": "This site cannot be found.",
+      "production.periode-invalide": "Choose a period of at most 31 days.",
+      "production.denree.texte-invalide": "Type 2 to 100 characters.",
+      "production.production.site-inconnu": "Choose an open site of your organization.",
+      "production.production.jour-requis": "The day is required.",
+      "production.production.jour-hors-bornes": "Choose a day within the last 90 days or the next 7.",
+      "production.production.type-repas-inconnu": "Choose a meal type in effect.",
+      "production.production.lignes-invalides": "Save 1 to 30 dishes per meal.",
+      "production.production.mets-inconnu": "This dish no longer has an active version in the recipe book.",
+      "production.production.mets-en-double": "This dish is already in this meal.",
+      "production.production.planifiee-invalide": "Enter a planned quantity of 0 to 100,000 portions, with at most 3 decimals.",
+      "production.production.produite-invalide": "Enter a produced quantity of 0 to 100,000 portions, with at most 3 decimals.",
+      "production.production.servie-invalide": "Enter a served quantity of 0 to 100,000 portions, with at most 3 decimals.",
+      "production.production.servie-sans-produite": "Enter the produced quantity first.",
+      "production.production.servie-superieure": "The served quantity cannot exceed the produced quantity.",
+      "production.production.realisation-future": "Produced and served quantities are not entered for a future day.",
+      "production.production.motif-requis": "The gap exceeds your organization's threshold: enter a reason.",
+      "production.production.motif-invalide": "Enter a reason of 2 to 200 characters.",
+      "production.surplus.site-inconnu": "Choose an open site of your organization.",
+      "production.surplus.jour-requis": "The day is required.",
+      "production.surplus.jour-hors-bornes": "A surplus is recorded for today or one of the last 7 days.",
+      "production.surplus.type-repas-inconnu": "Choose a meal type in effect.",
+      "production.surplus.mets-inconnu": "Choose an active dish from the recipe book.",
+      "production.surplus.portions-invalides": "Enter more than 0 portions, at most 100,000, with at most 3 decimals.",
+      "production.surplus.lieu-inconnu": "Choose a storage location of this site.",
+      "production.surplus.limite-invalide": "Choose a use-by date between the surplus day and 30 days later.",
+      "production.perte.site-inconnu": "Choose an open site of your organization.",
+      "production.perte.jour-requis": "The day is required.",
+      "production.perte.jour-hors-bornes": "A loss is recorded for today or one of the last 90 days.",
+      "production.perte.type-repas-inconnu": "Choose a meal type in effect.",
+      "production.perte.nature-inconnue": "Choose a food item or a dish.",
+      "production.perte.objet-inconnu": "Choose an active dish from the recipe book or an active food item from the catalogue.",
+      "production.perte.quantite-invalide": "Enter a quantity above 0, at most 100,000, with at most 3 decimals.",
+      "production.perte.categorie-inconnue": "Choose a loss category in effect.",
+      "production.perte.cause-inconnue": "Choose a loss cause in effect.",
+      "production.perte.lieu-inconnu": "Choose a storage location of this site.",
+      "production.perte.commentaire-invalide": "The comment has at most 500 characters.",
+      "production.perte.depasse-production": "The loss exceeds the recorded production: confirm it or correct the quantity.",
+      "production.perte.introuvable": "This loss cannot be found.",
+      "production.perte.deja-corrigee": "This loss has already been corrected: correct its latest entry.",
+      "production.perte.motif-invalide": "Enter a reason of 2 to 200 characters.",
+      "production.parametres.seuil-invalide": "Enter a whole threshold from 0 to 100%.",
+      "production.parametres.duree-invalide": "Enter a whole period from 1 to 30 days."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3141,6 +3187,36 @@
         "Strategy: a rule offered by the software (non-redundancy, harmony, cost balance, repetition, type coverage).",
         "Parameters: your organization's data (families, forbidden pairings, threshold, meal and dish types).",
         "Severity: a blocking rule prevents submitting a cycle that violates it; a warning only flags it."
+      ]
+    },
+    "journee": {
+      "titre": "My day",
+      "objet": "Plan, then record the production and service of each meal of a site.",
+      "etapes": [
+        "Choose the site and the day, then the meal tab.",
+        "Add dishes and enter planned portions; after service, enter produced and served portions.",
+        "If the gap between planned and produced exceeds your organization's threshold, enter a reason.",
+        "After service, record surpluses and losses in the site registers."
+      ],
+      "notions": [
+        "Quantities are in portions of the dish.",
+        "A new entry for the same dish and meal corrects the previous one.",
+        "\"Use first\" lists the surpluses still usable, most urgent first."
+      ]
+    },
+    "registres": {
+      "titre": "Site registers",
+      "objet": "Keep the surplus and loss registers of a site, day by day.",
+      "etapes": [
+        "Choose the site and the day, then the Surplus or Losses tab.",
+        "Surplus: dish, meal, portions and storage location; the default use-by date follows your organization's holding period.",
+        "Losses: dish or food item, quantity, category and cause; confirm if the loss exceeds the recorded production.",
+        "Correct a loss with an entry and a reason: the original entry is kept."
+      ],
+      "notions": [
+        "Loss categories and causes are your organization's lists.",
+        "Menu planning will propose reusing surpluses in upcoming menus.",
+        "The value of a loss is shown only to people who can read the site's costs."
       ]
     }
   },
@@ -5609,6 +5685,154 @@
       "haute": "Upper bound ($ per serving)",
       "aide": "From $0.01 to $10,000, to the cent; the upper bound exceeds the lower bound.",
       "enregistrer": "Save the bounds"
+    }
+  },
+  "production": {
+    "portions": "{{quantite}} portions",
+    "portionsUnite": "portions",
+    "choix": {
+      "libelle": "Site and day",
+      "site": "Site",
+      "jour": "Day",
+      "choisir": "Choose…",
+      "aucun": "None",
+      "afficher": "Show",
+      "choisirSite": "Choose a site to show its day."
+    },
+    "mets": {
+      "choisir": "Choose a dish…"
+    },
+    "denree": {
+      "rechercher": "Search for a food item",
+      "aide": "Type at least two characters of the name or code.",
+      "libelle": "Food item",
+      "choisir": "Choose among {{nombre}} food items…"
+    },
+    "journee": {
+      "titre": "My day",
+      "explication": "Planned, produced and served quantities for each meal of the site; surpluses and losses after service.",
+      "typesRepas": "Meal types",
+      "aucunTypeRepas": "No meal type is designated for production. Ask your administrator to designate the meal type catalogue.",
+      "titreRepas": "Production for {{repas}}",
+      "legende": "Quantities in portions. A gap of more than {{seuil}}% between planned and produced requires a reason.",
+      "mets": "Dish",
+      "planifiee": "Planned",
+      "produite": "Produced",
+      "servie": "Served",
+      "motif": "Reason for the gap",
+      "nom": {
+        "planifiee": "Planned, {{mets}}, in portions",
+        "produite": "Produced, {{mets}}, in portions",
+        "servie": "Served, {{mets}}, in portions",
+        "motif": "Reason for the gap, {{mets}}"
+      },
+      "etat": {
+        "titre": "Status",
+        "PREVU": "Planned",
+        "PRODUIT": "Produced",
+        "SERVI": "Served",
+        "nouveau": "Not yet saved",
+        "ajuste": "{{etat}}, adjusted"
+      },
+      "aucunMets": "No dish is planned for this meal yet.",
+      "ajouterMets": "Add a dish",
+      "retirer": "Remove {{mets}}",
+      "ouvrirRecette": "Open the recipe: {{mets}}",
+      "enregistrer": "Save production for {{repas}}",
+      "enregistree": "Production for {{repas}} saved.",
+      "versSurplus": "Record a surplus",
+      "versPertes": "Record a loss",
+      "versPresences": "Enter actual attendance",
+      "aUtiliser": "Use first",
+      "surplusAUtiliser": "Surplus: {{mets}} — {{quantite}} portions — use by {{limite}}"
+    },
+    "ajout": {
+      "titre": "Add a dish to {{repas}}",
+      "ajouter": "Add {{mets}}",
+      "aucun": "No active dish in the recipe book.",
+      "plein": "A meal has at most {{maximum}} dishes."
+    },
+    "registres": {
+      "titre": "Site registers",
+      "explication": "Surpluses and losses of the day, append-only: a loss is corrected by a new entry with a reason.",
+      "onglets": "Registers",
+      "onglet": {
+        "congelation": "Freezing",
+        "surplus": "Surplus",
+        "pertes": "Losses"
+      },
+      "congelationIndisponible": "The freezing register is not available yet."
+    },
+    "surplus": {
+      "formulaire": "Record a surplus",
+      "mets": "Dish (required)",
+      "repas": "Meal (required)",
+      "portions": "Portions (required)",
+      "lieu": "Storage location (required)",
+      "aideLieu": "The location type (refrigerated, freezer…) tells how it is kept.",
+      "limite": "Use by",
+      "aideLimite": "Optional: without a date, your organization's holding period applies.",
+      "limiteParDefaut": "Default use-by date:",
+      "limiteCourte": "Use by",
+      "enregistrer": "Save the surplus",
+      "enregistre": "Surplus saved.",
+      "disponibles": "Available surpluses",
+      "quantite": "Quantity",
+      "reemploi": "Proposed reuse",
+      "etatReemploi": {
+        "AUCUN_PROPOSE": "No reuse proposed"
+      },
+      "aucun": "No surplus available."
+    },
+    "perte": {
+      "formulaire": "Record a loss",
+      "nature": "Food item or dish (required)",
+      "natures": {
+        "METS": "Dish",
+        "DENREE": "Food item"
+      },
+      "mets": "Dish (required)",
+      "quantite": "Quantity in {{unite}} (required)",
+      "quantiteCourte": "Quantity",
+      "categorie": "Loss category (required)",
+      "cause": "Cause (required)",
+      "repas": "Meal",
+      "lieu": "Location",
+      "commentaire": "Comment",
+      "enregistrer": "Save the loss",
+      "enregistree": "Loss saved.",
+      "depassement": "Warning: the loss exceeds the recorded production ({{quantite}} portions). Confirm?",
+      "depassementSansProduction": "Warning: the loss exceeds the recorded production of this dish. Confirm?",
+      "confirmer": "Confirm the loss",
+      "revenir": "Correct the quantity",
+      "duJour": "Losses of the day",
+      "heure": "Time",
+      "objet": "Food item or dish",
+      "valeur": "Value",
+      "valeurPartielle": "at least {{valeur}}",
+      "actions": "Actions",
+      "corriger": "Correct: {{objet}}",
+      "corrigee": "Corrected: {{motif}}",
+      "aucune": "No loss recorded that day."
+    },
+    "correction": {
+      "titre": "Correct the loss: {{objet}}",
+      "explication": "Recorded quantity: {{quantite}}. The original loss is kept; the correction replaces it.",
+      "quantite": "Corrected quantity (required)",
+      "aideQuantite": "Enter 0 to cancel the loss.",
+      "motif": "Reason for the correction (required)",
+      "enregistrer": "Save the correction"
+    },
+    "parametres": {
+      "commande": "Settings",
+      "titre": "Production settings",
+      "explication": "These settings apply to every site of your organization.",
+      "seuil": "Planned / produced gap threshold (%)",
+      "aideSeuil": "Above this gap, a reason is required (0 to 100).",
+      "duree": "Surplus holding period (days)",
+      "aideDuree": "Use-by date proposed for a surplus (1 to 30 days).",
+      "enregistrer": "Save the settings",
+      "rappel": "Current version: {{seuil}}% threshold, {{duree}}-day holding period."
     }
   }
 }

@@ -57,6 +57,8 @@ import { PageBottinRecettes } from "../../recette/ui/page/PageBottinRecettes";
 import { PageFicheRecette } from "../../recette/ui/page/PageFicheRecette";
 import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette";
 import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
+import { PageJournee } from "../../production/ui/page/PageJournee";
+import { PageRegistres } from "../../production/ui/page/PageRegistres";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -68,6 +70,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" },
     { chemin: "/planification/regles", libelle: "reglesComposition", permission: "menu.lire" },
     { chemin: "/planification/couts", libelle: "couts", permission: "cout.lire" }] },
+  { cle: "site", liens: [{ chemin: "/site/journee", libelle: "journee", permission: "production.lire" },
+    { chemin: "/site/registres", libelle: "registres", permission: "production.lire" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
     { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
@@ -164,6 +168,20 @@ function Previsions() {
   const permissions = usePermissions();
   return <PagePrevisions peutSaisir={permissions?.has("prevision.presences.saisir") === true}
     peutEcrire={permissions?.has("prevision.ecrire") === true} peutParametrer={permissions?.has("prevision.parametrer") === true} />;
+}
+
+/** Ma journée (VF-13) : saisie avec `production.enregistrer`, paramètres avec `production.parametrer`. */
+function Journee() {
+  const permissions = usePermissions();
+  return <PageJournee peutEnregistrer={permissions?.has("production.enregistrer") === true}
+    peutParametrer={permissions?.has("production.parametrer") === true} peutLireRecettes={permissions?.has("recette.lire") === true}
+    peutLirePrevisions={permissions?.has("prevision.lire") === true} />;
+}
+
+/** Registres du site (VF-13) : saisie et correction avec `production.enregistrer`. */
+function RegistresSite() {
+  const permissions = usePermissions();
+  return <PageRegistres peutEnregistrer={permissions?.has("production.enregistrer") === true} />;
 }
 
 /** Cycles de menus (VF-07b) : écritures proposées seulement avec `menu.ecrire`. */
@@ -345,6 +363,8 @@ export const routes: RouteObject[] = [
       { path: "/planification/recettes/:id", element: <FicheRecette />, handle: reperes("planification", "recettes", "ficheRecette") },
       { path: "/planification/recettes/:id/brouillon", element: <PageBrouillonRecette />,
         handle: reperes("planification", "recettes", "brouillonRecette") },
+      { path: "/site/journee", element: <Journee />, handle: reperes("site", "journee") },
+      { path: "/site/registres", element: <RegistresSite />, handle: reperes("site", "registres") },
       { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
       { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,
         handle: reperes("approvisionnement", "catalogueDenrees", "ficheDenree") },

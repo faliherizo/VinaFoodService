@@ -23,7 +23,8 @@
       "compte": "Mon compte",
       "antibiogouvernance": "Services alimentaires",
       "planification": "Planification des repas",
-      "approvisionnement": "Approvisionnement"
+      "approvisionnement": "Approvisionnement",
+      "site": "Site au quotidien"
     },
     "tableau": {
       "explication": "Vue consolidée des services alimentaires dans les sites de votre portée.",
@@ -85,7 +86,9 @@
     "recettes": "Bottin de recettes",
     "federation": "Fédération et provisionnement",
     "licences": "Licences et utilisation",
-    "reglesComposition": "Règles de composition"
+    "reglesComposition": "Règles de composition",
+    "journee": "Ma journée",
+    "registres": "Registres du site"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -788,7 +791,50 @@
       "menu.configuration.hors-portee": "Seule une personne qui gère tous les sites configure les règles et les familles des mets.",
       "recette.nutrition.unite-inconnue": "Choisissez une unité en vigueur du catalogue des unités.",
       "menu.mets.famille-en-double": "Choisissez chaque famille d'aliments une seule fois.",
-      "cout.demande.trop-de-recettes": "Une demande de coût nomme au plus 500 recettes."
+      "cout.demande.trop-de-recettes": "Une demande de coût nomme au plus 500 recettes.",
+      "production.site.introuvable": "Ce site est introuvable.",
+      "production.periode-invalide": "Choisissez une période d'au plus 31 jours.",
+      "production.denree.texte-invalide": "Saisissez de 2 à 100 caractères.",
+      "production.production.site-inconnu": "Choisissez un site ouvert de votre organisation.",
+      "production.production.jour-requis": "Le jour est requis.",
+      "production.production.jour-hors-bornes": "Choisissez un jour des 90 derniers jours ou des 7 prochains.",
+      "production.production.type-repas-inconnu": "Choisissez un type de repas en vigueur.",
+      "production.production.lignes-invalides": "Enregistrez de 1 à 30 mets par repas.",
+      "production.production.mets-inconnu": "Ce mets n'a plus de version active dans le bottin.",
+      "production.production.mets-en-double": "Ce mets figure déjà dans ce repas.",
+      "production.production.planifiee-invalide": "Saisissez une quantité planifiée de 0 à 100 000 portions, au plus 3 décimales.",
+      "production.production.produite-invalide": "Saisissez une quantité produite de 0 à 100 000 portions, au plus 3 décimales.",
+      "production.production.servie-invalide": "Saisissez une quantité servie de 0 à 100 000 portions, au plus 3 décimales.",
+      "production.production.servie-sans-produite": "Saisissez d'abord la quantité produite.",
+      "production.production.servie-superieure": "La quantité servie ne dépasse pas la quantité produite.",
+      "production.production.realisation-future": "Le produit et le servi ne se saisissent pas pour un jour à venir.",
+      "production.production.motif-requis": "L'écart dépasse le seuil de votre organisation : indiquez un motif.",
+      "production.production.motif-invalide": "Saisissez un motif de 2 à 200 caractères.",
+      "production.surplus.site-inconnu": "Choisissez un site ouvert de votre organisation.",
+      "production.surplus.jour-requis": "Le jour est requis.",
+      "production.surplus.jour-hors-bornes": "Un surplus s'enregistre pour aujourd'hui ou l'un des 7 derniers jours.",
+      "production.surplus.type-repas-inconnu": "Choisissez un type de repas en vigueur.",
+      "production.surplus.mets-inconnu": "Choisissez un mets actif du bottin.",
+      "production.surplus.portions-invalides": "Saisissez un nombre de portions supérieur à 0, au plus 100 000, au plus 3 décimales.",
+      "production.surplus.lieu-inconnu": "Choisissez un lieu de stockage de ce site.",
+      "production.surplus.limite-invalide": "Choisissez une date limite entre le jour du surplus et 30 jours plus tard.",
+      "production.perte.site-inconnu": "Choisissez un site ouvert de votre organisation.",
+      "production.perte.jour-requis": "Le jour est requis.",
+      "production.perte.jour-hors-bornes": "Une perte s'enregistre pour aujourd'hui ou l'un des 90 derniers jours.",
+      "production.perte.type-repas-inconnu": "Choisissez un type de repas en vigueur.",
+      "production.perte.nature-inconnue": "Choisissez une denrée ou un mets.",
+      "production.perte.objet-inconnu": "Choisissez un mets actif du bottin ou une denrée active du catalogue.",
+      "production.perte.quantite-invalide": "Saisissez une quantité supérieure à 0, au plus 100 000, au plus 3 décimales.",
+      "production.perte.categorie-inconnue": "Choisissez une catégorie de perte en vigueur.",
+      "production.perte.cause-inconnue": "Choisissez une cause de perte en vigueur.",
+      "production.perte.lieu-inconnu": "Choisissez un lieu de stockage de ce site.",
+      "production.perte.commentaire-invalide": "Le commentaire compte au plus 500 caractères.",
+      "production.perte.depasse-production": "La perte dépasse la production enregistrée : confirmez-la ou corrigez la quantité.",
+      "production.perte.introuvable": "Cette perte est introuvable.",
+      "production.perte.deja-corrigee": "Cette perte a déjà été corrigée : corrigez sa dernière écriture.",
+      "production.perte.motif-invalide": "Saisissez un motif de 2 à 200 caractères.",
+      "production.parametres.seuil-invalide": "Saisissez un seuil entier de 0 à 100 %.",
+      "production.parametres.duree-invalide": "Saisissez une durée entière de 1 à 30 jours."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3141,6 +3187,36 @@
         "Stratégie : règle offerte par le logiciel (non-redondance, harmonie, équilibre de coût, répétition, couverture des types).",
         "Paramètres : données de votre organisation (familles, accords proscrits, seuil, types de repas et de plat).",
         "Sévérité : une règle bloquante empêche la soumission d'un cycle qui la viole ; un avertissement la signale seulement."
+      ]
+    },
+    "journee": {
+      "titre": "Ma journée",
+      "objet": "Planifier, puis enregistrer la production et le service de chaque repas d'un site.",
+      "etapes": [
+        "Choisissez le site et le jour, puis l'onglet du repas.",
+        "Ajoutez les mets et saisissez les portions planifiées ; après le service, les portions produites et servies.",
+        "Si l'écart entre planifié et produit dépasse le seuil de votre organisation, indiquez un motif.",
+        "En fin de service, enregistrez les surplus et les pertes dans les registres du site."
+      ],
+      "notions": [
+        "Les quantités sont en portions du mets.",
+        "Une nouvelle saisie du même mets au même repas corrige la précédente.",
+        "« À utiliser en priorité » liste les surplus encore utilisables, les plus pressés d'abord."
+      ]
+    },
+    "registres": {
+      "titre": "Registres du site",
+      "objet": "Tenir le registre des surplus et des pertes d'un site, jour par jour.",
+      "etapes": [
+        "Choisissez le site et le jour, puis l'onglet Surplus ou Pertes.",
+        "Surplus : mets, repas, portions et lieu de stockage ; la date limite par défaut suit la durée de conservation de votre organisation.",
+        "Pertes : mets ou denrée, quantité, catégorie et cause ; confirmez si la perte dépasse la production enregistrée.",
+        "Corrigez une perte par une écriture motivée : l'écriture d'origine reste conservée."
+      ],
+      "notions": [
+        "Les catégories et les causes de pertes sont des listes de votre organisation.",
+        "Le réemploi des surplus dans les menus sera proposé par la planification des menus.",
+        "La valeur d'une perte n'est affichée qu'à qui peut lire les coûts du site."
       ]
     }
   },
@@ -5609,6 +5685,154 @@
       "haute": "Borne haute ($ par portion)",
       "aide": "De 0,01 $ à 10 000 $, au cent ; la borne haute dépasse la borne basse.",
       "enregistrer": "Enregistrer les bornes"
+    }
+  },
+  "production": {
+    "portions": "{{quantite}} portions",
+    "portionsUnite": "portions",
+    "choix": {
+      "libelle": "Site et jour",
+      "site": "Site",
+      "jour": "Jour",
+      "choisir": "Choisir…",
+      "aucun": "Aucun",
+      "afficher": "Afficher",
+      "choisirSite": "Choisissez un site pour afficher sa journée."
+    },
+    "mets": {
+      "choisir": "Choisir un mets…"
+    },
+    "denree": {
+      "rechercher": "Rechercher une denrée",
+      "aide": "Saisissez au moins deux caractères du nom ou du code.",
+      "libelle": "Denrée",
+      "choisir": "Choisir parmi {{nombre}} denrées…"
+    },
+    "journee": {
+      "titre": "Ma journée",
+      "explication": "Production planifiée, produite et servie de chaque repas du site ; surplus et pertes en fin de service.",
+      "typesRepas": "Types de repas",
+      "aucunTypeRepas": "Aucun type de repas n'est désigné pour la production. Demandez à l'administration de désigner le catalogue des types de repas.",
+      "titreRepas": "Production du {{repas}}",
+      "legende": "Quantités en portions. Un écart de plus de {{seuil}} % entre planifié et produit demande un motif.",
+      "mets": "Mets",
+      "planifiee": "Planifiée",
+      "produite": "Produite",
+      "servie": "Servie",
+      "motif": "Motif de l'écart",
+      "nom": {
+        "planifiee": "Planifiée, {{mets}}, en portions",
+        "produite": "Produite, {{mets}}, en portions",
+        "servie": "Servie, {{mets}}, en portions",
+        "motif": "Motif de l'écart, {{mets}}"
+      },
+      "etat": {
+        "titre": "État",
+        "PREVU": "Prévu",
+        "PRODUIT": "Produit",
+        "SERVI": "Servi",
+        "nouveau": "À enregistrer",
+        "ajuste": "{{etat}}, ajusté"
+      },
+      "aucunMets": "Aucun mets n'est encore planifié pour ce repas.",
+      "ajouterMets": "Ajouter un mets",
+      "retirer": "Retirer {{mets}}",
+      "ouvrirRecette": "Ouvrir la recette : {{mets}}",
+      "enregistrer": "Enregistrer la production du {{repas}}",
+      "enregistree": "Production du {{repas}} enregistrée.",
+      "versSurplus": "Enregistrer un surplus",
+      "versPertes": "Enregistrer une perte",
+      "versPresences": "Saisir les présences réelles",
+      "aUtiliser": "À utiliser en priorité",
+      "surplusAUtiliser": "Surplus : {{mets}} — {{quantite}} portions — à utiliser d'ici le {{limite}}"
+    },
+    "ajout": {
+      "titre": "Ajouter un mets au {{repas}}",
+      "ajouter": "Ajouter {{mets}}",
+      "aucun": "Aucun mets actif dans le bottin.",
+      "plein": "Un repas compte au plus {{maximum}} mets."
+    },
+    "registres": {
+      "titre": "Registres du site",
+      "explication": "Surplus et pertes du jour, en ajout seul : une perte se corrige par une nouvelle écriture motivée.",
+      "onglets": "Registres",
+      "onglet": {
+        "congelation": "Congélation",
+        "surplus": "Surplus",
+        "pertes": "Pertes"
+      },
+      "congelationIndisponible": "Le registre de congélation n'est pas encore offert."
+    },
+    "surplus": {
+      "formulaire": "Enregistrer un surplus",
+      "mets": "Mets (obligatoire)",
+      "repas": "Repas (obligatoire)",
+      "portions": "Portions (obligatoire)",
+      "lieu": "Lieu de stockage (obligatoire)",
+      "aideLieu": "Le type du lieu (réfrigéré, congélateur…) indique la conservation.",
+      "limite": "Utiliser au plus tard",
+      "aideLimite": "Facultatif : sans date, la durée de conservation de votre organisation s'applique.",
+      "limiteParDefaut": "Date limite par défaut :",
+      "limiteCourte": "Limite",
+      "enregistrer": "Enregistrer le surplus",
+      "enregistre": "Surplus enregistré.",
+      "disponibles": "Surplus disponibles",
+      "quantite": "Quantité",
+      "reemploi": "Réemploi proposé",
+      "etatReemploi": {
+        "AUCUN_PROPOSE": "Aucun réemploi proposé"
+      },
+      "aucun": "Aucun surplus disponible."
+    },
+    "perte": {
+      "formulaire": "Enregistrer une perte",
+      "nature": "Denrée ou mets (obligatoire)",
+      "natures": {
+        "METS": "Mets",
+        "DENREE": "Denrée"
+      },
+      "mets": "Mets (obligatoire)",
+      "quantite": "Quantité en {{unite}} (obligatoire)",
+      "quantiteCourte": "Quantité",
+      "categorie": "Catégorie de perte (obligatoire)",
+      "cause": "Cause (obligatoire)",
+      "repas": "Repas",
+      "lieu": "Lieu",
+      "commentaire": "Commentaire",
+      "enregistrer": "Enregistrer la perte",
+      "enregistree": "Perte enregistrée.",
+      "depassement": "Attention : la perte dépasse la production enregistrée ({{quantite}} portions). Confirmer ?",
+      "depassementSansProduction": "Attention : la perte dépasse la production enregistrée de ce mets. Confirmer ?",
+      "confirmer": "Confirmer la perte",
+      "revenir": "Corriger la quantité",
+      "duJour": "Pertes du jour",
+      "heure": "Heure",
+      "objet": "Denrée ou mets",
+      "valeur": "Valeur",
+      "valeurPartielle": "au moins {{valeur}}",
+      "actions": "Actions",
+      "corriger": "Corriger : {{objet}}",
+      "corrigee": "Corrigée : {{motif}}",
+      "aucune": "Aucune perte enregistrée ce jour-là."
+    },
+    "correction": {
+      "titre": "Corriger la perte : {{objet}}",
+      "explication": "Quantité enregistrée : {{quantite}}. La perte d'origine est conservée ; la correction la remplace.",
+      "quantite": "Quantité corrigée (obligatoire)",
+      "aideQuantite": "Saisissez 0 pour annuler la perte.",
+      "motif": "Motif de la correction (obligatoire)",
+      "enregistrer": "Enregistrer la correction"
+    },
+    "parametres": {
+      "commande": "Paramètres",
+      "titre": "Paramètres de production",
+      "explication": "Ces réglages valent pour tous les sites de votre organisation.",
+      "seuil": "Seuil d'écart planifié / produit (%)",
+      "aideSeuil": "Au-delà de cet écart, un motif est demandé (0 à 100).",
+      "duree": "Durée de conservation des surplus (jours)",
+      "aideDuree": "Date limite proposée pour un surplus (1 à 30 jours).",
+      "enregistrer": "Enregistrer les paramètres",
+      "rappel": "Version courante : seuil de {{seuil}} %, conservation de {{duree}} jours."
     }
   }
 }
