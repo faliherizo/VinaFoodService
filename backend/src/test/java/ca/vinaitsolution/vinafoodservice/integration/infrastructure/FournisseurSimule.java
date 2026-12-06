@@ -1,0 +1,138 @@
+package ca.vinaitsolution.vinafoodservice.integration.infrastructure;
+
+import ca.vinaitsolution.vinafoodservice.support.CertificatsEssai;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpsConfigurator;
+import com.sun.net.httpserver.HttpsServer;
+
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManagerFactory;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.KeyStore;
+import java.security.cert.Certificate;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * Serveur fournisseur simulé (VF-28) : HTTPS du JDK sur l'hôte local, certificat d'essai, réponses programmées par chemin, requêtes
+ * reçues consignées. Aucun appel réseau hors de la machine.
+ */
+public final class FournisseurSimule implements AutoCloseable {
+
+    private static final CertificatsEssai.Identite AUTORITE = CertificatsEssai.autorite("Autorité fictive des fournisseurs");
+    private static final char[] MOT_DE_PASSE = "essai".toCharArray();
+
+    /** Réponse programmée : statut, corps et délai avant de répondre. */
+    public record Reponse(int statut, String corps, Duration delai) {
+
+        public static Reponse ok(String corps) {
+            return new Reponse(200, corps, Duration.ZERO);
+        }
+    }
+
+    /** Requête reçue : méthode, chemin, en-têtes utiles et corps. */
+    public record Recue(String methode, String chemin, Map<String, String> entetes, String corps) {
+    }
+
+    private final HttpsServer serveur;
+    private final Map<String, Reponse> reponses = new ConcurrentHashMap<>();
+    private final List<Recue> recues = new CopyOnWriteArrayList<>();
+
+    public FournisseurSimule() {
+        try {
+            SSLContext contexte = SSLContext.getInstance("TLS");
+            KeyManagerFactory cles = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+            cles.init(magasinServeur(), MOT_DE_PASSE);
+            contexte.init(cles.getKeyManagers(), null, null);
+            serveur = HttpsServer.create(new InetSocketAddress("localhost", 0), 0);
+            serveur.setHttpsConfigurator(new HttpsConfigurator(contexte));
+            serveur.createContext("/", this::repondre);
+            serveur.start();
+        } catch (IOException | GeneralSecurityException echec) {
+            throw new IllegalStateException(echec);
+        }
+    }
+
+    /** Client qui fait confiance à l'autorité d'essai seulement, sans redirection. */
+    public static HttpClient client(Duration delaiConnexion) {
+        try {
+            KeyStore magasin = KeyStore.getInstance("PKCS12");
+            magasin.load(null, null);
+            magasin.setCertificateEntry("autorite", AUTORITE.certificat());
+            TrustManagerFactory confiance = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+            confiance.init(magasin);
+            SSLContext contexte = SSLContext.getInstance("TLS");
+            contexte.init(null, confiance.getTrustManagers(), null);
+            return HttpClient.newBuilder().sslContext(contexte).connectTimeout(delaiConnexion)
+                    .followRedirects(HttpClient.Redirect.NEVER).version(HttpClient.Version.HTTP_1_1).build();
+        } catch (IOException | GeneralSecurityException echec) {
+            throw new IllegalStateException(echec);
+        }
+    }
+
+    public String adresse() {
+        return "https://localhost:" + serveur.getAddress().getPort() + "/v1";
+    }
+
+    public void programmer(String chemin, Reponse reponse) {
+        reponses.put("/v1" + chemin, reponse);
+    }
+
+    public List<Recue> recues() {
+        return List.copyOf(recues);
+    }
+
+    @Override
+    public void close() {
+        serveur.stop(0);
+    }
+
+    private void repondre(HttpExchange echange) throws IOException {
+        String corps = new String(echange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        Map<String, String> entetes = new ConcurrentHashMap<>();
+        List.of("Authorization", "Idempotency-key", "Content-type").forEach(nom -> {
+            String valeur = echange.getRequestHeaders().getFirst(nom);
+            if (valeur != null) {
+                entetes.put(nom, valeur);
+            }
+        });
+        recues.add(new Recue(echange.getRequestMethod(), echange.getRequestURI().getPath(), entetes, corps));
+        Reponse reponse = reponses.getOrDefault(echange.getRequestURI().getPath(), new Reponse(404, "{}", Duration.ZERO));
+        attendre(reponse.delai());
+        byte[] octets = reponse.corps().getBytes(StandardCharsets.UTF_8);
+        echange.getResponseHeaders().add("Content-Type", "application/json");
+        echange.sendResponseHeaders(reponse.statut(), octets.length == 0 ? -1 : octets.length);
+        try (OutputStream sortie = echange.getResponseBody()) {
+            sortie.write(octets);
+        } catch (IOException coupe) {
+            throw new UncheckedIOException(coupe);
+        }
+    }
+
+    private static void attendre(Duration delai) {
+        try {
+            Thread.sleep(delai.toMillis());
+        } catch (InterruptedException interrompu) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private static KeyStore magasinServeur() throws IOException, GeneralSecurityException {
+        CertificatsEssai.Identite serveur = CertificatsEssai.serveur(AUTORITE);
+        KeyStore magasin = KeyStore.getInstance("PKCS12");
+        magasin.load(null, null);
+        magasin.setKeyEntry("serveur", serveur.cles().getPrivate(), MOT_DE_PASSE,
+                new Certificate[]{serveur.certificat(), AUTORITE.certificat()});
+        return magasin;
+    }
+}

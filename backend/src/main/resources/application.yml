@@ -165,6 +165,16 @@ vinafood:
   licences:
     releve-actif: ${VINAFOOD_LICENCES_RELEVE_ACTIF:true}
     intervalle: ${VINAFOOD_LICENCES_INTERVALLE:PT1H}
+  # Échanges fournisseurs (VF-28, ADR 0157-0158). Les secrets des connecteurs viennent du gestionnaire de secrets, injectés en JSON
+  # {"<tenant>/<référence>": "<secret>"} ; jamais en base ni dans le dépôt. Les adresses internes sont refusées (SSRF).
+  echanges:
+    secrets: ${VINAFOOD_ECHANGES_SECRETS:}
+    reseau-interne-admis: false
+    delai-connexion: ${VINAFOOD_ECHANGES_DELAI_CONNEXION:PT5S}
+    delai-reponse: ${VINAFOOD_ECHANGES_DELAI_REPONSE:PT15S}
+    taille-reponse: 1048576
+    planification-active: ${VINAFOOD_ECHANGES_PLANIFICATION_ACTIVE:true}
+    intervalle: ${VINAFOOD_ECHANGES_INTERVALLE:PT1M}
   # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
   sauvegardes:
     retention: ${VINAFOOD_SAUVEGARDES_RETENTION:P35D}

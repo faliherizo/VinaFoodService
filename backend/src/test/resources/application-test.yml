@@ -42,6 +42,12 @@ vinafood:
   # Relevé planifié des licences coupé : les tests le déclenchent eux-mêmes (VF-32).
   licences:
     releve-actif: false
+  # Échanges fournisseurs (VF-28) : tirages et envois planifiés coupés (les tests les déclenchent), serveur fournisseur simulé sur
+  # l'hôte local, secret d'essai propre à ce fichier (aucun secret réel).
+  echanges:
+    secrets: '{"0f28a5e0-0000-4000-8000-000000000028/fournisseur-essai":"secret-essai-avis-livraison"}'
+    reseau-interne-admis: true
+    planification-active: false
   # Connexion de démonstration (ADR 0018) : un profil de tenant et un profil de plateforme, pour SessionDemonstrationControllerTest.
   developpement:
     connexion:

@@ -41,7 +41,10 @@ import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.persistance.depot.SiteContratDepot;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.proprietes.ProprietesTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.integration.adaptateur.ReprisePrixAdaptateur;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleListesPrix;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleReprise;
+import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PerimetreTarification;
+import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.integration.adaptateur.ListesPrixConnecteurAdaptateur;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -92,6 +95,18 @@ public class ConfigurationTarification {
     @Bean
     CibleReprise reprisePrix(ChargerListePrixGestionnaire.Sources sources, ChargerListePrixGestionnaire chargement, Horloge horloge) {
         return new ReprisePrixAdaptateur(sources, chargement, horloge);
+    }
+
+    /**
+     * Cible des listes de prix reçues par API (VF-28, ADR 0157), publiée au module integration : son gestionnaire de chargement agit pour
+     * tout le tenant (le connecteur n'a pas de portée d'utilisateur ; integration a déjà autorisé l'administrateur), avec les mêmes
+     * sources, écritures et verrou que le chargement d'un fichier.
+     */
+    @Bean
+    CibleListesPrix listesPrixParConnecteur(ChargerListePrixGestionnaire.Sources sources, ChargerListePrixGestionnaire.Ecriture ecriture,
+                                            SerialisationChargements serialisation) {
+        return new ListesPrixConnecteurAdaptateur(new ChargerListePrixGestionnaire(permission -> new PerimetreTarification.ToutLeTenant(),
+                sources, ecriture, serialisation));
     }
 
     /**

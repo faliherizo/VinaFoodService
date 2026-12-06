@@ -52,6 +52,8 @@ import { FinanceGatewayHttp } from "../../finance/infrastructure/http/FinanceGat
 import type { PilotageGateway } from "../../pilotage/application/port/PilotageGateway";
 import type { RepriseGateway } from "../../integration/application/port/RepriseGateway";
 import { RepriseGatewayHttp } from "../../integration/infrastructure/http/RepriseGatewayHttp";
+import type { EchangesGateway } from "../../integration/application/port/EchangesGateway";
+import { EchangesGatewayHttp } from "../../integration/infrastructure/http/EchangesGatewayHttp";
 import type { TraiteurGateway } from "../../traiteur/application/port/TraiteurGateway";
 import { TraiteurGatewayHttp } from "../../traiteur/infrastructure/http/TraiteurGatewayHttp";
 import { PilotageGatewayHttp } from "../../pilotage/infrastructure/http/PilotageGatewayHttp";
@@ -133,6 +135,8 @@ export interface Dependances {
   /** Rapports de coûts : périodes, consolidation, comparaison, évolution et attribution, exports (VF-24). */
   readonly pilotage: PilotageGateway;
   readonly reprise: RepriseGateway;
+  /** Échanges fournisseurs : connecteurs, hôtes autorisés, journal, envois de bons, avis de livraison (VF-28). */
+  readonly echanges: EchangesGateway;
   /** Service de traiteur : demandes des résidents, examen, service et sortie d'inventaire (VF-30). */
   readonly traiteur: TraiteurGateway;
   /** Transactions intersites : transferts, production centralisée, charges internes (VF-23). */
@@ -146,7 +150,7 @@ export interface Dependances {
 /** Passerelles des modules métier, composées à part pour garder chaque fonction courte. */
 type PasserellesMetier = Pick<Dependances, "prevision" | "presences" | "menu" | "catalogueDenrees"
   | "tarification" | "recette" | "nutrition" | "cout"
-  | "production" | "inventaire" | "approvisionnement" | "pilotage" | "reprise" | "traiteur" | "finance" | "controlePrix">;
+  | "production" | "inventaire" | "approvisionnement" | "pilotage" | "reprise" | "echanges" | "traiteur" | "finance" | "controlePrix">;
 
 export function creerDependances(session: Session, langue: () => string, transport: typeof fetch = fetch): Dependances {
   const http = new ClientHttpFetch(session, langue, transport);
@@ -192,6 +196,7 @@ function passerellesMetier(http: ClientHttpFetch): PasserellesMetier {
     approvisionnement: new ApprovisionnementGatewayHttp(http),
     pilotage: new PilotageGatewayHttp(http),
     reprise: new RepriseGatewayHttp(http),
+    echanges: new EchangesGatewayHttp(http),
     traiteur: new TraiteurGatewayHttp(http),
     finance: new FinanceGatewayHttp(http), controlePrix: new ControlePrixGatewayHttp(http),
   };

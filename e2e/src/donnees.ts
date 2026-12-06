@@ -43,6 +43,7 @@ import vf18 from "../donnees/vf18-quantites.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
+import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
@@ -1082,13 +1083,34 @@ export const VF29 = {
   textes: textes(vf29.textes, "vf29.textes"),
 };
 const ENTETE_DENREES = "code;nom;categorie;unite_principale\n";
-exiger(VF29.chemin === "/administration/connecteurs", "vf29.chemin : écran des connecteurs et de la reprise");
+exiger(VF29.chemin === "/administration/connecteurs?onglet=reprise", "vf29.chemin : onglet de la reprise de l'écran des connecteurs");
 exiger(/^L-\d{4}$/.test(VF29.lotDemonstration.numero), "vf29.lotDemonstration.numero : numéro L-NNNN");
 exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.startsWith(ENTETE_DENREES)
   && fichier.nom.endsWith(".csv")), "vf29 : fichiers CSV au gabarit des denrées");
 exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.split("\n").slice(1)
   .every((ligne) => ligne === "" || ligne.startsWith("E2E-VF29-"))), "vf29 : codes fictifs préfixés E2E-VF29-, jamais un code réel");
 exiger(Object.values(VF29.titres).slice(1).every((titre) => titre.includes("{}")), "vf29.titres : le lot est nommé par {}");
+
+/**
+ * VF-28 — échanges fournisseurs (EF-09, EF-37, EF-41) : connecteur de démonstration, journal et avis de livraison du jeu de
+ * démonstration (integration/demo.sql). Seul un essai de connexion est provoqué (il ne fait que s'inscrire au journal) ; les modales
+ * se referment sans rien enregistrer, si bien que le jeu reste intact d'un tir à l'autre.
+ */
+export const VF28 = {
+  chemin: texte(vf28.chemin, "vf28.chemin"),
+  fournisseur: texte(vf28.fournisseur, "vf28.fournisseur"),
+  hote: texte(vf28.hote, "vf28.hote"),
+  avis: texte(vf28.avis, "vf28.avis"),
+  commande: texte(vf28.commande, "vf28.commande"),
+  libelles: textes(vf28.libelles, "vf28.libelles"),
+  titres: textes(vf28.titres, "vf28.titres"),
+  textes: textes(vf28.textes, "vf28.textes"),
+};
+exiger(VF28.chemin === "/administration/connecteurs", "vf28.chemin : écran des connecteurs, onglet par défaut");
+exiger(VF28.fournisseur.includes("démonstration"), "vf28.fournisseur : fournisseur fictif du jeu de démonstration");
+exiger(VF28.hote.endsWith(".example"), "vf28.hote : domaine réservé .example, jamais un hôte réel");
+exiger(/^ASN-DEMO-\d{4}$/.test(VF28.avis) && /^C-\d{4}-\d{4}$/.test(VF28.commande), "vf28 : avis ASN-DEMO-NNNN et commande C-AAAA-NNNN");
+exiger(Object.values(VF28.titres).slice(2).every((titre) => titre.includes("{}")), "vf28.titres : le fournisseur ou l'avis est nommé par {}");
 
 /**
  * VF-30 — espace résident et examen des demandes de traiteur (EF du service de traiteur) : seuls des refus sont provoqués

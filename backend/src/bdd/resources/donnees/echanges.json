@@ -1,0 +1,127 @@
+{
+  "_description": "Échanges fournisseurs (VF-28) : hôtes autorisés du tenant, connecteur de démonstration (sans réseau) du fournisseur ${fournisseur} créé par le jeu « partenaires », tirage des prix, journal et envois ; avis de livraison non signé. Valeurs fictives.",
+  "requetes": {
+    "les hôtes autorisés": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/hotes-autorises",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "hotes": [
+          "api.fournisseur-fictif.example"
+        ]
+      }
+    },
+    "la lecture des hôtes autorisés": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/hotes-autorises"
+    },
+    "les protocoles": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/protocoles"
+    },
+    "les fournisseurs connectables": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/fournisseurs-connectables"
+    },
+    "le connecteur de démonstration": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/fournisseurs/${fournisseur}/connecteur",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "protocole": "demonstration",
+        "capacites": [
+          "PRIX",
+          "BONS"
+        ],
+        "frequenceHeures": 24,
+        "actif": true
+      }
+    },
+    "le connecteur REST hors des hôtes autorisés": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/fournisseurs/${fournisseur}/connecteur",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "protocole": "rest-json",
+        "adresse": "https://api.autre-fictif.example/v1",
+        "secret": "fournisseur-essai",
+        "capacites": [
+          "PRIX"
+        ],
+        "actif": true
+      }
+    },
+    "le connecteur REST vers un hôte autorisé": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/fournisseurs/${fournisseur}/connecteur",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "protocole": "rest-json",
+        "adresse": "https://api.fournisseur-fictif.example/v1",
+        "secret": "fournisseur-essai",
+        "capacites": [
+          "PRIX"
+        ],
+        "actif": true
+      }
+    },
+    "le connecteur": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/fournisseurs/${fournisseur}/connecteur"
+    },
+    "les connecteurs": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/connecteurs"
+    },
+    "le tirage des prix": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/fournisseurs/${fournisseur}/connecteur/tirage"
+    },
+    "le test du connecteur": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/fournisseurs/${fournisseur}/connecteur/test"
+    },
+    "le journal du fournisseur": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/echanges?fournisseur=${fournisseur}"
+    },
+    "les envois de bons": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/envois-bons"
+    },
+    "les envois de bons d'un état inconnu": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/envois-bons?etat=PERDU"
+    },
+    "les avis de livraison": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/avis-livraison"
+    },
+    "un avis de livraison non signé": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/avis-livraison",
+      "entetes": {
+        "X-Vinafood-Locataire": "${locataire}",
+        "X-Vinafood-Fournisseur": "${fournisseur}"
+      },
+      "corps": {
+        "numeroAvis": "ASN-0001",
+        "numeroCommande": "C-2026-0001",
+        "lignes": [
+          {
+            "codeProduit": "DN-44120",
+            "quantite": 2
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "chemin": "/administration/connecteurs",
+  "fournisseur": "Distribution Nord (démonstration)",
+  "hote": "api.fournisseur-fictif.example",
+  "avis": "ASN-DEMO-0001",
+  "commande": "C-2026-0003",
+  "libelles": {
+    "ongletConnecteurs": "Connecteurs",
+    "ongletReprise": "Reprise des données",
+    "modifierHotes": "Modifier les hôtes autorisés",
+    "relier": "Relier un fournisseur",
+    "fermer": "Fermer",
+    "fermerEcarts": "Fermer les écarts"
+  },
+  "titres": {
+    "page": "Connecteurs et reprise des données",
+    "connecteurs": "Connecteurs des fournisseurs",
+    "regler": "Régler le connecteur de {}",
+    "tester": "Tester le connecteur de {}",
+    "journal": "Journal de {}",
+    "journalDe": "Journal des échanges de {}",
+    "ecarts": "Écarts de l'avis {}",
+    "detail": "Avis {} comparé à sa commande"
+  },
+  "textes": {
+    "connexionReussie": "Connexion à {} réussie.",
+    "quantite": "Quantité différente",
+    "nonCommande": "Non commandé",
+    "secretAuCoffre": "Le nom seulement, jamais la valeur"
+  }
+}
