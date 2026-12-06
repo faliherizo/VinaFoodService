@@ -28,14 +28,14 @@ class TableauDeBordRepositoryAdaptateurTest extends IntegrationPostgres implemen
     void doitIgnorerUnIndicateurRetireDuCode() {
         // Arrange
         UUID locataire = UUID.randomUUID();
-        proprietaire().sql("INSERT INTO configuration.tableau_de_bord (locataire_id, indicateurs) VALUES (:l, '[\"RETIRE\", \"SIGNAUX\"]')")
+        proprietaire().sql("INSERT INTO configuration.tableau_de_bord (locataire_id, indicateurs) VALUES (:l, '[\"RETIRE\", \"CYCLES_EN_VALIDATION\"]')")
                 .param("l", locataire).update();
 
         // Act
         Optional<TableauDeBord> tableau = tableaux.charger(new LocataireId(locataire));
 
         // Assert
-        assertThat(tableau).get().satisfies(lu -> assertThat(lu.indicateurs()).extracting(Enum::name).containsExactly("SIGNAUX"));
+        assertThat(tableau).get().satisfies(lu -> assertThat(lu.indicateurs()).extracting(Enum::name).containsExactly("CYCLES_EN_VALIDATION"));
     }
 
     @Test

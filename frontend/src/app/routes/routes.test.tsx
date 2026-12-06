@@ -7,7 +7,7 @@ import { rendreAvecTraductions, rendreRoute, sessionPlateforme } from "../../tes
 import { routes } from "./routes";
 
 describe("routes", () => {
-  it("mène au tableau de bord par défaut (UI-01) ; aucun indicateur codé avant le lot D", async () => {
+  it("mène au tableau de bord par profil par défaut (UI-01, VF-25)", async () => {
     // Act
     const { container } = rendreRoute("/");
 

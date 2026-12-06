@@ -7,9 +7,11 @@ interface Proprietes {
   readonly lignes: readonly LignePrevision[];
   readonly repas: readonly TypePrevision[];
   readonly onPourquoi: (ligne: LignePrevision) => void;
+  /** Affiche les quantités recommandées des mets de ce repas (VF-18). */
+  readonly onQuantites: (ligne: LignePrevision) => void;
 }
 
-function LignePresence({ ligne, repas, onPourquoi }: { readonly ligne: LignePrevision } & Omit<Proprietes, "lignes">) {
+function LignePresence({ ligne, repas, onPourquoi, onQuantites }: { readonly ligne: LignePrevision } & Omit<Proprietes, "lignes">) {
   const { t, i18n } = useTranslation();
   const nombre = (valeur: number) => formaterNombre(valeur, i18n.language);
   const date = formaterDateCivile(ligne.jour, i18n.language);
@@ -35,12 +37,16 @@ function LignePresence({ ligne, repas, onPourquoi }: { readonly ligne: LignePrev
         <button type="button" onClick={() => onPourquoi(ligne)}
           aria-label={t("previsions.pourquoiDe", { repas: nomRepas, date })}>{t("previsions.pourquoi")}</button>
       </td>
+      <td>
+        <button type="button" onClick={() => onQuantites(ligne)}
+          aria-label={t("quantites.voirDe", { repas: nomRepas, date })}>{t("quantites.voir")}</button>
+      </td>
     </tr>
   );
 }
 
 /** Présences prévues (VF-16, CA-5) : prévu par les contingents, prévision et intervalle, réel et écart, explication par ligne. */
-export function TableauPrevisions({ lignes, repas, onPourquoi }: Proprietes) {
+export function TableauPrevisions({ lignes, repas, onPourquoi, onQuantites }: Proprietes) {
   const { t } = useTranslation();
   return (
     <table className="tableau-previsions">
@@ -55,11 +61,13 @@ export function TableauPrevisions({ lignes, repas, onPourquoi }: Proprietes) {
           <th scope="col">{t("previsions.colonne.reel")}</th>
           <th scope="col">{t("previsions.colonne.ecart")}</th>
           <th scope="col">{t("previsions.colonne.explication")}</th>
+          <th scope="col">{t("quantites.colonne.quantites")}</th>
         </tr>
       </thead>
       <tbody>
         {lignes.map((ligne) => (
-          <LignePresence key={`${ligne.jour}-${ligne.typeRepasId}`} ligne={ligne} repas={repas} onPourquoi={onPourquoi} />
+          <LignePresence key={`${ligne.jour}-${ligne.typeRepasId}`} ligne={ligne} repas={repas} onPourquoi={onPourquoi}
+            onQuantites={onQuantites} />
         ))}
       </tbody>
     </table>

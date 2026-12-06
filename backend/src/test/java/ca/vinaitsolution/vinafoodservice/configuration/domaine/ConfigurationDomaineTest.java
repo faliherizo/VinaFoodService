@@ -23,14 +23,14 @@ class ConfigurationDomaineTest {
     @Test
     void doitNeMontrerQueLesIndicateursPermisDansLOrdreChoisi() {
         // Arrange
-        TableauDeBord tableau = new TableauDeBord(LOCATAIRE, List.of(IndicateurTableau.EXCEPTIONS, IndicateurTableau.ECLOSIONS_OUVERTES,
-                IndicateurTableau.CAS_SUIVIS));
+        TableauDeBord tableau = new TableauDeBord(LOCATAIRE, List.of(IndicateurTableau.COMMANDES_A_VALIDER, IndicateurTableau.PRESENCES_PREVUES,
+                IndicateurTableau.VALEUR_INVENTAIRE));
 
         // Act
-        List<IndicateurTableau> visibles = tableau.visibles(Set.of("surveillance.lire", "integration.lire"));
+        List<IndicateurTableau> visibles = tableau.visibles(Set.of("inventaire.lire", "approvisionnement.lire"));
 
         // Assert
-        assertThat(visibles).containsExactly(IndicateurTableau.EXCEPTIONS, IndicateurTableau.CAS_SUIVIS);
+        assertThat(visibles).containsExactly(IndicateurTableau.COMMANDES_A_VALIDER, IndicateurTableau.VALEUR_INVENTAIRE);
     }
 
     @Test
@@ -40,8 +40,8 @@ class ConfigurationDomaineTest {
 
         // Assert
         assertThat(tableau.indicateurs()).containsExactly(IndicateurTableau.values());
-        assertThat(IndicateurTableau.parNom("SIGNAUX")).contains(IndicateurTableau.SIGNAUX);
-        assertThat(IndicateurTableau.parNom("signaux")).isEmpty();
+        assertThat(IndicateurTableau.parNom("CYCLES_EN_VALIDATION")).contains(IndicateurTableau.CYCLES_EN_VALIDATION);
+        assertThat(IndicateurTableau.parNom("cycles_en_validation")).isEmpty();
         assertThat(PermissionConfiguration.ADMINISTRER.code()).isEqualTo("configuration.administrer");
     }
 
@@ -54,14 +54,14 @@ class ConfigurationDomaineTest {
     @Test
     void doitRefuserUnDoublon() {
         // Act & Assert
-        assertThatIllegalArgumentException().isThrownBy(() -> new TableauDeBord(LOCATAIRE, List.of(IndicateurTableau.SIGNAUX,
-                IndicateurTableau.SIGNAUX)));
+        assertThatIllegalArgumentException().isThrownBy(() -> new TableauDeBord(LOCATAIRE, List.of(IndicateurTableau.CYCLES_EN_VALIDATION,
+                IndicateurTableau.CYCLES_EN_VALIDATION)));
     }
 
     @Test
     void doitJugerInvalidesPlusDeDouzeIndicateurs() {
         // Act
-        boolean valide = TableauDeBord.estValide(Collections.nCopies(TableauDeBord.MAXIMUM + 1, IndicateurTableau.SIGNAUX));
+        boolean valide = TableauDeBord.estValide(Collections.nCopies(TableauDeBord.MAXIMUM + 1, IndicateurTableau.CYCLES_EN_VALIDATION));
 
         // Assert
         assertThat(valide).isFalse();
@@ -70,6 +70,6 @@ class ConfigurationDomaineTest {
     @Test
     void doitExigerLeTenant() {
         // Act & Assert
-        assertThatNullPointerException().isThrownBy(() -> new TableauDeBord(null, List.of(IndicateurTableau.SIGNAUX)));
+        assertThatNullPointerException().isThrownBy(() -> new TableauDeBord(null, List.of(IndicateurTableau.CYCLES_EN_VALIDATION)));
     }
 }

@@ -1,3 +1,5 @@
+import type { DemandeRecommandation } from "../../domaine/modele/Recommandation";
+
 /** Clés de cache, toujours préfixées du tenant : aucune donnée d'un tenant n'est servie à un autre. */
 export const clesProduction = {
   sites: (locataire: string) => ["production", locataire, "sites"] as const,
@@ -14,4 +16,6 @@ export const clesProduction = {
     ["production", locataire, "pertes", siteId, jour, page] as const,
   reemplois: (locataire: string, siteId: string, jour: string) => ["production", locataire, "reemplois", siteId, jour] as const,
   parametres: (locataire: string) => ["production", locataire, "parametres"] as const,
+  recommandation: (locataire: string, demande: DemandeRecommandation) => ["production", locataire, "recommandations", demande.siteId,
+    demande.jour, demande.typeRepasId, demande.recettes.join(",")] as const,
 };

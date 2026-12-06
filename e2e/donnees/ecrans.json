@@ -71,6 +71,11 @@
       "titre": "Ma journée"
     },
     {
+      "nom": "Ma journée — quantités recommandées du souper",
+      "chemin": "/site/journee?siteId=6b2e0d7c-0000-4000-8000-0000000000b1&jour=2027-06-07&repas=0f3e2954-cb5c-b9dc-b299-fa478b555244",
+      "titre": "Ma journée"
+    },
+    {
       "nom": "Registres du site",
       "chemin": "/site/registres?registre=surplus&siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
       "titre": "Registres du site"
@@ -273,6 +278,16 @@
       "nom": "Réception d'une commande",
       "chemin": "/approvisionnement/receptions/6b2e0d7c-0000-4000-8000-0000000009c3",
       "titre": "C-2026-0003"
+    },
+    {
+      "nom": "Connecteurs et reprise des données",
+      "chemin": "/administration/connecteurs",
+      "titre": "Connecteurs et reprise des données"
+    },
+    {
+      "nom": "Transactions intersites",
+      "chemin": "/site/transferts?site=6b2e0d7c-0000-4000-8000-0000000000b1",
+      "titre": "Transactions intersites"
     }
   ]
 }

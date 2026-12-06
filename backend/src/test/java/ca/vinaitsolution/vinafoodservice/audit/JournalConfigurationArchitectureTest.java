@@ -25,7 +25,8 @@ class JournalConfigurationArchitectureTest {
     private static final Set<String> GESTIONNAIRES = Set.of(
             "AccepterInvitationGestionnaire", "ActiverTypeIdentifiantGestionnaire", "AffecterPartenaireGestionnaire",
             "AjouterCorrespondanceGestionnaire", "CreerPartenaireGestionnaire", "TerminerAffectationGestionnaire",
-            "AjouterPlageGestionnaire", "AppliquerGabaritGestionnaire", "AttribuerRoleGestionnaire", "ChangerEtatUtilisateurGestionnaire",
+            "AjouterPlageGestionnaire", "AppliquerGabaritGestionnaire", "AppliquerLotGestionnaire", "ValiderLotGestionnaire",
+            "AttribuerRoleGestionnaire", "ChangerEtatUtilisateurGestionnaire",
             "CloreEvenementGestionnaire", "CompleterRubriquesGestionnaire", "ConfigurerAnnuaireGestionnaire",
             "CreerCatalogueGestionnaire", "CreerCorrespondanceGestionnaire", "CreerFormulaireGestionnaire",
             "CreerInstallationGestionnaire", "CreerRegionGestionnaire", "CreerRoleGestionnaire", "CreerTypeIdentifiantGestionnaire",
@@ -54,7 +55,9 @@ class JournalConfigurationArchitectureTest {
             "RetirerGroupeProvisionneGestionnaire", "LierRolesGroupeGestionnaire", "DefinirProtectionAdministrationGestionnaire",
             "RemplacerBornesGestionnaire", "AjouterPhotoGestionnaire", "ModifierTextePhotoGestionnaire", "RetirerPhotoGestionnaire",
             "DefinirRegleGestionnaire", "ClasserMetsGestionnaire", "DesignerUniteMasseGestionnaire",
-            "RemplacerParametresInventaireGestionnaire", "RemplacerParametresPopulariteGestionnaire");
+            "RemplacerParametresInventaireGestionnaire", "RemplacerParametresPopulariteGestionnaire",
+            "RemplacerParametresFinanceGestionnaire",
+            "RemplacerParametresQuantitesGestionnaire");
 
     private static final List<String> MODULES_SANS_JOURNAL = List.of(".traiteur.");
 

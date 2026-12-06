@@ -11,7 +11,7 @@ test.describe("MT-06 a — tableau de bord adapté au tenant", () => {
     // Arrange
     await page.goto("/administration/tableau-de-bord");
     const composition = page.getByRole("region", { name: "Indicateurs retenus" });
-    const monter = composition.getByRole("button", { name: `Monter « ${MT06.libelles.CONNECTEURS_ACTIFS} »` });
+    const monter = composition.getByRole("button", { name: `Monter « ${MT06.libelles.COMMANDES_ENVOYEES} »` });
     while (await monter.isEnabled()) await monter.click();
     await verifierConformite(page);
 

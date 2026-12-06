@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.recette.infrastructure.config;
 
+import ca.vinaitsolution.vinafoodservice.catalogue.application.port.RepertoireDenrees;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleReprise;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.recette.application.commande.gestionnaire.ActiverBrouillonGestionnaire;
 import ca.vinaitsolution.vinafoodservice.recette.application.commande.gestionnaire.CreerRecetteGestionnaire;
@@ -20,6 +22,7 @@ import ca.vinaitsolution.vinafoodservice.recette.application.requete.gestionnair
 import ca.vinaitsolution.vinafoodservice.recette.application.validator.ContenuValidation;
 import ca.vinaitsolution.vinafoodservice.recette.application.validator.FicheValidation;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.port.RecetteRepository;
+import ca.vinaitsolution.vinafoodservice.recette.infrastructure.integration.adaptateur.RepriseRecettesAdaptateur;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.adaptateur.RecetteRepositoryAdaptateur;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.depot.RecetteDepot;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.depot.VersionRecetteDepot;
@@ -107,5 +110,23 @@ public class ConfigurationRecette {
     @Bean
     RechercherDenreesGestionnaire rechercherDenreesGestionnaire(DenreesRecette denrees, PorteeRecette portee) {
         return new RechercherDenreesGestionnaire(denrees, portee);
+    }
+
+    @Bean
+    RepriseRecettesAdaptateur.Sources sourcesRepriseRecettes(ReferencesRecette references, RepertoireDenrees denrees,
+                                                            RecetteLecture recettes) {
+        return new RepriseRecettesAdaptateur.Sources(references, denrees, recettes);
+    }
+
+    @Bean
+    RepriseRecettesAdaptateur.Commandes commandesRepriseRecettes(CreerRecetteGestionnaire creer,
+                                                                ModifierBrouillonGestionnaire modifier,
+                                                                ActiverBrouillonGestionnaire activer) {
+        return new RepriseRecettesAdaptateur.Commandes(creer, modifier, activer);
+    }
+
+    @Bean
+    CibleReprise repriseRecettes(RepriseRecettesAdaptateur.Sources sources, RepriseRecettesAdaptateur.Commandes commandes) {
+        return new RepriseRecettesAdaptateur(sources, commandes);
     }
 }

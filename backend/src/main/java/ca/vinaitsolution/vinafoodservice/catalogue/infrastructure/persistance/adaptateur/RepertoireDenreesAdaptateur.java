@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -30,6 +31,7 @@ import java.util.stream.Collectors;
 public class RepertoireDenreesAdaptateur implements RepertoireDenrees {
 
     private static final String PAR_IDENTIFIANTS = "select d from DenreeJpa d where d.locataireId = :locataire and d.id in :ids";
+    private static final String PAR_CODES = "select d from DenreeJpa d where d.locataireId = :locataire and d.code in :codes";
     private static final String AVEC_ALLERGENE = """
             select d.id from DenreeJpa d join d.allergenes a where d.locataireId = :locataire and a.allergeneId = :allergene
             """;
@@ -71,6 +73,21 @@ public class RepertoireDenreesAdaptateur implements RepertoireDenrees {
             throw new LectureDenreesTropVaste();
         }
         return new HashSet<>(contenant);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DenreeRepertorieeVue> parCodes(LocataireId locataire, Set<String> codes) {
+        if (codes.isEmpty()) {
+            return List.of();
+        }
+        if (codes.size() > IDENTIFIANTS_MAX) {
+            throw new LectureDenreesTropVaste();
+        }
+        portee.appliquer(locataire);
+        return entites.createQuery(PAR_CODES, DenreeJpa.class).setParameter("locataire", locataire.valeur())
+                .setParameter("codes", codes.stream().map(code -> code.toUpperCase(Locale.ROOT)).collect(Collectors.toSet()))
+                .getResultList().stream().map(RepertoireDenreesAdaptateur::vue).toList();
     }
 
     @Override

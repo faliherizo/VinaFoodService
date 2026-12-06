@@ -1,7 +1,8 @@
-import { skipToken, useMutation, useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, skipToken, useMutation, useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, ReferencesPilotage } from "../../domaine/modele/Rapport";
+import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 import { clesPilotage } from "../cle/clesPilotage";
 import { usePilotageGateway } from "./usePilotageGateway";
 
@@ -43,4 +44,12 @@ interface DemandeExport {
 export function useExporterRapport(): UseMutationResult<FichierTelecharge, Error, DemandeExport> {
   const gateway = usePilotageGateway();
   return useMutation({ mutationFn: ({ parametres, format }: DemandeExport) => gateway.exporter(parametres, format) });
+}
+
+/** Tableau de bord du profil et du site choisis (EF-60) ; relu à chaque retour sur l'écran. */
+export function useTableauDeBord(choix: ChoixTableau): UseQueryResult<TableauDeBordPilotage> {
+  const gateway = usePilotageGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesPilotage.tableau(session.locataire(), choix), queryFn: () => gateway.tableauDeBord(choix),
+    placeholderData: keepPreviousData });
 }

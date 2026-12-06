@@ -28,6 +28,13 @@ function gateway() {
     [`${BASE}/pertes/pe%2F1/corrections`]: () => ({ id: "pe-4" }),
     [`${BASE}/parametres`]: () => ({ seuilEcartPourcentage: 10, dureeConservationSurplusJours: 2, version: 3 }),
     [`PUT ${BASE}/parametres`]: () => undefined,
+    ["/api/v1/prevision/quantites?siteId=s&typeRepasId=r&jour=2026-12-03&recettes=a&recettes=b"]: () => ({ menuPublie: true,
+      frequentation: { prevision: 40, minimum: 36, maximum: 44, repli: false },
+      mets: [{ recetteId: "a", nom: "Sauté", auMenu: true, quantite: { portions: 33, minimum: 30, maximum: 36,
+        strategie: "consommation-observee", repli: false, facteurs: [{ source: "POPULARITE", retenu: true, valeur: 75, effet: -7,
+          observations: 4 }] } }, { recetteId: "b", auMenu: false, quantite: { portions: 1, minimum: 1, maximum: 1,
+        strategie: "parts-prevues", repli: true } }, { recetteId: "c", auMenu: true }] }),
+    ["/api/v1/prevision/quantites?siteId=s&typeRepasId=r&jour=2026-12-04"]: () => ({ menuPublie: false, frequentation: null }),
   });
   return { http, production: new ProductionGatewayHttp(http) };
 }
@@ -187,5 +194,32 @@ describe("ProductionGatewayHttp", () => {
     await production.remplacerParametres({ seuilEcartPourcentage: "15", dureeConservationSurplusJours: "" }, 3);
     expect(http.appels.at(-1)).toEqual({ chemin: `PUT ${BASE}/parametres`, corps: { seuilEcartPourcentage: 15,
       dureeConservationSurplusJours: null }, version: 3 });
+  });
+
+  it("lit la recommandation d'un repas auprès de la prévision, chaque mets planifié en paramètre répété", async () => {
+    // Arrange
+    const { production } = gateway();
+
+    // Act
+    const recommandation = await production.recommandation({ siteId: "s", jour: "2026-12-03", typeRepasId: "r", recettes: ["a", "b"] });
+
+    // Assert
+    expect(recommandation).toEqual({ menuPublie: true, presences: { prevision: 40, minimum: 36, maximum: 44, repli: false }, mets: [
+      { recetteId: "a", nom: "Sauté", auMenu: true, quantite: { portions: 33, minimum: 30, maximum: 36, strategie: "consommation-observee",
+        repli: false, facteurs: [{ source: "POPULARITE", retenu: true, valeur: 75, effet: -7, observations: 4 }] } },
+      { recetteId: "b", nom: null, auMenu: false, quantite: { portions: 1, minimum: 1, maximum: 1, strategie: "parts-prevues", repli: true,
+        facteurs: [] } },
+      { recetteId: "c", nom: null, auMenu: true, quantite: null }] });
+  });
+
+  it("lit un repas non prévu, sans mets", async () => {
+    // Arrange
+    const { production } = gateway();
+
+    // Act
+    const recommandation = await production.recommandation({ siteId: "s", jour: "2026-12-04", typeRepasId: "r", recettes: [] });
+
+    // Assert
+    expect(recommandation).toEqual({ menuPublie: false, presences: null, mets: [] });
   });
 });

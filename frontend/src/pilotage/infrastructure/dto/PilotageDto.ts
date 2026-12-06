@@ -64,3 +64,30 @@ export interface EvolutionCoutsDto {
     readonly partiel: boolean;
   }[];
 }
+
+/** Tableau de bord d'un profil (VF-25) ; les collections peuvent être absentes, les valeurs nulles. */
+export interface IndicateurTableauDto {
+  readonly code: string;
+  readonly unite: string;
+  readonly horizon: string;
+  readonly etat: string;
+  readonly motif: string | null;
+  readonly periode: PeriodeDto;
+  readonly periodeComparee: PeriodeDto | null;
+  readonly nombreSites: number;
+  readonly valeur: number | null;
+  readonly valeurComparee: number | null;
+  readonly partiel: boolean;
+  readonly facteurs?: readonly { readonly code: string; readonly valeur: number }[];
+  readonly parSite?: readonly { readonly siteId: string; readonly nom: string | null; readonly valeur: number }[];
+}
+
+export interface TableauDeBordPilotageDto {
+  readonly profil: string | null;
+  readonly profils?: readonly string[];
+  readonly periode: PeriodeDto;
+  readonly periodeComparee: PeriodeDto | null;
+  readonly siteId: string | null;
+  readonly sites?: readonly { readonly id: string; readonly nom: string | null }[];
+  readonly indicateurs?: readonly IndicateurTableauDto[];
+}

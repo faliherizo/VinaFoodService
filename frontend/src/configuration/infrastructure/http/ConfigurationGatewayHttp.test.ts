@@ -7,20 +7,20 @@ describe("ConfigurationGatewayHttp", () => {
   it("lit la session et le tableau de bord, puis enregistre la composition", async () => {
     // Arrange
     const http = new ClientHttpFactice({
-      "/api/v1/configuration/session": () => ({ sujet: "moi", permissions: ["integration.lire"], indicateurs: ["EXCEPTIONS"] }),
+      "/api/v1/configuration/session": () => ({ sujet: "moi", permissions: ["approvisionnement.lire"], indicateurs: ["COMMANDES_A_VALIDER"] }),
       "/api/v1/configuration/tableau-de-bord": (corps) => (corps === undefined
-        ? { indicateurs: ["CONNECTEURS_ACTIFS"], disponibles: ["CONNECTEURS_ACTIFS"], estParDefaut: false } : undefined),
+        ? { indicateurs: ["COMMANDES_ENVOYEES"], disponibles: ["COMMANDES_ENVOYEES"], estParDefaut: false } : undefined),
     });
     const configuration = new ConfigurationGatewayHttp(http);
 
     // Act
     const [session, tableau] = await Promise.all([configuration.lireSession(), configuration.lireTableauDeBord(),
-      configuration.definirTableauDeBord(["CONNECTEURS_ACTIFS", "EXCEPTIONS"])]);
+      configuration.definirTableauDeBord(["COMMANDES_ENVOYEES", "COMMANDES_A_VALIDER"])]);
 
     // Assert
-    expect(session.indicateurs).toEqual(["EXCEPTIONS"]);
+    expect(session.indicateurs).toEqual(["COMMANDES_A_VALIDER"]);
     expect(tableau.estParDefaut).toBe(false);
-    expect(http.appels.at(-1)?.corps).toEqual({ indicateurs: ["CONNECTEURS_ACTIFS", "EXCEPTIONS"] });
+    expect(http.appels.at(-1)?.corps).toEqual({ indicateurs: ["COMMANDES_ENVOYEES", "COMMANDES_A_VALIDER"] });
   });
 
   it("crée, rédige et publie un formulaire en n'envoyant que les contraintes saisies", async () => {

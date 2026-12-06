@@ -9,6 +9,9 @@ databaseChangeLog:
       file: popularite.sql
       relativeToChangelogFile: true
   - include:
+      file: quantites.sql
+      relativeToChangelogFile: true
+  - include:
       file: demo.sql
       relativeToChangelogFile: true
   - include:

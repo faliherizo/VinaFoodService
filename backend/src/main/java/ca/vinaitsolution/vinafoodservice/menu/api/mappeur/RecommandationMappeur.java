@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinafoodservice.menu.api.mappeur;
 
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.DecisionRecommandationReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.FacteurRecommandationReponse;
-import ca.vinaitsolution.vinafoodservice.menu.api.dto.MetsRecommandeReponse;
+import ca.vinaitsolution.vinafoodservice.menu.api.dto.MetsProposeReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.PropositionReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.RecommandationsReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.ReemploiIntrouvableReponse;
@@ -46,8 +46,8 @@ public final class RecommandationMappeur {
                 facteurs(introuvable.facteurs()));
     }
 
-    private static MetsRecommandeReponse mets(RecommandationsVue vue, RecetteId recette) {
-        return new MetsRecommandeReponse(recette.valeur(), vue.nom(recette).orElse(null));
+    private static MetsProposeReponse mets(RecommandationsVue vue, RecetteId recette) {
+        return new MetsProposeReponse(recette.valeur(), vue.nom(recette).orElse(null));
     }
 
     public static DecisionRecommandationReponse decision(DecisionRecommandationVue vue) {

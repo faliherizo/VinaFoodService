@@ -1,0 +1,187 @@
+{
+  "_description": "Transactions intersites (VF-23 ; EF-54) : cafétéria, types de charge interne désignés, envois de denrées du camp à la cafétéria, seuil d'approbation, approbation par une autre personne, réception et charge interne. Données fictives.",
+  "requetes": {
+    "la cafétéria": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations",
+      "corps": {
+        "code": "CAF-NORD",
+        "nom": "Cafétéria nord",
+        "activeDu": "2020-01-01"
+      },
+      "retenir": "cafeteria"
+    },
+    "les types de charge interne désignés": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "types-charge-essai",
+          "libelles": {
+            "fr-CA": "Types de charge interne"
+          }
+        },
+        "retenir": "typesCharge"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${typesCharge}/valeurs",
+        "corps": {
+          "code": "TRANSFERT_DENREES",
+          "libelles": {
+            "fr-CA": "Transfert de denrées"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "typeDenrees"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "finance.types-charge-interne",
+          "catalogueId": "${typesCharge}"
+        }
+      }
+    ],
+    "l'envoi de 6 kg de poulet à la cafétéria": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts",
+      "corps": {
+        "nature": "DENREES",
+        "siteEmetteurId": "${camp}",
+        "siteBeneficiaireId": "${cafeteria}",
+        "typeChargeId": "${typeDenrees}",
+        "lignes": [
+          {
+            "objetId": "${poulet}",
+            "quantite": 6
+          }
+        ]
+      },
+      "retenir": "transfert"
+    },
+    "l'envoi de 100 kg de poulet à la cafétéria": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts",
+      "corps": {
+        "nature": "DENREES",
+        "siteEmetteurId": "${camp}",
+        "siteBeneficiaireId": "${cafeteria}",
+        "typeChargeId": "${typeDenrees}",
+        "lignes": [
+          {
+            "objetId": "${poulet}",
+            "quantite": 100
+          }
+        ]
+      }
+    },
+    "l'envoi de poulet au camp lui-même": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts",
+      "corps": {
+        "nature": "DENREES",
+        "siteEmetteurId": "${camp}",
+        "siteBeneficiaireId": "${camp}",
+        "typeChargeId": "${typeDenrees}",
+        "lignes": [
+          {
+            "objetId": "${poulet}",
+            "quantite": 6
+          }
+        ]
+      }
+    },
+    "la lecture du transfert": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/transferts/${transfert}"
+    },
+    "la réception de 5 kg sur 6, motivée": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts/${transfert}/reception",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "lignes": [
+          {
+            "quantiteRecue": 5
+          }
+        ],
+        "motif": "Bac renversé au déchargement"
+      }
+    },
+    "la réception de 5 kg sur 6, sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts/${transfert}/reception",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "lignes": [
+          {
+            "quantiteRecue": 5
+          }
+        ]
+      }
+    },
+    "la réception du transfert approuvé": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts/${transfert}/reception",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "lignes": [
+          {
+            "quantiteRecue": 6
+          }
+        ]
+      }
+    },
+    "le seuil d'approbation à 20 $": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "seuilApprobation": 20
+      }
+    },
+    "l'approbation du transfert": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts/${transfert}/approbation",
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "le refus du transfert sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts/${transfert}/refus",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {}
+    },
+    "le refus motivé du transfert": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts/${transfert}/refus",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "motif": "Stock réservé au camp"
+      }
+    },
+    "les transferts reçus à la cafétéria": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/transferts?siteId=${cafeteria}&sens=RECUS"
+    },
+    "le journal de la cafétéria": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${cafeteria}/mouvements"
+    }
+  }
+}

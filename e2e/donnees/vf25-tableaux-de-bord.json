@@ -1,0 +1,15 @@
+{
+  "chemin": "/",
+  "titre": "Tableau de bord",
+  "profils": "Profils du tableau de bord",
+  "terrain": "Terrain",
+  "gestionnaire": "Gestionnaire",
+  "direction": "Direction",
+  "organisation": "Organisation",
+  "indicateurs": "Indicateurs de la portée",
+  "site": "Site",
+  "coutServi": "Coût moyen par portion servie",
+  "definition": "Définition",
+  "parSite": "Par site",
+  "cheminProfilInconnu": "/?profil=SIEGE"
+}

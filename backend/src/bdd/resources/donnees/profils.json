@@ -32,7 +32,11 @@
     "production.lire",
     "production.parametrer",
     "inventaire.lire",
-    "inventaire.configurer"
+    "inventaire.configurer",
+    "finance.lire",
+    "finance.parametrer",
+    "finance.transferer",
+    "finance.approuver"
   ],
   "administratrice des référentiels": [
     "referentiel.lire",
@@ -59,7 +63,9 @@
     "recette.approuver",
     "cout.lire",
     "cout.ecrire",
-    "pilotage.lire"
+    "pilotage.lire",
+    "finance.lire",
+    "finance.approuver"
   ],
   "collègue des référentiels": [
     "referentiel.lire",
@@ -85,7 +91,9 @@
     "approvisionnement.lire",
     "approvisionnement.ecrire",
     "approvisionnement.recevoir",
-    "pilotage.lire"
+    "pilotage.lire",
+    "finance.lire",
+    "finance.transferer"
   ],
   "commis de cuisine": [
     "organisation.lire",
@@ -100,5 +108,12 @@
     "approvisionnement.lire",
     "approvisionnement.valider",
     "approvisionnement.configurer"
+  ],
+  "administratrice de la reprise": [
+    "integration.lire",
+    "integration.reprendre",
+    "catalogue.lire",
+    "catalogue.ecrire",
+    "referentiel.lire"
   ]
 }

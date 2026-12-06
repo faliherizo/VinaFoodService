@@ -482,7 +482,7 @@ MT06 = plan("MT-06 a — session lue à chaque ouverture de l'application ; comp
     groupe("Administrateur (lecture et définition de la composition)", "1", "${__P(duree,120)}",
            requete("GET /api/v1/configuration/tableau-de-bord", CONFIGURATION + "/tableau-de-bord", "200")
            + requete("POST /api/v1/configuration/tableau-de-bord", CONFIGURATION + "/tableau-de-bord", "204",
-                     '{"indicateurs": ["EXCEPTIONS", "CONNECTEURS_ACTIFS"]}')),
+                     '{"indicateurs": ["COMMANDES_A_VALIDER", "COMMANDES_ENVOYEES"]}')),
 ])
 
 
@@ -1839,6 +1839,23 @@ VF19 = plan("VF-19 — recommandations de menus expliquées (ingrédients commun
                      enfants=contenu_attendu('"reemplois"'))),
 ])
 
+VF18 = plan("VF-18 — quantités recommandées par mets d'un repas, paramètres des quantités (jeu « volume »)", [
+    groupe("Chefs et conseillères (quantités du dîner de demain, paramètres, sites du jeu « volume »)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("GET /api/v1/prevision/quantites",
+                     PREVISION + "/quantites?siteId=${siteId}&typeRepasId=${__P(dinerVf16)}&jour=${__timeShift(yyyy-MM-dd,,P1D,,)}",
+                     "200", enfants=contenu_attendu('"mets"'))
+           + requete("GET /api/v1/prevision/quantites/parametres", PREVISION + "/quantites/parametres", "200")),
+    groupe("Conseillère (paramètres des quantités sur la version lue)", "1", "${__P(duree,120)}",
+           # ADR 0040 : version lue en ETag, renvoyée en If-Match ; 204 attendu (une seule conseillère).
+           requete("GET /api/v1/prevision/quantites/parametres", PREVISION + "/quantites/parametres", "200",
+                   enfants=extraire_entete("versionQuantitesVf18", "ETag"))
+           + requete("PUT /api/v1/prevision/quantites/parametres", PREVISION + "/quantites/parametres", "204",
+                     '{"strategie": "consommation-observee", "fenetreJours": 56, "minimumObservations": 5, "deduireSurplus": false}',
+                     entete("If-Match", "${versionQuantitesVf18}"))),
+])
+
 LICENCES = "/api/v1/licences/releves"
 VF32 = plan("VF-32 — licences historisées : historique paginé et filtré du tenant, lecture par la console dans la portée du tenant "
             "(365 relevés par tenant, jeu « volume »)", [
@@ -1879,12 +1896,78 @@ VF24 = plan("VF-24 — rapports de coûts calculés à la lecture : références
 ])
 
 
+TABLEAU_VF25 = "/api/v1/pilotage/tableau-de-bord"
+VF25 = plan("VF-25 — tableaux de bord par profil : profil proposé par le serveur, terrain d'un site, gestionnaire de la semaine, "
+            "direction du mois comparé, organisation (jeu « volume »)", [
+    groupe("Chefs et gérants (terrain, gestionnaire)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25, "200", enfants=contenu_attendu('"indicateurs"'))
+           + requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=TERRAIN&siteId=" + SITE_VF11, "200")
+           + requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=GESTIONNAIRE", "200")),
+    groupe("Gestion de contrats (direction et organisation)", "${__P(fils,3)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=DIRECTION", "200",
+                   enfants=contenu_attendu('"periodeComparee"'))
+           + requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=ORGANISATION", "200")),
+])
+
+LOTS_VF29 = "/api/v1/integration/reprises/lots"
+VF29 = plan("VF-29 — reprise des données : types et gabarits, dépôt d'un lot de denrées validé sans rien écrire (500 lignes), "
+            "lots et lignes paginés, rapport CSV (jeu « volume » ; l'application, qui écrit au catalogue, se mesure en fin de semaine)", [
+    groupe("Administration (types, gabarit, lots, rapport)", "${__P(fils,2)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/reprises/types", "/api/v1/integration/reprises/types", "200",
+                   enfants=contenu_attendu('"colonnes"'))
+           + requete("GET /api/v1/integration/reprises/types/{type}/gabarit", "/api/v1/integration/reprises/types/denrees/gabarit",
+                     "200")
+           + requete("GET /api/v1/integration/reprises/lots", LOTS_VF29 + "?page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))),
+    groupe("Administration (dépôt d'un lot de 500 denrées, validé sans rien écrire)", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/reprises/lots", LOTS_VF29 + "?type=denrees&activer=false", "201",
+                   enfants=entete("Content-Type", "text/csv") + contenu_attendu('"etat"'), fichier="vf29-denrees-500.csv")),
+])
+
+
+FINANCE = "/api/v1/finance"
+SITE_DEST_VF23 = uuid_volume("0f3c2b1a-0000-4000-8000-0000000001f0I2")
+PARTAGE_VF23 = "props.put('typeChargeVf23', vars.get('typeChargeVf23'))"
+ENVOI_VF23 = ('{"nature": "DENREES", "siteEmetteurId": "' + SITE_VF11 + '", "siteBeneficiaireId": "' + SITE_DEST_VF23
+              + '", "typeChargeId": "${__P(typeChargeVf23)}", "lignes": [{"objetId": "' + DENREE_VF11 + '", "quantite": 0.001}]}')
+VF23 = plan("VF-23 — transactions intersites : références, recherche de denrées, mets, transferts du site paginés, envoi expédié au "
+            "coût moyen pondéré sous le verrou de l'émetteur, réception et charge interne sous le verrou du bénéficiaire (jeu « volume »)", [
+    groupe("Chefs et gestion (références, denrées, mets, transferts envoyés et reçus du site, seuil)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/finance/references", FINANCE + "/references", "200", enfants=contenu_attendu('"sites"'))
+           + requete("GET /api/v1/finance/denrees", FINANCE + "/denrees?texte=den", "200")
+           + requete("GET /api/v1/finance/mets", FINANCE + "/mets?page=1&taille=20", "200")
+           + requete("GET /api/v1/finance/transferts", FINANCE + "/transferts?siteId=" + SITE_VF11 + "&sens=ENVOYES&page=1", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/finance/transferts", FINANCE + "/transferts?siteId=" + SITE_DEST_VF23 + "&sens=RECUS&page=1", "200")
+           + requete("GET /api/v1/finance/parametres", FINANCE + "/parametres", "200")),
+    preparation("Types de charge interne désignés du tir (une valeur en vigueur)",
+                requete("POST /api/v1/referentiels/catalogues", CATALOGUES, "201",
+                        '{"code": "perf-${__P(tir)}-vf23-charges", "libelles": {"fr-CA": "Types de charge interne de mesure"}}',
+                        extraire("chargesVf23", "$.id"))
+                + requete("POST /api/v1/referentiels/catalogues/{id}/valeurs", CATALOGUES + "/${chargesVf23}/valeurs", "201",
+                          '{"code": "DENREES", "libelles": {"fr-CA": "Transfert de denrées"}, "effetDu": "2020-01-01"}',
+                          extraire("typeChargeVf23", "$.id"))
+                + requete("POST /api/v1/referentiels/designations", "/api/v1/referentiels/designations", "204",
+                          '{"role": "finance.types-charge-interne", "catalogueId": "${chargesVf23}"}',
+                          enfants=script("Partage du type du tir", PARTAGE_VF23))),
+    # Sans seuil, l'envoi expédie aussitôt : sortie sous le verrou de l'émetteur, puis réception sous celui du bénéficiaire —
+    # jamais deux verrous de site dans une transaction (ADR 0134) ; deux fils mesurent l'attente sous contention.
+    groupe("Chefs (envoi de 0,001 kg du site 1 au site 2, puis réception et charge interne)", "2", "${__P(duree,120)}",
+           requete("POST /api/v1/finance/transferts", FINANCE + "/transferts", "201", ENVOI_VF23,
+                   extraire("transfertVf23", "$.id") + contenu_attendu('"EN_TRANSIT"'))
+           + requete("POST /api/v1/finance/transferts/{id}/reception", FINANCE + "/transferts/${transfertVf23}/reception", "204",
+                     '{"lignes": [{"quantiteRecue": 0.001}]}', enfants=entete("If-Match", '"0"'))),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf17.jmx").write_text(VF17, encoding="utf-8")
     (PLANS / "vf19.jmx").write_text(VF19, encoding="utf-8")
+    (PLANS / "vf18.jmx").write_text(VF18, encoding="utf-8")
     (PLANS / "vf13.jmx").write_text(VF13, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")
     (PLANS / "vf03-prix-contrats.jmx").write_text(VF03, encoding="utf-8")
@@ -1899,6 +1982,9 @@ if __name__ == "__main__":
     (PLANS / "vf09-commandes.jmx").write_text(VF09, encoding="utf-8")
     (PLANS / "vf10-receptions.jmx").write_text(VF10, encoding="utf-8")
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
+    (PLANS / "vf25.jmx").write_text(VF25, encoding="utf-8")
+    (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
+    (PLANS / "vf23.jmx").write_text(VF23, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

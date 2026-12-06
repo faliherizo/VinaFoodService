@@ -28,9 +28,7 @@
       "finances": "Finances"
     },
     "tableau": {
-      "explication": "Vue consolidée des services alimentaires dans les sites de votre portée.",
-      "indicateurs": "Indicateurs de la portée",
-      "accesRapides": "Accès rapides"
+      "indicateurs": "Indicateurs de la portée"
     },
     "introuvable": {
       "titre": "Page introuvable",
@@ -98,7 +96,9 @@
     "commande": "Commande",
     "receptions": "Réceptions",
     "reception": "Réception",
-    "rapportsCouts": "Rapports"
+    "rapportsCouts": "Rapports",
+    "connecteursReprise": "Connecteurs et reprise",
+    "transferts": "Transactions intersites"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -912,6 +912,10 @@
       "pilotage.rapport.periode-invalide": "Indiquez une date valide (AAAA-MM-JJ).",
       "pilotage.rapport.axe-invalide": "Choisissez une consolidation de la liste.",
       "pilotage.rapport.nombre-invalide": "Le nombre de périodes va de 2 à 12.",
+      "pilotage.indicateur.indisponible": "La lecture de cet indicateur a échoué ; les autres restent à jour. Réessayez plus tard.",
+      "pilotage.tableau.profil-invalide": "Choisissez un profil de la liste.",
+      "pilotage.tableau.profil-non-offert": "Ce profil n'est pas offert dans votre portée.",
+      "pilotage.tableau.site-hors-profil": "La vue de l'organisation consolide tous les sites : elle ne se restreint pas à un site.",
       "inventaire.lot.numero-trop-long": "Le numéro de lot dépasse 40 caractères : raccourcissez-le.",
       "inventaire.lot.peremption-requise": "Indiquez la date de péremption du lot.",
       "inventaire.lot.quantite-hors-lot-insuffisante": "Cette quantité dépasse le stock du site qu'aucun lot ne porte encore : réduisez-la.",
@@ -933,7 +937,44 @@
       "menu.recommandation.trop-vaste": "Le calcul est trop vaste : réduisez l'horizon ou choisissez un jour de départ plus proche.",
       "menu.recommandation.motif-requis": "Écrivez le motif du refus, de 1 à 500 caractères.",
       "menu.recommandation.decision-invalide": "La décision doit être une acceptation ou un refus.",
-      "menu.recommandation.perimee": "Cette proposition n'est plus proposée : le cycle ou ses données ont changé depuis le calcul. Recalculez les propositions."
+      "menu.recommandation.perimee": "Cette proposition n'est plus proposée : le cycle ou ses données ont changé depuis le calcul. Recalculez les propositions.",
+      "integration.reprise.type-inconnu": "Choisissez un type de données à reprendre : denrées, prix ou recettes.",
+      "integration.reprise.type-introuvable": "Gabarit de reprise introuvable.",
+      "integration.reprise.lot-introuvable": "Lot de reprise introuvable.",
+      "integration.reprise.portee-refusee": "Seule l'administration du client, sur l'ensemble de ses sites, reprend des données.",
+      "integration.reprise.doublon": "Cette clé apparaît déjà plus haut dans le fichier : gardez une seule ligne.",
+      "integration.reprise.date-invalide": "Saisissez une date au format AAAA-MM-JJ.",
+      "recette.reprise.ligne-non-rattachee": "Nommez la recette à laquelle cette ligne appartient.",
+      "recette.reprise.fiche-incoherente": "Le type de plat ou les portions diffèrent de la première ligne de cette recette.",
+      "recette.reprise.denree-requise": "Indiquez la denrée de cet ingrédient.",
+      "recette.reprise.ligne-vide": "Indiquez un ingrédient ou une étape sur cette ligne.",
+      "recette.reprise.recette-rejetee": "Une autre ligne de cette recette est en erreur : la recette entière est rejetée.",
+      "inventaire.transfert.stock-insuffisant": "Le stock théorique du site émetteur ne suffit plus : une autre sortie vient d'avoir lieu. Relisez le stock et réessayez",
+      "inventaire.transfert.deja-ecrit": "Ce transfert vient d'être traité par une autre personne : relisez-le",
+      "finance.transfert.introuvable": "Transfert introuvable",
+      "finance.site.introuvable": "Site introuvable ou hors de votre portée",
+      "finance.transfert.transition-invalide": "Ce transfert n'est plus dans un état qui permet cette action : relisez-le",
+      "finance.transfert.approbation-par-l-auteur": "La personne qui a envoyé un transfert ne peut ni l'approuver ni le refuser",
+      "finance.transfert.nature-invalide": "Choisissez la nature : transfert de denrées ou production centralisée",
+      "finance.transfert.site-invalide": "Choisissez un site ouvert du tenant",
+      "finance.transfert.meme-site": "Le site destinataire doit différer du site émetteur",
+      "finance.transfert.type-charge-invalide": "Choisissez un type de charge interne en vigueur",
+      "finance.transfert.lignes-invalides": "Ajoutez de 1 à 100 lignes",
+      "finance.transfert.objet-invalide": "Choisissez une denrée ou un mets actif, une seule fois par transfert",
+      "finance.transfert.quantite-invalide": "Saisissez une quantité positive d'au plus 3 décimales",
+      "finance.transfert.stock-insuffisant": "La quantité dépasse le stock théorique du site émetteur",
+      "finance.transfert.cout-indisponible": "Le coût de revient de ce mets est incomplet au site émetteur : complétez les prix de ses ingrédients",
+      "finance.transfert.motif-invalide": "Saisissez un motif de 1 à 500 caractères",
+      "finance.transfert.motif-requis": "Motivez l'écart entre les quantités envoyées et reçues",
+      "finance.transfert.quantite-recue-invalide": "Saisissez une quantité reçue entre 0 et la quantité envoyée",
+      "finance.transfert.sens-invalide": "Choisissez les transferts envoyés, reçus ou à approuver",
+      "finance.recherche.texte-invalide": "Saisissez de 2 à 100 caractères",
+      "finance.parametres.seuil-invalide": "Saisissez un seuil entre 0 et 10 000 000 $, au cent",
+      "prevision.quantites.parametres.strategie-inconnue": "Choisissez une stratégie de quantités offerte.",
+      "prevision.quantites.parametres.fenetre-invalide": "L'historique va de 7 à 365 jours.",
+      "prevision.quantites.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
+      "prevision.quantites.parametres.deduction-absente": "Indiquez si les surplus sont déduits des quantités.",
+      "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1527,6 +1568,97 @@
         "EXCEPTION": "Message {{controle}} rejoué : toujours en exception. {{motif}}",
         "doublon": "Message {{controle}} rejoué : déjà traité, rien n'a été enregistré de nouveau."
       }
+    },
+    "reprise": {
+      "titre": "Connecteurs et reprise des données",
+      "explication": "Les données d'un ancien système se reprennent par lots : un lot se valide ligne par ligne sans rien écrire, puis s'applique ; un lot se rejoue sans rien dupliquer.",
+      "types": {
+        "denrees": "Denrées",
+        "prix": "Prix des fournisseurs",
+        "recettes": "Recettes",
+        "inventaire": "Inventaire d'ouverture"
+      },
+      "etat": {
+        "VALIDE": "Validé",
+        "VALIDE_AVEC_ERREURS": "Validé avec erreurs",
+        "REJETE": "Rejeté",
+        "APPLIQUE": "Appliqué"
+      },
+      "statut": {
+        "A_APPLIQUER": "À appliquer",
+        "INCHANGEE": "Déjà présente",
+        "APPLIQUEE": "Appliquée",
+        "REJETEE": "Rejetée"
+      },
+      "gabarits": {
+        "titre": "Gabarits",
+        "colonnes": "{{type}} : {{colonnes}}",
+        "telecharger": "Télécharger le gabarit {{type}}"
+      },
+      "depot": {
+        "titre": "Nouveau lot de reprise",
+        "explication": "Remplissez le gabarit du type de données, enregistrez-le en CSV UTF-8, puis validez le lot : rien n'est écrit avant l'application.",
+        "type": "Type de données (obligatoire)",
+        "choisir": "Choisir un type",
+        "fichier": "Fichier CSV (obligatoire)",
+        "aideFichier": "Fichier CSV UTF-8 du gabarit, au plus 1 Mio et 5 000 lignes.",
+        "activer": "Activer les recettes reprises (sinon, elles restent en brouillon)",
+        "valider": "Valider le lot",
+        "enCours": "Validation du lot en cours…",
+        "resultat": "Lot {{numero}} : {{etat}}. {{total}} lignes : {{aAppliquer}} à appliquer, {{inchangees}} déjà présentes, {{rejetees}} rejetées."
+      },
+      "lots": {
+        "titre": "Lots de reprise",
+        "resultats_one": "{{count}} lot",
+        "resultats_other": "{{count}} lots",
+        "colonne": {
+          "lot": "Lot",
+          "type": "Type",
+          "depose": "Déposé le",
+          "lignes": "Lignes",
+          "rejetees": "Rejetées",
+          "etat": "État",
+          "actions": "Actions"
+        },
+        "rapport": "Rapport",
+        "rapportDu": "Rapport du lot {{numero}}",
+        "appliquer": "Appliquer",
+        "rejouer": "Rejouer",
+        "appliquerLe": "Appliquer le lot {{numero}}",
+        "rejouerLe": "Rejouer le lot {{numero}}"
+      },
+      "lignes": {
+        "resultats_one": "{{count}} ligne",
+        "resultats_other": "{{count}} lignes",
+        "erreurColonne": "Colonne {{colonne}} : {{message}}",
+        "colonne": {
+          "ligne": "Ligne",
+          "cle": "Clé",
+          "statut": "Statut et erreurs"
+        }
+      },
+      "rapport": {
+        "titre": "Rapport du lot {{numero}}",
+        "compteurs": "{{total}} en tout : {{aAppliquer}} à appliquer, {{inchangees}} déjà présentes, {{appliquees}} appliquées, {{rejetees}} rejetées",
+        "applications": "Applications",
+        "telecharger": "Télécharger le rapport (CSV)",
+        "fermer": "Fermer le rapport",
+        "seulementRejetees": "Lignes rejetées seulement"
+      },
+      "application": {
+        "explication": {
+          "appliquer_one": "{{count}} ligne sur {{total}} sera écrite en une seule transaction.",
+          "appliquer_other": "{{count}} lignes sur {{total}} seront écrites en une seule transaction.",
+          "rejouer_one": "Les {{total}} lignes du fichier seront contrôlées à nouveau ; celles devenues valides seront écrites en une seule transaction.",
+          "rejouer_other": "Les {{total}} lignes du fichier seront contrôlées à nouveau ; celles devenues valides seront écrites en une seule transaction."
+        },
+        "idempotence": "Une ligne dont la clé existe déjà reste inchangée : rien n'est dupliqué.",
+        "confirmer": {
+          "appliquer": "Appliquer le lot",
+          "rejouer": "Rejouer le lot"
+        },
+        "resultat": "Lot {{numero}} appliqué : {{appliquees}} lignes appliquées, {{inchangees}} déjà présentes, {{rejetees}} rejetées."
+      }
     }
   },
   "laboratoire": {
@@ -1885,8 +2017,14 @@
       "enregistrer": "Enregistrer le tableau de bord"
     },
     "indicateur": {
-      "EXCEPTIONS": "Messages en exception",
-      "CONNECTEURS_ACTIFS": "Connecteurs actifs"
+      "COUTS_SERVIS": "Coût moyen par portion servie",
+      "PRESENCES_PREVUES": "Présences prévues",
+      "PERTES": "Pertes",
+      "COMMANDES_A_VALIDER": "Commandes à valider",
+      "COMMANDES_ENVOYEES": "Commandes envoyées",
+      "VALEUR_INVENTAIRE": "Valeur de l'inventaire",
+      "DENREES_A_SURVEILLER": "Denrées à surveiller",
+      "CYCLES_EN_VALIDATION": "Cycles de menus en validation"
     },
     "formulaire": {
       "titre": "Formulaires d'événement",
@@ -2521,13 +2659,16 @@
     },
     "tableauDeBord": {
       "titre": "Tableau de bord",
-      "objet": "Vue d'ensemble de l'activité des services alimentaires de votre portée : indicateurs configurés par votre organisation et accès rapides aux vues de travail.",
+      "objet": "Vue d'ensemble des services alimentaires de votre portée, par profil : terrain (un site, aujourd'hui), gestionnaire (la semaine), direction et organisation (le mois, comparé au précédent).",
       "etapes": [
-        "Parcourez les cartes d'indicateurs pour repérer ce qui demande votre attention.",
-        "Activez une carte pour ouvrir l'écran détaillé correspondant."
+        "Choisissez un profil parmi les onglets offerts par vos permissions.",
+        "Au profil terrain ou gestionnaire, choisissez un site pour restreindre les indicateurs.",
+        "Ouvrez « Définition » sur une carte pour lire ce qu'elle mesure et les facteurs qui expliquent sa valeur."
       ],
       "notions": [
-        "Portée : installations sur lesquelles vos permissions s'appliquent."
+        "Portée : sites sur lesquels vos permissions s'appliquent.",
+        "Indicateur indisponible : sa lecture a échoué ; les autres cartes restent à jour.",
+        "Au moins : une partie de la valeur n'a pu être chiffrée."
       ]
     },
     "patients": {
@@ -3448,6 +3589,21 @@
         "Jour de référence : le dernier jour de la période, au plus aujourd'hui ; prix et versions de recette de ce jour chiffrent les portions servies.",
         "Attribution des variations : l'écart se décompose en « dû aux recettes », « dû aux ingrédients » et « dû aux prix », dont la somme vaut l'écart.",
         "Montant « ≥ » : un coût ou une valeur manque ; le montant affiché est un minimum."
+      ]
+    },
+    "connecteursReprise": {
+      "titre": "Connecteurs et reprise des données",
+      "objet": "Reprendre les données d'un ancien système (denrées, prix, recettes) par lots validés avant d'être appliqués, sans jamais rien dupliquer.",
+      "etapes": [
+        "Téléchargez le gabarit du type de données et remplissez-le ; enregistrez-le en CSV UTF-8.",
+        "Choisissez le type, joignez le fichier, puis choisissez « Valider le lot » : rien n'est écrit à cette étape.",
+        "Ouvrez le rapport du lot : chaque ligne rejetée dit quelle colonne corriger ; téléchargez-le au besoin.",
+        "Appliquez le lot ; après correction du référentiel, rejouez-le : les lignes déjà reprises restent inchangées."
+      ],
+      "notions": [
+        "Lot : fichier déposé, validé ligne par ligne, puis appliqué en une seule transaction.",
+        "Clé naturelle : ce qui identifie une ligne (code de denrée, fournisseur et produit à une date, nom de la recette) ; une clé déjà présente n'est ni recréée ni modifiée.",
+        "Rejeu : nouvelle application du même fichier ; seules les lignes devenues valides et absentes sont écrites."
       ]
     }
   },
@@ -6099,7 +6255,7 @@
     },
     "registres": {
       "titre": "Registres du site",
-      "explication": "Congélation, surplus et pertes du jour, en ajout seul : une perte se corrige par une nouvelle écriture motivée.",
+      "explication": "Surplus et pertes du jour, en ajout seul : une perte se corrige par une nouvelle écriture motivée.",
       "onglets": "Registres",
       "onglet": {
         "congelation": "Congélation",
@@ -6187,6 +6343,42 @@
       "aideDuree": "Date limite proposée pour un surplus (1 à 30 jours).",
       "enregistrer": "Enregistrer les paramètres",
       "rappel": "Version courante : seuil de {{seuil}} %, conservation de {{duree}} jours."
+    },
+    "recommande": {
+      "colonne": "Recommandé",
+      "chargement": "Lecture des quantités recommandées…",
+      "presences": "Présences prévues — {{repas}} : {{nombre}}",
+      "presencesInconnues": "Présences prévues — {{repas}} : aucune prévision",
+      "intervalle": "Entre {{minimum}} et {{maximum}} personnes.",
+      "presencesRepli": "Historique insuffisant : prévision égale aux contingents.",
+      "menuNonPublie": "Aucun menu approuvé pour ce repas : seuls les mets planifiés ont une quantité recommandée.",
+      "portions_one": "{{count}} portion",
+      "portions_other": "{{count}} portions",
+      "pourquoi": "Pourquoi ce chiffre ?",
+      "pourquoiDe": "Pourquoi ce chiffre ? {{mets}}",
+      "pourquoiTitre": "Pourquoi ce chiffre ? {{mets}}",
+      "resume": "{{mets}} : {{portions}} portions recommandées, entre {{minimum}} et {{maximum}}.",
+      "strategie": "Stratégie appliquée : {{strategie}}.",
+      "strategies": {
+        "consommation-observee": "Consommation observée",
+        "parts-prevues": "Parts prévues"
+      },
+      "repli": "Historique insuffisant : la quantité suppose des parts égales ou une portion par convive, comme le disent les facteurs.",
+      "legendeFacteurs": "Facteurs de la quantité, dans l'ordre du calcul",
+      "facteur": "Facteur",
+      "valeur": "Valeur",
+      "effet": "Effet (portions)",
+      "fondement": "Services observés",
+      "nonRetenu": "Non retenu",
+      "observations_one": "{{count}} service observé",
+      "observations_other": "{{count}} services observés",
+      "source": {
+        "FREQUENTATION": "Présences prévues",
+        "POPULARITE": "Popularité du mets",
+        "CONSOMMATION": "Portions servies par convive",
+        "SURPLUS": "Surplus utilisables"
+      },
+      "preRemplir": "Pré-remplir avec le recommandé"
     }
   },
   "popularite": {
@@ -6856,6 +7048,271 @@
       "csv": "Exporter en CSV",
       "pdf": "Exporter en PDF",
       "enCours": "Export en préparation…"
+    },
+    "tableauDeBord": {
+      "explication": "Indicateurs des sites de votre portée, selon votre profil ; chacun indique sa période et les sites qu'il compte.",
+      "profils": "Profils du tableau de bord",
+      "profil": {
+        "TERRAIN": "Terrain",
+        "GESTIONNAIRE": "Gestionnaire",
+        "DIRECTION": "Direction",
+        "ORGANISATION": "Organisation"
+      },
+      "periodeProfil_one": "{{periode}} · {{count}} site",
+      "periodeProfil_other": "{{periode}} · {{count}} sites",
+      "site": "Site",
+      "tousLesSites": "Tous les sites de ma portée",
+      "personnes_one": "{{nombre}} personne",
+      "personnes_other": "{{nombre}} personnes",
+      "horizon": {
+        "jour": "Aujourd'hui",
+        "instant": "Au {{date}}"
+      },
+      "portee_one": "{{horizon}} · {{count}} site",
+      "portee_other": "{{horizon}} · {{count}} sites",
+      "comparee": "{{periode}} : {{valeur}} ({{ecart}})",
+      "compareeSansEcart": "{{periode}} : {{valeur}}",
+      "partiel": "Montant minimal : un coût manque.",
+      "auMoins": "au moins {{valeur}}",
+      "indisponible": "Indisponible",
+      "aucuneMesure": "Aucune mesure",
+      "definition": "Définition",
+      "parSite": "Par site",
+      "graphique": "Coût moyen par portion, par site · {{periode}}",
+      "voirTableau": "Afficher les données du graphique en tableau",
+      "legendeTableau": "Valeur de chaque indicateur, site par site",
+      "nonCompte": "Non compté pour ce site",
+      "aucunIndicateur": "Aucun indicateur n'est offert dans votre portée. Votre administratrice ou votre administrateur attribue les permissions de lecture.",
+      "aucunIndicateurDuSite": "Aucun indicateur n'est lisible pour ce site : choisissez-en un autre.",
+      "indicateur": {
+        "COUTS_SERVIS": {
+          "titre": "Coût moyen par portion servie",
+          "definition": "Coût des portions servies dans la période, divisé par le nombre de portions ; chaque mets est chiffré au coût de revient du jour de référence de la période, comme dans les rapports de coûts. Un mets sans coût rend le montant minimal."
+        },
+        "PRESENCES_PREVUES": {
+          "titre": "Présences prévues",
+          "definition": "Personnes attendues aujourd'hui, tous repas confondus, selon la méthode de prévision retenue par votre organisation."
+        },
+        "PERTES": {
+          "titre": "Pertes",
+          "definition": "Valeur des pertes consignées dans la période, au coût figé lors de la saisie ; une perte corrigée compte pour sa correction."
+        },
+        "COMMANDES_A_VALIDER": {
+          "titre": "Commandes à valider",
+          "definition": "Commandes aux fournisseurs soumises à la validation et qui attendent une décision."
+        },
+        "COMMANDES_ENVOYEES": {
+          "titre": "Commandes envoyées",
+          "definition": "Commandes envoyées aux fournisseurs dont la livraison est prévue aujourd'hui ou plus tard."
+        },
+        "VALEUR_INVENTAIRE": {
+          "titre": "Valeur de l'inventaire",
+          "definition": "Valeur du stock théorique des sites au coût moyen pondéré, à l'instant de la lecture."
+        },
+        "DENREES_A_SURVEILLER": {
+          "titre": "Denrées à surveiller",
+          "definition": "Denrées au stock théorique négatif, ou dont l'écart au dernier compte dépasse le seuil fixé par votre organisation."
+        },
+        "CYCLES_EN_VALIDATION": {
+          "titre": "Cycles de menus en validation",
+          "definition": "Cycles de menus soumis à la validation et qui attendent la décision d'une autre personne."
+        }
+      },
+      "facteur": {
+        "MONTANT": "Montant servi",
+        "PORTIONS": "Portions servies",
+        "METS_NON_CHIFFRES": "Mets servis sans coût",
+        "PERTES_NON_VALORISEES": "Pertes sans valeur",
+        "DENREES_EN_STOCK": "Denrées en stock",
+        "STOCKS_NEGATIFS": "Stocks négatifs",
+        "ECARTS_HORS_SEUIL": "Écarts hors seuil"
+      }
+    }
+  },
+  "finance": {
+    "titre": "Transactions intersites",
+    "explication": "Transferts de denrées entre sites au coût moyen pondéré du site émetteur, production centralisée au coût de revient, et charges internes du site bénéficiaire.",
+    "site": "Site de travail",
+    "choisirSite": "Choisissez un site",
+    "invitationSite": "Choisissez un site pour consulter ses transferts.",
+    "onglets": "Transferts du site",
+    "onglet": {
+      "ENVOYES": "Envoyés",
+      "RECUS": "Reçus",
+      "A_APPROUVER_one": "À approuver ({{count}})",
+      "A_APPROUVER_other": "À approuver ({{count}})"
+    },
+    "vide": {
+      "ENVOYES": "Aucun transfert envoyé.",
+      "RECUS": "Aucun transfert reçu.",
+      "A_APPROUVER": "Aucun transfert n'attend d'approbation."
+    },
+    "colonne": {
+      "transfert": "Transfert",
+      "site": "Autre site",
+      "contenu": "Contenu",
+      "valeur": "Valeur",
+      "charge": "Charge interne",
+      "etat": "État",
+      "actions": "Actions"
+    },
+    "nature": {
+      "DENREES": "Transfert de denrées",
+      "PRODUCTION_CENTRALISEE": "Production centralisée"
+    },
+    "etat": {
+      "A_APPROUVER": "À approuver",
+      "EN_TRANSIT": "En transit",
+      "RECU": "Reçu",
+      "REFUSE": "Refusé"
+    },
+    "portions": "portions",
+    "aucuneCharge": "—",
+    "autresLignes_one": "et {{count}} autre ligne",
+    "autresLignes_other": "et {{count}} autres lignes",
+    "recevoir": "Recevoir {{numero}}",
+    "decider": "Approuver ou refuser {{numero}}",
+    "bandeau": {
+      "seuil": "Au-delà de {{montant}}, un transfert attend l'approbation d'une autre personne avant de quitter le site.",
+      "sansSeuil": "Aucun seuil d'approbation : un transfert quitte le site dès son envoi.",
+      "reception": "La réception par le site bénéficiaire confirme les quantités et inscrit la charge interne."
+    },
+    "envoye": {
+      "A_APPROUVER": "Transfert {{numero}} envoyé : il attend l'approbation.",
+      "EN_TRANSIT": "Transfert {{numero}} envoyé : il est en transit."
+    },
+    "nouveau": {
+      "ouvrir": "Nouveau transfert",
+      "titre": "Nouveau transfert",
+      "explication": "Les denrées sortent de l'inventaire au coût moyen pondéré du site ; les mets d'une production centralisée sont valorisés au coût de revient du jour. La valeur est calculée à l'envoi.",
+      "nature": "Nature",
+      "destinataire": "Site destinataire",
+      "choisirDestinataire": "Choisissez le site destinataire",
+      "typeCharge": "Type de charge interne",
+      "choisirType": "Choisissez le type de charge",
+      "ajoutLigne": "Ajouter une ligne",
+      "rechercheDenree": "Rechercher une denrée",
+      "aideRecherche": "Au moins deux caractères du nom.",
+      "denree": "Denrée",
+      "mets": "Mets",
+      "choisirObjet": "Choisissez",
+      "ajouter": "Ajouter la ligne",
+      "aucuneLigne": "Aucune ligne : ajoutez une denrée ou un mets.",
+      "quantiteDe": "Quantité — {{nom}}",
+      "unite": "Unité : {{unite}}",
+      "retirer": "Retirer {{nom}}",
+      "envoyer": "Envoyer le transfert"
+    },
+    "detail": {
+      "nature": "Nature",
+      "emetteur": "Site émetteur",
+      "beneficiaire": "Site bénéficiaire",
+      "valeur": "Valeur"
+    },
+    "decision": {
+      "titre": "Approuver ou refuser le transfert {{numero}}",
+      "separation": "La personne qui a envoyé le transfert ne peut ni l'approuver ni le refuser.",
+      "motif": "Motif du refus",
+      "aideMotif": "Requis pour refuser, jusqu'à 500 caractères.",
+      "approuver": "Approuver et expédier",
+      "refuser": "Refuser"
+    },
+    "reception": {
+      "titre": "Recevoir le transfert {{numero}}",
+      "explication": "Saisissez les quantités reçues ; la charge interne du site suit la valeur reçue.",
+      "quantiteRecue": "Quantité reçue — {{nom}}",
+      "envoyee": "Envoyée : {{quantite}}",
+      "motif": "Motif d'écart (facultatif)",
+      "motifRequis": "Motif d'écart (requis)",
+      "aideMotif": "Requis si une quantité reçue diffère de la quantité envoyée.",
+      "confirmer": "Confirmer la réception"
+    },
+    "seuil": {
+      "ouvrir": "Seuil d'approbation",
+      "titre": "Seuil d'approbation des transferts",
+      "montant": "Seuil ($)",
+      "aide": "Vide : aucun transfert n'attend d'approbation.",
+      "enregistrer": "Enregistrer"
+    }
+  },
+  "quantites": {
+    "titre": "Quantités recommandées — {{repas}}, {{date}}",
+    "legende": "Quantités recommandées par mets — {{repas}}, {{date}}",
+    "voir": "Quantités",
+    "voirDe": "Quantités recommandées : {{repas}}, {{date}}",
+    "parametresCommande": "Paramètres des quantités",
+    "sousTitre": "Stratégie : {{strategie}} · version {{version}} des paramètres",
+    "base": "Base : {{prevision}} personnes prévues, entre {{minimum}} et {{maximum}}.",
+    "surplusDeduits": "Les surplus utilisables du site sont déduits des quantités.",
+    "surplusNonDeduits": "Les surplus utilisables du site sont signalés sans être déduits.",
+    "menuNonPublie": "Aucun menu approuvé pour ce repas.",
+    "aucunePresence": "Aucune présence n'est prévue pour ce repas : aucune quantité ne peut être recommandée.",
+    "aucunMets": "Aucun mets à recommander pour ce repas.",
+    "metsInconnu": "Mets inconnu du bottin",
+    "horsMenu": "(hors menu)",
+    "sansValeur": "—",
+    "aucuneQuantite": "Aucune quantité",
+    "portions_one": "{{nombre}} portion",
+    "portions_other": "{{nombre}} portions",
+    "intervalle": "{{minimum}} à {{maximum}}",
+    "repliCourt": "(parts égales ou sans historique)",
+    "pourquoi": "Pourquoi ce chiffre ?",
+    "pourquoiDe": "Pourquoi ce chiffre ? {{mets}}",
+    "pourquoiTitre": "Pourquoi ce chiffre ? {{mets}}",
+    "pourquoiResume": "{{mets}} : {{portions}} portions recommandées, entre {{minimum}} et {{maximum}}.",
+    "strategieLigne": "Stratégie appliquée : {{strategie}}.",
+    "repli": "Historique insuffisant : la quantité suppose des parts égales ou une portion par convive, comme le disent les facteurs.",
+    "nonRetenu": "Non retenu",
+    "colonne": {
+      "mets": "Mets",
+      "part": "Popularité",
+      "recommande": "Recommandé",
+      "intervalle": "Intervalle",
+      "explication": "Explication",
+      "quantites": "Quantités"
+    },
+    "strategie": {
+      "consommation-observee": "Consommation observée",
+      "parts-prevues": "Parts prévues"
+    },
+    "source": {
+      "FREQUENTATION": "Présences prévues",
+      "POPULARITE": "Popularité du mets",
+      "CONSOMMATION": "Portions servies par convive",
+      "SURPLUS": "Surplus utilisables"
+    },
+    "fondement": {
+      "FREQUENTATION_one": "Prévision des présences du repas",
+      "FREQUENTATION_other": "Prévision des présences du repas",
+      "POPULARITE_one": "Part du type de plat, partagée entre ses mets ; {{count}} service observé",
+      "POPULARITE_other": "Part du type de plat, partagée entre ses mets ; {{count}} services observés",
+      "CONSOMMATION_one": "Portions servies sur présences réelles ; {{count}} service observé",
+      "CONSOMMATION_other": "Portions servies sur présences réelles ; {{count}} services observés",
+      "SURPLUS_one": "Surplus du site utilisables ce jour-là",
+      "SURPLUS_other": "Surplus du site utilisables ce jour-là"
+    },
+    "facteurs": {
+      "legende": "Facteurs de la quantité, dans l'ordre du calcul",
+      "facteur": "Facteur",
+      "valeur": "Valeur",
+      "effet": "Effet (portions)",
+      "fondement": "Fondement"
+    },
+    "parametres": {
+      "titre": "Paramètres des quantités",
+      "explication": "La stratégie et ses réglages valent pour tous les sites de votre organisation.",
+      "strategie": "Stratégie",
+      "aideStrategie": "Consommation observée : portions servies par convive sur l'historique ; parts prévues : une portion par convive.",
+      "fenetreJours": "Historique (jours)",
+      "aideFenetre": "De 7 à 365 jours.",
+      "minimumObservations": "Minimum de services observés",
+      "aideMinimum": "De 1 à 60 ; en deçà, la stratégie compte une portion par convive.",
+      "deduireSurplus": "Surplus utilisables",
+      "aideDeduire": "Déduire les surplus du site des quantités, ou seulement les signaler.",
+      "deduireOui": "Déduire des quantités",
+      "deduireNon": "Signaler sans déduire",
+      "enregistrer": "Enregistrer les paramètres",
+      "rappel": "Version courante : {{strategie}}, {{fenetre}} jours d'historique, {{minimum}} services, surplus : {{deduction}}."
     }
   }
 }
