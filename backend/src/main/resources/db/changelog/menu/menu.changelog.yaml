@@ -9,6 +9,9 @@ databaseChangeLog:
       file: schema-003-recommandations.sql
       relativeToChangelogFile: true
   - include:
+      file: schema-004-simulations.sql
+      relativeToChangelogFile: true
+  - include:
       file: demo.sql
       relativeToChangelogFile: true
   - include:
@@ -19,6 +22,9 @@ databaseChangeLog:
       relativeToChangelogFile: true
   - include:
       file: demo-004-recommandations.sql
+      relativeToChangelogFile: true
+  - include:
+      file: demo-005-simulations.sql
       relativeToChangelogFile: true
   - include:
       file: volume.sql

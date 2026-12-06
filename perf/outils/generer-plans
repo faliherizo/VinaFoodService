@@ -1875,6 +1875,23 @@ VF19 = plan("VF-19 — recommandations de menus expliquées (ingrédients commun
                      enfants=contenu_attendu('"reemplois"'))),
 ])
 
+VF20 = plan("VF-20 — simulation de scénarios d'un cycle (calcul sans écriture, scénarios enregistrés relus et comparés ; jeu "
+            "« volume », 3 scénarios par cycle)", [
+    groupe("Conseillères (simulation d'une hausse des présences, liste, relecture et comparaison des scénarios du cycle)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("POST /api/v1/menu/cycles/{id}/simulations/calcul", CYCLES + "/${cycleId}/simulations/calcul", "200",
+                     '{"horizonJours": 7, "variations": [{"nature": "presences", "mode": "POURCENTAGE", "valeur": 10}]}',
+                     enfants=contenu_attendu('"facteurs"'))
+           + requete("GET /api/v1/menu/cycles/{id}/simulations", CYCLES + "/${cycleId}/simulations?page=1&taille=10", "200",
+                     enfants=extraire("scenarioVf20", "$.elements[0].id") + extraire("autreScenarioVf20", "$.elements[1].id"))
+           + requete("GET /api/v1/menu/cycles/{id}/simulations/{scenarioId}", CYCLES + "/${cycleId}/simulations/${scenarioVf20}",
+                     "200", enfants=contenu_attendu('"calculeLe"'))
+           + requete("GET /api/v1/menu/cycles/{id}/simulations/comparaison",
+                     CYCLES + "/${cycleId}/simulations/comparaison?ids=${scenarioVf20}&ids=${autreScenarioVf20}", "200",
+                     enfants=contenu_attendu('"simulations"'))),
+])
+
 VF18 = plan("VF-18 — quantités recommandées par mets d'un repas, paramètres des quantités (jeu « volume »)", [
     groupe("Chefs et conseillères (quantités du dîner de demain, paramètres, sites du jeu « volume »)", "${__P(fils,10)}",
            "${__P(duree,120)}",
@@ -2062,6 +2079,7 @@ if __name__ == "__main__":
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf17.jmx").write_text(VF17, encoding="utf-8")
     (PLANS / "vf19.jmx").write_text(VF19, encoding="utf-8")
+    (PLANS / "vf20.jmx").write_text(VF20, encoding="utf-8")
     (PLANS / "vf18.jmx").write_text(VF18, encoding="utf-8")
     (PLANS / "vf13.jmx").write_text(VF13, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")

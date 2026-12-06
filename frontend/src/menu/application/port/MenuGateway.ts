@@ -6,6 +6,9 @@ import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
 } from "../../domaine/modele/Cycle";
 import type { DecisionAPrendre, DecisionEnregistree, DemandeRecommandations, Recommandations } from "../../domaine/modele/Recommandation";
+import type {
+  ComparaisonScenarios, DemandeSimulation, NouveauScenario, ScenarioResume, Simulation,
+} from "../../domaine/modele/Simulation";
 
 /** Cycles de menus des sites du tenant, journées d'exception et calendrier calé sur les cédules. */
 export interface CyclesGateway {
@@ -54,5 +57,20 @@ export interface RecommandationsGateway {
   listerDecisions(cycle: string, page: number): Promise<PageListe<DecisionEnregistree>>;
 }
 
-/** Port du module menu côté client : cycles, composition, règles et recommandations. */
-export type MenuGateway = CyclesGateway & CompositionGateway & ReglesGateway & RecommandationsGateway;
+/**
+ * Simulation de scénarios d'un cycle (VF-20, EF-28 ; ADR 0151) : simuler n'écrit rien ; un scénario s'enregistre, se relit recalculé,
+ * se compare (2 ou 3) et ses remplacements s'appliquent au cycle sur la version lue.
+ */
+export interface SimulationsGateway {
+  simuler(demande: DemandeSimulation): Promise<Simulation>;
+  /** Rend l'identifiant du scénario enregistré. */
+  enregistrerScenario(nouveau: NouveauScenario): Promise<string>;
+  listerScenarios(cycle: string, page: number): Promise<PageListe<ScenarioResume>>;
+  lireScenario(cycle: string, scenario: string): Promise<Simulation>;
+  comparerScenarios(cycle: string, scenarios: readonly string[]): Promise<ComparaisonScenarios>;
+  /** Applique les remplacements du scénario sur la version lue du cycle ; rend la version qui en résulte. */
+  appliquerScenario(cycle: string, scenario: string, version: number): Promise<number>;
+}
+
+/** Port du module menu côté client : cycles, composition, règles, recommandations et simulation. */
+export type MenuGateway = CyclesGateway & CompositionGateway & ReglesGateway & RecommandationsGateway & SimulationsGateway;
