@@ -7,12 +7,21 @@ import type {
 import type {
   DemandePopularite, ParametresPopularite, PopulariteSite, ReglagePopularite,
 } from "../prevision/domaine/modele/Popularite";
+import type {
+  DemandeQuantites, ParametresQuantites, QuantitesRepas, ReglageQuantites,
+} from "../prevision/domaine/modele/Quantites";
 
 const INVALIDE = "commun.validation.invalide";
 const STRATEGIES = ["contingents", "correction-ecarts"];
 const STRATEGIES_POPULARITE = ["parts-observees"];
 const POPULARITE_VIERGE: PopulariteSite = { strategie: "parts-observees", version: 0, typesPlatDesignes: true, typesPlat: [],
   configurations: [], popularite: null };
+const STRATEGIES_QUANTITES = ["consommation-observee", "parts-prevues"];
+
+function quantitesVides(demande: DemandeQuantites): QuantitesRepas {
+  return { strategie: "consommation-observee", version: 0, deduireSurplus: false, jour: demande.jour, typeRepasId: demande.typeRepasId,
+    menuPublie: false, frequentation: null, mets: [] };
+}
 
 function entier(saisie: string, minimum: number, maximum: number): boolean {
   const valeur = Number(saisie);
@@ -34,6 +43,9 @@ export interface DonneesPresences {
   /** Popularité rendue pour une demande ; absente : aucune configuration observée. */
   readonly popularite?: (demande: DemandePopularite) => PopulariteSite;
   readonly parametresPopularite?: ParametresPopularite;
+  /** Quantités rendues pour une demande ; absentes : aucun menu, aucune prévision. */
+  readonly quantites?: (demande: DemandeQuantites) => QuantitesRepas;
+  readonly parametresQuantites?: ParametresQuantites;
   /** Le site n'est plus ouvert (fermé entre-temps) : saisie et déclaration refusées sur `siteId`. */
   readonly siteFerme?: boolean;
 }
@@ -48,6 +60,11 @@ export class PresencesMemoire implements PrevisionPresencesGateway {
   private facteurs: Facteur[];
   private parametres: ParametresPrevision;
   private parametresPopularite: ParametresPopularite;
+  private parametresQuantites: ParametresQuantites;
+  /** Demandes de quantités reçues, dans l'ordre. */
+  readonly demandesQuantites: DemandeQuantites[] = [];
+  /** Défini par un essai : la lecture des quantités échoue. */
+  panneQuantites: Error | undefined;
   /** Demandes de popularité reçues, dans l'ordre. */
   readonly demandesPopularite: DemandePopularite[] = [];
   /** Défini par un essai : la lecture de la popularité échoue. */
@@ -63,6 +80,8 @@ export class PresencesMemoire implements PrevisionPresencesGateway {
     this.parametres = donnees.parametres ?? { strategie: "correction-ecarts", fenetreJours: 28, minimumObservations: 5, version: 0 };
     this.parametresPopularite = donnees.parametresPopularite ?? { strategie: "parts-observees", fenetreJours: 365, ecartSaisonJours: 45,
       minimumObservations: 5, version: 0 };
+    this.parametresQuantites = donnees.parametresQuantites ?? { strategie: "consommation-observee", fenetreJours: 56,
+      minimumObservations: 5, deduireSurplus: false, version: 0 };
   }
 
   /** Une autre personne enregistre les paramètres : la version lue par l'écran devient dépassée. */
@@ -177,6 +196,40 @@ export class PresencesMemoire implements PrevisionPresencesGateway {
       }
       this.parametresPopularite = { strategie: reglage.strategie, fenetreJours: Number(reglage.fenetreJours),
         ecartSaisonJours: Number(reglage.ecartSaisonJours), minimumObservations: Number(reglage.minimumObservations), version: version + 1 };
+    });
+  }
+
+  /** Une autre personne enregistre les paramètres des quantités : la version lue par l'écran devient dépassée. */
+  remplacerQuantitesAilleurs(parametres: ParametresQuantites): void {
+    this.parametresQuantites = parametres;
+  }
+
+  lireQuantites(demande: DemandeQuantites): Promise<QuantitesRepas> {
+    this.demandesQuantites.push(demande);
+    if (this.panneQuantites !== undefined) return Promise.reject(this.panneQuantites);
+    return Promise.resolve(this.donnees.quantites?.(demande) ?? quantitesVides(demande));
+  }
+
+  lireParametresQuantites(): Promise<ParametresQuantites> {
+    if (this.panneParametres !== undefined) return Promise.reject(this.panneParametres);
+    return Promise.resolve(this.parametresQuantites);
+  }
+
+  remplacerParametresQuantites(reglage: ReglageQuantites, version: number): Promise<void> {
+    return this.executer(() => {
+      refuser([
+        ...(STRATEGIES_QUANTITES.includes(reglage.strategie) ? []
+          : [{ champ: "strategie", code: "prevision.quantites.parametres.strategie-inconnue" }]),
+        ...(entier(reglage.fenetreJours, 7, 365) ? [] : [{ champ: "fenetreJours", code: "prevision.quantites.parametres.fenetre-invalide" }]),
+        ...(entier(reglage.minimumObservations, 1, 60) ? []
+          : [{ champ: "minimumObservations", code: "prevision.quantites.parametres.minimum-invalide" }]),
+        ...(reglage.deduireSurplus === "" ? [{ champ: "deduireSurplus", code: "prevision.quantites.parametres.deduction-absente" }] : []),
+      ]);
+      if (version !== this.parametresQuantites.version) {
+        throw new ErreurApi(409, "commun.conflit.modification-concurrente", [], { auteur: "Bruno Gagnon", modifieLe: "2026-11-27T14:03:00Z" });
+      }
+      this.parametresQuantites = { strategie: reglage.strategie, fenetreJours: Number(reglage.fenetreJours),
+        minimumObservations: Number(reglage.minimumObservations), deduireSurplus: reglage.deduireSurplus === "oui", version: version + 1 };
     });
   }
 

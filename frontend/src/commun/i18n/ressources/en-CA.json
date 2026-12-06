@@ -29,9 +29,7 @@
       "resident": "Resident area"
     },
     "tableau": {
-      "explication": "Consolidated view of food services at the sites within your scope.",
-      "indicateurs": "Indicators within your scope",
-      "accesRapides": "Quick access"
+      "indicateurs": "Indicators within your scope"
     },
     "introuvable": {
       "titre": "Page not found",
@@ -103,7 +101,8 @@
     "connecteursReprise": "Connectors and import",
     "demandesTraiteur": "Catering requests",
     "mesDemandesTraiteur": "My catering requests",
-    "nouvelleDemandeTraiteur": "New catering request"
+    "nouvelleDemandeTraiteur": "New catering request",
+    "transferts": "Inter-site transactions"
   },
   "commun": {
     "chargement": "Loading…",
@@ -917,6 +916,10 @@
       "pilotage.rapport.periode-invalide": "Enter a valid date (YYYY-MM-DD).",
       "pilotage.rapport.axe-invalide": "Choose a consolidation from the list.",
       "pilotage.rapport.nombre-invalide": "The number of periods ranges from 2 to 12.",
+      "pilotage.indicateur.indisponible": "Reading this indicator failed; the others are up to date. Try again later.",
+      "pilotage.tableau.profil-invalide": "Choose a profile from the list.",
+      "pilotage.tableau.profil-non-offert": "This profile is not available within your scope.",
+      "pilotage.tableau.site-hors-profil": "The organization view consolidates all sites: it cannot be limited to one site.",
       "inventaire.lot.numero-trop-long": "The lot number exceeds 40 characters: shorten it.",
       "inventaire.lot.peremption-requise": "Enter the lot's expiry date.",
       "inventaire.lot.quantite-hors-lot-insuffisante": "This quantity exceeds the site stock that no lot holds yet: reduce it.",
@@ -965,7 +968,33 @@
       "traiteur.proposition.objet-inconnu": "This item is no longer offered: remove it.",
       "traiteur.proposition.quantite-invalide": "Enter a quantity above 0 and at most 100,000.",
       "traiteur.denree.texte-invalide": "Type at least two characters.",
-      "traiteur.parametres.delai-invalide": "Enter a notice of 0 to 720 hours."
+      "traiteur.parametres.delai-invalide": "Enter a notice of 0 to 720 hours.",
+      "inventaire.transfert.stock-insuffisant": "The sending site's theoretical stock is no longer sufficient: another issue just took place. Reload the stock and try again",
+      "inventaire.transfert.deja-ecrit": "This transfer was just processed by someone else: reload it",
+      "finance.transfert.introuvable": "Transfer not found",
+      "finance.site.introuvable": "Site not found or outside your scope",
+      "finance.transfert.transition-invalide": "This transfer is no longer in a state that allows this action: reload it",
+      "finance.transfert.approbation-par-l-auteur": "The person who sent a transfer can neither approve nor reject it",
+      "finance.transfert.nature-invalide": "Choose the nature: food transfer or centralized production",
+      "finance.transfert.site-invalide": "Choose an open site of the tenant",
+      "finance.transfert.meme-site": "The receiving site must differ from the sending site",
+      "finance.transfert.type-charge-invalide": "Choose an internal charge type in force",
+      "finance.transfert.lignes-invalides": "Add 1 to 100 lines",
+      "finance.transfert.objet-invalide": "Choose an active food item or dish, once per transfer",
+      "finance.transfert.quantite-invalide": "Enter a positive quantity with at most 3 decimals",
+      "finance.transfert.stock-insuffisant": "The quantity exceeds the sending site's theoretical stock",
+      "finance.transfert.cout-indisponible": "This dish's cost is incomplete at the sending site: complete its ingredient prices",
+      "finance.transfert.motif-invalide": "Enter a reason of 1 to 500 characters",
+      "finance.transfert.motif-requis": "Explain the difference between the quantities sent and received",
+      "finance.transfert.quantite-recue-invalide": "Enter a received quantity between 0 and the quantity sent",
+      "finance.transfert.sens-invalide": "Choose sent, received or pending-approval transfers",
+      "finance.recherche.texte-invalide": "Enter 2 to 100 characters",
+      "finance.parametres.seuil-invalide": "Enter a threshold between $0 and $10,000,000, to the cent",
+      "prevision.quantites.parametres.strategie-inconnue": "Choose an offered quantity strategy.",
+      "prevision.quantites.parametres.fenetre-invalide": "The history ranges from 7 to 365 days.",
+      "prevision.quantites.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services.",
+      "prevision.quantites.parametres.deduction-absente": "State whether surpluses are deducted from the quantities.",
+      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2008,8 +2037,14 @@
       "enregistrer": "Save the dashboard"
     },
     "indicateur": {
-      "EXCEPTIONS": "Messages in exception",
-      "CONNECTEURS_ACTIFS": "Active connectors"
+      "COUTS_SERVIS": "Average cost per serving",
+      "PRESENCES_PREVUES": "Expected attendance",
+      "PERTES": "Losses",
+      "COMMANDES_A_VALIDER": "Orders to approve",
+      "COMMANDES_ENVOYEES": "Orders sent",
+      "VALEUR_INVENTAIRE": "Inventory value",
+      "DENREES_A_SURVEILLER": "Items to watch",
+      "CYCLES_EN_VALIDATION": "Menu cycles awaiting approval"
     },
     "formulaire": {
       "titre": "Event forms",
@@ -2644,13 +2679,16 @@
     },
     "tableauDeBord": {
       "titre": "Dashboard",
-      "objet": "Overview of food service activity in your scope: indicators configured by your organization and quick links to work views.",
+      "objet": "Overview of food services in your scope, by profile: field (one site, today), manager (the week), leadership and organization (the month, compared with the previous one).",
       "etapes": [
-        "Review the indicator cards to spot what needs your attention.",
-        "Activate a card to open the corresponding detailed screen."
+        "Choose a profile among the tabs your permissions offer.",
+        "With the field or manager profile, choose a site to narrow the indicators.",
+        "Open “Definition” on a card to read what it measures and the factors behind its value."
       ],
       "notions": [
-        "Scope: facilities to which your permissions apply."
+        "Scope: sites to which your permissions apply.",
+        "Unavailable indicator: its reading failed; the other cards stay up to date.",
+        "At least: part of the value could not be costed."
       ]
     },
     "patients": {
@@ -6175,7 +6213,7 @@
     },
     "registres": {
       "titre": "Site registers",
-      "explication": "Freezing, surpluses and losses of the day, append-only: a loss is corrected by a new entry with a reason.",
+      "explication": "Surpluses and losses of the day, append-only: a loss is corrected by a new entry with a reason.",
       "onglets": "Registers",
       "onglet": {
         "congelation": "Freezing",
@@ -6254,6 +6292,42 @@
       "aideDuree": "Use-by date proposed for a surplus (1 to 30 days).",
       "enregistrer": "Save the settings",
       "rappel": "Current version: {{seuil}}% threshold, {{duree}}-day holding period."
+    },
+    "recommande": {
+      "colonne": "Recommended",
+      "chargement": "Reading recommended quantities…",
+      "presences": "Expected attendance — {{repas}}: {{nombre}}",
+      "presencesInconnues": "Expected attendance — {{repas}}: no forecast",
+      "intervalle": "Between {{minimum}} and {{maximum}} people.",
+      "presencesRepli": "Not enough history: forecast equals the contingents.",
+      "menuNonPublie": "No approved menu for this meal: only planned dishes have a recommended quantity.",
+      "portions_one": "{{count}} portion",
+      "portions_other": "{{count}} portions",
+      "pourquoi": "Why this number?",
+      "pourquoiDe": "Why this number? {{mets}}",
+      "pourquoiTitre": "Why this number? {{mets}}",
+      "resume": "{{mets}}: {{portions}} portions recommended, between {{minimum}} and {{maximum}}.",
+      "strategie": "Strategy applied: {{strategie}}.",
+      "strategies": {
+        "consommation-observee": "Observed consumption",
+        "parts-prevues": "Planned shares"
+      },
+      "repli": "Not enough history: the quantity assumes equal shares or one portion per diner, as the factors state.",
+      "legendeFacteurs": "Factors of the quantity, in calculation order",
+      "facteur": "Factor",
+      "valeur": "Value",
+      "effet": "Effect (portions)",
+      "fondement": "Observed services",
+      "nonRetenu": "Not applied",
+      "observations_one": "{{count}} service observed",
+      "observations_other": "{{count}} services observed",
+      "source": {
+        "FREQUENTATION": "Expected attendance",
+        "POPULARITE": "Dish popularity",
+        "CONSOMMATION": "Portions served per diner",
+        "SURPLUS": "Usable surpluses"
+      },
+      "preRemplir": "Prefill with the recommended"
     }
   },
   "popularite": {
@@ -6923,6 +6997,271 @@
       "csv": "Export as CSV",
       "pdf": "Export as PDF",
       "enCours": "Preparing the export…"
+    },
+    "tableauDeBord": {
+      "explication": "Indicators for the sites within your scope, by profile; each states its period and the sites it counts.",
+      "profils": "Dashboard profiles",
+      "profil": {
+        "TERRAIN": "Field",
+        "GESTIONNAIRE": "Manager",
+        "DIRECTION": "Leadership",
+        "ORGANISATION": "Organization"
+      },
+      "periodeProfil_one": "{{periode}} · {{count}} site",
+      "periodeProfil_other": "{{periode}} · {{count}} sites",
+      "site": "Site",
+      "tousLesSites": "All sites within my scope",
+      "personnes_one": "{{nombre}} person",
+      "personnes_other": "{{nombre}} people",
+      "horizon": {
+        "jour": "Today",
+        "instant": "As of {{date}}"
+      },
+      "portee_one": "{{horizon}} · {{count}} site",
+      "portee_other": "{{horizon}} · {{count}} sites",
+      "comparee": "{{periode}}: {{valeur}} ({{ecart}})",
+      "compareeSansEcart": "{{periode}}: {{valeur}}",
+      "partiel": "Minimum amount: a cost is missing.",
+      "auMoins": "at least {{valeur}}",
+      "indisponible": "Unavailable",
+      "aucuneMesure": "No measurement",
+      "definition": "Definition",
+      "parSite": "By site",
+      "graphique": "Average cost per serving, by site · {{periode}}",
+      "voirTableau": "Show the chart data as a table",
+      "legendeTableau": "Value of each indicator, site by site",
+      "nonCompte": "Not counted for this site",
+      "aucunIndicateur": "No indicator is available within your scope. Your administrator assigns read permissions.",
+      "aucunIndicateurDuSite": "No indicator can be read for this site: choose another one.",
+      "indicateur": {
+        "COUTS_SERVIS": {
+          "titre": "Average cost per serving",
+          "definition": "Cost of the servings in the period divided by the number of servings; each dish is costed at its unit cost on the period's reference day, as in cost reports. A dish without a cost makes the amount a minimum."
+        },
+        "PRESENCES_PREVUES": {
+          "titre": "Expected attendance",
+          "definition": "People expected today, all meals combined, according to the forecasting method chosen by your organization."
+        },
+        "PERTES": {
+          "titre": "Losses",
+          "definition": "Value of the losses recorded in the period, at the cost fixed when entered; a corrected loss counts for its correction."
+        },
+        "COMMANDES_A_VALIDER": {
+          "titre": "Orders to approve",
+          "definition": "Supplier orders submitted for approval and awaiting a decision."
+        },
+        "COMMANDES_ENVOYEES": {
+          "titre": "Orders sent",
+          "definition": "Orders sent to suppliers whose delivery is scheduled today or later."
+        },
+        "VALEUR_INVENTAIRE": {
+          "titre": "Inventory value",
+          "definition": "Value of the sites' theoretical stock at weighted average cost, at the time of reading."
+        },
+        "DENREES_A_SURVEILLER": {
+          "titre": "Items to watch",
+          "definition": "Items with a negative theoretical stock, or whose variance at the last count exceeds the threshold set by your organization."
+        },
+        "CYCLES_EN_VALIDATION": {
+          "titre": "Menu cycles awaiting approval",
+          "definition": "Menu cycles submitted for approval and awaiting another person's decision."
+        }
+      },
+      "facteur": {
+        "MONTANT": "Amount served",
+        "PORTIONS": "Servings",
+        "METS_NON_CHIFFRES": "Dishes served without a cost",
+        "PERTES_NON_VALORISEES": "Losses without a value",
+        "DENREES_EN_STOCK": "Items in stock",
+        "STOCKS_NEGATIFS": "Negative stocks",
+        "ECARTS_HORS_SEUIL": "Variances over the threshold"
+      }
+    }
+  },
+  "finance": {
+    "titre": "Inter-site transactions",
+    "explication": "Food transfers between sites at the sending site's weighted average cost, centralized production at cost price, and internal charges for the receiving site.",
+    "site": "Working site",
+    "choisirSite": "Choose a site",
+    "invitationSite": "Choose a site to view its transfers.",
+    "onglets": "Site transfers",
+    "onglet": {
+      "ENVOYES": "Sent",
+      "RECUS": "Received",
+      "A_APPROUVER_one": "To approve ({{count}})",
+      "A_APPROUVER_other": "To approve ({{count}})"
+    },
+    "vide": {
+      "ENVOYES": "No transfers sent.",
+      "RECUS": "No transfers received.",
+      "A_APPROUVER": "No transfers awaiting approval."
+    },
+    "colonne": {
+      "transfert": "Transfer",
+      "site": "Other site",
+      "contenu": "Content",
+      "valeur": "Value",
+      "charge": "Internal charge",
+      "etat": "Status",
+      "actions": "Actions"
+    },
+    "nature": {
+      "DENREES": "Food transfer",
+      "PRODUCTION_CENTRALISEE": "Centralized production"
+    },
+    "etat": {
+      "A_APPROUVER": "To approve",
+      "EN_TRANSIT": "In transit",
+      "RECU": "Received",
+      "REFUSE": "Refused"
+    },
+    "portions": "portions",
+    "aucuneCharge": "—",
+    "autresLignes_one": "and {{count}} other line",
+    "autresLignes_other": "and {{count}} other lines",
+    "recevoir": "Receive {{numero}}",
+    "decider": "Approve or refuse {{numero}}",
+    "bandeau": {
+      "seuil": "Above {{montant}}, a transfer awaits approval by another person before leaving the site.",
+      "sansSeuil": "No approval threshold: a transfer leaves the site as soon as it is sent.",
+      "reception": "Receipt by the receiving site confirms the quantities and records the internal charge."
+    },
+    "envoye": {
+      "A_APPROUVER": "Transfer {{numero}} sent: it awaits approval.",
+      "EN_TRANSIT": "Transfer {{numero}} sent: it is in transit."
+    },
+    "nouveau": {
+      "ouvrir": "New transfer",
+      "titre": "New transfer",
+      "explication": "Food leaves inventory at the site's weighted average cost; centralized production dishes are valued at the day's cost price. The value is computed on sending.",
+      "nature": "Type",
+      "destinataire": "Receiving site",
+      "choisirDestinataire": "Choose the receiving site",
+      "typeCharge": "Internal charge type",
+      "choisirType": "Choose the charge type",
+      "ajoutLigne": "Add a line",
+      "rechercheDenree": "Search for a food item",
+      "aideRecherche": "At least two characters of the name.",
+      "denree": "Food item",
+      "mets": "Dish",
+      "choisirObjet": "Choose",
+      "ajouter": "Add the line",
+      "aucuneLigne": "No lines: add a food item or a dish.",
+      "quantiteDe": "Quantity — {{nom}}",
+      "unite": "Unit: {{unite}}",
+      "retirer": "Remove {{nom}}",
+      "envoyer": "Send the transfer"
+    },
+    "detail": {
+      "nature": "Type",
+      "emetteur": "Sending site",
+      "beneficiaire": "Receiving site",
+      "valeur": "Value"
+    },
+    "decision": {
+      "titre": "Approve or refuse transfer {{numero}}",
+      "separation": "The person who sent the transfer can neither approve nor refuse it.",
+      "motif": "Reason for refusal",
+      "aideMotif": "Required to refuse, up to 500 characters.",
+      "approuver": "Approve and ship",
+      "refuser": "Refuse"
+    },
+    "reception": {
+      "titre": "Receive transfer {{numero}}",
+      "explication": "Enter the quantities received; the site's internal charge follows the value received.",
+      "quantiteRecue": "Quantity received — {{nom}}",
+      "envoyee": "Sent: {{quantite}}",
+      "motif": "Reason for discrepancy (optional)",
+      "motifRequis": "Reason for discrepancy (required)",
+      "aideMotif": "Required if a quantity received differs from the quantity sent.",
+      "confirmer": "Confirm receipt"
+    },
+    "seuil": {
+      "ouvrir": "Approval threshold",
+      "titre": "Transfer approval threshold",
+      "montant": "Threshold ($)",
+      "aide": "Empty: no transfer awaits approval.",
+      "enregistrer": "Save"
+    }
+  },
+  "quantites": {
+    "titre": "Recommended quantities — {{repas}}, {{date}}",
+    "legende": "Recommended quantities by dish — {{repas}}, {{date}}",
+    "voir": "Quantities",
+    "voirDe": "Recommended quantities: {{repas}}, {{date}}",
+    "parametresCommande": "Quantity settings",
+    "sousTitre": "Strategy: {{strategie}} · settings version {{version}}",
+    "base": "Basis: {{prevision}} people expected, between {{minimum}} and {{maximum}}.",
+    "surplusDeduits": "The site's usable surpluses are deducted from the quantities.",
+    "surplusNonDeduits": "The site's usable surpluses are reported without being deducted.",
+    "menuNonPublie": "No approved menu for this meal.",
+    "aucunePresence": "No attendance is forecast for this meal: no quantity can be recommended.",
+    "aucunMets": "No dish to recommend for this meal.",
+    "metsInconnu": "Dish unknown to the recipe book",
+    "horsMenu": "(off menu)",
+    "sansValeur": "—",
+    "aucuneQuantite": "No quantity",
+    "portions_one": "{{nombre}} portion",
+    "portions_other": "{{nombre}} portions",
+    "intervalle": "{{minimum}} to {{maximum}}",
+    "repliCourt": "(equal shares or no history)",
+    "pourquoi": "Why this number?",
+    "pourquoiDe": "Why this number? {{mets}}",
+    "pourquoiTitre": "Why this number? {{mets}}",
+    "pourquoiResume": "{{mets}}: {{portions}} portions recommended, between {{minimum}} and {{maximum}}.",
+    "strategieLigne": "Strategy applied: {{strategie}}.",
+    "repli": "Not enough history: the quantity assumes equal shares or one portion per diner, as the factors state.",
+    "nonRetenu": "Not applied",
+    "colonne": {
+      "mets": "Dish",
+      "part": "Popularity",
+      "recommande": "Recommended",
+      "intervalle": "Range",
+      "explication": "Explanation",
+      "quantites": "Quantities"
+    },
+    "strategie": {
+      "consommation-observee": "Observed consumption",
+      "parts-prevues": "Planned shares"
+    },
+    "source": {
+      "FREQUENTATION": "Expected attendance",
+      "POPULARITE": "Dish popularity",
+      "CONSOMMATION": "Portions served per diner",
+      "SURPLUS": "Usable surpluses"
+    },
+    "fondement": {
+      "FREQUENTATION_one": "Attendance forecast for the meal",
+      "FREQUENTATION_other": "Attendance forecast for the meal",
+      "POPULARITE_one": "Share of the dish type, split among its dishes; {{count}} service observed",
+      "POPULARITE_other": "Share of the dish type, split among its dishes; {{count}} services observed",
+      "CONSOMMATION_one": "Portions served over actual attendance; {{count}} service observed",
+      "CONSOMMATION_other": "Portions served over actual attendance; {{count}} services observed",
+      "SURPLUS_one": "Site surpluses usable that day",
+      "SURPLUS_other": "Site surpluses usable that day"
+    },
+    "facteurs": {
+      "legende": "Factors of the quantity, in calculation order",
+      "facteur": "Factor",
+      "valeur": "Value",
+      "effet": "Effect (portions)",
+      "fondement": "Basis"
+    },
+    "parametres": {
+      "titre": "Quantity settings",
+      "explication": "The strategy and its settings apply to every site of your organization.",
+      "strategie": "Strategy",
+      "aideStrategie": "Observed consumption: portions served per diner over the history; planned shares: one portion per diner.",
+      "fenetreJours": "History (days)",
+      "aideFenetre": "From 7 to 365 days.",
+      "minimumObservations": "Minimum observed services",
+      "aideMinimum": "From 1 to 60; below that, the strategy counts one portion per diner.",
+      "deduireSurplus": "Usable surpluses",
+      "aideDeduire": "Deduct the site's surpluses from the quantities, or only report them.",
+      "deduireOui": "Deduct from quantities",
+      "deduireNon": "Report without deducting",
+      "enregistrer": "Save settings",
+      "rappel": "Current version: {{strategie}}, {{fenetre}} days of history, {{minimum}} services, surpluses: {{deduction}}."
     }
   },
   "traiteur": {

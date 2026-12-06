@@ -3153,6 +3153,462 @@
         "tags" : [ "session-demonstration-controller" ]
       }
     },
+    "/api/v1/finance/denrees" : {
+      "get" : {
+        "operationId" : "rechercherDenreesFinance",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "texte",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ObjetFinanceReponse"
+                  }
+                }
+              }
+            },
+            "description" : "Denrées avec leur unité principale"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Texte de moins de 2 caractères"
+          }
+        },
+        "summary" : "Denrées actives à transférer, par nom ou code (au plus 20)",
+        "tags" : [ "references-finance-controller" ]
+      }
+    },
+    "/api/v1/finance/mets" : {
+      "get" : {
+        "operationId" : "listerMetsFinance",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseObjetFinanceReponse"
+                }
+              }
+            },
+            "description" : "Page des mets actifs (en portions)"
+          }
+        },
+        "summary" : "Mets actifs qu'une production centralisée peut transférer, par nom",
+        "tags" : [ "references-finance-controller" ]
+      }
+    },
+    "/api/v1/finance/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresFinance",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresFinanceReponse"
+                }
+              }
+            },
+            "description" : "Paramètres (version 0 et aucun seuil s'ils n'ont jamais été enregistrés)"
+          }
+        },
+        "summary" : "Seuil d'approbation des transferts ; la version est rendue en ETag",
+        "tags" : [ "parametres-finance-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresFinance",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\" la première fois",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresFinanceDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres enregistrés ; nouvelle version en ETag"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Seuil invalide"
+          }
+        },
+        "summary" : "Remplace le seuil d'approbation des transferts, sur la version lue",
+        "tags" : [ "parametres-finance-controller" ]
+      }
+    },
+    "/api/v1/finance/references" : {
+      "get" : {
+        "operationId" : "lireReferencesFinance",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesFinanceReponse"
+                }
+              }
+            },
+            "description" : "Référentiels ; un rôle de catalogue non désigné est nommé dans cataloguesManquants"
+          }
+        },
+        "summary" : "Types de charges internes, unités, sites et seuil d'approbation du tenant",
+        "tags" : [ "references-finance-controller" ]
+      }
+    },
+    "/api/v1/finance/transferts" : {
+      "get" : {
+        "operationId" : "listerTransferts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sens",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseTransfertReponse"
+                }
+              }
+            },
+            "description" : "Page des transferts du site"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site manquant ou sens invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée de lecture"
+          }
+        },
+        "summary" : "Transferts d'un site : envoyés, reçus ou à approuver, récents d'abord (VF-23)",
+        "tags" : [ "transferts-controller" ]
+      },
+      "post" : {
+        "operationId" : "envoyerTransfert",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransfertDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransfertCreeReponse"
+                }
+              }
+            },
+            "description" : "Transfert à approuver (au-delà du seuil) ou expédié : en transit"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Saisie invalide, nommée par champ (stock insuffisant, coût indisponible…)"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site émetteur absent du tenant ou hors de la portée d'envoi"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Stock devenu insuffisant ou inventaire du site occupé"
+          }
+        },
+        "summary" : "Envoie un transfert intersites (VF-23, EF-54)",
+        "tags" : [ "envoi-transfert-controller" ]
+      }
+    },
+    "/api/v1/finance/transferts/{id}" : {
+      "get" : {
+        "operationId" : "lireTransfert",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TransfertDetailReponse"
+                }
+              }
+            },
+            "description" : "Transfert dont un site est dans la portée de lecture"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Transfert absent du tenant ou hors portée"
+          }
+        },
+        "summary" : "Transfert, lignes, actes et charge interne ; la version est rendue en ETag",
+        "tags" : [ "transferts-controller" ]
+      }
+    },
+    "/api/v1/finance/transferts/{id}/approbation" : {
+      "post" : {
+        "operationId" : "approuverTransfert",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag du transfert)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Transfert en transit ; sa sortie d'inventaire est écrite"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Transition invalide, décision par l'auteur, stock devenu insuffisant ou version dépassée"
+          }
+        },
+        "summary" : "Approuve un transfert envoyé par une autre personne et l'expédie, sur la version lue",
+        "tags" : [ "decisions-transfert-controller" ]
+      }
+    },
+    "/api/v1/finance/transferts/{id}/reception" : {
+      "post" : {
+        "operationId" : "recevoirTransfert",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag du transfert)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReceptionTransfertDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Transfert reçu ; entrée d'inventaire et charge interne inscrites"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Quantité reçue invalide ou écart sans motif"
+          }
+        },
+        "summary" : "Confirme les quantités reçues au site bénéficiaire et inscrit la charge interne",
+        "tags" : [ "decisions-transfert-controller" ]
+      }
+    },
+    "/api/v1/finance/transferts/{id}/refus" : {
+      "post" : {
+        "operationId" : "refuserTransfert",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag du transfert)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefusTransfertDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Transfert refusé ; rien ne sort de l'inventaire"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Motif manquant ou trop long"
+          }
+        },
+        "summary" : "Refuse un transfert à approuver, avec son motif, sur la version lue",
+        "tags" : [ "decisions-transfert-controller" ]
+      }
+    },
     "/api/v1/installations" : {
       "get" : {
         "operationId" : "lister_14",
@@ -5988,6 +6444,41 @@
         "tags" : [ "references-pilotage-controller" ]
       }
     },
+    "/api/v1/pilotage/tableau-de-bord" : {
+      "get" : {
+        "operationId" : "lireTableauDeBordPilotage",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "profil",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TableauDeBordPilotageReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tableau de bord d'un profil : indicateurs permis, périodes, sites (EF-60)",
+        "tags" : [ "tableau-de-bord-pilotage-controller" ]
+      }
+    },
     "/api/v1/plateforme/locataires" : {
       "get" : {
         "operationId" : "lister_11",
@@ -7421,6 +7912,189 @@
         },
         "summary" : "Présences prévues d'un site, par jour et repas, expliquées (VF-16)",
         "tags" : [ "prevision-presences-controller" ]
+      }
+    },
+    "/api/v1/prevision/quantites" : {
+      "get" : {
+        "operationId" : "recommanderQuantites",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "typeRepasId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jour",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "recettes",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuantitesRecommandeesReponse"
+                }
+              }
+            },
+            "description" : "Mets du menu approuvé puis mets demandés, chacun avec sa quantité et ses facteurs"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Plus de 30 mets demandés (champ recettes)"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée de lecture"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Historique trop vaste (portions servies ou mets au-delà des bornes)"
+          }
+        },
+        "summary" : "Quantités recommandées des mets d'un repas d'un site, expliquées (VF-18)",
+        "tags" : [ "quantites-recommandees-controller" ]
+      }
+    },
+    "/api/v1/prevision/quantites/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresQuantites",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresQuantitesReponse"
+                }
+              }
+            },
+            "description" : "Paramètres ; ceux par défaut à la version 0 s'ils n'ont jamais été enregistrés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Paramètres des quantités recommandées du tenant et leur version (VF-18)",
+        "tags" : [ "parametres-quantites-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresQuantites",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresQuantitesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres remplacés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Réglage invalide (par champ) ou If-Match illisible"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur (nom affiché) et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
+          }
+        },
+        "summary" : "Remplace la stratégie des quantités recommandées et ses réglages, sur la version lue (VF-18)",
+        "tags" : [ "parametres-quantites-controller" ]
       }
     },
     "/api/v1/prevision/types" : {
@@ -11347,6 +12021,38 @@
           }
         }
       },
+      "ActeTransfertReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "par" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ActesTransfertReponse" : {
+        "type" : "object",
+        "properties" : {
+          "decision" : {
+            "$ref" : "#/components/schemas/ActeTransfertReponse"
+          },
+          "envoi" : {
+            "$ref" : "#/components/schemas/ActeTransfertReponse"
+          },
+          "motifEcart" : {
+            "type" : "string"
+          },
+          "motifRefus" : {
+            "type" : "string"
+          },
+          "reception" : {
+            "$ref" : "#/components/schemas/ActeTransfertReponse"
+          }
+        }
+      },
       "ActivationTypeIdentifiantDemande" : {
         "type" : "object",
         "properties" : {
@@ -12129,6 +12835,26 @@
           }
         }
       },
+      "ChargeInterneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inscriteLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "typeChargeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ChoixObservesReponse" : {
         "type" : "object",
         "properties" : {
@@ -12575,6 +13301,25 @@
           },
           "document" : {
             "$ref" : "#/components/schemas/DocumentArchiveReponse"
+          }
+        }
+      },
+      "ContenuTransfertReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nombreLignes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "premierObjet" : {
+            "type" : "string"
+          },
+          "premiereQuantite" : {
+            "type" : "number"
+          },
+          "premiereUniteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -13914,6 +14659,17 @@
           }
         }
       },
+      "FacteurIndicateurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
       "FacteurPopulariteCycleReponse" : {
         "type" : "object",
         "properties" : {
@@ -13945,6 +14701,28 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "FacteurQuantiteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "effet" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "observations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "retenu" : {
+            "type" : "boolean"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "number"
           }
         }
       },
@@ -14168,6 +14946,35 @@
           }
         }
       },
+      "FrequentationRepasReponse" : {
+        "type" : "object",
+        "properties" : {
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Facteur"
+            }
+          },
+          "maximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prevision" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repli" : {
+            "type" : "boolean"
+          },
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
       "GroupeProvisionneReponse" : {
         "type" : "object",
         "properties" : {
@@ -14239,6 +15046,57 @@
           },
           "sujetExterne" : {
             "type" : "string"
+          }
+        }
+      },
+      "IndicateurTableauReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacteurIndicateurReponse"
+            }
+          },
+          "horizon" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "nombreSites" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "parSite" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurSiteIndicateurReponse"
+            }
+          },
+          "partiel" : {
+            "type" : "boolean"
+          },
+          "periode" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "periodeComparee" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "unite" : {
+            "type" : "string"
+          },
+          "valeur" : {
+            "type" : "number"
+          },
+          "valeurComparee" : {
+            "type" : "number"
           }
         }
       },
@@ -14860,6 +15718,18 @@
           }
         }
       },
+      "LigneEnvoiDemande" : {
+        "type" : "object",
+        "properties" : {
+          "objetId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
       "LigneLotRepriseReponse" : {
         "type" : "object",
         "properties" : {
@@ -15058,6 +15928,46 @@
             "type" : "number"
           },
           "quantiteB" : {
+            "type" : "number"
+          }
+        }
+      },
+      "LigneRecueDemande" : {
+        "type" : "object",
+        "properties" : {
+          "quantiteRecue" : {
+            "type" : "number"
+          }
+        }
+      },
+      "LigneTransfertReponse" : {
+        "type" : "object",
+        "properties" : {
+          "coutUnitaire" : {
+            "type" : "number"
+          },
+          "objetId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "objetNom" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "quantiteRecue" : {
+            "type" : "number"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
             "type" : "number"
           }
         }
@@ -15360,6 +16270,28 @@
           },
           "nom" : {
             "type" : "string"
+          }
+        }
+      },
+      "MetsRecommandeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "auMenu" : {
+            "type" : "boolean"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "$ref" : "#/components/schemas/QuantiteRecommandeeReponse"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -16273,6 +17205,22 @@
           },
           "valeursQuotidiennes" : {
             "type" : "string"
+          }
+        }
+      },
+      "ObjetFinanceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -17390,6 +18338,33 @@
           }
         }
       },
+      "PageReponseObjetFinanceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ObjetFinanceReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponsePerteReponse" : {
         "type" : "object",
         "properties" : {
@@ -17586,6 +18561,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ReleveLicencesReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseTransfertReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TransfertReponse"
             }
           },
           "page" : {
@@ -17830,6 +18832,26 @@
           }
         }
       },
+      "ParametresFinanceDemande" : {
+        "type" : "object",
+        "properties" : {
+          "seuilApprobation" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ParametresFinanceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "seuilApprobation" : {
+            "type" : "number"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ParametresInventaireDemande" : {
         "type" : "object",
         "properties" : {
@@ -18001,6 +19023,48 @@
           "seuilEcartPourcentage" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ParametresQuantitesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "deduireSurplus" : {
+            "type" : "boolean"
+          },
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimumObservations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ParametresQuantitesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "deduireSurplus" : {
+            "type" : "boolean"
+          },
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimumObservations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "strategie" : {
+            "type" : "string"
           },
           "version" : {
             "type" : "integer",
@@ -18950,6 +20014,38 @@
           }
         }
       },
+      "QuantiteRecommandeeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacteurQuantiteReponse"
+            }
+          },
+          "maximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "part" : {
+            "type" : "number"
+          },
+          "portions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repli" : {
+            "type" : "boolean"
+          },
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
       "QuantiteReponse" : {
         "type" : "object",
         "properties" : {
@@ -18970,6 +20066,44 @@
           },
           "valeur" : {
             "type" : "number"
+          }
+        }
+      },
+      "QuantitesRecommandeesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "deduireSurplus" : {
+            "type" : "boolean"
+          },
+          "frequentation" : {
+            "$ref" : "#/components/schemas/FrequentationRepasReponse"
+          },
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "menuPublie" : {
+            "type" : "boolean"
+          },
+          "mets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MetsRecommandeReponse"
+            }
+          },
+          "popularite" : {
+            "$ref" : "#/components/schemas/PopulariteReponse"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -19088,6 +20222,20 @@
             "$ref" : "#/components/schemas/CommandeReponse"
           },
           "etatReception" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReceptionTransfertDemande" : {
+        "type" : "object",
+        "properties" : {
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneRecueDemande"
+            }
+          },
+          "motif" : {
             "type" : "string"
           }
         }
@@ -19311,6 +20459,38 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SurplusCongelableReponse"
+            }
+          }
+        }
+      },
+      "ReferencesFinanceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cataloguesManquants" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "seuilApprobation" : {
+            "type" : "number"
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteTransfertReponse"
+            }
+          },
+          "typesCharge" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurFinanceReponse"
+            }
+          },
+          "unites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ValeurFinanceReponse"
             }
           }
         }
@@ -19566,6 +20746,14 @@
             "items" : {
               "$ref" : "#/components/schemas/ReferenceTraiteur"
             }
+          }
+        }
+      },
+      "RefusTransfertDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
+            "type" : "string"
           }
         }
       },
@@ -20387,6 +21575,30 @@
           }
         }
       },
+      "SiteTransfertReponse" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "emetteur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lisible" : {
+            "type" : "boolean"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "StrategieReponse" : {
         "type" : "object",
         "properties" : {
@@ -20591,6 +21803,42 @@
           }
         }
       },
+      "TableauDeBordPilotageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "indicateurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IndicateurTableauReponse"
+            }
+          },
+          "periode" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "periodeComparee" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "profil" : {
+            "type" : "string"
+          },
+          "profils" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SitePilotageReponse"
+            }
+          }
+        }
+      },
       "TableauDeBordReponse" : {
         "type" : "object",
         "properties" : {
@@ -20713,6 +21961,114 @@
         "properties" : {
           "texteRemplacement" : {
             "type" : "string"
+          }
+        }
+      },
+      "TransfertCreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TransfertDemande" : {
+        "type" : "object",
+        "properties" : {
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneEnvoiDemande"
+            }
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "siteBeneficiaireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteEmetteurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeChargeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "TransfertDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "actes" : {
+            "$ref" : "#/components/schemas/ActesTransfertReponse"
+          },
+          "chargeInterne" : {
+            "$ref" : "#/components/schemas/ChargeInterneReponse"
+          },
+          "lignes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneTransfertReponse"
+            }
+          },
+          "transfert" : {
+            "$ref" : "#/components/schemas/TransfertReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "TransfertReponse" : {
+        "type" : "object",
+        "properties" : {
+          "chargeInterne" : {
+            "type" : "number"
+          },
+          "contenu" : {
+            "$ref" : "#/components/schemas/ContenuTransfertReponse"
+          },
+          "envoyeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "siteBeneficiaireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteEmetteurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeChargeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
           }
         }
       },
@@ -20964,6 +22320,42 @@
           "ordre" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ValeurFinanceReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "enVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ValeurSiteIndicateurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
           }
         }
       },

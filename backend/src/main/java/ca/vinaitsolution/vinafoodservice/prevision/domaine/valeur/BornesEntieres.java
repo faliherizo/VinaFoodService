@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 
-/** Contrôle commun des réglages entiers de la popularité : une valeur saisie dans ses bornes, sinon 400 sur son champ. */
+/** Contrôle commun des réglages entiers de la popularité et des quantités : une valeur saisie dans ses bornes, sinon 400 sur son champ. */
 final class BornesEntieres {
 
     private BornesEntieres() {

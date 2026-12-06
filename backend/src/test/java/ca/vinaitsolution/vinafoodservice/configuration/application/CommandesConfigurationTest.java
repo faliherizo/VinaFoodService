@@ -35,28 +35,28 @@ class CommandesConfigurationTest {
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final TableauDeBordMemoire memoire = new TableauDeBordMemoire();
-    private final PermissionsCourantes microbiologiste = new PermissionsCourantes() {
+    private final PermissionsCourantes chef = new PermissionsCourantes() {
         @Override
         public String sujet() {
-            return "micro-1";
+            return "chef-1";
         }
 
         @Override
         public Set<String> permissions() {
-            return Set.of("surveillance.lire", "laboratoire.lire");
+            return Set.of("inventaire.lire", "catalogue.lire");
         }
     };
 
     @Test
     void doitComposerLeTableauDuTenantEtNeMontrerQueLesIndicateursPermis() {
         // Arrange
-        definir(List.of("ECLOSIONS_OUVERTES", "CAS_SUIVIS"));
+        definir(List.of("PRESENCES_PREVUES", "VALEUR_INVENTAIRE"));
 
         // Act
-        Optional<SessionVue> session = new LireSessionGestionnaire(memoire, microbiologiste).traiter(new LireSessionRequete(locataire));
+        Optional<SessionVue> session = new LireSessionGestionnaire(memoire, chef).traiter(new LireSessionRequete(locataire));
 
         // Assert
-        assertThat(session).contains(new SessionVue("micro-1", List.of("laboratoire.lire", "surveillance.lire"), List.of("CAS_SUIVIS")));
+        assertThat(session).contains(new SessionVue("chef-1", List.of("catalogue.lire", "inventaire.lire"), List.of("VALEUR_INVENTAIRE")));
     }
 
     @Test
@@ -67,16 +67,16 @@ class CommandesConfigurationTest {
         // Assert
         assertThat(vue).get().satisfies(tableau -> {
             assertThat(tableau.estParDefaut()).isTrue();
-            assertThat(tableau.indicateurs()).hasSize(7).isEqualTo(tableau.disponibles());
+            assertThat(tableau.indicateurs()).hasSize(8).isEqualTo(tableau.disponibles());
         });
-        assertThat(new LireSessionGestionnaire(memoire, microbiologiste).traiter(new LireSessionRequete(locataire))).get()
-                .extracting(SessionVue::indicateurs).asInstanceOf(InstanceOfAssertFactories.LIST).containsExactly("CAS_SUIVIS");
+        assertThat(new LireSessionGestionnaire(memoire, chef).traiter(new LireSessionRequete(locataire))).get()
+                .extracting(SessionVue::indicateurs).asInstanceOf(InstanceOfAssertFactories.LIST).containsExactly("VALEUR_INVENTAIRE", "DENREES_A_SURVEILLER");
     }
 
     @Test
     void doitIndiquerUneCompositionPropreAuTenant() {
         // Arrange
-        definir(List.of("SIGNAUX"));
+        definir(List.of("CYCLES_EN_VALIDATION"));
 
         // Act
         Optional<TableauDeBordVue> vue = new LireTableauDeBordGestionnaire(memoire).traiter(new LireTableauDeBordRequete(locataire));
@@ -84,7 +84,7 @@ class CommandesConfigurationTest {
         // Assert
         assertThat(vue).get().satisfies(tableau -> {
             assertThat(tableau.estParDefaut()).isFalse();
-            assertThat(tableau.indicateurs()).containsExactly("SIGNAUX");
+            assertThat(tableau.indicateurs()).containsExactly("CYCLES_EN_VALIDATION");
         });
     }
 
@@ -100,8 +100,8 @@ class CommandesConfigurationTest {
     static Stream<Arguments> invalides() {
         return Stream.of(Arguments.of(List.of("METEO"), "configuration.tableau.indicateur-inconnu"),
                 Arguments.of(List.of(), "configuration.tableau.nombre-invalide"),
-                Arguments.of(Collections.nCopies(13, "SIGNAUX"), "configuration.tableau.nombre-invalide"),
-                Arguments.of(List.of("SIGNAUX", "SIGNAUX"), "configuration.tableau.indicateur-en-double"));
+                Arguments.of(Collections.nCopies(13, "CYCLES_EN_VALIDATION"), "configuration.tableau.nombre-invalide"),
+                Arguments.of(List.of("CYCLES_EN_VALIDATION", "CYCLES_EN_VALIDATION"), "configuration.tableau.indicateur-en-double"));
     }
 
     private void definir(List<String> indicateurs) {

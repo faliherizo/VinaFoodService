@@ -34,7 +34,11 @@
     "inventaire.lire",
     "inventaire.configurer",
     "traiteur.lire",
-    "traiteur.parametrer"
+    "traiteur.parametrer",
+    "finance.lire",
+    "finance.parametrer",
+    "finance.transferer",
+    "finance.approuver"
   ],
   "administratrice des référentiels": [
     "referentiel.lire",
@@ -61,7 +65,9 @@
     "recette.approuver",
     "cout.lire",
     "cout.ecrire",
-    "pilotage.lire"
+    "pilotage.lire",
+    "finance.lire",
+    "finance.approuver"
   ],
   "collègue des référentiels": [
     "referentiel.lire",
@@ -89,7 +95,9 @@
     "approvisionnement.recevoir",
     "pilotage.lire",
     "traiteur.lire",
-    "traiteur.examiner"
+    "traiteur.examiner",
+    "finance.lire",
+    "finance.transferer"
   ],
   "commis de cuisine": [
     "organisation.lire",

@@ -55,7 +55,9 @@ class JournalConfigurationArchitectureTest {
             "RetirerGroupeProvisionneGestionnaire", "LierRolesGroupeGestionnaire", "DefinirProtectionAdministrationGestionnaire",
             "RemplacerBornesGestionnaire", "AjouterPhotoGestionnaire", "ModifierTextePhotoGestionnaire", "RetirerPhotoGestionnaire",
             "DefinirRegleGestionnaire", "ClasserMetsGestionnaire", "DesignerUniteMasseGestionnaire",
-            "RemplacerParametresInventaireGestionnaire", "RemplacerParametresPopulariteGestionnaire");
+            "RemplacerParametresInventaireGestionnaire", "RemplacerParametresPopulariteGestionnaire",
+            "RemplacerParametresFinanceGestionnaire",
+            "RemplacerParametresQuantitesGestionnaire");
 
     private static final List<String> MODULES_SANS_JOURNAL = List.of(".traiteur.");
 

@@ -625,6 +625,7 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
   .tableau-production td[data-libelle]::before, .tableau-registre td[data-libelle]::before { content: attr(data-libelle);
     font-weight: 700; }
   .tableau-production td button, .tableau-registre td button { width: 100%; }
+}
 /*
  * Inventaire (VF-11, maquette 14) : montants et quantités alignés à droite en chiffres tabulaires, tableaux empilés sous 36 rem
  * (1.4.10). Prise d'inventaire : cartes d'articles en grille fluide, « − » et « + » de 56 px séparés de 8 px du champ, message
@@ -653,6 +654,7 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 @media (max-width: 36rem) {
   .tableau-empile.tableau-inventaire th[scope="row"] { display: block; text-align: start; }
   .tableau-empile.tableau-inventaire .nombre { text-align: start; }
+}
 /*
  * Commandes (VF-09, maquette 12) : montants et quantités alignés à droite en chiffres tabulaires ; sous 36 rem, chaque ligne
  * devient une carte libellée (tableau-empile) et les nombres s'alignent au début. Saisie « Commandé » : champ et bouton séparés de
@@ -703,6 +705,9 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 @media (max-width: 36rem) {
   .etapes-reception ol { display: none; }
   .etape-courante { display: block; }
+}
+
+/*
  * VF-24 (maquette 21) : rapports de coûts. En-tête et exports côte à côte, l'un sous l'autre en deçà ; paramètres en grille souple
  * (aucun chevauchement), « Produire le rapport » sur toute la largeur à 390 px ; boutons de 44 px au moins, 8 px au moins entre eux.
  * Graphique : libellé, barre (SVG, --primaire, plus de 3:1 sur la carte, 1.4.11) et valeur écrite (1.4.1) ; la barre est décorative.
@@ -752,6 +757,23 @@ svg.barre rect { fill: var(--primaire); }
     align-items: center; }
   .tableau-pilotage td[data-libelle]::before { content: attr(data-libelle); font-weight: 700; }
 }
+
+/* Tableau de bord par profil (VF-25, maquette 01) : précisions de carte en --secondaire (≥ 4,5:1 sur --fond, clair comme sombre) ;
+ * motif d'indisponibilité écrit et bordé --erreur (≥ 3:1, jamais la seule couleur, 1.4.1) ; « Définition » repliable, cible
+ * ≥ 44 px ; le choix du site et la période passent à la ligne sans rien superposer. La ventilation par site s'empile sur téléphone. */
+.indicateur-precision { color: var(--secondaire); font-size: 0.9375rem; }
+.indicateur-motif:empty { display: none; }
+.indicateur-motif { margin: 0.25rem 0 0; padding: 0.25rem 0.5rem; border-inline-start: 4px solid var(--erreur); font-weight: 600; }
+.indicateur-indisponible .indicateur-valeur { font-size: 1.5rem; }
+.indicateur-definition summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600;
+  color: var(--primaire); }
+.indicateur-definition p { margin: 0 0 0.5rem; }
+.facteurs-indicateur { margin: 0; display: grid; gap: 0.25rem; }
+.facteurs-indicateur div { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 0.5rem; }
+.facteurs-indicateur dd { margin: 0; font-variant-numeric: tabular-nums; text-align: end; }
+.choix-site-tableau { max-width: 24rem; margin-bottom: var(--espace); }
+.periode-tableau { color: var(--secondaire); margin: 0 0 var(--espace); }
+.ventilation-sites .tableau-ventilation { width: 100%; }
 /*
  * VF-29 : reprise des données. Gabarits en liste souple (libellé puis bouton, au moins 8 px entre eux) ; le rapport d'un lot
  * suit la liste des lots, séparé d'elle.
@@ -806,4 +828,54 @@ svg.barre rect { fill: var(--primaire); }
     gap: 0.5rem; }
   .tableau-demandes td::before { content: attr(data-libelle); font-weight: 600; }
   .tableau-demandes td button { width: 100%; }
+}
+
+/*
+ * VF-23 (maquette 19) : transactions intersites. Choix du site et « Nouveau transfert » sur une même barre qui passe à la ligne
+ * plutôt que de déborder ; bandeau de seuil bordé (jamais la seule couleur, 1.4.1). Contenu en deux niveaux : nature, puis objet.
+ * Montants en chiffres tabulaires. Sous 48 rem, chaque transfert devient une carte dont chaque cellule écrit son en-tête
+ * (data-libelle) : la page ne défile jamais latéralement (1.4.10). « Refuser » : texte et bordure --erreur (≥ 4,5:1 sur --fond dans
+ * les deux thèmes), séparé de 8 px d'« Approuver ». Cibles de 44 px au moins.
+ */
+.barre-transferts { display: flex; flex-wrap: wrap; align-items: end; gap: var(--espace); margin-bottom: var(--espace); }
+.barre-transferts .champ { flex: 1 1 16rem; min-width: 0; }
+.barre-transferts .champ select { width: 100%; max-width: none; }
+.bandeau-info { margin: 0 0 var(--espace); padding: 0.5rem 0.75rem; border: 1px solid var(--bordure); border-inline-start-width: 4px;
+  border-radius: 6px; background: var(--fond); }
+.bandeau-info p { margin: 0; }
+.tableau-transferts { width: 100%; }
+.tableau-transferts td, .tableau-transferts th { vertical-align: top; }
+.tableau-transferts td:nth-child(4), .tableau-transferts td:nth-child(5) { font-variant-numeric: tabular-nums; }
+.contenu-transfert .nature-transfert, .contenu-transfert .objet-transfert { display: block; }
+.contenu-transfert .nature-transfert { font-weight: 600; }
+.contenu-transfert .objet-transfert { overflow-wrap: anywhere; }
+.bouton-danger { border-color: var(--erreur); color: var(--erreur); }
+.choix-objet { border: 1px solid var(--carte); border-radius: 8px; padding: var(--espace); margin: 0 0 var(--espace); display: grid;
+  gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.choix-objet legend { font-weight: 700; padding: 0 0.25rem; }
+.choix-objet .champ { min-width: 0; }
+.choix-objet .champ input, .choix-objet .champ select { width: 100%; max-width: none; }
+.lignes-transfert { list-style: none; margin: 0 0 var(--espace); padding: 0; display: grid; gap: 0.5rem; }
+.ligne-transfert { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem var(--espace); padding: 0.5rem 0;
+  border-bottom: 1px solid var(--carte); }
+.ligne-transfert .champ { flex: 1 1 12rem; min-width: 0; }
+.ligne-transfert .champ input { width: 100%; max-width: none; }
+.resume-transfert { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 0.25rem var(--espace); margin: 0 0 var(--espace); }
+.resume-transfert dt { font-weight: 700; }
+.resume-transfert dd { margin: 0; overflow-wrap: anywhere; }
+.lignes-detail { margin: 0 0 var(--espace); padding-inline-start: 1.25rem; display: grid; gap: 0.25rem; }
+@media (max-width: 36rem) {
+  .resume-transfert { grid-template-columns: minmax(0, 1fr); }
+  .resume-transfert dd { margin-bottom: 0.5rem; }
+  .barre-transferts > button { flex: 1 1 100%; }
+}
+@media (max-width: 47.99rem) {
+  table.tableau-transferts, .tableau-transferts tbody, .tableau-transferts tr { display: block; width: 100%; }
+  .tableau-transferts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableau-transferts tr { border: 1px solid var(--bordure); border-radius: 6px; padding: 0.5rem; margin-bottom: var(--espace); }
+  .tableau-transferts th, .tableau-transferts td { display: block; border-bottom: 0; padding: 0.25rem 0; text-align: start; }
+  .tableau-transferts [data-libelle] { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); gap: 0.5rem;
+    align-items: start; }
+  .tableau-transferts [data-libelle]::before { content: attr(data-libelle); font-weight: 700; }
+  .tableau-transferts td button { width: 100%; }
 }

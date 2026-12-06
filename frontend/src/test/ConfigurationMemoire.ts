@@ -5,10 +5,10 @@ import { estLienSur } from "../configuration/domaine/regle/aide";
 import type { Session, TableauDeBord } from "../configuration/domaine/modele/Session";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
-const INDICATEURS = ["EXCEPTIONS", "CONNECTEURS_ACTIFS"];
+const INDICATEURS = ["COMMANDES_A_VALIDER", "COMMANDES_ENVOYEES"];
 
 /** Toutes les permissions de lecture et d'administration : la navigation complète des tests existants. */
-export const TOUTES_PERMISSIONS = ["patient.lire", "integration.lire", "laboratoire.lire", "referentiel.lire", "identite.lire",
+export const TOUTES_PERMISSIONS = ["patient.lire", "approvisionnement.lire", "laboratoire.lire", "referentiel.lire", "identite.lire",
   "organisation.lire", "audit.configuration.lire", "configuration.administrer", "notification.administrer", "retention.administrer",
   "portabilite.exporter", "audit.consultations.lire", "securite.evenements.gerer",
   "prevision.lire", "menu.lire", "catalogue.lire"];

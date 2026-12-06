@@ -77,3 +77,20 @@ Livrés avec [VF-13](../../stories/VF-13.md) ; chaque écart se referme avec la 
 - « Ajouter un mets » (bottin paginé) : un mets non planifié peut être produit ; il se retire tant qu'il n'est pas enregistré.
 - Aucun menu publié pour le repas : le message devient « Aucun mets n'est encore planifié pour ce repas. » tant que la
   planification ne vient pas des menus publiés (VF-18).
+
+## Écarts de la livraison VF-18
+
+Livrés avec [VF-18](../../stories/VF-18.md) ; ils referment les deux premiers écarts de VF-13.
+
+- Carte « Présences prévues — dîner : 148 » : intervalle et repli des présences écrits ; **sans** réel du repas précédent ni
+  résumé des facteurs des présences, et sans « Pourquoi ce chiffre ? » propre : les présences sont le premier facteur de chaque
+  quantité et leur explication complète reste sur l'écran des prévisions (fiche 11). Repas non prévu : « aucune prévision » ;
+  aucun menu approuvé : la carte le dit.
+- Colonne **Recommandé** entre le mets et la planifiée : portions entières et « Pourquoi ce chiffre ? » (modale des facteurs de
+  la quantité, dans l'ordre du calcul, comme la fiche 11). Elle n'apparaît qu'avec la permission de lire les prévisions ; un
+  échec de lecture s'annonce sans empêcher la saisie.
+- Commande **« Pré-remplir avec le recommandé »** : ajoute les mets du menu approuvé absents et remplit les planifiées vides,
+  sans jamais écraser une quantité saisie ; rien n'est enregistré avant « Enregistrer la production ». La colonne « à produire »
+  de la maquette reste la **Planifiée** de VF-13 ; l'état « Ajusté » et le motif suivent toujours l'écart planifié / produit
+  (EF-27).
+- Les mets planifiés hors menu sont joints à la demande (au plus 30) : ils reçoivent aussi leur recommandé.

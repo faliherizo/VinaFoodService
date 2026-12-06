@@ -1,0 +1,29 @@
+{
+  "_description": "Tableaux de bord par profil (VF-25) : le camp ${camp} et le dîner d'hier inscrits par les jeux « prix-contrats » et « production » ; composition par défaut du tenant (huit indicateurs). Valeurs fictives.",
+  "requetes": {
+    "le tableau de bord proposé": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/tableau-de-bord"
+    },
+    "le tableau de bord du terrain au camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/tableau-de-bord?profil=TERRAIN&siteId=${camp}"
+    },
+    "le tableau de bord de la direction": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/tableau-de-bord?profil=DIRECTION"
+    },
+    "le tableau de bord d'un profil inconnu": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/tableau-de-bord?profil=SIEGE"
+    },
+    "le tableau de bord de l'organisation pour le camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/tableau-de-bord?profil=ORGANISATION&siteId=${camp}"
+    },
+    "le tableau de bord du terrain d'un site inconnu": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/tableau-de-bord?profil=TERRAIN&siteId=00000000-0000-4000-8000-000000000999"
+    }
+  }
+}

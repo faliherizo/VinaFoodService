@@ -68,3 +68,6 @@ databaseChangeLog:
   - include:
       file: traiteur/traiteur.changelog.yaml
       relativeToChangelogFile: true
+  - include:
+      file: finance/finance.changelog.yaml
+      relativeToChangelogFile: true

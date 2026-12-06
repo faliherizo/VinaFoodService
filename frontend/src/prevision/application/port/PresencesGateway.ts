@@ -2,6 +2,7 @@ import type {
   Facteur, NouveauFacteur, ParametresPrevision, PeriodeSite, PrevisionPresences, ReglagePrevision, SaisiePresence, TypesPrevision,
 } from "../../domaine/modele/Prevision";
 import type { DemandePopularite, ParametresPopularite, PopulariteSite, ReglagePopularite } from "../../domaine/modele/Popularite";
+import type { DemandeQuantites, ParametresQuantites, QuantitesRepas, ReglageQuantites } from "../../domaine/modele/Quantites";
 
 /** Prévision expliquée des présences, saisie du réel et types désignés (VF-16). */
 export interface PresencesGateway {
@@ -30,4 +31,12 @@ export interface PopulariteGateway {
   remplacerParametresPopularite(reglage: ReglagePopularite, version: number): Promise<void>;
 }
 
-export type PrevisionPresencesGateway = PresencesGateway & FacteursGateway & ParametresPrevisionGateway & PopulariteGateway;
+/** Quantités recommandées par mets d'un repas (VF-18, EF-25, EF-64) et leurs paramètres versionnés (ADR 0040, 0104, 0138). */
+export interface QuantitesGateway {
+  lireQuantites(demande: DemandeQuantites): Promise<QuantitesRepas>;
+  lireParametresQuantites(): Promise<ParametresQuantites>;
+  remplacerParametresQuantites(reglage: ReglageQuantites, version: number): Promise<void>;
+}
+
+export type PrevisionPresencesGateway = PresencesGateway & FacteursGateway & ParametresPrevisionGateway & PopulariteGateway
+  & QuantitesGateway;

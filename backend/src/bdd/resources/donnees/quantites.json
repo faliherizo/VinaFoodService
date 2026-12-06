@@ -1,0 +1,136 @@
+{
+  "_description": "Quantités recommandées (VF-18) au camp ${camp} : l'équipe de forage (40 personnes) est présente chaque jour ; le chef saisit 40 présences réelles aux dîners (${diner}) des cinq derniers jours, où il a servi 250 portions du poulet à la crème (${recette}, jeu « popularite »). Types de repas de la production désignés aussi pour la prévision. Dates relatives au jour d'exécution. Valeurs fictives.",
+  "requetes": {
+    "la désignation des types de repas pour la prévision": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/designations",
+      "corps": {
+        "role": "prevision.types-repas",
+        "catalogueId": "${typesRepas}"
+      }
+    },
+    "l'équipe de 40": {
+      "methode": "POST",
+      "chemin": "/api/v1/prevision/contingents",
+      "corps": {
+        "nom": "Équipe de forage",
+        "effectif": 40
+      },
+      "retenir": "equipe"
+    },
+    "la cédule continue de l'équipe au camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/prevision/contingents/${equipe}/cedules",
+      "corps": {
+        "siteId": "${camp}",
+        "joursPresents": 60,
+        "joursAbsents": 0,
+        "premiereArrivee": "${aujourdhui-40}"
+      }
+    },
+    "le réel de 40 au dîner d'il y a 1 jour": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "nombre": 40
+      }
+    },
+    "le réel de 40 au dîner d'il y a 2 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-2}",
+        "typeRepasId": "${diner}",
+        "nombre": 40
+      }
+    },
+    "le réel de 40 au dîner d'il y a 3 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-3}",
+        "typeRepasId": "${diner}",
+        "nombre": 40
+      }
+    },
+    "le réel de 40 au dîner d'il y a 4 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-4}",
+        "typeRepasId": "${diner}",
+        "nombre": 40
+      }
+    },
+    "le réel de 40 au dîner d'il y a 5 jours": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-5}",
+        "typeRepasId": "${diner}",
+        "nombre": 40
+      }
+    },
+    "les quantités du dîner de demain pour le poulet": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/quantites?siteId=${camp}&typeRepasId=${diner}&jour=${aujourdhui+1}&recettes=${recette}"
+    },
+    "les quantités de trente et un mets": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/quantites?siteId=${camp}&typeRepasId=${diner}&recettes=00000000-0000-4000-8000-000000000001&recettes=00000000-0000-4000-8000-000000000002&recettes=00000000-0000-4000-8000-000000000003&recettes=00000000-0000-4000-8000-000000000004&recettes=00000000-0000-4000-8000-000000000005&recettes=00000000-0000-4000-8000-000000000006&recettes=00000000-0000-4000-8000-000000000007&recettes=00000000-0000-4000-8000-000000000008&recettes=00000000-0000-4000-8000-000000000009&recettes=00000000-0000-4000-8000-000000000010&recettes=00000000-0000-4000-8000-000000000011&recettes=00000000-0000-4000-8000-000000000012&recettes=00000000-0000-4000-8000-000000000013&recettes=00000000-0000-4000-8000-000000000014&recettes=00000000-0000-4000-8000-000000000015&recettes=00000000-0000-4000-8000-000000000016&recettes=00000000-0000-4000-8000-000000000017&recettes=00000000-0000-4000-8000-000000000018&recettes=00000000-0000-4000-8000-000000000019&recettes=00000000-0000-4000-8000-000000000020&recettes=00000000-0000-4000-8000-000000000021&recettes=00000000-0000-4000-8000-000000000022&recettes=00000000-0000-4000-8000-000000000023&recettes=00000000-0000-4000-8000-000000000024&recettes=00000000-0000-4000-8000-000000000025&recettes=00000000-0000-4000-8000-000000000026&recettes=00000000-0000-4000-8000-000000000027&recettes=00000000-0000-4000-8000-000000000028&recettes=00000000-0000-4000-8000-000000000029&recettes=00000000-0000-4000-8000-000000000030&recettes=00000000-0000-4000-8000-000000000031"
+    },
+    "les quantités d'un site inconnu": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/quantites?siteId=00000000-0000-4000-8000-0000000000ff&typeRepasId=${diner}"
+    },
+    "les paramètres des quantités": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/quantites/parametres"
+    },
+    "la déduction des surplus sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/quantites/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "strategie": "consommation-observee",
+        "fenetreJours": 56,
+        "minimumObservations": 5,
+        "deduireSurplus": true
+      }
+    },
+    "les parts prévues sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/quantites/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "strategie": "parts-prevues",
+        "fenetreJours": 56,
+        "minimumObservations": 5,
+        "deduireSurplus": false
+      }
+    },
+    "une stratégie inconnue, une fenêtre trop courte et une déduction absente": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/quantites/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "strategie": "au-jugé",
+        "fenetreJours": 3,
+        "minimumObservations": 5
+      }
+    }
+  }
+}

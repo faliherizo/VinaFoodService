@@ -69,7 +69,9 @@ import type { InventaireGateway } from "../inventaire/application/port/Inventair
 import { InventaireMemoire } from "./InventaireMemoire";
 import type { ApprovisionnementGateway } from "../approvisionnement/application/port/ApprovisionnementGateway";
 import { ApprovisionnementMemoire } from "./ApprovisionnementMemoire";
+import type { FinanceGateway } from "../finance/application/port/FinanceGateway";
 import type { PilotageGateway } from "../pilotage/application/port/PilotageGateway";
+import { FinanceMemoire } from "./FinanceMemoire";
 import { PilotageMemoire } from "./PilotageMemoire";
 import type { RepriseGateway } from "../integration/application/port/RepriseGateway";
 import { RepriseMemoire } from "./RepriseMemoire";
@@ -124,6 +126,7 @@ interface Options {
   readonly pilotage?: PilotageGateway;
   readonly reprise?: RepriseGateway;
   readonly traiteur?: TraiteurGateway;
+  readonly finance?: FinanceGateway;
   readonly langue?: string;
 }
 
@@ -154,6 +157,7 @@ function defauts() {
     pilotage: new PilotageMemoire(),
     reprise: new RepriseMemoire(),
     traiteur: new TraiteurMemoire(),
+    finance: new FinanceMemoire(),
   };
 }
 

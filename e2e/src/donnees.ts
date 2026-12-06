@@ -33,8 +33,10 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
+import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
+import vf18 from "../donnees/vf18-quantites.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
@@ -50,6 +52,7 @@ import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
+import vf23 from "../donnees/vf23-transferts.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 import vf10 from "../donnees/vf10-reception.json" with { type: "json" };
 
@@ -558,6 +561,14 @@ export const VF24 = textes(vf24, "vf24");
 exiger(VF24.cheminAucuneDonnee.startsWith(`${VF24.chemin}?`), "vf24.cheminAucuneDonnee doit viser l'écran des rapports");
 
 /**
+ * VF-25 — tableaux de bord par profil : libellés de l'écran `/` ; l'utilisateur des tirs lit les rapports et les coûts sur tout le
+ * tenant de démonstration, les quatre profils lui sont donc offerts. Rien n'est écrit.
+ */
+export const VF25 = textes(vf25, "vf25");
+exiger(VF25.chemin === "/", "vf25.chemin doit viser l'accueil");
+exiger(VF25.cheminProfilInconnu.startsWith("/?profil="), "vf25.cheminProfilInconnu doit demander un profil à l'accueil");
+
+/**
  * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les
  * modales s'ouvrent sans rien enregistrer.
  */
@@ -856,6 +867,21 @@ exiger(VF17.titreCarte.endsWith(VF17.repas), "vf17.titreCarte nomme le repas cho
 exiger(VF17.titreChoix.endsWith(VF17.composer.slice(VF17.composer.indexOf(":") + 2)), "vf17 : la modale de choix nomme le repas composé");
 
 /**
+ * VF-18 — quantités recommandées par mets (EF-25, EF-64) sur le jeu de démonstration : présences réelles et paramètres de
+ * `prevision demo-002`, portions servies de `production demo-003`, souper du jour 1 du cycle d'été approuvé (`menu demo-003`,
+ * premier jour servi le 7 juin 2027). Rien n'est enregistré.
+ */
+export const VF18 = textes(vf18, "vf18");
+exiger(VF18.chemin === VF16.chemin, "vf18.chemin : l'écran des prévisions (fiche 11)");
+exiger(VF18.journee.startsWith("/site/journee?siteId="), "vf18.journee : « Ma journée » d'un site (fiche 02)");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF18.jourMenuApprouve), "vf18.jourMenuApprouve : jour ISO servi par le cycle approuvé (menu demo-003)");
+exiger(VF18.journee.includes(`jour=${VF18.jourMenuApprouve}`), "vf18.journee : « Ma journée » du jour servi par le cycle approuvé");
+exiger(VF18.titreQuantites.endsWith(VF18.quantitesDuSouper.slice(VF18.quantitesDuSouper.indexOf(":") + 2)),
+  "vf18 : la section des quantités nomme le repas choisi");
+exiger(VF18.tableauQuantites.endsWith(VF18.quantitesDuSouper.slice(VF18.quantitesDuSouper.indexOf(":") + 2)),
+  "vf18 : le tableau des quantités nomme le repas choisi");
+
+/**
  * VF-11 — inventaire du camp de démonstration (inventaire/demo-*.sql) : entrées, une prise hebdomadaire terminée, motifs et
  * périodicités du tenant. Rien n'est enregistré : les écritures sont refusées par le serveur (saisie invalide) ou simulées, et la
  * prise en cours est servie par une route simulée ; le jeu de démonstration reste intact d'un tir à l'autre.
@@ -900,6 +926,30 @@ exiger(VF12.site.startsWith("DEMO-"), "vf12.site : site de démonstration, jamai
 exiger(/^\d+$/.test(VF12.quantiteExcessive), "vf12.quantiteExcessive doit être un entier");
 exiger([VF12.libelles.sortir, VF12.libelles.titreRetrait].every((libelle) => libelle.endsWith(VF12.surplusCongele)),
   "vf12 : la commande et la modale de retrait nomment le surplus congelé");
+
+/**
+ * VF-23 — transactions intersites du jeu de démonstration (finance/demo.sql) : un transfert de denrées reçu par la cafétéria et une
+ * production centralisée à approuver, envoyés par une autre personne que la session E2E. Rien n'est enregistré : l'envoi incomplet
+ * et le refus sans motif sont refusés par le serveur, et le seuil n'est pas remplacé.
+ */
+export const VF23 = {
+  chemin: texte(vf23.chemin, "vf23.chemin"),
+  siteEmetteur: texte(vf23.siteEmetteur, "vf23.siteEmetteur"),
+  siteBeneficiaire: texte(vf23.siteBeneficiaire, "vf23.siteBeneficiaire"),
+  transfertRecu: texte(vf23.transfertRecu, "vf23.transfertRecu"),
+  transfertAApprouver: texte(vf23.transfertAApprouver, "vf23.transfertAApprouver"),
+  denree: texte(vf23.denree, "vf23.denree"),
+  rechercheDenree: texte(vf23.rechercheDenree, "vf23.rechercheDenree"),
+  libelles: textes(vf23.libelles, "vf23.libelles"),
+  textes: textes(vf23.textes, "vf23.textes"),
+};
+exiger(VF23.chemin.startsWith("/site/"), "vf23 : écran du groupe « Site au quotidien »");
+exiger([VF23.siteEmetteur, VF23.siteBeneficiaire].every((site) => site.startsWith("DEMO-")) && VF23.siteEmetteur !== VF23.siteBeneficiaire,
+  "vf23 : deux sites de démonstration distincts, jamais un nom de client");
+exiger([VF23.transfertRecu, VF23.transfertAApprouver].every((numero) => /^T-\d{4}-\d{4}$/.test(numero)), "vf23 : numéros T-AAAA-NNNN");
+exiger(VF23.denree.startsWith(VF23.rechercheDenree) && VF23.rechercheDenree.length >= 2, "vf23.rechercheDenree : début du nom, 2 caractères au moins");
+exiger(VF23.libelles.decider.endsWith(VF23.transfertAApprouver) && VF23.libelles.titreDecision.endsWith(VF23.transfertAApprouver),
+  "vf23 : la décision nomme le transfert à approuver");
 
 /**
  * VF-09 — commandes du jeu de démonstration (approvisionnement/demo.sql) : un brouillon, une commande à valider et une commande

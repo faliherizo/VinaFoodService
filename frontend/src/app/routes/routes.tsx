@@ -15,10 +15,8 @@ import { useTranslation } from "react-i18next";
 import { NavigationPrincipale, type GroupeNavigation } from "../../commun/ui/composant/NavigationPrincipale";
 import { useMenuPrincipal } from "../../commun/ui/composant/useMenuPrincipal";
 import { PageIntrouvable } from "../../commun/ui/page/PageIntrouvable";
-import { PageTableauDeBord } from "../../commun/ui/page/PageTableauDeBord";
 import { PageVitrine } from "../../commun/ui/page/PageVitrine";
 import { PageJournal } from "../../audit/ui/page/PageJournal";
-import { IndicateursConfigures } from "../../configuration/ui/composant/IndicateursConfigures";
 import { usePermissions } from "../../configuration/ui/composant/usePermissions";
 import { PageFormulaires } from "../../configuration/ui/page/PageFormulaires";
 import { PageParametresTableauDeBord } from "../../configuration/ui/page/PageParametresTableauDeBord";
@@ -60,6 +58,7 @@ import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette
 import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
+import { PageTransferts } from "../../finance/ui/page/PageTransferts";
 import { PageInventaire } from "../../inventaire/ui/page/PageInventaire";
 import { PageRegistreCongelation } from "../../inventaire/ui/page/PageRegistreCongelation";
 import { PagePriseInventaire } from "../../inventaire/ui/page/PagePriseInventaire";
@@ -69,6 +68,7 @@ import { PageCommande } from "../../approvisionnement/ui/page/PageCommande";
 import { PageReception } from "../../approvisionnement/ui/page/PageReception";
 import { PageReceptions } from "../../approvisionnement/ui/page/PageReceptions";
 import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
+import { PageTableauDeBordPilotage } from "../../pilotage/ui/page/PageTableauDeBordPilotage";
 import { PageConnecteursReprise } from "../../integration/ui/page/PageConnecteursReprise";
 import { PageDemandesTraiteur } from "../../traiteur/ui/page/PageDemandesTraiteur";
 import { PageMesDemandes } from "../../traiteur/ui/page/PageMesDemandes";
@@ -94,7 +94,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/approvisionnement/commandes", libelle: "commandes", permission: "approvisionnement.lire" },
     { chemin: "/approvisionnement/receptions", libelle: "receptions", permission: "approvisionnement.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
-    { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" }] },
+    { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" },
+    { chemin: "/site/transferts", libelle: "transferts", permission: "finance.lire" }] },
   { cle: "finances", liens: [{ chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
@@ -118,9 +119,6 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/preuves", libelle: "preuves", permission: "audit.consultations.lire" },
     { chemin: "/administration/securite", libelle: "securite", permission: "securite.evenements.gerer" }] },
 ];
-
-/** Indicateurs du code (MT-06 a, règle 3) : le tenant en choisit et en ordonne, les permissions de l'utilisateur filtrent. */
-const INDICATEURS = {};
 
 /** Repères d'une route pour le fil d'Ariane : groupe de navigation, libellé de la vue, clé d'aide si elle diffère de la vue (MT-11, H-1). */
 interface Reperes {
@@ -270,6 +268,14 @@ function PriseInventaire() {
   return <PagePriseInventaire peutEcrire={permissions?.has("inventaire.ecrire") === true} />;
 }
 
+/** Transactions intersites (VF-23) : envoi et réception avec `finance.transferer`, décision avec `finance.approuver`, seuil avec
+ * `finance.parametrer`. */
+function Transferts() {
+  const permissions = usePermissions();
+  return <PageTransferts peutTransferer={permissions?.has("finance.transferer") === true} peutApprouver={permissions?.has("finance.approuver") === true}
+    peutParametrer={permissions?.has("finance.parametrer") === true} />;
+}
+
 /** Commandes aux fournisseurs (VF-09) : préparation proposée seulement avec `approvisionnement.ecrire`. */
 function Commandes() {
   const permissions = usePermissions();
@@ -340,10 +346,13 @@ function FicheRecette() {
     peutProposer={permissions?.has("recette.proposer") === true} peutApprouver={permissions?.has("recette.approuver") === true} />;
 }
 
-/** Accueil selon la portée : tableau de bord du tenant, ou console pour un opérateur de la plateforme (MT-01 bis, CA-1). */
+/**
+ * Accueil selon la portée : tableau de bord par profil (VF-25 ; indicateurs retenus par le tenant, MT-06 a), ou console pour un
+ * opérateur de la plateforme (MT-01 bis, CA-1).
+ */
 function Accueil() {
   if (useEstOperateurPlateforme()) return <Navigate to="/plateforme/locataires" replace />;
-  return <PageTableauDeBord indicateurs={<IndicateursConfigures catalogue={INDICATEURS} />} />;
+  return <PageTableauDeBordPilotage />;
 }
 
 function Gabarit() {
@@ -470,6 +479,7 @@ export const routes: RouteObject[] = [
       { path: "/site/inventaire", element: <Inventaire />, handle: reperes("site", "inventaire") },
       { path: "/site/prises-inventaire", element: <PrisesInventaire />, handle: reperes("site", "prisesInventaire") },
       { path: "/site/prises-inventaire/:priseId", element: <PriseInventaire />, handle: reperes("site", "prisesInventaire", "priseInventaire") },
+      { path: "/site/transferts", element: <Transferts />, handle: reperes("site", "transferts") },
       { path: "/approvisionnement/commandes", element: <Commandes />, handle: reperes("approvisionnement", "commandes") },
       { path: "/approvisionnement/commandes/:id", element: <CommandeFournisseur />,
         handle: reperes("approvisionnement", "commandes", "commande") },

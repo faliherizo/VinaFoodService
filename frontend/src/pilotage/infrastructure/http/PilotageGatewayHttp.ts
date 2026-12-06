@@ -2,9 +2,11 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { PilotageGateway } from "../../application/port/PilotageGateway";
 import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, ReferencesPilotage } from "../../domaine/modele/Rapport";
+import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 import { versRecherche } from "../../domaine/regle/rapports";
-import type { EvolutionCoutsDto, RapportCoutsDto, ReferencesPilotageDto } from "../dto/PilotageDto";
+import type { EvolutionCoutsDto, RapportCoutsDto, ReferencesPilotageDto, TableauDeBordPilotageDto } from "../dto/PilotageDto";
 import { versEvolution, versRapport, versReferences } from "../mappeur/mappeurPilotage";
+import { versTableauDeBord } from "../mappeur/mappeurTableauDeBord";
 
 const PILOTAGE = "/api/v1/pilotage";
 const RAPPORT = `${PILOTAGE}/rapports/couts`;
@@ -35,5 +37,11 @@ export class PilotageGatewayHttp implements PilotageGateway {
 
   exporter(parametres: ParametresRapport, format: FormatExport): Promise<FichierTelecharge> {
     return this.http.telecharger(`${RAPPORT}/export.${format}?${requete(versRecherche(parametres))}`);
+  }
+
+  async tableauDeBord(choix: ChoixTableau): Promise<TableauDeBordPilotage> {
+    const recherche = requete({ ...(choix.profil === null ? {} : { profil: choix.profil }),
+      ...(choix.siteId === null ? {} : { siteId: choix.siteId }) });
+    return versTableauDeBord(await this.http.lire<TableauDeBordPilotageDto>(`${PILOTAGE}/tableau-de-bord${recherche === "" ? "" : `?${recherche}`}`));
   }
 }
