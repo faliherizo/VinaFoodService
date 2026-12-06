@@ -9,6 +9,9 @@ import {
   estModifiable, type Calage, type Cycle, type CycleResume, type JourCalendrier, type JourneeThematique, type NouveauCycle, type PageListe,
   type Site,
 } from "../menu/domaine/modele/Cycle";
+import type {
+  DecisionAPrendre, DecisionEnregistree, DemandeRecommandations, FacteurRecommandation, Proposition, Recommandations, ReemploiIntrouvable,
+} from "../menu/domaine/modele/Recommandation";
 import { repasDe } from "../menu/domaine/regle/composition";
 
 const INVALIDE = "commun.validation.invalide";
@@ -33,7 +36,18 @@ export interface ContenuMenu {
   readonly popularites?: PopularitesCycle;
   readonly strategies?: readonly Strategie[];
   readonly regles?: readonly Regle[];
+  /** Propositions servies selon la stratégie demandée ; une proposition décidée n'est plus proposée. */
+  readonly propositions?: readonly Proposition[];
+  /** Surplus sans réemploi, servis avec la stratégie `reemploi-surplus`. */
+  readonly introuvables?: readonly ReemploiIntrouvable[];
+  readonly facteursRecommandation?: readonly FacteurRecommandation[];
+  /** La lecture des recommandations échoue de cette erreur (ex. 422 `menu.recommandation.trop-vaste`). */
+  readonly panneRecommandations?: Error;
+  readonly decisions?: readonly DecisionEnregistree[];
 }
+
+/** Stratégies du registre côté serveur (VF-19). */
+export const STRATEGIES_RECOMMANDATION = ["ingredients-communs", "mets-apprecies", "reemploi-surplus"] as const;
 
 /** Version lue dépassée : 409 qui nomme l'auteur de la version courante (ADR 0040). */
 function verifierVersion(courante: number, lue: number): void {
@@ -57,6 +71,10 @@ export class MenuMemoire implements MenuGateway {
   private readonly mets: MetsClasse[];
   private readonly regles: Regle[];
   private readonly modifications: ModificationMenu[];
+  /** Décisions enregistrées, de la plus récente à la plus ancienne. */
+  readonly decisions: DecisionEnregistree[];
+  /** Décisions reçues, telles qu'envoyées par l'écran. */
+  readonly decisionsRecues: DecisionAPrendre[] = [];
   private compteur = 0;
   /** Périodes demandées au calendrier, dans l'ordre. */
   readonly periodes: { du: string; au: string }[] = [];
@@ -66,6 +84,7 @@ export class MenuMemoire implements MenuGateway {
     this.mets = [...(contenu.mets ?? [])];
     this.regles = [...(contenu.regles ?? [])];
     this.modifications = [...(contenu.modifications ?? [])];
+    this.decisions = [...(contenu.decisions ?? [])];
   }
 
   /** Cycle tel qu'enregistré dans la doublure (après les écritures). */
@@ -253,6 +272,79 @@ export class MenuMemoire implements MenuGateway {
       if (familles.length > 5) throw new ErreurApi(400, INVALIDE, [{ champ: "familles", code: "menu.mets.familles-trop-nombreuses" }]);
       this.mets[rang] = { ...mets, familles: [...familles], version: mets.version + 1 };
     });
+  }
+
+  lireRecommandations(demande: DemandeRecommandations): Promise<Recommandations> {
+    return this.executer(() => {
+      const cycle = this.trouver(demande.cycleId);
+      if (this.contenu.panneRecommandations !== undefined) throw this.contenu.panneRecommandations;
+      this.validerDemande(demande);
+      return { cycleId: cycle.id, version: cycle.version, etat: cycle.etat, modifiable: estModifiable(cycle), strategie: demande.strategie,
+        strategies: [...STRATEGIES_RECOMMANDATION], du: demande.date === "" ? "2026-12-06" : demande.date, au: "2026-12-19",
+        propositions: this.propositionsOuvertes(demande.strategie),
+        introuvables: demande.strategie === "reemploi-surplus" ? [...(this.contenu.introuvables ?? [])] : [],
+        facteurs: [...(this.contenu.facteursRecommandation ?? [])] };
+    });
+  }
+
+  deciderRecommandation(id: string, decision: DecisionAPrendre): Promise<number> {
+    return this.executer(() => {
+      const cycle = this.trouver(id);
+      verifierVersion(cycle.version, decision.version);
+      this.decisionsRecues.push(decision);
+      const motif = decision.motif?.trim() ?? "";
+      if (decision.decision === "REFUSEE" && (motif === "" || motif.length > 500)) {
+        throw new ErreurApi(400, INVALIDE, [{ champ: "motif", code: "menu.recommandation.motif-requis" }]);
+      }
+      const proposition = this.propositionsOuvertes(decision.demande.strategie).find((candidate) => candidate.cle === decision.cle);
+      if (proposition === undefined) throw new ErreurApi(409, "menu.recommandation.perimee");
+      const modifie = decision.decision === "ACCEPTEE" && !proposition.datee;
+      if (modifie) this.appliquer(this.modifiable(id), proposition);
+      this.tracer(proposition, decision, cycle.version);
+      return modifie ? cycle.version + 1 : cycle.version;
+    });
+  }
+
+  listerDecisions(id: string, page: number): Promise<PageListe<DecisionEnregistree>> {
+    return this.executer(() => {
+      this.trouver(id);
+      return { elements: this.decisions.slice((page - 1) * TAILLE, page * TAILLE), page,
+        totalPages: Math.max(1, Math.ceil(this.decisions.length / TAILLE)) };
+    });
+  }
+
+  private validerDemande(demande: DemandeRecommandations): void {
+    const horizon = Number(demande.horizonJours);
+    const erreurs = [
+      ...((STRATEGIES_RECOMMANDATION as readonly string[]).includes(demande.strategie) ? []
+        : [{ champ: "strategie", code: "menu.recommandation.strategie-inconnue" }]),
+      ...(demande.horizonJours === "" || (Number.isInteger(horizon) && horizon >= 1 && horizon <= 28) ? []
+        : [{ champ: "horizonJours", code: "menu.recommandation.horizon-invalide" }]),
+    ];
+    if (erreurs.length > 0) throw new ErreurApi(400, INVALIDE, erreurs);
+  }
+
+  /** Propositions de la stratégie qui n'ont pas encore été décidées. */
+  private propositionsOuvertes(strategie: string): Proposition[] {
+    return (this.contenu.propositions ?? []).filter((proposition) => proposition.strategie === strategie
+      && !this.decisions.some((decision) => decision.id === `decision-${proposition.cle}`));
+  }
+
+  /** Remplace le mets dans le repas visé (ou l'ajoute), version suivante. */
+  private appliquer(cycle: Cycle, proposition: Proposition): void {
+    const repas = repasDe(cycle.repas, proposition.jour, proposition.typeRepasId);
+    const autres = cycle.repas.filter((candidat) => candidat !== repas);
+    const conserves = (repas?.choix ?? []).filter((mets) => mets.id !== proposition.remplace?.recetteId);
+    this.remplacer({ ...cycle, version: cycle.version + 1, repas: [...autres, { jour: proposition.jour, typeRepasId: proposition.typeRepasId,
+      choix: [...conserves, { id: proposition.propose.recetteId, nom: proposition.propose.nom, typePlatId: null, estActif: true }] }] });
+  }
+
+  private tracer(proposition: Proposition, decision: DecisionAPrendre, version: number): void {
+    this.decisions.unshift({ id: `decision-${proposition.cle}`, strategie: proposition.strategie, decision: decision.decision,
+      jour: proposition.jour, typeRepasId: proposition.typeRepasId, date: proposition.date, remplaceId: proposition.remplace?.recetteId ?? null,
+      remplaceNom: proposition.remplace?.nom ?? null, proposeId: proposition.propose.recetteId, proposeNom: proposition.propose.nom, surplusId: proposition.surplusId,
+      motif: decision.decision === "REFUSEE" ? (decision.motif?.trim() ?? null) : null, facteurs: proposition.facteurs, versionCycle: version,
+      decidePar: SUJET, decideLe: "2026-12-06T14:00:00Z" });
   }
 
   private decider(id: string, version: number, commentaire: string | null): void {

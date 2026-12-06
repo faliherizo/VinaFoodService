@@ -6,7 +6,7 @@ import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { ProductionMemoire, type DonneesProduction } from "../../../test/ProductionMemoire";
 import { rendreRoute } from "../../../test/rendu";
-import type { JourneeProduction, Mets, Perte, ReferencesProduction, Site, Surplus } from "../../domaine/modele/Production";
+import type { JourneeProduction, Mets, Perte, ReferencesProduction, ReemploiSurplus, Site, Surplus } from "../../domaine/modele/Production";
 
 const JOUR = "2026-12-03";
 const CAMP: Site = { id: "s-camp", code: "CAMP-NORD", nom: "Camp Nord", estActif: true };
@@ -189,6 +189,57 @@ describe("PageRegistres — surplus", () => {
 
     // Assert
     expect(await screen.findByText("Choisissez un site pour afficher sa journée.")).toBeInTheDocument();
+  });
+});
+
+const REEMPLOIS: readonly ReemploiSurplus[] = [
+  { surplusId: "su", etat: "PROPOSE", date: "2026-12-04", jourCycle: 2, typeRepasId: "r-diner", congelerAvant: null },
+  { surplusId: "su-puree", etat: "ACCEPTE", date: null, jourCycle: null, typeRepasId: null, congelerAvant: null },
+  { surplusId: "su-poulet", etat: "AUCUN", date: null, jourCycle: null, typeRepasId: null, congelerAvant: "2026-12-04" },
+  { surplusId: "su-pain", etat: "REFUSE", date: null, jourCycle: null, typeRepasId: null, congelerAvant: null },
+];
+const SURPLUS_DU_JOUR: readonly Surplus[] = [SURPLUS, { ...SURPLUS, id: "su-puree", nomMets: "Purée" },
+  { ...SURPLUS, id: "su-poulet", nomMets: "Poulet rôti" }, { ...SURPLUS, id: "su-pain", nomMets: "Pain" },
+  { ...SURPLUS, id: "su-autre", nomMets: "Soupe" }];
+
+function colonneReemploi(): readonly (string | null)[] {
+  const tableau = screen.getByRole("table", { name: "Surplus disponibles" });
+  return within(tableau).getAllByRole("row").slice(1).map((ligne) => ligne.querySelectorAll("td")[4]?.textContent ?? null);
+}
+
+describe("PageRegistres — réemploi proposé par le menu (VF-19, EF-48)", () => {
+  it("lit le réemploi du menu : proposé daté, accepté, aucun avec la date avant laquelle congeler, refusé ; sinon l'état tenu", async () => {
+    // Act
+    const { container } = rendre("surplus", { ...DONNEES, surplus: SURPLUS_DU_JOUR, reemplois: REEMPLOIS });
+
+    // Assert
+    await screen.findByText("Proposé : 4 décembre 2026 · Dîner");
+    expect(colonneReemploi()).toEqual(["Proposé : 4 décembre 2026 · Dîner", "Accepté par le conseiller",
+      "Aucun réemploi trouvé — congeler avant le 4 décembre 2026", "Refusé", "Aucun réemploi proposé"]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("garde l'affichage tenu par la production sans `menu.lire`", async () => {
+    // Arrange
+    const configurationSansMenu = new ConfigurationMemoire();
+    configurationSansMenu.permissions = [...TOUTES_PERMISSIONS.filter((permission) => permission !== "menu.lire"), "production.lire"];
+    const production = new ProductionMemoire({ ...DONNEES, reemplois: REEMPLOIS });
+
+    // Act
+    rendreRoute(`/site/registres?registre=surplus&${CONTEXTE}`, { production, configuration: configurationSansMenu });
+
+    // Assert
+    await screen.findByRole("table", { name: "Surplus disponibles" });
+    expect(colonneReemploi()).toEqual(["Aucun réemploi proposé"]);
+  });
+
+  it("garde l'affichage tenu par la production quand la lecture du menu échoue", async () => {
+    // Act
+    rendre("surplus", { ...DONNEES, reemplois: REEMPLOIS, pannes: { reemplois: new ErreurApi(404, "organisation.installation.introuvable") } });
+
+    // Assert
+    await screen.findByRole("table", { name: "Surplus disponibles" });
+    expect(colonneReemploi()).toEqual(["Aucun réemploi proposé"]);
   });
 });
 

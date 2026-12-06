@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
@@ -18,6 +18,8 @@ import { ModaleParametresPopularite } from "../modale/ModaleParametresPopularite
 interface Droits {
   /** `prevision.parametrer` : remplacement des paramètres de la popularité proposé (le serveur refuse de toute façon). */
   readonly peutParametrer: boolean;
+  /** Propositions de changement des cycles (VF-19), offertes par le module menu et composées par l'application ; absentes sans `menu.lire`. */
+  readonly propositions?: ReactNode;
 }
 
 function ModaleParametresCourante({ onFermer }: { readonly onFermer: () => void }) {
@@ -106,8 +108,8 @@ function useRetourFocus(ouverte: boolean): (commande: HTMLElement) => void {
 }
 
 /**
- * Recommandations (maquette 10) : pour l'instant la carte « Popularité relative » (VF-17, EF-23, ADR 0104) ; les propositions et la
- * simulation viendront avec VF-19 et VF-20.
+ * Recommandations (maquette 10) : les propositions de changement des cycles (VF-19), puis la carte « Popularité relative » (VF-17,
+ * EF-23, ADR 0104) ; la simulation viendra avec VF-20.
  */
 export function PageRecommandations(droits: Droits) {
   const { t } = useTranslation();
@@ -122,6 +124,7 @@ export function PageRecommandations(droits: Droits) {
     <main>
       <h1>{t("recommandations.titre")}</h1>
       <p>{t("recommandations.explication")}</p>
+      {droits.propositions}
       <FiltresPopularite demande={demande} sites={sites} repas={repas} reponse={resultat.data} onAfficher={setDemande} />
       {droits.peutParametrer && (
         <div className="actions">

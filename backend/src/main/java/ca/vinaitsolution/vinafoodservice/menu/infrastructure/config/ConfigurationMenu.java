@@ -60,6 +60,22 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreStrategies
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.adaptateur.CycleMenusRepositoryAdaptateur;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.CycleMenusDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.RepasCycleDepot;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DeciderRecommandationGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.CompositionsMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.DecisionsRecommandationLecture;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.PortionsServiesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.SurplusMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.UniteDeTravailMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerDecisionsGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.RecommanderGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ReemploisSiteGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.Recommandeur;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.SourcesRecommandation;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueIngredientsCommuns;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueMetsApprecies;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueReemploiSurplus;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.port.DecisionRecommandationRepository;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreRecommandations;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -254,5 +270,60 @@ public class ConfigurationMenu {
     @Bean
     HistoriqueCycleGestionnaire historiqueCycleGestionnaire(AccesLectureCycle acces, HistoriqueMenusLecture historique) {
         return new HistoriqueCycleGestionnaire(acces, historique);
+    }
+
+    /** Stratégies de recommandation offertes par le logiciel (ADR 0143) : en offrir une nouvelle, c'est l'ajouter à cette liste. */
+    @Bean
+    RegistreRecommandations registreRecommandations() {
+        return new RegistreRecommandations(List.of(new PolitiqueIngredientsCommuns(), new PolitiqueMetsApprecies(),
+                new PolitiqueReemploiSurplus()));
+    }
+
+    @Bean
+    SourcesRecommandation.Production productionRecommandationMenu(SurplusMenu surplus, PortionsServiesMenu portions) {
+        return new SourcesRecommandation.Production(surplus, portions);
+    }
+
+    @Bean
+    SourcesRecommandation.Chiffrage chiffrageRecommandation(CoutsMenu couts, PorteeUtilisateur portee) {
+        return new SourcesRecommandation.Chiffrage(couts, portee);
+    }
+
+    @Bean
+    SourcesRecommandation sourcesRecommandation(CompositionsMenu compositions, SourcesRecommandation.Production production,
+                                                Controles controles, SourcesRecommandation.Chiffrage chiffrage) {
+        return new SourcesRecommandation(compositions, production, controles, chiffrage);
+    }
+
+    @Bean
+    Recommandeur recommandeur(RegistreRecommandations registre, SourcesRecommandation sources, DecisionsRecommandationLecture decisions) {
+        return new Recommandeur(registre, sources, decisions);
+    }
+
+    @Bean
+    RecommanderGestionnaire recommanderGestionnaire(AccesLectureCycle acces, Recommandeur recommandeur, Horloge horloge) {
+        return new RecommanderGestionnaire(acces, recommandeur, horloge);
+    }
+
+    @Bean
+    ListerDecisionsGestionnaire listerDecisionsGestionnaire(AccesLectureCycle acces, DecisionsRecommandationLecture decisions) {
+        return new ListerDecisionsGestionnaire(acces, decisions);
+    }
+
+    @Bean
+    ReemploisSiteGestionnaire reemploisSiteGestionnaire(AccesLectureCycle acces, Recommandeur recommandeur) {
+        return new ReemploisSiteGestionnaire(acces, recommandeur);
+    }
+
+    @Bean
+    DeciderRecommandationGestionnaire.Services servicesDecisionRecommandation(DecisionRecommandationRepository decisions, UniteDeTravailMenu unite,
+                                                               GenerateurIdentifiant generateur, Horloge horloge) {
+        return new DeciderRecommandationGestionnaire.Services(decisions, unite, generateur, horloge);
+    }
+
+    @Bean
+    DeciderRecommandationGestionnaire deciderRecommandationGestionnaire(AccesCycle acces, Recommandeur recommandeur,
+                                                                        DeciderRecommandationGestionnaire.Services services) {
+        return new DeciderRecommandationGestionnaire(acces, recommandeur, services);
     }
 }

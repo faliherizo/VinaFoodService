@@ -1,3 +1,5 @@
+import type { DemandeRecommandations } from "../../domaine/modele/Recommandation";
+
 /** Clés de cache, toujours préfixées du tenant : aucune donnée d'un tenant n'est servie à un autre. */
 export const clesMenu = {
   cycles: (locataire: string) => ["menu", locataire, "cycles"] as const,
@@ -14,6 +16,9 @@ export const clesMenu = {
   coutPrevisionnel: (locataire: string, id: string) => ["menu", locataire, "cycles", id, "cout-previsionnel"] as const,
   popularites: (locataire: string, id: string) => ["menu", locataire, "cycles", id, "popularites"] as const,
   modifications: (locataire: string, id: string, page: number) => ["menu", locataire, "cycles", id, "modifications", page] as const,
+  recommandations: (locataire: string, demande: DemandeRecommandations) => ["menu", locataire, "cycles", demande.cycleId, "recommandations",
+    demande.strategie, demande.date, demande.horizonJours] as const,
+  decisions: (locataire: string, id: string, page: number) => ["menu", locataire, "cycles", id, "decisions", page] as const,
   strategies: (locataire: string) => ["menu", locataire, "strategies"] as const,
   regles: (locataire: string) => ["menu", locataire, "regles"] as const,
 };

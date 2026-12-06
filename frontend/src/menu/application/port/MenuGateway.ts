@@ -5,6 +5,7 @@ import type {
 import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
 } from "../../domaine/modele/Cycle";
+import type { DecisionAPrendre, DecisionEnregistree, DemandeRecommandations, Recommandations } from "../../domaine/modele/Recommandation";
 
 /** Cycles de menus des sites du tenant, journées d'exception et calendrier calé sur les cédules. */
 export interface CyclesGateway {
@@ -45,5 +46,13 @@ export interface ReglesGateway {
   classerMets(recetteId: string, familles: readonly string[], version: number): Promise<void>;
 }
 
-/** Port du module menu côté client : cycles, composition et règles. */
-export type MenuGateway = CyclesGateway & CompositionGateway & ReglesGateway;
+/** Recommandations expliquées d'un cycle, décidées par une personne (VF-19 ; EF-26, EF-48, EF-49 ; ADR 0104). */
+export interface RecommandationsGateway {
+  lireRecommandations(demande: DemandeRecommandations): Promise<Recommandations>;
+  /** Enregistre la décision sur la version lue du cycle ; rend la version du cycle après la décision. */
+  deciderRecommandation(cycle: string, decision: DecisionAPrendre): Promise<number>;
+  listerDecisions(cycle: string, page: number): Promise<PageListe<DecisionEnregistree>>;
+}
+
+/** Port du module menu côté client : cycles, composition, règles et recommandations. */
+export type MenuGateway = CyclesGateway & CompositionGateway & ReglesGateway & RecommandationsGateway;
