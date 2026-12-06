@@ -34,11 +34,15 @@ class PriseInventaireTest {
 
     @Test
     void doitCommencerEnCoursAvecUneLigneParDenreeAPlacer() {
-        // Act & Assert
-        assertThat(prise.etat()).isEqualTo(EtatPrise.EN_COURS);
-        assertThat(prise.lignes()).containsOnlyKeys(farine, lait);
-        assertThat(prise.comptees()).isZero();
-        assertThat(prise.ligne(farine)).get().extracting(LigneComptage::estComptee).isEqualTo(false);
+        // Act
+        PriseInventaire commencee = InventaireFabrique.prise(InventaireFabrique.locataire(), InventaireFabrique.site(),
+                List.of(farine, lait, farine));
+
+        // Assert
+        assertThat(commencee.etat()).isEqualTo(EtatPrise.EN_COURS);
+        assertThat(commencee.lignes()).containsOnlyKeys(farine, lait);
+        assertThat(commencee.comptees()).isZero();
+        assertThat(commencee.ligne(farine)).get().extracting(LigneComptage::estComptee).isEqualTo(false);
     }
 
     @Test
@@ -121,7 +125,7 @@ class PriseInventaireTest {
     }
 
     @Test
-    void doitRefuserToutChangementDUnePriseTerminee() {
+    void doitRefuserDeCompterDansUnePriseTerminee() {
         // Arrange
         PriseInventaire terminee = prise.compter(farine, new Ecart(q("20"), q("20")), SeuilEcart.PAR_DEFAUT, comptage("20", false))
                 .terminer(LE);
@@ -130,6 +134,15 @@ class PriseInventaireTest {
         // Act & Assert
         assertThatThrownBy(() -> terminee.compter(farine, ecart, SeuilEcart.PAR_DEFAUT, comptage("1", false)))
                 .isInstanceOf(PriseTerminee.class);
+    }
+
+    @Test
+    void doitRefuserDeTerminerUneSecondeFois() {
+        // Arrange
+        PriseInventaire terminee = prise.compter(farine, new Ecart(q("20"), q("20")), SeuilEcart.PAR_DEFAUT, comptage("20", false))
+                .terminer(LE);
+
+        // Act & Assert
         assertThatThrownBy(() -> terminee.terminer(LE)).isInstanceOf(PriseTerminee.class);
     }
 

@@ -48,6 +48,7 @@ final class ScenarioInventaire {
     String farine;
     String bris;
     String hebdomadaire;
+    String periodicites;
     String site;
 
     ScenarioInventaire(MockMvc mvc, EnregistrerMouvementGestionnaire entrees) {
@@ -66,7 +67,7 @@ final class ScenarioInventaire {
         String motifs = catalogue("motifs");
         bris = valeur(motifs, "BRIS");
         designer("inventaire.motifs-ajustement", motifs);
-        String periodicites = catalogue("periodicites");
+        periodicites = catalogue("periodicites");
         hebdomadaire = valeur(periodicites, "HEBDOMADAIRE");
         designer("inventaire.periodicites", periodicites);
         farine = idCree(envoyer(post("/api/v1/catalogue/denrees"), jeton, "{\"code\": \"EPI-0003\", \"nom\": \"Farine tout usage\", "
@@ -124,7 +125,12 @@ final class ScenarioInventaire {
     }
 
     private String valeur(String catalogue, String code) throws Exception {
+        return valeur(catalogue, code, "2026-01-01");
+    }
+
+    /** Valeur d'un catalogue qui prend effet au jour donné : à venir, elle n'est pas encore en vigueur. */
+    String valeur(String catalogue, String code, String effetDu) throws Exception {
         return idCree(envoyer(post(CATALOGUES + "/" + catalogue + "/valeurs"), "{\"code\": \"" + code
-                + "\", \"libelles\": {\"fr-CA\": \"" + code + "\"}, \"effetDu\": \"2026-01-01\"}"));
+                + "\", \"libelles\": {\"fr-CA\": \"" + code + "\"}, \"effetDu\": \"" + effetDu + "\"}"));
     }
 }

@@ -50,19 +50,28 @@ class MouvementInventaireTest {
     }
 
     @Test
-    void doitAccepterUnAjustementMotiveOuIssuDUnePrise() {
+    void doitAccepterUnAjustementMotive() {
         // Arrange
         DemandeMouvement motive = InventaireFabrique.ajustement(InventaireFabrique.denree(), "-1");
+
+        // Act
+        MouvementInventaire premier = InventaireFabrique.mouvement(InventaireFabrique.locataire(), InventaireFabrique.site(), motive, NULLE);
+
+        // Assert
+        assertThat(premier.demande().justification().motif()).isPresent();
+    }
+
+    @Test
+    void doitAccepterUnAjustementIssuDUnePrise() {
+        // Arrange
         DemandeMouvement dePrise = new DemandeMouvement(InventaireFabrique.denree(), NatureMouvement.AJUSTEMENT, q("0.5"),
                 InventaireFabrique.unite(), Optional.empty(),
                 DemandeMouvement.Justification.parOrigine(new OrigineMouvement(TypeOrigine.PRISE, UUID.randomUUID())));
 
         // Act
-        MouvementInventaire premier = InventaireFabrique.mouvement(InventaireFabrique.locataire(), InventaireFabrique.site(), motive, NULLE);
         MouvementInventaire second = InventaireFabrique.mouvement(InventaireFabrique.locataire(), InventaireFabrique.site(), dePrise, NULLE);
 
         // Assert
-        assertThat(premier.demande().justification().motif()).isPresent();
         assertThat(second.demande().justification().origine()).map(OrigineMouvement::type).contains(TypeOrigine.PRISE);
     }
 

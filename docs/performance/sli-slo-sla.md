@@ -173,6 +173,12 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/inventaire/sites/{siteId}/denrees` | L3 | 1 s | à mesurer (plan `vf11-inventaire`, 2 000 positions) — inventaire théorique et valeur par denrée, paginé (VF-11, EF-33) |
 | `GET /api/v1/inventaire/sites/{siteId}/mouvements` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — journal paginé, filtré par denrée et par jours (VF-11, EF-33) |
 | `GET /api/v1/inventaire/sites/{siteId}/bilan` | L3 | 1 s | à mesurer (plan `vf11-inventaire`) — entrées, utilisations et corrections d'au plus 366 jours (VF-11, EF-35) |
+| `GET /api/v1/inventaire/references` | L2 | 300 ms | à mesurer — motifs d'ajustement, périodicités et unités désignés du tenant, en vigueur (VF-11, EF-32) |
+| `GET /api/v1/inventaire/parametres` | L2 | 300 ms | à mesurer — seuil d'écart et comptage à l'aveugle du tenant, avec sa version (VF-11, EF-32, EF-63) |
+| `PUT /api/v1/inventaire/parametres` | E1 | 500 ms | à mesurer — remplacement des paramètres à la version lue (`If-Match`), journal de configuration (VF-11, EF-32, EF-63) |
+| `GET /api/v1/inventaire/sites/{siteId}/prises` | L2 | 300 ms | à mesurer — prises du site paginées, de la plus récente (VF-11, EF-32) |
+| `GET /api/v1/inventaire/prises/{priseId}` | L2 | 300 ms | à mesurer — une prise : état, lignes comptées, à confirmer et écart valorisé (VF-11, EF-32) |
+| `GET /api/v1/inventaire/prises/{priseId}/lignes` | L3 | 1 s | à mesurer — articles de la prise paginés par nom, théorique révélé selon le comptage à l'aveugle (VF-11, EF-32) |
 | `POST /api/v1/inventaire/sites/{siteId}/ajustements` | E1 | 500 ms | à mesurer (plan `vf11-inventaire`, 2 fils sur un même site : attente du verrou consultatif comprise, 409 au-delà de 15 s) — ajustement motivé (VF-11, EF-32) |
 | `POST /api/v1/inventaire/sites/{siteId}/prises` | T1 | 2 s | à mesurer — prise commencée sur toutes les denrées du site (une ligne par position) (VF-11, EF-32) |
 | `PUT /api/v1/inventaire/prises/{priseId}/lignes/{denreeId}` | E1 | 500 ms | à mesurer — compte d'une denrée, écart au théorique contrôlé (VF-11, EF-32, EF-63) |

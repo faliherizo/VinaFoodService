@@ -29,6 +29,8 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.QuantiteSaisi
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SeuilEcart;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.UniteId;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -47,6 +49,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 class ServicesInventaireTest {
 
     private static final ZoneId FUSEAU = ZoneId.of("America/Toronto");
+    private static final LocalDate DEBUT = LocalDate.parse("2026-01-01");
     private final LocataireId locataire = InventaireFabrique.locataire();
     private final UniteId kg = InventaireFabrique.unite();
     private final UniteId tonne = InventaireFabrique.unite();
@@ -58,11 +61,14 @@ class ServicesInventaireTest {
         UUID negative = UUID.randomUUID();
         UUID horsSeuil = UUID.randomUUID();
         UUID nulle = UUID.randomUUID();
-        AnalysePositions analyse = AnalysePositions.de(List.of(new PositionVue(negative, q("-1"), q("-2")),
-                new PositionVue(horsSeuil, q("5"), q("10")), new PositionVue(nulle, BigDecimal.ZERO, BigDecimal.ZERO)),
-                List.of(new DernierComptageVue(horsSeuil, q("5"), LE, q("10"))), SeuilEcart.PAR_DEFAUT);
+        List<PositionVue> positions = List.of(new PositionVue(negative, q("-1"), q("-2")),
+                new PositionVue(horsSeuil, q("5"), q("10")), new PositionVue(nulle, BigDecimal.ZERO, BigDecimal.ZERO));
+        List<DernierComptageVue> comptages = List.of(new DernierComptageVue(horsSeuil, q("5"), LE, q("10")));
 
-        // Act & Assert
+        // Act
+        AnalysePositions analyse = AnalysePositions.de(positions, comptages, SeuilEcart.PAR_DEFAUT);
+
+        // Assert
         assertThat(analyse.nombre(AlerteStock.STOCK_NEGATIF)).isEqualTo(1);
         assertThat(analyse.nombre(AlerteStock.ECART_HORS_SEUIL)).isEqualTo(1);
         assertThat(analyse.alerte(new PositionVue(nulle, BigDecimal.ZERO, BigDecimal.ZERO))).isEmpty();
@@ -71,13 +77,15 @@ class ServicesInventaireTest {
         assertThat(analyse.constate(horsSeuil)).get().satisfies(constate -> assertThat(constate.ecart()).isEqualByComparingTo("-5"));
     }
 
-    @Test
-    void doitReveleLeTheoriqueHorsComptageAveugleOuPourUnEcartAConfirmer() {
-        // Act & Assert
-        assertThat(PresentationLignes.estRevele(true, false, false)).isFalse();
-        assertThat(PresentationLignes.estRevele(false, false, false)).isTrue();
-        assertThat(PresentationLignes.estRevele(true, true, false)).isTrue();
-        assertThat(PresentationLignes.estRevele(true, false, true)).isTrue();
+    @ParameterizedTest
+    @CsvSource({"true,false,false,false", "false,false,false,true", "true,true,false,true", "true,false,true,true"})
+    void doitReveleLeTheoriqueHorsComptageAveugleOuPourUnEcartAConfirmer(boolean aveugle, boolean aConfirmer, boolean terminee,
+                                                                         boolean attendu) {
+        // Act
+        boolean revele = PresentationLignes.estRevele(aveugle, aConfirmer, terminee);
+
+        // Assert
+        assertThat(revele).isEqualTo(attendu);
     }
 
     @Test
@@ -96,20 +104,31 @@ class ServicesInventaireTest {
     }
 
     @Test
-    void doitBornerLaPeriodeLue() {
-        // Arrange
-        LocalDate debut = LocalDate.parse("2026-01-01");
-
+    void doitLireDepuisUnJourSansFin() {
         // Act
-        CriteresMouvements depuis = PeriodeLecture.criteres(Optional.empty(), Optional.of(debut), Optional.empty(), FUSEAU);
-        CriteresMouvements jusqua = PeriodeLecture.criteres(Optional.empty(), Optional.empty(), Optional.of(debut), FUSEAU);
-        ValidationEchouee tropLongue = catchThrowableOfType(ValidationEchouee.class,
-                () -> PeriodeLecture.criteres(Optional.empty(), Optional.of(debut), Optional.of(debut.plusDays(366)), FUSEAU));
+        CriteresMouvements depuis = PeriodeLecture.criteres(Optional.empty(), Optional.of(DEBUT), Optional.empty(), FUSEAU);
 
         // Assert
         assertThat(depuis.du()).isPresent();
         assertThat(depuis.au()).isEmpty();
-        assertThat(jusqua.au()).contains(debut.plusDays(1).atStartOfDay(FUSEAU).toInstant());
+    }
+
+    @Test
+    void doitLireJusquALaFinDUnJourInclus() {
+        // Act
+        CriteresMouvements jusqua = PeriodeLecture.criteres(Optional.empty(), Optional.empty(), Optional.of(DEBUT), FUSEAU);
+
+        // Assert
+        assertThat(jusqua.au()).contains(DEBUT.plusDays(1).atStartOfDay(FUSEAU).toInstant());
+    }
+
+    @Test
+    void doitRefuserUnePeriodeDePlusDe366Jours() {
+        // Act
+        ValidationEchouee tropLongue = catchThrowableOfType(ValidationEchouee.class,
+                () -> PeriodeLecture.criteres(Optional.empty(), Optional.of(DEBUT), Optional.of(DEBUT.plusDays(366)), FUSEAU));
+
+        // Assert
         assertThat(tropLongue.erreurs()).containsExactly(new ErreurChamp("du", PeriodeLecture.PERIODE_INVALIDE));
     }
 
@@ -138,17 +157,28 @@ class ServicesInventaireTest {
     }
 
     @Test
-    void doitCompterUneDenreeRetireeSiElleEstDejaDansLaPriseSeulement() {
+    void doitCompterUneDenreeRetireeDejaDansLaPrise() {
         // Arrange
         ComptageValidation validation = new ComptageValidation(denrees(denree(false)));
         CompterCommande.Saisie saisie = new CompterCommande.Saisie(farine, new QuantiteSaisie(Optional.of(q("2")), Optional.of(kg)), false);
 
         // Act
         ComptageValidee dansLaPrise = validation.valider(locataire, saisie, true);
-        ValidationEchouee horsPrise = catchThrowableOfType(ValidationEchouee.class, () -> validation.valider(locataire, saisie, false));
 
         // Assert
         assertThat(dansLaPrise.quantite()).isEqualByComparingTo("2");
+    }
+
+    @Test
+    void doitRefuserDAjouterUneDenreeRetireeALaPrise() {
+        // Arrange
+        ComptageValidation validation = new ComptageValidation(denrees(denree(false)));
+        CompterCommande.Saisie saisie = new CompterCommande.Saisie(farine, new QuantiteSaisie(Optional.of(q("2")), Optional.of(kg)), false);
+
+        // Act
+        ValidationEchouee horsPrise = catchThrowableOfType(ValidationEchouee.class, () -> validation.valider(locataire, saisie, false));
+
+        // Assert
         assertThat(horsPrise.erreurs()).containsExactly(new ErreurChamp("denreeId", AjustementValidation.DENREE_INCONNUE));
     }
 
@@ -167,6 +197,21 @@ class ServicesInventaireTest {
         // Assert
         assertThat(erreur.erreurs()).containsExactlyInAnyOrder(new ErreurChamp("uniteId", "inventaire.unite.inconvertible"),
                 new ErreurChamp("motifId", AjustementValidation.MOTIF_INCONNU));
+    }
+
+    @Test
+    void doitRefuserUnMotifAbsentDuCatalogue() {
+        // Arrange
+        AjustementValidation validation = new AjustementValidation(denrees(denree(true)), (tenant, role) -> List.of(
+                new ReferenceInventaireVue(UUID.randomUUID(), "DON", Map.of("fr-CA", "Don"), true)));
+        AjusterInventaireCommande.Saisie saisie = new AjusterInventaireCommande.Saisie(Optional.of(farine),
+                new QuantiteSaisie(Optional.of(q("-1")), Optional.of(kg)), Optional.of(new MotifId(UUID.randomUUID())), Optional.empty());
+
+        // Act
+        ValidationEchouee erreur = catchThrowableOfType(ValidationEchouee.class, () -> validation.valider(locataire, saisie));
+
+        // Assert
+        assertThat(erreur.erreurs()).containsExactly(new ErreurChamp("motifId", AjustementValidation.MOTIF_INCONNU));
     }
 
     private DenreeInventaireVue denree(boolean estActive) {
