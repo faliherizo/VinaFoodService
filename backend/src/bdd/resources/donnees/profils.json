@@ -101,7 +101,8 @@
     "traiteur.lire",
     "traiteur.examiner",
     "finance.lire",
-    "finance.transferer"
+    "finance.transferer",
+    "synchronisation.synchroniser"
   ],
   "commis de cuisine": [
     "organisation.lire",

@@ -318,6 +318,11 @@
       "nom": "Contrôle des prix facturés",
       "chemin": "/finances/prix-factures?semaine=2026-W49",
       "titre": "Contrôle des prix facturés"
+    },
+    {
+      "nom": "Synchronisation de la tablette",
+      "chemin": "/site/synchronisation",
+      "titre": "Synchronisation"
     }
   ]
 }
