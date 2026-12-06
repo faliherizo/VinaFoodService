@@ -1,0 +1,89 @@
+package ca.vinaitsolution.vinafoodservice.finance.doublure;
+
+import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ImputerAchatGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.InscrireEcrituresGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirBudgetGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirPrevisionnelGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.port.UniteDeTravailFinance;
+import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ConsulterConsommationGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.PrevisionnelHebdomadaireGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.ContexteBudgets;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.LecturesBudgets;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeBudgets;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.SitesBudgets;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.SourcesPrevisionnel;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionBudget;
+import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
+
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Supplier;
+
+/** Banc d'essai des budgets : gestionnaires réels sur la doublure, des sources fixes et une portée réglable (VF-22). */
+public final class BancBudgets {
+
+    /** Mardi 1er décembre 2026, 15 h UTC. */
+    public static final Instant LE = Instant.parse("2026-12-01T15:00:00Z");
+
+    public final LocataireId locataire = new LocataireId(UUID.randomUUID());
+    public final BudgetsMemoire registres = new BudgetsMemoire(new ControlePrixMemoire());
+    public final SourcesBudgetsFixes sources = new SourcesBudgetsFixes();
+    public final HorlogeReglable horloge = new HorlogeReglable(LE);
+    private final Map<String, Optional<Set<UUID>>> portees = new HashMap<>();
+    private final GenerateurIdentifiant identifiants = UUID::randomUUID;
+    private final UniteDeTravailFinance unite = Supplier::get;
+    private final PorteeBudgets portee = new PorteeBudgets(new PorteeUtilisateur() {
+        @Override
+        public Optional<Set<UUID>> installationsAutorisees(String permission) {
+            return portees.getOrDefault(permission, Optional.empty());
+        }
+
+        @Override
+        public Optional<String> fournisseurRattache() {
+            return Optional.empty();
+        }
+    });
+
+    /** Restreint la permission aux seuls sites nommés (aucun : la permission ne vaut nulle part). */
+    public void restreindre(PermissionBudget permission, UUID... sites) {
+        portees.put(permission.code(), Optional.of(Set.of(sites)));
+    }
+
+    public PorteeBudgets portee() {
+        return portee;
+    }
+
+    public SaisirBudgetGestionnaire saisir() {
+        return new SaisirBudgetGestionnaire(registres, new SaisirBudgetGestionnaire.Sources(sources, sources),
+                new SaisirBudgetGestionnaire.Services(portee, horloge, identifiants));
+    }
+
+    public SaisirPrevisionnelGestionnaire saisirPrevisionnel() {
+        return new SaisirPrevisionnelGestionnaire(registres, sources, new SaisirPrevisionnelGestionnaire.Services(portee, horloge));
+    }
+
+    public InscrireEcrituresGestionnaire inscrire() {
+        return new InscrireEcrituresGestionnaire(registres, horloge, identifiants);
+    }
+
+    public ImputerAchatGestionnaire imputerAchat() {
+        return new ImputerAchatGestionnaire(registres, sources, new ImputerAchatGestionnaire.Services(unite, horloge, identifiants));
+    }
+
+    public ConsulterConsommationGestionnaire consommation() {
+        return new ConsulterConsommationGestionnaire(new SitesBudgets(sources, sources), new LecturesBudgets(registres, registres),
+                new ContexteBudgets(portee, horloge));
+    }
+
+    public PrevisionnelHebdomadaireGestionnaire previsionnel() {
+        return new PrevisionnelHebdomadaireGestionnaire(new SourcesPrevisionnel(sources, sources, sources), new SitesBudgets(sources, sources),
+                registres, new ContexteBudgets(portee, horloge));
+    }
+}

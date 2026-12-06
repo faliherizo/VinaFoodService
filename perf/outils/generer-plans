@@ -2038,6 +2038,30 @@ VF21 = plan("VF-21 — contrôle des prix facturés : références, contrôle de
            + requete("GET /api/v1/finance/controle-prix/parametres", FINANCE + "/controle-prix/parametres", "200")),
 ])
 
+BUDGETS_VF22 = FINANCE + "/budgets"
+BUDGET_VF22 = uuid_volume(SITE_VF11 + "budget-2026")
+VF22 = plan("VF-22 — budgets et information financière : références, consommation d'un exercice calculée à la lecture (un budget et "
+            "des cumuls par site, cumuls par jour pour les périodes), prévisionnel hebdomadaire d'un site (présences, menus et coûts "
+            "publiés), budgets, journal et comptes à payer paginés (jeu « volume »)", [
+    groupe("Conseillers et prestataires (références, consommation, prévisionnel, budgets, journal, comptes à payer)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/finance/budgets/references", BUDGETS_VF22 + "/references", "200",
+                   enfants=contenu_attendu('"semaineCourante"'))
+           + requete("GET /api/v1/finance/budgets/consommation", BUDGETS_VF22 + "/consommation?exercice=2026&frequence=MENSUELLE", "200",
+                     enfants=contenu_attendu('"indicateurs"'))
+           + requete("GET /api/v1/finance/budgets/consommation", BUDGETS_VF22 + "/consommation?exercice=2026&frequence=HEBDOMADAIRE&siteId="
+                     + SITE_VF11, "200")
+           + requete("GET /api/v1/finance/budgets/previsionnel", BUDGETS_VF22 + "/previsionnel?siteId=" + SITE_VF11, "200",
+                     enfants=contenu_attendu('"semaines"'))
+           + requete("GET /api/v1/finance/budgets", BUDGETS_VF22 + "?exercice=2026&page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/finance/budgets/{id}", BUDGETS_VF22 + "/" + BUDGET_VF22, "200")
+           + requete("GET /api/v1/finance/budgets/ecritures", BUDGETS_VF22 + "/ecritures?exercice=2026&page=1&taille=20", "200")
+           + requete("GET /api/v1/finance/budgets/comptes-a-payer", BUDGETS_VF22 + "/comptes-a-payer?exercice=2026&page=1&taille=20",
+                     "200")),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
@@ -2065,6 +2089,7 @@ if __name__ == "__main__":
     (PLANS / "vf30.jmx").write_text(VF30, encoding="utf-8")
     (PLANS / "vf23.jmx").write_text(VF23, encoding="utf-8")
     (PLANS / "vf21.jmx").write_text(VF21, encoding="utf-8")
+    (PLANS / "vf22.jmx").write_text(VF22, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionna
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinafoodservice.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.RecevoirTransfertCommande;
@@ -11,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.service.Valorisatio
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.VersionEnregistreeVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ChargeInterne;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.TransfertIntersite;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.ChargeInterneInscrite;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ChargeInterneId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Itineraire;
@@ -26,7 +28,8 @@ import java.util.Optional;
 /**
  * Reçoit un transfert au site bénéficiaire (VF-23, EF-54 ; ADR 0134) : le bénéficiaire confirme les quantités et motive un écart ;
  * dans la même unité de travail, l'entrée à son inventaire (denrées, au coût de l'expédition, sous le verrou de son site) et la
- * charge interne de ce qui a été reçu sont inscrites avec le transfert, ou rien ne l'est.
+ * charge interne de ce qui a été reçu sont inscrites avec le transfert, ou rien ne l'est. La charge inscrite publie
+ * {@link ChargeInterneInscrite}, que les budgets imputent hors de cette transaction (VF-22, ADR 0160).
  */
 public class RecevoirTransfertGestionnaire {
 
@@ -34,8 +37,9 @@ public class RecevoirTransfertGestionnaire {
     private final ValorisationTransferts valorisation;
     private final Services services;
 
-    /** Horloge, unité de travail et identifiants. */
-    public record Services(Horloge horloge, UniteDeTravailFinance unite, GenerateurIdentifiant identifiants) {
+    /** Horloge, unité de travail, identifiants et publication des événements. */
+    public record Services(Horloge horloge, UniteDeTravailFinance unite, GenerateurIdentifiant identifiants,
+                           PublicateurEvenements evenements) {
     }
 
     public RecevoirTransfertGestionnaire(AccesTransferts acces, ValorisationTransferts valorisation, Services services) {
@@ -54,6 +58,9 @@ public class RecevoirTransfertGestionnaire {
         return services.unite().executer(() -> {
             valorisation.entrer(transfert, acte);
             acces.transferts().enregistrer(transfert, commande.versionLue(), Optional.of(charge));
+            services.evenements().publier(new ChargeInterneInscrite(charge.locataire(), transfert.id().valeur(),
+                    transfert.entete().numero().valeur(), new ChargeInterneInscrite.Sites(charge.imputation().site().valeur(),
+                    charge.imputation().origine().valeur()), charge.montant(), modification.le()));
             return new VersionEnregistreeVue(transfert.revision().version().numero());
         });
     }

@@ -318,6 +318,11 @@
       "nom": "Contrôle des prix facturés",
       "chemin": "/finances/prix-factures?semaine=2026-W49",
       "titre": "Contrôle des prix facturés"
+    },
+    {
+      "nom": "Budgets et information financière",
+      "chemin": "/finances/budgets?exercice=2026",
+      "titre": "Budgets et information financière"
     }
   ]
 }

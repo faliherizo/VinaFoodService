@@ -153,3 +153,75 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '6b2e0d7c-0000-4000-8000-0000000
 --rollback DELETE FROM approvisionnement.commande WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND id = '6b2e0d7c-0000-4000-8000-0000000009c4';
 --rollback UPDATE approvisionnement.compteur_commande SET dernier = 3 WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND annee = 2026;
 --rollback DELETE FROM identite.permission_role WHERE permission LIKE 'finance.controle.%' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
+
+--changeset vinafood:finance:demo-004-budgets context:demo
+-- Démonstration VF-22 (données FICTIVES) : le rôle d'administration fictif des deux tenants de démonstration reçoit les quatre
+-- permissions des budgets, le rôle « chef de cuisine » fictif la lecture. Le camp de démonstration, servi par « Cuisine boréale
+-- (démonstration) », a un budget 2026 de 120 000 $ (10 000 $ par mois) saisi par « demonstration » et approuvé par
+-- « conseiller-boreal », et un budget 2027 de 126 000 $ en brouillon. Le journal porte ce que les abonnés auraient inscrit à partir
+-- des données des démonstrations précédentes : l'engagement des commandes envoyées C-2026-0003 et C-2026-0004 (264,00 $ chacune),
+-- la réception attestée de C-2026-0004 qui lève son engagement et constate 264,00 $ à payer, la facture F-2026-0001 qui le porte à
+-- 276,00 $, la demande de crédit CR-2026-0001 émise (−12,00 $), la charge interne du transfert T-2026-0001 (9,00 $ à la cafétéria,
+-- −9,00 $ au camp) et un débours de 100,00 $ sur F-2026-0001. Seuils d'alerte : 5 % et 10 %.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, p.permission
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
+CROSS JOIN (VALUES ('finance.budget.lire'), ('finance.budget.saisir'), ('finance.budget.approuver'), ('finance.previsionnel.saisir'))
+    AS p(permission);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-chef-cuisine')::uuid,
+        'finance.budget.lire');
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO finance.budget (locataire_id, id, site_id, prestataire_id, prestataire_nom, exercice, devise, revision_courante, version,
+                            modifie_par, modifie_le)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '6b2e0d7c-0000-4000-8000-000000002201', '6b2e0d7c-0000-4000-8000-0000000000b1',
+        '6b2e0d7c-0000-4000-8000-0000000000e1', 'Cuisine boréale (démonstration)', 2026, 'CAD', 1, 1, 'conseiller-boreal',
+        TIMESTAMPTZ '2026-01-08 10:00:00-05'),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', '6b2e0d7c-0000-4000-8000-000000002202', '6b2e0d7c-0000-4000-8000-0000000000b1',
+        '6b2e0d7c-0000-4000-8000-0000000000e1', 'Cuisine boréale (démonstration)', 2027, 'CAD', 1, 0, 'demonstration',
+        TIMESTAMPTZ '2026-12-02 14:00:00-05');
+INSERT INTO finance.revision_budget (locataire_id, budget_id, numero, montant_annuel, saisie_par, saisie_le, approuvee_par, approuvee_le)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '6b2e0d7c-0000-4000-8000-000000002201', 1, 120000.00, 'demonstration',
+        TIMESTAMPTZ '2026-01-06 09:00:00-05', 'conseiller-boreal', TIMESTAMPTZ '2026-01-08 10:00:00-05'),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', '6b2e0d7c-0000-4000-8000-000000002202', 1, 126000.00, 'demonstration',
+        TIMESTAMPTZ '2026-12-02 14:00:00-05', NULL, NULL);
+INSERT INTO finance.montant_budget (locataire_id, budget_id, revision, mois, montant)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0', b.id::uuid, 1, m, b.montant
+FROM (VALUES ('6b2e0d7c-0000-4000-8000-000000002201', 10000.00), ('6b2e0d7c-0000-4000-8000-000000002202', 10500.00)) AS b(id, montant)
+CROSS JOIN generate_series(1, 12) AS m;
+INSERT INTO finance.ecriture (locataire_id, id, site_id, date_effet, nature, montant, devise, source, fait_id, reference, commande_id,
+                              facture_id, inscrite_par, inscrite_le)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0', e.id::uuid, e.site::uuid, e.jour::date, e.nature, e.montant, 'CAD', e.source,
+       e.fait::uuid, e.reference, e.commande::uuid, e.facture::uuid, 'finance.imputation', e.le::timestamptz
+FROM (VALUES
+    ('6b2e0d7c-0000-4000-8000-000000002401', '6b2e0d7c-0000-4000-8000-0000000000b1', '2026-11-25', 'ENGAGEMENT', 264.00, 'COMMANDE',
+     '6b2e0d7c-0000-4000-8000-0000000009c4', 'C-2026-0004', '6b2e0d7c-0000-4000-8000-0000000009c4', NULL, '2026-11-25 10:00:01-05'),
+    ('6b2e0d7c-0000-4000-8000-000000002402', '6b2e0d7c-0000-4000-8000-0000000000b1', '2026-11-26', 'ENGAGEMENT', 264.00, 'COMMANDE',
+     '6b2e0d7c-0000-4000-8000-0000000009c3', 'C-2026-0003', '6b2e0d7c-0000-4000-8000-0000000009c3', NULL, '2026-11-26 10:00:01-05'),
+    ('6b2e0d7c-0000-4000-8000-000000002403', '6b2e0d7c-0000-4000-8000-0000000000b1', '2026-11-30', 'ENGAGEMENT', -264.00, 'RECEPTION',
+     '6b2e0d7c-0000-4000-8000-000000002101', 'C-2026-0004', '6b2e0d7c-0000-4000-8000-0000000009c4', NULL, '2026-11-30 07:45:01-05'),
+    ('6b2e0d7c-0000-4000-8000-000000002404', '6b2e0d7c-0000-4000-8000-0000000000b1', '2026-11-30', 'COMPTE_A_PAYER', 264.00, 'RECEPTION',
+     '6b2e0d7c-0000-4000-8000-000000002101', 'C-2026-0004', '6b2e0d7c-0000-4000-8000-0000000009c4', NULL, '2026-11-30 07:45:01-05'),
+    ('6b2e0d7c-0000-4000-8000-000000002405', '6b2e0d7c-0000-4000-8000-0000000000b1', '2026-11-30', 'COMPTE_A_PAYER', 12.00, 'FACTURE',
+     '6b2e0d7c-0000-4000-8000-000000002111', 'F-2026-0001', '6b2e0d7c-0000-4000-8000-0000000009c4',
+     '6b2e0d7c-0000-4000-8000-000000002111', '2026-12-01 10:00:01-05'),
+    ('6b2e0d7c-0000-4000-8000-000000002406', '6b2e0d7c-0000-4000-8000-0000000000b2', '2026-12-01', 'CHARGE_INTERNE', 9.00, 'TRANSFERT',
+     '6b2e0d7c-0000-4000-8000-000000002301', 'T-2026-0001', NULL, NULL, '2026-12-01 08:00:01-05'),
+    ('6b2e0d7c-0000-4000-8000-000000002407', '6b2e0d7c-0000-4000-8000-0000000000b1', '2026-12-01', 'CHARGE_INTERNE', -9.00, 'TRANSFERT',
+     '6b2e0d7c-0000-4000-8000-000000002301', 'T-2026-0001', NULL, NULL, '2026-12-01 08:00:01-05'),
+    ('6b2e0d7c-0000-4000-8000-000000002408', '6b2e0d7c-0000-4000-8000-0000000000b1', '2026-12-01', 'AJUSTEMENT', -12.00, 'DEMANDE',
+     '6b2e0d7c-0000-4000-8000-000000002121', 'CR-2026-0001', NULL, NULL, '2026-12-01 11:30:01-05'),
+    ('6b2e0d7c-0000-4000-8000-000000002409', '6b2e0d7c-0000-4000-8000-0000000000b1', '2026-12-02', 'DEBOURS', 100.00, 'DEBOURS',
+     '6b2e0d7c-0000-4000-8000-000000002409', 'CHQ-1041', '6b2e0d7c-0000-4000-8000-0000000009c4',
+     '6b2e0d7c-0000-4000-8000-000000002111', '2026-12-02 15:00:00-05'))
+    AS e(id, site, jour, nature, montant, source, fait, reference, commande, facture, le);
+INSERT INTO finance.parametres_budget (locataire_id, seuil_avertissement, seuil_critique, version, modifie_par, modifie_le)
+SELECT t.id::uuid, 5.00, 10.00, 1, 'demonstration', TIMESTAMPTZ '2026-12-01 09:00:00-05'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+--rollback SET LOCAL app.portee = 'plateforme';
+--rollback DELETE FROM finance.parametres_budget WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
+--rollback DELETE FROM finance.ecriture WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+--rollback DELETE FROM finance.montant_budget WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+--rollback DELETE FROM finance.revision_budget WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+--rollback DELETE FROM finance.budget WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+--rollback DELETE FROM identite.permission_role WHERE (permission LIKE 'finance.budget.%' OR permission = 'finance.previsionnel.saisir') AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');

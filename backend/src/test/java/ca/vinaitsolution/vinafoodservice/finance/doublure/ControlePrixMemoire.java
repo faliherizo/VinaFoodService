@@ -62,6 +62,11 @@ public final class ControlePrixMemoire implements FactureRepository, DemandeAjus
         factures.put(facture.id(), facture);
     }
 
+    /** Toutes les factures inscrites, tous tenants confondus, pour les doublures qui les relisent (budgets, VF-22). */
+    public List<FactureFournisseur> factures() {
+        return List.copyOf(factures.values());
+    }
+
     @Override
     public Optional<FactureFournisseur> charger(LocataireId locataire, FactureId facture) {
         return Optional.ofNullable(factures.get(facture)).filter(trouvee -> trouvee.locataire().equals(locataire));

@@ -57,7 +57,9 @@ public class AttesterReceptionGestionnaire {
     }
 
     private static ReceptionAttestee miseEnInventaire(Reception reception, Attestation attestation) {
-        return new ReceptionAttestee(reception.locataire(), reception.id().valeur(), reception.entete().origine().site().valeur(),
+        Reception.Origine origine = reception.entete().origine();
+        return new ReceptionAttestee(reception.locataire(), new ReceptionAttestee.Origine(reception.id().valeur(),
+                origine.commande().valeur(), origine.site().valeur()),
                 new ReceptionAttestee.Attestation(attestation.par().par(), attestation.par().le()),
                 attestation.entrees().stream().map(AttesterReceptionGestionnaire::entree).toList());
     }

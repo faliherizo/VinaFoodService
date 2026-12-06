@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.finance.doublure;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.evenement.EvenementDomaine;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -19,6 +20,8 @@ import ca.vinaitsolution.vinafoodservice.finance.application.service.Valorisatio
 import ca.vinaitsolution.vinafoodservice.finance.application.service.VerificationEnvoi;
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -33,6 +36,7 @@ public final class BancFinance {
     public final FinanceMemoire registres = new FinanceMemoire();
     public final SourcesFinanceFixes sources = new SourcesFinanceFixes();
     public final HorlogeReglable horloge = new HorlogeReglable(FinanceFabrique.LE);
+    public final List<EvenementDomaine> evenements = new ArrayList<>();
     private final Map<String, Set<UUID>> portees = new HashMap<>();
     private final PorteeUtilisateur portee = permission -> Optional.ofNullable(portees.get(permission));
     private final GenerateurIdentifiant identifiants = UUID::randomUUID;
@@ -56,7 +60,8 @@ public final class BancFinance {
     }
 
     public RecevoirTransfertGestionnaire recevoir() {
-        return new RecevoirTransfertGestionnaire(acces, valorisation, new RecevoirTransfertGestionnaire.Services(horloge, unite, identifiants));
+        return new RecevoirTransfertGestionnaire(acces, valorisation, new RecevoirTransfertGestionnaire.Services(horloge, unite, identifiants,
+                evenements::add));
     }
 
     public RemplacerParametresFinanceGestionnaire remplacerParametres() {

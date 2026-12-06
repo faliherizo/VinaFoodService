@@ -104,7 +104,8 @@
     "demandesTraiteur": "Demandes de traiteur",
     "mesDemandesTraiteur": "Mes demandes de traiteur",
     "nouvelleDemandeTraiteur": "Nouvelle demande de traiteur",
-    "prixFactures": "Prix facturés"
+    "prixFactures": "Prix facturés",
+    "budgets": "Budgets"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -1040,7 +1041,23 @@
       "finance.demande.motif-invalide": "Saisissez un motif de 1 à 500 caractères",
       "finance.demande.ligne-deja-demandee": "Cette ligne fait déjà l'objet d'une demande : relisez le contrôle",
       "finance.demande.transition-invalide": "Cette demande n'est plus dans un état qui permet cette action : relisez-la",
-      "finance.demande.emission-par-l-auteur": "Au-delà du seuil de double contrôle, une autre personne que celle qui a préparé la demande l'émet"
+      "finance.demande.emission-par-l-auteur": "Au-delà du seuil de double contrôle, une autre personne que celle qui a préparé la demande l'émet",
+      "finance.budget.introuvable": "Budget introuvable ou hors de votre portée.",
+      "finance.budget.exercice-invalide": "Saisissez un exercice de 2000 à 2100.",
+      "finance.budget.frequence-invalide": "Choisissez une fréquence proposée.",
+      "finance.budget.prestataire-non-affecte": "Choisissez un prestataire affecté à ce site pendant l'exercice.",
+      "finance.budget.montants-invalides": "Saisissez exactement douze montants mensuels.",
+      "finance.budget.montant-invalide": "Saisissez un montant de 0 à 100 000 000 $, au cent.",
+      "finance.budget.deja-saisi": "Ce site a déjà un budget pour cet exercice : révisez-le.",
+      "finance.budget.approbation-par-l-auteur": "Vous avez saisi cette révision : une autre personne doit l'approuver.",
+      "finance.budget.transition-invalide": "Ce budget est déjà approuvé.",
+      "finance.budget.seuil-invalide": "Saisissez un seuil de 0 à 100 % ; le seuil critique est au moins le seuil d'avertissement.",
+      "finance.previsionnel.trop-de-sites": "Trop de sites pour le prévisionnel : choisissez un site.",
+      "finance.previsionnel.montant-invalide": "Saisissez un montant de 0 à 10 000 000 $.",
+      "finance.debours.date-invalide": "Saisissez la date du paiement, au plus aujourd'hui.",
+      "finance.debours.montant-invalide": "Saisissez un montant positif, au cent.",
+      "finance.debours.reference-invalide": "La référence compte au plus 40 caractères.",
+      "finance.debours.depasse-le-solde": "Le débours dépasse le solde à payer de la facture."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3762,6 +3779,22 @@
         "Coût moyen pondéré : les denrées sortent au coût moyen du site émetteur.",
         "Production centralisée : les mets se transfèrent en portions, au coût de revient du jour.",
         "Charge interne : la valeur reçue, portée au site bénéficiaire."
+      ]
+    },
+    "budgets": {
+      "titre": "Budgets et information financière",
+      "objet": "Suivre le budget de chaque site et prestataire : ce qui est engagé, réalisé, à payer et déboursé, et le prévisionnel hebdomadaire.",
+      "etapes": [
+        "Choisissez l'exercice, au besoin un site, un prestataire et la fréquence de consolidation.",
+        "Saisissez le budget d'un site en douze montants mensuels ; une autre personne l'approuve dans l'onglet « Budgets ».",
+        "Dans « Comptes à payer », saisissez le débours d'une facture payée.",
+        "Prestataire : modifiez le prévisionnel d'une semaine de votre site ; il remplace le calcul."
+      ],
+      "notions": [
+        "Engagé : commandes envoyées dont la réception n'est pas attestée ni la facture saisie.",
+        "Réel : comptes à payer, charges internes et crédits ou charges imputés au site.",
+        "Écart : réel comparé au budget à ce jour ; au-delà des seuils du tenant, il est en avertissement ou critique.",
+        "Prévisionnel calculé : présences prévues × coût de revient des mets des menus approuvés."
       ]
     }
   },
@@ -7933,6 +7966,241 @@
       "emettre": "Demande {{numero}} émise.",
       "repondre": "Réponse du fournisseur consignée pour {{numero}}.",
       "regler": "Règlement de {{numero}} constaté."
+    }
+  },
+  "budgets": {
+    "titre": "Budgets et information financière",
+    "explication": "Budgets par site et par prestataire, engagements, comptes à payer, débours et prévisionnel hebdomadaire.",
+    "sousTitre": "Exercice {{exercice}} · données comptables reçues le {{jour}}",
+    "sousTitreSansEcriture": "Exercice {{exercice}} · aucune donnée comptable reçue",
+    "onglets": "Information financière",
+    "onglet": {
+      "sites": "Par site",
+      "periodes": "Par période",
+      "budgets": "Budgets",
+      "comptes": "Comptes à payer",
+      "journal": "Journal"
+    },
+    "filtres": {
+      "exercice": "Exercice",
+      "site": "Site",
+      "tousSites": "Tous mes sites",
+      "prestataire": "Prestataire",
+      "tous": "Tous",
+      "frequence": "Fréquence"
+    },
+    "frequence": {
+      "HEBDOMADAIRE": "Hebdomadaire",
+      "BIMENSUELLE": "Bimensuelle",
+      "MENSUELLE": "Mensuelle",
+      "TRIMESTRIELLE": "Trimestrielle",
+      "ANNUELLE": "Annuelle"
+    },
+    "statut": {
+      "CONFORME": "Conforme",
+      "AVERTISSEMENT": "Avertissement",
+      "CRITIQUE": "Critique",
+      "SANS_BUDGET": "Sans budget"
+    },
+    "ecart": {
+      "hausse": "+{{valeur}} · {{statut}}",
+      "baisse": "−{{valeur}} · {{statut}}",
+      "nul": "{{valeur}} · {{statut}}"
+    },
+    "etat": {
+      "BROUILLON": "Brouillon",
+      "APPROUVE": "Approuvé"
+    },
+    "nature": {
+      "ENGAGEMENT": "Engagement",
+      "COMPTE_A_PAYER": "Compte à payer",
+      "DEBOURS": "Débours",
+      "CHARGE_INTERNE": "Charge interne",
+      "AJUSTEMENT": "Crédit ou charge"
+    },
+    "vide": {
+      "titre": "Budget de l'exercice",
+      "message": "Aucun budget saisi pour {{exercice}}."
+    },
+    "indicateurs": {
+      "libelle": "Indicateurs de l'exercice",
+      "budget": "Budget annuel",
+      "disponible": "Disponible : {{montant}}",
+      "realise": "Réel à ce jour",
+      "part": "{{budget}} du budget · {{annee}} de l'année",
+      "engage": "Engagements",
+      "commandesEnvoyees": "Commandes envoyées, non reçues",
+      "aPayer": "Comptes à payer",
+      "debours": "Débours : {{montant}}"
+    },
+    "graphique": {
+      "titreSection": "Prévisionnel hebdomadaire",
+      "titre": "Prévisionnel hebdomadaire et réel",
+      "titreTous": "Prévisionnel hebdomadaire et réel — tous les sites",
+      "previsionnelDe": "Prévisionnel : ",
+      "realiseDe": "Réel : ",
+      "semaineCourte": "S{{numero}}",
+      "legendePrevisionnel": "Prévisionnel (barre pleine)",
+      "legendeRealise": "Réel (barre en contour)",
+      "afficherTableau": "Afficher en tableau",
+      "colonne": {
+        "semaine": "Semaine",
+        "previsionnel": "Prévisionnel",
+        "source": "Source",
+        "realise": "Réel",
+        "facteurs": "Facteurs"
+      },
+      "source": {
+        "CALCULE": "Calculé",
+        "SAISI": "Saisi (calculé : {{calcule}})"
+      },
+      "facteurs": "{{presences}} présences prévues · {{repasSansMenu}} repas sans menu · {{repasSansPrevision}} repas sans prévision · {{recettesNonChiffrees}} recettes non chiffrées · {{coutsPartiels}} coûts partiels"
+    },
+    "sites": {
+      "titre": "Information par site",
+      "vide": "Aucun site dans votre portée.",
+      "sansPrestataire": "Aucun prestataire",
+      "colonne": {
+        "site": "Site",
+        "prestataire": "Prestataire",
+        "budget": "Budget",
+        "realise": "Réel",
+        "engage": "Engagé",
+        "aPayer": "À payer",
+        "ecart": "Écart"
+      }
+    },
+    "periodes": {
+      "titre": "Information consolidée par période",
+      "vide": "Aucune période pour cet exercice.",
+      "du": "Du {{du}} au {{au}}",
+      "colonne": {
+        "periode": "Période",
+        "budget": "Budget",
+        "realise": "Réel",
+        "engage": "Engagé"
+      }
+    },
+    "liste": {
+      "filtreEtat": "État du budget",
+      "tousEtats": "Tous les états",
+      "vide": "Aucun budget pour cet exercice.",
+      "ouvrir": "Ouvrir le budget {{site}} {{exercice}}",
+      "revisionSeule": "Révision {{revision}}",
+      "revisions": "Révision {{revision}} (approuvée : {{approuvee}})",
+      "colonne": {
+        "site": "Site",
+        "prestataire": "Prestataire",
+        "montant": "Montant annuel",
+        "etat": "État",
+        "revision": "Révision",
+        "actions": "Actions"
+      }
+    },
+    "comptes": {
+      "vide": "Aucun compte à payer.",
+      "debourser": "Saisir un débours — {{numero}}",
+      "colonne": {
+        "facture": "Facture",
+        "fournisseur": "Fournisseur",
+        "site": "Site",
+        "montant": "Montant",
+        "debourse": "Déboursé",
+        "solde": "Solde",
+        "actions": "Actions"
+      }
+    },
+    "journal": {
+      "filtreNature": "Nature de l'écriture",
+      "toutesNatures": "Toutes les natures",
+      "vide": "Aucune écriture.",
+      "colonne": {
+        "date": "Date",
+        "nature": "Nature",
+        "site": "Site",
+        "reference": "Référence",
+        "montant": "Montant"
+      }
+    },
+    "export": {
+      "ouvrir": "Exporter",
+      "nom": "budgets-{{exercice}}.csv",
+      "ecart": "Écart (%)",
+      "statut": "Statut"
+    },
+    "saisie": {
+      "ouvrir": "Saisir le budget",
+      "titre": "Saisir un budget",
+      "titreRevision": "Réviser le budget {{site}} {{exercice}}",
+      "site": "Site",
+      "choisirSite": "Choisissez un site",
+      "prestataire": "Prestataire",
+      "choisirPrestataire": "Choisissez un prestataire",
+      "exercice": "Exercice",
+      "prestataireDe": "Prestataire : {{prestataire}}",
+      "montants": "Montants mensuels",
+      "annuel": "Montant annuel à répartir",
+      "repartir": "Répartir sur 12 mois",
+      "total": "Total annuel : {{montant}}",
+      "totalIncomplet": "Total annuel : saisissez les douze montants.",
+      "brouillon": "Le budget est enregistré en brouillon ; une autre personne l'approuve.",
+      "enregistrer": "Enregistrer le brouillon"
+    },
+    "detail": {
+      "titre": "Budget {{site}} {{exercice}}",
+      "prestataire": "Prestataire",
+      "etat": "État",
+      "annuel": "Montant annuel",
+      "montants": "Montants mensuels",
+      "colonne": {
+        "mois": "Mois",
+        "courante": "Révision {{revision}}",
+        "approuvee": "Approuvée (révision {{revision}})"
+      },
+      "revisions": "Révisions",
+      "revision": "Révision {{numero}} : {{montant}}, saisie par {{par}} le {{le}}.",
+      "approbation": "Approuvée par {{par}} le {{le}}.",
+      "reviser": "Réviser",
+      "approuver": "Approuver",
+      "separation": "La personne qui a saisi la révision ne peut pas l'approuver."
+    },
+    "debours": {
+      "titre": "Saisir un débours — {{numero}}",
+      "solde": "{{fournisseur}} · solde à payer : {{solde}}",
+      "date": "Date du paiement",
+      "montant": "Montant payé",
+      "aideMontant": "Au plus le solde de la facture.",
+      "reference": "Référence du paiement",
+      "aideReference": "Facultative : numéro de chèque ou de virement, au plus 40 caractères.",
+      "enregistrer": "Enregistrer le débours"
+    },
+    "previsionnel": {
+      "ouvrir": "Modifier le prévisionnel",
+      "titre": "Prévisionnel hebdomadaire — {{site}}",
+      "semaine": "Semaine",
+      "calcule": "Prévisionnel calculé : {{montant}}",
+      "montant": "Prévisionnel de la semaine",
+      "aideMontant": "De 0 à 10 000 000 $ ; il remplace le calcul.",
+      "enregistrer": "Enregistrer le prévisionnel"
+    },
+    "parametres": {
+      "ouvrir": "Seuils d'alerte",
+      "titre": "Seuils d'alerte des budgets",
+      "seuilAvertissement": "Seuil d'avertissement (%)",
+      "seuilCritique": "Seuil critique (%)",
+      "aide": {
+        "seuilAvertissement": "Écart du réel au budget à ce jour, de 0 à 100 %.",
+        "seuilCritique": "Au moins le seuil d'avertissement, au plus 100 %."
+      },
+      "enregistrer": "Enregistrer les seuils"
+    },
+    "annonce": {
+      "cree": "Budget {{exercice}} enregistré en brouillon.",
+      "revise": "Nouvelle révision du budget {{site}} {{exercice}} enregistrée.",
+      "approuve": "Budget {{site}} {{exercice}} approuvé.",
+      "debours": "Débours de la facture {{numero}} enregistré.",
+      "previsionnel": "Prévisionnel de la semaine {{semaine}} enregistré pour {{site}}.",
+      "parametres": "Seuils d'alerte enregistrés."
     }
   }
 }

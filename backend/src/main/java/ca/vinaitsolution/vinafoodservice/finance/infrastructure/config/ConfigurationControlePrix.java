@@ -51,8 +51,9 @@ public class ConfigurationControlePrix {
     }
 
     @Bean
-    SaisirFactureGestionnaire.Services servicesSaisieFacture(PorteeControle portee, Horloge horloge, GenerateurIdentifiant identifiants) {
-        return new SaisirFactureGestionnaire.Services(portee, horloge, identifiants);
+    SaisirFactureGestionnaire.Services servicesSaisieFacture(PorteeControle portee, Horloge horloge, GenerateurIdentifiant identifiants,
+                                                             PublicateurEvenements evenements) {
+        return new SaisirFactureGestionnaire.Services(portee, horloge, identifiants, evenements);
     }
 
     @Bean

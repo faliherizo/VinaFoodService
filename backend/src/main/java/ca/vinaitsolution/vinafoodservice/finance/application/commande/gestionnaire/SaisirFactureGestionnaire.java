@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionna
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.SaisirFactureCommande;
@@ -11,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeContr
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CommandeFactureeVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.FactureSaisieVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisseur;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.FactureSaisie;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.CommandeIntrouvable;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
@@ -38,7 +40,8 @@ import java.util.stream.Collectors;
 /**
  * Saisit une facture fournisseur (VF-21, EF-43 ; ADR 0147) : la commande envoyée qu'elle règle, lue dans l'approvisionnement, fixe le
  * fournisseur et le site, qui doivent être dans la portée de {@code finance.controle.saisir} ; chaque ligne nomme une denrée de cette
- * commande. Toutes les erreurs sont rendues ensemble ; le numéro est unique chez le fournisseur.
+ * commande. Toutes les erreurs sont rendues ensemble ; le numéro est unique chez le fournisseur. La facture inscrite publie
+ * {@link FactureSaisie}, que les budgets imputent hors de cette transaction (VF-22, ADR 0160).
  */
 public class SaisirFactureGestionnaire {
 
@@ -53,8 +56,8 @@ public class SaisirFactureGestionnaire {
     public record Sources(CommandesFacturation commandes, FournisseursFacturation fournisseurs) {
     }
 
-    /** Portée, horloge et identifiants. */
-    public record Services(PorteeControle portee, Horloge horloge, GenerateurIdentifiant identifiants) {
+    /** Portée, horloge, identifiants et publication des événements. */
+    public record Services(PorteeControle portee, Horloge horloge, GenerateurIdentifiant identifiants, PublicateurEvenements evenements) {
     }
 
     public SaisirFactureGestionnaire(FactureRepository factures, Sources sources, Services services) {
@@ -88,6 +91,8 @@ public class SaisirFactureGestionnaire {
         FactureFournisseur facture = FactureFournisseur.saisir(new FactureId(services.identifiants().nouveau()), commande.locataire(),
                 entete, saisie);
         factures.ajouter(facture);
+        services.evenements().publier(new FactureSaisie(commande.locataire(), facture.id().valeur(), achat.id(),
+                new FactureSaisie.Piece(numero.orElseThrow().valeur(), commande.entete().date().orElseThrow())));
         return new FactureSaisieVue(facture.id().valeur());
     }
 

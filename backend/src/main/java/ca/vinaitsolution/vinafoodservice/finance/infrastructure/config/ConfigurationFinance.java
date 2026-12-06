@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.finance.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.DeciderTransfertGestionnaire;
@@ -85,13 +86,13 @@ public class ConfigurationFinance {
         return new EnvoyerTransfertGestionnaire.Services(verification, valorisation, unite, communs.horloge(), communs.identifiants());
     }
 
-    /** Horloge et identifiants injectés (ADR 0002). */
-    record ServicesCommuns(Horloge horloge, GenerateurIdentifiant identifiants) {
+    /** Horloge, identifiants et publication des événements injectés (ADR 0002). */
+    record ServicesCommuns(Horloge horloge, GenerateurIdentifiant identifiants, PublicateurEvenements evenements) {
     }
 
     @Bean
-    ServicesCommuns servicesCommunsFinance(Horloge horloge, GenerateurIdentifiant identifiants) {
-        return new ServicesCommuns(horloge, identifiants);
+    ServicesCommuns servicesCommunsFinance(Horloge horloge, GenerateurIdentifiant identifiants, PublicateurEvenements evenements) {
+        return new ServicesCommuns(horloge, identifiants, evenements);
     }
 
     @Bean
@@ -110,7 +111,7 @@ public class ConfigurationFinance {
     RecevoirTransfertGestionnaire recevoirTransfertGestionnaire(AccesTransferts acces, ValorisationTransferts valorisation,
                                                                 UniteDeTravailFinance unite, ServicesCommuns communs) {
         return new RecevoirTransfertGestionnaire(acces, valorisation,
-                new RecevoirTransfertGestionnaire.Services(communs.horloge(), unite, communs.identifiants()));
+                new RecevoirTransfertGestionnaire.Services(communs.horloge(), unite, communs.identifiants(), communs.evenements()));
     }
 
     @Bean

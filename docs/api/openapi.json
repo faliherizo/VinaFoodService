@@ -3153,6 +3153,779 @@
         "tags" : [ "session-demonstration-controller" ]
       }
     },
+    "/api/v1/finance/budgets" : {
+      "get" : {
+        "operationId" : "listerBudgets",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "exercice",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseBudgetReponse"
+                }
+              }
+            },
+            "description" : "Page des budgets, par site puis exercice"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Exercice ou état invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site filtré hors portée"
+          }
+        },
+        "summary" : "Budgets des sites de la portée, par exercice, site et état",
+        "tags" : [ "budgets-controller" ]
+      },
+      "post" : {
+        "operationId" : "saisirBudget",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BudgetSaisiDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BudgetCreeReponse"
+                }
+              }
+            },
+            "description" : "Budget créé, révision 1 en brouillon"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Saisie invalide, nommée par champ"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site hors portée"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Budget déjà saisi pour ce site et cet exercice"
+          }
+        },
+        "summary" : "Saisit le budget d'un site pour un exercice : douze montants mensuels, en brouillon",
+        "tags" : [ "saisie-budgets-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/comptes-a-payer" : {
+      "get" : {
+        "operationId" : "listerComptesAPayer",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "exercice",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCompteAPayerReponse"
+                }
+              }
+            },
+            "description" : "Page des comptes à payer, récents d'abord"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Exercice invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site filtré hors portée"
+          }
+        },
+        "summary" : "Factures d'un exercice : montant, débours constatés et solde à payer",
+        "tags" : [ "journal-budgets-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/comptes-a-payer/{factureId}/debours" : {
+      "post" : {
+        "operationId" : "saisirDebours",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "factureId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeboursDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DeboursSaisiReponse"
+                }
+              }
+            },
+            "description" : "Débours inscrit au journal"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Date, montant ou référence invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Facture absente du tenant ou hors portée"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Montant supérieur au solde à payer"
+          }
+        },
+        "summary" : "Constate un paiement d'une facture ; il réduit son solde à payer",
+        "tags" : [ "debours-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/consommation" : {
+      "get" : {
+        "operationId" : "consulterConsommationBudgets",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "exercice",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "prestataireId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "frequence",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConsommationBudgetReponse"
+                }
+              }
+            },
+            "description" : "Indicateurs d'ensemble, par site et par période, avec leurs facteurs"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Exercice ou fréquence invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site filtré hors portée"
+          }
+        },
+        "summary" : "Consommation des budgets d'un exercice, par site et par période",
+        "tags" : [ "consommation-budgets-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/ecritures" : {
+      "get" : {
+        "operationId" : "listerEcrituresBudget",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "exercice",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nature",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseEcritureBudgetReponse"
+                }
+              }
+            },
+            "description" : "Page des écritures"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Exercice ou nature invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site filtré hors portée"
+          }
+        },
+        "summary" : "Écritures d'un exercice, récentes d'abord, montants signés",
+        "tags" : [ "journal-budgets-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/parametres" : {
+      "put" : {
+        "operationId" : "remplacerParametresBudget",
+        "parameters" : [ {
+          "description" : "Version lue (ETag des seuils ; \"0\" la première fois)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresBudgetDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Seuils enregistrés ; nouvelle version en ETag"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Seuil invalide"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée"
+          }
+        },
+        "summary" : "Remplace les seuils d'avertissement et critique, sur la version lue",
+        "tags" : [ "parametres-budget-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/previsionnel" : {
+      "get" : {
+        "operationId" : "lirePrevisionnelHebdomadaire",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "semaine",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrevisionnelHebdomadaireReponse"
+                }
+              }
+            },
+            "description" : "Semaines, montants et facteurs du calcul"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Semaine invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site hors portée"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Plus de vingt sites dans la portée : filtrer un site"
+          }
+        },
+        "summary" : "Prévisionnel et réalisé des six semaines finissant à la semaine demandée",
+        "tags" : [ "previsionnel-budgets-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/previsionnel/{siteId}/{semaine}" : {
+      "put" : {
+        "operationId" : "saisirPrevisionnelHebdomadaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "semaine",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PrevisionnelSaisiDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Prévisionnel inscrit ; la saisie la plus récente fait foi"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Montant ou semaine invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site hors portée"
+          }
+        },
+        "summary" : "Saisit le prévisionnel d'une semaine pour un site ; il remplace le calculé",
+        "tags" : [ "previsionnel-budgets-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/references" : {
+      "get" : {
+        "operationId" : "lireReferencesBudgets",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesBudgetsReponse"
+                }
+              }
+            },
+            "description" : "Repères de l'écran des budgets"
+          }
+        },
+        "summary" : "Calendrier, sites de la portée et leur prestataire, fréquences, seuils d'alerte",
+        "tags" : [ "consommation-budgets-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/{id}" : {
+      "get" : {
+        "operationId" : "lireBudget",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BudgetDetailReponse"
+                }
+              }
+            },
+            "description" : "Budget d'un site de la portée"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Budget absent du tenant ou hors portée"
+          }
+        },
+        "summary" : "Budget, montants mensuels courants et approuvés, révisions ; la version est rendue en ETag",
+        "tags" : [ "budgets-controller" ]
+      },
+      "put" : {
+        "operationId" : "reviserBudget",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag du budget)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RevisionBudgetDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Révision enregistrée ; nouvelle version en ETag"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Montants invalides"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Budget absent du tenant ou hors portée"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée"
+          }
+        },
+        "summary" : "Remplace la répartition mensuelle par une nouvelle révision en brouillon, sur la version lue",
+        "tags" : [ "saisie-budgets-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/{id}/approbation" : {
+      "post" : {
+        "operationId" : "approuverBudget",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag du budget)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Révision approuvée : elle devient le budget de référence ; nouvelle version en ETag"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Budget absent du tenant ou hors portée"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Révision déjà approuvée, approbation par son auteur ou version dépassée"
+          }
+        },
+        "summary" : "Approuve la révision courante d'un budget, sur la version lue",
+        "tags" : [ "approbation-budget-controller" ]
+      }
+    },
     "/api/v1/finance/controle-prix" : {
       "get" : {
         "operationId" : "controlerPrixSemaine",
@@ -13697,6 +14470,119 @@
           }
         }
       },
+      "BudgetCreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "BudgetDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "budget" : {
+            "$ref" : "#/components/schemas/BudgetReponse"
+          },
+          "montants" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number"
+            }
+          },
+          "montantsApprouves" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number"
+            }
+          },
+          "revisions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RevisionBudgetReponse"
+            }
+          }
+        }
+      },
+      "BudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "devise" : {
+            "type" : "string"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "exercice" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "montantAnnuel" : {
+            "type" : "number"
+          },
+          "prestataireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prestataireNom" : {
+            "type" : "string"
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "revisionApprouvee" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteNom" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "BudgetSaisiDemande" : {
+        "type" : "object",
+        "properties" : {
+          "devise" : {
+            "type" : "string"
+          },
+          "exercice" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "montants" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number"
+            }
+          },
+          "prestataireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "CalageReponse" : {
         "type" : "object",
         "properties" : {
@@ -14204,6 +15090,44 @@
           }
         }
       },
+      "CompteAPayerReponse" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "debourse" : {
+            "type" : "number"
+          },
+          "devise" : {
+            "type" : "string"
+          },
+          "factureId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fournisseurNom" : {
+            "type" : "string"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteNom" : {
+            "type" : "string"
+          },
+          "solde" : {
+            "type" : "number"
+          }
+        }
+      },
       "CompteLocalDemande" : {
         "type" : "object",
         "properties" : {
@@ -14338,6 +15262,54 @@
           "utiliserAuPlusTard" : {
             "type" : "string",
             "format" : "date"
+          }
+        }
+      },
+      "ConsommationBudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "aujourdhui" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "devise" : {
+            "type" : "string"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "exercice" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "frequence" : {
+            "type" : "string"
+          },
+          "indicateurs" : {
+            "$ref" : "#/components/schemas/IndicateursBudgetReponse"
+          },
+          "partEcoulee" : {
+            "type" : "number"
+          },
+          "periodes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PeriodeConsommationReponse"
+            }
+          },
+          "seuils" : {
+            "$ref" : "#/components/schemas/SeuilsBudgetReponse"
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteConsommationReponse"
+            }
           }
         }
       },
@@ -14895,6 +15867,30 @@
             "type" : "string"
           },
           "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "DeboursDemande" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "reference" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DeboursSaisiReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
             "type" : "string",
             "format" : "uuid"
           }
@@ -15711,6 +16707,45 @@
           }
         }
       },
+      "EcritureBudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "devise" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inscriteLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteNom" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          }
+        }
+      },
       "EmplacementCongelationReponse" : {
         "type" : "object",
         "properties" : {
@@ -16173,6 +17208,31 @@
           }
         }
       },
+      "FacteursPrevisionnelReponse" : {
+        "type" : "object",
+        "properties" : {
+          "coutsPartiels" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "presences" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "recettesNonChiffrees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repasSansMenu" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repasSansPrevision" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "FactureFournisseurDemande" : {
         "type" : "object",
         "properties" : {
@@ -16543,6 +17603,38 @@
           },
           "valeurComparee" : {
             "type" : "number"
+          }
+        }
+      },
+      "IndicateursBudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "aPayer" : {
+            "type" : "number"
+          },
+          "budgetAnnuel" : {
+            "type" : "number"
+          },
+          "budgetAuJour" : {
+            "type" : "number"
+          },
+          "debours" : {
+            "type" : "number"
+          },
+          "disponible" : {
+            "type" : "number"
+          },
+          "ecartPourcentage" : {
+            "type" : "number"
+          },
+          "engage" : {
+            "type" : "number"
+          },
+          "realise" : {
+            "type" : "number"
+          },
+          "statut" : {
+            "type" : "string"
           }
         }
       },
@@ -19109,6 +20201,33 @@
           }
         }
       },
+      "PageReponseBudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BudgetReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseCommandeReponse" : {
         "type" : "object",
         "properties" : {
@@ -19116,6 +20235,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/CommandeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseCompteAPayerReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CompteAPayerReponse"
             }
           },
           "page" : {
@@ -19467,6 +20613,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/DocumentArchiveReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseEcritureBudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EcritureBudgetReponse"
             }
           },
           "page" : {
@@ -20538,6 +21711,32 @@
           }
         }
       },
+      "ParametresBudgetDemande" : {
+        "type" : "object",
+        "properties" : {
+          "seuilAvertissement" : {
+            "type" : "number"
+          },
+          "seuilCritique" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ParametresBudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "seuilAvertissement" : {
+            "type" : "number"
+          },
+          "seuilCritique" : {
+            "type" : "number"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ParametresConnexionLocaleDemande" : {
         "type" : "object",
         "properties" : {
@@ -21024,6 +22223,31 @@
           }
         }
       },
+      "PeriodeConsommationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "budget" : {
+            "type" : "number"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "engage" : {
+            "type" : "number"
+          },
+          "realise" : {
+            "type" : "number"
+          }
+        }
+      },
       "PeriodeReponse" : {
         "type" : "object",
         "properties" : {
@@ -21501,6 +22725,18 @@
           }
         }
       },
+      "PrestataireBudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "PrevisionPresencesReponse" : {
         "type" : "object",
         "properties" : {
@@ -21519,6 +22755,40 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "PrevisionnelHebdomadaireReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "estModifiable" : {
+            "type" : "boolean"
+          },
+          "semaines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SemainePrevisionnelleReponse"
+            }
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "PrevisionnelSaisiDemande" : {
+        "type" : "object",
+        "properties" : {
+          "montant" : {
+            "type" : "number"
           }
         }
       },
@@ -22445,6 +23715,50 @@
           }
         }
       },
+      "ReferencesBudgetsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "aujourdhui" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "derniereEcriture" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "exerciceCourant" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "frequences" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "parametres" : {
+            "$ref" : "#/components/schemas/ParametresBudgetReponse"
+          },
+          "porteeLimitee" : {
+            "type" : "boolean"
+          },
+          "prestataires" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PrestataireBudgetReponse"
+            }
+          },
+          "semaineCourante" : {
+            "type" : "string"
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteBudgetReponse"
+            }
+          }
+        }
+      },
       "ReferencesCongelationReponse" : {
         "type" : "object",
         "properties" : {
@@ -23217,6 +24531,43 @@
           }
         }
       },
+      "RevisionBudgetDemande" : {
+        "type" : "object",
+        "properties" : {
+          "montants" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number"
+            }
+          }
+        }
+      },
+      "RevisionBudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "approuveeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "approuveePar" : {
+            "type" : "string"
+          },
+          "montantAnnuel" : {
+            "type" : "number"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "saisieLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "saisiePar" : {
+            "type" : "string"
+          }
+        }
+      },
       "RoleReponse" : {
         "type" : "object",
         "properties" : {
@@ -23561,6 +24912,40 @@
           }
         }
       },
+      "SemainePrevisionnelleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "calcule" : {
+            "type" : "number"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "facteurs" : {
+            "$ref" : "#/components/schemas/FacteursPrevisionnelReponse"
+          },
+          "previsionnel" : {
+            "type" : "number"
+          },
+          "realise" : {
+            "type" : "number"
+          },
+          "saisi" : {
+            "type" : "number"
+          },
+          "semaine" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          }
+        }
+      },
       "SessionDemonstrationDemande" : {
         "type" : "object",
         "properties" : {
@@ -23627,6 +25012,17 @@
           }
         }
       },
+      "SeuilsBudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "avertissement" : {
+            "type" : "number"
+          },
+          "critique" : {
+            "type" : "number"
+          }
+        }
+      },
       "SeuilsDemande" : {
         "type" : "object",
         "properties" : {
@@ -23653,6 +25049,84 @@
           "seuil" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "SiteBudgetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "prestataireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prestataireNom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SiteConsommationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "aPayer" : {
+            "type" : "number"
+          },
+          "budgetAnnuel" : {
+            "type" : "number"
+          },
+          "budgetAuJour" : {
+            "type" : "number"
+          },
+          "budgetId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "debours" : {
+            "type" : "number"
+          },
+          "disponible" : {
+            "type" : "number"
+          },
+          "ecartPourcentage" : {
+            "type" : "number"
+          },
+          "engage" : {
+            "type" : "number"
+          },
+          "etatBudget" : {
+            "type" : "string"
+          },
+          "prestataireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prestataireNom" : {
+            "type" : "string"
+          },
+          "realise" : {
+            "type" : "number"
+          },
+          "siteCode" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteNom" : {
+            "type" : "string"
+          },
+          "statut" : {
+            "type" : "string"
           }
         }
       },

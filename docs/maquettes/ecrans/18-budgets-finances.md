@@ -38,3 +38,23 @@ couleur.
 ## Annotations
 
 1. Fréquences de consolidation du tenant (EF-53).
+
+## Écarts à VF-22 (justifiés)
+
+- **Onglets** « Par site », « Par période », « Budgets », « Comptes à payer » et « Journal » : EF-51 demande de suivre les
+  engagements, les comptes à payer et les débours, pas seulement leurs totaux ; chaque montant d'un site se retrace jusqu'à son
+  écriture (ADR 0160), et le tableau par période sert la consolidation selon la fréquence choisie (EF-53).
+- **Boutons « Saisir le budget » et « Seuils d'alerte »**, et modales de révision, d'approbation et de débours : la maquette
+  supposait les budgets saisis et les seuils fixés ; aucune autre story ne les crée. La révision est approuvée par une autre
+  personne que son auteur (ADR 0159).
+- **Fréquences du domaine** (hebdomadaire, bimensuelle, mensuelle, trimestrielle, annuelle), sans « par quart » : les écritures
+  sont datées au jour ; un découpage par quart de travail n'a pas de donnée à agréger (ADR 0159).
+- **Fraîcheur tirée de la dernière écriture du journal** plutôt que du dernier échange avec le connecteur : le connecteur financier
+  arrive avec VF-27 ; le bandeau « l'échange suivant a échoué » viendra avec lui.
+- **Export CSV du tableau par site**, côté client, en-têtes dans la langue de l'interface : même contenu que le tableau affiché,
+  sans nouvelle route.
+- **Montants compacts** dans les indicateurs et au-dessus des barres (« 120 k$ ») ; montant exact dans les tableaux et dans le
+  tableau équivalent du graphique.
+- **Prévisionnel modifiable seulement quand un site est filtré** : une saisie vaut pour une semaine d'un site ; avec tous les
+  sites, le graphique additionne les sites et n'offre pas la saisie. La semaine affiche sa source (calculée ou saisie) et les
+  facteurs du calcul (ADR 0104).

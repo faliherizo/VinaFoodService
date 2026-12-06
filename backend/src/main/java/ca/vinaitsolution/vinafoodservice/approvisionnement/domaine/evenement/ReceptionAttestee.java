@@ -15,10 +15,21 @@ import java.util.UUID;
 /**
  * Le chef a attesté la réception d'une commande (EF-40, EF-42 ; ADR 0130) : ce qui est gardé entre en inventaire. Publié dans la
  * transaction de l'attestation ; un abonné du module inventaire écrit une entrée par denrée, idempotente sur la réception. Types neutres
- * (JDK et commun) : aucun type du module ne traverse la frontière.
+ * (JDK et commun) : aucun type du module ne traverse la frontière. La finance (VF-22) l'impute à la commande reçue, hors de cette
+ * transaction.
  */
-public record ReceptionAttestee(LocataireId locataire, UUID reception, UUID site, Attestation attestation, List<Entree> entrees)
+public record ReceptionAttestee(LocataireId locataire, Origine origine, Attestation attestation, List<Entree> entrees)
         implements EvenementDomaine {
+
+    /** Réception attestée, commande qu'elle reçoit et site livré. */
+    public record Origine(UUID reception, UUID commande, UUID site) {
+
+        public Origine {
+            Objects.requireNonNull(reception, "reception");
+            Objects.requireNonNull(commande, "commande");
+            Objects.requireNonNull(site, "site");
+        }
+    }
 
     /** Qui a attesté, et quand. */
     public record Attestation(Acteur par, Instant le) {
@@ -46,9 +57,16 @@ public record ReceptionAttestee(LocataireId locataire, UUID reception, UUID site
 
     public ReceptionAttestee {
         Objects.requireNonNull(locataire, "locataire");
-        Objects.requireNonNull(reception, "reception");
-        Objects.requireNonNull(site, "site");
+        Objects.requireNonNull(origine, "origine");
         Objects.requireNonNull(attestation, "attestation");
         entrees = List.copyOf(entrees);
+    }
+
+    public UUID reception() {
+        return origine.reception();
+    }
+
+    public UUID site() {
+        return origine.site();
     }
 }

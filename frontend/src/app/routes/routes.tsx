@@ -60,6 +60,7 @@ import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
 import { PagePrixFactures } from "../../finance/ui/page/PagePrixFactures";
+import { PageBudgets } from "../../finance/ui/page/PageBudgets";
 import { PageTransferts } from "../../finance/ui/page/PageTransferts";
 import { PageInventaire } from "../../inventaire/ui/page/PageInventaire";
 import { PageRegistreCongelation } from "../../inventaire/ui/page/PageRegistreCongelation";
@@ -101,6 +102,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" },
     { chemin: "/site/transferts", libelle: "transferts", permission: "finance.lire" }] },
   { cle: "finances", liens: [{ chemin: "/finances/prix-factures", libelle: "prixFactures", permission: "finance.controle.lire" },
+    { chemin: "/finances/budgets", libelle: "budgets", permission: "finance.budget.lire" },
     { chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
@@ -295,6 +297,14 @@ function PrixFactures() {
   const permissions = usePermissions();
   return <PagePrixFactures peutSaisir={permissions?.has("finance.controle.saisir") === true}
     peutEmettre={permissions?.has("finance.controle.emettre") === true} peutParametrer={permissions?.has("finance.parametrer") === true} />;
+}
+
+/** Budgets et information financière (VF-22) : saisie avec `finance.budget.saisir`, approbation avec `finance.budget.approuver`,
+ * prévisionnel du prestataire avec `finance.previsionnel.saisir`, seuils avec `finance.parametrer`. */
+function Budgets() {
+  const permissions = usePermissions();
+  return <PageBudgets peutSaisir={permissions?.has("finance.budget.saisir") === true} peutApprouver={permissions?.has("finance.budget.approuver") === true}
+    peutSaisirPrevisionnel={permissions?.has("finance.previsionnel.saisir") === true} peutParametrer={permissions?.has("finance.parametrer") === true} />;
 }
 
 /** Commandes aux fournisseurs (VF-09) : préparation proposée seulement avec `approvisionnement.ecrire`. */
@@ -492,6 +502,7 @@ export const routes: RouteObject[] = [
         handle: reperes("resident", "nouvelleDemandeTraiteur") },
       { path: "/finances/rapports", element: <PageRapportsCouts />, handle: reperes("finances", "rapportsCouts") },
       { path: "/finances/prix-factures", element: <PrixFactures />, handle: reperes("finances", "prixFactures") },
+      { path: "/finances/budgets", element: <Budgets />, handle: reperes("finances", "budgets") },
       { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
       { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,
         handle: reperes("approvisionnement", "catalogueDenrees", "ficheDenree") },

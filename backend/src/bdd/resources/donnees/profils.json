@@ -133,5 +133,21 @@
   "voisine de la résidente": [
     "traiteur.demander",
     "organisation.lire"
+  ],
+  "conseiller budgétaire": [
+    "organisation.lire",
+    "finance.budget.lire",
+    "finance.budget.saisir",
+    "finance.budget.approuver",
+    "finance.parametrer"
+  ],
+  "approbatrice des budgets": [
+    "finance.budget.lire",
+    "finance.budget.approuver"
+  ],
+  "gérant prestataire": [
+    "organisation.lire",
+    "finance.budget.lire",
+    "finance.previsionnel.saisir"
   ]
 }
