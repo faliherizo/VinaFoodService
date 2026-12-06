@@ -563,6 +563,8 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 .cellule-repas ol, .cellule-repas ul { margin: 0 0 0.5rem; padding-inline-start: 1.25rem; display: grid; gap: 0.25rem; }
 .mention-repas { display: block; font-weight: 700; color: var(--erreur); margin-bottom: 0.25rem; }
 .choix-principal { font-weight: 700; }
+/* VF-17 : popularité prévue d'un mets sous son nom, en texte courant (contraste du corps), jamais en gras ni par la couleur seule. */
+.popularite-mets { display: block; font-weight: 400; font-variant-numeric: tabular-nums; }
 .colonnes-cycle { display: grid; gap: var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   margin-top: var(--espace); }
 .colonnes-cycle section { margin: 0; }
@@ -701,4 +703,52 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 @media (max-width: 36rem) {
   .etapes-reception ol { display: none; }
   .etape-courante { display: block; }
+ * VF-24 (maquette 21) : rapports de coûts. En-tête et exports côte à côte, l'un sous l'autre en deçà ; paramètres en grille souple
+ * (aucun chevauchement), « Produire le rapport » sur toute la largeur à 390 px ; boutons de 44 px au moins, 8 px au moins entre eux.
+ * Graphique : libellé, barre (SVG, --primaire, plus de 3:1 sur la carte, 1.4.11) et valeur écrite (1.4.1) ; la barre est décorative.
+ * Sous 48 rem, chaque ligne de tableau devient une carte dont chaque cellule écrit son en-tête (data-libelle) : la page ne défile
+ * jamais latéralement. Total en gras, au pied.
+ */
+.entete-rapports { display: flex; flex-wrap: wrap; gap: var(--espace); justify-content: space-between; align-items: flex-start; }
+.entete-rapports h1 { margin-bottom: 0.25rem; }
+.exports-rapport .actions { gap: 0.5rem; }
+.exports-rapport button, .formulaire-rapport button, .formulaire-rapport select, .formulaire-rapport input { min-height: var(--cible); }
+.formulaire-rapport { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end; background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace);
+  margin-bottom: var(--espace); }
+.formulaire-rapport .champ { min-width: 0; }
+.formulaire-rapport .champ input, .formulaire-rapport .champ select { width: 100%; max-width: none; }
+.formulaire-rapport .produire-rapport { grid-column: 1 / -1; }
+@media (max-width: 47.99rem) { .formulaire-rapport .produire-rapport button { width: 100%; } }
+.section-rapport { margin-top: var(--espace); }
+.graphique-comparaison { margin: 0 0 var(--espace); padding: var(--espace); background: var(--fond); border: 1px solid var(--carte);
+  border-radius: 8px; }
+.graphique-comparaison figcaption { margin-bottom: 0.5rem; display: grid; gap: 0.25rem; }
+.graphique-comparaison .titre-graphique { font-weight: 600; }
+.graphique-comparaison .barres { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.graphique-comparaison li { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) max-content; gap: 0.5rem;
+  align-items: center; }
+.graphique-comparaison .barre-libelle { overflow-wrap: anywhere; }
+.graphique-comparaison .barre-valeur { font-variant-numeric: tabular-nums; text-align: end; }
+svg.barre { display: block; inline-size: 100%; block-size: 1rem; }
+svg.barre rect { fill: var(--primaire); }
+@media (max-width: 36rem) {
+  .graphique-comparaison li { grid-template-columns: minmax(0, 1fr) max-content; }
+  .graphique-comparaison .barre-libelle { grid-column: 1 / -1; }
+}
+.tableau-pilotage { margin-bottom: var(--espace); }
+.tableau-pilotage caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+.tableau-pilotage td { font-variant-numeric: tabular-nums; }
+.tableau-pilotage tfoot th, .tableau-pilotage tfoot td { font-weight: 700; border-top: 2px solid var(--bordure); }
+.tableau-evolution .montant-barre { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 0.5rem; align-items: center; }
+.explication-rapport h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+.explication-rapport ul { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.25rem; }
+@media (max-width: 47.99rem) {
+  table.tableau-pilotage, .tableau-pilotage tbody, .tableau-pilotage tfoot, .tableau-pilotage tr { display: block; width: 100%; }
+  .tableau-pilotage thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tableau-pilotage tr { border: 1px solid var(--bordure); border-radius: 6px; padding: 0.5rem; margin-bottom: var(--espace); }
+  .tableau-pilotage th, .tableau-pilotage td { display: block; border-bottom: 0; padding: 0.25rem 0; }
+  .tableau-pilotage td[data-libelle] { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 0.5rem;
+    align-items: center; }
+  .tableau-pilotage td[data-libelle]::before { content: attr(data-libelle); font-weight: 700; }
 }

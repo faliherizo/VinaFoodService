@@ -1,0 +1,222 @@
+package ca.vinaitsolution.vinafoodservice.pilotage.api;
+
+import ca.vinaitsolution.vinafoodservice.cout.doublure.CoutJeuEssai;
+import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
+import ca.vinaitsolution.vinafoodservice.support.Jetons;
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Rapports de coûts de bout en bout sur PostgreSQL réel (VF-24 ; EF-13 à EF-16) : production, coûts datés, prestataires, exports. */
+class PilotageControllerTest extends IntegrationPostgres {
+
+    private static final String RAPPORTS = "/api/v1/pilotage/rapports/couts";
+    private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
+
+    private final LocalDate aujourdhui = LocalDate.now(ZoneOffset.UTC);
+    private final LocalDate moisPrecedent = aujourdhui.minusMonths(1);
+    private CoutJeuEssai jeu;
+    private String pilote;
+    private String gerant;
+    private String diner;
+
+    @BeforeEach
+    void preparer() throws Exception {
+        jeu = new CoutJeuEssai(proprietaire()).preparer();
+        pilote = Jetons.porteur(jeu.locataire, "pilotage.lire", "cout.lire", "referentiel.lire", "referentiel.administrer");
+        gerant = Jetons.porteurLimite(jeu.locataire, jeu.site, "pilotage.lire", "cout.lire");
+        diner = valeurDesignee("production.types-repas", "DINER");
+        proprietaire().sql("UPDATE recette.version_recette SET activee_le = TIMESTAMPTZ '2026-01-01 00:00:00Z' WHERE locataire_id = :t"
+                + " AND etat = 'ACTIVE'").param("t", jeu.locataire).update();
+        servir(aujourdhui, jeu.pouletCreme, "Poulet à la crème", 50);
+        servir(aujourdhui, jeu.pouding, "Pouding", 30);
+        servir(moisPrecedent, jeu.pouletCreme, "Poulet à la crème", 40);
+        servir(aujourdhui, UUID.randomUUID(), "=HYPERLINK(1)", 1);
+        prestataire();
+        perdre();
+    }
+
+    @Test
+    void doitRendreLesSitesEtLesAxesOuverts() throws Exception {
+        // Act
+        ResultActions entier = envoyer(get("/api/v1/pilotage/references"), pilote);
+
+        // Assert
+        entier.andExpect(status().isOk())
+                .andExpect(jsonPath("$.sites", hasSize(3)))
+                .andExpect(jsonPath("$.organisationEntiere").value(true))
+                .andExpect(jsonPath("$.axes", hasSize(5)))
+                .andExpect(jsonPath("$.periodicites", hasSize(5)));
+        envoyer(get("/api/v1/pilotage/references"), gerant).andExpect(status().isOk())
+                .andExpect(jsonPath("$.sites[*].id").value(contains(jeu.site.toString())))
+                .andExpect(jsonPath("$.organisationEntiere").value(false))
+                .andExpect(jsonPath("$.axes", hasSize(4)));
+    }
+
+    @Test
+    void doitComparerDeuxPeriodesEtAttribuerLaVariation() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(rapport("SERVI", "SITE").param("periodeB", aujourdhui.toString()), pilote);
+
+        // Assert
+        reponse.andExpect(status().isOk())
+                .andExpect(jsonPath("$.periodeA.debut").value(moisPrecedent.withDayOfMonth(1).toString()))
+                .andExpect(jsonPath("$.lignes.elements", hasSize(1)))
+                .andExpect(jsonPath("$.lignes.elements[0].libelle").value("CAMP"))
+                .andExpect(jsonPath("$.lignes.elements[0].montantA").value(greaterThan(0.0)))
+                .andExpect(jsonPath("$.lignes.elements[0].quantiteB").value(81))
+                .andExpect(jsonPath("$.lignes.elements[0].attribution.prix").value(notNullValue()))
+                .andExpect(jsonPath("$.total.cle").value(nullValue()))
+                .andExpect(jsonPath("$.explication.methode").value("SEQUENTIELLE"))
+                .andExpect(jsonPath("$.explication.metsNonChiffres").value(1));
+    }
+
+    @Test
+    void doitConsoliderParMenuParPrestataireEtParRecette() throws Exception {
+        // Act
+        ResultActions menus = envoyer(rapport("SERVI", "MENU", aujourdhui), pilote);
+
+        // Assert
+        menus.andExpect(status().isOk()).andExpect(jsonPath("$.lignes.elements[0].libelle").value("DINER"));
+        envoyer(rapport("SERVI", "PRESTATAIRE", aujourdhui), pilote).andExpect(status().isOk())
+                .andExpect(jsonPath("$.lignes.elements[0].libelle").value("Services Boréal"));
+        envoyer(rapport("SERVI", "RECETTE", aujourdhui).param("taille", "2"), gerant)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.lignes.total").value(3))
+                .andExpect(jsonPath("$.lignes.elements", hasSize(2)));
+        envoyer(rapport("PERTES", "ORGANISATION", aujourdhui), pilote).andExpect(status().isOk())
+                .andExpect(jsonPath("$.total.montantA").value(12.0))
+                .andExpect(jsonPath("$.total.attribution").value(nullValue()));
+    }
+
+    @Test
+    void doitRendreLEvolutionDesDernieresPeriodes() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(get(RAPPORTS + "/evolution").param("rapport", "SERVI").param("periodicite", "MENSUELLE")
+                .param("nombre", "3"), pilote);
+
+        // Assert
+        reponse.andExpect(status().isOk())
+                .andExpect(jsonPath("$.points", hasSize(3)))
+                .andExpect(jsonPath("$.points[2].debut").value(aujourdhui.withDayOfMonth(1).toString()))
+                .andExpect(jsonPath("$.points[2].montant").value(greaterThan(0.0)));
+        envoyer(get(RAPPORTS + "/evolution").param("rapport", "SERVI").param("periodicite", "MENSUELLE"), pilote)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.points", hasSize(6)));
+    }
+
+    @Test
+    void doitExporterEnCsvSansFormuleEtEnPdf() throws Exception {
+        // Act
+        ResultActions csv = envoyer(get(RAPPORTS + "/export.csv").param("rapport", "SERVI").param("periodicite", "MENSUELLE")
+                .param("periodeA", aujourdhui.toString()).param("axe", "RECETTE").header(HttpHeaders.ACCEPT_LANGUAGE, "en-CA"), pilote);
+
+        // Assert
+        String texte = csv.andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("rapport-couts-servi-")))
+                .andExpect(content().contentTypeCompatibleWith("text/csv"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(texte).contains("Amount A ($)", "'=HYPERLINK(1)", "Poulet à la crème", "Total");
+        byte[] pdf = envoyer(get(RAPPORTS + "/export.pdf").param("rapport", "SERVI").param("periodicite", "MENSUELLE")
+                .param("periodeA", aujourdhui.toString()).param("periodeB", aujourdhui.toString()).param("axe", "SITE"), pilote)
+                .andExpect(status().isOk()).andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(new String(pdf, 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
+    }
+
+    @Test
+    void doitRefuserLesParametresInvalidesLaPorteeEtLAccesSansPermission() throws Exception {
+        // Act
+        ResultActions invalides = envoyer(get(RAPPORTS).param("rapport", "ACHATS").param("axe", "SITE"), pilote);
+
+        // Assert
+        invalides.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[*].champ").value(contains("rapport", "periodicite", "periodeA")));
+        envoyer(rapport("SERVI", "SITE").param("siteId", jeu.autreSite.toString()), gerant).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("pilotage.site.introuvable"));
+        envoyer(rapport("SERVI", "ORGANISATION"), gerant).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].code").value("pilotage.rapport.axe-hors-portee"));
+        envoyer(rapport("SERVI", "SITE"), Jetons.porteur(jeu.locataire, "cout.lire")).andExpect(status().isForbidden());
+        envoyer(get(RAPPORTS + "/evolution").param("rapport", "SERVI").param("periodicite", "MENSUELLE").param("nombre", "20"), pilote)
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("nombre"));
+    }
+
+    private MockHttpServletRequestBuilder rapport(String type, String axe) {
+        return rapport(type, axe, moisPrecedent);
+    }
+
+    private MockHttpServletRequestBuilder rapport(String type, String axe, LocalDate periodeA) {
+        return get(RAPPORTS).param("rapport", type).param("periodicite", "MENSUELLE").param("periodeA", periodeA.toString())
+                .param("axe", axe);
+    }
+
+    private void servir(LocalDate jour, UUID recette, String nom, int portions) {
+        proprietaire().sql("""
+                INSERT INTO production.production (locataire_id, id, site_id, jour, type_repas_id, recette_id, nom_mets, planifiee, produite,
+                                                   servie, saisie_par, saisie_le)
+                VALUES (:t, gen_random_uuid(), :site, :jour, :type, :recette, :nom, :portions, :portions, :portions, 'essai', now())
+                """).param("t", jeu.locataire).param("site", jeu.site).param("jour", jour).param("type", UUID.fromString(diner))
+                .param("recette", recette).param("nom", nom).param("portions", portions).update();
+    }
+
+    private void prestataire() {
+        UUID prestataire = UUID.randomUUID();
+        proprietaire().sql("INSERT INTO organisation.partenaire (locataire_id, id, nature, code, nom) VALUES (:t, :id, 'PRESTATAIRE', "
+                + "'BOREAL', 'Services Boréal')").param("t", jeu.locataire).param("id", prestataire).update();
+        proprietaire().sql("INSERT INTO organisation.affectation_site (locataire_id, id, partenaire_id, installation_id, debut) VALUES "
+                + "(:t, gen_random_uuid(), :p, :s, DATE '2020-01-01')").param("t", jeu.locataire).param("p", prestataire)
+                .param("s", jeu.site).update();
+    }
+
+    private void perdre() {
+        proprietaire().sql("""
+                INSERT INTO production.perte (locataire_id, id, site_id, jour, type_repas_id, objet_nature, objet_id, objet_nom, quantite,
+                                              categorie_id, cause_id, valeur, valeur_partielle, depassement_confirme, saisie_par, saisie_le)
+                VALUES (:t, gen_random_uuid(), :site, :jour, NULL, 'METS', :objet, 'Pouding', 4, gen_random_uuid(), gen_random_uuid(),
+                        12.00, false, false, 'essai', now())
+                """).param("t", jeu.locataire).param("site", jeu.site).param("jour", aujourdhui).param("objet", jeu.pouding).update();
+    }
+
+    private String valeurDesignee(String role, String code) throws Exception {
+        String catalogue = idCree(envoyer(post(CATALOGUES), pilote, "{\"code\": \"" + role.replace('.', '-')
+                + "\", \"libelles\": {\"fr-CA\": \"Catalogue\"}}"));
+        String valeur = idCree(envoyer(post(CATALOGUES + "/" + catalogue + "/valeurs"), pilote, "{\"code\": \"" + code
+                + "\", \"libelles\": {\"fr-CA\": \"" + code + "\"}, \"effetDu\": \"2026-01-01\"}"));
+        envoyer(post("/api/v1/referentiels/designations"), pilote, "{\"role\": \"" + role + "\", \"catalogueId\": \"" + catalogue + "\"}")
+                .andExpect(status().isNoContent());
+        return valeur;
+    }
+
+    private ResultActions envoyer(MockHttpServletRequestBuilder requete, String jeton) throws Exception {
+        return mvc.perform(requete.header(HttpHeaders.AUTHORIZATION, jeton));
+    }
+
+    private ResultActions envoyer(MockHttpServletRequestBuilder requete, String jeton, String corps) throws Exception {
+        return mvc.perform(requete.header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON).content(corps));
+    }
+
+    private static String idCree(ResultActions reponse) throws Exception {
+        return JsonPath.read(reponse.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+    }
+}

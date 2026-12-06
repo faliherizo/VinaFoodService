@@ -22,6 +22,16 @@ public final class PrevisionSql {
             + "fenetre_jours = :fenetre, minimum_observations = :minimum, version = :version, modifie_par = :par, modifie_le = :le "
             + "WHERE locataire_id = :locataire AND version = :versionLue";
 
+    /** Premiers paramètres de la popularité du tenant (version lue 0) : sans effet si une autre écriture les a créés (ADR 0040). */
+    public static final String INSERTION_PARAMETRES_POPULARITE = "INSERT INTO prevision.parametres_popularite (locataire_id, strategie, "
+            + "fenetre_jours, ecart_saison_jours, minimum_observations, version, modifie_par, modifie_le) VALUES (:locataire, "
+            + ":strategie, :fenetre, :saison, :minimum, :version, :par, :le) ON CONFLICT (locataire_id) DO NOTHING";
+
+    /** Écriture conditionnelle des paramètres de la popularité sur la version lue (ADR 0040). */
+    public static final String MISE_A_JOUR_PARAMETRES_POPULARITE = "UPDATE prevision.parametres_popularite SET strategie = :strategie, "
+            + "fenetre_jours = :fenetre, ecart_saison_jours = :saison, minimum_observations = :minimum, version = :version, "
+            + "modifie_par = :par, modifie_le = :le WHERE locataire_id = :locataire AND version = :versionLue";
+
     private PrevisionSql() {
     }
 }

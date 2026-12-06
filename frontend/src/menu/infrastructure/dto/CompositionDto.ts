@@ -123,3 +123,18 @@ export interface ModificationMenuDto {
   readonly auteur: string;
   readonly le: string;
 }
+
+/** Popularités prévues des repas du cycle (VF-17) ; une liste absente vaut une liste vide. */
+export interface PopularitesCycleDto {
+  readonly date: string;
+  readonly repas?: readonly {
+    readonly jour: number;
+    readonly typeRepasId: string;
+    readonly dateReference: string;
+    readonly estimee: boolean;
+    readonly repli: boolean;
+    readonly observations: number;
+    readonly mets?: readonly { readonly recetteId: string; readonly typePlatId?: string | null; readonly popularite?: number | null }[] | null;
+    readonly facteurs?: readonly { readonly source: string; readonly retenu: boolean; readonly valeurs?: readonly string[] | null }[] | null;
+  }[] | null;
+}

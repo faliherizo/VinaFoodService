@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  Controles, CoutPrevisionnel, MetsClasse, ModificationMenu, ReferencesMenu, SaisieRepas,
+  Controles, CoutPrevisionnel, MetsClasse, ModificationMenu, PopularitesCycle, ReferencesMenu, SaisieRepas,
 } from "../../domaine/modele/Composition";
 import type { PageListe } from "../../domaine/modele/Cycle";
 import { clesMenu } from "../cle/clesMenu";
@@ -34,6 +34,13 @@ export function useCoutPrevisionnel(cycle: string, estPermis: boolean): UseQuery
   const session = useSession();
   return useQuery({ queryKey: clesMenu.coutPrevisionnel(session.locataire(), cycle), queryFn: () => gateway.lireCoutPrevisionnel(cycle),
     enabled: estPermis });
+}
+
+/** Popularité prévue des mets de chaque repas composé, à partir du jour de l'horloge du serveur (EF-24). */
+export function usePopularites(cycle: string): UseQueryResult<PopularitesCycle> {
+  const gateway = useMenuGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesMenu.popularites(session.locataire(), cycle), queryFn: () => gateway.lirePopularites(cycle) });
 }
 
 /** Remplacements des repas du cycle, du plus récent au plus ancien (EF-27). */

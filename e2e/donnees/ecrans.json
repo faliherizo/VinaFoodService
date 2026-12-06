@@ -31,6 +31,11 @@
       "titre": "Prévisions de présence"
     },
     {
+      "nom": "Recommandations",
+      "chemin": "/planification/recommandations",
+      "titre": "Recommandations"
+    },
+    {
       "nom": "Cycles de menus",
       "chemin": "/planification/cycles",
       "titre": "Cycles de menus"
@@ -59,6 +64,16 @@
       "nom": "Registres du site",
       "chemin": "/site/registres?registre=surplus&siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
       "titre": "Registres du site"
+    },
+    {
+      "nom": "Rapports de coûts",
+      "chemin": "/finances/rapports",
+      "titre": "Rapports de coûts"
+    },
+    {
+      "nom": "Rapports de coûts — aucune donnée",
+      "chemin": "/finances/rapports?rapport=SERVI&periodicite=ANNUELLE&periodeA=2021-06-01&axe=SITE",
+      "titre": "Rapports de coûts"
     },
     {
       "nom": "Catalogue des denrées",

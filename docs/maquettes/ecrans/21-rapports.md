@@ -36,4 +36,29 @@ accessible ; le PDF exporté est balisé (PDF/UA).
 
 ## Annotations
 
-1. Graphique doublé de valeurs. 2. Attribution des variations (EF-16) ; la méthode de décomposition reste à fixer (VF-24).
+1. Graphique doublé de valeurs. 2. Attribution des variations (EF-16) : décomposition séquentielle recettes → ingrédients →
+prix, fixée par l'[ADR 0128](../../adr/0128-rapports-de-couts-calcules-a-la-lecture-attribution-sequentielle.md) ; le bloc
+« Facteurs » publie la méthode, les jours de référence et les lacunes.
+
+## Écarts de la livraison VF-24
+
+Livrés avec [VF-24](../../stories/VF-24.md) ; chaque écart se referme avec la story ou le point ouvert nommé.
+
+- **Rapports offerts** : « Coût des portions servies » et « Valeur des pertes » seulement. Coût par repas ou par convive
+  (présences de la prévision) et achats (commandes VF-09) restent des points ouverts de VF-24.
+- **Périodes** : saisies par un champ date (le jour choisi désigne la période qui le contient selon la périodicité) plutôt que
+  par un champ mois — la périodicité peut être quotidienne, hebdomadaire, trimestrielle ou annuelle.
+- **Champ « Site »** ajouté : restreint le rapport à un site de la portée.
+- **Graphique** : compare le **coût par portion** des lignes (le tableau compare les totaux) ; sous-titre « moyenne de
+  l'ensemble du rapport » plutôt que « de l'organisation », la portée pouvant être restreinte. Les valeurs sont écrites et un
+  tableau équivalent l'accompagne.
+- **Colonnes variables** : sans période B, ni écart ni attribution ; pour les pertes, comparaison sans attribution (valeurs
+  figées à l'écriture).
+- **Section « Évolution »** ajoutée (EF-15) : 2 à 12 périodes, 6 par défaut, en graphique doublé d'un tableau.
+- **Bloc « Facteurs »** ajouté (ADR 0104) : méthode, jours de référence des coûts, mets sans coût, pertes sans valeur.
+- **Pagination** du tableau ; le total couvre le rapport entier.
+- **Exports** : boutons affichés une fois le rapport produit ; export **synchrone** (« Export en préparation… » annoncé) au lieu
+  du traitement asynchrone avec lien de téléchargement — rapport borné (ADR 0128).
+- **390 px** : le tableau d'attribution devient une liste de cartes au lieu d'une région défilante (une région défilante
+  focalisable enfreint la règle ESLint `no-noninteractive-tabindex` du dépôt).
+- **Navigation** : nouveau groupe « Finances » ; « Prix facturés » et « Budgets » n'existent pas encore.

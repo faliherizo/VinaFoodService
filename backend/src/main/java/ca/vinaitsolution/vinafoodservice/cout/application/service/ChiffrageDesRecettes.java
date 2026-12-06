@@ -41,7 +41,17 @@ public record ChiffrageDesRecettes(SourcesCout sources, BornesLecture bornes, Ca
         if (recettes.isEmpty()) {
             return List.of();
         }
-        List<CompositionVue> compositions = sources.compositions().desRecettes(locataire, recettes);
+        return chiffrerCompositions(locataire, site, jour, sources.compositions().desRecettes(locataire, recettes));
+    }
+
+    /**
+     * Chiffre des compositions déjà lues (VF-24 : version en vigueur à une autre date que celle des prix) au site et à la date des
+     * prix.
+     */
+    public List<CoutRecetteVue> chiffrerCompositions(LocataireId locataire, SiteId site, LocalDate jour, List<CompositionVue> compositions) {
+        if (compositions.isEmpty()) {
+            return List.of();
+        }
         Chiffrage chiffrage = preparer(locataire, compositions, sources.fournisseurs().fournisseurs(locataire, site, jour), jour);
         return compositions.stream().map(composition -> chiffrage.chiffrer(composition, calcul)).toList();
     }

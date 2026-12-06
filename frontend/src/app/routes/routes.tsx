@@ -45,6 +45,7 @@ import { PageCatalogues } from "../../referentiel/ui/page/PageCatalogues";
 import { PageTypesIdentifiant } from "../../referentiel/ui/page/PageTypesIdentifiant";
 import { PageContingents } from "../../prevision/ui/page/PageContingents";
 import { PagePrevisions } from "../../prevision/ui/page/PagePrevisions";
+import { PageRecommandations } from "../../prevision/ui/page/PageRecommandations";
 import { PageCycle } from "../../menu/ui/page/PageCycle";
 import { PageCycles } from "../../menu/ui/page/PageCycles";
 import { PageRegles } from "../../menu/ui/page/PageRegles";
@@ -66,6 +67,7 @@ import { PageCommandes } from "../../approvisionnement/ui/page/PageCommandes";
 import { PageCommande } from "../../approvisionnement/ui/page/PageCommande";
 import { PageReception } from "../../approvisionnement/ui/page/PageReception";
 import { PageReceptions } from "../../approvisionnement/ui/page/PageReceptions";
+import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -75,6 +77,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/planification/contingents", libelle: "contingents", permission: "prevision.lire" },
     { chemin: "/planification/previsions", libelle: "previsions", permission: "prevision.lire" },
     { chemin: "/planification/cycles", libelle: "cycles", permission: "menu.lire" },
+    { chemin: "/planification/recommandations", libelle: "recommandations", permission: "prevision.lire" },
     { chemin: "/planification/regles", libelle: "reglesComposition", permission: "menu.lire" },
     { chemin: "/planification/couts", libelle: "couts", permission: "cout.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/journee", libelle: "journee", permission: "production.lire" },
@@ -85,6 +88,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/approvisionnement/receptions", libelle: "receptions", permission: "approvisionnement.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
     { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" }] },
+  { cle: "finances", liens: [{ chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
@@ -179,6 +183,12 @@ function Previsions() {
   const permissions = usePermissions();
   return <PagePrevisions peutSaisir={permissions?.has("prevision.presences.saisir") === true}
     peutEcrire={permissions?.has("prevision.ecrire") === true} peutParametrer={permissions?.has("prevision.parametrer") === true} />;
+}
+
+/** Recommandations (VF-17) : popularité relative des plats ; paramètres proposés avec `prevision.parametrer`. */
+function Recommandations() {
+  const permissions = usePermissions();
+  return <PageRecommandations peutParametrer={permissions?.has("prevision.parametrer") === true} />;
 }
 
 /** Ma journée (VF-13) : saisie avec `production.enregistrer`, paramètres avec `production.parametrer`. */
@@ -405,6 +415,7 @@ export const routes: RouteObject[] = [
       { path: "/planification/contingents", element: <Contingents />, handle: reperes("planification", "contingents") },
       { path: "/planification/previsions", element: <Previsions />, handle: reperes("planification", "previsions") },
       { path: "/planification/cycles", element: <Cycles />, handle: reperes("planification", "cycles") },
+      { path: "/planification/recommandations", element: <Recommandations />, handle: reperes("planification", "recommandations") },
       { path: "/planification/cycles/:id", element: <CycleMenus />, handle: reperes("planification", "cycles", "cycleMenus") },
       { path: "/planification/regles", element: <ReglesComposition />, handle: reperes("planification", "reglesComposition") },
       { path: "/planification/couts", element: <CoutsRecettes />, handle: reperes("planification", "couts") },
@@ -414,6 +425,7 @@ export const routes: RouteObject[] = [
         handle: reperes("planification", "recettes", "brouillonRecette") },
       { path: "/site/journee", element: <Journee />, handle: reperes("site", "journee") },
       { path: "/site/registres", element: <RegistresSite />, handle: reperes("site", "registres") },
+      { path: "/finances/rapports", element: <PageRapportsCouts />, handle: reperes("finances", "rapportsCouts") },
       { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
       { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,
         handle: reperes("approvisionnement", "catalogueDenrees", "ficheDenree") },

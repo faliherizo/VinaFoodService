@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Facteur;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.MenusCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Parametre;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ParametresRegle;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.PopularitesCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Violation;
@@ -47,8 +48,23 @@ public interface PolitiqueComposition {
         return false;
     }
 
+    /**
+     * La stratégie lit-elle la popularité prévue des mets (VF-17) ? Sinon, le contrôle ne la demande pas à la prévision.
+     */
+    default boolean exigePopularites() {
+        return false;
+    }
+
     /** Violations du cycle ; un mets absent de {@code mets} est inconnu (ni type, ni famille, ni intervalle). */
     List<Violation> evaluer(MenusCycle menus, Map<RecetteId, CaracteristiquesMets> mets, ParametresRegle parametres);
+
+    /**
+     * Violations du cycle, la popularité prévue des repas connue (VF-17) ; une stratégie qui ne la lit pas l'ignore.
+     */
+    default List<Violation> evaluer(MenusCycle menus, Map<RecetteId, CaracteristiquesMets> mets, ParametresRegle parametres,
+                                    PopularitesCycle popularites) {
+        return evaluer(menus, mets, parametres);
+    }
 
     /**
      * Facteurs qui valent pour toute la règle, violée ou non (ADR 0104) : ce que la stratégie n'a pas pu juger, par exemple. Aucun
@@ -56,6 +72,12 @@ public interface PolitiqueComposition {
      */
     default List<Facteur> facteurs(MenusCycle menus, Map<RecetteId, CaracteristiquesMets> mets, ParametresRegle parametres) {
         return List.of();
+    }
+
+    /** Facteurs de la règle, la popularité prévue des repas connue (VF-17) ; une stratégie qui ne la lit pas l'ignore. */
+    default List<Facteur> facteurs(MenusCycle menus, Map<RecetteId, CaracteristiquesMets> mets, ParametresRegle parametres,
+                                   PopularitesCycle popularites) {
+        return facteurs(menus, mets, parametres);
     }
 
     /** Repas composés des types de repas visés, dans l'ordre du cycle. */

@@ -6,6 +6,9 @@ databaseChangeLog:
       file: presences-facteurs.sql
       relativeToChangelogFile: true
   - include:
+      file: popularite.sql
+      relativeToChangelogFile: true
+  - include:
       file: demo.sql
       relativeToChangelogFile: true
   - include:

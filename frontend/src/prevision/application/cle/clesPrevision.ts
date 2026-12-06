@@ -1,3 +1,5 @@
+import type { DemandePopularite } from "../../domaine/modele/Popularite";
+
 /** Clés de cache, toujours préfixées du tenant : aucune donnée d'un tenant n'est servie à un autre. */
 export const clesPrevision = {
   contingents: (locataire: string) => ["prevision", locataire, "contingents"] as const,
@@ -10,4 +12,8 @@ export const clesPrevision = {
     ["prevision", locataire, "facteurs", siteId, du, au] as const,
   types: (locataire: string) => ["prevision", locataire, "types"] as const,
   parametres: (locataire: string) => ["prevision", locataire, "parametres"] as const,
+  popularites: (locataire: string) => ["prevision", locataire, "popularites"] as const,
+  popularite: (locataire: string, demande: DemandePopularite) => ["prevision", locataire, "popularites", demande.siteId,
+    demande.typeRepasId, demande.jour, [...demande.typesPlat].sort().join(",")] as const,
+  parametresPopularite: (locataire: string) => ["prevision", locataire, "popularite", "parametres"] as const,
 };

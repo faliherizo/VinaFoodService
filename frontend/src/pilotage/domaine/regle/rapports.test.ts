@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import type { LigneRapport, Periodicite, RapportCouts } from "../modele/Rapport";
+import {
+  aDesDonnees, descripteurPeriode, jourIso, largeurBarre, parametresDemandes, parametresParDefaut, signe, valeurComparee, versRecherche,
+} from "./rapports";
+
+const LIGNE: LigneRapport = { cle: "s", libelle: "Camp", montantA: 100, montantB: null, ecart: null, ecartPourcentage: null, quantiteA: 10,
+  quantiteB: null, coutUnitaireA: 10, coutUnitaireB: null, ecartMoyenne: 0, partielA: false, partielB: false, attribution: null };
+const COMPAREE: LigneRapport = { ...LIGNE, montantB: 150, coutUnitaireB: 12 };
+
+function rapport(elements: readonly LigneRapport[]): RapportCouts {
+  return { lignes: { elements, page: 1, totalPages: 1 } } as unknown as RapportCouts;
+}
+
+describe("règles des rapports de coûts", () => {
+  it("propose la comparaison mensuelle des deux mois révolus, par site, même en janvier", () => {
+    // Act
+    const parametres = parametresParDefaut(new Date(2027, 0, 15));
+
+    // Assert
+    expect(parametres).toEqual({ rapport: "SERVI", periodicite: "MENSUELLE", periodeA: "2026-11-01", periodeB: "2026-12-01", axe: "SITE",
+      siteId: "" });
+  });
+
+  it("écrit un jour civil local", () => {
+    // Act
+    const jour = jourIso(new Date(2026, 8, 5));
+
+    // Assert
+    expect(jour).toBe("2026-09-05");
+  });
+
+  it.each([["rapport=PERTES"], ["periodeA="]])("ne demande aucun rapport sans période A (%s)", (recherche) => {
+    // Arrange
+    const adresse = new URLSearchParams(recherche);
+
+    // Act
+    const parametres = parametresDemandes((nom) => adresse.get(nom));
+
+    // Assert
+    expect(parametres).toBeNull();
+  });
+
+  it("lit les paramètres de l'adresse", () => {
+    // Arrange
+    const adresse = new URLSearchParams("rapport=PERTES&periodicite=ANNUELLE&periodeA=2026-01-01&periodeB=2025-01-01&axe=MENU&siteId=s");
+
+    // Act
+    const parametres = parametresDemandes((nom) => adresse.get(nom));
+
+    // Assert
+    expect(parametres).toEqual({ rapport: "PERTES", periodicite: "ANNUELLE", periodeA: "2026-01-01", periodeB: "2025-01-01", axe: "MENU",
+      siteId: "s" });
+  });
+
+  it("remplace une valeur inconnue par celle par défaut", () => {
+    // Arrange
+    const adresse = new URLSearchParams("rapport=X&periodicite=Y&periodeA=2026-01-01&axe=Z");
+
+    // Act
+    const parametres = parametresDemandes((nom) => adresse.get(nom));
+
+    // Assert
+    expect(parametres).toEqual({ rapport: "SERVI", periodicite: "MENSUELLE", periodeA: "2026-01-01", periodeB: "", axe: "SITE", siteId: "" });
+  });
+
+  it("omet les paramètres vides de la recherche", () => {
+    // Act
+    const recherche = versRecherche({ rapport: "SERVI", periodicite: "MENSUELLE", periodeA: "2026-10-01", periodeB: "", axe: "SITE",
+      siteId: "" });
+
+    // Assert
+    expect(recherche).toEqual({ rapport: "SERVI", periodicite: "MENSUELLE", periodeA: "2026-10-01", axe: "SITE" });
+  });
+
+  it.each([[[LIGNE], true], [[], false]])("dit si le rapport a des lignes (%#)", (lignes, attendu) => {
+    // Act
+    const donnees = aDesDonnees(rapport(lignes));
+
+    // Assert
+    expect(donnees).toBe(attendu);
+  });
+
+  it.each([[0.28, "plus"], [-0.05, "moins"], [0, "nul"]])("nomme le sens de %s", (valeur, attendu) => {
+    // Act
+    const sens = signe(valeur);
+
+    // Assert
+    expect(sens).toBe(attendu);
+  });
+
+  it.each([
+    ["SERVI", LIGNE, 10], ["SERVI", COMPAREE, 12], ["PERTES", LIGNE, 100], ["PERTES", COMPAREE, 150],
+  ] as const)("compare le coût par portion des portions servies, la valeur des pertes, période B si comparée (%s, %#)",
+    (type, ligne, attendue) => {
+      // Act
+      const valeur = valeurComparee(type, ligne);
+
+      // Assert
+      expect(valeur).toBe(attendue);
+    });
+
+  it.each([[5, 10, 50], [20, 10, 100], [null, 10, 0], [-1, 10, 0], [5, 0, 0]])("borne la barre de %s sur %s à %s %%",
+    (valeur, maximum, attendue) => {
+      // Act
+      const largeur = largeurBarre(valeur, maximum);
+
+      // Assert
+      expect(largeur).toBe(attendue);
+    });
+
+  it.each([
+    ["QUOTIDIENNE", "2026-10-01", { cle: "jour", date: "2026-10-01" }],
+    ["HEBDOMADAIRE", "2026-10-01", { cle: "semaine", date: "2026-10-01" }],
+    ["MENSUELLE", "2026-10-01", { cle: "mois", date: "2026-10-01" }],
+    ["TRIMESTRIELLE", "2026-10-01", { cle: "trimestre", numero: 4, annee: "2026" }],
+    ["TRIMESTRIELLE", "2026-01-01", { cle: "trimestre", numero: 1, annee: "2026" }],
+    ["ANNUELLE", "2026-01-01", { cle: "annee", annee: "2026" }],
+  ] as const)("désigne la période %s qui commence le %s", (periodicite: Periodicite, debut, attendu) => {
+    // Act
+    const descripteur = descripteurPeriode(periodicite, { debut, fin: "2026-12-31" });
+
+    // Assert
+    expect(descripteur).toEqual(attendu);
+  });
+});

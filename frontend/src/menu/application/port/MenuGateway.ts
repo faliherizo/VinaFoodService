@@ -1,5 +1,6 @@
 import type {
-  Controles, CoutPrevisionnel, MetsClasse, ModificationMenu, ReferencesMenu, Regle, SaisieRegle, SaisieRepas, Strategie,
+  Controles, CoutPrevisionnel, MetsClasse, ModificationMenu, PopularitesCycle, ReferencesMenu, Regle, SaisieRegle, SaisieRepas,
+  Strategie,
 } from "../../domaine/modele/Composition";
 import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
@@ -30,6 +31,8 @@ export interface CompositionGateway {
   retournerCycle(cycle: string, commentaire: string, version: number): Promise<void>;
   lireControles(cycle: string): Promise<Controles>;
   lireCoutPrevisionnel(cycle: string): Promise<CoutPrevisionnel>;
+  /** Popularité prévue des mets de chaque repas composé (VF-17, EF-24), à leur prochaine date de service. */
+  lirePopularites(cycle: string): Promise<PopularitesCycle>;
   listerModifications(cycle: string, page: number): Promise<PageListe<ModificationMenu>>;
 }
 

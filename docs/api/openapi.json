@@ -4511,6 +4511,62 @@
         "tags" : [ "lectures-cycle-controller" ]
       }
     },
+    "/api/v1/menu/cycles/{id}/popularites" : {
+      "get" : {
+        "operationId" : "popularitesCycle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PopularitesCycleReponse"
+                }
+              }
+            },
+            "description" : "Repas offrant au moins un mets typé : date du prochain service, mets et facteurs"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Cycle inconnu, d'un autre tenant ou hors de la portée de lecture"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Cycle ou historique trop vaste pour une estimation (500 repas, bornes de l'historique)"
+          }
+        },
+        "summary" : "Popularité prévue des mets de chaque repas composé du cycle, expliquée (VF-17)",
+        "tags" : [ "popularites-cycle-controller" ]
+      }
+    },
     "/api/v1/menu/cycles/{id}/repas" : {
       "put" : {
         "operationId" : "composerRepas",
@@ -5075,6 +5131,328 @@
           }
         },
         "tags" : [ "affectation-controller" ]
+      }
+    },
+    "/api/v1/pilotage/rapports/couts" : {
+      "get" : {
+        "operationId" : "produireRapportCouts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "rapport",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodicite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeA",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeB",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "axe",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RapportCoutsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport de coûts consolidé, comparé et attribué (EF-13 à EF-16)",
+        "tags" : [ "rapports-couts-controller" ]
+      }
+    },
+    "/api/v1/pilotage/rapports/couts/evolution" : {
+      "get" : {
+        "operationId" : "lireEvolutionCouts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "rapport",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodicite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jusquAu",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nombre",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EvolutionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Évolution d'un rapport de coûts sur les dernières périodes (EF-16)",
+        "tags" : [ "rapports-couts-controller" ]
+      }
+    },
+    "/api/v1/pilotage/rapports/couts/export.csv" : {
+      "get" : {
+        "operationId" : "exporterRapportCoutsCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "rapport",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodicite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeA",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeB",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "axe",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport de coûts entier en CSV (sans formule)",
+        "tags" : [ "rapports-couts-controller" ]
+      }
+    },
+    "/api/v1/pilotage/rapports/couts/export.pdf" : {
+      "get" : {
+        "operationId" : "exporterRapportCoutsPdf",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "rapport",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodicite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeA",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periodeB",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "axe",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport de coûts entier en PDF balisé (PDF/UA)",
+        "tags" : [ "rapports-couts-controller" ]
+      }
+    },
+    "/api/v1/pilotage/references" : {
+      "get" : {
+        "operationId" : "lireReferencesPilotage",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesPilotageReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sites lisibles et axes de consolidation ouverts (EF-14)",
+        "tags" : [ "references-pilotage-controller" ]
       }
     },
     "/api/v1/plateforme/locataires" : {
@@ -6231,6 +6609,189 @@
         },
         "summary" : "Remplace la stratégie et ses réglages, sur la version lue (VF-16)",
         "tags" : [ "parametres-prevision-controller" ]
+      }
+    },
+    "/api/v1/prevision/popularite/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresPopularite",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresPopulariteReponse"
+                }
+              }
+            },
+            "description" : "Paramètres ; ceux par défaut à la version 0 s'ils n'ont jamais été enregistrés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Paramètres de la popularité du tenant et leur version (VF-17)",
+        "tags" : [ "parametres-popularite-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresPopularite",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresPopulariteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres remplacés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Réglage invalide (par champ) ou If-Match illisible"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur (nom affiché) et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
+          }
+        },
+        "summary" : "Remplace la stratégie de popularité et ses réglages, sur la version lue (VF-17)",
+        "tags" : [ "parametres-popularite-controller" ]
+      }
+    },
+    "/api/v1/prevision/popularites" : {
+      "get" : {
+        "operationId" : "estimerPopularite",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "typeRepasId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jour",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "typesPlat",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PopularitesRepasReponse"
+                }
+              }
+            },
+            "description" : "Configurations observées et popularité de celle demandée (ou de la plus observée)"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Plus de 8 types de plat offerts ensemble"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée de lecture"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Historique trop vaste (portions servies ou mets au-delà des bornes)"
+          }
+        },
+        "summary" : "Popularité relative des plats d'un repas d'un site, expliquée (VF-17)",
+        "tags" : [ "popularite-controller" ]
       }
     },
     "/api/v1/prevision/presences-reelles" : {
@@ -9867,6 +10428,20 @@
           }
         }
       },
+      "AttributionVariationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ingredients" : {
+            "type" : "number"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "recettes" : {
+            "type" : "number"
+          }
+        }
+      },
       "BesoinReponse" : {
         "type" : "object",
         "properties" : {
@@ -10332,6 +10907,22 @@
           },
           "type" : {
             "type" : "string"
+          }
+        }
+      },
+      "ChoixObservesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "observations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typesPlat" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
           }
         }
       },
@@ -11605,6 +12196,47 @@
           }
         }
       },
+      "EvolutionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "periodicite" : {
+            "type" : "string"
+          },
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PointEvolutionReponse"
+            }
+          },
+          "rapport" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExplicationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dateReferenceA" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dateReferenceB" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "methode" : {
+            "type" : "string"
+          },
+          "metsNonChiffres" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pertesNonValorisees" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "ExportDemande" : {
         "type" : "object",
         "properties" : {
@@ -11667,6 +12299,40 @@
           },
           "valeur" : {
             "type" : "number"
+          }
+        }
+      },
+      "FacteurPopulariteCycleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "retenu" : {
+            "type" : "boolean"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "valeurs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "FacteurPopulariteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "retenu" : {
+            "type" : "boolean"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "valeurs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -12684,6 +13350,54 @@
             "format" : "uuid"
           },
           "servie" : {
+            "type" : "number"
+          }
+        }
+      },
+      "LigneRapportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "attribution" : {
+            "$ref" : "#/components/schemas/AttributionVariationReponse"
+          },
+          "cle" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "coutUnitaireA" : {
+            "type" : "number"
+          },
+          "coutUnitaireB" : {
+            "type" : "number"
+          },
+          "ecart" : {
+            "type" : "number"
+          },
+          "ecartMoyenne" : {
+            "type" : "number"
+          },
+          "ecartPourcentage" : {
+            "type" : "number"
+          },
+          "libelle" : {
+            "type" : "string"
+          },
+          "montantA" : {
+            "type" : "number"
+          },
+          "montantB" : {
+            "type" : "number"
+          },
+          "partielA" : {
+            "type" : "boolean"
+          },
+          "partielB" : {
+            "type" : "boolean"
+          },
+          "quantiteA" : {
+            "type" : "number"
+          },
+          "quantiteB" : {
             "type" : "number"
           }
         }
@@ -14438,6 +15152,33 @@
           }
         }
       },
+      "PageReponseLigneRapportReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneRapportReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseListePrixReponse" : {
         "type" : "object",
         "properties" : {
@@ -15127,6 +15868,50 @@
           }
         }
       },
+      "ParametresPopulariteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "ecartSaisonJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimumObservations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "strategie" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ParametresPopulariteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ecartSaisonJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fenetreJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimumObservations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ParametresPrevisionDemande" : {
         "type" : "object",
         "properties" : {
@@ -15277,6 +16062,24 @@
           }
         }
       },
+      "PartPopulariteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "maximum" : {
+            "type" : "number"
+          },
+          "minimum" : {
+            "type" : "number"
+          },
+          "pourcentage" : {
+            "type" : "number"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "PartenaireReponse" : {
         "type" : "object",
         "properties" : {
@@ -15295,6 +16098,19 @@
           },
           "numeroExterne" : {
             "type" : "string"
+          }
+        }
+      },
+      "PeriodeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
           }
         }
       },
@@ -15444,6 +16260,176 @@
           },
           "plage" : {
             "type" : "string"
+          }
+        }
+      },
+      "PointEvolutionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "coutUnitaire" : {
+            "type" : "number"
+          },
+          "debut" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fin" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "partiel" : {
+            "type" : "boolean"
+          },
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
+      "PopulariteMetsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "popularite" : {
+            "type" : "number"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typePlatId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "PopulariteRepasCycleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dateReference" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "estimee" : {
+            "type" : "boolean"
+          },
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacteurPopulariteCycleReponse"
+            }
+          },
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PopulariteMetsReponse"
+            }
+          },
+          "observations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repli" : {
+            "type" : "boolean"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "PopulariteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "estimee" : {
+            "type" : "boolean"
+          },
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacteurPopulariteReponse"
+            }
+          },
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "observations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "parts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PartPopulariteReponse"
+            }
+          },
+          "repli" : {
+            "type" : "boolean"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typesPlat" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
+      "PopularitesCycleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "repas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PopulariteRepasCycleReponse"
+            }
+          }
+        }
+      },
+      "PopularitesRepasReponse" : {
+        "type" : "object",
+        "properties" : {
+          "configurations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChoixObservesReponse"
+            }
+          },
+          "popularite" : {
+            "$ref" : "#/components/schemas/PopulariteReponse"
+          },
+          "strategie" : {
+            "type" : "string"
+          },
+          "typesPlat" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TypePlatPopulariteReponse"
+            }
+          },
+          "typesPlatDesignes" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -15909,6 +16895,35 @@
           }
         }
       },
+      "RapportCoutsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "axe" : {
+            "type" : "string"
+          },
+          "explication" : {
+            "$ref" : "#/components/schemas/ExplicationReponse"
+          },
+          "lignes" : {
+            "$ref" : "#/components/schemas/PageReponseLigneRapportReponse"
+          },
+          "periodeA" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "periodeB" : {
+            "$ref" : "#/components/schemas/PeriodeReponse"
+          },
+          "periodicite" : {
+            "type" : "string"
+          },
+          "rapport" : {
+            "type" : "string"
+          },
+          "total" : {
+            "$ref" : "#/components/schemas/LigneRapportReponse"
+          }
+        }
+      },
       "RapportDemande" : {
         "type" : "object",
         "properties" : {
@@ -16220,6 +17235,38 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ReferenceMenuReponse"
+            }
+          }
+        }
+      },
+      "ReferencesPilotageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "axes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "organisationEntiere" : {
+            "type" : "boolean"
+          },
+          "periodicites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "rapports" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SitePilotageReponse"
             }
           }
         }
@@ -17153,6 +18200,18 @@
           }
         }
       },
+      "SitePilotageReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "StrategieReponse" : {
         "type" : "object",
         "properties" : {
@@ -17529,6 +18588,27 @@
           },
           "sensibilite" : {
             "type" : "string"
+          }
+        }
+      },
+      "TypePlatPopulariteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },

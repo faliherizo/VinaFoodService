@@ -3,16 +3,27 @@ import type { PrevisionPresencesGateway } from "../../application/port/Presences
 import type {
   Facteur, NouveauFacteur, ParametresPrevision, PeriodeSite, PrevisionPresences, ReglagePrevision, SaisiePresence, TypesPrevision,
 } from "../../domaine/modele/Prevision";
+import type { DemandePopularite, ParametresPopularite, PopulariteSite, ReglagePopularite } from "../../domaine/modele/Popularite";
 import type { IdentifiantCreeDto } from "../dto/IdentifiantCreeDto";
+import type { ParametresPopulariteDto, PopulariteSiteDto } from "../dto/PopulariteDto";
 import type { FacteurDto, ParametresPrevisionDto, PrevisionPresencesDto, TypesPrevisionDto } from "../dto/PrevisionDto";
 import {
   versDemandeFacteur, versDemandeParametres, versDemandePresence, versFacteur, versParametres, versPrevision, versTypes,
 } from "../mappeur/mappeurPresences";
+import { versDemandeParametresPopularite, versParametresPopularite, versPopulariteSite } from "../mappeur/mappeurPopularite";
 
 const PREVISION = "/api/v1/prevision";
 
 function parametresPeriode(periode: PeriodeSite): string {
   return new URLSearchParams({ siteId: periode.siteId, du: periode.du, au: periode.au }).toString();
+}
+
+/** Site, repas et jour ; chaque type de plat de la configuration en paramètre répété (aucun : la plus observée). */
+function parametresPopularite(demande: DemandePopularite): string {
+  const parametres = new URLSearchParams({ siteId: demande.siteId, typeRepasId: demande.typeRepasId });
+  if (demande.jour !== "") parametres.append("jour", demande.jour);
+  demande.typesPlat.forEach((type) => parametres.append("typesPlat", type));
+  return parametres.toString();
 }
 
 export class PresencesGatewayHttp implements PrevisionPresencesGateway {
@@ -48,5 +59,17 @@ export class PresencesGatewayHttp implements PrevisionPresencesGateway {
 
   async remplacerParametres(reglage: ReglagePrevision, version: number): Promise<void> {
     await this.http.remplacer<unknown>(`${PREVISION}/parametres`, versDemandeParametres(reglage), version);
+  }
+
+  async lirePopularite(demande: DemandePopularite): Promise<PopulariteSite> {
+    return versPopulariteSite(await this.http.lire<PopulariteSiteDto>(`${PREVISION}/popularites?${parametresPopularite(demande)}`));
+  }
+
+  async lireParametresPopularite(): Promise<ParametresPopularite> {
+    return versParametresPopularite(await this.http.lire<ParametresPopulariteDto>(`${PREVISION}/popularite/parametres`));
+  }
+
+  async remplacerParametresPopularite(reglage: ReglagePopularite, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${PREVISION}/popularite/parametres`, versDemandeParametresPopularite(reglage), version);
   }
 }

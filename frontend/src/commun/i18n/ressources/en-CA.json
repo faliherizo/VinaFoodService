@@ -24,7 +24,8 @@
       "antibiogouvernance": "Food services",
       "planification": "Meal planning",
       "approvisionnement": "Procurement",
-      "site": "Daily site operations"
+      "site": "Daily site operations",
+      "finances": "Finances"
     },
     "tableau": {
       "explication": "Consolidated view of food services at the sites within your scope.",
@@ -89,13 +90,15 @@
     "reglesComposition": "Menu composition rules",
     "journee": "My day",
     "registres": "Site registers",
+    "recommandations": "Recommendations",
     "inventaire": "Inventory",
     "prisesInventaire": "Inventory counts",
     "priseInventaire": "Inventory count",
     "commandes": "Purchase orders",
     "commande": "Purchase order",
     "receptions": "Receipts",
-    "reception": "Receipt"
+    "reception": "Receipt",
+    "rapportsCouts": "Reports"
   },
   "commun": {
     "chargement": "Loading…",
@@ -842,6 +845,13 @@
       "production.perte.motif-invalide": "Enter a reason of 2 to 200 characters.",
       "production.parametres.seuil-invalide": "Enter a whole threshold from 0 to 100%.",
       "production.parametres.duree-invalide": "Enter a whole period from 1 to 30 days.",
+      "prevision.popularite.types-trop-nombreux": "At most 8 dish types offered together.",
+      "prevision.popularite.parametres.strategie-inconnue": "Choose an offered strategy.",
+      "prevision.popularite.parametres.fenetre-invalide": "History ranges from 28 to 730 days.",
+      "prevision.popularite.parametres.ecart-saison-invalide": "The season ranges from 7 to 91 days on either side.",
+      "prevision.popularite.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services.",
+      "prevision.popularite.trop-vaste": "This site's history is too large to read at once: shorten the history window in the settings.",
+      "production.portions.lecture-trop-vaste": "Too many served portions to read at once: shorten the history window in the settings.",
       "inventaire.site.introuvable": "This site cannot be found or is outside your scope.",
       "inventaire.site.occupe": "This site's inventory is being updated: try again in a moment.",
       "inventaire.prise.introuvable": "This inventory count cannot be found or is outside your scope.",
@@ -893,7 +903,15 @@
       "approvisionnement.reception.prix-invalide": "Enter a positive price, at most $999,999, with at most 4 decimals.",
       "approvisionnement.reception.motif-requis": "Choose the reason for the non-compliance.",
       "approvisionnement.reception.motif-inconnu": "This return reason is not in effect in your organization.",
-      "approvisionnement.reception.attestation-requise": "Check \"I attest receipt of this order\" to attest."
+      "approvisionnement.reception.attestation-requise": "Check \"I attest receipt of this order\" to attest.",
+      "pilotage.site.introuvable": "This site cannot be found or is outside your scope.",
+      "pilotage.rapport.axe-hors-portee": "This consolidation is only offered to users who read the whole organization.",
+      "pilotage.rapport.trop-vaste": "The report is too large: choose a shorter period, one site or another consolidation.",
+      "pilotage.rapport.rapport-invalide": "Choose a report from the list.",
+      "pilotage.rapport.periodicite-invalide": "Choose a frequency from the list.",
+      "pilotage.rapport.periode-invalide": "Enter a valid date (YYYY-MM-DD).",
+      "pilotage.rapport.axe-invalide": "Choose a consolidation from the list.",
+      "pilotage.rapport.nombre-invalide": "The number of periods ranges from 2 to 12."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3280,6 +3298,19 @@
         "The value of a loss is shown only to people who can read the site's costs."
       ]
     },
+    "recommandations": {
+      "titre": "Recommendations",
+      "objet": "Know the relative popularity of a meal's dishes to compose menus that will be eaten.",
+      "etapes": [
+        "Choose a site, a meal and a reference day, then show the popularity.",
+        "Change the choices offered together: a dish's popularity depends on the other dishes of the same meal.",
+        "Read the factors: season, contingents on site, schedules, history and number of observed services."
+      ],
+      "notions": [
+        "Expected share: average share served of each dish type at comparable services.",
+        "Fallback: with too few comparable services, the strategy relaxes contingents, then the season, and says so."
+      ]
+    },
     "inventaire": {
       "titre": "Inventory",
       "objet": "See each site's theoretical inventory, its value, its movement journal and the summary of quantities received and used.",
@@ -3376,6 +3407,21 @@
         "An accepted substitution enters inventory as the ordered item; a refused one is returned in full.",
         "Attestation freezes the receipt, puts what is kept into inventory and sends the refund request to the supplier.",
         "Each record is saved immediately: you can finish later."
+      ]
+    },
+    "rapportsCouts": {
+      "titre": "Cost reports",
+      "objet": "Consolidate, compare and explain the cost of portions served and the value of losses, by period.",
+      "etapes": [
+        "Choose the report, the frequency and a day of period A; add a period B to compare.",
+        "Choose the consolidation: recipe, menu, site, service provider or organization; limit it to one site if needed.",
+        "Produce the report: the chart compares the lines, the table details the variance and its attribution.",
+        "Export the whole report as CSV or PDF."
+      ],
+      "notions": [
+        "Reference day: the last day of the period, at most today; that day's prices and recipe versions cost the portions served.",
+        "Attribution of variances: the variance splits into “due to recipes”, “due to ingredients” and “due to prices”, which add up to the variance.",
+        "“≥” amount: a cost or value is missing; the amount shown is a minimum."
       ]
     }
   },
@@ -4896,7 +4942,10 @@
         "ecart": "Gap in days: {{valeur}}",
         "jourPrecedent": "Also served on day {{valeur}}",
         "typePlatManquant": "Missing dish type: {{valeur}}",
-        "metsNonClasse": "Dish without a cost range: {{valeur}}"
+        "metsNonClasse": "Dish without a cost range: {{valeur}}",
+        "popularitePrevue": "Expected popularity: {{valeur}}",
+        "observations": "Observed services: {{valeur}}",
+        "repasNonEstimes": "Targeted meals without estimated popularity: {{valeur}}"
       }
     },
     "cout": {
@@ -5006,6 +5055,10 @@
       "couverture-types": {
         "nom": "Type coverage",
         "description": "Each targeted meal offers at least one dish of each required dish type."
+      },
+      "popularite-minimale": {
+        "nom": "Minimum popularity",
+        "description": "Every typed dish of a targeted meal has an expected popularity of at least the threshold (in %)."
       }
     },
     "familles": {
@@ -5023,6 +5076,14 @@
       "legende": "Food families of the dish",
       "aide": "At most 5 families.",
       "enregistrer": "Save the families"
+    },
+    "popularite": {
+      "titre": "Expected popularity",
+      "prevueMasquee": "Expected popularity: ",
+      "reference": "Next service: {{date}}.",
+      "part": "{{nom}}: {{popularite}}",
+      "facteurs": "Popularity factors",
+      "aucune": "No expected popularity: the saved meal offers no dish with a dish type."
     }
   },
   "catalogue": {
@@ -5994,6 +6055,88 @@
       "rappel": "Current version: {{seuil}}% threshold, {{duree}}-day holding period."
     }
   },
+  "popularite": {
+    "strategie": {
+      "parts-observees": "Observed shares"
+    },
+    "facteur": {
+      "AUTRES_CHOIX": {
+        "retenu": "Other choices offered at the same meal: {{valeur}}",
+        "relache": "Other choices not applied: {{valeur}}"
+      },
+      "SITE": {
+        "retenu": "Observations from this site only",
+        "relache": "Observations from all sites"
+      },
+      "SAISON": {
+        "retenu": "Season: {{debut}} to {{fin}}, every year of the history",
+        "relache": "Season not applied for lack of observations ({{debut}} to {{fin}})"
+      },
+      "CONTINGENT": {
+        "retenu": "Contingents on site: {{valeur}}",
+        "relache": "Contingents not applied for lack of observations: {{valeur}}",
+        "aucun": "No contingent on site that day"
+      },
+      "CEDULE": {
+        "retenu": "Schedules in force: {{valeur}}",
+        "relache": "Schedules not applied for lack of observations: {{valeur}}",
+        "aucun": "No schedule in force that day"
+      },
+      "HISTORIQUE": {
+        "retenu": "History: {{debut}} to {{fin}}",
+        "relache": "History not applied: {{debut}} to {{fin}}"
+      },
+      "OBSERVATIONS": {
+        "retenu": "Observed services used: {{valeur}}",
+        "relache": "Observed services: {{valeur}}"
+      }
+    },
+    "repli": "Too few observations with every criterion: the strategy relaxed some, as the factors state.",
+    "nonEstimee": "Too few observations to estimate popularity, even after relaxing contingents and season."
+  },
+  "recommandations": {
+    "titre": "Recommendations",
+    "explication": "The relative popularity of a meal's dishes depends on the other choices offered, the contingents on site, the season and the site; it is drawn from the servings served, and every figure publishes its factors.",
+    "filtres": "Popularity filters",
+    "site": "Site",
+    "choisirSite": "Choose a site",
+    "repas": "Meal",
+    "choisirRepas": "Choose a meal",
+    "jour": "Reference day",
+    "aideJour": "The season and the contingents on site are read on this day; left blank, it is today.",
+    "configuration": "Choices offered together",
+    "aideConfiguration": "Dish types offered together at the same meal; the list follows the site and meal displayed.",
+    "configurationLaPlusObservee": "The most observed",
+    "configurationOption_one": "{{types}} ({{count}} observed service)",
+    "configurationOption_other": "{{types}} ({{count}} observed services)",
+    "afficher": "Show popularity",
+    "parametresCommande": "Popularity settings",
+    "choisir": "Choose a site and a meal to show the relative popularity of its dishes.",
+    "carte": {
+      "titre": "Relative popularity — {{repas}}",
+      "sousTitre_one": "Strategy: {{strategie}} · {{count}} observed service used · settings version {{version}}",
+      "sousTitre_other": "Strategy: {{strategie}} · {{count}} observed services used · settings version {{version}}",
+      "legende": "Expected share of each dish type",
+      "valeur": "{{pourcentage}} ({{minimum}} to {{maximum}})",
+      "aucuneConfiguration": "No service of this meal is observed at this site in the history: popularity is drawn from the servings served.",
+      "typesNonDesignes": "No dish type catalogue is designated for recipes: types are named by their identifier.",
+      "facteurs": "Factors"
+    },
+    "parametres": {
+      "titre": "Popularity settings",
+      "explication": "The strategy and its settings apply to every site of your organization.",
+      "strategie": "Strategy",
+      "aideStrategie": "Observed shares: average share served of each dish type at comparable services.",
+      "fenetreJours": "History (days)",
+      "aideFenetre": "From 28 to 730 days.",
+      "ecartSaisonJours": "Season: days on either side of the reference day",
+      "aideEcartSaison": "From 7 to 91 days, every year of the history.",
+      "minimumObservations": "Minimum observed services",
+      "aideMinimum": "From 1 to 60; below it, the strategy relaxes contingents, then the season.",
+      "enregistrer": "Save settings",
+      "rappel": "Current version: {{strategie}}, {{fenetre}} days of history, season of ±{{ecart}} days, {{minimum}} services."
+    }
+  },
   "inventaire": {
     "titre": "Inventory",
     "explication": "Theoretical: last count + receipts − issues recorded in the journal; each movement is valued at weighted average cost.",
@@ -6373,6 +6516,120 @@
         "constat": "Record of {{denree}} saved.",
         "attestee": "Receipt attested."
       }
+    }
+  },
+  "pilotage": {
+    "titre": "Cost reports",
+    "explicationPage": "Consolidated cost, compared between sites and between periods.",
+    "invitation": "Choose the parameters, then produce the report.",
+    "enPreparation": "Preparing the report…",
+    "aucuneDonnee": "No data for {{periode}}.",
+    "aucuneDonneeComparee": "No data for {{a}} or {{b}}.",
+    "nonDisponible": "not available",
+    "auMoins": "at least",
+    "signe": {
+      "plus": "plus {{montant}}",
+      "moins": "minus {{montant}}",
+      "nul": "{{montant}}"
+    },
+    "formulaire": {
+      "titre": "Report parameters",
+      "rapport": "Report",
+      "periodicite": "Frequency",
+      "periodeA": "Period A (required)",
+      "periodeB": "Period B",
+      "aidePeriode": "Any day of the period: the whole period that contains it is used.",
+      "aidePeriodeB": "Optional: leave empty to skip the comparison.",
+      "axe": "Consolidate by",
+      "site": "Site",
+      "tousLesSites": "All my sites",
+      "produire": "Produce the report"
+    },
+    "rapport": {
+      "SERVI": "Cost of portions served",
+      "PERTES": "Value of losses"
+    },
+    "periodicite": {
+      "QUOTIDIENNE": "Daily",
+      "HEBDOMADAIRE": "Weekly",
+      "MENSUELLE": "Monthly",
+      "TRIMESTRIELLE": "Quarterly",
+      "ANNUELLE": "Yearly"
+    },
+    "axe": {
+      "RECETTE": "Recipe",
+      "MENU": "Menu (meal)",
+      "SITE": "Site",
+      "PRESTATAIRE": "Service provider",
+      "ORGANISATION": "Organization"
+    },
+    "periode": {
+      "jour": "{{date}}",
+      "semaine": "week of {{date}}",
+      "trimestre": "quarter {{numero}} of {{annee}}"
+    },
+    "ligne": {
+      "sansLibelle": {
+        "RECETTE": "Unnamed recipe",
+        "MENU": "No meal",
+        "SITE": "Unnamed site",
+        "PRESTATAIRE": "No service provider",
+        "ORGANISATION": "Organization"
+      }
+    },
+    "titreRapport": {
+      "SERVI": "Cost of portions served, {{periode}}",
+      "PERTES": "Value of losses, {{periode}}"
+    },
+    "graphique": {
+      "titre": {
+        "SERVI": "Cost per portion served, {{periode}}",
+        "PERTES": "Value of losses, {{periode}}"
+      },
+      "reference": {
+        "SERVI": "Comparison · average of the whole report:",
+        "PERTES": "Comparison · report total:"
+      }
+    },
+    "tableau": {
+      "resultats": "Results, {{periode}}",
+      "attribution": "Attribution of variances ({{a}} → {{b}})",
+      "comparaison": "Comparison ({{a}} → {{b}})",
+      "ecart": "Variance",
+      "prix": "Due to prices",
+      "recettes": "Due to recipes",
+      "ingredients": "Due to ingredients",
+      "montant": "Amount",
+      "portions": "Portions",
+      "coutUnitaire": "Cost per portion",
+      "ecartMoyenne": "Variance from average",
+      "total": "Total"
+    },
+    "evolution": {
+      "titre": "Trend over time",
+      "vide": "No period to show.",
+      "periode": "Period",
+      "legende": {
+        "SERVI": "Cost of portions served, last {{nombre}} periods",
+        "PERTES": "Value of losses, last {{nombre}} periods"
+      }
+    },
+    "explication": {
+      "titre": "Report factors",
+      "methodeServi": "Cost of portions served: portions served × cost per portion of the recipe version and prices in effect on the period's reference day.",
+      "methodePertes": "Value of losses: value fixed when each loss was recorded; a lost food item is not valued yet.",
+      "referenceA": "Reference day for prices and versions: {{a}}.",
+      "referenceAB": "Reference days for prices and versions: {{a}} (period A) and {{b}} (period B).",
+      "attribution": "Sequential attribution: due to recipes (portions served and mix of dishes, at period A cost), then to ingredients (new recipe composition, at period A prices), then to food prices.",
+      "metsNonChiffres_one": "{{count}} dish without a cost: amounts marked “≥” are minimums.",
+      "metsNonChiffres_other": "{{count}} dishes without a cost: amounts marked “≥” are minimums.",
+      "pertesNonValorisees_one": "{{count}} loss not valued: amounts marked “≥” are minimums.",
+      "pertesNonValorisees_other": "{{count}} losses not valued: amounts marked “≥” are minimums."
+    },
+    "export": {
+      "csv": "Export as CSV",
+      "pdf": "Export as PDF",
+      "enCours": "Preparing the export…"
     }
   }
 }

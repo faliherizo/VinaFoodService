@@ -103,7 +103,10 @@
 | Attestation de réception | Déclaration du chef que la réception est complète et exacte ; fige la réception, met en inventaire ce qui est gardé et émet la demande de remboursement des retours (EF-42) | `Attestation`, `ReceptionAttestee` |
 | Demande de remboursement | Retours d'une réception attestée, valorisés au prix du livré ; numéro `R-AAAA-NNNN` dérivé de celui de la commande ; avis `DEMANDE_REMBOURSEMENT` au courriel du canal du fournisseur (EF-40) | `DemandeRemboursement`, `RetourFournisseur` |
 | Journée thématique | Valeur du catalogue que le tenant désigne pour le rôle `menu.journees-thematiques` | `JourneeThematiqueId` |
-| Popularité relative | Part attendue d'un choix de plat selon les autres choix, le contingent, la saison et le site | `prevision` |
+| Popularité relative | Part attendue d'un type de plat parmi les choix offerts ensemble à un repas d'un site, observée sur les portions servies des services qui offraient les mêmes types, de la même saison et avec les mêmes contingents présents ; publiée avec ses facteurs et son intervalle (ADR 0126) | `EstimationPopularite`, `PolitiquePopulariteObservee` (`prevision`) |
+| Choix offerts (configuration) | Ensemble des types de plat offerts ensemble à un repas (1 à 8) ; deux repas qui offrent les mêmes types ont la même configuration, seule comparable pour la popularité | `ChoixOfferts` |
+| Saison (popularité) | Jours de l'année à au plus *N* jours du jour de référence, quelle que soit l'année (*N* : 7 à 91, réglé par le tenant) ; aucune table mois → saison | `EcartSaison` |
+| Popularité prévue d'un mets | Part prévue de son type de plat, partagée également entre les mets de ce type servis au même repas ; lue par la grille du cycle et la règle `popularite-minimale` | `PopulariteRepas` (`menu`) |
 | Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |
 | Inventaire théorique | Stock calculé d'une denrée à un site : somme des mouvements du journal (entrées, sorties, pertes, transferts, ajustements), dans l'unité principale | `Position`, `PositionVue`, port publié `StocksTheoriques` |
 | Prise d'inventaire | Comptage physique périodique d'un site (une seule en cours par site) ; à la terminaison, chaque écart non nul devient un ajustement | `PriseInventaire`, `LigneComptage` |
@@ -120,6 +123,11 @@
 | Perte | Mets (en portions) ou denrée (dans son unité principale) jeté sur un site, avec sa **catégorie** et sa **cause** (référentiels du tenant), sa valeur figée à l'écriture pour un mets ; registre en ajout seul | `Perte`, `ObjetPerte` (`production`), `PerteEnregistree` |
 | Correction (d'une perte) | Nouvelle écriture motivée qui remplace une perte (quantité, catégorie, cause ; zéro l'annule) ; une seule par perte, l'écriture en vigueur est la dernière | `Perte.Correction`, `CorrigerPerteGestionnaire` |
 | Dépassement de la production | Perte d'un mets supérieure au produit du même mets (au même repas, sinon sur la journée) ; acceptée seulement si la personne la confirme (EF-63), confirmation retenue | `DepassementProduction`, `Perte.Evaluation.depassementConfirme` |
+| Rapport de coûts | Coût des portions servies (`SERVI`) ou valeur des pertes (`PERTES`) d'une période, consolidé par un axe et comparé à une seconde période ; calculé à la lecture (ADR 0128) | `RapportCoutsVue`, `TypeRapport` (`pilotage`) |
+| Périodicité | Durée d'une période de rapport : quotidienne, hebdomadaire (lundi ISO), mensuelle, trimestrielle, annuelle ; invariant du domaine | `Periodicite`, `Periode` |
+| Jour de référence | Jour dont la version de recette et les prix chiffrent une période : son dernier jour, ramené à aujourd'hui pour la période en cours | `Periode.dateReference` |
+| Axe de consolidation | Regroupement des lignes d'un rapport : recette, menu (type de repas), site, prestataire, organisation | `AxeConsolidation` |
+| Attribution des variations | Décomposition séquentielle de l'écart entre deux périodes : part des recettes servies (quantités), des ingrédients (version de recette), des prix ; leur somme égale l'écart | `Attribution`, `CoutsUnitaires` |
 | Transaction intersites | Transfert de denrées ou production centralisée, imputée au site bénéficiaire | `finance` |
 | Tablette hors ligne | Client PWA qui saisit sans réseau et synchronise par commandes idempotentes | ADR 0102 |
 | SCIM (provisionnement) | Protocole (RFC 7643, 7644) par lequel le répertoire du client (Entra ID) crée, modifie et désactive les comptes du tenant et pousse ses groupes | `/scim/v2/**`, `ScimUtilisateursController`, `ScimGroupesController` (ADR 0111) |
