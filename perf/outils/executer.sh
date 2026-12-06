@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Joue un plan contre l'API de mesure (profils local,perf, jeu « volume ») puis rend le verdict SLO.
-# Usage : outils/executer.sh <plan> [fils] [duree_s]     ex. : outils/executer.sh st13 10 120
+# Usage : outils/executer.sh <plan> [fils] [duree_s] [-Jpropriete=valeur…]     ex. : outils/executer.sh st13 10 120
+#         outils/executer.sh vf34-charge 50 600 -Jmontee=120   (propriétés supplémentaires transmises à JMeter, VF-34)
 set -euo pipefail
 RACINE="$(cd "$(dirname "$0")/.." && pwd)"
 PLAN="${1:?plan attendu (ex. st13)}"; FILS="${2:-10}"; DUREE="${3:-120}"
@@ -17,5 +18,5 @@ mkdir -p "$SORTIE"
 curl -fsS "http://${HOTE:-localhost}:${PORT:-8121}/actuator/health" >/dev/null || { echo "API de mesure injoignable" >&2; exit 2; }
 jmeter -n -t "$RACINE/plans/$PLAN.jmx" -l "$SORTIE/resultats.jtl" -j "$SORTIE/jmeter.log" -e -o "$SORTIE/tableau-de-bord" \
   -Jjeton="$JETON" -JjetonPlateforme="$JETON_PLATEFORME" -JjetonApprobateur="$JETON_APPROBATEUR" -JjetonFournisseur="$JETON_FOURNISSEUR" -JjetonChefSite="$JETON_CHEF_SITE" -Jtir="$TIR" -Jfils="$FILS" -Jduree="$DUREE" -Jdonnees="$RACINE/donnees" \
-  -Jhote="${HOTE:-localhost}" -Jport="${PORT:-8121}" -Jjmeter.save.saveservice.output_format=csv
+  -Jhote="${HOTE:-localhost}" -Jport="${PORT:-8121}" -Jjmeter.save.saveservice.output_format=csv "${@:4}"
 "$RACINE/outils/verifier-slo" "$SORTIE/resultats.jtl" "$SORTIE/verdict.md"
