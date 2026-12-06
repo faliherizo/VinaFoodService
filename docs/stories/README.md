@@ -40,7 +40,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | VF-22 | Budgets par site et prestataire ; engagements, comptes à payer, débours ; vue du prestataire (budget, prévisionnel hebdomadaire) | EF-51-53 | `finance` | VF-21 | D | À faire |
 | VF-23 | Transactions intersites : transferts, production centralisée, charges internes | EF-54 | `finance`, `inventaire` | VF-11 | D | À faire |
 | [VF-24](VF-24.md) | Rapports de coûts : périodes, consolidation, comparaison entre sites et périodes, évolution et attribution des variations ; exports | EF-13-16 | `pilotage`, `cout` | VF-06, VF-13 | D | Fait |
-| VF-25 | Tableaux de bord par profil (terrain, gestionnaire, direction, organisation) | EF-60 | `pilotage` | VF-24 | D | À faire |
+| [VF-25](VF-25.md) | Tableaux de bord par profil (terrain, gestionnaire, direction, organisation) : indicateurs retenus par le tenant et permis site par site, période publiée, indicateur indisponible annoncé | EF-60 | `pilotage`, `configuration` | VF-24 | D | Fait |
 | [VF-26](VF-26.md) | Fédération Entra ID / External ID par tenant ; SCIM 2.0 ; groupes → rôles ; MFA de l'administration | ENF-08-10 | `identite` | VF-01b | E | Fait |
 | VF-27 | Connecteur SAP BTP : budgets, engagements, factures, demandes de crédit | EF-56, ENF-04 | `integration`, `finance` | VF-22 | E | À faire |
 | VF-28 | Échanges fournisseurs : listes de prix par API, bons par API, avis de livraison | EF-09, 37, 41 | `integration` | VF-03, VF-09 | E | À faire |
@@ -55,16 +55,16 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 26 stories faites (dont VF-00a, stabilisée), 4 en cours, 15 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 27 stories faites (dont VF-00a, stabilisée), 4 en cours, 14 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
 | En cours | VF-10 (réception), VF-12 (lots, congélation), VF-23 (transactions intersites), VF-29 (reprise des données) |
-| Prêtes | VF-18 (quantités recommandées), VF-19 (recommandation de menus, réemploi), VF-25 (tableaux de bord), VF-28 (échanges fournisseurs), VF-30 (traiteur), VF-31 (contrôles de cohérence) ; suites de VF-24 : coût par convive, achats, valeur d'inventaire |
+| Prêtes | VF-18 (quantités recommandées), VF-19 (recommandation de menus, réemploi), VF-28 (échanges fournisseurs), VF-30 (traiteur), VF-31 (contrôles de cohérence) ; suites de VF-24 : coût par convive, achats, valeur d'inventaire ; suites de VF-25 : composition par profil, budget |
 | VF-10 fusionnée | VF-21 (contrôle des prix facturés), puis VF-22, VF-27 |
 | VF-19 fusionnée | VF-20 (simulation) |
-| VF-12 et VF-13 | VF-14 (alertes) |
+| VF-12 et VF-13 | VF-14 (alertes, puis leur carte au tableau de bord de VF-25) |
 | VF-10 et VF-13 | VF-15 (tablette hors ligne) |
 | Lots D et E | VF-34 (charge), VF-35 (intrusion), VF-36 (dossier de proposition) |
 | Fin de série | E2E par exigence fonctionnelle du client (données JSON) |

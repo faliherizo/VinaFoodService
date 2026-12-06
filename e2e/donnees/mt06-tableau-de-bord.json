@@ -1,15 +1,15 @@
 {
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
   "composition": [
-    "EXCEPTIONS",
-    "CONNECTEURS_ACTIFS"
+    "COMMANDES_A_VALIDER",
+    "COMMANDES_ENVOYEES"
   ],
   "libelles": {
-    "EXCEPTIONS": "Messages en exception",
-    "CONNECTEURS_ACTIFS": "Connecteurs actifs"
+    "COMMANDES_A_VALIDER": "Commandes à valider",
+    "COMMANDES_ENVOYEES": "Commandes envoyées"
   },
   "attendus": {
-    "premier": "Flux surveillés",
+    "premier": "Commandes envoyées",
     "propre": "Composition propre à votre organisation."
   }
 }

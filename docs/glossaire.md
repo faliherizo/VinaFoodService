@@ -118,6 +118,11 @@
 | Rapport de coûts | Coût des portions servies (`SERVI`) ou valeur des pertes (`PERTES`) d'une période, consolidé par un axe et comparé à une seconde période ; calculé à la lecture (ADR 0128) | `RapportCoutsVue`, `TypeRapport` (`pilotage`) |
 | Périodicité | Durée d'une période de rapport : quotidienne, hebdomadaire (lundi ISO), mensuelle, trimestrielle, annuelle ; invariant du domaine | `Periodicite`, `Periode` |
 | Jour de référence | Jour dont la version de recette et les prix chiffrent une période : son dernier jour, ramené à aujourd'hui pour la période en cours | `Periode.dateReference` |
+| Profil de tableau de bord | Horizon d'un tableau de bord : terrain (jour, un site), gestionnaire (semaine), direction (mois comparé au précédent), organisation (tenant entier) ; offert selon les permissions (ADR 0141) | `ProfilTableau`, `PerimetreTableau` (`pilotage`) |
+| Indicateur de tableau de bord | Mesure retenue par le tenant pour son tableau de bord ; stratégie du code avec ses permissions, son horizon et son unité, qui publie sa définition, sa période et ses facteurs | `IndicateurPilotage` (`pilotage`), `IndicateurTableau` (`configuration`) |
+| Composition du tableau de bord | Liste ordonnée des indicateurs retenus par le tenant ; à défaut, les huit indicateurs | `TableauDeBord` (`configuration`), `CompositionPilotage` |
+| Indicateur indisponible | Indicateur dont la lecture a échoué ; annoncé avec son motif, sans éteindre les autres | `EtatIndicateur.INDISPONIBLE` |
+| Denrée à surveiller | Denrée d'un site en stock négatif ou dont le dernier compte s'écarte du théorique au-delà du seuil du tenant | `SourceDenreesASurveiller` |
 | Axe de consolidation | Regroupement des lignes d'un rapport : recette, menu (type de repas), site, prestataire, organisation | `AxeConsolidation` |
 | Attribution des variations | Décomposition séquentielle de l'écart entre deux périodes : part des recettes servies (quantités), des ingrédients (version de recette), des prix ; leur somme égale l'écart | `Attribution`, `CoutsUnitaires` |
 | Transaction intersites | Transfert de denrées ou production centralisée, imputée au site bénéficiaire | `finance` |

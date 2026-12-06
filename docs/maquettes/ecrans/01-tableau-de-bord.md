@@ -62,3 +62,23 @@ traitée »), filtres par genre et par site, mêmes libellés que la carte.
 3. Graphique jamais seul : valeur écrite et tableau équivalent.
 
 Thème sombre : même structure, jetons sombres (README §2.3) ; voir la maquette sombre.
+
+## Écarts de la livraison VF-25
+
+La livraison VF-25 sert les profils et les indicateurs (EF-60, [ADR 0141](../../adr/0141-tableaux-de-bord-par-profil-indicateurs-strategies-composition-du-tenant.md)).
+Écarts justifiés à la maquette :
+
+| Maquette | Livraison | Motif |
+|---|---|---|
+| Profils permis « au rôle » ; le chef n'a que « Terrain » | Profils offerts par les **permissions** : terrain dès qu'un indicateur est lisible sur un site ; gestionnaire et direction avec `pilotage.lire` et `cout.lire` sur un site ; organisation avec ces lectures sur tout le tenant | Les rôles sont des données du tenant (ADR 0005) ; un chef qui lit les rapports de son site voit aussi sa semaine et son mois. |
+| Profil terrain = « Ma journée » en lecture | Indicateurs du jour pour un site choisi (présences, commandes, inventaire, cycles) | « Ma journée » relève de VF-18. |
+| Quatre indicateurs fixes, composition par profil | **Huit** indicateurs retenus et ordonnés par le tenant (écran « Tableau de bord de l'organisation »), une composition pour tous les profils | Composition par profil reportée (point ouvert de VF-25). |
+| Coût moyen par repas, contre le budget | Coût moyen **par portion servie** (rapport VF-24), comparé au mois précédent pour la direction et l'organisation | Les présences ne sont pas des repas servis ; le budget relève de `finance` (VF-23). |
+| Présences : écart moyen sur 7 jours ; pertes : % des achats ; commandes en retard | Présences prévues du jour ; valeur des pertes de la période ; commandes à valider et commandes envoyées à livrer | Les sources publiées ne rendent pas encore ces ratios (prévision réalisée, achats facturés, échéance de validation). |
+| Carte « Alertes » et liste `/alertes` | Absentes | Les alertes relèvent de VF-14. |
+| « Sites aujourd'hui » : prestataire, production, réceptions, tablette | Tableau « Par site » : valeur de chaque indicateur ventilé, site par site ; le graphique du coût par portion le précède | Réceptions et tablette relèvent de VF-10 et de la synchronisation ; non publiées. |
+| Sélecteur de site du bandeau | Champ « Site » dans la page (terrain et gestionnaire), absent pour l'organisation | Le bandeau n'a pas de sélecteur de site ; le choix vit dans l'adresse (`?profil=…&site=…`). |
+| Chaque carte charge indépendamment | Un seul appel ; une source en échec rend sa carte « Indisponible », motif annoncé (`role="status"`) | Même effet pour la personne (une panne n'éteint pas le tableau), un appel au lieu de huit. |
+| — | Chaque carte publie sa période, le nombre de sites comptés, « au moins » pour une valeur partielle, et sous « Définition » ce qu'elle mesure et ses facteurs | Recommandations et indicateurs explicables (ADR 0104). |
+
+À 390 px, le tableau « Par site » s'empile en cartes (une par site, indicateurs nommés) ; aucune page ne défile latéralement.

@@ -25,7 +25,7 @@ describe("bouton « Aide » du bandeau (MT-11, règles 1 et 2)", () => {
 
     // Assert
     const modale = screen.getByRole("dialog", { name: "Aide — Tableau de bord" });
-    expect(within(modale).getByText(/Vue d'ensemble de l'activité des services alimentaires/)).toBeInTheDocument();
+    expect(within(modale).getByText(/Vue d'ensemble des services alimentaires de votre portée, par profil/)).toBeInTheDocument();
     expect(await within(modale).findByText("Signalez toute grappe au poste 4321.")).toBeInTheDocument();
     expect(within(modale).getByRole("link", { name: "Registre local" })).toHaveAttribute("href", "/parcours/sejours");
     expect(within(modale).getByRole("link", { name: "Procédure régionale (nouvel onglet)" })).toHaveAttribute("rel", "noopener noreferrer");
@@ -62,7 +62,7 @@ describe("bouton « Aide » du bandeau (MT-11, règles 1 et 2)", () => {
     // Assert
     const modale = screen.getByRole("dialog");
     expect(await within(modale).findByRole("alert")).toBeInTheDocument();
-    expect(within(modale).getByText(/Vue d'ensemble de l'activité des services alimentaires/)).toBeInTheDocument();
+    expect(within(modale).getByText(/Vue d'ensemble des services alimentaires de votre portée, par profil/)).toBeInTheDocument();
   });
 
   it("ne demande aucune consigne d'organisation depuis la console de la plateforme (H-4)", async () => {

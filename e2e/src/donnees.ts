@@ -33,6 +33,7 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
+import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
@@ -552,6 +553,14 @@ exiger(/^\d+$/.test(VF13.quantiteExcessive), "vf13.quantiteExcessive doit être 
  */
 export const VF24 = textes(vf24, "vf24");
 exiger(VF24.cheminAucuneDonnee.startsWith(`${VF24.chemin}?`), "vf24.cheminAucuneDonnee doit viser l'écran des rapports");
+
+/**
+ * VF-25 — tableaux de bord par profil : libellés de l'écran `/` ; l'utilisateur des tirs lit les rapports et les coûts sur tout le
+ * tenant de démonstration, les quatre profils lui sont donc offerts. Rien n'est écrit.
+ */
+export const VF25 = textes(vf25, "vf25");
+exiger(VF25.chemin === "/", "vf25.chemin doit viser l'accueil");
+exiger(VF25.cheminProfilInconnu.startsWith("/?profil="), "vf25.cheminProfilInconnu doit demander un profil à l'accueil");
 
 /**
  * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les
