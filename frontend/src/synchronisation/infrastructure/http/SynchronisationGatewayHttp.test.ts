@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
+import { compteLocal, constatLocal, PAQUET } from "../../../test/donneesSynchronisation";
+import { SynchronisationGatewayHttp } from "./SynchronisationGatewayHttp";
+
+const RESULTAT = { operationId: "a", statut: "APPLIQUEE", code: null, version: 4, conflit: null };
+
+function gateway(statut = "APPLIQUEE") {
+  const http = new ClientHttpFactice({
+    "/api/v1/synchronisation/sites": () => [{ id: "site-nord", nom: "Camp Nord", autre: "ignoré" }],
+    "/api/v1/synchronisation/sites/site%2Fnord/paquet": () => ({ ...PAQUET, extra: true }),
+    "/api/v1/synchronisation/lots": () => ({ resultats: [{ ...RESULTAT, statut }] }),
+  });
+  return { http, synchronisation: new SynchronisationGatewayHttp(http) };
+}
+
+describe("SynchronisationGatewayHttp", () => {
+  it("lit les sites synchronisables", async () => {
+    // Arrange
+    const { synchronisation } = gateway();
+
+    // Act
+    const sites = await synchronisation.sites();
+
+    // Assert
+    expect(sites).toEqual([{ id: "site-nord", nom: "Camp Nord" }]);
+  });
+
+  it("télécharge les données d'un site, identifiant encodé", async () => {
+    // Arrange
+    const { synchronisation } = gateway();
+
+    // Act
+    const paquet = await synchronisation.telechargerPaquet("site/nord");
+
+    // Assert
+    expect(paquet).toEqual(PAQUET);
+  });
+
+  it("envoie chaque saisie avec sa clé, son type, son instant et son contenu", async () => {
+    // Arrange
+    const { http, synchronisation } = gateway();
+    const compte = compteLocal("b");
+    const constat = constatLocal("a");
+
+    // Act
+    await synchronisation.envoyerLot([constat, compte]);
+
+    // Assert
+    expect(http.appels[0]?.corps).toEqual({ operations: [
+      { operationId: "a", type: "CONSTAT_RECEPTION", saisieLe: constat.saisieLe,
+        constat: constat.charge.type === "CONSTAT_RECEPTION" ? constat.charge.constat : null },
+      { operationId: "b", type: "COMPTE_INVENTAIRE", saisieLe: compte.saisieLe,
+        compte: compte.charge.type === "COMPTE_INVENTAIRE" ? compte.charge.compte : null }] });
+  });
+
+  it.each([["DOUBLON", "DOUBLON"], ["CONFLIT", "CONFLIT"], ["INCONNU", "REFUSEE"]])(
+    "rend le statut %s du serveur comme %s", async (statut, attendu) => {
+      // Arrange
+      const { synchronisation } = gateway(statut);
+
+      // Act
+      const resultats = await synchronisation.envoyerLot([constatLocal("a")]);
+
+      // Assert
+      expect(resultats).toEqual([{ ...RESULTAT, statut: attendu }]);
+    });
+});

@@ -1,0 +1,51 @@
+{
+  "chemin": "/site/synchronisation",
+  "site": "Camp de démonstration",
+  "routePaquet": "**/api/v1/synchronisation/sites/*/paquet",
+  "routeLots": "**/api/v1/synchronisation/lots",
+  "reception": {
+    "commandeId": "6b2e0d7c-0000-4000-8000-0000000015e1",
+    "numero": "C-2026-0915",
+    "numeroBonLivraison": "BL-E2E-15",
+    "livreeLe": "2026-12-05",
+    "version": 0,
+    "articles": [
+      {
+        "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a3",
+        "denreeNom": "Farine tout usage",
+        "format": "sac 20 kg",
+        "commandee": 4,
+        "livree": null
+      }
+    ]
+  },
+  "conflit": {
+    "auteur": "Personne fictive",
+    "modifieLe": "2026-12-05T15:30:00Z"
+  },
+  "quantiteLivree": "3",
+  "libelles": {
+    "titre": "Synchronisation",
+    "region": "État de la synchronisation",
+    "choixSite": "Site à télécharger",
+    "telecharger": "Télécharger les données du site",
+    "telechargerDeNouveau": "Télécharger à nouveau les données du site",
+    "quantiteLivree": "Quantité livrée (unités de commande)",
+    "enregistrerConstat": "Enregistrer le constat",
+    "synchroniser": "Synchroniser",
+    "garderMienne": "Garder ma valeur",
+    "garderServeur": "Garder celle du serveur",
+    "carteConflit": "C-2026-0915 — Farine tout usage"
+  },
+  "textes": {
+    "aucuneDonnee": "Aucune donnée de site sur cette tablette",
+    "horsLigne": "Hors ligne —",
+    "enLigne": "En ligne —",
+    "requiertReseau": "Le téléchargement demande le réseau.",
+    "validite": "durée fixée par votre organisation : 48 heures",
+    "enAttente": "1 saisie en attente.",
+    "conflit": "Conflit à résoudre (1).",
+    "aucuneSaisie": "Aucune saisie pour cette session.",
+    "attente": "En attente"
+  }
+}

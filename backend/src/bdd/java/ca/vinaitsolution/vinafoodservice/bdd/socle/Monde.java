@@ -4,6 +4,7 @@ import io.cucumber.spring.ScenarioScope;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.IsoFields;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -41,10 +42,10 @@ public class Monde {
     /**
      * Remplace chaque {@code ${nom}} par l'identifiant retenu, {@code ${locataire}} par le tenant et {@code ${aujourdhui}},
      * {@code ${aujourdhui+5}}, {@code ${aujourdhui-3}} par le jour civil de la plateforme décalé (les dates d'effet admises dépendent
-     * du jour d'exécution).
+     * du jour d'exécution) ; {@code ${semaine}} par la semaine ISO de ce jour ({@code AAAA-Www}, contrôle des prix VF-21).
      */
     public String remplir(String gabarit) {
-        String rempli = jours(gabarit.replace("${locataire}", locataire.toString()));
+        String rempli = jours(gabarit.replace("${locataire}", locataire.toString()).replace("${semaine}", semaine()));
         for (Map.Entry<String, String> entree : identifiants.entrySet()) {
             rempli = rempli.replace("${" + entree.getKey() + "}", entree.getValue());
         }
@@ -52,6 +53,11 @@ public class Monde {
             throw new IllegalStateException("Gabarit incomplet : " + rempli.substring(rempli.indexOf("${")));
         }
         return rempli;
+    }
+
+    private static String semaine() {
+        LocalDate jour = LocalDate.now(FUSEAU);
+        return String.format("%d-W%02d", jour.get(IsoFields.WEEK_BASED_YEAR), jour.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR));
     }
 
     private static String jours(String gabarit) {

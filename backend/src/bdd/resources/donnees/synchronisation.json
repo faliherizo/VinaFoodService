@@ -1,0 +1,121 @@
+{
+  "_description": "Synchronisation de la tablette (VF-15, scénario 48) : lots rejoués vers /api/v1/synchronisation/lots ; clés d'opération fixes (le rejeu d'une même clé est un doublon) ; saisies datées de la veille, dans la fenêtre hors ligne de 72 h par défaut. Données fictives.",
+  "requetes": {
+    "les sites synchronisables": {
+      "methode": "GET",
+      "chemin": "/api/v1/synchronisation/sites"
+    },
+    "les données du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/synchronisation/sites/${camp}/paquet"
+    },
+    "le constat hors ligne du poulet livré conforme": {
+      "methode": "POST",
+      "chemin": "/api/v1/synchronisation/lots",
+      "corps": {
+        "operations": [
+          {
+            "operationId": "6f1c2b8e-0000-4000-8000-000000001501",
+            "type": "CONSTAT_RECEPTION",
+            "saisieLe": "${aujourdhui-1}T12:00:00Z",
+            "constat": {
+              "commandeId": "${commande}",
+              "denreeId": "${poulet}",
+              "versionLue": 0,
+              "quantiteLivree": 1,
+              "estConforme": true
+            }
+          }
+        ]
+      }
+    },
+    "le constat hors ligne sur la version lue avant un autre constat": {
+      "methode": "POST",
+      "chemin": "/api/v1/synchronisation/lots",
+      "corps": {
+        "operations": [
+          {
+            "operationId": "6f1c2b8e-0000-4000-8000-000000001502",
+            "type": "CONSTAT_RECEPTION",
+            "saisieLe": "${aujourdhui-1}T12:00:00Z",
+            "constat": {
+              "commandeId": "${commande}",
+              "denreeId": "${poulet}",
+              "versionLue": 0,
+              "quantiteLivree": 0.5,
+              "estConforme": true
+            }
+          }
+        ]
+      }
+    },
+    "le constat hors ligne après l'attestation": {
+      "methode": "POST",
+      "chemin": "/api/v1/synchronisation/lots",
+      "corps": {
+        "operations": [
+          {
+            "operationId": "6f1c2b8e-0000-4000-8000-000000001503",
+            "type": "CONSTAT_RECEPTION",
+            "saisieLe": "${aujourdhui-1}T12:00:00Z",
+            "constat": {
+              "commandeId": "${commande}",
+              "denreeId": "${poulet}",
+              "versionLue": 2,
+              "quantiteLivree": 1,
+              "estConforme": true
+            }
+          }
+        ]
+      }
+    },
+    "le constat saisi il y a cinq jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/synchronisation/lots",
+      "corps": {
+        "operations": [
+          {
+            "operationId": "6f1c2b8e-0000-4000-8000-000000001504",
+            "type": "CONSTAT_RECEPTION",
+            "saisieLe": "${aujourdhui-5}T12:00:00Z",
+            "constat": {
+              "commandeId": "${commande}",
+              "denreeId": "${poulet}",
+              "versionLue": 0,
+              "quantiteLivree": 1,
+              "estConforme": true
+            }
+          }
+        ]
+      }
+    },
+    "le compte hors ligne de 18 kg de poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/synchronisation/lots",
+      "corps": {
+        "operations": [
+          {
+            "operationId": "6f1c2b8e-0000-4000-8000-000000001505",
+            "type": "COMPTE_INVENTAIRE",
+            "saisieLe": "${aujourdhui-1}T12:00:00Z",
+            "compte": {
+              "priseId": "${prise}",
+              "denreeId": "${poulet}",
+              "quantite": 18,
+              "uniteId": "${kg}",
+              "estConfirme": true,
+              "luLe": "${aujourdhui-1}T12:00:00Z"
+            }
+          }
+        ]
+      }
+    },
+    "un lot vide": {
+      "methode": "POST",
+      "chemin": "/api/v1/synchronisation/lots",
+      "corps": {
+        "operations": []
+      }
+    }
+  }
+}

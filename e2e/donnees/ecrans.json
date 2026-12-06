@@ -323,6 +323,16 @@
       "nom": "Transactions intersites",
       "chemin": "/site/transferts?site=6b2e0d7c-0000-4000-8000-0000000000b1",
       "titre": "Transactions intersites"
+    },
+    {
+      "nom": "Contrôle des prix facturés",
+      "chemin": "/finances/prix-factures?semaine=2026-W49",
+      "titre": "Contrôle des prix facturés"
+    },
+    {
+      "nom": "Synchronisation de la tablette",
+      "chemin": "/site/synchronisation",
+      "titre": "Synchronisation"
     }
   ]
 }

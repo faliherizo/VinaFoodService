@@ -2043,6 +2043,43 @@ VF23 = plan("VF-23 — transactions intersites : références, recherche de denr
 ])
 
 
+# Semaine ISO courante (AAAA-Www) : le contrôle porte sur les factures datées dans la semaine (ADR 0147).
+SEMAINE_VF21 = "${__groovy(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ISO_WEEK_DATE).take(8))}"
+VF21 = plan("VF-21 — contrôle des prix facturés : références, contrôle de la semaine ISO calculé à la lecture (réceptions et prix "
+            "lus par les ports publiés, au plus 300 factures), écarts seulement, demandes de crédit et de charge paginées, "
+            "tolérances (jeu « volume »)", [
+    groupe("Achats (références, contrôle de la semaine, écarts seulement, demandes, paramètres)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/finance/controle-prix/references", FINANCE + "/controle-prix/references", "200",
+                   enfants=contenu_attendu('"semaineCourante"'))
+           + requete("GET /api/v1/finance/controle-prix", FINANCE + "/controle-prix?semaine=" + SEMAINE_VF21 + "&page=1&taille=20",
+                     "200", enfants=contenu_attendu('"indicateurs"'))
+           + requete("GET /api/v1/finance/controle-prix", FINANCE + "/controle-prix?semaine=" + SEMAINE_VF21
+                     + "&ecartsSeulement=true&page=1&taille=20", "200")
+           + requete("GET /api/v1/finance/demandes", FINANCE + "/demandes?page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/finance/controle-prix/parametres", FINANCE + "/controle-prix/parametres", "200")),
+])
+
+
+SYNCHRONISATION = "/api/v1/synchronisation"
+# Lot rejoué par une tablette : un compte d'inventaire sur une prise absente (refusé par le module cible, 200 et statut REFUSEE)
+# mesure le chemin complet sans rien écrire hors du journal des clés : réservation de la clé, fenêtre hors ligne, délégation.
+LOT_VF15 = ('{"operations": [{"operationId": "${__UUID()}", "type": "COMPTE_INVENTAIRE", '
+            '"saisieLe": "${__timeShift(yyyy-MM-dd\'T\'HH:mm:ssXXX,,,,)}", "compte": {"priseId": "${__UUID()}", "denreeId": "'
+            + DENREE_VF11 + '", "quantite": 1, "uniteId": "${__UUID()}", "estConfirme": false}}]}')
+VF15 = plan("VF-15 — tablette hors ligne : sites synchronisables, données du site téléchargées (réceptions en cours, motifs, prise "
+            "en cours), rejeu idempotent d'un lot (jeu « volume »)", [
+    groupe("Chefs (sites, téléchargement des données du site)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/synchronisation/sites", SYNCHRONISATION + "/sites", "200")
+           + requete("GET /api/v1/synchronisation/sites/{siteId}/paquet", SYNCHRONISATION + "/sites/" + SITE_VF11 + "/paquet", "200",
+                     enfants=contenu_attendu('"validite"'))),
+    groupe("Tablettes (rejeu d'un lot, une clé neuve par envoi)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("POST /api/v1/synchronisation/lots", SYNCHRONISATION + "/lots", "200", LOT_VF15,
+                   enfants=contenu_attendu('"resultats"'))),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
@@ -2070,6 +2107,8 @@ if __name__ == "__main__":
     (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
     (PLANS / "vf30.jmx").write_text(VF30, encoding="utf-8")
     (PLANS / "vf23.jmx").write_text(VF23, encoding="utf-8")
+    (PLANS / "vf21.jmx").write_text(VF21, encoding="utf-8")
+    (PLANS / "vf15.jmx").write_text(VF15, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

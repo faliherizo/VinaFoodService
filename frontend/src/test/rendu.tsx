@@ -69,14 +69,18 @@ import type { InventaireGateway } from "../inventaire/application/port/Inventair
 import { InventaireMemoire } from "./InventaireMemoire";
 import type { ApprovisionnementGateway } from "../approvisionnement/application/port/ApprovisionnementGateway";
 import { ApprovisionnementMemoire } from "./ApprovisionnementMemoire";
+import type { ControlePrixGateway } from "../finance/application/port/ControlePrixGateway";
 import type { FinanceGateway } from "../finance/application/port/FinanceGateway";
 import type { PilotageGateway } from "../pilotage/application/port/PilotageGateway";
+import { ControlePrixMemoire } from "./ControlePrixMemoire";
 import { FinanceMemoire } from "./FinanceMemoire";
 import { PilotageMemoire } from "./PilotageMemoire";
 import type { RepriseGateway } from "../integration/application/port/RepriseGateway";
 import { RepriseMemoire } from "./RepriseMemoire";
 import type { TraiteurGateway } from "../traiteur/application/port/TraiteurGateway";
 import { TraiteurMemoire } from "./TraiteurMemoire";
+import type { FileSynchronisation } from "../synchronisation/application/cas-utilisation/useFileSynchronisation";
+import { fileDeTest } from "./fileSynchronisation";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -127,6 +131,8 @@ interface Options {
   readonly reprise?: RepriseGateway;
   readonly traiteur?: TraiteurGateway;
   readonly finance?: FinanceGateway;
+  readonly controlePrix?: ControlePrixGateway;
+  readonly synchronisation?: FileSynchronisation;
   readonly langue?: string;
 }
 
@@ -158,6 +164,8 @@ function defauts() {
     reprise: new RepriseMemoire(),
     traiteur: new TraiteurMemoire(),
     finance: new FinanceMemoire(),
+    controlePrix: new ControlePrixMemoire(),
+    synchronisation: fileDeTest({ enLigne: false }).file,
   };
 }
 
