@@ -1,0 +1,29 @@
+package ca.vinaitsolution.vinafoodservice.traiteur.api.dto;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Détail d'une demande pour son examen : besoin, état, demandeur, dernier message, proposition retenue, coût estimé figé à
+ * l'acceptation (nul sans {@code cout.lire} sur le site ou avant l'acceptation) et journal des étapes.
+ */
+public record DemandeTraiteurDetailReponse(UUID id, UUID siteId, UUID typeTraiteurId, LocalDate date, String heure, int personnes,
+                                           String lieu, String restrictions, String remarques, String etat, String demandeur,
+                                           Instant demandeeLe, String message, List<ArticleTraiteurPropose> proposition,
+                                           CoutTraiteurEstime coutEstime, List<EtapeTraiteur> historique) {
+
+    /** Article retenu : nature ({@code METS} en portions, {@code DENREE} dans son unité), objet, nom, quantité, unité. */
+    public record ArticleTraiteurPropose(String nature, UUID objetId, String nom, BigDecimal quantite, UUID uniteId) {
+    }
+
+    /** Coût estimé au cent ; partiel si un article n'est pas chiffré. */
+    public record CoutTraiteurEstime(BigDecimal montant, boolean estPartiel) {
+    }
+
+    /** Étape du journal : état atteint, instant, message du chef. */
+    public record EtapeTraiteur(String etat, Instant le, String message) {
+    }
+}

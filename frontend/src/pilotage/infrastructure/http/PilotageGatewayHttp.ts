@@ -1,15 +1,21 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
+import type {
+  AccuseAlerte, DenreeAlerte, FiltresAlertes, PageAlertes, ParametresAlertes, SaisieParametresAlertes,
+} from "../../domaine/modele/Alerte";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { PilotageGateway } from "../../application/port/PilotageGateway";
 import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, ReferencesPilotage } from "../../domaine/modele/Rapport";
 import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 import { versRecherche } from "../../domaine/regle/rapports";
+import type { AlertesDto, DenreeAlerteDto, ParametresAlertesDto } from "../dto/AlertesDto";
 import type { EvolutionCoutsDto, RapportCoutsDto, ReferencesPilotageDto, TableauDeBordPilotageDto } from "../dto/PilotageDto";
 import { versEvolution, versRapport, versReferences } from "../mappeur/mappeurPilotage";
+import { versDemandeParametresAlertes, versDenreeAlerte, versPageAlertes, versParametresAlertes } from "../mappeur/mappeurAlertes";
 import { versTableauDeBord } from "../mappeur/mappeurTableauDeBord";
 
 const PILOTAGE = "/api/v1/pilotage";
 const RAPPORT = `${PILOTAGE}/rapports/couts`;
+const ALERTES = `${PILOTAGE}/alertes`;
 /** Lignes par page : celles que le graphique de comparaison montre sans défilement. */
 const TAILLE = "20";
 
@@ -43,5 +49,28 @@ export class PilotageGatewayHttp implements PilotageGateway {
     const recherche = requete({ ...(choix.profil === null ? {} : { profil: choix.profil }),
       ...(choix.siteId === null ? {} : { siteId: choix.siteId }) });
     return versTableauDeBord(await this.http.lire<TableauDeBordPilotageDto>(`${PILOTAGE}/tableau-de-bord${recherche === "" ? "" : `?${recherche}`}`));
+  }
+
+  async alertes(filtres: FiltresAlertes, page: number, taille: number): Promise<PageAlertes> {
+    const recherche = requete(Object.fromEntries(Object.entries({ siteId: filtres.siteId, type: filtres.type, gravite: filtres.gravite,
+      etat: filtres.etat, page: String(page), taille: String(taille) }).filter(([, valeur]) => valeur !== "")));
+    return versPageAlertes(await this.http.lire<AlertesDto>(`${ALERTES}?${recherche}`));
+  }
+
+  async accuser(accuse: AccuseAlerte): Promise<void> {
+    await this.http.envoyer<unknown>(`${ALERTES}/accuses`, { cle: accuse.cle, siteId: accuse.siteId, etat: accuse.etat,
+      ...(accuse.motif.trim() === "" ? {} : { motif: accuse.motif }) });
+  }
+
+  async parametresAlertes(): Promise<ParametresAlertes> {
+    return versParametresAlertes(await this.http.lire<ParametresAlertesDto>(`${ALERTES}/parametres`));
+  }
+
+  async remplacerParametresAlertes(saisie: SaisieParametresAlertes, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${ALERTES}/parametres`, versDemandeParametresAlertes(saisie), version);
+  }
+
+  async denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]> {
+    return (await this.http.lire<readonly DenreeAlerteDto[]>(`${ALERTES}/denrees?${requete({ texte })}`)).map(versDenreeAlerte);
   }
 }

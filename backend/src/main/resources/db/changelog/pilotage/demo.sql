@@ -38,3 +38,27 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', '["PRESENCES_PREVUES", "COMMANDE
   "PERTES", "VALEUR_INVENTAIRE", "COMMANDES_ENVOYEES", "CYCLES_EN_VALIDATION"]'::jsonb)
 ON CONFLICT (locataire_id) DO NOTHING;
 --rollback DELETE FROM configuration.tableau_de_bord WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+
+--changeset vinafood:pilotage:demo-004-alertes context:demo
+-- Démonstration VF-14 (données FICTIVES) : le rôle d'administration fictif des deux tenants de démonstration configure les
+-- alertes ; le tenant de démonstration règle ses alertes (date limite à 2 jours, écart à 5 %, les autres par défaut) et fixe un
+-- niveau critique de 20 kg de farine pour tous ses sites. Les lots, le registre de congélation, les surplus et le compte de la
+-- dernière prise viennent des jeux VF-11, VF-12 et VF-13 : les alertes se calculent à la lecture.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'pilotage.alertes.configurer'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+INSERT INTO pilotage.parametres_alertes (locataire_id, version, modifie_par, modifie_le)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 1, 'demonstration', TIMESTAMPTZ '2026-12-01 09:00:00-05');
+INSERT INTO pilotage.reglage_alerte (locataire_id, type, actif, seuil)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'UTILISER_EN_PRIORITE', true, 3),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'DATE_LIMITE', true, 2),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'SURPLUS', true, 1),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'INVENTAIRE_CRITIQUE', true, 20),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', 'ECART', true, 5);
+INSERT INTO pilotage.niveau_critique (locataire_id, id, denree_id, site_id, quantite)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('VF14-NIVEAU-FARINE')::uuid, '6b2e0d7c-0000-4000-8000-0000000002a3', NULL, 20);
+--rollback DELETE FROM pilotage.niveau_critique WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+--rollback DELETE FROM pilotage.reglage_alerte WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+--rollback DELETE FROM pilotage.parametres_alertes WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+--rollback DELETE FROM identite.permission_role WHERE permission = 'pilotage.alertes.configurer' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');

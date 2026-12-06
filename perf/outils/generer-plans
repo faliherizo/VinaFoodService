@@ -1394,6 +1394,42 @@ VF13 = plan("VF-13 — production du jour, surplus, pertes et paramètres de pro
 ])
 
 
+PARTAGE_VF30 = "['siteVf30', 'typeVf30', 'metsVf30'].each { props.put(it, vars.get(it)) }"
+TRAITEUR = "/api/v1/traiteur"
+DANS_DIX_JOURS = "${__timeShift(yyyy-MM-dd,,P10D,,)}"
+VF30 = plan("VF-30 — service de traiteur : références, demandes du site et du demandeur, détail, estimation, décision et service "
+            "avec sortie d'inventaire (jeu « volume »)", [
+    # Le jeu « volume » désigne les types de service de traiteur (traiteur volume-001) et dépose 40 demandes par site.
+    preparation("Site, type de service et mets du tir",
+                csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+                + requete("GET /api/v1/traiteur/references", TRAITEUR + "/references", "200",
+                          enfants=extraire("typeVf30", "$.typesTraiteur[0].id"))
+                + requete("GET /api/v1/traiteur/mets", TRAITEUR + "/mets?taille=1", "200",
+                          enfants=extraire("metsVf30", "$.elements[0].id")
+                          + script("Partage du site et des références du tir", "vars.put('siteVf30', vars.get('siteId')); " + PARTAGE_VF30))),
+    groupe("Chefs, gérants et résidents (lectures, sites du jeu « volume »)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("GET /api/v1/traiteur/references", TRAITEUR + "/references", "200")
+           + requete("GET /api/v1/traiteur/demandes", TRAITEUR + "/demandes?siteId=${siteId}&etats=SOUMISE&etats=ACCEPTEE", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/traiteur/mes-demandes", TRAITEUR + "/mes-demandes", "200")
+           + requete("GET /api/v1/traiteur/mets", TRAITEUR + "/mets", "200")
+           + requete("GET /api/v1/traiteur/denrees", TRAITEUR + "/denrees?texte=po", "200")
+           + requete("GET /api/v1/traiteur/parametres", TRAITEUR + "/parametres", "200")),
+    groupe("Résident puis chef (demande, détail, estimation, acceptation, service et sortie d'inventaire)", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/traiteur/demandes", TRAITEUR + "/demandes", "201",
+                   '{"siteId": "${__P(siteVf30)}", "typeTraiteurId": "${__P(typeVf30)}", "date": "' + DANS_DIX_JOURS + '", '
+                   '"heure": "18:00", "personnes": 20, "lieu": "Salle commune de mesure"}', extraire("demandeVf30", "$.id"))
+           + requete("GET /api/v1/traiteur/demandes/{id}", TRAITEUR + "/demandes/${demandeVf30}", "200")
+           + requete("POST /api/v1/traiteur/estimations", TRAITEUR + "/estimations", "200",
+                     '{"siteId": "${__P(siteVf30)}", "date": "' + DANS_DIX_JOURS + '", "proposition": '
+                     '[{"nature": "METS", "objetId": "${__P(metsVf30)}", "quantite": 20}]}')
+           + requete("POST /api/v1/traiteur/demandes/{id}/decisions", TRAITEUR + "/demandes/${demandeVf30}/decisions", "204",
+                     '{"decision": "ACCEPTER", "proposition": [{"nature": "METS", "objetId": "${__P(metsVf30)}", "quantite": 20}]}')
+           + requete("POST /api/v1/traiteur/demandes/{id}/service", TRAITEUR + "/demandes/${demandeVf30}/service", "204")),
+])
+
+
 DENREES = "/api/v1/catalogue/denrees"
 VF02 = plan("VF-02 — catalogue des denrées : listes de choix, liste filtrée et paginée, recherche par code fournisseur, fiche "
             "(jeu « volume »)", [
@@ -1909,6 +1945,28 @@ VF25 = plan("VF-25 — tableaux de bord par profil : profil proposé par le serv
            + requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=ORGANISATION", "200")),
 ])
 
+ALERTES_VF14 = "/api/v1/pilotage/alertes"
+VF14 = plan("VF-14 — alertes métier : liste calculée à la lecture sur les sites de la portée (sept sources), filtres, accusé de "
+            "lecture, paramètres lus et remplacés sur la version lue, recherche de denrée (jeu « volume »)", [
+    groupe("Chefs et gérants (alertes de tous les sites, d'un site, critiques)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/alertes", ALERTES_VF14 + "?page=1&taille=20", "200",
+                   enfants=contenu_attendu('"alertes"') + extraire("cleVf14", "$.alertes.elements[0].cle")
+                   + extraire("siteVf14", "$.alertes.elements[0].site.id"))
+           + requete("GET /api/v1/pilotage/alertes", ALERTES_VF14 + "?siteId=" + SITE_VF11 + "&page=1&taille=20", "200")
+           + requete("GET /api/v1/pilotage/alertes", ALERTES_VF14 + "?gravite=CRITIQUE&page=1&taille=20", "200")
+           # Accusé en ajout seul (ADR 0150) : 204 sur la première alerte lue ; 404 si le jeu n'en rend aucune ce jour-là.
+           + requete("POST /api/v1/pilotage/alertes/accuses", ALERTES_VF14 + "/accuses", "204|404",
+                     '{"cle": "${cleVf14}", "siteId": "${siteVf14}", "etat": "VUE"}')),
+    # ADR 0040 : version lue en ETag, renvoyée en If-Match ; 204 attendu (un seul administrateur, aucune écriture concurrente).
+    groupe("Administration (seuils des alertes, recherche de denrée)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/alertes/parametres", ALERTES_VF14 + "/parametres", "200",
+                   enfants=extraire_entete("versionAlertesVf14", "ETag"))
+           + requete("PUT /api/v1/pilotage/alertes/parametres", ALERTES_VF14 + "/parametres", "204",
+                     '{"reglages": [{"type": "ECART", "actif": true, "seuil": 10}], "niveaux": []}',
+                     entete("If-Match", "${versionAlertesVf14}"))
+           + requete("GET /api/v1/pilotage/alertes/denrees", ALERTES_VF14 + "/denrees?texte=den", "200")),
+])
+
 LOTS_VF29 = "/api/v1/integration/reprises/lots"
 VF29 = plan("VF-29 — reprise des données : types et gabarits, dépôt d'un lot de denrées validé sans rien écrire (500 lignes), "
             "lots et lignes paginés, rapport CSV (jeu « volume » ; l'application, qui écrit au catalogue, se mesure en fin de semaine)", [
@@ -1961,6 +2019,25 @@ VF23 = plan("VF-23 — transactions intersites : références, recherche de denr
 ])
 
 
+# Semaine ISO courante (AAAA-Www) : le contrôle porte sur les factures datées dans la semaine (ADR 0147).
+SEMAINE_VF21 = "${__groovy(java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ISO_WEEK_DATE).take(8))}"
+VF21 = plan("VF-21 — contrôle des prix facturés : références, contrôle de la semaine ISO calculé à la lecture (réceptions et prix "
+            "lus par les ports publiés, au plus 300 factures), écarts seulement, demandes de crédit et de charge paginées, "
+            "tolérances (jeu « volume »)", [
+    groupe("Achats (références, contrôle de la semaine, écarts seulement, demandes, paramètres)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/finance/controle-prix/references", FINANCE + "/controle-prix/references", "200",
+                   enfants=contenu_attendu('"semaineCourante"'))
+           + requete("GET /api/v1/finance/controle-prix", FINANCE + "/controle-prix?semaine=" + SEMAINE_VF21 + "&page=1&taille=20",
+                     "200", enfants=contenu_attendu('"indicateurs"'))
+           + requete("GET /api/v1/finance/controle-prix", FINANCE + "/controle-prix?semaine=" + SEMAINE_VF21
+                     + "&ecartsSeulement=true&page=1&taille=20", "200")
+           + requete("GET /api/v1/finance/demandes", FINANCE + "/demandes?page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/finance/controle-prix/parametres", FINANCE + "/controle-prix/parametres", "200")),
+])
+
+
 SYNCHRONISATION = "/api/v1/synchronisation"
 # Lot rejoué par une tablette : un compte d'inventaire sur une prise absente (refusé par le module cible, 200 et statut REFUSEE)
 # mesure le chemin complet sans rien écrire hors du journal des clés : réservation de la clé, fenêtre hors ligne, délégation.
@@ -2001,8 +2078,11 @@ if __name__ == "__main__":
     (PLANS / "vf10-receptions.jmx").write_text(VF10, encoding="utf-8")
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
     (PLANS / "vf25.jmx").write_text(VF25, encoding="utf-8")
+    (PLANS / "vf14.jmx").write_text(VF14, encoding="utf-8")
     (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
+    (PLANS / "vf30.jmx").write_text(VF30, encoding="utf-8")
     (PLANS / "vf23.jmx").write_text(VF23, encoding="utf-8")
+    (PLANS / "vf21.jmx").write_text(VF21, encoding="utf-8")
     (PLANS / "vf15.jmx").write_text(VF15, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")

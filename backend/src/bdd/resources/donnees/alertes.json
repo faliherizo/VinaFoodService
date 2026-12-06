@@ -1,0 +1,68 @@
+{
+  "_description": "Alertes métier configurables (VF-14, EF-47) : le camp ${camp}, la poitrine de poulet ${poulet} et ses lots inscrits par les jeux « prix-contrats », « catalogue » et « lots-congelation ». Paramètres par défaut à la version 0. Valeurs fictives.",
+  "requetes": {
+    "les alertes du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes?siteId=${camp}",
+      "retenir": { "nom": "alerte", "chemin": "$.alertes.elements[0].cle" }
+    },
+    "les alertes traitées du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes?siteId=${camp}&etat=TRAITEE"
+    },
+    "les alertes d'une gravité inconnue": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes?gravite=GRAVE"
+    },
+    "les alertes d'un site inconnu": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes?siteId=00000000-0000-4000-8000-000000000999"
+    },
+    "l'accusé de lecture de l'alerte": {
+      "methode": "POST",
+      "chemin": "/api/v1/pilotage/alertes/accuses",
+      "corps": { "cle": "${alerte}", "siteId": "${camp}", "etat": "VUE" }
+    },
+    "le traitement motivé de l'alerte": {
+      "methode": "POST",
+      "chemin": "/api/v1/pilotage/alertes/accuses",
+      "corps": { "cle": "${alerte}", "siteId": "${camp}", "etat": "TRAITEE", "motif": "Servi au dîner" }
+    },
+    "le traitement de l'alerte sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/pilotage/alertes/accuses",
+      "corps": { "cle": "${alerte}", "siteId": "${camp}", "etat": "TRAITEE" }
+    },
+    "les paramètres des alertes": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes/parametres"
+    },
+    "la désactivation de l'utilisation en priorité": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/parametres",
+      "entetes": { "If-Match": "\"0\"" },
+      "corps": { "reglages": [{ "type": "UTILISER_EN_PRIORITE", "actif": false, "seuil": 3 }], "niveaux": [] }
+    },
+    "le niveau critique de 20 kg de poulet au camp": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/parametres",
+      "entetes": { "If-Match": "\"0\"" },
+      "corps": { "reglages": [], "niveaux": [{ "denreeId": "${poulet}", "siteId": "${camp}", "quantite": 20 }] }
+    },
+    "un seuil hors bornes": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/parametres",
+      "entetes": { "If-Match": "\"0\"" },
+      "corps": { "reglages": [{ "type": "SURPLUS", "actif": true, "seuil": 0 }], "niveaux": [] }
+    },
+    "un remplacement sans version": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/parametres",
+      "corps": { "reglages": [], "niveaux": [] }
+    },
+    "la recherche de la denrée poulet": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes/denrees?texte=poulet"
+    }
+  }
+}

@@ -31,7 +31,7 @@ public class TableauDeBordPilotageController {
     }
 
     @GetMapping("/api/v1/pilotage/tableau-de-bord")
-    @LectureComposeeBornee(borne = "≤ 200 sites ; ≤ 8 indicateurs, chacun sous les bornes de sa source")
+    @LectureComposeeBornee(borne = "≤ 200 sites ; ≤ 9 indicateurs, chacun sous les bornes de sa source")
     @Operation(operationId = "lireTableauDeBordPilotage", summary = "Tableau de bord d'un profil : indicateurs permis, périodes, sites (EF-60)")
     public TableauDeBordPilotageReponse lire(@ParameterObject @ModelAttribute TableauDeBordPilotageDemande demande) {
         return TableauDeBordMappeur.reponse(tableau.traiter(new TableauDeBordRequete(contexte.locataireId(),

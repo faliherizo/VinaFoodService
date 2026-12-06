@@ -41,3 +41,24 @@ nommés avec la facture et l'article.
 ## Annotations
 
 1. Chaque écart a une suite : crédit, charge ou justification sous le seuil.
+
+## Écarts à VF-21 (justifiés)
+
+- **Demandes dans un onglet** « Demandes », à côté de « Lignes contrôlées » : le cycle d'une demande (émise, acceptée, refusée,
+  réglée) dure plus d'une semaine ; une liste propre, filtrable par état, la suit sans recharger le contrôle de la semaine.
+- **Boutons « Saisir une facture » et « Paramètres de contrôle »** ajoutés : la maquette supposait les factures déjà présentes et
+  la tolérance déjà fixée ; aucune autre story ne les crée (le chargement automatisé viendra avec VF-27).
+- **Source du prix affichée** (contrat ou liste de prix) à côté du prix convenu : un article sans prix au contrat est comparé au
+  prix de la liste en vigueur à la livraison, et l'écart doit dire lequel (ADR 0104, ADR 0147).
+- **Pas d'export CSV ni de pièce jointe** : ni l'un ni l'autre n'est exigé par EF-43 ; le stockage de fichiers et l'export sont
+  reportés (suite de VF-21) plutôt que livrés à moitié.
+- **Brouillon puis émission**, au lieu d'une demande qui « part » à la création : le double contrôle au-delà du seuil exige
+  qu'une autre personne émette la demande préparée (ADR 0148) ; la modale « Demande » porte l'émission, la réponse du
+  fournisseur et le règlement.
+- **Demande de charge** proposée comme suite d'une sous-facturation, au même titre que le crédit (EF-43).
+- **Semaine saisie au format ISO `AAAA-Wss`**, avec « Semaine précédente » et « Semaine suivante » : la période contrôlée est la
+  semaine ISO de la date de facture ; la semaine se garde dans l'adresse.
+- **Quantités sans unité** : la facture compte en unités de commande (caisses, formats du fournisseur), que le contrôle ne
+  convertit pas ; afficher une unité de mesure serait trompeur.
+- **Sous-titre « Montant en écart »** de l'indicateur : somme des valeurs absolues des écarts retenus, crédits et charges
+  confondus, pour que deux écarts de signes opposés ne s'annulent pas.

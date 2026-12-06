@@ -12,7 +12,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class InspectionCatalogueTest extends IntegrationPostgres {
 
     private static final String SCHEMAS = "('locataire', 'organisation', 'referentiel', 'patient', 'audit', 'pharmacie', "
-            + "'microbiologie', 'consommation', 'decision', 'intervention', 'suivi', 'catalogue', 'prevision', 'tarification', 'recette', 'approvisionnement')";
+            + "'microbiologie', 'consommation', 'decision', 'intervention', 'suivi', 'catalogue', 'prevision', 'tarification', 'recette', "
+            + "'approvisionnement', 'pilotage')";
 
     @Test
     void doitForcerLaRlsSurChaqueTableMetier() {

@@ -6,6 +6,11 @@
       "titre": "Tableau de bord"
     },
     {
+      "nom": "Alertes",
+      "chemin": "/alertes",
+      "titre": "Alertes"
+    },
+    {
       "nom": "Types d'identifiant",
       "chemin": "/administration/types-identifiant",
       "titre": "Types d'identifiant patient"
@@ -161,6 +166,11 @@
       "titre": "Tableau de bord de l'organisation"
     },
     {
+      "nom": "Seuils des alertes",
+      "chemin": "/administration/alertes",
+      "titre": "Seuils des alertes"
+    },
+    {
       "nom": "Formulaires d'événement",
       "chemin": "/administration/formulaires",
       "titre": "Formulaires d'événement"
@@ -285,9 +295,29 @@
       "titre": "Connecteurs et reprise des données"
     },
     {
+      "nom": "Mes demandes de traiteur",
+      "chemin": "/resident/traiteur",
+      "titre": "Mes demandes"
+    },
+    {
+      "nom": "Nouvelle demande de traiteur",
+      "chemin": "/resident/traiteur/nouvelle",
+      "titre": "Nouvelle demande"
+    },
+    {
+      "nom": "Demandes de traiteur",
+      "chemin": "/site/traiteur?siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
+      "titre": "Demandes de traiteur"
+    },
+    {
       "nom": "Transactions intersites",
       "chemin": "/site/transferts?site=6b2e0d7c-0000-4000-8000-0000000000b1",
       "titre": "Transactions intersites"
+    },
+    {
+      "nom": "Contrôle des prix facturés",
+      "chemin": "/finances/prix-factures?semaine=2026-W49",
+      "titre": "Contrôle des prix facturés"
     },
     {
       "nom": "Synchronisation de la tablette",

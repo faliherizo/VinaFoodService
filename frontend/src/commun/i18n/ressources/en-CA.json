@@ -25,7 +25,8 @@
       "planification": "Meal planning",
       "approvisionnement": "Procurement",
       "site": "Daily site operations",
-      "finances": "Finances"
+      "finances": "Finances",
+      "resident": "Resident area"
     },
     "tableau": {
       "indicateurs": "Indicators within your scope"
@@ -99,7 +100,12 @@
     "rapportsCouts": "Reports",
     "connecteursReprise": "Connectors and import",
     "transferts": "Inter-site transactions",
-    "synchronisation": "Synchronization"
+    "synchronisation": "Synchronization",
+    "seuilsAlertes": "Alert thresholds",
+    "demandesTraiteur": "Catering requests",
+    "mesDemandesTraiteur": "My catering requests",
+    "nouvelleDemandeTraiteur": "New catering request",
+    "prixFactures": "Invoiced prices"
   },
   "commun": {
     "chargement": "Loading…",
@@ -988,7 +994,67 @@
       "synchronisation.operation.saisie-requise": "Each entry carries the time it was made.",
       "synchronisation.operation.type-invalide": "The entry type is unknown or its content is missing.",
       "synchronisation.operation.reference-requise": "The entry does not name its receipt, count or food item.",
-      "synchronisation.operation.version-invalide": "The entry does not carry the receipt version it read."
+      "synchronisation.operation.version-invalide": "The entry does not carry the receipt version it read.",
+      "pilotage.alertes.type-invalide": "Choose a kind of alert from the list.",
+      "pilotage.alertes.gravite-invalide": "Choose a severity from the list.",
+      "pilotage.alerte.etat-invalide": "Choose \"seen\" or \"handled\".",
+      "pilotage.alerte.motif-requis": "State what was done to handle the alert.",
+      "pilotage.alerte.motif-trop-long": "The reason has at most 500 characters.",
+      "pilotage.alerte.champ-requis": "This field is required.",
+      "pilotage.alerte.introuvable": "This alert is no longer active: the list was reloaded.",
+      "pilotage.alertes.hors-portee": "Alert thresholds apply to the whole organization: only someone who configures them on all sites can change them.",
+      "pilotage.alertes.seuil-invalide": "Enter a whole-number threshold within the stated bounds.",
+      "pilotage.alertes.quantite-invalide": "Enter a quantity from 0 to 1,000,000, with at most three decimals.",
+      "pilotage.alertes.actif-requis": "State whether the alert is on.",
+      "pilotage.alertes.type-en-double": "Each kind of alert has only one setting.",
+      "pilotage.alertes.niveau-en-double": "This food item already has a critical level for this site.",
+      "pilotage.alertes.niveaux-trop-nombreux": "At most 500 critical levels.",
+      "pilotage.alertes.denree-requise": "Choose a food item.",
+      "pilotage.alertes.denree-inconnue": "This food item is not in the catalogue.",
+      "pilotage.alertes.site-inconnu": "Choose a site of your organization.",
+      "pilotage.alertes.texte-invalide": "Type 2 to 100 characters.",
+      "traiteur.demande.site-inconnu": "Choose a site open to your requests.",
+      "traiteur.demande.type-inconnu": "Choose an offered type of service.",
+      "traiteur.demande.date-requise": "Enter the date of the service.",
+      "traiteur.demande.heure-requise": "Enter the time of the service.",
+      "traiteur.demande.delai-insuffisant": "The request must be made earlier: respect the minimum notice shown.",
+      "traiteur.demande.personnes-invalides": "Enter a number of people from 1 to 500.",
+      "traiteur.demande.lieu-invalide": "Enter the location, in 120 characters at most.",
+      "traiteur.demande.restrictions-invalides": "Restrictions have at most 300 characters.",
+      "traiteur.demande.remarques-invalides": "Remarks have at most 500 characters.",
+      "traiteur.demande.transition-invalide": "This request changed status in the meantime: this action is no longer allowed. Reload the page.",
+      "traiteur.demande.introuvable": "This request cannot be found.",
+      "traiteur.site.introuvable": "This site cannot be found.",
+      "traiteur.site-requis": "Choose a site.",
+      "traiteur.decision.inconnue": "Choose a decision.",
+      "traiteur.decision.message-requis": "Write a message to the resident.",
+      "traiteur.decision.message-invalide": "The message has 2 to 500 characters.",
+      "traiteur.decision.proposition-requise": "Propose at least one dish or food item before accepting.",
+      "traiteur.proposition.nature-inconnue": "This item is neither a dish nor a food item.",
+      "traiteur.proposition.objet-inconnu": "This item is no longer offered: remove it.",
+      "traiteur.proposition.quantite-invalide": "Enter a quantity above 0 and at most 100,000.",
+      "traiteur.denree.texte-invalide": "Type at least two characters.",
+      "traiteur.parametres.delai-invalide": "Enter a notice of 0 to 720 hours.",
+      "finance.controle.semaine-invalide": "Choose a week in the YYYY-Www format, for example 2026-W48",
+      "finance.controle.trop-de-factures": "Too many invoices for this week: choose a supplier",
+      "finance.controle.tolerance-invalide": "Enter a tolerance from 0 to 100% (2 decimals) or from $0 to $100,000, to the cent",
+      "finance.controle.seuil-invalide": "Enter a threshold between $0 and $10,000,000, to the cent, or leave it empty",
+      "finance.commande.introuvable": "Order not found or outside your scope",
+      "finance.facture.introuvable": "Invoice not found or outside your scope",
+      "finance.facture.numero-deja-saisi": "This invoice number is already entered for this supplier",
+      "finance.facture.numero-invalide": "Enter the invoice number (1 to 40 characters)",
+      "finance.facture.date-invalide": "Enter the invoice date",
+      "finance.facture.devise-invalide": "Enter a 3-letter currency code, for example CAD",
+      "finance.facture.lignes-invalides": "Invoice 1 to 200 items of the order, once each",
+      "finance.facture.quantite-invalide": "Enter a positive invoiced quantity with at most 3 decimals",
+      "finance.facture.prix-invalide": "Enter a positive invoiced unit price with at most 4 decimals",
+      "finance.demande.introuvable": "Request not found or outside your scope",
+      "finance.demande.lignes-invalides": "Choose lines of this invoice that have a variance",
+      "finance.demande.natures-melangees": "A request does not mix credit and charge: split the lines",
+      "finance.demande.motif-invalide": "Enter a reason of 1 to 500 characters",
+      "finance.demande.ligne-deja-demandee": "This line already has a request: reload the control",
+      "finance.demande.transition-invalide": "This request is no longer in a state that allows this action: reload it",
+      "finance.demande.emission-par-l-auteur": "Above the dual-control threshold, a person other than the one who prepared the request issues it"
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2038,7 +2104,8 @@
       "COMMANDES_ENVOYEES": "Orders sent",
       "VALEUR_INVENTAIRE": "Inventory value",
       "DENREES_A_SURVEILLER": "Items to watch",
-      "CYCLES_EN_VALIDATION": "Menu cycles awaiting approval"
+      "CYCLES_EN_VALIDATION": "Menu cycles awaiting approval",
+      "ALERTES": "Alerts"
     },
     "formulaire": {
       "titre": "Event forms",
@@ -3031,13 +3098,19 @@
     },
     "alertes": {
       "titre": "Alerts",
-      "objet": "Review the intervention opportunities screened by your organization's rules.",
+      "objet": "Spot what needs action at the sites in your scope: products to use first, use-by dates, surplus, critical stock and variances.",
       "etapes": [
+        "Filter by site, kind, severity or status.",
+        "Open \"Why\" to read the factors: due date, quantity, threshold applied.",
+        "Choose \"View\" to act on the item; mark the alert as seen, or as handled with the reason for what was done.",
         "Filter by status, priority or today's new alerts.",
         "Open the patient record to review the context.",
         "Mark the alert as seen, postpone it to a date, or declare it not relevant with a reason."
       ],
       "notions": [
+        "Alerts are recomputed at each reading: an alert disappears by itself when its cause does.",
+        "Thresholds are set by your organization (Administration, \"Alert thresholds\").",
+        "A handled alert leaves the list of active alerts; the \"Status\" filter finds it.",
         "Only one open alert per patient and rule: a new finding updates it without duplicating it.",
         "A postponed alert becomes new again on the chosen date.",
         "The priority comes from your organization's scale; its rank is shown as text."
@@ -3634,6 +3707,91 @@
         "Duplicate: entry already applied by the server, ignored without effect.",
         "Conflict: the data changed on the server since the download; nothing is overwritten without your choice.",
         "Expired data: past the validity period, offline entry is suspended until a new download."
+      ]
+    },
+    "seuilsAlertes": {
+      "titre": "Alert thresholds",
+      "objet": "Turn each kind of alert on, set its threshold and the food items' critical levels.",
+      "etapes": [
+        "Check the kinds of alert to turn on and enter their threshold within the stated bounds.",
+        "Add a food item by searching for it, then its critical level and, if needed, its site.",
+        "Save: if someone else changed them meanwhile, reload and start again."
+      ],
+      "notions": [
+        "Critical level: quantity, in the food item's main unit, below which stock is critical.",
+        "Thresholds apply to the whole organization; each save is recorded in the configuration log."
+      ]
+    },
+    "demandesTraiteur": {
+      "titre": "Catering requests",
+      "objet": "Review residents' catering requests for a site, then serve them.",
+      "etapes": [
+        "Choose the site, then the “To review” tab.",
+        "Open a request with “Review”; build the proposal (dishes in portions, food items in their unit) and estimate its cost.",
+        "Accept, request a clarification from the resident or decline with a reason.",
+        "Once the service is delivered, mark the request as served: the inventory withdrawal is recorded."
+      ],
+      "notions": [
+        "The resident sees the status of the request and your message in “My requests”.",
+        "The estimated cost is shown only to people who read the site's costs.",
+        "The minimum notice is a setting of your organization."
+      ]
+    },
+    "mesDemandesTraiteur": {
+      "titre": "My catering requests",
+      "objet": "Follow your catering service requests.",
+      "etapes": [
+        "Choose “New request” to request a service.",
+        "Follow the status of each request: under review, clarification requested, accepted, declined, served or cancelled.",
+        "Edit a request under review or for which a clarification is requested; cancel it as long as it is not served."
+      ],
+      "notions": [
+        "You only see your own requests.",
+        "The reason for a decline or the requested clarification is shown on the request card."
+      ]
+    },
+    "nouvelleDemandeTraiteur": {
+      "titre": "New catering request",
+      "objet": "Request a catering service for an event.",
+      "etapes": [
+        "Choose the site and the type of service.",
+        "Enter the date, time, number of people and location.",
+        "Add dietary restrictions and remarks if needed, then send the request."
+      ],
+      "notions": [
+        "The request must respect your organization's minimum notice.",
+        "Describe restrictions as a number of people, without naming anyone."
+      ]
+    },
+    "prixFactures": {
+      "titre": "Invoiced price control",
+      "objet": "Compare supplier invoice lines each week with the agreed prices and the quantities received, then request a credit or a charge for each variance.",
+      "etapes": [
+        "Choose the week, a supplier if needed, and tick “Variances only” to see only the lines to handle.",
+        "Enter an invoice: load its order, then correct the prefilled invoiced quantities and prices.",
+        "For a line with a variance, request a credit (overbilling, quantity invoiced above the quantity received) or a charge (underbilling), with its reason.",
+        "In the “Requests” tab, issue the prepared request, record the supplier's answer, then record the settlement."
+      ],
+      "notions": [
+        "Agreed price: the supply contract price in force on the delivery date, otherwise the price list in force.",
+        "Tolerance: a variance within the tenant's percentage or dollar tolerance is “below threshold” and calls for no request.",
+        "Receipt not attested: the invoice control waits for the receipt to be attested.",
+        "Dual control: above the tenant's threshold, a person other than the one who prepared it issues the request."
+      ]
+    },
+    "transferts": {
+      "titre": "Inter-site transactions",
+      "objet": "Transfer food items, or dishes from a central production, to another site of the tenant, which bears the cost through an internal charge.",
+      "etapes": [
+        "Choose the work site.",
+        "“New transfer”: choose the type, the receiving site, the internal charge type and the lines, then send.",
+        "Above the tenant's threshold, another person approves or refuses the transfer, with a reason.",
+        "The receiving site confirms the quantities received and explains a variance; the internal charge is recorded."
+      ],
+      "notions": [
+        "Weighted average cost: food items leave at the sending site's average cost.",
+        "Central production: dishes are transferred in portions, at the day's cost price.",
+        "Internal charge: the value received, charged to the receiving site."
       ]
     }
   },
@@ -7146,6 +7304,10 @@
         "CYCLES_EN_VALIDATION": {
           "titre": "Menu cycles awaiting approval",
           "definition": "Menu cycles submitted for approval and awaiting another person's decision."
+        },
+        "ALERTES": {
+          "titre": "Active alerts",
+          "definition": "New or seen alerts at the sites counted, computed now against your organization's thresholds; the factors break them down by severity."
         }
       },
       "facteur": {
@@ -7155,7 +7317,127 @@
         "PERTES_NON_VALORISEES": "Losses without a value",
         "DENREES_EN_STOCK": "Items in stock",
         "STOCKS_NEGATIFS": "Negative stocks",
-        "ECARTS_HORS_SEUIL": "Variances over the threshold"
+        "ECARTS_HORS_SEUIL": "Variances over the threshold",
+        "CRITIQUE": "Critical",
+        "AVERTISSEMENT": "Warnings",
+        "INFORMATION": "Information"
+      }
+    },
+    "alertes": {
+      "titre": "Alerts",
+      "carte": "Alerts",
+      "explication": "Alerts for the sites in your scope, computed now against your organization's thresholds, from most to least severe.",
+      "phrase": "{{gravite}}: {{nom}}, {{type}}, {{site}}.",
+      "voir": "View",
+      "voirNom": "the alert {{nom}}",
+      "toutes_one": "All alerts ({{count}})",
+      "toutes_other": "All alerts ({{count}})",
+      "aucune": "No alerts",
+      "total_zero": "No alerts",
+      "total_one": "{{count}} alert",
+      "total_other": "{{count}} alerts",
+      "indisponibles_one": "One alert source is unavailable: its alerts are missing, the others are shown.",
+      "indisponibles_other": "{{count}} alert sources are unavailable: their alerts are missing, the others are shown.",
+      "legende": "Alerts on this page, from most to least severe",
+      "sansEcheance": "Today",
+      "pourquoi": "Why",
+      "marquerVue": "Mark as seen",
+      "traiter": "Handle",
+      "traiterTitre": "Handle the alert",
+      "motif": "Reason",
+      "aideMotif": "What was done (at most {{maximum}} characters); the alert leaves the list of active alerts.",
+      "confirmerTraitement": "Mark as handled",
+      "colonne": {
+        "genre": "Kind",
+        "objet": "Item",
+        "site": "Site",
+        "date": "Date",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "filtre": {
+        "site": "Site",
+        "tousLesSites": "All sites",
+        "type": "Kind",
+        "tousLesTypes": "All kinds",
+        "gravite": "Severity",
+        "toutesLesGravites": "All severities",
+        "etat": "Status",
+        "actives": "New and seen"
+      },
+      "type": {
+        "UTILISER_EN_PRIORITE": "Use first",
+        "DATE_LIMITE": "Use-by date",
+        "SURPLUS": "Surplus",
+        "INVENTAIRE_CRITIQUE": "Critical stock",
+        "ECART": "Variance"
+      },
+      "gravite": {
+        "CRITIQUE": "Critical",
+        "AVERTISSEMENT": "Warning",
+        "INFORMATION": "Information"
+      },
+      "etat": {
+        "NOUVELLE": "New",
+        "VUE": "Seen",
+        "TRAITEE": "Handled"
+      },
+      "facteur": {
+        "PEREMPTION": "Expiry",
+        "DATE_LIMITE": "Use-by date",
+        "JOURS_RESTANTS": "Days left",
+        "SEUIL_JOURS": "Threshold (days)",
+        "QUANTITE_RESTANTE": "Quantity left",
+        "UNITE": "Unit",
+        "NUMERO_LOT": "Lot number",
+        "PORTIONS": "Portions",
+        "SEUIL_PORTIONS": "Threshold (portions)",
+        "STOCK_THEORIQUE": "Theoretical stock",
+        "NIVEAU_CRITIQUE": "Critical level",
+        "MARGE_POURCENTAGE": "Warning margin (%)",
+        "QUANTITE_COMPTEE": "Counted quantity",
+        "COMPTE_LE": "Counted on",
+        "ECART_POURCENTAGE": "Variance (%)",
+        "SEUIL_POURCENTAGE": "Threshold (%)",
+        "PORTIONS_PERDUES": "Portions lost",
+        "PORTIONS_SERVIES": "Portions served",
+        "PERIODE_DU": "From",
+        "PERIODE_AU": "To"
+      },
+      "parametres": {
+        "titre": "Alert thresholds",
+        "explication": "Turn each kind of alert on and set its threshold; critical levels trigger the critical stock alert. Each save is versioned and recorded in the configuration log.",
+        "reglages": "Kinds of alert",
+        "actif": "On",
+        "seuil": {
+          "JOURS": "Threshold (days)",
+          "PORTIONS": "Threshold (portions)",
+          "POURCENTAGE": "Threshold (%)"
+        },
+        "bornes": "Between {{minimum}} and {{maximum}}; {{parDefaut}} by default.",
+        "definition": {
+          "UTILISER_EN_PRIORITE": "Lots in stock that expire within the set number of days (first expired, first out).",
+          "DATE_LIMITE": "Expired lots still in stock, and frozen products reaching their use-by date within the set number of days.",
+          "SURPLUS": "Production surplus still usable, of at least this number of portions.",
+          "INVENTAIRE_CRITIQUE": "Theoretical stock at the food item's critical level; a warning within the set margin above it.",
+          "ECART": "Variance of the last inventory count from the theoretical stock, and share of portions lost over 7 days, of at least this percentage."
+        },
+        "niveaux": "Critical levels",
+        "explicationNiveaux": "Quantity, in the food item's main unit, below which stock is critical; a site's level prevails over the all-sites level.",
+        "aucunNiveau": "No critical level: the critical stock alert is triggered for no food item.",
+        "denreeRetiree": "Food item withdrawn from the catalogue",
+        "site": "Site",
+        "tousLesSites": "All sites",
+        "quantite": "Critical level",
+        "retirer": "Remove",
+        "rechercher": "Add a food item",
+        "aideRecherche": "Type at least two characters of the name or code.",
+        "proposees_zero": "No food item found.",
+        "proposees_one": "{{count}} food item suggested.",
+        "proposees_other": "{{count}} food items suggested.",
+        "ajouter": "Add {{nom}}",
+        "enregistrer": "Save thresholds",
+        "enregistres": "Thresholds saved."
       }
     }
   },
@@ -7440,6 +7722,344 @@
       "aucunePrise": "No inventory count in progress in the site data.",
       "quantiteRequise": "Enter a quantity of zero or more.",
       "motifRequis": "Choose the return reason for a non-compliant item."
+    }
+  },
+  "traiteur": {
+    "sousTitre": "Catering service",
+    "choisir": "Choose…",
+    "demande": {
+      "titre": "New request",
+      "site": "Site (required)",
+      "type": "Type of service (required)",
+      "date": "Date (required)",
+      "heure": "Time (required)",
+      "personnes": "Number of people (required)",
+      "lieu": "Location (required)",
+      "restrictions": "Dietary restrictions",
+      "remarques": "Desired dishes or remarks",
+      "aideDelai": "At least {{heures}} h in advance.",
+      "aideRestrictions": "Allergies and intolerances, as a number of people (e.g. “2 gluten-free”): do not name anyone.",
+      "envoyer": "Send the request",
+      "annulerSaisie": "Cancel",
+      "aucunType": "No type of catering service is offered yet. Your organization must first designate its types of service.",
+      "aucunSite": "No site is open to your requests yet.",
+      "envoyee": "Your request has been sent. It is under review; its status is shown below."
+    },
+    "etat": {
+      "SOUMISE": "Under review",
+      "PRECISION_DEMANDEE": "Clarification requested",
+      "ACCEPTEE": "Accepted",
+      "REFUSEE": "Declined",
+      "SERVIE": "Served",
+      "ANNULEE": "Cancelled"
+    },
+    "carte": {
+      "objet": "{{type}} · {{personnes}} people",
+      "moment": "{{moment}} · {{lieu}} · {{site}}",
+      "message": {
+        "SOUMISE": "Message: {{message}}",
+        "PRECISION_DEMANDEE": "Clarification requested: {{message}}",
+        "ACCEPTEE": "Message from the chef: {{message}}",
+        "REFUSEE": "Reason: {{message}}",
+        "SERVIE": "Message from the chef: {{message}}",
+        "ANNULEE": "Message: {{message}}"
+      },
+      "modifier": "Edit the request {{objet}}",
+      "annuler": "Cancel the request {{objet}}"
+    },
+    "mesDemandes": {
+      "titre": "My requests",
+      "aucune": "You have not made any catering request yet.",
+      "nouvelle": "New request"
+    },
+    "modification": {
+      "titre": "Edit the request",
+      "explication": "Your edited request goes back under review. The site does not change.",
+      "enregistrer": "Save the changes"
+    },
+    "annulation": {
+      "titre": "Cancel the request",
+      "explication": "Cancel the request “{{objet}}”? The chef will be informed; this cannot be undone.",
+      "confirmer": "Cancel the request",
+      "annoncee": "Request “{{objet}}” cancelled."
+    },
+    "examen": {
+      "titre": "Catering requests",
+      "explication": "An accepted request creates a production and, once served, its inventory withdrawal.",
+      "choixSite": "Site reviewed",
+      "afficher": "Show",
+      "choisirSite": "Choose a site to show its requests.",
+      "onglets": "Requests by status",
+      "onglet": {
+        "aExaminer": "To review ({{nombre}})",
+        "acceptees": "Accepted",
+        "refusees": "Declined or cancelled"
+      },
+      "aucune": "No request in this tab.",
+      "legende": "Site requests",
+      "colonne": {
+        "demande": "Request",
+        "date": "Date",
+        "personnes": "People",
+        "etat": "Status",
+        "action": "Action"
+      },
+      "demandeurInconnu": "Unknown requester",
+      "examiner": "Review: {{type}}, {{personnes}} people"
+    },
+    "proposition": {
+      "titre": "Proposal",
+      "aucune": "No item proposed yet.",
+      "pleine": "A proposal has at most {{maximum}} items.",
+      "portions": "portions",
+      "quantite": "Quantity, {{nom}} ({{unite}})",
+      "retirer": "Remove {{nom}}",
+      "ajouterMets": "Add a dish from the recipe book",
+      "mets": "Dish",
+      "metsPrecedents": "Previous dishes",
+      "metsSuivants": "Next dishes",
+      "ajouterLeMets": "Add the dish",
+      "ajouterDenree": "Add a food item",
+      "rechercherDenree": "Search for a food item",
+      "aideDenree": "Type at least two characters of the name or code.",
+      "denree": "Food item",
+      "denreesTrouvees": "Choose among {{nombre}} food items…",
+      "ajouterLaDenree": "Add the food item",
+      "retenue": "Proposal kept",
+      "ligne": "{{nom}}: {{quantite}} {{unite}}"
+    },
+    "cout": {
+      "estimer": "Estimate the cost",
+      "estime": "Estimated cost: {{montant}}",
+      "partiel": "Partial estimated cost: {{montant}} (a price or a food item is not costed)",
+      "nonVisible": "The cost is not shown: you do not have access to this site's costs."
+    },
+    "decision": {
+      "message": "Message to the resident",
+      "aideMessage": "Optional when accepting; required to request a clarification.",
+      "accepter": "Accept",
+      "preciser": "Request a clarification",
+      "refuser": "Decline with a reason",
+      "annonce": {
+        "ACCEPTER": "Request accepted. The resident sees it in their requests.",
+        "REFUSER": "Request declined. The resident will read the reason in their requests.",
+        "DEMANDER_PRECISION": "Clarification requested from the resident."
+      }
+    },
+    "refus": {
+      "titre": "Decline the request",
+      "explication": "The reason is shown to the resident in “My requests”.",
+      "motif": "Reason for declining (required)",
+      "confirmer": "Decline the request"
+    },
+    "service": {
+      "explication": "Once the service is delivered, the request is served: the proposed dishes and food items are withdrawn from the site's inventory.",
+      "servir": "Mark as served",
+      "annonce": "Request served: the inventory withdrawal is recorded."
+    },
+    "detail": {
+      "titre": "Request details",
+      "demandeur": "{{demandeur}} · requested on {{instant}}",
+      "moment": "On {{moment}} · {{lieu}}",
+      "restrictions": "Restrictions: {{restrictions}}",
+      "aucune": "none",
+      "remarques": "Remarks: {{remarques}}",
+      "historique": "Request history",
+      "etape": "{{etat}}, on {{instant}}",
+      "fermer": "Close the details"
+    },
+    "parametres": {
+      "ouvrir": "Settings",
+      "titre": "Catering service settings",
+      "explication": "The minimum notice applies to every new request and every change.",
+      "delai": "Minimum notice in hours (required)",
+      "aideDelai": "From 0 to 720 hours between the request and the service.",
+      "enregistrer": "Save the settings",
+      "rappel": "Current version: minimum notice of {{heures}} h. Your entry is kept."
+    }
+  },
+  "controlePrix": {
+    "titre": "Invoiced price control",
+    "explication": "Each week, every invoice line is compared with the agreed price in force on delivery and with the quantity received; every variance calls for a credit, a charge or stays below the threshold.",
+    "onglets": "Control and requests",
+    "onglet": {
+      "lignes": "Controlled lines",
+      "demandes": "Requests"
+    },
+    "periode": "Week of {{du}} to {{au}}",
+    "filtres": {
+      "semaine": "Week",
+      "precedente": "Previous week",
+      "suivante": "Next week",
+      "aideSemaine": "Format YYYY-Www, for example 2026-W48.",
+      "semaineInvalide": "Malformed week: the previous one stays displayed.",
+      "fournisseur": "Supplier",
+      "tous": "All",
+      "ecartsSeulement": "Variances only"
+    },
+    "indicateurs": {
+      "libelle": "Week indicators",
+      "factures": "Invoices controlled",
+      "semaine": "In the filtered week",
+      "lignes": "Lines with a variance",
+      "seuil": "Threshold: {{pourcentage}}% or {{montant}}",
+      "montant": "Amount in variance",
+      "valeurAbsolue": "Sum of variances, credits and charges"
+    },
+    "vide": {
+      "factures": "No invoice for this week.",
+      "ecarts": "No variance this week."
+    },
+    "colonne": {
+      "facture": "Invoice",
+      "fournisseur": "Supplier",
+      "article": "Item",
+      "convenu": "Agreed",
+      "facturePrix": "Invoiced",
+      "quantite": "Qty",
+      "ecart": "Variance",
+      "suite": "Follow-up"
+    },
+    "source": {
+      "CONTRAT": "Contract",
+      "LISTE_PRIX": "Price list"
+    },
+    "aucunPrix": "No agreed price",
+    "ecartQuantite": "Delivered {{livree}}, invoiced {{facturee}}",
+    "ecart": {
+      "vu": {
+        "plus": "+{{montant}}",
+        "moins": "−{{montant}}",
+        "nul": "{{montant}}"
+      },
+      "lu": {
+        "plus": "plus {{montant}}",
+        "moins": "minus {{montant}}",
+        "nul": "no variance, {{montant}}"
+      }
+    },
+    "demander": {
+      "CREDIT": "Request a credit",
+      "CHARGE": "Request a charge"
+    },
+    "pour": "— invoice {{facture}}, {{article}}",
+    "demandeDeLigne": "{{numero}} · {{etat}}",
+    "statut": {
+      "CONFORME": "Compliant",
+      "SOUS_LE_SEUIL": "Below threshold",
+      "EN_ECART": "Variance",
+      "SUSPENDU": "Receipt not attested",
+      "SANS_PRIX": "No agreed price"
+    },
+    "etat": {
+      "BROUILLON": "Draft",
+      "EMISE": "Issued",
+      "ACCEPTEE": "Accepted",
+      "REFUSEE": "Refused",
+      "REGLEE": "Settled"
+    },
+    "nature": {
+      "CREDIT": "Credit",
+      "CHARGE": "Charge"
+    },
+    "preparer": {
+      "titre": {
+        "CREDIT": "Request a credit — {{facture}}, {{article}}",
+        "CHARGE": "Request a charge — {{facture}}, {{article}}"
+      },
+      "montant": "Proposed amount: {{montant}}, computed from the factors below.",
+      "motif": "Reason",
+      "aideMotif": "Required, up to 500 characters; the supplier will read it.",
+      "confirmer": "Prepare the request"
+    },
+    "facteurs": {
+      "prixConvenu": "Agreed price",
+      "source": "Price source",
+      "prixFacture": "Invoiced price",
+      "quantiteFacturee": "Invoiced quantity",
+      "quantiteRecue": "Quantity received",
+      "ecartPrix": "Price variance",
+      "ecartQuantite": "Quantity variance"
+    },
+    "demandes": {
+      "filtreEtat": "Status",
+      "tousEtats": "All statuses",
+      "vide": "No request.",
+      "ouvrir": "Open {{numero}}",
+      "colonne": {
+        "numero": "Request",
+        "nature": "Type",
+        "fournisseur": "Supplier",
+        "facture": "Invoice",
+        "montant": "Amount",
+        "etat": "Status",
+        "actions": "Actions"
+      }
+    },
+    "detail": {
+      "titre": "Request {{numero}}",
+      "nature": "Type",
+      "fournisseur": "Supplier",
+      "facture": "Invoice",
+      "montant": "Amount",
+      "etat": "Status",
+      "motif": "Reason",
+      "motifRefus": "Refusal reason"
+    },
+    "acte": {
+      "preparation": "Prepared by {{par}} on {{le}}",
+      "emission": "Issued by {{par}} on {{le}}",
+      "reponse": "Answer recorded by {{par}} on {{le}}",
+      "reglement": "Settlement recorded by {{par}} on {{le}}"
+    },
+    "actions": {
+      "emettre": "Issue the request",
+      "regler": "Record the settlement"
+    },
+    "reponse": {
+      "titre": "Supplier's answer",
+      "motif": "Refusal reason",
+      "aideMotif": "Required if the supplier refuses, up to 500 characters.",
+      "acceptee": "Accepted",
+      "refusee": "Refused"
+    },
+    "saisie": {
+      "ouvrir": "Enter an invoice",
+      "titre": "Enter a supplier invoice",
+      "numeroCommande": "Order number",
+      "aideCommande": "For example C-2026-0003: the order items prefill the invoice.",
+      "charger": "Load the order",
+      "commande": "Order from {{fournisseur}} for {{site}}.",
+      "receptionNonAttestee": "Receipt not attested: the invoice will be saved, its control will wait for the attestation.",
+      "numero": "Invoice number",
+      "date": "Invoice date",
+      "devise": "Currency",
+      "aideDevise": "3-letter ISO code.",
+      "commandee": "Ordered: {{commandee}}; received: {{recue}}.",
+      "nonRecue": "not attested",
+      "quantite": "Invoiced quantity — {{article}}",
+      "prix": "Invoiced unit price — {{article}}",
+      "enregistrer": "Save the invoice"
+    },
+    "parametres": {
+      "ouvrir": "Control settings",
+      "titre": "Price control settings",
+      "tolerancePourcentage": "Tolerance (%)",
+      "toleranceMontant": "Tolerance ($)",
+      "seuilDoubleControle": "Dual-control threshold ($)",
+      "aide": {
+        "tolerancePourcentage": "From 0 to 100, two decimals; the contract's applies to a contract price.",
+        "toleranceMontant": "From $0 to $100,000, to the cent.",
+        "seuilDoubleControle": "Above it, another person issues the request; empty: no dual control."
+      },
+      "enregistrer": "Save"
+    },
+    "annonce": {
+      "facture": "Invoice {{numero}} saved.",
+      "preparee": "Request {{numero}} prepared: issue it from the “Requests” tab.",
+      "emettre": "Request {{numero}} issued.",
+      "repondre": "Supplier's answer recorded for {{numero}}.",
+      "regler": "Settlement of {{numero}} recorded."
     }
   }
 }

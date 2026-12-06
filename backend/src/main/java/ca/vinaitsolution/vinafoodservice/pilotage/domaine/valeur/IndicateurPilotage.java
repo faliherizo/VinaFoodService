@@ -18,7 +18,9 @@ public enum IndicateurPilotage {
     COMMANDES_ENVOYEES(Set.of(Permissions.APPROVISIONNEMENT), HorizonIndicateur.INSTANT, UniteIndicateur.NOMBRE),
     VALEUR_INVENTAIRE(Set.of(Permissions.INVENTAIRE), HorizonIndicateur.INSTANT, UniteIndicateur.MONTANT),
     DENREES_A_SURVEILLER(Set.of(Permissions.INVENTAIRE), HorizonIndicateur.INSTANT, UniteIndicateur.NOMBRE),
-    CYCLES_EN_VALIDATION(Set.of("menu.lire"), HorizonIndicateur.INSTANT, UniteIndicateur.NOMBRE);
+    CYCLES_EN_VALIDATION(Set.of("menu.lire"), HorizonIndicateur.INSTANT, UniteIndicateur.NOMBRE),
+    /** Alertes actives (EF-47, VF-14) : chaque type n'y compte que sur les sites où sa source est lisible. */
+    ALERTES(Set.of(Permissions.INVENTAIRE), HorizonIndicateur.INSTANT, UniteIndicateur.NOMBRE);
 
     private final Set<String> permissions;
     private final HorizonIndicateur horizon;
