@@ -9,7 +9,7 @@ gestionnaire sa semaine, la direction le mois comparé au précédent, l'organis
 indicateurs retenus par l'organisation **et** que la personne peut lire sur le site ; chacun publie sa période. Une personne
 sans aucune lecture reçoit un tableau vide, pas un refus (ADR 0141).
 
-**Préparation.** Tenant neuf par scénario, sans composition enregistrée (les huit indicateurs, dans l'ordre du code) ; le
+**Préparation.** Tenant neuf par scénario, sans composition enregistrée (les neuf indicateurs, dans l'ordre du code, dont les alertes de VF-14) ; le
 contexte du scénario 36 jusqu'au dîner d'hier inscrit au camp.
 
 ```gherkin
@@ -41,7 +41,7 @@ Fonctionnalité: Tableaux de bord par profil
     Alors la réponse a le statut 200
     Et le champ « $.profil » vaut « TERRAIN »
     Et le champ « $.siteId » vaut « ${camp} »
-    Et le champ « $.indicateurs » compte 7 éléments
+    Et le champ « $.indicateurs » compte 8 éléments
     Et le champ « $.indicateurs[0].code » vaut « COUTS_SERVIS »
 
   Scénario: EF-60 — Sans profil demandé, le serveur propose le plus proche du terrain

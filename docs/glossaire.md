@@ -145,6 +145,11 @@
 | Indicateur de tableau de bord | Mesure retenue par le tenant pour son tableau de bord ; stratégie du code avec ses permissions, son horizon et son unité, qui publie sa définition, sa période et ses facteurs | `IndicateurPilotage` (`pilotage`), `IndicateurTableau` (`configuration`) |
 | Composition du tableau de bord | Liste ordonnée des indicateurs retenus par le tenant ; à défaut, les huit indicateurs | `TableauDeBord` (`configuration`), `CompositionPilotage` |
 | Indicateur indisponible | Indicateur dont la lecture a échoué ; annoncé avec son motif, sans éteindre les autres | `EtatIndicateur.INDISPONIBLE` |
+| Alerte (métier) | Situation qui demande l'attention d'un site aujourd'hui (produit à utiliser en priorité, date limite, surplus, inventaire critique, écart) ; calculée à la lecture, jamais stockée, avec sa gravité, ses facteurs et le lien de l'écran où agir | `Alerte`, `TypeAlerte` (`pilotage`, ADR 0149) |
+| Type d'alerte | Stratégie du code que le tenant active et règle par un seuil dans ses bornes (jours, portions, pourcentage) | `TypeAlerte`, `ReglageAlerte`, `BornesSeuil` |
+| Gravité (d'une alerte) | Critique, avertissement ou information ; invariant du domaine (échéance passée, écart d'au moins deux fois le seuil, stock au niveau critique…) | `GraviteAlerte`, `PolitiqueGraviteAlertes` |
+| Accusé (d'alerte) | Trace qu'une alerte a été vue, ou traitée avec un motif ; ajout seul, le dernier fait l'état | `AccuseAlerte`, `EtatAlerte` (ADR 0150) |
+| Niveau critique | Quantité d'une denrée, dans son unité principale, à laquelle ou sous laquelle son stock est critique, pour un site ou tous les sites ; donnée du tenant | `NiveauCritique` |
 | Denrée à surveiller | Denrée d'un site en stock négatif ou dont le dernier compte s'écarte du théorique au-delà du seuil du tenant | `SourceDenreesASurveiller` |
 | Axe de consolidation | Regroupement des lignes d'un rapport : recette, menu (type de repas), site, prestataire, organisation | `AxeConsolidation` |
 | Attribution des variations | Décomposition séquentielle de l'écart entre deux périodes : part des recettes servies (quantités), des ingrédients (version de recette), des prix ; leur somme égale l'écart | `Attribution`, `CoutsUnitaires` |

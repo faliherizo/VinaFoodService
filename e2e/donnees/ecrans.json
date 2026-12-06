@@ -6,6 +6,11 @@
       "titre": "Tableau de bord"
     },
     {
+      "nom": "Alertes",
+      "chemin": "/alertes",
+      "titre": "Alertes"
+    },
+    {
       "nom": "Types d'identifiant",
       "chemin": "/administration/types-identifiant",
       "titre": "Types d'identifiant patient"
@@ -159,6 +164,11 @@
       "nom": "Tableau de bord de l'organisation",
       "chemin": "/administration/tableau-de-bord",
       "titre": "Tableau de bord de l'organisation"
+    },
+    {
+      "nom": "Seuils des alertes",
+      "chemin": "/administration/alertes",
+      "titre": "Seuils des alertes"
     },
     {
       "nom": "Formulaires d'événement",

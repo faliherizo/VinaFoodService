@@ -116,3 +116,14 @@ distincts avec `lang`.
 - Référentiels : 1. Valeurs bilingues, datées ; aucune liste fixée par le logiciel.
 - Paramètres : 1. Stratégies du logiciel, paramètres du tenant.
 - Reprise : 1. Une reprise se valide, puis s'applique ; un lot se rejoue.
+
+## Écarts de la livraison VF-14
+
+Les seuils d'alertes (EF-47) sont livrés par VF-14 ([ADR 0149](../../adr/0149-alertes-metier-calculees-a-la-lecture-registre-de-sources.md)).
+Écarts justifiés à la maquette :
+
+| Maquette | Livraison | Motif |
+|---|---|---|
+| Seuils dans « Paramètres de l'organisation » (`/administration/parametres`) | Écran propre « Seuils des alertes » (`/administration/alertes`), permission `pilotage.alertes.configurer` | Les paramètres de l'organisation n'existent pas encore comme écran commun ; les alertes relèvent du module `pilotage` et de sa permission. |
+| Seuils : date limite, inventaire critique, écart d'inventaire, écart de prix facturé | Un réglage par type (activation, seuil dans ses bornes, unité écrite) : utiliser en priorité, date limite, surplus, inventaire critique (marge en %), écart (%) ; plus les **niveaux critiques** par denrée, pour un site ou tous (recherche de denrée) | L'écart de prix facturé relève de VF-21 ; le niveau critique d'une denrée est la donnée qui rend l'inventaire critique calculable. |
+| Modification versionnée et journalisée | Enregistrement sur la version lue (409 nommant l'auteur si elle est dépassée) ; journal de configuration `pilotage.alertes.remplacer` | Conforme. |

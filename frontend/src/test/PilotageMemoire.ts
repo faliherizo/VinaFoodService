@@ -2,6 +2,9 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 import type { PilotageGateway } from "../pilotage/application/port/PilotageGateway";
 import type {
+  AccuseAlerte, Alerte, DenreeAlerte, FiltresAlertes, PageAlertes, ParametresAlertes, SaisieParametresAlertes,
+} from "../pilotage/domaine/modele/Alerte";
+import type {
   EvolutionCouts, FormatExport, LigneRapport, ParametresRapport, RapportCouts, ReferencesPilotage,
 } from "../pilotage/domaine/modele/Rapport";
 import type { ChoixTableau, IndicateurTableau, TableauDeBordPilotage } from "../pilotage/domaine/modele/TableauDeBord";
@@ -39,6 +42,27 @@ export const TABLEAU_GESTIONNAIRE: TableauDeBordPilotage = {
   ],
 };
 
+/** Alerte de la doublure, à compléter : lot périmé de farine au camp. */
+export function alerteDoublure(valeurs: Partial<Alerte> = {}): Alerte {
+  return { cle: "DATE_LIMITE:LOT:l-1:2026-12-04", type: "DATE_LIMITE", gravite: "CRITIQUE", etat: "NOUVELLE", siteId: "s-camp",
+    nomSite: "Camp Lac-Vert", objetId: "l-1", nomObjet: "Farine tout usage", echeance: "2026-12-04",
+    facteurs: [{ code: "PEREMPTION", valeur: "2026-12-04" }, { code: "JOURS_RESTANTS", valeur: "-1" }, { code: "UNITE", valeur: "KG" }],
+    ecran: "LOTS", ...valeurs };
+}
+
+/** Paramètres d'alertes de la doublure : réglages par défaut, un niveau critique de farine pour tous les sites, version 2. */
+export const PARAMETRES_ALERTES: ParametresAlertes = {
+  reglages: [
+    { type: "UTILISER_EN_PRIORITE", actif: true, seuil: 3, unite: "JOURS", minimum: 1, maximum: 90, parDefaut: 3 },
+    { type: "DATE_LIMITE", actif: true, seuil: 1, unite: "JOURS", minimum: 0, maximum: 30, parDefaut: 1 },
+    { type: "SURPLUS", actif: true, seuil: 1, unite: "PORTIONS", minimum: 1, maximum: 10000, parDefaut: 1 },
+    { type: "INVENTAIRE_CRITIQUE", actif: true, seuil: 20, unite: "POURCENTAGE", minimum: 0, maximum: 100, parDefaut: 20 },
+    { type: "ECART", actif: false, seuil: 10, unite: "POURCENTAGE", minimum: 1, maximum: 100, parDefaut: 10 },
+  ],
+  niveaux: [{ denreeId: "d-farine", nomDenree: "Farine tout usage", uniteId: "u-kg", siteId: null, quantite: 20 }],
+  version: 2,
+};
+
 /** Données servies par la doublure. */
 export interface DonneesPilotage {
   readonly references?: ReferencesPilotage;
@@ -56,6 +80,15 @@ export interface DonneesPilotage {
   /** Tableau de bord rendu, quel que soit le choix (le profil et le site demandés y sont reportés s'ils sont donnés). */
   readonly tableau?: TableauDeBordPilotage;
   readonly panneTableau?: Error;
+  /** Alertes servies (paginées par la taille demandée) ; sources indisponibles annoncées. */
+  readonly alertes?: readonly Alerte[];
+  readonly sitesAlertes?: PageAlertes["sites"];
+  readonly indisponibles?: readonly string[];
+  readonly panneAlertes?: Error;
+  readonly refusAccuse?: Error;
+  readonly parametresAlertes?: ParametresAlertes;
+  readonly refusParametres?: Error;
+  readonly denrees?: readonly DenreeAlerte[];
 }
 
 /** Période mensuelle, trimestrielle ou annuelle contenant le jour (les autres périodicités rendent le jour même). */
@@ -74,6 +107,10 @@ export class PilotageMemoire implements PilotageGateway {
   readonly demandes: { parametres: ParametresRapport; page: number }[] = [];
   readonly exports: { parametres: ParametresRapport; format: FormatExport }[] = [];
   readonly choixTableau: ChoixTableau[] = [];
+  readonly demandesAlertes: { filtres: FiltresAlertes; page: number; taille: number }[] = [];
+  readonly accuses: AccuseAlerte[] = [];
+  readonly remplacements: { saisie: SaisieParametresAlertes; version: number }[] = [];
+  readonly recherches: string[] = [];
 
   constructor(private readonly donnees: DonneesPilotage = {}) {}
 
@@ -118,6 +155,41 @@ export class PilotageMemoire implements PilotageGateway {
     return Promise.resolve({ ...tableau, profil: choix.profil ?? tableau.profil,
       siteId: choix.siteId ?? (choix.profil === "TERRAIN" ? tableau.sites[0]?.id ?? null : tableau.siteId) });
   }
+
+  alertes(filtres: FiltresAlertes, page: number, taille: number): Promise<PageAlertes> {
+    this.demandesAlertes.push({ filtres, page, taille });
+    if (this.donnees.panneAlertes !== undefined) return Promise.reject(this.donnees.panneAlertes);
+    return Promise.resolve(pageAlertesDoublure(this.donnees, filtres, page, taille));
+  }
+
+  accuser(accuse: AccuseAlerte): Promise<void> {
+    this.accuses.push(accuse);
+    return this.donnees.refusAccuse === undefined ? Promise.resolve() : Promise.reject(this.donnees.refusAccuse);
+  }
+
+  parametresAlertes(): Promise<ParametresAlertes> {
+    return Promise.resolve(this.donnees.parametresAlertes ?? PARAMETRES_ALERTES);
+  }
+
+  remplacerParametresAlertes(saisie: SaisieParametresAlertes, version: number): Promise<void> {
+    this.remplacements.push({ saisie, version });
+    return this.donnees.refusParametres === undefined ? Promise.resolve() : Promise.reject(this.donnees.refusParametres);
+  }
+
+  denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]> {
+    this.recherches.push(texte);
+    return Promise.resolve((this.donnees.denrees ?? []).filter((denree) => denree.nom.toLowerCase().includes(texte.toLowerCase())));
+  }
+}
+
+/** Alertes de la doublure : filtrées par site, genre et gravité, actives par défaut, paginées. */
+export function pageAlertesDoublure(donnees: DonneesPilotage, filtres: FiltresAlertes, page: number, taille: number): PageAlertes {
+  const retenues = (donnees.alertes ?? []).filter((alerte) => (filtres.siteId === "" || alerte.siteId === filtres.siteId)
+    && (filtres.type === "" || alerte.type === filtres.type) && (filtres.gravite === "" || alerte.gravite === filtres.gravite)
+    && (filtres.etat === "" ? alerte.etat !== "TRAITEE" : alerte.etat === filtres.etat));
+  return { alertes: retenues.slice((page - 1) * taille, page * taille), page, total: retenues.length,
+    totalPages: Math.max(1, Math.ceil(retenues.length / taille)), sites: donnees.sitesAlertes ?? REFERENCES_PILOTAGE.sites,
+    indisponibles: donnees.indisponibles ?? [] };
 }
 
 /** Refus 400 du serveur, par champ. */

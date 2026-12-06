@@ -19,10 +19,12 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnai
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ReferencesPilotageGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.TableauDeBordGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.AssemblageRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAlertes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesTableau;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteeTableau;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceAlertesIndicateur;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceCommandes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceCouts;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceDecompte;
@@ -37,7 +39,7 @@ import org.springframework.context.annotation.Configuration;
 import java.util.Map;
 
 /**
- * Assemblage du module pilotage (VF-24, VF-25) : rapports et tableaux de bord composés à la lecture à partir des ports publiés des
+ * Assemblage du module pilotage (VF-24, VF-25, VF-14) : rapports et tableaux de bord composés à la lecture à partir des ports publiés des
  * autres modules ; le registre des sources d'indicateurs associe chaque indicateur du logiciel à son calcul.
  */
 @Configuration
@@ -107,7 +109,7 @@ public class ConfigurationPilotage {
 
     /** Registre des indicateurs (ADR 0141) : un indicateur ajouté au logiciel s'inscrit ici avec sa source. */
     @Bean
-    Map<IndicateurPilotage, SourceIndicateur> sourcesIndicateurs(CalculRapport calcul, SourcesTableau sources) {
+    Map<IndicateurPilotage, SourceIndicateur> sourcesIndicateurs(CalculRapport calcul, SourcesTableau sources, CalculAlertes alertes) {
         return Map.of(IndicateurPilotage.COUTS_SERVIS, new SourceCouts(calcul, TypeRapport.SERVI),
                 IndicateurPilotage.PERTES, new SourceCouts(calcul, TypeRapport.PERTES),
                 IndicateurPilotage.PRESENCES_PREVUES, SourceDecompte.presencesDuJour(sources.presences()),
@@ -115,6 +117,7 @@ public class ConfigurationPilotage {
                 IndicateurPilotage.COMMANDES_ENVOYEES, SourceCommandes.envoyees(sources.commandes()),
                 IndicateurPilotage.VALEUR_INVENTAIRE, new SourceValeurInventaire(sources.inventaire()),
                 IndicateurPilotage.DENREES_A_SURVEILLER, new SourceDenreesASurveiller(sources.inventaire()),
-                IndicateurPilotage.CYCLES_EN_VALIDATION, SourceDecompte.cyclesEnValidation(sources.cycles()));
+                IndicateurPilotage.CYCLES_EN_VALIDATION, SourceDecompte.cyclesEnValidation(sources.cycles()),
+                IndicateurPilotage.ALERTES, new SourceAlertesIndicateur(alertes));
     }
 }

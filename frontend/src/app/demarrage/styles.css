@@ -844,3 +844,22 @@ svg.barre rect { fill: var(--primaire); }
   .tableau-transferts [data-libelle]::before { content: attr(data-libelle); font-weight: 700; }
   .tableau-transferts td button { width: 100%; }
 }
+
+/* Alertes métier (VF-14, maquette 01) : carte du tableau de bord, liste et paramètres ; tout reste dans le flux. */
+.carte-alertes { display: grid; gap: 0.5rem; margin-block: var(--espace); padding: var(--espace); border: 1px solid var(--bordure);
+  border-radius: 8px; }
+.carte-alertes h2 { margin: 0; }
+.liste-alertes { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.liste-alertes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem var(--espace); }
+.facteurs-alerte summary { min-height: var(--cible); padding-block: 0.625rem; cursor: pointer; font-weight: 600; color: var(--primaire); }
+.facteurs-alerte .facteurs-indicateur { min-width: min(100%, 16rem); }
+.reglages-alertes { display: grid; gap: var(--espace); }
+.reglage-alerte { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end; margin: 0; padding: var(--espace); border: 1px solid var(--bordure); border-radius: 8px; min-width: 0; }
+.niveaux-critiques li { display: grid; gap: 0.5rem var(--espace); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end; padding-block: 0.5rem; border-bottom: 1px solid var(--bordure); }
+.niveaux-critiques { margin: 0; padding: 0; list-style: none; }
+@media (max-width: 36rem) {
+  .tableau-alertes th[scope="row"] { display: block; text-align: start; }
+  .tableau-alertes td .actions > * { flex: 1 1 100%; }
+}

@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.DecompteSitePi
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EtatInventairePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.IndicateurPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.MesureIndicateur;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeRapport;
 
 import java.math.BigDecimal;
@@ -76,6 +77,7 @@ public final class BancTableauDeBord {
                 .filter(site -> sites.contains(site.siteId())).toList()));
         sources.put(IndicateurPilotage.DENREES_A_SURVEILLER, new SourceDenreesASurveiller((locataire, sites) -> inventaires.stream()
                 .filter(site -> sites.contains(site.siteId())).toList()));
+        sources.put(IndicateurPilotage.ALERTES, demande -> MesureIndicateur.somme(Map.of(), List.of()));
         sources.putAll(remplacees);
         return sources;
     }
