@@ -100,10 +100,15 @@
     "rapportsCouts": "Rapports",
     "connecteursReprise": "Connecteurs et reprise",
     "transferts": "Transactions intersites",
+    "synchronisation": "Synchronisation",
     "seuilsAlertes": "Seuils des alertes",
     "demandesTraiteur": "Demandes de traiteur",
     "mesDemandesTraiteur": "Mes demandes de traiteur",
-    "nouvelleDemandeTraiteur": "Nouvelle demande de traiteur"
+    "nouvelleDemandeTraiteur": "Nouvelle demande de traiteur",
+    "prixFactures": "Prix facturés",
+    "anomalies": "Anomalies",
+    "journalSaisies": "Journal d'audit des saisies",
+    "ongletsJournaux": "Journaux et anomalies"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -980,6 +985,19 @@
       "prevision.quantites.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
       "prevision.quantites.parametres.deduction-absente": "Indiquez si les surplus sont déduits des quantités.",
       "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois.",
+      "synchronisation.reseau": "Le réseau est indisponible : les saisies restent en attente et partiront à son retour.",
+      "synchronisation.reauthentification": "Votre session a expiré : reconnectez-vous ; les saisies en attente sont conservées.",
+      "synchronisation.stockage": "Le stockage de la tablette est indisponible.",
+      "synchronisation.site.introuvable": "Ce site est introuvable ou hors de votre portée.",
+      "synchronisation.operation.expiree": "Cette saisie est plus ancienne que la durée de vie des données hors ligne : saisissez-la de nouveau.",
+      "synchronisation.operation.future": "Cette saisie est datée dans le futur : réglez l'heure de la tablette.",
+      "synchronisation.lot.vide": "Envoyez au moins une saisie.",
+      "synchronisation.lot.trop-grand": "Envoyez au plus 100 saisies par lot.",
+      "synchronisation.operation.cle-requise": "Chaque saisie porte son identifiant.",
+      "synchronisation.operation.saisie-requise": "Chaque saisie porte l'heure où elle a été faite.",
+      "synchronisation.operation.type-invalide": "Le type de la saisie est inconnu ou son contenu manque.",
+      "synchronisation.operation.reference-requise": "La saisie ne désigne pas sa réception, sa prise ou sa denrée.",
+      "synchronisation.operation.version-invalide": "La saisie ne porte pas la version lue de la réception.",
       "pilotage.alertes.type-invalide": "Choisissez un genre d'alerte de la liste.",
       "pilotage.alertes.gravite-invalide": "Choisissez une gravité de la liste.",
       "pilotage.alerte.etat-invalide": "Choisissez « vue » ou « traitée ».",
@@ -1020,6 +1038,57 @@
       "traiteur.proposition.quantite-invalide": "Indiquez une quantité supérieure à 0 et d'au plus 100 000.",
       "traiteur.denree.texte-invalide": "Saisissez au moins deux caractères.",
       "traiteur.parametres.delai-invalide": "Indiquez un délai de 0 à 720 heures.",
+      "finance.controle.semaine-invalide": "Choisissez une semaine au format AAAA-Wss, par exemple 2026-W48",
+      "finance.controle.trop-de-factures": "Trop de factures pour cette semaine : choisissez un fournisseur",
+      "finance.controle.tolerance-invalide": "Saisissez une tolérance de 0 à 100 % (2 décimales) ou de 0 à 100 000 $, au cent",
+      "finance.controle.seuil-invalide": "Saisissez un seuil entre 0 et 10 000 000 $, au cent, ou laissez vide",
+      "finance.commande.introuvable": "Commande introuvable ou hors de votre portée",
+      "finance.facture.introuvable": "Facture introuvable ou hors de votre portée",
+      "finance.facture.numero-deja-saisi": "Ce numéro de facture est déjà saisi pour ce fournisseur",
+      "finance.facture.numero-invalide": "Saisissez le numéro de la facture (1 à 40 caractères)",
+      "finance.facture.date-invalide": "Saisissez la date de la facture",
+      "finance.facture.devise-invalide": "Saisissez un code de devise de 3 lettres, par exemple CAD",
+      "finance.facture.lignes-invalides": "Facturez de 1 à 200 articles de la commande, une fois chacun",
+      "finance.facture.quantite-invalide": "Saisissez une quantité facturée positive d'au plus 3 décimales",
+      "finance.facture.prix-invalide": "Saisissez un prix unitaire facturé positif, d'au plus 4 décimales",
+      "finance.demande.introuvable": "Demande introuvable ou hors de votre portée",
+      "finance.demande.lignes-invalides": "Choisissez des lignes en écart de cette facture",
+      "finance.demande.natures-melangees": "Une demande ne mêle pas crédit et charge : séparez les lignes",
+      "finance.demande.motif-invalide": "Saisissez un motif de 1 à 500 caractères",
+      "finance.demande.ligne-deja-demandee": "Cette ligne fait déjà l'objet d'une demande : relisez le contrôle",
+      "finance.demande.transition-invalide": "Cette demande n'est plus dans un état qui permet cette action : relisez-la",
+      "finance.demande.emission-par-l-auteur": "Au-delà du seuil de double contrôle, une autre personne que celle qui a préparé la demande l'émet",
+      "menu.simulation.champ-exige": "Un champ exigé par cette variation est vide.",
+      "menu.simulation.comparaison-invalide": "Choisissez de 2 à 3 scénarios distincts à comparer.",
+      "menu.simulation.introuvable": "Ce scénario est introuvable.",
+      "menu.simulation.mets-inconnu": "Ce mets n'est pas servi dans le cycle sur la période simulée.",
+      "menu.simulation.mode-inconnu": "Ce mode de variation est inconnu.",
+      "menu.simulation.nature-inconnue": "Cette nature de variation est inconnue.",
+      "menu.simulation.nom-invalide": "Le nom du scénario doit compter de 1 à 120 caractères.",
+      "menu.simulation.non-admis": "Le scénario ne respecte pas les règles de composition du cycle ; corrigez ses remplacements.",
+      "menu.simulation.part-hors-bornes": "La part doit être comprise entre 0 et 100 %.",
+      "menu.simulation.periodes-differentes": "Les scénarios comparés doivent porter sur la même période ; relisez-les un à un ou enregistrez-les sur la même période.",
+      "menu.simulation.plafond-atteint": "Ce cycle compte déjà 50 scénarios enregistrés ; aucun autre ne peut être ajouté.",
+      "menu.simulation.presences-hors-bornes": "La variation des présences est hors des bornes admises.",
+      "menu.simulation.prix-hors-bornes": "La variation du prix doit être comprise entre −90 et 500 %.",
+      "menu.simulation.prix-sans-cout": "Changer un prix exige la permission de lire les coûts.",
+      "menu.simulation.remplacement-identique": "Le mets proposé doit différer du mets remplacé.",
+      "menu.simulation.repas-incomplet": "Indiquez à la fois le jour et le type de repas, ou aucun des deux.",
+      "menu.simulation.sans-changement": "Le scénario ne change rien au cycle : aucun remplacement à appliquer.",
+      "menu.simulation.trop-vaste": "La simulation est trop vaste : réduisez l'horizon ou le nombre de mets.",
+      "menu.simulation.variations-trop-nombreuses": "Un scénario compte au plus 10 variations.",
+      "pilotage.anomalie.champ-requis": "Ce champ est requis.",
+      "pilotage.anomalie.decision-invalide": "Choisissez une décision de la liste.",
+      "pilotage.anomalie.introuvable": "Cette anomalie n'est plus détectée : la liste a été relue.",
+      "pilotage.anomalie.motif-requis": "Indiquez pourquoi la valeur est juste ou pourquoi l'exclure des calculs.",
+      "pilotage.anomalie.motif-trop-long": "Le motif compte au plus 500 caractères.",
+      "pilotage.anomalies.actif-requis": "Indiquez si le détecteur est activé.",
+      "pilotage.anomalies.depuis-invalide": "Choisissez un jour d'au plus 30 jours en arrière, et pas dans le futur.",
+      "pilotage.anomalies.fenetre-invalide": "Saisissez une fenêtre entière dans les bornes indiquées.",
+      "pilotage.anomalies.hors-portee": "Les seuils de détection valent pour toute l'organisation : seule une personne qui les configure sur tous les sites peut les modifier.",
+      "pilotage.anomalies.seuil-invalide": "Saisissez un seuil entier dans les bornes indiquées.",
+      "pilotage.anomalies.type-en-double": "Chaque type d'anomalie n'a qu'un réglage.",
+      "pilotage.anomalies.type-invalide": "Choisissez un type d'anomalie de la liste.",
       "integration.echanges.adresse-invalide": "Adresse invalide : https, un nom d'hôte (pas d'adresse IP), sans identifiant, paramètre ni fragment, au plus 255 caractères",
       "integration.echanges.adresse-refusee": "Adresse refusée : elle désigne un réseau interne ou un hôte non autorisé",
       "integration.echanges.adresse-requise": "Cette stratégie d'échange exige une adresse de base",
@@ -2258,6 +2327,39 @@
       "nonConforme": "Non conforme : des tables ne sont pas isolées.",
       "contournement": "Le rôle de l'application peut contourner la sécurité par ligne.",
       "nonIsolees": "Tables non isolées"
+    },
+    "saisies": {
+      "titre": "Journal d'audit des saisies",
+      "explication": "Chaque saisie de terrain (présences, production, comptes d'inventaire) est consignée en ajout seul : quoi, quand, la valeur et son auteur.",
+      "filtres": "Filtrer le journal des saisies",
+      "nature": "Nature",
+      "toutesLesNatures": "Toutes les natures",
+      "objet": "Donnée",
+      "objetAide": "Clé de la donnée, reçue d'une anomalie.",
+      "debut": "Du",
+      "fin": "Au",
+      "filtrer": "Filtrer",
+      "total_zero": "Aucune saisie pour ces critères.",
+      "total_one": "{{count}} saisie.",
+      "total_other": "{{count}} saisies.",
+      "legende": "Saisies, de la plus récente à la plus ancienne",
+      "colonne": {
+        "moment": "Saisie le",
+        "nature": "Nature",
+        "jour": "Jour concerné",
+        "valeur": "Valeur",
+        "auteur": "Auteur"
+      },
+      "natures": {
+        "prevision_presence-reelle": "Présences réelles",
+        "production_repas": "Production d'un repas",
+        "inventaire_compte": "Compte d'inventaire"
+      },
+      "sansJour": "—",
+      "sansValeur": "—",
+      "sansRole": "Rôle non communiqué",
+      "roles_one": "Rôle : {{roles}}",
+      "roles_other": "Rôles : {{roles}}"
     }
   },
   "configuration": {
@@ -3868,6 +3970,22 @@
         "Rejeu : nouvelle application du même fichier ; seules les lignes devenues valides et absentes sont écrites."
       ]
     },
+    "synchronisation": {
+      "titre": "Synchronisation",
+      "objet": "Travailler sur la tablette sans réseau : télécharger les données de son site, saisir les constats de réception et les comptes d'inventaire hors ligne, puis les envoyer au retour du réseau et résoudre les conflits.",
+      "etapes": [
+        "Avant de partir hors ligne, choisissez votre site et téléchargez ses données ; elles restent valides pendant la durée fixée par votre organisation.",
+        "Hors ligne, enregistrez vos constats de réception et vos comptes : ils restent chiffrés sur la tablette, en attente.",
+        "Au retour du réseau, les saisies partent d'elles-mêmes ; « Synchroniser » les envoie tout de suite. Une saisie déjà reçue est ignorée comme doublon.",
+        "Si quelqu'un a modifié la même donnée entre-temps, une carte de conflit montre les deux valeurs : choisissez « Garder ma valeur » ou « Garder celle du serveur ».",
+        "À la déconnexion, les données du site sont effacées s'il ne reste aucune saisie à envoyer."
+      ],
+      "notions": [
+        "Doublon : saisie déjà appliquée par le serveur, ignorée sans effet.",
+        "Conflit : la donnée a changé sur le serveur depuis le téléchargement ; rien n'est écrasé sans votre choix.",
+        "Données expirées : passé la durée de validité, la saisie hors ligne est suspendue jusqu'à un nouveau téléchargement."
+      ]
+    },
     "seuilsAlertes": {
       "titre": "Seuils des alertes",
       "objet": "Activer chaque genre d'alerte, fixer son seuil et les niveaux critiques des denrées.",
@@ -3920,6 +4038,61 @@
       "notions": [
         "La demande doit respecter le délai minimal de votre organisation.",
         "Décrivez les restrictions en nombre de personnes, sans nommer personne."
+      ]
+    },
+    "prixFactures": {
+      "titre": "Contrôle des prix facturés",
+      "objet": "Comparer chaque semaine les lignes des factures fournisseur aux prix convenus et aux quantités reçues, puis demander un crédit ou une charge pour chaque écart.",
+      "etapes": [
+        "Choisissez la semaine, au besoin un fournisseur, et cochez « Écarts seulement » pour ne voir que les lignes à traiter.",
+        "Saisissez une facture : chargez sa commande, puis corrigez les quantités et les prix facturés préremplis.",
+        "Pour une ligne en écart, demandez un crédit (surfacturation, quantité facturée au-delà de la reçue) ou une charge (sous-facturation), avec son motif.",
+        "Dans l'onglet « Demandes », émettez la demande préparée, consignez la réponse du fournisseur, puis constatez le règlement."
+      ],
+      "notions": [
+        "Prix convenu : celui du contrat d'approvisionnement en vigueur à la date de livraison, sinon le prix de la liste en vigueur.",
+        "Tolérance : un écart dans la tolérance en pourcentage ou en dollars du tenant est « sous le seuil » et n'appelle aucune demande.",
+        "Réception non attestée : le contrôle de la facture attend l'attestation de la réception.",
+        "Double contrôle : au-delà du seuil du tenant, une autre personne que celle qui l'a préparée émet la demande."
+      ]
+    },
+    "transferts": {
+      "titre": "Transactions intersites",
+      "objet": "Céder des denrées ou des mets d'une production centralisée à un autre site du tenant, qui en porte le coût par une charge interne.",
+      "etapes": [
+        "Choisissez le site de travail.",
+        "« Nouveau transfert » : choisissez la nature, le site destinataire, le type de charge interne et les lignes, puis envoyez.",
+        "Au-delà du seuil du tenant, une autre personne approuve ou refuse le transfert, avec un motif.",
+        "Le site bénéficiaire confirme les quantités reçues et motive un écart ; la charge interne est inscrite."
+      ],
+      "notions": [
+        "Coût moyen pondéré : les denrées sortent au coût moyen du site émetteur.",
+        "Production centralisée : les mets se transfèrent en portions, au coût de revient du jour.",
+        "Charge interne : la valeur reçue, portée au site bénéficiaire."
+      ]
+    },
+    "anomalies": {
+      "titre": "Anomalies",
+      "objet": "Examiner les saisies suspectes qui peuvent fausser les analyses et les recommandations.",
+      "etapes": [
+        "Filtrez par type, site, état ou premier jour examiné.",
+        "Ouvrez « Examiner » : lisez les facteurs et les analyses que l'anomalie peut fausser.",
+        "Corrigez la donnée à l'écran indiqué, ou consignez une décision : prise en charge, justifiée ou exclue des calculs (motif exigé)."
+      ],
+      "notions": [
+        "Score robuste : écart à la médiane de l'historique, rapporté à l'écart absolu médian.",
+        "Les seuils et fenêtres de chaque détecteur sont des données de votre organisation."
+      ]
+    },
+    "journalSaisies": {
+      "titre": "Journal d'audit des saisies",
+      "objet": "Retrouver qui a saisi ou corrigé une donnée de terrain, et quand.",
+      "etapes": [
+        "Filtrez par nature de saisie, donnée ou période.",
+        "Parcourez les pages, de la plus récente à la plus ancienne."
+      ],
+      "notions": [
+        "L'auteur est nommé seulement si vous pouvez l'identifier ; sinon, seuls ses rôles sont affichés."
       ]
     }
   },
@@ -5680,6 +5853,149 @@
         "denreesPartagees": "Denrées partagées avec le reste du cycle : {{valeur}}",
         "coutRemplace": "Coût par portion du mets remplacé : {{valeur}}",
         "coutPropose": "Coût par portion du mets proposé : {{valeur}}"
+      }
+    },
+    "simulation": {
+      "titre": "Simulation de scénarios",
+      "sansEffet": "Une simulation ne modifie pas le cycle : elle compare le cycle actuel au cycle modifié par vos variations.",
+      "formulaire": "Paramètres de la simulation",
+      "cycle": "Cycle à simuler",
+      "nom": "Nom du scénario",
+      "aideNom": "Exigé pour enregistrer ; de 1 à 120 caractères.",
+      "date": "Premier jour simulé",
+      "aideDate": "La simulation couvre l'horizon à partir de ce jour ; laissé vide, c'est aujourd'hui.",
+      "horizon": "Jours simulés",
+      "aideHorizon": "De 1 à 28 jours.",
+      "variations": "Variations",
+      "lancer": "Lancer la simulation",
+      "enregistrer": "Enregistrer le scénario",
+      "enCours": "Simulation en cours…",
+      "calculee": "Simulation calculée.",
+      "enregistre": "Scénario « {{nom}} » enregistré.",
+      "choisir": "Choisissez un cycle pour simuler un scénario.",
+      "scenarioRelu": "Scénario « {{nom}} »",
+      "resultats": "Résultats de la simulation",
+      "effets": "Effet de chaque variation",
+      "effetColonne": "Variation {{rang}} : {{nature}} ({{repas}} repas)",
+      "portions": "Portions par mets",
+      "denrees": "Besoins et achats par denrée",
+      "facteursTitre": "Facteurs du calcul",
+      "contexte": "Cycle {{etat}} · version {{version}} · du {{du}} au {{au}} · calculé le {{calcule}}.",
+      "montantsMasques": "Les montants ne sont pas affichés : la permission de lire les coûts est exigée.",
+      "partiel": "Certains coûts sont partiels : une recette ou un prix manque pour au moins un mets.",
+      "sansVariation": "Aucune variation : le scénario est identique au cycle actuel.",
+      "ecart": "{{ecart}} ({{sens}})",
+      "metsSansNom": "Mets sans nom",
+      "denreeSansNom": "Denrée sans nom",
+      "sens": {
+        "hausse": "hausse",
+        "baisse": "baisse",
+        "stable": "stable"
+      },
+      "colonne": {
+        "indicateur": "Indicateur",
+        "actuel": "Actuel",
+        "scenario": "Scénario",
+        "ecart": "Écart",
+        "mets": "Mets",
+        "denree": "Denrée",
+        "stock": "Stock",
+        "besoinActuel": "Besoin actuel",
+        "besoinScenario": "Besoin du scénario",
+        "achatActuel": "Achat actuel",
+        "achatScenario": "Achat du scénario"
+      },
+      "indicateur": {
+        "COUVERTS": "Couverts",
+        "PORTIONS": "Portions",
+        "COUT_TOTAL": "Coût total",
+        "COUT_PAR_COUVERT": "Coût par couvert",
+        "ACHATS_VALEUR": "Valeur des achats",
+        "PERTES_PORTIONS": "Pertes attendues (portions)",
+        "PERTES_VALEUR": "Pertes attendues (valeur)"
+      },
+      "nature": {
+        "presences": "Présences",
+        "remplacement": "Remplacement d'un mets",
+        "prix": "Prix d'une denrée",
+        "part": "Part d'un mets"
+      },
+      "mode": {
+        "ABSOLU": "Nombre absolu",
+        "POURCENTAGE": "Pourcentage"
+      },
+      "variation": {
+        "titre": "Variation {{numero}}",
+        "nature": "Nature",
+        "mode": "Mode",
+        "presences": "Présences",
+        "aidePresences": {
+          "ABSOLU": "Couverts ajoutés ou retirés par repas, de −5 000 à 5 000, par exemple −5.",
+          "POURCENTAGE": "Variation en pourcentage, de −100 à 300, par exemple −10."
+        },
+        "remplace": "Mets remplacé",
+        "propose": "Mets proposé",
+        "choisirMets": "Choisissez un mets",
+        "autresMets": "Autres mets du bottin (page {{page}} sur {{total}})",
+        "denree": "Denrée",
+        "choisirDenree": "Choisissez une denrée",
+        "simulerDAbord": "Lancez d'abord une simulation pour lister les denrées",
+        "prix": "Variation du prix (%)",
+        "aidePrix": "De −90 à 500 %.",
+        "mets": "Mets",
+        "part": "Part (%)",
+        "aidePart": "Part des couverts qui choisissent ce mets, de 0 à 100 %.",
+        "retirer": "Retirer la variation {{numero}}",
+        "ajouter": "Ajouter une variation",
+        "aucune": "Aucune variation : ajoutez-en une pour simuler un changement."
+      },
+      "facteurs": {
+        "horizonJours": "Horizon : {{valeur}} jours",
+        "repasSimules": "Repas simulés : {{valeur}}",
+        "repasSansPrevision": "Repas sans prévision de présences : {{valeur}}",
+        "strategiePrevision": "Stratégie de prévision : {{valeur}}",
+        "repartition": "Répartition des couverts : {{valeur}}",
+        "datePrix": "Prix en vigueur le {{valeur}}",
+        "fenetrePertesJours": "Fenêtre des pertes observées : {{valeur}} jours",
+        "tauxPertesSite": "Taux de pertes du site : {{valeur}}",
+        "metsObservesPertes": "Mets dont les pertes sont observées : {{valeur}}",
+        "metsInconnus": "Mets sans recette chiffrée : {{valeur}}"
+      },
+      "valeursFacteur": {
+        "parts-egales": "parts égales entre les mets du repas",
+        "contingents": "contingents",
+        "correction-ecarts": "correction des écarts"
+      },
+      "scenarios": {
+        "titre": "Scénarios enregistrés",
+        "aucun": "Aucun scénario enregistré pour ce cycle.",
+        "colonne": {
+          "nom": "Nom",
+          "periode": "Période",
+          "variations": "Variations",
+          "par": "Enregistré par",
+          "actions": "Actions"
+        },
+        "comparer": "Comparer « {{nom}} »",
+        "periode_one": "Du {{du}}, {{count}} jour",
+        "periode_other": "Du {{du}}, {{count}} jours",
+        "par": "{{auteur}}, le {{le}}",
+        "relire": "Relire « {{nom}} »",
+        "comparerSelection_one": "Comparer la sélection ({{count}} scénario)",
+        "comparerSelection_other": "Comparer la sélection ({{count}} scénarios)"
+      },
+      "comparaison": {
+        "titre": "Comparaison : {{noms}}",
+        "valeur": "{{valeur}} (écart {{ecart}})"
+      },
+      "application": {
+        "titre": "Appliquer « {{nom}} » au cycle",
+        "explication": "Les remplacements du scénario seront appliqués à la version {{version}} du cycle, avec les règles de composition ; les autres variations ne s'appliquent pas.",
+        "confirmer": "Appliquer au cycle",
+        "reussie": "Scénario « {{nom}} » appliqué : le cycle passe à la version {{version}}.",
+        "commande": "Appliquer « {{nom}} » au cycle",
+        "sansRemplacement": "Seuls les remplacements de mets s'appliquent au cycle : ce scénario n'en contient pas.",
+        "nonModifiable": "Ce cycle n'est plus modifiable : le scénario ne peut pas lui être appliqué."
       }
     }
   },
@@ -7498,7 +7814,8 @@
         "DATE_LIMITE": "Date limite",
         "SURPLUS": "Surplus",
         "INVENTAIRE_CRITIQUE": "Stock critique",
-        "ECART": "Écart"
+        "ECART": "Écart",
+        "ANOMALIE": "Anomalie de saisie"
       },
       "gravite": {
         "CRITIQUE": "Critique",
@@ -7530,7 +7847,33 @@
         "PORTIONS_PERDUES": "Portions perdues",
         "PORTIONS_SERVIES": "Portions servies",
         "PERIODE_DU": "Du",
-        "PERIODE_AU": "Au"
+        "PERIODE_AU": "Au",
+        "TYPE_ANOMALIE": "Type d'anomalie",
+        "CORRECTIONS": "Corrections",
+        "SEUIL_CORRECTIONS": "Seuil (corrections)",
+        "FENETRE_HEURES": "Fenêtre (heures)",
+        "PREMIERE_SAISIE": "Première saisie",
+        "DERNIERE_SAISIE": "Dernière saisie",
+        "VALEURS": "Valeurs successives",
+        "AUTEURS": "Nombre d'auteurs",
+        "ROLES_AUTEURS": "Rôles des auteurs",
+        "VALEUR": "Valeur saisie",
+        "MEDIANE": "Médiane",
+        "DISPERSION": "Écart absolu médian",
+        "SCORE_ROBUSTE": "Score robuste",
+        "SEUIL_SCORE": "Seuil du score",
+        "BORNE_BASSE": "Borne basse attendue",
+        "BORNE_HAUTE": "Borne haute attendue",
+        "OBSERVATIONS": "Jours observés",
+        "FENETRE_JOURS": "Historique (jours)",
+        "REGLE": "Règle",
+        "PRESENCES": "Présences",
+        "PORTIONS_PAR_CONVIVE": "Portions par convive",
+        "SEUIL_PORTIONS_PAR_CONVIVE": "Seuil (portions par convive)",
+        "JOUR_CONCERNE": "Jour concerné",
+        "SAISIE_LE": "Saisie le",
+        "DELAI_JOURS": "Délai (jours)",
+        "CORRECTION": "Correction d'une saisie antérieure"
       },
       "parametres": {
         "titre": "Seuils des alertes",
@@ -7548,7 +7891,8 @@
           "DATE_LIMITE": "Lots périmés encore en stock, et produits congelés qui atteignent leur date limite d'ici le nombre de jours fixé.",
           "SURPLUS": "Surplus de production encore utilisables d'au moins ce nombre de portions.",
           "INVENTAIRE_CRITIQUE": "Stock théorique au niveau critique de la denrée ; avertissement dans la marge fixée au-dessus du niveau.",
-          "ECART": "Écart du dernier compte d'inventaire au théorique, et part des portions perdues sur 7 jours, d'au moins ce pourcentage."
+          "ECART": "Écart du dernier compte d'inventaire au théorique, et part des portions perdues sur 7 jours, d'au moins ce pourcentage.",
+          "ANOMALIE": "Anomalies de saisie encore à examiner, détectées sur ce nombre de derniers jours."
         },
         "niveaux": "Niveaux critiques",
         "explicationNiveaux": "Quantité, dans l'unité principale de la denrée, sous laquelle le stock est critique ; le niveau d'un site prévaut sur celui de tous les sites.",
@@ -7567,6 +7911,76 @@
         "enregistrer": "Enregistrer les seuils",
         "enregistres": "Seuils enregistrés."
       }
+    },
+    "anomalies": {
+      "titre": "Anomalies de saisie",
+      "explication": "Saisies qui s'écartent de l'historique, se contredisent, ont été corrigées à répétition ou modifiées tard. Chaque anomalie dit pourquoi elle est signalée et ce qu'elle peut fausser.",
+      "phrase": "{{type}} : {{nom}} du {{jour}}, {{site}}",
+      "aucune": "Aucune anomalie détectée depuis le {{depuis}}.",
+      "total_one": "{{count}} anomalie depuis le {{depuis}}, dont {{aExaminer}} à examiner.",
+      "total_other": "{{count}} anomalies depuis le {{depuis}}, dont {{aExaminer}} à examiner.",
+      "indisponibles_one": "Un détecteur est indisponible : ses anomalies ne sont pas affichées.",
+      "indisponibles_other": "{{count}} détecteurs sont indisponibles : leurs anomalies ne sont pas affichées.",
+      "legende": "Anomalies, de la plus grave à la moins grave",
+      "colonne": {
+        "type": "Type",
+        "objet": "Donnée",
+        "site": "Site",
+        "jour": "Jour concerné",
+        "etat": "État",
+        "actions": "Actions"
+      },
+      "filtre": {
+        "type": "Type",
+        "tousLesTypes": "Tous les types",
+        "site": "Site",
+        "tousLesSites": "Tous les sites",
+        "etat": "État",
+        "ouvertes": "Ouvertes (à examiner ou prises en charge)",
+        "depuis": "Depuis le"
+      },
+      "type": {
+        "CORRECTIONS_REPETEES": "Corrections répétées",
+        "ECART_HORS_NORME": "Écart hors norme",
+        "SAISIE_INCOHERENTE": "Saisie incohérente",
+        "MODIFICATION_TARDIVE": "Modification tardive"
+      },
+      "etat": {
+        "A_EXAMINER": "À examiner",
+        "PRISE_EN_CHARGE": "Prise en charge",
+        "JUSTIFIEE": "Justifiée",
+        "EXCLUE": "Exclue des calculs"
+      },
+      "decisions": {
+        "PRISE_EN_CHARGE": "Prendre en charge",
+        "JUSTIFIEE": "Justifier (la valeur est juste)",
+        "EXCLUE": "Exclure des calculs"
+      },
+      "regle": {
+        "PORTIONS_SANS_PRESENCE": "Portions servies sans présence saisie",
+        "PORTIONS_PAR_CONVIVE": "Trop de portions servies par convive"
+      },
+      "analyse": {
+        "PREVISION_PRESENCES": "Prévision des présences",
+        "POPULARITE": "Popularité des plats",
+        "QUANTITES_RECOMMANDEES": "Quantités recommandées",
+        "BESOINS_COMMANDES": "Besoins des commandes",
+        "RAPPORTS_COUTS": "Rapports de coûts",
+        "ECARTS_INVENTAIRE": "Écarts d'inventaire"
+      },
+      "examiner": "Examiner",
+      "consulter": "Consulter",
+      "examinerTitre": "Examiner l'anomalie",
+      "facteurs": "Pourquoi elle est signalée",
+      "faussees": "Ce qu'elle peut fausser",
+      "corriger": "Corriger la donnée",
+      "historique": "Historique de la donnée",
+      "decision": "Décision",
+      "motif": "Motif",
+      "aideMotif": "Exigé pour justifier ou exclure ; au plus {{maximum}} caractères.",
+      "enregistrer": "Enregistrer la décision",
+      "oui": "Oui",
+      "non": "Non"
     }
   },
   "finance": {
@@ -7755,6 +8169,103 @@
       "rappel": "Version courante : {{strategie}}, {{fenetre}} jours d'historique, {{minimum}} services, surplus : {{deduction}}."
     }
   },
+  "synchronisation": {
+    "titre": "Synchronisation",
+    "reseau": {
+      "enLigne": "Réseau : en ligne. Les saisies sont envoyées dès qu'elles sont faites.",
+      "horsLigne": "Réseau : hors ligne. Les saisies restent chiffrées sur la tablette et partiront au retour du réseau."
+    },
+    "bandeau": {
+      "region": "État de la synchronisation",
+      "horsLigne": "Hors ligne —",
+      "enLigne": "En ligne —",
+      "enAttente_zero": "Aucune saisie en attente.",
+      "enAttente_one": "{{count}} saisie en attente.",
+      "enAttente_other": "{{count}} saisies en attente.",
+      "donneesDu": "Données du {{instant}}.",
+      "derniere": "Dernière synchronisation : {{instant}}.",
+      "enCours": "Synchronisation en cours : {{faites}} sur {{total}}.",
+      "conflit_one": "Conflit à résoudre ({{count}}).",
+      "conflit_other": "Conflits à résoudre ({{count}}).",
+      "expire": "Données expirées : reconnectez-vous et téléchargez à nouveau les données du site.",
+      "action": {
+        "reessayer": "Réessayer",
+        "synchroniser": "Synchroniser",
+        "conflit": "Résoudre",
+        "expire": "Télécharger à nouveau"
+      }
+    },
+    "conflit": {
+      "titre_one": "Conflit à résoudre",
+      "titre_other": "{{count}} conflits à résoudre",
+      "maValeur": "Ma valeur",
+      "valeurServeur": "Valeur du serveur",
+      "valeurA": "{{valeur}} (saisie le {{instant}})",
+      "aucuneValeur": "aucune valeur enregistrée",
+      "modifieeParLe": "modifiée par {{auteur}} le {{instant}}",
+      "modifieeLe": "modifiée le {{instant}}",
+      "garderMienne": "Garder ma valeur",
+      "garderServeur": "Garder celle du serveur"
+    },
+    "saisies": {
+      "titre": "Saisies de la session",
+      "aucune": "Aucune saisie pour cette session.",
+      "colonne": {
+        "heure": "Heure",
+        "saisie": "Saisie",
+        "site": "Site",
+        "resultat": "Résultat"
+      },
+      "retirer": "Retirer",
+      "retirerLibelle": "Retirer la saisie refusée « {{saisie}} »"
+    },
+    "statut": {
+      "EN_ATTENTE": "En attente",
+      "APPLIQUEE": "Appliquée",
+      "DOUBLON": "Doublon ignoré (déjà appliquée)",
+      "CONFLIT": "Conflit",
+      "REFUSEE": "Refusée"
+    },
+    "donnees": {
+      "titre": "Données du site",
+      "aucune": "Aucune donnée de site sur cette tablette : téléchargez celles de votre site avant de partir hors ligne.",
+      "site": "Site",
+      "telechargeLe": "Téléchargées le",
+      "valideJusquau": "Valides jusqu'au",
+      "validite_one": "{{instant}} (durée fixée par votre organisation : {{count}} heure)",
+      "validite_other": "{{instant}} (durée fixée par votre organisation : {{count}} heures)",
+      "protection": "Protection",
+      "chiffrement": "Chiffrées sur la tablette ; effacées à la déconnexion s'il ne reste aucune saisie à envoyer.",
+      "choixSite": "Site à télécharger",
+      "telecharger": "Télécharger les données du site",
+      "telechargerDeNouveau": "Télécharger à nouveau les données du site",
+      "requiertReseau": "Le téléchargement demande le réseau."
+    },
+    "saisie": {
+      "titre": "Saisie hors ligne",
+      "titreConstat": "Constat de réception",
+      "titreCompte": "Compte d'inventaire",
+      "reception": "Réception",
+      "receptionBon": "{{numero}} — bon {{bon}}",
+      "article": "Article",
+      "articleCommande": "{{nom}} — {{format}} (commandé : {{quantite}})",
+      "quantiteLivree": "Quantité livrée (unités de commande)",
+      "conforme": "Article conforme",
+      "motif": "Motif du retour",
+      "choisir": "Choisir",
+      "quantiteRetournee": "Quantité retournée",
+      "ajouterConstat": "Enregistrer le constat",
+      "aucuneReception": "Aucune réception attendue dans les données du site.",
+      "denree": "Denrée",
+      "quantiteComptee": "Quantité comptée",
+      "unitePrincipale": "Dans l'unité principale de la denrée.",
+      "ecartConfirme": "Écart confirmé",
+      "ajouterCompte": "Enregistrer le compte",
+      "aucunePrise": "Aucune prise d'inventaire en cours dans les données du site.",
+      "quantiteRequise": "Indiquez une quantité positive ou nulle.",
+      "motifRequis": "Choisissez le motif du retour d'un article non conforme."
+    }
+  },
   "traiteur": {
     "sousTitre": "Service de traiteur",
     "choisir": "Choisir…",
@@ -7907,6 +8418,190 @@
       "aideDelai": "De 0 à 720 heures entre la demande et le service.",
       "enregistrer": "Enregistrer les paramètres",
       "rappel": "Version courante : délai minimal de {{heures}} h. Votre saisie est conservée."
+    }
+  },
+  "controlePrix": {
+    "titre": "Contrôle des prix facturés",
+    "explication": "Chaque semaine, chaque ligne de facture est comparée au prix convenu en vigueur à la livraison et à la quantité reçue ; chaque écart appelle un crédit, une charge ou reste sous le seuil.",
+    "onglets": "Contrôle et demandes",
+    "onglet": {
+      "lignes": "Lignes contrôlées",
+      "demandes": "Demandes"
+    },
+    "periode": "Semaine du {{du}} au {{au}}",
+    "filtres": {
+      "semaine": "Semaine",
+      "precedente": "Semaine précédente",
+      "suivante": "Semaine suivante",
+      "aideSemaine": "Format AAAA-Wss, par exemple 2026-W48.",
+      "semaineInvalide": "Semaine mal formée : la précédente reste affichée.",
+      "fournisseur": "Fournisseur",
+      "tous": "Tous",
+      "ecartsSeulement": "Écarts seulement"
+    },
+    "indicateurs": {
+      "libelle": "Indicateurs de la semaine",
+      "factures": "Factures contrôlées",
+      "semaine": "Dans la semaine filtrée",
+      "lignes": "Lignes en écart",
+      "seuil": "Seuil : {{pourcentage}} % ou {{montant}}",
+      "montant": "Montant en écart",
+      "valeurAbsolue": "Somme des écarts, crédits et charges"
+    },
+    "vide": {
+      "factures": "Aucune facture pour cette semaine.",
+      "ecarts": "Aucun écart cette semaine."
+    },
+    "colonne": {
+      "facture": "Facture",
+      "fournisseur": "Fournisseur",
+      "article": "Article",
+      "convenu": "Convenu",
+      "facturePrix": "Facturé",
+      "quantite": "Qté",
+      "ecart": "Écart",
+      "suite": "Suite"
+    },
+    "source": {
+      "CONTRAT": "Contrat",
+      "LISTE_PRIX": "Liste de prix"
+    },
+    "aucunPrix": "Aucun prix convenu",
+    "ecartQuantite": "Livré {{livree}}, facturé {{facturee}}",
+    "ecart": {
+      "vu": {
+        "plus": "+{{montant}}",
+        "moins": "−{{montant}}",
+        "nul": "{{montant}}"
+      },
+      "lu": {
+        "plus": "plus {{montant}}",
+        "moins": "moins {{montant}}",
+        "nul": "aucun écart, {{montant}}"
+      }
+    },
+    "demander": {
+      "CREDIT": "Demander un crédit",
+      "CHARGE": "Demander une charge"
+    },
+    "pour": "— facture {{facture}}, {{article}}",
+    "demandeDeLigne": "{{numero}} · {{etat}}",
+    "statut": {
+      "CONFORME": "Conforme",
+      "SOUS_LE_SEUIL": "Sous le seuil",
+      "EN_ECART": "En écart",
+      "SUSPENDU": "Réception non attestée",
+      "SANS_PRIX": "Sans prix convenu"
+    },
+    "etat": {
+      "BROUILLON": "Brouillon",
+      "EMISE": "Émise",
+      "ACCEPTEE": "Acceptée",
+      "REFUSEE": "Refusée",
+      "REGLEE": "Réglée"
+    },
+    "nature": {
+      "CREDIT": "Crédit",
+      "CHARGE": "Charge"
+    },
+    "preparer": {
+      "titre": {
+        "CREDIT": "Demander un crédit — {{facture}}, {{article}}",
+        "CHARGE": "Demander une charge — {{facture}}, {{article}}"
+      },
+      "montant": "Montant proposé : {{montant}}, calculé à partir des facteurs ci-dessous.",
+      "motif": "Motif",
+      "aideMotif": "Requis, jusqu'à 500 caractères ; le fournisseur le lira.",
+      "confirmer": "Préparer la demande"
+    },
+    "facteurs": {
+      "prixConvenu": "Prix convenu",
+      "source": "Source du prix",
+      "prixFacture": "Prix facturé",
+      "quantiteFacturee": "Quantité facturée",
+      "quantiteRecue": "Quantité reçue",
+      "ecartPrix": "Écart de prix",
+      "ecartQuantite": "Écart de quantité"
+    },
+    "demandes": {
+      "filtreEtat": "État",
+      "tousEtats": "Tous les états",
+      "vide": "Aucune demande.",
+      "ouvrir": "Ouvrir {{numero}}",
+      "colonne": {
+        "numero": "Demande",
+        "nature": "Nature",
+        "fournisseur": "Fournisseur",
+        "facture": "Facture",
+        "montant": "Montant",
+        "etat": "État",
+        "actions": "Actions"
+      }
+    },
+    "detail": {
+      "titre": "Demande {{numero}}",
+      "nature": "Nature",
+      "fournisseur": "Fournisseur",
+      "facture": "Facture",
+      "montant": "Montant",
+      "etat": "État",
+      "motif": "Motif",
+      "motifRefus": "Motif du refus"
+    },
+    "acte": {
+      "preparation": "Préparée par {{par}} le {{le}}",
+      "emission": "Émise par {{par}} le {{le}}",
+      "reponse": "Réponse consignée par {{par}} le {{le}}",
+      "reglement": "Règlement constaté par {{par}} le {{le}}"
+    },
+    "actions": {
+      "emettre": "Émettre la demande",
+      "regler": "Constater le règlement"
+    },
+    "reponse": {
+      "titre": "Réponse du fournisseur",
+      "motif": "Motif du refus",
+      "aideMotif": "Requis si le fournisseur refuse, jusqu'à 500 caractères.",
+      "acceptee": "Acceptée",
+      "refusee": "Refusée"
+    },
+    "saisie": {
+      "ouvrir": "Saisir une facture",
+      "titre": "Saisir une facture fournisseur",
+      "numeroCommande": "Numéro de commande",
+      "aideCommande": "Par exemple C-2026-0003 : les articles de la commande préremplissent la facture.",
+      "charger": "Charger la commande",
+      "commande": "Commande de {{fournisseur}} pour {{site}}.",
+      "receptionNonAttestee": "Réception non attestée : la facture sera enregistrée, son contrôle attendra l'attestation.",
+      "numero": "Numéro de facture",
+      "date": "Date de la facture",
+      "devise": "Devise",
+      "aideDevise": "Code ISO de 3 lettres.",
+      "commandee": "Commandé : {{commandee}} ; reçu : {{recue}}.",
+      "nonRecue": "non attesté",
+      "quantite": "Quantité facturée — {{article}}",
+      "prix": "Prix unitaire facturé — {{article}}",
+      "enregistrer": "Enregistrer la facture"
+    },
+    "parametres": {
+      "ouvrir": "Paramètres de contrôle",
+      "titre": "Paramètres du contrôle des prix",
+      "tolerancePourcentage": "Tolérance (%)",
+      "toleranceMontant": "Tolérance ($)",
+      "seuilDoubleControle": "Seuil de double contrôle ($)",
+      "aide": {
+        "tolerancePourcentage": "De 0 à 100, deux décimales ; celle du contrat s'applique à un prix convenu au contrat.",
+        "toleranceMontant": "De 0 à 100 000 $, au cent.",
+        "seuilDoubleControle": "Au-delà, une autre personne émet la demande ; vide : aucun double contrôle."
+      },
+      "enregistrer": "Enregistrer"
+    },
+    "annonce": {
+      "facture": "Facture {{numero}} enregistrée.",
+      "preparee": "Demande {{numero}} préparée : émettez-la depuis l'onglet « Demandes ».",
+      "emettre": "Demande {{numero}} émise.",
+      "repondre": "Réponse du fournisseur consignée pour {{numero}}.",
+      "regler": "Règlement de {{numero}} constaté."
     }
   }
 }

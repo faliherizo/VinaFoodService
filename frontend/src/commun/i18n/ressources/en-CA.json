@@ -100,10 +100,15 @@
     "rapportsCouts": "Reports",
     "connecteursReprise": "Connectors and import",
     "transferts": "Inter-site transactions",
+    "synchronisation": "Synchronization",
     "seuilsAlertes": "Alert thresholds",
     "demandesTraiteur": "Catering requests",
     "mesDemandesTraiteur": "My catering requests",
-    "nouvelleDemandeTraiteur": "New catering request"
+    "nouvelleDemandeTraiteur": "New catering request",
+    "prixFactures": "Invoiced prices",
+    "anomalies": "Anomalies",
+    "journalSaisies": "Data entry audit log",
+    "ongletsJournaux": "Logs and anomalies"
   },
   "commun": {
     "chargement": "Loading…",
@@ -980,6 +985,19 @@
       "prevision.quantites.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services.",
       "prevision.quantites.parametres.deduction-absente": "State whether surpluses are deducted from the quantities.",
       "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time.",
+      "synchronisation.reseau": "The network is unavailable: entries stay pending and will be sent when it returns.",
+      "synchronisation.reauthentification": "Your session has expired: sign in again; pending entries are kept.",
+      "synchronisation.stockage": "The tablet storage is unavailable.",
+      "synchronisation.site.introuvable": "This site cannot be found or is outside your scope.",
+      "synchronisation.operation.expiree": "This entry is older than the offline data lifetime: enter it again.",
+      "synchronisation.operation.future": "This entry is dated in the future: set the tablet's clock.",
+      "synchronisation.lot.vide": "Send at least one entry.",
+      "synchronisation.lot.trop-grand": "Send at most 100 entries per batch.",
+      "synchronisation.operation.cle-requise": "Each entry carries its identifier.",
+      "synchronisation.operation.saisie-requise": "Each entry carries the time it was made.",
+      "synchronisation.operation.type-invalide": "The entry type is unknown or its content is missing.",
+      "synchronisation.operation.reference-requise": "The entry does not name its receipt, count or food item.",
+      "synchronisation.operation.version-invalide": "The entry does not carry the receipt version it read.",
       "pilotage.alertes.type-invalide": "Choose a kind of alert from the list.",
       "pilotage.alertes.gravite-invalide": "Choose a severity from the list.",
       "pilotage.alerte.etat-invalide": "Choose \"seen\" or \"handled\".",
@@ -1020,6 +1038,57 @@
       "traiteur.proposition.quantite-invalide": "Enter a quantity above 0 and at most 100,000.",
       "traiteur.denree.texte-invalide": "Type at least two characters.",
       "traiteur.parametres.delai-invalide": "Enter a notice of 0 to 720 hours.",
+      "finance.controle.semaine-invalide": "Choose a week in the YYYY-Www format, for example 2026-W48",
+      "finance.controle.trop-de-factures": "Too many invoices for this week: choose a supplier",
+      "finance.controle.tolerance-invalide": "Enter a tolerance from 0 to 100% (2 decimals) or from $0 to $100,000, to the cent",
+      "finance.controle.seuil-invalide": "Enter a threshold between $0 and $10,000,000, to the cent, or leave it empty",
+      "finance.commande.introuvable": "Order not found or outside your scope",
+      "finance.facture.introuvable": "Invoice not found or outside your scope",
+      "finance.facture.numero-deja-saisi": "This invoice number is already entered for this supplier",
+      "finance.facture.numero-invalide": "Enter the invoice number (1 to 40 characters)",
+      "finance.facture.date-invalide": "Enter the invoice date",
+      "finance.facture.devise-invalide": "Enter a 3-letter currency code, for example CAD",
+      "finance.facture.lignes-invalides": "Invoice 1 to 200 items of the order, once each",
+      "finance.facture.quantite-invalide": "Enter a positive invoiced quantity with at most 3 decimals",
+      "finance.facture.prix-invalide": "Enter a positive invoiced unit price with at most 4 decimals",
+      "finance.demande.introuvable": "Request not found or outside your scope",
+      "finance.demande.lignes-invalides": "Choose lines of this invoice that have a variance",
+      "finance.demande.natures-melangees": "A request does not mix credit and charge: split the lines",
+      "finance.demande.motif-invalide": "Enter a reason of 1 to 500 characters",
+      "finance.demande.ligne-deja-demandee": "This line already has a request: reload the control",
+      "finance.demande.transition-invalide": "This request is no longer in a state that allows this action: reload it",
+      "finance.demande.emission-par-l-auteur": "Above the dual-control threshold, a person other than the one who prepared the request issues it",
+      "menu.simulation.champ-exige": "A field required by this variation is empty.",
+      "menu.simulation.comparaison-invalide": "Choose 2 to 3 distinct scenarios to compare.",
+      "menu.simulation.introuvable": "This scenario cannot be found.",
+      "menu.simulation.mets-inconnu": "This dish is not served in the cycle over the simulated period.",
+      "menu.simulation.mode-inconnu": "This variation mode is unknown.",
+      "menu.simulation.nature-inconnue": "This variation nature is unknown.",
+      "menu.simulation.nom-invalide": "The scenario name must have 1 to 120 characters.",
+      "menu.simulation.non-admis": "The scenario does not comply with the cycle's composition rules; correct its replacements.",
+      "menu.simulation.part-hors-bornes": "The share must be between 0 and 100%.",
+      "menu.simulation.periodes-differentes": "The compared scenarios must cover the same period; reread them one at a time or save them over the same period.",
+      "menu.simulation.plafond-atteint": "This cycle already has 50 saved scenarios; no other can be added.",
+      "menu.simulation.presences-hors-bornes": "The attendance change is outside the allowed bounds.",
+      "menu.simulation.prix-hors-bornes": "The price change must be between −90 and 500%.",
+      "menu.simulation.prix-sans-cout": "Changing a price requires the permission to read costs.",
+      "menu.simulation.remplacement-identique": "The proposed dish must differ from the replaced dish.",
+      "menu.simulation.repas-incomplet": "Give both the day and the meal type, or neither.",
+      "menu.simulation.sans-changement": "The scenario changes nothing in the cycle: there is no replacement to apply.",
+      "menu.simulation.trop-vaste": "The simulation is too large: reduce the horizon or the number of dishes.",
+      "menu.simulation.variations-trop-nombreuses": "A scenario has at most 10 variations.",
+      "pilotage.anomalie.champ-requis": "This field is required.",
+      "pilotage.anomalie.decision-invalide": "Choose a decision from the list.",
+      "pilotage.anomalie.introuvable": "This anomaly is no longer detected: the list was reloaded.",
+      "pilotage.anomalie.motif-requis": "State why the value is right or why to exclude it from calculations.",
+      "pilotage.anomalie.motif-trop-long": "The reason has at most 500 characters.",
+      "pilotage.anomalies.actif-requis": "State whether the detector is on.",
+      "pilotage.anomalies.depuis-invalide": "Choose a day at most 30 days back, and not in the future.",
+      "pilotage.anomalies.fenetre-invalide": "Enter a whole-number window within the stated bounds.",
+      "pilotage.anomalies.hors-portee": "Detection thresholds apply to the whole organization: only someone who configures them on all sites can change them.",
+      "pilotage.anomalies.seuil-invalide": "Enter a whole-number threshold within the stated bounds.",
+      "pilotage.anomalies.type-en-double": "Each anomaly type has only one setting.",
+      "pilotage.anomalies.type-invalide": "Choose an anomaly type from the list.",
       "integration.echanges.adresse-invalide": "Invalid address: https, a host name (no IP address), no user, query or fragment, at most 255 characters",
       "integration.echanges.adresse-refusee": "Address refused: it points to an internal network or a host that is not allowed",
       "integration.echanges.adresse-requise": "This exchange strategy requires a base address",
@@ -2258,6 +2327,39 @@
       "nonConforme": "Not compliant: some tables are not isolated.",
       "contournement": "The application role can bypass row-level security.",
       "nonIsolees": "Non-isolated tables"
+    },
+    "saisies": {
+      "titre": "Data entry audit log",
+      "explication": "Every field entry (attendance, production, inventory counts) is recorded append-only: what, when, the value and its author.",
+      "filtres": "Filter the data entry log",
+      "nature": "Nature",
+      "toutesLesNatures": "All natures",
+      "objet": "Data",
+      "objetAide": "Data key, received from an anomaly.",
+      "debut": "From",
+      "fin": "To",
+      "filtrer": "Filter",
+      "total_zero": "No entry for these criteria.",
+      "total_one": "{{count}} entry.",
+      "total_other": "{{count}} entries.",
+      "legende": "Entries, from most recent to oldest",
+      "colonne": {
+        "moment": "Entered on",
+        "nature": "Nature",
+        "jour": "Day concerned",
+        "valeur": "Value",
+        "auteur": "Author"
+      },
+      "natures": {
+        "prevision_presence-reelle": "Actual attendance",
+        "production_repas": "Meal production",
+        "inventaire_compte": "Inventory count"
+      },
+      "sansJour": "—",
+      "sansValeur": "—",
+      "sansRole": "Role not disclosed",
+      "roles_one": "Role: {{roles}}",
+      "roles_other": "Roles: {{roles}}"
     }
   },
   "configuration": {
@@ -3868,6 +3970,22 @@
         "Replay: applying the same file again; only rows that have become valid and are absent are written."
       ]
     },
+    "synchronisation": {
+      "titre": "Synchronization",
+      "objet": "Work on the tablet without a network: download your site's data, enter receiving checks and inventory counts offline, then send them when the network returns and resolve conflicts.",
+      "etapes": [
+        "Before going offline, choose your site and download its data; it stays valid for the period set by your organization.",
+        "Offline, save your receiving checks and counts: they stay encrypted on the tablet, pending.",
+        "When the network returns, entries are sent automatically; “Synchronize” sends them right away. An entry already received is ignored as a duplicate.",
+        "If someone changed the same data in the meantime, a conflict card shows both values: choose “Keep my value” or “Keep the server value”.",
+        "At sign-out, the site data is erased when no entry remains to be sent."
+      ],
+      "notions": [
+        "Duplicate: entry already applied by the server, ignored without effect.",
+        "Conflict: the data changed on the server since the download; nothing is overwritten without your choice.",
+        "Expired data: past the validity period, offline entry is suspended until a new download."
+      ]
+    },
     "seuilsAlertes": {
       "titre": "Alert thresholds",
       "objet": "Turn each kind of alert on, set its threshold and the food items' critical levels.",
@@ -3920,6 +4038,61 @@
       "notions": [
         "The request must respect your organization's minimum notice.",
         "Describe restrictions as a number of people, without naming anyone."
+      ]
+    },
+    "prixFactures": {
+      "titre": "Invoiced price control",
+      "objet": "Compare supplier invoice lines each week with the agreed prices and the quantities received, then request a credit or a charge for each variance.",
+      "etapes": [
+        "Choose the week, a supplier if needed, and tick “Variances only” to see only the lines to handle.",
+        "Enter an invoice: load its order, then correct the prefilled invoiced quantities and prices.",
+        "For a line with a variance, request a credit (overbilling, quantity invoiced above the quantity received) or a charge (underbilling), with its reason.",
+        "In the “Requests” tab, issue the prepared request, record the supplier's answer, then record the settlement."
+      ],
+      "notions": [
+        "Agreed price: the supply contract price in force on the delivery date, otherwise the price list in force.",
+        "Tolerance: a variance within the tenant's percentage or dollar tolerance is “below threshold” and calls for no request.",
+        "Receipt not attested: the invoice control waits for the receipt to be attested.",
+        "Dual control: above the tenant's threshold, a person other than the one who prepared it issues the request."
+      ]
+    },
+    "transferts": {
+      "titre": "Inter-site transactions",
+      "objet": "Transfer food items, or dishes from a central production, to another site of the tenant, which bears the cost through an internal charge.",
+      "etapes": [
+        "Choose the work site.",
+        "“New transfer”: choose the type, the receiving site, the internal charge type and the lines, then send.",
+        "Above the tenant's threshold, another person approves or refuses the transfer, with a reason.",
+        "The receiving site confirms the quantities received and explains a variance; the internal charge is recorded."
+      ],
+      "notions": [
+        "Weighted average cost: food items leave at the sending site's average cost.",
+        "Central production: dishes are transferred in portions, at the day's cost price.",
+        "Internal charge: the value received, charged to the receiving site."
+      ]
+    },
+    "anomalies": {
+      "titre": "Anomalies",
+      "objet": "Review suspicious entries that may skew analyses and recommendations.",
+      "etapes": [
+        "Filter by type, site, status or first day reviewed.",
+        "Open \"Review\": read the factors and the analyses the anomaly may skew.",
+        "Correct the data on the indicated screen, or record a decision: taken in charge, justified or excluded from calculations (reason required)."
+      ],
+      "notions": [
+        "Robust score: deviation from the history median, divided by the median absolute deviation.",
+        "Each detector's thresholds and windows are your organization's data."
+      ]
+    },
+    "journalSaisies": {
+      "titre": "Data entry audit log",
+      "objet": "Find who entered or corrected field data, and when.",
+      "etapes": [
+        "Filter by entry nature, data or period.",
+        "Browse the pages, from most recent to oldest."
+      ],
+      "notions": [
+        "The author is named only if you may identify them; otherwise only their roles are shown."
       ]
     }
   },
@@ -5680,6 +5853,149 @@
         "denreesPartagees": "Food items shared with the rest of the cycle: {{valeur}}",
         "coutRemplace": "Cost per portion of the replaced dish: {{valeur}}",
         "coutPropose": "Cost per portion of the proposed dish: {{valeur}}"
+      }
+    },
+    "simulation": {
+      "titre": "Scenario simulation",
+      "sansEffet": "A simulation does not change the cycle: it compares the current cycle with the cycle modified by your variations.",
+      "formulaire": "Simulation parameters",
+      "cycle": "Cycle to simulate",
+      "nom": "Scenario name",
+      "aideNom": "Required to save; 1 to 120 characters.",
+      "date": "First simulated day",
+      "aideDate": "The simulation covers the horizon from this day; left empty, it is today.",
+      "horizon": "Simulated days",
+      "aideHorizon": "From 1 to 28 days.",
+      "variations": "Variations",
+      "lancer": "Run the simulation",
+      "enregistrer": "Save the scenario",
+      "enCours": "Simulation in progress…",
+      "calculee": "Simulation calculated.",
+      "enregistre": "Scenario “{{nom}}” saved.",
+      "choisir": "Choose a cycle to simulate a scenario.",
+      "scenarioRelu": "Scenario “{{nom}}”",
+      "resultats": "Simulation results",
+      "effets": "Effect of each variation",
+      "effetColonne": "Variation {{rang}}: {{nature}} ({{repas}} meals)",
+      "portions": "Portions per dish",
+      "denrees": "Needs and purchases per food item",
+      "facteursTitre": "Calculation factors",
+      "contexte": "Cycle {{etat}} · version {{version}} · from {{du}} to {{au}} · calculated on {{calcule}}.",
+      "montantsMasques": "Amounts are not shown: the permission to read costs is required.",
+      "partiel": "Some costs are partial: a recipe or a price is missing for at least one dish.",
+      "sansVariation": "No variation: the scenario is identical to the current cycle.",
+      "ecart": "{{ecart}} ({{sens}})",
+      "metsSansNom": "Unnamed dish",
+      "denreeSansNom": "Unnamed food item",
+      "sens": {
+        "hausse": "increase",
+        "baisse": "decrease",
+        "stable": "stable"
+      },
+      "colonne": {
+        "indicateur": "Indicator",
+        "actuel": "Current",
+        "scenario": "Scenario",
+        "ecart": "Difference",
+        "mets": "Dish",
+        "denree": "Food item",
+        "stock": "Stock",
+        "besoinActuel": "Current need",
+        "besoinScenario": "Scenario need",
+        "achatActuel": "Current purchase",
+        "achatScenario": "Scenario purchase"
+      },
+      "indicateur": {
+        "COUVERTS": "Covers",
+        "PORTIONS": "Portions",
+        "COUT_TOTAL": "Total cost",
+        "COUT_PAR_COUVERT": "Cost per cover",
+        "ACHATS_VALEUR": "Purchase value",
+        "PERTES_PORTIONS": "Expected losses (portions)",
+        "PERTES_VALEUR": "Expected losses (value)"
+      },
+      "nature": {
+        "presences": "Attendance",
+        "remplacement": "Dish replacement",
+        "prix": "Food item price",
+        "part": "Dish share"
+      },
+      "mode": {
+        "ABSOLU": "Absolute number",
+        "POURCENTAGE": "Percentage"
+      },
+      "variation": {
+        "titre": "Variation {{numero}}",
+        "nature": "Nature",
+        "mode": "Mode",
+        "presences": "Attendance",
+        "aidePresences": {
+          "ABSOLU": "Covers added or removed per meal, from −5,000 to 5,000, for example −5.",
+          "POURCENTAGE": "Change as a percentage, from −100 to 300, for example −10."
+        },
+        "remplace": "Replaced dish",
+        "propose": "Proposed dish",
+        "choisirMets": "Choose a dish",
+        "autresMets": "Other dishes in the directory (page {{page}} of {{total}})",
+        "denree": "Food item",
+        "choisirDenree": "Choose a food item",
+        "simulerDAbord": "Run a simulation first to list the food items",
+        "prix": "Price change (%)",
+        "aidePrix": "From −90 to 500%.",
+        "mets": "Dish",
+        "part": "Share (%)",
+        "aidePart": "Share of covers choosing this dish, from 0 to 100%.",
+        "retirer": "Remove variation {{numero}}",
+        "ajouter": "Add a variation",
+        "aucune": "No variation: add one to simulate a change."
+      },
+      "facteurs": {
+        "horizonJours": "Horizon: {{valeur}} days",
+        "repasSimules": "Simulated meals: {{valeur}}",
+        "repasSansPrevision": "Meals without an attendance forecast: {{valeur}}",
+        "strategiePrevision": "Forecasting strategy: {{valeur}}",
+        "repartition": "Distribution of covers: {{valeur}}",
+        "datePrix": "Prices in effect on {{valeur}}",
+        "fenetrePertesJours": "Window of observed losses: {{valeur}} days",
+        "tauxPertesSite": "Site loss rate: {{valeur}}",
+        "metsObservesPertes": "Dishes with observed losses: {{valeur}}",
+        "metsInconnus": "Dishes without a costed recipe: {{valeur}}"
+      },
+      "valeursFacteur": {
+        "parts-egales": "equal shares among the meal's dishes",
+        "contingents": "contingents",
+        "correction-ecarts": "gap correction"
+      },
+      "scenarios": {
+        "titre": "Saved scenarios",
+        "aucun": "No scenario saved for this cycle.",
+        "colonne": {
+          "nom": "Name",
+          "periode": "Period",
+          "variations": "Variations",
+          "par": "Saved by",
+          "actions": "Actions"
+        },
+        "comparer": "Compare “{{nom}}”",
+        "periode_one": "From {{du}}, {{count}} day",
+        "periode_other": "From {{du}}, {{count}} days",
+        "par": "{{auteur}}, on {{le}}",
+        "relire": "Reread “{{nom}}”",
+        "comparerSelection_one": "Compare the selection ({{count}} scenario)",
+        "comparerSelection_other": "Compare the selection ({{count}} scenarios)"
+      },
+      "comparaison": {
+        "titre": "Comparison: {{noms}}",
+        "valeur": "{{valeur}} (difference {{ecart}})"
+      },
+      "application": {
+        "titre": "Apply “{{nom}}” to the cycle",
+        "explication": "The scenario's replacements will be applied to version {{version}} of the cycle, with the composition rules; other variations do not apply.",
+        "confirmer": "Apply to the cycle",
+        "reussie": "Scenario “{{nom}}” applied: the cycle moves to version {{version}}.",
+        "commande": "Apply “{{nom}}” to the cycle",
+        "sansRemplacement": "Only dish replacements apply to the cycle: this scenario has none.",
+        "nonModifiable": "This cycle can no longer be modified: the scenario cannot be applied to it."
       }
     }
   },
@@ -7498,7 +7814,8 @@
         "DATE_LIMITE": "Use-by date",
         "SURPLUS": "Surplus",
         "INVENTAIRE_CRITIQUE": "Critical stock",
-        "ECART": "Variance"
+        "ECART": "Variance",
+        "ANOMALIE": "Data entry anomaly"
       },
       "gravite": {
         "CRITIQUE": "Critical",
@@ -7530,7 +7847,33 @@
         "PORTIONS_PERDUES": "Portions lost",
         "PORTIONS_SERVIES": "Portions served",
         "PERIODE_DU": "From",
-        "PERIODE_AU": "To"
+        "PERIODE_AU": "To",
+        "TYPE_ANOMALIE": "Anomaly type",
+        "CORRECTIONS": "Corrections",
+        "SEUIL_CORRECTIONS": "Threshold (corrections)",
+        "FENETRE_HEURES": "Window (hours)",
+        "PREMIERE_SAISIE": "First entry",
+        "DERNIERE_SAISIE": "Last entry",
+        "VALEURS": "Successive values",
+        "AUTEURS": "Number of authors",
+        "ROLES_AUTEURS": "Authors' roles",
+        "VALEUR": "Value entered",
+        "MEDIANE": "Median",
+        "DISPERSION": "Median absolute deviation",
+        "SCORE_ROBUSTE": "Robust score",
+        "SEUIL_SCORE": "Score threshold",
+        "BORNE_BASSE": "Expected lower bound",
+        "BORNE_HAUTE": "Expected upper bound",
+        "OBSERVATIONS": "Days observed",
+        "FENETRE_JOURS": "History (days)",
+        "REGLE": "Rule",
+        "PRESENCES": "Attendance",
+        "PORTIONS_PAR_CONVIVE": "Portions per diner",
+        "SEUIL_PORTIONS_PAR_CONVIVE": "Threshold (portions per diner)",
+        "JOUR_CONCERNE": "Day concerned",
+        "SAISIE_LE": "Entered on",
+        "DELAI_JOURS": "Delay (days)",
+        "CORRECTION": "Correction of an earlier entry"
       },
       "parametres": {
         "titre": "Alert thresholds",
@@ -7548,7 +7891,8 @@
           "DATE_LIMITE": "Expired lots still in stock, and frozen products reaching their use-by date within the set number of days.",
           "SURPLUS": "Production surplus still usable, of at least this number of portions.",
           "INVENTAIRE_CRITIQUE": "Theoretical stock at the food item's critical level; a warning within the set margin above it.",
-          "ECART": "Variance of the last inventory count from the theoretical stock, and share of portions lost over 7 days, of at least this percentage."
+          "ECART": "Variance of the last inventory count from the theoretical stock, and share of portions lost over 7 days, of at least this percentage.",
+          "ANOMALIE": "Data entry anomalies still to review, detected over this number of past days."
         },
         "niveaux": "Critical levels",
         "explicationNiveaux": "Quantity, in the food item's main unit, below which stock is critical; a site's level prevails over the all-sites level.",
@@ -7567,6 +7911,76 @@
         "enregistrer": "Save thresholds",
         "enregistres": "Thresholds saved."
       }
+    },
+    "anomalies": {
+      "titre": "Data entry anomalies",
+      "explication": "Entries that deviate from history, contradict each other, were corrected repeatedly or changed late. Each anomaly states why it is reported and what it may skew.",
+      "phrase": "{{type}}: {{nom}} of {{jour}}, {{site}}",
+      "aucune": "No anomaly detected since {{depuis}}.",
+      "total_one": "{{count}} anomaly since {{depuis}}, {{aExaminer}} to review.",
+      "total_other": "{{count}} anomalies since {{depuis}}, {{aExaminer}} to review.",
+      "indisponibles_one": "One detector is unavailable: its anomalies are not shown.",
+      "indisponibles_other": "{{count}} detectors are unavailable: their anomalies are not shown.",
+      "legende": "Anomalies, from most to least severe",
+      "colonne": {
+        "type": "Type",
+        "objet": "Data",
+        "site": "Site",
+        "jour": "Day concerned",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "filtre": {
+        "type": "Type",
+        "tousLesTypes": "All types",
+        "site": "Site",
+        "tousLesSites": "All sites",
+        "etat": "Status",
+        "ouvertes": "Open (to review or taken in charge)",
+        "depuis": "Since"
+      },
+      "type": {
+        "CORRECTIONS_REPETEES": "Repeated corrections",
+        "ECART_HORS_NORME": "Out-of-norm value",
+        "SAISIE_INCOHERENTE": "Inconsistent entry",
+        "MODIFICATION_TARDIVE": "Late change"
+      },
+      "etat": {
+        "A_EXAMINER": "To review",
+        "PRISE_EN_CHARGE": "Taken in charge",
+        "JUSTIFIEE": "Justified",
+        "EXCLUE": "Excluded from calculations"
+      },
+      "decisions": {
+        "PRISE_EN_CHARGE": "Take in charge",
+        "JUSTIFIEE": "Justify (the value is right)",
+        "EXCLUE": "Exclude from calculations"
+      },
+      "regle": {
+        "PORTIONS_SANS_PRESENCE": "Portions served with no attendance entered",
+        "PORTIONS_PAR_CONVIVE": "Too many portions served per diner"
+      },
+      "analyse": {
+        "PREVISION_PRESENCES": "Attendance forecast",
+        "POPULARITE": "Dish popularity",
+        "QUANTITES_RECOMMANDEES": "Recommended quantities",
+        "BESOINS_COMMANDES": "Order requirements",
+        "RAPPORTS_COUTS": "Cost reports",
+        "ECARTS_INVENTAIRE": "Inventory variances"
+      },
+      "examiner": "Review",
+      "consulter": "View",
+      "examinerTitre": "Review the anomaly",
+      "facteurs": "Why it is reported",
+      "faussees": "What it may skew",
+      "corriger": "Correct the data",
+      "historique": "Data history",
+      "decision": "Decision",
+      "motif": "Reason",
+      "aideMotif": "Required to justify or exclude; at most {{maximum}} characters.",
+      "enregistrer": "Record the decision",
+      "oui": "Yes",
+      "non": "No"
     }
   },
   "finance": {
@@ -7755,6 +8169,103 @@
       "rappel": "Current version: {{strategie}}, {{fenetre}} days of history, {{minimum}} services, surpluses: {{deduction}}."
     }
   },
+  "synchronisation": {
+    "titre": "Synchronization",
+    "reseau": {
+      "enLigne": "Network: online. Entries are sent as soon as they are made.",
+      "horsLigne": "Network: offline. Entries stay encrypted on the tablet and will be sent when the network returns."
+    },
+    "bandeau": {
+      "region": "Synchronization status",
+      "horsLigne": "Offline —",
+      "enLigne": "Online —",
+      "enAttente_zero": "No entry pending.",
+      "enAttente_one": "{{count}} entry pending.",
+      "enAttente_other": "{{count}} entries pending.",
+      "donneesDu": "Data from {{instant}}.",
+      "derniere": "Last synchronization: {{instant}}.",
+      "enCours": "Synchronizing: {{faites}} of {{total}}.",
+      "conflit_one": "Conflict to resolve ({{count}}).",
+      "conflit_other": "Conflicts to resolve ({{count}}).",
+      "expire": "Data expired: sign in again and download the site data again.",
+      "action": {
+        "reessayer": "Try again",
+        "synchroniser": "Synchronize",
+        "conflit": "Resolve",
+        "expire": "Download again"
+      }
+    },
+    "conflit": {
+      "titre_one": "Conflict to resolve",
+      "titre_other": "{{count}} conflicts to resolve",
+      "maValeur": "My value",
+      "valeurServeur": "Server value",
+      "valeurA": "{{valeur}} (entered on {{instant}})",
+      "aucuneValeur": "no value recorded",
+      "modifieeParLe": "changed by {{auteur}} on {{instant}}",
+      "modifieeLe": "changed on {{instant}}",
+      "garderMienne": "Keep my value",
+      "garderServeur": "Keep the server value"
+    },
+    "saisies": {
+      "titre": "Entries of this session",
+      "aucune": "No entry for this session.",
+      "colonne": {
+        "heure": "Time",
+        "saisie": "Entry",
+        "site": "Site",
+        "resultat": "Result"
+      },
+      "retirer": "Remove",
+      "retirerLibelle": "Remove the refused entry “{{saisie}}”"
+    },
+    "statut": {
+      "EN_ATTENTE": "Pending",
+      "APPLIQUEE": "Applied",
+      "DOUBLON": "Duplicate ignored (already applied)",
+      "CONFLIT": "Conflict",
+      "REFUSEE": "Refused"
+    },
+    "donnees": {
+      "titre": "Site data",
+      "aucune": "No site data on this tablet: download your site's data before going offline.",
+      "site": "Site",
+      "telechargeLe": "Downloaded on",
+      "valideJusquau": "Valid until",
+      "validite_one": "{{instant}} (period set by your organization: {{count}} hour)",
+      "validite_other": "{{instant}} (period set by your organization: {{count}} hours)",
+      "protection": "Protection",
+      "chiffrement": "Encrypted on the tablet; erased at sign-out when no entry remains to be sent.",
+      "choixSite": "Site to download",
+      "telecharger": "Download the site data",
+      "telechargerDeNouveau": "Download the site data again",
+      "requiertReseau": "Downloading requires the network."
+    },
+    "saisie": {
+      "titre": "Offline entry",
+      "titreConstat": "Receiving check",
+      "titreCompte": "Inventory count",
+      "reception": "Receipt",
+      "receptionBon": "{{numero}} — slip {{bon}}",
+      "article": "Item",
+      "articleCommande": "{{nom}} — {{format}} (ordered: {{quantite}})",
+      "quantiteLivree": "Quantity delivered (order units)",
+      "conforme": "Item compliant",
+      "motif": "Return reason",
+      "choisir": "Choose",
+      "quantiteRetournee": "Quantity returned",
+      "ajouterConstat": "Save the check",
+      "aucuneReception": "No expected receipt in the site data.",
+      "denree": "Food item",
+      "quantiteComptee": "Quantity counted",
+      "unitePrincipale": "In the item's main unit.",
+      "ecartConfirme": "Variance confirmed",
+      "ajouterCompte": "Save the count",
+      "aucunePrise": "No inventory count in progress in the site data.",
+      "quantiteRequise": "Enter a quantity of zero or more.",
+      "motifRequis": "Choose the return reason for a non-compliant item."
+    }
+  },
   "traiteur": {
     "sousTitre": "Catering service",
     "choisir": "Choose…",
@@ -7907,6 +8418,190 @@
       "aideDelai": "From 0 to 720 hours between the request and the service.",
       "enregistrer": "Save the settings",
       "rappel": "Current version: minimum notice of {{heures}} h. Your entry is kept."
+    }
+  },
+  "controlePrix": {
+    "titre": "Invoiced price control",
+    "explication": "Each week, every invoice line is compared with the agreed price in force on delivery and with the quantity received; every variance calls for a credit, a charge or stays below the threshold.",
+    "onglets": "Control and requests",
+    "onglet": {
+      "lignes": "Controlled lines",
+      "demandes": "Requests"
+    },
+    "periode": "Week of {{du}} to {{au}}",
+    "filtres": {
+      "semaine": "Week",
+      "precedente": "Previous week",
+      "suivante": "Next week",
+      "aideSemaine": "Format YYYY-Www, for example 2026-W48.",
+      "semaineInvalide": "Malformed week: the previous one stays displayed.",
+      "fournisseur": "Supplier",
+      "tous": "All",
+      "ecartsSeulement": "Variances only"
+    },
+    "indicateurs": {
+      "libelle": "Week indicators",
+      "factures": "Invoices controlled",
+      "semaine": "In the filtered week",
+      "lignes": "Lines with a variance",
+      "seuil": "Threshold: {{pourcentage}}% or {{montant}}",
+      "montant": "Amount in variance",
+      "valeurAbsolue": "Sum of variances, credits and charges"
+    },
+    "vide": {
+      "factures": "No invoice for this week.",
+      "ecarts": "No variance this week."
+    },
+    "colonne": {
+      "facture": "Invoice",
+      "fournisseur": "Supplier",
+      "article": "Item",
+      "convenu": "Agreed",
+      "facturePrix": "Invoiced",
+      "quantite": "Qty",
+      "ecart": "Variance",
+      "suite": "Follow-up"
+    },
+    "source": {
+      "CONTRAT": "Contract",
+      "LISTE_PRIX": "Price list"
+    },
+    "aucunPrix": "No agreed price",
+    "ecartQuantite": "Delivered {{livree}}, invoiced {{facturee}}",
+    "ecart": {
+      "vu": {
+        "plus": "+{{montant}}",
+        "moins": "−{{montant}}",
+        "nul": "{{montant}}"
+      },
+      "lu": {
+        "plus": "plus {{montant}}",
+        "moins": "minus {{montant}}",
+        "nul": "no variance, {{montant}}"
+      }
+    },
+    "demander": {
+      "CREDIT": "Request a credit",
+      "CHARGE": "Request a charge"
+    },
+    "pour": "— invoice {{facture}}, {{article}}",
+    "demandeDeLigne": "{{numero}} · {{etat}}",
+    "statut": {
+      "CONFORME": "Compliant",
+      "SOUS_LE_SEUIL": "Below threshold",
+      "EN_ECART": "Variance",
+      "SUSPENDU": "Receipt not attested",
+      "SANS_PRIX": "No agreed price"
+    },
+    "etat": {
+      "BROUILLON": "Draft",
+      "EMISE": "Issued",
+      "ACCEPTEE": "Accepted",
+      "REFUSEE": "Refused",
+      "REGLEE": "Settled"
+    },
+    "nature": {
+      "CREDIT": "Credit",
+      "CHARGE": "Charge"
+    },
+    "preparer": {
+      "titre": {
+        "CREDIT": "Request a credit — {{facture}}, {{article}}",
+        "CHARGE": "Request a charge — {{facture}}, {{article}}"
+      },
+      "montant": "Proposed amount: {{montant}}, computed from the factors below.",
+      "motif": "Reason",
+      "aideMotif": "Required, up to 500 characters; the supplier will read it.",
+      "confirmer": "Prepare the request"
+    },
+    "facteurs": {
+      "prixConvenu": "Agreed price",
+      "source": "Price source",
+      "prixFacture": "Invoiced price",
+      "quantiteFacturee": "Invoiced quantity",
+      "quantiteRecue": "Quantity received",
+      "ecartPrix": "Price variance",
+      "ecartQuantite": "Quantity variance"
+    },
+    "demandes": {
+      "filtreEtat": "Status",
+      "tousEtats": "All statuses",
+      "vide": "No request.",
+      "ouvrir": "Open {{numero}}",
+      "colonne": {
+        "numero": "Request",
+        "nature": "Type",
+        "fournisseur": "Supplier",
+        "facture": "Invoice",
+        "montant": "Amount",
+        "etat": "Status",
+        "actions": "Actions"
+      }
+    },
+    "detail": {
+      "titre": "Request {{numero}}",
+      "nature": "Type",
+      "fournisseur": "Supplier",
+      "facture": "Invoice",
+      "montant": "Amount",
+      "etat": "Status",
+      "motif": "Reason",
+      "motifRefus": "Refusal reason"
+    },
+    "acte": {
+      "preparation": "Prepared by {{par}} on {{le}}",
+      "emission": "Issued by {{par}} on {{le}}",
+      "reponse": "Answer recorded by {{par}} on {{le}}",
+      "reglement": "Settlement recorded by {{par}} on {{le}}"
+    },
+    "actions": {
+      "emettre": "Issue the request",
+      "regler": "Record the settlement"
+    },
+    "reponse": {
+      "titre": "Supplier's answer",
+      "motif": "Refusal reason",
+      "aideMotif": "Required if the supplier refuses, up to 500 characters.",
+      "acceptee": "Accepted",
+      "refusee": "Refused"
+    },
+    "saisie": {
+      "ouvrir": "Enter an invoice",
+      "titre": "Enter a supplier invoice",
+      "numeroCommande": "Order number",
+      "aideCommande": "For example C-2026-0003: the order items prefill the invoice.",
+      "charger": "Load the order",
+      "commande": "Order from {{fournisseur}} for {{site}}.",
+      "receptionNonAttestee": "Receipt not attested: the invoice will be saved, its control will wait for the attestation.",
+      "numero": "Invoice number",
+      "date": "Invoice date",
+      "devise": "Currency",
+      "aideDevise": "3-letter ISO code.",
+      "commandee": "Ordered: {{commandee}}; received: {{recue}}.",
+      "nonRecue": "not attested",
+      "quantite": "Invoiced quantity — {{article}}",
+      "prix": "Invoiced unit price — {{article}}",
+      "enregistrer": "Save the invoice"
+    },
+    "parametres": {
+      "ouvrir": "Control settings",
+      "titre": "Price control settings",
+      "tolerancePourcentage": "Tolerance (%)",
+      "toleranceMontant": "Tolerance ($)",
+      "seuilDoubleControle": "Dual-control threshold ($)",
+      "aide": {
+        "tolerancePourcentage": "From 0 to 100, two decimals; the contract's applies to a contract price.",
+        "toleranceMontant": "From $0 to $100,000, to the cent.",
+        "seuilDoubleControle": "Above it, another person issues the request; empty: no dual control."
+      },
+      "enregistrer": "Save"
+    },
+    "annonce": {
+      "facture": "Invoice {{numero}} saved.",
+      "preparee": "Request {{numero}} prepared: issue it from the “Requests” tab.",
+      "emettre": "Request {{numero}} issued.",
+      "repondre": "Supplier's answer recorded for {{numero}}.",
+      "regler": "Settlement of {{numero}} recorded."
     }
   }
 }

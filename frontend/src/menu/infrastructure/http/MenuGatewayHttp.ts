@@ -8,6 +8,9 @@ import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
 } from "../../domaine/modele/Cycle";
 import type { DecisionAPrendre, DecisionEnregistree, DemandeRecommandations, Recommandations } from "../../domaine/modele/Recommandation";
+import type {
+  ComparaisonScenarios, DemandeSimulation, NouveauScenario, ScenarioResume, Simulation,
+} from "../../domaine/modele/Simulation";
 import type { CalageDto, CalendrierDto, JourneeThematiqueDto, SiteDto } from "../dto/CalendrierDto";
 import type {
   ControlesDto, CoutPrevisionnelDto, MetsDto, ModificationMenuDto, PageDto, PopularitesCycleDto, ReferencesMenuDto, RegleDto,
@@ -15,12 +18,16 @@ import type {
 } from "../dto/CompositionDto";
 import type { CycleDto, IdentifiantCreeDto, PageCyclesDto } from "../dto/CycleDto";
 import type { DecisionCreeeDto, DecisionDto, RecommandationsDto } from "../dto/RecommandationDto";
+import type { ComparaisonScenariosDto, ScenarioAppliqueDto, ScenarioResumeDto, SimulationDto } from "../dto/SimulationDto";
 import {
   versControles, versCoutPrevisionnel, versDemandeRegle, versDemandeRepas, versMets, versModification, versPage, versReferences, versRegle,
   versStrategie,
 } from "../mappeur/mappeurComposition";
 import { versPopularites } from "../mappeur/mappeurPopularite";
 import { versDecision, versDemandeDecision, versRecommandations } from "../mappeur/mappeurRecommandation";
+import {
+  versComparaison, versDemandeScenario, versDemandeSimulation, versScenarioResume, versSimulation,
+} from "../mappeur/mappeurSimulation";
 import {
   versCalage, versCycle, versDemandeCycle, versJourCalendrier, versJourneeThematique, versPageCycles, versSite,
 } from "../mappeur/mappeurMenu";
@@ -31,6 +38,8 @@ const REGLES = `${MENU}/regles`;
 const TAILLE = 10;
 /** Taille des pages de décisions (contrat VF-19). */
 const TAILLE_DECISIONS = 20;
+/** Taille des pages de scénarios enregistrés (VF-20). */
+const TAILLE_SCENARIOS = 10;
 
 function requete(parametres: Readonly<Record<string, string>>): string {
   return new URLSearchParams(Object.entries(parametres).filter(([, valeur]) => valeur !== "")).toString();
@@ -156,5 +165,33 @@ export class MenuGatewayHttp implements MenuGateway {
   async listerDecisions(id: string, page: number): Promise<PageListe<DecisionEnregistree>> {
     const parametres = requete({ page: String(page), taille: String(TAILLE_DECISIONS) });
     return versPage(await this.http.lire<PageDto<DecisionDto>>(`${cycle(id)}/recommandations/decisions?${parametres}`), versDecision);
+  }
+
+  async simuler(demande: DemandeSimulation): Promise<Simulation> {
+    return versSimulation(await this.http.envoyer<SimulationDto>(`${cycle(demande.cycleId)}/simulations/calcul`,
+      versDemandeSimulation(demande)));
+  }
+
+  async enregistrerScenario(nouveau: NouveauScenario): Promise<string> {
+    return (await this.http.envoyer<IdentifiantCreeDto>(`${cycle(nouveau.demande.cycleId)}/simulations`, versDemandeScenario(nouveau))).id;
+  }
+
+  async listerScenarios(id: string, page: number): Promise<PageListe<ScenarioResume>> {
+    const parametres = requete({ page: String(page), taille: String(TAILLE_SCENARIOS) });
+    return versPage(await this.http.lire<PageDto<ScenarioResumeDto>>(`${cycle(id)}/simulations?${parametres}`), versScenarioResume);
+  }
+
+  async lireScenario(id: string, scenario: string): Promise<Simulation> {
+    return versSimulation(await this.http.lire<SimulationDto>(`${cycle(id)}/simulations/${encodeURIComponent(scenario)}`));
+  }
+
+  async comparerScenarios(id: string, scenarios: readonly string[]): Promise<ComparaisonScenarios> {
+    const parametres = requete({ ids: scenarios.join(",") });
+    return versComparaison(await this.http.lire<ComparaisonScenariosDto>(`${cycle(id)}/simulations/comparaison?${parametres}`));
+  }
+
+  async appliquerScenario(id: string, scenario: string, version: number): Promise<number> {
+    const chemin = `${cycle(id)}/simulations/${encodeURIComponent(scenario)}/application`;
+    return (await this.http.envoyer<ScenarioAppliqueDto>(chemin, undefined, version)).version;
   }
 }

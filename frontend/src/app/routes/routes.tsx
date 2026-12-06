@@ -17,6 +17,8 @@ import { useMenuPrincipal } from "../../commun/ui/composant/useMenuPrincipal";
 import { PageIntrouvable } from "../../commun/ui/page/PageIntrouvable";
 import { PageVitrine } from "../../commun/ui/page/PageVitrine";
 import { PageJournal } from "../../audit/ui/page/PageJournal";
+import { PageJournalSaisies } from "../../audit/ui/page/PageJournalSaisies";
+import { OngletsNavigation } from "../../commun/ui/composant/OngletsNavigation";
 import { usePermissions } from "../../configuration/ui/composant/usePermissions";
 import { PageFormulaires } from "../../configuration/ui/page/PageFormulaires";
 import { PageParametresTableauDeBord } from "../../configuration/ui/page/PageParametresTableauDeBord";
@@ -45,6 +47,7 @@ import { PageContingents } from "../../prevision/ui/page/PageContingents";
 import { PagePrevisions } from "../../prevision/ui/page/PagePrevisions";
 import { PageRecommandations } from "../../prevision/ui/page/PageRecommandations";
 import { PagePropositions } from "../../menu/ui/page/PagePropositions";
+import { PageSimulation } from "../../menu/ui/page/PageSimulation";
 import { PageCycle } from "../../menu/ui/page/PageCycle";
 import { PageCycles } from "../../menu/ui/page/PageCycles";
 import { PageRegles } from "../../menu/ui/page/PageRegles";
@@ -58,7 +61,10 @@ import { PageFicheRecette } from "../../recette/ui/page/PageFicheRecette";
 import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette";
 import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
+import { BandeauSynchronisation } from "../../synchronisation/ui/composant/BandeauSynchronisation";
+import { PageSynchronisation } from "../../synchronisation/ui/page/PageSynchronisation";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
+import { PagePrixFactures } from "../../finance/ui/page/PagePrixFactures";
 import { PageTransferts } from "../../finance/ui/page/PageTransferts";
 import { PageInventaire } from "../../inventaire/ui/page/PageInventaire";
 import { PageRegistreCongelation } from "../../inventaire/ui/page/PageRegistreCongelation";
@@ -69,6 +75,7 @@ import { PageCommande } from "../../approvisionnement/ui/page/PageCommande";
 import { PageReception } from "../../approvisionnement/ui/page/PageReception";
 import { PageReceptions } from "../../approvisionnement/ui/page/PageReceptions";
 import { PageAlertes } from "../../pilotage/ui/page/PageAlertes";
+import { PageAnomalies } from "../../pilotage/ui/page/PageAnomalies";
 import { PageParametresAlertes } from "../../pilotage/ui/page/PageParametresAlertes";
 import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
 import { PageTableauDeBordPilotage } from "../../pilotage/ui/page/PageTableauDeBordPilotage";
@@ -76,6 +83,9 @@ import { PageConnecteursReprise } from "../../integration/ui/page/PageConnecteur
 import { PageDemandesTraiteur } from "../../traiteur/ui/page/PageDemandesTraiteur";
 import { PageMesDemandes } from "../../traiteur/ui/page/PageMesDemandes";
 import { PageNouvelleDemande } from "../../traiteur/ui/page/PageNouvelleDemande";
+
+/** Tablette hors ligne (VF-15) : lien « Synchronisation » et indicateur global, réservés à qui peut synchroniser. */
+const PERMISSION_SYNCHRONISATION = "synchronisation.synchroniser";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -98,8 +108,10 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/approvisionnement/receptions", libelle: "receptions", permission: "approvisionnement.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
     { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" },
-    { chemin: "/site/transferts", libelle: "transferts", permission: "finance.lire" }] },
-  { cle: "finances", liens: [{ chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
+    { chemin: "/site/transferts", libelle: "transferts", permission: "finance.lire" },
+    { chemin: "/site/synchronisation", libelle: "synchronisation", permission: PERMISSION_SYNCHRONISATION }] },
+  { cle: "finances", liens: [{ chemin: "/finances/prix-factures", libelle: "prixFactures", permission: "finance.controle.lire" },
+    { chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
   { cle: "plateforme", liens: [{ chemin: "/plateforme/locataires", libelle: "locataires", permission: "plateforme.locataires.lire" },
     { chemin: "/plateforme/offres", libelle: "offres", permission: "plateforme.offres.lire" },
     { chemin: "/plateforme/facturation", libelle: "facturation", permission: "plateforme.facturation.lire" }] },
@@ -114,6 +126,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/connecteurs", libelle: "connecteursReprise", permission: "integration.lire" },
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" },
     { chemin: "/administration/partenaires", libelle: "partenaires", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
+    { chemin: "/administration/anomalies", libelle: "anomalies", permission: "pilotage.anomalies.lire" },
+    { chemin: "/administration/saisies", libelle: "journalSaisies", permission: "audit.saisies.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
     { chemin: "/administration/alertes", libelle: "seuilsAlertes", permission: "pilotage.alertes.configurer" },
     { chemin: "/administration/notifications", libelle: "notifications", permission: "notification.administrer" },
@@ -170,6 +184,25 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
     .filter((groupe) => groupe.liens.length > 0);
 }
 
+/** Onglets des journaux et anomalies (maquette 24), dans l'ordre de la maquette ; seuls ceux permis sont offerts. */
+const ONGLETS_JOURNAUX = [{ chemin: "/administration/anomalies", vue: "anomalies", permission: "pilotage.anomalies.lire" },
+  { chemin: "/administration/saisies", vue: "journalSaisies", permission: "audit.saisies.lire" },
+  { chemin: "/administration/journal", vue: "journal", permission: "audit.configuration.lire" }] as const;
+
+/** Journaux et anomalies (VF-31) : un écran par onglet, chacun sa route ; la navigation entre eux précède le contenu. */
+function JournauxEtAnomalies() {
+  const { t } = useTranslation();
+  const permissions = usePermissions();
+  const onglets = ONGLETS_JOURNAUX.filter((onglet) => permissions?.has(onglet.permission) === true)
+    .map((onglet) => ({ chemin: onglet.chemin, libelle: t(`application.${onglet.vue}`) }));
+  return (
+    <>
+      <OngletsNavigation libelle={t("application.ongletsJournaux")} onglets={onglets} className="onglets-journaux" />
+      <Outlet />
+    </>
+  );
+}
+
 /** Annuaire et second facteur (VM-06) : écritures proposées seulement avec `identite.administrer` (le serveur refuse de toute façon). */
 function Annuaire() {
   const permissions = usePermissions();
@@ -196,15 +229,17 @@ function Previsions() {
 }
 
 /**
- * Recommandations : propositions de changement des cycles avec `menu.lire`, décidées avec `menu.ecrire` (VF-19) ; popularité relative
- * des plats (VF-17), paramètres proposés avec `prevision.parametrer`.
+ * Recommandations : propositions de changement des cycles avec `menu.lire`, décidées avec `menu.ecrire` (VF-19) ; simulation de
+ * scénarios avec `menu.lire`, enregistrés et appliqués avec `menu.ecrire` (VF-20) ; popularité relative des plats (VF-17), paramètres
+ * proposés avec `prevision.parametrer`.
  */
 function Recommandations() {
   const permissions = usePermissions();
-  const propositions = permissions?.has("menu.lire") === true
-    ? <PagePropositions peutDecider={permissions.has("menu.ecrire")} /> : undefined;
+  const lecteurMenus = permissions?.has("menu.lire") === true;
+  const propositions = lecteurMenus ? <PagePropositions peutDecider={permissions.has("menu.ecrire")} /> : undefined;
+  const simulation = lecteurMenus ? <PageSimulation peutEcrire={permissions.has("menu.ecrire")} /> : undefined;
   return <PageRecommandations peutParametrer={permissions?.has("prevision.parametrer") === true}
-    {...(propositions === undefined ? {} : { propositions })} />;
+    {...(propositions === undefined ? {} : { propositions })} {...(simulation === undefined ? {} : { simulation })} />;
 }
 
 /** Ma journée (VF-13) : saisie avec `production.enregistrer`, paramètres avec `production.parametrer`. */
@@ -285,6 +320,14 @@ function Transferts() {
   const permissions = usePermissions();
   return <PageTransferts peutTransferer={permissions?.has("finance.transferer") === true} peutApprouver={permissions?.has("finance.approuver") === true}
     peutParametrer={permissions?.has("finance.parametrer") === true} />;
+}
+
+/** Contrôle des prix facturés (VF-21) : saisie avec `finance.controle.saisir`, émission avec `finance.controle.emettre`, tolérances
+ * avec `finance.parametrer`. */
+function PrixFactures() {
+  const permissions = usePermissions();
+  return <PagePrixFactures peutSaisir={permissions?.has("finance.controle.saisir") === true}
+    peutEmettre={permissions?.has("finance.controle.emettre") === true} peutParametrer={permissions?.has("finance.parametrer") === true} />;
 }
 
 /** Commandes aux fournisseurs (VF-09) : préparation proposée seulement avec `approvisionnement.ecrire`. */
@@ -389,6 +432,7 @@ function Gabarit() {
         <BoutonDeconnexion />
       </header>
       <RenouvellementSession />
+      {permissions?.has(PERMISSION_SYNCHRONISATION) === true && <BandeauSynchronisation />}
       <div className={menu.estOuvert ? "cadre" : "cadre cadre-replie"}>
         {menu.estOuvert && <NavigationPrincipale id="navigation-principale" groupes={groupesPermis(permissions, estPlateforme)} onNaviguer={menu.apresNavigation} />}
         <div className="contenu" id="contenu" tabIndex={-1}>
@@ -408,9 +452,14 @@ function AideEcranCourant() {
   return courants === undefined ? null : <BoutonAide key={cleAide(courants)} cle={cleAide(courants)} />;
 }
 
+/** Toutes les routes, imbriquées comprises (les onglets des journaux sont regroupés sous un gabarit, VF-31), dans l'ordre. */
+function aplatir(liste: readonly RouteObject[]): readonly RouteObject[] {
+  return liste.flatMap((route) => [route, ...aplatir(route.children ?? [])]);
+}
+
 /** Clés d'aide de toutes les routes de l'application, dans l'ordre des routes (aide de la page d'aide et des compléments). */
 function clesDesRoutes(): readonly string[] {
-  return [...new Set(routes.flatMap((route) => [route, ...(route.children ?? [])]).map((route) => route.handle as unknown)
+  return [...new Set(aplatir(routes).map((route) => route.handle as unknown)
     .filter((handle): handle is Reperes => handle !== undefined && handle !== null).map(cleAide))];
 }
 
@@ -423,7 +472,7 @@ function AidesDeLOrganisation() {
 function AideDesEcransPermis() {
   const permissions = usePermissions();
   const estPlateforme = useEstOperateurPlateforme();
-  const parChemin = new Map(routes.flatMap((route) => route.children ?? []).filter((route) => route.path !== undefined && route.handle !== undefined)
+  const parChemin = new Map(aplatir(routes).filter((route) => route.path !== undefined && route.handle !== undefined)
     .map((route) => [route.path, cleAide(route.handle as Reperes)]));
   const cles = groupesPermis(permissions, estPlateforme).flatMap((groupe) => groupe.liens)
     .map((lien) => parChemin.get(lien.chemin)).filter((cle): cle is string => cle !== undefined);
@@ -451,7 +500,14 @@ export const routes: RouteObject[] = [
       { path: "/administration/licences", element: <PageLicences />, handle: reperes("administration", "licences") },
       { path: "/administration/connecteurs", element: <ConnecteursReprise />, handle: reperes("administration", "connecteursReprise") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },
-      { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
+      {
+        element: <JournauxEtAnomalies />,
+        children: [
+          { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
+          { path: "/administration/anomalies", element: <PageAnomalies />, handle: reperes("administration", "anomalies") },
+          { path: "/administration/saisies", element: <PageJournalSaisies />, handle: reperes("administration", "journalSaisies") },
+        ],
+      },
       { path: "/administration/formulaires", element: <PageFormulaires />, handle: reperes("configuration", "formulaires") },
       { path: "/administration/tableau-de-bord", element: <PageParametresTableauDeBord />, handle: reperes("administration", "tableauDeBordTenant") },
       { path: "/administration/alertes", element: <PageParametresAlertes />, handle: reperes("administration", "seuilsAlertes") },
@@ -485,6 +541,7 @@ export const routes: RouteObject[] = [
       { path: "/resident/traiteur/nouvelle", element: <PageNouvelleDemande />,
         handle: reperes("resident", "nouvelleDemandeTraiteur") },
       { path: "/finances/rapports", element: <PageRapportsCouts />, handle: reperes("finances", "rapportsCouts") },
+      { path: "/finances/prix-factures", element: <PrixFactures />, handle: reperes("finances", "prixFactures") },
       { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
       { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,
         handle: reperes("approvisionnement", "catalogueDenrees", "ficheDenree") },
@@ -497,6 +554,7 @@ export const routes: RouteObject[] = [
       { path: "/site/prises-inventaire", element: <PrisesInventaire />, handle: reperes("site", "prisesInventaire") },
       { path: "/site/prises-inventaire/:priseId", element: <PriseInventaire />, handle: reperes("site", "prisesInventaire", "priseInventaire") },
       { path: "/site/transferts", element: <Transferts />, handle: reperes("site", "transferts") },
+      { path: "/site/synchronisation", element: <PageSynchronisation />, handle: reperes("site", "synchronisation") },
       { path: "/approvisionnement/commandes", element: <Commandes />, handle: reperes("approvisionnement", "commandes") },
       { path: "/approvisionnement/commandes/:id", element: <CommandeFournisseur />,
         handle: reperes("approvisionnement", "commandes", "commande") },

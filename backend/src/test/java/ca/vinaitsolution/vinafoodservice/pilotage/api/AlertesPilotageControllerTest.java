@@ -159,7 +159,7 @@ class AlertesPilotageControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isOk()).andExpect(header().string(HttpHeaders.ETAG, "\"1\""))
                 .andExpect(jsonPath("$.version").value(1))
-                .andExpect(jsonPath("$.reglages", hasSize(5)))
+                .andExpect(jsonPath("$.reglages", hasSize(6)))
                 .andExpect(jsonPath("$.reglages[?(@.type == 'DATE_LIMITE')].actif", contains(false)))
                 .andExpect(jsonPath("$.reglages[?(@.type == 'DATE_LIMITE')].seuil", contains(5)))
                 .andExpect(jsonPath("$.reglages[?(@.type == 'DATE_LIMITE')].unite", contains("JOURS")))

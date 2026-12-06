@@ -60,7 +60,7 @@ describe("PagePropositions — recommandations expliquées (VF-19 ; EF-26, EF-48
     const utilisateur = userEvent.setup();
     const { container, routeur } = rendre(menu(), "");
     expect(await screen.findByText("Choisissez un cycle pour afficher ses propositions de changement.")).toBeInTheDocument();
-    await screen.findByRole("option", { name: "Cycle hiver (Brouillon)" });
+    await within(propositions()).findByRole("option", { name: "Cycle hiver (Brouillon)" });
     await utilisateur.selectOptions(screen.getByLabelText("Cycle de menus"), "c-hiver");
     await utilisateur.clear(screen.getByLabelText("Horizon (jours)"));
     await utilisateur.type(screen.getByLabelText("Horizon (jours)"), "7");

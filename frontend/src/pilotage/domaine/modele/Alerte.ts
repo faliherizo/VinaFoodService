@@ -1,7 +1,7 @@
 import type { SitePilotage } from "./Rapport";
 
 /** Types d'alerte du catalogue (EF-47, ADR 0149) : chacun a ses sources, son seuil et son activation, données du tenant. */
-export type TypeAlerte = "UTILISER_EN_PRIORITE" | "DATE_LIMITE" | "SURPLUS" | "INVENTAIRE_CRITIQUE" | "ECART";
+export type TypeAlerte = "UTILISER_EN_PRIORITE" | "DATE_LIMITE" | "SURPLUS" | "INVENTAIRE_CRITIQUE" | "ECART" | "ANOMALIE";
 
 /** Gravité d'une alerte, de la plus grave à la moins grave. */
 export type GraviteAlerte = "CRITIQUE" | "AVERTISSEMENT" | "INFORMATION";
@@ -10,7 +10,7 @@ export type GraviteAlerte = "CRITIQUE" | "AVERTISSEMENT" | "INFORMATION";
 export type EtatAlerte = "NOUVELLE" | "VUE" | "TRAITEE";
 
 /** Écran où l'on agit sur l'objet d'une alerte. */
-export type EcranAlerte = "LOTS" | "REGISTRE_CONGELATION" | "REGISTRE_SURPLUS" | "INVENTAIRE" | "RAPPORTS_PERTES";
+export type EcranAlerte = "LOTS" | "REGISTRE_CONGELATION" | "REGISTRE_SURPLUS" | "INVENTAIRE" | "RAPPORTS_PERTES" | "ANOMALIES";
 
 /** Facteur publié qui explique une alerte (ADR 0104) : date, quantité, seuil appliqué… */
 export interface FacteurAlerte {

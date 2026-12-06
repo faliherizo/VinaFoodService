@@ -52,7 +52,7 @@ test.describe("VF-14 — alertes métier", () => {
     await page.getByRole("searchbox", { name: VF14.rechercheDenree }).fill(VF14.texteDenree);
 
     // Assert
-    await expect(page.getByRole("group")).toHaveCount(5);
+    await expect(page.getByRole("group")).toHaveCount(6);
     await expect(page.getByRole("status").filter({ hasText: /\d|Aucune/u }).first()).toBeVisible();
     await verifierConformite(page);
     await verifierSansSuperposition(page, "main");

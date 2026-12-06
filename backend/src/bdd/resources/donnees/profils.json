@@ -39,7 +39,11 @@
     "finance.parametrer",
     "finance.transferer",
     "finance.approuver",
-    "pilotage.alertes.configurer"
+    "finance.controle.lire",
+    "pilotage.alertes.configurer",
+    "pilotage.anomalies.configurer",
+    "audit.saisies.lire",
+    "audit.saisies.identifier"
   ],
   "administratrice des référentiels": [
     "referentiel.lire",
@@ -68,7 +72,12 @@
     "cout.ecrire",
     "pilotage.lire",
     "finance.lire",
-    "finance.approuver"
+    "finance.approuver",
+    "finance.controle.lire",
+    "finance.controle.emettre",
+    "pilotage.anomalies.lire",
+    "pilotage.anomalies.traiter",
+    "audit.saisies.lire"
   ],
   "collègue des référentiels": [
     "referentiel.lire",
@@ -98,7 +107,8 @@
     "traiteur.lire",
     "traiteur.examiner",
     "finance.lire",
-    "finance.transferer"
+    "finance.transferer",
+    "synchronisation.synchroniser"
   ],
   "commis de cuisine": [
     "organisation.lire",
@@ -112,7 +122,10 @@
     "organisation.lire",
     "approvisionnement.lire",
     "approvisionnement.valider",
-    "approvisionnement.configurer"
+    "approvisionnement.configurer",
+    "finance.controle.lire",
+    "finance.controle.saisir",
+    "finance.controle.emettre"
   ],
   "administratrice de la reprise": [
     "integration.lire",

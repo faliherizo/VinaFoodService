@@ -38,6 +38,7 @@ import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
 import vf19 from "../donnees/vf19-recommandations.json" with { type: "json" };
+import vf20 from "../donnees/vf20-simulation.json" with { type: "json" };
 import vf18 from "../donnees/vf18-quantites.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
@@ -45,6 +46,7 @@ import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
+import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -56,6 +58,8 @@ import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
 import vf23 from "../donnees/vf23-transferts.json" with { type: "json" };
+import vf21 from "../donnees/vf21-prix-factures.json" with { type: "json" };
+import vf15 from "../donnees/vf15-synchronisation.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 import vf10 from "../donnees/vf10-reception.json" with { type: "json" };
 
@@ -894,6 +898,18 @@ exiger(VF19.accepter.endsWith(": ") && VF19.refuser.endsWith(": "), "vf19 : « A
 exiger(VF19.reemploi.startsWith("^"), "vf19.reemploi : expression ancrée au début de la cellule");
 
 /**
+ * VF-20 — simulation de scénarios sur le cycle d'hiver du camp de démonstration (menu/demo-005 : deux scénarios enregistrés sur la
+ * semaine du 14 décembre 2026). Rien n'est enregistré ni appliqué : le jeu reste intact d'un tir à l'autre.
+ */
+export const VF20 = textes(vf20, "vf20");
+exiger(VF20.chemin === VF19.chemin, "vf20.chemin : l'écran des recommandations de vf19");
+exiger(VF20.cycleId === VF19.cycleId, "vf20.cycleId : le cycle d'hiver de vf19");
+exiger(VF20.champCycle !== VF19.champCycle, "vf20.champCycle : distinct du champ des propositions (deux formulaires sur la page)");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF20.premierJour), "vf20.premierJour : date AAAA-MM-JJ");
+exiger(VF20.scenarioPresences !== VF20.scenarioRemplacement, "vf20 : deux scénarios distincts à comparer");
+exiger([VF20.comparer, VF20.relire, VF20.appliquer].every((gabarit) => gabarit.includes("{}")), "vf20 : le scénario est nommé par {}");
+
+/**
  * VF-18 — quantités recommandées par mets (EF-25, EF-64) sur le jeu de démonstration : présences réelles et paramètres de
  * `prevision demo-002`, portions servies de `production demo-003`, souper du jour 1 du cycle d'été approuvé (`menu demo-003`,
  * premier jour servi le 7 juin 2027). Rien n'est enregistré.
@@ -979,6 +995,57 @@ exiger(VF23.libelles.decider.endsWith(VF23.transfertAApprouver) && VF23.libelles
   "vf23 : la décision nomme le transfert à approuver");
 
 /**
+ * VF-21 — contrôle des prix facturés du jeu de démonstration (finance/demo.sql) : la facture F-2026-0001 de la commande C-2026-0003,
+ * datée dans la semaine 2026-W49, porte une ligne en écart déjà couverte par la demande de crédit émise CR-2026-0001. Rien n'est
+ * enregistré : la commande inconnue et le refus sans motif sont refusés par le serveur, et les paramètres ne sont pas remplacés.
+ */
+export const VF21 = {
+  chemin: texte(vf21.chemin, "vf21.chemin"),
+  semaine: texte(vf21.semaine, "vf21.semaine"),
+  facture: texte(vf21.facture, "vf21.facture"),
+  commande: texte(vf21.commande, "vf21.commande"),
+  commandeInconnue: texte(vf21.commandeInconnue, "vf21.commandeInconnue"),
+  demande: texte(vf21.demande, "vf21.demande"),
+  article: texte(vf21.article, "vf21.article"),
+  libelles: textes(vf21.libelles, "vf21.libelles"),
+  textes: textes(vf21.textes, "vf21.textes"),
+};
+exiger(VF21.chemin.startsWith("/finances/prix-factures?semaine=") && VF21.chemin.endsWith(VF21.semaine),
+  "vf21 : écran du groupe « Finances », ouvert sur la semaine de démonstration");
+exiger(/^\d{4}-W\d{2}$/.test(VF21.semaine), "vf21.semaine : semaine ISO AAAA-Www");
+exiger(/^F-\d{4}-\d{4}$/.test(VF21.facture), "vf21.facture : numéro F-AAAA-NNNN fictif");
+exiger([VF21.commande, VF21.commandeInconnue].every((numero) => /^C-\d{4}-\d{4}$/.test(numero)) && VF21.commande !== VF21.commandeInconnue,
+  "vf21 : numéros de commande C-AAAA-NNNN distincts");
+exiger(/^CR-\d{4}-\d{4}$/.test(VF21.demande), "vf21.demande : numéro CR-AAAA-NNNN");
+exiger(VF21.libelles.ouvrirDemande.endsWith(VF21.demande) && VF21.libelles.titreDemande.endsWith(VF21.demande),
+  "vf21 : l'ouverture et la modale nomment la demande");
+
+/**
+ * VF-15 — tablette hors ligne sur le camp de démonstration (paramètre de 48 h, synchronisation/demo.sql). Rien n'est enregistré :
+ * la réception attendue est ajoutée aux données téléchargées et le serveur de synchronisation répond « conflit » par des routes
+ * simulées ; la saisie est abandonnée au profit de la donnée du serveur.
+ */
+export const VF15 = {
+  chemin: texte(vf15.chemin, "vf15.chemin"),
+  site: texte(vf15.site, "vf15.site"),
+  routePaquet: texte(vf15.routePaquet, "vf15.routePaquet"),
+  routeLots: texte(vf15.routeLots, "vf15.routeLots"),
+  reception: vf15.reception,
+  conflit: { auteur: texte(vf15.conflit.auteur, "vf15.conflit.auteur"), modifieLe: texte(vf15.conflit.modifieLe, "vf15.conflit.modifieLe") },
+  quantiteLivree: texte(vf15.quantiteLivree, "vf15.quantiteLivree"),
+  libelles: textes(vf15.libelles, "vf15.libelles"),
+  textes: textes(vf15.textes, "vf15.textes"),
+};
+exiger(VF15.chemin === "/site/synchronisation", "vf15 : écran du groupe « Site au quotidien »");
+exiger(!VF15.site.includes("—") && VF15.site.includes("démonstration"), "vf15.site : nom d'un site de démonstration, jamais un client");
+exiger([VF15.reception.commandeId, ...VF15.reception.articles.map((article) => article.denreeId)].every((id) => /^[0-9a-f-]{36}$/.test(id)),
+  "vf15.reception : identifiants en UUID");
+exiger(VF15.reception.articles.length === 1, "vf15.reception : un seul article (la carte de conflit le nomme)");
+exiger(VF15.libelles.carteConflit === `${VF15.reception.numero} — ${VF15.reception.articles[0]?.denreeNom ?? ""}`,
+  "vf15.libelles.carteConflit : numéro de la réception et denrée");
+exiger(/^\d+$/.test(VF15.quantiteLivree), "vf15.quantiteLivree : entier");
+
+/**
  * VF-09 — commandes du jeu de démonstration (approvisionnement/demo.sql) : un brouillon, une commande à valider et une commande
  * envoyée du camp de démonstration. Rien n'est enregistré : les saisies refusées ne changent aucun état.
  */
@@ -1055,3 +1122,13 @@ exiger(VF30.cheminMesDemandes === "/resident/traiteur" && VF30.cheminNouvelleDem
 exiger(VF30.cheminExamen.startsWith("/site/traiteur?siteId="), "vf30.cheminExamen : examen d'un site désigné");
 exiger(/^\d{2}:\d{2}$/.test(VF30.heureFictive) && /^\d+$/.test(VF30.personnesFictives), "vf30 : heure HH:MM et nombre entier");
 exiger(VF30.lieuFictif.includes("E2E-VF30"), "vf30.lieuFictif : lieu fictif marqué E2E-VF30");
+
+/**
+ * VF-31 — anomalies de saisie (EF-63) et journal d'audit des saisies (EF-62) : les listes dépendent de l'instant, seuls les onglets,
+ * les filtres et un refus de période sont éprouvés ; rien n'est écrit.
+ */
+export const VF31 = textes(vf31, "vf31");
+exiger(VF31.chemin === "/administration/anomalies" && VF31.cheminSaisies === "/administration/saisies",
+  "vf31 : écrans des anomalies et du journal des saisies");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF31.debutFictif) && /^\d{4}-\d{2}-\d{2}$/.test(VF31.finFictive) && VF31.finFictive < VF31.debutFictif,
+  "vf31 : période fictive inversée (fin avant début), dates AAAA-MM-JJ");

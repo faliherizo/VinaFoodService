@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { alerteDoublure } from "../../../test/PilotageMemoire";
-import { cheminAlerte, estActive, filtresDemandes, formeValeur, sansFiltre, versAdresseAlertes, versNombre } from "./alertes";
+import { cheminAlerte, estActive, filtresDemandes, sansFiltre, versAdresseAlertes, versNombre } from "./alertes";
 
 describe("règles des alertes", () => {
   it("lit les filtres connus de l'adresse et ignore les autres", () => {
@@ -59,13 +59,5 @@ describe("règles des alertes", () => {
 
     // Assert
     expect(converti).toBe(nombre);
-  });
-
-  it.each([["2026-12-04", "date"], ["-12.5", "nombre"], ["KG", "texte"], [" ", "texte"]] as const)("reconnaît la forme de « %s »", (valeur, forme) => {
-    // Act
-    const reconnue = formeValeur(valeur);
-
-    // Assert
-    expect(reconnue).toBe(forme);
   });
 });

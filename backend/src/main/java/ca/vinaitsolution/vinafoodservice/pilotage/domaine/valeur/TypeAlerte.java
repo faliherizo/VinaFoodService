@@ -8,14 +8,16 @@ import java.util.Optional;
  * seuil (ADR 0005). Utiliser en priorité : lots dont la péremption tombe dans les N jours. Date limite : lots périmés et produits
  * congelés dont la date limite est passée ou tombe dans les N jours. Surplus : surplus de production utilisables d'au moins N
  * portions. Inventaire critique : stock théorique sous le niveau critique d'une denrée, ou à moins de N % au-dessus. Écart : écart
- * d'au moins N % entre le compte et le théorique, ou part des pertes d'au moins N % des portions de la semaine.
+ * d'au moins N % entre le compte et le théorique, ou part des pertes d'au moins N % des portions de la semaine. Anomalie (VF-31,
+ * EF-63) : anomalie de saisie à examiner, détectée sur les N derniers jours.
  */
 public enum TypeAlerte {
     UTILISER_EN_PRIORITE(new BornesSeuil(UniteSeuil.JOURS, 1, 90, 3)),
     DATE_LIMITE(new BornesSeuil(UniteSeuil.JOURS, 0, 30, 1)),
     SURPLUS(new BornesSeuil(UniteSeuil.PORTIONS, 1, 10_000, 1)),
     INVENTAIRE_CRITIQUE(new BornesSeuil(UniteSeuil.POURCENTAGE, 0, 100, 20)),
-    ECART(new BornesSeuil(UniteSeuil.POURCENTAGE, 1, 100, 10));
+    ECART(new BornesSeuil(UniteSeuil.POURCENTAGE, 1, 100, 10)),
+    ANOMALIE(new BornesSeuil(UniteSeuil.JOURS, 1, 30, 7));
 
     private final BornesSeuil bornes;
 

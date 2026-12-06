@@ -206,11 +206,29 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/finance/transferts/{id}/reception` | E1 | 500 ms | à mesurer (plan `vf23`, attente du verrou consultatif du site bénéficiaire comprise) — réception, entrée au coût d'expédition et charge interne (VF-23, EF-54) |
 | `GET /api/v1/finance/parametres` | L1 | 150 ms | à mesurer — seuil d'approbation des transferts du tenant, avec sa version (VF-23, EF-54) |
 | `PUT /api/v1/finance/parametres` | E1 | 500 ms | à mesurer — remplacement du seuil à la version lue (`If-Match`), journal de configuration (VF-23, EF-54) |
+| `GET /api/v1/finance/controle-prix/references` | L2 | 300 ms | à mesurer (plan `vf21`) — périmètre, fournisseurs et sites filtrables, semaine ISO courante et tolérances (VF-21, EF-43) |
+| `GET /api/v1/finance/controle-prix` | L3 | 1 s | à mesurer (plan `vf21`) — contrôle d'une semaine ISO calculé à la lecture, ≤ 300 factures : réceptions en une lecture, prix une lecture par facture, lignes paginées (VF-21, EF-43) |
+| `GET /api/v1/finance/controle-prix/commandes/{numero}` | L2 | 300 ms | à mesurer (plan `vf21`) — commande envoyée à facturer, réception et articles (VF-21, EF-43) |
+| `GET /api/v1/finance/controle-prix/parametres` | L1 | 150 ms | à mesurer (plan `vf21`) — tolérances d'écart et seuil de double contrôle, avec leur version (VF-21, EF-43) |
+| `PUT /api/v1/finance/controle-prix/parametres` | E1 | 500 ms | à mesurer — remplacement des tolérances à la version lue (`If-Match`), journal de configuration (VF-21, EF-43) |
+| `POST /api/v1/finance/factures` | E1 | 500 ms | à mesurer — saisie d'une facture de 1 à 100 lignes rattachée à une commande envoyée (VF-21, EF-43) |
+| `GET /api/v1/finance/demandes` | L2 | 300 ms | à mesurer (plan `vf21`) — demandes de crédit et de charge de la portée, paginées (VF-21, EF-43) |
+| `GET /api/v1/finance/demandes/{id}` | L2 | 300 ms | à mesurer (plan `vf21`) — une demande : lignes et facteurs figés, actes et version (`ETag`) (VF-21, EF-43) |
+| `POST /api/v1/finance/demandes` | E1 | 500 ms | à mesurer — préparation d'un brouillon : contrôle de la facture recalculé, numéro réservé (VF-21, EF-43) |
+| `POST /api/v1/finance/demandes/{id}/emission` | E1 | 500 ms | à mesurer — émission à la version lue (`If-Match`), double contrôle au-delà du seuil, événement publié (VF-21, EF-43) |
+| `POST /api/v1/finance/demandes/{id}/reponse` | E1 | 500 ms | à mesurer — réponse du fournisseur consignée à la version lue (`If-Match`) (VF-21, EF-43) |
+| `POST /api/v1/finance/demandes/{id}/reglement` | E1 | 500 ms | à mesurer — règlement constaté à la version lue (`If-Match`) (VF-21, EF-43) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/popularites` | L3 | 1 s | à mesurer (plan `vf17`) — popularité prévue des mets de chaque repas composé du cycle (≤ 500 repas), lue par le port publié de `prevision` (VF-17) |
 | `GET /api/v1/menu/cycles/{id}/recommandations` | L3 | 1 s | à mesurer (plan `vf19`) — propositions expliquées d'une stratégie sur 1 à 28 jours : mets du bottin (≤ 500, 20 candidats par type), surplus (≤ 100), historique servi (≤ 393 jours), admission par les règles bloquantes (VF-19, EF-26, EF-48, EF-49) |
 | `POST /api/v1/menu/cycles/{id}/recommandations/decisions` | E1 | 500 ms | à mesurer (hors plan `vf19` : une proposition décidée n'est plus proposée, une décision par proposition) — propositions recalculées, composition du cycle sous `If-Match`, décision en ajout seul (VF-19) |
 | `GET /api/v1/menu/cycles/{id}/recommandations/decisions` | L2 | 300 ms | à mesurer (plan `vf19`) — décisions du cycle paginées, les plus récentes d'abord (VF-19) |
+| `POST /api/v1/menu/cycles/{id}/simulations/calcul` | L3 | 1 s | à mesurer (plan `vf20`) — simulation sans écriture sur 1 à 28 jours : chiffrage des mets (≤ 500), présences prévues (≤ 31 jours), stock théorique (≤ 6 000 denrées), production observée sur 56 jours (≤ 20 000 faits), calcul pur par attribution séquentielle de ≤ 10 variations (VF-20, EF-28) |
+| `POST /api/v1/menu/cycles/{id}/simulations` | E1 | 1 s | à mesurer (plan `vf20`) — simulation préalable puis scénario en ajout seul (≤ 50 par cycle) (VF-20) |
+| `GET /api/v1/menu/cycles/{id}/simulations` | L2 | 300 ms | à mesurer (plan `vf20`) — scénarios du cycle paginés, les plus récents d'abord (VF-20) |
+| `GET /api/v1/menu/cycles/{id}/simulations/{scenarioId}` | L3 | 1 s | à mesurer (plan `vf20`) — scénario enregistré recalculé sur les données du moment (VF-20) |
+| `GET /api/v1/menu/cycles/{id}/simulations/comparaison` | L3 | 2 s | à mesurer (plan `vf20`) — 2 ou 3 scénarios recalculés côte à côte (VF-20) |
+| `POST /api/v1/menu/cycles/{id}/simulations/{scenarioId}/application` | E1 | 500 ms | à mesurer (hors plan `vf20` : un scénario appliqué ne change plus rien) — remplacements composés au cycle sous `If-Match`, admission par les règles (VF-20) |
 | `GET /api/v1/menu/reemplois` | L3 | 1 s | à mesurer (plan `vf19`) — réemploi proposé, accepté, refusé ou « congeler avant » de chaque surplus du site au jour : cycle courant (≤ 20 examinés), stratégie de réemploi (VF-19, EF-48) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
 | `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un mets du bottin tiré au hasard, version de son classement lue) — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
@@ -250,12 +268,20 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/pilotage/rapports/couts/evolution` | T1 | 2 s | à mesurer (plan `vf24`) — 2 à 12 périodes (6 par défaut), un calcul borné par période (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts/export.csv` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-24) |
 | `GET /api/v1/pilotage/rapports/couts/export.pdf` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en PDF/A-2b balisé (VF-24) |
+| `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | à mesurer (plan `vf25`) — ≤ 8 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
+| `GET /api/v1/synchronisation/sites` | L2 | 300 ms | à mesurer (plan `vf15`) — sites actifs du tenant (≤ 200) filtrés par la portée de `synchronisation.synchroniser` (VF-15) |
+| `GET /api/v1/synchronisation/sites/{siteId}/paquet` | L3 | 1 s | à mesurer (plan `vf15`) — données d'un site pour la tablette : ≤ 50 réceptions en cours (deux requêtes), motifs de retour, une prise (≤ 6 000 lignes et leurs denrées) (VF-15, ADR 0153) |
+| `POST /api/v1/synchronisation/lots` | T1 | 2 s | à mesurer (plan `vf15`) — 1 à 100 saisies rejouées dans l'ordre, une transaction par saisie (clé réservée `ON CONFLICT DO NOTHING`, puis commande du module cible) ; un lot nominal de 10 saisies vise 500 ms (VF-15, ADR 0102, 0153) |
 | `GET /api/v1/pilotage/tableau-de-bord` | T1 | 2 s | à mesurer (plan `vf25`) — ≤ 9 indicateurs sur ≤ 200 sites, chacun sous les bornes de sa source (coûts : un rapport borné par période, deux au profil direction ; inventaire ≤ 6 000 positions par site ; commandes, cycles : une requête agrégée ; alertes : le calcul des alertes ci-dessous) ; une source en échec rend son seul indicateur indisponible (VF-25, ADR 0141) |
 | `GET /api/v1/pilotage/alertes` | T1 | 2 s | à mesurer (plan `vf14`) — alertes calculées à la lecture sur ≤ 200 sites : par site et par source, ≤ 100 lots, ≤ 100 produits congelés, ≤ 100 surplus à échéance, ≤ 6 000 positions, 7 jours de pertes ; accusés lus en une requête (≤ 20 000 clés) ; une page de ≤ 100 alertes ; une source en échec est annoncée sans éteindre les autres (VF-14, ADR 0149) |
 | `POST /api/v1/pilotage/alertes/accuses` | E1 | 500 ms | à mesurer (plan `vf14`) — recalcul des alertes du seul site désigné, puis un ajout (VF-14, ADR 0150) |
 | `GET /api/v1/pilotage/alertes/parametres` | L2 | 300 ms | à mesurer (plan `vf14`) — 5 réglages, ≤ 500 niveaux critiques nommés en une lecture du catalogue (VF-14) |
 | `PUT /api/v1/pilotage/alertes/parametres` | E1 | 500 ms | à mesurer (plan `vf14`) — écriture conditionnelle, réglages et ≤ 500 niveaux remplacés (VF-14, ADR 0040) |
 | `GET /api/v1/pilotage/alertes/denrees` | L2 | 300 ms | à mesurer (plan `vf14`) — ≤ 20 denrées actives du catalogue dont le nom ou le code contient le texte (VF-14) |
+| `GET /api/v1/pilotage/anomalies` | T1 | 2 s | à mesurer (plan `vf31`) — anomalies calculées à la lecture sur ≤ 200 sites et une fenêtre ≤ 30 jours : par site et par détecteur, ≤ 5 000 saisies tracées, présences et portions sur la fenêtre et ≤ 90 jours d'historique ; rôles des auteurs en une lecture ; traitements lus en une requête ; une page de ≤ 100 anomalies ; un détecteur en échec est annoncé sans éteindre les autres (VF-31, ADR 0155) |
+| `POST /api/v1/pilotage/anomalies/traitements` | E1 | 500 ms | à mesurer (plan `vf31`) — recalcul des anomalies du seul site désigné, puis un ajout (registre en ajout seul, VF-31, ADR 0155) |
+| `GET /api/v1/pilotage/anomalies/parametres` | L2 | 300 ms | à mesurer (plan `vf31`) — 4 réglages versionnés (VF-31) |
+| `PUT /api/v1/pilotage/anomalies/parametres` | E1 | 500 ms | à mesurer (plan `vf31`) — écriture conditionnelle (`If-Match`), 4 réglages remplacés, journal de configuration (VF-31, ADR 0040) |
 | `GET /api/v1/integration/reprises/types` | L1 | 150 ms | à mesurer (plan `vf29`) — gabarits publiés par les modules cibles, en mémoire (VF-29) |
 | `GET /api/v1/integration/reprises/types/{type}/gabarit` | L1 | 150 ms | à mesurer (plan `vf29`) — en-tête CSV fr-CA ou en-CA (VF-29) |
 | `GET /api/v1/integration/reprises/lots` | L2 | 300 ms | à mesurer (plan `vf29`) — lots du tenant paginés, sans le fichier, par `lot_reprise_recents_ix` (VF-29) |
@@ -470,6 +496,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/audit/configuration` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/versions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/audit/configuration/verification` | T1 | 2 s | à mesurer (fin de semaine) — chaîne entière, par pages de 100 |
+| `GET /api/v1/audit/saisies` | L2 | 300 ms | à mesurer (plan `vf31`) — journal des saisies des sites de la portée, paginé, du plus récent au plus ancien ; rôles des auteurs en une lecture (VF-31, EF-62, ADR 0156) |
 | `POST /api/v1/audit/configuration/exports` | T1 | 2 s | à mesurer (fin de semaine) — au plus 10 000 entrées |
 | `GET /api/v1/configuration/session` | L1 | 150 ms | à mesurer (fin de semaine) — à chaque ouverture de l'application |
 | `GET /api/v1/configuration/aides/{cle}` | L1 | 150 ms | à mesurer (fin de semaine) — un complément par écran |

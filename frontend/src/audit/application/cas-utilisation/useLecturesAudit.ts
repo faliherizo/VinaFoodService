@@ -1,6 +1,7 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type { CriteresJournal, EntreeJournal, Page, VerificationChaine, VersionJournal } from "../../domaine/modele/Journal";
+import type { CriteresSaisies, TraceSaisie } from "../../domaine/modele/Saisies";
 import { clesAudit } from "../cle/clesAudit";
 import { useAuditGateway } from "./useAuditGateway";
 
@@ -21,4 +22,12 @@ export function useVerification(demandee: boolean): UseQueryResult<VerificationC
   const gateway = useAuditGateway();
   const session = useSession();
   return useQuery({ queryKey: clesAudit.verification(session.locataire()), queryFn: () => gateway.verifier(), enabled: demandee });
+}
+
+/** Page du journal des saisies (EF-62) ; la page précédente reste affichée pendant la lecture de la suivante. */
+export function useSaisies(criteres: CriteresSaisies, page: number, taille: number): UseQueryResult<Page<TraceSaisie>> {
+  const gateway = useAuditGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesAudit.saisies(session.locataire(), criteres, page, taille), queryFn: () => gateway.saisies(criteres, page, taille),
+    placeholderData: keepPreviousData });
 }

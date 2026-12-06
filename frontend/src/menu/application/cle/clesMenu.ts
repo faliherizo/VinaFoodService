@@ -19,6 +19,10 @@ export const clesMenu = {
   recommandations: (locataire: string, demande: DemandeRecommandations) => ["menu", locataire, "cycles", demande.cycleId, "recommandations",
     demande.strategie, demande.date, demande.horizonJours] as const,
   decisions: (locataire: string, id: string, page: number) => ["menu", locataire, "cycles", id, "decisions", page] as const,
+  scenarios: (locataire: string, id: string, page: number) => ["menu", locataire, "cycles", id, "simulations", "liste", page] as const,
+  scenario: (locataire: string, id: string, scenario: string) => ["menu", locataire, "cycles", id, "simulations", scenario] as const,
+  comparaison: (locataire: string, id: string, scenarios: readonly string[]) => ["menu", locataire, "cycles", id, "simulations",
+    "comparaison", ...scenarios] as const,
   strategies: (locataire: string) => ["menu", locataire, "strategies"] as const,
   regles: (locataire: string) => ["menu", locataire, "regles"] as const,
 };

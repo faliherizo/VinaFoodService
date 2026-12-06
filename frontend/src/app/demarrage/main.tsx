@@ -25,3 +25,11 @@ if (racine !== null) {
     </StrictMode>,
   );
 }
+
+/**
+ * Service worker (VF-15, ADR 0153) : coquille de l'application disponible hors ligne. Enregistré dans la version construite
+ * seulement, pour que le serveur de développement de Vite serve toujours les sources fraîches.
+ */
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => { void navigator.serviceWorker.register("/service-worker.js"); });
+}
