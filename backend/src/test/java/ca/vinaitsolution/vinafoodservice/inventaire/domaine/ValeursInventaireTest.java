@@ -30,6 +30,10 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 class ValeursInventaireTest {
 
+    private static final UniteId KG = new UniteId(UUID.randomUUID());
+    private static final UniteId SAC = new UniteId(UUID.randomUUID());
+    private static final ConversionsDenree CONVERSIONS = new ConversionsDenree(KG, Map.of(SAC.valeur(), q("2.26796")));
+
     @ParameterizedTest
     @CsvSource({"ENTREE,1,true", "ENTREE,-1,false", "PERTE,-1,true", "PERTE,1,false", "SORTIE_PRODUCTION,0,false",
             "AJUSTEMENT,-2,true", "AJUSTEMENT,0,false", "TRANSFERT,3,true"})
@@ -60,16 +64,26 @@ class ValeursInventaireTest {
     }
 
     @Test
-    void doitRetirerUnCommentaireBlancEtGarderUnCommentaireUtile() {
+    void doitRetirerUnCommentaireBlanc() {
         // Arrange
         MotifId motif = new MotifId(UUID.randomUUID());
 
         // Act
         Motif blanc = new Motif(motif, Optional.of("   "));
-        Motif utile = new Motif(motif, Optional.of("  Bris au déchargement "));
 
         // Assert
         assertThat(blanc.commentaire()).isEmpty();
+    }
+
+    @Test
+    void doitGarderUnCommentaireUtileSansSesEspaces() {
+        // Arrange
+        MotifId motif = new MotifId(UUID.randomUUID());
+
+        // Act
+        Motif utile = new Motif(motif, Optional.of("  Bris au déchargement "));
+
+        // Assert
         assertThat(utile.commentaire()).contains("Bris au déchargement");
     }
 
@@ -99,46 +113,78 @@ class ValeursInventaireTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"2.5,true,true", "-2.5,true,false", "0,false,true", "1.2345,false,false", "1000000,true,true",
-            "1000000.001,false,false", "2.5000,true,true"})
-    void doitBornerLesQuantites(String quantite, boolean ajustement, boolean comptage) {
+    @CsvSource({"2.5,true", "-2.5,true", "0,false", "1.2345,false", "1000000,true", "1000000.001,false", "2.5000,true"})
+    void doitBornerLaQuantiteDUnAjustement(String quantite, boolean ajustement) {
         // Arrange
         Optional<BigDecimal> valeur = Optional.of(q(quantite));
 
         // Act
         boolean estAjustement = BornesQuantite.estAjustement(valeur);
-        boolean estComptage = BornesQuantite.estComptage(valeur);
 
         // Assert
         assertThat(estAjustement).isEqualTo(ajustement);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2.5,true", "-2.5,false", "0,true", "1.2345,false", "1000000,true", "1000000.001,false", "2.5000,true"})
+    void doitBornerLaQuantiteDUnComptage(String quantite, boolean comptage) {
+        // Arrange
+        Optional<BigDecimal> valeur = Optional.of(q(quantite));
+
+        // Act
+        boolean estComptage = BornesQuantite.estComptage(valeur);
+
+        // Assert
         assertThat(estComptage).isEqualTo(comptage);
     }
 
     @Test
-    void doitRefuserUneQuantiteAbsente() {
-        // Act & Assert
-        assertThat(BornesQuantite.estAjustement(Optional.empty())).isFalse();
-        assertThat(BornesQuantite.estComptage(Optional.empty())).isFalse();
+    void doitRefuserUnAjustementSansQuantite() {
+        // Act
+        boolean estAjustement = BornesQuantite.estAjustement(Optional.empty());
+
+        // Assert
+        assertThat(estAjustement).isFalse();
+    }
+
+    @Test
+    void doitRefuserUnComptageSansQuantite() {
+        // Act
+        boolean estComptage = BornesQuantite.estComptage(Optional.empty());
+
+        // Assert
+        assertThat(estComptage).isFalse();
+    }
+
+    @Test
+    void doitGarderUneQuantiteDejaDansLUnitePrincipale() {
+        // Act
+        Optional<BigDecimal> principale = CONVERSIONS.enUnitePrincipale(q("4.5"), KG);
+
+        // Assert
+        assertThat(principale).contains(q("4.5"));
+        assertThat(CONVERSIONS.unites()).containsExactly(KG.valeur(), SAC.valeur());
     }
 
     @Test
     void doitConvertirVersLUnitePrincipaleEnArrondissantATroisDecimales() {
-        // Arrange
-        UniteId kg = new UniteId(UUID.randomUUID());
-        UniteId sac = new UniteId(UUID.randomUUID());
-        UniteId inconnue = new UniteId(UUID.randomUUID());
-        ConversionsDenree conversions = new ConversionsDenree(kg, Map.of(sac.valeur(), q("2.26796")));
-
         // Act
-        Optional<BigDecimal> principale = conversions.enUnitePrincipale(q("4.5"), kg);
-        Optional<BigDecimal> sacs = conversions.enUnitePrincipale(q("2"), sac);
-        Optional<BigDecimal> impossible = conversions.enUnitePrincipale(q("2"), inconnue);
+        Optional<BigDecimal> sacs = CONVERSIONS.enUnitePrincipale(q("2"), SAC);
 
         // Assert
-        assertThat(principale).contains(q("4.5"));
         assertThat(sacs).contains(q("4.536"));
+    }
+
+    @Test
+    void doitRefuserDeConvertirUneUniteSansFacteur() {
+        // Arrange
+        UniteId inconnue = new UniteId(UUID.randomUUID());
+
+        // Act
+        Optional<BigDecimal> impossible = CONVERSIONS.enUnitePrincipale(q("2"), inconnue);
+
+        // Assert
         assertThat(impossible).isEmpty();
-        assertThat(conversions.unites()).containsExactly(kg.valeur(), sac.valeur());
     }
 
     @Test
@@ -159,8 +205,11 @@ class ValeursInventaireTest {
         // Arrange
         Position position = new Position(q("2"), q("-1"), Optional.empty());
 
-        // Act & Assert
-        assertThat(position.coutMoyen()).isEqualByComparingTo("0");
+        // Act
+        BigDecimal cout = position.coutMoyen();
+
+        // Assert
+        assertThat(cout).isEqualByComparingTo("0");
     }
 
     @Test
@@ -168,9 +217,20 @@ class ValeursInventaireTest {
         // Arrange
         Position negative = new Position(q("-2"), q("-3"), Optional.of(q("1.5")));
 
-        // Act & Assert
-        assertThat(negative.coutMoyen()).isEqualByComparingTo("1.5");
-        assertThat(Position.VIDE.coutMoyen()).isEqualByComparingTo("0");
+        // Act
+        BigDecimal cout = negative.coutMoyen();
+
+        // Assert
+        assertThat(cout).isEqualByComparingTo("1.5");
+    }
+
+    @Test
+    void doitPrendreUnCoutNulPourUnePositionVideSansEntree() {
+        // Act
+        BigDecimal cout = Position.VIDE.coutMoyen();
+
+        // Assert
+        assertThat(cout).isEqualByComparingTo("0");
     }
 
     @ParameterizedTest
@@ -212,22 +272,44 @@ class ValeursInventaireTest {
     void doitTenirToutCompteNonNulSurUnTheoriqueNulPourHorsSeuil() {
         // Arrange
         Ecart compteSurRien = new Ecart(q("2"), BigDecimal.ZERO);
-        Ecart rienSurRien = new Ecart(BigDecimal.ZERO, BigDecimal.ZERO);
 
-        // Act & Assert
+        // Act
+        boolean horsSeuil = compteSurRien.estHorsSeuil(SeuilEcart.PAR_DEFAUT);
+
+        // Assert
+        assertThat(horsSeuil).isTrue();
         assertThat(compteSurRien.pourcentage()).isEmpty();
-        assertThat(compteSurRien.estHorsSeuil(SeuilEcart.PAR_DEFAUT)).isTrue();
-        assertThat(rienSurRien.estHorsSeuil(SeuilEcart.PAR_DEFAUT)).isFalse();
     }
 
     @Test
-    void doitPublierLesCodesDesPermissionsEtDesRoles() {
-        // Act & Assert
-        assertThat(PermissionInventaire.LIRE.code()).isEqualTo("inventaire.lire");
-        assertThat(PermissionInventaire.ECRIRE.code()).isEqualTo("inventaire.ecrire");
-        assertThat(PermissionInventaire.CONFIGURER.code()).isEqualTo("inventaire.configurer");
-        assertThat(RoleReference.MOTIFS_AJUSTEMENT.code()).isEqualTo("inventaire.motifs-ajustement");
-        assertThat(RoleReference.PERIODICITES.code()).isEqualTo("inventaire.periodicites");
-        assertThat(RoleReference.UNITES.code()).isEqualTo("catalogue.unites");
+    void doitTenirUnCompteNulSurUnTheoriqueNulDansLeSeuil() {
+        // Arrange
+        Ecart rienSurRien = new Ecart(BigDecimal.ZERO, BigDecimal.ZERO);
+
+        // Act
+        boolean horsSeuil = rienSurRien.estHorsSeuil(SeuilEcart.PAR_DEFAUT);
+
+        // Assert
+        assertThat(horsSeuil).isFalse();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"LIRE,inventaire.lire", "ECRIRE,inventaire.ecrire", "CONFIGURER,inventaire.configurer"})
+    void doitPublierLeCodeDeChaquePermission(PermissionInventaire permission, String attendu) {
+        // Act
+        String code = permission.code();
+
+        // Assert
+        assertThat(code).isEqualTo(attendu);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"MOTIFS_AJUSTEMENT,inventaire.motifs-ajustement", "PERIODICITES,inventaire.periodicites", "UNITES,catalogue.unites"})
+    void doitPublierLeCodeDeChaqueRoleDeReferentiel(RoleReference role, String attendu) {
+        // Act
+        String code = role.code();
+
+        // Assert
+        assertThat(code).isEqualTo(attendu);
     }
 }

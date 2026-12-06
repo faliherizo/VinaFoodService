@@ -57,16 +57,36 @@ class PrisesInventaireControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserUneSecondePriseEnCoursEtUnePeriodiciteInconnue() throws Exception {
+    void doitRefuserUneSecondePriseEnCours() throws Exception {
         // Arrange
         commencer().andExpect(status().isCreated());
 
         // Act
         ResultActions seconde = commencer();
-        ResultActions inconnue = scenario.envoyer(post(site + "/prises"), "{\"periodiciteId\": \"" + UUID.randomUUID() + "\"}");
 
         // Assert
         seconde.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("inventaire.prise.deja-en-cours"));
+    }
+
+    @Test
+    void doitRefuserUnePeriodiciteQuiNEstPasEncoreEnVigueur() throws Exception {
+        // Arrange
+        String aVenir = scenario.valeur(scenario.periodicites, "MENSUELLE", "2099-01-01");
+
+        // Act
+        ResultActions reponse = scenario.envoyer(post(site + "/prises"), "{\"periodiciteId\": \"" + aVenir + "\"}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("periodiciteId"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("inventaire.periodicite.inconnue"));
+    }
+
+    @Test
+    void doitRefuserUnePeriodiciteInconnue() throws Exception {
+        // Act
+        ResultActions inconnue = scenario.envoyer(post(site + "/prises"), "{\"periodiciteId\": \"" + UUID.randomUUID() + "\"}");
+
+        // Assert
         inconnue.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("periodiciteId"))
                 .andExpect(jsonPath("$.erreurs[0].code").value("inventaire.periodicite.inconnue"));
     }
@@ -114,37 +134,68 @@ class PrisesInventaireControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserUnComptageInvalide() throws Exception {
+    void doitRefuserUnComptageNegatif() throws Exception {
         // Arrange
         String prise = ScenarioInventaire.idCree(commencer());
 
         // Act
         ResultActions negatif = scenario.envoyer(put(PRISES + prise + "/lignes/" + scenario.farine), "{\"quantite\": -1, \"uniteId\": \""
                 + scenario.kg + "\"}");
+
+        // Assert
+        negatif.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("inventaire.quantite.invalide"));
+    }
+
+    @Test
+    void doitRefuserLeComptageDUneDenreeInconnue() throws Exception {
+        // Arrange
+        String prise = ScenarioInventaire.idCree(commencer());
+
+        // Act
         ResultActions inconnue = scenario.envoyer(put(PRISES + prise + "/lignes/" + UUID.randomUUID()), "{\"quantite\": 1, \"uniteId\": \""
                 + scenario.kg + "\"}");
 
         // Assert
-        negatif.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("inventaire.quantite.invalide"));
         inconnue.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("inventaire.denree.inconnue"));
     }
 
     @Test
-    void doitRendre404PourUnePriseInconnueOuHorsPortee() throws Exception {
-        // Arrange
-        String prise = ScenarioInventaire.idCree(commencer());
-        String limite = Jetons.porteurLimite(scenario.locataire, UUID.randomUUID(),
-                "inventaire.lire", "inventaire.ecrire");
-
+    void doitRendre404PourUnePriseInconnue() throws Exception {
         // Act
         ResultActions inconnue = scenario.envoyer(get(PRISES + UUID.randomUUID()));
-        ResultActions horsPortee = scenario.envoyer(post(PRISES + prise + "/terminer"), limite, "{}");
-        ResultActions lignesHorsPortee = mvc.perform(get(PRISES + prise + "/lignes").header(HttpHeaders.AUTHORIZATION, limite));
 
         // Assert
         inconnue.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("inventaire.prise.introuvable"));
+    }
+
+    @Test
+    void doitRendre404PourTerminerUnePriseHorsPortee() throws Exception {
+        // Arrange
+        String prise = ScenarioInventaire.idCree(commencer());
+        String limite = porteurHorsPortee();
+
+        // Act
+        ResultActions horsPortee = scenario.envoyer(post(PRISES + prise + "/terminer"), limite, "{}");
+
+        // Assert
         horsPortee.andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitRendre404PourLesLignesDUnePriseHorsPortee() throws Exception {
+        // Arrange
+        String prise = ScenarioInventaire.idCree(commencer());
+        String limite = porteurHorsPortee();
+
+        // Act
+        ResultActions lignesHorsPortee = mvc.perform(get(PRISES + prise + "/lignes").header(HttpHeaders.AUTHORIZATION, limite));
+
+        // Assert
         lignesHorsPortee.andExpect(status().isNotFound());
+    }
+
+    private String porteurHorsPortee() {
+        return Jetons.porteurLimite(scenario.locataire, UUID.randomUUID(), "inventaire.lire", "inventaire.ecrire");
     }
 
     @Test

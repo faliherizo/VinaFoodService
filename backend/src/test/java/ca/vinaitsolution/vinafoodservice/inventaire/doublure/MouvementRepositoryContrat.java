@@ -73,38 +73,87 @@ public interface MouvementRepositoryContrat {
 
         // Act
         Map<DenreeId, Position> positions = mouvements().positions(locataire, site);
-        Map<DenreeId, Position> autreTenant = mouvements().positions(InventaireFabrique.locataire(), site);
 
         // Assert
         assertThat(positions).containsOnlyKeys(farine, lait);
         assertThat(positions.get(lait).quantite()).isEqualByComparingTo("-1");
         assertThat(positions.get(lait).dernierCoutEntrant()).isEmpty();
+    }
+
+    @Test
+    default void doitNeListerAucunePositionDuSiteDansUnAutreTenant() {
+        // Arrange
+        MouvementInventaire mouvement = entreeEnregistree();
+
+        // Act
+        Map<DenreeId, Position> autreTenant = mouvements().positions(InventaireFabrique.locataire(), mouvement.ecriture().site());
+
+        // Assert
         assertThat(autreTenant).isEmpty();
     }
 
     @Test
     default void doitReconnaitreUneOrigineDejaEnregistreePourLaDenree() {
         // Arrange
-        LocataireId locataire = InventaireFabrique.locataire();
-        DenreeId farine = InventaireFabrique.denree();
-        SiteId site = InventaireFabrique.site();
-        DemandeMouvement entree = InventaireFabrique.entree(farine, "1", "2");
-        OrigineMouvement origine = entree.justification().origine().orElseThrow();
-        MouvementInventaire mouvement = InventaireFabrique.mouvement(locataire, site, entree,
-                new Valorisation(q("2"), q("2")));
-        mouvements().ajouter(mouvement);
+        MouvementInventaire mouvement = entreeEnregistree();
 
         // Act
-        boolean existe = mouvements().existe(locataire, site, origine, farine);
-        boolean autreDenree = mouvements().existe(locataire, site, origine, InventaireFabrique.denree());
-        boolean autreSite = mouvements().existe(locataire, InventaireFabrique.site(), origine, farine);
-        boolean autreTenant = mouvements().existe(InventaireFabrique.locataire(), site, origine, farine);
+        boolean existe = mouvements().existe(mouvement.ecriture().locataire(), mouvement.ecriture().site(), origine(mouvement),
+                mouvement.demande().denree());
 
         // Assert
         assertThat(existe).isTrue();
-        assertThat(autreDenree).isFalse();
-        assertThat(autreSite).isFalse();
-        assertThat(autreTenant).isFalse();
         assertThat(mouvement.demande().justification().motif()).isEqualTo(Optional.empty());
+    }
+
+    @Test
+    default void doitDistinguerLaMemeOriginePourUneAutreDenree() {
+        // Arrange
+        MouvementInventaire mouvement = entreeEnregistree();
+
+        // Act
+        boolean autreDenree = mouvements().existe(mouvement.ecriture().locataire(), mouvement.ecriture().site(), origine(mouvement),
+                InventaireFabrique.denree());
+
+        // Assert
+        assertThat(autreDenree).isFalse();
+    }
+
+    @Test
+    default void doitDistinguerLaMemeOriginePourUnAutreSite() {
+        // Arrange
+        MouvementInventaire mouvement = entreeEnregistree();
+
+        // Act
+        boolean autreSite = mouvements().existe(mouvement.ecriture().locataire(), InventaireFabrique.site(), origine(mouvement),
+                mouvement.demande().denree());
+
+        // Assert
+        assertThat(autreSite).isFalse();
+    }
+
+    @Test
+    default void doitIgnorerLaMemeOrigineDansUnAutreTenant() {
+        // Arrange
+        MouvementInventaire mouvement = entreeEnregistree();
+
+        // Act
+        boolean autreTenant = mouvements().existe(InventaireFabrique.locataire(), mouvement.ecriture().site(), origine(mouvement),
+                mouvement.demande().denree());
+
+        // Assert
+        assertThat(autreTenant).isFalse();
+    }
+
+    private MouvementInventaire entreeEnregistree() {
+        DemandeMouvement entree = InventaireFabrique.entree(InventaireFabrique.denree(), "1", "2");
+        MouvementInventaire mouvement = InventaireFabrique.mouvement(InventaireFabrique.locataire(), InventaireFabrique.site(), entree,
+                new Valorisation(q("2"), q("2")));
+        mouvements().ajouter(mouvement);
+        return mouvement;
+    }
+
+    private static OrigineMouvement origine(MouvementInventaire mouvement) {
+        return mouvement.demande().justification().origine().orElseThrow();
     }
 }

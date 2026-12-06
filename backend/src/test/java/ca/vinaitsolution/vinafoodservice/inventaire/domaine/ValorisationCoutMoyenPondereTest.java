@@ -11,8 +11,10 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Position;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Valorisation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import static ca.vinaitsolution.vinafoodservice.inventaire.domaine.InventaireFabrique.q;
@@ -117,14 +119,16 @@ class ValorisationCoutMoyenPondereTest {
         assertThat(erreur.erreurs()).containsExactly(new ErreurChamp("coutUnitaire", PolitiqueValorisationCoutMoyenPondere.COUT_INVALIDE));
     }
 
-    @Test
-    void doitAccepterUnCoutNulOuMaximal() {
+    @ParameterizedTest
+    @CsvSource({"2,0,0", "1,1000000,1000000"})
+    void doitAccepterUnCoutNulOuMaximal(String quantite, String cout, String valeurAttendue) {
         // Arrange
-        DemandeMouvement gratuite = InventaireFabrique.entree(farine, "2", "0");
-        DemandeMouvement maximale = InventaireFabrique.entree(farine, "1", "1000000");
+        DemandeMouvement entree = InventaireFabrique.entree(farine, quantite, cout);
 
-        // Act & Assert
-        assertThat(politique.valoriser(gratuite, Position.VIDE).valeur()).isEqualByComparingTo("0");
-        assertThat(politique.valoriser(maximale, Position.VIDE).valeur()).isEqualByComparingTo("1000000");
+        // Act
+        BigDecimal valeur = politique.valoriser(entree, Position.VIDE).valeur();
+
+        // Assert
+        assertThat(valeur).isEqualByComparingTo(valeurAttendue);
     }
 }

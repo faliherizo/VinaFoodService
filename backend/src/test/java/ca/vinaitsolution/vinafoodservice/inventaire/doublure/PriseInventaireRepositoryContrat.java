@@ -37,10 +37,22 @@ public interface PriseInventaireRepositoryContrat {
 
         // Act
         Optional<PriseInventaire> relue = prises().charger(prise.locataire(), prise.id());
-        Optional<PriseInventaire> autreTenant = prises().charger(InventaireFabrique.locataire(), prise.id());
 
         // Assert
         assertThat(relue).get().usingRecursiveComparison().isEqualTo(prise);
+    }
+
+    @Test
+    default void doitIgnorerUnePriseDUnAutreTenant() {
+        // Arrange
+        PriseInventaire prise = InventaireFabrique.prise(InventaireFabrique.locataire(), InventaireFabrique.site(),
+                List.of(InventaireFabrique.denree()));
+        prises().ajouter(prise);
+
+        // Act
+        Optional<PriseInventaire> autreTenant = prises().charger(InventaireFabrique.locataire(), prise.id());
+
+        // Assert
         assertThat(autreTenant).isEmpty();
     }
 
@@ -54,7 +66,20 @@ public interface PriseInventaireRepositoryContrat {
 
         // Act & Assert
         assertThatThrownBy(() -> prises().ajouter(seconde)).isInstanceOf(PriseDejaEnCours.class);
+    }
+
+    @Test
+    default void doitAccepterUnePriseEnCoursSurUnAutreSite() {
+        // Arrange
+        LocataireId locataire = InventaireFabrique.locataire();
         prises().ajouter(InventaireFabrique.prise(locataire, InventaireFabrique.site(), List.of()));
+        PriseInventaire autreSite = InventaireFabrique.prise(locataire, InventaireFabrique.site(), List.of());
+
+        // Act
+        prises().ajouter(autreSite);
+
+        // Assert
+        assertThat(prises().charger(locataire, autreSite.id())).isPresent();
     }
 
     @Test
@@ -67,8 +92,9 @@ public interface PriseInventaireRepositoryContrat {
         PriseInventaire comptee = prise.compter(farine, new Ecart(q("12.5"), q("20")), SeuilEcart.PAR_DEFAUT, comptage("12.5", false))
                 .compter(sucre, new Ecart(q("1"), q("1")), SeuilEcart.PAR_DEFAUT, comptage("1", false));
 
-        // Act
         prises().enregistrerLigne(comptee, farine);
+
+        // Act
         prises().enregistrerLigne(comptee, sucre);
 
         // Assert
