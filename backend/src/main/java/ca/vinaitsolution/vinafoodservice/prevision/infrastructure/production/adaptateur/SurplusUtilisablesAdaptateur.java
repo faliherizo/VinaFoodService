@@ -3,7 +3,7 @@ package ca.vinaitsolution.vinafoodservice.prevision.infrastructure.production.ad
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.prevision.application.port.SurplusUtilisables;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.RecetteId;
-import ca.vinaitsolution.vinafoodservice.production.application.port.SurplusPublies;
+import ca.vinaitsolution.vinafoodservice.production.application.port.SurplusParMetsPublies;
 import ca.vinaitsolution.vinafoodservice.production.application.vue.SurplusUtilisableVue;
 import org.springframework.stereotype.Component;
 
@@ -11,13 +11,13 @@ import java.math.BigDecimal;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Couche anticorruption vers la production (port publié {@link SurplusPublies}, VF-18) : rien n'est enregistré. */
+/** Couche anticorruption vers la production (port publié {@link SurplusParMetsPublies}, VF-18) : rien n'est enregistré. */
 @Component
 public class SurplusUtilisablesAdaptateur implements SurplusUtilisables {
 
-    private final SurplusPublies surplus;
+    private final SurplusParMetsPublies surplus;
 
-    public SurplusUtilisablesAdaptateur(SurplusPublies surplus) {
+    public SurplusUtilisablesAdaptateur(SurplusParMetsPublies surplus) {
         this.surplus = surplus;
     }
 
@@ -26,7 +26,7 @@ public class SurplusUtilisablesAdaptateur implements SurplusUtilisables {
         if (demande.recettes().isEmpty()) {
             return Map.of();
         }
-        return surplus.utilisables(locataire, new SurplusPublies.Demande(demande.site().valeur(), demande.jour(),
+        return surplus.utilisables(locataire, new SurplusParMetsPublies.Demande(demande.site().valeur(), demande.jour(),
                 demande.repas().valeur(), demande.recettes().stream().map(RecetteId::valeur).collect(Collectors.toSet()))).stream()
                 .collect(Collectors.toUnmodifiableMap(ligne -> new RecetteId(ligne.recetteId()), SurplusUtilisableVue::portions));
     }

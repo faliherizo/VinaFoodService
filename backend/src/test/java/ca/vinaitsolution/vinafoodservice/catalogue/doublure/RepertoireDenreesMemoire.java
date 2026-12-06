@@ -47,6 +47,16 @@ public final class RepertoireDenreesMemoire implements RepertoireDenrees {
     }
 
     @Override
+    public List<DenreeRepertorieeVue> parCodes(LocataireId locataire, Set<String> codes) {
+        if (codes.size() > IDENTIFIANTS_MAX) {
+            throw new LectureDenreesTropVaste();
+        }
+        Set<String> majuscules = codes.stream().map(code -> code.toUpperCase(Locale.ROOT)).collect(Collectors.toSet());
+        return du(locataire).stream().filter(denree -> majuscules.contains(denree.contenu().fiche().code().valeur()))
+                .map(RepertoireDenreesMemoire::vue).toList();
+    }
+
+    @Override
     public List<DenreeRepertorieeVue> rechercher(LocataireId locataire, String texte) {
         String motif = texte.toLowerCase(Locale.ROOT);
         return du(locataire).stream().filter(denree -> denree.contenu().estActive())

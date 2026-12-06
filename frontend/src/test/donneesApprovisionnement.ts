@@ -1,4 +1,5 @@
 import type { Commande, LigneCommande, Site } from "../approvisionnement/domaine/modele/Commande";
+import type { ArticleReception, MotifRetour, Reception } from "../approvisionnement/domaine/modele/Reception";
 
 /** Données fictives des écrans de commandes (VF-09). */
 export const NORD: Site = { id: "s-nord", code: "CAMP-NORD", nom: "Camp Nord" };
@@ -21,3 +22,20 @@ export const A_VALIDER: Commande = { ...BROUILLON, etat: "A_VALIDER", version: 1
 
 export const ENVOYEE: Commande = { ...A_VALIDER, id: "c-2", numero: "C-2026-0002", etat: "ENVOYEE", version: 2,
   decision: { par: "Sam Tremblay", le: "2026-12-05T16:00:00Z" }, envoyeeLe: "2026-12-05T16:00:00Z" };
+
+/** Données fictives des écrans de réception (VF-10). */
+export const MOTIF_QUALITE: MotifRetour = { id: "m-qualite", code: "MAUVAISE_QUALITE",
+  libelles: { "fr-CA": "Mauvaise qualité", "en-CA": "Poor quality" }, estEnVigueur: true };
+export const MOTIF_RETIRE: MotifRetour = { id: "m-retire", code: "ANCIEN", libelles: { "fr-CA": "Ancien motif" }, estEnVigueur: false };
+
+export const ARTICLE_POULET: ArticleReception = { denreeId: "d-poulet", denree: "Poitrine de poulet", uniteId: "u-kg", codeProduit: "N-118",
+  format: "caisses de 18 kg", facteur: 18, commandee: 1, prix: 89.5, constat: null };
+export const ARTICLE_LAIT: ArticleReception = { denreeId: "d-lait", denree: "Lait 2 %", uniteId: "u-l", codeProduit: "N-204",
+  format: "caisses de 16 L", facteur: 16, commandee: 1, prix: 21.4, constat: null };
+
+export const A_RECEVOIR: Reception = { commande: { ...ENVOYEE, etat: "ENVOYEE" }, etat: "A_RECEVOIR", version: 0,
+  numeroBonLivraison: null, livreeLe: null, commencee: null, attestee: null, articles: [ARTICLE_LAIT, ARTICLE_POULET], montantRetours: 0,
+  remboursement: null };
+
+export const EN_COURS: Reception = { ...A_RECEVOIR, etat: "EN_COURS", numeroBonLivraison: "BL-88412", livreeLe: "2026-12-07",
+  commencee: { par: "Alex Morin", le: "2026-12-07T13:00:00Z" } };

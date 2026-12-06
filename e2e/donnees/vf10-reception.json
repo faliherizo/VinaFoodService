@@ -1,0 +1,16 @@
+{
+  "listeChemin": "/approvisionnement/receptions",
+  "titreListe": "Réceptions des commandes",
+  "legendeListe": "Commandes envoyées et état de leur réception",
+  "envoyeeId": "6b2e0d7c-0000-4000-8000-0000000009c3",
+  "envoyee": "C-2026-0003",
+  "aRecevoir": "À recevoir",
+  "etapes": "Étapes de la réception",
+  "commencer": "Commencer la réception",
+  "erreurBon": "Saisissez le numéro du bon de livraison, de 1 à 40 caractères.",
+  "erreurLivraison": "Saisissez le jour de la livraison, au plus tard aujourd'hui.",
+  "terminerPlusTard": "Terminer plus tard",
+  "brouillonId": "6b2e0d7c-0000-4000-8000-0000000009c1",
+  "introuvable": "Réception introuvable.",
+  "cibleTablette": "56"
+}

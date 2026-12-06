@@ -1,0 +1,76 @@
+package ca.vinaitsolution.vinafoodservice.production.infrastructure;
+
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.production.application.port.SurplusPublies;
+import ca.vinaitsolution.vinafoodservice.production.application.vue.SurplusPublieVue;
+import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Port publié des surplus de production, lu par l'inventaire pour leur congélation (VF-12, EF-44). */
+class SurplusPubliesAdaptateurTest extends IntegrationPostgres {
+
+    private static final LocalDate JOUR = LocalDate.of(2026, 12, 3);
+
+    @Autowired
+    private SurplusPublies publies;
+    private final LocataireId locataire = new LocataireId(UUID.randomUUID());
+    private final UUID site = UUID.randomUUID();
+    private final UUID surplus = UUID.randomUUID();
+
+    @BeforeEach
+    void inscrireUnSurplus() {
+        proprietaire().sql("INSERT INTO production.surplus (locataire_id, id, site_id, jour, type_repas_id, recette_id, nom_mets, "
+                        + "portions, utiliser_au_plus_tard, lieu_id, nom_lieu, saisie_par, saisie_le) VALUES (:locataire, :id, :site, :jour, "
+                        + ":repas, :recette, 'Soupe aux pois', 9, :limite, :lieu, 'Chambre froide', 'chef-demo', now())")
+                .param("locataire", locataire.valeur()).param("id", surplus).param("site", site).param("jour", JOUR)
+                .param("repas", UUID.randomUUID()).param("recette", UUID.randomUUID()).param("limite", JOUR.plusDays(2))
+                .param("lieu", UUID.randomUUID()).update();
+    }
+
+    @Test
+    void doitPublierUnSurplusDuTenant() {
+        // Act
+        Optional<SurplusPublieVue> publie = publies.surplus(locataire, surplus.toString());
+
+        // Assert
+        assertThat(publie).hasValueSatisfying(vue -> {
+            assertThat(vue.siteId()).isEqualTo(site);
+            assertThat(vue.nomMets()).isEqualTo("Soupe aux pois");
+            assertThat(vue.portions()).isEqualByComparingTo(BigDecimal.valueOf(9));
+            assertThat(vue.jour()).isEqualTo(JOUR);
+            assertThat(vue.utiliserAuPlusTard()).isEqualTo(JOUR.plusDays(2));
+        });
+    }
+
+    @Test
+    void doitTaireUnSurplusInconnuMalFormeOuDUnAutreTenant() {
+        // Act
+        Optional<SurplusPublieVue> autreTenant = publies.surplus(new LocataireId(UUID.randomUUID()), surplus.toString());
+
+        // Assert
+        assertThat(autreTenant).isEmpty();
+        assertThat(publies.surplus(locataire, "pas-un-identifiant")).isEmpty();
+        assertThat(publies.surplus(locataire, UUID.randomUUID().toString())).isEmpty();
+    }
+
+    @Test
+    void doitListerLesSurplusEncoreUtilisablesDuSite() {
+        // Act
+        List<SurplusPublieVue> utilisables = publies.utilisables(locataire, site.toString(), JOUR.plusDays(1), 100);
+
+        // Assert
+        assertThat(utilisables).extracting(SurplusPublieVue::id).containsExactly(surplus);
+        assertThat(publies.utilisables(locataire, site.toString(), JOUR.plusDays(3), 100)).isEmpty();
+        assertThat(publies.utilisables(locataire, "pas-un-site", JOUR, 100)).isEmpty();
+    }
+}

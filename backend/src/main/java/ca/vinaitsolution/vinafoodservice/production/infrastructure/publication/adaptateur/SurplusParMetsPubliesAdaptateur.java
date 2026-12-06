@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinafoodservice.production.infrastructure.publication.
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
-import ca.vinaitsolution.vinafoodservice.production.application.port.SurplusPublies;
+import ca.vinaitsolution.vinafoodservice.production.application.port.SurplusParMetsPublies;
 import ca.vinaitsolution.vinafoodservice.production.application.vue.SurplusUtilisableVue;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
@@ -17,7 +17,7 @@ import java.util.UUID;
  * mets au plus ; la RLS isole le tenant, la requête le filtre aussi.
  */
 @Component
-public class SurplusPubliesAdaptateur implements SurplusPublies {
+public class SurplusParMetsPubliesAdaptateur implements SurplusParMetsPublies {
 
     static final String UTILISABLES = "SELECT s.recetteId, SUM(s.portions) FROM SurplusJpa s WHERE s.locataireId = :locataire "
             + "AND s.siteId = :site AND s.jour <= :jour AND s.utiliserAuPlusTard >= :jour AND s.recetteId IN :recettes "
@@ -26,7 +26,7 @@ public class SurplusPubliesAdaptateur implements SurplusPublies {
     private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public SurplusPubliesAdaptateur(EntityManager entites, PorteeLocataire portee) {
+    public SurplusParMetsPubliesAdaptateur(EntityManager entites, PorteeLocataire portee) {
         this.entites = entites;
         this.portee = portee;
     }

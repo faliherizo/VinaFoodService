@@ -4,6 +4,8 @@ package ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur;
 public enum RoleReference {
     MOTIFS_AJUSTEMENT("inventaire.motifs-ajustement"),
     PERIODICITES("inventaire.periodicites"),
+    /** Durées de conservation d'un produit congelé (VF-12, ADR 0133) : le code de chaque valeur est une période ISO 8601. */
+    DUREES_CONSERVATION("inventaire.durees-conservation"),
     UNITES("catalogue.unites");
 
     private final String code;

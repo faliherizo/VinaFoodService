@@ -84,3 +84,83 @@ export interface CanalDto {
   readonly courriel?: string | null;
   readonly version: number;
 }
+
+export interface ReceptionResumeDto {
+  readonly commande: CommandeDto;
+  readonly etatReception: string;
+}
+
+export interface PageReceptionsDto {
+  readonly elements: readonly ReceptionResumeDto[];
+  readonly page: number;
+  readonly totalPages: number;
+}
+
+export interface MotifRetourDto {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles?: Readonly<Record<string, string>> | null;
+  readonly estEnVigueur: boolean;
+}
+
+export interface ReferencesReceptionDto {
+  readonly motifsRetour?: readonly MotifRetourDto[] | null;
+}
+
+export interface SubstitutionReceptionDto {
+  readonly description: string;
+  readonly prix?: number | null;
+  readonly estAcceptee: boolean;
+}
+
+export interface ConstatReceptionDto {
+  readonly quantiteLivree: number;
+  readonly quantiteRetournee: number;
+  readonly quantiteAcceptee: number;
+  readonly motifRetourId?: string | null;
+  readonly substitution?: SubstitutionReceptionDto | null;
+  readonly peremptionLe?: string | null;
+  readonly ecart: string;
+  readonly saisie: ActeDto;
+}
+
+export interface ArticleReceptionDto {
+  readonly denreeId: string;
+  readonly denree?: string | null;
+  readonly uniteId: string;
+  readonly codeProduit: string;
+  readonly format?: string | null;
+  readonly facteur: number;
+  readonly commandee: number;
+  readonly prix: number;
+  readonly constat?: ConstatReceptionDto | null;
+}
+
+export interface RetourReceptionDto {
+  readonly denreeId: string;
+  readonly denree?: string | null;
+  readonly motifRetourId: string;
+  readonly quantite: number;
+  readonly prix: number;
+  readonly montant: number;
+}
+
+export interface RemboursementReceptionDto {
+  readonly numero: string;
+  readonly montant: number;
+  readonly emiseLe: string;
+  readonly retours?: readonly RetourReceptionDto[] | null;
+}
+
+export interface ReceptionDetailDto {
+  readonly commande: CommandeDto;
+  readonly etat: string;
+  readonly version: number;
+  readonly numeroBonLivraison?: string | null;
+  readonly livreeLe?: string | null;
+  readonly commencee?: ActeDto | null;
+  readonly attestee?: ActeDto | null;
+  readonly articles?: readonly ArticleReceptionDto[] | null;
+  readonly montantRetours: number;
+  readonly remboursement?: RemboursementReceptionDto | null;
+}

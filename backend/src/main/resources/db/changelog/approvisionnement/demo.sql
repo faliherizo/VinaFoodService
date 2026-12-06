@@ -56,3 +56,20 @@ FROM (VALUES ('6b2e0d7c-0000-4000-8000-0000000009c2', 50.4, 3, 3), ('6b2e0d7c-00
 --rollback DELETE FROM approvisionnement.compteur_commande WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM approvisionnement.canal_fournisseur WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM identite.permission_role WHERE permission LIKE 'approvisionnement.%' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
+
+--changeset vinafood:approvisionnement:demo-002-receptions context:demo
+-- Démonstration VF-10 (données FICTIVES) : permission approvisionnement.recevoir au rôle d'administration fictif des deux tenants
+-- de démonstration et au rôle « chef de cuisine » fictif (constater et attester les réceptions de ses sites) ; désignation du
+-- catalogue « Motifs de retour » du gabarit (VF-00b) pour le rôle approvisionnement.motifs-retour. La commande envoyée C-2026-0003 du
+-- camp de démonstration reste à réceptionner.
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'approvisionnement.recevoir'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-chef-cuisine')::uuid,
+        'approvisionnement.recevoir');
+INSERT INTO referentiel.designation_catalogue (locataire_id, role, catalogue_id)
+SELECT t.id::uuid, 'approvisionnement.motifs-retour', md5(t.id || 'gabarit' || 'motif-retour')::uuid
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+--rollback DELETE FROM referentiel.designation_catalogue WHERE role = 'approvisionnement.motifs-retour' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
+--rollback DELETE FROM identite.permission_role WHERE permission = 'approvisionnement.recevoir' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');

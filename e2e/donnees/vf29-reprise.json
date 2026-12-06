@@ -1,0 +1,44 @@
+{
+  "chemin": "/administration/connecteurs",
+  "lotDemonstration": {
+    "numero": "L-0001",
+    "cleRejetee": "REP-0002",
+    "cleAAppliquer": "REP-0001"
+  },
+  "fichierValide": {
+    "nom": "denrees-valides.csv",
+    "contenu": "code;nom;categorie;unite_principale\nE2E-VF29-0001;Riz brun (essai);FECULENTS;KG\n"
+  },
+  "fichierEnErreur": {
+    "nom": "denrees-en-erreur.csv",
+    "contenu": "code;nom;categorie;unite_principale\nE2E-VF29-0002;Orge (essai);INCONNUE;KG\nE2E-VF29-0003;Avoine (essai);FECULENTS;ZZZ\n"
+  },
+  "libelles": {
+    "type": "Type de données (obligatoire)",
+    "fichier": "Fichier CSV (obligatoire)",
+    "typeDenrees": "Denrées",
+    "valider": "Valider le lot",
+    "seulementRejetees": "Lignes rejetées seulement",
+    "fermer": "Fermer",
+    "telechargerGabarit": "Télécharger le gabarit Denrées",
+    "telechargerRapport": "Télécharger le rapport (CSV)",
+    "nouveauLot": "Nouveau lot de reprise",
+    "pageSuivante": "Page suivante",
+    "pagination": "Pagination"
+  },
+  "titres": {
+    "page": "Connecteurs et reprise des données",
+    "rapport": "Rapport du lot {}",
+    "appliquer": "Appliquer le lot {}",
+    "rejouer": "Rejouer le lot {}"
+  },
+  "textes": {
+    "valide": "Validé.",
+    "rejete": "Rejeté.",
+    "valideAvecErreurs": "Validé avec erreurs",
+    "uniteInconnue": "Choisissez une unité en vigueur du catalogue de votre organisation.",
+    "categorieInconnue": "Choisissez une catégorie en vigueur du catalogue de votre organisation.",
+    "verdict": "Lot L-",
+    "transaction": "en une seule transaction"
+  }
+}

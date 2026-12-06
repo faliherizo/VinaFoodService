@@ -1,0 +1,192 @@
+import { useId, useState, type SyntheticEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
+import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
+import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
+import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
+import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
+import { useActionReception } from "../../application/cas-utilisation/useReceptions";
+import type { ArticleReception, MotifRetour, Reception, SaisieConstat } from "../../domaine/modele/Reception";
+import { quantiteSaisie } from "../../domaine/regle/commandes";
+import { prixSaisi } from "../../domaine/regle/receptions";
+
+const INVALIDE = "commun.validation.invalide";
+const QUANTITE_INVALIDE = "approvisionnement.reception.quantite-invalide";
+
+interface Proprietes {
+  readonly reception: Reception;
+  readonly article: ArticleReception;
+  readonly motifs: readonly MotifRetour[];
+  readonly onEnregistre: () => void;
+  readonly onFermer: () => void;
+}
+
+/** Choix exclusif à deux options, groupé dans un `fieldset` dont la légende nomme la question (1.3.1). */
+function ChoixBinaire({ legende, nom, oui, non, valeur, onChanger, aide }: { readonly legende: string; readonly nom: string;
+  readonly oui: string; readonly non: string; readonly valeur: boolean; readonly onChanger: (valeur: boolean) => void;
+  readonly aide?: string }) {
+  const id = useId();
+  return (
+    <fieldset className="choix-binaire" aria-describedby={aide === undefined ? undefined : `${id}-aide`}>
+      <legend>{legende}</legend>
+      {aide !== undefined && <p id={`${id}-aide`}>{aide}</p>}
+      <label className="case"><input type="radio" name={nom} checked={valeur} onChange={() => onChanger(true)} />{oui}</label>
+      <label className="case"><input type="radio" name={nom} checked={!valeur} onChange={() => onChanger(false)} />{non}</label>
+    </fieldset>
+  );
+}
+
+/** Choix faits par les cases et boutons radio du constat. */
+interface Choix {
+  readonly estConforme: boolean;
+  readonly estSubstitue: boolean;
+  readonly estAcceptee: boolean;
+}
+
+function choixInitial(article: ArticleReception): Choix {
+  const constat = article.constat;
+  const substitution = constat?.substitution ?? null;
+  return { estConforme: (constat?.quantiteRetournee ?? 0) === 0, estSubstitue: substitution !== null,
+    estAcceptee: substitution?.estAcceptee ?? true };
+}
+
+function refusSi(estRefuse: boolean, champ: string, code: string): readonly { champ: string; code: string }[] {
+  return estRefuse ? [{ champ, code }] : [];
+}
+
+/** Prix de la substitution : absent (`undefined`) si laissé vide, `null` s'il est hors règles. */
+function prixDeSubstitution(texte: string): number | null | undefined {
+  return texte.trim() === "" ? undefined : prixSaisi(texte);
+}
+
+/** Saisie lue du formulaire ; les quantités et le prix hors règles sont refusés avant l'envoi, par champ. */
+function lireSaisie(formulaire: FormData, choix: Choix): SaisieConstat | ErreurApi {
+  const texte = (nom: string) => valeurDuChamp(formulaire, nom);
+  const livree = quantiteSaisie(texte("quantiteLivree"));
+  const retournee = choix.estConforme ? undefined : quantiteSaisie(texte("quantiteRetournee"));
+  const prix = choix.estSubstitue ? prixDeSubstitution(texte("substitution.prix")) : undefined;
+  const erreurs = [...refusSi(livree === null, "quantiteLivree", QUANTITE_INVALIDE),
+    ...refusSi(retournee === null, "quantiteRetournee", QUANTITE_INVALIDE),
+    ...refusSi(prix === null, "substitution.prix", "approvisionnement.reception.prix-invalide")];
+  if (erreurs.length > 0) return new ErreurApi(400, INVALIDE, erreurs);
+  return { quantiteLivree: livree, estConforme: choix.estConforme, motifRetourId: choix.estConforme ? "" : texte("motifRetourId"),
+    quantiteRetournee: retournee ?? null, peremptionLe: texte("peremptionLe"), substitution: choix.estSubstitue
+      ? { description: texte("substitution.description"), prix: prix ?? null, estAcceptee: choix.estAcceptee } : null };
+}
+
+/** Champs de la non-conformité : motif du référentiel du tenant (en vigueur) et quantité retournée. */
+function ChampsRetour({ article, motifs, erreur }: { readonly article: ArticleReception; readonly motifs: readonly MotifRetour[];
+  readonly erreur: unknown }) {
+  const { t, i18n } = useTranslation();
+  const options = motifs.filter((motif) => motif.estEnVigueur || motif.id === article.constat?.motifRetourId)
+    .map((motif) => ({ valeur: motif.id, libelle: libelleTraduit(motif.libelles, i18n.language, motif.code) }));
+  return (
+    <>
+      <ChampSelection libelle={t("approvisionnement.reception.constat.motif")} nom="motifRetourId" options={options} erreur={erreur}
+        optionVide={t("approvisionnement.reception.constat.choisirMotif")} valeurInitiale={article.constat?.motifRetourId ?? ""} />
+      <ChampFormulaire libelle={t("approvisionnement.reception.constat.quantiteRetournee", { format: article.format })}
+        nom="quantiteRetournee" erreur={erreur} aide={t("approvisionnement.reception.constat.aideQuantite")}
+        valeurInitiale={article.constat === null || article.constat.quantiteRetournee === 0 ? "" : String(article.constat.quantiteRetournee)} />
+    </>
+  );
+}
+
+/** Champs de la substitution : produit livré à la place, prix s'il diffère, décision du chef. */
+function ChampsSubstitution({ article, erreur, estAcceptee, onDecider }: { readonly article: ArticleReception; readonly erreur: unknown;
+  readonly estAcceptee: boolean; readonly onDecider: (valeur: boolean) => void }) {
+  const { t } = useTranslation();
+  const substitution = article.constat?.substitution ?? null;
+  return (
+    <>
+      <ChampFormulaire libelle={t("approvisionnement.reception.constat.description")} nom="substitution.description" erreur={erreur}
+        valeurInitiale={substitution?.description ?? ""} />
+      <ChampFormulaire libelle={t("approvisionnement.reception.constat.prix")} nom="substitution.prix" erreur={erreur}
+        aide={t("approvisionnement.reception.constat.aidePrix")}
+        valeurInitiale={substitution?.prix === null || substitution?.prix === undefined ? "" : String(substitution.prix)} />
+      <ChoixBinaire legende={t("approvisionnement.reception.constat.decision")} nom="decision" valeur={estAcceptee} onChanger={onDecider}
+        oui={t("approvisionnement.reception.constat.accepter")} non={t("approvisionnement.reception.constat.refuser")}
+        aide={t("approvisionnement.reception.constat.aideRefus")} />
+    </>
+  );
+}
+
+/**
+ * Refus qu'aucun champ affiché ne porte (ex. une substitution refusée sans retour, sur la quantité retournée masquée) : annoncés en
+ * alerte, pour que le message dise toujours quoi corriger.
+ */
+function ErreursNonAffichees({ erreur, visibles }: { readonly erreur: Error; readonly visibles: readonly string[] }) {
+  const { t } = useTranslation();
+  if (!(erreur instanceof ErreurApi) || erreur.erreurs.length === 0) return <AlerteErreur erreur={erreur} />;
+  const masquees = erreur.erreurs.filter((champ) => !visibles.includes(champ.champ));
+  if (masquees.length === 0) return null;
+  return (
+    <div role="alert" className="alerte-erreur">
+      {masquees.map((champ) => <p key={`${champ.champ}-${champ.code}`}>{t(`commun.erreur.${champ.code}`)}</p>)}
+    </div>
+  );
+}
+
+interface ProprietesChamps {
+  readonly article: ArticleReception;
+  readonly motifs: readonly MotifRetour[];
+  readonly erreur: Error | null;
+  readonly choix: Choix;
+  readonly onChoisir: (choix: Choix) => void;
+}
+
+/** Champs du constat : quantité livrée, qualité (et retour), substitution, péremption. */
+function ChampsConstat({ article, motifs, erreur, choix, onChoisir }: ProprietesChamps) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <ChampFormulaire libelle={t("approvisionnement.reception.constat.quantiteLivree", { format: article.format })} nom="quantiteLivree"
+        erreur={erreur} aide={t("approvisionnement.reception.constat.aideQuantite")}
+        valeurInitiale={String(article.constat?.quantiteLivree ?? article.commandee)} />
+      <ChoixBinaire legende={t("approvisionnement.reception.constat.qualite", { denree: article.denree })} nom="qualite"
+        oui={t("approvisionnement.reception.constat.conforme")} non={t("approvisionnement.reception.constat.nonConforme")}
+        valeur={choix.estConforme} onChanger={(estConforme) => onChoisir({ ...choix, estConforme })} />
+      {!choix.estConforme && <ChampsRetour article={article} motifs={motifs} erreur={erreur} />}
+      <label className="case"><input type="checkbox" checked={choix.estSubstitue}
+        onChange={(evenement) => onChoisir({ ...choix, estSubstitue: evenement.currentTarget.checked })} />
+        {t("approvisionnement.reception.constat.estSubstitue")}</label>
+      {choix.estSubstitue && <ChampsSubstitution article={article} erreur={erreur} estAcceptee={choix.estAcceptee}
+        onDecider={(estAcceptee) => onChoisir({ ...choix, estAcceptee })} />}
+      <ChampFormulaire libelle={t("approvisionnement.reception.constat.peremption")} nom="peremptionLe" type="date" erreur={erreur}
+        valeurInitiale={article.constat?.peremptionLe ?? ""} />
+    </>
+  );
+}
+
+/** Champs affichés selon les choix : un refus porté par un champ masqué est annoncé en alerte. */
+function champsVisibles(choix: Choix): readonly string[] {
+  return ["quantiteLivree", "peremptionLe", ...(choix.estConforme ? [] : ["motifRetourId", "quantiteRetournee"]),
+    ...(choix.estSubstitue ? ["substitution.description", "substitution.prix"] : [])];
+}
+
+/** Constat d'un article (EF-39 à EF-41) : quantité livrée, qualité, retour, substitution et péremption, sur la version lue. */
+export function ModaleConstat({ reception, article, motifs, onEnregistre, onFermer }: Proprietes) {
+  const { t } = useTranslation();
+  const action = useActionReception(reception.commande.id);
+  const [choix, setChoix] = useState<Choix>(() => choixInitial(article));
+  const [refusLocal, setRefusLocal] = useState<ErreurApi | null>(null);
+  const erreur = refusLocal ?? action.error;
+  const envoyer = (evenement: SyntheticEvent<HTMLFormElement>) => {
+    evenement.preventDefault();
+    const saisie = lireSaisie(new FormData(evenement.currentTarget), choix);
+    setRefusLocal(saisie instanceof ErreurApi ? saisie : null);
+    if (saisie instanceof ErreurApi) return;
+    action.mutate({ nature: "constat", denreeId: article.denreeId, saisie, version: reception.version }, { onSuccess: onEnregistre });
+  };
+  return (
+    <ModaleDialogue titre={t("approvisionnement.reception.constat.titre", { denree: article.denree })} onFermer={onFermer}>
+      <form onSubmit={envoyer} noValidate className="formulaire-constat">
+        <ChampsConstat article={article} motifs={motifs} erreur={erreur} choix={choix} onChoisir={setChoix} />
+        {erreur !== null && <ErreursNonAffichees erreur={erreur} visibles={champsVisibles(choix)} />}
+        <div className="actions">
+          <button type="submit" className="principal" disabled={action.isPending}>{t("approvisionnement.reception.constat.enregistrer")}</button>
+        </div>
+      </form>
+    </ModaleDialogue>
+  );
+}

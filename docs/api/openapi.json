@@ -1188,6 +1188,156 @@
         "tags" : [ "quantites-commande-controller" ]
       }
     },
+    "/api/v1/approvisionnement/commandes/{id}/reception" : {
+      "get" : {
+        "operationId" : "lireReception",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReceptionDetailReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Réception d'une commande envoyée ; la version est rendue en ETag",
+        "tags" : [ "reception-commande-controller" ]
+      },
+      "post" : {
+        "operationId" : "commencerReception",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NouvelleReceptionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReceptionCommenceeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Commence la réception d'une commande envoyée avec son bon de livraison",
+        "tags" : [ "reception-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/reception/attestation" : {
+      "post" : {
+        "operationId" : "attesterReception",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la réception (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AttestationReceptionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Atteste la réception : met en inventaire ce qui est gardé et demande le remboursement des retours",
+        "tags" : [ "reception-commande-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/commandes/{id}/reception/lignes/{denreeId}" : {
+      "put" : {
+        "operationId" : "constaterArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "denreeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue de la réception (ETag de sa lecture)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConstatReceptionDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Constate un article livré (quantité, qualité, substitution, péremption)",
+        "tags" : [ "reception-commande-controller" ]
+      }
+    },
     "/api/v1/approvisionnement/commandes/{id}/retour" : {
       "post" : {
         "operationId" : "retournerCommande",
@@ -1348,6 +1498,77 @@
         },
         "summary" : "Règle le courriel avisé des bons du fournisseur, sur la version lue",
         "tags" : [ "canal-fournisseur-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/receptions" : {
+      "get" : {
+        "operationId" : "listerReceptions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fournisseurId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseReceptionResumeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Commandes envoyées visibles et état de leur réception, paginées",
+        "tags" : [ "receptions-controller" ]
+      }
+    },
+    "/api/v1/approvisionnement/receptions/references" : {
+      "get" : {
+        "operationId" : "referencesReception",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesReceptionReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Motifs de retour du catalogue désigné par le tenant",
+        "tags" : [ "receptions-controller" ]
       }
     },
     "/api/v1/approvisionnement/sites/{siteId}/besoins" : {
@@ -3298,6 +3519,329 @@
         "tags" : [ "lieu-stockage-controller" ]
       }
     },
+    "/api/v1/integration/reprises/lots" : {
+      "get" : {
+        "operationId" : "listerLotsReprise",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLotRepriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lots de reprise, du plus récent au plus ancien (EF-59)",
+        "tags" : [ "lots-reprise-controller" ]
+      },
+      "post" : {
+        "operationId" : "validerLotReprise",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "activer",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LotRepriseReponse"
+                }
+              }
+            },
+            "description" : "Lot validé, avec ou sans lignes rejetées",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version du lot, à renvoyer en If-Match pour l'appliquer",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Dépose un fichier CSV selon le gabarit du type et le valide ligne par ligne sans rien écrire ; le lot et son rapport sont conservés (EF-59)",
+        "tags" : [ "depot-lot-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/lots/{id}" : {
+      "get" : {
+        "operationId" : "lireLotReprise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LotRepriseReponse"
+                }
+              }
+            },
+            "description" : "Lot et sa version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Lot de reprise, ses compteurs et sa version (EF-59)",
+        "tags" : [ "lots-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/lots/{id}/application" : {
+      "post" : {
+        "operationId" : "appliquerLotReprise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LotRepriseReponse"
+                }
+              }
+            },
+            "description" : "Lot appliqué et sa nouvelle version",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version du lot",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Applique ou rejoue un lot en une transaction, sur la version lue ; rien ne se duplique (EF-59)",
+        "tags" : [ "application-lot-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/lots/{id}/lignes" : {
+      "get" : {
+        "operationId" : "listerLignesLotReprise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "statut",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "A_APPLIQUER", "INCHANGEE", "APPLIQUEE", "REJETEE" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLigneLotRepriseReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport d'un lot ligne par ligne et colonne par colonne, filtré par statut (EF-59)",
+        "tags" : [ "lots-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/lots/{id}/rapport.csv" : {
+      "get" : {
+        "operationId" : "telechargerRapportLotReprise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rapport d'un lot en CSV (sans formule), une ligne par erreur, dans la langue de la requête (EF-59)",
+        "tags" : [ "rapport-lot-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/types" : {
+      "get" : {
+        "operationId" : "listerTypesReprise",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TypeRepriseReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Types de données repris (denrées, prix, recettes, inventaire d'ouverture) et colonnes de leur gabarit (EF-59)",
+        "tags" : [ "gabarits-reprise-controller" ]
+      }
+    },
+    "/api/v1/integration/reprises/types/{type}/gabarit" : {
+      "get" : {
+        "operationId" : "telechargerGabaritReprise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Gabarit CSV d'un type de données (en-tête seul, sans formule) dans la langue de la requête (EF-59)",
+        "tags" : [ "gabarits-reprise-controller" ]
+      }
+    },
+    "/api/v1/inventaire/congelations/{congelationId}/retraits" : {
+      "post" : {
+        "operationId" : "retirerCongelation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "congelationId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RetraitCongelationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sort du congélateur des portions d'un surplus congelé",
+        "tags" : [ "congelations-controller" ]
+      }
+    },
     "/api/v1/inventaire/parametres" : {
       "get" : {
         "operationId" : "lireParametresInventaire",
@@ -3313,7 +3857,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Seuil d'écart et comptage à l'aveugle, avec leur version",
+        "summary" : "Seuil d'écart, comptage à l'aveugle et délai d'échéance, avec leur version",
         "tags" : [ "parametres-inventaire-controller" ]
       },
       "put" : {
@@ -3637,6 +4181,93 @@
         "tags" : [ "site-inventaire-controller" ]
       }
     },
+    "/api/v1/inventaire/sites/{siteId}/congelations" : {
+      "get" : {
+        "operationId" : "listerCongelations",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "tout",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseCongelationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Registre de congélation : au congélateur, ou tout le registre (« tout »)",
+        "tags" : [ "registre-congelation-controller" ]
+      },
+      "post" : {
+        "operationId" : "congeler",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CongelationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Inscrit une congélation ; la date limite d'utilisation est calculée",
+        "tags" : [ "congelations-controller" ]
+      }
+    },
     "/api/v1/inventaire/sites/{siteId}/denrees" : {
       "get" : {
         "operationId" : "listerPositionsInventaire",
@@ -3679,6 +4310,101 @@
         },
         "summary" : "Inventaire théorique et valeur par denrée d'un site (EF-33, EF-31)",
         "tags" : [ "site-inventaire-controller" ]
+      }
+    },
+    "/api/v1/inventaire/sites/{siteId}/lots" : {
+      "get" : {
+        "operationId" : "listerLotsInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "denreeId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "aEcheance",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseLotReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lots d'un site par péremption ; « aEcheance » : ceux qui approchent de leur échéance",
+        "tags" : [ "lots-inventaire-controller" ]
+      },
+      "post" : {
+        "operationId" : "inscrireLotInventaire",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LotDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Inscrit en lot une partie du stock présent hors lot (péremption exigée)",
+        "tags" : [ "lots-inventaire-controller" ]
       }
     },
     "/api/v1/inventaire/sites/{siteId}/mouvements" : {
@@ -3827,6 +4553,34 @@
         },
         "summary" : "Commence une prise d'inventaire du site (EF-32)",
         "tags" : [ "prises-site-controller" ]
+      }
+    },
+    "/api/v1/inventaire/sites/{siteId}/references-congelation" : {
+      "get" : {
+        "operationId" : "lireReferencesCongelation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "siteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferencesCongelationReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Lieux de stockage, durées de conservation et surplus congelables d'un site",
+        "tags" : [ "registre-congelation-controller" ]
       }
     },
     "/api/v1/inventaire/valeurs" : {
@@ -10133,6 +10887,18 @@
           }
         }
       },
+      "ActeReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "par" : {
+            "type" : "string"
+          }
+        }
+      },
       "ActeReponse" : {
         "type" : "object",
         "properties" : {
@@ -10257,6 +11023,40 @@
           }
         }
       },
+      "ArticleReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "commandee" : {
+            "type" : "number"
+          },
+          "constat" : {
+            "$ref" : "#/components/schemas/ConstatReceptionReponse"
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "facteur" : {
+            "type" : "number"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ArticleReponse" : {
         "type" : "object",
         "properties" : {
@@ -10283,6 +11083,14 @@
           "uniteCommandeId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "AttestationReceptionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "atteste" : {
+            "type" : "boolean"
           }
         }
       },
@@ -10845,6 +11653,20 @@
           }
         }
       },
+      "ColonneGabaritRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nomEn" : {
+            "type" : "string"
+          },
+          "nomFr" : {
+            "type" : "string"
+          },
+          "obligatoire" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "CommandeDetailReponse" : {
         "type" : "object",
         "properties" : {
@@ -11035,6 +11857,31 @@
           }
         }
       },
+      "CompteursLotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "aAppliquer" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "appliquees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inchangees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rejetees" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "ConfirmationEnrolementDemande" : {
         "type" : "object",
         "properties" : {
@@ -11043,6 +11890,147 @@
           },
           "motDePasse" : {
             "type" : "string"
+          }
+        }
+      },
+      "CongelationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "congeleLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "dureeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lotId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "precision" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "surplusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "CongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "auteur" : {
+            "type" : "string"
+          },
+          "congeleLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "duree" : {
+            "$ref" : "#/components/schemas/DureeCongelationReponse"
+          },
+          "echeance" : {
+            "type" : "string"
+          },
+          "emplacement" : {
+            "$ref" : "#/components/schemas/EmplacementCongelationReponse"
+          },
+          "enregistreLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "produit" : {
+            "$ref" : "#/components/schemas/ProduitCongeleReponse"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "restante" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "utiliserAuPlusTard" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "ConstatReceptionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "estConforme" : {
+            "type" : "boolean"
+          },
+          "motifRetourId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "peremptionLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantiteLivree" : {
+            "type" : "number"
+          },
+          "quantiteRetournee" : {
+            "type" : "number"
+          },
+          "substitution" : {
+            "$ref" : "#/components/schemas/SubstitutionReceptionDemande"
+          }
+        }
+      },
+      "ConstatReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ecart" : {
+            "type" : "string"
+          },
+          "motifRetourId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "peremptionLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantiteAcceptee" : {
+            "type" : "number"
+          },
+          "quantiteLivree" : {
+            "type" : "number"
+          },
+          "quantiteRetournee" : {
+            "type" : "number"
+          },
+          "saisie" : {
+            "$ref" : "#/components/schemas/ActeReceptionReponse"
+          },
+          "substitution" : {
+            "$ref" : "#/components/schemas/SubstitutionReceptionReponse"
           }
         }
       },
@@ -11821,6 +12809,18 @@
           }
         }
       },
+      "DureeCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "DureesDemande" : {
         "type" : "object",
         "properties" : {
@@ -11902,6 +12902,21 @@
           }
         }
       },
+      "EmplacementCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nomLieu" : {
+            "type" : "string"
+          },
+          "precision" : {
+            "type" : "string"
+          }
+        }
+      },
       "EnrolementReponse" : {
         "type" : "object",
         "properties" : {
@@ -11978,6 +12993,17 @@
           "version" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ErreurLigneLotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "colonne" : {
+            "type" : "string"
           }
         }
       },
@@ -12967,6 +13993,33 @@
           }
         }
       },
+      "LieuCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LieuLotReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "LieuStockageReponse" : {
         "type" : "object",
         "properties" : {
@@ -13121,6 +14174,27 @@
           "uniteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "LigneLotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cle" : {
+            "type" : "string"
+          },
+          "erreurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ErreurLigneLotRepriseReponse"
+            }
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "statut" : {
+            "type" : "string"
           }
         }
       },
@@ -13418,6 +14492,117 @@
           }
         }
       },
+      "LotDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "peremption" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "LotReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "congeleLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "echeance" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lieu" : {
+            "$ref" : "#/components/schemas/LieuLotReponse"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "peremption" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantiteRestante" : {
+            "type" : "number"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "LotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "activer" : {
+            "type" : "boolean"
+          },
+          "applications" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "appliqueLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deposeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lignes" : {
+            "$ref" : "#/components/schemas/CompteursLotRepriseReponse"
+          },
+          "numero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "Mets" : {
         "type" : "object",
         "properties" : {
@@ -13670,6 +14855,27 @@
           "inactifs" : {
             "type" : "array",
             "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "MotifRetourReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "estEnVigueur" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
               "type" : "string"
             }
           }
@@ -14188,6 +15394,18 @@
           }
         }
       },
+      "NouvelleReceptionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "livreeLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "numeroBonLivraison" : {
+            "type" : "string"
+          }
+        }
+      },
       "NouvelleRecetteDemande" : {
         "type" : "object",
         "properties" : {
@@ -14612,6 +15830,33 @@
           }
         }
       },
+      "PageReponseCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CongelationReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseConsultationReponse" : {
         "type" : "object",
         "properties" : {
@@ -14990,6 +16235,33 @@
           }
         }
       },
+      "PageReponseLigneLotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LigneLotRepriseReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseLignePriseReponse" : {
         "type" : "object",
         "properties" : {
@@ -15105,6 +16377,60 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/LocataireReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseLotReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LotReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseLotRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LotRepriseReponse"
             }
           },
           "page" : {
@@ -15375,6 +16701,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PurgeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseReceptionResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReceptionResumeReponse"
             }
           },
           "page" : {
@@ -15679,6 +17032,10 @@
           "comptageAveugle" : {
             "type" : "boolean"
           },
+          "delaiEcheanceJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "seuilEcart" : {
             "type" : "integer",
             "format" : "int32"
@@ -15690,6 +17047,10 @@
         "properties" : {
           "comptageAveugle" : {
             "type" : "boolean"
+          },
+          "delaiEcheanceJours" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "seuilEcart" : {
             "type" : "integer",
@@ -16699,6 +18060,32 @@
           }
         }
       },
+      "ProduitCongeleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lotId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "numeroLot" : {
+            "type" : "string"
+          },
+          "surplusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "ProfilDemonstrationReponse" : {
         "type" : "object",
         "properties" : {
@@ -16931,6 +18318,66 @@
           }
         }
       },
+      "ReceptionCommenceeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ReceptionDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "articles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ArticleReceptionReponse"
+            }
+          },
+          "attestee" : {
+            "$ref" : "#/components/schemas/ActeReceptionReponse"
+          },
+          "commande" : {
+            "$ref" : "#/components/schemas/CommandeReponse"
+          },
+          "commencee" : {
+            "$ref" : "#/components/schemas/ActeReceptionReponse"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "livreeLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "montantRetours" : {
+            "type" : "number"
+          },
+          "numeroBonLivraison" : {
+            "type" : "string"
+          },
+          "remboursement" : {
+            "$ref" : "#/components/schemas/RemboursementReceptionReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ReceptionResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "commande" : {
+            "$ref" : "#/components/schemas/CommandeReponse"
+          },
+          "etatReception" : {
+            "type" : "string"
+          }
+        }
+      },
       "RecetteReponse" : {
         "type" : "object",
         "properties" : {
@@ -17110,6 +18557,29 @@
           }
         }
       },
+      "ReferencesCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "durees" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReferenceInventaireReponse"
+            }
+          },
+          "lieux" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LieuCongelationReponse"
+            }
+          },
+          "surplus" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurplusCongelableReponse"
+            }
+          }
+        }
+      },
       "ReferencesInventaireReponse" : {
         "type" : "object",
         "properties" : {
@@ -17225,6 +18695,17 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/Reference"
+            }
+          }
+        }
+      },
+      "ReferencesReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "motifsRetour" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MotifRetourReponse"
             }
           }
         }
@@ -17485,6 +18966,27 @@
           }
         }
       },
+      "RemboursementReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "emiseLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "retours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RetourReceptionReponse"
+            }
+          }
+        }
+      },
       "RemplacementCorrespondanceDemande" : {
         "type" : "object",
         "properties" : {
@@ -17609,6 +19111,39 @@
         "properties" : {
           "commentaire" : {
             "type" : "string"
+          }
+        }
+      },
+      "RetourReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "denree" : {
+            "type" : "string"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "motifRetourId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prix" : {
+            "type" : "number"
+          },
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
+      "RetraitCongelationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "quantite" : {
+            "type" : "number"
           }
         }
       },
@@ -18117,6 +19652,60 @@
           }
         }
       },
+      "SubstitutionReceptionDemande" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "estAcceptee" : {
+            "type" : "boolean"
+          },
+          "prix" : {
+            "type" : "number"
+          }
+        }
+      },
+      "SubstitutionReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "estAcceptee" : {
+            "type" : "boolean"
+          },
+          "prix" : {
+            "type" : "number"
+          }
+        }
+      },
+      "SurplusCongelableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nomMets" : {
+            "type" : "string"
+          },
+          "portions" : {
+            "type" : "number"
+          },
+          "portionsCongelables" : {
+            "type" : "number"
+          },
+          "utiliserAuPlusTard" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
       "SurplusDemande" : {
         "type" : "object",
         "properties" : {
@@ -18441,6 +20030,23 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "TypeRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cleNaturelle" : {
+            "type" : "string"
+          },
+          "colonnes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ColonneGabaritRepriseReponse"
+            }
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },

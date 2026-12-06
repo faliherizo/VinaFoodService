@@ -11,7 +11,7 @@ import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.TypeRepasId;
 import ca.vinaitsolution.vinafoodservice.prevision.doublure.SourcesQuantitesContrat;
-import ca.vinaitsolution.vinafoodservice.production.application.port.SurplusPublies;
+import ca.vinaitsolution.vinafoodservice.production.application.port.SurplusParMetsPublies;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +47,7 @@ class SourcesQuantitesAdaptateurTest extends IntegrationPostgres implements Sour
     private SurplusUtilisables surplus;
 
     @Autowired
-    private SurplusPublies surplusPublies;
+    private SurplusParMetsPublies surplusPublies;
 
     private JeuQuantites jeu;
 
@@ -124,11 +124,11 @@ class SourcesQuantitesAdaptateurTest extends IntegrationPostgres implements Sour
     @Test
     void doitRefuserUneDemandeDeSurplusAuDelaDeLaBorne() {
         // Arrange
-        Set<UUID> recettes = IntStream.rangeClosed(0, SurplusPublies.METS_MAX).mapToObj(rang -> UUID.randomUUID())
+        Set<UUID> recettes = IntStream.rangeClosed(0, SurplusParMetsPublies.METS_MAX).mapToObj(rang -> UUID.randomUUID())
                 .collect(Collectors.toSet());
 
         // Act & Assert
-        assertThatIllegalArgumentException().isThrownBy(() -> new SurplusPublies.Demande(jeu.site().valeur(), jeu.jour(),
+        assertThatIllegalArgumentException().isThrownBy(() -> new SurplusParMetsPublies.Demande(jeu.site().valeur(), jeu.jour(),
                 jeu.diner().valeur(), recettes));
     }
 
@@ -136,6 +136,6 @@ class SourcesQuantitesAdaptateurTest extends IntegrationPostgres implements Sour
     void doitRefuserUneDemandeDeSurplusSansMets() {
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> surplusPublies.utilisables(jeu.locataire(),
-                new SurplusPublies.Demande(jeu.site().valeur(), jeu.jour(), jeu.diner().valeur(), Set.of())));
+                new SurplusParMetsPublies.Demande(jeu.site().valeur(), jeu.jour(), jeu.diner().valeur(), Set.of())));
     }
 }

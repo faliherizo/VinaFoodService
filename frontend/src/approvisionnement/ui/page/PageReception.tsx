@@ -1,0 +1,141 @@
+import type { UseMutationResult } from "@tanstack/react-query";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useParams } from "react-router";
+import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
+import { formaterDateCivile } from "../../../commun/domaine/regle/formatsLocaux";
+import { AlerteConflitVersion } from "../../../commun/ui/composant/AlerteConflitVersion";
+import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { useActionReception, useMotifsRetour, useReception, type ActionReception } from "../../application/cas-utilisation/useReceptions";
+import type { ArticleReception, EtapeReception, MotifRetour, Reception } from "../../domaine/modele/Reception";
+import { estEnCours, etapeDeReprise, etapeVoisine } from "../../domaine/regle/receptions";
+import { EtapeArticles } from "../composant/EtapeArticles";
+import { EtapeAttestation } from "../composant/EtapeAttestation";
+import { EtapeBon } from "../composant/EtapeBon";
+import { EtapeRetours } from "../composant/EtapeRetours";
+import { EtapesReception } from "../composant/EtapesReception";
+import { ModaleConstat } from "../modale/ModaleConstat";
+
+const RETOUR_LISTE = "/approvisionnement/receptions";
+
+interface ProprietesContenu {
+  readonly reception: Reception;
+  /** `approvisionnement.recevoir` : commencer, constater et attester. */
+  readonly peutRecevoir: boolean;
+  readonly enRechargement: boolean;
+  readonly onRecharger: () => void;
+}
+
+/** Refus d'une action : conflit de version (relire), refus par champ (sous le champ, au bon), sinon le code annoncé. */
+function ErreurAction({ erreur, enRechargement, onRecharger }: { readonly erreur: Error; readonly enRechargement: boolean;
+  readonly onRecharger: () => void }) {
+  if (erreur instanceof ErreurApi && erreur.conflit !== null) {
+    return <AlerteConflitVersion conflit={erreur.conflit} enRechargement={enRechargement} onRecharger={onRecharger} />;
+  }
+  if (erreur instanceof ErreurApi && erreur.erreurs.length > 0) return null;
+  return <AlerteErreur erreur={erreur} />;
+}
+
+/** Étape précédente, étape suivante (principale) et « Terminer plus tard » : chaque constat est déjà enregistré. */
+function NavigationEtapes({ etape, estCommencee, onChoisir }: { readonly etape: EtapeReception; readonly estCommencee: boolean;
+  readonly onChoisir: (etape: EtapeReception) => void }) {
+  const { t } = useTranslation();
+  const precedente = etapeVoisine(etape, -1);
+  const suivante = etapeVoisine(etape, 1);
+  return (
+    <div className="actions navigation-etapes">
+      <button type="button" disabled={precedente === etape} onClick={() => onChoisir(precedente)}>
+        {t("approvisionnement.reception.precedente")}</button>
+      <button type="button" className="principal" disabled={suivante === etape || !estCommencee} onClick={() => onChoisir(suivante)}>
+        {t("approvisionnement.reception.suivante")}</button>
+      <Link className="bouton" to={RETOUR_LISTE}>{t("approvisionnement.reception.terminerPlusTard")}</Link>
+    </div>
+  );
+}
+
+/** En-tête : fournisseur, site, livraison prévue et état de la réception. */
+function EnteteReception({ reception }: { readonly reception: Reception }) {
+  const { t, i18n } = useTranslation();
+  const commande = reception.commande;
+  return (
+    <p className="sous-titre-recette">
+      <span>{t("approvisionnement.commande.resume", { fournisseur: commande.fournisseur || t("approvisionnement.inconnu"),
+        site: commande.site || t("approvisionnement.inconnu"), livraison: formaterDateCivile(commande.livraisonLe, i18n.language) })}</span>
+      <span className="pastille">{t(`approvisionnement.receptions.etat.${reception.etat}`)}</span>
+    </p>
+  );
+}
+
+interface ProprietesEtape {
+  readonly etape: EtapeReception;
+  readonly reception: Reception;
+  readonly peutRecevoir: boolean;
+  readonly motifs: readonly MotifRetour[];
+  readonly action: UseMutationResult<void, Error, ActionReception>;
+  readonly onAgir: (action: ActionReception) => void;
+  readonly onConstater: (article: ArticleReception) => void;
+}
+
+/** Étape courante du parcours ; l'article courant se garde d'une visite à l'autre de l'étape des articles. */
+function EtapeCourante({ etape, reception, peutRecevoir, motifs, action, onAgir, onConstater }: ProprietesEtape) {
+  const { t } = useTranslation();
+  const [rang, setRang] = useState(0);
+  return (
+    <section className="disposition-registre etape-reception" aria-labelledby="titre-etape">
+      <h2 id="titre-etape">{t(`approvisionnement.reception.etape.${etape}`)}</h2>
+      {etape === "bon" && <EtapeBon reception={reception} peutRecevoir={peutRecevoir} erreur={action.error} enCours={action.isPending}
+        onAgir={onAgir} />}
+      {etape === "articles" && <EtapeArticles articles={reception.articles} rang={rang} onChoisir={setRang}
+        onConstater={peutRecevoir && estEnCours(reception) ? onConstater : undefined} />}
+      {etape === "retours" && <EtapeRetours reception={reception} motifs={motifs} />}
+      {etape === "attestation" && <EtapeAttestation reception={reception} peutRecevoir={peutRecevoir} enCours={action.isPending}
+        onAgir={onAgir} />}
+    </section>
+  );
+}
+
+/** Réception lue : en-tête, étapes, étape courante, modale de constat et annonces (`aria-live`). */
+function ContenuReception({ reception, peutRecevoir, enRechargement, onRecharger }: ProprietesContenu) {
+  const { t } = useTranslation();
+  const [etape, setEtape] = useState<EtapeReception>(() => etapeDeReprise(reception));
+  const [constate, setConstate] = useState<ArticleReception | null>(null);
+  const [message, setMessage] = useState("");
+  const action = useActionReception(reception.commande.id);
+  const motifs = useMotifsRetour().data ?? [];
+  const agir = (choisie: ActionReception) => action.mutate(choisie, { onSuccess: () => {
+    setMessage(t(`approvisionnement.reception.message.${choisie.nature === "commencement" ? "commencee" : "attestee"}`));
+    if (choisie.nature === "commencement") setEtape("articles");
+  } });
+  const estCommencee = reception.etat !== "A_RECEVOIR";
+  return (
+    <>
+      <EnteteReception reception={reception} />
+      <p role="status" aria-live="polite" className="annonce-reception">{message}</p>
+      <EtapesReception courante={etape} estCommencee={estCommencee} onChoisir={setEtape} />
+      {action.error !== null && <ErreurAction erreur={action.error} enRechargement={enRechargement}
+        onRecharger={() => { onRecharger(); action.reset(); }} />}
+      <EtapeCourante etape={etape} reception={reception} peutRecevoir={peutRecevoir} motifs={motifs} action={action} onAgir={agir}
+        onConstater={setConstate} />
+      <NavigationEtapes etape={etape} estCommencee={estCommencee} onChoisir={setEtape} />
+      {constate !== null && <ModaleConstat reception={reception} article={constate} motifs={motifs} onFermer={() => setConstate(null)}
+        onEnregistre={() => { setMessage(t("approvisionnement.reception.message.constat", { denree: constate.denree })); setConstate(null); }} />}
+    </>
+  );
+}
+
+/** Réception d'une commande envoyée (VF-10, EF-39 à EF-42 ; maquette 13, tablette) : bon, articles, retours et attestation. */
+export function PageReception({ peutRecevoir }: { readonly peutRecevoir: boolean }) {
+  const { t } = useTranslation();
+  const id = String(useParams()["commande"]);
+  const reception = useReception(id);
+  return (
+    <main className="page-reception">
+      <p><Link to={RETOUR_LISTE}>{t("approvisionnement.reception.retourListe")}</Link></p>
+      <h1>{reception.data === undefined ? t("approvisionnement.reception.titre") : reception.data.commande.numero}</h1>
+      {reception.isPending && <p role="status">{t("commun.chargement")}</p>}
+      {reception.isError && <AlerteErreur erreur={reception.error} />}
+      {reception.data !== undefined && <ContenuReception reception={reception.data} peutRecevoir={peutRecevoir}
+        enRechargement={reception.isFetching} onRecharger={() => { void reception.refetch(); }} />}
+    </main>
+  );
+}

@@ -54,7 +54,7 @@ Mets du repas : (1) `prevision` lit `menu` (cycle : `menu` lit déjà la popular
   sans être retenue).
 - **Fenêtre de consommation** : *fenêtre* jours (7 à 365, défaut 56) jusqu'à la veille, ou jusqu'à hier pour un jour futur ;
   seuls les jours ayant des portions servies et des présences réelles (> 0) comptent.
-- **Surplus** : port publié `production.SurplusPublies` (≤ 100 mets par lecture) — surplus enregistrés au plus tard le jour
+- **Surplus** : port publié `production.SurplusParMetsPublies` (≤ 100 mets par lecture) — surplus enregistrés au plus tard le jour
   du repas, date limite au plus tôt ce jour, hors le même repas. Ils sont publiés comme facteur ; ils ne sont déduits
   (min(surplus, quantité brute)) que si le tenant l'a demandé, tant que leur réemploi n'est pas suivi (VF-19).
 - **Mets** : ceux du menu approuvé du repas (port inversé `MetsOfferts`), puis les mets demandés (`recettes`, ≤ 30) — un mets

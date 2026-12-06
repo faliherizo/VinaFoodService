@@ -95,11 +95,11 @@ public final class InventaireSql {
             + "AND l.quantite IS NOT NULL AND l.theorique IS NOT NULL ORDER BY l.denree_id, p.terminee_le DESC, p.id DESC";
 
     public static final String INSERTION_PARAMETRES = "INSERT INTO inventaire.parametres (locataire_id, seuil_ecart, comptage_aveugle, "
-            + "version, modifie_par, modifie_le) VALUES (:locataire, :seuil, :aveugle, :version, :par, :le) "
+            + "delai_echeance, version, modifie_par, modifie_le) VALUES (:locataire, :seuil, :aveugle, :delai, :version, :par, :le) "
             + "ON CONFLICT (locataire_id) DO NOTHING";
 
     public static final String MISE_A_JOUR_PARAMETRES = "UPDATE inventaire.parametres SET seuil_ecart = :seuil, "
-            + "comptage_aveugle = :aveugle, version = :version, modifie_par = :par, modifie_le = :le "
+            + "comptage_aveugle = :aveugle, delai_echeance = :delai, version = :version, modifie_par = :par, modifie_le = :le "
             + "WHERE locataire_id = :locataire AND version = :versionLue";
 
     private InventaireSql() {

@@ -1726,6 +1726,34 @@ VF11 = plan("VF-11 — inventaire : théorique et valeur de 2 000 denrées au si
 ])
 
 
+DUREE_VF12 = uuid_volume("0f3c2b1a-0000-4000-8000-0000000001f0VF12-DP3M")
+VF12 = plan("VF-12 — lots et péremption, registre de congélation : 2 000 lots au site, lots à échéance, 200 congélations, "
+            "inscription en lot et congélation sérialisées par site (jeu « volume »)", [
+    groupe("Chefs et gestion (lots du site du premier périmé, lots à échéance, registre et références de congélation)",
+           "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/inventaire/sites/{siteId}/lots",
+                   INVENTAIRE + "/sites/" + SITE_VF11 + "/lots?page=${__Random(1,100,)}&taille=20", "200",
+                   enfants=contenu_attendu('"quantiteRestante"'))
+           + requete("GET /api/v1/inventaire/sites/{siteId}/lots", INVENTAIRE + "/sites/" + SITE_VF11 + "/lots?aEcheance=true&page=1",
+                     "200")
+           + requete("GET /api/v1/inventaire/sites/{siteId}/congelations",
+                     INVENTAIRE + "/sites/" + SITE_VF11 + "/congelations?page=${__Random(1,10,)}&taille=20", "200",
+                     enfants=contenu_attendu('"utiliserAuPlusTard"'))
+           + requete("GET /api/v1/inventaire/sites/{siteId}/references-congelation",
+                     INVENTAIRE + "/sites/" + SITE_VF11 + "/references-congelation", "200", enfants=contenu_attendu('"durees"'))),
+    # Écritures d'un même site sérialisées par verrou consultatif (ADR 0123) : deux fils mesurent l'attente sous contention. Le
+    # lieu de rangement est lu des références (le jeu « volume » tire ses lieux au hasard).
+    groupe("Chefs (inscription en lot et congélation au même site, sérialisées)", "2", "${__P(duree,120)}",
+           requete("GET /api/v1/inventaire/sites/{siteId}/references-congelation",
+                   INVENTAIRE + "/sites/" + SITE_VF11 + "/references-congelation", "200", enfants=extraire("lieuVf12", "$.lieux[0].id"))
+           + requete("POST /api/v1/inventaire/sites/{siteId}/lots", INVENTAIRE + "/sites/" + SITE_VF11 + "/lots", "201",
+                     '{"denreeId": "' + DENREE_VF11 + '", "quantite": 0.001, "uniteId": "' + UNITE_VF11
+                     + '", "peremption": "${__timeShift(yyyy-MM-dd,,P30D,,)}"}')
+           + requete("POST /api/v1/inventaire/sites/{siteId}/congelations", INVENTAIRE + "/sites/" + SITE_VF11 + "/congelations", "201",
+                     '{"denreeId": "' + DENREE_VF11 + '", "quantite": 0.001, "uniteId": "' + UNITE_VF11
+                     + '", "dureeId": "' + DUREE_VF12 + '", "lieuId": "${lieuVf12}"}')),
+])
+
 APPROVISIONNEMENT = "/api/v1/approvisionnement"
 PERIODE_VF09 = "du=${__time(yyyy-MM-dd,)}&au=${__timeShift(yyyy-MM-dd,,P6D,,)}"
 
@@ -1760,6 +1788,17 @@ VF09 = plan("VF-09 — commandes aux fournisseurs : besoins calculés à la lect
            + requete("PUT /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal",
                      APPROVISIONNEMENT + "/fournisseurs/${fournisseurVf09}/canal", "204",
                      '{"courriel": "commandes-${__P(tir)}@fournisseur-mesure.example"}', entete("If-Match", "${versionCanalVf09}"))),
+])
+
+VF10 = plan("VF-10 — réception des commandes : commandes envoyées à recevoir et état de leur réception, motifs de retour du "
+            "catalogue désigné (jeu « volume », lecture seule ; les écritures se mesurent en fin de semaine sur des commandes envoyées)", [
+    groupe("Chefs (commandes à recevoir au site et dans tout le tenant, motifs de retour)", "${__P(fils,10)}", "${__P(duree,120)}",
+           csv("Sites desservis du jeu volume", "vf06-couts.csv")
+           + requete("GET /api/v1/approvisionnement/receptions", APPROVISIONNEMENT + "/receptions?siteId=${siteId}&page=1&taille=20",
+                     "200", enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/approvisionnement/receptions", APPROVISIONNEMENT + "/receptions?page=1&taille=20", "200")
+           + requete("GET /api/v1/approvisionnement/receptions/references", APPROVISIONNEMENT + "/receptions/references", "200",
+                     enfants=contenu_attendu('"motifsRetour"'))),
 ])
 
 VF17 = plan("VF-17 — popularité relative des plats, paramètres, popularité prévue d'un cycle (jeu « volume »)", [
@@ -1838,6 +1877,22 @@ VF24 = plan("VF-24 — rapports de coûts calculés à la lecture : références
 ])
 
 
+LOTS_VF29 = "/api/v1/integration/reprises/lots"
+VF29 = plan("VF-29 — reprise des données : types et gabarits, dépôt d'un lot de denrées validé sans rien écrire (500 lignes), "
+            "lots et lignes paginés, rapport CSV (jeu « volume » ; l'application, qui écrit au catalogue, se mesure en fin de semaine)", [
+    groupe("Administration (types, gabarit, lots, rapport)", "${__P(fils,2)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/reprises/types", "/api/v1/integration/reprises/types", "200",
+                   enfants=contenu_attendu('"colonnes"'))
+           + requete("GET /api/v1/integration/reprises/types/{type}/gabarit", "/api/v1/integration/reprises/types/denrees/gabarit",
+                     "200")
+           + requete("GET /api/v1/integration/reprises/lots", LOTS_VF29 + "?page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))),
+    groupe("Administration (dépôt d'un lot de 500 denrées, validé sans rien écrire)", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/reprises/lots", LOTS_VF29 + "?type=denrees&activer=false", "201",
+                   enfants=entete("Content-Type", "text/csv") + contenu_attendu('"etat"'), fichier="vf29-denrees-500.csv")),
+])
+
+
 if __name__ == "__main__":
     (PLANS / "vf26.jmx").write_text(VF26, encoding="utf-8")
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
@@ -1854,8 +1909,11 @@ if __name__ == "__main__":
     (PLANS / "vf07.jmx").write_text(VF07, encoding="utf-8")
     (PLANS / "vf08-menus.jmx").write_text(VF08, encoding="utf-8")
     (PLANS / "vf11-inventaire.jmx").write_text(VF11, encoding="utf-8")
+    (PLANS / "vf12-lots-congelation.jmx").write_text(VF12, encoding="utf-8")
     (PLANS / "vf09-commandes.jmx").write_text(VF09, encoding="utf-8")
+    (PLANS / "vf10-receptions.jmx").write_text(VF10, encoding="utf-8")
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
+    (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

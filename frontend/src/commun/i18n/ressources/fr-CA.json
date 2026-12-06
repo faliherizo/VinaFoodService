@@ -96,7 +96,10 @@
     "priseInventaire": "Prise d'inventaire",
     "commandes": "Commandes",
     "commande": "Commande",
-    "rapportsCouts": "Rapports"
+    "receptions": "Réceptions",
+    "reception": "Réception",
+    "rapportsCouts": "Rapports",
+    "connecteursReprise": "Connecteurs et reprise"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -887,6 +890,21 @@
       "approvisionnement.besoins.periode-invalide": "Choisissez une période de 1 à 31 jours, du premier au dernier jour de menus.",
       "approvisionnement.site.introuvable": "Site introuvable.",
       "approvisionnement.fournisseur.introuvable": "Fournisseur introuvable.",
+      "approvisionnement.reception.introuvable": "Réception introuvable.",
+      "approvisionnement.reception.deja-commencee": "La réception de cette commande est déjà commencée : reprenez-la.",
+      "approvisionnement.reception.commande-non-envoyee": "Seule une commande validée et envoyée au fournisseur se réceptionne.",
+      "approvisionnement.reception.attestee": "Cette réception est attestée : elle ne se modifie plus.",
+      "approvisionnement.reception.articles-a-constater": "Constatez chaque article commandé (quantité livrée, même 0) avant d'attester la réception.",
+      "approvisionnement.reception.bon-livraison-invalide": "Saisissez le numéro du bon de livraison, de 1 à 40 caractères.",
+      "approvisionnement.reception.livraison-invalide": "Saisissez le jour de la livraison, au plus tard aujourd'hui.",
+      "approvisionnement.reception.quantite-invalide": "Saisissez une quantité de 0 à 99 999, avec au plus 3 décimales (une quantité retournée est positive).",
+      "approvisionnement.reception.retour-superieur": "La quantité retournée ne dépasse pas la quantité livrée.",
+      "approvisionnement.reception.substitution-a-retourner": "Une substitution refusée est retournée en entier : quantité retournée = quantité livrée.",
+      "approvisionnement.reception.substitution-invalide": "Décrivez le produit livré à la place, en 1 à 200 caractères.",
+      "approvisionnement.reception.prix-invalide": "Saisissez un prix positif, d'au plus 999 999 $, avec au plus 4 décimales.",
+      "approvisionnement.reception.motif-requis": "Choisissez le motif de la non-conformité.",
+      "approvisionnement.reception.motif-inconnu": "Ce motif de retour n'est pas en vigueur dans votre organisation.",
+      "approvisionnement.reception.attestation-requise": "Cochez « J'atteste la réception de cette commande » pour attester.",
       "pilotage.site.introuvable": "Ce site est introuvable ou hors de votre portée.",
       "pilotage.rapport.axe-hors-portee": "Cette consolidation n'est offerte qu'à qui lit toute l'organisation.",
       "pilotage.rapport.trop-vaste": "Le rapport est trop vaste : choisissez une période plus courte, un site ou une autre consolidation.",
@@ -899,7 +917,34 @@
       "prevision.quantites.parametres.fenetre-invalide": "L'historique va de 7 à 365 jours.",
       "prevision.quantites.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
       "prevision.quantites.parametres.deduction-absente": "Indiquez si les surplus sont déduits des quantités.",
-      "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois."
+      "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois.",
+      "inventaire.lot.numero-trop-long": "Le numéro de lot dépasse 40 caractères : raccourcissez-le.",
+      "inventaire.lot.peremption-requise": "Indiquez la date de péremption du lot.",
+      "inventaire.lot.quantite-hors-lot-insuffisante": "Cette quantité dépasse le stock du site qu'aucun lot ne porte encore : réduisez-la.",
+      "inventaire.lot.inconnu": "Ce lot n'existe pas pour cette denrée à ce site : choisissez-en un autre ou le stock hors lot.",
+      "inventaire.lot.deja-congele": "Ce lot est déjà congelé : choisissez un lot frais.",
+      "inventaire.lieu.inconnu": "Choisissez un lieu de stockage du site.",
+      "inventaire.duree.inconnue": "Choisissez une durée de conservation en vigueur.",
+      "inventaire.emplacement.trop-long": "La précision de l'emplacement dépasse 60 caractères : raccourcissez-la.",
+      "inventaire.congelation.produit-requis": "Choisissez un surplus ou une denrée à congeler.",
+      "inventaire.congelation.date-hors-bornes": "Le jour de congélation doit être aujourd'hui ou dans les 7 derniers jours.",
+      "inventaire.congelation.quantite-depassee": "Cette quantité dépasse ce qui reste : réduisez-la.",
+      "inventaire.congelation.retrait-par-inventaire": "Une denrée congelée sort par les mouvements de l'inventaire (sortie, perte, ajustement), pas par un retrait.",
+      "inventaire.congelation.introuvable": "Cette congélation est introuvable.",
+      "inventaire.surplus.inconnu": "Choisissez un surplus de ce site.",
+      "inventaire.surplus.perime": "Ce surplus a passé sa date limite : il ne peut plus être congelé.",
+      "inventaire.delai-echeance.invalide": "Indiquez un délai entier de 1 à 90 jours.",
+      "integration.reprise.type-inconnu": "Choisissez un type de données à reprendre : denrées, prix ou recettes.",
+      "integration.reprise.type-introuvable": "Gabarit de reprise introuvable.",
+      "integration.reprise.lot-introuvable": "Lot de reprise introuvable.",
+      "integration.reprise.portee-refusee": "Seule l'administration du client, sur l'ensemble de ses sites, reprend des données.",
+      "integration.reprise.doublon": "Cette clé apparaît déjà plus haut dans le fichier : gardez une seule ligne.",
+      "integration.reprise.date-invalide": "Saisissez une date au format AAAA-MM-JJ.",
+      "recette.reprise.ligne-non-rattachee": "Nommez la recette à laquelle cette ligne appartient.",
+      "recette.reprise.fiche-incoherente": "Le type de plat ou les portions diffèrent de la première ligne de cette recette.",
+      "recette.reprise.denree-requise": "Indiquez la denrée de cet ingrédient.",
+      "recette.reprise.ligne-vide": "Indiquez un ingrédient ou une étape sur cette ligne.",
+      "recette.reprise.recette-rejetee": "Une autre ligne de cette recette est en erreur : la recette entière est rejetée."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1493,6 +1538,97 @@
         "EXCEPTION": "Message {{controle}} rejoué : toujours en exception. {{motif}}",
         "doublon": "Message {{controle}} rejoué : déjà traité, rien n'a été enregistré de nouveau."
       }
+    },
+    "reprise": {
+      "titre": "Connecteurs et reprise des données",
+      "explication": "Les données d'un ancien système se reprennent par lots : un lot se valide ligne par ligne sans rien écrire, puis s'applique ; un lot se rejoue sans rien dupliquer.",
+      "types": {
+        "denrees": "Denrées",
+        "prix": "Prix des fournisseurs",
+        "recettes": "Recettes",
+        "inventaire": "Inventaire d'ouverture"
+      },
+      "etat": {
+        "VALIDE": "Validé",
+        "VALIDE_AVEC_ERREURS": "Validé avec erreurs",
+        "REJETE": "Rejeté",
+        "APPLIQUE": "Appliqué"
+      },
+      "statut": {
+        "A_APPLIQUER": "À appliquer",
+        "INCHANGEE": "Déjà présente",
+        "APPLIQUEE": "Appliquée",
+        "REJETEE": "Rejetée"
+      },
+      "gabarits": {
+        "titre": "Gabarits",
+        "colonnes": "{{type}} : {{colonnes}}",
+        "telecharger": "Télécharger le gabarit {{type}}"
+      },
+      "depot": {
+        "titre": "Nouveau lot de reprise",
+        "explication": "Remplissez le gabarit du type de données, enregistrez-le en CSV UTF-8, puis validez le lot : rien n'est écrit avant l'application.",
+        "type": "Type de données (obligatoire)",
+        "choisir": "Choisir un type",
+        "fichier": "Fichier CSV (obligatoire)",
+        "aideFichier": "Fichier CSV UTF-8 du gabarit, au plus 1 Mio et 5 000 lignes.",
+        "activer": "Activer les recettes reprises (sinon, elles restent en brouillon)",
+        "valider": "Valider le lot",
+        "enCours": "Validation du lot en cours…",
+        "resultat": "Lot {{numero}} : {{etat}}. {{total}} lignes : {{aAppliquer}} à appliquer, {{inchangees}} déjà présentes, {{rejetees}} rejetées."
+      },
+      "lots": {
+        "titre": "Lots de reprise",
+        "resultats_one": "{{count}} lot",
+        "resultats_other": "{{count}} lots",
+        "colonne": {
+          "lot": "Lot",
+          "type": "Type",
+          "depose": "Déposé le",
+          "lignes": "Lignes",
+          "rejetees": "Rejetées",
+          "etat": "État",
+          "actions": "Actions"
+        },
+        "rapport": "Rapport",
+        "rapportDu": "Rapport du lot {{numero}}",
+        "appliquer": "Appliquer",
+        "rejouer": "Rejouer",
+        "appliquerLe": "Appliquer le lot {{numero}}",
+        "rejouerLe": "Rejouer le lot {{numero}}"
+      },
+      "lignes": {
+        "resultats_one": "{{count}} ligne",
+        "resultats_other": "{{count}} lignes",
+        "erreurColonne": "Colonne {{colonne}} : {{message}}",
+        "colonne": {
+          "ligne": "Ligne",
+          "cle": "Clé",
+          "statut": "Statut et erreurs"
+        }
+      },
+      "rapport": {
+        "titre": "Rapport du lot {{numero}}",
+        "compteurs": "{{total}} en tout : {{aAppliquer}} à appliquer, {{inchangees}} déjà présentes, {{appliquees}} appliquées, {{rejetees}} rejetées",
+        "applications": "Applications",
+        "telecharger": "Télécharger le rapport (CSV)",
+        "fermer": "Fermer le rapport",
+        "seulementRejetees": "Lignes rejetées seulement"
+      },
+      "application": {
+        "explication": {
+          "appliquer_one": "{{count}} ligne sur {{total}} sera écrite en une seule transaction.",
+          "appliquer_other": "{{count}} lignes sur {{total}} seront écrites en une seule transaction.",
+          "rejouer_one": "Les {{total}} lignes du fichier seront contrôlées à nouveau ; celles devenues valides seront écrites en une seule transaction.",
+          "rejouer_other": "Les {{total}} lignes du fichier seront contrôlées à nouveau ; celles devenues valides seront écrites en une seule transaction."
+        },
+        "idempotence": "Une ligne dont la clé existe déjà reste inchangée : rien n'est dupliqué.",
+        "confirmer": {
+          "appliquer": "Appliquer le lot",
+          "rejouer": "Rejouer le lot"
+        },
+        "resultat": "Lot {{numero}} appliqué : {{appliquees}} lignes appliquées, {{inchangees}} déjà présentes, {{rejetees}} rejetées."
+      }
     }
   },
   "laboratoire": {
@@ -1905,7 +2041,8 @@
       "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
       "EVENEMENT_SECURITE": "Événement de sécurité détecté",
       "COMPLICATION": "Complication saisie",
-      "BON_DE_COMMANDE": "Bon de commande émis"
+      "BON_DE_COMMANDE": "Bon de commande émis",
+      "DEMANDE_REMBOURSEMENT": "Demande de remboursement émise"
     },
     "aide": {
       "ALERTE_PORTEUR": "Une adresse par ligne, au plus 20. Prévenues à chaque alerte clinique émise.",
@@ -3368,6 +3505,34 @@
         "Le fournisseur est avisé par courriel si son canal d'envoi le prévoit ; il consulte le bon dans le portail."
       ]
     },
+    "receptions": {
+      "titre": "Réceptions des commandes",
+      "objet": "Retrouver les commandes envoyées à recevoir et suivre l'état de leur réception.",
+      "etapes": [
+        "Filtrez la liste par site ou par fournisseur.",
+        "Choisissez le numéro d'une commande pour commencer ou reprendre sa réception."
+      ],
+      "notions": [
+        "Une commande se reçoit une seule fois : À recevoir, puis En cours, puis Attestée.",
+        "Le fournisseur consulte la réception de ses bons, sans la modifier."
+      ]
+    },
+    "reception": {
+      "titre": "Réception",
+      "objet": "Vérifier au quai chaque article livré contre le bon de commande, retourner ce qui n'est pas conforme et attester la réception.",
+      "etapes": [
+        "Saisissez le numéro du bon de livraison et le jour de la livraison, puis choisissez « Commencer la réception ».",
+        "Pour chaque article, choisissez « Constater », saisissez la quantité livrée, la qualité et, au besoin, le motif et la quantité retournée, la substitution et la date de péremption.",
+        "Vérifiez les retours et le remboursement demandé.",
+        "Cochez « J'atteste la réception de cette commande », puis choisissez « Attester la réception »."
+      ],
+      "notions": [
+        "Un article non conforme exige un motif et une quantité retournée.",
+        "Une substitution acceptée entre en inventaire comme la denrée commandée ; refusée, elle est retournée en entier.",
+        "L'attestation fige la réception, met en inventaire ce qui est gardé et adresse la demande de remboursement au fournisseur.",
+        "Chaque constat est enregistré aussitôt : vous pouvez terminer plus tard."
+      ]
+    },
     "rapportsCouts": {
       "titre": "Rapports de coûts",
       "objet": "Consolider, comparer et expliquer le coût des portions servies et la valeur des pertes, par période.",
@@ -3381,6 +3546,21 @@
         "Jour de référence : le dernier jour de la période, au plus aujourd'hui ; prix et versions de recette de ce jour chiffrent les portions servies.",
         "Attribution des variations : l'écart se décompose en « dû aux recettes », « dû aux ingrédients » et « dû aux prix », dont la somme vaut l'écart.",
         "Montant « ≥ » : un coût ou une valeur manque ; le montant affiché est un minimum."
+      ]
+    },
+    "connecteursReprise": {
+      "titre": "Connecteurs et reprise des données",
+      "objet": "Reprendre les données d'un ancien système (denrées, prix, recettes) par lots validés avant d'être appliqués, sans jamais rien dupliquer.",
+      "etapes": [
+        "Téléchargez le gabarit du type de données et remplissez-le ; enregistrez-le en CSV UTF-8.",
+        "Choisissez le type, joignez le fichier, puis choisissez « Valider le lot » : rien n'est écrit à cette étape.",
+        "Ouvrez le rapport du lot : chaque ligne rejetée dit quelle colonne corriger ; téléchargez-le au besoin.",
+        "Appliquez le lot ; après correction du référentiel, rejouez-le : les lignes déjà reprises restent inchangées."
+      ],
+      "notions": [
+        "Lot : fichier déposé, validé ligne par ligne, puis appliqué en une seule transaction.",
+        "Clé naturelle : ce qui identifie une ligne (code de denrée, fournisseur et produit à une date, nom de la recette) ; une clé déjà présente n'est ni recréée ni modifiée.",
+        "Rejeu : nouvelle application du même fichier ; seules les lignes devenues valides et absentes sont écrites."
       ]
     }
   },
@@ -5933,7 +6113,7 @@
     },
     "registres": {
       "titre": "Registres du site",
-      "explication": "Surplus et pertes du jour, en ajout seul : une perte se corrige par une nouvelle écriture motivée.",
+      "explication": "Congélation, surplus et pertes du jour, en ajout seul : une perte se corrige par une nouvelle écriture motivée.",
       "onglets": "Registres",
       "onglet": {
         "congelation": "Congélation",
@@ -6143,7 +6323,8 @@
     "onglet": {
       "denrees": "Par denrée",
       "mouvements": "Mouvements",
-      "bilan": "Bilan"
+      "bilan": "Bilan",
+      "lots": "Lots et péremption"
     },
     "auteurInconnu": "Personne inconnue",
     "denreeInconnue": "Denrée retirée du catalogue",
@@ -6254,7 +6435,9 @@
       "seuil": "Seuil d'écart (%)",
       "aideSeuil": "Un compte qui s'écarte du théorique de plus de ce pourcentage est à recompter ou à confirmer (1 à 100).",
       "aveugle": "Comptage à l'aveugle : le théorique n'apparaît qu'en cas d'écart hors seuil",
-      "enregistrer": "Enregistrer les paramètres"
+      "enregistrer": "Enregistrer les paramètres",
+      "delai": "Délai d'échéance (jours)",
+      "aideDelai": "Un lot ou un produit congelé dont la date limite tombe dans ce délai est signalé (1 à 90 jours)."
     },
     "prises": {
       "titre": "Prises d'inventaire",
@@ -6310,6 +6493,95 @@
       "plus": "Ajouter une unité — {{nom}}",
       "enregistrer": "Enregistrer le compte de {{nom}}",
       "confirmer": "Confirmer le compte de {{nom}}"
+    },
+    "echeance": {
+      "lots": {
+        "DEPASSEE": "Péremption dépassée",
+        "PROCHE": "Approche de la péremption"
+      },
+      "congelation": {
+        "DEPASSEE": "Date limite dépassée",
+        "PROCHE": "Utiliser en priorité"
+      }
+    },
+    "lots": {
+      "explication": "Chaque lot garde sa péremption ; les sorties, les pertes et les ajustements prennent d'abord le lot qui périme le plus tôt. La valeur reste celle de la denrée, au coût moyen.",
+      "seulementAEcheance": "Seulement les lots qui approchent de leur péremption ou l'ont passée",
+      "legende": "Lots restants au site, du premier périmé au dernier",
+      "denree": "Denrée",
+      "numero": "Lot du fournisseur",
+      "sansNumero": "sans numéro",
+      "peremption": "Péremption",
+      "restant": "Restant",
+      "lieu": "Lieu de stockage",
+      "congeleLe": "Congelé le",
+      "echeance": "Échéance",
+      "aucuneEcheance": "—",
+      "aucun": "Aucun lot au site : les livraisons reçues avec une péremption en créent.",
+      "aucunAEcheance": "Aucun lot n'approche de sa péremption."
+    },
+    "lot": {
+      "ouvrir": "Inscrire un lot",
+      "titre": "Inscrire un lot",
+      "explication": "Donne une péremption à une partie du stock déjà présent hors lot. Aucun mouvement n'est ajouté au journal.",
+      "denree": "Denrée",
+      "quantite": "Quantité",
+      "aideQuantite": "Au plus le stock du site qu'aucun lot ne porte encore.",
+      "unite": "Unité",
+      "peremption": "Péremption",
+      "numero": "Lot du fournisseur (facultatif)",
+      "aideNumero": "Au plus 40 caractères, tel qu'imprimé sur l'emballage.",
+      "lieu": "Lieu de stockage (facultatif)",
+      "sansLieu": "Aucun lieu précisé",
+      "enregistrer": "Inscrire le lot"
+    },
+    "congelation": {
+      "formulaire": "Nouvelle congélation",
+      "produit": "Produit",
+      "nature": {
+        "surplus": "Surplus de production (en portions)",
+        "denree": "Denrée de l'inventaire"
+      },
+      "surplus": "Surplus",
+      "surplusPropose": "{{nom}} — {{portions}} portions à congeler (utiliser avant le {{limite}})",
+      "aucunSurplus": "Aucun surplus à congeler aujourd'hui",
+      "choisir": "Choisir…",
+      "portions": "Portions",
+      "denree": "Denrée",
+      "lot": "Lot",
+      "horsLot": "Stock hors lot",
+      "lotPropose": "Lot {{numero}}, périme le {{peremption}}",
+      "quantite": "Quantité",
+      "unite": "Unité",
+      "congeleLe": "Congelé le",
+      "duree": "Durée de conservation",
+      "lieu": "Emplacement",
+      "precision": "Précision de l'emplacement (facultatif)",
+      "aidePrecision": "Par exemple « tablette 3 » ; au plus 60 caractères.",
+      "limite": "Utiliser au plus tard (calculée) :",
+      "limiteInconnue": "choisir le jour et la durée",
+      "enregistrer": "Enregistrer la congélation",
+      "enregistree": "Congélation enregistrée.",
+      "auCongelateur": "Au congélateur",
+      "tout": "Tout le registre, produits sortis compris",
+      "aucune": "Rien au congélateur pour ce site.",
+      "legende": "Registre de congélation, de la date limite la plus proche",
+      "restante": "Quantité",
+      "emplacement": "Emplacement",
+      "utiliserAvant": "Utiliser avant",
+      "auteur": "Inscrit par",
+      "actions": "Actions",
+      "deSurplus": "surplus",
+      "deLot": "lot {{numero}}",
+      "enPortions": "{{portions}} portions",
+      "retirer": "Sortir des portions : {{produit}}",
+      "parMouvements": "Sortie par les mouvements de l'inventaire"
+    },
+    "retrait": {
+      "titre": "Sortir du congélateur : {{produit}}",
+      "explication": "Il en reste {{portions}} portions. Le retrait s'ajoute au registre ; l'inscription n'est pas modifiée.",
+      "portions": "Portions sorties",
+      "enregistrer": "Enregistrer le retrait"
     }
   },
   "approvisionnement": {
@@ -6408,6 +6680,109 @@
       "commentaire": "Ce qu'il faut corriger",
       "aide": "De 1 à 2 000 caractères.",
       "envoyer": "Retourner au chef"
+    },
+    "receptions": {
+      "titre": "Réceptions des commandes",
+      "explication": "Commandes envoyées aux fournisseurs : vérifiez au quai chaque article livré contre le bon de commande, puis attestez la réception.",
+      "aucune": "Aucune commande à recevoir.",
+      "legende": "Commandes envoyées et état de leur réception",
+      "colonneReception": "Réception",
+      "etat": {
+        "A_RECEVOIR": "À recevoir",
+        "EN_COURS": "En cours",
+        "ATTESTEE": "Attestée",
+        "INCONNU": "État inconnu"
+      }
+    },
+    "reception": {
+      "titre": "Réception",
+      "retourListe": "Retour aux réceptions",
+      "inventaire": "À l'attestation, ce qui est gardé entre en inventaire et les retours deviennent une demande de remboursement.",
+      "etapes": "Étapes de la réception",
+      "etapeCourante": "Étape {{rang}} sur 4 : {{etape}}",
+      "etape": {
+        "bon": "Bon de livraison",
+        "articles": "Articles",
+        "retours": "Retours",
+        "attestation": "Attestation"
+      },
+      "precedente": "Étape précédente",
+      "suivante": "Étape suivante",
+      "terminerPlusTard": "Terminer plus tard",
+      "bon": {
+        "numero": "Numéro du bon de livraison",
+        "aideNumero": "De 1 à 40 caractères, tel qu'inscrit sur le bon remis par le livreur.",
+        "livreeLe": "Jour de la livraison",
+        "aideLivreeLe": "Aujourd'hui au plus tard.",
+        "commencer": "Commencer la réception",
+        "nonCommencee": "La réception n'est pas commencée.",
+        "recu": "Bon {{numero}}, livré le {{jour}} ; réception commencée par {{auteur}}.",
+        "ecarts": "Écart au bon de commande : {{manquants}} article(s) manquant(s), {{enTrop}} article(s) en trop."
+      },
+      "article": {
+        "liste": "Articles de la commande",
+        "position": "Article {{rang}} sur {{total}}",
+        "commande": "Commandé : {{quantite}} × {{format}}, prix convenu {{prix}}",
+        "aConstater": "À constater",
+        "constate": "Livré {{livree}}, gardé {{gardee}}, retourné {{retournee}}",
+        "ecart": {
+          "EXACT": "Quantité conforme au bon",
+          "MANQUANT": "Quantité manquante",
+          "EN_TROP": "Quantité en trop",
+          "INCONNU": "Écart inconnu"
+        },
+        "substitution": "Substitution : {{description}}, {{decision}}",
+        "acceptee": "acceptée",
+        "refusee": "refusée",
+        "peremption": "Péremption le {{jour}}",
+        "constater": "Constater {{denree}}",
+        "precedent": "Article précédent",
+        "suivant": "Article suivant"
+      },
+      "constat": {
+        "titre": "Constat de {{denree}}",
+        "quantiteLivree": "Quantité livrée, en {{format}}",
+        "aideQuantite": "De 0 à 99 999, avec au plus 3 décimales ; 0 si rien n'est livré.",
+        "qualite": "Qualité de l'article {{denree}}",
+        "conforme": "Conforme",
+        "nonConforme": "Non conforme",
+        "motif": "Motif du retour",
+        "choisirMotif": "Choisissez un motif",
+        "quantiteRetournee": "Quantité retournée, en {{format}}",
+        "estSubstitue": "Un autre produit a été livré à la place",
+        "description": "Produit livré à la place",
+        "prix": "Prix par unité de commande",
+        "aidePrix": "Laissez vide si le prix convenu s'applique.",
+        "decision": "Décision sur la substitution",
+        "accepter": "Accepter",
+        "refuser": "Refuser et retourner",
+        "aideRefus": "Une substitution refusée est retournée en entier : choisissez « Non conforme » et retournez toute la quantité livrée.",
+        "peremption": "Date de péremption (facultative)",
+        "enregistrer": "Enregistrer le constat"
+      },
+      "retours": {
+        "legende": "Articles retournés au fournisseur",
+        "aucun": "Aucun retour.",
+        "denree": "Denrée",
+        "motif": "Motif",
+        "quantite": "Quantité retournée",
+        "montant": "Montant",
+        "total": "Remboursement demandé : {{montant}}",
+        "remplacement": "Rien n'est remplacé : la prochaine livraison est dans deux semaines.",
+        "demande": "Demande de remboursement {{numero}}, émise le {{jour}}."
+      },
+      "attestation": {
+        "recapitulatif": "{{constates}} article(s) constaté(s) sur {{total}} ; {{retournes}} article(s) retourné(s).",
+        "aConstater": "Constatez chaque article avant d'attester.",
+        "case": "J'atteste la réception de cette commande",
+        "attester": "Attester la réception",
+        "attesteePar": "Réception attestée par {{auteur}} le {{jour}} : les articles gardés sont entrés en inventaire."
+      },
+      "message": {
+        "commencee": "Réception commencée.",
+        "constat": "Constat de {{denree}} enregistré.",
+        "attestee": "Réception attestée."
+      }
     }
   },
   "pilotage": {

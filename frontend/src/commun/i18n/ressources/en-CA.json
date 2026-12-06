@@ -96,7 +96,10 @@
     "priseInventaire": "Inventory count",
     "commandes": "Purchase orders",
     "commande": "Purchase order",
-    "rapportsCouts": "Reports"
+    "receptions": "Receipts",
+    "reception": "Receipt",
+    "rapportsCouts": "Reports",
+    "connecteursReprise": "Connectors and import"
   },
   "commun": {
     "chargement": "Loading…",
@@ -887,6 +890,21 @@
       "approvisionnement.besoins.periode-invalide": "Choose a period of 1 to 31 days, from the first to the last menu day.",
       "approvisionnement.site.introuvable": "Site not found.",
       "approvisionnement.fournisseur.introuvable": "Supplier not found.",
+      "approvisionnement.reception.introuvable": "Receipt not found.",
+      "approvisionnement.reception.deja-commencee": "This order's receipt has already started: resume it.",
+      "approvisionnement.reception.commande-non-envoyee": "Only an order approved and sent to the supplier can be received.",
+      "approvisionnement.reception.attestee": "This receipt is attested: it can no longer be changed.",
+      "approvisionnement.reception.articles-a-constater": "Record each ordered item (quantity delivered, even 0) before attesting the receipt.",
+      "approvisionnement.reception.bon-livraison-invalide": "Enter the delivery slip number, 1 to 40 characters.",
+      "approvisionnement.reception.livraison-invalide": "Enter the delivery date, today at the latest.",
+      "approvisionnement.reception.quantite-invalide": "Enter a quantity from 0 to 99,999, with at most 3 decimals (a returned quantity is positive).",
+      "approvisionnement.reception.retour-superieur": "The returned quantity cannot exceed the delivered quantity.",
+      "approvisionnement.reception.substitution-a-retourner": "A refused substitution is returned in full: returned quantity = delivered quantity.",
+      "approvisionnement.reception.substitution-invalide": "Describe the product delivered instead, in 1 to 200 characters.",
+      "approvisionnement.reception.prix-invalide": "Enter a positive price, at most $999,999, with at most 4 decimals.",
+      "approvisionnement.reception.motif-requis": "Choose the reason for the non-compliance.",
+      "approvisionnement.reception.motif-inconnu": "This return reason is not in effect in your organization.",
+      "approvisionnement.reception.attestation-requise": "Check \"I attest receipt of this order\" to attest.",
       "pilotage.site.introuvable": "This site cannot be found or is outside your scope.",
       "pilotage.rapport.axe-hors-portee": "This consolidation is only offered to users who read the whole organization.",
       "pilotage.rapport.trop-vaste": "The report is too large: choose a shorter period, one site or another consolidation.",
@@ -899,7 +917,34 @@
       "prevision.quantites.parametres.fenetre-invalide": "The history ranges from 7 to 365 days.",
       "prevision.quantites.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services.",
       "prevision.quantites.parametres.deduction-absente": "State whether surpluses are deducted from the quantities.",
-      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time."
+      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time.",
+      "inventaire.lot.numero-trop-long": "The lot number exceeds 40 characters: shorten it.",
+      "inventaire.lot.peremption-requise": "Enter the lot's expiry date.",
+      "inventaire.lot.quantite-hors-lot-insuffisante": "This quantity exceeds the site stock that no lot holds yet: reduce it.",
+      "inventaire.lot.inconnu": "This lot does not exist for this food item at this site: choose another one or the stock outside any lot.",
+      "inventaire.lot.deja-congele": "This lot is already frozen: choose a fresh lot.",
+      "inventaire.lieu.inconnu": "Choose a storage location of the site.",
+      "inventaire.duree.inconnue": "Choose a storage life currently in effect.",
+      "inventaire.emplacement.trop-long": "The location detail exceeds 60 characters: shorten it.",
+      "inventaire.congelation.produit-requis": "Choose a surplus or a food item to freeze.",
+      "inventaire.congelation.date-hors-bornes": "The freezing day must be today or within the last 7 days.",
+      "inventaire.congelation.quantite-depassee": "This quantity exceeds what remains: reduce it.",
+      "inventaire.congelation.retrait-par-inventaire": "A frozen food item leaves through inventory movements (issue, loss, adjustment), not through a withdrawal.",
+      "inventaire.congelation.introuvable": "This freezing entry cannot be found.",
+      "inventaire.surplus.inconnu": "Choose a surplus of this site.",
+      "inventaire.surplus.perime": "This surplus is past its limit date: it can no longer be frozen.",
+      "inventaire.delai-echeance.invalide": "Enter a whole number of days from 1 to 90.",
+      "integration.reprise.type-inconnu": "Choose a type of data to import: food items, prices or recipes.",
+      "integration.reprise.type-introuvable": "Import template not found.",
+      "integration.reprise.lot-introuvable": "Import batch not found.",
+      "integration.reprise.portee-refusee": "Only the client's administration, across all its sites, imports data.",
+      "integration.reprise.doublon": "This key already appears earlier in the file: keep a single row.",
+      "integration.reprise.date-invalide": "Enter a date in YYYY-MM-DD format.",
+      "recette.reprise.ligne-non-rattachee": "Name the recipe this row belongs to.",
+      "recette.reprise.fiche-incoherente": "The dish type or portions differ from the first row of this recipe.",
+      "recette.reprise.denree-requise": "Enter the food item of this ingredient.",
+      "recette.reprise.ligne-vide": "Enter an ingredient or a step on this row.",
+      "recette.reprise.recette-rejetee": "Another row of this recipe has an error: the whole recipe is rejected."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1493,6 +1538,97 @@
         "EXCEPTION": "Message {{controle}} replayed: still in exception. {{motif}}",
         "doublon": "Message {{controle}} replayed: already processed, nothing new was recorded."
       }
+    },
+    "reprise": {
+      "titre": "Connectors and data import",
+      "explication": "Data from a former system is imported in batches: a batch is validated row by row without writing anything, then applied; a batch can be replayed without duplicating anything.",
+      "types": {
+        "denrees": "Food items",
+        "prix": "Supplier prices",
+        "recettes": "Recipes",
+        "inventaire": "Opening inventory"
+      },
+      "etat": {
+        "VALIDE": "Validated",
+        "VALIDE_AVEC_ERREURS": "Validated with errors",
+        "REJETE": "Rejected",
+        "APPLIQUE": "Applied"
+      },
+      "statut": {
+        "A_APPLIQUER": "To apply",
+        "INCHANGEE": "Already present",
+        "APPLIQUEE": "Applied",
+        "REJETEE": "Rejected"
+      },
+      "gabarits": {
+        "titre": "Templates",
+        "colonnes": "{{type}}: {{colonnes}}",
+        "telecharger": "Download the {{type}} template"
+      },
+      "depot": {
+        "titre": "New import batch",
+        "explication": "Fill in the template of the data type, save it as UTF-8 CSV, then validate the batch: nothing is written before it is applied.",
+        "type": "Data type (required)",
+        "choisir": "Choose a type",
+        "fichier": "CSV file (required)",
+        "aideFichier": "UTF-8 CSV file of the template, at most 1 MiB and 5,000 rows.",
+        "activer": "Activate the imported recipes (otherwise they stay as drafts)",
+        "valider": "Validate the batch",
+        "enCours": "Validating the batch…",
+        "resultat": "Batch {{numero}}: {{etat}}. {{total}} rows: {{aAppliquer}} to apply, {{inchangees}} already present, {{rejetees}} rejected."
+      },
+      "lots": {
+        "titre": "Import batches",
+        "resultats_one": "{{count}} batch",
+        "resultats_other": "{{count}} batches",
+        "colonne": {
+          "lot": "Batch",
+          "type": "Type",
+          "depose": "Submitted on",
+          "lignes": "Rows",
+          "rejetees": "Rejected",
+          "etat": "Status",
+          "actions": "Actions"
+        },
+        "rapport": "Report",
+        "rapportDu": "Report of batch {{numero}}",
+        "appliquer": "Apply",
+        "rejouer": "Replay",
+        "appliquerLe": "Apply batch {{numero}}",
+        "rejouerLe": "Replay batch {{numero}}"
+      },
+      "lignes": {
+        "resultats_one": "{{count}} row",
+        "resultats_other": "{{count}} rows",
+        "erreurColonne": "Column {{colonne}}: {{message}}",
+        "colonne": {
+          "ligne": "Row",
+          "cle": "Key",
+          "statut": "Status and errors"
+        }
+      },
+      "rapport": {
+        "titre": "Report of batch {{numero}}",
+        "compteurs": "{{total}} in all: {{aAppliquer}} to apply, {{inchangees}} already present, {{appliquees}} applied, {{rejetees}} rejected",
+        "applications": "Applications",
+        "telecharger": "Download the report (CSV)",
+        "fermer": "Close the report",
+        "seulementRejetees": "Rejected rows only"
+      },
+      "application": {
+        "explication": {
+          "appliquer_one": "{{count}} row out of {{total}} will be written in a single transaction.",
+          "appliquer_other": "{{count}} rows out of {{total}} will be written in a single transaction.",
+          "rejouer_one": "The {{total}} rows of the file will be checked again; those that have become valid will be written in a single transaction.",
+          "rejouer_other": "The {{total}} rows of the file will be checked again; those that have become valid will be written in a single transaction."
+        },
+        "idempotence": "A row whose key already exists stays unchanged: nothing is duplicated.",
+        "confirmer": {
+          "appliquer": "Apply the batch",
+          "rejouer": "Replay the batch"
+        },
+        "resultat": "Batch {{numero}} applied: {{appliquees}} rows applied, {{inchangees}} already present, {{rejetees}} rejected."
+      }
     }
   },
   "laboratoire": {
@@ -1905,7 +2041,8 @@
       "MESSAGE_EN_EXCEPTION": "Interface message in exception",
       "EVENEMENT_SECURITE": "Security event detected",
       "COMPLICATION": "Complication recorded",
-      "BON_DE_COMMANDE": "Purchase order issued"
+      "BON_DE_COMMANDE": "Purchase order issued",
+      "DEMANDE_REMBOURSEMENT": "Refund request issued"
     },
     "aide": {
       "ALERTE_PORTEUR": "One address per line, at most 20. Notified of each clinical alert issued.",
@@ -3368,6 +3505,34 @@
         "The supplier is notified by email if its sending channel says so; it views the purchase order in the portal."
       ]
     },
+    "receptions": {
+      "titre": "Order receipts",
+      "objet": "Find sent orders to receive and follow the status of their receipt.",
+      "etapes": [
+        "Filter the list by site or supplier.",
+        "Choose an order number to start or resume its receipt."
+      ],
+      "notions": [
+        "An order is received once: To receive, then In progress, then Attested.",
+        "The supplier can view the receipt of its orders without changing it."
+      ]
+    },
+    "reception": {
+      "titre": "Receipt",
+      "objet": "At the dock, check each delivered item against the purchase order, return what is non-compliant and attest the receipt.",
+      "etapes": [
+        "Enter the delivery slip number and the delivery date, then choose “Start the receipt”.",
+        "For each item, choose “Record”, enter the quantity delivered, its quality and, if needed, the return reason and quantity, the substitution and the expiry date.",
+        "Check the returns and the refund requested.",
+        "Check “I attest receipt of this order”, then choose “Attest the receipt”."
+      ],
+      "notions": [
+        "A non-compliant item requires a reason and a returned quantity.",
+        "An accepted substitution enters inventory as the ordered item; a refused one is returned in full.",
+        "Attestation freezes the receipt, puts what is kept into inventory and sends the refund request to the supplier.",
+        "Each record is saved immediately: you can finish later."
+      ]
+    },
     "rapportsCouts": {
       "titre": "Cost reports",
       "objet": "Consolidate, compare and explain the cost of portions served and the value of losses, by period.",
@@ -3381,6 +3546,21 @@
         "Reference day: the last day of the period, at most today; that day's prices and recipe versions cost the portions served.",
         "Attribution of variances: the variance splits into “due to recipes”, “due to ingredients” and “due to prices”, which add up to the variance.",
         "“≥” amount: a cost or value is missing; the amount shown is a minimum."
+      ]
+    },
+    "connecteursReprise": {
+      "titre": "Connectors and data import",
+      "objet": "Import data from a former system (food items, prices, recipes) in batches that are validated before being applied, without ever duplicating anything.",
+      "etapes": [
+        "Download the template of the data type and fill it in; save it as UTF-8 CSV.",
+        "Choose the type, attach the file, then choose “Validate the batch”: nothing is written at this step.",
+        "Open the batch report: each rejected row says which column to fix; download it if needed.",
+        "Apply the batch; after completing the reference data, replay it: rows already imported stay unchanged."
+      ],
+      "notions": [
+        "Batch: a submitted file, validated row by row, then applied in a single transaction.",
+        "Natural key: what identifies a row (food item code, supplier and product on a date, recipe name); an existing key is neither recreated nor changed.",
+        "Replay: applying the same file again; only rows that have become valid and are absent are written."
       ]
     }
   },
@@ -5933,7 +6113,7 @@
     },
     "registres": {
       "titre": "Site registers",
-      "explication": "Surpluses and losses of the day, append-only: a loss is corrected by a new entry with a reason.",
+      "explication": "Freezing, surpluses and losses of the day, append-only: a loss is corrected by a new entry with a reason.",
       "onglets": "Registers",
       "onglet": {
         "congelation": "Freezing",
@@ -6143,7 +6323,8 @@
     "onglet": {
       "denrees": "By food item",
       "mouvements": "Movements",
-      "bilan": "Summary"
+      "bilan": "Summary",
+      "lots": "Lots and expiry"
     },
     "auteurInconnu": "Unknown person",
     "denreeInconnue": "Food item removed from the catalogue",
@@ -6254,7 +6435,9 @@
       "seuil": "Variance threshold (%)",
       "aideSeuil": "A count that differs from the theoretical quantity by more than this percentage must be recounted or confirmed (1 to 100).",
       "aveugle": "Blind count: the theoretical quantity appears only when the variance exceeds the threshold",
-      "enregistrer": "Save the settings"
+      "enregistrer": "Save the settings",
+      "delai": "Expiry warning period (days)",
+      "aideDelai": "A lot or frozen product whose limit date falls within this period is flagged (1 to 90 days)."
     },
     "prises": {
       "titre": "Inventory counts",
@@ -6310,6 +6493,95 @@
       "plus": "Add one unit — {{nom}}",
       "enregistrer": "Save the count of {{nom}}",
       "confirmer": "Confirm the count of {{nom}}"
+    },
+    "echeance": {
+      "lots": {
+        "DEPASSEE": "Expired",
+        "PROCHE": "Expiring soon"
+      },
+      "congelation": {
+        "DEPASSEE": "Use-by date passed",
+        "PROCHE": "Use first"
+      }
+    },
+    "lots": {
+      "explication": "Each lot keeps its expiry date; issues, losses and adjustments take the lot that expires first. The value remains that of the food item, at average cost.",
+      "seulementAEcheance": "Only lots that are about to expire or have expired",
+      "legende": "Lots remaining at the site, from first to expire to last",
+      "denree": "Food item",
+      "numero": "Supplier lot",
+      "sansNumero": "no number",
+      "peremption": "Expiry",
+      "restant": "Remaining",
+      "lieu": "Storage location",
+      "congeleLe": "Frozen on",
+      "echeance": "Status",
+      "aucuneEcheance": "—",
+      "aucun": "No lot at the site: deliveries received with an expiry date create them.",
+      "aucunAEcheance": "No lot is about to expire."
+    },
+    "lot": {
+      "ouvrir": "Record a lot",
+      "titre": "Record a lot",
+      "explication": "Gives an expiry date to part of the stock already on hand outside any lot. No movement is added to the journal.",
+      "denree": "Food item",
+      "quantite": "Quantity",
+      "aideQuantite": "At most the site stock that no lot holds yet.",
+      "unite": "Unit",
+      "peremption": "Expiry",
+      "numero": "Supplier lot (optional)",
+      "aideNumero": "At most 40 characters, as printed on the package.",
+      "lieu": "Storage location (optional)",
+      "sansLieu": "No location given",
+      "enregistrer": "Record the lot"
+    },
+    "congelation": {
+      "formulaire": "New freezing entry",
+      "produit": "Product",
+      "nature": {
+        "surplus": "Production surplus (in servings)",
+        "denree": "Inventory food item"
+      },
+      "surplus": "Surplus",
+      "surplusPropose": "{{nom}} — {{portions}} servings to freeze (use before {{limite}})",
+      "aucunSurplus": "No surplus to freeze today",
+      "choisir": "Choose…",
+      "portions": "Servings",
+      "denree": "Food item",
+      "lot": "Lot",
+      "horsLot": "Stock outside any lot",
+      "lotPropose": "Lot {{numero}}, expires {{peremption}}",
+      "quantite": "Quantity",
+      "unite": "Unit",
+      "congeleLe": "Frozen on",
+      "duree": "Storage life",
+      "lieu": "Location",
+      "precision": "Location detail (optional)",
+      "aidePrecision": "For example “shelf 3”; at most 60 characters.",
+      "limite": "Use by (calculated):",
+      "limiteInconnue": "choose the day and the storage life",
+      "enregistrer": "Save the freezing entry",
+      "enregistree": "Freezing entry saved.",
+      "auCongelateur": "In the freezer",
+      "tout": "Whole register, including products taken out",
+      "aucune": "Nothing in the freezer for this site.",
+      "legende": "Freezing register, nearest use-by date first",
+      "restante": "Quantity",
+      "emplacement": "Location",
+      "utiliserAvant": "Use before",
+      "auteur": "Recorded by",
+      "actions": "Actions",
+      "deSurplus": "surplus",
+      "deLot": "lot {{numero}}",
+      "enPortions": "{{portions}} servings",
+      "retirer": "Take out servings: {{produit}}",
+      "parMouvements": "Taken out through inventory movements"
+    },
+    "retrait": {
+      "titre": "Take out of the freezer: {{produit}}",
+      "explication": "{{portions}} servings remain. The withdrawal is added to the register; the entry is not changed.",
+      "portions": "Servings taken out",
+      "enregistrer": "Save the withdrawal"
     }
   },
   "approvisionnement": {
@@ -6408,6 +6680,109 @@
       "commentaire": "What needs fixing",
       "aide": "From 1 to 2,000 characters.",
       "envoyer": "Return to the chef"
+    },
+    "receptions": {
+      "titre": "Order receipts",
+      "explication": "Orders sent to suppliers: at the dock, check each delivered item against the purchase order, then attest the receipt.",
+      "aucune": "No order to receive.",
+      "legende": "Sent orders and their receipt status",
+      "colonneReception": "Receipt",
+      "etat": {
+        "A_RECEVOIR": "To receive",
+        "EN_COURS": "In progress",
+        "ATTESTEE": "Attested",
+        "INCONNU": "Unknown status"
+      }
+    },
+    "reception": {
+      "titre": "Receipt",
+      "retourListe": "Back to receipts",
+      "inventaire": "On attestation, what is kept enters inventory and returns become a refund request.",
+      "etapes": "Receipt steps",
+      "etapeCourante": "Step {{rang}} of 4: {{etape}}",
+      "etape": {
+        "bon": "Delivery slip",
+        "articles": "Items",
+        "retours": "Returns",
+        "attestation": "Attestation"
+      },
+      "precedente": "Previous step",
+      "suivante": "Next step",
+      "terminerPlusTard": "Finish later",
+      "bon": {
+        "numero": "Delivery slip number",
+        "aideNumero": "1 to 40 characters, as written on the slip handed over by the driver.",
+        "livreeLe": "Delivery date",
+        "aideLivreeLe": "Today at the latest.",
+        "commencer": "Start the receipt",
+        "nonCommencee": "The receipt has not started.",
+        "recu": "Slip {{numero}}, delivered on {{jour}}; receipt started by {{auteur}}.",
+        "ecarts": "Difference from the purchase order: {{manquants}} item(s) short, {{enTrop}} item(s) over."
+      },
+      "article": {
+        "liste": "Items of the order",
+        "position": "Item {{rang}} of {{total}}",
+        "commande": "Ordered: {{quantite}} × {{format}}, agreed price {{prix}}",
+        "aConstater": "To record",
+        "constate": "Delivered {{livree}}, kept {{gardee}}, returned {{retournee}}",
+        "ecart": {
+          "EXACT": "Quantity matches the order",
+          "MANQUANT": "Quantity short",
+          "EN_TROP": "Quantity over",
+          "INCONNU": "Unknown difference"
+        },
+        "substitution": "Substitution: {{description}}, {{decision}}",
+        "acceptee": "accepted",
+        "refusee": "refused",
+        "peremption": "Expires on {{jour}}",
+        "constater": "Record {{denree}}",
+        "precedent": "Previous item",
+        "suivant": "Next item"
+      },
+      "constat": {
+        "titre": "Record of {{denree}}",
+        "quantiteLivree": "Quantity delivered, in {{format}}",
+        "aideQuantite": "0 to 99,999, with at most 3 decimals; 0 if nothing was delivered.",
+        "qualite": "Quality of item {{denree}}",
+        "conforme": "Compliant",
+        "nonConforme": "Non-compliant",
+        "motif": "Return reason",
+        "choisirMotif": "Choose a reason",
+        "quantiteRetournee": "Quantity returned, in {{format}}",
+        "estSubstitue": "Another product was delivered instead",
+        "description": "Product delivered instead",
+        "prix": "Price per order unit",
+        "aidePrix": "Leave blank if the agreed price applies.",
+        "decision": "Decision on the substitution",
+        "accepter": "Accept",
+        "refuser": "Refuse and return",
+        "aideRefus": "A refused substitution is returned in full: choose “Non-compliant” and return the whole delivered quantity.",
+        "peremption": "Expiry date (optional)",
+        "enregistrer": "Save the record"
+      },
+      "retours": {
+        "legende": "Items returned to the supplier",
+        "aucun": "No returns.",
+        "denree": "Item",
+        "motif": "Reason",
+        "quantite": "Quantity returned",
+        "montant": "Amount",
+        "total": "Refund requested: {{montant}}",
+        "remplacement": "Nothing is replaced: the next delivery is in two weeks.",
+        "demande": "Refund request {{numero}}, issued on {{jour}}."
+      },
+      "attestation": {
+        "recapitulatif": "{{constates}} item(s) recorded out of {{total}}; {{retournes}} item(s) returned.",
+        "aConstater": "Record each item before attesting.",
+        "case": "I attest receipt of this order",
+        "attester": "Attest the receipt",
+        "attesteePar": "Receipt attested by {{auteur}} on {{jour}}: kept items have entered inventory."
+      },
+      "message": {
+        "commencee": "Receipt started.",
+        "constat": "Record of {{denree}} saved.",
+        "attestee": "Receipt attested."
+      }
     }
   },
   "pilotage": {

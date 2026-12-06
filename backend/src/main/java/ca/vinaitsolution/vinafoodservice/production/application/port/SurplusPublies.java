@@ -1,41 +1,23 @@
 package ca.vinaitsolution.vinafoodservice.production.application.port;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinafoodservice.production.application.vue.SurplusUtilisableVue;
+import ca.vinaitsolution.vinafoodservice.production.application.vue.SurplusPublieVue;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.Optional;
 
 /**
- * Port publié par la production (VF-18) : les portions en surplus encore utilisables à un repas d'un site, additionnées par mets
- * (EF-45) — surplus inscrits au plus tard ce jour, dont la date limite n'est pas passée, hors ceux laissés par ce repas lui-même.
- * Aucune portée d'utilisateur n'est appliquée : le lecteur vérifie la sienne. Au plus une ligne par mets demandé.
+ * Port publié aux autres modules (VF-12) : les surplus du registre de production, pour leur congélation (EF-44). Identifiants en
+ * texte : aucun type du domaine de production ne traverse la frontière ; vide pour un identifiant inconnu, mal formé ou d'un autre
+ * tenant.
  */
 public interface SurplusPublies {
 
-    /** Mets demandés au plus par lecture. */
-    int METS_MAX = 100;
+    Optional<SurplusPublieVue> surplus(LocataireId locataire, String surplus);
 
-    List<SurplusUtilisableVue> utilisables(LocataireId locataire, Demande demande);
-
-    /**
-     * Site, jour et type du repas à produire, et les mets visés (1 à {@value #METS_MAX}).
-     *
-     * @throws IllegalArgumentException au-delà de {@value #METS_MAX} mets : refus explicite, jamais une demande tronquée
-     */
-    record Demande(UUID site, LocalDate jour, UUID typeRepas, Set<UUID> recettes) {
-
-        public Demande {
-            Objects.requireNonNull(site, "site");
-            Objects.requireNonNull(jour, "jour");
-            Objects.requireNonNull(typeRepas, "typeRepas");
-            recettes = Set.copyOf(recettes);
-            if (recettes.isEmpty() || recettes.size() > METS_MAX) {
-                throw new IllegalArgumentException("De 1 à " + METS_MAX + " mets : " + recettes.size());
-            }
-        }
-    }
+    /** Surplus du site enregistrés au plus tard ce jour et encore utilisables ce jour, par date limite croissante, au plus {@code maximum}. */
+    @LectureComposeeBornee(borne = "au plus « maximum » surplus (≤ 100) d'un site à un jour")
+    List<SurplusPublieVue> utilisables(LocataireId locataire, String site, LocalDate jour, int maximum);
 }

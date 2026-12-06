@@ -23,8 +23,9 @@ export function jourCivil(instant: Date): string {
   return `${String(instant.getFullYear())}-${mois}-${jour}`;
 }
 
-/** Registre demandé dans l'adresse ; le surplus par défaut (la congélation n'est pas livrée). */
-export function registreDemande(valeur: string | null): Registre {
+/** Registre demandé dans l'adresse ; le surplus par défaut, et pour la congélation quand l'écran ne l'offre pas. */
+export function registreDemande(valeur: string | null, congelationOfferte = false): Registre {
+  if (valeur === "congelation" && congelationOfferte) return "congelation";
   return valeur === "pertes" ? "pertes" : "surplus";
 }
 

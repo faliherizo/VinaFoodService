@@ -61,11 +61,15 @@ import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
 import { PageInventaire } from "../../inventaire/ui/page/PageInventaire";
+import { PageRegistreCongelation } from "../../inventaire/ui/page/PageRegistreCongelation";
 import { PagePriseInventaire } from "../../inventaire/ui/page/PagePriseInventaire";
 import { PagePrisesInventaire } from "../../inventaire/ui/page/PagePrisesInventaire";
 import { PageCommandes } from "../../approvisionnement/ui/page/PageCommandes";
 import { PageCommande } from "../../approvisionnement/ui/page/PageCommande";
+import { PageReception } from "../../approvisionnement/ui/page/PageReception";
+import { PageReceptions } from "../../approvisionnement/ui/page/PageReceptions";
 import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
+import { PageConnecteursReprise } from "../../integration/ui/page/PageConnecteursReprise";
 
 /** Groupes de la barre latérale, dans l'ordre des maquettes (UI-01 à UI-16) : seules les vues livrées y figurent. */
 const GROUPES: readonly GroupeNavigation[] = [
@@ -82,7 +86,8 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/site/registres", libelle: "registres", permission: "production.lire" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
     { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" },
-    { chemin: "/approvisionnement/commandes", libelle: "commandes", permission: "approvisionnement.lire" }] },
+    { chemin: "/approvisionnement/commandes", libelle: "commandes", permission: "approvisionnement.lire" },
+    { chemin: "/approvisionnement/receptions", libelle: "receptions", permission: "approvisionnement.lire" }] },
   { cle: "site", liens: [{ chemin: "/site/inventaire", libelle: "inventaire", permission: "inventaire.lire" },
     { chemin: "/site/prises-inventaire", libelle: "prisesInventaire", permission: "inventaire.lire" }] },
   { cle: "finances", liens: [{ chemin: "/finances/rapports", libelle: "rapportsCouts", permission: "pilotage.lire" }] },
@@ -97,6 +102,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/annuaire", libelle: "annuaire", permission: "identite.lire" },
     { chemin: "/administration/federation", libelle: "federation", permission: "identite.lire" },
     { chemin: "/administration/licences", libelle: "licences", permission: "licences.lire" },
+    { chemin: "/administration/connecteurs", libelle: "connecteursReprise", permission: "integration.lire" },
     { chemin: "/administration/installations", libelle: "installations", permission: "organisation.lire" },
     { chemin: "/administration/partenaires", libelle: "partenaires", permission: "organisation.lire" }, { chemin: "/administration/journal", libelle: "journal", permission: "audit.configuration.lire" },
     { chemin: "/administration/tableau-de-bord", libelle: "tableauDeBordTenant", permission: "configuration.administrer" },
@@ -196,10 +202,17 @@ function Journee() {
     peutLirePrevisions={permissions?.has("prevision.lire") === true} />;
 }
 
-/** Registres du site (VF-13) : saisie et correction avec `production.enregistrer`. */
+/**
+ * Registres du site (VF-13) : saisie et correction avec `production.enregistrer` ; l'onglet « Congélation » (VF-12) est le registre
+ * du module inventaire, lu avec `inventaire.lire` et tenu avec `inventaire.ecrire`.
+ */
 function RegistresSite() {
   const permissions = usePermissions();
-  return <PageRegistres peutEnregistrer={permissions?.has("production.enregistrer") === true} />;
+  const peutCongeler = permissions?.has("inventaire.ecrire") === true;
+  const registreCongelation = permissions?.has("inventaire.lire") === true
+    ? (siteId: string) => <PageRegistreCongelation siteId={siteId} peutEnregistrer={peutCongeler} /> : undefined;
+  return <PageRegistres peutEnregistrer={permissions?.has("production.enregistrer") === true}
+    {...(registreCongelation === undefined ? {} : { registreCongelation })} />;
 }
 
 /** Cycles de menus (VF-07b) : écritures proposées seulement avec `menu.ecrire`. */
@@ -259,6 +272,12 @@ function CommandeFournisseur() {
     peutConfigurer={permissions?.has("approvisionnement.configurer") === true} />;
 }
 
+/** Réception d'une commande envoyée (VF-10) : commencer, constater et attester avec `approvisionnement.recevoir`. */
+function ReceptionCommande() {
+  const permissions = usePermissions();
+  return <PageReception peutRecevoir={permissions?.has("approvisionnement.recevoir") === true} />;
+}
+
 /** Catalogue des denrées (VF-02) : écritures proposées seulement avec `catalogue.ecrire`. */
 function CatalogueDenrees() {
   const permissions = usePermissions();
@@ -288,6 +307,12 @@ function ListePrix() {
 function ContratApprovisionnement() {
   const permissions = usePermissions();
   return <PageContrat peutEcrire={permissions?.has("tarification.ecrire") === true} />;
+}
+
+/** Connecteurs et reprise des données (VF-29) : dépôt, application et rejeu proposés seulement avec `integration.reprendre`. */
+function ConnecteursReprise() {
+  const permissions = usePermissions();
+  return <PageConnecteursReprise peutReprendre={permissions?.has("integration.reprendre") === true} />;
 }
 
 /** Bottin de recettes (VF-04) : création proposée seulement avec `recette.ecrire`. */
@@ -388,6 +413,7 @@ export const routes: RouteObject[] = [
       { path: "/administration/annuaire", element: <Annuaire />, handle: reperes("administration", "annuaire") },
       { path: "/administration/federation", element: <Federation />, handle: reperes("administration", "federation") },
       { path: "/administration/licences", element: <PageLicences />, handle: reperes("administration", "licences") },
+      { path: "/administration/connecteurs", element: <ConnecteursReprise />, handle: reperes("administration", "connecteursReprise") },
       { path: "/compte/second-facteur", element: <PageSecondFacteur />, handle: reperes("compte", "secondFacteur") },
       { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
       { path: "/administration/formulaires", element: <PageFormulaires />, handle: reperes("configuration", "formulaires") },
@@ -431,6 +457,9 @@ export const routes: RouteObject[] = [
       { path: "/approvisionnement/commandes", element: <Commandes />, handle: reperes("approvisionnement", "commandes") },
       { path: "/approvisionnement/commandes/:id", element: <CommandeFournisseur />,
         handle: reperes("approvisionnement", "commandes", "commande") },
+      { path: "/approvisionnement/receptions", element: <PageReceptions />, handle: reperes("approvisionnement", "receptions") },
+      { path: "/approvisionnement/receptions/:commande", element: <ReceptionCommande />,
+        handle: reperes("approvisionnement", "receptions", "reception") },
       { path: "/aide", element: <AideDesEcransPermis />, handle: reperes("ensemble", "aide") },
       { path: "/administration/aides", element: <AidesDeLOrganisation />, handle: reperes("configuration", "aidesTenant") },
       { path: "*", element: <PageIntrouvable /> },

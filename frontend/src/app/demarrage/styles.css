@@ -671,6 +671,38 @@ ol.etapes-recette { padding-inline-start: 1.5rem; display: grid; gap: 0.5rem; }
 }
 
 /*
+ * Réception au quai (VF-10, maquette 13) : tablette en main, toutes les commandes et tous les champs portés à 56 px, 8 px entre
+ * deux commandes. Étapes en liste ordonnée, réduites à « Étape n sur 4 » sous 36 rem ; liste des articles à gauche de l'article
+ * courant dès 1 280 px, l'un sous l'autre en deçà ; aucun défilement horizontal à 390 px.
+ */
+.page-reception button, .page-reception a.bouton, .page-reception input:not([type="checkbox"]):not([type="radio"]),
+.page-reception select { min-height: 56px; }
+.page-reception .case { min-height: 56px; }
+.page-reception .case input { width: 32px; height: 32px; }
+.page-reception a.bouton { display: inline-flex; align-items: center; padding: 0 var(--espace); border: 2px solid var(--primaire);
+  border-radius: 6px; background: var(--fond); color: var(--primaire); font-weight: 600; text-decoration: none; box-sizing: border-box; }
+.etapes-reception ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.etapes-reception li[aria-current="step"] button { background: var(--primaire); color: var(--sur-primaire); font-weight: 600; }
+.etape-courante { display: none; margin: 0 0 0.5rem; font-weight: 600; }
+.disposition-reception { display: grid; gap: var(--espace); grid-template-columns: minmax(0, 1fr); }
+.liste-articles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.liste-articles button { width: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: start; }
+.liste-articles button[aria-current="true"] { box-shadow: inset 4px 0 0 var(--primaire); font-weight: 600; }
+.liste-articles small { font-weight: 400; }
+.carte-article { background: var(--fond); border: 1px solid var(--carte); border-radius: 10px; padding: var(--espace); min-width: 0; }
+.carte-article h2 { margin-top: 0; }
+.resume-constat { margin: 0 0 var(--espace); padding-inline-start: 1.25rem; display: grid; gap: 0.25rem; }
+.choix-binaire { display: flex; flex-wrap: wrap; gap: 0.5rem var(--espace); margin: 0 0 var(--espace); border: 1px solid var(--carte);
+  border-radius: 6px; }
+.choix-binaire p { flex-basis: 100%; margin: 0; }
+.navigation-etapes { margin-top: var(--espace); }
+.annonce-reception:empty { margin: 0; }
+@media (min-width: 80rem) {
+  .disposition-reception { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+}
+@media (max-width: 36rem) {
+  .etapes-reception ol { display: none; }
+  .etape-courante { display: block; }
  * VF-24 (maquette 21) : rapports de coûts. En-tête et exports côte à côte, l'un sous l'autre en deçà ; paramètres en grille souple
  * (aucun chevauchement), « Produire le rapport » sur toute la largeur à 390 px ; boutons de 44 px au moins, 8 px au moins entre eux.
  * Graphique : libellé, barre (SVG, --primaire, plus de 3:1 sur la carte, 1.4.11) et valeur écrite (1.4.1) ; la barre est décorative.
@@ -720,3 +752,13 @@ svg.barre rect { fill: var(--primaire); }
     align-items: center; }
   .tableau-pilotage td[data-libelle]::before { content: attr(data-libelle); font-weight: 700; }
 }
+/*
+ * VF-29 : reprise des données. Gabarits en liste souple (libellé puis bouton, au moins 8 px entre eux) ; le rapport d'un lot
+ * suit la liste des lots, séparé d'elle.
+ */
+.liste-gabarits { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.liste-gabarits li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem var(--espace); }
+.liste-gabarits li span { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.rapport-lot { margin-top: var(--espace); border-top: 1px solid var(--bordure); padding-top: var(--espace); }
+.rapport-lot .actions { margin-bottom: var(--espace); }
+.rapport-lot td { overflow-wrap: anywhere; }

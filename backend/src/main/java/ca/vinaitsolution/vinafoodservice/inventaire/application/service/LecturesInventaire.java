@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.application.port.PrisesLectu
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.ParametresInventaireVue;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.PriseLueVue;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.PriseVue;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DelaiEcheance;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SeuilEcart;
 
 import java.util.Objects;
@@ -18,8 +19,9 @@ import java.util.Optional;
 public record LecturesInventaire(MouvementsLecture mouvements, PrisesLecture prises, ParametresInventaireLecture parametres,
                                  AnnuaireAuteurs annuaire) {
 
-    /** Paramètres sans enregistrement : seuil de 10 %, comptage à l'aveugle, version 0. */
-    public static final ParametresInventaireVue PAR_DEFAUT = new ParametresInventaireVue(SeuilEcart.PAR_DEFAUT.pourcentage(), true, 0);
+    /** Paramètres sans enregistrement : seuil de 10 %, comptage à l'aveugle, délai d'échéance de 3 jours, version 0. */
+    public static final ParametresInventaireVue PAR_DEFAUT = new ParametresInventaireVue(SeuilEcart.PAR_DEFAUT.pourcentage(), true,
+            DelaiEcheance.PAR_DEFAUT.jours(), 0);
 
     public LecturesInventaire {
         Objects.requireNonNull(mouvements, "mouvements");
