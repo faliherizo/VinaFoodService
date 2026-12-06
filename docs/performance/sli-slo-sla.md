@@ -203,6 +203,11 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/production/pertes/{id}/corrections` | E1 | 500 ms | à mesurer (fin de semaine) — correction motivée en ajout seul, unicité par perte corrigée (VF-13) |
 | `GET /api/v1/production/parametres` | L1 | 150 ms | à mesurer (plan `vf13`) — seuil d'écart et durée de conservation, `ETag` (VF-13) |
 | `PUT /api/v1/production/parametres` | E1 | 500 ms | à mesurer (fin de semaine) — réglages sous `If-Match`, journal de configuration (VF-13) |
+| `GET /api/v1/pilotage/references` | L2 | 300 ms | à mesurer (plan `vf24`) — sites lisibles (`pilotage.lire` et `cout.lire`, ≤ 200), organisation entière, rapports, périodicités et axes (VF-24) |
+| `GET /api/v1/pilotage/rapports/couts` | T1 | 2 s | à mesurer (plan `vf24`) — rapport calculé à la lecture : ≤ 20 000 agrégats par période, coûts lus par lots de 500 recettes (3 couples version/prix par site), consolidation et page des lignes (VF-24, ADR 0128) |
+| `GET /api/v1/pilotage/rapports/couts/evolution` | T1 | 2 s | à mesurer (plan `vf24`) — 2 à 12 périodes (6 par défaut), un calcul borné par période (VF-24) |
+| `GET /api/v1/pilotage/rapports/couts/export.csv` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-24) |
+| `GET /api/v1/pilotage/rapports/couts/export.pdf` | T1 | 2 s | à mesurer (plan `vf24`) — rapport entier (≤ 5 000 lignes) en PDF/A-2b balisé (VF-24) |
 | `GET /api/v1/catalogue/references` | L2 | 300 ms | à mesurer (plan `vf02`) — catégories, unités et allergènes des catalogues désignés, fournisseurs du tenant (VF-02) |
 | `GET /api/v1/catalogue/denrees` | L2 | 300 ms | à mesurer (plan `vf02`) — page de denrées filtrée en base (recherche, catégorie, allergène), 2 000 denrées par tenant de mesure (VF-02) |
 | `POST /api/v1/catalogue/denrees` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une denrée, journalisée (VF-02) |

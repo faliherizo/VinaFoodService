@@ -24,7 +24,8 @@
       "antibiogouvernance": "Food services",
       "planification": "Meal planning",
       "approvisionnement": "Procurement",
-      "site": "Daily site operations"
+      "site": "Daily site operations",
+      "finances": "Finances"
     },
     "tableau": {
       "explication": "Consolidated view of food services at the sites within your scope.",
@@ -93,7 +94,8 @@
     "prisesInventaire": "Inventory counts",
     "priseInventaire": "Inventory count",
     "commandes": "Purchase orders",
-    "commande": "Purchase order"
+    "commande": "Purchase order",
+    "rapportsCouts": "Reports"
   },
   "commun": {
     "chargement": "Loading…",
@@ -876,7 +878,15 @@
       "approvisionnement.canal.hors-portee": "Only someone who manages every site sets a supplier's sending channel.",
       "approvisionnement.besoins.periode-invalide": "Choose a period of 1 to 31 days, from the first to the last menu day.",
       "approvisionnement.site.introuvable": "Site not found.",
-      "approvisionnement.fournisseur.introuvable": "Supplier not found."
+      "approvisionnement.fournisseur.introuvable": "Supplier not found.",
+      "pilotage.site.introuvable": "This site cannot be found or is outside your scope.",
+      "pilotage.rapport.axe-hors-portee": "This consolidation is only offered to users who read the whole organization.",
+      "pilotage.rapport.trop-vaste": "The report is too large: choose a shorter period, one site or another consolidation.",
+      "pilotage.rapport.rapport-invalide": "Choose a report from the list.",
+      "pilotage.rapport.periodicite-invalide": "Choose a frequency from the list.",
+      "pilotage.rapport.periode-invalide": "Enter a valid date (YYYY-MM-DD).",
+      "pilotage.rapport.axe-invalide": "Choose a consolidation from the list.",
+      "pilotage.rapport.nombre-invalide": "The number of periods ranges from 2 to 12."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -3330,6 +3340,21 @@
         "A quantity of 0 removes the item from the purchase order.",
         "Whoever submits an order cannot approve it.",
         "The supplier is notified by email if its sending channel says so; it views the purchase order in the portal."
+      ]
+    },
+    "rapportsCouts": {
+      "titre": "Cost reports",
+      "objet": "Consolidate, compare and explain the cost of portions served and the value of losses, by period.",
+      "etapes": [
+        "Choose the report, the frequency and a day of period A; add a period B to compare.",
+        "Choose the consolidation: recipe, menu, site, service provider or organization; limit it to one site if needed.",
+        "Produce the report: the chart compares the lines, the table details the variance and its attribution.",
+        "Export the whole report as CSV or PDF."
+      ],
+      "notions": [
+        "Reference day: the last day of the period, at most today; that day's prices and recipe versions cost the portions served.",
+        "Attribution of variances: the variance splits into “due to recipes”, “due to ingredients” and “due to prices”, which add up to the variance.",
+        "“≥” amount: a cost or value is missing; the amount shown is a minimum."
       ]
     }
   },
@@ -6224,6 +6249,120 @@
       "commentaire": "What needs fixing",
       "aide": "From 1 to 2,000 characters.",
       "envoyer": "Return to the chef"
+    }
+  },
+  "pilotage": {
+    "titre": "Cost reports",
+    "explicationPage": "Consolidated cost, compared between sites and between periods.",
+    "invitation": "Choose the parameters, then produce the report.",
+    "enPreparation": "Preparing the report…",
+    "aucuneDonnee": "No data for {{periode}}.",
+    "aucuneDonneeComparee": "No data for {{a}} or {{b}}.",
+    "nonDisponible": "not available",
+    "auMoins": "at least",
+    "signe": {
+      "plus": "plus {{montant}}",
+      "moins": "minus {{montant}}",
+      "nul": "{{montant}}"
+    },
+    "formulaire": {
+      "titre": "Report parameters",
+      "rapport": "Report",
+      "periodicite": "Frequency",
+      "periodeA": "Period A (required)",
+      "periodeB": "Period B",
+      "aidePeriode": "Any day of the period: the whole period that contains it is used.",
+      "aidePeriodeB": "Optional: leave empty to skip the comparison.",
+      "axe": "Consolidate by",
+      "site": "Site",
+      "tousLesSites": "All my sites",
+      "produire": "Produce the report"
+    },
+    "rapport": {
+      "SERVI": "Cost of portions served",
+      "PERTES": "Value of losses"
+    },
+    "periodicite": {
+      "QUOTIDIENNE": "Daily",
+      "HEBDOMADAIRE": "Weekly",
+      "MENSUELLE": "Monthly",
+      "TRIMESTRIELLE": "Quarterly",
+      "ANNUELLE": "Yearly"
+    },
+    "axe": {
+      "RECETTE": "Recipe",
+      "MENU": "Menu (meal)",
+      "SITE": "Site",
+      "PRESTATAIRE": "Service provider",
+      "ORGANISATION": "Organization"
+    },
+    "periode": {
+      "jour": "{{date}}",
+      "semaine": "week of {{date}}",
+      "trimestre": "quarter {{numero}} of {{annee}}"
+    },
+    "ligne": {
+      "sansLibelle": {
+        "RECETTE": "Unnamed recipe",
+        "MENU": "No meal",
+        "SITE": "Unnamed site",
+        "PRESTATAIRE": "No service provider",
+        "ORGANISATION": "Organization"
+      }
+    },
+    "titreRapport": {
+      "SERVI": "Cost of portions served, {{periode}}",
+      "PERTES": "Value of losses, {{periode}}"
+    },
+    "graphique": {
+      "titre": {
+        "SERVI": "Cost per portion served, {{periode}}",
+        "PERTES": "Value of losses, {{periode}}"
+      },
+      "reference": {
+        "SERVI": "Comparison · average of the whole report:",
+        "PERTES": "Comparison · report total:"
+      }
+    },
+    "tableau": {
+      "resultats": "Results, {{periode}}",
+      "attribution": "Attribution of variances ({{a}} → {{b}})",
+      "comparaison": "Comparison ({{a}} → {{b}})",
+      "ecart": "Variance",
+      "prix": "Due to prices",
+      "recettes": "Due to recipes",
+      "ingredients": "Due to ingredients",
+      "montant": "Amount",
+      "portions": "Portions",
+      "coutUnitaire": "Cost per portion",
+      "ecartMoyenne": "Variance from average",
+      "total": "Total"
+    },
+    "evolution": {
+      "titre": "Trend over time",
+      "vide": "No period to show.",
+      "periode": "Period",
+      "legende": {
+        "SERVI": "Cost of portions served, last {{nombre}} periods",
+        "PERTES": "Value of losses, last {{nombre}} periods"
+      }
+    },
+    "explication": {
+      "titre": "Report factors",
+      "methodeServi": "Cost of portions served: portions served × cost per portion of the recipe version and prices in effect on the period's reference day.",
+      "methodePertes": "Value of losses: value fixed when each loss was recorded; a lost food item is not valued yet.",
+      "referenceA": "Reference day for prices and versions: {{a}}.",
+      "referenceAB": "Reference days for prices and versions: {{a}} (period A) and {{b}} (period B).",
+      "attribution": "Sequential attribution: due to recipes (portions served and mix of dishes, at period A cost), then to ingredients (new recipe composition, at period A prices), then to food prices.",
+      "metsNonChiffres_one": "{{count}} dish without a cost: amounts marked “≥” are minimums.",
+      "metsNonChiffres_other": "{{count}} dishes without a cost: amounts marked “≥” are minimums.",
+      "pertesNonValorisees_one": "{{count}} loss not valued: amounts marked “≥” are minimums.",
+      "pertesNonValorisees_other": "{{count}} losses not valued: amounts marked “≥” are minimums."
+    },
+    "export": {
+      "csv": "Export as CSV",
+      "pdf": "Export as PDF",
+      "enCours": "Preparing the export…"
     }
   }
 }

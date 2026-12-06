@@ -1,0 +1,29 @@
+--liquibase formatted sql
+
+--changeset vinafood:pilotage:demo-001-permissions context:demo
+-- Démonstration VF-24 (données FICTIVES) : le module pilotage n'a aucune table (rapports calculés à la lecture, ADR 0128). Le rôle
+-- d'administration fictif des deux tenants de démonstration et le rôle « chef de cuisine » fictif reçoivent la lecture des
+-- rapports ; un site n'entre dans un rapport que si la lecture des coûts y est aussi accordée (cout.lire, déjà accordée par VF-08).
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'pilotage.lire'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-chef-cuisine')::uuid, 'pilotage.lire');
+--rollback DELETE FROM identite.permission_role WHERE permission = 'pilotage.lire' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
+
+--changeset vinafood:pilotage:demo-002-historique-production context:demo
+-- Démonstration VF-24 (données FICTIVES) : quatre mois de dîners servis avant le jour de la migration sur le camp et la
+-- cafétéria fictifs (deux mets, portions variant d'un jour à l'autre), pour que les rapports comparent des sites et des périodes
+-- et que l'évolution ait des points. Le jour de la migration reste celui du jeu VF-13.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO production.production (locataire_id, id, site_id, jour, type_repas_id, recette_id, nom_mets, planifiee, produite, servie,
+                                   motif_ecart, saisie_par, saisie_le)
+SELECT '0f3c2b1a-0000-4000-8000-00000000d3a0'::uuid, md5('VF24-P' || s.site || p.recette || d)::uuid, s.site::uuid, current_date - d,
+       md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'gabarit' || 'type-repas/DINER')::uuid, p.recette::uuid, p.nom,
+       s.base + p.ecart, s.base + p.ecart, s.base + p.ecart - (d % 7), NULL, 'demonstration', now()
+FROM generate_series(1, 120) AS d
+CROSS JOIN (VALUES ('6b2e0d7c-0000-4000-8000-0000000000b1', 50), ('6b2e0d7c-0000-4000-8000-0000000000b2', 30)) AS s(site, base)
+CROSS JOIN (VALUES ('7c3f1e2a-0000-4000-8000-0000000004a1', 'Poulet à la crème', 10),
+                   ('7c3f1e2a-0000-4000-8000-0000000004a2', 'Pouding aux biscuits', 0)) AS p(recette, nom, ecart);
+--rollback DELETE FROM production.production WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND saisie_par = 'demonstration' AND jour < current_date;

@@ -1,0 +1,17 @@
+{
+  "chemin": "/finances/rapports",
+  "titre": "Rapports de coûts",
+  "formulaire": "Paramètres du rapport",
+  "periodeA": "Période A (obligatoire)",
+  "produire": "Produire le rapport",
+  "requis": "Ce champ est requis.",
+  "cheminAucuneDonnee": "/finances/rapports?rapport=SERVI&periodicite=ANNUELLE&periodeA=2021-06-01&axe=SITE",
+  "aucuneDonnee": "Aucune donnée pour 2021.",
+  "graphique": "Coût par portion servie",
+  "attribution": "Attribution des variations",
+  "siteDemo": "Camp de démonstration",
+  "evolution": "Évolution dans le temps",
+  "facteurs": "Facteurs du rapport",
+  "exporterCsv": "Exporter en CSV",
+  "exporterPdf": "Exporter en PDF"
+}

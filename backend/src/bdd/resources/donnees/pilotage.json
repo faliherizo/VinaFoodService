@@ -1,0 +1,41 @@
+{
+  "_description": "Rapports de coûts (VF-24) au camp ${camp} : portions servies du poulet à la crème (${recette}) inscrites par le jeu « production ». Dates relatives au jour d'exécution. Valeurs fictives.",
+  "requetes": {
+    "les références des rapports": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/references"
+    },
+    "le rapport du mois par recette": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=RECETTE"
+    },
+    "le rapport du mois par site comparé au mois précédent": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&periodeB=${aujourdhui-40}&axe=SITE"
+    },
+    "le rapport du mois par menu": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=MENU"
+    },
+    "le rapport du mois pour le camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=SITE&siteId=${camp}"
+    },
+    "le rapport d'un site inconnu": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=SITE&siteId=00000000-0000-4000-8000-000000000999"
+    },
+    "un rapport mal paramétré": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=ACHATS&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=FOURNISSEUR"
+    },
+    "l'évolution des six derniers mois": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts/evolution?rapport=SERVI&periodicite=MENSUELLE"
+    },
+    "l'export CSV du rapport": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts/export.csv?rapport=SERVI&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=RECETTE"
+    }
+  }
+}

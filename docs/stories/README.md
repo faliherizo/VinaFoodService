@@ -39,7 +39,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | VF-21 | Contrôle hebdomadaire des prix facturés contre les prix convenus ; demandes de crédit et de charge | EF-43 | `finance`, `tarification` | VF-10 | D | À faire |
 | VF-22 | Budgets par site et prestataire ; engagements, comptes à payer, débours ; vue du prestataire (budget, prévisionnel hebdomadaire) | EF-51-53 | `finance` | VF-21 | D | À faire |
 | VF-23 | Transactions intersites : transferts, production centralisée, charges internes | EF-54 | `finance`, `inventaire` | VF-11 | D | À faire |
-| VF-24 | Rapports de coûts : périodes, consolidation, comparaison entre sites et périodes, évolution et attribution des variations ; exports | EF-13-16 | `pilotage`, `cout` | VF-06, VF-13 | D | En cours (branche `feature/VF-24`, depuis develop) |
+| [VF-24](VF-24.md) | Rapports de coûts : périodes, consolidation, comparaison entre sites et périodes, évolution et attribution des variations ; exports | EF-13-16 | `pilotage`, `cout` | VF-06, VF-13 | D | Fait |
 | VF-25 | Tableaux de bord par profil (terrain, gestionnaire, direction, organisation) | EF-60 | `pilotage` | VF-24 | D | À faire |
 | [VF-26](VF-26.md) | Fédération Entra ID / External ID par tenant ; SCIM 2.0 ; groupes → rôles ; MFA de l'administration | ENF-08-10 | `identite` | VF-01b | E | Fait |
 | VF-27 | Connecteur SAP BTP : budgets, engagements, factures, demandes de crédit | EF-56, ENF-04 | `integration`, `finance` | VF-22 | E | À faire |
@@ -55,16 +55,17 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 5 décembre 2026 : 24 stories faites (dont VF-00a, stabilisée), 2 en cours, 19 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 25 stories faites (dont VF-00a, stabilisée), 1 en cours, 19 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
-| En cours | VF-17 (popularité), VF-24 (rapports de coûts) |
+| En cours | VF-17 (popularité) |
 | Prêtes (VF-09 fusionnée) | VF-10 (réception), VF-28 (échanges fournisseurs) |
 | VF-10 fusionnée | VF-21 (contrôle des prix facturés), puis VF-22, VF-27 |
 | Prêtes (VF-11 fusionnée) | VF-12 (lots, congélation), VF-23 (transactions intersites), VF-29 (reprise des données) |
-| Prêtes (VF-13 fusionnée) | VF-18 et VF-19 (après VF-17) → VF-20 ; VF-25 (après VF-24) ; VF-30 (traiteur) ; VF-31 (VF-11 aussi) |
+| Prêtes (VF-13 fusionnée) | VF-18 et VF-19 (après VF-17) → VF-20 ; VF-30 (traiteur) ; VF-31 (VF-11 aussi) |
+| Prête (VF-24 fusionnée) | VF-25 (tableaux de bord) ; suites de VF-24 : coût par convive, achats, valeur d'inventaire, traitement différé |
 | VF-12 et VF-13 | VF-14 (alertes) |
 | VF-10 et VF-13 | VF-15 (tablette hors ligne) |
 | Lots D et E | VF-34 (charge), VF-35 (intrusion), VF-36 (dossier de proposition) |

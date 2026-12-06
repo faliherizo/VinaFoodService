@@ -24,7 +24,8 @@
       "antibiogouvernance": "Services alimentaires",
       "planification": "Planification des repas",
       "approvisionnement": "Approvisionnement",
-      "site": "Site au quotidien"
+      "site": "Site au quotidien",
+      "finances": "Finances"
     },
     "tableau": {
       "explication": "Vue consolidée des services alimentaires dans les sites de votre portée.",
@@ -93,7 +94,8 @@
     "prisesInventaire": "Prises d'inventaire",
     "priseInventaire": "Prise d'inventaire",
     "commandes": "Commandes",
-    "commande": "Commande"
+    "commande": "Commande",
+    "rapportsCouts": "Rapports"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -876,7 +878,15 @@
       "approvisionnement.canal.hors-portee": "Seule une personne qui gère tous les sites règle le canal d'envoi d'un fournisseur.",
       "approvisionnement.besoins.periode-invalide": "Choisissez une période de 1 à 31 jours, du premier au dernier jour de menus.",
       "approvisionnement.site.introuvable": "Site introuvable.",
-      "approvisionnement.fournisseur.introuvable": "Fournisseur introuvable."
+      "approvisionnement.fournisseur.introuvable": "Fournisseur introuvable.",
+      "pilotage.site.introuvable": "Ce site est introuvable ou hors de votre portée.",
+      "pilotage.rapport.axe-hors-portee": "Cette consolidation n'est offerte qu'à qui lit toute l'organisation.",
+      "pilotage.rapport.trop-vaste": "Le rapport est trop vaste : choisissez une période plus courte, un site ou une autre consolidation.",
+      "pilotage.rapport.rapport-invalide": "Choisissez un rapport de la liste.",
+      "pilotage.rapport.periodicite-invalide": "Choisissez une périodicité de la liste.",
+      "pilotage.rapport.periode-invalide": "Indiquez une date valide (AAAA-MM-JJ).",
+      "pilotage.rapport.axe-invalide": "Choisissez une consolidation de la liste.",
+      "pilotage.rapport.nombre-invalide": "Le nombre de périodes va de 2 à 12."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -3330,6 +3340,21 @@
         "Une quantité de 0 retire la denrée du bon.",
         "Celle ou celui qui soumet une commande ne peut pas la valider.",
         "Le fournisseur est avisé par courriel si son canal d'envoi le prévoit ; il consulte le bon dans le portail."
+      ]
+    },
+    "rapportsCouts": {
+      "titre": "Rapports de coûts",
+      "objet": "Consolider, comparer et expliquer le coût des portions servies et la valeur des pertes, par période.",
+      "etapes": [
+        "Choisissez le rapport, la périodicité et un jour de la période A ; ajoutez une période B pour comparer.",
+        "Choisissez la consolidation : recette, menu, site, prestataire ou organisation ; limitez au besoin à un site.",
+        "Produisez le rapport : le graphique compare les lignes, le tableau détaille l'écart et son attribution.",
+        "Exportez le rapport entier en CSV ou en PDF."
+      ],
+      "notions": [
+        "Jour de référence : le dernier jour de la période, au plus aujourd'hui ; prix et versions de recette de ce jour chiffrent les portions servies.",
+        "Attribution des variations : l'écart se décompose en « dû aux recettes », « dû aux ingrédients » et « dû aux prix », dont la somme vaut l'écart.",
+        "Montant « ≥ » : un coût ou une valeur manque ; le montant affiché est un minimum."
       ]
     }
   },
@@ -6224,6 +6249,120 @@
       "commentaire": "Ce qu'il faut corriger",
       "aide": "De 1 à 2 000 caractères.",
       "envoyer": "Retourner au chef"
+    }
+  },
+  "pilotage": {
+    "titre": "Rapports de coûts",
+    "explicationPage": "Coût de revient consolidé, comparé entre sites et entre périodes.",
+    "invitation": "Choisissez les paramètres, puis produisez le rapport.",
+    "enPreparation": "Rapport en préparation…",
+    "aucuneDonnee": "Aucune donnée pour {{periode}}.",
+    "aucuneDonneeComparee": "Aucune donnée pour {{a}} ni pour {{b}}.",
+    "nonDisponible": "non disponible",
+    "auMoins": "au moins",
+    "signe": {
+      "plus": "plus {{montant}}",
+      "moins": "moins {{montant}}",
+      "nul": "{{montant}}"
+    },
+    "formulaire": {
+      "titre": "Paramètres du rapport",
+      "rapport": "Rapport",
+      "periodicite": "Périodicité",
+      "periodeA": "Période A (obligatoire)",
+      "periodeB": "Période B",
+      "aidePeriode": "Un jour de la période : la période entière qui le contient est retenue.",
+      "aidePeriodeB": "Facultative : laissez vide pour ne pas comparer.",
+      "axe": "Consolider par",
+      "site": "Site",
+      "tousLesSites": "Tous mes sites",
+      "produire": "Produire le rapport"
+    },
+    "rapport": {
+      "SERVI": "Coût des portions servies",
+      "PERTES": "Valeur des pertes"
+    },
+    "periodicite": {
+      "QUOTIDIENNE": "Quotidienne",
+      "HEBDOMADAIRE": "Hebdomadaire",
+      "MENSUELLE": "Mensuelle",
+      "TRIMESTRIELLE": "Trimestrielle",
+      "ANNUELLE": "Annuelle"
+    },
+    "axe": {
+      "RECETTE": "Recette",
+      "MENU": "Menu (repas)",
+      "SITE": "Site",
+      "PRESTATAIRE": "Prestataire",
+      "ORGANISATION": "Organisation"
+    },
+    "periode": {
+      "jour": "{{date}}",
+      "semaine": "semaine du {{date}}",
+      "trimestre": "trimestre {{numero}} de {{annee}}"
+    },
+    "ligne": {
+      "sansLibelle": {
+        "RECETTE": "Recette sans nom",
+        "MENU": "Sans repas",
+        "SITE": "Site sans nom",
+        "PRESTATAIRE": "Sans prestataire",
+        "ORGANISATION": "Organisation"
+      }
+    },
+    "titreRapport": {
+      "SERVI": "Coût des portions servies, {{periode}}",
+      "PERTES": "Valeur des pertes, {{periode}}"
+    },
+    "graphique": {
+      "titre": {
+        "SERVI": "Coût par portion servie, {{periode}}",
+        "PERTES": "Valeur des pertes, {{periode}}"
+      },
+      "reference": {
+        "SERVI": "Comparaison · moyenne de l'ensemble du rapport :",
+        "PERTES": "Comparaison · total du rapport :"
+      }
+    },
+    "tableau": {
+      "resultats": "Résultats, {{periode}}",
+      "attribution": "Attribution des variations ({{a}} → {{b}})",
+      "comparaison": "Comparaison ({{a}} → {{b}})",
+      "ecart": "Écart",
+      "prix": "Dû aux prix",
+      "recettes": "Dû aux recettes",
+      "ingredients": "Dû aux ingrédients",
+      "montant": "Montant",
+      "portions": "Portions",
+      "coutUnitaire": "Coût par portion",
+      "ecartMoyenne": "Écart à la moyenne",
+      "total": "Total"
+    },
+    "evolution": {
+      "titre": "Évolution dans le temps",
+      "vide": "Aucune période à présenter.",
+      "periode": "Période",
+      "legende": {
+        "SERVI": "Coût des portions servies, {{nombre}} dernières périodes",
+        "PERTES": "Valeur des pertes, {{nombre}} dernières périodes"
+      }
+    },
+    "explication": {
+      "titre": "Facteurs du rapport",
+      "methodeServi": "Coût des portions servies : portions servies × coût par portion de la version de recette et des prix en vigueur au jour de référence de la période.",
+      "methodePertes": "Valeur des pertes : valeur figée à l'enregistrement de chaque perte ; une denrée perdue n'est pas encore valorisée.",
+      "referenceA": "Jour de référence des prix et des versions : {{a}}.",
+      "referenceAB": "Jours de référence des prix et des versions : {{a}} (période A) et {{b}} (période B).",
+      "attribution": "Attribution séquentielle : dû aux recettes (portions servies et assortiment des mets, au coût de la période A), puis aux ingrédients (nouvelle composition des recettes, aux prix de la période A), puis aux prix des denrées.",
+      "metsNonChiffres_one": "{{count}} mets sans coût : les montants marqués « ≥ » sont des minimums.",
+      "metsNonChiffres_other": "{{count}} mets sans coût : les montants marqués « ≥ » sont des minimums.",
+      "pertesNonValorisees_one": "{{count}} perte non valorisée : les montants marqués « ≥ » sont des minimums.",
+      "pertesNonValorisees_other": "{{count}} pertes non valorisées : les montants marqués « ≥ » sont des minimums."
+    },
+    "export": {
+      "csv": "Exporter en CSV",
+      "pdf": "Exporter en PDF",
+      "enCours": "Export en préparation…"
     }
   }
 }

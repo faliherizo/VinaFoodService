@@ -9,7 +9,8 @@
     "tarification.ecrire",
     "cout.lire",
     "menu.lire",
-    "menu.valider"
+    "menu.valider",
+    "pilotage.lire"
   ],
   "pilote": [
     "referentiel.lire",
@@ -57,7 +58,8 @@
     "recette.proposer",
     "recette.approuver",
     "cout.lire",
-    "cout.ecrire"
+    "cout.ecrire",
+    "pilotage.lire"
   ],
   "collègue des référentiels": [
     "referentiel.lire",
@@ -81,7 +83,8 @@
     "inventaire.lire",
     "inventaire.ecrire",
     "approvisionnement.lire",
-    "approvisionnement.ecrire"
+    "approvisionnement.ecrire",
+    "pilotage.lire"
   ],
   "commis de cuisine": [
     "organisation.lire",
