@@ -218,6 +218,26 @@
       "nom": "Brouillon de recette",
       "chemin": "/planification/recettes/7c3f1e2a-0000-4000-8000-0000000004a2/brouillon",
       "titre": "Brouillon de Pouding aux biscuits — version 2"
+    },
+    {
+      "nom": "Inventaire",
+      "chemin": "/site/inventaire",
+      "titre": "Inventaire"
+    },
+    {
+      "nom": "Prises d'inventaire",
+      "chemin": "/site/prises-inventaire",
+      "titre": "Prises d'inventaire"
+    },
+    {
+      "nom": "Commandes aux fournisseurs",
+      "chemin": "/approvisionnement/commandes",
+      "titre": "Commandes aux fournisseurs"
+    },
+    {
+      "nom": "Commande à un fournisseur",
+      "chemin": "/approvisionnement/commandes/6b2e0d7c-0000-4000-8000-0000000009c1",
+      "titre": "C-2026-0001"
     }
   ]
 }

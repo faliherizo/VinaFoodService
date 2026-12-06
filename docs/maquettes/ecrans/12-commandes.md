@@ -51,3 +51,28 @@ Portable à 390 px : lignes en cartes, indicateurs empilés, commandes de page p
 
 - Portable : 1. Quantité commandée arrondie à l'unité de commande.
 - Tablette : 1. Saisie hors ligne, soumise au retour du réseau.
+
+## Écarts de la livraison VF-09
+
+Livrés avec [VF-09](../../stories/VF-09.md) ([ADR 0122](../../adr/0122-commandes-fournisseurs-besoins-a-la-lecture-commande-figee-validation-et-avis.md)).
+Un écart suivi d'une story se referme avec elle ; les autres sont retenus.
+
+- **États Confirmée, Reçue partiellement, Reçue, Annulée** : non livrés. VF-09 livre Brouillon, À valider et Envoyée ; la
+  confirmation du fournisseur et la réception viennent avec VF-10 et VF-28, l'annulation n'est pas encore décidée.
+- **« Envoi en échec » et « Renvoyer »** : non livrés. L'avis au fournisseur est une notification de la boîte d'envoi
+  (ADR 0014), qui la réessaie d'elle-même ; son statut se lit dans la boîte d'envoi de l'administration, pas sur la commande
+  (point ouvert). Le bon reste consultable dans le portail quel que soit le sort de l'avis.
+- **Canal d'envoi : portail, courriel, API** : le bandeau annonce le portail, ou le courriel **et** le portail ; l'API vient
+  avec VF-28. Le canal se règle depuis la commande (« Régler le canal d'envoi de … », `approvisionnement.configurer`) : il est
+  tenu par le module `approvisionnement`, pas par la fiche du partenaire (ADR 0122).
+- **« Un changement crée un avenant tracé »** : non livré ; un bon envoyé est en lecture seule (point ouvert).
+- **Indicateur « auteur »** : nommé « Préparée par » ; la soumission et la dernière décision sont écrites sous l'en-tête.
+- **Colonne « commandé »** : un champ et un bouton « Enregistrer la quantité de … » par ligne (pas d'enregistrement à la
+  sortie du champ, qui enverrait une requête par frappe de tabulation). La quantité proposée reste écrite sous le champ quand
+  elle diffère. Les colonnes « à commander » et « besoin » sont en unité principale de la denrée ; « commandé » est en unités de
+  commande du fournisseur, que nomme le format (sous la denrée).
+- **Saisie sur tablette hors ligne** (« − », « + », file d'attente) : VF-15. En ligne, la tablette affiche la commande du
+  portable (lignes en cartes sous 36 rem).
+- **Liste : « Préparer une commande »** : la modale demande le site, les jours de menus couverts (1 à 31), la date de livraison,
+  puis un fournisseur **sous contrat ce jour-là** ; un fournisseur sans contrat n'est pas proposé (le refus écrit de la maquette
+  reste servi par l'API).

@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.notification.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire.AdresserNotificationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire.DefinirDestinatairesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire.ExpedierNotificationsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.notification.application.commande.gestionnaire.PreparerNotificationsGestionnaire;
@@ -28,6 +29,12 @@ public class ConfigurationNotification {
                                                                         NotificationRepository notifications, GenerateurIdentifiant generateur,
                                                                         Horloge horloge) {
         return new PreparerNotificationsGestionnaire(destinataires, notifications, generateur, horloge);
+    }
+
+    @Bean
+    AdresserNotificationGestionnaire adresserNotificationGestionnaire(NotificationRepository notifications, GenerateurIdentifiant generateur,
+                                                                      Horloge horloge) {
+        return new AdresserNotificationGestionnaire(notifications, generateur, horloge);
     }
 
     @Bean

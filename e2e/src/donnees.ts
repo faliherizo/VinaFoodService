@@ -45,6 +45,8 @@ import vf05 from "../donnees/vf05-gabarits.json" with { type: "json" };
 import vf05b from "../donnees/vf05b-nutrition.json" with { type: "json" };
 import vf06 from "../donnees/vf06-couts.json" with { type: "json" };
 import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
+import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
+import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -839,3 +841,38 @@ exiger(VF17.chemin.startsWith("/planification/"), "vf17.chemin : écran de la pl
 exiger(/^[0-9a-f-]{36}$/.test(VF17.cycleId), "vf17.cycleId doit être un UUID");
 exiger(VF17.titreCarte.endsWith(VF17.repas), "vf17.titreCarte nomme le repas choisi");
 exiger(VF17.titreChoix.endsWith(VF17.composer.slice(VF17.composer.indexOf(":") + 2)), "vf17 : la modale de choix nomme le repas composé");
+
+/**
+ * VF-11 — inventaire du camp de démonstration (inventaire/demo-*.sql) : entrées, une prise hebdomadaire terminée, motifs et
+ * périodicités du tenant. Rien n'est enregistré : les écritures sont refusées par le serveur (saisie invalide) ou simulées, et la
+ * prise en cours est servie par une route simulée ; le jeu de démonstration reste intact d'un tir à l'autre.
+ */
+export const VF11 = {
+  chemin: texte(vf11.chemin, "vf11.chemin"),
+  cheminPrises: texte(vf11.cheminPrises, "vf11.cheminPrises"),
+  site: texte(vf11.site, "vf11.site"),
+  denree: texte(vf11.denree, "vf11.denree"),
+  motif: texte(vf11.motif, "vf11.motif"),
+  periodicite: texte(vf11.periodicite, "vf11.periodicite"),
+  periodeInversee: textes(vf11.periodeInversee, "vf11.periodeInversee"),
+  libelles: textes(vf11.libelles, "vf11.libelles"),
+  textes: textes(vf11.textes, "vf11.textes"),
+};
+exiger(VF11.chemin.startsWith("/site/") && VF11.cheminPrises.startsWith("/site/"), "vf11 : écrans du groupe « Site au quotidien »");
+exiger(VF11.site.startsWith("DEMO-"), "vf11.site : site de démonstration, jamais un nom de client");
+exiger([VF11.periodeInversee.du, VF11.periodeInversee.au].every((jour) => /^\d{4}-\d{2}-\d{2}$/.test(jour)), "vf11.periodeInversee : AAAA-MM-JJ");
+exiger(VF11.periodeInversee.du > VF11.periodeInversee.au, "vf11.periodeInversee : du > au");
+exiger([VF11.libelles.plus, VF11.libelles.enregistrerCompte, VF11.libelles.confirmerCompte].every((libelle) => libelle.endsWith(VF11.denree)),
+  "vf11 : les commandes de la carte nomment la denrée comptée");
+
+/**
+ * VF-09 — commandes du jeu de démonstration (approvisionnement/demo.sql) : un brouillon, une commande à valider et une commande
+ * envoyée du camp de démonstration. Rien n'est enregistré : les saisies refusées ne changent aucun état.
+ */
+export const VF09 = textes(vf09, "vf09");
+exiger([VF09.brouillonId, VF09.aValiderId, VF09.envoyeeId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf09 : identifiants des commandes en UUID");
+exiger([VF09.brouillon, VF09.aValider, VF09.envoyee].every((numero) => /^C-\d{4}-\d{4}$/.test(numero)), "vf09 : numéros C-AAAA-NNNN");
+exiger(VF09.titreRetour.includes(VF09.aValider), "vf09.titreRetour nomme la commande à valider");
+exiger(VF09.fichierBon === `${VF09.envoyee}.pdf`, "vf09.fichierBon : numéro de la commande envoyée");
+exiger(VF09.titreCanal.endsWith(VF09.regler.slice(VF09.regler.lastIndexOf(" de ") + 4)), "vf09 : la modale du canal nomme le fournisseur");
+exiger(VF09.listeChemin.startsWith("/approvisionnement/"), "vf09.listeChemin : écran de l'approvisionnement");

@@ -29,7 +29,7 @@ class JournalConfigurationArchitectureTest {
             "CloreEvenementGestionnaire", "CompleterRubriquesGestionnaire", "ConfigurerAnnuaireGestionnaire",
             "CreerCatalogueGestionnaire", "CreerCorrespondanceGestionnaire", "CreerFormulaireGestionnaire",
             "CreerInstallationGestionnaire", "CreerRegionGestionnaire", "CreerRoleGestionnaire", "CreerTypeIdentifiantGestionnaire",
-            "OuvrirLieuStockageGestionnaire", "CreerValeurCatalogueGestionnaire", "DefinirComplementAideGestionnaire",
+            "OuvrirLieuStockageGestionnaire", "ReglerCanalGestionnaire", "CreerValeurCatalogueGestionnaire", "DefinirComplementAideGestionnaire",
             "DefinirDestinatairesGestionnaire", "DefinirDureesGestionnaire",
             "DefinirParametresConnexionLocaleGestionnaire", "DefinirParametresSessionGestionnaire",
             "DefinirSeuilsGestionnaire", "DefinirTableauDeBordGestionnaire", "DesactiverTypeIdentifiantGestionnaire",
@@ -53,7 +53,8 @@ class JournalConfigurationArchitectureTest {
             "RetirerUtilisateurProvisionneGestionnaire", "ProvisionnerGroupeGestionnaire", "ModifierGroupeProvisionneGestionnaire",
             "RetirerGroupeProvisionneGestionnaire", "LierRolesGroupeGestionnaire", "DefinirProtectionAdministrationGestionnaire",
             "RemplacerBornesGestionnaire", "AjouterPhotoGestionnaire", "ModifierTextePhotoGestionnaire", "RetirerPhotoGestionnaire",
-            "DefinirRegleGestionnaire", "ClasserMetsGestionnaire", "DesignerUniteMasseGestionnaire");
+            "DefinirRegleGestionnaire", "ClasserMetsGestionnaire", "DesignerUniteMasseGestionnaire",
+            "RemplacerParametresInventaireGestionnaire");
 
     private static final List<String> MODULES_SANS_JOURNAL = List.of(".traiteur.");
 

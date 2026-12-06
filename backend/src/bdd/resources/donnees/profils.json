@@ -29,7 +29,9 @@
     "portabilite.exporter",
     "securite.evenements.gerer",
     "production.lire",
-    "production.parametrer"
+    "production.parametrer",
+    "inventaire.lire",
+    "inventaire.configurer"
   ],
   "administratrice des référentiels": [
     "referentiel.lire",
@@ -75,7 +77,11 @@
     "recette.proposer",
     "cout.lire",
     "production.lire",
-    "production.enregistrer"
+    "production.enregistrer",
+    "inventaire.lire",
+    "inventaire.ecrire",
+    "approvisionnement.lire",
+    "approvisionnement.ecrire"
   ],
   "commis de cuisine": [
     "organisation.lire",
@@ -84,5 +90,11 @@
   ],
   "administratrice du contrat": [
     "licences.lire"
+  ],
+  "conseiller aux achats": [
+    "organisation.lire",
+    "approvisionnement.lire",
+    "approvisionnement.valider",
+    "approvisionnement.configurer"
   ]
 }

@@ -89,7 +89,12 @@
     "reglesComposition": "Règles de composition",
     "journee": "Ma journée",
     "registres": "Registres du site",
-    "recommandations": "Recommandations"
+    "recommandations": "Recommandations",
+    "inventaire": "Inventaire",
+    "prisesInventaire": "Prises d'inventaire",
+    "priseInventaire": "Prise d'inventaire",
+    "commandes": "Commandes",
+    "commande": "Commande"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -840,7 +845,44 @@
       "prevision.popularite.parametres.strategie-inconnue": "Choisissez une stratégie offerte.",
       "prevision.popularite.parametres.fenetre-invalide": "L'historique va de 28 à 730 jours.",
       "prevision.popularite.parametres.ecart-saison-invalide": "La saison va de 7 à 91 jours de part et d'autre.",
-      "prevision.popularite.parametres.minimum-invalide": "Le minimum va de 1 à 60 services."
+      "prevision.popularite.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
+      "inventaire.site.introuvable": "Ce site est introuvable ou hors de votre portée.",
+      "inventaire.site.occupe": "L'inventaire de ce site est en cours de mise à jour : réessayez dans un instant.",
+      "inventaire.prise.introuvable": "Cette prise d'inventaire est introuvable ou hors de votre portée.",
+      "inventaire.prise.deja-en-cours": "Une prise est déjà en cours à ce site : reprenez-la plutôt que d'en commencer une autre.",
+      "inventaire.prise.terminee": "Cette prise est terminée : elle ne se modifie plus.",
+      "inventaire.prise.aucun-comptage": "Comptez au moins un article avant de terminer la prise.",
+      "inventaire.prise.ecarts-a-confirmer": "Des écarts restent à confirmer : recomptez ou confirmez chaque article signalé avant de terminer.",
+      "inventaire.parametres.hors-portee": "Seule une personne qui gère tous les sites modifie les paramètres de l'inventaire.",
+      "inventaire.quantite.invalide": "Saisissez une quantité (au plus 3 décimales et 1 000 000) ; un ajustement n'est jamais nul et un compte jamais négatif.",
+      "inventaire.denree.inconnue": "Choisissez une denrée active du catalogue.",
+      "inventaire.unite.inconvertible": "Cette unité ne se convertit pas dans l'unité principale de la denrée : choisissez-en une autre.",
+      "inventaire.motif.inconnu": "Choisissez un motif d'ajustement en vigueur.",
+      "inventaire.commentaire.trop-long": "Le commentaire compte au plus 500 caractères.",
+      "inventaire.periodicite.inconnue": "Choisissez une périodicité en vigueur.",
+      "inventaire.seuil.invalide": "Saisissez un seuil entier de 1 à 100 %.",
+      "inventaire.periode.invalide": "Corrigez la période : le premier jour précède le dernier, et elle compte au plus 366 jours.",
+      "inventaire.cout.invalide": "Le coût unitaire d'une entrée est exigé et ne peut être négatif.",
+      "approvisionnement.commande.introuvable": "Commande introuvable.",
+      "approvisionnement.commande.ligne-introuvable": "Cette denrée ne figure pas à la commande.",
+      "approvisionnement.commande.site-requis": "Choisissez le site à approvisionner.",
+      "approvisionnement.commande.fournisseur-requis": "Choisissez le fournisseur.",
+      "approvisionnement.commande.livraison-invalide": "Choisissez une date de livraison à partir d'aujourd'hui.",
+      "approvisionnement.commande.fournisseur-sans-contrat": "Ce fournisseur n'a pas de contrat qui dessert ce site à la date de livraison.",
+      "approvisionnement.commande.aucune-ligne": "Aucun besoin net de la période n'est offert par ce fournisseur : aucune commande à préparer.",
+      "approvisionnement.commande.lignes-trop-nombreuses": "Une commande compte au plus 500 lignes : réduisez la période.",
+      "approvisionnement.commande.quantite-invalide": "Saisissez une quantité de 0 à 99 999, avec au plus 3 décimales.",
+      "approvisionnement.commande.commentaire-invalide": "Expliquez le retour en 1 à 2 000 caractères.",
+      "approvisionnement.commande.non-modifiable": "Cette commande est en validation ou envoyée : elle ne se modifie plus.",
+      "approvisionnement.commande.transition-invalide": "Cette commande n'est pas dans l'état requis pour cette action.",
+      "approvisionnement.commande.vide": "Toutes les quantités sont à zéro : commandez au moins une denrée.",
+      "approvisionnement.commande.validation-par-l-auteur": "Une autre personne que celle qui l'a soumise valide ou retourne la commande.",
+      "approvisionnement.commande.bon-indisponible": "Le bon de commande n'existe qu'une fois la commande validée et envoyée.",
+      "approvisionnement.canal.courriel-invalide": "Saisissez une adresse courriel valide, ou laissez le champ vide pour le portail seulement.",
+      "approvisionnement.canal.hors-portee": "Seule une personne qui gère tous les sites règle le canal d'envoi d'un fournisseur.",
+      "approvisionnement.besoins.periode-invalide": "Choisissez une période de 1 à 31 jours, du premier au dernier jour de menus.",
+      "approvisionnement.site.introuvable": "Site introuvable.",
+      "approvisionnement.fournisseur.introuvable": "Fournisseur introuvable."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1845,7 +1887,8 @@
       "ALERTE_PORTEUR": "Nouvelle alerte clinique",
       "MESSAGE_EN_EXCEPTION": "Message d'interface en exception",
       "EVENEMENT_SECURITE": "Événement de sécurité détecté",
-      "COMPLICATION": "Complication saisie"
+      "COMPLICATION": "Complication saisie",
+      "BON_DE_COMMANDE": "Bon de commande émis"
     },
     "aide": {
       "ALERTE_PORTEUR": "Une adresse par ligne, au plus 20. Prévenues à chaque alerte clinique émise.",
@@ -3236,6 +3279,76 @@
       "notions": [
         "Part prévue : moyenne des parts servies de chaque type de plat lors des services comparables.",
         "Repli : avec trop peu de services comparables, la stratégie relâche les contingents, puis la saison, et le dit."
+      ]
+    },
+    "inventaire": {
+      "titre": "Inventaire",
+      "objet": "Connaître l'inventaire théorique de chaque site, sa valeur, son journal de mouvements et le bilan des quantités entrées et utilisées.",
+      "etapes": [
+        "Choisissez le site : les indicateurs donnent sa valeur, l'écart de la dernière prise et les denrées à surveiller.",
+        "L'onglet « Par denrée » montre le théorique, la dernière prise et l'écart constaté, la valeur et le coût moyen.",
+        "L'onglet « Mouvements » montre le journal de la période ; l'onglet « Bilan » apparie les quantités entrées et utilisées avec leur valeur.",
+        "Pour corriger le stock, choisissez « Ajuster avec un motif » : l'ajustement s'ajoute au journal."
+      ],
+      "notions": [
+        "Inventaire théorique : la dernière prise, plus les entrées, moins les sorties enregistrées depuis.",
+        "Journal en ajout seul : un mouvement n'est jamais modifié ni supprimé.",
+        "Coût moyen pondéré : une entrée est valorisée à son coût d'achat, toute autre sortie au coût moyen de la denrée au site."
+      ]
+    },
+    "prisesInventaire": {
+      "titre": "Prises d'inventaire",
+      "objet": "Commencer, reprendre et consulter les prises d'inventaire périodiques d'un site.",
+      "etapes": [
+        "Choisissez le site.",
+        "Commencez une prise en choisissant sa périodicité, ou reprenez celle qui est en cours.",
+        "Consultez l'historique pour revoir une prise terminée et ses écarts."
+      ],
+      "notions": [
+        "Une seule prise est en cours par site à la fois.",
+        "Les périodicités sont celles de votre organisation (quotidienne, hebdomadaire, mensuelle…)."
+      ]
+    },
+    "priseInventaire": {
+      "titre": "Prise d'inventaire",
+      "objet": "Compter chaque article du site et terminer la prise.",
+      "etapes": [
+        "Pour chaque article, choisissez l'unité de compte, saisissez la quantité (ou utilisez « − » et « + ») et enregistrez le compte.",
+        "Si un écart est signalé, recomptez puis enregistrez de nouveau, ou confirmez le compte.",
+        "Quand tout est compté, choisissez « Terminer la prise » ; « Suspendre la prise » la garde en cours pour plus tard."
+      ],
+      "notions": [
+        "Comptage à l'aveugle : le théorique ne s'affiche qu'en cas d'écart au-delà du seuil de votre organisation.",
+        "À la fin de la prise, chaque écart devient un ajustement du journal ; un article non compté n'est pas ajusté."
+      ]
+    },
+    "commandes": {
+      "titre": "Commandes aux fournisseurs",
+      "objet": "Préparer les commandes à partir des menus approuvés et des présences prévues, puis suivre leur validation et leur envoi.",
+      "etapes": [
+        "Choisissez « Préparer une commande », puis le site, les jours de menus couverts et la date de livraison.",
+        "Choisissez un fournisseur sous contrat ce jour-là : la commande reprend les denrées qu'il offre.",
+        "Filtrez la liste par site, fournisseur ou état pour retrouver une commande."
+      ],
+      "notions": [
+        "Besoin : menus prévus × présences prévues − inventaire − commandes en attente de livraison.",
+        "Une commande passe de Brouillon à À valider, puis à Envoyée ; le conseiller peut la retourner au chef."
+      ]
+    },
+    "commande": {
+      "titre": "Commande",
+      "objet": "Ajuster les quantités proposées, soumettre la commande, la valider et envoyer le bon au fournisseur.",
+      "etapes": [
+        "Corrigez au besoin la quantité commandée d'une ligne, en unités de commande du fournisseur, puis enregistrez-la.",
+        "Choisissez « Soumettre au conseiller » quand la commande est prête.",
+        "Le conseiller choisit « Valider et envoyer » ou « Retourner au chef » avec ce qu'il faut corriger.",
+        "Une fois envoyée, téléchargez le bon de commande en PDF."
+      ],
+      "notions": [
+        "Proposée : quantité calculée, arrondie à l'unité de commande supérieure ; elle reste affichée quand vous la modifiez.",
+        "Une quantité de 0 retire la denrée du bon.",
+        "Celle ou celui qui soumet une commande ne peut pas la valider.",
+        "Le fournisseur est avisé par courriel si son canal d'envoi le prévoit ; il consulte le bon dans le portail."
       ]
     }
   },
@@ -5949,6 +6062,284 @@
       "aideMinimum": "De 1 à 60 ; en deçà, la stratégie relâche les contingents, puis la saison.",
       "enregistrer": "Enregistrer les paramètres",
       "rappel": "Version courante : {{strategie}}, {{fenetre}} jours d'historique, saison de ±{{ecart}} jours, {{minimum}} services."
+    }
+  },
+  "inventaire": {
+    "titre": "Inventaire",
+    "explication": "Théorique : dernière prise + entrées − sorties enregistrées au journal ; chaque mouvement est valorisé au coût moyen pondéré.",
+    "site": "Site",
+    "choisirSite": "Choisissez un site",
+    "invitationSite": "Choisissez un site pour consulter son inventaire.",
+    "versPrises": "Prises d'inventaire de ce site",
+    "onglets": "Vues de l'inventaire",
+    "onglet": {
+      "denrees": "Par denrée",
+      "mouvements": "Mouvements",
+      "bilan": "Bilan"
+    },
+    "auteurInconnu": "Personne inconnue",
+    "denreeInconnue": "Denrée retirée du catalogue",
+    "indicateurs": {
+      "libelle": "Indicateurs de l'inventaire du site",
+      "valeur": "Valeur de l'inventaire",
+      "denrees_one": "{{count}} denrée en stock",
+      "denrees_other": "{{count}} denrées en stock",
+      "ecart": "Écart à la dernière prise",
+      "aucunePrise": "Aucune prise terminée",
+      "priseDu": "Prise du {{date}}",
+      "aSurveiller": "Denrées à surveiller",
+      "detailSurveiller": "{{negatifs}} en stock négatif, {{horsSeuil}} avec un écart de plus de {{seuil}} %",
+      "priseEnCours": "Prise en cours",
+      "aucune": "Aucune",
+      "oui": "Oui",
+      "aucunePriseEnCours": "Aucune prise n'est commencée.",
+      "commencee": "Commencée le {{instant}} par {{auteur}}"
+    },
+    "valeurs": {
+      "titre": "Valeur par site",
+      "aucun": "Aucun site dans votre portée.",
+      "legende": "Valeur de l'inventaire de chaque site",
+      "site": "Site",
+      "denrees": "Denrées",
+      "valeur": "Valeur"
+    },
+    "periode": {
+      "legende": "Période",
+      "aide": "Laissez les dates vides pour les 30 derniers jours ; une période compte au plus 366 jours.",
+      "du": "Du",
+      "au": "Au"
+    },
+    "positions": {
+      "legende": "Inventaire théorique par denrée",
+      "denree": "Denrée",
+      "theorique": "Théorique",
+      "dernierePrise": "Dernière prise",
+      "ecart": "Écart constaté",
+      "valeur": "Valeur",
+      "coutMoyen": "Coût moyen",
+      "alerte": "Alerte",
+      "aucuneAlerte": "Aucune",
+      "jamaisComptee": "Jamais comptée",
+      "compteLe": "{{quantite}} le {{jour}}",
+      "aucune": "Aucune denrée n'a de mouvement à ce site."
+    },
+    "alerte": {
+      "STOCK_NEGATIF": "Stock négatif",
+      "ECART_HORS_SEUIL": "Écart à expliquer"
+    },
+    "mouvements": {
+      "legende": "Mouvements de l'inventaire, du plus récent au plus ancien",
+      "date": "Date",
+      "nature": "Nature",
+      "denree": "Denrée",
+      "quantite": "Quantité",
+      "valeur": "Valeur",
+      "justification": "Motif ou origine",
+      "auteur": "Auteur",
+      "aucun": "Aucun mouvement pour cette période.",
+      "explication": "Le journal est en ajout seul : un mouvement n'est jamais modifié ni supprimé ; on le corrige par un ajustement motivé."
+    },
+    "nature": {
+      "ENTREE": "Entrée (réception)",
+      "SORTIE_PRODUCTION": "Sortie (production)",
+      "SORTIE_TRAITEUR": "Sortie (traiteur)",
+      "PERTE": "Perte",
+      "TRANSFERT": "Transfert",
+      "AJUSTEMENT": "Ajustement",
+      "AUTRE": "Autre mouvement"
+    },
+    "origine": {
+      "PRISE": "Prise d'inventaire",
+      "RECEPTION": "Réception",
+      "PRODUCTION": "Production",
+      "PERTE": "Perte déclarée",
+      "TRAITEUR": "Service de traiteur",
+      "TRANSFERT": "Transfert intersites",
+      "AUTRE": "Autre origine"
+    },
+    "bilan": {
+      "legende": "Quantités entrées et utilisées, et leur valeur",
+      "denree": "Denrée",
+      "entrees": "Entrées",
+      "utilisations": "Utilisations",
+      "corrections": "Corrections",
+      "aucun": "Aucun mouvement pour cette période.",
+      "explication": "Pour chaque denrée : les quantités entrées, utilisées (production, traiteur, pertes) et corrigées (ajustements, transferts), avec leur valeur."
+    },
+    "ajustement": {
+      "ouvrir": "Ajuster avec un motif",
+      "titre": "Ajuster l'inventaire",
+      "explication": "Un ajustement s'ajoute au journal avec son motif ; il ne réécrit aucun mouvement.",
+      "denree": "Denrée",
+      "quantite": "Quantité",
+      "aideQuantite": "Négative pour retirer du stock, positive pour en ajouter (ex. −2,5).",
+      "unite": "Unité",
+      "motif": "Motif",
+      "choisirMotif": "Choisissez un motif",
+      "commentaire": "Commentaire (facultatif, 500 caractères au plus)",
+      "enregistrer": "Enregistrer l'ajustement"
+    },
+    "parametres": {
+      "ouvrir": "Paramètres de l'inventaire",
+      "titre": "Paramètres de l'inventaire",
+      "explication": "Ces paramètres valent pour tous les sites de votre organisation.",
+      "seuil": "Seuil d'écart (%)",
+      "aideSeuil": "Un compte qui s'écarte du théorique de plus de ce pourcentage est à recompter ou à confirmer (1 à 100).",
+      "aveugle": "Comptage à l'aveugle : le théorique n'apparaît qu'en cas d'écart hors seuil",
+      "enregistrer": "Enregistrer les paramètres"
+    },
+    "prises": {
+      "titre": "Prises d'inventaire",
+      "explication": "Comptez les denrées du site à la périodicité de votre organisation ; chaque écart devient un ajustement à la fin de la prise.",
+      "invitationSite": "Choisissez un site pour commencer ou reprendre une prise d'inventaire.",
+      "enCours": "Prise en cours",
+      "commencee": "Prise {{periodicite}} commencée par {{auteur}} le {{instant}}.",
+      "reprendre": "Reprendre la prise",
+      "commencer": "Commencer une prise",
+      "periodicite": "Périodicité",
+      "choisirPeriodicite": "Choisissez une périodicité",
+      "commencerAction": "Commencer la prise",
+      "aucune": "Aucune prise d'inventaire pour ce site.",
+      "historique": "Historique des prises",
+      "legende": "Prises d'inventaire du site, de la plus récente à la plus ancienne",
+      "prise": "Prise",
+      "etat": "État",
+      "par": "Commencée par",
+      "terminee": "Terminée le",
+      "comptes": "Articles comptés",
+      "lien": "Prise {{periodicite}} du {{instant}}",
+      "progression": "{{comptees}} sur {{total}}"
+    },
+    "etat": {
+      "EN_COURS": "En cours",
+      "TERMINEE": "Terminée"
+    },
+    "prise": {
+      "titre": "Prise d'inventaire — {{periodicite}}",
+      "progression": "{{comptees}} articles comptés sur {{total}}.",
+      "aConfirmer_one": "{{count}} écart reste à confirmer.",
+      "aConfirmer_other": "{{count}} écarts restent à confirmer.",
+      "terminee": "Prise terminée le {{instant}} : ses écarts sont devenus des ajustements.",
+      "aveugle": "Comptage à l'aveugle : le théorique n'apparaît qu'en cas d'écart de plus de {{seuil}} %.",
+      "pasAveugle": "Le théorique est affiché ; un écart de plus de {{seuil}} % est à recompter ou à confirmer.",
+      "aucunArticle": "Aucun article à compter dans cette prise.",
+      "articles": "Articles à compter",
+      "terminer": "Terminer la prise",
+      "suspendre": "Suspendre la prise",
+      "retour": "Retour aux prises",
+      "introuvable": "Prise d'inventaire"
+    },
+    "comptage": {
+      "attention": "Attention :",
+      "ecart": "écart de {{pourcentage}} au théorique ({{theorique}}) : recompter ou confirmer.",
+      "ecartSansPourcentage": "le théorique est de {{theorique}} : recompter ou confirmer.",
+      "nonCompte": "Pas encore compté.",
+      "compte": "Compté : {{quantite}}.",
+      "theorique": "Théorique : {{quantite}}",
+      "unite": "Unité de compte",
+      "quantite": "Quantité comptée",
+      "moins": "Retirer une unité — {{nom}}",
+      "plus": "Ajouter une unité — {{nom}}",
+      "enregistrer": "Enregistrer le compte de {{nom}}",
+      "confirmer": "Confirmer le compte de {{nom}}"
+    }
+  },
+  "approvisionnement": {
+    "titre": "Commandes aux fournisseurs",
+    "explication": "Les quantités proposées découlent des menus approuvés, des présences prévues, de l'inventaire et des commandes en attente.",
+    "preparer": "Préparer une commande",
+    "aucuneCommande": "Aucune commande.",
+    "legende": "Commandes, de la plus récente à la plus ancienne",
+    "inconnu": "Inconnu",
+    "filtre": {
+      "site": "Site",
+      "tousLesSites": "Tous les sites",
+      "fournisseur": "Fournisseur",
+      "tousLesFournisseurs": "Tous les fournisseurs",
+      "aideFournisseur": "Choisissez d'abord un site : seuls ses fournisseurs sous contrat sont proposés.",
+      "etat": "État",
+      "tousLesEtats": "Tous les états"
+    },
+    "etat": {
+      "BROUILLON": "Brouillon",
+      "A_VALIDER": "À valider",
+      "ENVOYEE": "Envoyée",
+      "INCONNU": "État inconnu"
+    },
+    "colonne": {
+      "numero": "Numéro",
+      "fournisseur": "Fournisseur",
+      "site": "Site",
+      "livraison": "Livraison prévue",
+      "lignes": "Lignes",
+      "montant": "Montant",
+      "etat": "État"
+    },
+    "preparation": {
+      "titre": "Préparer une commande",
+      "explication": "La commande reprend le besoin net des menus approuvés de la période pour les denrées que le fournisseur offre.",
+      "siteId": "Site",
+      "fournisseurId": "Fournisseur",
+      "du": "Premier jour de menus couvert",
+      "au": "Dernier jour de menus couvert",
+      "livraisonLe": "Livraison prévue le",
+      "choisirSite": "Choisissez un site",
+      "choisirFournisseur": "Choisissez un fournisseur",
+      "aideFournisseur": "Choisissez le site et la date de livraison : seuls les fournisseurs sous contrat ce jour-là sont proposés.",
+      "aucunFournisseur": "Aucun fournisseur n'est sous contrat pour ce site à cette date.",
+      "preparer": "Préparer la commande"
+    },
+    "commande": {
+      "titre": "Commande",
+      "retourListe": "Retour aux commandes",
+      "resume": "{{fournisseur}} · {{site}} · livraison le {{livraison}}",
+      "periode": "Menus du {{du}} au {{au}}",
+      "soumisePar": "Soumise par {{auteur}}",
+      "decidePar": "Dernière décision par {{auteur}}",
+      "commentaireRetour": "Retournée au chef :",
+      "formule": "Besoin = menus prévus × présences prévues − inventaire − commandes en attente.",
+      "soumettre": "Soumettre au conseiller",
+      "valider": "Valider et envoyer",
+      "retourner": "Retourner au chef",
+      "bon": "Télécharger le bon de commande (PDF)"
+    },
+    "indicateur": {
+      "montant": "Montant estimé",
+      "lignes": "Lignes commandées",
+      "jours": "Jours de menus couverts",
+      "auteur": "Préparée par",
+      "legende": "Indicateurs de la commande"
+    },
+    "ligne": {
+      "legende": "Lignes de la commande, par denrée",
+      "denree": "Denrée",
+      "besoin": "Besoin des menus",
+      "stock": "Inventaire",
+      "enAttente": "En attente",
+      "net": "À commander",
+      "commande": "Commandé",
+      "prix": "Prix convenu",
+      "montant": "Montant",
+      "quantite": "Quantité commandée, {{denree}}, en {{format}}",
+      "enregistrer": "Enregistrer la quantité de {{denree}}",
+      "proposee": "Proposée : {{quantite}}"
+    },
+    "canal": {
+      "bandeau": "Canal d'envoi :",
+      "portail": "le fournisseur consulte ses bons dans le portail.",
+      "courrielEt": "avis par courriel à {{courriel}} et bon dans le portail.",
+      "fige": "Un bon envoyé ne se modifie plus.",
+      "regler": "Régler le canal d'envoi de {{fournisseur}}",
+      "titre": "Canal d'envoi de {{fournisseur}}",
+      "courriel": "Courriel avisé des bons émis",
+      "aide": "Laissez vide pour que le fournisseur consulte ses bons dans le portail seulement.",
+      "enregistrer": "Enregistrer le canal"
+    },
+    "retour": {
+      "titre": "Retourner la commande {{numero}} au chef",
+      "commentaire": "Ce qu'il faut corriger",
+      "aide": "De 1 à 2 000 caractères.",
+      "envoyer": "Retourner au chef"
     }
   }
 }

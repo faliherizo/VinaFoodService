@@ -1,0 +1,153 @@
+{
+  "_description": "Inventaire (VF-11 ; EF-31, EF-32, EF-33, EF-35) : motifs d'ajustement et périodicités désignés, ajustements, prises d'inventaire, bilan et paramètres. Données fictives.",
+  "requetes": {
+    "les catalogues de l'inventaire désignés": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "motifs-ajustement-essai",
+          "libelles": {
+            "fr-CA": "Motifs d'ajustement"
+          }
+        },
+        "retenir": "motifs"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${motifs}/valeurs",
+        "corps": {
+          "code": "BRIS",
+          "libelles": {
+            "fr-CA": "Bris"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "bris"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "inventaire.motifs-ajustement",
+          "catalogueId": "${motifs}"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "periodicites-essai",
+          "libelles": {
+            "fr-CA": "Périodicités"
+          }
+        },
+        "retenir": "periodicites"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${periodicites}/valeurs",
+        "corps": {
+          "code": "HEBDOMADAIRE",
+          "libelles": {
+            "fr-CA": "Hebdomadaire"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "hebdomadaire"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "inventaire.periodicites",
+          "catalogueId": "${periodicites}"
+        }
+      }
+    ],
+    "l'inventaire du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/denrees"
+    },
+    "la synthèse du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}"
+    },
+    "la valeur des sites": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/valeurs"
+    },
+    "le journal du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/mouvements"
+    },
+    "le bilan du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/bilan"
+    },
+    "l'ajustement pour bris d'une demi-caisse": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/sites/${camp}/ajustements",
+      "corps": {
+        "denreeId": "${poulet}",
+        "quantite": -0.5,
+        "uniteId": "${caisse}",
+        "motifId": "${bris}",
+        "commentaire": "Caisse échappée au déchargement"
+      }
+    },
+    "un ajustement sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/sites/${camp}/ajustements",
+      "corps": {
+        "denreeId": "${poulet}",
+        "quantite": -1,
+        "uniteId": "${kg}"
+      }
+    },
+    "une prise hebdomadaire au camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/sites/${camp}/prises",
+      "corps": {
+        "periodiciteId": "${hebdomadaire}"
+      },
+      "retenir": "prise"
+    },
+    "le compte d'une caisse de poulet": {
+      "methode": "PUT",
+      "chemin": "/api/v1/inventaire/prises/${prise}/lignes/${poulet}",
+      "corps": {
+        "quantite": 1,
+        "uniteId": "${caisse}"
+      }
+    },
+    "le compte confirmé de 30 kg de poulet": {
+      "methode": "PUT",
+      "chemin": "/api/v1/inventaire/prises/${prise}/lignes/${poulet}",
+      "corps": {
+        "quantite": 30,
+        "uniteId": "${kg}",
+        "confirme": true
+      }
+    },
+    "les articles de la prise": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/prises/${prise}/lignes"
+    },
+    "la terminaison de la prise": {
+      "methode": "POST",
+      "chemin": "/api/v1/inventaire/prises/${prise}/terminer"
+    },
+    "le seuil d'écart à 60 %": {
+      "methode": "PUT",
+      "chemin": "/api/v1/inventaire/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "seuilEcart": 60,
+        "comptageAveugle": true
+      }
+    }
+  }
+}

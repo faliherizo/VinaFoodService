@@ -24,6 +24,6 @@ public class LireDestinatairesGestionnaire {
         Destinataires designes = destinataires.charger(requete.locataire());
         return Optional.of(new DestinatairesVue(designes.parType().entrySet().stream().collect(Collectors.toMap(entree -> entree.getKey().name(),
                 entree -> entree.getValue().stream().map(AdresseCourriel::valeur).sorted().toList())),
-                Arrays.stream(TypeNotification.values()).map(Enum::name).toList()));
+                Arrays.stream(TypeNotification.values()).filter(TypeNotification::estDesignable).map(Enum::name).toList()));
     }
 }

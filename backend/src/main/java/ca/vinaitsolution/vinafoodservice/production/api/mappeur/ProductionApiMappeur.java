@@ -66,7 +66,7 @@ public final class ProductionApiMappeur {
         PerteVue.Constat constat = vue.constat();
         PerteVue.Classement classement = vue.classement();
         return new PerteReponse(vue.id(), constat.jour(), constat.typeRepasId().orElse(null),
-                new PerteReponse.Objet(constat.objet().nature(), constat.objet().id(), constat.objet().nom()), constat.quantite(),
+                new PerteReponse.ObjetPerteReponse(constat.objet().nature(), constat.objet().id(), constat.objet().nom()), constat.quantite(),
                 constat.uniteId().orElse(null), classement.categorieId(), classement.causeId(), classement.lieuId().orElse(null),
                 classement.commentaire().orElse(null), vue.evaluation().valeur().orElse(null), vue.evaluation().valeurPartielle(),
                 vue.evaluation().depassementConfirme(),

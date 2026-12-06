@@ -70,7 +70,7 @@ public class PerteController {
     @ApiResponse(responseCode = "400", description = "Saisie invalide, nommée par champ ; production.perte.depasse-production à confirmer (EF-63)",
             content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<IdentifiantCreeReponse> enregistrerPerte(@RequestBody PerteDemande demande) {
-        PerteDemande.Objet objet = Optional.ofNullable(demande.objet()).orElseGet(() -> new PerteDemande.Objet(null, null));
+        PerteDemande.ObjetPerteDemande objet = Optional.ofNullable(demande.objet()).orElseGet(() -> new PerteDemande.ObjetPerteDemande(null, null));
         PerteId id = enregistrement.traiter(new EnregistrerPerteCommande(contexte.locataireId(),
                 new EnregistrerPerteCommande.Constat(Optional.ofNullable(demande.siteId()), Optional.ofNullable(demande.jour()),
                         Optional.ofNullable(demande.typeRepasId()),

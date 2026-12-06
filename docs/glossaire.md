@@ -87,11 +87,23 @@
 | Contrôle du cycle | Évaluation à la lecture des règles actives sur tout le cycle ; chaque violation nomme son emplacement, ses mets et ses facteurs (ADR 0104) | `ControleCycle`, `RapportControle` |
 | Validation du cycle | Soumission par l'auteur, puis approbation ou retour avec commentaire par une **autre** personne de la gestion de contrats (ADR 0120) | `Validation`, `EtatCycle` |
 | Coût prévisionnel | Coût par convive d'un repas (parts égales entre ses choix), d'un jour et du cycle, au prix des fournisseurs du site, calculé à la lecture ; « au moins » s'il est partiel (ADR 0121) | `CoutPrevisionnel`, `PolitiqueCoutConvive` |
+| Besoin (d'une denrée) | Quantité d'une denrée, en unité principale, qu'exigent les menus approuvés d'une période au site : portions des recettes × présences prévues de chaque repas, réparties entre ses choix ; « partiel » si une lacune (repas sans prévision, ingrédient inconvertible) l'empêche d'être complet (ADR 0122) | `Besoin`, `RapportBesoins`, `CalculBesoins` (`approvisionnement`) |
+| Besoin net | Besoin des menus − stock disponible − quantité en attente, jamais négatif ; base de la quantité proposée | `Besoin.net()` |
+| Quantité en attente | Quantité d'une denrée commandée par une commande **envoyée** du site dont la livraison tombe entre aujourd'hui et la fin de la période ; la réception (VF-10) la soldera | `QuantitesEnAttente` |
+| Commande (au fournisseur) | Engagement d'achat d'un site auprès d'un fournisseur sous contrat, préparé depuis les besoins nets et figé à la préparation ; numéro `C-AAAA-NNNN` ; états Brouillon, À valider, Envoyée (ADR 0122) | `CommandeFournisseur`, `EtatCommandeFournisseur` |
+| Quantité proposée | Besoin net divisé par le facteur de l'article retenu, arrondi à l'unité de commande supérieure ; reste affichée quand le chef ajuste la quantité commandée | `LigneCommandeFournisseur` |
+| Bon de commande | Document PDF/A balisé d'une commande envoyée, rendu à la demande dans la langue demandée, sans les lignes à zéro | `RenduBonPdf`, `GET …/commandes/{id}/bon` |
+| Canal d'envoi | Moyen par lequel un fournisseur apprend qu'un bon lui est émis : courriel avisé (texte générique et lien) et consultation dans le portail ; donnée du tenant | `CanalFournisseur` |
 | Journée thématique | Valeur du catalogue que le tenant désigne pour le rôle `menu.journees-thematiques` | `JourneeThematiqueId` |
 | Popularité relative | Part attendue d'un choix de plat selon les autres choix, le contingent, la saison et le site | `prevision` |
 | Recommandation expliquée | Proposition (quantité, menu, réemploi) accompagnée de ses facteurs | ADR 0104 |
-| Inventaire théorique | Stock calculé : prises d'inventaire + entrées − sorties estimées par les recettes produites | `inventaire` |
-| Prise d'inventaire | Comptage physique périodique d'un site ; l'écart corrige le théorique | `inventaire` |
+| Inventaire théorique | Stock calculé d'une denrée à un site : somme des mouvements du journal (entrées, sorties, pertes, transferts, ajustements), dans l'unité principale | `Position`, `PositionVue`, port publié `StocksTheoriques` |
+| Prise d'inventaire | Comptage physique périodique d'un site (une seule en cours par site) ; à la terminaison, chaque écart non nul devient un ajustement | `PriseInventaire`, `LigneComptage` |
+| Mouvement d'inventaire | Ligne du journal d'un site, en ajout seul : nature, quantité signée, coût unitaire et valeur figés, motif ou origine | `MouvementInventaire`, `NatureMouvement` (ADR 0123) |
+| Ajustement | Mouvement qui corrige le théorique, jamais une réécriture : motivé (catalogue `inventaire.motifs-ajustement`) ou issu d'une prise | `NatureMouvement.AJUSTEMENT` |
+| Écart hors seuil | Compte dont l'écart au théorique dépasse le seuil du tenant (10 % par défaut) : à confirmer avant de terminer la prise (EF-63) | `Ecart`, `SeuilEcart` |
+| Comptage à l'aveugle | Prise où le théorique n'est révélé qu'après le compte, pour ne pas l'influencer ; paramètre du tenant | `ParametresInventaire.estComptageAveugle` |
+| Coût moyen pondéré | Valorisation : une entrée vaut son coût d'achat, toute autre sortie le coût moyen de la position ; valeur figée sur le mouvement | `PolitiqueValorisationCoutMoyenPondere` (ADR 0124) |
 | Production (d'un mets) | Portions **planifiées**, **produites** et **servies** d'un mets à un repas d'un site ; une seule par repas et par mets, corrigée sur place par une nouvelle saisie ; état `PREVU`, `PRODUIT` ou `SERVI` | `Production`, `QuantitesProduction`, `EtatProduction` (`production`) |
 | Écart planifié / produit | \|produit − planifié\| / planifié × 100, au dixième ; au-delà du seuil du tenant, ou pour un mets non planifié produit, un motif est exigé (EF-27, EF-63) | `QuantitesProduction.ecartPourcentage`, `exigeMotif` |
 | Seuil d'écart | Pourcentage entier (0 à 100, 10 par défaut) au-delà duquel l'écart planifié / produit se motive ; paramètre versionné du tenant | `SeuilEcart`, `ParametresProduction` |

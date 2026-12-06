@@ -168,6 +168,21 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/menu/cycles/{id}/retour` | E1 | 500 ms | à mesurer (plan `vf08-menus`, `jetonApprobateur`) — retour avec commentaire (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/modifications` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — historique paginé des modifications du menu (VF-08) |
 | `GET /api/v1/menu/cycles/{id}/controles` | L3 | 1 s | à mesurer (plan `vf08-menus`) — règles actives évaluées à la lecture sur tout le cycle, coûts des mets compris (VF-08) |
+| `GET /api/v1/inventaire/valeurs` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — valeur du stock par site lisible, sommée sur le journal (VF-11, EF-31) |
+| `GET /api/v1/inventaire/sites/{siteId}` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — synthèse : valeur, denrées négatives ou hors seuil, dernière prise et prise en cours (VF-11) |
+| `GET /api/v1/inventaire/sites/{siteId}/denrees` | L3 | 1 s | à mesurer (plan `vf11-inventaire`, 2 000 positions) — inventaire théorique et valeur par denrée, paginé (VF-11, EF-33) |
+| `GET /api/v1/inventaire/sites/{siteId}/mouvements` | L2 | 300 ms | à mesurer (plan `vf11-inventaire`) — journal paginé, filtré par denrée et par jours (VF-11, EF-33) |
+| `GET /api/v1/inventaire/sites/{siteId}/bilan` | L3 | 1 s | à mesurer (plan `vf11-inventaire`) — entrées, utilisations et corrections d'au plus 366 jours (VF-11, EF-35) |
+| `GET /api/v1/inventaire/references` | L2 | 300 ms | à mesurer — motifs d'ajustement, périodicités et unités désignés du tenant, en vigueur (VF-11, EF-32) |
+| `GET /api/v1/inventaire/parametres` | L2 | 300 ms | à mesurer — seuil d'écart et comptage à l'aveugle du tenant, avec sa version (VF-11, EF-32, EF-63) |
+| `PUT /api/v1/inventaire/parametres` | E1 | 500 ms | à mesurer — remplacement des paramètres à la version lue (`If-Match`), journal de configuration (VF-11, EF-32, EF-63) |
+| `GET /api/v1/inventaire/sites/{siteId}/prises` | L2 | 300 ms | à mesurer — prises du site paginées, de la plus récente (VF-11, EF-32) |
+| `GET /api/v1/inventaire/prises/{priseId}` | L2 | 300 ms | à mesurer — une prise : état, lignes comptées, à confirmer et écart valorisé (VF-11, EF-32) |
+| `GET /api/v1/inventaire/prises/{priseId}/lignes` | L3 | 1 s | à mesurer — articles de la prise paginés par nom, théorique révélé selon le comptage à l'aveugle (VF-11, EF-32) |
+| `POST /api/v1/inventaire/sites/{siteId}/ajustements` | E1 | 500 ms | à mesurer (plan `vf11-inventaire`, 2 fils sur un même site : attente du verrou consultatif comprise, 409 au-delà de 15 s) — ajustement motivé (VF-11, EF-32) |
+| `POST /api/v1/inventaire/sites/{siteId}/prises` | T1 | 2 s | à mesurer — prise commencée sur toutes les denrées du site (une ligne par position) (VF-11, EF-32) |
+| `PUT /api/v1/inventaire/prises/{priseId}/lignes/{denreeId}` | E1 | 500 ms | à mesurer — compte d'une denrée, écart au théorique contrôlé (VF-11, EF-32, EF-63) |
+| `POST /api/v1/inventaire/prises/{priseId}/terminer` | T1 | 2 s | à mesurer — terminaison : écarts figés et ajustements écrits sous verrou du site (VF-11, EF-32) |
 | `GET /api/v1/menu/cycles/{id}/cout-previsionnel` | L3 | 1 s | à mesurer (plan `vf08-menus`) — coût par convive du cycle, de chaque jour et de chaque repas, calculé à la lecture (VF-08) |
 | `GET /api/v1/menu/mets` | L2 | 300 ms | à mesurer (plan `vf08-menus`) — mets actifs du bottin et leurs familles, paginés (VF-08) |
 | `PUT /api/v1/menu/mets/{recetteId}/familles` | E1 | 500 ms | à mesurer (plan `vf08-menus`, un mets du bottin tiré au hasard, version de son classement lue) — familles d'un mets sous `If-Match`, journal de configuration (VF-08) |
@@ -234,6 +249,18 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/couts/sites/{siteId}/fournisseurs` | L2 | 300 ms | à mesurer (plan `vf06-couts`) — fournisseurs des contrats non échus qui desservent le site, nommés (VF-06) |
 | `GET /api/v1/couts/intervalles` | L2 | 300 ms | à mesurer (plan `vf06-couts`) — bornes du coût par portion, une par type de plat borné (VF-06) |
 | `PUT /api/v1/couts/intervalles/{typePlatId}` | E1 | 500 ms | à mesurer (plan `vf06-couts`, un seul fil d'écriture sur la version relue) — bornes d'un type de plat sous `If-Match`, journal de configuration (VF-06) |
+| `GET /api/v1/approvisionnement/sites/{siteId}/besoins` | L3 | 1 s | à mesurer (plan `vf09-commandes`) — besoins d'une période de 1 à 31 jours calculés à la lecture : menus approuvés, présences prévues, recettes et conversions lues par lots, stock (0 jusqu'à VF-11) et commandes envoyées en attente (VF-09, ADR 0122) |
+| `GET /api/v1/approvisionnement/sites/{siteId}/fournisseurs` | L2 | 300 ms | à mesurer (plan `vf09-commandes`) — fournisseurs sous contrat au site le jour donné (VF-09) |
+| `GET /api/v1/approvisionnement/commandes` | L2 | 300 ms | à mesurer (plan `vf09-commandes`) — page de commandes filtrée par site, fournisseur et état, bilan (montant, lignes) agrégé en base ; portée des sites ou du fournisseur rattaché (VF-09) |
+| `POST /api/v1/approvisionnement/commandes` | T1 | 2 s | à mesurer (plan `vf09-commandes`, un fil) — préparation : calcul des besoins, offres du fournisseur au jour de livraison, numéro du compteur, commande et lignes (≤ 500) dans une transaction (VF-09) |
+| `GET /api/v1/approvisionnement/commandes/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — commande, lignes et `ETag` (VF-09) |
+| `PUT /api/v1/approvisionnement/commandes/{id}/lignes/{denreeId}` | E1 | 500 ms | à mesurer (fin de semaine) — quantité commandée sous `If-Match`, mise à jour conditionnelle (VF-09) |
+| `POST /api/v1/approvisionnement/commandes/{id}/soumission` | E1 | 500 ms | à mesurer (fin de semaine) — soumission sous `If-Match` (VF-09) |
+| `POST /api/v1/approvisionnement/commandes/{id}/validation` | E1 | 500 ms | à mesurer (fin de semaine) — validation par une autre personne, événement `BonDeCommandeEmis` et avis préparé dans la boîte d'envoi, même transaction (VF-09) |
+| `POST /api/v1/approvisionnement/commandes/{id}/retour` | E1 | 500 ms | à mesurer (fin de semaine) — retour au chef avec commentaire sous `If-Match` (VF-09) |
+| `GET /api/v1/approvisionnement/commandes/{id}/bon` | T1 | 2 s | à mesurer (fin de semaine) — bon PDF/A-2b balisé rendu à la demande, ≤ 500 lignes (VF-09) |
+| `GET /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | L1 | 150 ms | à mesurer (plan `vf09-commandes`) — canal d'envoi du fournisseur et `ETag` (VF-09) |
+| `PUT /api/v1/approvisionnement/fournisseurs/{fournisseurId}/canal` | E1 | 500 ms | à mesurer (plan `vf09-commandes`, un fil sur la version relue) — courriel du canal sous `If-Match`, journal de configuration (VF-09) |
 | `GET /api/v1/referentiels/catalogues` | L2 | 300 ms | 1 util. : 14 ms ✔ · nominal : 37 ms ✔ |
 | `POST /api/v1/referentiels/catalogues` | E1 | 500 ms | 1 util. : 14 ms ✔ · nominal : 40 ms ✔ |
 | `GET /api/v1/referentiels/catalogues/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — version courante et `ETag` (VM-03) |
