@@ -6,6 +6,9 @@ databaseChangeLog:
       file: schema-002-menus-regles.sql
       relativeToChangelogFile: true
   - include:
+      file: schema-003-recommandations.sql
+      relativeToChangelogFile: true
+  - include:
       file: demo.sql
       relativeToChangelogFile: true
   - include:
@@ -13,6 +16,9 @@ databaseChangeLog:
       relativeToChangelogFile: true
   - include:
       file: demo-003-cycles-validation.sql
+      relativeToChangelogFile: true
+  - include:
+      file: demo-004-recommandations.sql
       relativeToChangelogFile: true
   - include:
       file: volume.sql

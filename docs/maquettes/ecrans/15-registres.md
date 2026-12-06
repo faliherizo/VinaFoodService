@@ -74,6 +74,17 @@ Livrés avec [VF-13](../../stories/VF-13.md) ; chaque écart se referme avec la 
 - Choix du site et du jour en tête d'écran, partagé avec la fiche 02 ; l'adresse garde le registre, le site, le jour et le
   repas (`?registre=pertes&siteId=…&jour=…&repas=…`), ce qui permet les liens de fin de service de « Ma journée ».
 
+## Écarts de la livraison VF-19
+
+Livrés avec [VF-19](../../stories/VF-19.md) (réemploi des surplus, EF-48 ; ADR 0144).
+
+- La colonne « Réemploi » du tableau des surplus lit les propositions du menu : « Réemploi proposé » (date et repas), « Réemploi
+  accepté » (date et repas, en plus de la maquette), « Réemploi refusé » ou « Aucun réemploi trouvé — congeler avant le … ».
+  L'écart de VF-13 (« Aucun réemploi proposé ») est **refermé**.
+- Le réemploi du menu n'est lu qu'avec `menu.lire` ; sans elle (ou si la lecture échoue), la colonne garde l'état tenu par la
+  production.
+- L'acceptation se fait sur la page des recommandations (fiche 10), pas depuis le registre.
+
 ## Écarts de la livraison VF-12
 
 Livrés avec [VF-12](../../stories/VF-12.md) (EF-44 ; ADR 0133).

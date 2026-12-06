@@ -1820,6 +1820,25 @@ VF17 = plan("VF-17 — popularité relative des plats, paramètres, popularité 
 ])
 
 
+VF19 = plan("VF-19 — recommandations de menus expliquées (ingrédients communs, mets appréciés, réemploi des surplus), décisions du "
+            "cycle et réemplois du registre (jeu « volume »)", [
+    groupe("Conseillères et chefs (propositions d'un cycle par stratégie, décisions, réemplois du site)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("GET /api/v1/menu/cycles/{id}/recommandations",
+                     CYCLES + "/${cycleId}/recommandations?strategie=ingredients-communs&horizonJours=14", "200",
+                     enfants=contenu_attendu('"facteurs"'))
+           + requete("GET /api/v1/menu/cycles/{id}/recommandations",
+                     CYCLES + "/${cycleId}/recommandations?strategie=mets-apprecies&horizonJours=14", "200")
+           + requete("GET /api/v1/menu/cycles/{id}/recommandations",
+                     CYCLES + "/${cycleId}/recommandations?strategie=reemploi-surplus&horizonJours=14", "200")
+           + requete("GET /api/v1/menu/cycles/{id}/recommandations/decisions",
+                     CYCLES + "/${cycleId}/recommandations/decisions?page=1&taille=20", "200")
+           + requete("GET /api/v1/menu/reemplois",
+                     "/api/v1/menu/reemplois?siteId=${siteId}&jour=${__time(yyyy-MM-dd,)}", "200",
+                     enfants=contenu_attendu('"reemplois"'))),
+])
+
 VF18 = plan("VF-18 — quantités recommandées par mets d'un repas, paramètres des quantités (jeu « volume »)", [
     groupe("Chefs et conseillères (quantités du dîner de demain, paramètres, sites du jeu « volume »)", "${__P(fils,10)}",
            "${__P(duree,120)}",
@@ -1947,6 +1966,7 @@ if __name__ == "__main__":
     (PLANS / "vf32.jmx").write_text(VF32, encoding="utf-8")
     (PLANS / "vf16.jmx").write_text(VF16, encoding="utf-8")
     (PLANS / "vf17.jmx").write_text(VF17, encoding="utf-8")
+    (PLANS / "vf19.jmx").write_text(VF19, encoding="utf-8")
     (PLANS / "vf18.jmx").write_text(VF18, encoding="utf-8")
     (PLANS / "vf13.jmx").write_text(VF13, encoding="utf-8")
     (PLANS / "vf02.jmx").write_text(VF02, encoding="utf-8")

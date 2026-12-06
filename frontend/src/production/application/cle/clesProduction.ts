@@ -14,6 +14,7 @@ export const clesProduction = {
   pertes: (locataire: string) => ["production", locataire, "pertes"] as const,
   pertesDuJour: (locataire: string, siteId: string, jour: string, page: number) =>
     ["production", locataire, "pertes", siteId, jour, page] as const,
+  reemplois: (locataire: string, siteId: string, jour: string) => ["production", locataire, "reemplois", siteId, jour] as const,
   parametres: (locataire: string) => ["production", locataire, "parametres"] as const,
   recommandation: (locataire: string, demande: DemandeRecommandation) => ["production", locataire, "recommandations", demande.siteId,
     demande.jour, demande.typeRepasId, demande.recettes.join(",")] as const,

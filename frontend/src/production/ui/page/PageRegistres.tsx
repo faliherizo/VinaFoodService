@@ -21,6 +21,8 @@ export interface DroitsRegistres {
    * « Congélation » reste affiché mais indisponible.
    */
   readonly registreCongelation?: (siteId: string) => ReactNode;
+  /** `menu.lire` : la colonne « Réemploi proposé » lit le réemploi proposé par le menu (VF-19, EF-48). */
+  readonly peutLireReemplois?: boolean;
 }
 
 interface Contexte {
@@ -29,6 +31,7 @@ interface Contexte {
   readonly typeRepasId: string;
   readonly references: ReferencesProduction;
   readonly peutEnregistrer: boolean;
+  readonly peutLireReemplois: boolean;
 }
 
 /** Ramène le focus sur la commande qui a ouvert la modale, une fois celle-ci fermée (WCAG 2.4.3). */
@@ -42,11 +45,11 @@ function useRetourFocus(ouverte: boolean): (commande: HTMLElement) => void {
   };
 }
 
-function RegistreSurplus({ siteId, jour, typeRepasId, references, peutEnregistrer }: Contexte) {
+function RegistreSurplus({ siteId, jour, typeRepasId, references, peutEnregistrer, peutLireReemplois }: Contexte) {
   return (
     <div className="disposition-registre">
       {peutEnregistrer && <FormulaireSurplus siteId={siteId} jour={jour} typeRepasId={typeRepasId} references={references} />}
-      <TableauSurplus siteId={siteId} jour={jour} references={references} />
+      <TableauSurplus siteId={siteId} jour={jour} references={references} peutLireReemplois={peutLireReemplois} />
     </div>
   );
 }
@@ -70,6 +73,7 @@ interface ProprietesRegistres {
   readonly typeRepasId: string;
   readonly registre: Registre;
   readonly peutEnregistrer: boolean;
+  readonly peutLireReemplois: boolean;
   readonly registreCongelation: ((siteId: string) => ReactNode) | undefined;
   readonly onRegistre: (registre: string) => void;
 }
@@ -81,13 +85,14 @@ function PanneauDuRegistre({ registre, contexte, registreCongelation }: { readon
 }
 
 /** Onglets Congélation (offerte par l'inventaire), Surplus, Pertes ; le registre choisi vit dans l'adresse. */
-function Registres({ siteId, jour, typeRepasId, registre, peutEnregistrer, registreCongelation, onRegistre }: ProprietesRegistres) {
+function Registres({ siteId, jour, typeRepasId, registre, peutEnregistrer, peutLireReemplois, registreCongelation, onRegistre }:
+  ProprietesRegistres) {
   const { t } = useTranslation();
   const references = useReferencesProduction(siteId);
   if (siteId === "") return <p>{t("production.choix.choisirSite")}</p>;
   if (references.isPending) return <p role="status">{t("commun.chargement")}</p>;
   if (references.isError) return <AlerteErreur erreur={references.error} />;
-  const contexte = { siteId, jour, typeRepasId, references: references.data, peutEnregistrer };
+  const contexte = { siteId, jour, typeRepasId, references: references.data, peutEnregistrer, peutLireReemplois };
   const onglets = REGISTRES.map((cle) => ({ cle, libelle: t(`production.registres.onglet.${cle}`),
     indisponible: cle === "congelation" && registreCongelation === undefined }));
   return (
@@ -98,7 +103,7 @@ function Registres({ siteId, jour, typeRepasId, registre, peutEnregistrer, regis
 }
 
 /** « Registres du site » (VF-12, VF-13 ; EF-44 à EF-46, EF-50) : congélation, surplus et pertes en ajout seul. */
-export function PageRegistres({ peutEnregistrer, registreCongelation }: DroitsRegistres) {
+export function PageRegistres({ peutEnregistrer, registreCongelation, peutLireReemplois = false }: DroitsRegistres) {
   const { t } = useTranslation();
   const [parametres, setParametres] = useSearchParams();
   const sites = useSitesProduction().data ?? [];
@@ -116,7 +121,7 @@ export function PageRegistres({ peutEnregistrer, registreCongelation }: DroitsRe
       <ChoixSiteJour sites={sites} siteId={siteId} jour={jour} onAfficher={(site, choisi) => naviguer({ siteId: site, jour: choisi })} />
       {registreCongelation === undefined && <p className="precision">{t("production.registres.congelationIndisponible")}</p>}
       <Registres siteId={siteId} jour={jour} typeRepasId={repas} registre={registre} peutEnregistrer={peutEnregistrer}
-        registreCongelation={registreCongelation} onRegistre={(cle) => naviguer({ registre: cle })} />
+        peutLireReemplois={peutLireReemplois} registreCongelation={registreCongelation} onRegistre={(cle) => naviguer({ registre: cle })} />
     </main>
   );
 }

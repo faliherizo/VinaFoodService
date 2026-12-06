@@ -60,3 +60,23 @@ autres sont retenus.
 - **« Non estimée »** : sous le minimum d'observations, la carte l'écrit avec le nombre de services retenus au lieu des barres.
 - **Commande « Paramètres »** (permission `prevision.parametrer`) : modale `<dialog>` de la stratégie, de la fenêtre, de la
   saison et du minimum, sous `If-Match` ; absente de la maquette.
+
+## Écarts de la livraison VF-19
+
+Livrés avec [VF-19](../../stories/VF-19.md) (propositions de changement, EF-26, EF-48, EF-49 ; ADR 0143, 0144). Un écart suivi
+d'une story se referme avec elle ; les autres sont retenus.
+
+- **Propositions livrées** dans une section « Propositions de changement » au-dessus de la carte « Popularité relative » ; la
+  simulation (EF-28) reste à VF-20.
+- **Formulaire de choix** ajouté au-dessus des cartes : cycle, stratégie (ingrédients communs, mets appréciés, réemploi des
+  surplus), jour de départ et horizon (1 à 28 jours). Une stratégie à la fois : chacune a ses facteurs (ADR 0143).
+- **Ligne d'état du cycle** (« Cycle approuvé · version 3 · du … au … ») et liste « Facteurs de l'analyse » (horizon, jours
+  d'événement écartés, règles bloquantes consultées, bornes) sous le formulaire ; absentes de la maquette.
+- **« Modifier le choix » non livré** : la composition à la main reste dans la grille du cycle (fiche 09) ; une proposition
+  s'accepte telle quelle ou se refuse.
+- **« Accepter » retiré** sur un cycle non modifiable (soumis, approuvé), avec la raison écrite ; « Refuser » reste offert.
+- **Réemploi daté** : la carte d'un réemploi de surplus porte sa date et dit que l'accepter n'écrit pas le cycle (ADR 0144) ;
+  une liste « Aucun réemploi trouvé » nomme chaque surplus sans repas et « congeler avant le … ».
+- **Tableau « Décisions enregistrées »** (date, repas, changement, stratégie, décision, motif, auteur) sous les cartes.
+- **Refus** : modale `<dialog>` à motif obligatoire (1 à 500 caractères) ; le refus **exclut** la proposition, il ne pondère pas
+  encore la stratégie (point ouvert de l'ADR 0143).

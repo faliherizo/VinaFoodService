@@ -932,6 +932,12 @@
       "inventaire.surplus.inconnu": "Choisissez un surplus de ce site.",
       "inventaire.surplus.perime": "Ce surplus a passé sa date limite : il ne peut plus être congelé.",
       "inventaire.delai-echeance.invalide": "Indiquez un délai entier de 1 à 90 jours.",
+      "menu.recommandation.strategie-inconnue": "Choisissez une stratégie de recommandation offerte.",
+      "menu.recommandation.horizon-invalide": "L'horizon doit être un nombre entier de 1 à 28 jours.",
+      "menu.recommandation.trop-vaste": "Le calcul est trop vaste : réduisez l'horizon ou choisissez un jour de départ plus proche.",
+      "menu.recommandation.motif-requis": "Écrivez le motif du refus, de 1 à 500 caractères.",
+      "menu.recommandation.decision-invalide": "La décision doit être une acceptation ou un refus.",
+      "menu.recommandation.perimee": "Cette proposition n'est plus proposée : le cycle ou ses données ont changé depuis le calcul. Recalculez les propositions.",
       "integration.reprise.type-inconnu": "Choisissez un type de données à reprendre : denrées, prix ou recettes.",
       "integration.reprise.type-introuvable": "Gabarit de reprise introuvable.",
       "integration.reprise.lot-introuvable": "Lot de reprise introuvable.",
@@ -3457,13 +3463,17 @@
     },
     "recommandations": {
       "titre": "Recommandations",
-      "objet": "Connaître la popularité relative des plats d'un repas pour composer des menus qui seront mangés.",
+      "objet": "Proposer des changements aux cycles de menus, expliqués par leurs facteurs, et connaître la popularité relative des plats d'un repas pour composer des menus qui seront mangés.",
       "etapes": [
+        "Choisissez un cycle et une stratégie (ingrédients communs, mets appréciés, réemploi des surplus), puis affichez les propositions.",
+        "Lisez les facteurs de chaque proposition, puis acceptez-la ou refusez-la avec un motif : la décision est tracée.",
         "Choisissez un site, un repas et un jour de référence, puis affichez la popularité.",
         "Changez les choix offerts ensemble : la popularité d'un plat dépend des autres plats du même repas.",
         "Lisez les facteurs : saison, contingents présents, cédules, historique et nombre de services observés."
       ],
       "notions": [
+        "Réemploi daté : servir un surplus à un repas daté ; l'accepter enregistre la décision sans modifier le cycle.",
+        "Proposition périmée : le cycle a changé depuis le calcul ; « Recalculer » relit les propositions.",
         "Part prévue : moyenne des parts servies de chaque type de plat lors des services comparables.",
         "Repli : avec trop peu de services comparables, la stratégie relâche les contingents, puis la saison, et le dit."
       ]
@@ -5256,6 +5266,105 @@
       "part": "{{nom}} : {{popularite}}",
       "facteurs": "Facteurs de la popularité",
       "aucune": "Aucune popularité prévue : le repas enregistré n'offre aucun mets d'un type de plat."
+    },
+    "recommandation": {
+      "titre": "Propositions de changement",
+      "filtres": "Choix des propositions",
+      "cycle": "Cycle de menus",
+      "choisirCycle": "Choisissez un cycle",
+      "optionCycle": "{{nom}} ({{etat}})",
+      "strategieChamp": "Stratégie",
+      "date": "Jour de départ",
+      "aideDate": "Les propositions couvrent l'horizon à partir de ce jour ; laissé vide, c'est aujourd'hui.",
+      "horizon": "Horizon (jours)",
+      "aideHorizon": "De 1 à 28 jours.",
+      "afficher": "Afficher les propositions",
+      "choisir": "Choisissez un cycle pour afficher ses propositions de changement.",
+      "periode": "Cycle {{etat}} · version {{version}} · du {{du}} au {{au}}",
+      "facteursAnalyse": "Facteurs de l'analyse",
+      "facteursProposition": "Facteurs",
+      "aucune": "Aucune recommandation pour ce cycle.",
+      "datee": "Réemploi daté : l'accepter enregistre la décision sans modifier le cycle.",
+      "nonModifiable": "Accepter est indisponible : le cycle est {{etat}}, seul un cycle en brouillon ou retourné se modifie.",
+      "accepterCourt": "Accepter",
+      "refuserCourt": "Refuser",
+      "accepter": "Accepter : {{titre}}",
+      "refuser": "Refuser : {{titre}}",
+      "acceptee": "Proposition acceptée : {{titre}}.",
+      "refusee": "Proposition refusée : {{titre}}.",
+      "proposition": {
+        "remplacement": "Jour {{jour}} ({{date}}), {{repas}} : « {{propose}} » au lieu de « {{remplace}} »",
+        "ajout": "Jour {{jour}} ({{date}}), {{repas}} : ajouter « {{propose}} »",
+        "reemploi": "Jour {{jour}} ({{date}}), {{repas}} : servir le surplus « {{propose}} » au lieu de « {{remplace}} »",
+        "reemploiAjout": "Jour {{jour}} ({{date}}), {{repas}} : servir le surplus « {{propose}} »"
+      },
+      "perimee": {
+        "titre": "Proposition périmée",
+        "recalculer": "Recalculer"
+      },
+      "introuvables": {
+        "titre": "Aucun réemploi trouvé",
+        "surplus": "{{nom}} · {{portions}} portions",
+        "congelerAvant": "congeler avant le {{date}}"
+      },
+      "refus": {
+        "titre": "Refuser : {{titre}}",
+        "formulaire": "Motif du refus",
+        "motif": "Motif (obligatoire)",
+        "aide": "De 1 à {{maximum}} caractères ; le motif est tracé et la proposition ne sera plus proposée.",
+        "envoyer": "Refuser la proposition"
+      },
+      "strategie": {
+        "ingredients-communs": "Ingrédients communs",
+        "mets-apprecies": "Mets appréciés",
+        "reemploi-surplus": "Réemploi des surplus"
+      },
+      "decision": {
+        "ACCEPTEE": "Acceptée",
+        "REFUSEE": "Refusée"
+      },
+      "decisions": {
+        "titre": "Décisions enregistrées",
+        "aucune": "Aucune décision n'est encore enregistrée pour ce cycle.",
+        "colonne": {
+          "le": "Décidée le",
+          "repas": "Repas",
+          "changement": "Changement",
+          "strategie": "Stratégie",
+          "decision": "Décision",
+          "par": "Par"
+        },
+        "repas": "Jour {{jour}}, {{repas}} ({{date}})",
+        "changement": {
+          "remplacement": "« {{propose}} » au lieu de « {{remplace}} »",
+          "ajout": "Ajout de « {{propose}} »",
+          "reemploi": "Surplus « {{propose}} » servi"
+        },
+        "motif": "motif : {{motif}}",
+        "metsInconnu": "mets non nommé"
+      },
+      "facteurs": {
+        "horizonJours": "Horizon examiné : {{valeur}} jours",
+        "evenements": "Jours d'événement dans l'horizon : {{valeur}}",
+        "reglesBloquantes": "Règles de composition bloquantes respectées : {{valeur}}",
+        "candidatsParType": "Mets candidats du même type : {{valeur}}",
+        "surplusPortions": "Surplus disponible : {{valeur}} portions",
+        "utiliserAuPlusTard": "À utiliser au plus tard le {{valeur}}",
+        "memeMets": "Même mets que le surplus : {{valeur}}",
+        "joursEvenementEcartes": "Jours d'événement laissés tels quels : {{valeur}}",
+        "reglesRespectees": "Règles de composition respectées : {{valeur}}",
+        "repasExamines": "Repas examinés : {{valeur}}",
+        "saisonJours": "Saison : {{valeur}} jours de part et d'autre",
+        "indiceRemplace": "Indice d'appréciation du mets remplacé : {{valeur}}",
+        "indicePropose": "Indice d'appréciation du mets proposé : {{valeur}}",
+        "servicesRemplace": "Services observés du mets remplacé : {{valeur}}",
+        "servicesPropose": "Services observés du mets proposé : {{valeur}}",
+        "denreesAvant": "Denrées distinctes du cycle avant : {{valeur}}",
+        "denreesApres": "Denrées distinctes du cycle après : {{valeur}}",
+        "denreesPartagees": "Denrées partagées avec le reste du cycle : {{valeur}}",
+        "coutRemplace": "Coût par portion du mets remplacé : {{valeur}}",
+        "coutPropose": "Coût par portion du mets proposé : {{valeur}}"
+      }
     }
   },
   "catalogue": {
@@ -6174,7 +6283,16 @@
       "etatReemploi": {
         "AUCUN_PROPOSE": "Aucun réemploi proposé"
       },
-      "aucun": "Aucun surplus disponible."
+      "aucun": "Aucun surplus disponible.",
+      "reemploiMenu": {
+        "propose": "Proposé : {{date}} · {{repas}}",
+        "proposeSansDate": "Proposé",
+        "accepte": "Accepté par le conseiller : {{date}} · {{repas}}",
+        "accepteSansDate": "Accepté par le conseiller",
+        "refuse": "Refusé",
+        "aucun": "Aucun réemploi trouvé",
+        "aucunCongeler": "Aucun réemploi trouvé — congeler avant le {{date}}"
+      }
     },
     "perte": {
       "formulaire": "Enregistrer une perte",
