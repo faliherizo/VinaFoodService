@@ -9,9 +9,8 @@ spring:
     url: ${VINAFOOD_DB_URL:jdbc:postgresql://localhost:55446/vinafood}
     username: ${VINAFOOD_DB_UTILISATEUR:vinafood_application}
     password: ${VINAFOOD_DB_MOT_DE_PASSE:}
-    # Pool dimensionné explicitement (VM-04b, sli-slo-sla.md §4.2) : la réception MLLP traite chaque connexion dans un fil virtuel,
-    # et chaque message tient une connexion le temps de son unité de travail ; l'attente d'un verrou de trace est bornée
-    # (vinafood.integration.reception), l'attente d'une connexion aussi.
+    # Pool dimensionné explicitement (VM-04b, sli-slo-sla.md §4.2) : chaque requête tient une connexion le temps de son unité de
+    # travail ; l'attente d'une connexion est bornée.
     hikari:
       maximum-pool-size: ${VINAFOOD_DB_POOL_MAXIMUM:20}
       minimum-idle: ${VINAFOOD_DB_POOL_MINIMUM:5}

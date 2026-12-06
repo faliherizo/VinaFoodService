@@ -202,13 +202,10 @@ resource "aws_ecs_task_definition" "api" {
     image                  = var.image_api
     essential              = true
     readonlyRootFilesystem = false
-    portMappings = [
-      { name = "api", containerPort = local.port_api, protocol = "tcp" },
-      { name = "mllp", containerPort = local.port_mllp, protocol = "tcp" }
-    ]
-    environment      = local.environnement_api
-    secrets          = local.secrets_api
-    logConfiguration = local.journal
+    portMappings           = [{ name = "api", containerPort = local.port_api, protocol = "tcp" }]
+    environment            = local.environnement_api
+    secrets                = local.secrets_api
+    logConfiguration       = local.journal
   }])
 }
 
@@ -256,11 +253,6 @@ resource "aws_ecs_service" "api" {
         port     = local.port_api
       }
     }
-  }
-  load_balancer {
-    target_group_arn = aws_lb_target_group.mllp.arn
-    container_name   = "api"
-    container_port   = local.port_mllp
   }
   deployment_circuit_breaker {
     enable   = true

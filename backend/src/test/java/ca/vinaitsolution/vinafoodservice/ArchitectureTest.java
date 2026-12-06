@@ -101,13 +101,12 @@ class ArchitectureTest {
             .should().beAnnotatedWith(DescribedPredicate.describe("une annotation de cadriciel",
                     annotation -> CADRICIELS.stream().anyMatch(annotation.getRawType().getPackageName()::startsWith)));
 
-    // Règle 6 ter — les sockets et le TLS du JDK restent confinés au transport MLLP (ST-15, ADR 0030) et au client LDAPS de l'annuaire
-    // (ADR 0045, qui n'ouvre aucun port : connexion sortante vers les seuls réseaux permis) : aucun autre code n'ouvre de socket.
+    // Règle 6 ter — les sockets et le TLS du JDK restent confinés au client LDAPS de l'annuaire (ADR 0045, qui n'ouvre aucun port :
+    // connexion sortante vers les seuls réseaux permis) : aucun autre code n'ouvre de socket ni n'écoute un port. Le récepteur MLLP
+    // hérité et le dépôt HL7 sortant sont retirés (ADR 0164).
     @ArchTest
-    static final ArchRule socketsConfinesAuTransportMllp = noClasses().that()
-            .resideOutsideOfPackages(RACINE + ".integration.infrastructure.mllp..", RACINE + ".identite.infrastructure.annuaire..",
-                    // ADR 0060 : dépôt HL7 sortant vers le moteur d'interface (réseaux permis, TLS vérifié, délais, accusé borné).
-                    RACINE + ".intervention.infrastructure.dossier.adaptateur..")
+    static final ArchRule socketsConfinesALAnnuaire = noClasses().that()
+            .resideOutsideOfPackage(RACINE + ".identite.infrastructure.annuaire..")
             .should().dependOnClassesThat().resideInAPackage("javax.net..")
             .orShould().dependOnClassesThat().haveFullyQualifiedName("java.net.Socket")
             .orShould().dependOnClassesThat().haveFullyQualifiedName("java.net.ServerSocket");

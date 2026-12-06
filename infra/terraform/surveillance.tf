@@ -324,21 +324,6 @@ resource "aws_cloudwatch_metric_alarm" "web_cibles_saines" {
   ok_actions          = local.alertes
 }
 
-resource "aws_cloudwatch_metric_alarm" "mllp_cibles_saines" {
-  alarm_name          = "${local.prefixe}-mllp-cibles-saines"
-  alarm_description   = "S3 — Aucune cible saine sur le récepteur MLLP hérité du socle. ${local.catalogue_alertes}"
-  namespace           = "AWS/NetworkELB"
-  metric_name         = "HealthyHostCount"
-  dimensions          = { LoadBalancer = aws_lb.mllp.arn_suffix, TargetGroup = aws_lb_target_group.mllp.arn_suffix }
-  statistic           = "Minimum"
-  period              = 60
-  evaluation_periods  = 3
-  threshold           = 1
-  comparison_operator = "LessThanThreshold"
-  alarm_actions       = local.alertes
-  ok_actions          = local.alertes
-}
-
 resource "aws_cloudwatch_metric_alarm" "api_saturation" {
   for_each            = { cpu = "CPUUtilization", memoire = "MemoryUtilization" }
   alarm_name          = "${local.prefixe}-api-${each.key}"

@@ -3,11 +3,6 @@ output "adresse_web" {
   value       = aws_lb.web.dns_name
 }
 
-output "adresse_mllp" {
-  description = "Nom DNS du récepteur MLLP/TLS (port 6661) à transmettre à l'établissement"
-  value       = aws_lb.mllp.dns_name
-}
-
 output "base_point_de_terminaison" {
   value = aws_db_instance.principale.endpoint
 }

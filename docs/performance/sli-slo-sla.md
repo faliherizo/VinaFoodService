@@ -416,7 +416,6 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/integration/connecteurs/{id}/reactivation` | E1 | 500 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/integration/ecouteurs` | L1 | 150 ms | à mesurer (fin de semaine) — état en mémoire des écouteurs du tenant |
 | `GET /api/v1/parcours/readmissions` | L2 | 300 ms | à mesurer (fin de semaine) — séjours sortis d'une période d'au plus 366 jours, détail paginé |
-| `MLLP A01 → accusé` | E1 | 500 ms | à mesurer (plan `st15`) — réception MLLP, trame → accusé par écouteur ; métriques `vinafood.mllp.messages` et `vinafood.mllp.connexions` |
 | `GET /api/v1/integration/exceptions` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/sejours` | L2 | 300 ms | à mesurer (fin de semaine) |
 | `GET /api/v1/patients/{id}/resultats` | L2 | 300 ms | à mesurer (fin de semaine) |
@@ -674,6 +673,9 @@ L'antibiogramme cumulé se calcule en une seule requête agrégée (versions cou
 compteurs remontent ([fiche VM-14](../stories/VM-14.md), §7, ADR 0046).
 
 ### 4.2 Pool de connexions et réception HL7 (VM-04b)
+
+La réception MLLP est retirée ([ADR 0164](../adr/0164-retrait-du-recepteur-mllp-herite-reduction-de-la-surface-d-attaque.md)) :
+les connexions que le calcul ci-dessous lui réserve reviennent au trafic HTTP ; le dimensionnement reste à recaler au prochain tir.
 
 | Paramètre | Valeur par défaut | Variable | Raison |
 |---|---|---|---|

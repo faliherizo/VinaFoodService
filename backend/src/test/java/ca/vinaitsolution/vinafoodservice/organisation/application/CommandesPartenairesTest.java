@@ -64,8 +64,36 @@ class CommandesPartenairesTest {
                 Optional.of("F-0042")));
 
         // Assert
-        assertThat(new ListerPartenairesGestionnaire(partenaires).traiter(new ListerPartenairesRequete(locataire)))
+        assertThat(new ListerPartenairesGestionnaire(partenaires, TOUT_LE_TENANT).traiter(new ListerPartenairesRequete(locataire)))
                 .containsExactly(new PartenaireVue(id.valeur(), "DIST", "Distribution Nord", "FOURNISSEUR", Optional.of("F-0042")));
+    }
+
+    @Test
+    void doitNeMontrerAUnFournisseurRattacheQueSaPropreOrganisation() {
+        // Arrange
+        PartenaireId sien = creation.traiter(new CreerPartenaireCommande(locataire, "FOURNISSEUR", "DIST", "Distribution Nord", Optional.empty()));
+        creation.traiter(new CreerPartenaireCommande(locataire, "FOURNISSEUR", "SUD", "Aliments Sud", Optional.empty()));
+        creation.traiter(new CreerPartenaireCommande(locataire, "PRESTATAIRE", "BOREALE", "Cuisine boréale", Optional.empty()));
+        ListerPartenairesGestionnaire liste = new ListerPartenairesGestionnaire(partenaires, rattacheA(sien));
+
+        // Act
+        List<PartenaireVue> vus = liste.traiter(new ListerPartenairesRequete(locataire));
+
+        // Assert
+        assertThat(vus).extracting(PartenaireVue::code).containsExactly("DIST");
+    }
+
+    @Test
+    void doitMontrerTousLesPartenairesAuDonneurDOrdre() {
+        // Arrange
+        creation.traiter(new CreerPartenaireCommande(locataire, "FOURNISSEUR", "DIST", "Distribution Nord", Optional.empty()));
+        creation.traiter(new CreerPartenaireCommande(locataire, "PRESTATAIRE", "BOREALE", "Cuisine boréale", Optional.empty()));
+
+        // Act
+        List<PartenaireVue> vus = new ListerPartenairesGestionnaire(partenaires, TOUT_LE_TENANT).traiter(new ListerPartenairesRequete(locataire));
+
+        // Assert
+        assertThat(vus).extracting(PartenaireVue::code).containsExactly("BOREALE", "DIST");
     }
 
     @Test
@@ -262,6 +290,21 @@ class CommandesPartenairesTest {
     private AffecterPartenaireCommande commande(PartenaireId partenaire, Optional<InstallationId> installation, Optional<LocalDate> debut,
                                                 Optional<LocalDate> fin) {
         return new AffecterPartenaireCommande(locataire, partenaire, installation, new AffecterPartenaireCommande.Periode(debut, fin));
+    }
+
+    /** Portée d'un utilisateur rattaché à ce fournisseur : aucune installation, le fournisseur résolu côté serveur (ADR 0139). */
+    private static PorteeUtilisateur rattacheA(PartenaireId fournisseur) {
+        return new PorteeUtilisateur() {
+            @Override
+            public Optional<Set<UUID>> installationsAutorisees(String permission) {
+                return Optional.of(Set.of());
+            }
+
+            @Override
+            public Optional<String> fournisseurRattache() {
+                return Optional.of(fournisseur.valeur().toString());
+            }
+        };
     }
 
     private AffecterPartenaireGestionnaire affectation(PorteeUtilisateur portee) {
