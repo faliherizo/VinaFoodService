@@ -37,6 +37,7 @@ import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
 import vf19 from "../donnees/vf19-recommandations.json" with { type: "json" };
+import vf20 from "../donnees/vf20-simulation.json" with { type: "json" };
 import vf18 from "../donnees/vf18-quantites.json" with { type: "json" };
 import vf02 from "../donnees/vf02-catalogue.json" with { type: "json" };
 import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
@@ -879,6 +880,18 @@ exiger(VF19.strategieReemploi === "reemploi-surplus", "vf19.strategieReemploi : 
 exiger(VF19.cheminSurplus === VF13.cheminSurplus, "vf19.cheminSurplus : le registre des surplus de vf13");
 exiger(VF19.accepter.endsWith(": ") && VF19.refuser.endsWith(": "), "vf19 : « Accepter » et « Refuser » précèdent le nom de la proposition");
 exiger(VF19.reemploi.startsWith("^"), "vf19.reemploi : expression ancrée au début de la cellule");
+
+/**
+ * VF-20 — simulation de scénarios sur le cycle d'hiver du camp de démonstration (menu/demo-005 : deux scénarios enregistrés sur la
+ * semaine du 14 décembre 2026). Rien n'est enregistré ni appliqué : le jeu reste intact d'un tir à l'autre.
+ */
+export const VF20 = textes(vf20, "vf20");
+exiger(VF20.chemin === VF19.chemin, "vf20.chemin : l'écran des recommandations de vf19");
+exiger(VF20.cycleId === VF19.cycleId, "vf20.cycleId : le cycle d'hiver de vf19");
+exiger(VF20.champCycle !== VF19.champCycle, "vf20.champCycle : distinct du champ des propositions (deux formulaires sur la page)");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF20.premierJour), "vf20.premierJour : date AAAA-MM-JJ");
+exiger(VF20.scenarioPresences !== VF20.scenarioRemplacement, "vf20 : deux scénarios distincts à comparer");
+exiger([VF20.comparer, VF20.relire, VF20.appliquer].every((gabarit) => gabarit.includes("{}")), "vf20 : le scénario est nommé par {}");
 
 /**
  * VF-18 — quantités recommandées par mets (EF-25, EF-64) sur le jeu de démonstration : présences réelles et paramètres de

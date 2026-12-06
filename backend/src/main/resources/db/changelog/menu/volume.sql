@@ -89,3 +89,25 @@ CROSS JOIN generate_series(1, 22) AS i
 CROSS JOIN generate_series(1, 4) AS c
 CROSS JOIN generate_series(1, 5) AS d;
 --rollback DELETE FROM menu.decision_recommandation WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
+
+
+--changeset vinafood:menu:volume-005-scenarios-simulation context:volume
+-- Jeu « volume » (VF-20) : sur chaque cycle du volume-002 (88 par tenant de mesure), 3 scénarios enregistrés sur les 14 premiers
+-- jours (présences + 10 %, prix d'une denrée fictive + 5 %, remplacement d'un mets fictif), soit 792 scénarios : la liste paginée
+-- et le recalcul d'un scénario se mesurent sur un historique non vide. Mets et denrées fictifs (md5).
+INSERT INTO menu.scenario_simulation (locataire_id, id, cycle_id, nom, date_debut, jours, variations, cree_par, cree_le)
+SELECT l.locataire::uuid, md5(l.locataire || 'VF20-S' || i || '-' || c || '-' || s)::uuid, md5(l.locataire || 'VF07-Y' || i || '-' || c)::uuid,
+       'Scénario de mesure ' || s, DATE '2026-11-02' + 28 * (c - 1), 14,
+       CASE s
+           WHEN 1 THEN '[{"nature": "presences", "mode": "POURCENTAGE", "valeur": 10}]'::jsonb
+           WHEN 2 THEN jsonb_build_array(jsonb_build_object('nature', 'prix', 'denreeId', md5(l.locataire || 'VF20-D')::uuid, 'valeur', 5))
+           ELSE jsonb_build_array(jsonb_build_object('nature', 'remplacement', 'remplaceId', md5(l.locataire || 'VF19-R' || 1)::uuid,
+                                                     'proposeId', md5(l.locataire || 'VF19-P' || 1)::uuid))
+       END,
+       'volume', TIMESTAMPTZ '2026-12-01 09:00:00-05' + make_interval(mins => s)
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'),
+             ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS l(locataire)
+CROSS JOIN generate_series(1, 22) AS i
+CROSS JOIN generate_series(1, 4) AS c
+CROSS JOIN generate_series(1, 3) AS s;
+--rollback DELETE FROM menu.scenario_simulation WHERE locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');

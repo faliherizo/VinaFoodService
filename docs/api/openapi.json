@@ -5815,6 +5815,335 @@
         "tags" : [ "validation-cycle-controller" ]
       }
     },
+    "/api/v1/menu/cycles/{id}/simulations" : {
+      "get" : {
+        "operationId" : "scenariosSimulation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseScenarioResumeReponse"
+                }
+              }
+            },
+            "description" : "Cycle inconnu, d'un autre tenant ou hors de la portée de lecture"
+          }
+        },
+        "summary" : "Scénarios enregistrés du cycle, paginés, du plus récent au plus ancien",
+        "tags" : [ "simulations-cycle-controller" ]
+      },
+      "post" : {
+        "operationId" : "enregistrerScenario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScenarioSimulationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantCreeReponse"
+                }
+              }
+            },
+            "description" : "Scénario enregistré ; ses résultats se recalculent à la lecture"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Nom, période ou variation invalide"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Plafond de 50 scénarios du cycle atteint"
+          }
+        },
+        "summary" : "Enregistrer un scénario de simulation du cycle (VF-20)",
+        "tags" : [ "simulations-cycle-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/simulations/calcul" : {
+      "post" : {
+        "operationId" : "simulerScenario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SimulationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SimulationReponse"
+                }
+              }
+            },
+            "description" : "Référence, scénario, écarts et effet de chaque variation ; ETag : version du cycle"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Période ou variation invalide, mets proposé inconnu, prix sans permission de lire les coûts"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Cycle inconnu, d'un autre tenant ou hors de la portée de lecture"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Lecture au-delà des bornes (500 mets, production observée)"
+          }
+        },
+        "summary" : "Simuler un scénario sur le cycle, sans rien écrire (VF-20, EF-28)",
+        "tags" : [ "simulations-cycle-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/simulations/comparaison" : {
+      "get" : {
+        "operationId" : "comparerScenarios",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ids",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Moins de 2 ou plus de 3 scénarios distincts, ou périodes différentes"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Cycle ou scénario inconnu, d'un autre tenant ou hors de la portée de lecture"
+          }
+        },
+        "summary" : "Comparer côte à côte 2 ou 3 scénarios enregistrés, recalculés (VF-20)",
+        "tags" : [ "simulations-cycle-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/simulations/{scenarioId}" : {
+      "get" : {
+        "operationId" : "scenarioSimulation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scenarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SimulationReponse"
+                }
+              }
+            },
+            "description" : "La simulation du scénario, avec l'instant du calcul ; ETag : version du cycle"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Cycle ou scénario inconnu, d'un autre tenant ou hors de la portée de lecture"
+          }
+        },
+        "summary" : "Un scénario enregistré, recalculé sur les données du moment (VF-20)",
+        "tags" : [ "simulations-cycle-controller" ]
+      }
+    },
+    "/api/v1/menu/cycles/{id}/simulations/{scenarioId}/application" : {
+      "post" : {
+        "operationId" : "appliquerScenario",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "scenarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue du cycle (ETag), étiquette forte : \"3\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScenarioAppliqueReponse"
+                }
+              }
+            },
+            "description" : "Remplacements appliqués ; ETag : version du cycle qui en résulte"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Cycle non modifiable, version dépassée, aucun changement ou violation bloquante de plus"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "En-tête If-Match absent"
+          }
+        },
+        "summary" : "Appliquer au cycle les remplacements de mets d'un scénario, par la commande de composition, sur la version lue",
+        "tags" : [ "simulations-cycle-controller" ]
+      }
+    },
     "/api/v1/menu/cycles/{id}/soumission" : {
       "post" : {
         "operationId" : "soumettreCycle",
@@ -13481,6 +13810,37 @@
           }
         }
       },
+      "DenreeSimuleeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "achatReference" : {
+            "type" : "number"
+          },
+          "achatScenario" : {
+            "type" : "number"
+          },
+          "besoinReference" : {
+            "type" : "number"
+          },
+          "besoinScenario" : {
+            "type" : "number"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "stock" : {
+            "type" : "number"
+          },
+          "unitePrincipaleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "DernierComptageReponse" : {
         "type" : "object",
         "properties" : {
@@ -13779,6 +14139,21 @@
             "type" : "number"
           },
           "portions" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "EffetVariationSimuleeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "effet" : {
+            "type" : "number"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "rang" : {
             "type" : "integer",
             "format" : "int32"
           }
@@ -14460,6 +14835,29 @@
           },
           "sujetExterne" : {
             "type" : "string"
+          }
+        }
+      },
+      "IndicateurSimuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "ecart" : {
+            "type" : "number"
+          },
+          "effets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EffetVariationSimuleeReponse"
+            }
+          },
+          "reference" : {
+            "type" : "number"
+          },
+          "scenario" : {
+            "type" : "number"
           }
         }
       },
@@ -15714,6 +16112,24 @@
           "typePlatId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "MetsSimuleReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nom" : {
+            "type" : "string"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reference" : {
+            "type" : "number"
+          },
+          "scenario" : {
+            "type" : "number"
           }
         }
       },
@@ -17891,6 +18307,33 @@
           }
         }
       },
+      "PageReponseScenarioResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScenarioResumeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseTransfertReponse" : {
         "type" : "object",
         "properties" : {
@@ -18502,6 +18945,23 @@
           },
           "numeroExterne" : {
             "type" : "string"
+          }
+        }
+      },
+      "PartielsSimulationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "achatsReference" : {
+            "type" : "boolean"
+          },
+          "achatsScenario" : {
+            "type" : "boolean"
+          },
+          "coutReference" : {
+            "type" : "boolean"
+          },
+          "coutScenario" : {
+            "type" : "boolean"
           }
         }
       },
@@ -20612,6 +21072,68 @@
           }
         }
       },
+      "ScenarioAppliqueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ScenarioResumeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "creeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "creePar" : {
+            "type" : "string"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "variations" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ScenarioSimulationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "horizonJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "variations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VariationSimulationDemande"
+            }
+          }
+        }
+      },
       "Schema" : {
         "type" : "object",
         "properties" : {
@@ -20961,6 +21483,99 @@
           "seuil" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "SimulationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "horizonJours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "variations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VariationSimulationDemande"
+            }
+          }
+        }
+      },
+      "SimulationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "calculeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "cycleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "denrees" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DenreeSimuleeReponse"
+            }
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "facteurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacteurRecommandationReponse"
+            }
+          },
+          "indicateurs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IndicateurSimuleReponse"
+            }
+          },
+          "jours" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MetsSimuleReponse"
+            }
+          },
+          "modifiable" : {
+            "type" : "boolean"
+          },
+          "montantsVisibles" : {
+            "type" : "boolean"
+          },
+          "partiels" : {
+            "$ref" : "#/components/schemas/PartielsSimulationReponse"
+          },
+          "scenario" : {
+            "$ref" : "#/components/schemas/ScenarioResumeReponse"
+          },
+          "variations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VariationSimuleeReponse"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -21844,6 +22459,98 @@
           },
           "soumisPar" : {
             "type" : "string"
+          }
+        }
+      },
+      "VariationSimulationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "contingentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "metsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mode" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "proposeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "remplaceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
+          }
+        }
+      },
+      "VariationSimuleeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "contingentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "jour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "metsId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mode" : {
+            "type" : "string"
+          },
+          "nature" : {
+            "type" : "string"
+          },
+          "proposeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rang" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "remplaceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "repasTouches" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "valeur" : {
+            "type" : "number"
           }
         }
       },

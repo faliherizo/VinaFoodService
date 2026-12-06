@@ -20,6 +20,8 @@ interface Droits {
   readonly peutParametrer: boolean;
   /** Propositions de changement des cycles (VF-19), offertes par le module menu et composées par l'application ; absentes sans `menu.lire`. */
   readonly propositions?: ReactNode;
+  /** Simulation de scénarios (VF-20), offerte par le module menu et composée par l'application ; absente sans `menu.lire`. */
+  readonly simulation?: ReactNode;
 }
 
 function ModaleParametresCourante({ onFermer }: { readonly onFermer: () => void }) {
@@ -108,8 +110,8 @@ function useRetourFocus(ouverte: boolean): (commande: HTMLElement) => void {
 }
 
 /**
- * Recommandations (maquette 10) : les propositions de changement des cycles (VF-19), puis la carte « Popularité relative » (VF-17,
- * EF-23, ADR 0104) ; la simulation viendra avec VF-20.
+ * Recommandations (maquette 10) : les propositions de changement des cycles (VF-19), la simulation de scénarios (VF-20, EF-28), puis
+ * la carte « Popularité relative » (VF-17, EF-23, ADR 0104).
  */
 export function PageRecommandations(droits: Droits) {
   const { t } = useTranslation();
@@ -125,6 +127,7 @@ export function PageRecommandations(droits: Droits) {
       <h1>{t("recommandations.titre")}</h1>
       <p>{t("recommandations.explication")}</p>
       {droits.propositions}
+      {droits.simulation}
       <FiltresPopularite demande={demande} sites={sites} repas={repas} reponse={resultat.data} onAfficher={setDemande} />
       {droits.peutParametrer && (
         <div className="actions">

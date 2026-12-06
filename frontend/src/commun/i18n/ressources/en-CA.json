@@ -974,7 +974,26 @@
       "prevision.quantites.parametres.fenetre-invalide": "The history ranges from 7 to 365 days.",
       "prevision.quantites.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services.",
       "prevision.quantites.parametres.deduction-absente": "State whether surpluses are deducted from the quantities.",
-      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time."
+      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time.",
+      "menu.simulation.champ-exige": "A field required by this variation is empty.",
+      "menu.simulation.comparaison-invalide": "Choose 2 to 3 distinct scenarios to compare.",
+      "menu.simulation.introuvable": "This scenario cannot be found.",
+      "menu.simulation.mets-inconnu": "This dish is not served in the cycle over the simulated period.",
+      "menu.simulation.mode-inconnu": "This variation mode is unknown.",
+      "menu.simulation.nature-inconnue": "This variation nature is unknown.",
+      "menu.simulation.nom-invalide": "The scenario name must have 1 to 120 characters.",
+      "menu.simulation.non-admis": "The scenario does not comply with the cycle's composition rules; correct its replacements.",
+      "menu.simulation.part-hors-bornes": "The share must be between 0 and 100%.",
+      "menu.simulation.periodes-differentes": "The compared scenarios must cover the same period; reread them one at a time or save them over the same period.",
+      "menu.simulation.plafond-atteint": "This cycle already has 50 saved scenarios; no other can be added.",
+      "menu.simulation.presences-hors-bornes": "The attendance change is outside the allowed bounds.",
+      "menu.simulation.prix-hors-bornes": "The price change must be between −90 and 500%.",
+      "menu.simulation.prix-sans-cout": "Changing a price requires the permission to read costs.",
+      "menu.simulation.remplacement-identique": "The proposed dish must differ from the replaced dish.",
+      "menu.simulation.repas-incomplet": "Give both the day and the meal type, or neither.",
+      "menu.simulation.sans-changement": "The scenario changes nothing in the cycle: there is no replacement to apply.",
+      "menu.simulation.trop-vaste": "The simulation is too large: reduce the horizon or the number of dishes.",
+      "menu.simulation.variations-trop-nombreuses": "A scenario has at most 10 variations."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -5364,6 +5383,149 @@
         "denreesPartagees": "Food items shared with the rest of the cycle: {{valeur}}",
         "coutRemplace": "Cost per portion of the replaced dish: {{valeur}}",
         "coutPropose": "Cost per portion of the proposed dish: {{valeur}}"
+      }
+    },
+    "simulation": {
+      "titre": "Scenario simulation",
+      "sansEffet": "A simulation does not change the cycle: it compares the current cycle with the cycle modified by your variations.",
+      "formulaire": "Simulation parameters",
+      "cycle": "Cycle to simulate",
+      "nom": "Scenario name",
+      "aideNom": "Required to save; 1 to 120 characters.",
+      "date": "First simulated day",
+      "aideDate": "The simulation covers the horizon from this day; left empty, it is today.",
+      "horizon": "Simulated days",
+      "aideHorizon": "From 1 to 28 days.",
+      "variations": "Variations",
+      "lancer": "Run the simulation",
+      "enregistrer": "Save the scenario",
+      "enCours": "Simulation in progress…",
+      "calculee": "Simulation calculated.",
+      "enregistre": "Scenario “{{nom}}” saved.",
+      "choisir": "Choose a cycle to simulate a scenario.",
+      "scenarioRelu": "Scenario “{{nom}}”",
+      "resultats": "Simulation results",
+      "effets": "Effect of each variation",
+      "effetColonne": "Variation {{rang}}: {{nature}} ({{repas}} meals)",
+      "portions": "Portions per dish",
+      "denrees": "Needs and purchases per food item",
+      "facteursTitre": "Calculation factors",
+      "contexte": "Cycle {{etat}} · version {{version}} · from {{du}} to {{au}} · calculated on {{calcule}}.",
+      "montantsMasques": "Amounts are not shown: the permission to read costs is required.",
+      "partiel": "Some costs are partial: a recipe or a price is missing for at least one dish.",
+      "sansVariation": "No variation: the scenario is identical to the current cycle.",
+      "ecart": "{{ecart}} ({{sens}})",
+      "metsSansNom": "Unnamed dish",
+      "denreeSansNom": "Unnamed food item",
+      "sens": {
+        "hausse": "increase",
+        "baisse": "decrease",
+        "stable": "stable"
+      },
+      "colonne": {
+        "indicateur": "Indicator",
+        "actuel": "Current",
+        "scenario": "Scenario",
+        "ecart": "Difference",
+        "mets": "Dish",
+        "denree": "Food item",
+        "stock": "Stock",
+        "besoinActuel": "Current need",
+        "besoinScenario": "Scenario need",
+        "achatActuel": "Current purchase",
+        "achatScenario": "Scenario purchase"
+      },
+      "indicateur": {
+        "COUVERTS": "Covers",
+        "PORTIONS": "Portions",
+        "COUT_TOTAL": "Total cost",
+        "COUT_PAR_COUVERT": "Cost per cover",
+        "ACHATS_VALEUR": "Purchase value",
+        "PERTES_PORTIONS": "Expected losses (portions)",
+        "PERTES_VALEUR": "Expected losses (value)"
+      },
+      "nature": {
+        "presences": "Attendance",
+        "remplacement": "Dish replacement",
+        "prix": "Food item price",
+        "part": "Dish share"
+      },
+      "mode": {
+        "ABSOLU": "Absolute number",
+        "POURCENTAGE": "Percentage"
+      },
+      "variation": {
+        "titre": "Variation {{numero}}",
+        "nature": "Nature",
+        "mode": "Mode",
+        "presences": "Attendance",
+        "aidePresences": {
+          "ABSOLU": "Covers added or removed per meal, from −5,000 to 5,000, for example −5.",
+          "POURCENTAGE": "Change as a percentage, from −100 to 300, for example −10."
+        },
+        "remplace": "Replaced dish",
+        "propose": "Proposed dish",
+        "choisirMets": "Choose a dish",
+        "autresMets": "Other dishes in the directory (page {{page}} of {{total}})",
+        "denree": "Food item",
+        "choisirDenree": "Choose a food item",
+        "simulerDAbord": "Run a simulation first to list the food items",
+        "prix": "Price change (%)",
+        "aidePrix": "From −90 to 500%.",
+        "mets": "Dish",
+        "part": "Share (%)",
+        "aidePart": "Share of covers choosing this dish, from 0 to 100%.",
+        "retirer": "Remove variation {{numero}}",
+        "ajouter": "Add a variation",
+        "aucune": "No variation: add one to simulate a change."
+      },
+      "facteurs": {
+        "horizonJours": "Horizon: {{valeur}} days",
+        "repasSimules": "Simulated meals: {{valeur}}",
+        "repasSansPrevision": "Meals without an attendance forecast: {{valeur}}",
+        "strategiePrevision": "Forecasting strategy: {{valeur}}",
+        "repartition": "Distribution of covers: {{valeur}}",
+        "datePrix": "Prices in effect on {{valeur}}",
+        "fenetrePertesJours": "Window of observed losses: {{valeur}} days",
+        "tauxPertesSite": "Site loss rate: {{valeur}}",
+        "metsObservesPertes": "Dishes with observed losses: {{valeur}}",
+        "metsInconnus": "Dishes without a costed recipe: {{valeur}}"
+      },
+      "valeursFacteur": {
+        "parts-egales": "equal shares among the meal's dishes",
+        "contingents": "contingents",
+        "correction-ecarts": "gap correction"
+      },
+      "scenarios": {
+        "titre": "Saved scenarios",
+        "aucun": "No scenario saved for this cycle.",
+        "colonne": {
+          "nom": "Name",
+          "periode": "Period",
+          "variations": "Variations",
+          "par": "Saved by",
+          "actions": "Actions"
+        },
+        "comparer": "Compare “{{nom}}”",
+        "periode_one": "From {{du}}, {{count}} day",
+        "periode_other": "From {{du}}, {{count}} days",
+        "par": "{{auteur}}, on {{le}}",
+        "relire": "Reread “{{nom}}”",
+        "comparerSelection_one": "Compare the selection ({{count}} scenario)",
+        "comparerSelection_other": "Compare the selection ({{count}} scenarios)"
+      },
+      "comparaison": {
+        "titre": "Comparison: {{noms}}",
+        "valeur": "{{valeur}} (difference {{ecart}})"
+      },
+      "application": {
+        "titre": "Apply “{{nom}}” to the cycle",
+        "explication": "The scenario's replacements will be applied to version {{version}} of the cycle, with the composition rules; other variations do not apply.",
+        "confirmer": "Apply to the cycle",
+        "reussie": "Scenario “{{nom}}” applied: the cycle moves to version {{version}}.",
+        "commande": "Apply “{{nom}}” to the cycle",
+        "sansRemplacement": "Only dish replacements apply to the cycle: this scenario has none.",
+        "nonModifiable": "This cycle can no longer be modified: the scenario cannot be applied to it."
       }
     }
   },

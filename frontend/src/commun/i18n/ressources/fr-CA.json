@@ -974,7 +974,26 @@
       "prevision.quantites.parametres.fenetre-invalide": "L'historique va de 7 à 365 jours.",
       "prevision.quantites.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
       "prevision.quantites.parametres.deduction-absente": "Indiquez si les surplus sont déduits des quantités.",
-      "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois."
+      "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois.",
+      "menu.simulation.champ-exige": "Un champ exigé par cette variation est vide.",
+      "menu.simulation.comparaison-invalide": "Choisissez de 2 à 3 scénarios distincts à comparer.",
+      "menu.simulation.introuvable": "Ce scénario est introuvable.",
+      "menu.simulation.mets-inconnu": "Ce mets n'est pas servi dans le cycle sur la période simulée.",
+      "menu.simulation.mode-inconnu": "Ce mode de variation est inconnu.",
+      "menu.simulation.nature-inconnue": "Cette nature de variation est inconnue.",
+      "menu.simulation.nom-invalide": "Le nom du scénario doit compter de 1 à 120 caractères.",
+      "menu.simulation.non-admis": "Le scénario ne respecte pas les règles de composition du cycle ; corrigez ses remplacements.",
+      "menu.simulation.part-hors-bornes": "La part doit être comprise entre 0 et 100 %.",
+      "menu.simulation.periodes-differentes": "Les scénarios comparés doivent porter sur la même période ; relisez-les un à un ou enregistrez-les sur la même période.",
+      "menu.simulation.plafond-atteint": "Ce cycle compte déjà 50 scénarios enregistrés ; aucun autre ne peut être ajouté.",
+      "menu.simulation.presences-hors-bornes": "La variation des présences est hors des bornes admises.",
+      "menu.simulation.prix-hors-bornes": "La variation du prix doit être comprise entre −90 et 500 %.",
+      "menu.simulation.prix-sans-cout": "Changer un prix exige la permission de lire les coûts.",
+      "menu.simulation.remplacement-identique": "Le mets proposé doit différer du mets remplacé.",
+      "menu.simulation.repas-incomplet": "Indiquez à la fois le jour et le type de repas, ou aucun des deux.",
+      "menu.simulation.sans-changement": "Le scénario ne change rien au cycle : aucun remplacement à appliquer.",
+      "menu.simulation.trop-vaste": "La simulation est trop vaste : réduisez l'horizon ou le nombre de mets.",
+      "menu.simulation.variations-trop-nombreuses": "Un scénario compte au plus 10 variations."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -5364,6 +5383,149 @@
         "denreesPartagees": "Denrées partagées avec le reste du cycle : {{valeur}}",
         "coutRemplace": "Coût par portion du mets remplacé : {{valeur}}",
         "coutPropose": "Coût par portion du mets proposé : {{valeur}}"
+      }
+    },
+    "simulation": {
+      "titre": "Simulation de scénarios",
+      "sansEffet": "Une simulation ne modifie pas le cycle : elle compare le cycle actuel au cycle modifié par vos variations.",
+      "formulaire": "Paramètres de la simulation",
+      "cycle": "Cycle à simuler",
+      "nom": "Nom du scénario",
+      "aideNom": "Exigé pour enregistrer ; de 1 à 120 caractères.",
+      "date": "Premier jour simulé",
+      "aideDate": "La simulation couvre l'horizon à partir de ce jour ; laissé vide, c'est aujourd'hui.",
+      "horizon": "Jours simulés",
+      "aideHorizon": "De 1 à 28 jours.",
+      "variations": "Variations",
+      "lancer": "Lancer la simulation",
+      "enregistrer": "Enregistrer le scénario",
+      "enCours": "Simulation en cours…",
+      "calculee": "Simulation calculée.",
+      "enregistre": "Scénario « {{nom}} » enregistré.",
+      "choisir": "Choisissez un cycle pour simuler un scénario.",
+      "scenarioRelu": "Scénario « {{nom}} »",
+      "resultats": "Résultats de la simulation",
+      "effets": "Effet de chaque variation",
+      "effetColonne": "Variation {{rang}} : {{nature}} ({{repas}} repas)",
+      "portions": "Portions par mets",
+      "denrees": "Besoins et achats par denrée",
+      "facteursTitre": "Facteurs du calcul",
+      "contexte": "Cycle {{etat}} · version {{version}} · du {{du}} au {{au}} · calculé le {{calcule}}.",
+      "montantsMasques": "Les montants ne sont pas affichés : la permission de lire les coûts est exigée.",
+      "partiel": "Certains coûts sont partiels : une recette ou un prix manque pour au moins un mets.",
+      "sansVariation": "Aucune variation : le scénario est identique au cycle actuel.",
+      "ecart": "{{ecart}} ({{sens}})",
+      "metsSansNom": "Mets sans nom",
+      "denreeSansNom": "Denrée sans nom",
+      "sens": {
+        "hausse": "hausse",
+        "baisse": "baisse",
+        "stable": "stable"
+      },
+      "colonne": {
+        "indicateur": "Indicateur",
+        "actuel": "Actuel",
+        "scenario": "Scénario",
+        "ecart": "Écart",
+        "mets": "Mets",
+        "denree": "Denrée",
+        "stock": "Stock",
+        "besoinActuel": "Besoin actuel",
+        "besoinScenario": "Besoin du scénario",
+        "achatActuel": "Achat actuel",
+        "achatScenario": "Achat du scénario"
+      },
+      "indicateur": {
+        "COUVERTS": "Couverts",
+        "PORTIONS": "Portions",
+        "COUT_TOTAL": "Coût total",
+        "COUT_PAR_COUVERT": "Coût par couvert",
+        "ACHATS_VALEUR": "Valeur des achats",
+        "PERTES_PORTIONS": "Pertes attendues (portions)",
+        "PERTES_VALEUR": "Pertes attendues (valeur)"
+      },
+      "nature": {
+        "presences": "Présences",
+        "remplacement": "Remplacement d'un mets",
+        "prix": "Prix d'une denrée",
+        "part": "Part d'un mets"
+      },
+      "mode": {
+        "ABSOLU": "Nombre absolu",
+        "POURCENTAGE": "Pourcentage"
+      },
+      "variation": {
+        "titre": "Variation {{numero}}",
+        "nature": "Nature",
+        "mode": "Mode",
+        "presences": "Présences",
+        "aidePresences": {
+          "ABSOLU": "Couverts ajoutés ou retirés par repas, de −5 000 à 5 000, par exemple −5.",
+          "POURCENTAGE": "Variation en pourcentage, de −100 à 300, par exemple −10."
+        },
+        "remplace": "Mets remplacé",
+        "propose": "Mets proposé",
+        "choisirMets": "Choisissez un mets",
+        "autresMets": "Autres mets du bottin (page {{page}} sur {{total}})",
+        "denree": "Denrée",
+        "choisirDenree": "Choisissez une denrée",
+        "simulerDAbord": "Lancez d'abord une simulation pour lister les denrées",
+        "prix": "Variation du prix (%)",
+        "aidePrix": "De −90 à 500 %.",
+        "mets": "Mets",
+        "part": "Part (%)",
+        "aidePart": "Part des couverts qui choisissent ce mets, de 0 à 100 %.",
+        "retirer": "Retirer la variation {{numero}}",
+        "ajouter": "Ajouter une variation",
+        "aucune": "Aucune variation : ajoutez-en une pour simuler un changement."
+      },
+      "facteurs": {
+        "horizonJours": "Horizon : {{valeur}} jours",
+        "repasSimules": "Repas simulés : {{valeur}}",
+        "repasSansPrevision": "Repas sans prévision de présences : {{valeur}}",
+        "strategiePrevision": "Stratégie de prévision : {{valeur}}",
+        "repartition": "Répartition des couverts : {{valeur}}",
+        "datePrix": "Prix en vigueur le {{valeur}}",
+        "fenetrePertesJours": "Fenêtre des pertes observées : {{valeur}} jours",
+        "tauxPertesSite": "Taux de pertes du site : {{valeur}}",
+        "metsObservesPertes": "Mets dont les pertes sont observées : {{valeur}}",
+        "metsInconnus": "Mets sans recette chiffrée : {{valeur}}"
+      },
+      "valeursFacteur": {
+        "parts-egales": "parts égales entre les mets du repas",
+        "contingents": "contingents",
+        "correction-ecarts": "correction des écarts"
+      },
+      "scenarios": {
+        "titre": "Scénarios enregistrés",
+        "aucun": "Aucun scénario enregistré pour ce cycle.",
+        "colonne": {
+          "nom": "Nom",
+          "periode": "Période",
+          "variations": "Variations",
+          "par": "Enregistré par",
+          "actions": "Actions"
+        },
+        "comparer": "Comparer « {{nom}} »",
+        "periode_one": "Du {{du}}, {{count}} jour",
+        "periode_other": "Du {{du}}, {{count}} jours",
+        "par": "{{auteur}}, le {{le}}",
+        "relire": "Relire « {{nom}} »",
+        "comparerSelection_one": "Comparer la sélection ({{count}} scénario)",
+        "comparerSelection_other": "Comparer la sélection ({{count}} scénarios)"
+      },
+      "comparaison": {
+        "titre": "Comparaison : {{noms}}",
+        "valeur": "{{valeur}} (écart {{ecart}})"
+      },
+      "application": {
+        "titre": "Appliquer « {{nom}} » au cycle",
+        "explication": "Les remplacements du scénario seront appliqués à la version {{version}} du cycle, avec les règles de composition ; les autres variations ne s'appliquent pas.",
+        "confirmer": "Appliquer au cycle",
+        "reussie": "Scénario « {{nom}} » appliqué : le cycle passe à la version {{version}}.",
+        "commande": "Appliquer « {{nom}} » au cycle",
+        "sansRemplacement": "Seuls les remplacements de mets s'appliquent au cycle : ce scénario n'en contient pas.",
+        "nonModifiable": "Ce cycle n'est plus modifiable : le scénario ne peut pas lui être appliqué."
       }
     }
   },

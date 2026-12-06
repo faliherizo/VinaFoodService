@@ -45,6 +45,7 @@ import { PageContingents } from "../../prevision/ui/page/PageContingents";
 import { PagePrevisions } from "../../prevision/ui/page/PagePrevisions";
 import { PageRecommandations } from "../../prevision/ui/page/PageRecommandations";
 import { PagePropositions } from "../../menu/ui/page/PagePropositions";
+import { PageSimulation } from "../../menu/ui/page/PageSimulation";
 import { PageCycle } from "../../menu/ui/page/PageCycle";
 import { PageCycles } from "../../menu/ui/page/PageCycles";
 import { PageRegles } from "../../menu/ui/page/PageRegles";
@@ -188,15 +189,17 @@ function Previsions() {
 }
 
 /**
- * Recommandations : propositions de changement des cycles avec `menu.lire`, décidées avec `menu.ecrire` (VF-19) ; popularité relative
- * des plats (VF-17), paramètres proposés avec `prevision.parametrer`.
+ * Recommandations : propositions de changement des cycles avec `menu.lire`, décidées avec `menu.ecrire` (VF-19) ; simulation de
+ * scénarios avec `menu.lire`, enregistrés et appliqués avec `menu.ecrire` (VF-20) ; popularité relative des plats (VF-17), paramètres
+ * proposés avec `prevision.parametrer`.
  */
 function Recommandations() {
   const permissions = usePermissions();
-  const propositions = permissions?.has("menu.lire") === true
-    ? <PagePropositions peutDecider={permissions.has("menu.ecrire")} /> : undefined;
+  const lecteurMenus = permissions?.has("menu.lire") === true;
+  const propositions = lecteurMenus ? <PagePropositions peutDecider={permissions.has("menu.ecrire")} /> : undefined;
+  const simulation = lecteurMenus ? <PageSimulation peutEcrire={permissions.has("menu.ecrire")} /> : undefined;
   return <PageRecommandations peutParametrer={permissions?.has("prevision.parametrer") === true}
-    {...(propositions === undefined ? {} : { propositions })} />;
+    {...(propositions === undefined ? {} : { propositions })} {...(simulation === undefined ? {} : { simulation })} />;
 }
 
 /** Ma journée (VF-13) : saisie avec `production.enregistrer`, paramètres avec `production.parametrer`. */
