@@ -20,15 +20,15 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-04](VF-04.md) | Bottin de recettes : mets unique, versions immuables (brouillon, active, remplacée), ingrédients, étapes, cuisson, maintien de la qualité, allergènes calculés, portions, rendement, mise à l'échelle, ustensiles | EF-01, 03-06 | `recette` | VF-02 | A | Fait |
 | [VF-04b](VF-04b.md) | Photographies de recette : port de stockage (local, objet), type validé par octets magiques, taille bornée, réencodage sans EXIF, affichage par `fetch` authentifié ; impression de la fiche | EF-07 | `recette` | VF-04 | A | Fait |
 | [VF-05](VF-05.md) | Gabarits : au plus 10 substituts par composante (même catégorie, quantité propre), variante lue sans être enregistrée, allergènes recalculés | EF-02 | `recette`, `catalogue` | VF-04 | A | Fait |
-| VF-05b | Valeurs nutritives de la recette et de la variante : unité de masse désignée par le tenant, somme des ingrédients, arrondis d'étiquetage | EF-02, EF-30 | `recette`, `catalogue` | VF-05 | A | Fait |
+| [VF-05b](VF-05b.md) | Valeurs nutritives de la recette et de la variante : unité de masse désignée par le tenant, somme des ingrédients, arrondis d'étiquetage | EF-02, EF-30 | `recette`, `catalogue` | VF-05 | A | Fait |
 | [VF-06](VF-06.md) | Coût de revient : recette, portion, selon fournisseur et site ; intervalles de coût ; ingrédients sans prix signalés | EF-08, 10, 12 | `cout` | VF-03, VF-04 | A | Fait |
 | [VF-07](VF-07.md) | Contingents, cédules (jours présents et absents) ; cycle de menus par site calé sur les cédules ; journées d'exception | EF-17, 19 | `prevision`, `menu` | VF-01a | A | Fait |
 | [VF-08](VF-08.md) | Menus d'un cycle ; règles de composition par stratégie (non-redondance, harmonie, équilibre de coût, répétition, couverture des types) ; validation par la gestion de contrats ; coût prévisionnel du menu et du cycle | EF-11, 18, 20-22, 27 | `menu`, `cout` | VF-06, VF-07 | A | Fait |
-| VF-09 | Commandes : besoins calculés (menus × présences prévues − inventaire − en attente), validation, bon de commande PDF envoyé (boîte d'envoi) | EF-36, 37 | `approvisionnement`, `notification` | VF-08 | A | À faire |
+| VF-09 | Commandes : besoins calculés (menus × présences prévues − inventaire − en attente), validation, bon de commande PDF envoyé (boîte d'envoi) | EF-36, 37 | `approvisionnement`, `notification` | VF-08 | A | En cours (branche `feature/VF-09`, depuis VF-08) |
 | VF-10 | Réception : qualité, conformité au bon, substitutions, retours, attestation, demande de remboursement ; mise en inventaire par événement | EF-39-42 | `approvisionnement`, `inventaire` | VF-09 | A | À faire |
-| VF-11 | Inventaire : mouvements (ajout seul), inventaire théorique, prises d'inventaire périodiques, écarts et ajustements motivés, valeur par site | EF-31-33, 35 | `inventaire` | VF-10 | B | À faire |
+| VF-11 | Inventaire : mouvements (ajout seul), inventaire théorique, prises d'inventaire périodiques, écarts et ajustements motivés, valeur par site | EF-31-33, 35 | `inventaire` | VF-10 | B | En cours (branche `feature/VF-11`, depuis VF-08) |
 | VF-12 | Lots et péremption ; registre de congélation | EF-34, 44 | `inventaire` | VF-11 | B | À faire |
-| VF-13 | Production planifiée, produite, servie ; surplus et réemploi ; pertes, catégories et causes | EF-45, 46, 50 | `production` | VF-11 | B | À faire |
+| VF-13 | Production planifiée, produite, servie ; surplus et réemploi ; pertes, catégories et causes | EF-45, 46, 50 | `production` | VF-11 | B | En cours (branche `feature/VF-13`, depuis develop) |
 | VF-14 | Alertes métier configurables : utiliser en priorité, date limite, surplus, inventaire critique, écarts | EF-47 | `pilotage`, `notification` | VF-12, VF-13 | B | À faire |
 | VF-15 | Tablette hors ligne (PWA) : téléchargement par site, file locale chiffrée, synchronisation idempotente, conflits ; réception, inventaire, registres | EF-38, 58, ENF-15 | `synchronisation`, client | VF-10, VF-13 | B | À faire |
 | [VF-16](VF-16.md) | Présences prévues et réelles ; facteurs (travaux, événements ; météo reportée au module `integration`) ; prévision de fréquentation par stratégie | EF-55 | `prevision` | VF-07 | C | Fait |
@@ -47,8 +47,26 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | VF-29 | Reprise des données : gabarits, validation, lots rejouables, rapport d'erreurs | EF-59 | `integration` | VF-04, VF-11 | E | À faire |
 | VF-30 | Service de traiteur : demande du résident, examen, production, sortie d'inventaire | EF-57 | `traiteur` | VF-13 | E | À faire |
 | VF-31 | Contrôles de cohérence et détection d'anomalies (corrections répétées, écarts hors norme) | EF-62, 63 | `pilotage`, `audit` | VF-11, VF-13 | E | À faire |
-| VF-32 | Métriques de licence historisées (sites et utilisateurs actifs) | ENF-16 | `locataire` | VF-01a | E | Fait |
+| [VF-32](VF-32.md) | Métriques de licence historisées (sites et utilisateurs actifs) | ENF-16 | `locataire` | VF-01a | E | Fait |
 | [VF-33](VF-33.md) | Relève inter-régions et exercice documenté ; supervision, alertes d'exploitation, procédure des sévérités S1-S4 et billetterie | ENF-13, 14, 17, 19, EC-16 | `infra` | VF-00a | F | Fait |
 | VF-34 | Tir de charge : 50 utilisateurs simultanés, budgets SLO | ENF-12 | `perf` | lot D | F | À faire |
 | VF-35 | Test d'intrusion de toutes les routes, par population (donneur, prestataire, fournisseur) | ENF-24, 28 | `pentest` | lot E | F | À faire |
 | VF-36 | Dossier de proposition technique : architecture et lieux des données, composantes tierces, dictionnaire de données, feuille de route sur 5 ans, documentation FR, gouvernance de sécurité, SOC 2 Type 1, questionnaire de cybersécurité | ENF-01, 02, 06, 07, 21-23, 30, ES-11 | docs | lot E | F | À faire |
+
+## Reste à faire
+
+État au 5 décembre 2026 : 21 stories faites (dont VF-00a, stabilisée), 3 en cours, 21 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+e2e aux 4 largeurs) se jouent une fois en fin de série.
+
+| Prête quand | Stories |
+|---|---|
+| En cours | VF-09 (commandes), VF-11 (inventaire), VF-13 (production, surplus, pertes) |
+| VF-09 fusionnée | VF-10 (réception), VF-28 (échanges fournisseurs) |
+| VF-10 fusionnée | VF-21 (contrôle des prix facturés), puis VF-22, VF-27 |
+| VF-11 fusionnée | VF-12 (lots, congélation), VF-23 (transactions intersites), VF-29 (reprise des données) |
+| VF-13 fusionnée | VF-17 → VF-18, VF-19 → VF-20 ; VF-24 → VF-25 ; VF-30 (traiteur) ; VF-31 (VF-11 aussi) |
+| VF-12 et VF-13 | VF-14 (alertes) |
+| VF-10 et VF-13 | VF-15 (tablette hors ligne) |
+| Lots D et E | VF-34 (charge), VF-35 (intrusion), VF-36 (dossier de proposition) |
+| Fin de série | E2E par exigence fonctionnelle du client (données JSON) |
+
