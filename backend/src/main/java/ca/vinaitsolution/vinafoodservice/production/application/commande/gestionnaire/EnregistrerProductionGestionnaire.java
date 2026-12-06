@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.production.application.commande.gestionnaire;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.SaisieTracee;
 import ca.vinaitsolution.vinafoodservice.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.production.application.commande.EnregistrerProductionCommande;
@@ -86,6 +87,8 @@ public class EnregistrerProductionGestionnaire {
         this.environnement = environnement;
     }
 
+    @SaisieTracee(nature = "production.repas", objet = {"repas.siteId", "repas.jour", "repas.typeRepasId"}, site = "repas.siteId",
+            jour = "repas.jour")
     public void traiter(EnregistrerProductionCommande commande) {
         EnregistrerProductionCommande.Repas saisi = commande.repas();
         ErreursValidation erreurs = new ErreursValidation();

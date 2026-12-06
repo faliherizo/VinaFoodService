@@ -24,6 +24,20 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEven
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import ca.vinaitsolution.vinafoodservice.audit.application.commande.gestionnaire.TracerSaisieGestionnaire;
+import ca.vinaitsolution.vinafoodservice.audit.application.port.TracesSaisiesLecture;
+import ca.vinaitsolution.vinafoodservice.audit.application.requete.gestionnaire.ListerSaisiesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.audit.application.service.AuteursSaisies;
+import ca.vinaitsolution.vinafoodservice.audit.domaine.port.TracesSaisiesRepository;
+import ca.vinaitsolution.vinafoodservice.audit.infrastructure.interception.adaptateur.InterceptionSaisiesAdaptateur;
+import ca.vinaitsolution.vinafoodservice.audit.infrastructure.persistance.adaptateur.TracesSaisiesAdaptateur;
+import ca.vinaitsolution.vinafoodservice.audit.infrastructure.persistance.mappeur.AuditPersistanceMappeur;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.AnnuaireAuteurs;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.RolesActeurs;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.time.Clock;
 import java.util.List;
 
 @Configuration
@@ -66,6 +80,27 @@ public class ConfigurationAudit {
     ExporterJournalGestionnaire exporterJournalGestionnaire(JournalConfigurationLecture lecture, VerifierChaineGestionnaire verification,
                                                             List<FormatJournal> formats) {
         return new ExporterJournalGestionnaire(lecture, verification, formats);
+    }
+
+    @Bean
+    TracerSaisieGestionnaire tracerSaisieGestionnaire(TracesSaisiesRepository traces) {
+        return new TracerSaisieGestionnaire(traces);
+    }
+
+    @Bean
+    ListerSaisiesGestionnaire listerSaisiesGestionnaire(TracesSaisiesLecture lecture, PorteeUtilisateur portee, AnnuaireAuteurs annuaire,
+                                                        RolesActeurs roles) {
+        return new ListerSaisiesGestionnaire(lecture, portee, new AuteursSaisies(annuaire, roles));
+    }
+
+    @Bean
+    TracesSaisiesAdaptateur.Outils outilsTracesSaisies(JsonMapper json, AuditPersistanceMappeur mappeur, Clock horloge) {
+        return new TracesSaisiesAdaptateur.Outils(json, mappeur, horloge);
+    }
+
+    @Bean
+    InterceptionSaisiesAdaptateur.Outils outilsInterceptionSaisies(JsonMapper json, GenerateurIdentifiant identifiants, Horloge horloge) {
+        return new InterceptionSaisiesAdaptateur.Outils(json, identifiants, horloge);
     }
 
     @Bean

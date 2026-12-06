@@ -2,20 +2,24 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type {
   AccuseAlerte, DenreeAlerte, FiltresAlertes, PageAlertes, ParametresAlertes, SaisieParametresAlertes,
 } from "../../domaine/modele/Alerte";
+import type { FiltresAnomalies, PageAnomalies, TraitementAnomalie } from "../../domaine/modele/Anomalie";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { PilotageGateway } from "../../application/port/PilotageGateway";
 import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, ReferencesPilotage } from "../../domaine/modele/Rapport";
 import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 import { versRecherche } from "../../domaine/regle/rapports";
 import type { AlertesDto, DenreeAlerteDto, ParametresAlertesDto } from "../dto/AlertesDto";
+import type { AnomaliesDto } from "../dto/AnomaliesDto";
 import type { EvolutionCoutsDto, RapportCoutsDto, ReferencesPilotageDto, TableauDeBordPilotageDto } from "../dto/PilotageDto";
 import { versEvolution, versRapport, versReferences } from "../mappeur/mappeurPilotage";
 import { versDemandeParametresAlertes, versDenreeAlerte, versPageAlertes, versParametresAlertes } from "../mappeur/mappeurAlertes";
+import { versDemandeTraitement, versPageAnomalies } from "../mappeur/mappeurAnomalies";
 import { versTableauDeBord } from "../mappeur/mappeurTableauDeBord";
 
 const PILOTAGE = "/api/v1/pilotage";
 const RAPPORT = `${PILOTAGE}/rapports/couts`;
 const ALERTES = `${PILOTAGE}/alertes`;
+const ANOMALIES = `${PILOTAGE}/anomalies`;
 /** Lignes par page : celles que le graphique de comparaison montre sans défilement. */
 const TAILLE = "20";
 
@@ -72,5 +76,15 @@ export class PilotageGatewayHttp implements PilotageGateway {
 
   async denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]> {
     return (await this.http.lire<readonly DenreeAlerteDto[]>(`${ALERTES}/denrees?${requete({ texte })}`)).map(versDenreeAlerte);
+  }
+
+  async anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies> {
+    const recherche = requete(Object.fromEntries(Object.entries({ siteId: filtres.siteId, type: filtres.type, etat: filtres.etat,
+      depuis: filtres.depuis, page: String(page), taille: String(taille) }).filter(([, valeur]) => valeur !== "")));
+    return versPageAnomalies(await this.http.lire<AnomaliesDto>(`${ANOMALIES}?${recherche}`));
+  }
+
+  async traiterAnomalie(traitement: TraitementAnomalie): Promise<void> {
+    await this.http.envoyer<unknown>(`${ANOMALIES}/traitements`, versDemandeTraitement(traitement));
   }
 }

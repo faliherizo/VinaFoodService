@@ -1,0 +1,181 @@
+{
+  "_description": "Anomalies de saisie et journal des saisies (VF-31, EF-62, EF-63) : le camp ${camp}, le dîner ${diner} désigné pour la prévision et la production ; présences réelles d'hier saisies puis corrigées par le chef ; paramètres par défaut à la version 0 (corrections répétées : 3 corrections en 24 heures). Valeurs fictives.",
+  "requetes": {
+    "le camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/installations",
+      "corps": {
+        "code": "CAMP-LAC",
+        "nom": "Camp du lac"
+      },
+      "retenir": "camp"
+    },
+    "le catalogue des types de repas": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues",
+      "corps": {
+        "code": "types-repas",
+        "libelles": {
+          "fr-CA": "Types de repas"
+        }
+      },
+      "retenir": "types de repas"
+    },
+    "le dîner": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues/${types de repas}/valeurs",
+      "corps": {
+        "code": "DINER",
+        "libelles": {
+          "fr-CA": "Dîner"
+        },
+        "effetDu": "2020-01-01"
+      },
+      "retenir": "diner"
+    },
+    "la désignation des types de repas de la prévision": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/designations",
+      "corps": {
+        "role": "prevision.types-repas",
+        "catalogueId": "${types de repas}"
+      }
+    },
+    "la désignation des types de repas de la production": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/designations",
+      "corps": {
+        "role": "production.types-repas",
+        "catalogueId": "${types de repas}"
+      }
+    },
+    "la présence réelle de 143 au dîner d'hier": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "nombre": 143
+      }
+    },
+    "la correction à 310 du dîner d'hier": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "nombre": 310
+      }
+    },
+    "la correction à 145 du dîner d'hier": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "nombre": 145
+      }
+    },
+    "la nouvelle correction à 310 du dîner d'hier": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${diner}",
+        "nombre": 310
+      }
+    },
+    "les anomalies du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/anomalies?siteId=${camp}",
+      "retenir": {
+        "nom": "anomalie",
+        "chemin": "$.anomalies.elements[0].cle"
+      }
+    },
+    "les anomalies exclues du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/anomalies?siteId=${camp}&etat=EXCLUE"
+    },
+    "les anomalies d'un type inconnu": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/anomalies?type=METEO"
+    },
+    "les anomalies d'un site inconnu": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/anomalies?siteId=00000000-0000-4000-8000-000000000999"
+    },
+    "la justification de l'anomalie sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/pilotage/anomalies/traitements",
+      "corps": {
+        "cle": "${anomalie}",
+        "siteId": "${camp}",
+        "decision": "JUSTIFIEE"
+      }
+    },
+    "l'exclusion motivée de l'anomalie": {
+      "methode": "POST",
+      "chemin": "/api/v1/pilotage/anomalies/traitements",
+      "corps": {
+        "cle": "${anomalie}",
+        "siteId": "${camp}",
+        "decision": "EXCLUE",
+        "motif": "Équipe de forage de passage, recomptée"
+      }
+    },
+    "le journal des saisies des présences": {
+      "methode": "GET",
+      "chemin": "/api/v1/audit/saisies?nature=prevision.presence-reelle"
+    },
+    "les paramètres des anomalies": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/anomalies/parametres"
+    },
+    "la désactivation des corrections répétées": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/anomalies/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "reglages": [
+          {
+            "type": "CORRECTIONS_REPETEES",
+            "actif": false,
+            "seuil": 3,
+            "fenetre": 24
+          }
+        ]
+      }
+    },
+    "un seuil de corrections hors bornes": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/anomalies/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "reglages": [
+          {
+            "type": "CORRECTIONS_REPETEES",
+            "actif": true,
+            "seuil": 1,
+            "fenetre": 24
+          }
+        ]
+      }
+    },
+    "un remplacement des paramètres sans version": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/anomalies/parametres",
+      "corps": {
+        "reglages": []
+      }
+    }
+  }
+}

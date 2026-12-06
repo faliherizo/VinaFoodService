@@ -8,6 +8,7 @@ import type {
   EvolutionCouts, FormatExport, LigneRapport, ParametresRapport, RapportCouts, ReferencesPilotage,
 } from "../pilotage/domaine/modele/Rapport";
 import type { ChoixTableau, IndicateurTableau, TableauDeBordPilotage } from "../pilotage/domaine/modele/TableauDeBord";
+import type { Anomalie, FiltresAnomalies, PageAnomalies, TraitementAnomalie } from "../pilotage/domaine/modele/Anomalie";
 
 const TAILLE = 20;
 
@@ -89,6 +90,19 @@ export interface DonneesPilotage {
   readonly parametresAlertes?: ParametresAlertes;
   readonly refusParametres?: Error;
   readonly denrees?: readonly DenreeAlerte[];
+  /** Anomalies servies (paginées par la taille demandée), premier jour examiné et détecteurs indisponibles annoncés. */
+  readonly anomalies?: readonly Anomalie[];
+  readonly detecteursIndisponibles?: readonly string[];
+  readonly panneAnomalies?: Error;
+  readonly refusTraitement?: Error;
+}
+
+/** Anomalie de la doublure, à compléter : présences hors norme du dîner au Camp Lac-Vert, à examiner. */
+export function anomalieDoublure(valeurs: Partial<Anomalie> = {}): Anomalie {
+  return { cle: "ECART_HORS_NORME|s-camp|2026-12-03|diner", type: "ECART_HORS_NORME", gravite: "AVERTISSEMENT", etat: "A_EXAMINER",
+    siteId: "s-camp", nomSite: "Camp Lac-Vert", cleObjet: "s-camp|2026-12-03|diner", nomObjet: "Dîner", jour: "2026-12-03",
+    facteurs: [{ code: "VALEUR", valeur: "310" }, { code: "MEDIANE", valeur: "146" }, { code: "SAISIE_LE", valeur: "2026-12-04T13:05:00Z" }],
+    faussees: ["PREVISION_PRESENCES", "COUT_PAR_REPAS"], ecran: "PRESENCES", ...valeurs };
 }
 
 /** Période mensuelle, trimestrielle ou annuelle contenant le jour (les autres périodicités rendent le jour même). */
@@ -111,6 +125,8 @@ export class PilotageMemoire implements PilotageGateway {
   readonly accuses: AccuseAlerte[] = [];
   readonly remplacements: { saisie: SaisieParametresAlertes; version: number }[] = [];
   readonly recherches: string[] = [];
+  readonly demandesAnomalies: { filtres: FiltresAnomalies; page: number; taille: number }[] = [];
+  readonly traitements: TraitementAnomalie[] = [];
 
   constructor(private readonly donnees: DonneesPilotage = {}) {}
 
@@ -176,10 +192,32 @@ export class PilotageMemoire implements PilotageGateway {
     return this.donnees.refusParametres === undefined ? Promise.resolve() : Promise.reject(this.donnees.refusParametres);
   }
 
+  anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies> {
+    this.demandesAnomalies.push({ filtres, page, taille });
+    if (this.donnees.panneAnomalies !== undefined) return Promise.reject(this.donnees.panneAnomalies);
+    return Promise.resolve(pageAnomaliesDoublure(this.donnees, filtres, page, taille));
+  }
+
+  traiterAnomalie(traitement: TraitementAnomalie): Promise<void> {
+    this.traitements.push(traitement);
+    return this.donnees.refusTraitement === undefined ? Promise.resolve() : Promise.reject(this.donnees.refusTraitement);
+  }
+
   denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]> {
     this.recherches.push(texte);
     return Promise.resolve((this.donnees.denrees ?? []).filter((denree) => denree.nom.toLowerCase().includes(texte.toLowerCase())));
   }
+}
+
+/** Anomalies de la doublure : filtrées par site, type et état (ouvertes par défaut), paginées. */
+export function pageAnomaliesDoublure(donnees: DonneesPilotage, filtres: FiltresAnomalies, page: number, taille: number): PageAnomalies {
+  const ouverte = (anomalie: Anomalie) => anomalie.etat === "A_EXAMINER" || anomalie.etat === "PRISE_EN_CHARGE";
+  const retenues = (donnees.anomalies ?? []).filter((anomalie) => (filtres.siteId === "" || anomalie.siteId === filtres.siteId)
+    && (filtres.type === "" || anomalie.type === filtres.type) && (filtres.etat === "" ? ouverte(anomalie) : anomalie.etat === filtres.etat));
+  return { anomalies: retenues.slice((page - 1) * taille, page * taille), page, total: retenues.length,
+    totalPages: Math.max(1, Math.ceil(retenues.length / taille)), depuis: filtres.depuis === "" ? "2026-11-21" : filtres.depuis,
+    aExaminer: (donnees.anomalies ?? []).filter((anomalie) => anomalie.etat === "A_EXAMINER").length,
+    sites: REFERENCES_PILOTAGE.sites, indisponibles: donnees.detecteursIndisponibles ?? [] };
 }
 
 /** Alertes de la doublure : filtrées par site, genre et gravité, actives par défaut, paginées. */

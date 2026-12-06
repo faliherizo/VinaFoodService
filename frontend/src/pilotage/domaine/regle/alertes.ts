@@ -1,7 +1,8 @@
 import type { Alerte, EcranAlerte, EtatAlerte, FiltresAlertes, GraviteAlerte, TypeAlerte } from "../modele/Alerte";
 
 /** Types connus du client, dans l'ordre du catalogue. */
-export const TYPES_ALERTE: readonly TypeAlerte[] = ["UTILISER_EN_PRIORITE", "DATE_LIMITE", "SURPLUS", "INVENTAIRE_CRITIQUE", "ECART"];
+export const TYPES_ALERTE: readonly TypeAlerte[] = ["UTILISER_EN_PRIORITE", "DATE_LIMITE", "SURPLUS", "INVENTAIRE_CRITIQUE", "ECART",
+  "ANOMALIE"];
 export const GRAVITES_ALERTE: readonly GraviteAlerte[] = ["CRITIQUE", "AVERTISSEMENT", "INFORMATION"];
 export const ETATS_ALERTE: readonly EtatAlerte[] = ["NOUVELLE", "VUE", "TRAITEE"];
 
@@ -43,6 +44,7 @@ const ECRANS: Readonly<Record<EcranAlerte, (site: string) => string>> = {
   REGISTRE_CONGELATION: (site) => `/site/registres?registre=congelation&siteId=${site}`,
   REGISTRE_SURPLUS: (site) => `/site/registres?registre=surplus&siteId=${site}`,
   RAPPORTS_PERTES: (site) => `/site/registres?registre=pertes&siteId=${site}`,
+  ANOMALIES: (site) => `/administration/anomalies?site=${site}`,
 };
 
 /** Écran où agir sur l'objet d'une alerte, au site de l'alerte. */
@@ -63,10 +65,3 @@ export function versNombre(texte: string): number | null {
   return Number.isFinite(nombre) ? nombre : null;
 }
 
-const DATE_CIVILE = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Forme d'une valeur de facteur, pour l'écrire selon la langue : date civile, nombre, ou texte tel quel (code d'unité…). */
-export function formeValeur(valeur: string): "date" | "nombre" | "texte" {
-  if (DATE_CIVILE.test(valeur)) return "date";
-  return valeur.trim() !== "" && Number.isFinite(Number(valeur)) ? "nombre" : "texte";
-}

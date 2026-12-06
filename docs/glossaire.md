@@ -158,6 +158,11 @@
 | Type d'alerte | Stratégie du code que le tenant active et règle par un seuil dans ses bornes (jours, portions, pourcentage) | `TypeAlerte`, `ReglageAlerte`, `BornesSeuil` |
 | Gravité (d'une alerte) | Critique, avertissement ou information ; invariant du domaine (échéance passée, écart d'au moins deux fois le seuil, stock au niveau critique…) | `GraviteAlerte`, `PolitiqueGraviteAlertes` |
 | Accusé (d'alerte) | Trace qu'une alerte a été vue, ou traitée avec un motif ; ajout seul, le dernier fait l'état | `AccuseAlerte`, `EtatAlerte` (ADR 0150) |
+| Anomalie (de saisie) | Saisie de terrain qui peut fausser les analyses ou les recommandations : corrigée à répétition, hors norme, incohérente ou faite tard ; calculée à la lecture, jamais stockée, avec sa gravité, ses facteurs (auteur réduit au rôle), les analyses qu'elle peut fausser et l'écran où corriger | `Anomalie`, `TypeAnomalie` (`pilotage`, ADR 0155) |
+| Détecteur (d'anomalies) | Stratégie du code, au registre, qui examine un site par les ports publiés ; le tenant active son type et règle son seuil et sa fenêtre | `DetecteurAnomalies`, `ReglageAnomalie` |
+| Score robuste | Écart d'une valeur à la médiane de son historique, rapporté à l'écart absolu médian (0,6745 × écart / MAD) ; hors norme au-delà du seuil du tenant | `PolitiqueEcartRobuste` |
+| Traitement (d'anomalie) | Décision sur une anomalie, en ajout seul : prise en charge, justifiée ou exclue des calculs (ces deux dernières motivées) ; la dernière fait l'état | `TraitementAnomalie`, `EtatAnomalie` (ADR 0155) |
+| Trace de saisie | Entrée en ajout seul du journal des saisies : nature, donnée, site, jour, valeur, auteur (sujet) et instant, écrite dans la transaction de la saisie | `TraceSaisie`, `@SaisieTracee` (`audit`, ADR 0156) |
 | Niveau critique | Quantité d'une denrée, dans son unité principale, à laquelle ou sous laquelle son stock est critique, pour un site ou tous les sites ; donnée du tenant | `NiveauCritique` |
 | Denrée à surveiller | Denrée d'un site en stock négatif ou dont le dernier compte s'écarte du théorique au-delà du seuil du tenant | `SourceDenreesASurveiller` |
 | Axe de consolidation | Regroupement des lignes d'un rapport : recette, menu (type de repas), site, prestataire, organisation | `AxeConsolidation` |

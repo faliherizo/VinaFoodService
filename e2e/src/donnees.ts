@@ -45,6 +45,7 @@ import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
+import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1099,3 +1100,13 @@ exiger(VF30.cheminMesDemandes === "/resident/traiteur" && VF30.cheminNouvelleDem
 exiger(VF30.cheminExamen.startsWith("/site/traiteur?siteId="), "vf30.cheminExamen : examen d'un site désigné");
 exiger(/^\d{2}:\d{2}$/.test(VF30.heureFictive) && /^\d+$/.test(VF30.personnesFictives), "vf30 : heure HH:MM et nombre entier");
 exiger(VF30.lieuFictif.includes("E2E-VF30"), "vf30.lieuFictif : lieu fictif marqué E2E-VF30");
+
+/**
+ * VF-31 — anomalies de saisie (EF-63) et journal d'audit des saisies (EF-62) : les listes dépendent de l'instant, seuls les onglets,
+ * les filtres et un refus de période sont éprouvés ; rien n'est écrit.
+ */
+export const VF31 = textes(vf31, "vf31");
+exiger(VF31.chemin === "/administration/anomalies" && VF31.cheminSaisies === "/administration/saisies",
+  "vf31 : écrans des anomalies et du journal des saisies");
+exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF31.debutFictif) && /^\d{4}-\d{2}-\d{2}$/.test(VF31.finFictive) && VF31.finFictive < VF31.debutFictif,
+  "vf31 : période fictive inversée (fin avant début), dates AAAA-MM-JJ");
