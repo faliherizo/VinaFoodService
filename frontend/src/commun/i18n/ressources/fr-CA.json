@@ -98,7 +98,8 @@
     "reception": "Réception",
     "rapportsCouts": "Rapports",
     "connecteursReprise": "Connecteurs et reprise",
-    "transferts": "Transactions intersites"
+    "transferts": "Transactions intersites",
+    "seuilsAlertes": "Seuils des alertes"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -968,7 +969,25 @@
       "prevision.quantites.parametres.fenetre-invalide": "L'historique va de 7 à 365 jours.",
       "prevision.quantites.parametres.minimum-invalide": "Le minimum va de 1 à 60 services.",
       "prevision.quantites.parametres.deduction-absente": "Indiquez si les surplus sont déduits des quantités.",
-      "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois."
+      "prevision.quantites.mets-trop-nombreux": "Demandez au plus 30 mets à la fois.",
+      "pilotage.alertes.type-invalide": "Choisissez un genre d'alerte de la liste.",
+      "pilotage.alertes.gravite-invalide": "Choisissez une gravité de la liste.",
+      "pilotage.alerte.etat-invalide": "Choisissez « vue » ou « traitée ».",
+      "pilotage.alerte.motif-requis": "Indiquez ce qui a été fait pour traiter l'alerte.",
+      "pilotage.alerte.motif-trop-long": "Le motif compte au plus 500 caractères.",
+      "pilotage.alerte.champ-requis": "Ce champ est requis.",
+      "pilotage.alerte.introuvable": "Cette alerte n'est plus active : la liste a été relue.",
+      "pilotage.alertes.hors-portee": "Les seuils des alertes valent pour toute l'organisation : seule une personne qui les configure sur tous les sites peut les modifier.",
+      "pilotage.alertes.seuil-invalide": "Saisissez un seuil entier dans les bornes indiquées.",
+      "pilotage.alertes.quantite-invalide": "Saisissez une quantité de 0 à 1 000 000, avec au plus trois décimales.",
+      "pilotage.alertes.actif-requis": "Indiquez si l'alerte est activée.",
+      "pilotage.alertes.type-en-double": "Chaque genre d'alerte n'a qu'un réglage.",
+      "pilotage.alertes.niveau-en-double": "Cette denrée a déjà un niveau critique pour ce site.",
+      "pilotage.alertes.niveaux-trop-nombreux": "Au plus 500 niveaux critiques.",
+      "pilotage.alertes.denree-requise": "Choisissez une denrée.",
+      "pilotage.alertes.denree-inconnue": "Cette denrée n'est pas au catalogue.",
+      "pilotage.alertes.site-inconnu": "Choisissez un site de votre organisation.",
+      "pilotage.alertes.texte-invalide": "Tapez de 2 à 100 caractères."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2018,7 +2037,8 @@
       "COMMANDES_ENVOYEES": "Commandes envoyées",
       "VALEUR_INVENTAIRE": "Valeur de l'inventaire",
       "DENREES_A_SURVEILLER": "Denrées à surveiller",
-      "CYCLES_EN_VALIDATION": "Cycles de menus en validation"
+      "CYCLES_EN_VALIDATION": "Cycles de menus en validation",
+      "ALERTES": "Alertes"
     },
     "formulaire": {
       "titre": "Formulaires d'événement",
@@ -3011,16 +3031,16 @@
     },
     "alertes": {
       "titre": "Alertes",
-      "objet": "Revoir les opportunités d'intervention dépistées par les règles de l'organisation.",
+      "objet": "Repérer ce qui demande une action dans les sites de votre portée : produits à utiliser en priorité, dates limites, surplus, stocks critiques et écarts.",
       "etapes": [
-        "Filtrez par état, priorité ou nouvelles du jour.",
-        "Ouvrez le dossier de l'usager pour revoir le contexte.",
-        "Marquez l'alerte vue, reportez-la à une date, ou déclarez-la impertinente avec son motif."
+        "Filtrez par site, genre, gravité ou état.",
+        "Ouvrez « Pourquoi » pour lire les facteurs : échéance, quantité, seuil appliqué.",
+        "Choisissez « Voir » pour agir sur l'objet ; marquez l'alerte vue, ou traitée avec le motif de ce qui a été fait."
       ],
       "notions": [
-        "Une seule alerte ouverte par usager et par règle : un nouveau constat l'actualise sans la dupliquer.",
-        "Une alerte reportée revient « nouvelle » à la date choisie.",
-        "La priorité vient de l'échelle de l'organisation ; son rang est affiché en texte."
+        "Les alertes sont recalculées à chaque lecture : une alerte disparaît d'elle-même quand sa cause disparaît.",
+        "Les seuils sont fixés par votre organisation (Administration, « Seuils des alertes »).",
+        "Une alerte traitée quitte la liste des alertes actives ; le filtre « État » la retrouve."
       ]
     },
     "reglesDepistage": {
@@ -3594,6 +3614,19 @@
         "Lot : fichier déposé, validé ligne par ligne, puis appliqué en une seule transaction.",
         "Clé naturelle : ce qui identifie une ligne (code de denrée, fournisseur et produit à une date, nom de la recette) ; une clé déjà présente n'est ni recréée ni modifiée.",
         "Rejeu : nouvelle application du même fichier ; seules les lignes devenues valides et absentes sont écrites."
+      ]
+    },
+    "seuilsAlertes": {
+      "titre": "Seuils des alertes",
+      "objet": "Activer chaque genre d'alerte, fixer son seuil et les niveaux critiques des denrées.",
+      "etapes": [
+        "Cochez les genres d'alerte à activer et saisissez leur seuil dans les bornes indiquées.",
+        "Ajoutez une denrée par sa recherche, puis son niveau critique et, au besoin, son site.",
+        "Enregistrez : en cas de modification concurrente, rechargez et reprenez."
+      ],
+      "notions": [
+        "Niveau critique : quantité, dans l'unité principale de la denrée, sous laquelle le stock est critique.",
+        "Les seuils valent pour toute l'organisation ; chaque enregistrement est inscrit au journal de configuration."
       ]
     }
   },
@@ -6998,6 +7031,10 @@
         "CYCLES_EN_VALIDATION": {
           "titre": "Cycles de menus en validation",
           "definition": "Cycles de menus soumis à la validation et qui attendent la décision d'une autre personne."
+        },
+        "ALERTES": {
+          "titre": "Alertes actives",
+          "definition": "Alertes nouvelles ou vues des sites comptés, calculées à l'instant selon les seuils de votre organisation ; les facteurs les répartissent par gravité."
         }
       },
       "facteur": {
@@ -7007,7 +7044,127 @@
         "PERTES_NON_VALORISEES": "Pertes sans valeur",
         "DENREES_EN_STOCK": "Denrées en stock",
         "STOCKS_NEGATIFS": "Stocks négatifs",
-        "ECARTS_HORS_SEUIL": "Écarts hors seuil"
+        "ECARTS_HORS_SEUIL": "Écarts hors seuil",
+        "CRITIQUE": "Critiques",
+        "AVERTISSEMENT": "Avertissements",
+        "INFORMATION": "Informations"
+      }
+    },
+    "alertes": {
+      "titre": "Alertes",
+      "carte": "Alertes",
+      "explication": "Alertes des sites de votre portée, calculées à l'instant selon les seuils de votre organisation, de la plus grave à la moins grave.",
+      "phrase": "{{gravite}} : {{nom}}, {{type}}, {{site}}.",
+      "voir": "Voir",
+      "voirNom": "l'alerte {{nom}}",
+      "toutes_one": "Toutes les alertes ({{count}})",
+      "toutes_other": "Toutes les alertes ({{count}})",
+      "aucune": "Aucune alerte",
+      "total_zero": "Aucune alerte",
+      "total_one": "{{count}} alerte",
+      "total_other": "{{count}} alertes",
+      "indisponibles_one": "Une source d'alertes est indisponible : ses alertes manquent, les autres sont affichées.",
+      "indisponibles_other": "{{count}} sources d'alertes sont indisponibles : leurs alertes manquent, les autres sont affichées.",
+      "legende": "Alertes de la page, de la plus grave à la moins grave",
+      "sansEcheance": "Aujourd'hui",
+      "pourquoi": "Pourquoi",
+      "marquerVue": "Marquer vue",
+      "traiter": "Traiter",
+      "traiterTitre": "Traiter l'alerte",
+      "motif": "Motif du traitement",
+      "aideMotif": "Ce qui a été fait (au plus {{maximum}} caractères) ; l'alerte quitte la liste des alertes actives.",
+      "confirmerTraitement": "Marquer traitée",
+      "colonne": {
+        "genre": "Genre",
+        "objet": "Objet",
+        "site": "Site",
+        "date": "Date",
+        "etat": "État",
+        "actions": "Actions"
+      },
+      "filtre": {
+        "site": "Site",
+        "tousLesSites": "Tous les sites",
+        "type": "Genre",
+        "tousLesTypes": "Tous les genres",
+        "gravite": "Gravité",
+        "toutesLesGravites": "Toutes les gravités",
+        "etat": "État",
+        "actives": "Nouvelles et vues"
+      },
+      "type": {
+        "UTILISER_EN_PRIORITE": "Utiliser en priorité",
+        "DATE_LIMITE": "Date limite",
+        "SURPLUS": "Surplus",
+        "INVENTAIRE_CRITIQUE": "Stock critique",
+        "ECART": "Écart"
+      },
+      "gravite": {
+        "CRITIQUE": "Critique",
+        "AVERTISSEMENT": "Avertissement",
+        "INFORMATION": "Information"
+      },
+      "etat": {
+        "NOUVELLE": "Nouvelle",
+        "VUE": "Vue",
+        "TRAITEE": "Traitée"
+      },
+      "facteur": {
+        "PEREMPTION": "Péremption",
+        "DATE_LIMITE": "Date limite",
+        "JOURS_RESTANTS": "Jours restants",
+        "SEUIL_JOURS": "Seuil (jours)",
+        "QUANTITE_RESTANTE": "Quantité restante",
+        "UNITE": "Unité",
+        "NUMERO_LOT": "Numéro de lot",
+        "PORTIONS": "Portions",
+        "SEUIL_PORTIONS": "Seuil (portions)",
+        "STOCK_THEORIQUE": "Stock théorique",
+        "NIVEAU_CRITIQUE": "Niveau critique",
+        "MARGE_POURCENTAGE": "Marge d'avertissement (%)",
+        "QUANTITE_COMPTEE": "Quantité comptée",
+        "COMPTE_LE": "Compté le",
+        "ECART_POURCENTAGE": "Écart (%)",
+        "SEUIL_POURCENTAGE": "Seuil (%)",
+        "PORTIONS_PERDUES": "Portions perdues",
+        "PORTIONS_SERVIES": "Portions servies",
+        "PERIODE_DU": "Du",
+        "PERIODE_AU": "Au"
+      },
+      "parametres": {
+        "titre": "Seuils des alertes",
+        "explication": "Activez chaque genre d'alerte et fixez son seuil ; les niveaux critiques déclenchent l'alerte de stock critique. Chaque enregistrement est versionné et inscrit au journal de configuration.",
+        "reglages": "Genres d'alerte",
+        "actif": "Activée",
+        "seuil": {
+          "JOURS": "Seuil (jours)",
+          "PORTIONS": "Seuil (portions)",
+          "POURCENTAGE": "Seuil (%)"
+        },
+        "bornes": "Entre {{minimum}} et {{maximum}} ; {{parDefaut}} par défaut.",
+        "definition": {
+          "UTILISER_EN_PRIORITE": "Lots en stock qui périment d'ici le nombre de jours fixé (premier périmé, premier sorti).",
+          "DATE_LIMITE": "Lots périmés encore en stock, et produits congelés qui atteignent leur date limite d'ici le nombre de jours fixé.",
+          "SURPLUS": "Surplus de production encore utilisables d'au moins ce nombre de portions.",
+          "INVENTAIRE_CRITIQUE": "Stock théorique au niveau critique de la denrée ; avertissement dans la marge fixée au-dessus du niveau.",
+          "ECART": "Écart du dernier compte d'inventaire au théorique, et part des portions perdues sur 7 jours, d'au moins ce pourcentage."
+        },
+        "niveaux": "Niveaux critiques",
+        "explicationNiveaux": "Quantité, dans l'unité principale de la denrée, sous laquelle le stock est critique ; le niveau d'un site prévaut sur celui de tous les sites.",
+        "aucunNiveau": "Aucun niveau critique : l'alerte de stock critique ne se déclenche pour aucune denrée.",
+        "denreeRetiree": "Denrée retirée du catalogue",
+        "site": "Site",
+        "tousLesSites": "Tous les sites",
+        "quantite": "Niveau critique",
+        "retirer": "Retirer",
+        "rechercher": "Ajouter une denrée",
+        "aideRecherche": "Tapez au moins deux caractères du nom ou du code.",
+        "proposees_zero": "Aucune denrée trouvée.",
+        "proposees_one": "{{count}} denrée proposée.",
+        "proposees_other": "{{count}} denrées proposées.",
+        "ajouter": "Ajouter {{nom}}",
+        "enregistrer": "Enregistrer les seuils",
+        "enregistres": "Seuils enregistrés."
       }
     }
   },

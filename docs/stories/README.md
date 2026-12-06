@@ -29,7 +29,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-11](VF-11.md) | Inventaire : mouvements (ajout seul), inventaire théorique, prises d'inventaire périodiques, écarts et ajustements motivés, valeur par site | EF-31-33, 35 | `inventaire` | VF-10 | B | Fait |
 | [VF-12](VF-12.md) | Lots et péremption ; registre de congélation | EF-34, 44 | `inventaire` | VF-11 | B | Fait |
 | [VF-13](VF-13.md) | Production planifiée, produite, servie ; surplus et réemploi ; pertes, catégories et causes | EF-45, 46, 50 | `production` | VF-11 | B | Fait |
-| VF-14 | Alertes métier configurables : utiliser en priorité, date limite, surplus, inventaire critique, écarts | EF-47 | `pilotage`, `notification` | VF-12, VF-13 | B | À faire |
+| [VF-14](VF-14.md) | Alertes métier configurables : utiliser en priorité, date limite, surplus, inventaire critique, écarts | EF-47 | `pilotage`, `notification` | VF-12, VF-13 | B | Fait (reste à faire : notification par abonnement, e2e et tirs JMeter à jouer) |
 | VF-15 | Tablette hors ligne (PWA) : téléchargement par site, file locale chiffrée, synchronisation idempotente, conflits ; réception, inventaire, registres | EF-38, 58, ENF-15 | `synchronisation`, client | VF-10, VF-13 | B | À faire |
 | [VF-16](VF-16.md) | Présences prévues et réelles ; facteurs (travaux, événements ; météo reportée au module `integration`) ; prévision de fréquentation par stratégie | EF-55 | `prevision` | VF-07 | C | Fait |
 | [VF-17](VF-17.md) | Popularité relative des plats (autres choix, contingent, saison, site) ; menus composés selon la popularité | EF-23, 24 | `prevision`, `menu` | VF-13, VF-16 | C | Fait |
@@ -55,16 +55,15 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 6 décembre 2026 : 32 stories faites (dont VF-00a, stabilisée), 2 en cours, 11 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 6 décembre 2026 : 33 stories faites (dont VF-00a, stabilisée), 2 en cours, 10 à faire. Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série.
 
 | Prête quand | Stories |
 |---|---|
 | En cours | VF-19 (recommandation de menus), VF-30 (traiteur) |
-| Prêtes | VF-28 (échanges fournisseurs), VF-31 (contrôles de cohérence) ; suites de VF-24 : coût par convive, achats, valeur d'inventaire ; suites de VF-25 : composition par profil, budget |
+| Prêtes | VF-28 (échanges fournisseurs), VF-31 (contrôles de cohérence) ; suites de VF-24 : coût par convive, achats, valeur d'inventaire ; suites de VF-25 : composition par profil, budget ; suites de VF-14 : notification des alertes par abonnement, alertes dans la destruction et la portabilité du tenant |
 | Prêtes (VF-10 fusionnée) | VF-21 (contrôle des prix facturés), puis VF-22, VF-27 |
 | VF-19 fusionnée | VF-20 (simulation) |
-| Prête (VF-12 et VF-13 fusionnées) | VF-14 (alertes : lots à échéance et registre de congélation exposés ; puis leur carte au tableau de bord de VF-25) |
 | Prêtes (VF-10 et VF-13 fusionnées) | VF-15 (tablette hors ligne) |
 | Prête (VF-23 fusionnée) | Suite de VF-29 : cible « inventaire d'ouverture » (`TypeOrigine.REPRISE`) ; suites de VF-23 : imputation budgétaire des charges internes (avec VF-22), lots dans les transferts, retour d'un transfert en transit |
 | Lots D et E | VF-34 (charge), VF-35 (intrusion), VF-36 (dossier de proposition) |

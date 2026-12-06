@@ -98,7 +98,8 @@
     "reception": "Receipt",
     "rapportsCouts": "Reports",
     "connecteursReprise": "Connectors and import",
-    "transferts": "Inter-site transactions"
+    "transferts": "Inter-site transactions",
+    "seuilsAlertes": "Alert thresholds"
   },
   "commun": {
     "chargement": "Loading…",
@@ -968,7 +969,25 @@
       "prevision.quantites.parametres.fenetre-invalide": "The history ranges from 7 to 365 days.",
       "prevision.quantites.parametres.minimum-invalide": "The minimum ranges from 1 to 60 services.",
       "prevision.quantites.parametres.deduction-absente": "State whether surpluses are deducted from the quantities.",
-      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time."
+      "prevision.quantites.mets-trop-nombreux": "Request at most 30 dishes at a time.",
+      "pilotage.alertes.type-invalide": "Choose a kind of alert from the list.",
+      "pilotage.alertes.gravite-invalide": "Choose a severity from the list.",
+      "pilotage.alerte.etat-invalide": "Choose \"seen\" or \"handled\".",
+      "pilotage.alerte.motif-requis": "State what was done to handle the alert.",
+      "pilotage.alerte.motif-trop-long": "The reason has at most 500 characters.",
+      "pilotage.alerte.champ-requis": "This field is required.",
+      "pilotage.alerte.introuvable": "This alert is no longer active: the list was reloaded.",
+      "pilotage.alertes.hors-portee": "Alert thresholds apply to the whole organization: only someone who configures them on all sites can change them.",
+      "pilotage.alertes.seuil-invalide": "Enter a whole-number threshold within the stated bounds.",
+      "pilotage.alertes.quantite-invalide": "Enter a quantity from 0 to 1,000,000, with at most three decimals.",
+      "pilotage.alertes.actif-requis": "State whether the alert is on.",
+      "pilotage.alertes.type-en-double": "Each kind of alert has only one setting.",
+      "pilotage.alertes.niveau-en-double": "This food item already has a critical level for this site.",
+      "pilotage.alertes.niveaux-trop-nombreux": "At most 500 critical levels.",
+      "pilotage.alertes.denree-requise": "Choose a food item.",
+      "pilotage.alertes.denree-inconnue": "This food item is not in the catalogue.",
+      "pilotage.alertes.site-inconnu": "Choose a site of your organization.",
+      "pilotage.alertes.texte-invalide": "Type 2 to 100 characters."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2018,7 +2037,8 @@
       "COMMANDES_ENVOYEES": "Orders sent",
       "VALEUR_INVENTAIRE": "Inventory value",
       "DENREES_A_SURVEILLER": "Items to watch",
-      "CYCLES_EN_VALIDATION": "Menu cycles awaiting approval"
+      "CYCLES_EN_VALIDATION": "Menu cycles awaiting approval",
+      "ALERTES": "Alerts"
     },
     "formulaire": {
       "titre": "Event forms",
@@ -3011,16 +3031,16 @@
     },
     "alertes": {
       "titre": "Alerts",
-      "objet": "Review the intervention opportunities screened by your organization's rules.",
+      "objet": "Spot what needs action at the sites in your scope: products to use first, use-by dates, surplus, critical stock and variances.",
       "etapes": [
-        "Filter by status, priority or today's new alerts.",
-        "Open the patient record to review the context.",
-        "Mark the alert as seen, postpone it to a date, or declare it not relevant with a reason."
+        "Filter by site, kind, severity or status.",
+        "Open \"Why\" to read the factors: due date, quantity, threshold applied.",
+        "Choose \"View\" to act on the item; mark the alert as seen, or as handled with the reason for what was done."
       ],
       "notions": [
-        "Only one open alert per patient and rule: a new finding updates it without duplicating it.",
-        "A postponed alert becomes new again on the chosen date.",
-        "The priority comes from your organization's scale; its rank is shown as text."
+        "Alerts are recomputed at each reading: an alert disappears by itself when its cause does.",
+        "Thresholds are set by your organization (Administration, \"Alert thresholds\").",
+        "A handled alert leaves the list of active alerts; the \"Status\" filter finds it."
       ]
     },
     "reglesDepistage": {
@@ -3594,6 +3614,19 @@
         "Batch: a submitted file, validated row by row, then applied in a single transaction.",
         "Natural key: what identifies a row (food item code, supplier and product on a date, recipe name); an existing key is neither recreated nor changed.",
         "Replay: applying the same file again; only rows that have become valid and are absent are written."
+      ]
+    },
+    "seuilsAlertes": {
+      "titre": "Alert thresholds",
+      "objet": "Turn each kind of alert on, set its threshold and the food items' critical levels.",
+      "etapes": [
+        "Check the kinds of alert to turn on and enter their threshold within the stated bounds.",
+        "Add a food item by searching for it, then its critical level and, if needed, its site.",
+        "Save: if someone else changed them meanwhile, reload and start again."
+      ],
+      "notions": [
+        "Critical level: quantity, in the food item's main unit, below which stock is critical.",
+        "Thresholds apply to the whole organization; each save is recorded in the configuration log."
       ]
     }
   },
@@ -6998,6 +7031,10 @@
         "CYCLES_EN_VALIDATION": {
           "titre": "Menu cycles awaiting approval",
           "definition": "Menu cycles submitted for approval and awaiting another person's decision."
+        },
+        "ALERTES": {
+          "titre": "Active alerts",
+          "definition": "New or seen alerts at the sites counted, computed now against your organization's thresholds; the factors break them down by severity."
         }
       },
       "facteur": {
@@ -7007,7 +7044,127 @@
         "PERTES_NON_VALORISEES": "Losses without a value",
         "DENREES_EN_STOCK": "Items in stock",
         "STOCKS_NEGATIFS": "Negative stocks",
-        "ECARTS_HORS_SEUIL": "Variances over the threshold"
+        "ECARTS_HORS_SEUIL": "Variances over the threshold",
+        "CRITIQUE": "Critical",
+        "AVERTISSEMENT": "Warnings",
+        "INFORMATION": "Information"
+      }
+    },
+    "alertes": {
+      "titre": "Alerts",
+      "carte": "Alerts",
+      "explication": "Alerts for the sites in your scope, computed now against your organization's thresholds, from most to least severe.",
+      "phrase": "{{gravite}}: {{nom}}, {{type}}, {{site}}.",
+      "voir": "View",
+      "voirNom": "the alert {{nom}}",
+      "toutes_one": "All alerts ({{count}})",
+      "toutes_other": "All alerts ({{count}})",
+      "aucune": "No alerts",
+      "total_zero": "No alerts",
+      "total_one": "{{count}} alert",
+      "total_other": "{{count}} alerts",
+      "indisponibles_one": "One alert source is unavailable: its alerts are missing, the others are shown.",
+      "indisponibles_other": "{{count}} alert sources are unavailable: their alerts are missing, the others are shown.",
+      "legende": "Alerts on this page, from most to least severe",
+      "sansEcheance": "Today",
+      "pourquoi": "Why",
+      "marquerVue": "Mark as seen",
+      "traiter": "Handle",
+      "traiterTitre": "Handle the alert",
+      "motif": "Reason",
+      "aideMotif": "What was done (at most {{maximum}} characters); the alert leaves the list of active alerts.",
+      "confirmerTraitement": "Mark as handled",
+      "colonne": {
+        "genre": "Kind",
+        "objet": "Item",
+        "site": "Site",
+        "date": "Date",
+        "etat": "Status",
+        "actions": "Actions"
+      },
+      "filtre": {
+        "site": "Site",
+        "tousLesSites": "All sites",
+        "type": "Kind",
+        "tousLesTypes": "All kinds",
+        "gravite": "Severity",
+        "toutesLesGravites": "All severities",
+        "etat": "Status",
+        "actives": "New and seen"
+      },
+      "type": {
+        "UTILISER_EN_PRIORITE": "Use first",
+        "DATE_LIMITE": "Use-by date",
+        "SURPLUS": "Surplus",
+        "INVENTAIRE_CRITIQUE": "Critical stock",
+        "ECART": "Variance"
+      },
+      "gravite": {
+        "CRITIQUE": "Critical",
+        "AVERTISSEMENT": "Warning",
+        "INFORMATION": "Information"
+      },
+      "etat": {
+        "NOUVELLE": "New",
+        "VUE": "Seen",
+        "TRAITEE": "Handled"
+      },
+      "facteur": {
+        "PEREMPTION": "Expiry",
+        "DATE_LIMITE": "Use-by date",
+        "JOURS_RESTANTS": "Days left",
+        "SEUIL_JOURS": "Threshold (days)",
+        "QUANTITE_RESTANTE": "Quantity left",
+        "UNITE": "Unit",
+        "NUMERO_LOT": "Lot number",
+        "PORTIONS": "Portions",
+        "SEUIL_PORTIONS": "Threshold (portions)",
+        "STOCK_THEORIQUE": "Theoretical stock",
+        "NIVEAU_CRITIQUE": "Critical level",
+        "MARGE_POURCENTAGE": "Warning margin (%)",
+        "QUANTITE_COMPTEE": "Counted quantity",
+        "COMPTE_LE": "Counted on",
+        "ECART_POURCENTAGE": "Variance (%)",
+        "SEUIL_POURCENTAGE": "Threshold (%)",
+        "PORTIONS_PERDUES": "Portions lost",
+        "PORTIONS_SERVIES": "Portions served",
+        "PERIODE_DU": "From",
+        "PERIODE_AU": "To"
+      },
+      "parametres": {
+        "titre": "Alert thresholds",
+        "explication": "Turn each kind of alert on and set its threshold; critical levels trigger the critical stock alert. Each save is versioned and recorded in the configuration log.",
+        "reglages": "Kinds of alert",
+        "actif": "On",
+        "seuil": {
+          "JOURS": "Threshold (days)",
+          "PORTIONS": "Threshold (portions)",
+          "POURCENTAGE": "Threshold (%)"
+        },
+        "bornes": "Between {{minimum}} and {{maximum}}; {{parDefaut}} by default.",
+        "definition": {
+          "UTILISER_EN_PRIORITE": "Lots in stock that expire within the set number of days (first expired, first out).",
+          "DATE_LIMITE": "Expired lots still in stock, and frozen products reaching their use-by date within the set number of days.",
+          "SURPLUS": "Production surplus still usable, of at least this number of portions.",
+          "INVENTAIRE_CRITIQUE": "Theoretical stock at the food item's critical level; a warning within the set margin above it.",
+          "ECART": "Variance of the last inventory count from the theoretical stock, and share of portions lost over 7 days, of at least this percentage."
+        },
+        "niveaux": "Critical levels",
+        "explicationNiveaux": "Quantity, in the food item's main unit, below which stock is critical; a site's level prevails over the all-sites level.",
+        "aucunNiveau": "No critical level: the critical stock alert is triggered for no food item.",
+        "denreeRetiree": "Food item withdrawn from the catalogue",
+        "site": "Site",
+        "tousLesSites": "All sites",
+        "quantite": "Critical level",
+        "retirer": "Remove",
+        "rechercher": "Add a food item",
+        "aideRecherche": "Type at least two characters of the name or code.",
+        "proposees_zero": "No food item found.",
+        "proposees_one": "{{count}} food item suggested.",
+        "proposees_other": "{{count}} food items suggested.",
+        "ajouter": "Add {{nom}}",
+        "enregistrer": "Save thresholds",
+        "enregistres": "Thresholds saved."
       }
     }
   },

@@ -1890,6 +1890,28 @@ VF25 = plan("VF-25 — tableaux de bord par profil : profil proposé par le serv
            + requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25 + "?profil=ORGANISATION", "200")),
 ])
 
+ALERTES_VF14 = "/api/v1/pilotage/alertes"
+VF14 = plan("VF-14 — alertes métier : liste calculée à la lecture sur les sites de la portée (sept sources), filtres, accusé de "
+            "lecture, paramètres lus et remplacés sur la version lue, recherche de denrée (jeu « volume »)", [
+    groupe("Chefs et gérants (alertes de tous les sites, d'un site, critiques)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/alertes", ALERTES_VF14 + "?page=1&taille=20", "200",
+                   enfants=contenu_attendu('"alertes"') + extraire("cleVf14", "$.alertes.elements[0].cle")
+                   + extraire("siteVf14", "$.alertes.elements[0].site.id"))
+           + requete("GET /api/v1/pilotage/alertes", ALERTES_VF14 + "?siteId=" + SITE_VF11 + "&page=1&taille=20", "200")
+           + requete("GET /api/v1/pilotage/alertes", ALERTES_VF14 + "?gravite=CRITIQUE&page=1&taille=20", "200")
+           # Accusé en ajout seul (ADR 0150) : 204 sur la première alerte lue ; 404 si le jeu n'en rend aucune ce jour-là.
+           + requete("POST /api/v1/pilotage/alertes/accuses", ALERTES_VF14 + "/accuses", "204|404",
+                     '{"cle": "${cleVf14}", "siteId": "${siteVf14}", "etat": "VUE"}')),
+    # ADR 0040 : version lue en ETag, renvoyée en If-Match ; 204 attendu (un seul administrateur, aucune écriture concurrente).
+    groupe("Administration (seuils des alertes, recherche de denrée)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/alertes/parametres", ALERTES_VF14 + "/parametres", "200",
+                   enfants=extraire_entete("versionAlertesVf14", "ETag"))
+           + requete("PUT /api/v1/pilotage/alertes/parametres", ALERTES_VF14 + "/parametres", "204",
+                     '{"reglages": [{"type": "ECART", "actif": true, "seuil": 10}], "niveaux": []}',
+                     entete("If-Match", "${versionAlertesVf14}"))
+           + requete("GET /api/v1/pilotage/alertes/denrees", ALERTES_VF14 + "/denrees?texte=den", "200")),
+])
+
 LOTS_VF29 = "/api/v1/integration/reprises/lots"
 VF29 = plan("VF-29 — reprise des données : types et gabarits, dépôt d'un lot de denrées validé sans rien écrire (500 lignes), "
             "lots et lignes paginés, rapport CSV (jeu « volume » ; l'application, qui écrit au catalogue, se mesure en fin de semaine)", [
@@ -1963,6 +1985,7 @@ if __name__ == "__main__":
     (PLANS / "vf10-receptions.jmx").write_text(VF10, encoding="utf-8")
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
     (PLANS / "vf25.jmx").write_text(VF25, encoding="utf-8")
+    (PLANS / "vf14.jmx").write_text(VF14, encoding="utf-8")
     (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
     (PLANS / "vf23.jmx").write_text(VF23, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")

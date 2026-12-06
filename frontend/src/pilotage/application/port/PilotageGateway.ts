@@ -1,10 +1,13 @@
+import type {
+  AccuseAlerte, DenreeAlerte, FiltresAlertes, PageAlertes, ParametresAlertes, SaisieParametresAlertes,
+} from "../../domaine/modele/Alerte";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, ReferencesPilotage } from "../../domaine/modele/Rapport";
 import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 
 /**
  * Rapports de coûts (VF-24 ; EF-13 à EF-16) : périodes, consolidation, comparaison, évolution et attribution, exports ; tableaux
- * de bord par profil (VF-25 ; EF-60).
+ * de bord par profil (VF-25 ; EF-60) ; alertes métier et leurs paramètres (VF-14 ; EF-47).
  */
 export interface PilotageGateway {
   references(): Promise<ReferencesPilotage>;
@@ -16,4 +19,13 @@ export interface PilotageGateway {
   exporter(parametres: ParametresRapport, format: FormatExport): Promise<FichierTelecharge>;
   /** Tableau de bord du profil et du site choisis (nuls : choix du serveur). */
   tableauDeBord(choix: ChoixTableau): Promise<TableauDeBordPilotage>;
+  /** Page d'alertes filtrées, de la plus grave à la moins grave. */
+  alertes(filtres: FiltresAlertes, page: number, taille: number): Promise<PageAlertes>;
+  /** Accusé d'une alerte (ajout seul). */
+  accuser(accuse: AccuseAlerte): Promise<void>;
+  parametresAlertes(): Promise<ParametresAlertes>;
+  /** Remplacement sur la version lue (If-Match) ; 409 si elle est dépassée. */
+  remplacerParametresAlertes(saisie: SaisieParametresAlertes, version: number): Promise<void>;
+  /** Denrées actives dont le nom ou le code contient le texte, pour un niveau critique. */
+  denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]>;
 }

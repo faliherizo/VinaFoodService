@@ -33,6 +33,7 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
+import vf14 from "../donnees/vf14-alertes.json" with { type: "json" };
 import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
@@ -566,6 +567,16 @@ exiger(VF24.cheminAucuneDonnee.startsWith(`${VF24.chemin}?`), "vf24.cheminAucune
 export const VF25 = textes(vf25, "vf25");
 exiger(VF25.chemin === "/", "vf25.chemin doit viser l'accueil");
 exiger(VF25.cheminProfilInconnu.startsWith("/?profil="), "vf25.cheminProfilInconnu doit demander un profil à l'accueil");
+
+/**
+ * VF-14 — alertes métier (EF-47) : liste `/alertes` (filtres dans l'adresse), carte du tableau de bord et seuils du tenant. Le
+ * contenu de la liste dépend de l'instant (alertes calculées à la lecture) : les tirs ne vérifient que ce qui ne varie pas. Seul un
+ * enregistrement refusé (seuil hors bornes) est tenté : rien n'est écrit.
+ */
+export const VF14 = textes(vf14, "vf14");
+exiger(VF14.chemin === "/alertes", "vf14.chemin doit viser la liste des alertes");
+exiger(VF14.cheminParametres === "/administration/alertes", "vf14.cheminParametres doit viser les seuils des alertes");
+exiger(VF14.texteDenree.length >= 2, "vf14.texteDenree doit compter au moins deux caractères");
 
 /**
  * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les

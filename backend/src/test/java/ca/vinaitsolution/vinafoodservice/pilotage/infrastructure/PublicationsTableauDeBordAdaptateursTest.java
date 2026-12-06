@@ -84,6 +84,6 @@ class PublicationsTableauDeBordAdaptateursTest extends IntegrationPostgres {
         List<String> retenus = composition.retenus(locataire);
 
         // Assert
-        assertThat(retenus).hasSize(8).startsWith("COUTS_SERVIS", "PRESENCES_PREVUES");
+        assertThat(retenus).hasSize(9).startsWith("COUTS_SERVIS", "PRESENCES_PREVUES").endsWith("ALERTES");
     }
 }

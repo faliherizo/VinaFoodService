@@ -36,7 +36,8 @@
     "finance.lire",
     "finance.parametrer",
     "finance.transferer",
-    "finance.approuver"
+    "finance.approuver",
+    "pilotage.alertes.configurer"
   ],
   "administratrice des référentiels": [
     "referentiel.lire",

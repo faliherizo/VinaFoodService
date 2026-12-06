@@ -6122,6 +6122,258 @@
         "tags" : [ "affectation-controller" ]
       }
     },
+    "/api/v1/pilotage/alertes" : {
+      "get" : {
+        "operationId" : "listerAlertesPilotage",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "gravite",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Type, gravité, état ou pagination invalide"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site sans alerte lisible, inconnu ou d'un autre tenant"
+          }
+        },
+        "summary" : "Alertes métier lisibles, filtrées et paginées, de la plus grave à la moins grave (EF-47)",
+        "tags" : [ "alertes-pilotage-controller" ]
+      }
+    },
+    "/api/v1/pilotage/alertes/accuses" : {
+      "post" : {
+        "operationId" : "accuserAlertePilotage",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AccuseAlerteDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Accusé enregistré (ajout seul)"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Clé, site ou état absent, état invalide, motif absent ou trop long"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Aucune alerte lisible de cette clé à ce site aujourd'hui"
+          }
+        },
+        "summary" : "Accuse une alerte lisible : vue, ou traitée avec un motif (EF-47)",
+        "tags" : [ "alertes-pilotage-controller" ]
+      }
+    },
+    "/api/v1/pilotage/alertes/denrees" : {
+      "get" : {
+        "operationId" : "rechercherDenreesAlertes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "texte",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Texte de moins de 2 ou de plus de 100 caractères"
+          }
+        },
+        "summary" : "Au plus 20 denrées actives dont le nom ou le code contient le texte (EF-47)",
+        "tags" : [ "denrees-alertes-controller" ]
+      }
+    },
+    "/api/v1/pilotage/alertes/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresAlertes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresAlertesReponse"
+                }
+              }
+            },
+            "description" : "Paramètres ; ceux par défaut à la version 0 s'ils n'ont jamais été enregistrés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Paramètres des alertes du tenant et leur version (EF-47)",
+        "tags" : [ "parametres-alertes-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresAlertes",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresAlertesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres remplacés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Réglage ou niveau invalide (par champ) ou If-Match illisible"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Configuration des alertes limitée à des sites : elle vaut pour tout le tenant"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur (nom affiché) et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
+          }
+        },
+        "summary" : "Remplace les réglages et les niveaux critiques, sur la version lue (EF-47)",
+        "tags" : [ "parametres-alertes-controller" ]
+      }
+    },
     "/api/v1/pilotage/rapports/couts" : {
       "get" : {
         "operationId" : "produireRapportCouts",
@@ -11378,6 +11630,24 @@
           }
         }
       },
+      "AccuseAlerteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "cle" : {
+            "type" : "string"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "ActeReceptionReponse" : {
         "type" : "object",
         "properties" : {
@@ -15606,6 +15876,45 @@
           }
         }
       },
+      "NiveauCritiqueDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "NiveauCritiqueReponse" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nomDenree" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "unitePrincipaleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "Nom" : {
         "type" : "object",
         "properties" : {
@@ -17665,6 +17974,44 @@
           }
         }
       },
+      "ParametresAlertesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "niveaux" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NiveauCritiqueDemande"
+            }
+          },
+          "reglages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReglageAlerteDemande"
+            }
+          }
+        }
+      },
+      "ParametresAlertesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "niveaux" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NiveauCritiqueReponse"
+            }
+          },
+          "reglages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReglageAlerteReponse"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "ParametresAnnuaireDemande" : {
         "type" : "object",
         "properties" : {
@@ -19661,6 +20008,51 @@
             "type" : "string"
           },
           "revendicationSujet" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReglageAlerteDemande" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReglageAlerteReponse" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "maximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "parDefaut" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seuil" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "unite" : {
             "type" : "string"
           }
         }
