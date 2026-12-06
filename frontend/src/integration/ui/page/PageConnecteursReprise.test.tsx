@@ -8,7 +8,7 @@ import { rendreRoute } from "../../../test/rendu";
 import { LOT_APPLIQUE, LOT_AVEC_ERREURS, RepriseMemoire, TYPE_DENREES } from "../../../test/RepriseMemoire";
 import { TAILLE_MAXIMALE_FICHIER } from "../../domaine/modele/Reprise";
 
-const CHEMIN = "/administration/connecteurs";
+const CHEMIN = "/administration/connecteurs?onglet=reprise";
 
 function permissions(...ajoutees: readonly string[]): ConfigurationMemoire {
   const configuration = new ConfigurationMemoire();

@@ -29,7 +29,6 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.Montant;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PerimetreTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PermissionTarification;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SeuilVariation;
-import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.SourcePrix;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -84,7 +83,7 @@ public class ChargerListePrixGestionnaire {
     /** Contrôle des lignes contre les prix en vigueur et ajout de la liste, sous le verrou du fournisseur. */
     private ListePrixChargeeVue ajouter(ChargerListePrixCommande commande, Chargement chargement) {
         ListePrix liste = ListePrix.charger(new ListePrix.Entete(new ListePrixId(ecriture.generateur().nouveau()), commande.locataire(),
-                new ListePrix.Provenance(chargement.fournisseur(), chargement.date(), SourcePrix.FICHIER),
+                new ListePrix.Provenance(chargement.fournisseur(), chargement.date(), commande.source()),
                 new ListePrix.Chargement(commande.auteur(), ecriture.horloge().maintenant())), controler(commande.locataire(), chargement));
         ecriture.listes().ajouter(liste);
         return new ListePrixChargeeVue(liste.entete().id().valeur(), liste.etat().name(), liste.nombreLignes(), liste.enQuarantaine(),

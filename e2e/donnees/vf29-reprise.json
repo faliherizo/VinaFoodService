@@ -1,5 +1,5 @@
 {
-  "chemin": "/administration/connecteurs",
+  "chemin": "/administration/connecteurs?onglet=reprise",
   "lotDemonstration": {
     "numero": "L-0001",
     "cleRejetee": "REP-0002",

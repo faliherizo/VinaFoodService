@@ -3975,6 +3975,550 @@
         "tags" : [ "lieu-stockage-controller" ]
       }
     },
+    "/api/v1/integration/avis-livraison" : {
+      "get" : {
+        "operationId" : "listerAvisLivraison",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "commande",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseAvisLivraisonReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Avis de livraison reçus, du plus récent au plus ancien, filtrés au besoin par numéro de commande (EF-41)",
+        "tags" : [ "avis-livraison-controller" ]
+      },
+      "post" : {
+        "operationId" : "recevoirAvisLivraison",
+        "parameters" : [ {
+          "description" : "Tenant destinataire",
+          "in" : "header",
+          "name" : "X-Vinafood-Locataire",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Fournisseur émetteur",
+          "in" : "header",
+          "name" : "X-Vinafood-Fournisseur",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Secondes depuis l'époque Unix",
+          "in" : "header",
+          "name" : "X-Vinafood-Horodatage",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "description" : "numeroAvis, numeroCommande, livraisonPrevue (facultatif), lignes[codeProduit, quantite, remplace (facultatif)]"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AvisLivraisonRecuReponse"
+                }
+              }
+            },
+            "description" : "Avis reçu (ou déjà reçu) et comparé à sa commande"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AvisLivraisonRecuReponse"
+                }
+              }
+            },
+            "description" : "Signature, horodatage, fournisseur ou tenant refusé"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Reçoit l'avis de livraison d'un fournisseur, signé HMAC-SHA256 (horodatage + \".\" + corps), le rattache à sa commande et le compare (EF-41)",
+        "tags" : [ "reception-avis-livraison-controller" ]
+      }
+    },
+    "/api/v1/integration/avis-livraison/{id}" : {
+      "get" : {
+        "operationId" : "lireAvisLivraison",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AvisLivraisonDetailReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Avis de livraison comparé à sa commande : articles, quantités, substitutions, écarts expliqués (EF-41)",
+        "tags" : [ "avis-livraison-controller" ]
+      }
+    },
+    "/api/v1/integration/connecteurs" : {
+      "get" : {
+        "operationId" : "listerConnecteursFournisseurs",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseConnecteurFournisseurReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tableau de bord des connecteurs fournisseurs : réglage, dernier succès, erreurs et quarantaine (VF-28)",
+        "tags" : [ "connecteurs-fournisseurs-controller" ]
+      }
+    },
+    "/api/v1/integration/echanges" : {
+      "get" : {
+        "operationId" : "listerEchangesFournisseurs",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "fournisseur",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseEchangeFournisseurReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Journal des échanges fournisseurs, du plus récent au plus ancien (VF-28)",
+        "tags" : [ "journal-echanges-controller" ]
+      }
+    },
+    "/api/v1/integration/envois-bons" : {
+      "get" : {
+        "operationId" : "listerEnvoisBons",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseEnvoiBonReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Envois des bons de commande par API et leur état (EF-37)",
+        "tags" : [ "journal-echanges-controller" ]
+      }
+    },
+    "/api/v1/integration/envois-bons/{id}/relance" : {
+      "post" : {
+        "operationId" : "relancerEnvoiBon",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Relance un envoi de bon abandonné ; il repart pour ses essais bornés (EF-37)",
+        "tags" : [ "journal-echanges-controller" ]
+      }
+    },
+    "/api/v1/integration/fournisseurs-connectables" : {
+      "get" : {
+        "operationId" : "listerFournisseursConnectables",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FournisseurConnectableReponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fournisseurs du tenant auxquels un connecteur peut être réglé, par code (VF-28)",
+        "tags" : [ "referentiels-echanges-controller" ]
+      }
+    },
+    "/api/v1/integration/fournisseurs/{fournisseurId}/connecteur" : {
+      "get" : {
+        "operationId" : "lireConnecteurFournisseur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fournisseurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnecteurFournisseurReponse"
+                }
+              }
+            },
+            "description" : "Connecteur et sa version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Connecteur d'un fournisseur, sa santé et sa version (VF-28)",
+        "tags" : [ "connecteurs-fournisseurs-controller" ]
+      },
+      "put" : {
+        "operationId" : "reglerConnecteurFournisseur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fournisseurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConnecteurFournisseurDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnecteurFournisseurReponse"
+                }
+              }
+            },
+            "description" : "Connecteur réglé et sa nouvelle version",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version du connecteur",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Règle le connecteur d'un fournisseur sur la version lue (If-Match \"0\" pour le premier réglage) ; l'adresse doit viser un hôte autorisé du tenant (VF-28)",
+        "tags" : [ "reglage-connecteur-controller" ]
+      }
+    },
+    "/api/v1/integration/fournisseurs/{fournisseurId}/connecteur/test" : {
+      "post" : {
+        "operationId" : "testerConnecteurFournisseur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fournisseurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatEchangeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Essaie la connexion au fournisseur, sans rien échanger (VF-28)",
+        "tags" : [ "exploitation-connecteur-controller" ]
+      }
+    },
+    "/api/v1/integration/fournisseurs/{fournisseurId}/connecteur/tirage" : {
+      "post" : {
+        "operationId" : "tirerListePrixFournisseur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "fournisseurId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultatEchangeReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tire la liste de prix du fournisseur par son connecteur et la charge comme un fichier (EF-09)",
+        "tags" : [ "exploitation-connecteur-controller" ]
+      }
+    },
+    "/api/v1/integration/hotes-autorises" : {
+      "get" : {
+        "operationId" : "lireHotesAutorises",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HotesAutorisesReponse"
+                }
+              }
+            },
+            "description" : "Hôtes autorisés et leur version",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Hôtes que les connecteurs du tenant peuvent joindre, et leur version (VF-28)",
+        "tags" : [ "hotes-autorises-controller" ]
+      },
+      "put" : {
+        "operationId" : "definirHotesAutorises",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HotesAutorisesDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HotesAutorisesReponse"
+                }
+              }
+            },
+            "description" : "Hôtes autorisés et leur nouvelle version",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version de la liste",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Remplace la liste des hôtes autorisés (au plus 20) sur la version lue (VF-28)",
+        "tags" : [ "hotes-autorises-controller" ]
+      }
+    },
+    "/api/v1/integration/protocoles" : {
+      "get" : {
+        "operationId" : "listerProtocolesEchanges",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stratégies d'échange offertes, par code (VF-28)",
+        "tags" : [ "referentiels-echanges-controller" ]
+      }
+    },
     "/api/v1/integration/reprises/lots" : {
       "get" : {
         "operationId" : "listerLotsReprise",
@@ -12824,6 +13368,73 @@
           }
         }
       },
+      "AvisLivraisonDetailReponse" : {
+        "type" : "object",
+        "properties" : {
+          "avis" : {
+            "$ref" : "#/components/schemas/AvisLivraisonReponse"
+          },
+          "conforme" : {
+            "type" : "boolean"
+          },
+          "ecarts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EcartAvisLivraisonReponse"
+            }
+          },
+          "livraisonPrevue" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "AvisLivraisonRecuReponse" : {
+        "type" : "object",
+        "properties" : {
+          "conforme" : {
+            "type" : "boolean"
+          },
+          "dejaRecu" : {
+            "type" : "boolean"
+          },
+          "ecarts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "AvisLivraisonReponse" : {
+        "type" : "object",
+        "properties" : {
+          "commande" : {
+            "$ref" : "#/components/schemas/CommandeAvisLivraisonReponse"
+          },
+          "fournisseur" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lignes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "recuLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "BesoinReponse" : {
         "type" : "object",
         "properties" : {
@@ -13383,6 +13994,22 @@
           }
         }
       },
+      "CommandeAvisLivraisonReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "site" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "CommandeDetailReponse" : {
         "type" : "object",
         "properties" : {
@@ -13691,6 +14318,58 @@
           "utiliserAuPlusTard" : {
             "type" : "string",
             "format" : "date"
+          }
+        }
+      },
+      "ConnecteurFournisseurDemande" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "adresse" : {
+            "type" : "string"
+          },
+          "capacites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "frequenceHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "protocole" : {
+            "type" : "string"
+          },
+          "secret" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ConnecteurFournisseurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "fournisseur" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fournisseurCode" : {
+            "type" : "string"
+          },
+          "fournisseurNom" : {
+            "type" : "string"
+          },
+          "reglage" : {
+            "$ref" : "#/components/schemas/ReglageConnecteurReponse"
+          },
+          "sante" : {
+            "$ref" : "#/components/schemas/SanteConnecteurReponse"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -14908,6 +15587,23 @@
           }
         }
       },
+      "EcartAvisLivraisonReponse" : {
+        "type" : "object",
+        "properties" : {
+          "annoncee" : {
+            "$ref" : "#/components/schemas/LigneAnnonceeAvisReponse"
+          },
+          "commandee" : {
+            "$ref" : "#/components/schemas/LigneCommandeeAvisReponse"
+          },
+          "difference" : {
+            "type" : "number"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "EcartReponse" : {
         "type" : "object",
         "properties" : {
@@ -14922,6 +15618,47 @@
           },
           "nature" : {
             "type" : "string"
+          }
+        }
+      },
+      "EchangeFournisseurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "dureeMillisecondes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fournisseur" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "le" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "quarantaine" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "resultat" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "volume" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -15028,6 +15765,29 @@
           "version" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "EnvoiBonReponse" : {
+        "type" : "object",
+        "properties" : {
+          "commande" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fournisseur" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numeroCommande" : {
+            "type" : "string"
+          },
+          "suivi" : {
+            "$ref" : "#/components/schemas/SuiviEnvoiBonReponse"
           }
         }
       },
@@ -15471,6 +16231,21 @@
           }
         }
       },
+      "FournisseurConnectableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "FournisseurIdentiteDemande" : {
         "type" : "object",
         "properties" : {
@@ -15596,6 +16371,32 @@
               "type" : "string",
               "format" : "uuid"
             }
+          }
+        }
+      },
+      "HotesAutorisesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "hotes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "HotesAutorisesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "hotes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -16234,6 +17035,17 @@
           }
         }
       },
+      "LigneAnnonceeAvisReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
       "LigneCommandeReponse" : {
         "type" : "object",
         "properties" : {
@@ -16284,6 +17096,23 @@
           "uniteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "LigneCommandeeAvisReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
           }
         }
       },
@@ -16641,6 +17470,30 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "ListePrixTireeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "enErreur" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "enQuarantaine" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "lignes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "liste" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -18099,6 +18952,33 @@
           }
         }
       },
+      "PageReponseAvisLivraisonReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AvisLivraisonReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseBilanDenreeReponse" : {
         "type" : "object",
         "properties" : {
@@ -18160,6 +19040,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/CongelationReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseConnecteurFournisseurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConnecteurFournisseurReponse"
             }
           },
           "page" : {
@@ -18477,6 +19384,33 @@
           }
         }
       },
+      "PageReponseEchangeFournisseurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EchangeFournisseurReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseEntreeJournalAccesReponse" : {
         "type" : "object",
         "properties" : {
@@ -18511,6 +19445,33 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/EntreeJournalReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageReponseEnvoiBonReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EnvoiBonReponse"
             }
           },
           "page" : {
@@ -21742,6 +22703,33 @@
           }
         }
       },
+      "ReglageConnecteurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "actif" : {
+            "type" : "boolean"
+          },
+          "adresse" : {
+            "type" : "string"
+          },
+          "capacites" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "frequenceHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "protocole" : {
+            "type" : "string"
+          },
+          "secret" : {
+            "type" : "string"
+          }
+        }
+      },
       "Regle" : {
         "type" : "object",
         "properties" : {
@@ -21978,6 +22966,23 @@
           }
         }
       },
+      "ResultatEchangeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "liste" : {
+            "$ref" : "#/components/schemas/ListePrixTireeReponse"
+          },
+          "resultat" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "ResumeQuarantaineReponse" : {
         "type" : "object",
         "properties" : {
@@ -22137,6 +23142,38 @@
           },
           "renseignementsVises" : {
             "type" : "string"
+          }
+        }
+      },
+      "SanteConnecteurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dernierCode" : {
+            "type" : "string"
+          },
+          "dernierEchec" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dernierSucces" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "echecsConsecutifs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ouvertJusqua" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "prochainTirage" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "quarantaine" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -22610,6 +23647,33 @@
           },
           "prix" : {
             "type" : "number"
+          }
+        }
+      },
+      "SuiviEnvoiBonReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dernierCode" : {
+            "type" : "string"
+          },
+          "envoyeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "essais" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "prochainEssai" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "programmeLe" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },

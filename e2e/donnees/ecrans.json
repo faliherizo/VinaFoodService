@@ -290,8 +290,13 @@
       "titre": "C-2026-0003"
     },
     {
-      "nom": "Connecteurs et reprise des données",
+      "nom": "Connecteurs fournisseurs (onglet Connecteurs)",
       "chemin": "/administration/connecteurs",
+      "titre": "Connecteurs et reprise des données"
+    },
+    {
+      "nom": "Reprise des données (onglet Reprise)",
+      "chemin": "/administration/connecteurs?onglet=reprise",
       "titre": "Connecteurs et reprise des données"
     },
     {

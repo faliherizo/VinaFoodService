@@ -127,5 +127,11 @@
   "voisine de la résidente": [
     "traiteur.demander",
     "organisation.lire"
+  ],
+  "administratrice des connecteurs": [
+    "integration.lire",
+    "integration.connecter",
+    "integration.avis.lire",
+    "organisation.lire"
   ]
 }

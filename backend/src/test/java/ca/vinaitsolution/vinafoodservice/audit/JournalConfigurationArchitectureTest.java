@@ -26,6 +26,7 @@ class JournalConfigurationArchitectureTest {
             "AccepterInvitationGestionnaire", "ActiverTypeIdentifiantGestionnaire", "AffecterPartenaireGestionnaire",
             "AjouterCorrespondanceGestionnaire", "CreerPartenaireGestionnaire", "TerminerAffectationGestionnaire",
             "AjouterPlageGestionnaire", "AppliquerGabaritGestionnaire", "AppliquerLotGestionnaire", "ValiderLotGestionnaire",
+            "ReglerConnecteurGestionnaire", "DefinirHotesAutorisesGestionnaire",
             "AttribuerRoleGestionnaire", "ChangerEtatUtilisateurGestionnaire",
             "CloreEvenementGestionnaire", "CompleterRubriquesGestionnaire", "ConfigurerAnnuaireGestionnaire",
             "CreerCatalogueGestionnaire", "CreerCorrespondanceGestionnaire", "CreerFormulaireGestionnaire",

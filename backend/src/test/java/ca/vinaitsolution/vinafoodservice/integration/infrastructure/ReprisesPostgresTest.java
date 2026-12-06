@@ -78,6 +78,6 @@ class ReprisesPostgresTest extends IntegrationPostgres implements LotRepriseRepo
                         WHERE n.nspname = 'integration' AND c.relkind = 'r' ORDER BY c.relname""").query(Boolean.class).list();
 
         // Assert
-        assertThat(forcees).containsExactly(true, true, true, true);
+        assertThat(forcees).hasSize(10).containsOnly(true);
     }
 }

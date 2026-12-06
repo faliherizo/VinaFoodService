@@ -1019,7 +1019,47 @@
       "traiteur.proposition.objet-inconnu": "Cet article n'est plus offert : retirez-le.",
       "traiteur.proposition.quantite-invalide": "Indiquez une quantité supérieure à 0 et d'au plus 100 000.",
       "traiteur.denree.texte-invalide": "Saisissez au moins deux caractères.",
-      "traiteur.parametres.delai-invalide": "Indiquez un délai de 0 à 720 heures."
+      "traiteur.parametres.delai-invalide": "Indiquez un délai de 0 à 720 heures.",
+      "integration.echanges.adresse-invalide": "Adresse invalide : https, un nom d'hôte (pas d'adresse IP), sans identifiant, paramètre ni fragment, au plus 255 caractères",
+      "integration.echanges.adresse-refusee": "Adresse refusée : elle désigne un réseau interne ou un hôte non autorisé",
+      "integration.echanges.adresse-requise": "Cette stratégie d'échange exige une adresse de base",
+      "integration.echanges.avis-article-repete": "Un même code produit figure deux fois dans l'avis de livraison",
+      "integration.echanges.avis-commande-inconnue": "Aucune commande envoyée à ce fournisseur ne porte ce numéro",
+      "integration.echanges.avis-commande-invalide": "Numéro de commande invalide (forme C-AAAA-NNNN)",
+      "integration.echanges.avis-ecarts": "L'avis de livraison présente des écarts avec la commande",
+      "integration.echanges.avis-illisible": "Avis de livraison illisible : JSON attendu, champs connus seulement, au plus 256 Kio",
+      "integration.echanges.avis-introuvable": "Avis de livraison introuvable",
+      "integration.echanges.avis-lignes-invalides": "L'avis de livraison doit compter de 1 à 500 lignes",
+      "integration.echanges.avis-non-authentifie": "Avis de livraison refusé : authentification du fournisseur invalide",
+      "integration.echanges.avis-numero-invalide": "Numéro d'avis invalide (lettres, chiffres, . _ / -, 1 à 40 caractères)",
+      "integration.echanges.avis-quantite-invalide": "Quantité invalide (0 à 99 999, au plus 3 décimales)",
+      "integration.echanges.capacite-inconnue": "Échange inconnu : choisissez parmi les prix, les bons et les avis de livraison",
+      "integration.echanges.capacite-non-offerte": "Ce connecteur n'assure pas cet échange",
+      "integration.echanges.capacites-vides": "Choisissez au moins un échange assuré par le connecteur",
+      "integration.echanges.code-produit-invalide": "Code produit invalide (1 à 40 caractères imprimables)",
+      "integration.echanges.connecteur-introuvable": "Ce fournisseur n'a pas de connecteur réglé",
+      "integration.echanges.delai-depasse": "Le fournisseur n'a pas répondu dans le délai",
+      "integration.echanges.disjoncteur-ouvert": "Connecteur suspendu après des échecs répétés ; nouvel essai plus tard",
+      "integration.echanges.envoi-introuvable": "Envoi de bon introuvable",
+      "integration.echanges.envoi-non-relancable": "Seul un envoi abandonné peut être relancé",
+      "integration.echanges.etat-invalide": "État d'envoi inconnu",
+      "integration.echanges.fournisseur-introuvable": "Fournisseur introuvable parmi les partenaires de l'organisation",
+      "integration.echanges.frequence-invalide": "Fréquence invalide : de 0 (à la demande) à 168 heures",
+      "integration.echanges.frequence-sans-prix": "Une fréquence de tirage exige l'échange des prix",
+      "integration.echanges.hote-invalide": "Hôte invalide : nom d'hôte ou *.domaine, sans adresse IP",
+      "integration.echanges.hote-non-autorise": "Cet hôte n'est pas dans la liste des hôtes autorisés du tenant",
+      "integration.echanges.hotes-trop-nombreux": "Au plus 20 hôtes autorisés",
+      "integration.echanges.lignes-en-quarantaine": "Liste de prix chargée, avec des lignes en quarantaine à revoir",
+      "integration.echanges.liste-refusee": "Liste de prix refusée par la validation",
+      "integration.echanges.portee-refusee": "Les connecteurs se gèrent pour l'organisation entière",
+      "integration.echanges.protocole-inconnu": "Stratégie d'échange non offerte",
+      "integration.echanges.protocole-invalide": "Code de stratégie invalide (minuscules, chiffres et -, 2 à 30 caractères)",
+      "integration.echanges.refus-fournisseur": "Le fournisseur a refusé l'échange",
+      "integration.echanges.reponse-illisible": "Réponse du fournisseur illisible ou trop volumineuse",
+      "integration.echanges.reseau": "Fournisseur injoignable",
+      "integration.echanges.secret-absent": "Le secret référencé est absent du gestionnaire de secrets",
+      "integration.echanges.secret-invalide": "Nom de secret invalide (minuscules, chiffres, . _ -, 1 à 63 caractères)",
+      "integration.echanges.secret-requis": "Recevoir les avis de livraison exige un secret référencé"
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1703,6 +1743,176 @@
           "rejouer": "Rejouer le lot"
         },
         "resultat": "Lot {{numero}} appliqué : {{appliquees}} lignes appliquées, {{inchangees}} déjà présentes, {{rejetees}} rejetées."
+      }
+    },
+    "echanges": {
+      "onglets": "Sections des connecteurs et de la reprise",
+      "ongletConnecteurs": "Connecteurs",
+      "ongletReprise": "Reprise des données",
+      "explication": "Chaque fournisseur relié par un connecteur échange ses prix, reçoit les bons de commande et annonce ses livraisons par API. Les secrets restent au coffre : on n'en saisit que le nom.",
+      "hotes": {
+        "titre": "Hôtes autorisés",
+        "explication": "Un connecteur ne peut appeler qu'un de ces hôtes (nom exact ou *.domaine) ; les adresses de réseau interne sont toujours refusées.",
+        "aucun": "Aucun hôte autorisé : seul le connecteur de démonstration, sans réseau, peut être réglé.",
+        "modifier": "Modifier les hôtes autorisés",
+        "champ": "Hôtes autorisés, un par ligne",
+        "aide": "Au plus 20 noms d'hôte, par exemple api.fournisseur.example ou *.fournisseur.example.",
+        "enregistrer": "Enregistrer les hôtes"
+      },
+      "connecteurs": {
+        "titre": "Connecteurs des fournisseurs",
+        "resultats_one": "{{count}} connecteur",
+        "resultats_other": "{{count}} connecteurs",
+        "relier": "Relier un fournisseur",
+        "regler": "Régler",
+        "reglerLe": "Régler le connecteur de {{nom}}",
+        "tirer": "Tirer les prix",
+        "tirerDe": "Tirer les prix de {{nom}}",
+        "tester": "Tester",
+        "testerLe": "Tester le connecteur de {{nom}}",
+        "journal": "Journal",
+        "journalDe": "Journal de {{nom}}",
+        "aLaDemande": "À la demande",
+        "colonne": {
+          "fournisseur": "Fournisseur",
+          "protocole": "Stratégie",
+          "echanges": "Échanges",
+          "etat": "État",
+          "succes": "Dernier succès",
+          "prochain": "Prochain tirage",
+          "quarantaine": "En quarantaine",
+          "actions": "Actions"
+        }
+      },
+      "protocoles": {
+        "demonstration": "Démonstration (sans réseau)",
+        "rest-json": "API REST JSON"
+      },
+      "capacite": {
+        "PRIX": "Listes de prix",
+        "BONS": "Bons de commande",
+        "AVIS": "Avis de livraison"
+      },
+      "etat": {
+        "ACTIF": "Actif",
+        "EN_ERREUR": "En erreur",
+        "SUSPENDU": "Suspendu (échecs répétés)",
+        "INACTIF": "Inactif"
+      },
+      "reglage": {
+        "fournisseur": "Fournisseur (obligatoire)",
+        "choisirFournisseur": "Choisir un fournisseur",
+        "protocole": "Stratégie d'échange (obligatoire)",
+        "adresse": "Adresse de base",
+        "aideAdresse": "https:// sur un hôte autorisé ; facultative pour la démonstration.",
+        "secret": "Nom du secret au coffre",
+        "aideSecret": "Le nom seulement, jamais la valeur : l'exploitation dépose le secret au coffre. Exigé pour recevoir les avis de livraison.",
+        "capacites": "Échanges assurés (au moins un)",
+        "frequence": "Fréquence de tirage des prix, en heures",
+        "aideFrequence": "0 : à la demande seulement ; au plus 168 heures.",
+        "actif": "Connecteur actif",
+        "enregistrer": "Enregistrer le connecteur"
+      },
+      "resultat": {
+        "PRIX": {
+          "SUCCES": "Prix de {{nom}} tirés : {{lignes}} lignes, dont {{quarantaine}} en quarantaine.",
+          "ECHEC": "Tirage des prix de {{nom}} en échec.",
+          "REFUSE": "Tirage des prix de {{nom}} refusé."
+        },
+        "TEST": {
+          "SUCCES": "Connexion à {{nom}} réussie.",
+          "ECHEC": "Connexion à {{nom}} en échec.",
+          "REFUSE": "Connexion à {{nom}} refusée."
+        },
+        "BON": {
+          "SUCCES": "Bon envoyé à {{nom}}.",
+          "ECHEC": "Envoi du bon à {{nom}} en échec.",
+          "REFUSE": "Envoi du bon à {{nom}} refusé."
+        },
+        "AVIS": {
+          "SUCCES": "Avis de {{nom}} reçu.",
+          "ECHEC": "Avis de {{nom}} en échec.",
+          "REFUSE": "Avis de {{nom}} refusé."
+        }
+      },
+      "journal": {
+        "titre": "Journal des échanges",
+        "titreDe": "Journal des échanges de {{nom}}",
+        "toutVoir": "Voir tous les fournisseurs",
+        "resultats_one": "{{count}} échange",
+        "resultats_other": "{{count}} échanges",
+        "millisecondes_one": "{{count}} ms",
+        "millisecondes_other": "{{count}} ms",
+        "colonne": {
+          "le": "Quand",
+          "type": "Échange",
+          "resultat": "Issue",
+          "duree": "Durée",
+          "volume": "Lignes",
+          "reference": "Référence"
+        }
+      },
+      "type": {
+        "PRIX": "Liste de prix",
+        "BON": "Bon de commande",
+        "AVIS": "Avis de livraison",
+        "TEST": "Essai de connexion"
+      },
+      "issue": {
+        "SUCCES": "Réussi",
+        "ECHEC": "Échoué",
+        "REFUSE": "Refusé"
+      },
+      "envois": {
+        "titre": "Envois des bons de commande",
+        "filtre": "État de l'envoi",
+        "tous": "Tous les états",
+        "resultats_one": "{{count}} envoi",
+        "resultats_other": "{{count}} envois",
+        "relancer": "Relancer",
+        "relancerLe": "Relancer l'envoi du bon {{numero}}",
+        "relance": "Envoi du bon {{numero}} relancé : il repart pour ses essais.",
+        "etat": {
+          "EN_ATTENTE": "En attente",
+          "ENVOYE": "Envoyé",
+          "ABANDONNE": "Abandonné"
+        },
+        "colonne": {
+          "commande": "Commande",
+          "etat": "État",
+          "essais": "Essais",
+          "quand": "Envoyé le ou prochain essai",
+          "actions": "Actions"
+        }
+      },
+      "avis": {
+        "titre": "Avis de livraison",
+        "filtre": "Numéro de commande",
+        "resultats_one": "{{count}} avis",
+        "resultats_other": "{{count}} avis",
+        "voir": "Écarts",
+        "ecartsDe": "Écarts de l'avis {{numero}}",
+        "detailDe": "Avis {{numero}} comparé à sa commande",
+        "fermer": "Fermer les écarts",
+        "conforme": "Conforme à la commande {{commande}} ; livraison prévue : {{livraison}}.",
+        "ecarts": "Écarts avec la commande {{commande}} ; livraison prévue : {{livraison}}.",
+        "colonne": {
+          "numero": "Avis",
+          "commande": "Commande",
+          "recu": "Reçu le",
+          "lignes": "Lignes",
+          "actions": "Actions",
+          "constat": "Constat",
+          "annonce": "Annoncé",
+          "difference": "Différence"
+        }
+      },
+      "ecart": {
+        "CONFORME": "Conforme",
+        "QUANTITE": "Quantité différente",
+        "MANQUANT": "Manquant",
+        "SUBSTITUTION": "Substitution",
+        "NON_COMMANDE": "Non commandé"
       }
     }
   },

@@ -338,10 +338,14 @@ function ContratApprovisionnement() {
   return <PageContrat peutEcrire={permissions?.has("tarification.ecrire") === true} />;
 }
 
-/** Connecteurs et reprise des données (VF-29) : dépôt, application et rejeu proposés seulement avec `integration.reprendre`. */
+/**
+ * Connecteurs et reprise des données (VF-28, VF-29) : réglages, tirages et relances proposés seulement avec `integration.connecter` ;
+ * dépôt, application et rejeu seulement avec `integration.reprendre`.
+ */
 function ConnecteursReprise() {
   const permissions = usePermissions();
-  return <PageConnecteursReprise peutReprendre={permissions?.has("integration.reprendre") === true} />;
+  return <PageConnecteursReprise peutReprendre={permissions?.has("integration.reprendre") === true}
+    peutConnecter={permissions?.has("integration.connecter") === true} />;
 }
 
 /** Bottin de recettes (VF-04) : création proposée seulement avec `recette.ecrire`. */

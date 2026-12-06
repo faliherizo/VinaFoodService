@@ -1019,7 +1019,47 @@
       "traiteur.proposition.objet-inconnu": "This item is no longer offered: remove it.",
       "traiteur.proposition.quantite-invalide": "Enter a quantity above 0 and at most 100,000.",
       "traiteur.denree.texte-invalide": "Type at least two characters.",
-      "traiteur.parametres.delai-invalide": "Enter a notice of 0 to 720 hours."
+      "traiteur.parametres.delai-invalide": "Enter a notice of 0 to 720 hours.",
+      "integration.echanges.adresse-invalide": "Invalid address: https, a host name (no IP address), no user, query or fragment, at most 255 characters",
+      "integration.echanges.adresse-refusee": "Address refused: it points to an internal network or a host that is not allowed",
+      "integration.echanges.adresse-requise": "This exchange strategy requires a base address",
+      "integration.echanges.avis-article-repete": "The same product code appears twice in the delivery notice",
+      "integration.echanges.avis-commande-inconnue": "No order sent to this supplier has this number",
+      "integration.echanges.avis-commande-invalide": "Invalid order number (form C-YYYY-NNNN)",
+      "integration.echanges.avis-ecarts": "The delivery notice differs from the order",
+      "integration.echanges.avis-illisible": "Unreadable delivery notice: JSON expected, known fields only, at most 256 KiB",
+      "integration.echanges.avis-introuvable": "Delivery notice not found",
+      "integration.echanges.avis-lignes-invalides": "The delivery notice must have 1 to 500 lines",
+      "integration.echanges.avis-non-authentifie": "Delivery notice refused: invalid supplier authentication",
+      "integration.echanges.avis-numero-invalide": "Invalid notice number (letters, digits, . _ / -, 1 to 40 characters)",
+      "integration.echanges.avis-quantite-invalide": "Invalid quantity (0 to 99,999, at most 3 decimals)",
+      "integration.echanges.capacite-inconnue": "Unknown exchange: choose among prices, orders and delivery notices",
+      "integration.echanges.capacite-non-offerte": "This connector does not handle this exchange",
+      "integration.echanges.capacites-vides": "Choose at least one exchange handled by the connector",
+      "integration.echanges.code-produit-invalide": "Invalid product code (1 to 40 printable characters)",
+      "integration.echanges.connecteur-introuvable": "This supplier has no connector set up",
+      "integration.echanges.delai-depasse": "The supplier did not answer in time",
+      "integration.echanges.disjoncteur-ouvert": "Connector suspended after repeated failures; it will retry later",
+      "integration.echanges.envoi-introuvable": "Order sending not found",
+      "integration.echanges.envoi-non-relancable": "Only an abandoned sending can be retried",
+      "integration.echanges.etat-invalide": "Unknown sending state",
+      "integration.echanges.fournisseur-introuvable": "Supplier not found among the organization's partners",
+      "integration.echanges.frequence-invalide": "Invalid frequency: from 0 (on demand) to 168 hours",
+      "integration.echanges.frequence-sans-prix": "A pull frequency requires the price exchange",
+      "integration.echanges.hote-invalide": "Invalid host: host name or *.domain, no IP address",
+      "integration.echanges.hote-non-autorise": "This host is not in the tenant's allowed hosts",
+      "integration.echanges.hotes-trop-nombreux": "At most 20 allowed hosts",
+      "integration.echanges.lignes-en-quarantaine": "Price list loaded, with quarantined lines to review",
+      "integration.echanges.liste-refusee": "Price list refused by validation",
+      "integration.echanges.portee-refusee": "Connectors are managed for the whole organization",
+      "integration.echanges.protocole-inconnu": "Exchange strategy not offered",
+      "integration.echanges.protocole-invalide": "Invalid strategy code (lower case, digits and -, 2 to 30 characters)",
+      "integration.echanges.refus-fournisseur": "The supplier refused the exchange",
+      "integration.echanges.reponse-illisible": "Supplier response unreadable or too large",
+      "integration.echanges.reseau": "Supplier unreachable",
+      "integration.echanges.secret-absent": "The referenced secret is missing from the secrets manager",
+      "integration.echanges.secret-invalide": "Invalid secret name (lower case, digits, . _ -, 1 to 63 characters)",
+      "integration.echanges.secret-requis": "Receiving delivery notices requires a referenced secret"
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1703,6 +1743,176 @@
           "rejouer": "Replay the batch"
         },
         "resultat": "Batch {{numero}} applied: {{appliquees}} rows applied, {{inchangees}} already present, {{rejetees}} rejected."
+      }
+    },
+    "echanges": {
+      "onglets": "Connector and data migration sections",
+      "ongletConnecteurs": "Connectors",
+      "ongletReprise": "Data migration",
+      "explication": "Each supplier linked by a connector exchanges its prices, receives purchase orders and announces its deliveries by API. Secrets stay in the vault: only their name is entered.",
+      "hotes": {
+        "titre": "Allowed hosts",
+        "explication": "A connector may only call one of these hosts (exact name or *.domain); internal network addresses are always refused.",
+        "aucun": "No allowed host: only the demonstration connector, without network, can be set up.",
+        "modifier": "Edit allowed hosts",
+        "champ": "Allowed hosts, one per line",
+        "aide": "At most 20 host names, for example api.supplier.example or *.supplier.example.",
+        "enregistrer": "Save hosts"
+      },
+      "connecteurs": {
+        "titre": "Supplier connectors",
+        "resultats_one": "{{count}} connector",
+        "resultats_other": "{{count}} connectors",
+        "relier": "Link a supplier",
+        "regler": "Set up",
+        "reglerLe": "Set up the connector of {{nom}}",
+        "tirer": "Pull prices",
+        "tirerDe": "Pull prices of {{nom}}",
+        "tester": "Test",
+        "testerLe": "Test the connector of {{nom}}",
+        "journal": "Log",
+        "journalDe": "Log of {{nom}}",
+        "aLaDemande": "On demand",
+        "colonne": {
+          "fournisseur": "Supplier",
+          "protocole": "Strategy",
+          "echanges": "Exchanges",
+          "etat": "State",
+          "succes": "Last success",
+          "prochain": "Next pull",
+          "quarantaine": "Quarantined",
+          "actions": "Actions"
+        }
+      },
+      "protocoles": {
+        "demonstration": "Demonstration (no network)",
+        "rest-json": "REST JSON API"
+      },
+      "capacite": {
+        "PRIX": "Price lists",
+        "BONS": "Purchase orders",
+        "AVIS": "Delivery notices"
+      },
+      "etat": {
+        "ACTIF": "Active",
+        "EN_ERREUR": "In error",
+        "SUSPENDU": "Suspended (repeated failures)",
+        "INACTIF": "Inactive"
+      },
+      "reglage": {
+        "fournisseur": "Supplier (required)",
+        "choisirFournisseur": "Choose a supplier",
+        "protocole": "Exchange strategy (required)",
+        "adresse": "Base address",
+        "aideAdresse": "https:// on an allowed host; optional for the demonstration.",
+        "secret": "Name of the secret in the vault",
+        "aideSecret": "The name only, never the value: operations store the secret in the vault. Required to receive delivery notices.",
+        "capacites": "Exchanges handled (at least one)",
+        "frequence": "Price pull frequency, in hours",
+        "aideFrequence": "0: on demand only; at most 168 hours.",
+        "actif": "Active connector",
+        "enregistrer": "Save the connector"
+      },
+      "resultat": {
+        "PRIX": {
+          "SUCCES": "Prices of {{nom}} pulled: {{lignes}} lines, {{quarantaine}} quarantined.",
+          "ECHEC": "Price pull of {{nom}} failed.",
+          "REFUSE": "Price pull of {{nom}} refused."
+        },
+        "TEST": {
+          "SUCCES": "Connection to {{nom}} succeeded.",
+          "ECHEC": "Connection to {{nom}} failed.",
+          "REFUSE": "Connection to {{nom}} refused."
+        },
+        "BON": {
+          "SUCCES": "Order sent to {{nom}}.",
+          "ECHEC": "Sending the order to {{nom}} failed.",
+          "REFUSE": "Sending the order to {{nom}} refused."
+        },
+        "AVIS": {
+          "SUCCES": "Notice from {{nom}} received.",
+          "ECHEC": "Notice from {{nom}} failed.",
+          "REFUSE": "Notice from {{nom}} refused."
+        }
+      },
+      "journal": {
+        "titre": "Exchange log",
+        "titreDe": "Exchange log of {{nom}}",
+        "toutVoir": "Show all suppliers",
+        "resultats_one": "{{count}} exchange",
+        "resultats_other": "{{count}} exchanges",
+        "millisecondes_one": "{{count}} ms",
+        "millisecondes_other": "{{count}} ms",
+        "colonne": {
+          "le": "When",
+          "type": "Exchange",
+          "resultat": "Outcome",
+          "duree": "Duration",
+          "volume": "Lines",
+          "reference": "Reference"
+        }
+      },
+      "type": {
+        "PRIX": "Price list",
+        "BON": "Purchase order",
+        "AVIS": "Delivery notice",
+        "TEST": "Connection test"
+      },
+      "issue": {
+        "SUCCES": "Succeeded",
+        "ECHEC": "Failed",
+        "REFUSE": "Refused"
+      },
+      "envois": {
+        "titre": "Purchase order sendings",
+        "filtre": "Sending state",
+        "tous": "All states",
+        "resultats_one": "{{count}} sending",
+        "resultats_other": "{{count}} sendings",
+        "relancer": "Retry",
+        "relancerLe": "Retry sending order {{numero}}",
+        "relance": "Sending of order {{numero}} retried: it starts its attempts again.",
+        "etat": {
+          "EN_ATTENTE": "Pending",
+          "ENVOYE": "Sent",
+          "ABANDONNE": "Abandoned"
+        },
+        "colonne": {
+          "commande": "Order",
+          "etat": "State",
+          "essais": "Attempts",
+          "quand": "Sent on or next attempt",
+          "actions": "Actions"
+        }
+      },
+      "avis": {
+        "titre": "Delivery notices",
+        "filtre": "Order number",
+        "resultats_one": "{{count}} notice",
+        "resultats_other": "{{count}} notices",
+        "voir": "Differences",
+        "ecartsDe": "Differences of notice {{numero}}",
+        "detailDe": "Notice {{numero}} compared with its order",
+        "fermer": "Close the differences",
+        "conforme": "Matches order {{commande}}; expected delivery: {{livraison}}.",
+        "ecarts": "Differs from order {{commande}}; expected delivery: {{livraison}}.",
+        "colonne": {
+          "numero": "Notice",
+          "commande": "Order",
+          "recu": "Received on",
+          "lignes": "Lines",
+          "actions": "Actions",
+          "constat": "Finding",
+          "annonce": "Announced",
+          "difference": "Difference"
+        }
+      },
+      "ecart": {
+        "CONFORME": "Matches",
+        "QUANTITE": "Different quantity",
+        "MANQUANT": "Missing",
+        "SUBSTITUTION": "Substitution",
+        "NON_COMMANDE": "Not ordered"
       }
     }
   },

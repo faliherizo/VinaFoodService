@@ -1,0 +1,7 @@
+{
+  "enVigueurLe": "+7",
+  "prix": [
+    { "codeProduit": "DN-44120", "prix": "52.40" },
+    { "codeProduit": "DN-20410", "prix": "23.15" }
+  ]
+}

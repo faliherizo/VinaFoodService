@@ -1983,6 +1983,29 @@ VF29 = plan("VF-29 — reprise des données : types et gabarits, dépôt d'un lo
 ])
 
 
+INTEGRATION_VF28 = "/api/v1/integration"
+AVIS_VF28 = ('{"numeroAvis": "ASN-PERF-${__P(tir)}", "numeroCommande": "C-2026-0001", '
+             '"lignes": [{"codeProduit": "DN-44120", "quantite": 1}]}')
+VF28 = plan("VF-28 — échanges fournisseurs : stratégies, fournisseurs connectables, hôtes autorisés, tableau de bord des connecteurs, "
+            "journal, envois de bons et avis de livraison paginés ; refus d'un avis non signé (jeu « volume » ; réglages, tirages et "
+            "relances se mesurent en fin de semaine avec le serveur fournisseur simulé)", [
+    groupe("Administration (références, connecteurs, journal, envois, avis)", "${__P(fils,3)}", "${__P(duree,120)}",
+           requete("GET /api/v1/integration/protocoles", INTEGRATION_VF28 + "/protocoles", "200",
+                   enfants=contenu_attendu('"demonstration"'))
+           + requete("GET /api/v1/integration/fournisseurs-connectables", INTEGRATION_VF28 + "/fournisseurs-connectables", "200")
+           + requete("GET /api/v1/integration/hotes-autorises", INTEGRATION_VF28 + "/hotes-autorises", "200",
+                     enfants=contenu_attendu('"hotes"'))
+           + requete("GET /api/v1/integration/connecteurs", INTEGRATION_VF28 + "/connecteurs?page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/integration/echanges", INTEGRATION_VF28 + "/echanges?page=1&taille=20", "200")
+           + requete("GET /api/v1/integration/envois-bons", INTEGRATION_VF28 + "/envois-bons?page=1&taille=20", "200")
+           + requete("GET /api/v1/integration/avis-livraison", INTEGRATION_VF28 + "/avis-livraison?page=1&taille=20", "200")),
+    # Route entrante d'un fournisseur (ADR 0158) : sans signature, le refus unique 401 est mesuré ; aucun avis n'est écrit.
+    groupe("Système d'un fournisseur (avis de livraison non signé, refusé)", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/avis-livraison", INTEGRATION_VF28 + "/avis-livraison", "401", AVIS_VF28,
+                   entete("X-Vinafood-Fournisseur", "00000000-0000-4000-8000-000000000000"))),
+])
+
 FINANCE = "/api/v1/finance"
 SITE_DEST_VF23 = uuid_volume("0f3c2b1a-0000-4000-8000-0000000001f0I2")
 PARTAGE_VF23 = "props.put('typeChargeVf23', vars.get('typeChargeVf23'))"
@@ -2042,6 +2065,7 @@ if __name__ == "__main__":
     (PLANS / "vf24.jmx").write_text(VF24, encoding="utf-8")
     (PLANS / "vf25.jmx").write_text(VF25, encoding="utf-8")
     (PLANS / "vf14.jmx").write_text(VF14, encoding="utf-8")
+    (PLANS / "vf28.jmx").write_text(VF28, encoding="utf-8")
     (PLANS / "vf29.jmx").write_text(VF29, encoding="utf-8")
     (PLANS / "vf30.jmx").write_text(VF30, encoding="utf-8")
     (PLANS / "vf23.jmx").write_text(VF23, encoding="utf-8")

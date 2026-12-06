@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
@@ -10,13 +11,20 @@ import { Gabarits } from "../composant/Gabarits";
 import { RapportLot } from "../composant/RapportLot";
 import { TableauLots } from "../composant/TableauLots";
 import { ModaleApplication } from "../modale/ModaleApplication";
+import { PageConnecteursFournisseurs } from "./PageConnecteursFournisseurs";
+import { Onglets } from "../composant/Onglets";
 
-interface Proprietes {
+interface ProprietesReprise {
   /** `integration.reprendre` : dépôt, application et rejeu proposés ; sinon, consultation des lots et des rapports. */
   readonly peutReprendre: boolean;
 }
 
-interface ProprietesLots extends Proprietes {
+interface Proprietes extends ProprietesReprise {
+  /** `integration.connecter` : réglage des connecteurs et des hôtes, tirage, essai et relance proposés. */
+  readonly peutConnecter: boolean;
+}
+
+interface ProprietesLots extends ProprietesReprise {
   readonly onConsulter: (lot: LotReprise) => void;
 }
 
@@ -48,18 +56,14 @@ function SectionLots({ peutReprendre, onConsulter }: ProprietesLots) {
   );
 }
 
-/**
- * Connecteurs et reprise des données (VF-29, EF-59 ; maquette 23) : gabarits par type, dépôt d'un lot validé sans rien écrire,
- * lots et rapports ligne par ligne, application et rejeu. L'onglet « Connecteurs » viendra avec VF-27 et VF-28.
- */
-export function PageConnecteursReprise({ peutReprendre }: Proprietes) {
-  const { t } = useTranslation();
+/** Reprise des données (VF-29, EF-59) : gabarits par type, dépôt d'un lot validé sans rien écrire, lots et rapports, application. */
+function OngletReprise({ peutReprendre }: ProprietesReprise) {
   const types = useTypesReprise();
   const [consulte, setConsulte] = useState<string | null>(null);
   const consulter = (lot: LotReprise) => setConsulte(lot.id);
+  const { t } = useTranslation();
   return (
-    <main>
-      <h1>{t("integration.reprise.titre")}</h1>
+    <>
       <p>{t("integration.reprise.explication")}</p>
       {types.isError && <AlerteErreur erreur={types.error} />}
       {types.isSuccess && (
@@ -70,6 +74,29 @@ export function PageConnecteursReprise({ peutReprendre }: Proprietes) {
       )}
       <SectionLots peutReprendre={peutReprendre} onConsulter={consulter} />
       {consulte !== null && <RapportLot key={consulte} id={consulte} onFermer={() => setConsulte(null)} />}
+    </>
+  );
+}
+
+/** Onglets dans leur ordre ; `?onglet=reprise` ouvre directement la reprise (lien direct, essais de bout en bout). */
+const ONGLETS: readonly string[] = ["connecteurs", "reprise"];
+
+/**
+ * Connecteurs et reprise des données (maquette 23) : onglet « Connecteurs » (VF-28 : connecteurs fournisseurs, journal, envois
+ * de bons, avis de livraison) et onglet « Reprise des données » (VF-29).
+ */
+export function PageConnecteursReprise({ peutReprendre, peutConnecter }: Proprietes) {
+  const { t } = useTranslation();
+  const [parametres, setParametres] = useSearchParams();
+  const actif = Math.max(0, ONGLETS.indexOf(parametres.get("onglet") ?? ""));
+  const setActif = (rang: number) => setParametres({ onglet: ONGLETS[rang] ?? "connecteurs" }, { replace: true });
+  return (
+    <main>
+      <h1>{t("integration.reprise.titre")}</h1>
+      <Onglets libelle={t("integration.echanges.onglets")} actif={actif} onChanger={setActif} onglets={[
+        { cle: "connecteurs", libelle: t("integration.echanges.ongletConnecteurs"), contenu: <PageConnecteursFournisseurs peutConnecter={peutConnecter} /> },
+        { cle: "reprise", libelle: t("integration.echanges.ongletReprise"), contenu: <OngletReprise peutReprendre={peutReprendre} /> },
+      ]} />
     </main>
   );
 }

@@ -264,6 +264,21 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `GET /api/v1/integration/reprises/lots/{id}/rapport.csv` | T1 | 2 s | à mesurer (fin de semaine) — rapport entier (≤ 5 000 lignes) en CSV neutralisé (VF-29) |
 | `POST /api/v1/integration/reprises/lots` | T1 | 2 s | à mesurer (plan `vf29`) — fichier ≤ 1 Mio et ≤ 5 000 lignes lu et validé par le module cible sans rien écrire hors du lot (VF-29, ADR 0136) |
 | `POST /api/v1/integration/reprises/lots/{id}/application` | T1 | 5 s | à mesurer (fin de semaine) — lot entier écrit en une transaction par les commandes du module cible (≤ 5 000 lignes), rejouable (VF-29, ADR 0136) |
+| `GET /api/v1/integration/protocoles` | L1 | 150 ms | à mesurer (plan `vf28`) — stratégies d'échange déployées, en mémoire (VF-28) |
+| `GET /api/v1/integration/fournisseurs-connectables` | L1 | 150 ms | à mesurer (plan `vf28`) — fournisseurs du tenant lus par l'organisation (VF-28) |
+| `GET /api/v1/integration/hotes-autorises` | L1 | 150 ms | à mesurer (plan `vf28`) — une ligne par tenant et `ETag` (VF-28, ADR 0157) |
+| `PUT /api/v1/integration/hotes-autorises` | E1 | 500 ms | à mesurer (fin de semaine) — liste remplacée sur la version lue, journalisée (VF-28) |
+| `GET /api/v1/integration/fournisseurs/{fournisseurId}/connecteur` | L1 | 150 ms | à mesurer (fin de semaine) — réglage, santé et `ETag` (VF-28) |
+| `PUT /api/v1/integration/fournisseurs/{fournisseurId}/connecteur` | E1 | 500 ms | à mesurer (fin de semaine) — réglage sur la version lue, hôte vérifié, journalisé ; aucun appel réseau (VF-28) |
+| `POST /api/v1/integration/fournisseurs/{fournisseurId}/connecteur/tirage` | T1 | 20 s | à mesurer avec le serveur fournisseur simulé — appel hors transaction borné par les délais (5 s connexion, 15 s réponse), puis chargement comme un fichier VF-03 (EF-09, ADR 0157) |
+| `POST /api/v1/integration/fournisseurs/{fournisseurId}/connecteur/test` | T1 | 20 s | à mesurer avec le serveur fournisseur simulé — un appel `GET /sante` borné par les délais (VF-28) |
+| `GET /api/v1/integration/connecteurs` | L2 | 300 ms | à mesurer (plan `vf28`) — tableau de bord paginé : réglage, santé et quarantaine de la page en trois requêtes (VF-28) |
+| `GET /api/v1/integration/echanges` | L2 | 300 ms | à mesurer (plan `vf28`) — journal paginé par `echange_recents_ix` (VF-28) |
+| `GET /api/v1/integration/envois-bons` | L2 | 300 ms | à mesurer (plan `vf28`) — envois paginés par `envoi_bon_recents_ix` (EF-37) |
+| `POST /api/v1/integration/envois-bons/{id}/relance` | E1 | 500 ms | à mesurer (fin de semaine) — envoi abandonné remis en attente ; l'appel suit, hors transaction (EF-37) |
+| `GET /api/v1/integration/avis-livraison` | L2 | 300 ms | à mesurer (plan `vf28`) — avis paginés et filtrés par portée de sites (EF-41) |
+| `GET /api/v1/integration/avis-livraison/{id}` | L1 | 150 ms | à mesurer (fin de semaine) — avis et commande (≤ 500 lignes) comparés en mémoire (EF-41) |
+| `POST /api/v1/integration/avis-livraison` | E1 | 500 ms | à mesurer (plan `vf28`) — route entrante d'un fournisseur : signature HMAC, corps ≤ 256 Kio, rattachement et comparaison, une transaction (EF-41, ADR 0158) |
 | `GET /api/v1/catalogue/references` | L2 | 300 ms | à mesurer (plan `vf02`) — catégories, unités et allergènes des catalogues désignés, fournisseurs du tenant (VF-02) |
 | `GET /api/v1/catalogue/denrees` | L2 | 300 ms | à mesurer (plan `vf02`) — page de denrées filtrée en base (recherche, catégorie, allergène), 2 000 denrées par tenant de mesure (VF-02) |
 | `POST /api/v1/catalogue/denrees` | E1 | 500 ms | à mesurer (fin de semaine) — création d'une denrée, journalisée (VF-02) |

@@ -37,6 +37,7 @@ import { ContexteApprovisionnement } from "../../approvisionnement/application/c
 import { ContexteFinance } from "../../finance/application/cas-utilisation/useFinanceGateway";
 import { ContextePilotage } from "../../pilotage/application/cas-utilisation/usePilotageGateway";
 import { ContexteReprise } from "../../integration/application/cas-utilisation/useRepriseGateway";
+import { ContexteEchanges } from "../../integration/application/cas-utilisation/useEchangesGateway";
 import { ContexteTraiteur } from "../../traiteur/application/cas-utilisation/useTraiteurGateway";
 import type { Dependances } from "../composition/creerDependances";
 
@@ -77,6 +78,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteCout, dependances.cout), avec(ContexteProduction, dependances.production),
     avec(ContexteInventaire, dependances.inventaire), avec(ContexteApprovisionnement, dependances.approvisionnement),
     avec(ContextePilotage, dependances.pilotage), avec(ContexteReprise, dependances.reprise),
+    avec(ContexteEchanges, dependances.echanges),
     avec(ContexteTraiteur, dependances.traiteur), avec(ContexteFinance, dependances.finance)];
 }
 
