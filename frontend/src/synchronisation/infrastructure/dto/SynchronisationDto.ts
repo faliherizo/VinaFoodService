@@ -18,6 +18,21 @@ export interface PaquetSiteDto {
     readonly id: string; readonly commenceeLe: string; readonly lignes: readonly { readonly denreeId: string;
       readonly denreeNom: string; readonly uniteId: string; readonly quantite: number | null; readonly compteeLe: string | null }[];
   } | null;
+  readonly lieux: readonly { readonly id: string; readonly nom: string }[] | null;
+  readonly production: {
+    readonly jour: string; readonly seuilEcartPourcentage: number;
+    readonly typesRepas: readonly { readonly id: string; readonly code: string; readonly libelles: Readonly<Record<string, string>> }[];
+    readonly productions: readonly { readonly typeRepasId: string; readonly recetteId: string; readonly nomMets: string;
+      readonly planifiee: number; readonly produite: number | null; readonly servie: number | null; readonly saisieLe: string }[];
+  } | null;
+  readonly congelation: {
+    readonly durees: readonly { readonly id: string; readonly code: string }[];
+    readonly congelables: readonly { readonly surplusId: string; readonly nomMets: string; readonly jour: string;
+      readonly portions: number }[];
+    readonly auCongelateur: readonly { readonly congelationId: string; readonly nom: string; readonly restantes: number;
+      readonly utiliserAuPlusTard: string | null; readonly nomLieu: string | null }[];
+  } | null;
+  readonly denreesLot: readonly { readonly denreeId: string; readonly nom: string; readonly uniteId: string }[] | null;
 }
 
 export interface ResultatSynchronisationDto {

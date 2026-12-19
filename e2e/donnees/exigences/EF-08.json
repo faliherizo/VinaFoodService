@@ -1,0 +1,248 @@
+{
+  "id": "EF-08",
+  "libelle": "Le coût de revient est calculé pour la recette entière et pour la portion",
+  "stories": [
+    "VF-06"
+  ],
+  "scenarios": [
+    {
+      "titre": "le coût de la recette est la somme de ses lignes chiffrées et la portion en est la part",
+      "population": "conseillere",
+      "variables": {
+        "nom": "Zz E2E EF08 ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "grillade": "typesPlat[code=GRILLADE].id",
+            "kg": "unites[code=KG].id",
+            "ml": "unites[code=ML].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{grillade}",
+              "portionsBase": 8
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "recette": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 8,
+              "pertePreparation": 0,
+              "perteCuisson": 0,
+              "ingredients": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 1.2,
+                  "uniteId": "{kg}"
+                },
+                {
+                  "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a2",
+                  "quantite": 800,
+                  "uniteId": "{ml}"
+                }
+              ],
+              "etapes": [
+                "Saisir la protéine à feu vif."
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon/activation",
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100&typePlatId={grillade}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={recette}].portions",
+              "egal": 8
+            },
+            {
+              "chemin": "elements[recetteId={recette}].estPartiel",
+              "egal": false
+            },
+            {
+              "chemin": "elements[recetteId={recette}].lignes[rang=1].cout",
+              "auMoins": 5.96
+            },
+            {
+              "chemin": "elements[recetteId={recette}].lignes[rang=1].cout",
+              "auPlus": 5.98
+            },
+            {
+              "chemin": "elements[recetteId={recette}].lignes[rang=2].cout",
+              "auMoins": 1.09
+            },
+            {
+              "chemin": "elements[recetteId={recette}].lignes[rang=2].cout",
+              "auPlus": 1.1
+            },
+            {
+              "chemin": "elements[recetteId={recette}].cout",
+              "auMoins": 7.05
+            },
+            {
+              "chemin": "elements[recetteId={recette}].cout",
+              "auPlus": 7.07
+            },
+            {
+              "chemin": "elements[recetteId={recette}].coutParPortion",
+              "auMoins": 0.88
+            },
+            {
+              "chemin": "elements[recetteId={recette}].coutParPortion",
+              "auPlus": 0.89
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le coût d'une recette de démonstration et de sa portion, un ingrédient sans prix rendant le coût partiel",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "casserole": "typesPlat[code=CASSEROLE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100&typePlatId={casserole}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].cout",
+              "auMoins": 7.86
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].cout",
+              "auPlus": 7.88
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].coutParPortion",
+              "auMoins": 0.78
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].coutParPortion",
+              "auPlus": 0.79
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].estPartiel",
+              "egal": false
+            },
+            {
+              "chemin": "elements[recetteId={recettePouletCreme}].estPartiel",
+              "egal": true
+            },
+            {
+              "chemin": "elements[recetteId={recettePouletCreme}].lignes[denreeId=6b2e0d7c-0000-4000-8000-0000000002a3].cause",
+              "egal": "SANS_PRIX"
+            },
+            {
+              "chemin": "elements[recetteId={recettePouletCreme}].cout",
+              "auMoins": 8.14
+            },
+            {
+              "chemin": "elements[recetteId={recettePouletCreme}].cout",
+              "auPlus": 8.15
+            }
+          ]
+        },
+        {
+          "ecran": "Coût de revient"
+        },
+        {
+          "choisir": "Site",
+          "option": "DEMO-CAMP — Camp de démonstration"
+        },
+        {
+          "saisir": "Date des prix",
+          "valeur": "2026-12-04"
+        },
+        {
+          "ligne": [
+            "Sauté de protéines",
+            "7,87 $",
+            "0,79 $"
+          ]
+        },
+        {
+          "ligne": [
+            "Poulet à la crème",
+            "au moins 8,14 $"
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le fournisseur ne lit pas le coût de revient",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100",
+            "population": "fournisseur"
+          },
+          "statut": 403
+        }
+      ]
+    }
+  ]
+}

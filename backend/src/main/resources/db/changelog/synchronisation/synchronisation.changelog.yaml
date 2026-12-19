@@ -8,3 +8,7 @@ databaseChangeLog:
   - include:
       file: volume.sql
       relativeToChangelogFile: true
+  # VF-40 : après les jeux de données, dont l'insertion des paramètres précède les colonnes de version (base neuve comme existante).
+  - include:
+      file: registres.sql
+      relativeToChangelogFile: true

@@ -1,0 +1,264 @@
+{
+  "id": "EF-64",
+  "libelle": "Chaque recommandation présente les facteurs qui la fondent",
+  "stories": [
+    "VF-18"
+  ],
+  "scenarios": [
+    {
+      "titre": "chaque quantité recommandée publie ses facteurs dans l'ordre du calcul, effets et services observés compris",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/quantites?siteId={siteCamp}&typeRepasId=0f3e2954-cb5c-b9dc-b299-fa478b555244&jour=2027-06-07"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "strategie",
+              "existe": true
+            },
+            {
+              "chemin": "frequentation.facteurs[0].source",
+              "egal": "CEDULES"
+            },
+            {
+              "chemin": "popularite.facteurs",
+              "contient": {
+                "source": "AUTRES_CHOIX"
+              }
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.strategie",
+              "existe": true
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs",
+              "longueur": 4
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs[0].source",
+              "egal": "FREQUENTATION"
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs[1].source",
+              "egal": "POPULARITE"
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs[2].source",
+              "egal": "CONSOMMATION"
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs[3].source",
+              "egal": "SURPLUS"
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs[1].effet",
+              "existe": true
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs[2].observations",
+              "existe": true
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs[3].retenu",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "ecran": "Prévisions de présence"
+        },
+        {
+          "choisir": "Site",
+          "option": "DEMO-CAMP — Camp de démonstration"
+        },
+        {
+          "saisir": "Du",
+          "valeur": "2027-06-07"
+        },
+        {
+          "saisir": "Au",
+          "valeur": "2027-06-07"
+        },
+        {
+          "cliquer": "Afficher la prévision"
+        },
+        {
+          "cliquer": "Quantités recommandées : Souper, 7 juin 2027"
+        },
+        {
+          "cliquer": "Pourquoi ce chiffre ? Sauté de protéines"
+        },
+        {
+          "voir": "Facteurs de la quantité, dans l'ordre du calcul"
+        },
+        {
+          "voir": "Présences prévues"
+        },
+        {
+          "voir": "Popularité du mets"
+        },
+        {
+          "voir": "Portions servies par convive"
+        }
+      ]
+    },
+    {
+      "titre": "chaque proposition de changement de menu publie les facteurs qui la fondent",
+      "variables": {
+        "nom": "E2E-EF64 Cycle ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{recettePouletCreme}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 2,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations?strategie=ingredients-communs&date={lundi+1}&horizonJours=7"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "propositions[jour=1].facteurs",
+              "contient": {
+                "code": "denreesAvant"
+              }
+            },
+            {
+              "chemin": "propositions[jour=1].facteurs",
+              "contient": {
+                "code": "denreesApres"
+              }
+            },
+            {
+              "chemin": "propositions[jour=1].facteurs",
+              "contient": {
+                "code": "denreesPartagees"
+              }
+            },
+            {
+              "chemin": "propositions[jour=1].facteurs",
+              "contient": {
+                "code": "reglesRespectees"
+              }
+            },
+            {
+              "chemin": "facteurs",
+              "contient": {
+                "code": "evenements"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la prévision de présence publie ses facteurs, cédules d'abord",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/previsions?siteId={siteCamp}&du=2027-06-07&au=2027-06-07"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[typeRepasId=0f3e2954-cb5c-b9dc-b299-fa478b555244].facteurs[0].source",
+              "egal": "CEDULES"
+            },
+            {
+              "chemin": "lignes[typeRepasId=0f3e2954-cb5c-b9dc-b299-fa478b555244].strategie",
+              "existe": true
+            },
+            {
+              "chemin": "lignes[typeRepasId=0f3e2954-cb5c-b9dc-b299-fa478b555244].repli",
+              "existe": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

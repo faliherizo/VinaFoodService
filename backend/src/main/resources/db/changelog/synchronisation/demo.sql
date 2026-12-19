@@ -15,3 +15,11 @@ INSERT INTO synchronisation.parametres (locataire_id, duree_hors_ligne_heures)
 VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', 48);
 --rollback DELETE FROM synchronisation.parametres WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM identite.permission_role WHERE permission = 'synchronisation.synchroniser' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
+
+--changeset vinafood:synchronisation:demo-002-parametrer context:demo
+-- Démonstration VF-40 (données FICTIVES) : le rôle d'administration fictif des deux tenants de démonstration règle la durée de vie
+-- hors ligne (écran d'administration).
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'synchronisation.parametrer'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id);
+--rollback DELETE FROM identite.permission_role WHERE permission = 'synchronisation.parametrer' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');

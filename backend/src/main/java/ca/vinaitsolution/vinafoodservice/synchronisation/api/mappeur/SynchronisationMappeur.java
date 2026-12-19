@@ -102,6 +102,11 @@ public final class SynchronisationMappeur {
         return switch (type.get()) {
             case CONSTAT_RECEPTION -> constat(recue.constat(), champ + ".constat", erreurs);
             case COMPTE_INVENTAIRE -> compte(recue.compte(), champ + ".compte", erreurs);
+            case PRODUCTION_REPAS -> RegistresSynchronisationMappeur.production(recue.production(), champ + ".production", erreurs);
+            case SURPLUS_REPAS -> RegistresSynchronisationMappeur.surplus(recue.surplus(), champ + ".surplus", erreurs);
+            case CONGELATION_SURPLUS -> RegistresSynchronisationMappeur.congelation(recue.congelation(), champ + ".congelation", erreurs);
+            case SORTIE_CONGELATION -> RegistresSynchronisationMappeur.sortie(recue.sortie(), champ + ".sortie", erreurs);
+            case INSCRIPTION_LOT -> RegistresSynchronisationMappeur.lot(recue.lot(), champ + ".lot", erreurs);
         };
     }
 
@@ -150,7 +155,10 @@ public final class SynchronisationMappeur {
                 new ValiditePaquetReponse(validite.telechargeLe(), validite.valideJusquau(), validite.dureeHeures()),
                 paquet.receptions().stream().map(SynchronisationMappeur::reception).toList(),
                 paquet.motifsRetour().stream().map(SynchronisationMappeur::motif).toList(),
-                paquet.prise().map(SynchronisationMappeur::prise).orElse(null));
+                paquet.prise().map(SynchronisationMappeur::prise).orElse(null), RegistresSynchronisationMappeur.lieux(paquet.registres()),
+                paquet.registres().production().map(RegistresSynchronisationMappeur::journee).orElse(null),
+                paquet.registres().congelation().map(RegistresSynchronisationMappeur::congelation).orElse(null),
+                RegistresSynchronisationMappeur.denrees(paquet.registres()).orElse(null));
     }
 
     private static ReceptionPaquetReponse reception(ReceptionHorsLigneVue reception) {

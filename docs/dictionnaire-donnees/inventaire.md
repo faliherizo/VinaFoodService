@@ -11,12 +11,14 @@
 - EF-33 — VF-10, VF-11
 - EF-34 — VF-12
 - EF-35 — VF-11
+- EF-38 — VF-40
 - EF-39 — VF-10
 - EF-40 — VF-10
 - EF-41 — VF-10
 - EF-42 — VF-10
 - EF-44 — VF-12
 - EF-54 — VF-23
+- EF-58 — VF-40
 
 ## Écrans
 

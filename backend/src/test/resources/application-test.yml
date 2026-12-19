@@ -39,6 +39,9 @@ vinafood:
   # Purge planifiée coupée : les tests la déclenchent eux-mêmes (MT-08 b).
   retention:
     purge-active: false
+  # Purge planifiée du journal des clés coupée : les tests la déclenchent eux-mêmes (VF-40).
+  synchronisation:
+    purge-active: false
   # Relevé planifié des licences coupé : les tests le déclenchent eux-mêmes (VF-32).
   licences:
     releve-actif: false

@@ -35,6 +35,7 @@ import ca.vinaitsolution.vinafoodservice.synchronisation.domaine.valeur.DureeHor
 import ca.vinaitsolution.vinafoodservice.synchronisation.domaine.valeur.OperationId;
 import ca.vinaitsolution.vinafoodservice.synchronisation.domaine.valeur.StatutOperation;
 import ca.vinaitsolution.vinafoodservice.synchronisation.doublure.OperationsSynchroniseesMemoire;
+import ca.vinaitsolution.vinafoodservice.synchronisation.doublure.RegistresSiteFixes;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -135,7 +136,7 @@ class SynchronisationApplicationTest {
             new MotifRetourVue(UUID.randomUUID(), "ANCIEN", Map.of("fr-CA", "Ancien"), false));
 
     private final LirePaquetSiteGestionnaire paquets = new LirePaquetSiteGestionnaire(new SourcesPaquetSite(
-            installations, receptions, references, comptes), portee, locataire -> duree, horloge);
+            installations, receptions, references, comptes, new RegistresSiteFixes().sources()), portee, locataire -> duree, horloge);
 
     @Test
     void doitAppliquerUnConstatEtRendreLaVersion() {
@@ -334,7 +335,7 @@ class SynchronisationApplicationTest {
         PorteeUtilisateur sansCompte = permission -> permission.equals(ComptesHorsLigne.PERMISSION) ? Optional.of(Set.of())
                 : Optional.empty();
         LirePaquetSiteGestionnaire lecteur = new LirePaquetSiteGestionnaire(new SourcesPaquetSite(installations,
-                receptions, references, comptes), sansCompte, locataire -> duree, horloge);
+                receptions, references, comptes, new RegistresSiteFixes().sources()), sansCompte, locataire -> duree, horloge);
 
         // Act
         PaquetSiteVue paquet = lecteur.traiter(new LirePaquetSiteRequete(LOCATAIRE, SITE));

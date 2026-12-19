@@ -40,6 +40,8 @@ import ca.vinaitsolution.vinafoodservice.production.infrastructure.persistance.d
 import ca.vinaitsolution.vinafoodservice.production.infrastructure.persistance.depot.PerteDepot;
 import ca.vinaitsolution.vinafoodservice.production.infrastructure.persistance.depot.ProductionDepot;
 import ca.vinaitsolution.vinafoodservice.production.infrastructure.persistance.depot.SurplusDepot;
+import ca.vinaitsolution.vinafoodservice.production.application.port.RegistresProductionHorsLigne;
+import ca.vinaitsolution.vinafoodservice.production.infrastructure.publication.adaptateur.RegistresProductionHorsLigneAdaptateur;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -80,6 +82,21 @@ public class ConfigurationProduction {
                                                                         SourcesProduction sources) {
         return new EnregistrerProductionGestionnaire(new EnregistrerProductionGestionnaire.Depots(productions, parametres), verifications,
                 sources.mets(), sources.environnement());
+    }
+
+    /** Port publié à la synchronisation de la tablette (VF-40, ADR 0168) : journée du site et saisies rejouées. */
+    @Bean
+    RegistresProductionHorsLigne registresProductionHorsLigne(JourneeLecture journee, ReferencesProduction references,
+                                                              ParametresProductionLecture parametres,
+                                                              RegistresProductionHorsLigneAdaptateur.Commandes commandes) {
+        return new RegistresProductionHorsLigneAdaptateur(new RegistresProductionHorsLigneAdaptateur.Lectures(journee, references,
+                parametres), commandes);
+    }
+
+    @Bean
+    RegistresProductionHorsLigneAdaptateur.Commandes commandesProductionHorsLigne(EnregistrerProductionGestionnaire productions,
+                                                                                 EnregistrerSurplusGestionnaire surplus) {
+        return new RegistresProductionHorsLigneAdaptateur.Commandes(productions, surplus);
     }
 
     /** Sources communes aux écritures : mets, lieux, denrées et environnement. */

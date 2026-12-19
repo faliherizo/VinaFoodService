@@ -59,7 +59,7 @@ class SynchronisationInfrastructureTest extends IntegrationPostgres implements O
     void doitRendreLaDureeDuTenantSeulement() {
         // Arrange
         UUID locataire = UUID.randomUUID();
-        proprietaire().sql("INSERT INTO synchronisation.parametres (locataire_id, duree_hors_ligne_heures) VALUES (:t, 12)")
+        proprietaire().sql("INSERT INTO synchronisation.parametres (locataire_id, duree_hors_ligne_heures, version, modifie_le) VALUES (:t, 12, 1, now())")
                 .param("t", locataire).update();
 
         // Act

@@ -160,3 +160,9 @@ Les seuils d'alertes (EF-47) sont livrés par VF-14 ([ADR 0149](../../adr/0149-a
 | Seuils dans « Paramètres de l'organisation » (`/administration/parametres`) | Écran propre « Seuils des alertes » (`/administration/alertes`), permission `pilotage.alertes.configurer` | Les paramètres de l'organisation n'existent pas encore comme écran commun ; les alertes relèvent du module `pilotage` et de sa permission. |
 | Seuils : date limite, inventaire critique, écart d'inventaire, écart de prix facturé | Un réglage par type (activation, seuil dans ses bornes, unité écrite) : utiliser en priorité, date limite, surplus, inventaire critique (marge en %), écart (%) ; plus les **niveaux critiques** par denrée, pour un site ou tous (recherche de denrée) | L'écart de prix facturé relève de VF-21 ; le niveau critique d'une denrée est la donnée qui rend l'inventaire critique calculable. |
 | Modification versionnée et journalisée | Enregistrement sur la version lue (409 nommant l'auteur si elle est dépassée) ; journal de configuration `pilotage.alertes.remplacer` | Conforme. |
+
+## Écarts de la livraison VF-40
+
+| Écart | Motif |
+|---|---|
+| La durée de vie hors ligne des données d'un site a son propre écran, `/administration/synchronisation` (« Durée hors ligne »), plutôt qu'une rubrique des paramètres de l'organisation | Permission administrative distincte (`synchronisation.parametrer`) et version propre (`If-Match`) ; l'effacement à la déconnexion est fixé par l'ADR 0153, le comptage à l'aveugle et la fréquence des prises restent aux paramètres de l'inventaire |

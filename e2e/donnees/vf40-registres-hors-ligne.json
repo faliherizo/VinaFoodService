@@ -1,0 +1,62 @@
+{
+  "cheminSynchronisation": "/site/synchronisation",
+  "cheminParametres": "/administration/synchronisation",
+  "site": "Camp de démonstration",
+  "routePaquet": "**/api/v1/synchronisation/sites/*/paquet",
+  "registres": {
+    "lieux": [
+      { "id": "6b2e0d7c-0000-4000-8000-0000000040a1", "nom": "Chambre froide E2E-VF40" },
+      { "id": "6b2e0d7c-0000-4000-8000-0000000040a2", "nom": "Congélateur E2E-VF40" }
+    ],
+    "production": {
+      "jour": "2026-12-19",
+      "seuilEcartPourcentage": 10,
+      "typesRepas": [
+        { "id": "6b2e0d7c-0000-4000-8000-0000000040b1", "code": "DINER", "libelles": { "fr-CA": "Dîner", "en-CA": "Lunch" } }
+      ],
+      "productions": [
+        { "typeRepasId": "6b2e0d7c-0000-4000-8000-0000000040b1", "recetteId": "6b2e0d7c-0000-4000-8000-0000000040c1",
+          "nomMets": "Pâté chinois E2E-VF40", "planifiee": 60, "produite": null, "servie": null, "saisieLe": "2026-12-19T09:00:00Z" }
+      ]
+    },
+    "congelation": {
+      "durees": [ { "id": "6b2e0d7c-0000-4000-8000-0000000040d1", "code": "P3M" } ],
+      "congelables": [
+        { "surplusId": "6b2e0d7c-0000-4000-8000-0000000040e1", "nomMets": "Ragoût E2E-VF40", "jour": "2026-12-18", "portions": 12 }
+      ],
+      "auCongelateur": [
+        { "congelationId": "6b2e0d7c-0000-4000-8000-0000000040f1", "nom": "Soupe E2E-VF40", "restantes": 10,
+          "utiliserAuPlusTard": "2027-03-01", "nomLieu": "Congélateur E2E-VF40" }
+      ]
+    },
+    "denreesLot": [
+      { "denreeId": "6b2e0d7c-0000-4000-8000-000000004101", "nom": "Farine E2E-VF40", "uniteId": "6b2e0d7c-0000-4000-8000-000000004102" }
+    ]
+  },
+  "portionsProduites": "58",
+  "dureeHorsBornes": "1000",
+  "libelles": {
+    "titreSynchronisation": "Synchronisation",
+    "region": "État de la synchronisation",
+    "choixSite": "Site à télécharger",
+    "telecharger": "Télécharger les données du site",
+    "formulaireProduction": "Production du repas",
+    "formulaireSurplus": "Surplus du repas",
+    "formulaireCongelation": "Mise au congélateur",
+    "formulaireSortie": "Sortie du congélateur",
+    "formulaireLot": "Lot reçu",
+    "portionsProduites": "Portions produites",
+    "enregistrerProduction": "Enregistrer la production",
+    "titreParametres": "Durée hors ligne",
+    "duree": "Durée de vie hors ligne (heures)",
+    "enregistrerDuree": "Enregistrer la durée"
+  },
+  "textes": {
+    "validite": "Valides jusqu'au",
+    "horsLigne": "Hors ligne",
+    "enAttente": "En attente",
+    "metsEnAttente": "Pâté chinois E2E-VF40",
+    "bornes": "Entre 1 et 720 heures.",
+    "dureeInvalide": "Indiquez une durée entière, en heures, comprise entre les bornes affichées."
+  }
+}

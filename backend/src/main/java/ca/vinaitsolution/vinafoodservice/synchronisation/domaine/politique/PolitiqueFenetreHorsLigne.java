@@ -32,4 +32,13 @@ public record PolitiqueFenetreHorsLigne(DureeHorsLigne duree) {
             throw new OperationExpiree();
         }
     }
+
+    /**
+     * Instant avant lequel une clé reçue ne peut plus servir (ADR 0168) : toute saisie reçue avant lui était datée, tolérance
+     * d'horloge comprise, d'avant la fenêtre ; son rejeu serait refusé comme expiré, sa clé peut donc être effacée sans risque de
+     * doublon.
+     */
+    public Instant seuilDePurge(Instant maintenant) {
+        return duree.origine(maintenant).minus(TOLERANCE_HORLOGE);
+    }
 }

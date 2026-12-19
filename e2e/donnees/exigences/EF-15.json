@@ -1,0 +1,101 @@
+{
+  "id": "EF-15",
+  "libelle": "Les coûts se comparent entre sites et entre périodes, écarts à l'appui",
+  "stories": [
+    "VF-24"
+  ],
+  "scenarios": [
+    {
+      "titre": "deux périodes se comparent ligne à ligne : écart en montant, en pourcentage et à la moyenne",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=QUOTIDIENNE&periodeA={jour-2}&periodeB={jour-1}&axe=RECETTE&siteId={siteCamp}&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "periodeB.debut",
+              "egal": "{jour-1}"
+            },
+            {
+              "chemin": "explication.methode",
+              "egal": "SEQUENTIELLE"
+            },
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].montantA",
+              "auMoins": 0.01
+            },
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].montantB",
+              "auMoins": 0.01
+            },
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].ecart",
+              "existe": true
+            },
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].ecartPourcentage",
+              "existe": true
+            },
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].ecartMoyenne",
+              "existe": true
+            },
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].coutUnitaireB",
+              "auMoins": 0.5
+            },
+            {
+              "chemin": "total.ecart",
+              "existe": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "les sites se comparent entre eux sur la même période",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=SITE&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes.elements[cle={siteCamp}].coutUnitaireA",
+              "auMoins": 0.01
+            },
+            {
+              "chemin": "lignes.elements[cle={siteCamp}].ecartMoyenne",
+              "existe": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "l'écran compare deux périodes et attribue l'écart",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "ecran": "Rapports de coûts",
+          "parametres": "?rapport=SERVI&periodicite=MENSUELLE&periodeA={mois-1}-15&periodeB={jour-1}&axe=SITE"
+        },
+        {
+          "voir": "Attribution des variations"
+        },
+        {
+          "ligne": [
+            "Camp de démonstration"
+          ]
+        }
+      ]
+    }
+  ]
+}

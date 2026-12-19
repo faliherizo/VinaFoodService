@@ -8,7 +8,8 @@ interface Proprietes {
   readonly filtres: FiltresAnomalies;
   readonly sites: readonly SitePilotage[];
   readonly formats: FormatsAnomalies;
-  readonly onChanger: (filtres: FiltresAnomalies) => void;
+  /** Ne porte que le filtre changé : la page le fusionne à l'adresse courante (deux choix rapides ne s'écrasent pas). */
+  readonly onChanger: (changement: Partial<FiltresAnomalies>) => void;
 }
 
 interface ProprietesChoix {
@@ -40,15 +41,15 @@ export function FiltresListeAnomalies({ filtres, sites, formats, onChanger }: Pr
     <div className="filtres">
       <Choix libelle={t("pilotage.anomalies.filtre.type")} tous={t("pilotage.anomalies.filtre.tousLesTypes")} valeur={filtres.type}
         options={TYPES_ANOMALIE.map((type) => ({ valeur: type, libelle: t(`pilotage.anomalies.type.${type}`) }))}
-        onChoisir={(type) => { onChanger({ ...filtres, type }); }} />
+        onChoisir={(type) => { onChanger({ type }); }} />
       <Choix libelle={t("pilotage.anomalies.filtre.site")} tous={t("pilotage.anomalies.filtre.tousLesSites")} valeur={filtres.siteId}
-        options={sites.map((site) => ({ valeur: site.id, libelle: site.nom }))} onChoisir={(siteId) => { onChanger({ ...filtres, siteId }); }} />
+        options={sites.map((site) => ({ valeur: site.id, libelle: site.nom }))} onChoisir={(siteId) => { onChanger({ siteId }); }} />
       <Choix libelle={t("pilotage.anomalies.filtre.etat")} tous={t("pilotage.anomalies.filtre.ouvertes")} valeur={filtres.etat}
         options={ETATS_ANOMALIE.map((etat) => ({ valeur: etat, libelle: t(`pilotage.anomalies.etat.${etat}`) }))}
-        onChoisir={(etat) => { onChanger({ ...filtres, etat }); }} />
+        onChoisir={(etat) => { onChanger({ etat }); }} />
       <div className="champ">
         <label htmlFor={idDepuis}>{t("pilotage.anomalies.filtre.depuis")}</label>
-        <input id={idDepuis} type="date" value={filtres.depuis} onChange={(evenement) => { onChanger({ ...filtres, depuis: evenement.currentTarget.value }); }} />
+        <input id={idDepuis} type="date" value={filtres.depuis} onChange={(evenement) => { onChanger({ depuis: evenement.currentTarget.value }); }} />
       </div>
     </div>
   );

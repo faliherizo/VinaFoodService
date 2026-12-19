@@ -1,0 +1,277 @@
+{
+  "$commentaire": "VF-37 — liste de référence des exigences fonctionnelles du client (libellés reformulés, jamais cités) et constantes du jeu de démonstration (contexte Liquibase demo) que les scénarios EF-xx.json emploient en gabarits {nom}. La porte de complétude (tests/exigences-completude.spec.ts) exige au moins un scénario par entrée.",
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "constantes": {
+    "siteCamp": "6b2e0d7c-0000-4000-8000-0000000000b1",
+    "siteCafeteria": "6b2e0d7c-0000-4000-8000-0000000000b2",
+    "prestataire": "6b2e0d7c-0000-4000-8000-0000000000e1",
+    "fournisseur": "6b2e0d7c-0000-4000-8000-0000000000e2",
+    "cycleCamp": "6b2e0d7c-0000-4000-8000-0000000007c1",
+    "denreePoulet": "6b2e0d7c-0000-4000-8000-0000000002a1",
+    "listePrixDemo": "6b2e0d7c-0000-4000-8000-0000000003a2",
+    "contratDemo": "6b2e0d7c-0000-4000-8000-0000000003c1",
+    "recettePouletCreme": "7c3f1e2a-0000-4000-8000-0000000004a1",
+    "recettePouding": "7c3f1e2a-0000-4000-8000-0000000004a2",
+    "gabaritSaute": "7c3f1e2a-0000-4000-8000-0000000004a4",
+    "commandeDemo": "6b2e0d7c-0000-4000-8000-0000000009c1",
+    "commandeRecue": "6b2e0d7c-0000-4000-8000-0000000009c3"
+  },
+  "exigences": [
+    {
+      "id": "EF-01",
+      "libelle": "Le bottin garde une seule recette active par mets, unicité contrôlée par le système"
+    },
+    {
+      "id": "EF-02",
+      "libelle": "Un gabarit de recette a des composantes substituables ; la variante recalcule coût et valeurs nutritives sans nouvelle recette"
+    },
+    {
+      "id": "EF-03",
+      "libelle": "Une recette porte ingrédients et quantités, étapes, cuisson, maintien de la qualité et allergènes tirés du référentiel"
+    },
+    {
+      "id": "EF-04",
+      "libelle": "Une recette déclare ses portions de base et son rendement (pertes de préparation et de cuisson)"
+    },
+    {
+      "id": "EF-05",
+      "libelle": "Les quantités d'une recette se mettent à l'échelle des portions à produire, unités converties"
+    },
+    {
+      "id": "EF-06",
+      "libelle": "Une recette nomme les ustensiles de service qui donnent la portion"
+    },
+    {
+      "id": "EF-07",
+      "libelle": "Une recette reçoit une ou plusieurs photographies de présentation"
+    },
+    {
+      "id": "EF-08",
+      "libelle": "Le coût de revient est calculé pour la recette entière et pour la portion"
+    },
+    {
+      "id": "EF-09",
+      "libelle": "Les prix unitaires sont tenus par denrée et par fournisseur, alimentés par chargement de fichier ou par API"
+    },
+    {
+      "id": "EF-10",
+      "libelle": "Le coût suit les quantités, les prix unitaires et le fournisseur du site"
+    },
+    {
+      "id": "EF-11",
+      "libelle": "Le coût prévisionnel d'un menu et d'un cycle est connu avant la mise en production"
+    },
+    {
+      "id": "EF-12",
+      "libelle": "Les plats principaux sont classés par intervalle de coût aux bornes configurables"
+    },
+    {
+      "id": "EF-13",
+      "libelle": "Les rapports de coûts se produisent par jour, semaine, mois, trimestre et année"
+    },
+    {
+      "id": "EF-14",
+      "libelle": "Les coûts se consolident par recette, menu, site, prestataire et organisation"
+    },
+    {
+      "id": "EF-15",
+      "libelle": "Les coûts se comparent entre sites et entre périodes, écarts à l'appui"
+    },
+    {
+      "id": "EF-16",
+      "libelle": "L'évolution des coûts est suivie et ses variations attribuées (prix, recette, ingrédient)"
+    },
+    {
+      "id": "EF-17",
+      "libelle": "Un cycle de menus par site est calé sur les horaires des contingents pour une offre variée"
+    },
+    {
+      "id": "EF-18",
+      "libelle": "Les choix de menus se composent pour chaque repas de chaque jour du cycle"
+    },
+    {
+      "id": "EF-19",
+      "libelle": "Des journées d'exception thématiques se convient par site"
+    },
+    {
+      "id": "EF-20",
+      "libelle": "Un même repas n'offre pas deux plats de la même famille d'aliments (règle configurable)"
+    },
+    {
+      "id": "EF-21",
+      "libelle": "Les accompagnements s'accordent au plat principal selon des règles configurables"
+    },
+    {
+      "id": "EF-22",
+      "libelle": "Un même repas n'offre pas deux plats de l'intervalle le plus cher"
+    },
+    {
+      "id": "EF-23",
+      "libelle": "La popularité relative des plats principaux est estimée selon le contexte (choix voisins, contingent, saison, site)"
+    },
+    {
+      "id": "EF-24",
+      "libelle": "La composition des menus tient compte de la popularité"
+    },
+    {
+      "id": "EF-25",
+      "libelle": "Des quantités sont recommandées par mets à partir de la fréquentation prévue et de la popularité"
+    },
+    {
+      "id": "EF-26",
+      "libelle": "Des choix de menus sont recommandés selon la période, les événements et le site"
+    },
+    {
+      "id": "EF-27",
+      "libelle": "Un choix proposé se modifie dans le cycle d'un site et la modification est tracée"
+    },
+    {
+      "id": "EF-28",
+      "libelle": "Des scénarios de menus et de production se simulent avec leurs effets sur coûts, quantités, inventaires et pertes"
+    },
+    {
+      "id": "EF-29",
+      "libelle": "Un catalogue central décrit chaque denrée : nom, catégorie, code, unité, fournisseurs et prix"
+    },
+    {
+      "id": "EF-30",
+      "libelle": "Les valeurs nutritives de base sont tenues par 100 g ou par portion"
+    },
+    {
+      "id": "EF-31",
+      "libelle": "La valeur monétaire de l'inventaire de chaque site est connue"
+    },
+    {
+      "id": "EF-32",
+      "libelle": "Des prises d'inventaire périodiques se font par site"
+    },
+    {
+      "id": "EF-33",
+      "libelle": "L'inventaire théorique combine prises, entrées et sorties estimées par la production"
+    },
+    {
+      "id": "EF-34",
+      "libelle": "Les dates de péremption sont suivies par lot dans l'inventaire du site"
+    },
+    {
+      "id": "EF-35",
+      "libelle": "Les quantités entrées et utilisées s'apparient à leur valeur monétaire"
+    },
+    {
+      "id": "EF-36",
+      "libelle": "Les commandes se préparent à partir des présences prévues, des menus, de l'inventaire et des commandes en attente"
+    },
+    {
+      "id": "EF-37",
+      "libelle": "Le bon de commande est produit et envoyé au fournisseur"
+    },
+    {
+      "id": "EF-38",
+      "libelle": "Le chef saisit sur tablette, hors ligne, puis synchronise"
+    },
+    {
+      "id": "EF-39",
+      "libelle": "Chaque commande reçue est vérifiée, qualité des denrées comprise"
+    },
+    {
+      "id": "EF-40",
+      "libelle": "Retours, attestation de réception et demande de remboursement au fournisseur sont gérés"
+    },
+    {
+      "id": "EF-41",
+      "libelle": "Le bon de livraison est rapproché de la commande (articles, quantités, substitutions)"
+    },
+    {
+      "id": "EF-42",
+      "libelle": "Les denrées reçues et acceptées entrent en inventaire"
+    },
+    {
+      "id": "EF-43",
+      "libelle": "Les prix facturés sont contrôlés chaque semaine contre les prix convenus ; crédits et charges sont demandés"
+    },
+    {
+      "id": "EF-44",
+      "libelle": "Un registre de congélation trace dates, durée, quantités, emplacement et date limite"
+    },
+    {
+      "id": "EF-45",
+      "libelle": "Un registre des surplus et du réemploi est relié aux menus, à la production et à l'inventaire"
+    },
+    {
+      "id": "EF-46",
+      "libelle": "Les pertes sont enregistrées par catégories configurables"
+    },
+    {
+      "id": "EF-47",
+      "libelle": "Des alertes configurables signalent priorités d'utilisation, dates limites, surplus, inventaire critique et écarts"
+    },
+    {
+      "id": "EF-48",
+      "libelle": "Les surplus sont repérés et leur intégration aux menus suivants est proposée"
+    },
+    {
+      "id": "EF-49",
+      "libelle": "Les cycles s'optimisent pour favoriser les ingrédients communs et limiter les pertes"
+    },
+    {
+      "id": "EF-50",
+      "libelle": "Les causes de pertes sont identifiées, catégorisées et analysées"
+    },
+    {
+      "id": "EF-51",
+      "libelle": "Le donneur d'ordre suit budgets, comptes à payer, débours, crédits et charges, inventaires et données des prestataires"
+    },
+    {
+      "id": "EF-52",
+      "libelle": "Le prestataire voit son budget annuel prévu et réel et son prévisionnel hebdomadaire, sans ceux des autres"
+    },
+    {
+      "id": "EF-53",
+      "libelle": "L'information financière se lit par site et consolidée selon plusieurs fréquences"
+    },
+    {
+      "id": "EF-54",
+      "libelle": "Les transferts entre sites portent une charge interne au site bénéficiaire"
+    },
+    {
+      "id": "EF-55",
+      "libelle": "Les présences se prévoient par site et par repas selon contingents, historique et facteurs"
+    },
+    {
+      "id": "EF-56",
+      "libelle": "Les données de facturation s'échangent avec le système financier de l'entreprise"
+    },
+    {
+      "id": "EF-57",
+      "libelle": "Un résident demande un service de traiteur dont les types sont configurables"
+    },
+    {
+      "id": "EF-58",
+      "libelle": "L'application fonctionne sur appareil mobile"
+    },
+    {
+      "id": "EF-59",
+      "libelle": "Les données existantes se reprennent (recettes, denrées, prix, inventaires)"
+    },
+    {
+      "id": "EF-60",
+      "libelle": "Chaque profil dispose de son tableau de bord"
+    },
+    {
+      "id": "EF-61",
+      "libelle": "L'organisation configure ses propres paramètres"
+    },
+    {
+      "id": "EF-62",
+      "libelle": "Les actions, modifications et validations sont tracées"
+    },
+    {
+      "id": "EF-63",
+      "libelle": "Les saisies sont contrôlées et les anomalies signalées"
+    },
+    {
+      "id": "EF-64",
+      "libelle": "Chaque recommandation présente les facteurs qui la fondent"
+    }
+  ]
+}

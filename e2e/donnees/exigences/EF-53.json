@@ -1,0 +1,49 @@
+{
+  "id": "EF-53",
+  "libelle": "L'information financière se lit par site et consolidée selon plusieurs fréquences",
+  "stories": ["VF-22"],
+  "ecarts": [
+    { "description": "La fréquence « par quart » de travail n'est pas offerte : les écritures financières sont datées au jour, sans quart.", "story": "VF-22" }
+  ],
+  "scenarios": [
+    {
+      "titre": "la consommation des budgets se découpe en périodes hebdomadaires, bimensuelles, mensuelles, trimestrielles ou annuelles",
+      "population": "conseillere",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/references" }, "statut": 200,
+          "verifier": [{ "chemin": "frequences", "contient": "HEBDOMADAIRE" }, { "chemin": "frequences", "contient": "BIMENSUELLE" },
+                       { "chemin": "frequences", "contient": "MENSUELLE" }, { "chemin": "frequences", "contient": "TRIMESTRIELLE" },
+                       { "chemin": "frequences", "contient": "ANNUELLE" }, { "chemin": "porteeLimitee", "egal": false }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/consommation?exercice=2026&frequence=MENSUELLE&siteId={siteCamp}" }, "statut": 200,
+          "verifier": [{ "chemin": "frequence", "egal": "MENSUELLE" }, { "chemin": "periodes", "longueur": 12 },
+                       { "chemin": "periodes[0].du", "egal": "2026-01-01" }, { "chemin": "periodes[0].budget", "egal": 10000 },
+                       { "chemin": "sites", "longueur": 1 }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/consommation?exercice=2026&frequence=BIMENSUELLE&siteId={siteCamp}" }, "statut": 200,
+          "verifier": [{ "chemin": "periodes", "longueur": 24 }, { "chemin": "periodes[1].du", "egal": "2026-01-16" }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/consommation?exercice=2026&frequence=TRIMESTRIELLE&siteId={siteCamp}" }, "statut": 200,
+          "verifier": [{ "chemin": "periodes", "longueur": 4 }, { "chemin": "periodes[0].budget", "egal": 30000 }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/consommation?exercice=2026&frequence=HEBDOMADAIRE&siteId={siteCamp}" }, "statut": 200,
+          "verifier": [{ "chemin": "periodes", "longueurMin": 52 }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/consommation?exercice=2026&frequence=ANNUELLE&siteId={siteCamp}" }, "statut": 200,
+          "verifier": [{ "chemin": "periodes", "longueur": 1 }, { "chemin": "periodes[0].budget", "egal": 120000 }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/consommation?exercice=2026&frequence=PAR_QUART" }, "statut": 400,
+          "verifier": [{ "chemin": "erreurs", "contient": { "champ": "frequence", "code": "finance.budget.frequence-invalide" } }] }
+      ]
+    },
+    {
+      "titre": "l'information se lit site par site et consolidée pour le donneur d'ordre",
+      "population": "conseillere",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/consommation?exercice=2026&frequence=MENSUELLE" }, "statut": 200,
+          "verifier": [{ "chemin": "sites", "contient": { "siteId": "{siteCamp}", "budgetAnnuel": 120000 } },
+                       { "chemin": "indicateurs.budgetAnnuel", "auMoins": 120000 }, { "chemin": "indicateurs.realise", "existe": true },
+                       { "chemin": "indicateurs.disponible", "existe": true }, { "chemin": "seuils.avertissement", "existe": true }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/ecritures?exercice=2026&siteId={siteCafeteria}&nature=CHARGE_INTERNE&taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "reference": "T-2026-0001", "montant": 9, "siteId": "{siteCafeteria}" } }] },
+        { "ecran": "Budgets et information financière" },
+        { "cliquer": "Par site", "role": "tab" },
+        { "voir": "Camp de démonstration" }
+      ]
+    }
+  ]
+}

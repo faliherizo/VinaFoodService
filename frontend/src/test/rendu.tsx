@@ -87,6 +87,8 @@ import type { TraiteurGateway } from "../traiteur/application/port/TraiteurGatew
 import { TraiteurMemoire } from "./TraiteurMemoire";
 import type { FileSynchronisation } from "../synchronisation/application/cas-utilisation/useFileSynchronisation";
 import { fileDeTest } from "./fileSynchronisation";
+import type { ParametresSynchronisationGateway } from "../synchronisation/application/port/ParametresSynchronisationGateway";
+import { ParametresSynchronisationMemoire } from "./ParametresSynchronisationMemoire";
 
 /** Session ouverte d'un utilisateur du tenant « tenant-a » (une instance par rendu : une déconnexion ne fuit pas d'un test à l'autre). */
 export function sessionLocataire(): SessionFactice {
@@ -142,6 +144,7 @@ interface Options {
   readonly controlePrix?: ControlePrixGateway;
   readonly budgets?: BudgetsGateway;
   readonly synchronisation?: FileSynchronisation;
+  readonly parametresSynchronisation?: ParametresSynchronisationGateway;
   readonly langue?: string;
 }
 
@@ -178,6 +181,7 @@ function defauts() {
     controlePrix: new ControlePrixMemoire(),
     budgets: new BudgetsMemoire(),
     synchronisation: fileDeTest({ enLigne: false }).file,
+    parametresSynchronisation: new ParametresSynchronisationMemoire(),
   };
 }
 

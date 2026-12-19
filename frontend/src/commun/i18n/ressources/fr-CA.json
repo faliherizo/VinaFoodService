@@ -110,7 +110,8 @@
     "anomalies": "Anomalies",
     "journalSaisies": "Journal d'audit des saisies",
     "ongletsJournaux": "Journaux et anomalies",
-    "seuilsAnomalies": "Seuils des anomalies"
+    "seuilsAnomalies": "Seuils des anomalies",
+    "parametresSynchronisation": "Durée hors ligne"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -1170,7 +1171,8 @@
       "integration.comptable.refus-systeme": "Le système comptable a refusé la demande",
       "integration.comptable.secret-requis": "Saisissez le nom de référence du secret client OAuth 2.0",
       "integration.comptable.type-chargement-invalide": "Type de chargement inconnu : BUDGETS, FACTURES ou PAIEMENTS",
-      "integration.comptable.type-correspondance-invalide": "Type de correspondance inconnu : CENTRE_COUTS, FOURNISSEUR ou ARTICLE"
+      "integration.comptable.type-correspondance-invalide": "Type de correspondance inconnu : CENTRE_COUTS, FOURNISSEUR ou ARTICLE",
+      "synchronisation.parametres.duree-invalide": "Indiquez une durée entière, en heures, comprise entre les bornes affichées."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -4319,6 +4321,18 @@
       "notions": [
         "Tolérance : écart, en pour cent, en deçà duquel aucune anomalie n'est signalée.",
         "Les seuils valent pour toute l'organisation ; chaque enregistrement est inscrit au journal de configuration."
+      ]
+    },
+    "parametresSynchronisation": {
+      "titre": "Durée hors ligne",
+      "objet": "Fixer combien de temps les données d'un site restent utilisables sur une tablette sans réseau.",
+      "etapes": [
+        "Saisissez la durée, en heures, dans les bornes indiquées.",
+        "Enregistrez : en cas de modification concurrente, rechargez et reprenez."
+      ],
+      "notions": [
+        "La durée vaut pour toute l'organisation et s'applique au prochain téléchargement des données d'un site.",
+        "Les clés des saisies déjà rejouées sont conservées pendant cette durée, puis purgées ; chaque enregistrement est inscrit au journal de configuration."
       ]
     }
   },
@@ -8560,6 +8574,58 @@
       "aucunePrise": "Aucune prise d'inventaire en cours dans les données du site.",
       "quantiteRequise": "Indiquez une quantité positive ou nulle.",
       "motifRequis": "Choisissez le motif du retour d'un article non conforme."
+    },
+    "parametres": {
+      "titre": "Durée hors ligne",
+      "explication": "Durée pendant laquelle les données d'un site téléchargées sur une tablette restent utilisables sans réseau. Passé ce délai, la saisie hors ligne est suspendue jusqu'à un nouveau téléchargement.",
+      "duree": "Durée de vie hors ligne (heures)",
+      "bornes": "Entre {{minimum}} et {{maximum}} heures.",
+      "rappel_one": "Version courante rechargée : {{count}} heure. Votre saisie est conservée.",
+      "rappel_other": "Version courante rechargée : {{count}} heures. Votre saisie est conservée.",
+      "enregistres": "Durée hors ligne enregistrée.",
+      "enregistrer": "Enregistrer la durée"
+    },
+    "registres": {
+      "titreProduction": "Production du repas",
+      "typeRepas": "Repas",
+      "mets": "Mets",
+      "metsPlanifie": "{{nom}} (planifié : {{planifiee}})",
+      "produite": "Portions produites",
+      "servie": "Portions servies",
+      "motifEcart": "Motif de l'écart",
+      "aideMotifEcart": "Requis si les portions produites s'écartent de plus de {{seuil}} % du planifié.",
+      "portionsRequises": "Indiquez les portions produites ou servies, positives ou nulles.",
+      "enregistrerProduction": "Enregistrer la production",
+      "aucunMets": "Aucun mets planifié aujourd'hui dans les données du site.",
+      "titreSurplus": "Surplus du repas",
+      "designationSurplus": "Surplus — {{mets}}",
+      "portions": "Portions",
+      "lieu": "Lieu de conservation",
+      "aucunLieu": "Aucun lieu précisé",
+      "utiliserAuPlusTard": "À utiliser au plus tard",
+      "aideLimite": "Facultatif : sinon, la durée de conservation des surplus de l'organisation s'applique.",
+      "enregistrerSurplus": "Enregistrer le surplus",
+      "titreCongelation": "Mise au congélateur",
+      "designationCongelation": "Congélation — {{mets}}",
+      "surplus": "Surplus",
+      "surplusCongelable": "{{nom}} du {{jour}} ({{portions}} portions)",
+      "duree": "Durée de conservation",
+      "enregistrerCongelation": "Mettre au congélateur",
+      "aucunSurplusCongelable": "Aucun surplus à congeler dans les données du site.",
+      "titreSortie": "Sortie du congélateur",
+      "designationSortie": "Sortie — {{mets}}",
+      "surplusCongele": "Surplus congelé",
+      "surplusAuCongelateur": "{{nom}} — {{restantes}} portions ({{lieu}})",
+      "portionsSorties": "Portions sorties",
+      "enregistrerSortie": "Enregistrer la sortie",
+      "aucunSurplusCongele": "Aucun surplus au congélateur dans les données du site.",
+      "titreLot": "Lot reçu",
+      "designationLot": "Lot — {{denree}}",
+      "quantiteLot": "Quantité reçue",
+      "peremption": "Date de péremption",
+      "numeroLot": "Numéro de lot du fournisseur",
+      "enregistrerLot": "Inscrire le lot",
+      "aucuneDenree": "Aucune denrée en stock au site dans les données téléchargées."
     }
   },
   "traiteur": {

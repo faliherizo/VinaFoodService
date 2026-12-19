@@ -110,7 +110,8 @@
     "anomalies": "Anomalies",
     "journalSaisies": "Data entry audit log",
     "ongletsJournaux": "Logs and anomalies",
-    "seuilsAnomalies": "Anomaly thresholds"
+    "seuilsAnomalies": "Anomaly thresholds",
+    "parametresSynchronisation": "Offline period"
   },
   "commun": {
     "chargement": "Loading…",
@@ -1170,7 +1171,8 @@
       "integration.comptable.refus-systeme": "The accounting system rejected the request",
       "integration.comptable.secret-requis": "Enter the reference name of the OAuth 2.0 client secret",
       "integration.comptable.type-chargement-invalide": "Unknown load type: BUDGETS, FACTURES or PAIEMENTS",
-      "integration.comptable.type-correspondance-invalide": "Unknown mapping type: CENTRE_COUTS, FOURNISSEUR or ARTICLE"
+      "integration.comptable.type-correspondance-invalide": "Unknown mapping type: CENTRE_COUTS, FOURNISSEUR or ARTICLE",
+      "synchronisation.parametres.duree-invalide": "Enter a whole number of hours within the bounds shown."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -4319,6 +4321,18 @@
       "notions": [
         "Tolerance: difference, in percent, below which no anomaly is reported.",
         "Thresholds apply to the whole organization; each save is recorded in the configuration log."
+      ]
+    },
+    "parametresSynchronisation": {
+      "titre": "Offline period",
+      "objet": "Set how long a site's data remains usable on a tablet without a network.",
+      "etapes": [
+        "Enter the period, in hours, within the bounds shown.",
+        "Save: if someone else changed it meanwhile, reload and try again."
+      ],
+      "notions": [
+        "The period applies to the whole organization, from the next download of a site's data.",
+        "Keys of entries already replayed are kept for this period, then purged; each change is recorded in the configuration log."
       ]
     }
   },
@@ -8560,6 +8574,58 @@
       "aucunePrise": "No inventory count in progress in the site data.",
       "quantiteRequise": "Enter a quantity of zero or more.",
       "motifRequis": "Choose the return reason for a non-compliant item."
+    },
+    "parametres": {
+      "titre": "Offline period",
+      "explication": "How long a site's data downloaded to a tablet remains usable without a network. After that, offline entry is suspended until the data is downloaded again.",
+      "duree": "Offline lifetime (hours)",
+      "bornes": "Between {{minimum}} and {{maximum}} hours.",
+      "rappel_one": "Current version reloaded: {{count}} hour. Your entry is kept.",
+      "rappel_other": "Current version reloaded: {{count}} hours. Your entry is kept.",
+      "enregistres": "Offline period saved.",
+      "enregistrer": "Save the period"
+    },
+    "registres": {
+      "titreProduction": "Meal production",
+      "typeRepas": "Meal",
+      "mets": "Dish",
+      "metsPlanifie": "{{nom}} (planned: {{planifiee}})",
+      "produite": "Portions produced",
+      "servie": "Portions served",
+      "motifEcart": "Reason for the variance",
+      "aideMotifEcart": "Required when portions produced differ from the plan by more than {{seuil}}%.",
+      "portionsRequises": "Enter the portions produced or served, zero or more.",
+      "enregistrerProduction": "Save production",
+      "aucunMets": "No dish planned today in the site data.",
+      "titreSurplus": "Meal surplus",
+      "designationSurplus": "Surplus — {{mets}}",
+      "portions": "Portions",
+      "lieu": "Storage location",
+      "aucunLieu": "No location specified",
+      "utiliserAuPlusTard": "Use by",
+      "aideLimite": "Optional: otherwise the organization's surplus keeping period applies.",
+      "enregistrerSurplus": "Save surplus",
+      "titreCongelation": "Put in the freezer",
+      "designationCongelation": "Freezing — {{mets}}",
+      "surplus": "Surplus",
+      "surplusCongelable": "{{nom}} of {{jour}} ({{portions}} portions)",
+      "duree": "Keeping period",
+      "enregistrerCongelation": "Put in the freezer",
+      "aucunSurplusCongelable": "No surplus to freeze in the site data.",
+      "titreSortie": "Take out of the freezer",
+      "designationSortie": "Taken out — {{mets}}",
+      "surplusCongele": "Frozen surplus",
+      "surplusAuCongelateur": "{{nom}} — {{restantes}} portions ({{lieu}})",
+      "portionsSorties": "Portions taken out",
+      "enregistrerSortie": "Save removal",
+      "aucunSurplusCongele": "No surplus in the freezer in the site data.",
+      "titreLot": "Received lot",
+      "designationLot": "Lot — {{denree}}",
+      "quantiteLot": "Quantity received",
+      "peremption": "Expiry date",
+      "numeroLot": "Supplier lot number",
+      "enregistrerLot": "Register the lot",
+      "aucuneDenree": "No item in stock at the site in the downloaded data."
     }
   },
   "traiteur": {

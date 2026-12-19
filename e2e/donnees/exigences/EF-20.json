@@ -1,0 +1,279 @@
+{
+  "id": "EF-20",
+  "libelle": "Un même repas n'offre pas deux plats de la même famille d'aliments (règle configurable)",
+  "stories": [
+    "VF-08"
+  ],
+  "scenarios": [
+    {
+      "titre": "deux mets de la famille Poulet au même repas sont signalés par la règle de non-redondance",
+      "variables": {
+        "nom": "E2E-EF20 Cycle ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/regles"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "id": "6b2e0d7c-0000-4000-8000-0000000008a1",
+                "strategie": "non-redondance",
+                "estActive": true,
+                "parametres": {
+                  "familles": [
+                    "12419556-8bc7-ce80-51ab-48e4030df57b"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/mets?typePlatId=9c6ead0c-bd3d-a909-68b2-d81fbd8c2f43&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[id={recettePouletCreme}].familles",
+              "contient": "12419556-8bc7-ce80-51ab-48e4030df57b"
+            },
+            {
+              "chemin": "elements[id={gabaritSaute}].familles",
+              "contient": "12419556-8bc7-ce80-51ab-48e4030df57b"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{recettePouletCreme}",
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/controles"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "regles[regleId=6b2e0d7c-0000-4000-8000-0000000008a1].statut",
+              "egal": "NON_CONFORME"
+            },
+            {
+              "chemin": "regles[regleId=6b2e0d7c-0000-4000-8000-0000000008a1].violations",
+              "contient": {
+                "jour": 1,
+                "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+                "mets": [
+                  "{recettePouletCreme}",
+                  "{gabaritSaute}"
+                ]
+              }
+            },
+            {
+              "chemin": "regles[regleId=6b2e0d7c-0000-4000-8000-0000000008a1].violations[0].facteurs",
+              "contient": {
+                "code": "famille"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{recettePouletCreme}",
+                "{recettePouding}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/controles"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "regles[regleId=6b2e0d7c-0000-4000-8000-0000000008a1].statut",
+              "egal": "CONFORME"
+            },
+            {
+              "chemin": "regles[regleId=6b2e0d7c-0000-4000-8000-0000000008a1].violations",
+              "longueur": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la règle de non-redondance exige ses familles et un mets ne reçoit qu'une famille connue",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/strategies"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "code": "non-redondance",
+                "parametresExiges": [
+                  "FAMILLES"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/regles",
+            "corps": {
+              "strategie": "non-redondance",
+              "parametres": {
+                "familles": []
+              },
+              "severite": "AVERTISSEMENT",
+              "estActive": true
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "parametres.familles"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/mets?typePlatId=9c6ead0c-bd3d-a909-68b2-d81fbd8c2f43&taille=100"
+          },
+          "statut": 200,
+          "memoriser": {
+            "versionMets": "elements[id={recettePouletCreme}].version"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/mets/{recettePouletCreme}/familles",
+            "corps": {
+              "familles": [
+                "00000000-0000-4000-8000-00000000ef17"
+              ]
+            },
+            "entetes": {
+              "If-Match": "\"{versionMets}\""
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "familles",
+            "menu.mets.famille-inconnue"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/mets/{recettePouletCreme}/familles",
+            "population": "gerant",
+            "corps": {
+              "familles": [
+                "12419556-8bc7-ce80-51ab-48e4030df57b"
+              ]
+            },
+            "entetes": {
+              "If-Match": "\"{versionMets}\""
+            }
+          },
+          "statut": 403
+        },
+        {
+          "ecran": "Règles de composition"
+        },
+        {
+          "voir": "Familles : Poulet"
+        }
+      ]
+    }
+  ]
+}

@@ -20,7 +20,7 @@ Chaque table est rattachée à son module (le dossier de son changelog), à la s
 | [`identite`](identite.md) | 25 | 67 | 2 | 2 |
 | [`incident`](incident.md) | 2 | 6 | 0 | 0 |
 | [`integration`](integration.md) | 15 | 36 | 4 | 6 |
-| [`inventaire`](inventaire.md) | 8 | 21 | 3 | 11 |
+| [`inventaire`](inventaire.md) | 8 | 21 | 3 | 13 |
 | [`locataire`](locataire.md) | 5 | 30 | 0 | 0 |
 | [`menu`](menu.md) | 8 | 33 | 4 | 14 |
 | [`notification`](notification.md) | 2 | 3 | 7 | 8 |
@@ -28,7 +28,7 @@ Chaque table est rattachée à son module (le dossier de son changelog), à la s
 | [`pilotage`](pilotage.md) | 7 | 15 | 4 | 8 |
 | [`portabilite`](portabilite.md) | 1 | 2 | 0 | 0 |
 | [`prevision`](prevision.md) | 7 | 17 | 6 | 8 |
-| [`production`](production.md) | 4 | 12 | 2 | 3 |
+| [`production`](production.md) | 4 | 12 | 2 | 5 |
 | [`recette`](recette.md) | 8 | 18 | 1 | 8 |
 | [`referentiel`](referentiel.md) | 5 | 19 | 1 | 1 |
 | [`retention`](retention.md) | 4 | 8 | 0 | 0 |

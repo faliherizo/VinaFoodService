@@ -65,6 +65,9 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.MouvementReposi
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.ParametresInventaireRepository;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.PriseInventaireRepository;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.adaptateur.SerialisationInventaireAdaptateur;
+import jakarta.persistence.EntityManager;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.CongelationsHorsLigne;
+import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.publication.adaptateur.CongelationsHorsLigneAdaptateur;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -306,5 +309,25 @@ public class ConfigurationInventaire {
     ConsignerProductionGestionnaire consignerProductionGestionnaire(EnregistrerMouvementGestionnaire enregistrement,
                                                                     CompositionsInventaire compositions, Horloge horloge) {
         return new ConsignerProductionGestionnaire(enregistrement, compositions, horloge);
+    }
+
+    /** Port publié à la synchronisation de la tablette (VF-40, ADR 0168) : registre de congélation du site et saisies rejouées. */
+    @Bean
+    CongelationsHorsLigne congelationsHorsLigne(CongelationsHorsLigneAdaptateur.Lectures lectures,
+                                                CongelationsHorsLigneAdaptateur.Commandes commandes, EntityManager entites,
+                                                PorteeLocataire portee) {
+        return new CongelationsHorsLigneAdaptateur(lectures, commandes, entites, portee);
+    }
+
+    @Bean
+    CongelationsHorsLigneAdaptateur.Lectures lecturesCongelationsHorsLigne(ReferencesCongelationGestionnaire references,
+                                                                          CongelationsSiteGestionnaire registre) {
+        return new CongelationsHorsLigneAdaptateur.Lectures(references, registre);
+    }
+
+    @Bean
+    CongelationsHorsLigneAdaptateur.Commandes commandesCongelationsHorsLigne(CongelerGestionnaire congeler,
+                                                                            RetirerCongelationGestionnaire retirer) {
+        return new CongelationsHorsLigneAdaptateur.Commandes(congeler, retirer);
     }
 }

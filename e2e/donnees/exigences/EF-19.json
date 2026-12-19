@@ -1,0 +1,427 @@
+{
+  "id": "EF-19",
+  "libelle": "Des journées d'exception thématiques se convient par site",
+  "stories": [
+    "VF-07"
+  ],
+  "scenarios": [
+    {
+      "titre": "une journée thématique du catalogue se prévoit, se remplace et se retire sur un jour du cycle",
+      "variables": {
+        "nom": "E2E-EF19 Cycle ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/journees-thematiques"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "id": "0e20ee9d-670d-d858-5363-787b03e41fba",
+                "estEnVigueur": true
+              }
+            },
+            {
+              "chemin": "",
+              "contient": {
+                "id": "e8d6667e-93dd-19d6-6f91-6632ae21a857",
+                "estEnVigueur": true
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/exceptions/3",
+            "corps": {
+              "journeeThematiqueId": "0e20ee9d-670d-d858-5363-787b03e41fba"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "exceptions",
+              "egal": [
+                {
+                  "jour": 3,
+                  "journeeThematiqueId": "0e20ee9d-670d-d858-5363-787b03e41fba"
+                }
+              ]
+            },
+            {
+              "chemin": "exceptions",
+              "longueur": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/calendrier?du=2026-10-05&au=2026-10-11"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "jours[2].jourCycle",
+              "egal": 3
+            },
+            {
+              "chemin": "jours[2].journeeThematiqueId",
+              "egal": "0e20ee9d-670d-d858-5363-787b03e41fba"
+            },
+            {
+              "chemin": "jours[1].journeeThematiqueId",
+              "existe": false
+            }
+          ]
+        },
+        {
+          "aller": "/planification/cycles/{cycle}",
+          "titre": "{nom}"
+        },
+        {
+          "voir": "Exception"
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/exceptions/3",
+            "corps": {
+              "journeeThematiqueId": "e8d6667e-93dd-19d6-6f91-6632ae21a857"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "exceptions[0].journeeThematiqueId",
+              "egal": "e8d6667e-93dd-19d6-6f91-6632ae21a857"
+            },
+            {
+              "chemin": "exceptions",
+              "longueur": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "DELETE",
+            "chemin": "/api/v1/menu/cycles/{cycle}/exceptions/3"
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "exceptions",
+              "longueur": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "un jour hors du cycle ou une journée inconnue est refusé, et un cycle soumis ne change plus ses exceptions",
+      "variables": {
+        "nom": "E2E-EF19 Validation ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/exceptions/8",
+            "corps": {
+              "journeeThematiqueId": "0e20ee9d-670d-d858-5363-787b03e41fba"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "jour"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/exceptions/2",
+            "corps": {
+              "journeeThematiqueId": "00000000-0000-4000-8000-00000000ef17"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "journeeThematiqueId"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/soumission",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/exceptions/2",
+            "corps": {
+              "journeeThematiqueId": "0e20ee9d-670d-d858-5363-787b03e41fba"
+            }
+          },
+          "statut": 409
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/retour",
+            "population": "gestion-contrats",
+            "corps": {
+              "commentaire": "Prévoir le BBQ du site au jour 2."
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/exceptions/2",
+            "corps": {
+              "journeeThematiqueId": "e8d6667e-93dd-19d6-6f91-6632ae21a857"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "RETOURNE"
+            },
+            {
+              "chemin": "exceptions",
+              "contient": {
+                "jour": 2,
+                "journeeThematiqueId": "e8d6667e-93dd-19d6-6f91-6632ae21a857"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le prestataire lit les exceptions du cycle de son site sans pouvoir les modifier",
+      "variables": {
+        "nom": "E2E-EF19 Prestataire ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/exceptions/4",
+            "population": "gerant",
+            "corps": {
+              "journeeThematiqueId": "0e20ee9d-670d-d858-5363-787b03e41fba"
+            }
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}",
+            "population": "gerant"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "exceptions",
+              "longueur": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

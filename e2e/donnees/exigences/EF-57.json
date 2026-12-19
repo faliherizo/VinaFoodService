@@ -1,0 +1,53 @@
+{
+  "id": "EF-57",
+  "libelle": "Un résident demande un service de traiteur dont les types sont configurables",
+  "stories": ["VF-30"],
+  "scenarios": [
+    {
+      "titre": "le résident dépose une demande d'un type du catalogue du tenant, le chef demande une précision, le résident la voit puis annule",
+      "population": "resident",
+      "variables": { "code": "E2E-EF57-####" },
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/traiteur/references" }, "statut": 200,
+          "verifier": [{ "chemin": "typesTraiteur", "contient": { "code": "GATEAU", "enVigueur": true } },
+                       { "chemin": "typesTraiteur", "contient": { "code": "BBQ" } }, { "chemin": "typesTraiteur", "contient": { "code": "PAUSE_CAFE" } },
+                       { "chemin": "sites", "contient": { "id": "{siteCamp}" } }, { "chemin": "delaiMinimalHeures", "existe": true }],
+          "memoriser": { "type": "typesTraiteur[code=PAUSE_CAFE].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/traiteur/demandes",
+            "corps": { "siteId": "{siteCamp}", "typeTraiteurId": "{type}", "date": "{jour+20}", "heure": "10:00", "personnes": 12,
+                       "lieu": "Salle {code}", "restrictions": "Sans arachides" } },
+          "statut": 201, "memoriser": { "demande": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/traiteur/mes-demandes?taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "id": "{demande}", "etat": "SOUMISE", "lieu": "Salle {code}", "personnes": 12,
+                                                             "typeTraiteurId": "{type}", "siteId": "{siteCamp}" } }] },
+        { "ecran": "Mes demandes de traiteur" },
+        { "voir": "Salle {code}" },
+        { "api": { "methode": "GET", "chemin": "/api/v1/traiteur/demandes?siteId={siteCamp}&etats=SOUMISE&taille=100", "population": "chef-cuisinier" },
+          "statut": 200, "verifier": [{ "chemin": "elements", "contient": { "id": "{demande}", "personnes": 12 } }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/traiteur/demandes/{demande}/decisions", "population": "chef-cuisinier",
+            "corps": { "decision": "DEMANDER_PRECISION", "message": "Précisez l'heure de fin {code}" } },
+          "statut": 204 },
+        { "api": { "methode": "GET", "chemin": "/api/v1/traiteur/mes-demandes?taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "id": "{demande}", "etat": "PRECISION_DEMANDEE", "message": "Précisez l'heure de fin {code}" } }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/traiteur/demandes/{demande}/annulation" }, "statut": 204 },
+        { "api": { "methode": "GET", "chemin": "/api/v1/traiteur/mes-demandes?taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "id": "{demande}", "etat": "ANNULEE" } }] }
+      ]
+    },
+    {
+      "titre": "une demande hors du délai minimal du tenant ou d'un type hors catalogue est refusée, et le résident ne lit pas les demandes du site",
+      "population": "resident",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/traiteur/references" }, "statut": 200,
+          "memoriser": { "type": "typesTraiteur[code=GATEAU].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/traiteur/demandes",
+            "corps": { "siteId": "{siteCamp}", "typeTraiteurId": "{type}", "date": "{aujourdhui}", "heure": "23:30", "personnes": 5, "lieu": "Salle E2E" } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "code": "traiteur.demande.delai-insuffisant" } }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/traiteur/demandes",
+            "corps": { "siteId": "{siteCamp}", "typeTraiteurId": "{siteCamp}", "date": "{jour+20}", "heure": "10:00", "personnes": 5, "lieu": "Salle E2E" } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "typeTraiteurId", "code": "traiteur.demande.type-inconnu" } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/traiteur/demandes?siteId={siteCamp}" }, "statut": 403 }
+      ]
+    }
+  ]
+}

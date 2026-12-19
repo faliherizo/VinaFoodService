@@ -1,0 +1,76 @@
+{
+  "id": "EF-44",
+  "libelle": "Un registre de congélation trace dates, durée, quantités, emplacement et date limite",
+  "stories": ["VF-12"],
+  "scenarios": [
+    {
+      "titre": "un surplus mis au congélateur entre au registre avec sa date, sa durée, sa quantité, son emplacement et sa date limite calculée",
+      "population": "chef-cuisinier",
+      "variables": { "code": "E2E-EF44-####" },
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "memoriser": { "diner": "typesRepas[code=DINER].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/surplus",
+            "corps": { "siteId": "{siteCamp}", "jour": "{jour-2}", "typeRepasId": "{diner}", "recetteId": "{recettePouletCreme}",
+                       "portions": 6, "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c2", "utiliserAuPlusTard": "{jour-1}" } },
+          "statut": 201, "memoriser": { "surplus": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/inventaire/sites/{siteCamp}/references-congelation" }, "statut": 200,
+          "verifier": [{ "chemin": "durees", "contient": { "code": "P14D", "estEnVigueur": true } },
+                       { "chemin": "lieux", "contient": { "id": "6b2e0d7c-0000-4000-8000-0000000000c3", "nom": "Congélateur" } }],
+          "memoriser": { "duree": "durees[code=P14D].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/inventaire/sites/{siteCamp}/congelations",
+            "corps": { "surplusId": "{surplus}", "quantite": 4, "congeleLe": "{jour-1}", "dureeId": "{duree}",
+                       "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c3", "precision": "Bac {code}" } },
+          "statut": 201, "memoriser": { "congelation": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/inventaire/sites/{siteCamp}/congelations?taille=100" }, "statut": 200,
+          "verifier": [
+            { "chemin": "elements[id={congelation}].congeleLe", "egal": "{jour-1}" },
+            { "chemin": "elements[id={congelation}].duree.code", "egal": "P14D" },
+            { "chemin": "elements[id={congelation}].quantite", "egal": 4 },
+            { "chemin": "elements[id={congelation}].restante", "egal": 4 },
+            { "chemin": "elements[id={congelation}].emplacement", "egal": { "nomLieu": "Congélateur", "precision": "Bac {code}" } },
+            { "chemin": "elements[id={congelation}].utiliserAuPlusTard", "egal": "{jour+13}" },
+            { "chemin": "elements[id={congelation}].produit", "egal": { "type": "SURPLUS", "surplusId": "{surplus}", "nom": "Poulet à la crème" } },
+            { "chemin": "elements[id={congelation}].auteur", "existe": true }
+          ] },
+        { "ecran": "Registre de congélation" },
+        { "ligne": ["Poulet à la crème", "Congélateur, Bac {code}"] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/inventaire/congelations/{congelation}/retraits", "corps": { "quantite": 4 } },
+          "statut": 204 },
+        { "api": { "methode": "GET", "chemin": "/api/v1/inventaire/sites/{siteCamp}/congelations?taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements[id={congelation}]", "existe": false }] }
+      ]
+    },
+    {
+      "titre": "le registre refuse de congeler plus que le surplus, un surplus périmé, ou de sortir plus qu'il ne reste",
+      "population": "chef-cuisinier",
+      "variables": { "code": "E2E-EF44-####" },
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "memoriser": { "diner": "typesRepas[code=DINER].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/surplus",
+            "corps": { "siteId": "{siteCamp}", "jour": "{jour-2}", "typeRepasId": "{diner}", "recetteId": "{recettePouletCreme}",
+                       "portions": 5, "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c2", "utiliserAuPlusTard": "{jour-1}" } },
+          "statut": 201, "memoriser": { "surplus": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/inventaire/sites/{siteCamp}/references-congelation" }, "statut": 200,
+          "memoriser": { "duree": "durees[code=P14D].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/inventaire/sites/{siteCamp}/congelations",
+            "corps": { "surplusId": "{surplus}", "quantite": 3, "congeleLe": "{jour-1}", "dureeId": "{duree}",
+                       "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c3", "precision": "Bac {code}" } },
+          "statut": 201, "memoriser": { "congelation": "id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/inventaire/sites/{siteCamp}/congelations",
+            "corps": { "surplusId": "{surplus}", "quantite": 3, "congeleLe": "{jour-1}", "dureeId": "{duree}",
+                       "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c3" } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "quantite", "code": "inventaire.congelation.quantite-depassee" } }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/inventaire/sites/{siteCamp}/congelations",
+            "corps": { "surplusId": "{surplus}", "quantite": 1, "congeleLe": "{aujourdhui}", "dureeId": "{duree}",
+                       "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c3" } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "surplusId", "code": "inventaire.surplus.perime" } }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/inventaire/congelations/{congelation}/retraits", "corps": { "quantite": 5 } },
+          "statut": 400, "texteContient": ["quantite"] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/inventaire/congelations/{congelation}/retraits", "corps": { "quantite": 3 } },
+          "statut": 204 }
+      ]
+    }
+  ]
+}

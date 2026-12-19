@@ -43,6 +43,7 @@ import { ContexteEchanges } from "../../integration/application/cas-utilisation/
 import { ContexteConnecteurFinancier } from "../../integration/application/cas-utilisation/useConnecteurFinancierGateway";
 import { ContexteTraiteur } from "../../traiteur/application/cas-utilisation/useTraiteurGateway";
 import { ContexteSynchronisation } from "../../synchronisation/application/cas-utilisation/useFileSynchronisation";
+import { ContexteParametresSynchronisation } from "../../synchronisation/application/cas-utilisation/useParametresSynchronisation";
 import type { Dependances } from "../composition/creerDependances";
 
 interface Proprietes {
@@ -86,7 +87,7 @@ function enveloppes(dependances: Dependances): readonly Enveloppe[] {
     avec(ContexteConnecteurFinancier, dependances.connecteurFinancier),
     avec(ContexteTraiteur, dependances.traiteur), avec(ContexteFinance, dependances.finance),
     avec(ContexteControlePrix, dependances.controlePrix), avec(ContexteSynchronisation, dependances.synchronisation),
-    avec(ContexteBudgets, dependances.budgets)];
+    avec(ContexteBudgets, dependances.budgets), avec(ContexteParametresSynchronisation, dependances.parametresSynchronisation)];
 }
 
 /** Injecte les ports choisis par la composition ; aucun composant ne connaît un adaptateur. */

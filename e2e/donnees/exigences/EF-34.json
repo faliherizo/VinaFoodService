@@ -1,0 +1,275 @@
+{
+  "id": "EF-34",
+  "libelle": "Les dates de péremption sont suivies par lot dans l'inventaire du site",
+  "stories": [
+    "VF-12"
+  ],
+  "scenarios": [
+    {
+      "titre": "un lot inscrit au site porte sa péremption et figure parmi les lots qui approchent de leur échéance",
+      "variables": {
+        "code": "E2E-EF34-#########",
+        "nom": "Denrée d'essai EF34 #########",
+        "lot": "L34-#########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "categorie": "categories[code=PROTEINES].id",
+            "kgCatalogue": "unites[code=KG].id",
+            "caisse": "unites[code=CAISSE].id",
+            "gramme": "unites[code=G].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "corps": {
+              "code": "{code}",
+              "nom": "{nom}",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "denree": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifInventaire": "motifs[code=BRIS].id",
+            "kg": "unites[code=KG].id",
+            "hebdomadaire": "periodicites[code=HEBDOMADAIRE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/ajustements",
+            "corps": {
+              "denreeId": "{denree}",
+              "quantite": 10,
+              "uniteId": "{kg}",
+              "motifId": "{motifInventaire}",
+              "commentaire": "Stock initial de l'essai EF34"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/lots",
+            "corps": {
+              "denreeId": "{denree}",
+              "quantite": 4,
+              "uniteId": "{kg}",
+              "peremption": "{jour+1}",
+              "numero": "{lot}"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/lots?denreeId={denree}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "longueur": 1
+            },
+            {
+              "chemin": "elements[0].numero",
+              "egal": "{lot}"
+            },
+            {
+              "chemin": "elements[0].peremption",
+              "egal": "{jour+1}"
+            },
+            {
+              "chemin": "elements[0].quantiteRestante",
+              "egal": 4
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/lots?denreeId={denree}&aEcheance=true"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[0].numero",
+              "egal": "{lot}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "un lot sans péremption, ou plus grand que le stock hors lot, est refusé",
+      "variables": {
+        "code": "E2E-EF34-#########",
+        "nom": "Denrée d'essai EF34 #########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "categorie": "categories[code=PROTEINES].id",
+            "kgCatalogue": "unites[code=KG].id",
+            "caisse": "unites[code=CAISSE].id",
+            "gramme": "unites[code=G].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "corps": {
+              "code": "{code}",
+              "nom": "{nom}",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "denree": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifInventaire": "motifs[code=BRIS].id",
+            "kg": "unites[code=KG].id",
+            "hebdomadaire": "periodicites[code=HEBDOMADAIRE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/ajustements",
+            "corps": {
+              "denreeId": "{denree}",
+              "quantite": 3,
+              "uniteId": "{kg}",
+              "motifId": "{motifInventaire}",
+              "commentaire": "Stock initial de l'essai EF34"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/lots",
+            "corps": {
+              "denreeId": "{denree}",
+              "quantite": 1,
+              "uniteId": "{kg}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "inventaire.lot.peremption-requise"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/lots",
+            "corps": {
+              "denreeId": "{denree}",
+              "quantite": 5,
+              "uniteId": "{kg}",
+              "peremption": "{jour+30}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "inventaire.lot.quantite-hors-lot-insuffisante"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/lots?denreeId={denree}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "longueur": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "les lots du camp se lisent du premier périmé au dernier, à l'écran des lots",
+      "population": "chef-cuisinier",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/lots?taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "contient": {
+                "numero": "F-2611"
+              }
+            },
+            {
+              "chemin": "elements",
+              "contient": {
+                "numero": "L-1124"
+              }
+            }
+          ]
+        },
+        {
+          "ecran": "Inventaire"
+        },
+        {
+          "choisir": "Site",
+          "option": "DEMO-CAMP — Camp de démonstration"
+        },
+        {
+          "cliquer": "Lots et péremption",
+          "role": "tab"
+        },
+        {
+          "voir": "F-2611"
+        }
+      ]
+    }
+  ]
+}

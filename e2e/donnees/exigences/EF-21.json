@@ -1,0 +1,123 @@
+{
+  "id": "EF-21",
+  "libelle": "Les accompagnements s'accordent au plat principal selon des règles configurables",
+  "stories": [
+    "VF-08"
+  ],
+  "scenarios": [
+    {
+      "titre": "la stratégie d'harmonie est offerte et exige des accords proscrits entre deux familles connues",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/strategies"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "code": "harmonie",
+                "parametresExiges": [
+                  "ACCORDS"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/references"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "familles",
+              "contient": {
+                "id": "12419556-8bc7-ce80-51ab-48e4030df57b",
+                "estEnVigueur": true
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/regles",
+            "corps": {
+              "strategie": "harmonie",
+              "parametres": {
+                "accords": []
+              },
+              "severite": "AVERTISSEMENT",
+              "estActive": true
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "parametres.accords"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/regles",
+            "corps": {
+              "strategie": "harmonie",
+              "parametres": {
+                "accords": [
+                  {
+                    "premiere": "12419556-8bc7-ce80-51ab-48e4030df57b",
+                    "seconde": "00000000-0000-4000-8000-00000000ef17"
+                  }
+                ]
+              },
+              "severite": "AVERTISSEMENT",
+              "estActive": true
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "parametres.accords"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/regles",
+            "population": "gestion-contrats",
+            "corps": {
+              "strategie": "harmonie",
+              "parametres": {
+                "accords": [
+                  {
+                    "premiere": "12419556-8bc7-ce80-51ab-48e4030df57b",
+                    "seconde": "12419556-8bc7-ce80-51ab-48e4030df57b"
+                  }
+                ]
+              },
+              "severite": "AVERTISSEMENT",
+              "estActive": true
+            }
+          },
+          "statut": 403
+        },
+        {
+          "ecran": "Règles de composition"
+        },
+        {
+          "cliquer": "Ajouter une règle"
+        },
+        {
+          "choisir": "Stratégie",
+          "option": "Harmonie"
+        },
+        {
+          "voir": "Accords proscrits"
+        }
+      ]
+    }
+  ]
+}
