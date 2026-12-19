@@ -1,8 +1,12 @@
 package ca.vinaitsolution.vinafoodservice.synchronisation.domaine.valeur;
 
-/** Permission du module synchronisation (VF-15) : télécharger les données d'un site et rejouer les saisies de la tablette. */
+/**
+ * Permissions du module synchronisation : télécharger les données d'un site et rejouer les saisies de la tablette (VF-15) ; régler la
+ * durée de vie hors ligne du tenant, fonction administrative (VF-40).
+ */
 public enum PermissionSynchronisation {
-    SYNCHRONISER("synchronisation.synchroniser");
+    SYNCHRONISER("synchronisation.synchroniser"),
+    PARAMETRER("synchronisation.parametrer");
 
     private final String code;
 

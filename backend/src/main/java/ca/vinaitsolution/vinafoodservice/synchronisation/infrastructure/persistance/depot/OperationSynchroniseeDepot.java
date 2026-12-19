@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,4 +26,11 @@ public interface OperationSynchroniseeDepot extends Repository<OperationSynchron
     int reserver(@Param("locataire") UUID locataire, @Param("operation") OperationRecue operation);
 
     Optional<OperationSynchroniseeJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
+
+    /** Efface au plus {@code borne} clés du tenant reçues avant {@code avant}, les plus anciennes d'abord (index de réception). */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "DELETE FROM synchronisation.operation WHERE locataire_id = :locataire AND id IN (SELECT id FROM "
+            + "synchronisation.operation WHERE locataire_id = :locataire AND recue_le < :avant ORDER BY recue_le LIMIT :borne)",
+            nativeQuery = true)
+    int purger(@Param("locataire") UUID locataire, @Param("avant") Instant avant, @Param("borne") int borne);
 }

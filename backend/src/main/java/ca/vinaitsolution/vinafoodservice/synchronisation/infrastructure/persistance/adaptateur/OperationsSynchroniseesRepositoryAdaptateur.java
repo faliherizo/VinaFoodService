@@ -8,7 +8,9 @@ import ca.vinaitsolution.vinafoodservice.synchronisation.infrastructure.persista
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Journal d'idempotence sous la RLS du tenant : insertion conditionnelle, jamais de mise à jour. */
+import java.time.Instant;
+
+/** Journal d'idempotence sous la RLS du tenant : insertion conditionnelle, jamais de mise à jour ; purge bornée (ADR 0168). */
 @Component
 public class OperationsSynchroniseesRepositoryAdaptateur implements OperationsSynchroniseesRepository {
 
@@ -25,5 +27,12 @@ public class OperationsSynchroniseesRepositoryAdaptateur implements OperationsSy
     public boolean reserver(LocataireId locataire, OperationRecue operation) {
         portee.appliquer(locataire);
         return depot.reserver(locataire.valeur(), operation) == 1;
+    }
+
+    @Override
+    @Transactional
+    public int purger(LocataireId locataire, Instant avant, int borne) {
+        portee.appliquer(locataire);
+        return depot.purger(locataire.valeur(), avant, borne);
     }
 }

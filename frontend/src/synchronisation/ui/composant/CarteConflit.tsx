@@ -20,6 +20,7 @@ export function CarteConflit({ operation, paquet, estPremiere }: Proprietes) {
   const carte = useRef<HTMLElement>(null);
   useEffect(() => { if (estPremiere) carte.current?.focus(); }, [estPremiere]);
   const serveur = valeurServeur(operation, paquet);
+  const locale = valeurLocale(operation);
   const conflit = operation.conflit;
   const titre = `conflit-${operation.id}`;
   return (
@@ -27,7 +28,7 @@ export function CarteConflit({ operation, paquet, estPremiere }: Proprietes) {
       <h3 id={titre}>{operation.designation}</h3>
       <dl className="valeurs-conflit">
         <dt>{t("synchronisation.conflit.maValeur")}</dt>
-        <dd>{t("synchronisation.conflit.valeurA", { valeur: valeurLocale(operation),
+        <dd>{t("synchronisation.conflit.valeurA", { valeur: locale ?? t("synchronisation.conflit.aucuneValeur"),
           instant: formaterInstant(operation.saisieLe, i18n.language) })}</dd>
         <dt>{t("synchronisation.conflit.valeurServeur")}</dt>
         <dd>{serveur === null ? t("synchronisation.conflit.aucuneValeur") : String(serveur)}

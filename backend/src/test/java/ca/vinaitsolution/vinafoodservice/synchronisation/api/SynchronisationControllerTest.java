@@ -87,7 +87,7 @@ class SynchronisationControllerTest extends IntegrationPostgres {
     @Test
     void doitAppliquerLaDureeDuTenantEtNeJoindreQueCeQueLaPersonnePeutSaisir() throws Exception {
         // Arrange
-        proprietaire().sql("INSERT INTO synchronisation.parametres (locataire_id, duree_hors_ligne_heures) VALUES (:t, 24)")
+        proprietaire().sql("INSERT INTO synchronisation.parametres (locataire_id, duree_hors_ligne_heures, version, modifie_le) VALUES (:t, 24, 1, now())")
                 .param("t", jeu.locataire()).update();
         String compteur = Jetons.porteur(jeu.locataire(), "synchronisation.synchroniser", "inventaire.ecrire");
 

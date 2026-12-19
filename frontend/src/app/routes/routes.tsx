@@ -62,6 +62,7 @@ import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette
 import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
 import { BandeauSynchronisation } from "../../synchronisation/ui/composant/BandeauSynchronisation";
+import { PageParametresSynchronisation } from "../../synchronisation/ui/page/PageParametresSynchronisation";
 import { PageSynchronisation } from "../../synchronisation/ui/page/PageSynchronisation";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
 import { PagePrixFactures } from "../../finance/ui/page/PagePrixFactures";
@@ -134,6 +135,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/administration/alertes", libelle: "seuilsAlertes", permission: "pilotage.alertes.configurer" },
     { chemin: "/administration/notifications", libelle: "notifications", permission: "notification.administrer" },
     { chemin: "/administration/retention", libelle: "retention", permission: "retention.administrer" },
+    { chemin: "/administration/synchronisation", libelle: "parametresSynchronisation", permission: "synchronisation.parametrer" },
     { chemin: "/administration/archives", libelle: "archives", permission: "retention.archives.lire" },
     { chemin: "/administration/portabilite", libelle: "portabilite", permission: "portabilite.exporter" },
     { chemin: "/administration/preuves", libelle: "preuves", permission: "audit.consultations.lire" },
@@ -524,6 +526,8 @@ export const routes: RouteObject[] = [
       { path: "/alertes", element: <PageAlertes />, handle: reperes("ensemble", "alertes") },
       { path: "/administration/notifications", element: <PageNotifications />, handle: reperes("administration", "notifications") },
       { path: "/administration/retention", element: <PageRetention />, handle: reperes("administration", "retention") },
+      { path: "/administration/synchronisation", element: <PageParametresSynchronisation />,
+        handle: reperes("administration", "parametresSynchronisation") },
       { path: "/administration/archives", element: <PageArchives />, handle: reperes("administration", "archives") },
       { path: "/administration/portabilite", element: <PagePortabilite />, handle: reperes("administration", "portabilite") },
       { path: "/administration/preuves", element: <PagePreuves />, handle: reperes("administration", "preuves") },

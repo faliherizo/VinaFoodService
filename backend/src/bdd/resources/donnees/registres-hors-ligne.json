@@ -1,0 +1,97 @@
+{
+  "_description": "Registres tenus hors ligne sur la tablette (VF-40, scénario 56) : lots inscrits par la file de synchronisation, durée hors ligne du tenant sous If-Match. Clés d'opération fixes (le rejeu d'une même clé est un doublon) ; saisies datées de la veille, dans la fenêtre de 72 h par défaut. Données fictives.",
+  "requetes": {
+    "les données du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/synchronisation/sites/${camp}/paquet"
+    },
+    "l'inscription hors ligne d'un lot de 6 kg de poulet": {
+      "methode": "POST",
+      "chemin": "/api/v1/synchronisation/lots",
+      "corps": {
+        "operations": [
+          {
+            "operationId": "6f1c2b8e-0000-4000-8000-000000004001",
+            "type": "INSCRIPTION_LOT",
+            "saisieLe": "${aujourdhui-1}T12:00:00Z",
+            "lot": {
+              "siteId": "${camp}",
+              "denreeId": "${poulet}",
+              "quantite": 6,
+              "uniteId": "${kg}",
+              "peremption": "${aujourdhui+20}",
+              "numero": "B-77",
+              "lieuId": "${congelateur}"
+            }
+          }
+        ]
+      }
+    },
+    "l'inscription hors ligne d'un lot sans quantité": {
+      "methode": "POST",
+      "chemin": "/api/v1/synchronisation/lots",
+      "corps": {
+        "operations": [
+          {
+            "operationId": "6f1c2b8e-0000-4000-8000-000000004002",
+            "type": "INSCRIPTION_LOT",
+            "saisieLe": "${aujourdhui-1}T12:00:00Z",
+            "lot": {
+              "siteId": "${camp}",
+              "denreeId": "${poulet}",
+              "peremption": "${aujourdhui+20}"
+            }
+          }
+        ]
+      }
+    },
+    "l'inscription hors ligne d'un lot sans contenu": {
+      "methode": "POST",
+      "chemin": "/api/v1/synchronisation/lots",
+      "corps": {
+        "operations": [
+          {
+            "operationId": "6f1c2b8e-0000-4000-8000-000000004003",
+            "type": "INSCRIPTION_LOT",
+            "saisieLe": "${aujourdhui-1}T12:00:00Z"
+          }
+        ]
+      }
+    },
+    "les lots du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/lots"
+    },
+    "la durée hors ligne": {
+      "methode": "GET",
+      "chemin": "/api/v1/synchronisation/parametres"
+    },
+    "la durée hors ligne à 48 heures": {
+      "methode": "PUT",
+      "chemin": "/api/v1/synchronisation/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "dureeHorsLigneHeures": 48
+      }
+    },
+    "la durée hors ligne à 1000 heures": {
+      "methode": "PUT",
+      "chemin": "/api/v1/synchronisation/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "dureeHorsLigneHeures": 1000
+      }
+    },
+    "la durée hors ligne sans version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/synchronisation/parametres",
+      "corps": {
+        "dureeHorsLigneHeures": 48
+      }
+    }
+  }
+}

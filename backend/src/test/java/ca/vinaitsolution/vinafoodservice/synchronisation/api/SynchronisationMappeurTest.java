@@ -44,11 +44,11 @@ class SynchronisationMappeurTest {
     void doitTraduireUnConstatNonConformeEtUnCompte() {
         // Arrange
         UUID motif = UUID.randomUUID();
-        OperationSynchronisationDemande constat = new OperationSynchronisationDemande(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
+        OperationSynchronisationDemande constat = new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
                 new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), 2L, BigDecimal.TEN, false, motif, BigDecimal.ONE,
-                        LocalDate.of(2026, 12, 20)), null);
-        OperationSynchronisationDemande compte = new OperationSynchronisationDemande(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null,
-                new CompteSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), BigDecimal.TWO, null, null, null));
+                        LocalDate.of(2026, 12, 20)), null).demande();
+        OperationSynchronisationDemande compte = new Saisie(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null,
+                new CompteSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), BigDecimal.TWO, null, null, null)).demande();
 
         // Act
         SynchroniserLotCommande commande = SynchronisationMappeur.commande(LOCATAIRE, new LotSynchronisationDemande(List.of(constat,
@@ -68,9 +68,9 @@ class SynchronisationMappeurTest {
     @Test
     void doitTraduireUnConstatConformeSansRetour() {
         // Arrange
-        OperationSynchronisationDemande constat = new OperationSynchronisationDemande(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
+        OperationSynchronisationDemande constat = new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
                 new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), 0L, null, null, UUID.randomUUID(), BigDecimal.ONE,
-                        null), null);
+                        null), null).demande();
 
         // Act
         SynchroniserLotCommande commande = SynchronisationMappeur.commande(LOCATAIRE, new LotSynchronisationDemande(List.of(constat)),
@@ -110,24 +110,24 @@ class SynchronisationMappeurTest {
         // Arrange
         List<OperationSynchronisationDemande> operations = new ArrayList<>(Arrays.asList(
                 null,
-                new OperationSynchronisationDemande(null, "COMPTE_INVENTAIRE", null, null, null),
-                new OperationSynchronisationDemande(UUID.randomUUID(), "INCONNU", SAISIE, null, null),
-                new OperationSynchronisationDemande(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
-                        new ConstatSynchronisationDemande(UUID.randomUUID(), null, 0L, null, null, null, null, null), null),
-                new OperationSynchronisationDemande(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
-                        new ConstatSynchronisationDemande(null, UUID.randomUUID(), 0L, null, null, null, null, null), null),
-                new OperationSynchronisationDemande(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
-                        new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), null, null, null, null, null, null), null),
-                new OperationSynchronisationDemande(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
-                        new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), -1L, null, null, null, null, null), null),
-                new OperationSynchronisationDemande(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null,
-                        new CompteSynchronisationDemande(UUID.randomUUID(), null, null, null, null, null)),
-                new OperationSynchronisationDemande(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null,
-                        new CompteSynchronisationDemande(null, UUID.randomUUID(), null, null, null, null)),
-                new OperationSynchronisationDemande(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null, null),
-                new OperationSynchronisationDemande(UUID.randomUUID(), "COMPTE_INVENTAIRE", null, null,
-                        new CompteSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), null, null, null, null)),
-                new OperationSynchronisationDemande(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE, null, null)));
+                new Saisie(null, "COMPTE_INVENTAIRE", null, null, null).demande(),
+                new Saisie(UUID.randomUUID(), "INCONNU", SAISIE, null, null).demande(),
+                new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
+                        new ConstatSynchronisationDemande(UUID.randomUUID(), null, 0L, null, null, null, null, null), null).demande(),
+                new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
+                        new ConstatSynchronisationDemande(null, UUID.randomUUID(), 0L, null, null, null, null, null), null).demande(),
+                new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
+                        new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), null, null, null, null, null, null), null).demande(),
+                new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
+                        new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), -1L, null, null, null, null, null), null).demande(),
+                new Saisie(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null,
+                        new CompteSynchronisationDemande(UUID.randomUUID(), null, null, null, null, null)).demande(),
+                new Saisie(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null,
+                        new CompteSynchronisationDemande(null, UUID.randomUUID(), null, null, null, null)).demande(),
+                new Saisie(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null, null).demande(),
+                new Saisie(UUID.randomUUID(), "COMPTE_INVENTAIRE", null, null,
+                        new CompteSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), null, null, null, null)).demande(),
+                new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE, null, null).demande()));
 
         // Act
         List<String> codes = codes(new LotSynchronisationDemande(operations));
@@ -181,7 +181,7 @@ class SynchronisationMappeurTest {
                         Optional.empty())))),
                 List.of(new MotifRetourVue(UUID.randomUUID(), "QUALITE", Map.of("fr-CA", "Qualité"), true)),
                 Optional.of(new PriseHorsLigneVue(UUID.randomUUID(), SAISIE, List.of(new PriseHorsLigneVue.LigneHorsLigne(denree, "Farine",
-                        UUID.randomUUID(), Optional.of(BigDecimal.ONE), Optional.of(SAISIE))))));
+                        UUID.randomUUID(), Optional.of(BigDecimal.ONE), Optional.of(SAISIE))))), PaquetSiteVue.Registres.AUCUN);
 
         // Act
         PaquetSiteReponse reponse = SynchronisationMappeur.paquet(paquet);
@@ -192,7 +192,17 @@ class SynchronisationMappeurTest {
         assertThat(reponse.motifsRetour().getFirst().libelles()).containsEntry("fr-CA", "Qualité");
         assertThat(reponse.prise().lignes().getFirst().compteeLe()).isEqualTo(SAISIE);
         assertThat(SynchronisationMappeur.paquet(new PaquetSiteVue(paquet.site(), paquet.validite(), List.of(), List.of(),
-                Optional.empty())).prise()).isNull();
+                Optional.empty(), PaquetSiteVue.Registres.AUCUN)).prise()).isNull();
+        assertThat(List.of(reponse.lieux(), Optional.ofNullable(reponse.production()), Optional.ofNullable(reponse.congelation()),
+                Optional.ofNullable(reponse.denreesLot()))).containsExactly(List.of(), Optional.empty(), Optional.empty(), Optional.empty());
+    }
+
+    /** Saisie d'un constat ou d'un compte (VF-15), sans contenu de registre. */
+    record Saisie(UUID cle, String type, Instant saisieLe, ConstatSynchronisationDemande constat, CompteSynchronisationDemande compte) {
+
+        OperationSynchronisationDemande demande() {
+            return new OperationSynchronisationDemande(cle, type, saisieLe, constat, compte, null, null, null, null, null);
+        }
     }
 
     private static List<String> codes(LotSynchronisationDemande demande) {

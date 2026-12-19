@@ -48,6 +48,7 @@ import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
+import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1177,3 +1178,25 @@ exiger(VF31.chemin === "/administration/anomalies" && VF31.cheminSaisies === "/a
   "vf31 : écrans des anomalies et du journal des saisies");
 exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF31.debutFictif) && /^\d{4}-\d{2}-\d{2}$/.test(VF31.finFictive) && VF31.finFictive < VF31.debutFictif,
   "vf31 : période fictive inversée (fin avant début), dates AAAA-MM-JJ");
+
+/**
+ * VF-40 — registres hors ligne (EF-38, EF-58, ENF-15) et durée hors ligne du tenant : les registres du site viennent d'une route
+ * simulée (identifiants fictifs), la saisie reste en attente hors ligne et la durée hors bornes est refusée ; rien n'est écrit.
+ */
+export const VF40 = {
+  cheminSynchronisation: texte(vf40.cheminSynchronisation, "vf40.cheminSynchronisation"),
+  cheminParametres: texte(vf40.cheminParametres, "vf40.cheminParametres"),
+  site: texte(vf40.site, "vf40.site"),
+  routePaquet: texte(vf40.routePaquet, "vf40.routePaquet"),
+  registres: vf40.registres,
+  portionsProduites: texte(vf40.portionsProduites, "vf40.portionsProduites"),
+  dureeHorsBornes: texte(vf40.dureeHorsBornes, "vf40.dureeHorsBornes"),
+  libelles: textes(vf40.libelles, "vf40.libelles"),
+  textes: textes(vf40.textes, "vf40.textes"),
+};
+exiger(VF40.cheminParametres === "/administration/synchronisation", "vf40.cheminParametres : écran d'administration de la durée");
+exiger(VF40.site.includes("démonstration"), "vf40.site : site de démonstration, jamais un client");
+exiger(JSON.stringify(VF40.registres).match(/"nom(Mets)?":"[^"]*"/gu)?.every((nom) => nom.includes("E2E-VF40")) ?? false,
+  "vf40.registres : noms fictifs marqués E2E-VF40");
+exiger(Number(VF40.dureeHorsBornes) > 720, "vf40.dureeHorsBornes : au-delà de la borne de 720 h");
+exiger(VF40.textes.metsEnAttente === VF40.registres.production.productions[0]?.nomMets, "vf40.textes.metsEnAttente : le mets saisi");

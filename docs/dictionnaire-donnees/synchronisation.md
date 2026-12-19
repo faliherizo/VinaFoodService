@@ -6,8 +6,8 @@
 
 ## Exigences servies
 
-- EF-38 — VF-15
-- EF-58 — VF-15
+- EF-38 — VF-15, VF-40
+- EF-58 — VF-15, VF-40
 
 ## Écrans
 
@@ -24,10 +24,10 @@
 
 ### `synchronisation.operation`
 
-- Créée par le changeset `vinafood:synchronisation:001-journal-et-parametres` — ADR 0102, EF-38, EF-58, ENF-15, VF-15
+- Créée par le changeset `vinafood:synchronisation:001-journal-et-parametres` — ADR 0040, ADR 0102, ADR 0168, EF-38, EF-58, ENF-15, VF-15, VF-40
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
-- Droits du rôle applicatif : INSERT, SELECT
+- Droits du rôle applicatif : DELETE, INSERT, SELECT
 
 | Colonne | Type | Obligatoire | Défaut |
 |---|---|---|---|
@@ -41,26 +41,30 @@
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `operation_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
-| `operation_type_ck` | vérification | `CHECK (type IN ('CONSTAT_RECEPTION', 'COMPTE_INVENTAIRE'))` |
+| `operation_type_ck` | vérification | `CHECK (type IN ('CONSTAT_RECEPTION', 'COMPTE_INVENTAIRE', 'PRODUCTION_REPAS', 'SURPLUS_REPAS', 'CONGELATION_SURPLUS', 'SORTIE_CONGELATION', 'INSCRIPTION_LOT'))` |
 
 Index : `operation_recue_ix` (locataire_id, recue_le)
 
 ### `synchronisation.parametres`
 
-- Créée par le changeset `vinafood:synchronisation:001-journal-et-parametres` — ADR 0102, EF-38, EF-58, ENF-15, VF-15
+- Créée par le changeset `vinafood:synchronisation:001-journal-et-parametres` — ADR 0040, ADR 0102, ADR 0168, EF-38, EF-58, ENF-15, VF-15, VF-40
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
-- Droits du rôle applicatif : SELECT
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE
 
 | Colonne | Type | Obligatoire | Défaut |
 |---|---|---|---|
 | `locataire_id` | UUID | oui |  |
 | `duree_hors_ligne_heures` | INTEGER | oui |  |
+| `version` | BIGINT | oui |  |
+| `modifie_par` | VARCHAR(255) | non |  |
+| `modifie_le` | TIMESTAMPTZ | oui |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `parametres_pk` | clé primaire | `PRIMARY KEY (locataire_id)` |
 | `parametres_duree_ck` | vérification | `CHECK (duree_hors_ligne_heures BETWEEN 1 AND 720)` |
+| `parametres_version_ck` | vérification | `CHECK (version >= 1)` |
 
 ## Opérations d'API du module
 

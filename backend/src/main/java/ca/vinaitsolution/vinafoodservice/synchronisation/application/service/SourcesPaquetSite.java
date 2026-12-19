@@ -7,14 +7,16 @@ import ca.vinaitsolution.vinafoodservice.organisation.application.port.Repertoir
 
 import java.util.Objects;
 
-/** Ports publiés lus pour les données d'un site : sites, réceptions en cours et motifs de retour, prise en cours. */
+/** Ports publiés lus pour les données d'un site : sites, réceptions en cours et motifs de retour, prise en cours, registres (VF-40). */
 public record SourcesPaquetSite(RepertoireInstallations installations, ReceptionsHorsLigne receptions,
-                                ReferencesApprovisionnement references, ComptesHorsLigne comptes) {
+                                ReferencesApprovisionnement references, ComptesHorsLigne comptes,
+                                SourcesRegistresSite registres) {
 
     public SourcesPaquetSite {
         Objects.requireNonNull(installations, "installations");
         Objects.requireNonNull(receptions, "receptions");
         Objects.requireNonNull(references, "references");
         Objects.requireNonNull(comptes, "comptes");
+        Objects.requireNonNull(registres, "registres");
     }
 }

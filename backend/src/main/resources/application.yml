@@ -160,6 +160,10 @@ vinafood:
   retention:
     purge-active: ${VINAFOOD_RETENTION_PURGE_ACTIVE:true}
     intervalle: ${VINAFOOD_RETENTION_INTERVALLE:PT1H}
+  # Purge du journal des clés de la tablette au-delà de la fenêtre hors ligne de chaque tenant (VF-40, ADR 0168).
+  synchronisation:
+    purge-active: ${VINAFOOD_SYNCHRONISATION_PURGE_ACTIVE:true}
+    intervalle: ${VINAFOOD_SYNCHRONISATION_INTERVALLE:PT1H}
   # Relevé quotidien des licences (ENF-16, ADR 0114) : un passage par cadence, un seul relevé par jour et par tenant.
   licences:
     releve-actif: ${VINAFOOD_LICENCES_RELEVE_ACTIF:true}

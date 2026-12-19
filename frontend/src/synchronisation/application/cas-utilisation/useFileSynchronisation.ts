@@ -4,11 +4,11 @@ import type { EtatReseau } from "../../../commun/application/port/EtatReseau";
 import type { FournisseurJeton } from "../../../commun/application/port/FournisseurJeton";
 import type { StockageLocal } from "../../../commun/application/port/StockageLocal";
 import type {
-  ChargeOperation, ChoixConflit, CompteHorsLigne, ConstatHorsLigne, EtatSynchronisation, OperationLocale, PaquetSite,
-  SiteSynchronisable,
+  ChargeOperation, ChoixConflit, CompteHorsLigne, CongelationHorsLigne, ConstatHorsLigne, EtatSynchronisation, LotHorsLigne,
+  OperationLocale, PaquetSite, ProductionHorsLigne, SiteSynchronisable, SortieCongelationHorsLigne, SurplusHorsLigne,
 } from "../../domaine/modele/Synchronisation";
 import {
-  appliquerResultats, enAttente, enConflit, resoudre, TAILLE_LOT, versionAttendue,
+  appliquerResultats, enAttente, enConflit, productionLue, resoudre, TAILLE_LOT, versionAttendue,
 } from "../../domaine/regle/synchronisation";
 import type { OutilsSynchronisation } from "../port/OutilsSynchronisation";
 import type { SynchronisationGateway } from "../port/SynchronisationGateway";
@@ -38,6 +38,11 @@ export interface DependancesFile {
 /** Saisie hors ligne, sans ce que la file déduit des données téléchargées (version lue, instant de lecture). */
 export type ConstatSaisi = Omit<ConstatHorsLigne, "versionLue">;
 export type CompteSaisi = Omit<CompteHorsLigne, "luLe">;
+export type ProductionSaisie = Omit<ProductionHorsLigne, "luLe" | "siteId" | "jour">;
+export type SurplusSaisi = Omit<SurplusHorsLigne, "siteId" | "jour">;
+export type CongelationSaisie = Omit<CongelationHorsLigne, "siteId">;
+export type SortieSaisie = Omit<SortieCongelationHorsLigne, "luLe">;
+export type LotSaisi = Omit<LotHorsLigne, "siteId">;
 
 function codeDErreur(erreur: unknown): string {
   if (erreur instanceof ErreurApi) return erreur.statut === NON_AUTHENTIFIE ? ERREUR_REAUTHENTIFICATION : erreur.code;
@@ -105,6 +110,31 @@ export class FileSynchronisation {
   async saisirCompte(compte: CompteSaisi, designation: string): Promise<void> {
     const paquet = this.paquetRequis();
     await this.saisir({ type: "COMPTE_INVENTAIRE", compte: { ...compte, luLe: paquet.validite.telechargeLe } }, designation);
+  }
+
+  /** Portions d'un mets du jour au site ; la version lue est la dernière saisie du serveur pour ce mets (ADR 0168). */
+  async saisirProduction(production: ProductionSaisie, designation: string): Promise<void> {
+    const paquet = this.paquetRequis();
+    await this.saisir({ type: "PRODUCTION_REPAS", production: { ...production, ...this.repasDuJour(paquet),
+      luLe: productionLue(paquet, production) ?? paquet.validite.telechargeLe } }, designation);
+  }
+
+  async saisirSurplus(surplus: SurplusSaisi, designation: string): Promise<void> {
+    await this.saisir({ type: "SURPLUS_REPAS", surplus: { ...surplus, ...this.repasDuJour(this.paquetRequis()) } }, designation);
+  }
+
+  async saisirCongelation(congelation: CongelationSaisie, designation: string): Promise<void> {
+    await this.saisir({ type: "CONGELATION_SURPLUS", congelation: { ...congelation, siteId: this.paquetRequis().site.id } },
+      designation);
+  }
+
+  async saisirSortie(sortie: SortieSaisie, designation: string): Promise<void> {
+    await this.saisir({ type: "SORTIE_CONGELATION", sortie: { ...sortie, luLe: this.paquetRequis().validite.telechargeLe } },
+      designation);
+  }
+
+  async saisirLot(lot: LotSaisi, designation: string): Promise<void> {
+    await this.saisir({ type: "INSCRIPTION_LOT", lot: { ...lot, siteId: this.paquetRequis().site.id } }, designation);
   }
 
   /** Rejoue les saisies en attente, par lots de 100, puis relit les données du site ; un seul rejeu à la fois. */
@@ -195,6 +225,12 @@ export class FileSynchronisation {
   private async apresChangementReseau(): Promise<void> {
     this.publier({ ...this.etat, estEnLigne: this.dependances.reseau.estEnLigne() });
     await this.synchroniser();
+  }
+
+  /** Site et jour du registre de production téléchargé (le jour du serveur, au fuseau du tenant). */
+  private repasDuJour(paquet: PaquetSite): { readonly siteId: string; readonly jour: string } {
+    if (paquet.production === null) throw new Error("Registre de production absent des données du site.");
+    return { siteId: paquet.site.id, jour: paquet.production.jour };
   }
 
   private paquetRequis(): PaquetSite {

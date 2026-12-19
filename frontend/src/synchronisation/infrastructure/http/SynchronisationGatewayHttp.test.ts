@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
-import { compteLocal, constatLocal, PAQUET } from "../../../test/donneesSynchronisation";
+import { compteLocal, constatLocal, PAQUET, PAQUET_REGISTRES, registreLocal } from "../../../test/donneesSynchronisation";
 import { SynchronisationGatewayHttp } from "./SynchronisationGatewayHttp";
 
 const RESULTAT = { operationId: "a", statut: "APPLIQUEE", code: null, version: 4, conflit: null };
@@ -9,6 +9,8 @@ function gateway(statut = "APPLIQUEE") {
   const http = new ClientHttpFactice({
     "/api/v1/synchronisation/sites": () => [{ id: "site-nord", nom: "Camp Nord", autre: "ignoré" }],
     "/api/v1/synchronisation/sites/site%2Fnord/paquet": () => ({ ...PAQUET, extra: true }),
+    "/api/v1/synchronisation/sites/site-nord/paquet": () => PAQUET_REGISTRES,
+    "/api/v1/synchronisation/sites/site-sans-lieux/paquet": () => ({ ...PAQUET, lieux: null }),
     "/api/v1/synchronisation/lots": () => ({ resultats: [{ ...RESULTAT, statut }] }),
   });
   return { http, synchronisation: new SynchronisationGatewayHttp(http) };
@@ -65,4 +67,29 @@ describe("SynchronisationGatewayHttp", () => {
       // Assert
       expect(resultats).toEqual([{ ...RESULTAT, statut: attendu }]);
     });
+
+  it("télécharge les registres de production, de congélation et des lots ; sans lieux, une liste vide", async () => {
+    // Arrange
+    const { synchronisation } = gateway();
+
+    // Act
+    const paquets = [await synchronisation.telechargerPaquet("site-nord"), await synchronisation.telechargerPaquet("site-sans-lieux")];
+
+    // Assert
+    expect(paquets[0]).toEqual(PAQUET_REGISTRES);
+    expect(paquets[1]?.lieux).toEqual([]);
+  });
+
+  it("envoie une saisie de registre sous le champ de son type", async () => {
+    // Arrange
+    const { http, synchronisation } = gateway();
+    const sortie = registreLocal("c", { type: "SORTIE_CONGELATION", sortie: { congelationId: "cong-1", portions: 4, luLe: null } });
+
+    // Act
+    await synchronisation.envoyerLot([sortie]);
+
+    // Assert
+    expect(http.appels[0]?.corps).toEqual({ operations: [{ operationId: "c", type: "SORTIE_CONGELATION", saisieLe: sortie.saisieLe,
+      sortie: { congelationId: "cong-1", portions: 4, luLe: null } }] });
+  });
 });

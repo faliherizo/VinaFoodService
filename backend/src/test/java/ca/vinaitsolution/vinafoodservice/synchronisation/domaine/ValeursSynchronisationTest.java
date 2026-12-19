@@ -101,8 +101,9 @@ class ValeursSynchronisationTest {
 
         // Assert
         assertThat(permission).isEqualTo("synchronisation.synchroniser");
+        assertThat(PermissionSynchronisation.PARAMETRER.code()).isEqualTo("synchronisation.parametrer");
         assertThat(new SiteSynchronisationIntrouvable().code()).isEqualTo("synchronisation.site.introuvable");
         assertThat(StatutOperation.values()).hasSize(4);
-        assertThat(TypeOperation.values()).hasSize(2);
+        assertThat(TypeOperation.values()).hasSize(7);
     }
 }

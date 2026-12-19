@@ -6,7 +6,10 @@ import { enConflit, estExpire } from "../../domaine/regle/synchronisation";
 import { CarteConflit } from "../composant/CarteConflit";
 import { DonneesSite } from "../composant/DonneesSite";
 import { FormulaireCompte } from "../composant/FormulaireCompte";
+import { FormulaireCongelation } from "../composant/FormulaireCongelation";
 import { FormulaireConstat } from "../composant/FormulaireConstat";
+import { FormulaireLot } from "../composant/FormulaireLot";
+import { FormulaireProduction } from "../composant/FormulaireProduction";
 import { SaisiesSession } from "../composant/SaisiesSession";
 
 function Conflits({ etat }: { readonly etat: EtatSynchronisation }) {
@@ -33,6 +36,11 @@ function SaisieHorsLigne({ etat, estLectureSeule }: { readonly etat: EtatSynchro
         <div className="saisies-hors-ligne">
           <FormulaireConstat key={`constat-${etat.paquet.validite.telechargeLe}`} paquet={etat.paquet} />
           <FormulaireCompte key={`compte-${etat.paquet.validite.telechargeLe}`} prise={etat.paquet.prise} />
+          <FormulaireProduction key={`production-${etat.paquet.validite.telechargeLe}`} journee={etat.paquet.production}
+            lieux={etat.paquet.lieux} />
+          <FormulaireCongelation key={`congelation-${etat.paquet.validite.telechargeLe}`} congelation={etat.paquet.congelation}
+            lieux={etat.paquet.lieux} />
+          <FormulaireLot key={`lot-${etat.paquet.validite.telechargeLe}`} denrees={etat.paquet.denreesLot} lieux={etat.paquet.lieux} />
         </div>
       )}
     </section>
@@ -41,7 +49,8 @@ function SaisieHorsLigne({ etat, estLectureSeule }: { readonly etat: EtatSynchro
 
 /**
  * Synchronisation de la tablette (VF-15 ; EF-38, EF-58, ENF-15 ; maquette 16) : conflits à résoudre en tête, saisies de la
- * session, données du site et saisie hors ligne des constats de réception et des comptes d'inventaire. Données expirées : saisie
+ * session, données du site et saisie hors ligne des constats de réception, des comptes d'inventaire et, selon les permissions, des
+ * registres de production, de congélation et des lots (VF-40). Données expirées : saisie
  * en lecture seule jusqu'au nouveau téléchargement.
  */
 export function PageSynchronisation() {

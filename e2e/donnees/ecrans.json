@@ -196,6 +196,11 @@
       "titre": "Conservation et archivage"
     },
     {
+      "nom": "Durée hors ligne",
+      "chemin": "/administration/synchronisation",
+      "titre": "Durée hors ligne"
+    },
+    {
       "nom": "Archives",
       "chemin": "/administration/archives",
       "titre": "Archives"
