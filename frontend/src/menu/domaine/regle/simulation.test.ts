@@ -12,8 +12,8 @@ const SIMULATION: Simulation = { cycleId: "c", version: 2, etat: "BROUILLON", mo
   partiels: { coutReference: false, coutScenario: false, achatsReference: false, achatsScenario: false },
   scenario: { id: "s", nom: "Sauté", du: "2026-12-07", jours: 7, variations: 1, creePar: "conseillere", creeLe: "2026-12-06T13:00:00Z" },
   indicateurs: [], mets: [], denrees: [], facteurs: [],
-  variations: [{ rang: 1, nature: "remplacement", repasTouches: 2, mode: null, valeur: null, remplaceId: "a", proposeId: "b", denreeId: null,
-    metsId: null }] };
+  variations: [{ rang: 1, nature: "remplacement", repasTouches: 2, mode: null, valeur: null, contingentId: null, remplaceId: "a",
+    proposeId: "b", denreeId: null, metsId: null }], contingents: [] };
 
 describe("Règles de la simulation (VF-20, ADR 0151)", () => {
   it("crée une variation vierge en absolu et ne garde que la valeur quand la nature change", () => {
@@ -24,7 +24,7 @@ describe("Règles de la simulation (VF-20, ADR 0151)", () => {
     const changee = changerNature(saisie, "prix");
 
     // Assert
-    expect(changee).toEqual({ cle: "v1", nature: "prix", mode: "ABSOLU", valeur: "12", remplaceId: "", proposeId: "", denreeId: "",
+    expect(changee).toEqual({ cle: "v1", nature: "prix", mode: "ABSOLU", valeur: "12", contingentId: "", remplaceId: "", proposeId: "", denreeId: "",
       metsId: "" });
     expect(changerMode(changee, "POURCENTAGE").mode).toBe("POURCENTAGE");
   });

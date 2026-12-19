@@ -16,7 +16,7 @@ const DECIMALES: Readonly<Record<string, number>> = { COUVERTS: 0, PORTIONS: 1, 
 
 /** Variation vierge de cette nature : présences en absolu, valeurs vides. */
 export function variationVierge(cle: string, nature: NatureVariation): SaisieVariation {
-  return { cle, nature, mode: "ABSOLU", valeur: "", remplaceId: "", proposeId: "", denreeId: "", metsId: "" };
+  return { cle, nature, mode: "ABSOLU", valeur: "", contingentId: "", remplaceId: "", proposeId: "", denreeId: "", metsId: "" };
 }
 
 /** La même variation, d'une autre nature : seules les valeurs saisies communes sont gardées. */

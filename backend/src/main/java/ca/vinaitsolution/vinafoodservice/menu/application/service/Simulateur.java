@@ -22,6 +22,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.IngredientParPortio
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.PresencesPrevues;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RemplacementMets;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepartitionObservee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDate;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ResultatSimulation;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TauxPertes;
@@ -34,6 +35,7 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -46,8 +48,8 @@ import java.util.stream.Collectors;
 
 /**
  * Simulation d'un scénario sur un cycle (VF-20, EF-28 ; ADR 0104, 0151) : lit, bornées, les sources publiées par les autres modules
- * — chiffrage des mets de la période et des mets proposés, présences prévues, contingents présents, stock théorique, production
- * observée sur {@value #FENETRE_PERTES_JOURS} jours —, valide les variations qui en dépendent, puis confie le calcul au domaine.
+ * — chiffrage des mets de la période et des mets proposés, présences prévues, contingents présents, popularité observée (ADR 0170),
+ * stock théorique, production observée sur {@value #FENETRE_PERTES_JOURS} jours —, valide les variations qui en dépendent, puis confie le calcul au domaine.
  * Rien n'est écrit.
  */
 public record Simulateur(SourcesSimulation sources, SimulateurScenario calcul, Horloge horloge) {
@@ -60,6 +62,8 @@ public record Simulateur(SourcesSimulation sources, SimulateurScenario calcul, H
     public static final int OBSERVATIONS_MINIMUM = 20;
     public static final String METS_INCONNU = "menu.simulation.mets-inconnu";
     public static final String PRIX_SANS_COUT = "menu.simulation.prix-sans-cout";
+    /** Stratégie de répartition publiée (ADR 0170) : popularité observée, parts égales au repli. */
+    public static final String REPARTITION = "popularite-observee";
     private static final int DECIMALES_TAUX = 4;
 
     public Simulateur {
@@ -97,11 +101,19 @@ public record Simulateur(SourcesSimulation sources, SimulateurScenario calcul, H
      */
     public SimulationVue simuler(LocataireId locataire, Demande demande, Optional<ScenarioResumeVue> scenario) {
         Lecture lue = lire(locataire, demande);
-        DonneesSimulation donnees = new DonneesSimulation(demande.cycleSimule(), presences(locataire, demande, lue.presences()),
-                ingredients(lue.mets()), stocks(locataire, demande, lue.mets()), lue.pertes().taux());
+        PresencesLues presences = presences(locataire, demande, lue.presences());
+        RepartitionObservee repartition = new LectureRepartition(sources.previsions().popularites(), sources.previsions().mets())
+                .lire(locataire, demande.menus().site(),
+                        new LectureRepartition.Scenario(demande.cycleSimule(), demande.variations(), lue.mets().keySet()));
+        DonneesSimulation donnees = new DonneesSimulation(demande.cycleSimule(), presences.prevues(), ingredients(lue.mets()),
+                stocks(locataire, demande, lue.mets()), lue.pertes().taux(), repartition);
         ResultatSimulation resultat = calcul.simuler(donnees, demande.variations());
-        return PublicationSimulation.vue(new PublicationSimulation.Publiee(demande, lue, resultat, facteurs(demande, lue, donnees)),
-                horloge.maintenant(), scenario);
+        return PublicationSimulation.vue(new PublicationSimulation.Publiee(demande, lue, resultat, facteurs(demande, lue, donnees),
+                presences.contingents()), horloge.maintenant(), scenario);
+    }
+
+    /** Présences prévues et contingents présents sur la période, par nom. */
+    record PresencesLues(PresencesPrevues prevues, List<SimulationVue.ContingentSimule> contingents) {
     }
 
     private Lecture lire(LocataireId locataire, Demande demande) {
@@ -147,12 +159,19 @@ public record Simulateur(SourcesSimulation sources, SimulateurScenario calcul, H
         }
     }
 
-    private PresencesPrevues presences(LocataireId locataire, Demande demande, PresencesPrevuesVue prevues) {
+    private PresencesLues presences(LocataireId locataire, Demande demande, PresencesPrevuesVue prevues) {
         Map<LocalDate, Map<UUID, Integer>> contingents = new HashMap<>();
+        Map<UUID, String> noms = new HashMap<>();
         sources.previsions().rotations().presences(locataire, demande.menus().site(), demande.periode().du(), demande.periode().au())
-                .forEach(jour -> contingents.put(jour.jour(), jour.contingents().stream()
-                        .collect(Collectors.toMap(PresenceContingentVue::id, PresenceContingentVue::effectif, Integer::sum))));
-        return new PresencesPrevues(prevues.repas(), contingents);
+                .forEach(jour -> {
+                    contingents.put(jour.jour(), jour.contingents().stream()
+                            .collect(Collectors.toMap(PresenceContingentVue::id, PresenceContingentVue::effectif, Integer::sum)));
+                    jour.contingents().forEach(contingent -> noms.putIfAbsent(contingent.id(), contingent.nom()));
+                });
+        return new PresencesLues(new PresencesPrevues(prevues.repas(), contingents), noms.entrySet().stream()
+                .map(nom -> new SimulationVue.ContingentSimule(nom.getKey(), nom.getValue()))
+                .sorted(Comparator.comparing(SimulationVue.ContingentSimule::nom)
+                        .thenComparing(contingent -> contingent.id().toString())).toList());
     }
 
     private static Map<RecetteId, List<IngredientParPortion>> ingredients(Map<RecetteId, MetsChiffreVue> mets) {
@@ -193,11 +212,14 @@ public record Simulateur(SourcesSimulation sources, SimulateurScenario calcul, H
     private static List<Facteur> facteurs(Demande demande, Lecture lue, DonneesSimulation donnees) {
         List<RepasDate> repas = donnees.cycle().repas();
         long sansPrevision = repas.stream().filter(simule -> donnees.presences().du(simule).isEmpty()).count();
+        LectureRepartition.Comptes repartis = LectureRepartition.compter(donnees.repartition(), donnees.cycle(), demande.variations());
         return List.of(new Facteur("horizonJours", Integer.toString(demande.periode().jours())),
                 new Facteur("repasSimules", Integer.toString(repas.size())),
                 new Facteur("repasSansPrevision", Long.toString(sansPrevision)),
                 new Facteur("strategiePrevision", lue.presences().strategie()),
-                new Facteur("repartition", "parts-egales"),
+                new Facteur("repartition", REPARTITION),
+                new Facteur("repasParPopularite", Integer.toString(repartis.parPopularite())),
+                new Facteur("repasPartsEgales", Integer.toString(repartis.partsEgales())),
                 new Facteur("datePrix", demande.periode().du().toString()),
                 new Facteur("fenetrePertesJours", Integer.toString(FENETRE_PERTES_JOURS)),
                 new Facteur("tauxPertesSite", lue.pertes().taux().site().toPlainString()),

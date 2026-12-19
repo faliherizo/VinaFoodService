@@ -85,7 +85,7 @@ describe("SimulationsMemoire — mêmes refus que l'API (VF-20)", () => {
     const simulations = memoire({ ...CYCLE, repas: [{ jour: 1, typeRepasId: "t", choix: [
       { id: "m-a", nom: "A", typePlatId: null, estActif: true }, { id: "m-b", nom: "B", typePlatId: null, estActif: true }] }] });
     const id = await simulations.enregistrerScenario({ nom: "Remplacer A", demande: { ...DEMANDE, variations: [{ cle: "v", nature: "remplacement",
-      mode: "ABSOLU", valeur: "", remplaceId: "m-a", proposeId: "m-c", denreeId: "", metsId: "" }] } });
+      mode: "ABSOLU", valeur: "", contingentId: "", remplaceId: "m-a", proposeId: "m-c", denreeId: "", metsId: "" }] } });
 
     // Act
     const version = await simulations.appliquerScenario("c", id, 2);

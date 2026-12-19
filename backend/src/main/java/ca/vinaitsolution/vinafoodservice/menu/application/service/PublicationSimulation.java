@@ -39,7 +39,8 @@ final class PublicationSimulation {
     }
 
     /** Demande, lecture, résultat et facteurs d'ensemble d'une simulation calculée. */
-    record Publiee(Simulateur.Demande demande, Simulateur.Lecture lue, ResultatSimulation resultat, List<Facteur> facteurs) {
+    record Publiee(Simulateur.Demande demande, Simulateur.Lecture lue, ResultatSimulation resultat, List<Facteur> facteurs,
+                   List<SimulationVue.ContingentSimule> contingents) {
     }
 
     static SimulationVue vue(Publiee publiee, Instant calculeLe, Optional<ScenarioResumeVue> scenario) {
@@ -49,7 +50,7 @@ final class PublicationSimulation {
                 new SimulationVue.Partiels(resultat.reference().partiel().cout(), resultat.scenario().partiel().cout(),
                         resultat.reference().partiel().achats(), resultat.scenario().partiel().achats()), scenario),
                 indicateurs(resultat, visibles), mets(resultat, publiee.lue().mets()), denrees(resultat, publiee.lue().mets()),
-                resultat.effets().stream().map(PublicationSimulation::variation).toList(), publiee.facteurs());
+                resultat.effets().stream().map(PublicationSimulation::variation).toList(), publiee.facteurs(), publiee.contingents());
     }
 
     private static SimulationVue.CycleSimule cycle(Publiee publiee) {

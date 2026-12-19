@@ -8539,6 +8539,62 @@
         "tags" : [ "planification-menu-controller" ]
       }
     },
+    "/api/v1/menu/menu-du-jour" : {
+      "get" : {
+        "operationId" : "lireMenuDuJour",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "jour",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MenuDuJourReponse"
+                }
+              }
+            },
+            "description" : "Sites consultables, site et jour lus, menu publié ou non"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MenuDuJourReponse"
+                }
+              }
+            },
+            "description" : "Jour hors de la fenêtre de ± 7 jours"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MenuDuJourReponse"
+                }
+              }
+            },
+            "description" : "Site inconnu, fermé, hors de la portée ou d'un autre tenant"
+          }
+        },
+        "summary" : "Menu approuvé d'un site pour un jour (± 7 jours), par repas, avec allergènes",
+        "tags" : [ "menu-du-jour-controller" ]
+      }
+    },
     "/api/v1/menu/mets" : {
       "get" : {
         "operationId" : "listerMetsMenu",
@@ -15728,6 +15784,24 @@
           }
         }
       },
+      "AllergeneDuJourReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "presence" : {
+            "type" : "string"
+          }
+        }
+      },
       "AllergenePresenceReponse" : {
         "type" : "object",
         "properties" : {
@@ -17622,6 +17696,18 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ContingentSimuleReponse" : {
+        "type" : "object",
+        "properties" : {
           "id" : {
             "type" : "string",
             "format" : "uuid"
@@ -21579,6 +21665,45 @@
           }
         }
       },
+      "MenuDuJourReponse" : {
+        "type" : "object",
+        "properties" : {
+          "aujourdhui" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "precedent" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "publie" : {
+            "type" : "boolean"
+          },
+          "repas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RepasDuJourReponse"
+            }
+          },
+          "site" : {
+            "$ref" : "#/components/schemas/SiteDuJourReponse"
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteDuJourReponse"
+            }
+          },
+          "suivant" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
       "Mets" : {
         "type" : "object",
         "properties" : {
@@ -21591,6 +21716,27 @@
           "recetteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "MetsDuJourReponse" : {
+        "type" : "object",
+        "properties" : {
+          "allergenes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AllergeneDuJourReponse"
+            }
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typePlat" : {
+            "$ref" : "#/components/schemas/TypePlatDuJourReponse"
           }
         }
       },
@@ -27720,6 +27866,27 @@
           }
         }
       },
+      "RepasDuJourReponse" : {
+        "type" : "object",
+        "properties" : {
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "mets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MetsDuJourReponse"
+            }
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "RepasLacuneReponse" : {
         "type" : "object",
         "properties" : {
@@ -28575,6 +28742,12 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "contingents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContingentSimuleReponse"
+            }
+          },
           "cycleId" : {
             "type" : "string",
             "format" : "uuid"
@@ -28722,6 +28895,18 @@
           "code" : {
             "type" : "string"
           },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SiteDuJourReponse" : {
+        "type" : "object",
+        "properties" : {
           "id" : {
             "type" : "string",
             "format" : "uuid"
@@ -29510,6 +29695,21 @@
           },
           "sensibilite" : {
             "type" : "string"
+          }
+        }
+      },
+      "TypePlatDuJourReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },

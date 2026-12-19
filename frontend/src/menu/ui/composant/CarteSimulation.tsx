@@ -136,7 +136,7 @@ export function CarteSimulation({ peutEcrire, modaleApplication }: Proprietes) {
       <h2 id="titre-simulation">{t("menu.simulation.titre")}</h2>
       <p>{t("menu.simulation.sansEffet")}</p>
       <FormulaireSimulation saisie={saisie} cycles={cycles} metsCycle={metsCycle} denrees={actions.simuler.data?.denrees ?? []}
-        erreur={actions.erreur} occupe={actions.occupe} peutEcrire={peutEcrire} onCycle={choisirCycle} onSaisie={setSaisie}
+        contingents={actions.simuler.data?.contingents ?? []} erreur={actions.erreur} occupe={actions.occupe} peutEcrire={peutEcrire} onCycle={choisirCycle} onSaisie={setSaisie}
         onLancer={actions.lancer} onEnregistrer={actions.sauver} />
       <p role="status">{actions.simuler.isPending ? t("menu.simulation.enCours") : annonce}</p>
       {actions.erreur !== null && <AlerteErreur erreur={actions.erreur} />}

@@ -1,0 +1,10 @@
+{
+  "_description": "Menu du jour de l'espace résident (VF-42) : cycle d'une semaine au camp ${camp} commencé aujourd'hui, poulet à la crème (${recette}) au dîner du jour 1, approuvé par la gestion de contrats. Dates relatives au jour d'exécution. Valeurs fictives.",
+  "requetes": {
+    "le menu du jour du camp": { "methode": "GET", "chemin": "/api/v1/menu/menu-du-jour?siteId=${camp}&jour=${aujourdhui}" },
+    "le menu de demain au camp": { "methode": "GET", "chemin": "/api/v1/menu/menu-du-jour?siteId=${camp}&jour=${aujourdhui+1}" },
+    "le menu du jour sans site ni date": { "methode": "GET", "chemin": "/api/v1/menu/menu-du-jour" },
+    "le menu du camp dans deux semaines": { "methode": "GET", "chemin": "/api/v1/menu/menu-du-jour?siteId=${camp}&jour=${aujourdhui+14}" },
+    "le menu d'un site inconnu": { "methode": "GET", "chemin": "/api/v1/menu/menu-du-jour?siteId=00000000-0000-0000-0000-0000000000ff" }
+  }
+}

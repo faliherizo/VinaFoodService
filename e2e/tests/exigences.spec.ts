@@ -18,7 +18,14 @@ import { jouerScenario } from "../src/exigences";
  */
 const DELAI_SCENARIO = 90_000;
 
-for (const exigence of EXIGENCES) {
+/**
+ * Les commandes (EF-36 à EF-42) se partagent le besoin net du camp : une commande en attente d'un scénario retire ses quantités du
+ * besoin d'un autre. En parallèle, l'un d'eux ne trouve plus rien à commander (`aucune-ligne`) ; joués en ordre dans un même worker,
+ * chacun retrouve l'état que ses étapes préparent. Les autres exigences restent parallèles.
+ */
+const CHAINE_COMMANDES = new Set(["EF-36", "EF-37", "EF-38", "EF-39", "EF-40", "EF-41", "EF-42"]);
+
+function declarer(exigence: (typeof EXIGENCES)[number]) {
   test.describe(`${exigence.id} — ${exigence.libelle}`, () => {
     for (const scenario of exigence.scenarios) {
       test(scenario.titre, { annotation: { type: "exigence", description: exigence.id } }, async ({ page, request }) => {
@@ -29,3 +36,10 @@ for (const exigence of EXIGENCES) {
     }
   });
 }
+
+test.describe("Chaîne des commandes", () => {
+  test.describe.configure({ mode: "default" });
+  EXIGENCES.filter((exigence) => CHAINE_COMMANDES.has(exigence.id)).forEach(declarer);
+});
+
+EXIGENCES.filter((exigence) => !CHAINE_COMMANDES.has(exigence.id)).forEach(declarer);
