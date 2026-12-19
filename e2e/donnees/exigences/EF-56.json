@@ -1,0 +1,54 @@
+{
+  "id": "EF-56",
+  "libelle": "Les données de facturation s'échangent avec le système financier de l'entreprise",
+  "stories": ["VF-27"],
+  "ecarts": [
+    { "description": "Seule la stratégie de démonstration (sans réseau) est jouée ici : l'échange avec un système comptable réel (SAP) n'est vérifiable que contre un bac à sable du client.", "story": "VF-27" }
+  ],
+  "scenarios": [
+    {
+      "titre": "le connecteur financier envoie les engagements et charge budgets, factures et paiements, les lignes inconnues en quarantaine",
+      "population": "administratrice",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/integration/financier/connecteur" }, "statut": 200,
+          "verifier": [{ "chemin": "reglage.protocole", "egal": "demonstration" }, { "chemin": "reglage.actif", "egal": true },
+                       { "chemin": "reglage.capacites", "contient": "FACTURES" }, { "chemin": "reglage.capacites", "contient": "PAIEMENTS" },
+                       { "chemin": "reglage.capacites", "contient": "ENGAGEMENTS" }, { "chemin": "reglage.capacites", "contient": "DEMANDES" }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/integration/financier/protocoles" }, "statut": 200,
+          "verifier": [{ "chemin": "", "contient": "demonstration" }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/integration/financier/envois?taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "reference": "C-2026-0003", "type": "ENGAGEMENT", "suivi": { "etat": "ENVOYE" } } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/integration/financier/chargements?taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "id": "f3e8283c-3166-afe6-6c8c-f2dc4152c39f", "type": "BUDGETS",
+                                                             "compteurs": { "lues": 2, "rejetees": 1 } } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/integration/financier/chargements/f3e8283c-3166-afe6-6c8c-f2dc4152c39f/rejets" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "reference": "BUD-DEMO-X2026", "motif": "integration.comptable.centre-couts-inconnu" } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/integration/financier/correspondances?type=CENTRE_COUTS" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "code": "CC-DEMO-01", "interne": "{siteCamp}" } }] },
+        { "ecran": "Connecteur financier (onglet Connecteur financier)" },
+        { "voir": "CC-DEMO-01" }
+      ]
+    },
+    {
+      "titre": "l'essai de connexion au système comptable n'échange rien et rend son résultat",
+      "population": "administratrice",
+      "etapes": [
+        { "api": { "methode": "POST", "chemin": "/api/v1/integration/financier/connecteur/test" }, "statut": 200,
+          "verifier": [{ "chemin": "resultat", "existe": true }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/integration/financier/connecteur/test", "population": "conseillere" }, "statut": 403 }
+      ]
+    },
+    {
+      "titre": "un site déjà relié à un centre de coûts n'en reçoit pas un second, pour que la traduction inverse reste univoque",
+      "population": "administratrice",
+      "variables": { "code": "CC-E2E-####" },
+      "etapes": [
+        { "api": { "methode": "PUT", "chemin": "/api/v1/integration/financier/correspondances",
+            "corps": { "type": "CENTRE_COUTS", "code": "{code}", "interne": "{siteCamp}" } },
+          "statut": 409, "verifier": [{ "chemin": "code", "egal": "integration.comptable.correspondance-en-conflit" }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/integration/financier/correspondances?type=CENTRE_COUTS" }, "statut": 200,
+          "verifier": [{ "chemin": "elements[code={code}]", "existe": false }] }
+      ]
+    }
+  ]
+}

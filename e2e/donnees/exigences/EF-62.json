@@ -1,0 +1,61 @@
+{
+  "id": "EF-62",
+  "libelle": "Les actions, modifications et validations sont tracées",
+  "stories": ["VF-31"],
+  "scenarios": [
+    {
+      "titre": "une saisie de production est consignée au journal des saisies avec son jour, son site et son auteur",
+      "population": "conseillere",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCafeteria}", "population": "administrateur" }, "statut": 200,
+          "memoriser": { "collation": "typesRepas[code=COLLATION_NUIT].id" } },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/production/productions", "population": "administrateur",
+            "corps": { "siteId": "{siteCafeteria}", "jour": "{jour-81}", "typeRepasId": "{collation}",
+                       "lignes": [{ "recetteId": "{recettePouding}", "planifiee": 10 }] } },
+          "statut": 204 },
+        { "api": { "methode": "GET", "chemin": "/api/v1/audit/saisies?nature=production.repas&siteId={siteCafeteria}&debut={aujourdhui}&fin={aujourdhui}&taille=100" },
+          "statut": 200, "repeter": true,
+          "verifier": [{ "chemin": "elements", "contient": { "nature": "production.repas", "siteId": "{siteCafeteria}", "jour": "{jour-81}" } },
+                       { "chemin": "elements[jour={jour-81}].saisieLe", "existe": true },
+                       { "chemin": "elements[jour={jour-81}].auteur", "existe": true },
+                       { "chemin": "elements[jour={jour-81}].objet", "existe": true }] },
+        { "ecran": "Journal d'audit des saisies" },
+        { "voir": "Production d'un repas" }
+      ]
+    },
+    {
+      "titre": "une modification de configuration est consignée au journal de configuration, chaînée et versionnée",
+      "population": "administratrice",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/alertes/parametres" }, "statut": 200,
+          "memoriser": { "version": "@etag", "numero": "version", "reglages": "reglages", "niveaux": "niveaux" } },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/pilotage/alertes/parametres", "entetes": { "If-Match": "{version}" },
+            "corps": { "reglages": "{reglages}", "niveaux": "{niveaux}" } },
+          "statut": 204 },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/alertes/parametres" }, "statut": 200,
+          "verifier": [{ "chemin": "reglages", "egal": "{reglages}" }, { "chemin": "niveaux", "egal": "{niveaux}" }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/audit/configuration?famille=pilotage.alertes&taille=20" }, "statut": 200, "repeter": true,
+          "verifier": [{ "chemin": "elements", "contient": { "domaine": "pilotage.alertes.remplacer" } },
+                       { "chemin": "elements[0].empreinte", "existe": true }, { "chemin": "elements[0].empreintePrecedente", "existe": true },
+                       { "chemin": "elements[0].acteur", "existe": true }] },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/pilotage/alertes/parametres", "entetes": { "If-Match": "{version}" },
+            "corps": { "reglages": "{reglages}", "niveaux": "{niveaux}" } },
+          "statut": 409 },
+        { "ecran": "Journal de configuration" },
+        { "voir": "pilotage.alertes.remplacer" }
+      ]
+    },
+    {
+      "titre": "les validations gardent leur auteur et leur instant : révision de budget approuvée, transfert reçu",
+      "population": "conseillere",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/6b2e0d7c-0000-4000-8000-000000002201" }, "statut": 200,
+          "verifier": [{ "chemin": "revisions", "contient": { "numero": 1, "saisiePar": "demonstration", "approuveePar": "conseiller-boreal" } },
+                       { "chemin": "revisions[numero=1].approuveeLe", "existe": true }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/transferts/6b2e0d7c-0000-4000-8000-000000002301", "population": "administrateur" }, "statut": 200,
+          "verifier": [{ "chemin": "actes.envoi.par", "existe": true }, { "chemin": "actes.reception.par", "existe": true },
+                       { "chemin": "actes.reception.le", "existe": true }] }
+      ]
+    }
+  ]
+}

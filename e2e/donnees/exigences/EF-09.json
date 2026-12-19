@@ -1,0 +1,273 @@
+{
+  "id": "EF-09",
+  "libelle": "Les prix unitaires sont tenus par denrée et par fournisseur, alimentés par chargement de fichier ou par API",
+  "stories": [
+    "VF-03",
+    "VF-03b",
+    "VF-03c",
+    "VF-28"
+  ],
+  "scenarios": [
+    {
+      "titre": "chaque ligne d'une liste de prix rattache le prix à l'article et à la denrée du fournisseur",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/tarification/listes-prix/{listePrixDemo}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "fournisseurId",
+              "egal": "{fournisseur}"
+            },
+            {
+              "chemin": "etat",
+              "egal": "EN_EXAMEN"
+            },
+            {
+              "chemin": "source",
+              "egal": "FICHIER"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/tarification/listes-prix/{listePrixDemo}/lignes?taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[codeProduit=DN-44120].denreeId",
+              "egal": "{denreePoulet}"
+            },
+            {
+              "chemin": "elements[codeProduit=DN-44120].prix",
+              "egal": 113.9
+            },
+            {
+              "chemin": "elements[codeProduit=DN-44120].ancienPrix",
+              "egal": 89.5
+            },
+            {
+              "chemin": "elements[codeProduit=DN-44120].statut",
+              "egal": "EN_QUARANTAINE"
+            },
+            {
+              "chemin": "elements[codeProduit=DN-20410].denreeId",
+              "egal": "6b2e0d7c-0000-4000-8000-0000000002a2"
+            },
+            {
+              "chemin": "elements[codeProduit=DN-20410].statut",
+              "egal": "APPLIQUEE"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].lignes[rang=1].offre.fournisseurId",
+              "egal": "{fournisseur}"
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].lignes[rang=1].offre.codeProduit",
+              "egal": "DN-44120"
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].lignes[rang=1].offre.prix",
+              "egal": 89.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "un fichier chargé est contrôlé ligne à ligne : un code inconnu rejette la liste entière",
+      "population": "conseillere",
+      "variables": {
+        "codeInconnu": "ZZ-#####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/tarification/listes-prix?fournisseurId={fournisseur}&enVigueurLe={jour+7}",
+            "texte": "code_produit;prix\nDN-44120;91,20\n{codeInconnu};12,00\n",
+            "typeContenu": "text/csv"
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "REJETEE"
+            },
+            {
+              "chemin": "nombreLignes",
+              "egal": 2
+            },
+            {
+              "chemin": "enErreur",
+              "egal": 1
+            }
+          ],
+          "memoriser": {
+            "liste": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/tarification/listes-prix/{liste}/lignes?taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[codeProduit={codeInconnu}].erreurs",
+              "longueurMin": 1
+            },
+            {
+              "chemin": "elements[codeProduit=DN-44120].erreurs",
+              "longueur": 0
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/tarification/listes-prix?fournisseurId={fournisseur}&quarantaine=true&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[id={liste}].etat",
+              "egal": "REJETEE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le fournisseur charge sa liste par le portail, mais ne règle pas le seuil de quarantaine",
+      "variables": {
+        "codeInconnu": "ZZ-#####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/tarification/listes-prix?fournisseurId={fournisseur}&enVigueurLe={jour+7}",
+            "population": "fournisseur",
+            "texte": "code_produit;prix\n{codeInconnu};12,00\n",
+            "typeContenu": "text/csv"
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "REJETEE"
+            }
+          ],
+          "memoriser": {
+            "liste": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/tarification/listes-prix/{liste}",
+            "population": "fournisseur"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "fournisseurId",
+              "egal": "{fournisseur}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/tarification/parametres",
+            "population": "fournisseur"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etagSeuil": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/tarification/parametres",
+            "population": "fournisseur",
+            "corps": {
+              "seuilVariation": 50
+            },
+            "entetes": {
+              "If-Match": "{etagSeuil}"
+            }
+          },
+          "statut": 403
+        }
+      ]
+    },
+    {
+      "titre": "les prix se tirent aussi par l'API du fournisseur, par un connecteur réglé et suivi",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/integration/fournisseurs/{fournisseur}/connecteur"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "reglage.capacites",
+              "contient": "PRIX"
+            },
+            {
+              "chemin": "reglage.actif",
+              "egal": true
+            },
+            {
+              "chemin": "sante.dernierSucces",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/integration/fournisseurs/{fournisseur}/connecteur/tirage",
+            "population": "fournisseur"
+          },
+          "statut": 403
+        }
+      ]
+    },
+    {
+      "titre": "la liste de prix et sa quarantaine s'affichent",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "ecran": "Liste de prix"
+        },
+        {
+          "ligne": [
+            "DN-44120",
+            "+27,3"
+          ]
+        }
+      ]
+    }
+  ]
+}

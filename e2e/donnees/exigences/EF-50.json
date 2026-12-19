@@ -1,0 +1,57 @@
+{
+  "id": "EF-50",
+  "libelle": "Les causes de pertes sont identifiées, catégorisées et analysées",
+  "stories": ["VF-13"],
+  "ecarts": [
+    { "description": "L'analyse des pertes se lit par site, recette, menu, prestataire ou organisation (rapport des pertes valorisées) ; aucun axe ni tableau ne les regroupe encore par cause.", "story": "VF-24" }
+  ],
+  "scenarios": [
+    {
+      "titre": "chaque perte porte une cause du référentiel du tenant, distincte de sa catégorie, et entre au rapport des pertes",
+      "population": "chef-cuisinier",
+      "variables": { "code": "E2E-EF50-####" },
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "verifier": [
+            { "chemin": "causesPerte", "contient": { "code": "ERREUR_PREVISION", "enVigueur": true } },
+            { "chemin": "causesPerte", "contient": { "code": "SURPRODUCTION" } },
+            { "chemin": "causesPerte", "contient": { "code": "MAUVAISE_ROTATION" } },
+            { "chemin": "causesPerte", "contient": { "code": "REFUS_USAGERS" } },
+            { "chemin": "causesPerte", "contient": { "code": "PROBLEME_QUALITE" } }
+          ],
+          "memoriser": { "diner": "typesRepas[code=DINER].id", "categorie": "categoriesPerte[code=RETOURS_CABARETS].id",
+                         "refus": "causesPerte[code=REFUS_USAGERS].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/pertes",
+            "corps": { "siteId": "{siteCamp}", "jour": "{jour-84}", "typeRepasId": "{diner}",
+                       "objet": { "nature": "METS", "id": "{recettePouletCreme}" }, "quantite": 3, "categorieId": "{categorie}",
+                       "causeId": "{refus}", "commentaire": "Retours {code}", "confirmerDepassement": true } },
+          "statut": 201, "memoriser": { "perte": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/pertes?siteId={siteCamp}&du={jour-84}&au={jour-84}&taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "id": "{perte}", "causeId": "{refus}", "categorieId": "{categorie}", "quantite": 3 } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/rapports/couts?rapport=PERTES&periodicite=QUOTIDIENNE&periodeA={jour-84}&axe=SITE&siteId={siteCamp}" },
+          "statut": 200, "repeter": true,
+          "verifier": [{ "chemin": "rapport", "egal": "PERTES" }, { "chemin": "total.quantiteA", "auMoins": 3 },
+                       { "chemin": "lignes.elements", "longueurMin": 1 }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/pertes/{perte}/corrections",
+            "corps": { "quantite": 0, "categorieId": "{categorie}", "causeId": "{refus}", "motif": "Annulation de l'essai {code}", "confirmerDepassement": true } },
+          "statut": 201 }
+      ]
+    },
+    {
+      "titre": "une perte dont la cause n'est pas une cause en vigueur du tenant est refusée",
+      "population": "chef-cuisinier",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "memoriser": { "categorie": "categoriesPerte[code=PRODUCTION].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/pertes",
+            "corps": { "siteId": "{siteCamp}", "jour": "{jour-84}", "objet": { "nature": "METS", "id": "{recettePouletCreme}" }, "quantite": 1,
+                       "categorieId": "{categorie}", "causeId": "{categorie}", "confirmerDepassement": true } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "causeId", "code": "production.perte.cause-inconnue" } }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/pertes",
+            "corps": { "siteId": "{siteCamp}", "jour": "{jour-84}", "objet": { "nature": "METS", "id": "{recettePouletCreme}" }, "quantite": 1,
+                       "categorieId": "{categorie}", "confirmerDepassement": true } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "causeId", "code": "production.perte.cause-inconnue" } }] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "id": "EF-03",
+  "libelle": "Une recette porte ingrédients et quantités, étapes, cuisson, maintien de la qualité et allergènes tirés du référentiel",
+  "stories": [
+    "VF-04"
+  ],
+  "scenarios": [
+    {
+      "titre": "la recette enregistre ingrédients, étapes, cuisson et maintien ; ses allergènes sont tirés du catalogue",
+      "population": "conseillere",
+      "variables": {
+        "nom": "Zz E2E EF03 ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "vegetarien": "typesPlat[code=VEGETARIEN].id",
+            "kg": "unites[code=KG].id",
+            "ml": "unites[code=ML].id",
+            "four": "modesCuisson[code=FOUR].id",
+            "allergeneLait": "allergenes[code=LAIT].id",
+            "allergeneBle": "allergenes[code=BLE_TRITICALE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{vegetarien}",
+              "portionsBase": 12
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "recette": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 12,
+              "pertePreparation": 0,
+              "perteCuisson": 0,
+              "ingredients": [
+                {
+                  "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a3",
+                  "quantite": 0.5,
+                  "uniteId": "{kg}",
+                  "precision": "tamisée"
+                },
+                {
+                  "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a2",
+                  "quantite": 750,
+                  "uniteId": "{ml}"
+                }
+              ],
+              "etapes": [
+                "Mélanger la farine et le lait.",
+                "Cuire au four en plaque.",
+                "Réserver au chaud."
+              ],
+              "modeCuissonId": "{four}",
+              "tempsPreparation": 15,
+              "tempsCuisson": 25,
+              "temperatureCuisson": 190,
+              "consigneMaintien": "Garder couvert à 63 °C ou plus",
+              "temperatureMaintien": 63,
+              "dureeMaintien": 90
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}/versions/1"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "ingredients[rang=1].denreeId",
+              "egal": "6b2e0d7c-0000-4000-8000-0000000002a3"
+            },
+            {
+              "chemin": "ingredients[rang=1].quantite",
+              "egal": 0.5
+            },
+            {
+              "chemin": "ingredients[rang=1].precision",
+              "egal": "tamisée"
+            },
+            {
+              "chemin": "ingredients[rang=2].quantite",
+              "egal": 750
+            },
+            {
+              "chemin": "ingredients[rang=2].uniteId",
+              "egal": "{ml}"
+            },
+            {
+              "chemin": "etapes",
+              "longueur": 3
+            },
+            {
+              "chemin": "etapes[1]",
+              "egal": "Cuire au four en plaque."
+            },
+            {
+              "chemin": "modeCuissonId",
+              "egal": "{four}"
+            },
+            {
+              "chemin": "tempsCuisson",
+              "egal": 25
+            },
+            {
+              "chemin": "temperatureCuisson",
+              "egal": 190
+            },
+            {
+              "chemin": "consigneMaintien",
+              "egal": "Garder couvert à 63 °C ou plus"
+            },
+            {
+              "chemin": "temperatureMaintien",
+              "egal": 63
+            },
+            {
+              "chemin": "dureeMaintien",
+              "egal": 90
+            },
+            {
+              "chemin": "allergenes",
+              "contient": {
+                "allergeneId": "{allergeneLait}",
+                "presence": "CONTIENT"
+              }
+            },
+            {
+              "chemin": "allergenes",
+              "contient": {
+                "allergeneId": "{allergeneBle}",
+                "presence": "CONTIENT"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "une saisie hors référentiel est refusée champ par champ",
+      "population": "conseillere",
+      "variables": {
+        "nom": "Zz E2E EF03 refus ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "vegetarien": "typesPlat[code=VEGETARIEN].id",
+            "ml": "unites[code=ML].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{vegetarien}",
+              "portionsBase": 12
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "recette": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 12,
+              "pertePreparation": 0,
+              "perteCuisson": 0,
+              "ingredients": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 2,
+                  "uniteId": "{ml}"
+                }
+              ],
+              "etapes": [
+                "Saisir la protéine à feu vif."
+              ],
+              "modeCuissonId": "{denreePoulet}",
+              "temperatureCuisson": 400
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 400,
+          "verifier": [
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "code": "recette.ingredient.unite-sans-conversion"
+              }
+            },
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "temperatureCuisson"
+              }
+            }
+          ],
+          "texteContient": [
+            "recette.mode-cuisson.inconnu"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}/versions/1"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "ingredients",
+              "longueur": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la fiche affiche la préparation, la consigne de maintien et les allergènes calculés",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/versions/2"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "consigneMaintien",
+              "egal": "Garder à 60 °C ou plus"
+            },
+            {
+              "chemin": "etapes",
+              "longueur": 3
+            },
+            {
+              "chemin": "allergenes",
+              "contient": {
+                "presence": "CONTIENT",
+                "denrees": [
+                  "Lait 2 %"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "ecran": "Fiche recette"
+        },
+        {
+          "voir": "Lier le lait avec la farine et napper le poulet."
+        },
+        {
+          "voir": "Garder à 60 °C ou plus"
+        },
+        {
+          "voir": "Contient : Lait"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "id": "EF-06",
+  "libelle": "Une recette nomme les ustensiles de service qui donnent la portion",
+  "stories": [
+    "VF-04"
+  ],
+  "scenarios": [
+    {
+      "titre": "la recette nomme l'ustensile et la portion servie",
+      "population": "chef-cuisinier",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "louche": "ustensiles[code=LOUCHE_6].id",
+            "kg": "unites[code=KG].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/versions/2"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "ustensiles",
+              "longueur": 1
+            },
+            {
+              "chemin": "ustensiles[0].ustensileId",
+              "egal": "{louche}"
+            },
+            {
+              "chemin": "ustensiles[0].nombre",
+              "egal": 1
+            },
+            {
+              "chemin": "portion.valeur",
+              "egal": 0.2
+            },
+            {
+              "chemin": "portion.uniteId",
+              "egal": "{kg}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "des ustensiles saisis au brouillon sont enregistrés ; un ustensile inconnu ou en double est refusé",
+      "population": "conseillere",
+      "variables": {
+        "nom": "Zz E2E EF06 ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "grillade": "typesPlat[code=GRILLADE].id",
+            "kg": "unites[code=KG].id",
+            "g": "unites[code=G].id",
+            "louche": "ustensiles[code=LOUCHE_6].id",
+            "cuillere": "ustensiles[code=CUILLERE_CREME_GLACEE_12].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{grillade}",
+              "portionsBase": 10
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "recette": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 10,
+              "pertePreparation": 0,
+              "perteCuisson": 0,
+              "ingredients": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 1.5,
+                  "uniteId": "{kg}"
+                }
+              ],
+              "etapes": [
+                "Saisir la protéine à feu vif."
+              ],
+              "ustensiles": [
+                {
+                  "ustensileId": "{louche}",
+                  "nombre": 2
+                },
+                {
+                  "ustensileId": "{cuillere}",
+                  "nombre": 1
+                }
+              ],
+              "portion": {
+                "valeur": 150,
+                "uniteId": "{g}"
+              }
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}/versions/1"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "ustensiles",
+              "contient": {
+                "ustensileId": "{louche}",
+                "nombre": 2
+              }
+            },
+            {
+              "chemin": "ustensiles",
+              "contient": {
+                "ustensileId": "{cuillere}",
+                "nombre": 1
+              }
+            },
+            {
+              "chemin": "portion.valeur",
+              "egal": 150
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 10,
+              "pertePreparation": 0,
+              "perteCuisson": 0,
+              "ingredients": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 1.5,
+                  "uniteId": "{kg}"
+                }
+              ],
+              "etapes": [
+                "Saisir la protéine à feu vif."
+              ],
+              "ustensiles": [
+                {
+                  "ustensileId": "{louche}",
+                  "nombre": 1
+                },
+                {
+                  "ustensileId": "{louche}",
+                  "nombre": 1
+                },
+                {
+                  "ustensileId": "{denreePoulet}",
+                  "nombre": 1
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "recette.ustensile.en-double",
+            "recette.ustensile.inconnu"
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la fiche affiche l'ustensile de service",
+      "population": "chef-cuisinier",
+      "etapes": [
+        {
+          "ecran": "Fiche recette"
+        },
+        {
+          "voir": "Louche n° 6"
+        }
+      ]
+    }
+  ]
+}

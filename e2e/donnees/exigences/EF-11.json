@@ -1,0 +1,201 @@
+{
+  "id": "EF-11",
+  "libelle": "Le coût prévisionnel d'un menu et d'un cycle est connu avant la mise en production",
+  "stories": [
+    "VF-08"
+  ],
+  "ecarts": [
+    {
+      "description": "La variante servie d'un gabarit n'entre pas au coût prévisionnel : le menu chiffre la composition prévue.",
+      "story": "VF-08"
+    }
+  ],
+  "scenarios": [
+    {
+      "titre": "le coût prévisionnel par convive se calcule par repas, par jour et pour le cycle avant sa production",
+      "population": "conseillere",
+      "variables": {
+        "nom": "E2E EF11 cycle ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2020-01-06"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/cout-previsionnel?date=2026-12-04"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "regle",
+              "egal": "parts-egales"
+            },
+            {
+              "chemin": "estPartiel",
+              "egal": false
+            },
+            {
+              "chemin": "jours",
+              "longueur": 1
+            },
+            {
+              "chemin": "jours[0].repas[0].cout",
+              "auMoins": 0.786
+            },
+            {
+              "chemin": "jours[0].repas[0].cout",
+              "auPlus": 0.788
+            },
+            {
+              "chemin": "cout",
+              "auMoins": 0.786
+            },
+            {
+              "chemin": "cout",
+              "auPlus": 0.788
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].coutParPortion",
+              "auMoins": 0.786
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].coutParPortion",
+              "auPlus": 0.788
+            },
+            {
+              "chemin": "metsIncomplets",
+              "longueur": 0
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "0f3e2954-cb5c-b9dc-b299-fa478b555244",
+              "choix": [
+                "{gabaritSaute}",
+                "{recettePouletCreme}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/cout-previsionnel?date=2026-12-04"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "estPartiel",
+              "egal": true
+            },
+            {
+              "chemin": "jours[0].repas",
+              "longueur": 2
+            },
+            {
+              "chemin": "metsIncomplets",
+              "contient": "{recettePouletCreme}"
+            },
+            {
+              "chemin": "cout",
+              "auMoins": 1.586
+            },
+            {
+              "chemin": "cout",
+              "auPlus": 1.589
+            },
+            {
+              "chemin": "moyenneParJour",
+              "auMoins": 0.226
+            },
+            {
+              "chemin": "moyenneParJour",
+              "auPlus": 0.227
+            }
+          ]
+        },
+        {
+          "aller": "/planification/cycles/{cycle}",
+          "titre": "{nom}"
+        },
+        {
+          "voir": "Coût prévisionnel"
+        }
+      ]
+    },
+    {
+      "titre": "le coût prévisionnel d'un cycle n'est pas lu par le fournisseur ni pour un cycle inconnu",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycleCamp}/cout-previsionnel",
+            "population": "fournisseur"
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/6b2e0d7c-0000-4000-8000-00000000ffff/cout-previsionnel"
+          },
+          "statut": 404
+        }
+      ]
+    }
+  ]
+}

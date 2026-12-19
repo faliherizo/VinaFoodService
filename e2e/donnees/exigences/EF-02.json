@@ -1,0 +1,241 @@
+{
+  "id": "EF-02",
+  "libelle": "Un gabarit de recette a des composantes substituables ; la variante recalcule coût et valeurs nutritives sans nouvelle recette",
+  "stories": [
+    "VF-05",
+    "VF-05b"
+  ],
+  "ecarts": [
+    {
+      "description": "Le coût de la variante choisie n'est pas recalculé : le coût de revient et le coût prévisionnel chiffrent la composition prévue du gabarit (point ouvert « variante servie d'un gabarit »).",
+      "story": "VF-08"
+    }
+  ],
+  "scenarios": [
+    {
+      "titre": "le gabarit déclare des composantes substituables de la même catégorie, chacune avec sa quantité",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{gabaritSaute}/versions/1"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "estGabarit",
+              "egal": true
+            },
+            {
+              "chemin": "etat",
+              "egal": "ACTIVE"
+            },
+            {
+              "chemin": "ingredients[rang=1].denreeId",
+              "egal": "{denreePoulet}"
+            },
+            {
+              "chemin": "ingredients[rang=1].composantes",
+              "contient": {
+                "denreeId": "{denreePoulet}",
+                "estPrevue": true,
+                "estRetenue": true
+              }
+            },
+            {
+              "chemin": "ingredients[rang=1].composantes",
+              "contient": {
+                "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a5",
+                "estPrevue": false,
+                "quantite": 1.2
+              }
+            },
+            {
+              "chemin": "ingredients[rang=1].composantes",
+              "contient": {
+                "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a6",
+                "estPrevue": false,
+                "quantite": 1.5
+              }
+            },
+            {
+              "chemin": "ingredients[rang=2].composantes",
+              "longueur": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la variante remplace la composante, recalcule quantités, allergènes et valeurs nutritives sans créer de recette",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{gabaritSaute}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "versionAgregat": "version"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{gabaritSaute}/versions/1/nutrition"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "nutriments[nutriment=ENERGIE].parPortion",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{gabaritSaute}/versions/1?portions=20&substitution=1:6b2e0d7c-0000-4000-8000-0000000002a5"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "ingredients[rang=1].denreeId",
+              "egal": "6b2e0d7c-0000-4000-8000-0000000002a5"
+            },
+            {
+              "chemin": "ingredients[rang=1].nom",
+              "egal": "Tofu ferme"
+            },
+            {
+              "chemin": "ingredients[rang=1].quantiteAProduire",
+              "egal": 2.4
+            },
+            {
+              "chemin": "echelle.facteur",
+              "egal": 2
+            },
+            {
+              "chemin": "ingredients[rang=1].composantes",
+              "contient": {
+                "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a5",
+                "estRetenue": true
+              }
+            },
+            {
+              "chemin": "allergenes",
+              "contient": {
+                "denrees": [
+                  "Tofu ferme"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{gabaritSaute}/versions/1/nutrition?substitution=1:6b2e0d7c-0000-4000-8000-0000000002a5"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "nutriments[nutriment=ENERGIE].parPortion",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{gabaritSaute}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "version",
+              "egal": "{versionAgregat}"
+            },
+            {
+              "chemin": "versions",
+              "longueur": 1
+            },
+            {
+              "chemin": "versionActive",
+              "egal": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes?recherche=Saut%C3%A9%20de%20prot%C3%A9ines&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "total",
+              "egal": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "une denrée qui n'est pas un substitut déclaré ne fait pas de variante",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{gabaritSaute}/versions/1?substitution=1:6b2e0d7c-0000-4000-8000-0000000002a3"
+          },
+          "statut": 400,
+          "texteContient": [
+            "recette.substitution.non-prevue"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{gabaritSaute}/versions/1?substitution=pas-un-choix"
+          },
+          "statut": 400,
+          "verifier": [
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "substitution",
+                "code": "recette.substitution.invalide"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la fiche du gabarit annonce la variante choisie et ses allergènes",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "ecran": "Fiche d'un gabarit"
+        },
+        {
+          "voir": "Gabarit"
+        },
+        {
+          "choisir": "Composante de la ligne 1",
+          "option": "Tofu ferme, 1,2 kg"
+        },
+        {
+          "voir": "Variante : 1 composante remplacée. La recette n'est pas modifiée."
+        },
+        {
+          "voir": "Contient : Soja (Tofu ferme)"
+        }
+      ]
+    }
+  ]
+}

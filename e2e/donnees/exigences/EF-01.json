@@ -1,0 +1,365 @@
+{
+  "id": "EF-01",
+  "libelle": "Le bottin garde une seule recette active par mets, unicité contrôlée par le système",
+  "stories": [
+    "VF-04"
+  ],
+  "scenarios": [
+    {
+      "titre": "un mets déjà inscrit au bottin est refusé à la création, quelle que soit la casse",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "casserole": "typesPlat[code=CASSEROLE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "Poulet à la crème",
+              "typePlatId": "{casserole}",
+              "portionsBase": 10
+            }
+          },
+          "statut": 409,
+          "verifier": [
+            {
+              "chemin": "code",
+              "egal": "recette.mets.deja-existant"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "  POULET À LA CRÈME ",
+              "typePlatId": "{casserole}",
+              "portionsBase": 10
+            }
+          },
+          "statut": 409,
+          "verifier": [
+            {
+              "chemin": "code",
+              "egal": "recette.mets.deja-existant"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes?recherche=Poulet%20%C3%A0%20la%20cr%C3%A8me&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "total",
+              "egal": 1
+            },
+            {
+              "chemin": "elements[0].id",
+              "egal": "{recettePouletCreme}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "activer une nouvelle version remplace l'ancienne : le mets n'a jamais qu'une version active",
+      "population": "conseillere",
+      "variables": {
+        "nom": "Zz E2E EF01 ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "grillade": "typesPlat[code=GRILLADE].id",
+            "kg": "unites[code=KG].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{grillade}",
+              "portionsBase": 10
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "recette": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 10,
+              "pertePreparation": 0,
+              "perteCuisson": 0,
+              "ingredients": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 1.5,
+                  "uniteId": "{kg}"
+                }
+              ],
+              "etapes": [
+                "Saisir la protéine à feu vif."
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon/activation",
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes/{recette}/versions",
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "numero",
+              "egal": 2
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes/{recette}/versions",
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 409,
+          "texteContient": [
+            "recette.brouillon.deja-ouvert"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 10,
+              "pertePreparation": 0,
+              "perteCuisson": 0,
+              "ingredients": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 1.8,
+                  "uniteId": "{kg}"
+                }
+              ],
+              "etapes": [
+                "Griller la protéine à feu vif."
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon/activation",
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "ACTIVE"
+            },
+            {
+              "chemin": "versionActive",
+              "egal": 2
+            },
+            {
+              "chemin": "versions",
+              "longueur": 2
+            },
+            {
+              "chemin": "versions[numero=1].etat",
+              "egal": "REMPLACEE"
+            },
+            {
+              "chemin": "versions[numero=2].etat",
+              "egal": "ACTIVE"
+            },
+            {
+              "chemin": "versions[numero=1].remplaceeLe",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}/versions/1"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "REMPLACEE"
+            },
+            {
+              "chemin": "ingredients[0].quantite",
+              "egal": 1.5
+            }
+          ]
+        },
+        {
+          "ecran": "Bottin de recettes",
+          "parametres": "?recherche={nom}"
+        },
+        {
+          "voir": "{nom}"
+        }
+      ]
+    },
+    {
+      "titre": "le chef cuisinier propose une version mais ne peut ni créer le mets ni l'activer",
+      "population": "chef-cuisinier",
+      "variables": {
+        "nom": "Zz E2E EF01 refus ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "grillade": "typesPlat[code=GRILLADE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{grillade}",
+              "portionsBase": 10
+            }
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/brouillon/activation",
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "versionActive",
+              "egal": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

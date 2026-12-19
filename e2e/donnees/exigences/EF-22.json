@@ -1,0 +1,191 @@
+{
+  "id": "EF-22",
+  "libelle": "Un même repas n'offre pas deux plats de l'intervalle le plus cher",
+  "stories": [
+    "VF-08"
+  ],
+  "scenarios": [
+    {
+      "titre": "la règle d'équilibre de coût compte les mets « plus cher » d'un repas et publie ceux qui ne sont pas classés",
+      "variables": {
+        "nom": "E2E-EF22 Cycle ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/regles"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "id": "6b2e0d7c-0000-4000-8000-0000000008a2",
+                "strategie": "equilibre-cout",
+                "severite": "BLOQUANTE",
+                "estActive": true,
+                "parametres": {
+                  "seuil": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}",
+                "{recettePouletCreme}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/controles?date={aujourdhui}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "regles[regleId=6b2e0d7c-0000-4000-8000-0000000008a2].statut",
+              "egal": "CONFORME"
+            },
+            {
+              "chemin": "regles[regleId=6b2e0d7c-0000-4000-8000-0000000008a2].facteurs",
+              "contient": {
+                "code": "nonClasses",
+                "valeur": "1"
+              }
+            },
+            {
+              "chemin": "regles[regleId=6b2e0d7c-0000-4000-8000-0000000008a2].facteurs",
+              "contient": {
+                "code": "metsNonClasse"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le seuil de mets « plus cher » par repas est borné de 1 à 8",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/strategies"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "code": "equilibre-cout",
+                "seuilMinimum": 1,
+                "seuilMaximum": 8
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/regles",
+            "corps": {
+              "strategie": "equilibre-cout",
+              "parametres": {
+                "seuil": 9
+              },
+              "severite": "BLOQUANTE",
+              "estActive": true
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "parametres.seuil"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/regles",
+            "corps": {
+              "strategie": "equilibre-cout",
+              "parametres": {
+                "seuil": 0
+              },
+              "severite": "BLOQUANTE",
+              "estActive": true
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "parametres.seuil"
+          ]
+        },
+        {
+          "ecran": "Règles de composition"
+        },
+        {
+          "voir": "Au plus 1 mets « plus cher » par repas"
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,12 @@ import { defineConfig, devices } from "@playwright/test";
  * Avec `VINAFOOD_E2E_API` et `VINAFOOD_E2E_CLIENT` (service « e2e » de docker-compose.yml), la pile conteneurisée est visée telle quelle.
  */
 const LARGEURS = [390, 768, 1280, 1680];
+/**
+ * Scénarios par exigence et porte de complétude (VF-37) : joués à la seule largeur de 1280 px ; la mise en page aux quatre largeurs
+ * revient à ecrans.spec.ts et aux specs de story, et rejouer les écritures métier à chaque largeur multiplierait les données créées.
+ */
+const LARGEUR_DES_EXIGENCES = 1280;
+const EXIGENCES = /exigences(-completude)?\.spec\.ts$/;
 const API = "http://localhost:8122";
 const CLIENT = process.env["VINAFOOD_E2E_CLIENT"] ?? "http://localhost:5191";
 const PILE_FOURNIE = process.env["VINAFOOD_E2E_API"] !== undefined && process.env["VINAFOOD_E2E_CLIENT"] !== undefined;
@@ -13,11 +19,12 @@ const PILE_FOURNIE = process.env["VINAFOOD_E2E_API"] !== undefined && process.en
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
-  reporter: [["list"], ["html", { outputFolder: "rapport/html", open: "never" }]],
+  reporter: [["list"], ["html", { outputFolder: "rapport/html", open: "never" }], ["./src/rapport-exigences.ts"]],
   use: { baseURL: CLIENT, trace: "retain-on-failure" },
   projects: LARGEURS.map((largeur) => ({
     name: `largeur-${String(largeur)}`,
     use: { ...devices["Desktop Chrome"], viewport: { width: largeur, height: 900 } },
+    ...(largeur === LARGEUR_DES_EXIGENCES ? {} : { testIgnore: EXIGENCES }),
   })),
   webServer: PILE_FOURNIE ? [] : [
     {

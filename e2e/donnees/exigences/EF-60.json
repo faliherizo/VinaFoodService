@@ -1,0 +1,43 @@
+{
+  "id": "EF-60",
+  "libelle": "Chaque profil dispose de son tableau de bord",
+  "stories": ["VF-25"],
+  "scenarios": [
+    {
+      "titre": "le chef du prestataire a le tableau de bord terrain de son site, du jour, sans la vue de l'organisation",
+      "population": "chef-cuisinier",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/tableau-de-bord?profil=TERRAIN&siteId={siteCamp}" }, "statut": 200,
+          "verifier": [{ "chemin": "profil", "egal": "TERRAIN" }, { "chemin": "siteId", "egal": "{siteCamp}" },
+                       { "chemin": "periode.debut", "egal": "{aujourdhui}" }, { "chemin": "periode.fin", "egal": "{aujourdhui}" },
+                       { "chemin": "profils", "contient": "TERRAIN" }, { "chemin": "indicateurs", "longueurMin": 1 },
+                       { "chemin": "sites", "longueur": 1 }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/tableau-de-bord?profil=ORGANISATION" }, "statut": 400,
+          "verifier": [{ "chemin": "erreurs", "contient": { "champ": "profil", "code": "pilotage.tableau.profil-non-offert" } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/tableau-de-bord?profil=TERRAIN&siteId={siteCafeteria}" }, "statut": 404 },
+        { "ecran": "Tableau de bord" },
+        { "voir": "Terrain" }
+      ]
+    },
+    {
+      "titre": "la conseillère du donneur d'ordre a les profils gestionnaire, direction et organisation, ce dernier consolidé et comparé au mois précédent",
+      "population": "conseillere",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/tableau-de-bord?profil=ORGANISATION" }, "statut": 200,
+          "verifier": [{ "chemin": "profil", "egal": "ORGANISATION" }, { "chemin": "profils", "contient": "GESTIONNAIRE" },
+                       { "chemin": "profils", "contient": "DIRECTION" }, { "chemin": "profils", "contient": "ORGANISATION" },
+                       { "chemin": "periodeComparee", "existe": true }, { "chemin": "indicateurs", "longueurMin": 1 },
+                       { "chemin": "siteId", "existe": false }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/tableau-de-bord?profil=GESTIONNAIRE" }, "statut": 200,
+          "verifier": [{ "chemin": "profil", "egal": "GESTIONNAIRE" }, { "chemin": "periode.debut", "egal": "{lundi+0}" },
+                       { "chemin": "sites", "contient": { "id": "{siteCafeteria}" } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/tableau-de-bord?profil=ORGANISATION&siteId={siteCamp}" }, "statut": 400,
+          "verifier": [{ "chemin": "erreurs", "contient": { "champ": "siteId", "code": "pilotage.tableau.site-hors-profil" } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/tableau-de-bord?profil=SIEGE" }, "statut": 400,
+          "verifier": [{ "chemin": "erreurs", "contient": { "code": "pilotage.tableau.profil-invalide" } }] },
+        { "ecran": "Tableau de bord", "parametres": "?profil=ORGANISATION" },
+        { "voir": "Organisation" }
+      ]
+    }
+  ]
+}

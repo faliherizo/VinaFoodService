@@ -1,0 +1,482 @@
+{
+  "id": "EF-27",
+  "libelle": "Un choix proposé se modifie dans le cycle d'un site et la modification est tracée",
+  "stories": [
+    "VF-08"
+  ],
+  "scenarios": [
+    {
+      "titre": "chaque remplacement d'un repas est tracé avec les choix avant et après, le motif et l'auteur",
+      "variables": {
+        "nom": "E2E-EF27 Cycle ####",
+        "motif": "Remplacé à la demande du site ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{recettePouletCreme}"
+              ],
+              "motif": "Premier choix du dîner"
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ],
+              "motif": "{motif}"
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/modifications"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "total",
+              "egal": 2
+            },
+            {
+              "chemin": "elements[0].jour",
+              "egal": 1
+            },
+            {
+              "chemin": "elements[0].typeRepasId",
+              "egal": "981ff621-56c6-5576-a72e-c259e306a8e1"
+            },
+            {
+              "chemin": "elements[0].avant",
+              "egal": [
+                "{recettePouletCreme}"
+              ]
+            },
+            {
+              "chemin": "elements[0].apres",
+              "egal": [
+                "{gabaritSaute}"
+              ]
+            },
+            {
+              "chemin": "elements[0].motif",
+              "egal": "{motif}"
+            },
+            {
+              "chemin": "elements[0].auteur",
+              "existe": true
+            },
+            {
+              "chemin": "elements[0].le",
+              "existe": true
+            },
+            {
+              "chemin": "elements[1].avant",
+              "longueur": 0
+            },
+            {
+              "chemin": "elements[1].motif",
+              "egal": "Premier choix du dîner"
+            }
+          ]
+        },
+        {
+          "aller": "/planification/cycles/{cycle}",
+          "titre": "{nom}"
+        },
+        {
+          "cliquer": "Historique des modifications"
+        },
+        {
+          "voir": "Motif : {motif}"
+        }
+      ]
+    },
+    {
+      "titre": "une modification sur une version dépassée ou sans version lue est refusée",
+      "variables": {
+        "nom": "E2E-EF27 Concurrence ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "versionLue": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "0f3e2954-cb5c-b9dc-b299-fa478b555244",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "0f3e2954-cb5c-b9dc-b299-fa478b555244",
+              "choix": [
+                "{recettePouding}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{versionLue}"
+            }
+          },
+          "statut": 409
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "0f3e2954-cb5c-b9dc-b299-fa478b555244",
+              "choix": [
+                "{recettePouding}"
+              ]
+            }
+          },
+          "statut": 428
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "population": "gerant",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "0f3e2954-cb5c-b9dc-b299-fa478b555244",
+              "choix": [
+                "{recettePouding}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/modifications"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "total",
+              "egal": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "un cycle soumis n'est plus modifiable avant son retour par une autre personne",
+      "variables": {
+        "nom": "E2E-EF27 Validation ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/soumission",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{recettePouding}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 409,
+          "texteContient": [
+            "menu.cycle.non-modifiable"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/retour",
+            "corps": {
+              "commentaire": "Auto-retour"
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 409,
+          "texteContient": [
+            "menu.cycle.validation-par-l-auteur"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/retour",
+            "population": "gestion-contrats",
+            "corps": {
+              "commentaire": "Ajouter un plat végétarien au dîner."
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}",
+                "{recettePouding}"
+              ],
+              "motif": "Correction après retour"
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/modifications"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[0].motif",
+              "egal": "Correction après retour"
+            },
+            {
+              "chemin": "total",
+              "egal": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

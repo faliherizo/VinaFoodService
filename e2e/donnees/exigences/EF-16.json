@@ -1,0 +1,116 @@
+{
+  "id": "EF-16",
+  "libelle": "L'évolution des coûts est suivie et ses variations attribuées (prix, recette, ingrédient)",
+  "stories": [
+    "VF-24"
+  ],
+  "scenarios": [
+    {
+      "titre": "l'évolution suit les périodes consécutives, de la plus ancienne à la plus récente",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts/evolution?rapport=SERVI&periodicite=HEBDOMADAIRE&jusquAu={jour-1}&nombre=4&siteId={siteCamp}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "points",
+              "longueur": 4
+            },
+            {
+              "chemin": "points[3].quantite",
+              "auMoins": 1
+            },
+            {
+              "chemin": "points[3].coutUnitaire",
+              "auMoins": 0.01
+            },
+            {
+              "chemin": "points[0].debut",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts/evolution?rapport=SERVI&periodicite=MENSUELLE&nombre=13"
+          },
+          "statut": 400,
+          "verifier": [
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "nombre",
+                "code": "pilotage.rapport.nombre-invalide"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la variation entre deux périodes est attribuée aux prix, aux recettes et aux ingrédients",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=QUOTIDIENNE&periodeA={jour-2}&periodeB={jour-1}&axe=RECETTE&siteId={siteCamp}&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].attribution.prix",
+              "existe": true
+            },
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].attribution.recettes",
+              "existe": true
+            },
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].attribution.ingredients",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=PERTES&periodicite=MENSUELLE&periodeA={jour-1}&periodeB={jour-1}&axe=SITE"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "rapport",
+              "egal": "PERTES"
+            },
+            {
+              "chemin": "lignes.elements[0].attribution",
+              "existe": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "l'écran présente l'évolution dans le temps et l'attribution",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "ecran": "Rapports de coûts",
+          "parametres": "?rapport=SERVI&periodicite=MENSUELLE&periodeA={mois-1}-15&periodeB={jour-1}&axe=SITE"
+        },
+        {
+          "voir": "Évolution dans le temps"
+        },
+        {
+          "voir": "Attribution des variations"
+        }
+      ]
+    }
+  ]
+}

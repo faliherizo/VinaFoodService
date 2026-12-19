@@ -1,0 +1,130 @@
+{
+  "id": "EF-25",
+  "libelle": "Des quantités sont recommandées par mets à partir de la fréquentation prévue et de la popularité",
+  "stories": [
+    "VF-18"
+  ],
+  "scenarios": [
+    {
+      "titre": "les quantités du menu approuvé suivent la fréquentation prévue et la part de popularité de chaque mets",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/quantites?siteId={siteCamp}&typeRepasId=0f3e2954-cb5c-b9dc-b299-fa478b555244&jour=2027-06-07&recettes={recettePouletCreme}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "menuPublie",
+              "egal": true
+            },
+            {
+              "chemin": "jour",
+              "egal": "2027-06-07"
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].auMenu",
+              "egal": true
+            },
+            {
+              "chemin": "mets[recetteId={recettePouding}].auMenu",
+              "egal": true
+            },
+            {
+              "chemin": "mets[recetteId={recettePouletCreme}].auMenu",
+              "egal": false
+            },
+            {
+              "chemin": "frequentation.prevision",
+              "auMoins": 1
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.portions",
+              "auMoins": 1
+            }
+          ],
+          "memoriser": {
+            "frequentation": "frequentation.prevision",
+            "part": "mets[recetteId={gabaritSaute}].quantite.part"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/quantites?siteId={siteCamp}&typeRepasId=0f3e2954-cb5c-b9dc-b299-fa478b555244&jour=2027-06-07&recettes={recettePouletCreme}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs[0].source",
+              "egal": "FREQUENTATION"
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs[0].valeur",
+              "egal": "{frequentation}"
+            },
+            {
+              "chemin": "mets[recetteId={gabaritSaute}].quantite.facteurs[1].source",
+              "egal": "POPULARITE"
+            },
+            {
+              "chemin": "mets[recetteId={recettePouletCreme}].quantite.part",
+              "egal": "{part}"
+            },
+            {
+              "chemin": "mets[recetteId={recettePouletCreme}].typePlatId",
+              "egal": "9c6ead0c-bd3d-a909-68b2-d81fbd8c2f43"
+            }
+          ]
+        },
+        {
+          "ecran": "Ma journée — quantités recommandées du souper"
+        },
+        {
+          "voir": "Recommandé"
+        },
+        {
+          "voir": "Sauté de protéines"
+        }
+      ]
+    },
+    {
+      "titre": "plus de trente mets demandés sont refusés et un site hors de la portée du prestataire est introuvable",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/quantites?siteId={siteCamp}&typeRepasId=0f3e2954-cb5c-b9dc-b299-fa478b555244&recettes=00000000-0000-4000-8000-000000ef2501&recettes=00000000-0000-4000-8000-000000ef2502&recettes=00000000-0000-4000-8000-000000ef2503&recettes=00000000-0000-4000-8000-000000ef2504&recettes=00000000-0000-4000-8000-000000ef2505&recettes=00000000-0000-4000-8000-000000ef2506&recettes=00000000-0000-4000-8000-000000ef2507&recettes=00000000-0000-4000-8000-000000ef2508&recettes=00000000-0000-4000-8000-000000ef2509&recettes=00000000-0000-4000-8000-000000ef2510&recettes=00000000-0000-4000-8000-000000ef2511&recettes=00000000-0000-4000-8000-000000ef2512&recettes=00000000-0000-4000-8000-000000ef2513&recettes=00000000-0000-4000-8000-000000ef2514&recettes=00000000-0000-4000-8000-000000ef2515&recettes=00000000-0000-4000-8000-000000ef2516&recettes=00000000-0000-4000-8000-000000ef2517&recettes=00000000-0000-4000-8000-000000ef2518&recettes=00000000-0000-4000-8000-000000ef2519&recettes=00000000-0000-4000-8000-000000ef2520&recettes=00000000-0000-4000-8000-000000ef2521&recettes=00000000-0000-4000-8000-000000ef2522&recettes=00000000-0000-4000-8000-000000ef2523&recettes=00000000-0000-4000-8000-000000ef2524&recettes=00000000-0000-4000-8000-000000ef2525&recettes=00000000-0000-4000-8000-000000ef2526&recettes=00000000-0000-4000-8000-000000ef2527&recettes=00000000-0000-4000-8000-000000ef2528&recettes=00000000-0000-4000-8000-000000ef2529&recettes=00000000-0000-4000-8000-000000ef2530&recettes=00000000-0000-4000-8000-000000ef2531"
+          },
+          "statut": 400,
+          "texteContient": [
+            "recettes"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/quantites?siteId={siteCamp}&typeRepasId=0f3e2954-cb5c-b9dc-b299-fa478b555244&jour=2027-06-07",
+            "population": "gerant"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "menuPublie",
+              "egal": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/quantites?siteId={siteCafeteria}&typeRepasId=0f3e2954-cb5c-b9dc-b299-fa478b555244",
+            "population": "gerant"
+          },
+          "statut": 404
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "id": "EF-28",
+  "libelle": "Des scénarios de menus et de production se simulent avec leurs effets sur coûts, quantités, inventaires et pertes",
+  "stories": [
+    "VF-20"
+  ],
+  "scenarios": [
+    {
+      "titre": "une simulation compare référence et scénario sans rien écrire, effet de chaque variation à l'appui",
+      "variables": {
+        "nom": "E2E-EF28 Cycle ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{recettePouletCreme}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 2,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/simulations/calcul",
+            "corps": {
+              "date": "{lundi+1}",
+              "horizonJours": 7,
+              "variations": [
+                {
+                  "nature": "presences",
+                  "mode": "POURCENTAGE",
+                  "valeur": -100
+                }
+              ]
+            }
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "du",
+              "egal": "{lundi+1}"
+            },
+            {
+              "chemin": "jours",
+              "egal": 7
+            },
+            {
+              "chemin": "scenario",
+              "existe": false
+            },
+            {
+              "chemin": "indicateurs[code=COUVERTS].scenario",
+              "egal": 0
+            },
+            {
+              "chemin": "indicateurs[code=PORTIONS].scenario",
+              "egal": 0
+            },
+            {
+              "chemin": "indicateurs[code=COUVERTS].effets[0].nature",
+              "egal": "presences"
+            },
+            {
+              "chemin": "indicateurs",
+              "contient": {
+                "code": "COUT_TOTAL"
+              }
+            },
+            {
+              "chemin": "indicateurs",
+              "contient": {
+                "code": "PERTES_PORTIONS"
+              }
+            },
+            {
+              "chemin": "indicateurs",
+              "contient": {
+                "code": "ACHATS_VALEUR"
+              }
+            },
+            {
+              "chemin": "variations[0].nature",
+              "egal": "presences"
+            },
+            {
+              "chemin": "facteurs",
+              "longueurMin": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/simulations/calcul",
+            "corps": {
+              "date": "{lundi+1}",
+              "horizonJours": 7,
+              "variations": [
+                {
+                  "nature": "remplacement",
+                  "remplaceId": "{recettePouletCreme}",
+                  "proposeId": "{gabaritSaute}"
+                }
+              ]
+            }
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "mets[recetteId={recettePouletCreme}].scenario",
+              "egal": 0
+            },
+            {
+              "chemin": "variations[0].remplaceId",
+              "egal": "{recettePouletCreme}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "repas[jour=1].choix[0].id",
+              "egal": "{recettePouletCreme}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/simulations/calcul",
+            "corps": {
+              "date": "{lundi+1}",
+              "horizonJours": 7,
+              "variations": [
+                {
+                  "nature": "presences",
+                  "mode": "POURCENTAGE",
+                  "valeur": 301
+                }
+              ]
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "variations[0]"
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "un scénario enregistré se relit recalculé, se compare et s'applique au cycle par la composition",
+      "variables": {
+        "nom": "E2E-EF28 Scénarios ####",
+        "nomA": "Sauté au lieu du poulet ####",
+        "nomB": "Arrivée de 40 travailleurs ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{recettePouletCreme}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/simulations",
+            "corps": {
+              "nom": "{nomA}",
+              "date": "{lundi+1}",
+              "horizonJours": 7,
+              "variations": [
+                {
+                  "nature": "remplacement",
+                  "remplaceId": "{recettePouletCreme}",
+                  "proposeId": "{gabaritSaute}"
+                }
+              ]
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "scenarioA": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/simulations",
+            "corps": {
+              "nom": "{nomB}",
+              "date": "{lundi+1}",
+              "horizonJours": 7,
+              "variations": [
+                {
+                  "nature": "presences",
+                  "mode": "ABSOLU",
+                  "valeur": 40
+                }
+              ]
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "scenarioB": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/simulations"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "total",
+              "egal": 2
+            },
+            {
+              "chemin": "elements",
+              "contient": {
+                "nom": "{nomA}"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/simulations/{scenarioA}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "scenario.nom",
+              "egal": "{nomA}"
+            },
+            {
+              "chemin": "calculeLe",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/simulations/comparaison?ids={scenarioA}&ids={scenarioB}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "simulations",
+              "longueur": 2
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/simulations/{scenarioA}/application",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 200
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "repas[jour=1].choix[0].id",
+              "egal": "{gabaritSaute}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/modifications"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[0].motif",
+              "egal": "{nomA}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/simulations",
+            "population": "gerant",
+            "corps": {
+              "nom": "Refusé",
+              "date": "{lundi+1}",
+              "horizonJours": 7,
+              "variations": []
+            }
+          },
+          "statut": 403
+        }
+      ]
+    }
+  ]
+}

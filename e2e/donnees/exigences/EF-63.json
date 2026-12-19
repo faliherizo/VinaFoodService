@@ -1,0 +1,69 @@
+{
+  "id": "EF-63",
+  "libelle": "Les saisies sont contrôlées et les anomalies signalées",
+  "stories": ["VF-31"],
+  "scenarios": [
+    {
+      "titre": "une production incohérente est refusée : servi au-delà du produit, écart au planifié sans motif",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCafeteria}" }, "statut": 200,
+          "memoriser": { "collation": "typesRepas[code=COLLATION_NUIT].id" } },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/production/productions",
+            "corps": { "siteId": "{siteCafeteria}", "jour": "{jour-80}", "typeRepasId": "{collation}",
+                       "lignes": [{ "recetteId": "{recettePouding}", "planifiee": 10, "produite": 10, "servie": 12 }] } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "lignes[0].servie", "code": "production.production.servie-invalide" } }] },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/production/productions",
+            "corps": { "siteId": "{siteCafeteria}", "jour": "{jour-80}", "typeRepasId": "{collation}",
+                       "lignes": [{ "recetteId": "{recettePouding}", "planifiee": 10, "produite": 30 }] } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "lignes[0].motifEcart", "code": "production.production.motif-requis" } }] },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/production/productions",
+            "corps": { "siteId": "{siteCafeteria}", "jour": "{jour+30}", "typeRepasId": "{collation}",
+                       "lignes": [{ "recetteId": "{recettePouding}", "planifiee": 10 }] } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "jour" } }] }
+      ]
+    },
+    {
+      "titre": "une perte de mets au-delà de la production du repas est refusée tant qu'elle n'est pas confirmée",
+      "population": "chef-cuisinier",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "memoriser": { "diner": "typesRepas[code=DINER].id", "categorie": "categoriesPerte[code=PRODUCTION].id",
+                         "cause": "causesPerte[code=SURPRODUCTION].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/pertes",
+            "corps": { "siteId": "{siteCamp}", "jour": "{jour-10}", "typeRepasId": "{diner}", "objet": { "nature": "METS", "id": "{recettePouletCreme}" },
+                       "quantite": 5000, "categorieId": "{categorie}", "causeId": "{cause}" } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "quantite", "code": "production.perte.depasse-production" } }] }
+      ]
+    },
+    {
+      "titre": "une saisie tardive est signalée comme anomalie, avec ses facteurs et les analyses qu'elle peut fausser, puis prise en charge",
+      "population": "conseillere",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCafeteria}", "population": "administrateur" }, "statut": 200,
+          "memoriser": { "collation": "typesRepas[code=COLLATION_NUIT].id" } },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/production/productions", "population": "administrateur",
+            "corps": { "siteId": "{siteCafeteria}", "jour": "{jour-80}", "typeRepasId": "{collation}",
+                       "lignes": [{ "recetteId": "{recettePouding}", "planifiee": 12 }] } },
+          "statut": 204 },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/anomalies?siteId={siteCafeteria}&type=MODIFICATION_TARDIVE&taille=100" },
+          "statut": 200, "repeter": true,
+          "verifier": [{ "chemin": "anomalies.elements", "contient": { "type": "MODIFICATION_TARDIVE", "jour": "{jour-80}", "objet": { "nature": "PRODUCTION" },
+                                                                       "site": { "id": "{siteCafeteria}" } } },
+                       { "chemin": "anomalies.elements[jour={jour-80}].facteurs", "contient": { "code": "DELAI_JOURS" } },
+                       { "chemin": "anomalies.elements[jour={jour-80}].faussees", "longueurMin": 1 },
+                       { "chemin": "anomalies.elements[jour={jour-80}].lien.siteId", "egal": "{siteCafeteria}" }],
+          "memoriser": { "cle": "anomalies.elements[jour={jour-80}].cle" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/pilotage/anomalies/traitements",
+            "corps": { "cle": "{cle}", "siteId": "{siteCafeteria}", "decision": "PRISE_EN_CHARGE" } },
+          "statut": 204 },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/anomalies?siteId={siteCafeteria}&type=MODIFICATION_TARDIVE&taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "anomalies.elements", "contient": { "cle": "{cle}", "etat": "PRISE_EN_CHARGE" } }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/pilotage/anomalies/traitements",
+            "corps": { "cle": "{cle}", "siteId": "{siteCafeteria}", "decision": "JUSTIFIEE" } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "code": "pilotage.anomalie.motif-requis" } }] },
+        { "ecran": "Anomalies" },
+        { "voir": "Modification tardive" }
+      ]
+    }
+  ]
+}

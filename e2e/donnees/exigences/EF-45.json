@@ -1,0 +1,69 @@
+{
+  "id": "EF-45",
+  "libelle": "Un registre des surplus et du réemploi est relié aux menus, à la production et à l'inventaire",
+  "stories": ["VF-13"],
+  "scenarios": [
+    {
+      "titre": "un surplus se rattache à la production du même repas et du même mets, et le menu en propose ou en explique le réemploi",
+      "population": "chef-cuisinier",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "verifier": [{ "chemin": "lieux", "contient": { "id": "6b2e0d7c-0000-4000-8000-0000000000c2" } }],
+          "memoriser": { "diner": "typesRepas[code=DINER].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/surplus",
+            "corps": { "siteId": "{siteCamp}", "jour": "{jour-5}", "typeRepasId": "{diner}", "recetteId": "{recettePouletCreme}",
+                       "portions": 7, "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c2", "utiliserAuPlusTard": "{jour-4}" } },
+          "statut": 201, "memoriser": { "surplus": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/surplus?siteId={siteCamp}&jour={jour-5}&taille=100" }, "statut": 200,
+          "verifier": [
+            { "chemin": "elements[id={surplus}].portions", "egal": 7 },
+            { "chemin": "elements[id={surplus}].nomMets", "egal": "Poulet à la crème" },
+            { "chemin": "elements[id={surplus}].nomLieu", "egal": "Chambre froide" },
+            { "chemin": "elements[id={surplus}].utiliserAuPlusTard", "egal": "{jour-4}" },
+            { "chemin": "elements[id={surplus}].productionId", "existe": true },
+            { "chemin": "elements[id={surplus}].reemploi", "existe": true }
+          ] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/menu/reemplois?siteId={siteCamp}&jour={jour-5}" }, "statut": 200,
+          "verifier": [{ "chemin": "reemplois[surplusId={surplus}].etat", "existe": true }] }
+      ]
+    },
+    {
+      "titre": "un surplus utilisable passe à l'inventaire du congélateur, dans la limite de ses portions",
+      "population": "chef-cuisinier",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "memoriser": { "diner": "typesRepas[code=DINER].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/surplus",
+            "corps": { "siteId": "{siteCamp}", "jour": "{jour-3}", "typeRepasId": "{diner}", "recetteId": "{recettePouding}",
+                       "portions": 2, "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c2", "utiliserAuPlusTard": "{jour-1}" } },
+          "statut": 201, "memoriser": { "surplus": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/inventaire/sites/{siteCamp}/references-congelation" }, "statut": 200,
+          "memoriser": { "duree": "durees[code=P1M].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/inventaire/sites/{siteCamp}/congelations",
+            "corps": { "surplusId": "{surplus}", "quantite": 2, "congeleLe": "{jour-1}", "dureeId": "{duree}",
+                       "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c3" } },
+          "statut": 201, "memoriser": { "congelation": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/inventaire/sites/{siteCamp}/congelations?taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements[id={congelation}].produit", "egal": { "type": "SURPLUS", "surplusId": "{surplus}", "nom": "Pouding aux biscuits" } }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/inventaire/congelations/{congelation}/retraits", "corps": { "quantite": 2 } },
+          "statut": 204 }
+      ]
+    },
+    {
+      "titre": "un surplus sans portions ou rangé dans un lieu inconnu du site est refusé champ par champ",
+      "population": "chef-cuisinier",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "memoriser": { "diner": "typesRepas[code=DINER].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/surplus",
+            "corps": { "siteId": "{siteCamp}", "jour": "{aujourdhui}", "typeRepasId": "{diner}", "recetteId": "{recettePouletCreme}",
+                       "portions": 0, "lieuId": "6b2e0d7c-0000-4000-8000-0000000000ff" } },
+          "statut": 400,
+          "verifier": [{ "chemin": "erreurs", "contient": { "champ": "portions", "code": "production.surplus.portions-invalides" } },
+                       { "chemin": "erreurs", "contient": { "champ": "lieuId", "code": "production.surplus.lieu-inconnu" } }] },
+        { "ecran": "Registres du site" },
+        { "voir": "Surplus disponibles" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "id": "EF-55",
+  "libelle": "Les présences se prévoient par site et par repas selon contingents, historique et facteurs",
+  "stories": [
+    "VF-16"
+  ],
+  "scenarios": [
+    {
+      "titre": "la prévision part des contingents présents, puis applique un événement hors norme déclaré sur le site",
+      "variables": {
+        "contingentNom": "E2E-EF55 Équipe ####",
+        "annee2": "29##",
+        "jourMois": "1#",
+        "description": "Feu de forêt simulé E2E-EF55-####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/types"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "evenements",
+              "contient": {
+                "id": "9e10682e-499b-ce59-c018-bf0773d8cab2",
+                "estEnVigueur": true
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/prevision/contingents",
+            "corps": {
+              "nom": "{contingentNom}",
+              "effectif": 37
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "contingent": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/prevision/contingents/{contingent}/cedules",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "joursPresents": 7,
+              "joursAbsents": 0,
+              "premiereArrivee": "{annee2}-03-{jourMois}"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/previsions?siteId={siteCamp}&du={annee2}-03-{jourMois}&au={annee2}-03-{jourMois}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "typesRepasDesignes",
+              "egal": true
+            },
+            {
+              "chemin": "lignes[typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1].prevu",
+              "auMoins": 37
+            },
+            {
+              "chemin": "lignes[typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1].facteurs[0].source",
+              "egal": "CEDULES"
+            },
+            {
+              "chemin": "lignes[typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1].prevision",
+              "auMoins": 1
+            }
+          ],
+          "memoriser": {
+            "prevu": "lignes[typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1].prevu"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/previsions?siteId={siteCamp}&du={annee2}-03-{jourMois}&au={annee2}-03-{jourMois}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1].facteurs[0].valeur",
+              "egal": "{prevu}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/prevision/facteurs",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nature": "EVENEMENT",
+              "typeId": "9e10682e-499b-ce59-c018-bf0773d8cab2",
+              "du": "{annee2}-03-{jourMois}",
+              "au": "{annee2}-03-{jourMois}",
+              "effetPourcentage": -100,
+              "description": "{description}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "facteur": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/previsions?siteId={siteCamp}&du={annee2}-03-{jourMois}&au={annee2}-03-{jourMois}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1].prevision",
+              "egal": 0
+            },
+            {
+              "chemin": "lignes[typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1].maximum",
+              "egal": 0
+            },
+            {
+              "chemin": "lignes[typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1].facteurs",
+              "contient": {
+                "source": "EVENEMENT",
+                "typeId": "9e10682e-499b-ce59-c018-bf0773d8cab2",
+                "detail": "{description}",
+                "valeur": -100
+              }
+            }
+          ]
+        },
+        {
+          "ecran": "Prévisions de présence"
+        },
+        {
+          "choisir": "Site",
+          "option": "DEMO-CAMP — Camp de démonstration"
+        },
+        {
+          "saisir": "Du",
+          "valeur": "{annee2}-03-{jourMois}"
+        },
+        {
+          "saisir": "Au",
+          "valeur": "{annee2}-03-{jourMois}"
+        },
+        {
+          "cliquer": "Afficher la prévision"
+        },
+        {
+          "cliquer": "Facteurs"
+        },
+        {
+          "voir": "{description}"
+        },
+        {
+          "api": {
+            "methode": "DELETE",
+            "chemin": "/api/v1/prevision/facteurs/{facteur}"
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/previsions?siteId={siteCamp}&du={annee2}-03-{jourMois}&au={annee2}-03-{jourMois}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1].prevision",
+              "auMoins": 1
+            },
+            {
+              "chemin": "lignes[typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1].facteurs[source=EVENEMENT]",
+              "existe": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la présence réelle saisie par le chef corrige la précédente et donne l'écart à la prévision",
+      "etapes": [
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/prevision/presences-reelles",
+            "population": "chef-cuisinier",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "jour": "{jour-1}",
+              "typeRepasId": "617e70db-7c8f-8aa5-e08f-7d87089ed088",
+              "nombre": 4
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/prevision/presences-reelles",
+            "population": "chef-cuisinier",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "jour": "{jour-1}",
+              "typeRepasId": "617e70db-7c8f-8aa5-e08f-7d87089ed088",
+              "nombre": 6
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/previsions?siteId={siteCamp}&du={jour-1}&au={jour-1}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[typeRepasId=617e70db-7c8f-8aa5-e08f-7d87089ed088].reel",
+              "egal": 6
+            },
+            {
+              "chemin": "lignes[typeRepasId=617e70db-7c8f-8aa5-e08f-7d87089ed088].ecart",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/prevision/presences-reelles",
+            "population": "chef-cuisinier",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "jour": "{jour+1}",
+              "typeRepasId": "617e70db-7c8f-8aa5-e08f-7d87089ed088",
+              "nombre": 6
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "jour"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/prevision/presences-reelles",
+            "population": "chef-cuisinier",
+            "corps": {
+              "siteId": "{siteCafeteria}",
+              "jour": "{jour-1}",
+              "typeRepasId": "617e70db-7c8f-8aa5-e08f-7d87089ed088",
+              "nombre": 6
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "siteId"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/prevision/presences-reelles",
+            "population": "gerant",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "jour": "{jour-1}",
+              "typeRepasId": "617e70db-7c8f-8aa5-e08f-7d87089ed088",
+              "nombre": 6
+            }
+          },
+          "statut": 403
+        }
+      ]
+    }
+  ]
+}
