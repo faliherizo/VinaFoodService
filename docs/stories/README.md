@@ -54,6 +54,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-35](VF-35.md) | Test d'intrusion de toutes les routes, par population (donneur, prestataire, fournisseur) | ENF-24, 28 | `pentest` | lot E | F | Fait (rapport et matrice de couverture hors dépôt ; [ADR 0164](../adr/0164-retrait-du-recepteur-mllp-herite-reduction-de-la-surface-d-attaque.md)) |
 | [VF-36](VF-36.md) | Dossier de proposition technique : architecture et lieux des données, composantes tierces, dictionnaire de données, feuille de route sur 5 ans, documentation FR, gouvernance de sécurité, SOC 2 Type 1, questionnaire de cybersécurité | ENF-01, 02, 06, 07, 21-23, 30, ES-11 | docs | lot E | F | Fait (partie confidentielle hors dépôt ; écarts d'infrastructure dans la fiche) |
 | VF-37 | E2E par exigence fonctionnelle : un jeu JSON par EF (EF-01 à EF-64), exécuteur générique, porte de complétude, rapport de couverture ; suite e2e complète aux 4 largeurs | EF-01 à EF-64 | `e2e` | toutes | F | En cours |
+| VF-38 | Suites de tests lancées séparément (unitaires, architecture, intégration, BDD, couverture fusionnée, e2e écrans et parcours), un job de CI par suite ; BDD accéléré (connexions de test en pool) ; 7 échecs de la passe complète corrigés | ENF-28 | `backend`, `frontend`, `e2e`, CI | toutes | F | Fait |
 
 ## Reste à faire
 

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.conventions;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -20,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * suit Arrange / Act / Assert. Les méthodes utilitaires (fabriques, aides des suites de contrat) ne sont pas des tests
  * et ne sont pas contrôlées ; les tests déclarés dans une suite de contrat, eux, le sont.
  */
+@Tag("architecture")
 class ConventionsTestsTest {
 
     private static final Path SOURCES_DE_TEST = Path.of("src", "test", "java");

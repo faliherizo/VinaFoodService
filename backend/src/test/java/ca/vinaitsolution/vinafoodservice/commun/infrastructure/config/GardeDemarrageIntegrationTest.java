@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.commun.infrastructure.config;
 import ca.vinaitsolution.vinafoodservice.VinaFoodServiceApplication;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -17,6 +18,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
  * échouer le démarrage avant que Liquibase ne touche la base — une base vierge le reste, sans même la table de suivi des migrations.
  * VM-06b, ADR 0058 : de même sans mandataires de confiance déclarés.
  */
+@Tag("integration")
 class GardeDemarrageIntegrationTest {
 
     /** Base vierge propre à cet essai, sur le conteneur partagé (le nom est fixe : aucune saisie n'entre dans l'instruction). */

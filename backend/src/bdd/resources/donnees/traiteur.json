@@ -34,6 +34,12 @@
       "corps": {"siteId": "${camp}", "typeTraiteurId": "${buffet}", "date": "${aujourdhui+1}", "heure": "18:00", "personnes": 20,
         "lieu": "Salle commune"}
     },
+    "la demande d'un buffet pour après-demain": {
+      "methode": "POST",
+      "chemin": "/api/v1/traiteur/demandes",
+      "corps": {"siteId": "${camp}", "typeTraiteurId": "${buffet}", "date": "${aujourdhui+2}", "heure": "18:00", "personnes": 20,
+        "lieu": "Salle commune"}
+    },
     "la demande sans personnes ni lieu": {
       "methode": "POST",
       "chemin": "/api/v1/traiteur/demandes",

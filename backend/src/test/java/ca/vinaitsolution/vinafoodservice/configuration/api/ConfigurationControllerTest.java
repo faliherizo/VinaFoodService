@@ -47,7 +47,7 @@ class ConfigurationControllerTest extends IntegrationPostgres {
         // Assert
         lire(administrateur, SESSION).andExpect(jsonPath("$.indicateurs[0]").value("COMMANDES_A_VALIDER"))
                 .andExpect(jsonPath("$.indicateurs[1]").value("CYCLES_EN_VALIDATION")).andExpect(jsonPath("$.indicateurs", hasSize(2)));
-        lire(administrateur, TABLEAU).andExpect(jsonPath("$.estParDefaut").value(false)).andExpect(jsonPath("$.disponibles", hasSize(8)));
+        lire(administrateur, TABLEAU).andExpect(jsonPath("$.estParDefaut").value(false)).andExpect(jsonPath("$.disponibles", hasSize(9)));
         lire(administrateur, "/api/v1/audit/configuration?famille=configuration.tableau-de-bord").andExpect(jsonPath("$.total").value(1));
         lire(Jetons.porteur(UUID.randomUUID(), "configuration.administrer"), TABLEAU).andExpect(jsonPath("$.estParDefaut").value(true));
     }

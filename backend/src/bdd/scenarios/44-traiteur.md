@@ -60,7 +60,7 @@ Fonctionnalité: Service de traiteur
 
   Scénario: EF-57 — Le délai minimal est une donnée du tenant
     Étant donné « pilote » a effectué « le délai minimal à 24 heures sur la version lue » du jeu « traiteur »
-    Quand « résidente » effectue « la demande d'un buffet pour demain » du jeu « traiteur »
+    Quand « résidente » effectue « la demande d'un buffet pour après-demain » du jeu « traiteur »
     Alors la réponse a le statut 201
 
   Scénario: EF-57 — Une saisie invalide est refusée en nommant chaque champ
