@@ -122,6 +122,16 @@ describe("PageRapportsCouts", () => {
     expect(within(tableau).getByRole("row", { name: /Camp Lac-Vert/ })).toHaveTextContent(/1 382,00 \$.*100.*13,82 \$.*moins 0,50 \$/);
     expect(within(tableau).getByRole("row", { name: /Site sans coût/ })).toHaveTextContent("non disponible");
     expect(screen.getByText("Jour de référence des prix et des versions : 31 octobre 2026.")).toBeInTheDocument();
+    expect(screen.queryByText(/repas écarté/u)).not.toBeInTheDocument();
+  });
+
+  it("annonce les repas écartés des calculs par le traitement d'une anomalie, et n'en dit rien sans eux", async () => {
+    // Act
+    rendre(SIMPLE, { ...DONNEES, repasExclus: 2 });
+
+    // Assert
+    expect(await screen.findByText("2 repas écartés : leur production est exclue des calculs par le traitement d'une anomalie."))
+      .toBeInTheDocument();
   });
 
   it("compare la valeur des pertes sans attribution, et nomme les lignes sans libellé selon l'axe", async () => {

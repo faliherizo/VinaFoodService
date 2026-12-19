@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { anomalieDoublure } from "../../../test/PilotageMemoire";
-import { cheminHistorique, estOuverte, exigeMotif, filtresAnomalies, formeFacteur, versAdresseAnomalies } from "./anomalies";
+import { cheminCorrection, cheminHistorique, estOuverte, exigeMotif, filtresAnomalies, formeFacteur, versAdresseAnomalies } from "./anomalies";
 
 describe("règles des anomalies", () => {
   it("lit les filtres de l'adresse et ignore les valeurs inconnues ou mal formées", () => {
@@ -31,6 +31,17 @@ describe("règles des anomalies", () => {
 
     // Assert
     expect(adresse).toEqual({ type: "ECART_HORS_NORME", page: "2" });
+  });
+
+  it.each([
+    ["PERTES", "/site/inventaire?site=s%2F1"],
+    ["RECEPTIONS", "/approvisionnement/receptions"],
+  ] as const)("mène l'écran %s à la saisie de sa donnée", (ecran, attendu) => {
+    // Act
+    const chemin = cheminCorrection(anomalieDoublure({ ecran, siteId: "s/1" }));
+
+    // Assert
+    expect(chemin).toBe(attendu);
   });
 
   it("mène à l'historique de la donnée, clé encodée", () => {

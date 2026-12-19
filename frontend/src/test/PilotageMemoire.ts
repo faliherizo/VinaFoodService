@@ -8,7 +8,9 @@ import type {
   EvolutionCouts, FormatExport, LigneRapport, ParametresRapport, RapportCouts, ReferencesPilotage,
 } from "../pilotage/domaine/modele/Rapport";
 import type { ChoixTableau, IndicateurTableau, TableauDeBordPilotage } from "../pilotage/domaine/modele/TableauDeBord";
-import type { Anomalie, FiltresAnomalies, PageAnomalies, TraitementAnomalie } from "../pilotage/domaine/modele/Anomalie";
+import type {
+  Anomalie, FiltresAnomalies, PageAnomalies, ParametresAnomalies, SaisieParametresAnomalies, TraitementAnomalie,
+} from "../pilotage/domaine/modele/Anomalie";
 
 const TAILLE = 20;
 
@@ -64,6 +66,21 @@ export const PARAMETRES_ALERTES: ParametresAlertes = {
   version: 2,
 };
 
+const SANS_FENETRE = { valeur: 0, unite: "SANS_OBJET", minimum: 0, maximum: 0, parDefaut: 0 } as const;
+
+/** Paramètres d'anomalies de la doublure : un type à fenêtre, un type sans fenêtre désactivé, un contrôle VF-39 ; version 3. */
+export const PARAMETRES_ANOMALIES: ParametresAnomalies = {
+  reglages: [
+    { type: "CORRECTIONS_REPETEES", actif: true, seuil: { valeur: 3, unite: "CORRECTIONS", minimum: 2, maximum: 20, parDefaut: 3 },
+      fenetre: { valeur: 24, unite: "HEURES", minimum: 1, maximum: 168, parDefaut: 24 } },
+    { type: "MODIFICATION_TARDIVE", actif: false, seuil: { valeur: 3, unite: "JOURS", minimum: 1, maximum: 60, parDefaut: 3 },
+      fenetre: SANS_FENETRE },
+    { type: "PRIX_RECU_HORS_INTERVALLE", actif: true, seuil: { valeur: 10, unite: "POURCENTAGE", minimum: 1, maximum: 100, parDefaut: 10 },
+      fenetre: SANS_FENETRE },
+  ],
+  version: 3,
+};
+
 /** Données servies par la doublure. */
 export interface DonneesPilotage {
   readonly references?: ReferencesPilotage;
@@ -95,6 +112,11 @@ export interface DonneesPilotage {
   readonly detecteursIndisponibles?: readonly string[];
   readonly panneAnomalies?: Error;
   readonly refusTraitement?: Error;
+  readonly parametresAnomalies?: ParametresAnomalies;
+  /** Repas exclus des calculs annoncés par l'explication du rapport. */
+  readonly repasExclus?: number;
+  readonly panneParametresAnomalies?: Error;
+  readonly refusParametresAnomalies?: Error;
 }
 
 /** Anomalie de la doublure, à compléter : présences hors norme du dîner au Camp Lac-Vert, à examiner. */
@@ -127,6 +149,7 @@ export class PilotageMemoire implements PilotageGateway {
   readonly recherches: string[] = [];
   readonly demandesAnomalies: { filtres: FiltresAnomalies; page: number; taille: number }[] = [];
   readonly traitements: TraitementAnomalie[] = [];
+  readonly remplacementsAnomalies: { saisie: SaisieParametresAnomalies; version: number }[] = [];
 
   constructor(private readonly donnees: DonneesPilotage = {}) {}
 
@@ -148,7 +171,7 @@ export class PilotageMemoire implements PilotageGateway {
       lignes: { elements: lignes.slice((page - 1) * TAILLE, page * TAILLE), page, totalPages: Math.max(1, Math.ceil(lignes.length / TAILLE)) },
       explication: { methode: "SEQUENTIELLE", dateReferenceA: periodeDe(parametres.periodicite, parametres.periodeA).fin,
         dateReferenceB: compare ? periodeDe(parametres.periodicite, parametres.periodeB).fin : null, metsNonChiffres: 1,
-        pertesNonValorisees: 2 },
+        pertesNonValorisees: 2, repasExclus: this.donnees.repasExclus ?? 0 },
     });
   }
 
@@ -201,6 +224,16 @@ export class PilotageMemoire implements PilotageGateway {
   traiterAnomalie(traitement: TraitementAnomalie): Promise<void> {
     this.traitements.push(traitement);
     return this.donnees.refusTraitement === undefined ? Promise.resolve() : Promise.reject(this.donnees.refusTraitement);
+  }
+
+  parametresAnomalies(): Promise<ParametresAnomalies> {
+    if (this.donnees.panneParametresAnomalies !== undefined) return Promise.reject(this.donnees.panneParametresAnomalies);
+    return Promise.resolve(this.donnees.parametresAnomalies ?? PARAMETRES_ANOMALIES);
+  }
+
+  remplacerParametresAnomalies(saisie: SaisieParametresAnomalies, version: number): Promise<void> {
+    this.remplacementsAnomalies.push({ saisie, version });
+    return this.donnees.refusParametresAnomalies === undefined ? Promise.resolve() : Promise.reject(this.donnees.refusParametresAnomalies);
   }
 
   denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]> {

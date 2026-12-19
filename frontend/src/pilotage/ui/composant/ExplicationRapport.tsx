@@ -26,6 +26,7 @@ export function ExplicationRapport({ rapport, formats }: Proprietes) {
         {rapport.rapport === "SERVI" && rapport.periodeB !== null && <li>{t("pilotage.explication.attribution")}</li>}
         {rapport.rapport === "SERVI" && <li>{t("pilotage.explication.metsNonChiffres", { count: explication.metsNonChiffres })}</li>}
         {rapport.rapport === "PERTES" && <li>{t("pilotage.explication.pertesNonValorisees", { count: explication.pertesNonValorisees })}</li>}
+        {explication.repasExclus > 0 && <li>{t("pilotage.explication.repasExclus", { count: explication.repasExclus })}</li>}
       </ul>
     </section>
   );

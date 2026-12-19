@@ -58,7 +58,7 @@ describe("PilotageGatewayHttp", () => {
     expect(rapport.periodeB).toEqual({ debut: "2026-11-01", fin: "2026-11-30" });
     expect(rapport.lignes).toEqual({ elements: [LIGNE], page: 2, totalPages: 3 });
     expect(rapport.total.attribution).toBeNull();
-    expect(rapport.explication).toEqual(EXPLICATION);
+    expect(rapport.explication).toEqual({ ...EXPLICATION, repasExclus: 0 });
   });
 
   it("lit un rapport sans comparaison ni ligne, filtré sur un site", async () => {

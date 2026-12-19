@@ -15,6 +15,14 @@ function client() {
         lien: { ecran: "?", siteId: "s", jour: "2026-12-03" } }], page: 2, totalPages: 3, total: 41 },
       depuis: "2026-11-30", aExaminer: 7, sites: [{ id: "s", nom: null }], indisponibles: ["presences-hors-norme"] }),
     "/api/v1/pilotage/anomalies/traitements": () => undefined,
+    "/api/v1/pilotage/anomalies/parametres": () => ({ version: 4, reglages: [
+      { type: "CORRECTIONS_REPETEES", actif: true, seuil: { valeur: 3, unite: "CORRECTIONS", minimum: 2, maximum: 20, parDefaut: 3 },
+        fenetre: { valeur: 24, unite: "HEURES", minimum: 1, maximum: 168, parDefaut: 24 } },
+      { type: "METEO", actif: true, seuil: { valeur: 1, unite: "JOURS", minimum: 0, maximum: 9, parDefaut: 1 },
+        fenetre: { valeur: 0, unite: "SANS_OBJET", minimum: 0, maximum: 0, parDefaut: 0 } },
+      { type: "PRIX_RECU_HORS_INTERVALLE", actif: false, seuil: { valeur: 10, unite: "LUNES", minimum: 1, maximum: 100, parDefaut: 10 },
+        fenetre: { valeur: 0, unite: "SANS_OBJET", minimum: 0, maximum: 0, parDefaut: 0 } }] }),
+    "PUT /api/v1/pilotage/anomalies/parametres": () => undefined,
   });
 }
 
@@ -65,5 +73,43 @@ describe("PilotageGatewayHttp — anomalies", () => {
 
     // Assert
     expect(http.appels[0]?.corps).toEqual({ cle: "c", siteId: "s", decision: "EXCLUE", motif: "Forage" });
+  });
+
+  it("lit les paramètres, écarte un type inconnu et ramène une unité inconnue à « sans objet »", async () => {
+    // Act
+    const parametres = await new PilotageGatewayHttp(client()).parametresAnomalies();
+
+    // Assert
+    expect(parametres).toEqual({ version: 4, reglages: [
+      { type: "CORRECTIONS_REPETEES", actif: true, seuil: { valeur: 3, unite: "CORRECTIONS", minimum: 2, maximum: 20, parDefaut: 3 },
+        fenetre: { valeur: 24, unite: "HEURES", minimum: 1, maximum: 168, parDefaut: 24 } },
+      { type: "PRIX_RECU_HORS_INTERVALLE", actif: false, seuil: { valeur: 10, unite: "SANS_OBJET", minimum: 1, maximum: 100, parDefaut: 10 },
+        fenetre: { valeur: 0, unite: "SANS_OBJET", minimum: 0, maximum: 0, parDefaut: 0 } }] });
+  });
+
+  it("lit des paramètres sans réglage", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/pilotage/anomalies/parametres": () => ({ version: 0 }) });
+
+    // Act
+    const parametres = await new PilotageGatewayHttp(http).parametresAnomalies();
+
+    // Assert
+    expect(parametres).toEqual({ version: 0, reglages: [] });
+  });
+
+  it("remplace les paramètres sur la version lue : nombres convertis, fenêtre vide à 0, illisible nulle", async () => {
+    // Arrange
+    const http = client();
+
+    // Act
+    await new PilotageGatewayHttp(http).remplacerParametresAnomalies({ reglages: [
+      { type: "CORRECTIONS_REPETEES", actif: true, seuil: "4", fenetre: "beaucoup" },
+      { type: "PRIX_RECU_HORS_INTERVALLE", actif: false, seuil: "12", fenetre: " " }] }, 4);
+
+    // Assert
+    expect(http.appels[0]).toEqual({ chemin: "PUT /api/v1/pilotage/anomalies/parametres", version: 4, corps: { reglages: [
+      { type: "CORRECTIONS_REPETEES", actif: true, seuil: 4, fenetre: null },
+      { type: "PRIX_RECU_HORS_INTERVALLE", actif: false, seuil: 12, fenetre: 0 }] } });
   });
 });

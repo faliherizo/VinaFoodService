@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.prevision.infrastructure.config;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.DonneesExclues;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
@@ -65,6 +66,13 @@ import java.util.List;
 
 @Configuration
 public class ConfigurationPrevision {
+
+    /** Données exclues des calculs, publiées par le pilotage (VF-39) : lues par la prévision, la popularité et les quantités. */
+    private final DonneesExclues exclusions;
+
+    public ConfigurationPrevision(DonneesExclues exclusions) {
+        this.exclusions = exclusions;
+    }
 
     @Bean
     CreerContingentGestionnaire creerContingentGestionnaire(ContingentRepository contingents, GenerateurIdentifiant generateur) {
@@ -155,7 +163,7 @@ public class ConfigurationPrevision {
     @Bean
     SourcesPrevision sourcesPrevision(CedulesSite cedules, PresenceReelleRepository presences,
                                                          FacteurRepository facteurs, ParametresPrevisionRepository parametres) {
-        return new SourcesPrevision(cedules, presences, facteurs, parametres);
+        return new SourcesPrevision(cedules, presences, facteurs, parametres, exclusions);
     }
 
     @Bean
@@ -184,7 +192,7 @@ public class ConfigurationPrevision {
     @Bean
     SourcesPopularite sourcesPopularite(PortionsServies portions, TypesMets types, CedulesSite cedules,
                                         ParametresPopulariteRepository parametres) {
-        return new SourcesPopularite(portions, types, cedules, parametres);
+        return new SourcesPopularite(portions, types, cedules, parametres, exclusions);
     }
 
     @Bean

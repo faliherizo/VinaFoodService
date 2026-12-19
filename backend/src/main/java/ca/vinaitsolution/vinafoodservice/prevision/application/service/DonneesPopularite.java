@@ -13,11 +13,13 @@ import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ChoixOfferts;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ContextePopularite;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ContingentId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.EstimationPopularite;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.FacteurPopularite;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.HistoriquePopularite;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ObservationPopularite;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.PresencesReference;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SourcePopularite;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.TypeRepasId;
 
@@ -39,7 +41,7 @@ import java.util.stream.Collectors;
  * Services observés d'un site, chargés une fois pour plusieurs repas à estimer (VF-17) : portions servies de la production
  * regroupées par repas et par type de plat (un mets sans type n'est pas un plat principal : ignoré), contingents présents chaque
  * jour. La fenêtre d'un jour de référence s'achève la veille de ce jour, ou hier pour un jour futur (aucun service n'est encore
- * observé au-delà).
+ * observé au-delà). Les services d'un repas dont la production est exclue des calculs (VF-39) sont écartés, et leur nombre publié.
  */
 public final class DonneesPopularite {
 
@@ -49,6 +51,7 @@ public final class DonneesPopularite {
     private final Map<LocalDate, List<ContingentPresentVue>> presents;
     private final SourcesPopularite sources;
     private final Map<LocalDate, PresencesReference> references = new HashMap<>();
+    private final Map<TypeRepasId, Set<LocalDate>> ecartes;
 
     /** Tenant, site, réglage et repas visés. */
     public record Cible(LocataireId locataire, SiteId site, ParametresPopularite.Reglage reglage, Set<TypeRepasId> typesRepas) {
@@ -67,9 +70,11 @@ public final class DonneesPopularite {
         this.sources = sources;
         this.observations = lus.observations();
         this.presents = lus.presents();
+        this.ecartes = lus.ecartes();
     }
 
-    private record Lus(Map<TypeRepasId, List<ObservationPopularite>> observations, Map<LocalDate, List<ContingentPresentVue>> presents) {
+    private record Lus(Map<TypeRepasId, List<ObservationPopularite>> observations, Map<LocalDate, List<ContingentPresentVue>> presents,
+                       Map<TypeRepasId, Set<LocalDate>> ecartes) {
     }
 
     /** Charge les services observés qui couvrent les fenêtres de tous les jours de référence demandés. */
@@ -81,10 +86,19 @@ public final class DonneesPopularite {
         Map<LocalDate, List<ContingentPresentVue>> presents = sources.cedules().presences(cible.locataire(),
                 cible.site().valeur().toString(), du, dernier).stream()
                 .collect(Collectors.toMap(JourPresenceVue::jour, JourPresenceVue::contingents));
-        List<PortionServieVue> servies = sources.portions().servies(cible.locataire(),
+        List<PortionServieVue> lues = sources.portions().servies(cible.locataire(),
                 new PortionsServies.Demande(cible.site(), du, au, cible.typesRepas()));
+        ExclusionsRepas exclusions = ExclusionsRepas.lire(sources.exclusions(), new ExclusionsRepas.Cible(cible.locataire(), cible.site()),
+                du, au);
+        Map<TypeRepasId, Set<LocalDate>> ecartes = lues.stream().filter(portion -> exclue(exclusions, portion))
+                .collect(Collectors.groupingBy(PortionServieVue::typeRepas, Collectors.mapping(PortionServieVue::jour, Collectors.toSet())));
+        List<PortionServieVue> servies = lues.stream().filter(portion -> !exclue(exclusions, portion)).toList();
         Map<RecetteId, TypePlatId> types = types(sources, cible.locataire(), servies);
-        return new DonneesPopularite(cible, aujourdhui, sources, new Lus(regrouper(servies, types, presents), presents));
+        return new DonneesPopularite(cible, aujourdhui, sources, new Lus(regrouper(servies, types, presents), presents, ecartes));
+    }
+
+    private static boolean exclue(ExclusionsRepas exclusions, PortionServieVue portion) {
+        return exclusions.productionExclue(portion.jour(), portion.typeRepas().valeur());
     }
 
     /** Estime la popularité d'un repas par la stratégie donnée. */
@@ -92,9 +106,13 @@ public final class DonneesPopularite {
                                         ChoixOfferts configuration) {
         LocalDate au = fin(jour, aujourdhui);
         LocalDate du = debut(au, cible.reglage());
-        return strategie.estimer(new ContextePopularite(cible.site(), jour, configuration, reference(jour),
+        EstimationPopularite estimation = strategie.estimer(new ContextePopularite(cible.site(), jour, configuration, reference(jour),
                 new HistoriquePopularite(du, au, observees(typeRepas, jour)),
                 new ContextePopularite.Reglage(cible.reglage().saison(), cible.reglage().minimum())));
+        long ecartesFenetre = ecartes.getOrDefault(typeRepas, Set.of()).stream()
+                .filter(ecarte -> !ecarte.isBefore(du) && !ecarte.isAfter(au)).count();
+        return ecartesFenetre == 0 ? estimation : estimation.avec(new FacteurPopularite(SourcePopularite.EXCLUSIONS, true,
+                List.of(Long.toString(ecartesFenetre))));
     }
 
     /** Configurations observées pour ce repas dans la fenêtre du jour : la plus fréquente d'abord, puis la plus large. */

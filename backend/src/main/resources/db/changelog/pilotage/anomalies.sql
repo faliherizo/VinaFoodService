@@ -112,3 +112,9 @@ CROSS JOIN generate_series(0, 2) AS c
 WHERE c = 0 OR d = 1;
 --rollback DELETE FROM audit.trace_saisie WHERE auteur = 'volume' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
 --rollback DELETE FROM identite.permission_role WHERE permission IN ('pilotage.anomalies.lire', 'pilotage.anomalies.traiter', 'audit.saisies.lire') AND locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
+
+--changeset vinafood:pilotage:003-exclusions-des-calculs
+-- VF-39 (EF-63 ; ADR 0167) : les données exclues des calculs se lisent par site (prévision, popularité, quantités, rapports de
+-- coûts) ; index du dernier traitement de chaque clé d'un site.
+CREATE INDEX traitement_anomalie_site_ix ON pilotage.traitement_anomalie (locataire_id, site_id, cle, traite_le DESC, id DESC);
+--rollback DROP INDEX pilotage.traitement_anomalie_site_ix;

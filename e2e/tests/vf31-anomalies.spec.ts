@@ -16,7 +16,7 @@ test.describe("VF-31 — anomalies et journal des saisies", () => {
     // Assert
     await expect(page.getByRole("heading", { level: 1, name: VF31.titre })).toBeVisible();
     const onglets = page.getByRole("navigation", { name: VF31.onglets });
-    await expect(onglets.getByRole("link", { name: VF31.ongletAnomalies })).toHaveAttribute("aria-current", "page");
+    await expect(onglets.getByRole("link", { name: VF31.ongletAnomalies, exact: true })).toHaveAttribute("aria-current", "page");
     await expect(onglets.getByRole("link", { name: VF31.ongletSaisies })).toHaveAttribute("href", VF31.cheminSaisies);
     await expect(onglets.getByRole("link", { name: VF31.ongletConfiguration })).toBeVisible();
     await verifierConformite(page);

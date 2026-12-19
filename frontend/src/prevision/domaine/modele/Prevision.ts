@@ -14,7 +14,7 @@ export interface TypesPrevision {
 }
 
 /** Source d'un facteur explicatif (ADR 0104). */
-export type SourceFacteur = "CEDULES" | "HISTORIQUE" | "TRAVAUX" | "EVENEMENT";
+export type SourceFacteur = "CEDULES" | "HISTORIQUE" | "TRAVAUX" | "EVENEMENT" | "EXCLUSIONS";
 
 /** Facteur d'une prévision : sa source, son type éventuel, sa valeur et son effet en personnes. */
 export interface FacteurExplicatif {

@@ -19380,6 +19380,10 @@
           "pertesNonValorisees" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "repasExclus" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

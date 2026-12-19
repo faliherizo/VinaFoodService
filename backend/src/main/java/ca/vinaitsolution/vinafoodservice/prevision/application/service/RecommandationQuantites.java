@@ -10,7 +10,6 @@ import ca.vinaitsolution.vinafoodservice.prevision.application.vue.QuantitesReco
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.entite.ParametresPopularite;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.entite.ParametresQuantites;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ChoixOfferts;
-import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ConsommationObservee;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.EstimationPopularite;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.Frequentation;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.Intervalle;
@@ -90,8 +89,8 @@ public class RecommandationQuantites {
     private CalculQuantites calcul(Repas repas, PrevisionPresencesVue.Prevision prevision, Optional<Estimee> estimee) {
         RecommanderQuantitesRequete requete = repas.requete();
         ParametresQuantites.Reglage reglage = repas.parametres().reglage();
-        ConsommationObservee consommation = ConsommationRepas.observer(popularite.sources().portions(), environnement.reelles(),
-                new ConsommationRepas.Cible(requete.locataire(), requete.site(), requete.typeRepas(), reglage.fenetre()),
+        ConsommationRepas.Observee consommation = ConsommationRepas.observer(new ConsommationRepas.Lectures(
+                popularite.sources().portions(), environnement.reelles(), popularite.sources().exclusions()), new ConsommationRepas.Cible(requete.locataire(), requete.site(), requete.typeRepas(), reglage.fenetre()),
                 DonneesPopularite.fin(repas.jour(), repas.aujourdhui()));
         Set<RecetteId> connus = repas.mets().lignes().stream().filter(ligne -> ligne.connu().isPresent())
                 .map(MetsDuRepas.Ligne::recette).collect(Collectors.toSet());

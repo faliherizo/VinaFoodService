@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
-import type { FiltresAnomalies, PageAnomalies, TraitementAnomalie } from "../../domaine/modele/Anomalie";
+import type {
+  FiltresAnomalies, PageAnomalies, ParametresAnomalies, SaisieParametresAnomalies, TraitementAnomalie,
+} from "../../domaine/modele/Anomalie";
 import { clesPilotage } from "../cle/clesPilotage";
 import { usePilotageGateway } from "./usePilotageGateway";
 
@@ -21,5 +23,29 @@ export function useTraiterAnomalie(): UseMutationResult<void, Error, TraitementA
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: clesPilotage.anomalies(session.locataire()) });
       await client.invalidateQueries({ queryKey: clesPilotage.alertes(session.locataire()) });
+    } });
+}
+
+/** Paramètres de la détection d'anomalies du tenant (VF-39 ; EF-63). */
+export function useParametresAnomalies(): UseQueryResult<ParametresAnomalies> {
+  const gateway = usePilotageGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesPilotage.parametresAnomalies(session.locataire()), queryFn: () => gateway.parametresAnomalies() });
+}
+
+interface Remplacement {
+  readonly saisie: SaisieParametresAnomalies;
+  readonly version: number;
+}
+
+/** Remplacement des paramètres ; ils sont relus, et les anomalies avec eux (un seuil change ce qui est détecté). */
+export function useRemplacerParametresAnomalies(): UseMutationResult<void, Error, Remplacement> {
+  const gateway = usePilotageGateway();
+  const session = useSession();
+  const client = useQueryClient();
+  return useMutation({ mutationFn: ({ saisie, version }: Remplacement) => gateway.remplacerParametresAnomalies(saisie, version),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: clesPilotage.parametresAnomalies(session.locataire()) });
+      await client.invalidateQueries({ queryKey: clesPilotage.anomalies(session.locataire()) });
     } });
 }

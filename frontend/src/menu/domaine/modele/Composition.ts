@@ -178,7 +178,8 @@ export interface SaisieRepas {
 }
 
 /** Critère d'une popularité prévue, publié par la prévision comme facteur (ADR 0104) ; `retenu` dit s'il a filtré. */
-export type SourcePopularite = "AUTRES_CHOIX" | "SITE" | "SAISON" | "CONTINGENT" | "CEDULE" | "HISTORIQUE" | "OBSERVATIONS";
+export type SourcePopularite = "AUTRES_CHOIX" | "SITE" | "SAISON" | "CONTINGENT" | "CEDULE" | "HISTORIQUE" | "OBSERVATIONS"
+  | "EXCLUSIONS";
 
 export interface FacteurPopularite {
   readonly source: SourcePopularite;

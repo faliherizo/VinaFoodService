@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinafoodservice.production.application.vue.PertesAgrege
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /** Portions servies et pertes en vigueur, publiées par la production, sur les sites et la période demandés. */
 @Component
@@ -41,6 +42,7 @@ public class ProductionPilotageAdaptateur implements ProductionPilotage {
     }
 
     private static ProductionPubliee.Fenetre fenetre(CriteresFenetre fenetre) {
-        return new ProductionPubliee.Fenetre(fenetre.sites(), fenetre.periode().debut(), fenetre.periode().fin());
+        return new ProductionPubliee.Fenetre(fenetre.sites(), fenetre.periode().debut(), fenetre.periode().fin(), fenetre.exclus().stream()
+                .map(repas -> new ProductionPubliee.RepasExclu(repas.site(), repas.jour(), repas.typeRepas())).collect(Collectors.toSet()));
     }
 }

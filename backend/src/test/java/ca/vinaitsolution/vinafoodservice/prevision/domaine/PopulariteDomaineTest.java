@@ -117,10 +117,29 @@ class PopulariteDomaineTest {
         List<FacteurPopularite> facteurs = new PolitiquePopulariteObservee().estimer(contexte).facteurs();
 
         // Assert
-        assertThat(facteurs).extracting(FacteurPopularite::source).containsExactly(SourcePopularite.values());
+        assertThat(facteurs).extracting(FacteurPopularite::source).containsExactly(SourcePopularite.AUTRES_CHOIX, SourcePopularite.SITE,
+                SourcePopularite.SAISON, SourcePopularite.CONTINGENT, SourcePopularite.CEDULE, SourcePopularite.HISTORIQUE,
+                SourcePopularite.OBSERVATIONS);
         assertThat(facteurs).extracting(FacteurPopularite::valeurs).containsExactly(
                 List.of(ID_CASSEROLE, ID_DESSERT), List.of(SITE.valeur().toString()), List.of("11-10", "01-09"),
                 List.of("Équipe de jour"), List.of("14-7"), List.of("2026-01-01", "2026-12-09"), List.of("2"));
+    }
+
+    @Test
+    void doitAjouterUnFacteurSansToucherAuResteDeLEstimation() {
+        // Arrange
+        EstimationPopularite estimation = new PolitiquePopulariteObservee().estimer(contexte(2));
+        FacteurPopularite exclusions = new FacteurPopularite(SourcePopularite.EXCLUSIONS, true, List.of("3"));
+
+        // Act
+        EstimationPopularite completee = estimation.avec(exclusions);
+
+        // Assert
+        assertThat(completee.facteurs()).hasSize(estimation.facteurs().size() + 1).endsWith(exclusions);
+        assertThat(completee).extracting(EstimationPopularite::strategie, EstimationPopularite::estimee, EstimationPopularite::repli,
+                EstimationPopularite::observations, EstimationPopularite::parts).containsExactly(estimation.strategie(),
+                estimation.estimee(), estimation.repli(), estimation.observations(), estimation.parts());
+        assertThat(estimation.facteurs()).doesNotContain(exclusions);
     }
 
     @Test

@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.doublure;
 
+import ca.vinaitsolution.vinafoodservice.commun.doublure.DonneesExcluesMemoire;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
@@ -31,6 +32,7 @@ import java.util.UUID;
 /** Banc d'essai du pilotage : doublures des ports, portée réglable, horloge fixée au 5 décembre 2026. */
 public final class BancPilotage {
 
+
     public static final LocalDate AUJOURDHUI = LocalDate.of(2026, 12, 5);
 
     public final LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -40,6 +42,8 @@ public final class BancPilotage {
     public final UUID souper = UUID.randomUUID();
     public final UUID prestataire = UUID.randomUUID();
     public final ProductionPilotageMemoire production = new ProductionPilotageMemoire();
+    /** Repas dont la production est exclue des calculs par le traitement d'une anomalie (VF-39). */
+    public final DonneesExcluesMemoire exclusions = new DonneesExcluesMemoire();
     public final Couts couts = new Couts();
     public final Rendu rendu = new Rendu();
     public final LectureUniqueDirecte lecture = new LectureUniqueDirecte();
@@ -106,7 +110,7 @@ public final class BancPilotage {
     }
 
     public CalculRapport calcul() {
-        return new CalculRapport(production, couts);
+        return new CalculRapport(production, couts, exclusions);
     }
 
     public ReferencesPilotageGestionnaire references() {

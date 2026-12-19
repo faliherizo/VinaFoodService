@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
@@ -54,6 +54,16 @@ describe("PageAnomalies", () => {
     expect(within(onglets).getByRole("link", { name: "Anomalies" })).toHaveAttribute("aria-current", "page");
     expect(within(onglets).getByRole("link", { name: "Journal d'audit des saisies" })).toHaveAttribute("href", "/administration/saisies");
     expect(within(onglets).getByRole("link", { name: "Journal de configuration" })).toHaveAttribute("href", "/administration/journal");
+    expect(within(onglets).queryByRole("link", { name: "Seuils des anomalies" })).not.toBeInTheDocument();
+  });
+
+  it("offre l'onglet des seuils des anomalies à qui les configure", async () => {
+    // Act
+    rendre("/administration/anomalies", {}, ["pilotage.anomalies.lire", "pilotage.anomalies.configurer"]);
+
+    // Assert
+    const onglets = await screen.findByRole("navigation", { name: "Journaux et anomalies" });
+    expect(within(onglets).getByRole("link", { name: "Seuils des anomalies" })).toHaveAttribute("href", "/administration/anomalies/seuils");
   });
 
   it("n'offre pas d'onglets à qui ne lit que les anomalies", async () => {
@@ -82,6 +92,22 @@ describe("PageAnomalies", () => {
     expect(routeur.state.location.search).toBe("?site=s-camp&type=MODIFICATION_TARDIVE&etat=JUSTIFIEE&depuis=2026-11-20");
     expect(pilotage.demandesAnomalies.at(-1)?.filtres).toEqual({ siteId: "s-camp", type: "MODIFICATION_TARDIVE", etat: "JUSTIFIEE",
       depuis: "2026-11-20" });
+  });
+
+  it("garde deux filtres choisis avant que la page n'ait rendu le premier", async () => {
+    // Arrange
+    const { routeur } = rendre("/administration/anomalies");
+    await screen.findByRole("table");
+
+    // Act
+    // Les deux choix tombent dans le même lot de rendu, comme deux sélections rapides.
+    act(() => {
+      fireEvent.change(screen.getByLabelText("Type"), { target: { value: "MODIFICATION_TARDIVE" } });
+      fireEvent.change(screen.getByLabelText("État"), { target: { value: "JUSTIFIEE" } });
+    });
+
+    // Assert
+    await waitFor(() => { expect(routeur.state.location.search).toBe("?type=MODIFICATION_TARDIVE&etat=JUSTIFIEE"); });
   });
 
   it("annonce l'absence d'anomalie depuis le premier jour examiné", async () => {

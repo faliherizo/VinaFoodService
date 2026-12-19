@@ -1,8 +1,11 @@
 import type { GraviteAlerte } from "../../domaine/modele/Alerte";
-import type { Anomalie, EtatAnomalie, PageAnomalies, TraitementAnomalie } from "../../domaine/modele/Anomalie";
-import { GRAVITES_ALERTE } from "../../domaine/regle/alertes";
+import type {
+  Anomalie, BorneAnomalie, EtatAnomalie, PageAnomalies, ParametresAnomalies, ReglageAnomalie, SaisieParametresAnomalies, TraitementAnomalie,
+  UniteReglageAnomalie,
+} from "../../domaine/modele/Anomalie";
+import { GRAVITES_ALERTE, versNombre } from "../../domaine/regle/alertes";
 import { ECRANS_ANOMALIE, estTypeAnomalie, ETATS_ANOMALIE } from "../../domaine/regle/anomalies";
-import type { AnomalieDto, AnomaliesDto } from "../dto/AnomaliesDto";
+import type { AnomalieDto, AnomaliesDto, BorneAnomalieDto, ParametresAnomaliesDto } from "../dto/AnomaliesDto";
 
 function connue<T extends string>(valeurs: readonly T[], recue: string, defaut: T): T {
   return valeurs.find((valeur) => valeur === recue) ?? defaut;
@@ -29,4 +32,24 @@ export function versPageAnomalies(dto: AnomaliesDto): PageAnomalies {
 export function versDemandeTraitement(traitement: TraitementAnomalie): unknown {
   return { cle: traitement.cle, siteId: traitement.siteId, decision: traitement.decision,
     ...(traitement.motif.trim() === "" ? {} : { motif: traitement.motif }) };
+}
+
+const UNITES: readonly UniteReglageAnomalie[] = ["JOURS", "PORTIONS", "POURCENTAGE", "CORRECTIONS", "HEURES", "DIXIEMES", "PORTIONS_PAR_CONVIVE",
+  "SANS_OBJET"];
+
+function versBorne(dto: BorneAnomalieDto): BorneAnomalie {
+  return { ...dto, unite: connue(UNITES, dto.unite, "SANS_OBJET") };
+}
+
+/** Un réglage d'un type inconnu du client n'est pas montré ; il est renvoyé tel quel au remplacement par le serveur. */
+export function versParametresAnomalies(dto: ParametresAnomaliesDto): ParametresAnomalies {
+  const reglages = (dto.reglages ?? []).flatMap((reglage): ReglageAnomalie[] => (estTypeAnomalie(reglage.type)
+    ? [{ type: reglage.type, actif: reglage.actif, seuil: versBorne(reglage.seuil), fenetre: versBorne(reglage.fenetre) }] : []));
+  return { reglages, version: dto.version };
+}
+
+/** Nombres tapés convertis (illisible : nul, refusé par champ par le serveur) ; fenêtre vide : 0, celle d'un type sans fenêtre. */
+export function versDemandeParametresAnomalies(saisie: SaisieParametresAnomalies): unknown {
+  return { reglages: saisie.reglages.map((reglage) => ({ type: reglage.type, actif: reglage.actif, seuil: versNombre(reglage.seuil),
+    fenetre: reglage.fenetre.trim() === "" ? 0 : versNombre(reglage.fenetre) })) };
 }

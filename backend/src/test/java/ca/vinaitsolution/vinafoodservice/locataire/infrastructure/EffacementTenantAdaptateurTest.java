@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.locataire.application.port.EffacementTenant;
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.empreinte.adaptateur.EmpreinteAttestationAdaptateur;
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.proprietes.ProprietesSauvegardes;
+import ca.vinaitsolution.vinafoodservice.portabilite.infrastructure.persistance.sql.CatalogueExportSql;
 import ca.vinaitsolution.vinafoodservice.portabilite.support.TenantExporte;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.entite.Recette;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.port.RecetteRepository;
@@ -17,6 +18,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -30,6 +32,10 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  * actif et absence de portée plateforme refusés.
  */
 class EffacementTenantAdaptateurTest extends IntegrationPostgres {
+
+    /** Journal des saisies et anomalies : détruits avec le tenant et repris dans son export (VF-39). */
+    private static final List<String> TABLES_ANOMALIES = List.of("audit.trace_saisie", "pilotage.traitement_anomalie",
+            "pilotage.reglage_anomalie", "pilotage.parametres_anomalies");
 
     @Autowired
     private EffacementTenant effacement;
@@ -84,6 +90,24 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitDetruireLesTracesDeSaisieLesTraitementsEtLesParametresDesAnomaliesEtLesExporter() throws Exception {
+        // Arrange
+        UUID detruit = UUID.randomUUID();
+        TenantExporte.preparer(mvc, detruit, "anod-85041299");
+        anomaliesTraitees(detruit);
+        suspendre(detruit);
+
+        // Act
+        Map<String, Long> decompte = effacement.effacer(new LocataireId(detruit));
+
+        // Assert
+        assertThat(proprietaire().sql(CatalogueExportSql.TABLES_DU_TENANT).query(String.class).list()).containsAll(TABLES_ANOMALIES);
+        assertThat(decompte).containsEntry("audit.trace_saisie", 1L).containsEntry("pilotage.traitement_anomalie", 1L)
+                .containsEntry("pilotage.reglage_anomalie", 1L).containsEntry("pilotage.parametres_anomalies", 1L);
+        assertThat(TABLES_ANOMALIES).allSatisfy(table -> assertThat(compter(table, detruit)).as(table).isZero());
+    }
+
+    @Test
     void doitRefuserLaDestructionDUnTenantActif() throws Exception {
         // Arrange
         UUID actif = UUID.randomUUID();
@@ -133,6 +157,26 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
                 .modifierBrouillon(RecetteFabrique.gabarit(), RecetteFabrique.modification(3))
                 .activerBrouillon(RecetteFabrique.modification(4));
         recettes.mettreAJour(remplacee, active.revision().version());
+    }
+
+    /** Trace d'une saisie, son anomalie exclue des calculs et un réglage enregistré (VF-31, VF-39). */
+    private static void anomaliesTraitees(UUID locataire) {
+        UUID site = UUID.randomUUID();
+        proprietaire().sql("""
+                INSERT INTO audit.trace_saisie (locataire_id, id, nature, objet, site_id, jour, valeur, contenu, auteur, saisie_le)
+                VALUES (:l, gen_random_uuid(), 'prevision.presence', 'objet', :s, DATE '2026-12-01', 120, '{}'::jsonb, 'essai', now())
+                """).param("l", locataire).param("s", site).update();
+        proprietaire().sql("""
+                INSERT INTO pilotage.traitement_anomalie (locataire_id, id, cle, site_id, decision, motif, traite_par, traite_le)
+                VALUES (:l, gen_random_uuid(), 'ECART_HORS_NORME:PRESENCE:objet:repere', :s, 'EXCLUE', 'Saisie erronée', 'essai', now())
+                """).param("l", locataire).param("s", site).update();
+        proprietaire().sql("""
+                INSERT INTO pilotage.parametres_anomalies (locataire_id, version, modifie_par, modifie_le) VALUES (:l, 1, 'essai', now())
+                """).param("l", locataire).update();
+        proprietaire().sql("""
+                INSERT INTO pilotage.reglage_anomalie (locataire_id, type, actif, seuil, fenetre)
+                VALUES (:l, 'PRIX_RECU_HORS_INTERVALLE', true, 10, 0)
+                """).param("l", locataire).update();
     }
 
     private static void suspendre(UUID locataire) {

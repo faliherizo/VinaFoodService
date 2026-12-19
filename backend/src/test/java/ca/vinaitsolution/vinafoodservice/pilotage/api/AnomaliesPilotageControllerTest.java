@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.api;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAnomalie;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
@@ -164,7 +165,7 @@ class AnomaliesPilotageControllerTest extends IntegrationPostgres {
     void doitLireEtRemplacerLesParametresSurLaVersionLuePuisNePlusDetecterUnTypeDesactive() throws Exception {
         // Arrange
         envoyer(get(PARAMETRES), pilote).andExpect(status().isOk()).andExpect(header().string(HttpHeaders.ETAG, "\"0\""))
-                .andExpect(jsonPath("$.reglages", hasSize(4)))
+                .andExpect(jsonPath("$.reglages", hasSize(TypeAnomalie.values().length)))
                 .andExpect(jsonPath("$.reglages[0].seuil.unite").value("CORRECTIONS"))
                 .andExpect(jsonPath("$.reglages[2].fenetre.unite").value("SANS_OBJET"));
 

@@ -76,6 +76,8 @@ export interface Explication {
   readonly dateReferenceB: string | null;
   readonly metsNonChiffres: number;
   readonly pertesNonValorisees: number;
+  /** Repas dont la production est exclue des calculs par le traitement d'une anomalie (VF-39 ; EF-63). */
+  readonly repasExclus: number;
 }
 
 export interface RapportCouts {

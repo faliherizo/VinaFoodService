@@ -1,0 +1,18 @@
+{
+  "chemin": "/administration/anomalies/seuils",
+  "titre": "Seuils des anomalies",
+  "onglets": "Journaux et anomalies",
+  "onglet": "Seuils des anomalies",
+  "controles": [
+    "Servi supérieur au produit",
+    "Perte supérieure au stock",
+    "Réception supérieure à la commande",
+    "Prix reçu hors intervalle",
+    "Modification après clôture"
+  ],
+  "controlePrix": "Prix reçu hors intervalle",
+  "tolerance": "Tolérance (%)",
+  "toleranceHorsBornes": "1000",
+  "enregistrer": "Enregistrer les seuils",
+  "erreurSeuil": "Saisissez un seuil entier dans les bornes indiquées."
+}

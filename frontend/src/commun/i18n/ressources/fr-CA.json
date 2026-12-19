@@ -110,6 +110,7 @@
     "anomalies": "Anomalies",
     "journalSaisies": "Journal d'audit des saisies",
     "ongletsJournaux": "Journaux et anomalies",
+    "seuilsAnomalies": "Seuils des anomalies",
     "parametresSynchronisation": "Durée hors ligne"
   },
   "commun": {
@@ -4310,6 +4311,18 @@
         "L'auteur est nommé seulement si vous pouvez l'identifier ; sinon, seuls ses rôles sont affichés."
       ]
     },
+    "seuilsAnomalies": {
+      "titre": "Seuils des anomalies",
+      "objet": "Activer chaque contrôle de cohérence des saisies et fixer son seuil et sa fenêtre.",
+      "etapes": [
+        "Cochez les contrôles à activer et saisissez leur seuil, et leur fenêtre s'il en a une, dans les bornes indiquées.",
+        "Enregistrez : en cas de modification concurrente, rechargez et reprenez."
+      ],
+      "notions": [
+        "Tolérance : écart, en pour cent, en deçà duquel aucune anomalie n'est signalée.",
+        "Les seuils valent pour toute l'organisation ; chaque enregistrement est inscrit au journal de configuration."
+      ]
+    },
     "parametresSynchronisation": {
       "titre": "Durée hors ligne",
       "objet": "Fixer combien de temps les données d'un site restent utilisables sur une tablette sans réseau.",
@@ -5631,7 +5644,8 @@
       "CEDULES": "Cédules des contingents",
       "HISTORIQUE": "Écarts historiques",
       "TRAVAUX": "Type de travaux",
-      "EVENEMENT": "Événement hors norme"
+      "EVENEMENT": "Événement hors norme",
+      "EXCLUSIONS": "Repas exclus des calculs"
     },
     "nature": {
       "TRAVAUX": "Travaux",
@@ -7235,7 +7249,8 @@
         "FREQUENTATION": "Présences prévues",
         "POPULARITE": "Popularité du mets",
         "CONSOMMATION": "Portions servies par convive",
-        "SURPLUS": "Surplus utilisables"
+        "SURPLUS": "Surplus utilisables",
+        "EXCLUSIONS": "Repas exclus des calculs"
       },
       "preRemplir": "Pré-remplir avec le recommandé"
     }
@@ -7274,6 +7289,10 @@
       "OBSERVATIONS": {
         "retenu": "Services observés retenus : {{valeur}}",
         "relache": "Services observés : {{valeur}}"
+      },
+      "EXCLUSIONS": {
+        "retenu": "Repas exclus des calculs : {{valeur}}",
+        "relache": "Repas exclus des calculs : {{valeur}}"
       }
     },
     "repli": "Trop peu d'observations avec tous les critères : la stratégie en a relâché, comme le disent les facteurs.",
@@ -7901,7 +7920,9 @@
       "metsNonChiffres_one": "{{count}} mets sans coût : les montants marqués « ≥ » sont des minimums.",
       "metsNonChiffres_other": "{{count}} mets sans coût : les montants marqués « ≥ » sont des minimums.",
       "pertesNonValorisees_one": "{{count}} perte non valorisée : les montants marqués « ≥ » sont des minimums.",
-      "pertesNonValorisees_other": "{{count}} pertes non valorisées : les montants marqués « ≥ » sont des minimums."
+      "pertesNonValorisees_other": "{{count}} pertes non valorisées : les montants marqués « ≥ » sont des minimums.",
+      "repasExclus_one": "{{count}} repas écarté : sa production est exclue des calculs par le traitement d'une anomalie.",
+      "repasExclus_other": "{{count}} repas écartés : leur production est exclue des calculs par le traitement d'une anomalie."
     },
     "export": {
       "csv": "Exporter en CSV",
@@ -8100,7 +8121,23 @@
         "JOUR_CONCERNE": "Jour concerné",
         "SAISIE_LE": "Saisie le",
         "DELAI_JOURS": "Délai (jours)",
-        "CORRECTION": "Correction d'une saisie antérieure"
+        "CORRECTION": "Correction d'une saisie antérieure",
+        "METS": "Mets",
+        "PRODUITES": "Portions produites",
+        "SERVIES": "Portions servies",
+        "SURPLUS": "Portions mises en surplus",
+        "PERDUES": "Portions perdues",
+        "TOLERANCE_POURCENTAGE": "Tolérance (%)",
+        "DENREE": "Denrée",
+        "PERDUE": "Quantité perdue",
+        "STOCK_AVANT": "Stock avant la perte",
+        "COMMANDE": "Commande",
+        "COMMANDEE": "Quantité commandée",
+        "LIVREE": "Quantité livrée",
+        "PRIX_CONVENU": "Prix convenu",
+        "PRIX_RECU": "Prix reçu",
+        "CLOTURE_LE": "Période close le",
+        "DELAI_CLOTURE_JOURS": "Délai de clôture (jours)"
       },
       "parametres": {
         "titre": "Seuils des alertes",
@@ -8170,7 +8207,12 @@
         "CORRECTIONS_REPETEES": "Corrections répétées",
         "ECART_HORS_NORME": "Écart hors norme",
         "SAISIE_INCOHERENTE": "Saisie incohérente",
-        "MODIFICATION_TARDIVE": "Modification tardive"
+        "MODIFICATION_TARDIVE": "Modification tardive",
+        "SERVI_SUPERIEUR_PRODUIT": "Servi supérieur au produit",
+        "PERTE_SUPERIEURE_STOCK": "Perte supérieure au stock",
+        "RECEPTION_SUPERIEURE_COMMANDE": "Réception supérieure à la commande",
+        "PRIX_RECU_HORS_INTERVALLE": "Prix reçu hors intervalle",
+        "MODIFICATION_APRES_CLOTURE": "Modification après clôture"
       },
       "etat": {
         "A_EXAMINER": "À examiner",
@@ -8207,7 +8249,47 @@
       "aideMotif": "Exigé pour justifier ou exclure ; au plus {{maximum}} caractères.",
       "enregistrer": "Enregistrer la décision",
       "oui": "Oui",
-      "non": "Non"
+      "non": "Non",
+      "parametres": {
+        "titre": "Seuils des anomalies",
+        "explication": "Activez chaque contrôle de cohérence et fixez son seuil, et sa fenêtre quand il en a une. Chaque enregistrement est versionné et inscrit au journal de configuration.",
+        "reglages": "Contrôles de cohérence",
+        "actif": "Activé",
+        "seuil": {
+          "JOURS": "Seuil (jours)",
+          "PORTIONS": "Seuil (portions)",
+          "POURCENTAGE": "Tolérance (%)",
+          "CORRECTIONS": "Seuil (corrections)",
+          "HEURES": "Seuil (heures)",
+          "DIXIEMES": "Seuil du score (dixièmes)",
+          "PORTIONS_PAR_CONVIVE": "Seuil (portions par convive)",
+          "SANS_OBJET": "Seuil"
+        },
+        "fenetre": {
+          "JOURS": "Fenêtre (jours)",
+          "HEURES": "Fenêtre (heures)",
+          "PORTIONS": "Fenêtre (portions)",
+          "POURCENTAGE": "Fenêtre (%)",
+          "CORRECTIONS": "Fenêtre (corrections)",
+          "DIXIEMES": "Fenêtre (dixièmes)",
+          "PORTIONS_PAR_CONVIVE": "Fenêtre (portions par convive)",
+          "SANS_OBJET": "Fenêtre"
+        },
+        "bornes": "Entre {{minimum}} et {{maximum}} ; {{parDefaut}} par défaut.",
+        "definition": {
+          "CORRECTIONS_REPETEES": "Une même saisie corrigée au moins le nombre de fois fixé dans la fenêtre d'heures.",
+          "ECART_HORS_NORME": "Une saisie dont l'écart à la médiane des jours précédents atteint le score fixé.",
+          "SAISIE_INCOHERENTE": "Portions servies sans présence saisie, ou plus de portions par convive que le seuil.",
+          "MODIFICATION_TARDIVE": "Une saisie modifiée plus de ce nombre de jours après le jour concerné.",
+          "SERVI_SUPERIEUR_PRODUIT": "Portions servies, mises en surplus et perdues d'un mets au-delà de ses portions produites, de plus que la tolérance.",
+          "PERTE_SUPERIEURE_STOCK": "Une perte enregistrée au-delà du stock disponible de la denrée, de plus que la tolérance.",
+          "RECEPTION_SUPERIEURE_COMMANDE": "Une quantité reçue au-delà de la quantité commandée, sans substitution, de plus que la tolérance.",
+          "PRIX_RECU_HORS_INTERVALLE": "Un prix reçu qui s'écarte du prix convenu de plus que la tolérance, en hausse ou en baisse.",
+          "MODIFICATION_APRES_CLOTURE": "Une saisie faite après la clôture de sa période : le mois du jour concerné, clos ce nombre de jours après sa fin."
+        },
+        "enregistrer": "Enregistrer les seuils",
+        "enregistres": "Seuils enregistrés."
+      }
     }
   },
   "finance": {
@@ -8360,7 +8442,8 @@
       "FREQUENTATION": "Présences prévues",
       "POPULARITE": "Popularité du mets",
       "CONSOMMATION": "Portions servies par convive",
-      "SURPLUS": "Surplus utilisables"
+      "SURPLUS": "Surplus utilisables",
+      "EXCLUSIONS": "Repas exclus des calculs"
     },
     "fondement": {
       "FREQUENTATION_one": "Prévision des présences du repas",

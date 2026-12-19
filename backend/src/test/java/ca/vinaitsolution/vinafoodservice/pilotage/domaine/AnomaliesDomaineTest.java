@@ -62,8 +62,8 @@ class AnomaliesDomaineTest {
         List<ReglageAnomalie> parDefaut = Stream.of(TypeAnomalie.values()).map(TypeAnomalie::reglageParDefaut).toList();
 
         // Assert
-        assertThat(parDefaut).extracting(ReglageAnomalie::seuil).containsExactly(3, 35, 4, 3);
-        assertThat(parDefaut).extracting(ReglageAnomalie::fenetre).containsExactly(24, 56, 0, 0);
+        assertThat(parDefaut).extracting(ReglageAnomalie::seuil).containsExactly(3, 35, 4, 3, 0, 0, 5, 10, 5);
+        assertThat(parDefaut).extracting(ReglageAnomalie::fenetre).containsExactly(24, 56, 0, 0, 0, 0, 0, 0, 0);
         assertThat(parDefaut).allMatch(ReglageAnomalie::estActif);
         assertThat(TypeAnomalie.SAISIE_INCOHERENTE.fenetre()).isEqualTo(BornesSeuil.SANS_OBJET);
         assertThat(TypeAnomalie.ECART_HORS_NORME.seuil().unite()).isEqualTo(UniteSeuil.DIXIEMES);
@@ -332,6 +332,9 @@ class AnomaliesDomaineTest {
         assertThat(NatureObjetAnomalie.deLaSaisie("inventaire.compte")).contains(NatureObjetAnomalie.COMPTE);
         assertThat(NatureObjetAnomalie.COMPTE.faussees()).containsExactly(AnalyseFaussee.ECARTS_INVENTAIRE);
         assertThat(NatureObjetAnomalie.deLaSaisie("approvisionnement.reception")).isEmpty();
+        assertThat(NatureObjetAnomalie.deLaSaisie("inventaire.perte")).isEmpty();
+        assertThat(NatureObjetAnomalie.PERTE.ecran()).isEqualTo(EcranAnomalie.PERTES);
+        assertThat(NatureObjetAnomalie.RECEPTION.ecran()).isEqualTo(EcranAnomalie.RECEPTIONS);
     }
 
     @Test

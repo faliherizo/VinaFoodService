@@ -1,0 +1,53 @@
+{
+  "_description": "Exclusion effective et contrôles de cohérence (VF-39, EF-63) : repose sur le jeu « anomalies » (camp ${camp}, dîner ${diner}, présence d'hier corrigée à répétition, anomalie ${anomalie}). Valeurs fictives.",
+  "requetes": {
+    "la prévision du dîner de demain": {
+      "methode": "GET",
+      "chemin": "/api/v1/prevision/previsions?siteId=${camp}&du=${aujourdhui+1}&au=${aujourdhui+1}"
+    },
+    "la justification motivée de l'anomalie": {
+      "methode": "POST",
+      "chemin": "/api/v1/pilotage/anomalies/traitements",
+      "corps": {
+        "cle": "${anomalie}",
+        "siteId": "${camp}",
+        "decision": "JUSTIFIEE",
+        "motif": "Équipe de forage de passage, comptée"
+      }
+    },
+    "une tolérance de prix de 15 %": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/anomalies/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "reglages": [
+          {
+            "type": "PRIX_RECU_HORS_INTERVALLE",
+            "actif": true,
+            "seuil": 15,
+            "fenetre": 0
+          }
+        ]
+      }
+    },
+    "une tolérance de réception hors bornes": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/anomalies/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "reglages": [
+          {
+            "type": "RECEPTION_SUPERIEURE_COMMANDE",
+            "actif": true,
+            "seuil": 101,
+            "fenetre": 0
+          }
+        ]
+      }
+    }
+  }
+}
