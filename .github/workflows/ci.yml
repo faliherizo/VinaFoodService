@@ -4,7 +4,8 @@
 #   serveur   : analyse statique (Checkstyle), puis suites unitaires, architecture (ArchUnit), intégration (Testcontainers
 #               PostgreSQL 17) et BDD ; la couverture fusionne leurs traces et applique les portes (≥ 96 % agrégé et par classe)
 #   interface : lint, tsc, Vitest avec couverture, construction
-#   e2e       : écrans (axe-core WCAG 2.2 AA, géométrie à quatre largeurs) et parcours des stories (Playwright)
+#   e2e       : écrans (axe-core WCAG 2.2 AA, géométrie à quatre largeurs), parcours des stories et scénarios par exigence
+#               fonctionnelle EF-01 à EF-64 (Playwright, données JSON, VF-37)
 #   pentest   : la suite d'intrusion contre la pile docker compose construite dans l'exécuteur
 #   infra     : terraform fmt, validate et test (fournisseurs simulés)
 #   documentation : dictionnaire de données à jour du schéma, de l'OpenAPI et des écrans (ENF-07), essais du générateur
@@ -105,7 +106,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [ecrans, parcours]
+        suite: [ecrans, parcours, exigences]
     steps:
       - uses: actions/checkout@v4
       - name: Pile locale

@@ -1,0 +1,171 @@
+{
+  "id": "EF-24",
+  "libelle": "La composition des menus tient compte de la popularité",
+  "stories": [
+    "VF-17"
+  ],
+  "scenarios": [
+    {
+      "titre": "chaque mets d'un repas composé du cycle reçoit sa popularité prévue, expliquée",
+      "variables": {
+        "nom": "E2E-EF24 Cycle ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}",
+                "{recettePouding}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/popularites"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "repas[jour=1].typeRepasId",
+              "egal": "981ff621-56c6-5576-a72e-c259e306a8e1"
+            },
+            {
+              "chemin": "repas[jour=1].estimee",
+              "egal": true
+            },
+            {
+              "chemin": "repas[jour=1].mets",
+              "longueur": 2
+            },
+            {
+              "chemin": "repas[jour=1].mets[recetteId={gabaritSaute}].typePlatId",
+              "egal": "9c6ead0c-bd3d-a909-68b2-d81fbd8c2f43"
+            },
+            {
+              "chemin": "repas[jour=1].mets[recetteId={gabaritSaute}].popularite",
+              "existe": true
+            },
+            {
+              "chemin": "repas[jour=1].mets[recetteId={recettePouding}].popularite",
+              "existe": true
+            },
+            {
+              "chemin": "repas[jour=1].facteurs",
+              "contient": {
+                "source": "AUTRES_CHOIX"
+              }
+            },
+            {
+              "chemin": "repas[jour=1].observations",
+              "auMoins": 1
+            }
+          ]
+        },
+        {
+          "aller": "/planification/cycles/{cycle}",
+          "titre": "{nom}"
+        },
+        {
+          "cliquer": "Composer : Dîner, jour 1"
+        },
+        {
+          "voir": "Popularité prévue"
+        }
+      ]
+    },
+    {
+      "titre": "la stratégie de composition par popularité minimale est offerte au tenant",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/strategies"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "code": "popularite-minimale"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/regles",
+            "corps": {
+              "strategie": "popularite-minimale",
+              "parametres": {
+                "seuil": 51
+              },
+              "severite": "AVERTISSEMENT",
+              "estActive": true
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "parametres.seuil"
+          ]
+        }
+      ]
+    }
+  ]
+}

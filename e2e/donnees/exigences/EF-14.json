@@ -1,0 +1,176 @@
+{
+  "id": "EF-14",
+  "libelle": "Les coûts se consolident par recette, menu, site, prestataire et organisation",
+  "stories": [
+    "VF-24"
+  ],
+  "scenarios": [
+    {
+      "titre": "le même coût se consolide par recette, menu, site, prestataire et pour l'organisation",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=RECETTE&siteId={siteCamp}&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "axe",
+              "egal": "RECETTE"
+            },
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].libelle",
+              "egal": "Sauté de protéines"
+            },
+            {
+              "chemin": "lignes.elements[cle={gabaritSaute}].quantiteA",
+              "auMoins": 1
+            }
+          ],
+          "memoriser": {
+            "totalRecettes": "total.montantA"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=MENU&siteId={siteCamp}&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes.elements",
+              "contient": {
+                "libelle": "Dîner"
+              }
+            },
+            {
+              "chemin": "lignes.elements",
+              "contient": {
+                "libelle": "Souper"
+              }
+            },
+            {
+              "chemin": "total.montantA",
+              "egal": "{totalRecettes}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=SITE&siteId={siteCamp}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes.elements",
+              "longueur": 1
+            },
+            {
+              "chemin": "lignes.elements[0].cle",
+              "egal": "{siteCamp}"
+            },
+            {
+              "chemin": "total.montantA",
+              "egal": "{totalRecettes}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=PRESTATAIRE&siteId={siteCamp}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes.elements[0].cle",
+              "egal": "{prestataire}"
+            },
+            {
+              "chemin": "total.montantA",
+              "egal": "{totalRecettes}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=ORGANISATION"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes.elements",
+              "longueur": 1
+            },
+            {
+              "chemin": "total.montantA",
+              "auMoins": 0.01
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le gérant du prestataire consolide ses seuls sites, jamais l'organisation",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=SITE&taille=100",
+            "population": "gerant"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes.elements[cle={siteCafeteria}]",
+              "existe": false
+            },
+            {
+              "chemin": "lignes.elements[cle={siteCamp}]",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=ORGANISATION",
+            "population": "gerant"
+          },
+          "statut": 400,
+          "texteContient": [
+            "pilotage.rapport.axe-hors-portee"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=SITE&siteId={siteCafeteria}",
+            "population": "gerant"
+          },
+          "statut": 404
+        }
+      ]
+    },
+    {
+      "titre": "l'écran consolide par recette",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "ecran": "Rapports de coûts",
+          "parametres": "?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=RECETTE"
+        },
+        {
+          "ligne": [
+            "Sauté de protéines"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "id": "EF-10",
+  "libelle": "Le coût suit les quantités, les prix unitaires et le fournisseur du site",
+  "stories": [
+    "VF-06"
+  ],
+  "scenarios": [
+    {
+      "titre": "le coût d'une ligne est sa quantité convertie au prix unitaire de l'offre retenue",
+      "population": "conseillere",
+      "variables": {
+        "nom": "Zz E2E EF10 ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "grillade": "typesPlat[code=GRILLADE].id",
+            "kg": "unites[code=KG].id",
+            "g": "unites[code=G].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{grillade}",
+              "portionsBase": 10
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "recette": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 10,
+              "pertePreparation": 0,
+              "perteCuisson": 0,
+              "ingredients": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 2000,
+                  "uniteId": "{g}"
+                }
+              ],
+              "etapes": [
+                "Saisir la protéine à feu vif."
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon/activation",
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100&typePlatId={grillade}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={recette}].lignes[rang=1].offre.fournisseurId",
+              "egal": "{fournisseur}"
+            },
+            {
+              "chemin": "elements[recetteId={recette}].lignes[rang=1].offre.coutUnitaire",
+              "auMoins": 4.97
+            },
+            {
+              "chemin": "elements[recetteId={recette}].lignes[rang=1].offre.coutUnitaire",
+              "auPlus": 4.98
+            },
+            {
+              "chemin": "elements[recetteId={recette}].lignes[rang=1].cout",
+              "auMoins": 9.94
+            },
+            {
+              "chemin": "elements[recetteId={recette}].lignes[rang=1].cout",
+              "auPlus": 9.95
+            },
+            {
+              "chemin": "elements[recetteId={recette}].coutParPortion",
+              "auMoins": 0.99
+            },
+            {
+              "chemin": "elements[recetteId={recette}].coutParPortion",
+              "auPlus": 1.0
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCafeteria}&date=2026-12-04&taille=100&typePlatId={grillade}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={recette}].estPartiel",
+              "egal": true
+            },
+            {
+              "chemin": "elements[recetteId={recette}].lignes[rang=1].cause",
+              "egal": "SANS_PRIX"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le prix retenu est celui du fournisseur qui dessert le site, à la date des prix",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/sites/{siteCamp}/fournisseurs?date=2026-12-04"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "id": "{fournisseur}"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/sites/{siteCafeteria}/fournisseurs?date=2026-12-04"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "longueur": 0
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-11-15&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].lignes[rang=2].offre.coutUnitaire",
+              "auMoins": 1.337
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].lignes[rang=2].offre.coutUnitaire",
+              "auPlus": 1.338
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].cout",
+              "auMoins": 7.85
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].cout",
+              "auPlus": 7.862
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].lignes[rang=2].offre.coutUnitaire",
+              "auMoins": 1.368
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].lignes[rang=2].offre.coutUnitaire",
+              "auPlus": 1.369
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].cout",
+              "auMoins": 7.866
+            },
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].cout",
+              "auPlus": 7.88
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCafeteria}&date=2026-12-04&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].estPartiel",
+              "egal": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le chef cuisinier du camp lit les coûts de son site, pas ceux d'un site hors de sa portée",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].cout",
+              "auMoins": 7.86
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCafeteria}&date=2026-12-04&taille=100",
+            "population": "chef-cuisinier"
+          },
+          "statut": 404
+        }
+      ]
+    },
+    {
+      "titre": "l'écran explique d'où vient le prix et signale le site sans contrat",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "ecran": "Coût de revient"
+        },
+        {
+          "choisir": "Site",
+          "option": "DEMO-CAF — Cafétéria de démonstration"
+        },
+        {
+          "voir": "Aucun contrat d'approvisionnement ne dessert ce site."
+        }
+      ]
+    }
+  ]
+}

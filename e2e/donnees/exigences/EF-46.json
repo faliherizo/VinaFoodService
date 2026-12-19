@@ -1,0 +1,56 @@
+{
+  "id": "EF-46",
+  "libelle": "Les pertes sont enregistrées par catégories configurables",
+  "stories": ["VF-13"],
+  "scenarios": [
+    {
+      "titre": "une perte est classée dans une catégorie du référentiel du tenant, puis reclassée par une correction motivée qui la remplace",
+      "population": "chef-cuisinier",
+      "variables": { "code": "E2E-EF46-####" },
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "verifier": [
+            { "chemin": "categoriesPerte", "contient": { "code": "PREPARATION", "enVigueur": true } },
+            { "chemin": "categoriesPerte", "contient": { "code": "SERVICE" } },
+            { "chemin": "categoriesPerte", "contient": { "code": "RETOURS_CABARETS" } },
+            { "chemin": "categoriesPerte", "contient": { "code": "PEREMPTION" } },
+            { "chemin": "cataloguesManquants", "longueur": 0 }
+          ],
+          "memoriser": { "diner": "typesRepas[code=DINER].id", "preparation": "categoriesPerte[code=PREPARATION].id",
+                         "service": "categoriesPerte[code=SERVICE].id", "cause": "causesPerte[code=SURPRODUCTION].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/pertes",
+            "corps": { "siteId": "{siteCamp}", "jour": "{jour-85}", "typeRepasId": "{diner}",
+                       "objet": { "nature": "METS", "id": "{recettePouding}" }, "quantite": 2, "categorieId": "{preparation}",
+                       "causeId": "{cause}", "commentaire": "Essai {code}", "confirmerDepassement": true } },
+          "statut": 201, "memoriser": { "perte": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/pertes?siteId={siteCamp}&du={jour-85}&au={jour-85}&taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "id": "{perte}", "categorieId": "{preparation}", "causeId": "{cause}", "quantite": 2,
+                                                             "commentaire": "Essai {code}", "objet": { "nature": "METS", "nom": "Pouding aux biscuits" } } }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/pertes/{perte}/corrections",
+            "corps": { "quantite": 0, "categorieId": "{service}", "causeId": "{cause}", "motif": "Reclassement {code}", "confirmerDepassement": true } },
+          "statut": 201, "memoriser": { "correction": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/pertes?siteId={siteCamp}&du={jour-85}&au={jour-85}&taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "id": "{correction}", "categorieId": "{service}", "quantite": 0,
+                                                             "correction": { "perteId": "{perte}", "motif": "Reclassement {code}" } } },
+                       { "chemin": "elements[id={perte}]", "existe": false }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/pertes/{perte}/corrections",
+            "corps": { "quantite": 1, "categorieId": "{service}", "causeId": "{cause}", "motif": "Seconde {code}", "confirmerDepassement": true } },
+          "statut": 409, "verifier": [{ "chemin": "code", "egal": "production.perte.deja-corrigee" }] }
+      ]
+    },
+    {
+      "titre": "une perte sans catégorie en vigueur du catalogue désigné est refusée",
+      "population": "chef-cuisinier",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "memoriser": { "cause": "causesPerte[code=SURPRODUCTION].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/pertes",
+            "corps": { "siteId": "{siteCamp}", "jour": "{jour-85}", "objet": { "nature": "METS", "id": "{recettePouding}" }, "quantite": 1,
+                       "categorieId": "{cause}", "causeId": "{cause}", "confirmerDepassement": true } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "categorieId", "code": "production.perte.categorie-inconnue" } }] },
+        { "aller": "/site/registres?registre=pertes&siteId={siteCamp}", "titre": "Registres du site" },
+        { "voir": "Pertes du jour" }
+      ]
+    }
+  ]
+}

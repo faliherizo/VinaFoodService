@@ -1,0 +1,65 @@
+{
+  "id": "EF-54",
+  "libelle": "Les transferts entre sites portent une charge interne au site bénéficiaire",
+  "stories": ["VF-23"],
+  "scenarios": [
+    {
+      "titre": "un transfert de denrées reçu inscrit la charge interne au site bénéficiaire et son contrepartie au site émetteur",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/references" }, "statut": 200,
+          "verifier": [{ "chemin": "typesCharge", "contient": { "code": "TRANSFERT_DENREES" } }, { "chemin": "seuilApprobation", "existe": true }],
+          "memoriser": { "typeDenrees": "typesCharge[code=TRANSFERT_DENREES].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/finance/transferts",
+            "corps": { "nature": "DENREES", "siteEmetteurId": "{siteCamp}", "siteBeneficiaireId": "{siteCafeteria}", "typeChargeId": "{typeDenrees}",
+                       "lignes": [{ "objetId": "6b2e0d7c-0000-4000-8000-0000000002a3", "quantite": 0.5 }] } },
+          "statut": 201, "verifier": [{ "chemin": "etat", "egal": "EN_TRANSIT" }], "memoriser": { "aller": "id", "numeroAller": "numero" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/transferts/{aller}" }, "statut": 200,
+          "verifier": [{ "chemin": "lignes[0].objetNom", "egal": "Farine tout usage" }, { "chemin": "lignes[0].valeur", "existe": true }],
+          "memoriser": { "versionAller": "@etag" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/finance/transferts/{aller}/reception", "entetes": { "If-Match": "{versionAller}" },
+            "corps": { "lignes": [{ "quantiteRecue": 0.5 }] } },
+          "statut": 204 },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/transferts/{aller}" }, "statut": 200,
+          "verifier": [{ "chemin": "transfert.etat", "egal": "RECU" }, { "chemin": "chargeInterne.typeChargeId", "egal": "{typeDenrees}" },
+                       { "chemin": "chargeInterne.montant", "auMoins": 0.01 }, { "chemin": "actes.reception.par", "existe": true }],
+          "memoriser": { "charge": "chargeInterne.montant" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/ecritures?exercice={annee}&siteId={siteCafeteria}&nature=CHARGE_INTERNE&taille=100" },
+          "statut": 200, "repeter": true,
+          "verifier": [{ "chemin": "elements", "contient": { "reference": "{numeroAller}", "montant": "{charge}", "source": "TRANSFERT" } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/ecritures?exercice={annee}&siteId={siteCamp}&nature=CHARGE_INTERNE&taille=100" },
+          "statut": 200, "repeter": true,
+          "verifier": [{ "chemin": "elements[reference={numeroAller}].montant", "auPlus": -0.01 }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/mouvements?denreeId=6b2e0d7c-0000-4000-8000-0000000002a3&taille=20" },
+          "statut": 200, "repeter": true,
+          "verifier": [{ "chemin": "elements", "contient": { "nature": "TRANSFERT", "quantite": 0.5, "origine": { "id": "{aller}" } } }] },
+        { "ecran": "Transactions intersites" },
+        { "voir": "{numeroAller}" },
+        { "api": { "methode": "POST", "chemin": "/api/v1/finance/transferts",
+            "corps": { "nature": "DENREES", "siteEmetteurId": "{siteCafeteria}", "siteBeneficiaireId": "{siteCamp}", "typeChargeId": "{typeDenrees}",
+                       "lignes": [{ "objetId": "6b2e0d7c-0000-4000-8000-0000000002a3", "quantite": 0.5 }] } },
+          "statut": 201, "memoriser": { "retour": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/transferts/{retour}" }, "statut": 200, "memoriser": { "versionRetour": "@etag" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/finance/transferts/{retour}/reception", "entetes": { "If-Match": "{versionRetour}" },
+            "corps": { "lignes": [{ "quantiteRecue": 0.5 }] } },
+          "statut": 204 },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/transferts/{retour}" }, "statut": 200,
+          "verifier": [{ "chemin": "transfert.etat", "egal": "RECU" }, { "chemin": "transfert.siteBeneficiaireId", "egal": "{siteCamp}" },
+                       { "chemin": "chargeInterne.montant", "auMoins": 0.01 }] }
+      ]
+    },
+    {
+      "titre": "un transfert vers le site émetteur lui-même ou d'un type de charge inconnu est refusé",
+      "etapes": [
+        { "api": { "methode": "POST", "chemin": "/api/v1/finance/transferts",
+            "corps": { "nature": "DENREES", "siteEmetteurId": "{siteCamp}", "siteBeneficiaireId": "{siteCamp}",
+                       "typeChargeId": "6b2e0d7c-0000-4000-8000-0000000000ff",
+                       "lignes": [{ "objetId": "6b2e0d7c-0000-4000-8000-0000000002a3", "quantite": 0.5 }] } },
+          "statut": 400, "texteContient": ["finance.transfert."] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/finance/transferts", "population": "fournisseur",
+            "corps": { "nature": "DENREES", "siteEmetteurId": "{siteCamp}", "siteBeneficiaireId": "{siteCafeteria}",
+                       "lignes": [{ "objetId": "6b2e0d7c-0000-4000-8000-0000000002a3", "quantite": 0.5 }] } },
+          "statut": 403 }
+      ]
+    }
+  ]
+}

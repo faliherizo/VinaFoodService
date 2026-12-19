@@ -1,0 +1,374 @@
+{
+  "id": "EF-17",
+  "libelle": "Un cycle de menus par site est calé sur les horaires des contingents pour une offre variée",
+  "stories": [
+    "VF-07"
+  ],
+  "scenarios": [
+    {
+      "titre": "la durée proposée couvre le séjour le plus long des cédules du site et une durée plus courte est refusée",
+      "variables": {
+        "contingentNom": "E2E-EF17 Équipe ####",
+        "nom": "E2E-EF17 Cycle refusé ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/prevision/contingents",
+            "corps": {
+              "nom": "{contingentNom}",
+              "effectif": 33
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "contingent": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/prevision/contingents/{contingent}/cedules",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "joursPresents": 21,
+              "joursAbsents": 7,
+              "premiereArrivee": "2091-01-01"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/calage?siteId={siteCamp}&debut=2091-01-01"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "sejourLePlusLong",
+              "egal": 21
+            },
+            {
+              "chemin": "dureeProposee",
+              "egal": 21
+            },
+            {
+              "chemin": "rotations",
+              "contient": {
+                "contingentId": "{contingent}",
+                "joursPresents": 21,
+                "joursAbsents": 7
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 14,
+              "debut": "2091-01-01"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "dureeJours",
+            "menu.cycle.duree-inferieure-au-sejour"
+          ]
+        },
+        {
+          "ecran": "Cycles de menus"
+        },
+        {
+          "cliquer": "Nouveau cycle"
+        },
+        {
+          "choisir": "Site",
+          "option": "DEMO-CAMP — Camp de démonstration"
+        },
+        {
+          "saisir": "Premier jour",
+          "valeur": "2091-01-01"
+        },
+        {
+          "voir": "Durée proposée : 21 jours."
+        }
+      ]
+    },
+    {
+      "titre": "le calendrier du cycle donne, jour par jour, le jour du cycle et les contingents présents selon leur cédule",
+      "variables": {
+        "contingentNom": "E2E-EF17 Rotation ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/prevision/contingents",
+            "corps": {
+              "nom": "{contingentNom}",
+              "effectif": 33
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "contingent": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/prevision/contingents/{contingent}/cedules",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "joursPresents": 21,
+              "joursAbsents": 7,
+              "premiereArrivee": "2091-01-01"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycleCamp}/calendrier?du=2091-01-01&au=2091-01-28"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "jours",
+              "longueur": 28
+            },
+            {
+              "chemin": "jours[0].date",
+              "egal": "2091-01-01"
+            },
+            {
+              "chemin": "jours[0].jourCycle",
+              "egal": 1
+            },
+            {
+              "chemin": "jours[14].jourCycle",
+              "egal": 1
+            },
+            {
+              "chemin": "jours[0].contingents",
+              "contient": {
+                "id": "{contingent}",
+                "effectif": 33
+              }
+            },
+            {
+              "chemin": "jours[0].effectifPrevu",
+              "auMoins": 33
+            },
+            {
+              "chemin": "jours[20].contingents",
+              "contient": {
+                "id": "{contingent}"
+              }
+            },
+            {
+              "chemin": "jours[21].contingents[id={contingent}]",
+              "existe": false
+            },
+            {
+              "chemin": "jours[27].contingents[id={contingent}]",
+              "existe": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "un cycle de site naît en brouillon et le prestataire, sans droit d'écriture, ne peut en créer",
+      "variables": {
+        "nom": "E2E-EF17 Cycle ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/calage?siteId={siteCamp}&debut=2026-10-05"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "rotations",
+              "longueur": 0
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 5,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 5
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "siteId",
+              "egal": "{siteCamp}"
+            },
+            {
+              "chemin": "debut",
+              "egal": "2026-10-05"
+            },
+            {
+              "chemin": "nom",
+              "egal": "{nom}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "population": "gerant",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom} bis",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}",
+            "population": "gerant"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            }
+          ]
+        },
+        {
+          "aller": "/planification/cycles/{cycle}",
+          "titre": "{nom}"
+        },
+        {
+          "voir": "Brouillon"
+        }
+      ]
+    },
+    {
+      "titre": "un cycle d'un site hors de la portée du prestataire lui est introuvable",
+      "variables": {
+        "nom": "E2E-EF17 Cafétéria ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCafeteria}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}",
+            "population": "gerant"
+          },
+          "statut": 404
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/calendrier?du=2026-10-05&au=2026-10-11",
+            "population": "gerant"
+          },
+          "statut": 404
+        }
+      ]
+    }
+  ]
+}

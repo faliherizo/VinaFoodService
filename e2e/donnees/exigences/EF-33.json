@@ -1,0 +1,231 @@
+{
+  "id": "EF-33",
+  "libelle": "L'inventaire théorique combine prises, entrées et sorties estimées par la production",
+  "stories": [
+    "VF-10",
+    "VF-11"
+  ],
+  "scenarios": [
+    {
+      "titre": "le journal du camp combine la prise, les entrées et la sortie estimée par la production",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/mouvements?denreeId=6b2e0d7c-0000-4000-8000-0000000002a3&du=2026-11-23&au=2026-11-29"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "longueur": 3
+            },
+            {
+              "chemin": "elements",
+              "contient": {
+                "nature": "ENTREE",
+                "quantite": 25
+              }
+            },
+            {
+              "chemin": "elements",
+              "contient": {
+                "nature": "SORTIE_PRODUCTION",
+                "quantite": -5
+              }
+            },
+            {
+              "chemin": "elements",
+              "contient": {
+                "nature": "AJUSTEMENT",
+                "quantite": -0.5,
+                "origine": {
+                  "type": "PRISE"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le théorique d'une denrée est la somme de ses mouvements, ajustements motivés compris",
+      "variables": {
+        "code": "E2E-EF33-#########",
+        "nom": "0 Denrée d'essai EF33 #########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "categorie": "categories[code=PROTEINES].id",
+            "kgCatalogue": "unites[code=KG].id",
+            "caisse": "unites[code=CAISSE].id",
+            "gramme": "unites[code=G].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "corps": {
+              "code": "{code}",
+              "nom": "{nom}",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "denree": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifInventaire": "motifs[code=BRIS].id",
+            "kg": "unites[code=KG].id",
+            "hebdomadaire": "periodicites[code=HEBDOMADAIRE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/ajustements",
+            "corps": {
+              "denreeId": "{denree}",
+              "quantite": 12,
+              "uniteId": "{kg}",
+              "motifId": "{motifInventaire}",
+              "commentaire": "Entrée de l'essai EF33"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/ajustements",
+            "corps": {
+              "denreeId": "{denree}",
+              "quantite": -3.5,
+              "uniteId": "{kg}",
+              "motifId": "{motifInventaire}",
+              "commentaire": "Bris constaté pendant l'essai EF33"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/mouvements?denreeId={denree}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "longueur": 2
+            },
+            {
+              "chemin": "elements[0].quantite",
+              "egal": -3.5
+            },
+            {
+              "chemin": "elements[1].quantite",
+              "egal": 12
+            },
+            {
+              "chemin": "elements[0].motifId",
+              "egal": "{motifInventaire}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/denrees?taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[denreeId={denree}].theorique",
+              "egal": 8.5
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/ajustements",
+            "corps": {
+              "denreeId": "{denree}",
+              "quantite": 0,
+              "uniteId": "{kg}",
+              "motifId": "{motifInventaire}",
+              "commentaire": ""
+            }
+          },
+          "statut": 400
+        }
+      ]
+    },
+    {
+      "titre": "un ajustement sans motif en vigueur est refusé, et le gérant n'ajuste pas l'inventaire",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifInventaire": "motifs[code=BRIS].id",
+            "kg": "unites[code=KG].id",
+            "hebdomadaire": "periodicites[code=HEBDOMADAIRE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/ajustements",
+            "corps": {
+              "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a3",
+              "quantite": 0,
+              "uniteId": "{kg}",
+              "motifId": "{siteCamp}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "inventaire.quantite.invalide",
+            "inventaire.motif.inconnu"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/ajustements",
+            "population": "gerant",
+            "corps": {
+              "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a3",
+              "quantite": 1,
+              "uniteId": "{kg}",
+              "motifId": "{motifInventaire}"
+            }
+          },
+          "statut": 403
+        }
+      ]
+    }
+  ]
+}

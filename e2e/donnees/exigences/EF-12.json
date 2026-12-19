@@ -1,0 +1,389 @@
+{
+  "id": "EF-12",
+  "libelle": "Les plats principaux sont classés par intervalle de coût aux bornes configurables",
+  "stories": [
+    "VF-06"
+  ],
+  "scenarios": [
+    {
+      "titre": "le plat est classé selon les bornes de son type, un coût partiel n'est pas classé",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "casserole": "typesPlat[code=CASSEROLE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/intervalles"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "typePlatId": "{casserole}",
+                "borneBasse": 0.7,
+                "borneHaute": 1.2
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100&typePlatId={casserole}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={gabaritSaute}].intervalle",
+              "egal": "NEUTRE"
+            },
+            {
+              "chemin": "elements[recetteId={recettePouletCreme}].intervalle",
+              "existe": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "des bornes modifiées reclassent le plat sans toucher à son coût",
+      "population": "conseillere",
+      "variables": {
+        "nom": "Zz E2E EF12 ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "sante": "typesPlat[code=SANTE].id",
+            "kg": "unites[code=KG].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{sante}",
+              "portionsBase": 10
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "recette": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 10,
+              "pertePreparation": 0,
+              "perteCuisson": 0,
+              "ingredients": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 2,
+                  "uniteId": "{kg}"
+                }
+              ],
+              "etapes": [
+                "Saisir la protéine à feu vif."
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon/activation",
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/couts/intervalles/{sante}",
+            "corps": {
+              "borneBasse": 0.1,
+              "borneHaute": 0.2
+            },
+            "entetes": {
+              "If-Match": "\"0\""
+            }
+          },
+          "statut": [
+            204,
+            409
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/intervalles"
+          },
+          "statut": 200,
+          "memoriser": {
+            "versionBornes": "[typePlatId={sante}].version"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/couts/intervalles/{sante}",
+            "corps": {
+              "borneBasse": 0.1,
+              "borneHaute": 0.2
+            },
+            "entetes": {
+              "If-Match": "\"{versionBornes}\""
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etagBornes": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100&typePlatId={sante}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={recette}].intervalle",
+              "egal": "PLUS_CHER"
+            },
+            {
+              "chemin": "elements[recetteId={recette}].coutParPortion",
+              "auMoins": 0.99
+            },
+            {
+              "chemin": "elements[recetteId={recette}].coutParPortion",
+              "auPlus": 1.0
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/couts/intervalles/{sante}",
+            "corps": {
+              "borneBasse": 2,
+              "borneHaute": 3
+            },
+            "entetes": {
+              "If-Match": "{etagBornes}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etagBornes": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100&typePlatId={sante}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={recette}].intervalle",
+              "egal": "MOINS_CHER"
+            },
+            {
+              "chemin": "elements[recetteId={recette}].coutParPortion",
+              "auMoins": 0.99
+            },
+            {
+              "chemin": "elements[recetteId={recette}].coutParPortion",
+              "auPlus": 1.0
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/couts/intervalles/{sante}",
+            "corps": {
+              "borneBasse": 0.5,
+              "borneHaute": 1.5
+            },
+            "entetes": {
+              "If-Match": "{etagBornes}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/recettes?siteId={siteCamp}&date=2026-12-04&taille=100&typePlatId={sante}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[recetteId={recette}].intervalle",
+              "egal": "NEUTRE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "des bornes incohérentes, ou modifiées sans le droit, sont refusées",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "casserole": "typesPlat[code=CASSEROLE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/intervalles"
+          },
+          "statut": 200,
+          "memoriser": {
+            "versionCasserole": "[typePlatId={casserole}].version"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/couts/intervalles/{casserole}",
+            "corps": {
+              "borneBasse": 1.5,
+              "borneHaute": 1.0
+            },
+            "entetes": {
+              "If-Match": "\"{versionCasserole}\""
+            }
+          },
+          "statut": 400,
+          "verifier": [
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "borneHaute",
+                "code": "cout.bornes.ordre"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/couts/intervalles/{casserole}",
+            "population": "gestion-contrats",
+            "corps": {
+              "borneBasse": 0.5,
+              "borneHaute": 1.0
+            },
+            "entetes": {
+              "If-Match": "\"{versionCasserole}\""
+            }
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/couts/intervalles"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "typePlatId": "{casserole}",
+                "borneBasse": 0.7,
+                "borneHaute": 1.2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "l'écran du coût de revient affiche les bornes et le classement",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "ecran": "Coût de revient"
+        },
+        {
+          "voir": "Casserole : neutre de 0,70 $ à 1,20 $ par portion",
+          "dans": "Intervalles de coût"
+        },
+        {
+          "choisir": "Site",
+          "option": "DEMO-CAMP — Camp de démonstration"
+        },
+        {
+          "saisir": "Date des prix",
+          "valeur": "2026-12-04"
+        },
+        {
+          "ligne": [
+            "Sauté de protéines",
+            "Neutre"
+          ]
+        },
+        {
+          "ligne": [
+            "Poulet à la crème",
+            "Non classé (coût partiel)"
+          ]
+        }
+      ]
+    }
+  ]
+}

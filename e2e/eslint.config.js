@@ -31,7 +31,7 @@ export default tseslint.config(
       "playwright/prefer-web-first-assertions": "error",
       // Un bloc `describe` regroupe des tests ; la limite de longueur porte sur chaque test, pas sur le groupe.
       "max-lines-per-function": "off",
-      "playwright/expect-expect": ["error", { assertFunctionNames: ["verifierConformite"] }],
+      "playwright/expect-expect": ["error", { assertFunctionNames: ["verifierConformite", "jouerScenario"] }],
     },
   },
 );

@@ -1,0 +1,435 @@
+{
+  "id": "EF-39",
+  "libelle": "Chaque commande reçue est vérifiée, qualité des denrées comprise",
+  "stories": [
+    "VF-10"
+  ],
+  "scenarios": [
+    {
+      "titre": "chaque article reçu est constaté en quantité et en qualité ; une non-conformité exige un motif en vigueur et un retour au plus égal au livré",
+      "variables": {
+        "bon": "BL39-#########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references",
+            "population": "administrateur"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifRemise": "motifs[code=BRIS].id",
+            "kgRemise": "unites[code=KG].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/denrees",
+            "population": "administrateur"
+          },
+          "statut": 200,
+          "memoriser": {
+            "stockPoulet": "elements[denreeId={denreePoulet}].theorique"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/ajustements",
+            "population": "administrateur",
+            "corps": {
+              "denreeId": "{denreePoulet}",
+              "quantite": "-{stockPoulet}",
+              "uniteId": "{kgRemise}",
+              "motifId": "{motifRemise}",
+              "commentaire": "Remise à zéro du stock avant un essai de commande de bout en bout"
+            }
+          },
+          "statut": [
+            201,
+            400
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes",
+            "population": "chef-cuisinier",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "fournisseurId": "{fournisseur}",
+              "du": "2027-06-07",
+              "au": "2027-07-04",
+              "livraisonLe": "{aujourdhui}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "commande": "id",
+            "numero": "numero"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].codeProduit",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "version": "@etag",
+            "prix": "lignes[denreeId={denreePoulet}].prix",
+            "facteur": "lignes[denreeId={denreePoulet}].facteur"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantite": 1
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/lignes/6b2e0d7c-0000-4000-8000-0000000002a2",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantite": 0
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": [
+            204,
+            404
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].quantite",
+              "egal": 1
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/soumission",
+            "population": "chef-cuisinier",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception",
+            "population": "chef-cuisinier",
+            "corps": {
+              "numeroBonLivraison": "{bon}",
+              "livreeLe": "{aujourdhui}"
+            }
+          },
+          "statut": 409,
+          "texteContient": [
+            "approvisionnement.reception.commande-non-envoyee"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/validation",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "ENVOYEE"
+            },
+            {
+              "chemin": "envoyeeLe",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/receptions/references",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "motifsRetour",
+              "longueurMin": 1
+            }
+          ],
+          "memoriser": {
+            "motif": "motifsRetour[0].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception",
+            "population": "chef-cuisinier",
+            "corps": {
+              "numeroBonLivraison": "{bon}",
+              "livreeLe": "{aujourdhui}"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "EN_COURS"
+            },
+            {
+              "chemin": "numeroBonLivraison",
+              "egal": "{bon}"
+            },
+            {
+              "chemin": "articles",
+              "longueur": 1
+            }
+          ],
+          "memoriser": {
+            "reception": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantiteLivree": 1,
+              "estConforme": false,
+              "quantiteRetournee": 1
+            },
+            "entetes": {
+              "If-Match": "{reception}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "approvisionnement.reception.motif-requis"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantiteLivree": 1,
+              "estConforme": false,
+              "motifRetourId": "{motif}",
+              "quantiteRetournee": 2
+            },
+            "entetes": {
+              "If-Match": "{reception}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "approvisionnement.reception.retour-superieur"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantiteLivree": 1,
+              "estConforme": true
+            }
+          },
+          "statut": 428
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantiteLivree": 1,
+              "estConforme": false,
+              "motifRetourId": "{motif}",
+              "quantiteRetournee": 1
+            },
+            "entetes": {
+              "If-Match": "{reception}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "articles[0].constat.quantiteLivree",
+              "egal": 1
+            },
+            {
+              "chemin": "articles[0].constat.quantiteRetournee",
+              "egal": 1
+            },
+            {
+              "chemin": "articles[0].constat.quantiteAcceptee",
+              "egal": 0
+            },
+            {
+              "chemin": "articles[0].constat.motifRetourId",
+              "egal": "{motif}"
+            },
+            {
+              "chemin": "montantRetours",
+              "egal": "{prix}"
+            }
+          ],
+          "memoriser": {
+            "reception": "@etag"
+          }
+        },
+        {
+          "aller": "/approvisionnement/receptions/{commande}",
+          "titre": "{numero}"
+        },
+        {
+          "cliquer": "Bon de livraison"
+        },
+        {
+          "voir": "{bon}"
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception/attestation",
+            "population": "chef-cuisinier",
+            "corps": {
+              "atteste": true
+            },
+            "entetes": {
+              "If-Match": "{reception}"
+            }
+          },
+          "statut": 204
+        }
+      ]
+    },
+    {
+      "titre": "la liste des réceptions donne l'état de chaque commande envoyée, et le gérant ne constate pas de réception",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/receptions?siteId={siteCamp}&taille=100",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "contient": {
+                "commande": {
+                  "id": "{commandeRecue}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commandeRecue}/reception",
+            "population": "gerant",
+            "corps": {
+              "numeroBonLivraison": "BL-REFUS",
+              "livreeLe": "{aujourdhui}"
+            }
+          },
+          "statut": 403
+        },
+        {
+          "ecran": "Réceptions des commandes"
+        }
+      ]
+    }
+  ]
+}

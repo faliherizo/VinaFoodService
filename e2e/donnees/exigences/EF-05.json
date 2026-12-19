@@ -1,0 +1,127 @@
+{
+  "id": "EF-05",
+  "libelle": "Les quantités d'une recette se mettent à l'échelle des portions à produire, unités converties",
+  "stories": [
+    "VF-04"
+  ],
+  "scenarios": [
+    {
+      "titre": "les quantités suivent les portions à produire et se convertissent dans l'unité de la denrée",
+      "population": "chef-cuisinier",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/versions/2?portions=148"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "echelle.portions",
+              "egal": 148
+            },
+            {
+              "chemin": "echelle.facteur",
+              "egal": 14.8
+            },
+            {
+              "chemin": "ingredients[rang=1].quantiteAProduire",
+              "egal": 22.2
+            },
+            {
+              "chemin": "ingredients[rang=2].quantite",
+              "egal": 500
+            },
+            {
+              "chemin": "ingredients[rang=2].quantiteAProduire",
+              "egal": 7400
+            },
+            {
+              "chemin": "ingredients[rang=2].enUnitePrincipale.valeur",
+              "egal": 7.4
+            },
+            {
+              "chemin": "ingredients[rang=3].quantiteAProduire",
+              "egal": 0.888
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/versions/2?portions=5"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "echelle.facteur",
+              "egal": 0.5
+            },
+            {
+              "chemin": "ingredients[rang=1].quantiteAProduire",
+              "egal": 0.75
+            },
+            {
+              "chemin": "ingredients[rang=2].enUnitePrincipale.valeur",
+              "egal": 0.25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "un nombre de portions hors bornes ne se met pas à l'échelle",
+      "population": "chef-cuisinier",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/versions/2?portions=0"
+          },
+          "statut": 400,
+          "texteContient": [
+            "recette.echelle.portions-invalides"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/versions/2?portions=100001"
+          },
+          "statut": 400,
+          "texteContient": [
+            "recette.echelle.portions-invalides"
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la fiche mise à l'échelle annonce le facteur et les quantités recalculées",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "ecran": "Fiche recette"
+        },
+        {
+          "saisir": "Portions à produire",
+          "valeur": "148"
+        },
+        {
+          "cliquer": "Mettre à l'échelle"
+        },
+        {
+          "voir": "Quantités recalculées pour 148 portions, facteur 14,8."
+        },
+        {
+          "voir": "Facteur × 14,8"
+        },
+        {
+          "ligne": [
+            "Lait 2 %",
+            "7,4"
+          ]
+        }
+      ]
+    }
+  ]
+}

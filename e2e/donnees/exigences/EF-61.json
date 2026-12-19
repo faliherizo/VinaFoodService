@@ -1,0 +1,50 @@
+{
+  "id": "EF-61",
+  "libelle": "L'organisation configure ses propres paramètres",
+  "stories": ["VF-00b", "VF-01a", "VF-01d"],
+  "scenarios": [
+    {
+      "titre": "le tenant naît avec ses propres référentiels, que son administration lit et édite",
+      "population": "administratrice",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/referentiels/catalogues" }, "statut": 200,
+          "verifier": [{ "chemin": "", "contient": { "code": "type-site" } }, { "chemin": "", "contient": { "code": "type-repas" } },
+                       { "chemin": "", "contient": { "code": "categorie-perte" } }, { "chemin": "", "contient": { "code": "cause-perte" } },
+                       { "chemin": "", "contient": { "code": "type-demande-traiteur" } }, { "chemin": "", "contient": { "code": "intervalle-cout" } }],
+          "memoriser": { "causes": "[code=cause-perte].id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/referentiels/catalogues/{causes}/valeurs?taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "code": "REFUS_USAGERS", "estEnVigueur": true } }, { "chemin": "total", "auMoins": 7 }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/{causes}/valeurs",
+            "corps": { "code": "code en minuscules", "libelles": { "fr-CA": "Cause invalide", "en-CA": "Invalid cause" }, "effetDu": "{aujourdhui}", "ordre": 900 } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "code": "referentiel.valeur.code-invalide" } }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/referentiels/catalogues/{causes}/valeurs", "population": "conseillere",
+            "corps": { "code": "E2E_REFUS", "libelles": { "fr-CA": "Refus", "en-CA": "Refusal" }, "effetDu": "{aujourdhui}", "ordre": 900 } },
+          "statut": 403 },
+        { "ecran": "Catalogues et correspondances" },
+        { "voir": "Causes de pertes" }
+      ]
+    },
+    {
+      "titre": "un site se modifie sur la version lue : une saisie invalide ou une version dépassée est refusée sans rien écrire",
+      "population": "administratrice",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/installations/{siteCafeteria}" }, "statut": 200,
+          "verifier": [{ "chemin": "id", "egal": "{siteCafeteria}" }, { "chemin": "fuseau", "existe": true }],
+          "memoriser": { "version": "@etag", "nom": "nom", "fuseau": "fuseau", "capacite": "capacite", "region": "regionId" } },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/installations/{siteCafeteria}", "entetes": { "If-Match": "{version}" },
+            "corps": { "nom": "{nom}", "fuseau": "Mars/Olympus_Mons", "capacite": "{capacite}", "regionId": "{region}" } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "fuseau", "code": "organisation.fuseau-invalide" } }] },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/installations/{siteCafeteria}", "entetes": { "If-Match": "\"999999\"" },
+            "corps": { "nom": "{nom}", "fuseau": "{fuseau}", "capacite": "{capacite}", "regionId": "{region}" } },
+          "statut": 409 },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/installations/{siteCafeteria}",
+            "corps": { "nom": "{nom}", "fuseau": "{fuseau}", "capacite": "{capacite}", "regionId": "{region}" } },
+          "statut": 428 },
+        { "api": { "methode": "GET", "chemin": "/api/v1/installations/{siteCafeteria}" }, "statut": 200,
+          "verifier": [{ "chemin": "nom", "egal": "{nom}" }, { "chemin": "fuseau", "egal": "{fuseau}" }] },
+        { "ecran": "Sites et lieux de stockage" },
+        { "voir": "{nom}" }
+      ]
+    }
+  ]
+}

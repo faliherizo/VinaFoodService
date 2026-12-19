@@ -1,0 +1,307 @@
+{
+  "id": "EF-36",
+  "libelle": "Les commandes se préparent à partir des présences prévues, des menus, de l'inventaire et des commandes en attente",
+  "stories": [
+    "VF-09"
+  ],
+  "scenarios": [
+    {
+      "titre": "les besoins du camp combinent les menus approuvés, les présences prévues, l'inventaire et les commandes en attente",
+      "population": "chef-cuisinier",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/sites/{siteCamp}/besoins?du=2027-06-07&au=2027-06-07"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "strategiePrevision",
+              "existe": true
+            },
+            {
+              "chemin": "estStockTenu",
+              "egal": true
+            },
+            {
+              "chemin": "besoins[denreeId={denreePoulet}].menus",
+              "auMoins": 0.001
+            },
+            {
+              "chemin": "besoins[denreeId={denreePoulet}].stock",
+              "existe": true
+            },
+            {
+              "chemin": "besoins[denreeId={denreePoulet}].enAttente",
+              "existe": true
+            },
+            {
+              "chemin": "besoins[denreeId={denreePoulet}].net",
+              "existe": true
+            },
+            {
+              "chemin": "besoins[denreeId={denreePoulet}].contributions",
+              "longueurMin": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/sites/{siteCamp}/fournisseurs?jour={aujourdhui}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "id": "{fournisseur}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la commande préparée propose chaque ligne d'après le besoin net ; le chef la modifie, la soumet, et la conseillère la lui retourne commentée",
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes",
+            "population": "chef-cuisinier",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "fournisseurId": "{fournisseur}",
+              "du": "2027-06-07",
+              "au": "2027-06-07",
+              "livraisonLe": "{aujourdhui}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "commande": "id",
+            "numero": "numero"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].codeProduit",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "version": "@etag",
+            "prix": "lignes[denreeId={denreePoulet}].prix",
+            "facteur": "lignes[denreeId={denreePoulet}].facteur"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantite": 1
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/lignes/6b2e0d7c-0000-4000-8000-0000000002a2",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantite": 0
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": [
+            204,
+            404
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].quantite",
+              "egal": 1
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].besoinMenus",
+              "existe": true
+            },
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].net",
+              "existe": true
+            },
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].proposee",
+              "existe": true
+            },
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].montant",
+              "egal": "{prix}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/soumission",
+            "population": "chef-cuisinier",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/retour",
+            "population": "conseillere",
+            "corps": {
+              "commentaire": ""
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 400
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/retour",
+            "population": "conseillere",
+            "corps": {
+              "commentaire": "Réduire la quantité de poulet : essai de bout en bout"
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "commentaire",
+              "egal": "Réduire la quantité de poulet : essai de bout en bout"
+            }
+          ]
+        },
+        {
+          "aller": "/approvisionnement/commandes/{commande}",
+          "titre": "{numero}"
+        },
+        {
+          "voir": "Besoin = menus prévus × présences prévues − inventaire − commandes en attente."
+        }
+      ]
+    },
+    {
+      "titre": "une préparation sans fournisseur ni livraison valide est refusée par champ, et un fournisseur ne prépare pas de commande",
+      "population": "chef-cuisinier",
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "du": "2027-06-07",
+              "au": "2027-06-07",
+              "livraisonLe": "{jour-1}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "approvisionnement.commande.fournisseur-requis",
+            "approvisionnement.commande.livraison-invalide"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes",
+            "population": "fournisseur",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "fournisseurId": "{fournisseur}",
+              "du": "2027-06-07",
+              "au": "2027-06-07",
+              "livraisonLe": "{aujourdhui}"
+            }
+          },
+          "statut": 403
+        },
+        {
+          "ecran": "Commandes aux fournisseurs"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "EF-23",
+  "libelle": "La popularité relative des plats principaux est estimée selon le contexte (choix voisins, contingent, saison, site)",
+  "stories": [
+    "VF-17"
+  ],
+  "scenarios": [
+    {
+      "titre": "la popularité d'un repas se partage entre les types offerts ensemble et publie son contexte",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/popularites?siteId={siteCamp}&typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1&typesPlat=9c6ead0c-bd3d-a909-68b2-d81fbd8c2f43&typesPlat=b7afb477-9e75-85f6-96f2-668547a44210"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "popularite.estimee",
+              "egal": true
+            },
+            {
+              "chemin": "popularite.typesPlat",
+              "contient": "9c6ead0c-bd3d-a909-68b2-d81fbd8c2f43"
+            },
+            {
+              "chemin": "popularite.parts",
+              "longueur": 2
+            },
+            {
+              "chemin": "popularite.parts[typePlatId=9c6ead0c-bd3d-a909-68b2-d81fbd8c2f43].pourcentage",
+              "auMoins": 50
+            },
+            {
+              "chemin": "popularite.parts[typePlatId=b7afb477-9e75-85f6-96f2-668547a44210].pourcentage",
+              "auPlus": 50
+            },
+            {
+              "chemin": "popularite.observations",
+              "auMoins": 1
+            },
+            {
+              "chemin": "popularite.facteurs",
+              "contient": {
+                "source": "AUTRES_CHOIX"
+              }
+            },
+            {
+              "chemin": "popularite.facteurs",
+              "contient": {
+                "source": "SITE"
+              }
+            },
+            {
+              "chemin": "popularite.facteurs",
+              "contient": {
+                "source": "SAISON"
+              }
+            },
+            {
+              "chemin": "popularite.facteurs",
+              "contient": {
+                "source": "CONTINGENT"
+              }
+            },
+            {
+              "chemin": "configurations",
+              "longueurMin": 1
+            }
+          ]
+        },
+        {
+          "ecran": "Recommandations"
+        },
+        {
+          "choisir": "Site",
+          "option": "DEMO-CAMP — Camp de démonstration"
+        },
+        {
+          "choisir": "Repas",
+          "option": "Dîner"
+        },
+        {
+          "cliquer": "Afficher la popularité"
+        },
+        {
+          "voir": "Facteurs",
+          "dans": "Popularité relative — Dîner"
+        },
+        {
+          "voir": "Casserole",
+          "dans": "Popularité relative — Dîner"
+        }
+      ]
+    },
+    {
+      "titre": "le prestataire lit la popularité de son site, jamais celle d'un site hors de sa portée",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/popularites?siteId={siteCamp}&typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1&typesPlat=9c6ead0c-bd3d-a909-68b2-d81fbd8c2f43&typesPlat=b7afb477-9e75-85f6-96f2-668547a44210",
+            "population": "gerant"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "popularite.typeRepasId",
+              "egal": "981ff621-56c6-5576-a72e-c259e306a8e1"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/popularites?siteId={siteCafeteria}&typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1",
+            "population": "gerant"
+          },
+          "statut": 404
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/popularites?siteId={siteCamp}&typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1&typesPlat=9c6ead0c-bd3d-a909-68b2-d81fbd8c2f43&typesPlat=b7afb477-9e75-85f6-96f2-668547a44210",
+            "population": "fournisseur"
+          },
+          "statut": 403
+        }
+      ]
+    },
+    {
+      "titre": "plus de huit types de plat offerts ensemble sont refusés",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/prevision/popularites?siteId={siteCamp}&typeRepasId=981ff621-56c6-5576-a72e-c259e306a8e1&typesPlat=00000000-0000-4000-8000-0000000ef231&typesPlat=00000000-0000-4000-8000-0000000ef232&typesPlat=00000000-0000-4000-8000-0000000ef233&typesPlat=00000000-0000-4000-8000-0000000ef234&typesPlat=00000000-0000-4000-8000-0000000ef235&typesPlat=00000000-0000-4000-8000-0000000ef236&typesPlat=00000000-0000-4000-8000-0000000ef237&typesPlat=00000000-0000-4000-8000-0000000ef238&typesPlat=00000000-0000-4000-8000-0000000ef239"
+          },
+          "statut": 400,
+          "texteContient": [
+            "typesPlat"
+          ]
+        }
+      ]
+    }
+  ]
+}

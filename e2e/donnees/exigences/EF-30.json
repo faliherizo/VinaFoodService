@@ -1,0 +1,312 @@
+{
+  "id": "EF-30",
+  "libelle": "Les valeurs nutritives de base sont tenues par 100 g ou par portion",
+  "stories": [
+    "VF-02",
+    "VF-05b"
+  ],
+  "scenarios": [
+    {
+      "titre": "les valeurs nutritives par 100 g d'une denrée rendent le pourcentage de la valeur quotidienne et nomment la norme appliquée",
+      "population": "conseillere",
+      "variables": {
+        "code": "E2E-EF30-#########",
+        "nom": "Denrée d'essai EF30 #########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "categorie": "categories[code=PROTEINES].id",
+            "kgCatalogue": "unites[code=KG].id",
+            "caisse": "unites[code=CAISSE].id",
+            "gramme": "unites[code=G].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "corps": {
+              "code": "{code}",
+              "nom": "{nom}",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "denree": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/denrees/{denree}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/catalogue/denrees/{denree}/valeurs-nutritives",
+            "corps": {
+              "base": "CENT_GRAMMES",
+              "source": "Valeurs fictives de l'essai EF30",
+              "nutriments": [
+                {
+                  "nutriment": "ENERGIE",
+                  "quantite": 250
+                },
+                {
+                  "nutriment": "SODIUM",
+                  "quantite": 460
+                },
+                {
+                  "nutriment": "PROTEINES",
+                  "quantite": 20
+                },
+                {
+                  "nutriment": "FER",
+                  "quantite": 1.8
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/denrees/{denree}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "valeursNutritives.base",
+              "egal": "CENT_GRAMMES"
+            },
+            {
+              "chemin": "valeursNutritives.reference",
+              "egal": "SANTE_CANADA"
+            },
+            {
+              "chemin": "valeursNutritives.nutriments",
+              "longueur": 4
+            },
+            {
+              "chemin": "valeursNutritives.nutriments[nutriment=SODIUM].quantite",
+              "egal": 460
+            },
+            {
+              "chemin": "valeursNutritives.nutriments[nutriment=SODIUM].unite",
+              "egal": "MG"
+            },
+            {
+              "chemin": "valeursNutritives.nutriments[nutriment=SODIUM].pourcentageValeurQuotidienne",
+              "egal": 20
+            },
+            {
+              "chemin": "valeursNutritives.nutriments[nutriment=FER].pourcentageValeurQuotidienne",
+              "egal": 10
+            }
+          ]
+        },
+        {
+          "aller": "/approvisionnement/catalogue/{denree}",
+          "titre": "{nom}"
+        },
+        {
+          "cliquer": "Valeurs nutritives",
+          "role": "tab"
+        },
+        {
+          "voir": "Valeurs fictives de l'essai EF30"
+        }
+      ]
+    },
+    {
+      "titre": "les valeurs par portion exigent la taille de la portion, et un nutriment inconnu est refusé",
+      "population": "conseillere",
+      "variables": {
+        "code": "E2E-EF30-#########",
+        "nom": "Denrée d'essai EF30 #########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "categorie": "categories[code=PROTEINES].id",
+            "kgCatalogue": "unites[code=KG].id",
+            "caisse": "unites[code=CAISSE].id",
+            "gramme": "unites[code=G].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "corps": {
+              "code": "{code}",
+              "nom": "{nom}",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "denree": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/denrees/{denree}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/catalogue/denrees/{denree}/valeurs-nutritives",
+            "corps": {
+              "base": "PORTION",
+              "nutriments": [
+                {
+                  "nutriment": "ENERGIE",
+                  "quantite": 90
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "catalogue.nutrition.portion-requise"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/catalogue/denrees/{denree}/valeurs-nutritives",
+            "corps": {
+              "base": "CENT_GRAMMES",
+              "nutriments": [
+                {
+                  "nutriment": "VITAMINE_Z",
+                  "quantite": 1
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "catalogue.nutrition.nutriment-inconnu"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/catalogue/denrees/{denree}/valeurs-nutritives",
+            "corps": {
+              "base": "PORTION",
+              "portion": {
+                "valeur": 250,
+                "uniteId": "{gramme}"
+              },
+              "nutriments": [
+                {
+                  "nutriment": "ENERGIE",
+                  "quantite": 90
+                },
+                {
+                  "nutriment": "GLUCIDES",
+                  "quantite": 12
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/denrees/{denree}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "valeursNutritives.base",
+              "egal": "PORTION"
+            },
+            {
+              "chemin": "valeursNutritives.portion.valeur",
+              "egal": 250
+            },
+            {
+              "chemin": "valeursNutritives.portion.uniteId",
+              "egal": "{gramme}"
+            },
+            {
+              "chemin": "valeursNutritives.nutriments[nutriment=ENERGIE].quantite",
+              "egal": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la valeur nutritive par portion d'une recette du bottin est calculée à partir des valeurs de ses denrées",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "versionRecette": "versionActive"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/versions/{versionRecette}/nutrition"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "nutriments",
+              "longueurMin": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

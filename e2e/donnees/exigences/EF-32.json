@@ -1,0 +1,260 @@
+{
+  "id": "EF-32",
+  "libelle": "Des prises d'inventaire périodiques se font par site",
+  "stories": [
+    "VF-11"
+  ],
+  "scenarios": [
+    {
+      "titre": "une prise hebdomadaire de la cafétéria compte une denrée ; l'écart hors seuil se confirme avant de terminer, puis devient un ajustement",
+      "variables": {
+        "code": "E2E-EF32-#########",
+        "nom": "Denrée d'essai EF32 #########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "categorie": "categories[code=PROTEINES].id",
+            "kgCatalogue": "unites[code=KG].id",
+            "caisse": "unites[code=CAISSE].id",
+            "gramme": "unites[code=G].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "corps": {
+              "code": "{code}",
+              "nom": "{nom}",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "denree": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifInventaire": "motifs[code=BRIS].id",
+            "kg": "unites[code=KG].id",
+            "hebdomadaire": "periodicites[code=HEBDOMADAIRE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/ajustements",
+            "corps": {
+              "denreeId": "{denree}",
+              "quantite": 10,
+              "uniteId": "{kg}",
+              "motifId": "{motifInventaire}",
+              "commentaire": "Stock initial de l'essai EF32"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/prises",
+            "corps": {
+              "periodiciteId": "{hebdomadaire}"
+            }
+          },
+          "statut": [
+            201,
+            409
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "prise": "priseEnCours.id"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/inventaire/prises/{prise}/lignes/{denree}",
+            "corps": {
+              "quantite": 5,
+              "uniteId": "{kg}",
+              "confirme": false
+            }
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "aConfirmer",
+              "egal": true
+            },
+            {
+              "chemin": "theorique",
+              "egal": 10
+            },
+            {
+              "chemin": "ecart",
+              "egal": -5
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/prises/{prise}/terminer"
+          },
+          "statut": 409,
+          "texteContient": [
+            "inventaire.prise.ecarts-a-confirmer"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/inventaire/prises/{prise}/lignes/{denree}",
+            "corps": {
+              "quantite": 5,
+              "uniteId": "{kg}",
+              "confirme": true
+            }
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "aConfirmer",
+              "egal": false
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/prises/{prise}/terminer"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "TERMINEE"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/prises"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[id={prise}].etat",
+              "egal": "TERMINEE"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCafeteria}/mouvements?denreeId={denree}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "longueur": 2
+            },
+            {
+              "chemin": "elements[0].nature",
+              "egal": "AJUSTEMENT"
+            },
+            {
+              "chemin": "elements[0].quantite",
+              "egal": -5
+            },
+            {
+              "chemin": "elements[0].origine.type",
+              "egal": "PRISE"
+            },
+            {
+              "chemin": "elements[0].origine.id",
+              "egal": "{prise}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/prises/{prise}/terminer"
+          },
+          "statut": 409,
+          "texteContient": [
+            "inventaire.prise.terminee"
+          ]
+        },
+        {
+          "ecran": "Prises d'inventaire"
+        }
+      ]
+    },
+    {
+      "titre": "une périodicité inconnue est refusée, et le gérant ne commence pas de prise",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifInventaire": "motifs[code=BRIS].id",
+            "kg": "unites[code=KG].id",
+            "hebdomadaire": "periodicites[code=HEBDOMADAIRE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/prises",
+            "population": "gerant",
+            "corps": {
+              "periodiciteId": "{hebdomadaire}"
+            }
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/prises",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "longueurMin": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

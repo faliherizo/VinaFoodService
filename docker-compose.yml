@@ -11,6 +11,9 @@
 #                                                        exporter VINAFOOD_BASE pour toute la séquence, sinon « run » recrée l'API sur vinafood
 #   docker compose --profile perf run --rm perf st13 10 120   tir JMeter (outils/executer.sh) contre l'API conteneurisée
 #   docker compose --profile e2e --profile perf build   construit toutes les images, outillage compris (chaîne d'intégration)
+# Nom de projet fixe : lancée depuis un worktree (feature/VF-xx), la pile réutilise la même base au lieu d'en créer une seconde
+# sur le même port.
+name: vinafoodservice
 services:
   postgres:
     image: postgres:17
