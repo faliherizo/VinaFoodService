@@ -4,6 +4,9 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.Rece
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.ComptesHorsLigne;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.CongelationsHorsLigne;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.LotsHorsLigne;
+import ca.vinaitsolution.vinafoodservice.production.application.port.RegistresProductionHorsLigne;
 import ca.vinaitsolution.vinafoodservice.synchronisation.domaine.valeur.OperationId;
 import ca.vinaitsolution.vinafoodservice.synchronisation.domaine.valeur.TypeOperation;
 
@@ -28,7 +31,8 @@ public record SynchroniserLotCommande(LocataireId locataire, List<OperationSaisi
     }
 
     /** Contenu d'une saisie, selon son type. */
-    public sealed interface Charge permits ConstatReception, CompteInventaire {
+    public sealed interface Charge permits ConstatReception, CompteInventaire, ProductionRepas, SurplusRepas, CongelationSurplus,
+            SortieCongelation, InscriptionLot {
 
         TypeOperation type();
     }
@@ -56,6 +60,71 @@ public record SynchroniserLotCommande(LocataireId locataire, List<OperationSaisi
         @Override
         public TypeOperation type() {
             return TypeOperation.COMPTE_INVENTAIRE;
+        }
+    }
+
+    /** Portions d'un mets à un repas (VF-13, VF-40). */
+    public record ProductionRepas(RegistresProductionHorsLigne.Production production) implements Charge {
+
+        public ProductionRepas {
+            Objects.requireNonNull(production, "production");
+        }
+
+        @Override
+        public TypeOperation type() {
+            return TypeOperation.PRODUCTION_REPAS;
+        }
+    }
+
+    /** Surplus d'un repas inscrit au registre (EF-45, VF-40). */
+    public record SurplusRepas(RegistresProductionHorsLigne.Surplus surplus) implements Charge {
+
+        public SurplusRepas {
+            Objects.requireNonNull(surplus, "surplus");
+        }
+
+        @Override
+        public TypeOperation type() {
+            return TypeOperation.SURPLUS_REPAS;
+        }
+    }
+
+    /** Mise au congélateur d'un surplus (EF-44, VF-40). */
+    public record CongelationSurplus(CongelationsHorsLigne.Congelation congelation) implements Charge {
+
+        public CongelationSurplus {
+            Objects.requireNonNull(congelation, "congelation");
+        }
+
+        @Override
+        public TypeOperation type() {
+            return TypeOperation.CONGELATION_SURPLUS;
+        }
+    }
+
+    /** Sortie du congélateur d'un surplus congelé (EF-44, VF-40). */
+    public record SortieCongelation(CongelationsHorsLigne.Sortie sortie) implements Charge {
+
+        public SortieCongelation {
+            Objects.requireNonNull(sortie, "sortie");
+        }
+
+        @Override
+        public TypeOperation type() {
+            return TypeOperation.SORTIE_CONGELATION;
+        }
+    }
+
+    /** Inscription d'un lot reçu et de sa péremption (EF-34, VF-40). */
+    public record InscriptionLot(LotsHorsLigne.Lot lot) implements Charge {
+
+        public InscriptionLot {
+            Objects.requireNonNull(lot, "lot");
+        }
+
+        @Override
+        public TypeOperation type() {
+            return TypeOperation.INSCRIPTION_LOT;
         }
     }
 

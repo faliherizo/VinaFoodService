@@ -2183,6 +2183,24 @@ VF15 = plan("VF-15 — tablette hors ligne : sites synchronisables, données du 
                    enfants=contenu_attendu('"resultats"'))),
 ])
 
+# VF-40 : registres hors ligne. Lot d'une inscription de lot et d'une sortie du congélateur sur des identifiants neufs : clé réservée,
+# fenêtre, délégation aux commandes de l'inventaire, qui refusent (denrée inconnue, congélation introuvable) ; rien n'est écrit.
+LOT_VF40 = ('{"operations": [{"operationId": "${__UUID()}", "type": "INSCRIPTION_LOT", '
+            '"saisieLe": "${__timeShift(yyyy-MM-dd\'T\'HH:mm:ssXXX,,,,)}", "lot": {"siteId": "' + SITE_VF11 + '", "denreeId": '
+            '"${__UUID()}", "quantite": 1, "uniteId": "${__UUID()}"}}, {"operationId": "${__UUID()}", "type": "SORTIE_CONGELATION", '
+            '"saisieLe": "${__timeShift(yyyy-MM-dd\'T\'HH:mm:ssXXX,,,,)}", "sortie": {"congelationId": "${__UUID()}", "portions": 1}}]}')
+VF40 = plan("VF-40 — tablette hors ligne : données du site avec les registres (lieux, production du jour, congélation, denrées à "
+            "inscrire en lot), durée hors ligne, rejeu de saisies des registres (jeu « volume »)", [
+    groupe("Chefs (téléchargement des données du site avec les registres, durée hors ligne)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/synchronisation/sites/{siteId}/paquet", SYNCHRONISATION + "/sites/" + SITE_VF11 + "/paquet", "200",
+                   enfants=contenu_attendu('"lieux"'))
+           + requete("GET /api/v1/synchronisation/parametres", SYNCHRONISATION + "/parametres", "200",
+                     enfants=contenu_attendu('"dureeHorsLigneHeures"'))),
+    groupe("Tablettes (rejeu de saisies des registres, une clé neuve par envoi)", "${__P(fils,5)}", "${__P(duree,120)}",
+           requete("POST /api/v1/synchronisation/lots", SYNCHRONISATION + "/lots", "200", LOT_VF40,
+                   enfants=contenu_attendu('"resultats"'))),
+])
+
 
 def reflexion():
     """Temps de réflexion d'une personne entre deux écrans (VF-34) : uniforme de reflexion à reflexion + variation ms."""
@@ -2370,6 +2388,7 @@ if __name__ == "__main__":
     (PLANS / "vf21.jmx").write_text(VF21, encoding="utf-8")
     (PLANS / "vf22.jmx").write_text(VF22, encoding="utf-8")
     (PLANS / "vf15.jmx").write_text(VF15, encoding="utf-8")
+    (PLANS / "vf40.jmx").write_text(VF40, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

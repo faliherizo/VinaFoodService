@@ -3,7 +3,8 @@
  * file, résultats du rejeu idempotent par le serveur.
  */
 
-export type TypeOperation = "CONSTAT_RECEPTION" | "COMPTE_INVENTAIRE";
+export type TypeOperation = "CONSTAT_RECEPTION" | "COMPTE_INVENTAIRE" | "PRODUCTION_REPAS" | "SURPLUS_REPAS" | "CONGELATION_SURPLUS"
+  | "SORTIE_CONGELATION" | "INSCRIPTION_LOT";
 
 /** En attente d'envoi, puis le résultat rendu par le serveur. */
 export type StatutOperation = "EN_ATTENTE" | "APPLIQUEE" | "DOUBLON" | "CONFLIT" | "REFUSEE";
@@ -29,9 +30,67 @@ export interface CompteHorsLigne {
   readonly luLe: string;
 }
 
+/** Repas d'un site un jour donné : le registre de production y est tenu par mets (VF-40). */
+export interface RepasHorsLigne {
+  readonly siteId: string;
+  readonly jour: string;
+  readonly typeRepasId: string;
+  readonly recetteId: string;
+}
+
+/** Portions produites et servies d'un mets ; `luLe` : dernière saisie du serveur lue (conflit si une autre personne a saisi depuis). */
+export interface ProductionHorsLigne extends RepasHorsLigne {
+  readonly planifiee: number;
+  readonly produite: number | null;
+  readonly servie: number | null;
+  readonly motifEcart: string | null;
+  readonly luLe: string | null;
+}
+
+/** Surplus d'un repas, conservé à un lieu jusqu'à une date limite facultative. */
+export interface SurplusHorsLigne extends RepasHorsLigne {
+  readonly portions: number;
+  readonly lieuId: string | null;
+  readonly utiliserAuPlusTard: string | null;
+}
+
+/** Mise au congélateur d'un surplus : toutes ses portions si `portions` est absent. */
+export interface CongelationHorsLigne {
+  readonly siteId: string;
+  readonly surplusId: string;
+  readonly portions: number | null;
+  readonly congeleLe: string | null;
+  readonly dureeId: string | null;
+  readonly lieuId: string | null;
+  readonly precision: string | null;
+}
+
+/** Sortie de portions d'un surplus congelé ; `luLe` : instant du téléchargement du registre. */
+export interface SortieCongelationHorsLigne {
+  readonly congelationId: string;
+  readonly portions: number | null;
+  readonly luLe: string | null;
+}
+
+/** Lot reçu inscrit à l'inventaire du site : quantité, péremption, numéro du fournisseur, lieu. */
+export interface LotHorsLigne {
+  readonly siteId: string;
+  readonly denreeId: string;
+  readonly quantite: number;
+  readonly uniteId: string;
+  readonly peremption: string | null;
+  readonly numero: string | null;
+  readonly lieuId: string | null;
+}
+
 export type ChargeOperation =
   | { readonly type: "CONSTAT_RECEPTION"; readonly constat: ConstatHorsLigne }
-  | { readonly type: "COMPTE_INVENTAIRE"; readonly compte: CompteHorsLigne };
+  | { readonly type: "COMPTE_INVENTAIRE"; readonly compte: CompteHorsLigne }
+  | { readonly type: "PRODUCTION_REPAS"; readonly production: ProductionHorsLigne }
+  | { readonly type: "SURPLUS_REPAS"; readonly surplus: SurplusHorsLigne }
+  | { readonly type: "CONGELATION_SURPLUS"; readonly congelation: CongelationHorsLigne }
+  | { readonly type: "SORTIE_CONGELATION"; readonly sortie: SortieCongelationHorsLigne }
+  | { readonly type: "INSCRIPTION_LOT"; readonly lot: LotHorsLigne };
 
 /** Donnée du serveur en conflit : auteur (nom affiché, absent s'il est inconnu) et instant. */
 export interface ConflitServeur {
@@ -96,13 +155,77 @@ export interface PrisePaquet {
   readonly lignes: readonly LignePrisePaquet[];
 }
 
-/** Données d'un site téléchargées sur la tablette, valides jusqu'à l'échéance que fixe le tenant. */
+export interface LieuPaquet {
+  readonly id: string;
+  readonly nom: string;
+}
+
+export interface TypeRepasPaquet {
+  readonly id: string;
+  readonly code: string;
+  readonly libelles: Readonly<Record<string, string>>;
+}
+
+export interface ProductionPaquet {
+  readonly typeRepasId: string;
+  readonly recetteId: string;
+  readonly nomMets: string;
+  readonly planifiee: number;
+  readonly produite: number | null;
+  readonly servie: number | null;
+  readonly saisieLe: string;
+}
+
+/** Registre de production du jour au site (permission `production.enregistrer`). */
+export interface JourneePaquet {
+  readonly jour: string;
+  readonly typesRepas: readonly TypeRepasPaquet[];
+  readonly productions: readonly ProductionPaquet[];
+  readonly seuilEcartPourcentage: number;
+}
+
+export interface SurplusCongelablePaquet {
+  readonly surplusId: string;
+  readonly nomMets: string;
+  readonly jour: string;
+  readonly portions: number;
+}
+
+export interface SurplusCongelePaquet {
+  readonly congelationId: string;
+  readonly nom: string;
+  readonly restantes: number;
+  readonly utiliserAuPlusTard: string | null;
+  readonly nomLieu: string | null;
+}
+
+/** Registre de congélation du site (permissions `inventaire.ecrire` et `inventaire.lire`). */
+export interface CongelationPaquet {
+  readonly durees: readonly { readonly id: string; readonly code: string }[];
+  readonly congelables: readonly SurplusCongelablePaquet[];
+  readonly auCongelateur: readonly SurplusCongelePaquet[];
+}
+
+export interface DenreeLotPaquet {
+  readonly denreeId: string;
+  readonly nom: string;
+  readonly uniteId: string;
+}
+
+/**
+ * Données d'un site téléchargées sur la tablette, valides jusqu'à l'échéance que fixe le tenant. Les registres de production, de
+ * congélation et des lots (VF-40) ne sont joints qu'à qui peut y écrire : absents (`null`) sinon.
+ */
 export interface PaquetSite {
   readonly site: { readonly id: string; readonly nom: string };
   readonly validite: { readonly telechargeLe: string; readonly valideJusquau: string; readonly dureeHeures: number };
   readonly receptions: readonly ReceptionPaquet[];
   readonly motifsRetour: readonly MotifRetourPaquet[];
   readonly prise: PrisePaquet | null;
+  readonly lieux: readonly LieuPaquet[];
+  readonly production: JourneePaquet | null;
+  readonly congelation: CongelationPaquet | null;
+  readonly denreesLot: readonly DenreeLotPaquet[] | null;
 }
 
 /** Site que la personne peut synchroniser. */

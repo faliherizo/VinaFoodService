@@ -82,6 +82,8 @@ import { TypesIdentifiantGatewayHttp } from "../../referentiel/infrastructure/ht
 import { StockageChiffre } from "../../commun/infrastructure/stockage/StockageChiffre";
 import { StockageIndexedDb } from "../../commun/infrastructure/stockage/StockageIndexedDb";
 import { FileSynchronisation } from "../../synchronisation/application/cas-utilisation/useFileSynchronisation";
+import type { ParametresSynchronisationGateway } from "../../synchronisation/application/port/ParametresSynchronisationGateway";
+import { ParametresSynchronisationGatewayHttp } from "../../synchronisation/infrastructure/http/ParametresSynchronisationGatewayHttp";
 import { SynchronisationGatewayHttp } from "../../synchronisation/infrastructure/http/SynchronisationGatewayHttp";
 import type { ClientHttp } from "../../commun/application/port/ClientHttp";
 import { etatReseauNavigateur } from "./etatReseauNavigateur";
@@ -152,6 +154,8 @@ export interface Dependances {
   readonly budgets: BudgetsGateway;
   /** File de synchronisation de la tablette hors ligne (VF-15, ADR 0153). */
   readonly synchronisation: FileSynchronisation;
+  /** Durée de vie hors ligne des données d'un site, paramètre du tenant (VF-40). */
+  readonly parametresSynchronisation: ParametresSynchronisationGateway;
 }
 
 /** Passerelles des modules métier, composées à part pour garder chaque fonction courte. */
@@ -184,6 +188,7 @@ export function creerDependances(session: Session, langue: () => string, transpo
     plateforme: new PlateformeGatewayHttp(http),
     incident: new IncidentGatewayHttp(http),
     synchronisation: fileSynchronisation(http, session),
+    parametresSynchronisation: new ParametresSynchronisationGatewayHttp(http),
     ...passerellesMetier(http),
   };
 }

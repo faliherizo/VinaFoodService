@@ -15,7 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Contrat du journal d'idempotence, exécuté contre la doublure et contre PostgreSQL (LSP) : une clé neuve se réserve une fois ; la
- * même clé d'un autre tenant est une autre clé.
+ * même clé d'un autre tenant est une autre clé ; la purge (VF-40) efface les clés reçues avant le seuil, les plus anciennes d'abord,
+ * dans la borne et le tenant demandés.
  */
 public interface OperationsSynchroniseesRepositoryContrat {
 
@@ -24,7 +25,11 @@ public interface OperationsSynchroniseesRepositoryContrat {
     OperationsSynchroniseesRepository journal();
 
     static OperationRecue operation(OperationId id) {
-        return new OperationRecue(id, TypeOperation.COMPTE_INVENTAIRE, new Acteur("chef-essai"), INSTANT.minusSeconds(60), INSTANT);
+        return recueLe(id, INSTANT);
+    }
+
+    static OperationRecue recueLe(OperationId id, Instant recueLe) {
+        return new OperationRecue(id, TypeOperation.PRODUCTION_REPAS, new Acteur("chef-essai"), recueLe.minusSeconds(60), recueLe);
     }
 
     @Test
@@ -61,5 +66,42 @@ public interface OperationsSynchroniseesRepositoryContrat {
 
         // Assert
         assertThat(autreTenant).isTrue();
+    }
+
+    @Test
+    default void doitPurgerLesClesRecuesAvantLeSeuilLesPlusAnciennesDAbordDansLaBorne() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        OperationId plusAncienne = new OperationId(UUID.randomUUID());
+        OperationId ancienne = new OperationId(UUID.randomUUID());
+        OperationId recente = new OperationId(UUID.randomUUID());
+        journal().reserver(locataire, recueLe(ancienne, INSTANT.minusSeconds(7_200)));
+        journal().reserver(locataire, recueLe(plusAncienne, INSTANT.minusSeconds(10_800)));
+        journal().reserver(locataire, recueLe(recente, INSTANT));
+
+        // Act
+        int purgees = journal().purger(locataire, INSTANT.minusSeconds(3_600), 1);
+
+        // Assert
+        assertThat(purgees).isEqualTo(1);
+        assertThat(journal().reserver(locataire, recueLe(plusAncienne, INSTANT))).isTrue();
+        assertThat(journal().reserver(locataire, recueLe(ancienne, INSTANT))).isFalse();
+        assertThat(journal().reserver(locataire, recueLe(recente, INSTANT))).isFalse();
+    }
+
+    @Test
+    default void doitPurgerSeulementLeTenantDemande() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        LocataireId autre = new LocataireId(UUID.randomUUID());
+        OperationId cle = new OperationId(UUID.randomUUID());
+        journal().reserver(autre, recueLe(cle, INSTANT.minusSeconds(7_200)));
+
+        // Act
+        int purgees = journal().purger(locataire, INSTANT, 100);
+
+        // Assert
+        assertThat(purgees).isZero();
+        assertThat(journal().reserver(autre, recueLe(cle, INSTANT))).isFalse();
     }
 }

@@ -1,5 +1,6 @@
 import type {
-  Bandeau, ChargeOperation, ChoixConflit, EtatSynchronisation, OperationLocale, PaquetSite, ReceptionPaquet, ResultatSynchronisation,
+  Bandeau, ChargeOperation, ChoixConflit, EtatSynchronisation, OperationLocale, PaquetSite, ReceptionPaquet, RepasHorsLigne,
+  ResultatSynchronisation,
 } from "../modele/Synchronisation";
 
 /** Au plus 100 saisies par lot envoyé (borne du serveur). */
@@ -58,13 +59,26 @@ export function resoudre(operation: OperationLocale, choix: ChoixConflit, contex
     charge: relue(operation.charge, contexte) };
 }
 
+/**
+ * Charge rejouée sur la donnée du serveur relue : version de la réception d'un constat, instant de lecture d'un compte, d'une
+ * production ou d'une sortie du congélateur. Les autres saisies ajoutent sans rien remplacer : elles ne sont jamais en conflit.
+ */
 function relue(charge: ChargeOperation, contexte: { readonly paquet: PaquetSite; readonly operations: readonly OperationLocale[];
   readonly maintenant: Date }): ChargeOperation {
-  if (charge.type === "COMPTE_INVENTAIRE") {
-    return { type: charge.type, compte: { ...charge.compte, luLe: contexte.maintenant.toISOString() } };
+  const luLe = contexte.maintenant.toISOString();
+  switch (charge.type) {
+    case "CONSTAT_RECEPTION":
+      return { type: charge.type, constat: { ...charge.constat,
+        versionLue: versionAttendue(contexte.paquet, contexte.operations, charge.constat.commandeId) } };
+    case "COMPTE_INVENTAIRE":
+      return { type: charge.type, compte: { ...charge.compte, luLe } };
+    case "PRODUCTION_REPAS":
+      return { type: charge.type, production: { ...charge.production, luLe } };
+    case "SORTIE_CONGELATION":
+      return { type: charge.type, sortie: { ...charge.sortie, luLe } };
+    default:
+      return charge;
   }
-  return { type: charge.type, constat: { ...charge.constat,
-    versionLue: versionAttendue(contexte.paquet, contexte.operations, charge.constat.commandeId) } };
 }
 
 /** Saisies de la session les plus récentes d'abord (écran « Synchronisation »). */
@@ -72,20 +86,59 @@ export function saisiesRecentes(operations: readonly OperationLocale[]): readonl
   return [...operations].sort((a, b) => b.saisieLe.localeCompare(a.saisieLe));
 }
 
-/** Valeur saisie sur la tablette : quantité livrée d'un constat, quantité comptée d'un compte. */
-export function valeurLocale(operation: OperationLocale): number {
-  return operation.charge.type === "CONSTAT_RECEPTION" ? operation.charge.constat.quantiteLivree : operation.charge.compte.quantite;
+/** Valeur saisie sur la tablette : quantité livrée, comptée, produite (servie à défaut), portions ou quantité du lot. */
+export function valeurLocale(operation: OperationLocale): number | null {
+  const { charge } = operation;
+  switch (charge.type) {
+    case "CONSTAT_RECEPTION": return charge.constat.quantiteLivree;
+    case "COMPTE_INVENTAIRE": return charge.compte.quantite;
+    case "PRODUCTION_REPAS": return charge.production.produite ?? charge.production.servie;
+    case "SURPLUS_REPAS": return charge.surplus.portions;
+    case "CONGELATION_SURPLUS": return charge.congelation.portions;
+    case "SORTIE_CONGELATION": return charge.sortie.portions;
+    case "INSCRIPTION_LOT": return charge.lot.quantite;
+  }
 }
 
-/** Valeur du serveur relue dans les données du site (relues après chaque synchronisation) ; absente si rien n'y est encore saisi. */
+/**
+ * Valeur du serveur relue dans les données du site (relues après chaque synchronisation) ; absente si rien n'y est encore saisi,
+ * ou pour une saisie qui ajoute sans remplacer (surplus, mise au congélateur, lot).
+ */
 export function valeurServeur(operation: OperationLocale, paquet: PaquetSite | null): number | null {
-  if (operation.charge.type === "COMPTE_INVENTAIRE") {
-    const { denreeId } = operation.charge.compte;
-    return paquet?.prise?.lignes.find((ligne) => ligne.denreeId === denreeId)?.quantite ?? null;
+  const { charge } = operation;
+  if (paquet === null) return null;
+  switch (charge.type) {
+    case "COMPTE_INVENTAIRE": return compteServeur(paquet, charge.compte.denreeId);
+    case "CONSTAT_RECEPTION": return constatServeur(paquet, charge.constat);
+    case "PRODUCTION_REPAS": return productionServeur(paquet, charge.production);
+    case "SORTIE_CONGELATION": return sortieServeur(paquet, charge.sortie.congelationId);
+    default: return null;
   }
-  const { commandeId, denreeId } = operation.charge.constat;
-  return paquet?.receptions.find((reception) => reception.commandeId === commandeId)?.articles
-    .find((article) => article.denreeId === denreeId)?.livree ?? null;
+}
+
+function compteServeur(paquet: PaquetSite, denreeId: string): number | null {
+  return paquet.prise?.lignes.find((ligne) => ligne.denreeId === denreeId)?.quantite ?? null;
+}
+
+function constatServeur(paquet: PaquetSite, constat: { readonly commandeId: string; readonly denreeId: string }): number | null {
+  return paquet.receptions.find((reception) => reception.commandeId === constat.commandeId)?.articles
+    .find((article) => article.denreeId === constat.denreeId)?.livree ?? null;
+}
+
+function productionServeur(paquet: PaquetSite, repas: RepasHorsLigne): number | null {
+  const ligne = paquet.production?.productions.find((production) => production.typeRepasId === repas.typeRepasId
+    && production.recetteId === repas.recetteId);
+  return ligne === undefined ? null : ligne.produite ?? ligne.servie;
+}
+
+function sortieServeur(paquet: PaquetSite, congelationId: string): number | null {
+  return paquet.congelation?.auCongelateur.find((congele) => congele.congelationId === congelationId)?.restantes ?? null;
+}
+
+/** Dernière saisie du serveur d'un mets du jour : la version lue par une nouvelle saisie de production (ADR 0168). */
+export function productionLue(paquet: PaquetSite, repas: Pick<RepasHorsLigne, "typeRepasId" | "recetteId">): string | null {
+  return paquet.production?.productions.find((production) => production.typeRepasId === repas.typeRepasId
+    && production.recetteId === repas.recetteId)?.saisieLe ?? null;
 }
 
 /** Instant ISO 8601 écrit selon la langue (date et heure courtes). */

@@ -8,10 +8,9 @@ import type { PaquetSiteDto, ResultatSynchronisationDto, SiteSynchronisableDto }
 const RACINE = "/api/v1/synchronisation";
 const STATUTS = new Set(["APPLIQUEE", "DOUBLON", "CONFLIT", "REFUSEE"]);
 
+/** La charge porte déjà le nom de son champ dans le corps (`constat`, `compte`, `production`…) : elle s'y étale telle quelle. */
 function versCorps(operation: OperationLocale): unknown {
-  const commun = { operationId: operation.id, type: operation.charge.type, saisieLe: operation.saisieLe };
-  return operation.charge.type === "CONSTAT_RECEPTION" ? { ...commun, constat: operation.charge.constat }
-    : { ...commun, compte: operation.charge.compte };
+  return { operationId: operation.id, saisieLe: operation.saisieLe, ...operation.charge };
 }
 
 /** Un statut inconnu du client est traité comme un refus : la saisie n'est jamais tenue pour appliquée sans l'être. */
@@ -29,7 +28,8 @@ export class SynchronisationGatewayHttp implements SynchronisationGateway {
 
   async telechargerPaquet(siteId: string): Promise<PaquetSite> {
     const dto = await this.http.lire<PaquetSiteDto>(`${RACINE}/sites/${encodeURIComponent(siteId)}/paquet`);
-    return { site: dto.site, validite: dto.validite, receptions: dto.receptions, motifsRetour: dto.motifsRetour, prise: dto.prise };
+    return { site: dto.site, validite: dto.validite, receptions: dto.receptions, motifsRetour: dto.motifsRetour, prise: dto.prise,
+      lieux: dto.lieux ?? [], production: dto.production, congelation: dto.congelation, denreesLot: dto.denreesLot };
   }
 
   async envoyerLot(operations: readonly OperationLocale[]): Promise<readonly ResultatSynchronisation[]> {

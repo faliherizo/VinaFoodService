@@ -1,4 +1,4 @@
-import type { OperationLocale, PaquetSite } from "../synchronisation/domaine/modele/Synchronisation";
+import type { JourneePaquet, OperationLocale, PaquetSite } from "../synchronisation/domaine/modele/Synchronisation";
 
 /** Données fictives d'un site téléchargé (VF-15) : une réception attendue, deux motifs de retour, une prise d'inventaire. */
 export const PAQUET: PaquetSite = {
@@ -12,7 +12,38 @@ export const PAQUET: PaquetSite = {
   prise: { id: "prise-1", commenceeLe: "2026-12-05T10:30:00Z", lignes: [
     { denreeId: "farine", denreeNom: "Farine tout usage", uniteId: "kg", quantite: null, compteeLe: null },
     { denreeId: "lait", denreeNom: "Lait 2 %", uniteId: "l", quantite: 12, compteeLe: "2026-12-05T10:40:00Z" }] },
+  lieux: [], production: null, congelation: null, denreesLot: null,
 };
+
+/**
+ * Le même site avec les registres tenus hors ligne (VF-40) : deux lieux, le dîner du jour (un mets déjà saisi), deux durées, un
+ * surplus congelable et un surplus au congélateur, deux denrées à inscrire en lot.
+ */
+export const JOURNEE_REGISTRES: JourneePaquet = { jour: "2026-12-05", seuilEcartPourcentage: 10,
+    typesRepas: [{ id: "diner", code: "DINER", libelles: { "fr-CA": "Dîner", "en-CA": "Lunch" } },
+      { id: "souper", code: "SOUPER", libelles: { "fr-CA": "Souper" } }],
+    productions: [{ typeRepasId: "diner", recetteId: "pate", nomMets: "Pâté chinois", planifiee: 60, produite: 58, servie: null,
+      saisieLe: "2026-12-05T10:50:00Z" },
+    { typeRepasId: "diner", recetteId: "soupe", nomMets: "Soupe aux pois", planifiee: 40, produite: null, servie: null,
+      saisieLe: "2026-12-05T09:00:00Z" }] };
+
+export const PAQUET_REGISTRES: PaquetSite = {
+  ...PAQUET,
+  lieux: [{ id: "lieu-froid", nom: "Chambre froide" }, { id: "lieu-cong", nom: "Congélateur 1" }],
+  production: JOURNEE_REGISTRES,
+  congelation: { durees: [{ id: "p3m", code: "P3M" }, { id: "p14d", code: "P14D" }],
+    congelables: [{ surplusId: "surplus-1", nomMets: "Pâté chinois", jour: "2026-12-04", portions: 12 }],
+    auCongelateur: [{ congelationId: "cong-1", nom: "Ragoût de boulettes", restantes: 10, utiliserAuPlusTard: "2027-03-01",
+      nomLieu: "Congélateur 1" }] },
+  denreesLot: [{ denreeId: "farine", nom: "Farine tout usage", uniteId: "kg" }, { denreeId: "lait", nom: "Lait 2 %", uniteId: "l" }],
+};
+
+/** Saisie locale d'un registre (VF-40), au statut voulu. */
+export function registreLocal(id: string, charge: OperationLocale["charge"], statut: OperationLocale["statut"] = "EN_ATTENTE"):
+  OperationLocale {
+  return { id, siteId: "site-nord", saisieLe: "2026-12-05T12:10:00Z", designation: "Pâté chinois", statut, code: null,
+    conflit: statut === "CONFLIT" ? { auteur: "Marc Tremblay", modifieLe: "2026-12-05T11:50:00Z" } : null, charge };
+}
 
 /** Saisie locale d'un compte, au statut voulu. */
 export function compteLocal(id: string, statut: OperationLocale["statut"] = "EN_ATTENTE"): OperationLocale {

@@ -47,7 +47,7 @@ class JournalConfigurationArchitectureTest {
             "ReactiverValeurCatalogueGestionnaire", "RedigerFormulaireGestionnaire", "RemplacerCorrespondanceGestionnaire",
             "RetirerAttributionGestionnaire", "RetirerComplementAideGestionnaire", "RetirerCorrespondanceGestionnaire",
             "RemplacerParametresPrevisionGestionnaire", "RemplacerParametresTarificationGestionnaire",
-            "RemplacerParametresProductionGestionnaire", "CreerContratGestionnaire",
+            "RemplacerParametresProductionGestionnaire", "RemplacerParametresSynchronisationGestionnaire", "CreerContratGestionnaire",
             "ConvenirPrixGestionnaire", "RetirerPlageGestionnaire", "RetirerValeurCatalogueGestionnaire",
             "SuspendreValeurCatalogueGestionnaire", "CreerDenreeGestionnaire", "ModifierDenreeGestionnaire",
             "DefinirValeursNutritivesGestionnaire", "DefinirConversionsGestionnaire", "AjouterArticleGestionnaire",

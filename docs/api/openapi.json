@@ -13908,6 +13908,104 @@
         "tags" : [ "synchronisation-controller" ]
       }
     },
+    "/api/v1/synchronisation/parametres" : {
+      "get" : {
+        "operationId" : "lireParametresSynchronisation",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParametresSynchronisationReponse"
+                }
+              }
+            },
+            "description" : "Paramètres ; la durée par défaut à la version 0 si elle n'a jamais été réglée",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Durée de vie hors ligne du tenant, ses bornes et sa version (VF-40)",
+        "tags" : [ "parametres-synchronisation-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerParametresSynchronisation",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ParametresSynchronisationDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres remplacés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Durée absente ou hors bornes (champ dureeHorsLigneHeures) ou If-Match illisible"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur (nom affiché) et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
+          }
+        },
+        "summary" : "Remplace la durée de vie hors ligne, sur la version lue (VF-40)",
+        "tags" : [ "parametres-synchronisation-controller" ]
+      }
+    },
     "/api/v1/synchronisation/sites" : {
       "get" : {
         "operationId" : "listerSitesSynchronisation",
@@ -13954,7 +14052,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Données d'un site pour la tablette hors ligne : réceptions en cours, motifs de retour, prise en cours, validité",
+        "summary" : "Données d'un site pour la tablette hors ligne : réceptions, motifs de retour, prise, registres, validité",
         "tags" : [ "donnees-site-controller" ]
       }
     },
@@ -17090,6 +17188,29 @@
           }
         }
       },
+      "CongelationPaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "auCongelateur" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurplusCongelePaquetReponse"
+            }
+          },
+          "congelables" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurplusCongelablePaquetReponse"
+            }
+          },
+          "durees" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DureePaquetReponse"
+            }
+          }
+        }
+      },
       "CongelationReponse" : {
         "type" : "object",
         "properties" : {
@@ -17133,6 +17254,37 @@
           "utiliserAuPlusTard" : {
             "type" : "string",
             "format" : "date"
+          }
+        }
+      },
+      "CongelationSynchronisationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "congeleLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dureeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "portions" : {
+            "type" : "number"
+          },
+          "precision" : {
+            "type" : "string"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "surplusId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         }
       },
@@ -18317,6 +18469,22 @@
           }
         }
       },
+      "DenreeLotPaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "DenreeProposeeReponse" : {
         "type" : "object",
         "properties" : {
@@ -18707,6 +18875,18 @@
         }
       },
       "DureeCongelationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "DureePaquetReponse" : {
         "type" : "object",
         "properties" : {
           "code" : {
@@ -20045,6 +20225,37 @@
           }
         }
       },
+      "InscriptionLotSynchronisationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "denreeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "peremption" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "uniteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "InstallationReponse" : {
         "type" : "object",
         "properties" : {
@@ -20202,6 +20413,31 @@
           "journeeThematiqueId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "JourneePaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "productions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProductionPaquetReponse"
+            }
+          },
+          "seuilEcartPourcentage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typesRepas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TypeRepasPaquetReponse"
+            }
           }
         }
       },
@@ -20396,6 +20632,21 @@
       "LieuLotReponse" : {
         "type" : "object",
         "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LieuPaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
           "id" : {
             "type" : "string",
             "format" : "uuid"
@@ -22557,16 +22808,31 @@
           "compte" : {
             "$ref" : "#/components/schemas/CompteSynchronisationDemande"
           },
+          "congelation" : {
+            "$ref" : "#/components/schemas/CongelationSynchronisationDemande"
+          },
           "constat" : {
             "$ref" : "#/components/schemas/ConstatSynchronisationDemande"
+          },
+          "lot" : {
+            "$ref" : "#/components/schemas/InscriptionLotSynchronisationDemande"
           },
           "operationId" : {
             "type" : "string",
             "format" : "uuid"
           },
+          "production" : {
+            "$ref" : "#/components/schemas/ProductionSynchronisationDemande"
+          },
           "saisieLe" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "sortie" : {
+            "$ref" : "#/components/schemas/SortieCongelationSynchronisationDemande"
+          },
+          "surplus" : {
+            "$ref" : "#/components/schemas/SurplusSynchronisationDemande"
           },
           "type" : {
             "type" : "string"
@@ -24299,6 +24565,21 @@
       "PaquetSiteReponse" : {
         "type" : "object",
         "properties" : {
+          "congelation" : {
+            "$ref" : "#/components/schemas/CongelationPaquetReponse"
+          },
+          "denreesLot" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DenreeLotPaquetReponse"
+            }
+          },
+          "lieux" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LieuPaquetReponse"
+            }
+          },
           "motifsRetour" : {
             "type" : "array",
             "items" : {
@@ -24307,6 +24588,9 @@
           },
           "prise" : {
             "$ref" : "#/components/schemas/PrisePaquetReponse"
+          },
+          "production" : {
+            "$ref" : "#/components/schemas/JourneePaquetReponse"
           },
           "receptions" : {
             "type" : "array",
@@ -24907,6 +25191,36 @@
           "inactiviteMinutes" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ParametresSynchronisationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "dureeHorsLigneHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ParametresSynchronisationReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dureeHorsLigneHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dureeMaximumHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dureeMinimumHeures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
@@ -25816,6 +26130,72 @@
             "items" : {
               "$ref" : "#/components/schemas/LigneProductionDemande"
             }
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ProductionPaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nomMets" : {
+            "type" : "string"
+          },
+          "planifiee" : {
+            "type" : "number"
+          },
+          "produite" : {
+            "type" : "number"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "saisieLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "servie" : {
+            "type" : "number"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ProductionSynchronisationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "luLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "motifEcart" : {
+            "type" : "string"
+          },
+          "planifiee" : {
+            "type" : "number"
+          },
+          "produite" : {
+            "type" : "number"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "servie" : {
+            "type" : "number"
           },
           "siteId" : {
             "type" : "string",
@@ -28419,6 +28799,22 @@
           }
         }
       },
+      "SortieCongelationSynchronisationDemande" : {
+        "type" : "object",
+        "properties" : {
+          "congelationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "luLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "portions" : {
+            "type" : "number"
+          }
+        }
+      },
       "StrategieReponse" : {
         "type" : "object",
         "properties" : {
@@ -28546,6 +28942,25 @@
           }
         }
       },
+      "SurplusCongelablePaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nomMets" : {
+            "type" : "string"
+          },
+          "portions" : {
+            "type" : "number"
+          },
+          "surplusId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "SurplusCongelableReponse" : {
         "type" : "object",
         "properties" : {
@@ -28572,7 +28987,61 @@
           }
         }
       },
+      "SurplusCongelePaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "congelationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "nomLieu" : {
+            "type" : "string"
+          },
+          "restantes" : {
+            "type" : "number"
+          },
+          "utiliserAuPlusTard" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
       "SurplusDemande" : {
+        "type" : "object",
+        "properties" : {
+          "jour" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lieuId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "portions" : {
+            "type" : "number"
+          },
+          "recetteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "typeRepasId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "utiliserAuPlusTard" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "SurplusSynchronisationDemande" : {
         "type" : "object",
         "properties" : {
           "jour" : {
@@ -29048,6 +29517,24 @@
           },
           "estEnVigueur" : {
             "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "libelles" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "TypeRepasPaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
           },
           "id" : {
             "type" : "string",

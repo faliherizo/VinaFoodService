@@ -43,7 +43,8 @@
     "pilotage.alertes.configurer",
     "pilotage.anomalies.configurer",
     "audit.saisies.lire",
-    "audit.saisies.identifier"
+    "audit.saisies.identifier",
+    "synchronisation.parametrer"
   ],
   "administratrice des référentiels": [
     "referentiel.lire",

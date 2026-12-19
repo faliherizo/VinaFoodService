@@ -42,9 +42,9 @@ public class DonneesSiteController {
     }
 
     @GetMapping("/api/v1/synchronisation/sites/{siteId}/paquet")
-    @LectureComposeeBornee(borne = "un site ; ≤ 50 réceptions en cours, motifs de retour du catalogue, une prise (≤ 6 000 lignes)")
+    @LectureComposeeBornee(borne = LirePaquetSiteGestionnaire.BORNE)
     @Operation(operationId = "telechargerPaquetSite",
-            summary = "Données d'un site pour la tablette hors ligne : réceptions en cours, motifs de retour, prise en cours, validité")
+            summary = "Données d'un site pour la tablette hors ligne : réceptions, motifs de retour, prise, registres, validité")
     public PaquetSiteReponse paquet(@PathVariable UUID siteId) {
         return SynchronisationMappeur.paquet(paquets.traiter(new LirePaquetSiteRequete(contexte.locataireId(), siteId)));
     }
