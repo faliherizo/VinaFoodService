@@ -95,10 +95,10 @@ Fonctionnalité: Menus d'un cycle, règles de composition et validation
 ## Règles de composition (EF-18, EF-20)
 
 ```gherkin
-  Scénario: EF-20 — Cinq stratégies de composition sont offertes
+  Scénario: EF-20 — Six stratégies de composition sont offertes, dont la popularité minimale (VF-17)
     Quand « conseillère en alimentation » effectue « les stratégies offertes » du jeu « menus »
     Alors la réponse a le statut 200
-    Et le champ « $ » compte 5 éléments
+    Et le champ « $ » compte 6 éléments
 
   Scénario: EF-20 — Une règle créée rend son emplacement et sa version
     Quand « conseillère en alimentation » effectue « la règle de répétition bloquante » du jeu « menus »

@@ -51,6 +51,7 @@ import org.bouncycastle.asn1.DERSequence;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -82,6 +83,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
  * liaison au nom de la personne, refus du mauvais mot de passe, filtre échappé (RFC 4515), certificat d'une autre AC refusé, LDAP en
  * clair refusé, hôte hors des réseaux permis refusé, groupe retiré dans l'annuaire = rôle retiré à la connexion suivante.
  */
+@Tag("integration")
 class AuthentificationAnnuaireLdapsTest {
 
     private static final String ADMIN = "admin-annuaire-essai";

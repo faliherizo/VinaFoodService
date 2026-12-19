@@ -5,6 +5,7 @@ import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTag;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -21,6 +22,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
  * « Une responsabilité = un paquet » (ADR 0002, guide DDD/Clean/CQRS) : le suffixe d'une classe impose son paquet, et le
  * paquet n'accepte que ses suffixes. Seules les classes de premier niveau sont contrôlées (les types imbriqués suivent leur hôte).
  */
+@ArchTag("architecture")
 @AnalyzeClasses(packages = ArchitectureTest.RACINE, importOptions = ImportOption.DoNotIncludeTests.class)
 class ResidenceTest {
 

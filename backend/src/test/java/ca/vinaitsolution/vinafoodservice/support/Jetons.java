@@ -13,6 +13,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.HexFormat;
 import java.util.List;
@@ -27,6 +28,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * L'outillage inscrit donc le tenant (MT-01) et dote le sujet du jeton d'un rôle portant exactement les permissions demandées.
  */
 public final class Jetons {
+
+    /** Fuseau des tenants inscrits par les essais : le serveur y juge les dates civiles (livraison, service, jour d'effet). */
+    public static final ZoneId FUSEAU_TENANT = ZoneId.of("America/Toronto");
 
     static final String SECRET = "secret-de-test-vinafood-non-confidentiel-de-32-octets";
     private static final String PREFIXE_PLATEFORME = "plateforme.";

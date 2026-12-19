@@ -39,6 +39,12 @@ class RoutesAdministrationProtegeesTest extends IntegrationPostgres {
      */
     private static final Set<String> OUVERTES_A_TOUTE_SESSION = Set.of("GET /api/v1/configuration/session",
             "GET /api/v1/configuration/aides/{cle}");
+    /**
+     * Routes de ces préfixes servies à des rôles d'exploitation, par conception : le journal des saisies se lit dans la portée des
+     * sites (chef cuisinier, gérant du prestataire) ; seule l'identification des auteurs est une fonction administrative
+     * ({@code audit.saisies.identifier} ; EF-62, ADR 0156, matrice des opérations de VF-31).
+     */
+    private static final Set<String> EXPLOITATION = Set.of("GET /api/v1/audit/saisies");
 
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
@@ -60,7 +66,8 @@ class RoutesAdministrationProtegeesTest extends IntegrationPostgres {
 
         // Assert
         assertThat(routes).hasSizeGreaterThan(40).containsAll(OUVERTES_A_TOUTE_SESSION);
-        assertThat(nonProtegees).isEmpty();
+        assertThat(routes).containsAll(EXPLOITATION);
+        assertThat(nonProtegees).isEqualTo(List.copyOf(EXPLOITATION));
     }
 
     private List<String> routesAdministration() {

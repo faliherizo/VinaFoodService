@@ -4,12 +4,14 @@ import ca.vinaitsolution.vinafoodservice.commun.api.controller.TraitementErreurs
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.journal.ContexteJournal;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTag;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 /** Règles exécutables du journal applicatif (MT-02 bis, règle 6 ; normes §3.4). */
+@ArchTag("architecture")
 @AnalyzeClasses(packages = ArchitectureTest.RACINE, importOptions = ImportOption.DoNotIncludeTests.class)
 class JournalisationTest {
 

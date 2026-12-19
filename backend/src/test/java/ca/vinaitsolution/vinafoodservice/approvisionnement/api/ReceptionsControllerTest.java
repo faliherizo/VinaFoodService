@@ -13,7 +13,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -508,7 +507,7 @@ class ReceptionsControllerTest extends IntegrationPostgres {
     }
 
     private static LocalDate aujourdhui() {
-        return LocalDate.now(ZoneOffset.UTC);
+        return LocalDate.now(Jetons.FUSEAU_TENANT);
     }
 
     private String jour(int decalage) {
