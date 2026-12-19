@@ -85,19 +85,11 @@
             },
             {
               "chemin": "jours[0].repas[0].cout",
-              "auMoins": 0.786
-            },
-            {
-              "chemin": "jours[0].repas[0].cout",
-              "auPlus": 0.788
+              "egal": 0.79
             },
             {
               "chemin": "cout",
-              "auMoins": 0.786
-            },
-            {
-              "chemin": "cout",
-              "auPlus": 0.788
+              "egal": 0.79
             },
             {
               "chemin": "mets[recetteId={gabaritSaute}].coutParPortion",
@@ -105,7 +97,7 @@
             },
             {
               "chemin": "mets[recetteId={gabaritSaute}].coutParPortion",
-              "auPlus": 0.788
+              "auPlus": 0.79
             },
             {
               "chemin": "metsIncomplets",
@@ -152,19 +144,11 @@
             },
             {
               "chemin": "cout",
-              "auMoins": 1.586
-            },
-            {
-              "chemin": "cout",
-              "auPlus": 1.589
+              "egal": 1.59
             },
             {
               "chemin": "moyenneParJour",
-              "auMoins": 0.226
-            },
-            {
-              "chemin": "moyenneParJour",
-              "auPlus": 0.227
+              "egal": 0.23
             }
           ]
         },

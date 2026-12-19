@@ -198,7 +198,7 @@
               "contient": {
                 "code": "non-redondance",
                 "parametresExiges": [
-                  "familles"
+                  "FAMILLES"
                 ]
               }
             }

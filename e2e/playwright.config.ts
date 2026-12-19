@@ -12,16 +12,19 @@ const LARGEURS = [390, 768, 1280, 1680];
  */
 const LARGEUR_DES_EXIGENCES = 1280;
 const EXIGENCES = /exigences(-completude)?\.spec\.ts$/;
+const ECRANS = /ecrans\.spec\.ts$/;
 const API = "http://localhost:8122";
 const CLIENT = process.env["VINAFOOD_E2E_CLIENT"] ?? "http://localhost:5191";
 const PILE_FOURNIE = process.env["VINAFOOD_E2E_API"] !== undefined && process.env["VINAFOOD_E2E_CLIENT"] !== undefined;
 /**
  * Suites lancées séparément (ADR 0166), choisies par `VINAFOOD_E2E_SUITE` : « ecrans » (accessibilité et géométrie de chaque
- * écran) ou « parcours » (specs des stories). Sans valeur, toutes ; une valeur inconnue arrête le tir plutôt que de tout jouer.
+ * écran), « parcours » (specs des stories) ou « exigences » (scénarios par exigence fonctionnelle et porte de complétude, VF-37).
+ * Sans valeur, toutes ; une valeur inconnue arrête le tir plutôt que de tout jouer.
  */
-const SUITES: Readonly<Record<string, { testMatch?: RegExp; testIgnore?: RegExp }>> = {
-  ecrans: { testMatch: /ecrans\.spec\.ts$/ },
-  parcours: { testIgnore: /ecrans\.spec\.ts$/ },
+const SUITES: Readonly<Record<string, { testMatch?: RegExp; testIgnore?: readonly RegExp[] }>> = {
+  ecrans: { testMatch: ECRANS },
+  parcours: { testIgnore: [ECRANS, EXIGENCES] },
+  exigences: { testMatch: EXIGENCES },
 };
 const NOM_SUITE = process.env["VINAFOOD_E2E_SUITE"];
 const SUITE = NOM_SUITE === undefined ? {} : SUITES[NOM_SUITE];
@@ -31,14 +34,15 @@ if (SUITE === undefined) {
 
 export default defineConfig({
   testDir: "tests",
-  ...SUITE,
+  ...(SUITE.testMatch === undefined ? {} : { testMatch: SUITE.testMatch }),
   fullyParallel: true,
   reporter: [["list"], ["html", { outputFolder: "rapport/html", open: "never" }], ["./src/rapport-exigences.ts"]],
   use: { baseURL: CLIENT, trace: "retain-on-failure" },
   projects: LARGEURS.map((largeur) => ({
     name: `largeur-${String(largeur)}`,
     use: { ...devices["Desktop Chrome"], viewport: { width: largeur, height: 900 } },
-    ...(largeur === LARGEUR_DES_EXIGENCES ? {} : { testIgnore: EXIGENCES }),
+    // Le testIgnore d'un projet remplace celui de la configuration : la suite et la largeur s'y combinent donc ici.
+    testIgnore: [...(SUITE.testIgnore ?? []), ...(largeur === LARGEUR_DES_EXIGENCES ? [] : [EXIGENCES])],
   })),
   webServer: PILE_FOURNIE ? [] : [
     {

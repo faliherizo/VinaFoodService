@@ -14,6 +14,47 @@
       "etapes": [
         {
           "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references",
+            "population": "administrateur"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifRemise": "motifs[code=BRIS].id",
+            "kgRemise": "unites[code=KG].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/denrees",
+            "population": "administrateur"
+          },
+          "statut": 200,
+          "memoriser": {
+            "stockPoulet": "elements[denreeId={denreePoulet}].theorique"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/ajustements",
+            "population": "administrateur",
+            "corps": {
+              "denreeId": "{denreePoulet}",
+              "quantite": "-{stockPoulet}",
+              "uniteId": "{kgRemise}",
+              "motifId": "{motifRemise}",
+              "commentaire": "Remise à zéro du stock avant un essai de commande de bout en bout"
+            }
+          },
+          "statut": [
+            201,
+            400
+          ]
+        },
+        {
+          "api": {
             "methode": "POST",
             "chemin": "/api/v1/approvisionnement/commandes",
             "population": "chef-cuisinier",
@@ -21,7 +62,7 @@
               "siteId": "{siteCamp}",
               "fournisseurId": "{fournisseur}",
               "du": "2027-06-07",
-              "au": "2027-06-07",
+              "au": "2027-07-04",
               "livraisonLe": "{aujourdhui}"
             }
           },
@@ -418,6 +459,9 @@
         {
           "aller": "/approvisionnement/receptions/{commande}",
           "titre": "{numero}"
+        },
+        {
+          "cliquer": "Articles"
         },
         {
           "voir": "Poitrine de dinde, caisse de 18 kg"

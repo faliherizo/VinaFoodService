@@ -176,6 +176,16 @@
         },
         {
           "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
             "methode": "POST",
             "chemin": "/api/v1/recette/recettes/{recette}/versions",
             "entetes": {

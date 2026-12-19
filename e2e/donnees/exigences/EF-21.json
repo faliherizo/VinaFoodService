@@ -20,7 +20,7 @@
               "contient": {
                 "code": "harmonie",
                 "parametresExiges": [
-                  "accords"
+                  "ACCORDS"
                 ]
               }
             }

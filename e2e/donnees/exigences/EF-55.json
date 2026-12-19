@@ -9,7 +9,7 @@
       "titre": "la prévision part des contingents présents, puis applique un événement hors norme déclaré sur le site",
       "variables": {
         "contingentNom": "E2E-EF55 Équipe ####",
-        "annee2": "29##",
+        "annee2": "21##",
         "jourMois": "1#",
         "description": "Feu de forêt simulé E2E-EF55-####"
       },

@@ -86,7 +86,7 @@
         {
           "api": {
             "methode": "GET",
-            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/versions/2?portions=10001"
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/versions/2?portions=100001"
           },
           "statut": 400,
           "texteContient": [

@@ -192,7 +192,37 @@
                 {
                   "ustensileId": "{louche}",
                   "nombre": 1
-                },
+                }
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "recette.ustensile.en-double"
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 10,
+              "pertePreparation": 0,
+              "perteCuisson": 0,
+              "ingredients": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 1.5,
+                  "uniteId": "{kg}"
+                }
+              ],
+              "etapes": [
+                "Saisir la protéine à feu vif."
+              ],
+              "ustensiles": [
                 {
                   "ustensileId": "{denreePoulet}",
                   "nombre": 1
@@ -205,7 +235,6 @@
           },
           "statut": 400,
           "texteContient": [
-            "recette.ustensile.en-double",
             "recette.ustensile.inconnu"
           ]
         }

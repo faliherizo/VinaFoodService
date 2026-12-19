@@ -1,55 +1,204 @@
 {
   "id": "EF-58",
   "libelle": "L'application fonctionne sur appareil mobile",
-  "stories": ["VF-15"],
+  "stories": [
+    "VF-15"
+  ],
   "ecarts": [
-    { "description": "L'application est une PWA installable (aucune application native iOS ou Android) ; l'exécuteur des scénarios d'exigence joue à 1280 px : l'affichage à 390 px de chaque écran est vérifié par ecrans.spec.ts aux quatre largeurs, pas ici.", "story": "VF-15" }
+    {
+      "description": "L'application est une PWA installable (aucune application native iOS ou Android) ; l'exécuteur des scénarios d'exigence joue à 1280 px : l'affichage à 390 px de chaque écran est vérifié par ecrans.spec.ts aux quatre largeurs, pas ici.",
+      "story": "VF-15"
+    }
   ],
   "scenarios": [
     {
-      "titre": "la tablette télécharge le paquet hors ligne de son site, avec la validité fixée par le tenant",
+      "titre": "la tablette télécharge le paquet hors ligne de son site, avec la validité fixée par le tenant ; sans réception au site, le gérant ne reçoit ni réception ni motif de retour",
       "population": "gerant",
       "etapes": [
-        { "api": { "methode": "GET", "chemin": "/api/v1/synchronisation/sites" }, "statut": 200,
-          "verifier": [{ "chemin": "", "longueur": 1 }, { "chemin": "[0].id", "egal": "{siteCamp}" }] },
-        { "api": { "methode": "GET", "chemin": "/api/v1/synchronisation/sites/{siteCamp}/paquet" }, "statut": 200,
-          "verifier": [{ "chemin": "site.id", "egal": "{siteCamp}" }, { "chemin": "validite.dureeHeures", "auMoins": 1 },
-                       { "chemin": "validite.valideJusquau", "existe": true }, { "chemin": "motifsRetour", "longueurMin": 1 },
-                       { "chemin": "receptions", "existe": true }] },
-        { "api": { "methode": "GET", "chemin": "/api/v1/synchronisation/sites/{siteCafeteria}/paquet" }, "statut": 404 },
-        { "ecran": "Synchronisation de la tablette" },
-        { "voir": "Aucune donnée de site sur cette tablette" }
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/synchronisation/sites"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "longueur": 1
+            },
+            {
+              "chemin": "[0].id",
+              "egal": "{siteCamp}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/synchronisation/sites/{siteCamp}/paquet"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "site.id",
+              "egal": "{siteCamp}"
+            },
+            {
+              "chemin": "validite.dureeHeures",
+              "auMoins": 1
+            },
+            {
+              "chemin": "validite.valideJusquau",
+              "existe": true
+            },
+            {
+              "chemin": "motifsRetour",
+              "longueur": 0
+            },
+            {
+              "chemin": "receptions",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/synchronisation/sites/{siteCafeteria}/paquet"
+          },
+          "statut": 404
+        },
+        {
+          "ecran": "Synchronisation de la tablette"
+        },
+        {
+          "voir": "Aucune donnée de site sur cette tablette"
+        }
       ]
     },
     {
       "titre": "au retour du réseau, une saisie faite hors ligne au-delà de la fenêtre du tenant, ou datée du futur, est refusée sans rien écrire",
       "population": "gerant",
-      "variables": { "expiree": "e2e58000-0000-4000-8000-############", "future": "e2e58001-0000-4000-8000-############" },
+      "variables": {
+        "expiree": "e2e58000-0000-4000-8000-############",
+        "future": "e2e58001-0000-4000-8000-############"
+      },
       "etapes": [
-        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
-          "memoriser": { "kg": "unites[code=KG].id" } },
-        { "api": { "methode": "POST", "chemin": "/api/v1/synchronisation/lots",
-            "corps": { "operations": [
-              { "operationId": "{expiree}", "type": "COMPTE_INVENTAIRE", "saisieLe": "{jour-30}T12:00:00Z",
-                "compte": { "priseId": "{expiree}", "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a3", "quantite": 1, "uniteId": "{kg}",
-                            "estConfirme": true, "luLe": "{jour-30}T12:00:00Z" } },
-              { "operationId": "{future}", "type": "COMPTE_INVENTAIRE", "saisieLe": "{jour+3}T12:00:00Z",
-                "compte": { "priseId": "{future}", "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a3", "quantite": 1, "uniteId": "{kg}",
-                            "estConfirme": true, "luLe": "{jour+3}T12:00:00Z" } }
-            ] } },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/production/references?siteId={siteCamp}"
+          },
           "statut": 200,
-          "verifier": [{ "chemin": "resultats", "longueur": 2 },
-                       { "chemin": "resultats[operationId={expiree}]", "egal": { "statut": "REFUSEE", "code": "synchronisation.operation.expiree" } },
-                       { "chemin": "resultats[operationId={future}]", "egal": { "statut": "REFUSEE", "code": "synchronisation.operation.future" } }] },
-        { "api": { "methode": "POST", "chemin": "/api/v1/synchronisation/lots",
-            "corps": { "operations": [
-              { "operationId": "{expiree}", "type": "COMPTE_INVENTAIRE", "saisieLe": "{jour-30}T12:00:00Z",
-                "compte": { "priseId": "{expiree}", "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a3", "quantite": 1, "uniteId": "{kg}",
-                            "estConfirme": true, "luLe": "{jour-30}T12:00:00Z" } }
-            ] } },
-          "statut": 200, "verifier": [{ "chemin": "resultats[0].statut", "egal": "REFUSEE" }] },
-        { "api": { "methode": "POST", "chemin": "/api/v1/synchronisation/lots", "corps": { "operations": [] } }, "statut": 400,
-          "verifier": [{ "chemin": "erreurs", "contient": { "code": "synchronisation.lot.vide" } }] }
+          "memoriser": {
+            "kg": "unites[code=KG].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/synchronisation/lots",
+            "corps": {
+              "operations": [
+                {
+                  "operationId": "{expiree}",
+                  "type": "COMPTE_INVENTAIRE",
+                  "saisieLe": "{jour-30}T12:00:00Z",
+                  "compte": {
+                    "priseId": "{expiree}",
+                    "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a3",
+                    "quantite": 1,
+                    "uniteId": "{kg}",
+                    "estConfirme": true,
+                    "luLe": "{jour-30}T12:00:00Z"
+                  }
+                },
+                {
+                  "operationId": "{future}",
+                  "type": "COMPTE_INVENTAIRE",
+                  "saisieLe": "{jour+3}T12:00:00Z",
+                  "compte": {
+                    "priseId": "{future}",
+                    "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a3",
+                    "quantite": 1,
+                    "uniteId": "{kg}",
+                    "estConfirme": true,
+                    "luLe": "{jour+3}T12:00:00Z"
+                  }
+                }
+              ]
+            }
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "resultats",
+              "longueur": 2
+            },
+            {
+              "chemin": "resultats[operationId={expiree}]",
+              "egal": {
+                "statut": "REFUSEE",
+                "code": "synchronisation.operation.expiree"
+              }
+            },
+            {
+              "chemin": "resultats[operationId={future}]",
+              "egal": {
+                "statut": "REFUSEE",
+                "code": "synchronisation.operation.future"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/synchronisation/lots",
+            "corps": {
+              "operations": [
+                {
+                  "operationId": "{expiree}",
+                  "type": "COMPTE_INVENTAIRE",
+                  "saisieLe": "{jour-30}T12:00:00Z",
+                  "compte": {
+                    "priseId": "{expiree}",
+                    "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a3",
+                    "quantite": 1,
+                    "uniteId": "{kg}",
+                    "estConfirme": true,
+                    "luLe": "{jour-30}T12:00:00Z"
+                  }
+                }
+              ]
+            }
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "resultats[0].statut",
+              "egal": "REFUSEE"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/synchronisation/lots",
+            "corps": {
+              "operations": []
+            }
+          },
+          "statut": 400,
+          "verifier": [
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "code": "synchronisation.lot.vide"
+              }
+            }
+          ]
+        }
       ]
     }
   ]

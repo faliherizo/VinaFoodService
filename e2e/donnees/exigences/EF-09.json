@@ -134,8 +134,12 @@
               "longueurMin": 1
             },
             {
-              "chemin": "elements[codeProduit=DN-44120].erreurs",
-              "longueur": 0
+              "chemin": "elements",
+              "longueur": 1
+            },
+            {
+              "chemin": "total",
+              "egal": 1
             }
           ]
         },

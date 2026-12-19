@@ -11,6 +11,7 @@
     "test": "playwright test",
     "test:ecrans": "VINAFOOD_E2E_SUITE=ecrans playwright test",
     "test:parcours": "VINAFOOD_E2E_SUITE=parcours playwright test",
+    "test:exigences": "VINAFOOD_E2E_SUITE=exigences playwright test",
     "test:ui": "playwright test --ui",
     "rapport": "playwright show-report rapport/html",
     "navigateurs": "playwright install chromium",

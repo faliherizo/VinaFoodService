@@ -1,48 +1,197 @@
 {
   "id": "EF-52",
   "libelle": "Le prestataire voit son budget annuel prévu et réel et son prévisionnel hebdomadaire, sans ceux des autres",
-  "stories": ["VF-01b", "VF-01c", "VF-03b", "VF-22"],
+  "stories": [
+    "VF-01b",
+    "VF-01c",
+    "VF-03b",
+    "VF-22"
+  ],
   "scenarios": [
     {
       "titre": "le gérant du prestataire lit le budget prévu et réel de son seul site affecté",
       "population": "gerant",
       "etapes": [
-        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/references" }, "statut": 200,
-          "verifier": [{ "chemin": "porteeLimitee", "egal": true }, { "chemin": "sites", "longueur": 1 },
-                       { "chemin": "sites[0].id", "egal": "{siteCamp}" }, { "chemin": "sites[0].prestataireId", "egal": "{prestataire}" }] },
-        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets?exercice=2026" }, "statut": 200,
-          "verifier": [{ "chemin": "elements", "contient": { "siteId": "{siteCamp}", "prestataireId": "{prestataire}", "exercice": 2026 } },
-                       { "chemin": "elements[siteId={siteCafeteria}]", "existe": false }] },
-        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/consommation?exercice=2026" }, "statut": 200,
-          "verifier": [{ "chemin": "sites", "longueur": 1 }, { "chemin": "sites[0].siteId", "egal": "{siteCamp}" },
-                       { "chemin": "sites[0].budgetAnnuel", "egal": 120000 }, { "chemin": "sites[0].realise", "existe": true }] },
-        { "aller": "/finances/budgets?exercice=2026", "titre": "Budgets et information financière" },
-        { "voir": "Camp de démonstration" },
-        { "absent": "Cafétéria de démonstration" }
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/budgets/references"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "porteeLimitee",
+              "egal": true
+            },
+            {
+              "chemin": "sites",
+              "longueur": 1
+            },
+            {
+              "chemin": "sites[0].id",
+              "egal": "{siteCamp}"
+            },
+            {
+              "chemin": "sites[0].prestataireId",
+              "egal": "{prestataire}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/budgets?exercice=2026"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "contient": {
+                "siteId": "{siteCamp}",
+                "prestataireId": "{prestataire}",
+                "exercice": 2026
+              }
+            },
+            {
+              "chemin": "elements[siteId={siteCafeteria}]",
+              "existe": false
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/budgets/consommation?exercice=2026"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "sites",
+              "longueur": 1
+            },
+            {
+              "chemin": "sites[0].siteId",
+              "egal": "{siteCamp}"
+            },
+            {
+              "chemin": "sites[0].budgetAnnuel",
+              "egal": 120000
+            },
+            {
+              "chemin": "sites[0].realise",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "aller": "/finances/budgets?exercice=2026",
+          "titre": "Budgets et information financière"
+        },
+        {
+          "voir": "Camp de démonstration"
+        },
+        {
+          "absent": "Cafétéria de démonstration"
+        }
       ]
     },
     {
       "titre": "le gérant saisit et relit le prévisionnel hebdomadaire de son site",
       "population": "gerant",
       "etapes": [
-        { "api": { "methode": "PUT", "chemin": "/api/v1/finance/budgets/previsionnel/{siteCamp}/{semaine+2}", "corps": { "montant": 4321.5 } },
-          "statut": 204 },
-        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/previsionnel?siteId={siteCamp}&semaine={semaine+2}" }, "statut": 200,
-          "verifier": [{ "chemin": "siteId", "egal": "{siteCamp}" }, { "chemin": "semaines", "longueur": 6 },
-                       { "chemin": "semaines", "contient": { "semaine": "{semaine+2}", "saisi": 4321.5, "previsionnel": 4321.5 } }] }
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/finance/budgets/previsionnel/{siteCamp}/{semaine+2}",
+            "corps": {
+              "montant": 4321.5
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/budgets/previsionnel?siteId={siteCamp}&semaine={semaine+2}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "siteId",
+              "egal": "{siteCamp}"
+            },
+            {
+              "chemin": "semaines",
+              "longueur": 6
+            },
+            {
+              "chemin": "semaines",
+              "contient": {
+                "semaine": "{semaine+2}",
+                "saisi": 4321.5,
+                "previsionnel": 4321.5
+              }
+            }
+          ]
+        }
       ]
     },
     {
       "titre": "le budget et le prévisionnel d'un site non affecté au prestataire lui sont refusés",
       "population": "gerant",
       "etapes": [
-        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/previsionnel?siteId={siteCafeteria}" }, "statut": 404 },
-        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/consommation?exercice=2026&siteId={siteCafeteria}" }, "statut": 404 },
-        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets?exercice=2026&siteId={siteCafeteria}" }, "statut": 404 },
-        { "api": { "methode": "PUT", "chemin": "/api/v1/finance/budgets/previsionnel/{siteCafeteria}/{semaine+2}", "corps": { "montant": 1 } },
-          "statut": 404 },
-        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/6b2e0d7c-0000-4000-8000-000000002201", "population": "fournisseur" },
-          "statut": [403, 404] }
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/budgets/previsionnel?siteId={siteCafeteria}"
+          },
+          "statut": 404
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/budgets/consommation?exercice=2026&siteId={siteCafeteria}"
+          },
+          "statut": 404
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/budgets?exercice=2026&siteId={siteCafeteria}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "longueur": 0
+            },
+            {
+              "chemin": "total",
+              "egal": 0
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/finance/budgets/previsionnel/{siteCafeteria}/{semaine+2}",
+            "corps": {
+              "montant": 1
+            }
+          },
+          "statut": 404
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/finance/budgets/6b2e0d7c-0000-4000-8000-000000002201",
+            "population": "fournisseur"
+          },
+          "statut": [
+            403,
+            404
+          ]
+        }
       ]
     }
   ]

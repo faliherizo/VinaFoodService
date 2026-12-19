@@ -1,59 +1,264 @@
 {
   "id": "EF-59",
   "libelle": "Les données existantes se reprennent (recettes, denrées, prix, inventaires)",
-  "stories": ["VF-29"],
+  "stories": [
+    "VF-29"
+  ],
   "ecarts": [
-    { "description": "La reprise de l'inventaire d'ouverture n'est pas proposée : seuls les denrées, les prix et les recettes se reprennent.", "story": "VF-29" }
+    {
+      "description": "La reprise de l'inventaire d'ouverture n'est pas proposée : seuls les denrées, les prix et les recettes se reprennent.",
+      "story": "VF-29"
+    }
   ],
   "scenarios": [
     {
       "titre": "les recettes, denrées et prix se reprennent selon un gabarit CSV publié par type",
       "population": "administratrice",
       "etapes": [
-        { "api": { "methode": "GET", "chemin": "/api/v1/integration/reprises/types" }, "statut": 200,
-          "verifier": [{ "chemin": "", "contient": { "type": "denrees" } }, { "chemin": "", "contient": { "type": "prix" } },
-                       { "chemin": "", "contient": { "type": "recettes" } }] },
-        { "api": { "methode": "GET", "chemin": "/api/v1/integration/reprises/types/denrees/gabarit" }, "statut": 200,
-          "texteContient": ["code", "nom", "categorie", "unite_principale"] }
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/integration/reprises/types"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "type": "denrees"
+              }
+            },
+            {
+              "chemin": "",
+              "contient": {
+                "type": "prix"
+              }
+            },
+            {
+              "chemin": "",
+              "contient": {
+                "type": "recettes"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/integration/reprises/types/denrees/gabarit"
+          },
+          "statut": 200,
+          "texteContient": [
+            "code",
+            "nom",
+            "categorie",
+            "unite_principale"
+          ]
+        }
       ]
     },
     {
-      "titre": "un lot de denrées validé puis appliqué crée la denrée au catalogue, et rejoué ne la duplique pas",
-      "population": "administratrice",
+      "titre": "un lot de denrées validé puis appliqué crée la denrée au catalogue, et rejoué ne la duplique pas ; sans droit d'écrire au catalogue, l'application est refusée",
+      "population": "administrateur",
       "etapes": [
-        { "api": { "methode": "POST", "chemin": "/api/v1/integration/reprises/lots?type=denrees&activer=true", "typeContenu": "text/csv",
-            "texte": "code;nom;categorie;unite_principale\nE2E-EF59-0001;Millet (essai EF-59);FECULENTS;KG\n" },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/integration/reprises/lots?type=denrees&activer=true",
+            "typeContenu": "text/csv",
+            "texte": "code;nom;categorie;unite_principale\n{codeDenree};Millet (essai EF-59);FECULENTS;KG\n"
+          },
           "statut": 201,
-          "verifier": [{ "chemin": "type", "egal": "denrees" }, { "chemin": "lignes.total", "egal": 1 }, { "chemin": "lignes.rejetees", "egal": 0 }],
-          "memoriser": { "lot": "id", "version": "@etag" } },
-        { "api": { "methode": "POST", "chemin": "/api/v1/integration/reprises/lots/{lot}/application", "entetes": { "If-Match": "{version}" } },
-          "statut": 200, "verifier": [{ "chemin": "lignes.rejetees", "egal": 0 }, { "chemin": "appliqueLe", "existe": true }] },
-        { "api": { "methode": "GET", "chemin": "/api/v1/catalogue/denrees?recherche=E2E-EF59-0001" }, "statut": 200,
-          "verifier": [{ "chemin": "elements", "contient": { "code": "E2E-EF59-0001", "nom": "Millet (essai EF-59)" } }, { "chemin": "total", "egal": 1 }] },
-        { "api": { "methode": "POST", "chemin": "/api/v1/integration/reprises/lots?type=denrees&activer=true", "typeContenu": "text/csv",
-            "texte": "code;nom;categorie;unite_principale\nE2E-EF59-0001;Millet (essai EF-59);FECULENTS;KG\n" },
-          "statut": 201, "verifier": [{ "chemin": "lignes.inchangees", "egal": 1 }, { "chemin": "lignes.aAppliquer", "egal": 0 }] },
-        { "ecran": "Reprise des données (onglet Reprise)" },
-        { "voir": "Nouveau lot de reprise" }
-      ]
+          "verifier": [
+            {
+              "chemin": "type",
+              "egal": "denrees"
+            },
+            {
+              "chemin": "lignes.total",
+              "egal": 1
+            },
+            {
+              "chemin": "lignes.rejetees",
+              "egal": 0
+            }
+          ],
+          "memoriser": {
+            "lot": "id",
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/integration/reprises/lots/{lot}/application",
+            "entetes": {
+              "If-Match": "{version}"
+            },
+            "population": "administratrice"
+          },
+          "statut": 403,
+          "verifier": [
+            {
+              "chemin": "code",
+              "egal": "catalogue.portee.refusee"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/integration/reprises/lots/{lot}/application",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes.rejetees",
+              "egal": 0
+            },
+            {
+              "chemin": "appliqueLe",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/denrees?recherche={codeDenree}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "contient": {
+                "code": "{codeDenree}",
+                "nom": "Millet (essai EF-59)"
+              }
+            },
+            {
+              "chemin": "total",
+              "egal": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/integration/reprises/lots?type=denrees&activer=true",
+            "typeContenu": "text/csv",
+            "texte": "code;nom;categorie;unite_principale\n{codeDenree};Millet (essai EF-59);FECULENTS;KG\n"
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "lignes.inchangees",
+              "egal": 1
+            },
+            {
+              "chemin": "lignes.aAppliquer",
+              "egal": 0
+            }
+          ]
+        },
+        {
+          "ecran": "Reprise des données (onglet Reprise)"
+        },
+        {
+          "voir": "Nouveau lot de reprise"
+        }
+      ],
+      "variables": {
+        "codeDenree": "E2E-EF59-######"
+      }
     },
     {
       "titre": "chaque ligne invalide d'un lot est rejetée avec la colonne à corriger, sans rien écrire",
       "population": "administratrice",
-      "variables": { "code": "E2E-EF59-######" },
+      "variables": {
+        "code": "E2E-EF59-######"
+      },
       "etapes": [
-        { "api": { "methode": "POST", "chemin": "/api/v1/integration/reprises/lots?type=denrees", "typeContenu": "text/csv",
-            "texte": "code;nom;categorie;unite_principale\n{code};Orge (essai);INCONNUE;KG\n{code}B;Avoine (essai);FECULENTS;ZZZ\n" },
-          "statut": 201, "verifier": [{ "chemin": "lignes.total", "egal": 2 }, { "chemin": "lignes.rejetees", "egal": 2 }],
-          "memoriser": { "lot": "id" } },
-        { "api": { "methode": "GET", "chemin": "/api/v1/integration/reprises/lots/{lot}/lignes?statut=REJETEE" }, "statut": 200,
-          "verifier": [{ "chemin": "elements", "contient": { "cle": "{code}", "erreurs": [{ "colonne": "categorie" }] } },
-                       { "chemin": "elements", "contient": { "cle": "{code}B", "erreurs": [{ "colonne": "unite_principale", "code": "catalogue.denree.unite-inconnue" }] } }] },
-        { "api": { "methode": "GET", "chemin": "/api/v1/catalogue/denrees?recherche={code}" }, "statut": 200,
-          "verifier": [{ "chemin": "total", "egal": 0 }] },
-        { "api": { "methode": "POST", "chemin": "/api/v1/integration/reprises/lots?type=denrees", "typeContenu": "text/csv", "population": "conseillere",
-            "texte": "code;nom;categorie;unite_principale\n{code};Orge (essai);FECULENTS;KG\n" },
-          "statut": 403 }
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/integration/reprises/lots?type=denrees",
+            "typeContenu": "text/csv",
+            "texte": "code;nom;categorie;unite_principale\n{code};Orge (essai);INCONNUE;KG\n{code}B;Avoine (essai);FECULENTS;ZZZ\n"
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "lignes.total",
+              "egal": 2
+            },
+            {
+              "chemin": "lignes.rejetees",
+              "egal": 2
+            }
+          ],
+          "memoriser": {
+            "lot": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/integration/reprises/lots/{lot}/lignes?statut=REJETEE"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "contient": {
+                "cle": "{code}",
+                "erreurs": [
+                  {
+                    "colonne": "categorie"
+                  }
+                ]
+              }
+            },
+            {
+              "chemin": "elements",
+              "contient": {
+                "cle": "{code}B",
+                "erreurs": [
+                  {
+                    "colonne": "unite_principale",
+                    "code": "catalogue.denree.unite-inconnue"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/denrees?recherche={code}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "total",
+              "egal": 0
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/integration/reprises/lots?type=denrees",
+            "typeContenu": "text/csv",
+            "population": "conseillere",
+            "texte": "code;nom;categorie;unite_principale\n{code};Orge (essai);FECULENTS;KG\n"
+          },
+          "statut": 403
+        }
       ]
     }
   ]

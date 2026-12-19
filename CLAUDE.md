@@ -77,7 +77,7 @@ scripts/tester.sh unitaires architecture integration bdd couverture   # suites u
 cd backend  && ./mvnw verify -Dopenapi.regenerer=true           # régénère docs/api/openapi.json
 cd backend  && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 cd frontend && npm run verifier                                 # ESLint (frontières) + tsc + tests + couverture + build
-cd e2e      && npm ci && npx playwright install && npm test   # ou npm run test:ecrans | test:parcours
+cd e2e      && npm ci && npx playwright install && npm test   # ou npm run test:ecrans | test:parcours | test:exigences
 docker compose up -d --build                                    # application complète
 python3 scripts/convertir_documents_ao.py                       # 00_sources/*.md
 python3 scripts/construire_matrice_tracabilite.py               # matrice de traçabilité

@@ -228,7 +228,8 @@ const ACTIONS: Readonly<Record<EtapeEcran["genre"], Action>> = {
   },
   voir: async (execution, etape) => {
     const lue = etape as Extract<Etape, { genre: "voir" }>;
-    await expect(zone(execution, lue.dans).getByText(texteRempli(lue.texte, execution.valeurs)).first()).toBeVisible();
+    // Un texte repris par une option de liste fermée est caché : le constat porte sur la première occurrence affichée.
+    await expect(zone(execution, lue.dans).getByText(texteRempli(lue.texte, execution.valeurs)).filter({ visible: true }).first()).toBeVisible();
     return false;
   },
   absent: async (execution, etape) => {
