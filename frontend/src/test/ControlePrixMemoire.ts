@@ -1,8 +1,9 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
+import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 import type { ControlePrixGateway } from "../finance/application/port/ControlePrixGateway";
 import type {
   CommandeAFacturer, ControleHebdomadaire, Demande, DemandeCreee, DetailDemande, EtatDemande, FiltresControle, LigneControlee, PageControle,
-  ParametresControle, ReferencesControle, ReponseFournisseur, SaisieDemande, SaisieFacture, SaisieParametresControle,
+  ParametresControle, PieceJointe, ReferencesControle, ReponseFournisseur, SaisieDemande, SaisieFacture, SaisieParametresControle,
 } from "../finance/domaine/modele/ControlePrix";
 
 const TAILLE = 20;
@@ -23,6 +24,10 @@ export interface DonneesControlePrix {
   readonly refusFacture?: Error;
   readonly refusTransition?: Error;
   readonly refusParametres?: Error;
+  /** Pièces jointes par demande (VF-41). */
+  readonly pieces?: Readonly<Record<string, readonly PieceJointe[]>>;
+  readonly refusPiece?: Error;
+  readonly panneExport?: Error;
 }
 
 export const REFERENCES_CONTROLE_VIDES: ReferencesControle = { perimetre: "TENANT", fournisseurs: [], sites: [], semaineCourante: "2026-W48",
@@ -44,6 +49,9 @@ export class ControlePrixMemoire implements ControlePrixGateway {
   readonly preparations: SaisieDemande[] = [];
   readonly transitions: { readonly id: string; readonly acte: string; readonly version: number; readonly reponse?: ReponseFournisseur }[] = [];
   readonly parametres: { readonly saisie: SaisieParametresControle; readonly version: number }[] = [];
+  readonly exports: FiltresControle[] = [];
+  readonly jointes: { readonly demandeId: string; readonly nom: string }[] = [];
+  readonly telechargees: string[] = [];
 
   constructor(private readonly donnees: DonneesControlePrix = {}) {}
 
@@ -120,5 +128,28 @@ export class ControlePrixMemoire implements ControlePrixGateway {
     if (this.donnees.refusTransition !== undefined) return Promise.reject(this.donnees.refusTransition);
     this.transitions.push(transition);
     return Promise.resolve();
+  }
+
+  exporterControle(filtres: FiltresControle): Promise<FichierTelecharge> {
+    if (this.donnees.panneExport !== undefined) return Promise.reject(this.donnees.panneExport);
+    this.exports.push(filtres);
+    return Promise.resolve({ nom: `controle-prix-${filtres.semaine}.csv`, contenu: new Blob(["Facture"], { type: "text/csv" }) });
+  }
+
+  listerPiecesJointes(demandeId: string): Promise<readonly PieceJointe[]> {
+    return Promise.resolve([...(this.donnees.pieces?.[demandeId] ?? []), ...this.jointes.filter((jointe) => jointe.demandeId === demandeId)
+      .map((jointe, rang) => ({ id: `jointe-${String(rang)}`, nom: jointe.nom, typeMedia: "application/pdf", taille: 1, empreinte: "0".repeat(64),
+        deposeePar: "essai", deposeeLe: "2026-12-15T14:00:00Z" }))]);
+  }
+
+  joindrePiece(demandeId: string, fichier: File): Promise<void> {
+    if (this.donnees.refusPiece !== undefined) return Promise.reject(this.donnees.refusPiece);
+    this.jointes.push({ demandeId, nom: fichier.name });
+    return Promise.resolve();
+  }
+
+  telechargerPiece(demandeId: string, pieceId: string): Promise<FichierTelecharge> {
+    this.telechargees.push(`${demandeId}/${pieceId}`);
+    return Promise.resolve({ nom: "piece.pdf", contenu: new Blob(["%PDF-"], { type: "application/pdf" }) });
   }
 }

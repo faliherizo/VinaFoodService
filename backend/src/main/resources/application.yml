@@ -80,6 +80,15 @@ vinafood:
     traitement:
       simultanes: ${VINAFOOD_PHOTOS_TRAITEMENTS_SIMULTANES:4}
       attente: ${VINAFOOD_PHOTOS_ATTENTE:2s}
+  # Pièces jointes des demandes de crédit ou de charge (VF-41, ADR 0169) : mêmes stockages que les photographies, sous le préfixe
+  # pieces-jointes/ ; par défaut, le seau des photographies.
+  pieces-jointes:
+    stockage: ${VINAFOOD_PIECES_JOINTES_STOCKAGE:${VINAFOOD_PHOTOS_STOCKAGE:fichiers}}
+    repertoire: ${VINAFOOD_PIECES_JOINTES_REPERTOIRE:${java.io.tmpdir}/vinafood-pieces-jointes}
+    objet:
+      seau: ${VINAFOOD_PIECES_JOINTES_SEAU:${VINAFOOD_PHOTOS_SEAU:}}
+      region: ${VINAFOOD_PIECES_JOINTES_REGION:${VINAFOOD_PHOTOS_REGION:ca-central-1}}
+      point-acces: ${VINAFOOD_PIECES_JOINTES_POINT_ACCES:${VINAFOOD_PHOTOS_POINT_ACCES:}}
   securite:
     jeton:
       # Émetteur de la console de l'éditeur (ADR 0036) : aucune valeur dans le dépôt. Le fournisseur de chaque tenant est au registre.
@@ -178,6 +187,11 @@ vinafood:
     taille-reponse: 1048576
     planification-active: ${VINAFOOD_ECHANGES_PLANIFICATION_ACTIVE:true}
     intervalle: ${VINAFOOD_ECHANGES_INTERVALLE:PT1M}
+  # File de reprise des imputations budgétaires en échec (VF-41, ADR 0169) : un passage par cadence, chaque tenant actif servi.
+  finance:
+    reprise-imputations:
+      active: ${VINAFOOD_REPRISE_IMPUTATIONS_ACTIVE:true}
+      intervalle: ${VINAFOOD_REPRISE_IMPUTATIONS_INTERVALLE:PT1M}
   # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
   sauvegardes:
     retention: ${VINAFOOD_SAUVEGARDES_RETENTION:P35D}

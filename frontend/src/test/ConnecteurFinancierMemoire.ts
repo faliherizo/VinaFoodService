@@ -53,6 +53,7 @@ export class ConnecteurFinancierMemoire implements ConnecteurFinancierGateway {
   private readonly panne: Error | undefined;
   readonly reglages: { reglage: ReglageFinancier; version: number }[] = [];
   readonly charges: TypeChargement[] = [];
+  readonly complets: boolean[] = [];
   /** Résultat du prochain essai de connexion. */
   prochainEssai: ResultatTirage = { type: "TEST", resultat: "SUCCES", code: null, lignes: null, enQuarantaine: null };
   /** Code d'échec du prochain chargement ; `null` : il réussit. */
@@ -95,8 +96,9 @@ export class ConnecteurFinancierMemoire implements ConnecteurFinancierGateway {
     return Promise.resolve(this.prochainEssai);
   }
 
-  charger(type: TypeChargement): Promise<ChargementComptable> {
+  charger(type: TypeChargement, complet: boolean): Promise<ChargementComptable> {
     this.charges.push(type);
+    this.complets.push(complet);
     const chargement: ChargementComptable = { ...CHARGEMENT_BUDGETS, id: `chg-${String(this.chargements.length + 1)}`, type,
       declenchement: "MANUEL", fin: "2026-12-06T14:00:00Z", echec: this.prochainEchec, rejetees: 0, lues: 2, importees: 2, dejaPresentes: 0 };
     this.chargements = [chargement, ...this.chargements];

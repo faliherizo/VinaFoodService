@@ -1,11 +1,11 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { BudgetsGateway } from "../../application/port/BudgetsGateway";
 import type {
-  Budget, CompteAPayer, Consommation, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
+  Budget, EtatImputation, ImputationEnReprise, CompteAPayer, Consommation, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
   ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget,
 } from "../../domaine/modele/Budgets";
 import type {
-  BudgetDto, CompteAPayerDto, ConsommationDto, DetailBudgetDto, EcritureDto, PageBudgetsDto, PrevisionnelDto, ReferencesBudgetsDto,
+  BudgetDto, CompteAPayerDto, ImputationEnRepriseDto, ConsommationDto, DetailBudgetDto, EcritureDto, PageBudgetsDto, PrevisionnelDto, ReferencesBudgetsDto,
 } from "../dto/BudgetsDto";
 import {
   versBudget, versConsommation, versCorpsBudget, versCorpsDebours, versCorpsParametresBudget, versCorpsRevision, versDetailBudget, versEcriture,
@@ -88,5 +88,15 @@ export class BudgetsGatewayHttp implements BudgetsGateway {
 
   async remplacerParametres(saisie: SaisieParametresBudget, version: number): Promise<void> {
     await this.http.remplacer<unknown>(`${BUDGETS}/parametres`, versCorpsParametresBudget(saisie), version);
+  }
+
+  async listerImputations(etat: EtatImputation | "", page: number): Promise<PageBudgets<ImputationEnReprise>> {
+    const parametres = requete({ etat, page: String(page), taille: TAILLE });
+    return versPageBudgets(await this.http.lire<PageBudgetsDto<ImputationEnRepriseDto>>(`${BUDGETS}/imputations?${parametres}`),
+      (imputation) => ({ ...imputation }));
+  }
+
+  async relancerImputation(id: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${BUDGETS}/imputations/${encodeURIComponent(id)}/relance`, undefined);
   }
 }

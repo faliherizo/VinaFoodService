@@ -107,7 +107,8 @@ public class EchangesComptablesPersistanceAdaptateur implements EnvoiComptableRe
         ChargementComptable.Deroulement deroulement = chargement.deroulement();
         ChargementComptableJpa.Cle cle = new ChargementComptableJpa.Cle(chargement.locataire().valeur(), chargement.id().valeur());
         entites.persist(new ChargementComptableJpa(cle, new ChargementComptableJpa.Deroulement(deroulement.type().name(),
-                deroulement.declenchement().name(), deroulement.debut(), deroulement.fin(), chargement.echec().orElse(null)),
+                deroulement.declenchement().name(), deroulement.debut(), deroulement.fin(), chargement.echec().orElse(null),
+                deroulement.complet()),
                 new ChargementComptableJpa.Compteurs(chargement.bilan().lues(), chargement.bilan().importees(),
                         chargement.bilan().dejaPresentes(), chargement.bilan().rejetees().size())));
         entites.flush();

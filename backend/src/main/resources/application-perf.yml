@@ -18,3 +18,12 @@ vinafood:
     reauthentifications:
       maximum: 1000000
       fenetre: PT15M
+  # VF-41 (ADR 0169) : serveur comptable simulé (stratégie « simulation », profil perf seulement) — volumes et latence des tirs.
+  integration:
+    comptable:
+      simulation:
+        budgets: ${VINAFOOD_SIMULATION_BUDGETS:200}
+        centres: ${VINAFOOD_SIMULATION_CENTRES:20}
+        factures: ${VINAFOOD_SIMULATION_FACTURES:200}
+        paiements: ${VINAFOOD_SIMULATION_PAIEMENTS:200}
+        latence: ${VINAFOOD_SIMULATION_LATENCE:PT0.05S}

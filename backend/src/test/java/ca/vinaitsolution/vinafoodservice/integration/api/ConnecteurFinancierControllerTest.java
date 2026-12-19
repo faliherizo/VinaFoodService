@@ -99,6 +99,35 @@ class ConnecteurFinancierControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitReprendreLaQuarantaineParUnChargementCompletUneFoisLaCorrespondanceCorrigee() throws Exception {
+        // Arrange
+        envoyer(put(CONNECTEUR).header(HttpHeaders.IF_MATCH, "\"0\""), administrateur, DEMONSTRATION).andExpect(status().isOk());
+        envoyer(post(FINANCIER + "/chargements").param("type", "BUDGETS"), administrateur).andExpect(status().isOk())
+                .andExpect(jsonPath("$.compteurs.rejetees").value(2)).andExpect(jsonPath("$.complet").value(false));
+        correspondre("CENTRE_COUTS", "CC-DEMO-01", jeu.site).andExpect(status().isNoContent());
+        envoyer(post(FINANCIER + "/chargements").param("type", "BUDGETS"), administrateur).andExpect(status().isOk())
+                .andExpect(jsonPath("$.compteurs.lues").value(0));
+
+        // Act
+        ResultActions complet = envoyer(post(FINANCIER + "/chargements").param("type", "BUDGETS").param("complet", "true"), administrateur);
+
+        // Assert
+        complet.andExpect(status().isOk()).andExpect(jsonPath("$.complet").value(true)).andExpect(jsonPath("$.compteurs.importees").value(1))
+                .andExpect(jsonPath("$.compteurs.rejetees").value(1));
+        envoyer(get(FINANCIER + "/chargements"), lecteur).andExpect(jsonPath("$.elements[0].complet").value(true));
+    }
+
+    @Test
+    void doitRefuserUnArticleVersUneDenreeInexistante() throws Exception {
+        // Act
+        ResultActions refus = correspondre("ARTICLE", "MAT-INCONNU", UUID.randomUUID());
+
+        // Assert
+        refus.andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("integration.comptable.objet-interne-inconnu"));
+        envoyer(get(FINANCIER + "/correspondances").param("type", "ARTICLE"), lecteur).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
     void doitMettreEnQuarantaineUneFactureDUneCommandeInconnue() throws Exception {
         // Arrange
         envoyer(put(CONNECTEUR).header(HttpHeaders.IF_MATCH, "\"0\""), administrateur, DEMONSTRATION).andExpect(status().isOk());

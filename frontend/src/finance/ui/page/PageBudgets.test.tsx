@@ -8,12 +8,19 @@ import {
   BUDGET_BROUILLON, COMPTE, CONSOMMATION_SANS_BUDGET, contenuBudgets, permissionsBudgets, PREVISIONNEL, REFERENCES_BUDGETS,
 } from "../../../test/donneesBudgets";
 import { rendreRoute } from "../../../test/rendu";
+import type { ImputationEnReprise } from "../../domaine/modele/Budgets";
 
 const TOUT = ["finance.budget.lire", "finance.budget.saisir", "finance.budget.approuver", "finance.previsionnel.saisir", "finance.parametrer"];
 const CHEMIN = "/finances/budgets";
 const PANNE = new ErreurApi(503, "commun.service-indisponible");
 
 type Utilisateur = ReturnType<typeof userEvent.setup>;
+
+const ABANDONNEE: ImputationEnReprise = { id: "imp-1", genre: "ECRITURES", source: "DEMANDE", faitId: "d1", reference: "CR-2026-0001",
+  etat: "ABANDONNEE", essais: 6, prochainEssai: null, dernierCode: "DataAccessResourceFailureException", consigneeLe: "2026-12-14T15:00:00Z",
+  repriseLe: null };
+const EN_ATTENTE: ImputationEnReprise = { ...ABANDONNEE, id: "imp-2", genre: "ACHAT", source: "RECEPTION", faitId: "r1", reference: null,
+  etat: "EN_ATTENTE", essais: 2, prochainEssai: "2026-12-14T15:04:00Z" };
 
 function rendre(donnees: DonneesBudgets = contenuBudgets(), permissions: readonly string[] = TOUT, chemin = CHEMIN) {
   const budgets = new BudgetsMemoire(donnees);
@@ -587,5 +594,50 @@ describe("PageBudgets — budgets, approbation, débours, journal, seuils", () =
 
     // Assert
     expect(await screen.findByText("Seuils d'alerte enregistrés.")).toBeInTheDocument();
+  });
+
+  it("liste les imputations en reprise, filtre par état et relance une imputation abandonnée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { budgets } = rendre({ ...contenuBudgets(), imputations: [ABANDONNEE, EN_ATTENTE] });
+    const panneau = await onglet(utilisateur, "Imputations en reprise");
+    const abandonnee = await within(panneau).findByRole("row", { name: /^CR-2026-0001/ });
+    expect(abandonnee).toHaveTextContent("Abandonnée");
+    expect(within(panneau).getByRole("row", { name: /^Réception/ })).toHaveTextContent("En attente");
+    expect(within(panneau).getAllByRole("button", { name: /^Relancer/ })).toHaveLength(1);
+    expect(await violations(panneau)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(abandonnee).getByRole("button", { name: "Relancer CR-2026-0001" }));
+
+    // Assert
+    expect(await screen.findByText("Imputation remise en attente : elle sera reprise au prochain passage.")).toBeInTheDocument();
+    expect(budgets.relances).toEqual(["imp-1"]);
+    await utilisateur.selectOptions(within(panneau).getByLabelText("État"), "En attente");
+    await vi.waitFor(() => expect(within(panneau).queryByRole("row", { name: /^CR-2026-0001/ })).not.toBeInTheDocument());
+  });
+
+  it("annonce une relance refusée et une file vide, et réserve l'onglet au paramétrage", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre({ ...contenuBudgets(), imputations: [ABANDONNEE], refusRelance: new ErreurApi(409, "finance.imputation.non-relancable") });
+    const panneau = await onglet(utilisateur, "Imputations en reprise");
+
+    // Act
+    await utilisateur.click(await within(panneau).findByRole("button", { name: "Relancer CR-2026-0001" }));
+
+    // Assert
+    expect(await within(panneau).findByText(/Seule une imputation abandonnée peut être relancée/u)).toBeInTheDocument();
+    await utilisateur.selectOptions(within(panneau).getByLabelText("État"), "Reprise");
+    expect(await within(panneau).findByText("Aucune imputation en reprise.")).toBeInTheDocument();
+  });
+
+  it("ne propose pas la file de reprise sans la permission de paramétrer", async () => {
+    // Act
+    rendre(contenuBudgets(), ["finance.budget.lire"]);
+
+    // Assert
+    expect(await screen.findByRole("tab", { name: "Journal" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Imputations en reprise" })).not.toBeInTheDocument();
   });
 });

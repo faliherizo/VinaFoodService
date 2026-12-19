@@ -51,8 +51,9 @@ export class ConnecteurFinancierGatewayHttp implements ConnecteurFinancierGatewa
     return versResultat(await this.http.envoyer<ResultatEchangeDto>(`${RACINE}/connecteur/test`));
   }
 
-  async charger(type: TypeChargement): Promise<ChargementComptable> {
-    return versChargementComptable(await this.http.envoyer<ChargementComptableDto>(`${RACINE}/chargements?${requete({ type })}`));
+  async charger(type: TypeChargement, complet: boolean): Promise<ChargementComptable> {
+    const parametres = requete({ type, complet: complet ? "true" : "" });
+    return versChargementComptable(await this.http.envoyer<ChargementComptableDto>(`${RACINE}/chargements?${parametres}`));
   }
 
   async listerCorrespondances(type: TypeCorrespondance | "", page: number): Promise<PageListe<Correspondance>> {

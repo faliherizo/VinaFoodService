@@ -55,6 +55,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Commandes du connecteur financier (VF-27) : réglage contre les hôtes autorisés et les stratégies offertes, essai, chargement manuel,
@@ -82,7 +83,7 @@ class ComptabiliteGestionnairesTest {
 
     private DefinirCorrespondanceComptableGestionnaire definir() {
         return new DefinirCorrespondanceComptableGestionnaire(essai.memoire, new DefinirCorrespondanceComptableGestionnaire.Objets(
-                essai.sites(), essai.fournisseurs()), essai.portee());
+                essai.sites(), essai.fournisseurs(), essai.denrees()), essai.portee());
     }
 
     private DefinirCorrespondanceComptableCommande correspondance(String type, UUID interne) {
@@ -280,7 +281,7 @@ class ComptabiliteGestionnairesTest {
     @Test
     void doitFaireCorrespondreUnFournisseurConnuEtUnArticle() {
         // Arrange
-        UUID denree = UUID.randomUUID();
+        UUID denree = essai.denree;
         definir().traiter(correspondance("FOURNISSEUR", essai.fournisseur));
 
         // Act
@@ -299,6 +300,47 @@ class ComptabiliteGestionnairesTest {
 
         // Act & Assert
         assertThatExceptionOfType(ObjetInterneInconnu.class).isThrownBy(() -> gestionnaire.traiter(commande));
+    }
+
+    @Test
+    void doitRefuserUnArticleVersUneDenreeInexistante() {
+        // Arrange
+        DefinirCorrespondanceComptableGestionnaire gestionnaire = definir();
+        DefinirCorrespondanceComptableCommande commande = correspondance("ARTICLE", UUID.randomUUID());
+
+        // Act
+        Throwable refus = catchThrowable(() -> gestionnaire.traiter(commande));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ObjetInterneInconnu.class);
+        assertThat(essai.memoire.table(essai.locataire).correspondances()).isEmpty();
+    }
+
+    @Test
+    void doitRechargerToutLEchangeSansDepuisQuandLeChargementEstComplet() {
+        // Arrange
+        essai.regler(ComptabiliteFabrique.TOUTES, true);
+        essai.strategie.programmer(List.of(new BudgetExterneVue("BUD-1", "CC100", 2026, List.of(BigDecimal.TEN), "CAD")), List.of(),
+                List.of());
+        ChargerDonneesComptablesGestionnaire gestionnaire = new ChargerDonneesComptablesGestionnaire(essai.memoire, essai.importation(),
+                essai.portee());
+        ChargementComptableVue quarantaine = gestionnaire.traiter(new ChargerDonneesComptablesCommande(essai.locataire,
+                Optional.of("BUDGETS")));
+        essai.correspondre(TypeCorrespondance.CENTRE_COUTS, "CC100", essai.site);
+        essai.horloge.avancer(java.time.Duration.ofMinutes(1));
+        ChargementComptableVue incremental = gestionnaire.traiter(new ChargerDonneesComptablesCommande(essai.locataire,
+                Optional.of("BUDGETS")));
+
+        // Act
+        ChargementComptableVue complet = gestionnaire.traiter(new ChargerDonneesComptablesCommande(essai.locataire,
+                Optional.of("BUDGETS"), true));
+
+        // Assert
+        assertThat(quarantaine.compteurs().rejetees()).isEqualTo(1);
+        assertThat(essai.strategie.depuis()).hasSize(3).last().isEqualTo(Optional.empty());
+        assertThat(essai.strategie.depuis().get(1)).isPresent();
+        assertThat(List.of(incremental.periode().complet(), complet.periode().complet())).containsExactly(false, true);
+        assertThat(complet.compteurs().lues()).isEqualTo(1);
     }
 
     @Test

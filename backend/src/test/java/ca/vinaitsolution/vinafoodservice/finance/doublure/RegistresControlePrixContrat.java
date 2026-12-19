@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.LigneDemandeeVu
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.DemandeAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresControle;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.LigneDejaDemandee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.NumeroFactureDejaSaisi;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.DemandeAjustementRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
@@ -45,6 +46,7 @@ import static ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFab
 import static ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique.q;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Contrat des ports du contrôle des prix facturés, exécuté contre la doublure et contre PostgreSQL (LSP ; VF-21, EF-43). */
 public interface RegistresControlePrixContrat {
@@ -261,6 +263,44 @@ public interface RegistresControlePrixContrat {
                 EtatAjustement.BROUILLON));
         assertThat(lecture().lignesDemandees(locataire, Set.of())).isEmpty();
         assertThat(demandes().denreesDemandees(locataire(), facture.id())).isEmpty();
+    }
+
+    @Test
+    default void doitRefuserUneLigneDejaPorteeParUneDemandeEnCoursDeLaMemeFacture() {
+        // Arrange
+        LocataireId locataire = locataire();
+        FactureFournisseur facture = saisie(locataire, "F-4101", ControlePrixFabrique.Destination.nouvelle());
+        DemandeAjustement premiere = preparee(locataire, facture, 1);
+        DemandeAjustement seconde = ControlePrixFabrique.demande(locataire, facture, 2,
+                List.of(ajustement(facture.lignes().getFirst().denree(), "12.00")));
+
+        // Act
+        Throwable refus = catchThrowable(() -> demandes().ajouter(seconde));
+
+        // Assert
+        assertThat(refus).isInstanceOf(LigneDejaDemandee.class);
+        assertThat(demandes().charger(locataire, seconde.id())).isEmpty();
+        assertThat(demandes().charger(locataire, premiere.id())).isPresent();
+    }
+
+    @Test
+    default void doitLibererLesLignesDUneDemandeRefusee() {
+        // Arrange
+        LocataireId locataire = locataire();
+        FactureFournisseur facture = saisie(locataire, "F-4102", ControlePrixFabrique.Destination.nouvelle());
+        DemandeAjustement refusee = preparee(locataire, facture, 1);
+        refusee.emettre(modification(0, VERIFICATRICE), SeuilDoubleControle.AUCUN);
+        refusee.consignerReponse(false, Optional.of(new Justification("Non")), modification(1, ACHETEUR));
+        demandes().enregistrer(refusee, VersionAgregat.INITIALE);
+        DemandeAjustement nouvelle = ControlePrixFabrique.demande(locataire, facture, 2,
+                List.of(ajustement(facture.lignes().getFirst().denree(), "12.00")));
+
+        // Act
+        demandes().ajouter(nouvelle);
+
+        // Assert
+        assertThat(demandes().charger(locataire, nouvelle.id())).isPresent();
+        assertThat(demandes().denreesDemandees(locataire, facture.id())).containsExactly(facture.lignes().getFirst().denree());
     }
 
     @Test

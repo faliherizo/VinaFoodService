@@ -5,11 +5,14 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.DemandeAjustement;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.LigneDejaDemandee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.DemandeAjustementRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DemandeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Justification;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneAjustement;
@@ -30,7 +33,8 @@ import java.util.stream.IntStream;
 /**
  * Demandes de crédit ou de charge (Hibernate, requêtes natives ; ADR 0009) dans la portée du tenant : en-tête et lignes insérés à la
  * préparation (lignes en ajout seul), suivi mis à jour sur la version lue (ADR 0040) ; 0 ligne écrite ⇒ la révision courante nomme
- * son auteur.
+ * son auteur. Une ligne déjà en cours dans une autre demande viole l'index unique partiel : refus métier (ADR 0169) ; un refus du
+ * fournisseur libère les lignes.
  */
 @Repository
 public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementRepository {
@@ -58,7 +62,11 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
                 .setParameter("version", revision.version().numero()).setParameter("par", demande.contenu().preparation().par().sujet())
                 .setParameter("le", demande.contenu().preparation().le()).executeUpdate();
         List<LigneAjustement> lignes = demande.contenu().lignes();
-        IntStream.range(0, lignes.size()).forEach(rang -> inserer(demande, rang + 1, lignes.get(rang)));
+        try {
+            IntStream.range(0, lignes.size()).forEach(rang -> inserer(demande, rang + 1, lignes.get(rang)));
+        } catch (RuntimeException refus) {
+            throw ViolationUnicite.traduire(refus, LigneDejaDemandee::new);
+        }
     }
 
     private void inserer(DemandeAjustement demande, int rang, LigneAjustement ligne) {
@@ -69,7 +77,8 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
                 .setParameter("prixFacture", ligne.facteurs().prix().facture())
                 .setParameter("quantiteFacturee", ligne.facteurs().quantites().facturee())
                 .setParameter("quantiteRecue", ligne.facteurs().quantites().recue()).setParameter("ecartPrix", ligne.facteurs().ecartPrix())
-                .setParameter("ecartQuantite", ligne.facteurs().ecartQuantite()).executeUpdate();
+                .setParameter("ecartQuantite", ligne.facteurs().ecartQuantite())
+                .setParameter("facture", demande.entete().origine().facture().valeur()).executeUpdate();
     }
 
     @Override
@@ -105,6 +114,10 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
         if (ecrites == 0) {
             entites.clear();
             throw charger(demande.locataire(), demande.id()).map(DemandeAjustement::revision).orElse(demande.revision()).concurrente();
+        }
+        if (demande.etat() == EtatAjustement.REFUSEE) {
+            entites.createNativeQuery(ControlePrixSql.LIBERATION_LIGNES).setParameter("locataire", demande.locataire().valeur())
+                    .setParameter("demande", demande.id().valeur()).executeUpdate();
         }
     }
 

@@ -1,0 +1,42 @@
+{
+  "cheminControle": "/finances/prix-factures?semaine=2026-W49",
+  "cheminBudgets": "/finances/budgets?exercice=2026",
+  "demande": "CR-2026-0001",
+  "routeImputations": "**/api/v1/finance/budgets/imputations?**",
+  "imputations": {
+    "elements": [
+      {
+        "id": "00000000-0000-4000-8000-0000000e2e41",
+        "genre": "ECRITURES",
+        "source": "DEMANDE",
+        "faitId": "00000000-0000-4000-8000-0000000e2e42",
+        "reference": "CR-E2E-VF41",
+        "etat": "ABANDONNEE",
+        "essais": 6,
+        "prochainEssai": null,
+        "dernierCode": "QueryTimeoutException",
+        "consigneeLe": "2026-12-14T15:00:00Z",
+        "repriseLe": null
+      }
+    ],
+    "page": 1,
+    "taille": 20,
+    "total": 1,
+    "totalPages": 1
+  },
+  "libelles": {
+    "ongletDemandes": "Demandes",
+    "ouvrirDemande": "Ouvrir CR-2026-0001",
+    "titreDemande": "Demande CR-2026-0001",
+    "piecesJointes": "Pièces jointes",
+    "fichier": "Fichier à joindre",
+    "joindre": "Joindre la pièce",
+    "exporter": "Exporter (CSV)",
+    "ongletImputations": "Imputations en reprise",
+    "relancer": "Relancer CR-E2E-VF41"
+  },
+  "textes": {
+    "pieceRequise": "Choisissez un fichier à joindre",
+    "abandonnee": "Abandonnée"
+  }
+}

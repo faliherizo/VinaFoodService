@@ -15,7 +15,8 @@ export interface ConnecteurFinancierGateway {
   /** `version` 0 : premier réglage. */
   regler(reglage: ReglageFinancier, version: number): Promise<ConnecteurFinancier>;
   tester(): Promise<ResultatTirage>;
-  charger(type: TypeChargement): Promise<ChargementComptable>;
+  /** `complet` : tout l'échange, sans repère `depuis`, pour reprendre les lignes mises en quarantaine (VF-41). */
+  charger(type: TypeChargement, complet: boolean): Promise<ChargementComptable>;
   /** Type vide : tous. */
   listerCorrespondances(type: TypeCorrespondance | "", page: number): Promise<PageListe<Correspondance>>;
   definirCorrespondance(correspondance: Correspondance): Promise<void>;

@@ -431,3 +431,90 @@ GRANT SELECT, INSERT ON finance.montant_budget, finance.ecriture, finance.previs
 GRANT SELECT, INSERT, UPDATE ON finance.parametres_budget TO ${role_application};
 --rollback DROP TABLE finance.parametres_budget, finance.previsionnel_saisi, finance.ecriture, finance.montant_budget, finance.revision_budget, finance.budget;
 --rollback DROP INDEX finance.facture_commande_ix;
+
+--changeset vinafood:finance:004-suites-controle-et-budgets
+-- VF-41 (EF-43, EF-51 ; ADR 0169). 1) Une ligne de facture n'est portée que par une demande non refusée, garanti en base : la ligne
+-- figée d'une demande porte la facture d'origine et un drapeau « en cours » que seul le refus éteint ; l'index unique partiel
+-- départage deux préparations simultanées. 2) Pièces jointes d'une demande : métadonnées en ajout seul, binaire au stockage objet sous
+-- une clé faite d'identifiants. 3) File de reprise des imputations budgétaires en échec : une par fait, suivi seul modifiable.
+-- Les colonnes s'ajoutent ici ; elles sont reprises des demandes, rendues obligatoires et indexées par unicite-demandes.sql, inclus
+-- après les jeux de démonstration et de volume dont les lignes figées sont antérieures à cette story.
+ALTER TABLE finance.ligne_ajustement ADD COLUMN facture_id UUID;
+ALTER TABLE finance.ligne_ajustement ADD COLUMN en_cours BOOLEAN NOT NULL DEFAULT true;
+GRANT UPDATE (en_cours) ON finance.ligne_ajustement TO ${role_application};
+CREATE TABLE finance.piece_jointe_demande (
+    locataire_id UUID         NOT NULL,
+    id           UUID         NOT NULL,
+    demande_id   UUID         NOT NULL,
+    nom          VARCHAR(120) NOT NULL,
+    type_media   VARCHAR(40)  NOT NULL,
+    taille       INTEGER      NOT NULL,
+    empreinte    CHAR(64)     NOT NULL,
+    deposee_par  VARCHAR(255) NOT NULL,
+    deposee_le   TIMESTAMPTZ  NOT NULL,
+    CONSTRAINT piece_jointe_demande_pk PRIMARY KEY (locataire_id, id),
+    CONSTRAINT piece_jointe_demande_fk FOREIGN KEY (locataire_id, demande_id) REFERENCES finance.demande_ajustement (locataire_id, id),
+    CONSTRAINT piece_jointe_demande_type_ck CHECK (type_media IN ('application/pdf', 'image/jpeg', 'image/png')),
+    CONSTRAINT piece_jointe_demande_taille_ck CHECK (taille BETWEEN 1 AND 5242880),
+    CONSTRAINT piece_jointe_demande_empreinte_ck CHECK (empreinte ~ '^[0-9a-f]{64}$')
+);
+CREATE INDEX piece_jointe_demande_ix ON finance.piece_jointe_demande (locataire_id, demande_id, deposee_le);
+CREATE TABLE finance.imputation_en_echec (
+    locataire_id   UUID          NOT NULL,
+    id             UUID          NOT NULL,
+    genre          VARCHAR(10)   NOT NULL,
+    source         VARCHAR(10)   NOT NULL,
+    fait_id        UUID          NOT NULL,
+    commande_id    UUID,
+    reference      VARCHAR(40),
+    date_effet     DATE,
+    devise         CHAR(3),
+    etat           VARCHAR(10)   NOT NULL,
+    essais         INTEGER       NOT NULL,
+    prochain_essai TIMESTAMPTZ,
+    dernier_code   VARCHAR(80)   NOT NULL,
+    consignee_le   TIMESTAMPTZ   NOT NULL,
+    reprise_le     TIMESTAMPTZ,
+    CONSTRAINT imputation_en_echec_pk PRIMARY KEY (locataire_id, id),
+    CONSTRAINT imputation_en_echec_fait_uk UNIQUE (locataire_id, source, fait_id),
+    CONSTRAINT imputation_en_echec_genre_ck CHECK ((genre = 'ACHAT' AND commande_id IS NOT NULL)
+        OR (genre = 'ECRITURES' AND reference IS NOT NULL AND date_effet IS NOT NULL AND devise ~ '^[A-Z]{3}$')),
+    CONSTRAINT imputation_en_echec_source_ck CHECK (source IN ('COMMANDE', 'RECEPTION', 'FACTURE', 'DEBOURS', 'TRANSFERT', 'DEMANDE')),
+    -- Mêmes règles que la boîte d'envoi comptable : un prochain essai tant qu'elle attend, une date de reprise une fois rejouée.
+    CONSTRAINT imputation_en_echec_etat_ck CHECK (etat IN ('EN_ATTENTE', 'REPRISE', 'ABANDONNEE') AND essais >= 0
+        AND (etat = 'EN_ATTENTE') = (prochain_essai IS NOT NULL) AND (etat = 'REPRISE') = (reprise_le IS NOT NULL))
+);
+CREATE INDEX imputation_en_echec_dues_ix ON finance.imputation_en_echec (locataire_id, etat, prochain_essai);
+CREATE INDEX imputation_en_echec_recentes_ix ON finance.imputation_en_echec (locataire_id, consignee_le DESC, id);
+CREATE TABLE finance.ligne_imputation_en_echec (
+    locataire_id   UUID           NOT NULL,
+    imputation_id  UUID           NOT NULL,
+    rang           SMALLINT       NOT NULL,
+    site_id        UUID           NOT NULL,
+    nature         VARCHAR(15)    NOT NULL,
+    montant        NUMERIC(14, 2) NOT NULL,
+    CONSTRAINT ligne_imputation_en_echec_pk PRIMARY KEY (locataire_id, imputation_id, rang),
+    CONSTRAINT ligne_imputation_en_echec_fk FOREIGN KEY (locataire_id, imputation_id)
+        REFERENCES finance.imputation_en_echec (locataire_id, id),
+    CONSTRAINT ligne_imputation_en_echec_rang_ck CHECK (rang BETWEEN 1 AND 20)
+);
+ALTER TABLE finance.piece_jointe_demande ENABLE ROW LEVEL SECURITY;
+ALTER TABLE finance.piece_jointe_demande FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON finance.piece_jointe_demande
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE finance.imputation_en_echec ENABLE ROW LEVEL SECURITY;
+ALTER TABLE finance.imputation_en_echec FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON finance.imputation_en_echec
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+ALTER TABLE finance.ligne_imputation_en_echec ENABLE ROW LEVEL SECURITY;
+ALTER TABLE finance.ligne_imputation_en_echec FORCE ROW LEVEL SECURITY;
+CREATE POLICY isolation_locataire ON finance.ligne_imputation_en_echec
+    USING (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)
+    WITH CHECK (locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid);
+GRANT SELECT, INSERT ON finance.piece_jointe_demande, finance.imputation_en_echec, finance.ligne_imputation_en_echec
+    TO ${role_application};
+GRANT UPDATE (etat, essais, prochain_essai, dernier_code, reprise_le) ON finance.imputation_en_echec TO ${role_application};
+--rollback DROP TABLE finance.ligne_imputation_en_echec, finance.imputation_en_echec, finance.piece_jointe_demande;
+--rollback ALTER TABLE finance.ligne_ajustement DROP COLUMN en_cours, DROP COLUMN facture_id;

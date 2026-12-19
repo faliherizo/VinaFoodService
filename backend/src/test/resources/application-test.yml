@@ -51,6 +51,10 @@ vinafood:
     secrets: '{"0f28a5e0-0000-4000-8000-000000000028/fournisseur-essai":"secret-essai-avis-livraison"}'
     reseau-interne-admis: true
     planification-active: false
+  # File de reprise des imputations (VF-41) : passage planifié coupé, les tests le déclenchent eux-mêmes.
+  finance:
+    reprise-imputations:
+      active: false
   # Connexion de démonstration (ADR 0018) : un profil de tenant et un profil de plateforme, pour SessionDemonstrationControllerTest.
   developpement:
     connexion:

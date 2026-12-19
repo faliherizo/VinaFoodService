@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  Budget, CompteAPayer, Consommation, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
+  Budget, CompteAPayer, Consommation, EtatImputation, ImputationEnReprise, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
   ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget,
 } from "../../domaine/modele/Budgets";
 import { clesBudgets } from "../cle/clesBudgets";
@@ -96,4 +96,17 @@ export function useRemplacerParametresBudget(): UseMutationResult<void, Error, {
   const gateway = useBudgetsGateway();
   const relire = useRelireBudgets();
   return useMutation({ mutationFn: ({ saisie, version }) => gateway.remplacerParametres(saisie, version), onSuccess: relire });
+}
+
+/** File de reprise des imputations (VF-41) : relue après chaque relance. */
+export function useImputationsEnReprise(etat: EtatImputation | "", page: number): UseQueryResult<PageBudgets<ImputationEnReprise>> {
+  const gateway = useBudgetsGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesBudgets.imputations(session.locataire(), etat, page), queryFn: () => gateway.listerImputations(etat, page) });
+}
+
+export function useRelancerImputation(): UseMutationResult<void, Error, string> {
+  const gateway = useBudgetsGateway();
+  const relire = useRelireBudgets();
+  return useMutation({ mutationFn: (id: string) => gateway.relancerImputation(id), onSuccess: relire });
 }

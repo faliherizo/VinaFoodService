@@ -3,11 +3,13 @@ package ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnai
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.CommandesFacturation;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.ControlerSemaineRequete;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ControleFactures;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeControle;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ProjectionControle;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ControleCompletVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ControleSemaineVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.LigneControleeVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresControleVue;
@@ -54,21 +56,32 @@ public class ControlerSemaineGestionnaire {
 
     @LectureComposeeBornee(borne = "≤ 300 factures de la semaine filtrée ; réceptions en une lecture, prix une lecture par facture")
     public ControleSemaineVue traiter(ControlerSemaineRequete requete) {
+        ControleCompletVue calcule = calculer(requete.locataire(), requete.semaine(), requete.filtre());
+        return new ControleSemaineVue(calcule.semaine(), calcule.indicateurs(), page(calcule.lignes(), requete.pagination()));
+    }
+
+    /**
+     * Contrôle entier de la semaine filtrée, sans pagination (export, VF-41) : même portée, même filtre et même borne que l'écran.
+     *
+     * @throws ControleTropVaste au-delà de {@value #FACTURES_MAX} factures
+     */
+    @LectureComposeeBornee(borne = "≤ 300 factures de la semaine filtrée ; réceptions en une lecture, prix une lecture par facture")
+    public ControleCompletVue calculer(LocataireId locataire, Optional<String> semaineDemandee, ControlerSemaineRequete.Filtre choisi) {
         PerimetreControle perimetre = portee.perimetre(PermissionControlePrix.LIRE);
-        SemaineIso semaine = SemaineIso.lire(requete.semaine().orElse(null));
+        SemaineIso semaine = SemaineIso.lire(semaineDemandee.orElse(null));
         ControleSemaineVue.Semaine bornes = new ControleSemaineVue.Semaine(semaine.toString(), semaine.du(), semaine.au());
-        Optional<FiltreFactures> filtre = filtre(perimetre, semaine, requete.filtre());
-        List<FactureFournisseur> lues = filtre.map(choisi -> factures.deLaSemaine(requete.locataire(), choisi)).orElse(List.of());
+        Optional<FiltreFactures> filtre = filtre(perimetre, semaine, choisi);
+        List<FactureFournisseur> lues = filtre.map(retenu -> factures.deLaSemaine(locataire, retenu)).orElse(List.of());
         if (lues.size() > FACTURES_MAX) {
             throw new ControleTropVaste();
         }
-        ParametresControleVue parametres = projection.parametres(requete.locataire());
-        List<ControleFactures.FactureControlee> controlees = controle.controler(requete.locataire(), lues,
+        ParametresControleVue parametres = projection.parametres(locataire);
+        List<ControleFactures.FactureControlee> controlees = controle.controler(locataire, lues,
                 new ToleranceEcart(parametres.tolerancePourcentage(), parametres.toleranceMontant()));
-        List<LigneControleeVue> lignes = projection.lignes(requete.locataire(), controlees, perimetre, parametres.toleranceMontant());
+        List<LigneControleeVue> lignes = projection.lignes(locataire, controlees, perimetre, parametres.toleranceMontant());
         List<LigneControleeVue> retenues = lignes.stream()
-                .filter(ligne -> !requete.filtre().ecartsSeulement() || ligne.controle().statut() != StatutLigneControlee.CONFORME).toList();
-        return new ControleSemaineVue(bornes, indicateurs(controlees, lignes), page(retenues, requete.pagination()));
+                .filter(ligne -> !choisi.ecartsSeulement() || ligne.controle().statut() != StatutLigneControlee.CONFORME).toList();
+        return new ControleCompletVue(bornes, indicateurs(controlees, lignes), retenues);
     }
 
     private static Optional<FiltreFactures> filtre(PerimetreControle perimetre, SemaineIso semaine, ControlerSemaineRequete.Filtre choisi) {

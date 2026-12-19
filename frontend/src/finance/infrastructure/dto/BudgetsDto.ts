@@ -128,3 +128,17 @@ export interface PageBudgetsDto<T> {
   readonly total: number;
   readonly totalPages: number;
 }
+
+export interface ImputationEnRepriseDto {
+  readonly id: string;
+  readonly genre: "ACHAT" | "ECRITURES";
+  readonly source: string;
+  readonly faitId: string;
+  readonly reference: string | null;
+  readonly etat: "EN_ATTENTE" | "REPRISE" | "ABANDONNEE";
+  readonly essais: number;
+  readonly prochainEssai: string | null;
+  readonly dernierCode: string;
+  readonly consigneeLe: string;
+  readonly repriseLe: string | null;
+}

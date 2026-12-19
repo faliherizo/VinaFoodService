@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresContr
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.DemandeAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresControle;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.LigneDejaDemandee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.NumeroFactureDejaSaisi;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.DemandeAjustementRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
@@ -96,6 +97,10 @@ public final class ControlePrixMemoire implements FactureRepository, DemandeAjus
 
     @Override
     public void ajouter(DemandeAjustement demande) {
+        Set<DenreeId> enCours = denreesDemandees(demande.locataire(), demande.entete().origine().facture());
+        if (demande.contenu().lignes().stream().map(LigneAjustement::denree).anyMatch(enCours::contains)) {
+            throw new LigneDejaDemandee();
+        }
         demandes.put(demande.id(), copie(demande));
     }
 

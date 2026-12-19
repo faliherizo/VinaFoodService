@@ -121,6 +121,22 @@
     "les comptes à payer 2099": {
       "methode": "GET",
       "chemin": "/api/v1/finance/budgets/comptes-a-payer?exercice=2099"
+    },
+    "les imputations en reprise": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/imputations"
+    },
+    "les imputations abandonnées": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/imputations?etat=ABANDONNEE"
+    },
+    "un état d'imputation invalide": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/imputations?etat=PERDUE"
+    },
+    "la relance d'une imputation inconnue": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets/imputations/7d1f0c2e-0000-4000-8000-000000000042/relance"
     }
   }
 }
