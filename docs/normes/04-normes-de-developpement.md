@@ -179,7 +179,7 @@ job de CI ; `scripts/tester.sh <suite>…` les enchaîne une à une.
 | bdd | `ScenariosBddTest` (Cucumber) | `./mvnw verify -Pbdd` |
 | couverture | fusion des traces des quatre suites, portes JaCoCo | `./mvnw verify -Pcouverture` |
 | interface | lint, tsc, Vitest avec couverture, construction | `npm run verifier` (ou chaque script) |
-| écrans · parcours | e2e : axe-core et géométrie de chaque écran · specs des stories | `npm run test:ecrans` · `npm run test:parcours` |
+| écrans · parcours · exigences | e2e : axe-core et géométrie de chaque écran · specs des stories · un scénario JSON au moins par exigence fonctionnelle (VF-37) | `npm run test:ecrans` · `test:parcours` · `test:exigences` |
 
 Rejouer quelques scénarios BDD : `./mvnw verify -Pbdd -Dcucumber.filter.name=".*(motif 1|motif 2).*"` (le motif couvre le nom
 entier ; préférer des caractères ASCII, `.` tenant lieu d'une lettre accentuée).

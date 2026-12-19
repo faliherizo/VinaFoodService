@@ -1,0 +1,124 @@
+{
+  "id": "EF-07",
+  "libelle": "Une recette reçoit une ou plusieurs photographies de présentation",
+  "stories": [
+    "VF-04b"
+  ],
+  "scenarios": [
+    {
+      "titre": "l'album d'une recette neuve est vide et un fichier qui n'est pas une image est refusé",
+      "population": "conseillere",
+      "variables": {
+        "nom": "Zz E2E EF07 ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "grillade": "typesPlat[code=GRILLADE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{grillade}",
+              "portionsBase": 10
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "recette": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}/photos"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "longueur": 0
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes/{recette}/photos?texteRemplacement=Assiette%20dress%C3%A9e",
+            "texte": "GIF89a, une animation et non une photo",
+            "typeContenu": "image/png"
+          },
+          "statut": [
+            400,
+            415,
+            422
+          ],
+          "texteContient": [
+            "recette.photo.format-invalide"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}/photos"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "longueur": 0
+            }
+          ]
+        },
+        {
+          "aller": "/planification/recettes/{recette}",
+          "titre": "{nom}"
+        },
+        {
+          "voir": "Aucune photo",
+          "dans": "Photos"
+        }
+      ]
+    },
+    {
+      "titre": "une population sans droit d'écriture ne dépose pas de photographie",
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/photos?texteRemplacement=Assiette",
+            "population": "gestion-contrats",
+            "texte": "GIF89a",
+            "typeContenu": "image/png"
+          },
+          "statut": 403
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/photos",
+            "population": "gestion-contrats"
+          },
+          "statut": 200
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/photos",
+            "population": "fournisseur"
+          },
+          "statut": 403
+        }
+      ]
+    }
+  ]
+}

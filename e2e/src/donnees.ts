@@ -64,6 +64,9 @@ import vf22 from "../donnees/vf22-budgets.json" with { type: "json" };
 import vf15 from "../donnees/vf15-synchronisation.json" with { type: "json" };
 import vf09 from "../donnees/vf09-commandes.json" with { type: "json" };
 import vf10 from "../donnees/vf10-reception.json" with { type: "json" };
+import indexExigences from "../donnees/exigences/index.json" with { type: "json" };
+import populationsEssai from "../../pentest/donnees/populations.json" with { type: "json" };
+import { readdirSync, readFileSync } from "node:fs";
 
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
@@ -1177,3 +1180,286 @@ exiger(VF31.chemin === "/administration/anomalies" && VF31.cheminSaisies === "/a
   "vf31 : écrans des anomalies et du journal des saisies");
 exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF31.debutFictif) && /^\d{4}-\d{2}-\d{2}$/.test(VF31.finFictive) && VF31.finFictive < VF31.debutFictif,
   "vf31 : période fictive inversée (fin avant début), dates AAAA-MM-JJ");
+
+/* ---- VF-37 — exigences fonctionnelles du client : scénarios de validation pilotés par JSON (ADR 0165) ----
+ *
+ * `donnees/exigences/index.json` énumère EF-01 à EF-64 (libellés reformulés) et les constantes de la démonstration ; chaque
+ * `donnees/exigences/EF-xx.json` porte l'exigence, les stories qui la servent, ses écarts connus et ses scénarios. Un scénario est
+ * joué au nom d'une population (rôle par défaut du gabarit de tenant, rattachement d'organisation) ; ses étapes sont des appels
+ * d'API vérifiés (statut, valeurs du corps, refus d'une autre population) ou des actions à l'écran (naviguer, saisir, cliquer,
+ * voir). Les textes portent des gabarits « {nom} » : variable du scénario (valeur unique au tir), constante de la démonstration,
+ * valeur mémorisée d'une réponse précédente ou date calculée (`aujourdhui`, `jour+N`, `lundi+N`, `semaine+N`, `mois+N`, `annee`).
+ */
+
+export type MethodeHttp = "GET" | "POST" | "PUT" | "DELETE";
+export const POPULATION_ADMINISTRATEUR = "administrateur";
+
+/** Vérification d'une valeur du corps JSON, désignée par un chemin (`elements[code=X].prix`, `lignes[0].quantite`, "" = racine). */
+export interface VerificationCorps {
+  readonly chemin: string; readonly egal?: unknown; readonly contient?: unknown; readonly existe?: boolean;
+  readonly auMoins?: number; readonly auPlus?: number; readonly longueur?: number; readonly longueurMin?: number;
+}
+
+/** Pièce jointe d'un envoi multipart : fichier lu dans `e2e/donnees/`. */
+export interface FichierEnvoye { readonly champ: string; readonly nom: string; readonly type: string; readonly source: string }
+
+export interface AppelApi {
+  readonly methode: MethodeHttp; readonly chemin: string; readonly population?: string; readonly corps?: unknown;
+  readonly texte?: string; readonly typeContenu?: string; readonly fichier?: FichierEnvoye;
+  readonly entetes?: Readonly<Record<string, string>>;
+}
+
+export type Etape =
+  | { readonly genre: "api"; readonly appel: AppelApi; readonly statut: readonly number[];
+    readonly verifier: readonly VerificationCorps[]; readonly texteContient: readonly string[];
+    readonly memoriser: Readonly<Record<string, string>>; readonly repeter: boolean }
+  | { readonly genre: "ecran"; readonly ecran: string; readonly parametres: string }
+  | { readonly genre: "aller"; readonly chemin: string; readonly titre?: string }
+  | { readonly genre: "voir"; readonly texte: string; readonly dans?: string }
+  | { readonly genre: "absent"; readonly texte: string; readonly dans?: string }
+  | { readonly genre: "ligne"; readonly textes: readonly string[] }
+  | { readonly genre: "saisir"; readonly champ: string; readonly valeur: string }
+  | { readonly genre: "choisir"; readonly champ: string; readonly option: string }
+  | { readonly genre: "cocher"; readonly champ: string }
+  | { readonly genre: "cliquer"; readonly nom: string; readonly role: "button" | "link" | "tab" | "menuitem" };
+
+export interface Scenario {
+  readonly titre: string; readonly population: string; readonly variables: Readonly<Record<string, string>>;
+  readonly etapes: readonly Etape[];
+}
+
+/** Ce qui n'est pas livré d'une exigence partiellement servie, et la story qui le reprend. */
+export interface Ecart { readonly description: string; readonly story: string }
+
+export interface Exigence {
+  readonly id: string; readonly libelle: string; readonly stories: readonly string[]; readonly ecarts: readonly Ecart[];
+  readonly scenarios: readonly Scenario[];
+}
+
+type Brut = Readonly<Record<string, unknown>>;
+
+const CHAMPS_ETAPE: Readonly<Record<string, readonly string[]>> = {
+  api: ["api", "statut", "verifier", "texteContient", "memoriser", "repeter"], ecran: ["ecran", "parametres"],
+  aller: ["aller", "titre"], voir: ["voir", "dans"], absent: ["absent", "dans"], ligne: ["ligne"], saisir: ["saisir", "valeur"],
+  choisir: ["choisir", "option"], cocher: ["cocher"], cliquer: ["cliquer", "role"],
+};
+const CHAMPS_APPEL = ["methode", "chemin", "population", "corps", "texte", "typeContenu", "fichier", "entetes"];
+const CHAMPS_VERIFICATION = ["chemin", "egal", "contient", "existe", "auMoins", "auPlus", "longueur", "longueurMin"];
+const ROLES_CLIC = ["button", "link", "tab", "menuitem"];
+/** Dates calculées au tir, dans le fuseau de la plateforme. */
+export const VARIABLE_CALCULEE = /^(aujourdhui|annee|(jour|lundi|semaine|mois)[+-]\d+)$/;
+/** Gabarit « {nom} » : un nom de variable, de constante ou de date calculée, jamais une accolade quelconque d'un corps. */
+export const GABARIT = /\{([A-Za-z][\w+-]*)\}/g;
+
+/** Populations des scénarios : l'administratrice de démonstration et les rôles par défaut du gabarit de tenant (pentest, VF-35). */
+export const POPULATIONS_ESSAI: readonly { readonly code: string; readonly organisation: string; readonly permissions: readonly string[] }[] =
+  populationsEssai.populations;
+const POPULATIONS = new Set([POPULATION_ADMINISTRATEUR, ...POPULATIONS_ESSAI.map((population) => population.code)]);
+
+function objet(valeur: unknown, champ: string): Brut {
+  exiger(typeof valeur === "object" && valeur !== null && !Array.isArray(valeur), `${champ} doit être un objet`);
+  return valeur as Brut;
+}
+
+function liste(valeur: unknown, champ: string): readonly unknown[] {
+  exiger(Array.isArray(valeur), `${champ} doit être une liste`);
+  return valeur as readonly unknown[];
+}
+
+function seulement(brut: Brut, permis: readonly string[], champ: string): void {
+  const inconnus = Object.keys(brut).filter((cle) => !permis.includes(cle) && !cle.startsWith("$"));
+  exiger(inconnus.length === 0, `${champ} : champ(s) inconnu(s) ${inconnus.join(", ")}`);
+}
+
+function dictionnaire(valeur: unknown, champ: string): Readonly<Record<string, string>> {
+  if (valeur === undefined) return {};
+  return Object.fromEntries(Object.entries(objet(valeur, champ)).map(([cle, texteBrut]) => [cle, texte(texteBrut, `${champ}.${cle}`)]));
+}
+
+function verification(brut: unknown, champ: string): VerificationCorps {
+  const lue = objet(brut, champ);
+  seulement(lue, CHAMPS_VERIFICATION, champ);
+  exiger(typeof lue["chemin"] === "string", `${champ}.chemin doit être un texte ("" = racine)`);
+  exiger(Object.keys(lue).filter((cle) => cle !== "chemin" && !cle.startsWith("$")).length === 1,
+    `${champ} : exactement un critère (${CHAMPS_VERIFICATION.slice(1).join(", ")})`);
+  for (const cle of ["auMoins", "auPlus", "longueur", "longueurMin"]) {
+    exiger(lue[cle] === undefined || typeof lue[cle] === "number", `${champ}.${cle} doit être un nombre`);
+  }
+  exiger(lue["existe"] === undefined || typeof lue["existe"] === "boolean", `${champ}.existe doit être un booléen`);
+  return lue as unknown as VerificationCorps;
+}
+
+function fichier(brut: unknown, champ: string): FichierEnvoye {
+  const lu = objet(brut, champ);
+  seulement(lu, ["champ", "nom", "type", "source"], champ);
+  return { champ: texte(lu["champ"], `${champ}.champ`), nom: texte(lu["nom"], `${champ}.nom`), type: texte(lu["type"], `${champ}.type`),
+    source: texte(lu["source"], `${champ}.source`) };
+}
+
+function appel(brut: unknown, champ: string): AppelApi {
+  const lu = objet(brut, champ);
+  seulement(lu, CHAMPS_APPEL, champ);
+  const methode = texte(lu["methode"], `${champ}.methode`);
+  exiger(["GET", "POST", "PUT", "DELETE"].includes(methode), `${champ}.methode : GET, POST, PUT ou DELETE`);
+  const chemin = texte(lu["chemin"], `${champ}.chemin`);
+  exiger(chemin.startsWith("/api/v1/"), `${champ}.chemin doit viser l'API (/api/v1/…)`);
+  exiger(lu["corps"] === undefined || lu["texte"] === undefined, `${champ} : corps JSON ou texte, pas les deux`);
+  const population = lu["population"] === undefined ? undefined : texte(lu["population"], `${champ}.population`);
+  exiger(population === undefined || POPULATIONS.has(population), `${champ}.population inconnue`);
+  return {
+    methode: methode as MethodeHttp, chemin,
+    ...(population === undefined ? {} : { population }),
+    ...(lu["corps"] === undefined ? {} : { corps: lu["corps"] }),
+    ...(lu["texte"] === undefined ? {} : { texte: texte(lu["texte"], `${champ}.texte`) }),
+    ...(lu["typeContenu"] === undefined ? {} : { typeContenu: texte(lu["typeContenu"], `${champ}.typeContenu`) }),
+    ...(lu["fichier"] === undefined ? {} : { fichier: fichier(lu["fichier"], `${champ}.fichier`) }),
+    ...(lu["entetes"] === undefined ? {} : { entetes: dictionnaire(lu["entetes"], `${champ}.entetes`) }),
+  };
+}
+
+function statuts(valeur: unknown, champ: string): readonly number[] {
+  const lus = Array.isArray(valeur) ? valeur as unknown[] : [valeur];
+  exiger(lus.length > 0 && lus.every((statut) => typeof statut === "number" && statut >= 200 && statut < 600),
+    `${champ}.statut : code HTTP attendu (ou liste de codes)`);
+  return lus as number[];
+}
+
+function etapeApi(lue: Brut, champ: string): Etape {
+  return {
+    genre: "api", appel: appel(lue["api"], `${champ}.api`), statut: statuts(lue["statut"], champ),
+    verifier: liste(lue["verifier"] ?? [], `${champ}.verifier`).map((brut, rang) => verification(brut, `${champ}.verifier[${rang}]`)),
+    texteContient: liste(lue["texteContient"] ?? [], `${champ}.texteContient`).map((brut, rang) => texte(brut, `${champ}.texteContient[${rang}]`)),
+    memoriser: dictionnaire(lue["memoriser"], `${champ}.memoriser`), repeter: lue["repeter"] === true,
+  };
+}
+
+function etapeNavigation(genre: string, lue: Brut, champ: string): Etape | undefined {
+  const valeur = (cle: string) => texte(lue[cle], `${champ}.${cle}`);
+  if (genre === "ecran") return { genre, ecran: valeur("ecran"), parametres: lue["parametres"] === undefined ? "" : valeur("parametres") };
+  if (genre === "aller") return { genre, chemin: valeur("aller"), ...(lue["titre"] === undefined ? {} : { titre: valeur("titre") }) };
+  return undefined;
+}
+
+function etapeConstat(genre: string, lue: Brut, champ: string): Etape | undefined {
+  const dans = lue["dans"] === undefined ? {} : { dans: texte(lue["dans"], `${champ}.dans`) };
+  if (genre === "voir") return { genre, texte: texte(lue["voir"], `${champ}.voir`), ...dans };
+  if (genre === "absent") return { genre, texte: texte(lue["absent"], `${champ}.absent`), ...dans };
+  if (genre === "ligne") return { genre, textes: liste(lue["ligne"], `${champ}.ligne`).map((brut, rang) => texte(brut, `${champ}.ligne[${rang}]`)) };
+  return undefined;
+}
+
+function etapeSaisie(genre: string, lue: Brut, champ: string): Etape | undefined {
+  const valeur = (cle: string) => texte(lue[cle], `${champ}.${cle}`);
+  if (genre === "saisir") {
+    exiger(typeof lue["valeur"] === "string", `${champ}.valeur doit être un texte (vide pour effacer)`);
+    return { genre, champ: valeur("saisir"), valeur: lue["valeur"] as string };
+  }
+  if (genre === "choisir") return { genre, champ: valeur("choisir"), option: valeur("option") };
+  if (genre === "cocher") return { genre, champ: valeur("cocher") };
+  return undefined;
+}
+
+function etapeEcran(genre: string, lue: Brut, champ: string): Etape {
+  return etapeNavigation(genre, lue, champ) ?? etapeConstat(genre, lue, champ) ?? etapeSaisie(genre, lue, champ) ?? etapeClic(lue, champ);
+}
+
+function etapeClic(lue: Brut, champ: string): Etape {
+  const role = lue["role"] === undefined ? "button" : texte(lue["role"], `${champ}.role`);
+  exiger(ROLES_CLIC.includes(role), `${champ}.role : ${ROLES_CLIC.join(", ")}`);
+  return { genre: "cliquer", nom: texte(lue["cliquer"], `${champ}.cliquer`), role: role as "button" };
+}
+
+function etape(brut: unknown, champ: string): Etape {
+  const lue = objet(brut, champ);
+  const genres = Object.keys(CHAMPS_ETAPE).filter((genre) => genre in lue);
+  exiger(genres.length === 1, `${champ} : une seule action parmi ${Object.keys(CHAMPS_ETAPE).join(", ")}`);
+  const genre = genres[0] ?? "";
+  seulement(lue, CHAMPS_ETAPE[genre] ?? [], champ);
+  return genre === "api" ? etapeApi(lue, champ) : etapeEcran(genre, lue, champ);
+}
+
+/** Noms « {nom} » d'une valeur quelconque (texte, objet, liste). */
+export function gabaritsDe(valeur: unknown): readonly string[] {
+  if (typeof valeur === "string") return [...valeur.matchAll(GABARIT)].map((trouve) => trouve[1] ?? "");
+  if (typeof valeur !== "object" || valeur === null) return [];
+  return Object.values(valeur).flatMap((element) => gabaritsDe(element));
+}
+
+/** Chaque gabarit est connu au moment où l'étape le lit : variable, constante, date calculée ou valeur mémorisée plus tôt. */
+function gabaritsConnus(scenario: Scenario, constantes: Readonly<Record<string, string>>, champ: string): void {
+  const connus = new Set([...Object.keys(scenario.variables), ...Object.keys(constantes)]);
+  scenario.etapes.forEach((lue, rang) => {
+    const inconnus = gabaritsDe(lue).filter((nom) => !connus.has(nom) && !VARIABLE_CALCULEE.test(nom));
+    exiger(inconnus.length === 0, `${champ}.etapes[${rang}] : gabarit(s) inconnu(s) ${inconnus.map((nom) => `{${nom}}`).join(", ")}`);
+    if (lue.genre === "api") Object.keys(lue.memoriser).forEach((nom) => connus.add(nom));
+  });
+}
+
+/** Une étape qui prouve : appel d'API (statut, corps) ou constat à l'écran ; naviguer seul ne valide rien. */
+const PROUVE = new Set(["api", "voir", "absent", "ligne"]);
+
+function scenario(brut: unknown, champ: string, constantes: Readonly<Record<string, string>>): Scenario {
+  const lu = objet(brut, champ);
+  seulement(lu, ["titre", "population", "variables", "etapes"], champ);
+  const population = lu["population"] === undefined ? POPULATION_ADMINISTRATEUR : texte(lu["population"], `${champ}.population`);
+  exiger(POPULATIONS.has(population), `${champ}.population « ${population} » inconnue (${[...POPULATIONS].join(", ")})`);
+  const variables = dictionnaire(lu["variables"], `${champ}.variables`);
+  Object.entries(variables).forEach(([nom, gabarit]) => {
+    exiger(gabarit.includes("#"), `${champ}.variables.${nom} : gabarit à # (valeur unique au tir)`);
+  });
+  const lu2: Scenario = { titre: texte(lu["titre"], `${champ}.titre`), population, variables,
+    etapes: liste(lu["etapes"], `${champ}.etapes`).map((brutEtape, rang) => etape(brutEtape, `${champ}.etapes[${rang}]`)) };
+  exiger(lu2.etapes.some((lue) => PROUVE.has(lue.genre)), `${champ} : au moins une étape qui prouve (api, voir, absent, ligne)`);
+  gabaritsConnus(lu2, constantes, champ);
+  return lu2;
+}
+
+function ecarts(valeur: unknown, champ: string): readonly Ecart[] {
+  return liste(valeur ?? [], champ).map((brut, rang) => {
+    const lu = objet(brut, `${champ}[${rang}]`);
+    seulement(lu, ["description", "story"], `${champ}[${rang}]`);
+    const story = texte(lu["story"], `${champ}[${rang}].story`);
+    exiger(/^VF-\d{2}[a-z]?$/.test(story), `${champ}[${rang}].story : identifiant VF-xx`);
+    return { description: texte(lu["description"], `${champ}[${rang}].description`), story };
+  });
+}
+
+/** Valide un fichier d'exigence ; chaque erreur nomme le fichier et le champ fautif. */
+export function lireExigence(brut: unknown, fichierSource: string, constantes: Readonly<Record<string, string>>): Exigence {
+  const champ = fichierSource;
+  const lue = objet(brut, champ);
+  seulement(lue, ["id", "libelle", "stories", "ecarts", "scenarios"], champ);
+  const id = texte(lue["id"], `${champ}.id`);
+  exiger(/^EF-\d{2}$/.test(id) && fichierSource === `${id}.json`, `${champ}.id : EF-nn, identique au nom du fichier`);
+  const stories = liste(lue["stories"], `${champ}.stories`).map((story, rang) => texte(story, `${champ}.stories[${rang}]`));
+  exiger(stories.length > 0 && stories.every((story) => /^VF-\d{2}[a-z]?$/.test(story)), `${champ}.stories : au moins une story VF-xx`);
+  const scenarios = liste(lue["scenarios"], `${champ}.scenarios`)
+    .map((brutScenario, rang) => scenario(brutScenario, `${champ}.scenarios[${rang}]`, constantes));
+  exiger(scenarios.length > 0, `${champ}.scenarios : au moins un scénario`);
+  exiger(new Set(scenarios.map((lu) => lu.titre)).size === scenarios.length, `${champ}.scenarios : titres en double`);
+  return { id, libelle: texte(lue["libelle"], `${champ}.libelle`), stories, ecarts: ecarts(lue["ecarts"], `${champ}.ecarts`), scenarios };
+}
+
+/** Liste de référence EF-01 à EF-64 (libellés reformulés) et constantes de la démonstration. */
+export const INDEX_EXIGENCES = {
+  tenant: texte(indexExigences.tenant, "exigences/index.json.tenant"),
+  constantes: dictionnaire(indexExigences.constantes, "exigences/index.json.constantes"),
+  exigences: indexExigences.exigences.map((exigence, rang) => ({
+    id: texte(exigence.id, `exigences/index.json.exigences[${rang}].id`),
+    libelle: texte(exigence.libelle, `exigences/index.json.exigences[${rang}].libelle`),
+  })),
+};
+exiger(INDEX_EXIGENCES.exigences.every((exigence, rang) => exigence.id === `EF-${String(rang + 1).padStart(2, "0")}`),
+  "exigences/index.json : EF-01 à EF-64 dans l'ordre, sans trou");
+
+const DOSSIER_EXIGENCES = new URL("../donnees/exigences/", import.meta.url);
+
+/** Fichiers `EF-xx.json` présents, validés ; le libellé est celui de l'index. */
+export const EXIGENCES: readonly Exigence[] = readdirSync(DOSSIER_EXIGENCES).filter((nom) => /^EF-.*\.json$/.test(nom)).sort()
+  .map((nom) => {
+    const exigence = lireExigence(JSON.parse(readFileSync(new URL(nom, DOSSIER_EXIGENCES), "utf-8")), nom, INDEX_EXIGENCES.constantes);
+    const reference = INDEX_EXIGENCES.exigences.find((entree) => entree.id === exigence.id);
+    exiger(reference !== undefined, `${nom} : ${exigence.id} absente de exigences/index.json`);
+    exiger(reference?.libelle === exigence.libelle, `${nom}.libelle : identique à celui de exigences/index.json`);
+    return exigence;
+  });

@@ -1,0 +1,112 @@
+{
+  "id": "EF-31",
+  "libelle": "La valeur monétaire de l'inventaire de chaque site est connue",
+  "stories": [
+    "VF-11"
+  ],
+  "scenarios": [
+    {
+      "titre": "la valeur de l'inventaire complet est donnée pour chaque site de la portée, et chaque denrée y porte son coût moyen",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/valeurs"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "siteId": "{siteCamp}"
+              }
+            },
+            {
+              "chemin": "",
+              "contient": {
+                "siteId": "{siteCafeteria}"
+              }
+            },
+            {
+              "chemin": "[siteId={siteCamp}].valeur",
+              "auMoins": 0.01
+            },
+            {
+              "chemin": "[siteId={siteCamp}].nombreDenrees",
+              "auMoins": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "siteId",
+              "egal": "{siteCamp}"
+            },
+            {
+              "chemin": "valeur",
+              "auMoins": 0.01
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/denrees?taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[denreeId=6b2e0d7c-0000-4000-8000-0000000002a3].coutUnitaire",
+              "auMoins": 0.01
+            },
+            {
+              "chemin": "elements[denreeId=6b2e0d7c-0000-4000-8000-0000000002a3].valeur",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "ecran": "Inventaire"
+        },
+        {
+          "ligne": [
+            "DEMO-CAMP — Camp de démonstration"
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "un fournisseur ne lit pas la valeur des inventaires",
+      "population": "fournisseur",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/valeurs"
+          },
+          "statut": [
+            403,
+            404
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}"
+          },
+          "statut": [
+            403,
+            404
+          ]
+        }
+      ]
+    }
+  ]
+}

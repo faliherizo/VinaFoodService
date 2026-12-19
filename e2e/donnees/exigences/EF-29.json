@@ -1,0 +1,256 @@
+{
+  "id": "EF-29",
+  "libelle": "Un catalogue central décrit chaque denrée : nom, catégorie, code, unité, fournisseurs et prix",
+  "stories": [
+    "VF-02"
+  ],
+  "scenarios": [
+    {
+      "titre": "une denrée décrite par son code, son nom, sa catégorie et son unité reçoit l'article d'un fournisseur et son prix, et se retrouve par le code de ce fournisseur",
+      "population": "conseillere",
+      "variables": {
+        "code": "E2E-EF29-#########",
+        "nom": "Denrée d'essai EF29 #########",
+        "article": "E2E-ART29-#########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "categorie": "categories[code=PROTEINES].id",
+            "kgCatalogue": "unites[code=KG].id",
+            "caisse": "unites[code=CAISSE].id",
+            "gramme": "unites[code=G].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "corps": {
+              "code": "{code}",
+              "nom": "{nom}",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "denree": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/denrees/{denree}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "code",
+              "egal": "{code}"
+            },
+            {
+              "chemin": "nom",
+              "egal": "{nom}"
+            },
+            {
+              "chemin": "categorieId",
+              "egal": "{categorie}"
+            },
+            {
+              "chemin": "unitePrincipaleId",
+              "egal": "{kgCatalogue}"
+            },
+            {
+              "chemin": "estActive",
+              "egal": true
+            },
+            {
+              "chemin": "articles",
+              "longueur": 0
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees/{denree}/articles",
+            "corps": {
+              "fournisseurId": "{fournisseur}",
+              "codeProduit": "{article}",
+              "format": "Caisse de 10 kg",
+              "uniteCommandeId": "{caisse}",
+              "facteur": 10
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/denrees?recherche={article}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "longueur": 1
+            },
+            {
+              "chemin": "elements[0].id",
+              "egal": "{denree}"
+            },
+            {
+              "chemin": "elements[0].nombreFournisseurs",
+              "egal": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/tarification/listes-prix?fournisseurId={fournisseur}&enVigueurLe={aujourdhui}",
+            "texte": "code_produit;prix\n{article};24.75\n",
+            "typeContenu": "text/csv"
+          },
+          "statut": 201,
+          "memoriser": {
+            "liste": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/tarification/listes-prix/{liste}/lignes"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[0].codeProduit",
+              "egal": "{article}"
+            },
+            {
+              "chemin": "elements[0].denreeId",
+              "egal": "{denree}"
+            },
+            {
+              "chemin": "elements[0].prix",
+              "egal": 24.75
+            }
+          ]
+        },
+        {
+          "aller": "/approvisionnement/catalogue/{denree}",
+          "titre": "{nom}"
+        },
+        {
+          "cliquer": "Fournisseurs et articles",
+          "role": "tab"
+        },
+        {
+          "voir": "{article}"
+        }
+      ]
+    },
+    {
+      "titre": "un code produit déjà employé est refusé, et un fournisseur ne crée pas de denrée au catalogue",
+      "population": "conseillere",
+      "variables": {
+        "code": "E2E-EF29-#########",
+        "nom": "Denrée d'essai EF29 #########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/catalogue/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "categorie": "categories[code=PROTEINES].id",
+            "kgCatalogue": "unites[code=KG].id",
+            "caisse": "unites[code=CAISSE].id",
+            "gramme": "unites[code=G].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "corps": {
+              "code": "{code}",
+              "nom": "{nom}",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "denree": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "corps": {
+              "code": "{code}",
+              "nom": "Autre nom",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 409,
+          "texteContient": [
+            "catalogue.denree.code-deja-utilise"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "corps": {
+              "code": "",
+              "nom": "X",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "catalogue.denree.code-invalide",
+            "catalogue.denree.nom-invalide"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/catalogue/denrees",
+            "population": "fournisseur",
+            "corps": {
+              "code": "{code}-F",
+              "nom": "{nom}",
+              "categorieId": "{categorie}",
+              "unitePrincipaleId": "{kgCatalogue}"
+            }
+          },
+          "statut": 403
+        },
+        {
+          "ecran": "Catalogue des denrées"
+        }
+      ]
+    }
+  ]
+}

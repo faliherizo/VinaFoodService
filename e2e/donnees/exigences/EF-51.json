@@ -1,0 +1,61 @@
+{
+  "id": "EF-51",
+  "libelle": "Le donneur d'ordre suit budgets, comptes à payer, débours, crédits et charges, inventaires et données des prestataires",
+  "stories": ["VF-22"],
+  "scenarios": [
+    {
+      "titre": "le conseiller suit le budget alloué de chaque site, sa consommation et le prestataire qui le sert",
+      "population": "conseillere",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets?exercice=2026&siteId={siteCamp}" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "siteId": "{siteCamp}", "exercice": 2026, "prestataireId": "{prestataire}",
+                                                             "revisionApprouvee": 1 } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/consommation?exercice=2026" }, "statut": 200,
+          "verifier": [
+            { "chemin": "sites", "contient": { "siteId": "{siteCamp}", "budgetAnnuel": 120000, "prestataireId": "{prestataire}",
+                                               "prestataireNom": "Cuisine boréale (démonstration)" } },
+            { "chemin": "sites[siteId={siteCamp}].engage", "existe": true },
+            { "chemin": "sites[siteId={siteCamp}].realise", "existe": true },
+            { "chemin": "sites[siteId={siteCamp}].debours", "auMoins": 100 },
+            { "chemin": "indicateurs.budgetAnnuel", "auMoins": 120000 },
+            { "chemin": "indicateurs.statut", "existe": true }
+          ] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/inventaire/valeurs" }, "statut": 200,
+          "verifier": [{ "chemin": "", "contient": { "siteId": "{siteCamp}" } }, { "chemin": "", "contient": { "siteId": "{siteCafeteria}" } }] },
+        { "ecran": "Budgets et information financière" },
+        { "voir": "Camp de démonstration" }
+      ]
+    },
+    {
+      "titre": "les comptes à payer portent leurs débours et leur solde ; un débours au-delà du solde est refusé",
+      "population": "conseillere",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/comptes-a-payer?exercice=2026&siteId={siteCamp}" }, "statut": 200,
+          "verifier": [
+            { "chemin": "elements", "contient": { "numero": "F-2026-0001", "factureId": "6b2e0d7c-0000-4000-8000-000000002111", "montant": 276 } },
+            { "chemin": "elements[numero=F-2026-0001].debourse", "auMoins": 100 },
+            { "chemin": "elements[numero=F-2026-0001].solde", "auPlus": 176 }
+          ] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/finance/budgets/comptes-a-payer/6b2e0d7c-0000-4000-8000-000000002111/debours",
+            "corps": { "date": "{aujourdhui}", "montant": 99999.99, "reference": "CHQ-E2E" } },
+          "statut": 409, "verifier": [{ "chemin": "code", "egal": "finance.debours.depasse-le-solde" }] },
+        { "api": { "methode": "POST", "chemin": "/api/v1/finance/budgets/comptes-a-payer/6b2e0d7c-0000-4000-8000-000000002111/debours",
+            "corps": { "date": "{aujourdhui}", "montant": -5, "reference": "CHQ-E2E" } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "code": "finance.debours.montant-invalide" } }] }
+      ]
+    },
+    {
+      "titre": "les crédits, charges internes, débours et engagements se lisent au journal de l'exercice",
+      "population": "conseillere",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/ecritures?exercice=2026&nature=AJUSTEMENT&taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "reference": "CR-2026-0001", "montant": -12, "siteId": "{siteCamp}" } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/ecritures?exercice=2026&nature=DEBOURS&siteId={siteCamp}&taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "reference": "CHQ-1041", "montant": 100 } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/ecritures?exercice=2026&nature=ENGAGEMENT&siteId={siteCamp}&taille=100" }, "statut": 200,
+          "verifier": [{ "chemin": "elements", "contient": { "reference": "C-2026-0003", "nature": "ENGAGEMENT" } }] },
+        { "api": { "methode": "GET", "chemin": "/api/v1/finance/budgets/ecritures?exercice=2026&nature=TOUT" }, "statut": 400 }
+      ]
+    }
+  ]
+}

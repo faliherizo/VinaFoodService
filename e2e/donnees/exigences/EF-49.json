@@ -1,0 +1,397 @@
+{
+  "id": "EF-49",
+  "libelle": "Les cycles s'optimisent pour favoriser les ingrédients communs et limiter les pertes",
+  "stories": [
+    "VF-19"
+  ],
+  "scenarios": [
+    {
+      "titre": "le cycle est optimisé pour réduire les denrées distinctes, et la proposition acceptée modifie le cycle",
+      "variables": {
+        "nom": "E2E-EF49 Cycle ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{recettePouletCreme}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 2,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations?strategie=ingredients-communs&date={lundi+1}&horizonJours=7"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "propositions",
+              "contient": {
+                "jour": 1,
+                "strategie": "ingredients-communs",
+                "remplace": {
+                  "recetteId": "{recettePouletCreme}"
+                },
+                "facteurs": [
+                  {
+                    "code": "denreesAvant",
+                    "valeur": "3"
+                  },
+                  {
+                    "code": "denreesApres",
+                    "valeur": "2"
+                  }
+                ]
+              }
+            },
+            {
+              "chemin": "propositions[jour=1].gain",
+              "egal": 1
+            },
+            {
+              "chemin": "propositions[jour=2]",
+              "existe": false
+            },
+            {
+              "chemin": "facteurs",
+              "contient": {
+                "code": "denreesAvant",
+                "valeur": "3"
+              }
+            }
+          ],
+          "memoriser": {
+            "cle": "propositions[jour=1].cle",
+            "propose": "propositions[jour=1].propose.recetteId",
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations/decisions",
+            "corps": {
+              "strategie": "ingredients-communs",
+              "cle": "{cle}",
+              "decision": "ACCEPTEE",
+              "date": "{lundi+1}",
+              "horizonJours": 7
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "version",
+              "auMoins": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "repas[jour=1].choix[0].id",
+              "egal": "{propose}"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/modifications"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[0].avant",
+              "egal": [
+                "{recettePouletCreme}"
+              ]
+            },
+            {
+              "chemin": "elements[0].apres",
+              "egal": [
+                "{propose}"
+              ]
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations/decisions"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "contient": {
+                "decision": "ACCEPTEE",
+                "strategie": "ingredients-communs",
+                "jour": 1,
+                "remplaceId": "{recettePouletCreme}",
+                "proposeId": "{propose}"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "une proposition refusée exige un motif et n'est plus proposée",
+      "variables": {
+        "nom": "E2E-EF49 Refus ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{recettePouletCreme}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 2,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations?strategie=ingredients-communs&date={lundi+1}&horizonJours=7"
+          },
+          "statut": 200,
+          "memoriser": {
+            "cle": "propositions[jour=1].cle",
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations/decisions",
+            "corps": {
+              "strategie": "ingredients-communs",
+              "cle": "{cle}",
+              "decision": "REFUSEE",
+              "date": "{lundi+1}",
+              "horizonJours": 7
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 400,
+          "texteContient": [
+            "motif"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations/decisions",
+            "corps": {
+              "strategie": "ingredients-communs",
+              "cle": "{cle}",
+              "decision": "REFUSEE",
+              "motif": "Le site préfère le poulet.",
+              "date": "{lundi+1}",
+              "horizonJours": 7
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations?strategie=ingredients-communs&date={lundi+1}&horizonJours=7"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "propositions[jour=1]",
+              "existe": false
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "repas[jour=1].choix[0].id",
+              "egal": "{recettePouletCreme}"
+            }
+          ]
+        },
+        {
+          "aller": "/planification/recommandations?cycle={cycle}&strategie=ingredients-communs",
+          "titre": "Recommandations"
+        },
+        {
+          "voir": "Le site préfère le poulet.",
+          "dans": "Décisions enregistrées"
+        }
+      ]
+    }
+  ]
+}

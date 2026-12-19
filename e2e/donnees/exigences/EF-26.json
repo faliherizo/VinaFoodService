@@ -1,0 +1,343 @@
+{
+  "id": "EF-26",
+  "libelle": "Des choix de menus sont recommandés selon la période, les événements et le site",
+  "stories": [
+    "VF-19"
+  ],
+  "scenarios": [
+    {
+      "titre": "les jours d'événement du cycle sont écartés des propositions sur l'horizon demandé",
+      "variables": {
+        "nom": "E2E-EF26 Cycle ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 1,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{recettePouletCreme}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/repas",
+            "corps": {
+              "jour": 2,
+              "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+              "choix": [
+                "{gabaritSaute}"
+              ]
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/menu/cycles/{cycle}/exceptions/1",
+            "corps": {
+              "journeeThematiqueId": "0e20ee9d-670d-d858-5363-787b03e41fba"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations?strategie=ingredients-communs&date={lundi+1}&horizonJours=7"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "du",
+              "egal": "{lundi+1}"
+            },
+            {
+              "chemin": "strategie",
+              "egal": "ingredients-communs"
+            },
+            {
+              "chemin": "facteurs",
+              "contient": {
+                "code": "evenements",
+                "valeur": "1"
+              }
+            },
+            {
+              "chemin": "propositions[jour=1]",
+              "existe": false
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "DELETE",
+            "chemin": "/api/v1/menu/cycles/{cycle}/exceptions/1"
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations?strategie=ingredients-communs&date={lundi+1}&horizonJours=7"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "facteurs",
+              "contient": {
+                "code": "evenements",
+                "valeur": "0"
+              }
+            },
+            {
+              "chemin": "propositions",
+              "contient": {
+                "jour": 1,
+                "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+                "date": "{lundi+1}",
+                "remplace": {
+                  "recetteId": "{recettePouletCreme}"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "les stratégies offertes se choisissent à la demande et une stratégie ou un horizon invalide est refusé",
+      "variables": {
+        "nom": "E2E-EF26 Stratégies ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations?strategie=mets-apprecies&date={lundi+1}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "strategies",
+              "contient": "ingredients-communs"
+            },
+            {
+              "chemin": "strategies",
+              "contient": "mets-apprecies"
+            },
+            {
+              "chemin": "strategies",
+              "contient": "reemploi-surplus"
+            },
+            {
+              "chemin": "strategie",
+              "egal": "mets-apprecies"
+            },
+            {
+              "chemin": "facteurs",
+              "contient": {
+                "code": "saisonJours",
+                "valeur": "28"
+              }
+            },
+            {
+              "chemin": "modifiable",
+              "egal": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations?strategie=inconnue"
+          },
+          "statut": 400,
+          "texteContient": [
+            "strategie"
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations?horizonJours=29"
+          },
+          "statut": 400,
+          "texteContient": [
+            "horizonJours"
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "les recommandations d'un cycle hors de la portée du prestataire lui sont introuvables",
+      "variables": {
+        "nom": "E2E-EF26 Cafétéria ####"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/menu/cycles",
+            "corps": {
+              "siteId": "{siteCafeteria}",
+              "nom": "{nom}",
+              "dureeJours": 7,
+              "debut": "2026-10-05"
+            }
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "id",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "cycle": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "dureeJours",
+              "egal": 7
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations",
+            "population": "gerant"
+          },
+          "statut": 404
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/menu/cycles/{cycle}/recommandations",
+            "population": "conseillere"
+          },
+          "statut": 200
+        }
+      ]
+    }
+  ]
+}

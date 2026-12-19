@@ -1,0 +1,250 @@
+{
+  "id": "EF-04",
+  "libelle": "Une recette déclare ses portions de base et son rendement (pertes de préparation et de cuisson)",
+  "stories": [
+    "VF-04"
+  ],
+  "scenarios": [
+    {
+      "titre": "le rendement se déduit des pertes de préparation et de cuisson",
+      "population": "conseillere",
+      "variables": {
+        "nom": "Zz E2E EF04 ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recettePouletCreme}/versions/2"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "portionsBase",
+              "egal": 10
+            },
+            {
+              "chemin": "pertePreparation",
+              "egal": 5
+            },
+            {
+              "chemin": "perteCuisson",
+              "egal": 10
+            },
+            {
+              "chemin": "rendement",
+              "egal": 85.5
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "grillade": "typesPlat[code=GRILLADE].id",
+            "kg": "unites[code=KG].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{grillade}",
+              "portionsBase": 25
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "recette": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 25,
+              "pertePreparation": 20,
+              "perteCuisson": 25,
+              "ingredients": [
+                {
+                  "denreeId": "{denreePoulet}",
+                  "quantite": 4,
+                  "uniteId": "{kg}"
+                }
+              ],
+              "etapes": [
+                "Saisir la protéine à feu vif."
+              ]
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}/versions/1"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "portionsBase",
+              "egal": 25
+            },
+            {
+              "chemin": "pertePreparation",
+              "egal": 20
+            },
+            {
+              "chemin": "perteCuisson",
+              "egal": 25
+            },
+            {
+              "chemin": "rendement",
+              "egal": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "des portions ou des pertes hors bornes sont refusées",
+      "population": "conseillere",
+      "variables": {
+        "nom": "Zz E2E EF04 refus ######"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "grillade": "typesPlat[code=GRILLADE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{grillade}",
+              "portionsBase": 0
+            }
+          },
+          "statut": 400,
+          "verifier": [
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "portionsBase",
+                "code": "recette.portions.invalides"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/recette/recettes",
+            "corps": {
+              "nom": "{nom}",
+              "typePlatId": "{grillade}",
+              "portionsBase": 10
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "recette": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/recette/recettes/{recette}"
+          },
+          "statut": 200,
+          "memoriser": {
+            "etag": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/recette/recettes/{recette}/brouillon",
+            "corps": {
+              "portionsBase": 10001,
+              "pertePreparation": 96,
+              "perteCuisson": -1
+            },
+            "entetes": {
+              "If-Match": "{etag}"
+            }
+          },
+          "statut": 400,
+          "verifier": [
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "portionsBase",
+                "code": "recette.portions.invalides"
+              }
+            },
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "pertePreparation",
+                "code": "recette.perte.invalide"
+              }
+            },
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "perteCuisson",
+                "code": "recette.perte.invalide"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la fiche affiche les portions de base et le rendement",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "ecran": "Fiche recette"
+        },
+        {
+          "voir": "Rendement"
+        },
+        {
+          "voir": "85,5"
+        }
+      ]
+    }
+  ]
+}

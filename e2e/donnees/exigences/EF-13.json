@@ -1,0 +1,179 @@
+{
+  "id": "EF-13",
+  "libelle": "Les rapports de coûts se produisent par jour, semaine, mois, trimestre et année",
+  "stories": [
+    "VF-24"
+  ],
+  "scenarios": [
+    {
+      "titre": "le rapport se produit par jour, semaine, mois, trimestre et année, aux bornes du calendrier",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=QUOTIDIENNE&periodeA=2026-11-18&axe=SITE"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "periodicite",
+              "egal": "QUOTIDIENNE"
+            },
+            {
+              "chemin": "periodeA.debut",
+              "egal": "2026-11-18"
+            },
+            {
+              "chemin": "periodeA.fin",
+              "egal": "2026-11-18"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=HEBDOMADAIRE&periodeA=2026-11-18&axe=SITE"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "periodeA.debut",
+              "egal": "2026-11-16"
+            },
+            {
+              "chemin": "periodeA.fin",
+              "egal": "2026-11-22"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=MENSUELLE&periodeA=2026-11-18&axe=SITE"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "periodeA.debut",
+              "egal": "2026-11-01"
+            },
+            {
+              "chemin": "periodeA.fin",
+              "egal": "2026-11-30"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=TRIMESTRIELLE&periodeA=2026-11-18&axe=SITE"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "periodeA.debut",
+              "egal": "2026-10-01"
+            },
+            {
+              "chemin": "periodeA.fin",
+              "egal": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=ANNUELLE&periodeA=2026-11-18&axe=SITE"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "periodeA.debut",
+              "egal": "2026-01-01"
+            },
+            {
+              "chemin": "periodeA.fin",
+              "egal": "2026-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le coût des portions servies la veille au camp est chiffré",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=QUOTIDIENNE&periodeA={jour-1}&axe=SITE&siteId={siteCamp}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes.elements[cle={siteCamp}].quantiteA",
+              "auMoins": 1
+            },
+            {
+              "chemin": "lignes.elements[cle={siteCamp}].montantA",
+              "auMoins": 0.01
+            },
+            {
+              "chemin": "total.montantA",
+              "auMoins": 0.01
+            },
+            {
+              "chemin": "explication.dateReferenceA",
+              "egal": "{jour-1}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "une périodicité ou une période absente est refusée par champ",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=SERVI&periodicite=BIMENSUELLE&axe=SITE"
+          },
+          "statut": 400,
+          "verifier": [
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "periodicite",
+                "code": "pilotage.rapport.periodicite-invalide"
+              }
+            },
+            {
+              "chemin": "erreurs",
+              "contient": {
+                "champ": "periodeA",
+                "code": "pilotage.rapport.periode-invalide"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "l'écran produit le rapport mensuel",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "ecran": "Rapports de coûts",
+          "parametres": "?rapport=SERVI&periodicite=MENSUELLE&periodeA={jour-1}&axe=SITE"
+        },
+        {
+          "ligne": [
+            "Camp de démonstration"
+          ]
+        }
+      ]
+    }
+  ]
+}

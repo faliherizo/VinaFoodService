@@ -1,0 +1,369 @@
+{
+  "id": "EF-35",
+  "libelle": "Les quantités entrées et utilisées s'apparient à leur valeur monétaire",
+  "stories": [
+    "VF-11"
+  ],
+  "scenarios": [
+    {
+      "titre": "le bilan d'une période apparie les quantités entrées, utilisées et corrigées à leur valeur",
+      "population": "conseillere",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/bilan?du=2026-11-23&au=2026-11-29&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[denreeId=6b2e0d7c-0000-4000-8000-0000000002a3].entrees.quantite",
+              "egal": 25
+            },
+            {
+              "chemin": "elements[denreeId=6b2e0d7c-0000-4000-8000-0000000002a3].entrees.valeur",
+              "egal": 45
+            },
+            {
+              "chemin": "elements[denreeId=6b2e0d7c-0000-4000-8000-0000000002a3].utilisations.quantite",
+              "egal": -5
+            },
+            {
+              "chemin": "elements[denreeId=6b2e0d7c-0000-4000-8000-0000000002a3].utilisations.valeur",
+              "egal": -9
+            },
+            {
+              "chemin": "elements[denreeId=6b2e0d7c-0000-4000-8000-0000000002a3].corrections.quantite",
+              "egal": -0.5
+            },
+            {
+              "chemin": "elements[denreeId=6b2e0d7c-0000-4000-8000-0000000002a3].corrections.valeur",
+              "egal": -0.9
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/bilan?du=2026-11-30&au=2026-11-01"
+          },
+          "statut": 400,
+          "texteContient": [
+            "inventaire.periode.invalide"
+          ]
+        },
+        {
+          "ecran": "Inventaire"
+        },
+        {
+          "choisir": "Site",
+          "option": "DEMO-CAMP — Camp de démonstration"
+        },
+        {
+          "cliquer": "Bilan",
+          "role": "tab"
+        }
+      ]
+    },
+    {
+      "titre": "une caisse reçue entre au journal à son prix convenu et le bilan du jour l'apparie à sa valeur",
+      "variables": {
+        "bon": "BL35-#########"
+      },
+      "etapes": [
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes",
+            "population": "chef-cuisinier",
+            "corps": {
+              "siteId": "{siteCamp}",
+              "fournisseurId": "{fournisseur}",
+              "du": "2027-06-07",
+              "au": "2027-06-07",
+              "livraisonLe": "{aujourdhui}"
+            }
+          },
+          "statut": 201,
+          "memoriser": {
+            "commande": "id",
+            "numero": "numero"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "BROUILLON"
+            },
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].codeProduit",
+              "existe": true
+            }
+          ],
+          "memoriser": {
+            "version": "@etag",
+            "prix": "lignes[denreeId={denreePoulet}].prix",
+            "facteur": "lignes[denreeId={denreePoulet}].facteur"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantite": 1
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/lignes/6b2e0d7c-0000-4000-8000-0000000002a2",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantite": 0
+            },
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": [
+            204,
+            404
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "lignes[denreeId={denreePoulet}].quantite",
+              "egal": 1
+            }
+          ],
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/soumission",
+            "population": "chef-cuisinier",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/validation",
+            "entetes": {
+              "If-Match": "{version}"
+            }
+          },
+          "statut": 204,
+          "memoriser": {
+            "version": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "commande.etat",
+              "egal": "ENVOYEE"
+            },
+            {
+              "chemin": "envoyeeLe",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/references"
+          },
+          "statut": 200,
+          "memoriser": {
+            "motifInventaire": "motifs[code=BRIS].id",
+            "kg": "unites[code=KG].id",
+            "hebdomadaire": "periodicites[code=HEBDOMADAIRE].id"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception",
+            "population": "chef-cuisinier",
+            "corps": {
+              "numeroBonLivraison": "{bon}",
+              "livreeLe": "{aujourdhui}"
+            }
+          },
+          "statut": 201
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "etat",
+              "egal": "EN_COURS"
+            },
+            {
+              "chemin": "numeroBonLivraison",
+              "egal": "{bon}"
+            },
+            {
+              "chemin": "articles",
+              "longueur": 1
+            }
+          ],
+          "memoriser": {
+            "reception": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "PUT",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception/lignes/{denreePoulet}",
+            "population": "chef-cuisinier",
+            "corps": {
+              "quantiteLivree": 1,
+              "estConforme": true
+            },
+            "entetes": {
+              "If-Match": "{reception}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "articles[0].constat.quantiteAcceptee",
+              "egal": 1
+            }
+          ],
+          "memoriser": {
+            "reception": "@etag"
+          }
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/approvisionnement/commandes/{commande}/reception/attestation",
+            "population": "chef-cuisinier",
+            "corps": {
+              "atteste": true
+            },
+            "entetes": {
+              "If-Match": "{reception}"
+            }
+          },
+          "statut": 204
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/mouvements?denreeId={denreePoulet}&du={aujourdhui}&au={aujourdhui}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[nature=ENTREE].quantite",
+              "egal": "{facteur}"
+            },
+            {
+              "chemin": "elements[nature=ENTREE].valeur",
+              "egal": "{prix}"
+            },
+            {
+              "chemin": "elements[nature=ENTREE].origine.type",
+              "egal": "RECEPTION"
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/bilan?du={aujourdhui}&au={aujourdhui}&taille=100"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements[denreeId={denreePoulet}].entrees.quantite",
+              "auMoins": 1
+            },
+            {
+              "chemin": "elements[denreeId={denreePoulet}].entrees.valeur",
+              "auMoins": 1
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/inventaire/sites/{siteCamp}/ajustements",
+            "corps": {
+              "denreeId": "{denreePoulet}",
+              "quantite": "-{facteur}",
+              "uniteId": "{kg}",
+              "motifId": "{motifInventaire}",
+              "commentaire": "Remise à l'état initial après un essai de bout en bout"
+            }
+          },
+          "statut": 201
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "EF-47",
+  "libelle": "Des alertes configurables signalent priorités d'utilisation, dates limites, surplus, inventaire critique et écarts",
+  "stories": ["VF-14"],
+  "ecarts": [
+    { "description": "Les alertes se lisent à l'écran et par l'API ; la notification par abonnement (courriel à l'apparition d'une alerte) n'est pas livrée.", "story": "VF-14" }
+  ],
+  "scenarios": [
+    {
+      "titre": "un surplus disponible au-delà du seuil du tenant lève une alerte qui publie ses facteurs et son lien d'action",
+      "population": "chef-cuisinier",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/production/references?siteId={siteCamp}" }, "statut": 200,
+          "memoriser": { "souper": "typesRepas[code=SOUPER].id" } },
+        { "api": { "methode": "POST", "chemin": "/api/v1/production/surplus",
+            "corps": { "siteId": "{siteCamp}", "jour": "{aujourdhui}", "typeRepasId": "{souper}", "recetteId": "{recettePouding}",
+                       "portions": 3, "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c2", "utiliserAuPlusTard": "{aujourdhui}" } },
+          "statut": 201, "memoriser": { "surplus": "id" } },
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/alertes?siteId={siteCamp}&type=SURPLUS&taille=100" }, "statut": 200, "repeter": true,
+          "verifier": [
+            { "chemin": "alertes.elements", "contient": { "type": "SURPLUS", "site": { "id": "{siteCamp}" },
+                                                          "objet": { "nature": "SURPLUS", "id": "{surplus}", "nom": "Pouding aux biscuits" },
+                                                          "echeance": "{aujourdhui}" } },
+            { "chemin": "alertes.elements", "contient": { "objet": { "id": "{surplus}" }, "facteurs": [{ "code": "PORTIONS" }, { "code": "SEUIL_PORTIONS" }] } },
+            { "chemin": "alertes.elements", "contient": { "objet": { "id": "{surplus}" }, "lien": { "siteId": "{siteCamp}" } } }
+          ] },
+        { "ecran": "Alertes" },
+        { "voir": "Pouding aux biscuits" }
+      ]
+    },
+    {
+      "titre": "les seuils des alertes sont des paramètres du tenant, bornés et refusés hors de leurs bornes",
+      "population": "administratrice",
+      "etapes": [
+        { "api": { "methode": "GET", "chemin": "/api/v1/pilotage/alertes/parametres" }, "statut": 200,
+          "verifier": [
+            { "chemin": "reglages", "contient": { "type": "UTILISER_EN_PRIORITE", "unite": "JOURS" } },
+            { "chemin": "reglages", "contient": { "type": "DATE_LIMITE" } },
+            { "chemin": "reglages", "contient": { "type": "SURPLUS", "minimum": 1, "maximum": 10000 } },
+            { "chemin": "reglages", "contient": { "type": "INVENTAIRE_CRITIQUE", "unite": "POURCENTAGE" } },
+            { "chemin": "reglages", "contient": { "type": "ECART" } }
+          ],
+          "memoriser": { "version": "@etag" } },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/pilotage/alertes/parametres", "entetes": { "If-Match": "{version}" },
+            "corps": { "reglages": [{ "type": "SURPLUS", "actif": true, "seuil": 0 }], "niveaux": [] } },
+          "statut": 400, "verifier": [{ "chemin": "erreurs", "contient": { "champ": "reglages[0].seuil", "code": "pilotage.alertes.seuil-invalide" } }] },
+        { "api": { "methode": "PUT", "chemin": "/api/v1/pilotage/alertes/parametres", "population": "chef-cuisinier", "entetes": { "If-Match": "{version}" },
+            "corps": { "reglages": [{ "type": "SURPLUS", "actif": true, "seuil": 0 }], "niveaux": [] } },
+          "statut": 403 },
+        { "ecran": "Seuils des alertes" },
+        { "voir": "Surplus" }
+      ]
+    }
+  ]
+}
