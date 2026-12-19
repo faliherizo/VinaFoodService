@@ -333,6 +333,77 @@ describe("PagePrixFactures — demandes de crédit et de charge", () => {
 });
 
 describe("PagePrixFactures — saisie d'une facture et paramètres", () => {
+  it("exporte en CSV le contrôle filtré de la semaine", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { controlePrix } = rendre(contenuControlePrix(), ["finance.controle.lire"], `${CHEMIN}&ecarts=1`);
+    await screen.findByRole("table");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Exporter (CSV)" }));
+
+    // Assert
+    await expect.poll(() => controlePrix.exports).toEqual([{ semaine: "2026-W48", fournisseurId: "", ecartsSeulement: true }]);
+  });
+
+  it("annonce un export en panne", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre({ ...contenuControlePrix(), panneExport: PANNE });
+    await screen.findByRole("table");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Exporter (CSV)" }));
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("joint une pièce PDF à une demande ouverte, la liste et la télécharge", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { controlePrix } = rendre();
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0001");
+    expect(await within(modale).findByText("Aucune pièce jointe.")).toBeInTheDocument();
+    expect(within(modale).getByLabelText("Fichier à joindre")).toHaveAccessibleDescription(/au plus 5 pièces/u);
+    await utilisateur.upload(within(modale).getByLabelText("Fichier à joindre"),
+      new File(["%PDF-1.7"], "bon-de-livraison.pdf", { type: "application/pdf" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Joindre la pièce" }));
+
+    // Assert
+    const telecharger = await within(modale).findByRole("button", { name: "Télécharger bon-de-livraison.pdf" });
+    expect(controlePrix.jointes).toEqual([{ demandeId: "d1", nom: "bon-de-livraison.pdf" }]);
+    await utilisateur.click(telecharger);
+    await expect.poll(() => controlePrix.telechargees).toEqual(["d1/jointe-0"]);
+    expect(await violations(modale)).toEqual([]);
+  });
+
+  it("exige un fichier, relie au champ le refus du serveur et ferme l'ajout d'une demande refusée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const donnees = contenuControlePrix();
+    const refusee = donnees.details?.[3]?.demande;
+    rendre({ ...donnees, refusPiece: new ErreurApi(400, "commun.validation.invalide", [{ champ: "fichier", code: "finance.piece-jointe.contenu-actif" }]),
+      demandes: [...(donnees.demandes ?? []), ...(refusee === undefined ? [] : [refusee])] });
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0001");
+    await utilisateur.click(await within(modale).findByRole("button", { name: "Joindre la pièce" }));
+    expect(await within(modale).findByText("Choisissez un fichier à joindre")).toBeInTheDocument();
+    await utilisateur.upload(within(modale).getByLabelText("Fichier à joindre"), new File(["%PDF-"], "actif.pdf", { type: "application/pdf" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Joindre la pièce" }));
+
+    // Assert
+    expect(await within(modale).findByText(/contient du contenu actif/u)).toBeInTheDocument();
+    expect(within(modale).getByLabelText("Fichier à joindre")).toHaveAttribute("aria-invalid", "true");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Fermer" }));
+    const close = await ouvrirDemande(utilisateur, "CR-2026-0003");
+    expect(await within(close).findByText("Aucune pièce jointe.")).toBeInTheDocument();
+    expect(within(close).queryByLabelText("Fichier à joindre")).not.toBeInTheDocument();
+  });
+
   it("charge la commande, préremplit les lignes et enregistre la facture", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

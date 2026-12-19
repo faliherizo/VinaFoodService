@@ -1172,7 +1172,18 @@
       "integration.comptable.secret-requis": "Enter the reference name of the OAuth 2.0 client secret",
       "integration.comptable.type-chargement-invalide": "Unknown load type: BUDGETS, FACTURES or PAIEMENTS",
       "integration.comptable.type-correspondance-invalide": "Unknown mapping type: CENTRE_COUTS, FOURNISSEUR or ARTICLE",
-      "synchronisation.parametres.duree-invalide": "Enter a whole number of hours within the bounds shown."
+      "synchronisation.parametres.duree-invalide": "Enter a whole number of hours within the bounds shown.",
+      "finance.piece-jointe.requise": "Choose a file to attach",
+      "finance.piece-jointe.taille-invalide": "Attach a file from 1 byte to 5 MB",
+      "finance.piece-jointe.format-invalide": "Attach a PDF, JPEG or PNG file",
+      "finance.piece-jointe.contenu-actif": "This PDF contains active content (script, launch action or embedded file): print it to PDF again before attaching it",
+      "finance.piece-jointe.nom-invalide": "The file name must have 1 to 120 characters, without slashes",
+      "finance.piece-jointe.introuvable": "Attachment not found or outside your scope",
+      "finance.demande.plafond-pieces-jointes": "This request already has five attachments",
+      "finance.demande.pieces-jointes-closes": "A refused or settled request accepts no more attachments",
+      "finance.imputation.introuvable": "Posting not found",
+      "finance.imputation.non-relancable": "Only an abandoned posting can be retried: reload the queue",
+      "finance.imputation.etat-invalide": "Choose a status: pending, recovered or abandoned"
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2088,7 +2099,9 @@
           "BUDGETS": "Load budgets",
           "FACTURES": "Load invoices",
           "PAIEMENTS": "Load payments"
-        }
+        },
+        "complet": "Reload the whole exchange",
+        "aideComplet": "Without a date marker: reads all data from the accounting system again, to recover quarantined lines once their mapping is defined."
       },
       "resume": {
         "etat": "State",
@@ -8063,7 +8076,8 @@
         "SURPLUS": "Surplus",
         "INVENTAIRE_CRITIQUE": "Critical stock",
         "ECART": "Variance",
-        "ANOMALIE": "Data entry anomaly"
+        "ANOMALIE": "Data entry anomaly",
+        "BUDGET": "Budget"
       },
       "gravite": {
         "CRITIQUE": "Critical",
@@ -8137,7 +8151,13 @@
         "PRIX_CONVENU": "Agreed price",
         "PRIX_RECU": "Received price",
         "CLOTURE_LE": "Period closed on",
-        "DELAI_CLOTURE_JOURS": "Closing delay (days)"
+        "DELAI_CLOTURE_JOURS": "Closing delay (days)",
+        "EXERCICE": "Fiscal year",
+        "BUDGET_ANNUEL": "Annual budget",
+        "BUDGET_AU_JOUR": "Budget to date",
+        "REALISE": "Actual",
+        "ENGAGE": "Committed",
+        "DISPONIBLE": "Available"
       },
       "parametres": {
         "titre": "Alert thresholds",
@@ -8156,7 +8176,8 @@
           "SURPLUS": "Production surplus still usable, of at least this number of portions.",
           "INVENTAIRE_CRITIQUE": "Theoretical stock at the food item's critical level; a warning within the set margin above it.",
           "ECART": "Variance of the last inventory count from the theoretical stock, and share of portions lost over 7 days, of at least this percentage.",
-          "ANOMALIE": "Data entry anomalies still to review, detected over this number of past days."
+          "ANOMALIE": "Data entry anomalies still to review, detected over this number of past days.",
+          "BUDGET": "A site's actual spending exceeds its budget to date by at least this percentage (critical at twice the threshold), or its annual budget is already exceeded."
         },
         "niveaux": "Critical levels",
         "explicationNiveaux": "Quantity, in the food item's main unit, below which stock is critical; a site's level prevails over the all-sites level.",
@@ -8964,6 +8985,15 @@
       "emettre": "Request {{numero}} issued.",
       "repondre": "Supplier's answer recorded for {{numero}}.",
       "regler": "Settlement of {{numero}} recorded."
+    },
+    "exporter": "Export (CSV)",
+    "pieces": {
+      "titre": "Attachments",
+      "aucune": "No attachments.",
+      "fichier": "File to attach",
+      "aideFichier": "PDF, JPEG or PNG up to 5 MB; at most {{maximum}} attachments per request.",
+      "joindre": "Attach the file",
+      "telecharger": "Download {{nom}}"
     }
   },
   "budgets": {
@@ -8977,7 +9007,8 @@
       "periodes": "By period",
       "budgets": "Budgets",
       "comptes": "Accounts payable",
-      "journal": "Journal"
+      "journal": "Journal",
+      "imputations": "Postings being retried"
     },
     "filtres": {
       "exercice": "Fiscal year",
@@ -9203,6 +9234,39 @@
     "fraicheur": {
       "echec": "Warning: accounting data as of {{jour}}; the next exchange failed on {{echec}}.",
       "echecSansDonnees": "Warning: no accounting data loaded; the last exchange failed on {{echec}}."
+    },
+    "imputations": {
+      "explication": "A budget posting that fails is retried automatically at increasing intervals; after six failures it is abandoned and can be retried here.",
+      "filtreEtat": "Status",
+      "tousEtats": "All statuses",
+      "vide": "No posting being retried.",
+      "colonne": {
+        "fait": "Fact to post",
+        "etat": "Status",
+        "essais": "Failures",
+        "prochain": "Next attempt",
+        "echec": "Last failure",
+        "actions": "Actions"
+      },
+      "etat": {
+        "EN_ATTENTE": "Pending",
+        "REPRISE": "Recovered",
+        "ABANDONNEE": "Abandoned"
+      },
+      "genre": {
+        "ACHAT": "Purchase",
+        "ECRITURES": "Entries"
+      },
+      "source": {
+        "COMMANDE": "Order",
+        "RECEPTION": "Receipt",
+        "FACTURE": "Invoice",
+        "DEBOURS": "Disbursement",
+        "TRANSFERT": "Transfer",
+        "DEMANDE": "Adjustment request"
+      },
+      "relancer": "Retry {{fait}}",
+      "relancee": "Posting set back to pending: it will be retried on the next pass."
     }
   }
 }

@@ -2166,6 +2166,26 @@ VF22 = plan("VF-22 — budgets et information financière : références, consom
                      "200")),
 ])
 
+# VF-41 : export du contrôle (même borne que l'écran), file de reprise des imputations, rechargement complet du connecteur. Le
+# rechargement complet relit tout l'échange sans repère par la stratégie réglée du connecteur (démonstration, ou « simulation » sous
+# le profil perf, volumes vinafood.integration.comptable.simulation.*) ; sans correspondance dans les tenants de mesure, tout va en
+# quarantaine.
+VF41 = plan("VF-41 — suites de la finance : export CSV du contrôle de la semaine (≤ 300 factures), file de reprise des imputations "
+            "budgétaires filtrée et paginée, rechargement complet des budgets pour reprendre la quarantaine (jeu « volume » ; dépôt "
+            "et téléchargement des pièces jointes : fin de semaine, sur des demandes du tir)", [
+    groupe("Achats et administration (export du contrôle, file de reprise)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/finance/controle-prix/export.csv", FINANCE + "/controle-prix/export.csv?semaine=" + SEMAINE_VF21,
+                   "200", enfants=contenu_attendu("Facture"))
+           + requete("GET /api/v1/finance/controle-prix/export.csv", FINANCE + "/controle-prix/export.csv?semaine=" + SEMAINE_VF21
+                     + "&ecartsSeulement=true", "200")
+           + requete("GET /api/v1/finance/budgets/imputations", BUDGETS_VF22 + "/imputations?page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/finance/budgets/imputations", BUDGETS_VF22 + "/imputations?etat=ABANDONNEE&page=1&taille=20", "200")),
+    groupe("Rechargement complet des budgets", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/integration/financier/chargements", FINANCIER_VF27 + "/chargements?type=BUDGETS&complet=true", "200",
+                   enfants=contenu_attendu('"compteurs"'))),
+])
+
 SYNCHRONISATION = "/api/v1/synchronisation"
 # Lot rejoué par une tablette : un compte d'inventaire sur une prise absente (refusé par le module cible, 200 et statut REFUSEE)
 # mesure le chemin complet sans rien écrire hors du journal des clés : réservation de la clé, fenêtre hors ligne, délégation.
@@ -2389,6 +2409,7 @@ if __name__ == "__main__":
     (PLANS / "vf22.jmx").write_text(VF22, encoding="utf-8")
     (PLANS / "vf15.jmx").write_text(VF15, encoding="utf-8")
     (PLANS / "vf40.jmx").write_text(VF40, encoding="utf-8")
+    (PLANS / "vf41.jmx").write_text(VF41, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

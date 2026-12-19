@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.finance.api.dto.CompteAPayerReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.ConsommationBudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.EcritureBudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.FacteursPrevisionnelReponse;
+import ca.vinaitsolution.vinafoodservice.finance.api.dto.ImputationEnRepriseReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.IndicateursBudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.ParametresBudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.PeriodeConsommationReponse;
@@ -22,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CompteAPayerVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConsommationVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.EcritureVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ImputationEnEchecVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresBudgetVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrestataireSiteFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrevisionnelHebdomadaireVue;
@@ -133,5 +135,12 @@ public final class BudgetsApiMappeur {
                 vue.saisi().isPresent() ? SAISI : CALCULE, vue.montants().realise(), new FacteursPrevisionnelReponse(
                 facteurs.presences(), facteurs.repasSansMenu(), facteurs.repasSansPrevision(), facteurs.recettesNonChiffrees(),
                 facteurs.coutsPartiels()));
+    }
+
+    public static ImputationEnRepriseReponse imputation(ImputationEnEchecVue vue) {
+        ImputationEnEchecVue.Suivi suivi = vue.suivi();
+        return new ImputationEnRepriseReponse(vue.id(), vue.fait().genre(), vue.fait().source(), vue.fait().id(),
+                vue.fait().reference().orElse(null), suivi.etat(), suivi.essais(), suivi.prochainEssai().orElse(null), suivi.dernierCode(),
+                suivi.consigneeLe(), suivi.repriseLe().orElse(null));
     }
 }

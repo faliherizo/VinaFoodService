@@ -76,10 +76,11 @@ export function useTesterConnecteurFinancier(): UseMutationResult<ResultatTirage
   return useMutation({ mutationFn: () => gateway.tester(), onSuccess: recharger });
 }
 
-export function useChargerDonneesComptables(): UseMutationResult<ChargementComptable, Error, TypeChargement> {
+export function useChargerDonneesComptables(): UseMutationResult<ChargementComptable, Error, { readonly type: TypeChargement;
+  readonly complet: boolean }> {
   const gateway = useConnecteurFinancierGateway();
   const recharger = useRecharger();
-  return useMutation({ mutationFn: (type: TypeChargement) => gateway.charger(type), onSuccess: recharger });
+  return useMutation({ mutationFn: ({ type, complet }) => gateway.charger(type, complet), onSuccess: recharger });
 }
 
 export function useDefinirCorrespondance(): UseMutationResult<void, Error, Correspondance> {

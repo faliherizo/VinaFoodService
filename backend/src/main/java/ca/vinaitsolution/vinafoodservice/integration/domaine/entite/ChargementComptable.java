@@ -18,8 +18,16 @@ import java.util.Optional;
 public record ChargementComptable(ChargementComptableId id, LocataireId locataire, Deroulement deroulement, Optional<String> echec,
                                   BilanChargement bilan) {
 
-    /** Données, déclenchement, début et fin. */
-    public record Deroulement(TypeChargement type, Declenchement declenchement, Instant debut, Instant fin) {
+    /**
+     * Données, déclenchement, début et fin ; complet si toutes les lignes de l'échange ont été relues, sans « depuis » (reprise de la
+     * quarantaine, ADR 0169).
+     */
+    public record Deroulement(TypeChargement type, Declenchement declenchement, Instant debut, Instant fin, boolean complet) {
+
+        /** Chargement des seules lignes modifiées depuis le dernier succès. */
+        public Deroulement(TypeChargement type, Declenchement declenchement, Instant debut, Instant fin) {
+            this(type, declenchement, debut, fin, false);
+        }
 
         public Deroulement {
             Objects.requireNonNull(type, "type");

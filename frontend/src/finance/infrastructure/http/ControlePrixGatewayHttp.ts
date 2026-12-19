@@ -1,8 +1,9 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
+import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { ControlePrixGateway } from "../../application/port/ControlePrixGateway";
 import type {
   CommandeAFacturer, ControleHebdomadaire, Demande, DemandeCreee, DetailDemande, EtatDemande, FiltresControle, PageControle,
-  ParametresControle, ReferencesControle, ReponseFournisseur, SaisieDemande, SaisieFacture, SaisieParametresControle,
+  ParametresControle, PieceJointe, ReferencesControle, ReponseFournisseur, SaisieDemande, SaisieFacture, SaisieParametresControle,
 } from "../../domaine/modele/ControlePrix";
 import type {
   CommandeAFacturerDto, ControleHebdomadaireDto, DemandeCreeeDto, DemandeDto, DetailDemandeDto, PageControleDto, ParametresControleDto,
@@ -81,5 +82,23 @@ export class ControlePrixGatewayHttp implements ControlePrixGateway {
 
   async remplacerParametres(saisie: SaisieParametresControle, version: number): Promise<void> {
     await this.http.remplacer<unknown>(`${CONTROLE}/parametres`, versCorpsParametres(saisie), version);
+  }
+
+  exporterControle(filtres: FiltresControle): Promise<FichierTelecharge> {
+    const parametres = requete({ semaine: filtres.semaine, fournisseurId: filtres.fournisseurId, ecartsSeulement: String(filtres.ecartsSeulement) });
+    return this.http.telecharger(`${CONTROLE}/export.csv?${parametres}`);
+  }
+
+  async listerPiecesJointes(demandeId: string): Promise<readonly PieceJointe[]> {
+    return (await this.http.lire<readonly PieceJointe[]>(demande(demandeId, "/pieces-jointes"))).map((piece) => ({ ...piece }));
+  }
+
+  async joindrePiece(demandeId: string, fichier: File): Promise<void> {
+    await this.http.deposer<unknown>(`${demande(demandeId, "/pieces-jointes")}?${requete({ nom: fichier.name })}`, fichier,
+      fichier.type === "" ? "application/octet-stream" : fichier.type);
+  }
+
+  telechargerPiece(demandeId: string, pieceId: string): Promise<FichierTelecharge> {
+    return this.http.telecharger(demande(demandeId, `/pieces-jointes/${encodeURIComponent(pieceId)}`));
   }
 }

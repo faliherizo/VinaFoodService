@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisate
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.AccuserAlerteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.RemplacerParametresAlertesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.AccusesAlertesLecture;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.BudgetsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.DenreesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.InventaireAlertesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
@@ -22,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesAl
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ReferencesAlertes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceAlertes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceAnomalies;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceBudgets;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceCongelations;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceEcartsInventaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceLotsPerimes;
@@ -46,13 +48,22 @@ import java.util.List;
 @Configuration
 public class ConfigurationAlertes {
 
+    /** Ports des contrôles qui ne relèvent pas des stocks : anomalies des registres (VF-39) et consommation des budgets (VF-41). */
+    record PortsControles(CalculAnomalies anomalies, BudgetsPilotage budgets) {
+    }
+
+    @Bean
+    PortsControles portsControlesAlertes(CalculAnomalies anomalies, BudgetsPilotage budgets) {
+        return new PortsControles(anomalies, budgets);
+    }
+
     /** Registre des sources d'alertes (ADR 0149), dans l'ordre du catalogue des types. */
     @Bean
     List<SourceAlertes> sourcesAlertes(InventaireAlertesPilotage inventaire, SurplusPilotage surplus, ProductionPilotage production,
-                                       CalculAnomalies anomalies) {
+                                       PortsControles controles) {
         return List.of(new SourceLotsPrioritaires(inventaire), new SourceLotsPerimes(inventaire), new SourceCongelations(inventaire),
                 new SourceSurplus(surplus), new SourceStocksCritiques(inventaire), new SourceEcartsInventaire(inventaire),
-                new SourcePertes(production), new SourceAnomalies(anomalies));
+                new SourcePertes(production), new SourceAnomalies(controles.anomalies()), new SourceBudgets(controles.budgets()));
     }
 
     @Bean

@@ -10,4 +10,5 @@ export const clesControlePrix = {
   demandes: (locataire: string, etat: EtatDemande | "", page: number) => ["controle-prix", locataire, "demandes", etat, page] as const,
   demande: (locataire: string, id: string) => ["controle-prix", locataire, "demande", id] as const,
   parametres: (locataire: string) => ["controle-prix", locataire, "parametres"] as const,
+  pieces: (locataire: string, demandeId: string) => ["controle-prix", locataire, "demande", demandeId, "pieces"] as const,
 };

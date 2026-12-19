@@ -12,6 +12,7 @@ import { IndicateursBudgets } from "../composant/IndicateursBudgets";
 import { Onglets } from "../composant/Onglets";
 import { PanneauBudgets } from "../composant/PanneauBudgets";
 import { PanneauComptesAPayer } from "../composant/PanneauComptesAPayer";
+import { PanneauImputations } from "../composant/PanneauImputations";
 import { PanneauJournal } from "../composant/PanneauJournal";
 import { TableauPeriodes } from "../composant/TableauPeriodes";
 import { COLONNES_SITES, TableauSites } from "../composant/TableauSites";
@@ -135,7 +136,9 @@ function ModaleOuverte({ modale, references, filtres, droits, annoncer, ouvrir, 
 }
 
 /** Onglets de l'information financière : par site, par période, budgets, comptes à payer, journal. */
-function useOnglets(consommation: Consommation | undefined, filtres: Filtres, droits: Proprietes, ouvrir: (modale: Modale) => void) {
+function useOnglets(consommation: Consommation | undefined, filtres: Filtres, droits: Proprietes, actions: { readonly ouvrir: (modale: Modale) => void;
+  readonly annoncer: (message: string) => void }) {
+  const { ouvrir, annoncer } = actions;
   const { t } = useTranslation();
   const devise = consommation?.devise ?? "CAD";
   const debourser = droits.peutSaisir ? { onDebourser: (compte: CompteAPayer) => ouvrir({ nature: "debours", compte }) } : {};
@@ -147,6 +150,7 @@ function useOnglets(consommation: Consommation | undefined, filtres: Filtres, dr
       onOuvrir={(budget) => ouvrir({ nature: "budget", id: budget.id, titre: t("budgets.detail.titre", { site: budget.siteNom, exercice: budget.exercice }) })} /> },
     { cle: "comptes", libelle: t("budgets.onglet.comptes"), contenu: <PanneauComptesAPayer exercice={filtres.exercice} siteId={filtres.siteId} {...debourser} /> },
     { cle: "journal", libelle: t("budgets.onglet.journal"), contenu: <PanneauJournal exercice={filtres.exercice} siteId={filtres.siteId} /> },
+    ...(droits.peutParametrer ? [{ cle: "imputations", libelle: t("budgets.onglet.imputations"), contenu: <PanneauImputations onRelancee={annoncer} /> }] : []),
   ];
 }
 
@@ -191,7 +195,7 @@ function Budgets({ references, droits }: { readonly references: ReferencesBudget
     setModale(null);
   };
   const donnees = consommation.data;
-  const onglets = useOnglets(donnees, filtres, droits, setModale);
+  const onglets = useOnglets(donnees, filtres, droits, { ouvrir: setModale, annoncer });
   return (
     <>
       <Barre references={references} filtres={filtres} changer={changer} consommation={donnees} droits={droits} ouvrir={setModale} />

@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdent
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.DenreesComptables;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.FournisseursConnectables;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.SitesComptables;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.ExpeditionComptable;
@@ -56,6 +57,7 @@ final class ComptabiliteEssai {
     final LocataireId locataire = EchangesFabrique.locataire();
     final UUID site = UUID.randomUUID();
     final UUID fournisseur = UUID.randomUUID();
+    final UUID denree = UUID.randomUUID();
     private final Map<String, Optional<Set<UUID>>> restrictions = new HashMap<>();
 
     /** La permission ne vaut que pour ces sites. */
@@ -70,6 +72,11 @@ final class ComptabiliteEssai {
 
     GenerateurIdentifiant identifiants() {
         return UUID::randomUUID;
+    }
+
+    /** Seule la denrée {@link #denree} est connue du catalogue du tenant. */
+    DenreesComptables denrees() {
+        return (tenant, interne) -> tenant.equals(locataire) && interne.id().equals(denree);
     }
 
     SitesComptables sites() {

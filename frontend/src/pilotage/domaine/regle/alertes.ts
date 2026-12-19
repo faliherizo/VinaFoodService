@@ -2,7 +2,7 @@ import type { Alerte, EcranAlerte, EtatAlerte, FiltresAlertes, GraviteAlerte, Ty
 
 /** Types connus du client, dans l'ordre du catalogue. */
 export const TYPES_ALERTE: readonly TypeAlerte[] = ["UTILISER_EN_PRIORITE", "DATE_LIMITE", "SURPLUS", "INVENTAIRE_CRITIQUE", "ECART",
-  "ANOMALIE"];
+  "ANOMALIE", "BUDGET"];
 export const GRAVITES_ALERTE: readonly GraviteAlerte[] = ["CRITIQUE", "AVERTISSEMENT", "INFORMATION"];
 export const ETATS_ALERTE: readonly EtatAlerte[] = ["NOUVELLE", "VUE", "TRAITEE"];
 
@@ -45,6 +45,7 @@ const ECRANS: Readonly<Record<EcranAlerte, (site: string) => string>> = {
   REGISTRE_SURPLUS: (site) => `/site/registres?registre=surplus&siteId=${site}`,
   RAPPORTS_PERTES: (site) => `/site/registres?registre=pertes&siteId=${site}`,
   ANOMALIES: (site) => `/administration/anomalies?site=${site}`,
+  BUDGETS: (site) => `/finances/budgets?site=${site}`,
 };
 
 /** Écran où agir sur l'objet d'une alerte, au site de l'alerte. */

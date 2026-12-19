@@ -1,7 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { BudgetsGateway } from "../finance/application/port/BudgetsGateway";
 import type {
-  Budget, CompteAPayer, Consommation, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
+  Budget, CompteAPayer, Consommation, EtatImputation, ImputationEnReprise, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
   ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget,
 } from "../finance/domaine/modele/Budgets";
 
@@ -16,6 +16,8 @@ export interface DonneesBudgets {
   readonly details?: readonly DetailBudget[];
   readonly ecritures?: readonly Ecriture[];
   readonly comptes?: readonly CompteAPayer[];
+  readonly imputations?: readonly ImputationEnReprise[];
+  readonly refusRelance?: Error;
   /** Ces lectures ou écritures échouent de cette erreur. */
   readonly panneReferences?: Error;
   readonly panneConsommation?: Error;
@@ -59,6 +61,7 @@ export class BudgetsMemoire implements BudgetsGateway {
   readonly debours: { readonly factureId: string; readonly saisie: SaisieDebours }[] = [];
   readonly saisiesPrevisionnel: { readonly siteId: string; readonly semaine: string; readonly montant: string }[] = [];
   readonly parametres: { readonly saisie: SaisieParametresBudget; readonly version: number }[] = [];
+  readonly relances: string[] = [];
 
   constructor(private readonly donnees: DonneesBudgets = {}) {}
 
@@ -133,5 +136,15 @@ export class BudgetsMemoire implements BudgetsGateway {
   remplacerParametres(saisie: SaisieParametresBudget, version: number): Promise<void> {
     this.parametres.push({ saisie, version });
     return rejet(this.donnees.refusParametres) ?? Promise.resolve();
+  }
+
+  listerImputations(etat: EtatImputation | "", numero: number): Promise<PageBudgets<ImputationEnReprise>> {
+    return rejet(this.donnees.panneListes) ?? Promise.resolve(page((this.donnees.imputations ?? [])
+      .filter((imputation) => etat === "" || imputation.etat === etat), numero));
+  }
+
+  relancerImputation(id: string): Promise<void> {
+    this.relances.push(id);
+    return rejet(this.donnees.refusRelance) ?? Promise.resolve();
   }
 }

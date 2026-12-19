@@ -73,26 +73,34 @@ public class ImportComptable {
         this.journal = journal;
     }
 
+    /** Lignes relues : celles modifiées depuis le dernier chargement réussi, ou tout l'échange (reprise de la quarantaine, ADR 0169). */
+    public enum Lecture { DEPUIS_DERNIER_SUCCES, COMPLETE }
+
     public ChargementComptable charger(ConnecteurComptable connecteur, TypeChargement type, Declenchement declenchement) {
+        return charger(connecteur, type, declenchement, Lecture.DEPUIS_DERNIER_SUCCES);
+    }
+
+    public ChargementComptable charger(ConnecteurComptable connecteur, TypeChargement type, Declenchement declenchement, Lecture lecture) {
         LocataireId locataire = connecteur.locataire();
         Instant debut = journal.horloge().maintenant();
         ChargementComptableId id = new ChargementComptableId(journal.identifiants().nouveau());
-        Optional<Instant> depuis = journal.chargements().dernierSucces(locataire, type);
+        boolean complet = lecture == Lecture.COMPLETE;
+        Optional<Instant> depuis = complet ? Optional.empty() : journal.chargements().dernierSucces(locataire, type);
         ChargementComptable chargement;
         try {
             List<LigneAImporter> lignes = suivi.executer(connecteur, () -> lire(connecteur, type, depuis));
             BilanChargement bilan = importer(lignes, sources.correspondances().table(locataire));
-            chargement = ChargementComptable.reussi(id, locataire, deroulement(type, declenchement, debut), bilan);
+            chargement = ChargementComptable.reussi(id, locataire, deroulement(type, declenchement, debut, complet), bilan);
         } catch (EchangeEchoue echec) {
-            chargement = ChargementComptable.echoue(id, locataire, deroulement(type, declenchement, debut), echec.code());
+            chargement = ChargementComptable.echoue(id, locataire, deroulement(type, declenchement, debut, complet), echec.code());
         }
         journal.chargements().consigner(chargement);
         return chargement;
     }
 
-    private ChargementComptable.Deroulement deroulement(TypeChargement type, Declenchement declenchement, Instant debut) {
+    private ChargementComptable.Deroulement deroulement(TypeChargement type, Declenchement declenchement, Instant debut, boolean complet) {
         Instant fin = journal.horloge().maintenant();
-        return new ChargementComptable.Deroulement(type, declenchement, debut, fin.isBefore(debut) ? debut : fin);
+        return new ChargementComptable.Deroulement(type, declenchement, debut, fin.isBefore(debut) ? debut : fin, complet);
     }
 
     private static BilanChargement importer(List<LigneAImporter> lignes, TableCorrespondances table) {

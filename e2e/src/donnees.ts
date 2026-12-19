@@ -50,6 +50,7 @@ import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
 import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
 import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json" };
+import vf41 from "../donnees/vf41-suites-finance.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1224,6 +1225,27 @@ exiger(JSON.stringify(VF40.registres).match(/"nom(Mets)?":"[^"]*"/gu)?.every((no
   "vf40.registres : noms fictifs marqués E2E-VF40");
 exiger(Number(VF40.dureeHorsBornes) > 720, "vf40.dureeHorsBornes : au-delà de la borne de 720 h");
 exiger(VF40.textes.metsEnAttente === VF40.registres.production.productions[0]?.nomMets, "vf40.textes.metsEnAttente : le mets saisi");
+
+/**
+ * VF-41 — suites de la finance (EF-43, EF-51) : export CSV du contrôle (téléchargement), pièces jointes de la demande de
+ * démonstration (fichier exigé avant tout envoi : rien n'est déposé), file de reprise des imputations servie par une route simulée
+ * (identifiants fictifs marqués E2E-VF41) ; rien n'est écrit.
+ */
+export const VF41 = {
+  cheminControle: texte(vf41.cheminControle, "vf41.cheminControle"),
+  cheminBudgets: texte(vf41.cheminBudgets, "vf41.cheminBudgets"),
+  demande: texte(vf41.demande, "vf41.demande"),
+  routeImputations: texte(vf41.routeImputations, "vf41.routeImputations"),
+  imputations: vf41.imputations,
+  libelles: textes(vf41.libelles, "vf41.libelles"),
+  textes: textes(vf41.textes, "vf41.textes"),
+};
+exiger(VF41.cheminControle.startsWith("/finances/prix-factures?semaine=") && VF41.cheminBudgets.startsWith("/finances/budgets"),
+  "vf41 : écrans du groupe « Finances »");
+exiger(VF41.libelles.ouvrirDemande.endsWith(VF41.demande) && VF41.libelles.titreDemande.endsWith(VF41.demande),
+  "vf41 : l'ouverture et la modale nomment la demande de démonstration");
+exiger(VF41.imputations.elements.every((imputation) => imputation.reference.includes("E2E-VF41"))
+  && VF41.libelles.relancer.endsWith(VF41.imputations.elements[0]?.reference ?? "?"), "vf41.imputations : références fictives marquées E2E-VF41");
 
 /* ---- VF-37 — exigences fonctionnelles du client : scénarios de validation pilotés par JSON (ADR 0165) ----
  *

@@ -7,6 +7,7 @@ import type { DetailDemande } from "../../domaine/modele/ControlePrix";
 import { actionsDe } from "../../domaine/regle/controlePrix";
 import { codeDuChamp, ErreurDeChamp, ErreursRestantes } from "../composant/ErreurDeChamp";
 import { FacteursLigne } from "../composant/FacteursLigne";
+import { PiecesJointesDemande } from "../composant/PiecesJointesDemande";
 import { useFormatDevise } from "../composant/useFormatsControle";
 
 interface Proprietes {
@@ -111,6 +112,7 @@ export function ModaleDemande({ demandeId, peutSaisir, peutEmettre, onTerminee, 
       {detail.data !== undefined && actions !== null && (
         <>
           <Resume detail={detail.data} />
+          <PiecesJointesDemande demandeId={demandeId} etat={detail.data.demande.etat} peutSaisir={peutSaisir} />
           {actions.repondre && <FormulaireReponse detail={detail.data} onTerminee={onTerminee} />}
           <ActionsSimples detail={detail.data} emettre={actions.emettre} regler={actions.regler} onTerminee={onTerminee} />
         </>

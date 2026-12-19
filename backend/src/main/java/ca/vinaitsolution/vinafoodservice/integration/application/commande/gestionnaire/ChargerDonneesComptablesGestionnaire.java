@@ -16,7 +16,8 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.TypeChargeme
 /**
  * Charge à la demande une donnée comptable (« Charger maintenant », et rejeu d'un chargement aux lignes en quarantaine une fois les
  * correspondances corrigées) : fonction administrative sur tout le tenant ; le connecteur doit être actif et assurer cette donnée
- * (422 sinon). Les lignes déjà importées ne sont pas réécrites. Le chargement est rendu, réussi ou échoué.
+ * (422 sinon). Complet, il relit tout l'échange : une ligne en quarantaine que le système comptable n'a pas modifiée est reprise
+ * (ADR 0169). Les lignes déjà importées ne sont pas réécrites. Le chargement est rendu, réussi ou échoué.
  */
 public class ChargerDonneesComptablesGestionnaire {
 
@@ -38,6 +39,7 @@ public class ChargerDonneesComptablesGestionnaire {
         if (!connecteur.assure(type.capacite())) {
             throw new CapaciteComptableNonOfferte();
         }
-        return EchangesComptablesMappeur.chargement(importation.charger(connecteur, type, Declenchement.MANUEL));
+        ImportComptable.Lecture lecture = commande.complet() ? ImportComptable.Lecture.COMPLETE : ImportComptable.Lecture.DEPUIS_DERNIER_SUCCES;
+        return EchangesComptablesMappeur.chargement(importation.charger(connecteur, type, Declenchement.MANUEL, lecture));
     }
 }

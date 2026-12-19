@@ -7,5 +7,6 @@ public enum EcranAlerte {
     REGISTRE_SURPLUS,
     INVENTAIRE,
     RAPPORTS_PERTES,
-    ANOMALIES
+    ANOMALIES,
+    BUDGETS
 }

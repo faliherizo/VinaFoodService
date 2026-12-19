@@ -15,6 +15,8 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.PrixFacturatio
 import ca.vinaitsolution.vinafoodservice.finance.application.port.SitesFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.UniteDeTravailFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ControlerSemaineGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ExporterControleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.port.RenduControlePrix;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.LireCommandeAFacturerGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.LireDemandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.LireParametresControleGestionnaire;
@@ -107,6 +109,11 @@ public class ConfigurationControlePrix {
     ControlerSemaineGestionnaire controlerSemaineGestionnaire(FactureRepository factures, ControleFactures controle,
                                                               ProjectionControle projection, PorteeControle portee) {
         return new ControlerSemaineGestionnaire(factures, controle, projection, portee);
+    }
+
+    @Bean
+    ExporterControleGestionnaire exporterControleGestionnaire(ControlerSemaineGestionnaire controle, RenduControlePrix rendu) {
+        return new ExporterControleGestionnaire(controle, rendu);
     }
 
     @Bean

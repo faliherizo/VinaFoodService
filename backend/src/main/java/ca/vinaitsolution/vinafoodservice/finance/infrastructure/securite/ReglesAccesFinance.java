@@ -16,7 +16,8 @@ import java.util.Set;
  * envoyer et décider, le bénéficiaire pour recevoir, l'un ou l'autre pour lire. Contrôle des prix facturés (VF-21) : le fournisseur
  * rattaché ne détient que la lecture, filtrée sur ses factures et ses demandes émises. Budgets (VF-22) : la lecture, la saisie et
  * l'approbation sont séparées ; le gérant prestataire saisit le prévisionnel hebdomadaire de ses sites ; les seuils d'alerte relèvent
- * du paramétrage.
+ * du paramétrage. VF-41 : l'export du contrôle et la lecture des pièces jointes suivent la lecture du contrôle, leur dépôt sa saisie ;
+ * la file de reprise des imputations budgétaires relève du paramétrage (fonction administrative).
  */
 @Component
 public class ReglesAccesFinance implements ReglesAcces {
@@ -59,12 +60,16 @@ public class ReglesAccesFinance implements ReglesAcces {
                 .requestMatchers(HttpMethod.POST, TRANSFERTS, TRANSFERTS + "/*/reception").hasAuthority(TRANSFERER)
                 .requestMatchers(HttpMethod.POST, TRANSFERTS + "/*/approbation", TRANSFERTS + "/*/refus").hasAuthority(APPROUVER)
                 .requestMatchers(HttpMethod.PUT, PARAMETRES, CONTROLE + "/parametres").hasAuthority(PARAMETRER)
-                .requestMatchers(HttpMethod.GET, CONTROLE, CONTROLE + "/references", CONTROLE + "/parametres", DEMANDES, DEMANDES + "/*")
+                .requestMatchers(HttpMethod.GET, CONTROLE, CONTROLE + "/references", CONTROLE + "/parametres", CONTROLE + "/export.csv",
+                        DEMANDES, DEMANDES + "/*", DEMANDES + "/*/pieces-jointes", DEMANDES + "/*/pieces-jointes/*")
                 .hasAuthority(LIRE_CONTROLE)
+                .requestMatchers(HttpMethod.POST, DEMANDES + "/*/pieces-jointes").hasAuthority(SAISIR_CONTROLE)
                 .requestMatchers(HttpMethod.GET, CONTROLE + "/commandes/*").hasAuthority(SAISIR_CONTROLE)
                 .requestMatchers(HttpMethod.POST, RACINE + "/factures", DEMANDES, DEMANDES + "/*/reponse", DEMANDES + "/*/reglement")
                 .hasAuthority(SAISIR_CONTROLE)
                 .requestMatchers(HttpMethod.POST, DEMANDES + "/*/emission").hasAuthority(EMETTRE_DEMANDE)
+                .requestMatchers(HttpMethod.GET, BUDGETS + "/imputations").hasAuthority(PARAMETRER)
+                .requestMatchers(HttpMethod.POST, BUDGETS + "/imputations/*/relance").hasAuthority(PARAMETRER)
                 .requestMatchers(HttpMethod.GET, BUDGETS, BUDGETS + "/*").hasAuthority(LIRE_BUDGET)
                 .requestMatchers(HttpMethod.PUT, BUDGETS + "/parametres").hasAuthority(PARAMETRER)
                 .requestMatchers(HttpMethod.PUT, BUDGETS + "/previsionnel/*/*").hasAuthority(SAISIR_PREVISIONNEL)

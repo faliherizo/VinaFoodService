@@ -14,6 +14,9 @@ const COMPTE = { factureId: "f/1", numero: "F-2026-0001", date: "2026-12-02", fo
 const SEMAINE = { semaine: "2026-W49", du: "2026-11-30", au: "2026-12-06", previsionnel: 64000, calcule: 65000, saisi: 64000, realise: 0,
   facteurs: { presences: 1260, repasSansMenu: 0, repasSansPrevision: 0, recettesNonChiffrees: 0, coutsPartiels: 1 } };
 
+const IMPUTATION = { id: "i/1", genre: "ACHAT", source: "RECEPTION", faitId: "r", reference: null, etat: "ABANDONNEE", essais: 6,
+  prochainEssai: null, dernierCode: "IllegalStateException", consigneeLe: "2026-12-14T15:00:00Z", repriseLe: null };
+
 function page<T>(elements: readonly T[]) {
   return { elements, page: 2, taille: 20, total: 21, totalPages: 2 };
 }
@@ -42,6 +45,9 @@ function gateway() {
     [`${BUDGETS}/comptes-a-payer?exercice=2026&page=2&taille=20`]: () => page([COMPTE]),
     [`${BUDGETS}/comptes-a-payer/f%2F1/debours`]: () => ({ id: "d1" }),
     [`PUT ${BUDGETS}/parametres`]: () => undefined,
+    [`${BUDGETS}/imputations?etat=ABANDONNEE&page=1&taille=20`]: () => ({ ...page([IMPUTATION]), page: 1 }),
+    [`${BUDGETS}/imputations?page=1&taille=20`]: () => ({ ...page([]), page: 1, total: 0, totalPages: 0 }),
+    [`${BUDGETS}/imputations/i%2F1/relance`]: () => undefined,
   });
   return { http, budgets: new BudgetsGatewayHttp(http) };
 }
@@ -188,5 +194,18 @@ describe("BudgetsGatewayHttp", () => {
 
     // Assert
     expect(http.appels.at(-1)).toEqual({ chemin: `PUT ${BUDGETS}/parametres`, corps: { seuilAvertissement: 5, seuilCritique: null }, version: 0 });
+  });
+
+  it("liste la file de reprise filtrée ou non et relance une imputation", async () => {
+    // Arrange
+    const { http, budgets } = gateway();
+
+    // Act
+    const lues = await Promise.all([budgets.listerImputations("ABANDONNEE", 1), budgets.listerImputations("", 1),
+      budgets.relancerImputation("i/1")]);
+
+    // Assert
+    expect(lues.slice(0, 2).map((lue) => (lue === undefined ? [] : lue.elements))).toEqual([[IMPUTATION], []]);
+    expect(http.appels.at(-1)).toEqual({ chemin: `${BUDGETS}/imputations/i%2F1/relance`, corps: undefined });
   });
 });

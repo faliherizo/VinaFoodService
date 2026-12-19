@@ -16,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.TransfertDetail
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.TransfertVue;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
@@ -24,6 +25,11 @@ import java.util.function.Function;
 public final class FinanceApiMappeur {
 
     private FinanceApiMappeur() {
+    }
+
+    /** Langue d'un fichier rendu : anglais canadien si la requête le demande, français canadien sinon (langue de référence). */
+    public static String langue(Locale locale) {
+        return Locale.ENGLISH.getLanguage().equals(locale.getLanguage()) ? "en-CA" : "fr-CA";
     }
 
     public static Pagination pagination(Integer page, Integer taille) {

@@ -1172,7 +1172,18 @@
       "integration.comptable.secret-requis": "Saisissez le nom de référence du secret client OAuth 2.0",
       "integration.comptable.type-chargement-invalide": "Type de chargement inconnu : BUDGETS, FACTURES ou PAIEMENTS",
       "integration.comptable.type-correspondance-invalide": "Type de correspondance inconnu : CENTRE_COUTS, FOURNISSEUR ou ARTICLE",
-      "synchronisation.parametres.duree-invalide": "Indiquez une durée entière, en heures, comprise entre les bornes affichées."
+      "synchronisation.parametres.duree-invalide": "Indiquez une durée entière, en heures, comprise entre les bornes affichées.",
+      "finance.piece-jointe.requise": "Choisissez un fichier à joindre",
+      "finance.piece-jointe.taille-invalide": "Joignez un fichier de 1 octet à 5 Mo",
+      "finance.piece-jointe.format-invalide": "Joignez un fichier PDF, JPEG ou PNG",
+      "finance.piece-jointe.contenu-actif": "Ce PDF contient du contenu actif (script, lancement ou fichier incorporé) : imprimez-le en PDF de nouveau avant de le joindre",
+      "finance.piece-jointe.nom-invalide": "Le nom du fichier doit compter de 1 à 120 caractères, sans barre oblique",
+      "finance.piece-jointe.introuvable": "Pièce jointe introuvable ou hors de votre portée",
+      "finance.demande.plafond-pieces-jointes": "Cette demande porte déjà cinq pièces jointes",
+      "finance.demande.pieces-jointes-closes": "Une demande refusée ou réglée ne reçoit plus de pièce jointe",
+      "finance.imputation.introuvable": "Imputation introuvable",
+      "finance.imputation.non-relancable": "Seule une imputation abandonnée peut être relancée : relisez la file",
+      "finance.imputation.etat-invalide": "Choisissez un état : en attente, reprise ou abandonnée"
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2088,7 +2099,9 @@
           "BUDGETS": "Charger les budgets",
           "FACTURES": "Charger les factures",
           "PAIEMENTS": "Charger les paiements"
-        }
+        },
+        "complet": "Recharger tout l’échange",
+        "aideComplet": "Sans repère de date : relit toutes les données du système comptable, pour reprendre les lignes mises en quarantaine une fois leur correspondance définie."
       },
       "resume": {
         "etat": "État",
@@ -8063,7 +8076,8 @@
         "SURPLUS": "Surplus",
         "INVENTAIRE_CRITIQUE": "Stock critique",
         "ECART": "Écart",
-        "ANOMALIE": "Anomalie de saisie"
+        "ANOMALIE": "Anomalie de saisie",
+        "BUDGET": "Budget"
       },
       "gravite": {
         "CRITIQUE": "Critique",
@@ -8137,7 +8151,13 @@
         "PRIX_CONVENU": "Prix convenu",
         "PRIX_RECU": "Prix reçu",
         "CLOTURE_LE": "Période close le",
-        "DELAI_CLOTURE_JOURS": "Délai de clôture (jours)"
+        "DELAI_CLOTURE_JOURS": "Délai de clôture (jours)",
+        "EXERCICE": "Exercice",
+        "BUDGET_ANNUEL": "Budget annuel",
+        "BUDGET_AU_JOUR": "Budget au jour",
+        "REALISE": "Réalisé",
+        "ENGAGE": "Engagé",
+        "DISPONIBLE": "Disponible"
       },
       "parametres": {
         "titre": "Seuils des alertes",
@@ -8156,7 +8176,8 @@
           "SURPLUS": "Surplus de production encore utilisables d'au moins ce nombre de portions.",
           "INVENTAIRE_CRITIQUE": "Stock théorique au niveau critique de la denrée ; avertissement dans la marge fixée au-dessus du niveau.",
           "ECART": "Écart du dernier compte d'inventaire au théorique, et part des portions perdues sur 7 jours, d'au moins ce pourcentage.",
-          "ANOMALIE": "Anomalies de saisie encore à examiner, détectées sur ce nombre de derniers jours."
+          "ANOMALIE": "Anomalies de saisie encore à examiner, détectées sur ce nombre de derniers jours.",
+          "BUDGET": "Réalisé d'un site au-delà de son budget au jour d'au moins ce pourcentage (critique au double), ou budget annuel déjà dépassé."
         },
         "niveaux": "Niveaux critiques",
         "explicationNiveaux": "Quantité, dans l'unité principale de la denrée, sous laquelle le stock est critique ; le niveau d'un site prévaut sur celui de tous les sites.",
@@ -8964,6 +8985,15 @@
       "emettre": "Demande {{numero}} émise.",
       "repondre": "Réponse du fournisseur consignée pour {{numero}}.",
       "regler": "Règlement de {{numero}} constaté."
+    },
+    "exporter": "Exporter (CSV)",
+    "pieces": {
+      "titre": "Pièces jointes",
+      "aucune": "Aucune pièce jointe.",
+      "fichier": "Fichier à joindre",
+      "aideFichier": "PDF, JPEG ou PNG d’au plus 5 Mo ; au plus {{maximum}} pièces par demande.",
+      "joindre": "Joindre la pièce",
+      "telecharger": "Télécharger {{nom}}"
     }
   },
   "budgets": {
@@ -8977,7 +9007,8 @@
       "periodes": "Par période",
       "budgets": "Budgets",
       "comptes": "Comptes à payer",
-      "journal": "Journal"
+      "journal": "Journal",
+      "imputations": "Imputations en reprise"
     },
     "filtres": {
       "exercice": "Exercice",
@@ -9203,6 +9234,39 @@
     "fraicheur": {
       "echec": "Attention : données comptables du {{jour}} ; l'échange suivant a échoué le {{echec}}.",
       "echecSansDonnees": "Attention : aucune donnée comptable chargée ; le dernier échange a échoué le {{echec}}."
+    },
+    "imputations": {
+      "explication": "Une imputation au budget qui échoue est reprise d’office, à intervalles croissants ; après six échecs, elle est abandonnée et peut être relancée ici.",
+      "filtreEtat": "État",
+      "tousEtats": "Tous les états",
+      "vide": "Aucune imputation en reprise.",
+      "colonne": {
+        "fait": "Fait à imputer",
+        "etat": "État",
+        "essais": "Échecs",
+        "prochain": "Prochain essai",
+        "echec": "Dernier échec",
+        "actions": "Actions"
+      },
+      "etat": {
+        "EN_ATTENTE": "En attente",
+        "REPRISE": "Reprise",
+        "ABANDONNEE": "Abandonnée"
+      },
+      "genre": {
+        "ACHAT": "Achat",
+        "ECRITURES": "Écritures"
+      },
+      "source": {
+        "COMMANDE": "Commande",
+        "RECEPTION": "Réception",
+        "FACTURE": "Facture",
+        "DEBOURS": "Débours",
+        "TRANSFERT": "Transfert",
+        "DEMANDE": "Demande d’ajustement"
+      },
+      "relancer": "Relancer {{fait}}",
+      "relancee": "Imputation remise en attente : elle sera reprise au prochain passage."
     }
   }
 }

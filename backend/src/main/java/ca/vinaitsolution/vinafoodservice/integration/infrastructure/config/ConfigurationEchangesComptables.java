@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestio
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.TesterConnecteurComptableGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleComptable;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.ConnecteurComptableLecture;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.DenreesComptables;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.DonneesComptables;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.EnvoisComptables;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.FournisseursConnectables;
@@ -129,10 +130,16 @@ public class ConfigurationEchangesComptables {
     }
 
     @Bean
-    DefinirCorrespondanceComptableGestionnaire definirCorrespondanceComptableGestionnaire(CorrespondanceRepository correspondances, SitesComptables sites,
-                                                                        FournisseursConnectables fournisseurs, PorteeEchanges portee) {
-        return new DefinirCorrespondanceComptableGestionnaire(correspondances, new DefinirCorrespondanceComptableGestionnaire.Objets(sites, fournisseurs),
-                portee);
+    DefinirCorrespondanceComptableGestionnaire.Objets objetsCorrespondance(SitesComptables sites, FournisseursConnectables fournisseurs,
+                                                                           DenreesComptables denrees) {
+        return new DefinirCorrespondanceComptableGestionnaire.Objets(sites, fournisseurs, denrees);
+    }
+
+    @Bean
+    DefinirCorrespondanceComptableGestionnaire definirCorrespondanceComptableGestionnaire(CorrespondanceRepository correspondances,
+                                                                        DefinirCorrespondanceComptableGestionnaire.Objets objets,
+                                                                        PorteeEchanges portee) {
+        return new DefinirCorrespondanceComptableGestionnaire(correspondances, objets, portee);
     }
 
     @Bean
