@@ -63,10 +63,16 @@ export interface VariationSimuleeDto {
   readonly repasTouches: number;
   readonly mode?: string | null;
   readonly valeur?: number | null;
+  readonly contingentId?: string | null;
   readonly remplaceId?: string | null;
   readonly proposeId?: string | null;
   readonly denreeId?: string | null;
   readonly metsId?: string | null;
+}
+
+export interface ContingentSimuleDto {
+  readonly id: string;
+  readonly nom: string;
 }
 
 export interface ScenarioResumeDto {
@@ -104,6 +110,7 @@ export interface SimulationDto {
   readonly denrees?: readonly DenreeSimuleeDto[] | null;
   readonly variations?: readonly VariationSimuleeDto[] | null;
   readonly facteurs?: readonly FacteurRecommandationDto[] | null;
+  readonly contingents?: readonly ContingentSimuleDto[] | null;
 }
 
 export interface ComparaisonScenariosDto {

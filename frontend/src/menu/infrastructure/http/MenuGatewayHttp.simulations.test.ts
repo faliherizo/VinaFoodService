@@ -14,10 +14,10 @@ const SIMULATION = { cycleId: "c/1", version: 2, etat: "BROUILLON", modifiable: 
   mets: [{ recetteId: "m1", nom: "Sauté", reference: 30, scenario: 70 }, { recetteId: "m2", reference: 0, scenario: 0 }],
   denrees: [{ denreeId: "d1", nom: "Poulet", stock: 2, besoinReference: 6, besoinScenario: 14, achatReference: 4, achatScenario: 12 },
     { denreeId: "d2", stock: 0, besoinReference: 0, besoinScenario: 1, achatReference: 0, achatScenario: 1 }],
-  variations: [{ rang: 1, nature: "presences", repasTouches: 14, mode: "ABSOLU", valeur: 40 }],
-  facteurs: [{ code: "horizonJours", valeur: "7" }] };
+  variations: [{ rang: 1, nature: "presences", repasTouches: 14, mode: "ABSOLU", valeur: 40, contingentId: "k1" }],
+  facteurs: [{ code: "horizonJours", valeur: "7" }], contingents: [{ id: "k1", nom: "Équipe A" }] };
 const DEMANDE: DemandeSimulation = { cycleId: "c/1", date: "2026-12-14", horizonJours: " 7 ", variations: [
-  { ...variationVierge("v1", "presences"), valeur: " 40 " },
+  { ...variationVierge("v1", "presences"), valeur: " 40 ", contingentId: " k1 " },
   { ...variationVierge("v2", "remplacement"), remplaceId: "m1", proposeId: " m3 " },
   { ...variationVierge("v3", "prix"), denreeId: "d1", valeur: "12,5" },
   { ...variationVierge("v4", "part"), metsId: "m1", valeur: "" }] };
@@ -25,7 +25,7 @@ const DEMANDE: DemandeSimulation = { cycleId: "c/1", date: "2026-12-14", horizon
 function gateway() {
   const http = new ClientHttpFactice({
     [`${CYCLE}/simulations/calcul`]: () => ({ ...SIMULATION, scenario: null, indicateurs: null, mets: null, denrees: null, variations: null,
-      facteurs: null }),
+      facteurs: null, contingents: null }),
     [`${CYCLE}/simulations`]: () => ({ id: "s9" }),
     [`${CYCLE}/simulations?page=2&taille=10`]: () => ({ page: 2, taille: 10, total: 11, totalPages: 2, elements: [RESUME] }),
     [`${CYCLE}/simulations/s%2F1`]: () => SIMULATION,
@@ -48,7 +48,7 @@ describe("MenuGatewayHttp — simulation de scénarios (VF-20)", () => {
     const vide = { jour: null, typeRepasId: null, remplaceId: null, proposeId: null, mode: null, valeur: null, contingentId: null, denreeId: null,
       metsId: null };
     expect(http.appels).toEqual([{ chemin: `${CYCLE}/simulations/calcul`, corps: { date: "2026-12-14", horizonJours: 7, variations: [
-      { ...vide, nature: "presences", mode: "ABSOLU", valeur: 40 },
+      { ...vide, nature: "presences", mode: "ABSOLU", valeur: 40, contingentId: "k1" },
       { ...vide, nature: "remplacement", remplaceId: "m1", proposeId: "m3" },
       { ...vide, nature: "prix", denreeId: "d1", valeur: 12.5 },
       { ...vide, nature: "part", metsId: "m1" }] } }]);
@@ -62,7 +62,7 @@ describe("MenuGatewayHttp — simulation de scénarios (VF-20)", () => {
     const simulation = await menu.simuler({ cycleId: "c/1", date: "", horizonJours: "", variations: [] });
 
     // Assert
-    expect(simulation).toMatchObject({ scenario: null, indicateurs: [], mets: [], denrees: [], variations: [], facteurs: [],
+    expect(simulation).toMatchObject({ scenario: null, indicateurs: [], mets: [], denrees: [], variations: [], facteurs: [], contingents: [],
       partiels: { coutScenario: true } });
   });
 
@@ -101,8 +101,9 @@ describe("MenuGatewayHttp — simulation de scénarios (VF-20)", () => {
     expect(simulation.indicateurs[1]).toEqual({ code: "PORTIONS", reference: 30, scenario: 70, ecart: 40, effets: [] });
     expect(simulation.mets[1]).toEqual({ recetteId: "m2", nom: null, reference: 0, scenario: 0 });
     expect(simulation.denrees[1]).toMatchObject({ denreeId: "d2", nom: null });
-    expect(simulation.variations[0]).toEqual({ rang: 1, nature: "presences", repasTouches: 14, mode: "ABSOLU", valeur: 40, remplaceId: null,
-      proposeId: null, denreeId: null, metsId: null });
+    expect(simulation.variations[0]).toEqual({ rang: 1, nature: "presences", repasTouches: 14, mode: "ABSOLU", valeur: 40, contingentId: "k1",
+      remplaceId: null, proposeId: null, denreeId: null, metsId: null });
+    expect(simulation.contingents).toEqual([{ id: "k1", nom: "Équipe A" }]);
   });
 
   it("compare des scénarios, liste absente comprise", async () => {

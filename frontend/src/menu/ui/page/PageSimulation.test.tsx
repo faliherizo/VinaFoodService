@@ -18,7 +18,7 @@ const HIVER: Cycle = { id: "c-hiver", siteId: "s-camp", nom: "Cycle hiver", dure
 const APPROUVE: Cycle = { ...HIVER, id: "c-ete", nom: "Cycle été", etat: "APPROUVE" };
 const BOTTIN: readonly MetsClasse[] = Array.from({ length: 12 }, (_, rang) => ({ id: `m-${String(rang + 1)}`,
   nom: `Mets ${String(rang + 1).padStart(2, "0")}`, typePlatId: null, familles: [], version: 1 }));
-const REMPLACEMENT = { cle: "v1", nature: "remplacement", mode: "ABSOLU", valeur: "", remplaceId: "m-saute", proposeId: "m-1",
+const REMPLACEMENT = { cle: "v1", nature: "remplacement", mode: "ABSOLU", valeur: "", contingentId: "", remplaceId: "m-saute", proposeId: "m-1",
   denreeId: "", metsId: "" } as const;
 const PRESENCES = { ...REMPLACEMENT, nature: "presences", valeur: "-6", remplaceId: "", proposeId: "" } as const;
 
@@ -100,10 +100,34 @@ describe("PageSimulation — simulation de scénarios (VF-20, EF-28 ; ADR 0104, 
       .toHaveTextContent(/24,00\s\$32,00\s\$\+8,00\s\$ \(hausse\)/);
     expect(within(carte()).getByRole("table", { name: "Effet de chaque variation" })).toHaveTextContent("Variation 1 : Présences (2 repas)");
     expect(within(carte()).getByRole("table", { name: "Portions par mets" })).toHaveTextContent("Sauté");
-    expect(within(carte()).getByText("Répartition des couverts : parts égales entre les mets du repas")).toBeInTheDocument();
+    expect(within(carte()).getByText("Répartition des couverts : popularité observée des types de plat (parts égales au repli)"))
+      .toBeInTheDocument();
+    expect(within(carte()).getByText("Repas répartis selon la popularité observée : 1")).toBeInTheDocument();
     expect(within(carte()).getByText("Horizon : 7 jours")).toBeInTheDocument();
     expect(memoire.simulations.demandes).toEqual([{ cycleId: "c-hiver", date: "", horizonJours: "7",
       variations: [expect.objectContaining({ nature: "presences", mode: "ABSOLU", valeur: "10" })] }]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("fait varier les présences d'un seul contingent de la dernière simulation et le nomme dans les effets (VF-42)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, memoire } = rendre({ contingents: [{ id: "k-a", nom: "Équipe A" }] });
+    await choisirCycle(utilisateur);
+    await ajouterPresences(utilisateur, "5");
+    expect(within(carte()).getByRole("option", { name: "Tout le site (simulez d'abord pour choisir un contingent)" })).toBeInTheDocument();
+    await utilisateur.click(within(carte()).getByRole("button", { name: "Lancer la simulation" }));
+    await within(carte()).findByText("Simulation calculée.");
+    await utilisateur.selectOptions(within(carte()).getByLabelText("Portée des présences"), "k-a");
+
+    // Act
+    await utilisateur.click(within(carte()).getByRole("button", { name: "Lancer la simulation" }));
+
+    // Assert
+    await waitFor(() => expect(memoire.simulations.demandes).toHaveLength(2));
+    expect(memoire.simulations.demandes[1]?.variations[0]).toEqual(expect.objectContaining({ nature: "presences", contingentId: "k-a" }));
+    expect(await within(carte()).findByRole("table", { name: "Effet de chaque variation" }))
+      .toHaveTextContent("Variation 1 : Présences — Équipe A (2 repas)");
     expect(await violations(container)).toEqual([]);
   });
 

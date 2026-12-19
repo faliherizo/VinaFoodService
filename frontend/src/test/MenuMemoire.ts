@@ -9,6 +9,7 @@ import {
   estModifiable, type Calage, type Cycle, type CycleResume, type JourCalendrier, type JourneeThematique, type NouveauCycle, type PageListe,
   type Site,
 } from "../menu/domaine/modele/Cycle";
+import type { MenuDuJour } from "../menu/domaine/modele/MenuDuJour";
 import type {
   DecisionAPrendre, DecisionEnregistree, DemandeRecommandations, FacteurRecommandation, Proposition, Recommandations, ReemploiIntrouvable,
 } from "../menu/domaine/modele/Recommandation";
@@ -50,7 +51,13 @@ export interface ContenuMenu {
   readonly decisions?: readonly DecisionEnregistree[];
   /** Simulation de scénarios (VF-20). */
   readonly simulations?: ContenuSimulations;
+  /** Menu du jour servi pour le site et le jour demandés (VF-42) ; absent : aucun site consultable. */
+  readonly menuDuJour?: (siteId: string, jour: string) => MenuDuJour;
 }
+
+/** Menu du jour d'un résident sans site consultable. */
+export const MENU_DU_JOUR_SANS_SITE: MenuDuJour = { site: null, sites: [], jour: null, aujourdhui: null, precedent: null, suivant: null,
+  publie: false, repas: [] };
 
 /** Stratégies du registre côté serveur (VF-19). */
 export const STRATEGIES_RECOMMANDATION = ["ingredients-communs", "mets-apprecies", "reemploi-surplus"] as const;
@@ -84,6 +91,8 @@ export class MenuMemoire implements MenuGateway {
   private compteur = 0;
   /** Périodes demandées au calendrier, dans l'ordre. */
   readonly periodes: { du: string; au: string }[] = [];
+  /** Sites et jours demandés au menu du jour, dans l'ordre (VF-42). */
+  readonly demandesMenuDuJour: { siteId: string; jour: string }[] = [];
   /** Simulation de scénarios sur les cycles de cette doublure (VF-20). */
   readonly simulations: SimulationsMemoire;
 
@@ -95,6 +104,11 @@ export class MenuMemoire implements MenuGateway {
     this.decisions = [...(contenu.decisions ?? [])];
     this.simulations = new SimulationsMemoire({ trouver: (id) => this.trouver(id), remplacer: (cycle) => this.remplacer(cycle) },
       contenu.simulations);
+  }
+
+  lireMenuDuJour(siteId: string, jour: string): Promise<MenuDuJour> {
+    this.demandesMenuDuJour.push({ siteId, jour });
+    return this.executer(() => this.contenu.menuDuJour?.(siteId, jour) ?? MENU_DU_JOUR_SANS_SITE);
   }
 
   /** Cycle tel qu'enregistré dans la doublure (après les écritures). */

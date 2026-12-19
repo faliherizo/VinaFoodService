@@ -69,3 +69,17 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('6b2e0d7c-0000-4000-8000-000
 --rollback DELETE FROM traiteur.article_propose WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM traiteur.etape WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM traiteur.demande WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
+
+--changeset vinafood:traiteur:demo-003-menu-du-jour context:demo
+-- Démonstration VF-42 (données FICTIVES, ADR 0170) : le rôle « résident » fictif lit le menu du jour (menu.consulter-jour) ; le rôle
+-- d'administration fictif des deux tenants de démonstration aussi. Déclaré ici, après la création du rôle « résident » (VF-30).
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-resident')::uuid,
+        'menu.consulter-jour')
+ON CONFLICT DO NOTHING;
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'menu.consulter-jour'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0'), ('0f3c2b1a-0000-4000-8000-00000000e2e9')) AS t(id)
+ON CONFLICT DO NOTHING;
+--rollback DELETE FROM identite.permission_role WHERE permission = 'menu.consulter-jour' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');

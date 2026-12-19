@@ -39,3 +39,11 @@ WHERE d.locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-
 --rollback DELETE FROM referentiel.designation_catalogue WHERE role = 'traiteur.types' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');
 --rollback DELETE FROM referentiel.valeur_catalogue WHERE catalogue_id IN (SELECT md5(l || 'VF30-K')::uuid FROM unnest(ARRAY['0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2']) AS l);
 --rollback DELETE FROM referentiel.catalogue WHERE id IN (SELECT md5(l || 'VF30-K')::uuid FROM unnest(ARRAY['0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2']) AS l);
+
+--changeset vinafood:traiteur:volume-002-menu-du-jour context:volume
+-- Jeu « volume » (VF-42, données FICTIVES) : le rôle d'administration fictif des tenants de mesure lit le menu du jour (plan vf42).
+INSERT INTO identite.permission_role (locataire_id, role_id, permission)
+SELECT t.id::uuid, md5(t.id || 'role-administrateur')::uuid, 'menu.consulter-jour'
+FROM (VALUES ('0f3c2b1a-0000-4000-8000-0000000001f0'), ('0f3c2b1a-0000-4000-8000-0000000001f1'), ('0f3c2b1a-0000-4000-8000-0000000001f2')) AS t(id)
+ON CONFLICT DO NOTHING;
+--rollback DELETE FROM identite.permission_role WHERE permission = 'menu.consulter-jour' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-0000000001f0', '0f3c2b1a-0000-4000-8000-0000000001f1', '0f3c2b1a-0000-4000-8000-0000000001f2');

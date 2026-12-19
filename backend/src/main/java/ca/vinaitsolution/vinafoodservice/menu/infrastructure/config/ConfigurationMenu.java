@@ -4,42 +4,71 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdent
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.AppliquerScenarioGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ClasserMetsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.ComposerRepasGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.CreerCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DeciderCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DeciderRecommandationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DefinirRegleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.EnregistrerScenarioGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.PrevoirJourneeExceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.RetirerJourneeExceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.SoumettreCycleGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.PopularitesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.AllergenesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.ChiffragesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ClassementsLecture;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.CompositionsMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.CoutsMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.CycleMenusLecture;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.DecisionsRecommandationLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.HistoriqueMenusLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.JourneesThematiques;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.MenusPublies;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.MetsMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.PertesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.PopularitesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.PortionsServiesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.PresencesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ReferencesMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ReglesLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.RotationsSite;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.ScenariosLecture;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.SitesConsultables;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.SitesMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.StocksMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.SurplusMenu;
+import ca.vinaitsolution.vinafoodservice.menu.application.port.UniteDeTravailMenu;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.CalendrierCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ComparerScenariosGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ControlerCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.CoutPrevisionnelGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.PopularitesCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.HistoriqueCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.LireCycleGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.LireScenarioGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerCyclesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerDecisionsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerJourneesThematiquesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerMetsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerReglesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerScenariosGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerStrategiesGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.MenuDuJourGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.PopularitesCycleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ProposerCalageGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.RecommanderGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ReemploisSiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ReferencesMenuGestionnaire;
+import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.SimulerGestionnaire;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesCycle;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.AccesLectureCycle;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.CompositionMenuDuJour;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.Controles;
 import ca.vinaitsolution.vinafoodservice.menu.application.service.PopularitesDuCycle;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.Recommandeur;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.Simulateur;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.SourcesRecommandation;
+import ca.vinaitsolution.vinafoodservice.menu.application.service.SourcesSimulation;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RegleValidation;
 import ca.vinaitsolution.vinafoodservice.menu.application.validator.RepasValidation;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCalage;
@@ -48,49 +77,25 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCoutCon
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueCouvertureTypes;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueEquilibreCout;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueHarmonie;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueIngredientsCommuns;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueMetsApprecies;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueNonRedondance;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiquePopulariteMinimale;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueReemploiSurplus;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueRepetition;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.ClassementMetsRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.CycleMenusRepository;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.port.DecisionRecommandationRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.port.RegleCompositionRepository;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.port.ScenarioSimulationRepository;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.CalculCoutPrevisionnel;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.ControleCycle;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreRecommandations;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreStrategies;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.service.SimulateurScenario;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.adaptateur.CycleMenusRepositoryAdaptateur;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.CycleMenusDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.RepasCycleDepot;
-import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.DeciderRecommandationGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.CompositionsMenu;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.DecisionsRecommandationLecture;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.PortionsServiesMenu;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.SurplusMenu;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.UniteDeTravailMenu;
-import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerDecisionsGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.RecommanderGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ReemploisSiteGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.service.Recommandeur;
-import ca.vinaitsolution.vinafoodservice.menu.application.service.SourcesRecommandation;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueIngredientsCommuns;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueMetsApprecies;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.politique.PolitiqueReemploiSurplus;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.port.DecisionRecommandationRepository;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.service.RegistreRecommandations;
-import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.AppliquerScenarioGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.commande.gestionnaire.EnregistrerScenarioGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.ChiffragesMenu;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.PertesMenu;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.PresencesMenu;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.ScenariosLecture;
-import ca.vinaitsolution.vinafoodservice.menu.application.port.StocksMenu;
-import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ComparerScenariosGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.LireScenarioGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.ListerScenariosGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.requete.gestionnaire.SimulerGestionnaire;
-import ca.vinaitsolution.vinafoodservice.menu.application.service.Simulateur;
-import ca.vinaitsolution.vinafoodservice.menu.application.service.SourcesSimulation;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.port.ScenarioSimulationRepository;
-import ca.vinaitsolution.vinafoodservice.menu.domaine.service.SimulateurScenario;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -343,13 +348,25 @@ public class ConfigurationMenu {
     }
 
     @Bean
+    CompositionMenuDuJour compositionMenuDuJour(MenusPublies menus, MetsMenu mets, AllergenesMenu allergenes, ReferencesMenu references) {
+        return new CompositionMenuDuJour(menus, mets, allergenes, references);
+    }
+
+    @Bean
+    MenuDuJourGestionnaire menuDuJourGestionnaire(SitesConsultables sites, CompositionMenuDuJour composition, PorteeUtilisateur portee,
+                                                  Horloge horloge) {
+        return new MenuDuJourGestionnaire(sites, composition, portee, horloge);
+    }
+
+    @Bean
     SimulateurScenario simulateurScenario() {
         return new SimulateurScenario();
     }
 
     @Bean
-    SourcesSimulation.Previsions previsionsSimulation(PresencesMenu presences, RotationsSite rotations) {
-        return new SourcesSimulation.Previsions(presences, rotations);
+    SourcesSimulation.Previsions previsionsSimulation(PresencesMenu presences, RotationsSite rotations, PopularitesMenu popularites,
+                                                      MetsMenu mets) {
+        return new SourcesSimulation.Previsions(presences, rotations, popularites, mets);
     }
 
     @Bean

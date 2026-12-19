@@ -7,6 +7,7 @@ import type {
 import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
 } from "../../domaine/modele/Cycle";
+import type { MenuDuJour } from "../../domaine/modele/MenuDuJour";
 import type { DecisionAPrendre, DecisionEnregistree, DemandeRecommandations, Recommandations } from "../../domaine/modele/Recommandation";
 import type {
   ComparaisonScenarios, DemandeSimulation, NouveauScenario, ScenarioResume, Simulation,
@@ -17,12 +18,14 @@ import type {
   StrategieDto,
 } from "../dto/CompositionDto";
 import type { CycleDto, IdentifiantCreeDto, PageCyclesDto } from "../dto/CycleDto";
+import type { MenuDuJourDto } from "../dto/MenuDuJourDto";
 import type { DecisionCreeeDto, DecisionDto, RecommandationsDto } from "../dto/RecommandationDto";
 import type { ComparaisonScenariosDto, ScenarioAppliqueDto, ScenarioResumeDto, SimulationDto } from "../dto/SimulationDto";
 import {
   versControles, versCoutPrevisionnel, versDemandeRegle, versDemandeRepas, versMets, versModification, versPage, versReferences, versRegle,
   versStrategie,
 } from "../mappeur/mappeurComposition";
+import { versMenuDuJour } from "../mappeur/mappeurMenuDuJour";
 import { versPopularites } from "../mappeur/mappeurPopularite";
 import { versDecision, versDemandeDecision, versRecommandations } from "../mappeur/mappeurRecommandation";
 import {
@@ -193,5 +196,11 @@ export class MenuGatewayHttp implements MenuGateway {
   async appliquerScenario(id: string, scenario: string, version: number): Promise<number> {
     const chemin = `${cycle(id)}/simulations/${encodeURIComponent(scenario)}/application`;
     return (await this.http.envoyer<ScenarioAppliqueDto>(chemin, undefined, version)).version;
+  }
+
+  async lireMenuDuJour(siteId: string, jour: string): Promise<MenuDuJour> {
+    const parametres = requete({ siteId, jour });
+    const chemin = parametres === "" ? `${MENU}/menu-du-jour` : `${MENU}/menu-du-jour?${parametres}`;
+    return versMenuDuJour(await this.http.lire<MenuDuJourDto>(chemin));
   }
 }

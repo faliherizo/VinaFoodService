@@ -27,8 +27,8 @@ import java.util.UUID;
  * Simulation d'un scénario de menus et de production (VF-20, EF-28 ; ADR 0104, 0151) : calcul pur et déterministe sur les données
  * lues. Le bilan de référence est celui du cycle tel qu'il est ; chaque variation s'applique ensuite dans son ordre, et son effet
  * sur chaque indicateur est l'écart entre le bilan qui la suit et celui qui la précède (attribution séquentielle) : les effets
- * s'additionnent exactement en l'écart du scénario. Portions d'un mets : présences du repas × part du mets parmi les choix (parts
- * égales, sauf part fixée) ; besoin d'une denrée : portions × quantité par portion ; coût : au coût unitaire de l'offre retenue,
+ * s'additionnent exactement en l'écart du scénario. Portions d'un mets : présences du repas × part du mets parmi les choix (popularité
+ * observée, sinon parts égales ; sauf part fixée — ADR 0170) ; besoin d'une denrée : portions × quantité par portion ; coût : au coût unitaire de l'offre retenue,
  * multiplié par la variation de son prix ; pertes attendues : portions × taux de pertes observé.
  */
 public final class SimulateurScenario {
@@ -75,7 +75,7 @@ public final class SimulateurScenario {
 
         void repas(RepasDate repasDate, List<RecetteId> choix) {
             int presences = etat.presences(repasDate, donnees.presences());
-            Map<RecetteId, BigDecimal> parts = etat.partsDe(choix);
+            Map<RecetteId, BigDecimal> parts = etat.partsDe(choix, donnees.repartition().base(repasDate, choix).parts());
             Map<RecetteId, BigDecimal> servies = new HashMap<>();
             BigDecimal coutRepas = BigDecimal.ZERO;
             for (RecetteId mets : choix) {

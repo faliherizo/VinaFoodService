@@ -2,7 +2,7 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { SimulationsGateway } from "../menu/application/port/MenuGateway";
 import { estModifiable, type Cycle, type PageListe } from "../menu/domaine/modele/Cycle";
 import type {
-  ComparaisonScenarios, DemandeSimulation, DenreeSimulee, IndicateurSimule, MetsSimule, NouveauScenario, PartielsSimulation, SaisieVariation,
+  ComparaisonScenarios, DemandeSimulation, ContingentSimule, DenreeSimulee, IndicateurSimule, MetsSimule, NouveauScenario, PartielsSimulation, SaisieVariation,
   ScenarioResume, Simulation, VariationSimulee,
 } from "../menu/domaine/modele/Simulation";
 
@@ -16,6 +16,8 @@ const COUT_PAR_COUVERT = 0.8;
 export interface ContenuSimulations {
   readonly sansCouts?: boolean;
   readonly denrees?: readonly DenreeSimulee[];
+  /** Contingents présents sur la période (VF-42). */
+  readonly contingents?: readonly ContingentSimule[];
   /** Mets publiés à la place du premier mets du cycle (ex. un mets sans nom). */
   readonly mets?: readonly MetsSimule[];
   /** Coûts partiels publiés : une recette ou un prix manque. */
@@ -59,7 +61,8 @@ function erreursVariations(variations: readonly SaisieVariation[], sansCouts: bo
 function variationSimulee(variation: SaisieVariation, rang: number): VariationSimulee {
   const presences = variation.nature === "presences";
   return { rang: rang + 1, nature: variation.nature, repasTouches: presences ? 2 : 1, mode: presences ? variation.mode : null,
-    valeur: variation.valeur === "" ? null : Number(variation.valeur), remplaceId: variation.remplaceId || null,
+    valeur: variation.valeur === "" ? null : Number(variation.valeur), contingentId: variation.contingentId || null,
+    remplaceId: variation.remplaceId || null,
     proposeId: variation.proposeId || null, denreeId: variation.denreeId || null, metsId: variation.metsId || null };
 }
 
@@ -187,7 +190,9 @@ export class SimulationsMemoire implements SimulationsGateway {
       scenario, indicateurs, mets: this.contenu.mets ?? cycle.repas.flatMap((repas) => repas.choix).slice(0, 1)
         .map((choix) => ({ recetteId: choix.id, nom: choix.nom, reference: COUVERTS, scenario: couverts })),
       denrees: [...(this.contenu.denrees ?? [])], variations: demande.variations.map(variationSimulee),
-      facteurs: [{ code: "horizonJours", valeur: String(horizon) }, { code: "repartition", valeur: "parts-egales" }] };
+      facteurs: [{ code: "horizonJours", valeur: String(horizon) }, { code: "repartition", valeur: "popularite-observee" },
+        { code: "repasParPopularite", valeur: "1" }],
+      contingents: [...(this.contenu.contingents ?? [])] };
   }
 
   private executer<T>(action: () => T): Promise<T> {

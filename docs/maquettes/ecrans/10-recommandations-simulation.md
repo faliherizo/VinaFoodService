@@ -92,7 +92,7 @@ referme avec elle ; les autres sont retenus.
   de VF-19.
 - **Variations** : au lieu de la seule variation des présences, une liste de variations (au plus dix) de quatre natures —
   présences (nombre absolu ou pourcentage), remplacement d'un mets (mets proposé choisi page par page dans le bottin), prix d'une
-  denrée, part d'un mets. La variation des présences **par contingent** est admise par l'API mais pas encore offerte à l'écran.
+  denrée, part d'un mets. La variation des présences **par contingent** est offerte à l'écran depuis VF-42 (voir plus bas).
 - **Calcul synchrone**, borné (ADR 0151) : pas de progression en pourcentage ; « Simulation en cours… » est annoncé dans une zone
   `role="status"`, et un calcul trop vaste est refusé par un message qui dit quoi réduire.
 - **Résultats** : en plus du tableau actuel / scénario / écart (l'écart écrit « hausse », « baisse » ou « stable », jamais par la
@@ -102,3 +102,15 @@ referme avec elle ; les autres sont retenus.
   données du moment) et des cases « Comparer » ; « Comparer la sélection » (2 ou 3) affiche un tableau côte à côte.
 - **Appliquer au cycle** : offert sur un scénario relu qui remplace au moins un mets d'un cycle modifiable, après confirmation
   dans une modale `<dialog>` ; seuls les remplacements s'appliquent, et la raison est écrite quand le scénario ne s'applique pas.
+
+## Écarts de la livraison VF-42
+
+Livrés avec [VF-42](../../stories/VF-42.md) (ADR 0170), suites de VF-20.
+
+- **Portée des présences** : une variation des présences porte une liste « Portée des présences » — « Tout le site » ou un
+  contingent du site. Les contingents proposés sont ceux publiés par la **dernière simulation** du cycle (la simulation ne lit
+  pas un autre module pour remplir la liste) ; avant la première simulation, l'option unique dit « Tout le site (simulez
+  d'abord pour choisir un contingent) ». L'effet de la variation nomme le contingent (« Présences — Équipe A »).
+- **Répartition par popularité observée** : les convives d'un repas se répartissent entre les types de plat selon la popularité
+  observée (VF-17), puis également entre les mets d'un même type ; à défaut d'estimation, parts égales. Les facteurs disent
+  la répartition retenue, le nombre de repas répartis par la popularité et le nombre de repas au repli.

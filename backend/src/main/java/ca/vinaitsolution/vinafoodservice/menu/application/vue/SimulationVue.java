@@ -13,10 +13,11 @@ import java.util.UUID;
 /**
  * Simulation d'un scénario, expliquée (VF-20, EF-28, EF-64 ; ADR 0104, 0151) : le contexte du calcul, chaque indicateur (référence,
  * scénario, écart et effet de chaque variation), les portions de chaque mets, le besoin et l'achat de chaque denrée, les variations
- * appliquées et les facteurs d'ensemble. Les montants n'y sont que pour qui peut lire les coûts du site.
+ * appliquées, les facteurs d'ensemble et les contingents présents sur la période (VF-42 : ceux dont les présences peuvent varier).
+ * Les montants n'y sont que pour qui peut lire les coûts du site.
  */
 public record SimulationVue(Contexte contexte, List<IndicateurSimule> indicateurs, List<MetsSimule> mets, List<DenreeSimulee> denrees,
-                            List<VariationSimulee> variations, List<Facteur> facteurs) {
+                            List<VariationSimulee> variations, List<Facteur> facteurs, List<ContingentSimule> contingents) {
 
     public SimulationVue {
         Objects.requireNonNull(contexte, "contexte");
@@ -25,6 +26,16 @@ public record SimulationVue(Contexte contexte, List<IndicateurSimule> indicateur
         denrees = List.copyOf(denrees);
         variations = List.copyOf(variations);
         facteurs = List.copyOf(facteurs);
+        contingents = List.copyOf(contingents);
+    }
+
+    /** Contingent présent sur la période (rotations de la prévision), avec son nom. */
+    public record ContingentSimule(UUID id, String nom) {
+
+        public ContingentSimule {
+            Objects.requireNonNull(id, "id");
+            Objects.requireNonNull(nom, "nom");
+        }
     }
 
     /** Cycle, période, instant du calcul, montants visibles, caractère partiel et scénario enregistré (absent : simulation libre). */

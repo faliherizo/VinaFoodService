@@ -50,6 +50,7 @@ import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
 import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
 import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json" };
+import vf42 from "../donnees/vf42-menu-du-jour.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1224,6 +1225,11 @@ exiger(JSON.stringify(VF40.registres).match(/"nom(Mets)?":"[^"]*"/gu)?.every((no
   "vf40.registres : noms fictifs marqués E2E-VF40");
 exiger(Number(VF40.dureeHorsBornes) > 720, "vf40.dureeHorsBornes : au-delà de la borne de 720 h");
 exiger(VF40.textes.metsEnAttente === VF40.registres.production.productions[0]?.nomMets, "vf40.textes.metsEnAttente : le mets saisi");
+
+/** VF-42 — menu du jour de l'espace résident (EF-58, EF-03) : cycle approuvé de démonstration à la cafétéria ; lecture seule. */
+export const VF42 = textes(vf42, "vf42");
+exiger(VF42.chemin.startsWith("/resident/menu-du-jour?site="), "vf42.chemin : menu du jour d'un site désigné");
+exiger(VF42.site.includes("démonstration"), "vf42.site : site de démonstration, jamais un client");
 
 /* ---- VF-37 — exigences fonctionnelles du client : scénarios de validation pilotés par JSON (ADR 0165) ----
  *

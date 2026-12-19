@@ -1,0 +1,14 @@
+{
+  "chemin": "/resident/menu-du-jour?site=6b2e0d7c-0000-4000-8000-0000000000b2",
+  "titre": "Menu du jour",
+  "site": "Cafétéria de démonstration",
+  "repas": "Repas du jour",
+  "ongletDiner": "Dîner",
+  "ongletSouper": "Souper",
+  "platDiner": "Poulet à la crème",
+  "platDessert": "Pouding aux biscuits",
+  "changerDeJour": "Changer de jour",
+  "jourSuivant": "Jour suivant",
+  "aujourdhui": "Aujourd'hui",
+  "marqueAujourdhui": "(aujourd'hui)"
+}

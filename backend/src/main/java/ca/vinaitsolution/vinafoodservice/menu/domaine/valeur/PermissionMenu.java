@@ -7,7 +7,9 @@ public enum PermissionMenu {
     /** Approuver ou retourner un cycle soumis (gestion de contrats, ADR 0120). */
     VALIDER("menu.valider"),
     /** Règles de composition et familles des mets, sur tout le tenant (ADR 0119). */
-    CONFIGURER("menu.configurer");
+    CONFIGURER("menu.configurer"),
+    /** Menu du jour d'un site, rien d'autre : le résident (VF-42, ADR 0170). */
+    CONSULTER_JOUR("menu.consulter-jour");
 
     private final String code;
 

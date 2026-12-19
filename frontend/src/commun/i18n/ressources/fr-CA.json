@@ -111,7 +111,8 @@
     "journalSaisies": "Journal d'audit des saisies",
     "ongletsJournaux": "Journaux et anomalies",
     "seuilsAnomalies": "Seuils des anomalies",
-    "parametresSynchronisation": "Durée hors ligne"
+    "parametresSynchronisation": "Durée hors ligne",
+    "menuDuJour": "Menu du jour"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -4334,6 +4335,20 @@
         "La durée vaut pour toute l'organisation et s'applique au prochain téléchargement des données d'un site.",
         "Les clés des saisies déjà rejouées sont conservées pendant cette durée, puis purgées ; chaque enregistrement est inscrit au journal de configuration."
       ]
+    },
+    "menuDuJour": {
+      "titre": "Menu du jour",
+      "objet": "Consulter le menu approuvé de votre site et les allergènes de chaque plat.",
+      "etapes": [
+        "Choisissez votre site si vous en avez plusieurs, puis « Afficher le menu ».",
+        "Changez de jour avec « Jour précédent » et « Jour suivant » ; « Aujourd'hui » vous ramène au jour courant.",
+        "Choisissez un repas dans les onglets pour voir ses plats et leurs allergènes."
+      ],
+      "notions": [
+        "Seul un menu approuvé est affiché ; un jour sans menu approuvé l'indique.",
+        "Les allergènes sont calculés à partir des ingrédients de chaque plat ; les traces possibles sont écrites à part.",
+        "Le menu se consulte une semaine avant et après aujourd'hui."
+      ]
     }
   },
   "vitrine": {
@@ -6188,7 +6203,10 @@
         "aidePart": "Part des couverts qui choisissent ce mets, de 0 à 100 %.",
         "retirer": "Retirer la variation {{numero}}",
         "ajouter": "Ajouter une variation",
-        "aucune": "Aucune variation : ajoutez-en une pour simuler un changement."
+        "aucune": "Aucune variation : ajoutez-en une pour simuler un changement.",
+        "contingent": "Portée des présences",
+        "toutLeSite": "Tout le site",
+        "toutLeSiteSimulerDAbord": "Tout le site (simulez d'abord pour choisir un contingent)"
       },
       "facteurs": {
         "horizonJours": "Horizon : {{valeur}} jours",
@@ -6196,6 +6214,8 @@
         "repasSansPrevision": "Repas sans prévision de présences : {{valeur}}",
         "strategiePrevision": "Stratégie de prévision : {{valeur}}",
         "repartition": "Répartition des couverts : {{valeur}}",
+        "repasParPopularite": "Repas répartis selon la popularité observée : {{valeur}}",
+        "repasPartsEgales": "Repas à parts égales (popularité non estimée) : {{valeur}}",
         "datePrix": "Prix en vigueur le {{valeur}}",
         "fenetrePertesJours": "Fenêtre des pertes observées : {{valeur}} jours",
         "tauxPertesSite": "Taux de pertes du site : {{valeur}}",
@@ -6205,7 +6225,8 @@
       "valeursFacteur": {
         "parts-egales": "parts égales entre les mets du repas",
         "contingents": "contingents",
-        "correction-ecarts": "correction des écarts"
+        "correction-ecarts": "correction des écarts",
+        "popularite-observee": "popularité observée des types de plat (parts égales au repli)"
       },
       "scenarios": {
         "titre": "Scénarios enregistrés",
@@ -6237,7 +6258,32 @@
         "commande": "Appliquer « {{nom}} » au cycle",
         "sansRemplacement": "Seuls les remplacements de mets s'appliquent au cycle : ce scénario n'en contient pas.",
         "nonModifiable": "Ce cycle n'est plus modifiable : le scénario ne peut pas lui être appliqué."
-      }
+      },
+      "natureContingent": "{{nature}} — {{contingent}}",
+      "contingentInconnu": "contingent absent de la période"
+    },
+    "menuDuJour": {
+      "titre": "Menu du jour",
+      "sousTitre": "Le menu approuvé de votre site, repas par repas, avec les allergènes de chaque plat.",
+      "choixSite": "Choix du site",
+      "site": "Site",
+      "afficher": "Afficher le menu",
+      "siteUnique": "Site : {{site}}",
+      "choixJour": "Changer de jour",
+      "precedent": "Jour précédent",
+      "aujourdhui": "Aujourd'hui",
+      "suivant": "Jour suivant",
+      "dateAujourdhui": "{{date}} (aujourd'hui)",
+      "annonce": "Menu du {{date}} à {{site}}",
+      "repas": "Repas du jour",
+      "typePlat": "Type : {{type}}",
+      "allergenes": "Allergènes : {{liste}}",
+      "aucunAllergene": "Aucun allergène déclaré",
+      "traces": "Traces possibles : {{liste}}",
+      "nonPublie": "Le menu de ce jour n'est pas encore publié.",
+      "aucunRepas": "Aucun repas n'est servi ce jour.",
+      "aucunSite": "Aucun site ne vous donne accès à son menu du jour.",
+      "demanderTraiteur": "Demander un service de traiteur"
     }
   },
   "catalogue": {

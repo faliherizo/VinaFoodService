@@ -81,11 +81,17 @@ public record EtatSimule(Map<RepasDate, List<RecetteId>> choix, List<VariationPr
         return prix.getOrDefault(denree, BigDecimal.ONE);
     }
 
-    /**
-     * Part de chaque choix d'un repas (ADR 0121, 0151) : parts égales, sauf les parts fixées ; les autres choix se partagent le reste.
-     * Des parts fixées qui dépassent le tout, ou qui couvrent tous les choix, sont ramenées à leur proportion.
-     */
+    /** Part de chaque choix d'un repas sur des parts de base égales (ADR 0121, 0151). */
     public Map<RecetteId, BigDecimal> partsDe(List<RecetteId> mets) {
+        return partsDe(mets, RepartitionObservee.egales(mets));
+    }
+
+    /**
+     * Part de chaque choix d'un repas (ADR 0151, 0170) : la part de base (popularité observée ou parts égales), sauf les parts fixées ;
+     * les autres choix se partagent le reste au prorata de leur part de base. Des parts fixées qui dépassent le tout, ou qui couvrent
+     * tous les choix, sont ramenées à leur proportion.
+     */
+    public Map<RecetteId, BigDecimal> partsDe(List<RecetteId> mets, Map<RecetteId, BigDecimal> base) {
         Map<RecetteId, BigDecimal> resultat = new HashMap<>();
         if (mets.size() == 1) {
             resultat.put(mets.getFirst(), BigDecimal.ONE);
@@ -94,15 +100,30 @@ public record EtatSimule(Map<RepasDate, List<RecetteId>> choix, List<VariationPr
         List<RecetteId> libres = mets.stream().filter(recette -> !parts.containsKey(recette)).toList();
         BigDecimal fixees = mets.stream().filter(parts::containsKey).map(parts::get).reduce(BigDecimal.ZERO, BigDecimal::add);
         if (!libres.isEmpty() && fixees.compareTo(BigDecimal.ONE) < 0) {
-            BigDecimal reste = BigDecimal.ONE.subtract(fixees).divide(BigDecimal.valueOf(libres.size()), MathContext.DECIMAL128);
-            mets.forEach(recette -> resultat.put(recette, parts.getOrDefault(recette, reste)));
+            BigDecimal reste = BigDecimal.ONE.subtract(fixees);
+            BigDecimal baseLibres = libres.stream().map(recette -> base.getOrDefault(recette, BigDecimal.ZERO))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            mets.forEach(recette -> resultat.put(recette, parts.containsKey(recette) ? parts.get(recette)
+                    : prorata(reste, base.getOrDefault(recette, BigDecimal.ZERO), baseLibres, libres.size())));
             return resultat;
         }
         if (fixees.signum() == 0) {
-            mets.forEach(recette -> resultat.put(recette, BigDecimal.ONE.divide(BigDecimal.valueOf(mets.size()), MathContext.DECIMAL128)));
+            mets.forEach(recette -> resultat.put(recette, base.getOrDefault(recette, BigDecimal.ZERO)));
             return resultat;
         }
         mets.forEach(recette -> resultat.put(recette, parts.getOrDefault(recette, BigDecimal.ZERO).divide(fixees, MathContext.DECIMAL128)));
         return resultat;
+    }
+
+    /**
+     * La part d'un choix libre dans le reste : au prorata de sa part de base ; également si les bases libres sont nulles ou égales
+     * (même résultat, sans l'arrondi d'un produit puis d'un quotient).
+     */
+    private static BigDecimal prorata(BigDecimal reste, BigDecimal base, BigDecimal baseLibres, int libres) {
+        BigDecimal egale = reste.divide(BigDecimal.valueOf(libres), MathContext.DECIMAL128);
+        if (baseLibres.signum() == 0 || base.multiply(BigDecimal.valueOf(libres)).compareTo(baseLibres) == 0) {
+            return egale;
+        }
+        return reste.multiply(base).divide(baseLibres, MathContext.DECIMAL128);
     }
 }

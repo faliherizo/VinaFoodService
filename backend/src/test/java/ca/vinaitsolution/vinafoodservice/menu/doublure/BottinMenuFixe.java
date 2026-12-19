@@ -49,6 +49,12 @@ public final class BottinMenuFixe implements MetsMenu, ReferencesMenu, CoutsMenu
         return new RecetteId(vue.id());
     }
 
+    /** Mets actif d'identifiant connu (jeux d'essai à identifiants fixes) ; rend son identifiant. */
+    public RecetteId mets(RecetteId recette, String nom, UUID typePlat) {
+        mets.add(new MetsVue(recette.valeur(), nom, typePlat));
+        return recette;
+    }
+
     /** Recette que le bottin connaît sans version active : jamais rendue comme mets ; rend son identifiant. */
     public RecetteId metsSansVersionActive() {
         return new RecetteId(UUID.randomUUID());

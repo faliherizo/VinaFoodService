@@ -325,6 +325,11 @@
       "titre": "Connecteurs et reprise des données"
     },
     {
+      "nom": "Menu du jour",
+      "chemin": "/resident/menu-du-jour?site=6b2e0d7c-0000-4000-8000-0000000000b2",
+      "titre": "Menu du jour"
+    },
+    {
       "nom": "Mes demandes de traiteur",
       "chemin": "/resident/traiteur",
       "titre": "Mes demandes"

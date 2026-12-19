@@ -5,6 +5,7 @@ import type {
 import type {
   Calage, Cycle, CycleResume, JourCalendrier, JourneeThematique, NouveauCycle, PageListe, Site,
 } from "../../domaine/modele/Cycle";
+import type { MenuDuJour } from "../../domaine/modele/MenuDuJour";
 import type { DecisionAPrendre, DecisionEnregistree, DemandeRecommandations, Recommandations } from "../../domaine/modele/Recommandation";
 import type {
   ComparaisonScenarios, DemandeSimulation, NouveauScenario, ScenarioResume, Simulation,
@@ -72,5 +73,12 @@ export interface SimulationsGateway {
   appliquerScenario(cycle: string, scenario: string, version: number): Promise<number>;
 }
 
-/** Port du module menu côté client : cycles, composition, règles, recommandations et simulation. */
-export type MenuGateway = CyclesGateway & CompositionGateway & ReglesGateway & RecommandationsGateway & SimulationsGateway;
+/** Menu du jour d'un site pour l'espace résident (VF-42, ADR 0170) : lecture seule, portée `menu.consulter-jour`. */
+export interface MenuDuJourGateway {
+  /** `siteId` vide : premier site consultable ; `jour` vide : aujourd'hui au fuseau du site. */
+  lireMenuDuJour(siteId: string, jour: string): Promise<MenuDuJour>;
+}
+
+/** Port du module menu côté client : cycles, composition, règles, recommandations, simulation et menu du jour. */
+export type MenuGateway = CyclesGateway & CompositionGateway & ReglesGateway & RecommandationsGateway & SimulationsGateway
+  & MenuDuJourGateway;

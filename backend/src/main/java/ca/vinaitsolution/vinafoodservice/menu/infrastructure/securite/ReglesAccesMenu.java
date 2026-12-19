@@ -18,6 +18,7 @@ public class ReglesAccesMenu implements ReglesAcces {
     public static final String ECRIRE = PermissionMenu.ECRIRE.code();
     public static final String VALIDER = PermissionMenu.VALIDER.code();
     public static final String CONFIGURER = PermissionMenu.CONFIGURER.code();
+    public static final String CONSULTER_JOUR = PermissionMenu.CONSULTER_JOUR.code();
     static final String MENU = "/api/v1/menu";
     static final String CYCLES = MENU + "/cycles";
     static final String CYCLE = CYCLES + "/*";
@@ -26,7 +27,7 @@ public class ReglesAccesMenu implements ReglesAcces {
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, ECRIRE, VALIDER, CONFIGURER);
+        return Set.of(LIRE, ECRIRE, VALIDER, CONFIGURER, CONSULTER_JOUR);
     }
 
     @Override
@@ -37,6 +38,7 @@ public class ReglesAccesMenu implements ReglesAcces {
                         CYCLE + "/modifications", CYCLE + "/controles", CYCLE + "/popularites", CYCLE + "/recommandations",
                         CYCLE + "/recommandations/decisions", MENU + "/reemplois", SIMULATIONS, SIMULATIONS + "/*").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, SIMULATIONS + "/calcul").hasAuthority(LIRE)
+                .requestMatchers(HttpMethod.GET, MENU + "/menu-du-jour").hasAuthority(CONSULTER_JOUR)
                 .requestMatchers(HttpMethod.GET, CYCLE + "/cout-previsionnel").hasAuthority(CoutsPublies.PERMISSION_LECTURE)
                 .requestMatchers(HttpMethod.POST, CYCLES, CYCLE + "/soumission", CYCLE + "/recommandations/decisions", SIMULATIONS,
                         SIMULATIONS + "/*/application").hasAuthority(ECRIRE)

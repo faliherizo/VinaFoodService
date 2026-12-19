@@ -50,6 +50,7 @@ import { PagePropositions } from "../../menu/ui/page/PagePropositions";
 import { PageSimulation } from "../../menu/ui/page/PageSimulation";
 import { PageCycle } from "../../menu/ui/page/PageCycle";
 import { PageCycles } from "../../menu/ui/page/PageCycles";
+import { PageMenuDuJour } from "../../menu/ui/page/PageMenuDuJour";
 import { PageRegles } from "../../menu/ui/page/PageRegles";
 import { PageCatalogue } from "../../catalogue/ui/page/PageCatalogue";
 import { PageFicheDenree } from "../../catalogue/ui/page/PageFicheDenree";
@@ -104,7 +105,8 @@ const GROUPES: readonly GroupeNavigation[] = [
   { cle: "site", liens: [{ chemin: "/site/journee", libelle: "journee", permission: "production.lire" },
     { chemin: "/site/registres", libelle: "registres", permission: "production.lire" },
     { chemin: "/site/traiteur", libelle: "demandesTraiteur", permission: "traiteur.lire" }] },
-  { cle: "resident", liens: [{ chemin: "/resident/traiteur", libelle: "mesDemandesTraiteur", permission: "traiteur.demander" }] },
+  { cle: "resident", liens: [{ chemin: "/resident/menu-du-jour", libelle: "menuDuJour", permission: "menu.consulter-jour" },
+    { chemin: "/resident/traiteur", libelle: "mesDemandesTraiteur", permission: "traiteur.demander" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
     { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" },
     { chemin: "/approvisionnement/commandes", libelle: "commandes", permission: "approvisionnement.lire" },
@@ -275,6 +277,12 @@ function DemandesTraiteur() {
   const permissions = usePermissions();
   return <PageDemandesTraiteur peutExaminer={permissions?.has("traiteur.examiner") === true}
     peutParametrer={permissions?.has("traiteur.parametrer") === true} />;
+}
+
+/** Menu du jour de l'espace résident (VF-42) : lien vers une demande de traiteur seulement avec `traiteur.demander`. */
+function MenuDuJourResident() {
+  const permissions = usePermissions();
+  return <PageMenuDuJour peutDemanderTraiteur={permissions?.has("traiteur.demander") === true} />;
 }
 
 /** Cycles de menus (VF-07b) : écritures proposées seulement avec `menu.ecrire`. */
@@ -554,6 +562,7 @@ export const routes: RouteObject[] = [
       { path: "/site/journee", element: <Journee />, handle: reperes("site", "journee") },
       { path: "/site/registres", element: <RegistresSite />, handle: reperes("site", "registres") },
       { path: "/site/traiteur", element: <DemandesTraiteur />, handle: reperes("site", "demandesTraiteur") },
+      { path: "/resident/menu-du-jour", element: <MenuDuJourResident />, handle: reperes("resident", "menuDuJour") },
       { path: "/resident/traiteur", element: <PageMesDemandes />, handle: reperes("resident", "mesDemandesTraiteur") },
       { path: "/resident/traiteur/nouvelle", element: <PageNouvelleDemande />,
         handle: reperes("resident", "nouvelleDemandeTraiteur") },

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Exigences | EF-57 (demande de service de traiteur, sortie d'inventaire), EF-58 (mobile iOS et Android) ; matrice : le résident **lit le menu du jour** |
-| Stories | VF-30 (traiteur) ; menu du jour : **aucune story** (point ouvert, README §6), lecture du cycle de VF-08 |
+| Stories | VF-30 (traiteur) ; menu du jour : [VF-42](../../stories/VF-42.md) (ADR 0170), lecture du cycle approuvé de VF-08 |
 | Rôles | Résident : **E (ses demandes)**, **L (menu du jour)** ; chef : **E (examiner)** ; conseiller, gérant : **L** |
 | Routes | `/resident/menu-du-jour`, `/resident/traiteur`, `/resident/traiteur/nouvelle`, `/site/traiteur` |
 | Maquettes | [menu du jour](../svg/20-menu-du-jour-telephone.svg) · [demande](../svg/20-traiteur-demande-telephone.svg) · [mes demandes](../svg/20-traiteur-mes-demandes-telephone.svg) · [examen, portable](../svg/20-traiteur-examen-portable.svg) |
@@ -63,7 +63,7 @@ chef suit le gabarit portable ; à 390 px, le détail s'ouvre en plein écran.
 
 Livrés avec [VF-30](../../stories/VF-30.md) ; le menu du jour reste hors de cette story.
 
-- **Menu du jour** (`/resident/menu-du-jour`) : non livré, faute de story (point ouvert, README §6). L'espace résident
+- **Menu du jour** (`/resident/menu-du-jour`) : non livré avec VF-30 ; livré avec VF-42 (voir plus bas). L'espace résident
   compte « Mes demandes » et « Nouvelle demande », regroupées sous « Espace résident » dans la navigation.
 - **« Modification proposée » devient « Précision demandée »** : le chef ne réécrit pas la demande, il demande une précision
   par un message (obligatoire) ; le résident lit ce message sur sa carte et modifie lui-même sa demande, qui repasse en examen.
@@ -92,3 +92,19 @@ Livrés avec [VF-30](../../stories/VF-30.md) ; le menu du jour reste hors de cet
   largeur au lieu de s'ouvrir en plein écran (aucune superposition, focus conservé). Après un refus, la commande disparaissant,
   le focus revient sur la carte de détail.
 - **Avis au résident** : aucun courriel ni notification ; le résident lit l'état et le message dans « Mes demandes ».
+
+## Écarts de la livraison VF-42
+
+Livré avec [VF-42](../../stories/VF-42.md) (ADR 0170, permission `menu.consulter-jour`).
+
+- **Menu du jour** : premier lien de « Espace résident ». Seul le menu d'un cycle **approuvé** est montré ; un jour sans
+  cycle approuvé affiche « Le menu de ce jour n'est pas encore publié. », un jour publié sans repas « Aucun repas n'est servi
+  ce jour. ». Le jour courant est celui du **fuseau du site** ; la date s'écrit en toutes lettres, suivie de « (aujourd'hui) ».
+- **Site** : nommé en tête (« Site : … ») quand le résident n'en lit qu'un ; sinon liste « Site » et « Afficher le menu ».
+  Sans site consultable : « Aucun site ne vous donne accès à son menu du jour. »
+- **Jours** : « Jour précédent », « Aujourd'hui » (ajouté) et « Jour suivant », dans une fenêtre de 7 jours avant et après
+  aujourd'hui ; au bord de la fenêtre, la commande reste atteignable au clavier mais inactive (`aria-disabled`), sans perdre le
+  focus. Le changement de jour est annoncé (`role="status"`). L'adresse garde site, jour et repas.
+- **Cartes** : nom du plat, « Type : … » quand le mets est classé, « Allergènes : … » ou « Aucun allergène déclaré », et
+  « Traces possibles : … » à part. Allergènes calculés des ingrédients de la version active de la recette.
+- **Lien « Demander un service de traiteur »** : affiché seulement avec `traiteur.demander`.
