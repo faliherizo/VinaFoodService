@@ -56,6 +56,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RemplacementMets;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ScenarioId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Variations;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.BottinMenuFixe;
@@ -65,6 +66,7 @@ import ca.vinaitsolution.vinafoodservice.menu.doublure.CycleMenusLectureMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.CycleMenusRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.DecisionsRecommandationMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.MenuFabrique;
+import ca.vinaitsolution.vinafoodservice.menu.doublure.PopularitesMenuFixes;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.RegleCompositionRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.ScenariosMemoire;
 import ca.vinaitsolution.vinafoodservice.menu.doublure.SimulationSourcesFixes;
@@ -115,6 +117,8 @@ class SimulationApplicationTest {
     private static final PorteeUtilisateur SANS_COUTS = permission -> CoutsPublies.PERMISSION_LECTURE.equals(permission)
             ? Optional.of(Set.of()) : Optional.empty();
     private static final Acteur CONSEILLERE = new Acteur("conseillere");
+    private static final UUID PRINCIPAL = UUID.fromString("00000000-0000-4000-8000-0000000000e1");
+    private static final UUID ACCOMPAGNEMENT = UUID.fromString("00000000-0000-4000-8000-0000000000e2");
     private static final RecommanderRequete.Periode DEUX_JOURS = new RecommanderRequete.Periode(Optional.of(DEBUT), Optional.of(2));
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
@@ -125,6 +129,7 @@ class SimulationApplicationTest {
     private final RotationsFixes rotations = new RotationsFixes();
     private final ScenariosMemoire scenarios = new ScenariosMemoire();
     private final BottinMenuFixe bottin = new BottinMenuFixe();
+    private final PopularitesMenuFixes popularites = new PopularitesMenuFixes();
 
     SimulationApplicationTest() {
         sources.mets(POULET, "Poulet à la crème", ingredient(VOLAILLE, "0.2", "5"));
@@ -139,7 +144,7 @@ class SimulationApplicationTest {
     }
 
     private Simulateur simulateur(PorteeUtilisateur portee) {
-        return new Simulateur(new SourcesSimulation(sources, new SourcesSimulation.Previsions(sources, rotations),
+        return new Simulateur(new SourcesSimulation(sources, new SourcesSimulation.Previsions(sources, rotations, popularites, bottin),
                 new SourcesSimulation.Production(sources, sources), portee), new SimulateurScenario(), horloge);
     }
 
@@ -194,6 +199,15 @@ class SimulationApplicationTest {
                 denree));
     }
 
+    private static SimulerRequete.Variation part(RecetteId mets, String pourcentage) {
+        return new SimulerRequete.Variation("part", null, new SimulerRequete.Mets(null, null, mets.valeur()),
+                new SimulerRequete.Valeur(null, new BigDecimal(pourcentage), null, null));
+    }
+
+    private static SimulationVue.MetsSimule portions(SimulationVue vue, RecetteId mets) {
+        return vue.mets().stream().filter(simule -> simule.recetteId().equals(mets.valeur())).findFirst().orElseThrow();
+    }
+
     private static SimulationVue.IndicateurSimule indicateur(SimulationVue vue, String code) {
         return vue.indicateurs().stream().filter(indicateur -> indicateur.code().equals(code)).findFirst().orElseThrow();
     }
@@ -233,9 +247,100 @@ class SimulationApplicationTest {
         // Assert
         assertThat(vue.facteurs()).containsExactly(new Facteur("horizonJours", "2"), new Facteur("repasSimules", "2"),
                 new Facteur("repasSansPrevision", "0"), new Facteur("strategiePrevision", "contingents"),
-                new Facteur("repartition", "parts-egales"), new Facteur("datePrix", "2026-12-07"),
+                new Facteur("repartition", "popularite-observee"), new Facteur("repasParPopularite", "0"),
+                new Facteur("repasPartsEgales", "2"), new Facteur("datePrix", "2026-12-07"),
                 new Facteur("fenetrePertesJours", "56"), new Facteur("tauxPertesSite", "0.0833"),
                 new Facteur("metsObservesPertes", "1"), new Facteur("metsInconnus", "0"));
+    }
+
+    @Test
+    void doitRepartirLesPresencesSelonLaPopulariteObserveeDesTypesDePlat() {
+        // Arrange
+        bottin.mets(POULET, "Poulet à la crème", PRINCIPAL);
+        bottin.mets(RIZ, "Riz", ACCOMPAGNEMENT);
+        popularites.fixer(DINER, Map.of(new TypePlatId(PRINCIPAL), new BigDecimal("75"), new TypePlatId(ACCOMPAGNEMENT),
+                new BigDecimal("25")));
+        CycleMenus cycle = cycle(EtatCycle.BROUILLON);
+
+        // Act
+        SimulationVue vue = simuler(TOUT_LE_TENANT, cycle.id()).orElseThrow();
+
+        // Assert
+        assertThat(vue.mets()).extracting(SimulationVue.MetsSimule::reference)
+                .usingElementComparator(BigDecimal::compareTo).containsExactly(new BigDecimal("27.5"), new BigDecimal("2.5"));
+        assertThat(vue.facteurs()).contains(new Facteur("repasParPopularite", "1"), new Facteur("repasPartsEgales", "1"));
+        assertThat(popularites.lectures()).isEqualTo(1);
+        assertThat(popularites.demandes()).singleElement().satisfies(demande -> {
+            assertThat(demande.jour()).isEqualTo(DEBUT);
+            assertThat(demande.typesPlat()).containsExactlyInAnyOrder(new TypePlatId(PRINCIPAL), new TypePlatId(ACCOMPAGNEMENT));
+        });
+    }
+
+    @Test
+    void doitPartagerLeResteDUnePartFixeeAuProrataDeLaPopularite() {
+        // Arrange
+        bottin.mets(POULET, "Poulet à la crème", PRINCIPAL);
+        bottin.mets(RIZ, "Riz", ACCOMPAGNEMENT);
+        bottin.mets(SAUTE, "Sauté", ACCOMPAGNEMENT);
+        popularites.fixer(DINER, Map.of(new TypePlatId(PRINCIPAL), new BigDecimal("60"), new TypePlatId(ACCOMPAGNEMENT),
+                new BigDecimal("40")));
+        CycleMenus cycle = cycle(EtatCycle.BROUILLON, Map.of(DINER_1, List.of(POULET, RIZ, SAUTE)));
+
+        // Act
+        SimulationVue vue = simuler(TOUT_LE_TENANT, cycle.id(), part(SAUTE, "60")).orElseThrow();
+
+        // Assert
+        assertThat(portions(vue, RIZ).reference()).isEqualByComparingTo("2");
+        assertThat(portions(vue, POULET).scenario()).isEqualByComparingTo("3");
+        assertThat(portions(vue, RIZ).scenario()).isEqualByComparingTo("1");
+        assertThat(portions(vue, SAUTE).scenario()).isEqualByComparingTo("6");
+    }
+
+    @Test
+    void doitLireUneFoisLaPopulariteDUneConfigurationQuUnRemplacementCree() {
+        // Arrange
+        bottin.mets(POULET, "Poulet à la crème", PRINCIPAL);
+        bottin.mets(RIZ, "Riz", ACCOMPAGNEMENT);
+        bottin.mets(SAUTE, "Sauté", PRINCIPAL);
+        CycleMenus cycle = cycle(EtatCycle.BROUILLON);
+
+        // Act
+        SimulationVue vue = simuler(TOUT_LE_TENANT, cycle.id(), remplacement(RIZ, SAUTE)).orElseThrow();
+
+        // Assert
+        assertThat(popularites.lectures()).isEqualTo(1);
+        assertThat(popularites.demandes()).hasSize(1);
+        assertThat(vue.facteurs()).contains(new Facteur("repasParPopularite", "0"), new Facteur("repasPartsEgales", "2"));
+    }
+
+    @Test
+    void doitRefuserUneSimulationDePlusDeCinqCentsConfigurationsAEstimer() {
+        // Arrange
+        bottin.mets(POULET, "Poulet à la crème", PRINCIPAL);
+        bottin.mets(RIZ, "Riz", ACCOMPAGNEMENT);
+        Map<RepasDuCycle, List<RecetteId>> repas = new HashMap<>();
+        IntStream.range(0, 251).mapToObj(rang -> new TypeRepasId(UUID.randomUUID())).forEach(type -> IntStream.rangeClosed(1, 2)
+                .forEach(jour -> repas.put(new RepasDuCycle(jour, type), List.of(POULET, RIZ))));
+        CycleMenus cycle = cycle(EtatCycle.BROUILLON, repas);
+
+        // Act
+        Throwable erreur = catchThrowable(() -> simuler(TOUT_LE_TENANT, cycle.id()));
+
+        // Assert
+        assertThat(erreur).isInstanceOf(SimulationTropVaste.class);
+        assertThat(popularites.lectures()).isZero();
+    }
+
+    @Test
+    void doitPublierLesContingentsPresentsSurLaPeriode() {
+        // Arrange
+        CycleMenus cycle = cycle(EtatCycle.BROUILLON);
+
+        // Act
+        SimulationVue vue = simuler(TOUT_LE_TENANT, cycle.id()).orElseThrow();
+
+        // Assert
+        assertThat(vue.contingents()).containsExactly(new SimulationVue.ContingentSimule(CONTINGENT, "Équipe A"));
     }
 
     @Test

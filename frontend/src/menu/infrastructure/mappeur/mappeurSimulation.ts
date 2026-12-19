@@ -22,7 +22,7 @@ export function versVariationDto(saisie: SaisieVariation): VariationSimulationDt
   const vide: VariationSimulationDto = { nature: saisie.nature, jour: null, typeRepasId: null, remplaceId: null, proposeId: null, mode: null,
     valeur: null, contingentId: null, denreeId: null, metsId: null };
   switch (saisie.nature) {
-    case "presences": return { ...vide, mode: saisie.mode, valeur: nombre(saisie.valeur) };
+    case "presences": return { ...vide, mode: saisie.mode, valeur: nombre(saisie.valeur), contingentId: texte(saisie.contingentId) };
     case "remplacement": return { ...vide, remplaceId: texte(saisie.remplaceId), proposeId: texte(saisie.proposeId) };
     case "prix": return { ...vide, denreeId: texte(saisie.denreeId), valeur: nombre(saisie.valeur) };
     case "part": return { ...vide, metsId: texte(saisie.metsId), valeur: nombre(saisie.valeur) };
@@ -43,7 +43,7 @@ export function versScenarioResume(dto: ScenarioResumeDto): ScenarioResume {
 
 function versVariationSimulee(dto: VariationSimuleeDto): VariationSimulee {
   return { rang: dto.rang, nature: dto.nature, repasTouches: dto.repasTouches, mode: dto.mode ?? null, valeur: dto.valeur ?? null,
-    remplaceId: dto.remplaceId ?? null, proposeId: dto.proposeId ?? null, denreeId: dto.denreeId ?? null, metsId: dto.metsId ?? null };
+    contingentId: dto.contingentId ?? null, remplaceId: dto.remplaceId ?? null, proposeId: dto.proposeId ?? null, denreeId: dto.denreeId ?? null, metsId: dto.metsId ?? null };
 }
 
 /** Simulation lue : listes absentes vides, noms et scénario absents nuls. */
@@ -59,7 +59,8 @@ export function versSimulation(dto: SimulationDto): Simulation {
       besoinReference: denree.besoinReference, besoinScenario: denree.besoinScenario, achatReference: denree.achatReference,
       achatScenario: denree.achatScenario })),
     variations: (dto.variations ?? []).map(versVariationSimulee),
-    facteurs: (dto.facteurs ?? []).map((facteur) => ({ code: facteur.code, valeur: facteur.valeur })) };
+    facteurs: (dto.facteurs ?? []).map((facteur) => ({ code: facteur.code, valeur: facteur.valeur })),
+    contingents: (dto.contingents ?? []).map((contingent) => ({ id: contingent.id, nom: contingent.nom })) };
 }
 
 export function versComparaison(dto: ComparaisonScenariosDto): ComparaisonScenarios {

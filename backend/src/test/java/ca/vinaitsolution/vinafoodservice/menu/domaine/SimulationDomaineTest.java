@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.IngredientParPortio
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ModeVariation;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RemplacementMets;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepartitionObservee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.ResultatSimulation;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.Variation;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.VariationPart;
@@ -320,7 +321,7 @@ class SimulationDomaineTest {
         Map<RecetteId, List<IngredientParPortion>> lus = new HashMap<>(mets());
         lus.put(RIZ, List.of(ingredient(GRAIN, "0.1", null)));
         DonneesSimulation donnees = new DonneesSimulation(new DonneesSimulation.Cycle(menus(), DEBUT, new Horizon(DEBUT, 2)), presences(),
-                lus, Map.of(VOLAILLE, new BigDecimal("2"), GRAIN, BigDecimal.TEN), pertes());
+                lus, Map.of(VOLAILLE, new BigDecimal("2"), GRAIN, BigDecimal.TEN), pertes(), RepartitionObservee.aucune());
 
         // Act
         Bilan reference = simulateur.simuler(donnees, Variations.AUCUNE).reference();

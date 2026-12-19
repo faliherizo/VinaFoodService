@@ -51,6 +51,7 @@ import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
 import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
 import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json" };
 import vf41 from "../donnees/vf41-suites-finance.json" with { type: "json" };
+import vf42 from "../donnees/vf42-menu-du-jour.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1246,6 +1247,11 @@ exiger(VF41.libelles.ouvrirDemande.endsWith(VF41.demande) && VF41.libelles.titre
   "vf41 : l'ouverture et la modale nomment la demande de démonstration");
 exiger(VF41.imputations.elements.every((imputation) => imputation.reference.includes("E2E-VF41"))
   && VF41.libelles.relancer.endsWith(VF41.imputations.elements[0]?.reference ?? "?"), "vf41.imputations : références fictives marquées E2E-VF41");
+
+/** VF-42 — menu du jour de l'espace résident (EF-58, EF-03) : cycle approuvé de démonstration à la cafétéria ; lecture seule. */
+export const VF42 = textes(vf42, "vf42");
+exiger(VF42.chemin.startsWith("/resident/menu-du-jour?site="), "vf42.chemin : menu du jour d'un site désigné");
+exiger(VF42.site.includes("démonstration"), "vf42.site : site de démonstration, jamais un client");
 
 /* ---- VF-37 — exigences fonctionnelles du client : scénarios de validation pilotés par JSON (ADR 0165) ----
  *

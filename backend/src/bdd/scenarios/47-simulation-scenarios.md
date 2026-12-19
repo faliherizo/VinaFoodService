@@ -50,7 +50,7 @@ Fonctionnalité: Simulation de scénarios de menus et de production
     Et le champ « $.indicateurs[?(@.code == 'COUT_TOTAL')].code » vaut « ["COUT_TOTAL"] »
     Et le champ « $.variations[0].nature » vaut « presences »
     Et le champ « $.facteurs[?(@.code == 'horizonJours')].valeur » vaut « ["7"] »
-    Et le champ « $.facteurs[?(@.code == 'repartition')].valeur » vaut « ["parts-egales"] »
+    Et le champ « $.facteurs[?(@.code == 'repartition')].valeur » vaut « ["popularite-observee"] »
 
   Scénario: EF-28 — La simulation n'écrit rien : le cycle reste à sa version
     Étant donné « conseillère en alimentation » a effectué « la simulation d'une hausse des présences de 10 % » du jeu « simulations »

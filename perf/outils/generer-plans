@@ -2209,6 +2209,17 @@ LOT_VF40 = ('{"operations": [{"operationId": "${__UUID()}", "type": "INSCRIPTION
             '"saisieLe": "${__timeShift(yyyy-MM-dd\'T\'HH:mm:ssXXX,,,,)}", "lot": {"siteId": "' + SITE_VF11 + '", "denreeId": '
             '"${__UUID()}", "quantite": 1, "uniteId": "${__UUID()}"}}, {"operationId": "${__UUID()}", "type": "SORTIE_CONGELATION", '
             '"saisieLe": "${__timeShift(yyyy-MM-dd\'T\'HH:mm:ssXXX,,,,)}", "sortie": {"congelationId": "${__UUID()}", "portions": 1}}]}')
+MENU_DU_JOUR = "/api/v1/menu/menu-du-jour"
+
+VF42 = plan("VF-42 — menu du jour de l'espace résident : sites consultables, menu approuvé du site au jour, mets et allergènes "
+            "publiés, sans écriture (jeu « volume »)", [
+    groupe("Résidents (menu du jour du premier site consultable, puis d'un site et d'un jour désignés)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           csv("Sites et cycles du jeu volume", "vf07-cycles.csv")
+           + requete("GET /api/v1/menu/menu-du-jour", MENU_DU_JOUR, "200", enfants=contenu_attendu('"publie"'))
+           + requete("GET /api/v1/menu/menu-du-jour", MENU_DU_JOUR + "?siteId=${siteId}", "200",
+                     enfants=contenu_attendu('"repas"'))),
+])
 VF40 = plan("VF-40 — tablette hors ligne : données du site avec les registres (lieux, production du jour, congélation, denrées à "
             "inscrire en lot), durée hors ligne, rejeu de saisies des registres (jeu « volume »)", [
     groupe("Chefs (téléchargement des données du site avec les registres, durée hors ligne)", "${__P(fils,10)}", "${__P(duree,120)}",
@@ -2410,6 +2421,7 @@ if __name__ == "__main__":
     (PLANS / "vf15.jmx").write_text(VF15, encoding="utf-8")
     (PLANS / "vf40.jmx").write_text(VF40, encoding="utf-8")
     (PLANS / "vf41.jmx").write_text(VF41, encoding="utf-8")
+    (PLANS / "vf42.jmx").write_text(VF42, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

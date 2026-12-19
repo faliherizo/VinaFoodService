@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { CycleResume } from "../../domaine/modele/Cycle";
-import type { DenreeSimulee, SaisieVariation } from "../../domaine/modele/Simulation";
+import type { ContingentSimule, DenreeSimulee, SaisieVariation } from "../../domaine/modele/Simulation";
 import { ChampControle } from "./ChampControle";
 import { EditeurVariations } from "./EditeurVariations";
 
@@ -54,6 +54,8 @@ interface Proprietes {
   readonly metsCycle: readonly { readonly id: string; readonly nom: string }[];
   /** Denrées de la dernière simulation : celles dont on peut faire varier le prix. */
   readonly denrees: readonly DenreeSimulee[];
+  /** Contingents de la dernière simulation : ceux dont on peut faire varier les seules présences (VF-42). */
+  readonly contingents: readonly ContingentSimule[];
   readonly erreur: unknown;
   /** Une simulation ou un enregistrement est en cours : les commandes attendent. */
   readonly occupe: boolean;
@@ -67,7 +69,7 @@ interface Proprietes {
 
 /** Formulaire de la simulation (maquette 10) : cycle, nom, période, variations ; lancer ou enregistrer. */
 export function FormulaireSimulation(proprietes: Proprietes) {
-  const { saisie, cycles, metsCycle, denrees, erreur, occupe, peutEcrire, onCycle, onSaisie, onLancer, onEnregistrer } = proprietes;
+  const { saisie, cycles, metsCycle, denrees, contingents, erreur, occupe, peutEcrire, onCycle, onSaisie, onLancer, onEnregistrer } = proprietes;
   const { t } = useTranslation();
   const sansCycle = saisie.cycleId === "";
   return (
@@ -85,7 +87,7 @@ export function FormulaireSimulation(proprietes: Proprietes) {
       <ChampsScenario saisie={saisie} erreur={erreur} t={t} onSaisie={onSaisie} />
       <fieldset className="pleine-largeur">
         <legend>{t("menu.simulation.variations")}</legend>
-        <EditeurVariations variations={saisie.variations} metsCycle={metsCycle} denrees={denrees} erreur={erreur}
+        <EditeurVariations variations={saisie.variations} metsCycle={metsCycle} denrees={denrees} contingents={contingents} erreur={erreur}
           onChanger={(variations) => onSaisie({ ...saisie, variations })} />
       </fieldset>
       <div className="actions pleine-largeur">

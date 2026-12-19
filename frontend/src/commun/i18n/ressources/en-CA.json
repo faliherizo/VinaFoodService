@@ -111,7 +111,8 @@
     "journalSaisies": "Data entry audit log",
     "ongletsJournaux": "Logs and anomalies",
     "seuilsAnomalies": "Anomaly thresholds",
-    "parametresSynchronisation": "Offline period"
+    "parametresSynchronisation": "Offline period",
+    "menuDuJour": "Today's menu"
   },
   "commun": {
     "chargement": "Loading…",
@@ -4347,6 +4348,20 @@
         "The period applies to the whole organization, from the next download of a site's data.",
         "Keys of entries already replayed are kept for this period, then purged; each change is recorded in the configuration log."
       ]
+    },
+    "menuDuJour": {
+      "titre": "Today's menu",
+      "objet": "View your site's approved menu and the allergens of each dish.",
+      "etapes": [
+        "Choose your site if you have several, then “Show the menu”.",
+        "Change day with “Previous day” and “Next day”; “Today” brings you back to the current day.",
+        "Choose a meal in the tabs to see its dishes and their allergens."
+      ],
+      "notions": [
+        "Only an approved menu is shown; a day without an approved menu says so.",
+        "Allergens are computed from each dish's ingredients; possible traces are listed separately.",
+        "The menu can be viewed one week before and after today."
+      ]
     }
   },
   "vitrine": {
@@ -6201,7 +6216,10 @@
         "aidePart": "Share of covers choosing this dish, from 0 to 100%.",
         "retirer": "Remove variation {{numero}}",
         "ajouter": "Add a variation",
-        "aucune": "No variation: add one to simulate a change."
+        "aucune": "No variation: add one to simulate a change.",
+        "contingent": "Scope of the attendance",
+        "toutLeSite": "Whole site",
+        "toutLeSiteSimulerDAbord": "Whole site (simulate first to choose a contingent)"
       },
       "facteurs": {
         "horizonJours": "Horizon: {{valeur}} days",
@@ -6209,6 +6227,8 @@
         "repasSansPrevision": "Meals without an attendance forecast: {{valeur}}",
         "strategiePrevision": "Forecasting strategy: {{valeur}}",
         "repartition": "Distribution of covers: {{valeur}}",
+        "repasParPopularite": "Meals split by observed popularity: {{valeur}}",
+        "repasPartsEgales": "Meals split equally (popularity not estimated): {{valeur}}",
         "datePrix": "Prices in effect on {{valeur}}",
         "fenetrePertesJours": "Window of observed losses: {{valeur}} days",
         "tauxPertesSite": "Site loss rate: {{valeur}}",
@@ -6218,7 +6238,8 @@
       "valeursFacteur": {
         "parts-egales": "equal shares among the meal's dishes",
         "contingents": "contingents",
-        "correction-ecarts": "gap correction"
+        "correction-ecarts": "gap correction",
+        "popularite-observee": "observed popularity of dish types (equal shares as fallback)"
       },
       "scenarios": {
         "titre": "Saved scenarios",
@@ -6250,7 +6271,32 @@
         "commande": "Apply “{{nom}}” to the cycle",
         "sansRemplacement": "Only dish replacements apply to the cycle: this scenario has none.",
         "nonModifiable": "This cycle can no longer be modified: the scenario cannot be applied to it."
-      }
+      },
+      "natureContingent": "{{nature}} — {{contingent}}",
+      "contingentInconnu": "contingent absent from the period"
+    },
+    "menuDuJour": {
+      "titre": "Today's menu",
+      "sousTitre": "Your site's approved menu, meal by meal, with the allergens of each dish.",
+      "choixSite": "Site selection",
+      "site": "Site",
+      "afficher": "Show the menu",
+      "siteUnique": "Site: {{site}}",
+      "choixJour": "Change day",
+      "precedent": "Previous day",
+      "aujourdhui": "Today",
+      "suivant": "Next day",
+      "dateAujourdhui": "{{date}} (today)",
+      "annonce": "Menu for {{date}} at {{site}}",
+      "repas": "Meals of the day",
+      "typePlat": "Type: {{type}}",
+      "allergenes": "Allergens: {{liste}}",
+      "aucunAllergene": "No allergen declared",
+      "traces": "May contain traces of: {{liste}}",
+      "nonPublie": "The menu for this day is not published yet.",
+      "aucunRepas": "No meal is served on this day.",
+      "aucunSite": "No site gives you access to its daily menu.",
+      "demanderTraiteur": "Request a catering service"
     }
   },
   "catalogue": {

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMets } from "../../application/cas-utilisation/useComposition";
 import {
-  MODES_VARIATION, NATURES_VARIATION, type DenreeSimulee, type ModeVariation, type NatureVariation, type SaisieVariation,
+  MODES_VARIATION, NATURES_VARIATION, type ContingentSimule, type DenreeSimulee, type ModeVariation, type NatureVariation, type SaisieVariation,
 } from "../../domaine/modele/Simulation";
 import { VARIATIONS_MAXIMUM, changerMode, changerNature, variationVierge } from "../../domaine/regle/simulation";
 import { ChampControle } from "./ChampControle";
@@ -98,6 +98,7 @@ interface ProprietesVariation {
   readonly variation: SaisieVariation;
   readonly metsCycle: readonly MetsNomme[];
   readonly denrees: readonly DenreeSimulee[];
+  readonly contingents: readonly ContingentSimule[];
   readonly erreur: unknown;
   readonly onChanger: (variation: SaisieVariation) => void;
   readonly onRetirer: () => void;
@@ -114,11 +115,14 @@ function outils({ rang, variation, onChanger }: ProprietesNature) {
 }
 
 function ChampsPresences(proprietes: ProprietesNature) {
-  const { variation, erreur, onChanger } = proprietes;
+  const { variation, contingents, erreur, onChanger } = proprietes;
   const { t } = useTranslation();
   const { chemin, changer } = outils(proprietes);
   return (
     <>
+      <ListeChoix libelle={t("menu.simulation.variation.contingent")} chemin={chemin("contingentId")} valeur={variation.contingentId}
+        options={contingents} vide={t(contingents.length === 0 ? "menu.simulation.variation.toutLeSiteSimulerDAbord"
+          : "menu.simulation.variation.toutLeSite")} erreur={erreur} t={t} onChanger={changer("contingentId")} />
       <ChampControle libelle={t("menu.simulation.variation.mode")} chemin={chemin("mode")} erreur={erreur} t={t}>
         {(id, description, invalide) => (
           <select id={id} value={variation.mode} aria-invalid={invalide} aria-describedby={description}
@@ -214,6 +218,8 @@ interface Proprietes {
   readonly metsCycle: readonly MetsNomme[];
   /** Denrées de la dernière simulation : celles dont on peut faire varier le prix. */
   readonly denrees: readonly DenreeSimulee[];
+  /** Contingents de la dernière simulation : ceux dont on peut faire varier les seules présences (VF-42). */
+  readonly contingents: readonly ContingentSimule[];
   readonly erreur: unknown;
   readonly onChanger: (variations: readonly SaisieVariation[]) => void;
 }
@@ -222,7 +228,7 @@ interface Proprietes {
  * Variations d'un scénario, appliquées dans l'ordre (ADR 0151) : présences, remplacement d'un mets, prix d'une denrée, part d'un
  * mets ; au plus dix. Chaque erreur de l'API s'écrit sous son champ.
  */
-export function EditeurVariations({ variations, metsCycle, denrees, erreur, onChanger }: Proprietes) {
+export function EditeurVariations({ variations, metsCycle, denrees, contingents, erreur, onChanger }: Proprietes) {
   const { t } = useTranslation();
   const [compteur, setCompteur] = useState(variations.length);
   const ajouter = () => {
@@ -233,7 +239,8 @@ export function EditeurVariations({ variations, metsCycle, denrees, erreur, onCh
     <div className="variations-simulees">
       {variations.length === 0 && <p>{t("menu.simulation.variation.aucune")}</p>}
       {variations.map((variation, rang) => (
-        <EditeurVariation key={variation.cle} rang={rang} variation={variation} metsCycle={metsCycle} denrees={denrees} erreur={erreur}
+        <EditeurVariation key={variation.cle} rang={rang} variation={variation} metsCycle={metsCycle} denrees={denrees}
+          contingents={contingents} erreur={erreur}
           onChanger={(changee) => onChanger(variations.map((autre) => (autre.cle === changee.cle ? changee : autre)))}
           onRetirer={() => onChanger(variations.filter((autre) => autre.cle !== variation.cle))} />
       ))}

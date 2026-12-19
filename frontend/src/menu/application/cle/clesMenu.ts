@@ -23,6 +23,7 @@ export const clesMenu = {
   scenario: (locataire: string, id: string, scenario: string) => ["menu", locataire, "cycles", id, "simulations", scenario] as const,
   comparaison: (locataire: string, id: string, scenarios: readonly string[]) => ["menu", locataire, "cycles", id, "simulations",
     "comparaison", ...scenarios] as const,
+  menuDuJour: (locataire: string, siteId: string, jour: string) => ["menu", locataire, "menu-du-jour", siteId, jour] as const,
   strategies: (locataire: string) => ["menu", locataire, "strategies"] as const,
   regles: (locataire: string) => ["menu", locataire, "regles"] as const,
 };

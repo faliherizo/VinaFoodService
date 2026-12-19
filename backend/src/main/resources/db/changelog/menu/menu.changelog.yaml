@@ -27,5 +27,8 @@ databaseChangeLog:
       file: demo-005-simulations.sql
       relativeToChangelogFile: true
   - include:
+      file: demo-006-menu-du-jour.sql
+      relativeToChangelogFile: true
+  - include:
       file: volume.sql
       relativeToChangelogFile: true

@@ -9,10 +9,11 @@ import java.util.UUID;
 
 /**
  * Ce qu'une simulation a lu (VF-20, ADR 0151) : les menus du cycle et son premier jour, la période, les présences prévues, les
- * ingrédients par portion des mets (chiffrés au site et à la date), le stock théorique des denrées et les taux de pertes observés.
+ * ingrédients par portion des mets (chiffrés au site et à la date), le stock théorique des denrées, les taux de pertes observés et
+ * la répartition par la popularité observée (ADR 0170).
  */
 public record DonneesSimulation(Cycle cycle, PresencesPrevues presences, Map<RecetteId, List<IngredientParPortion>> mets,
-                                Map<UUID, BigDecimal> stocks, TauxPertes pertes) {
+                                Map<UUID, BigDecimal> stocks, TauxPertes pertes, RepartitionObservee repartition) {
 
     public DonneesSimulation {
         Objects.requireNonNull(cycle, "cycle");
@@ -20,6 +21,7 @@ public record DonneesSimulation(Cycle cycle, PresencesPrevues presences, Map<Rec
         mets = Map.copyOf(mets);
         stocks = Map.copyOf(stocks);
         Objects.requireNonNull(pertes, "pertes");
+        Objects.requireNonNull(repartition, "repartition");
     }
 
     /** Menus du cycle, son premier jour et la période simulée. */

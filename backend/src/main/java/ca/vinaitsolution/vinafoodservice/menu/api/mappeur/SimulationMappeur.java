@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.menu.api.mappeur;
 
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.ComparaisonScenariosReponse;
+import ca.vinaitsolution.vinafoodservice.menu.api.dto.ContingentSimuleReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.DenreeSimuleeReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.EffetVariationSimuleeReponse;
 import ca.vinaitsolution.vinafoodservice.menu.api.dto.FacteurRecommandationReponse;
@@ -51,7 +52,8 @@ public final class SimulationMappeur {
                         mets.scenario())).toList(),
                 vue.denrees().stream().map(SimulationMappeur::denree).toList(),
                 vue.variations().stream().map(SimulationMappeur::variation).toList(),
-                vue.facteurs().stream().map(facteur -> new FacteurRecommandationReponse(facteur.code(), facteur.valeur())).toList());
+                vue.facteurs().stream().map(facteur -> new FacteurRecommandationReponse(facteur.code(), facteur.valeur())).toList(),
+                vue.contingents().stream().map(contingent -> new ContingentSimuleReponse(contingent.id(), contingent.nom())).toList());
     }
 
     public static ComparaisonScenariosReponse comparaison(ComparaisonVue vue) {

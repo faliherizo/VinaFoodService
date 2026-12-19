@@ -142,6 +142,9 @@
     "traiteur.demander",
     "organisation.lire"
   ],
+  "résident du camp": [
+    "menu.consulter-jour"
+  ],
   "conseiller budgétaire": [
     "organisation.lire",
     "finance.budget.lire",

@@ -10,13 +10,15 @@ export type ModeVariation = (typeof MODES_VARIATION)[number];
 
 /**
  * Variation saisie dans le formulaire, champs en texte (vide : absent) ; seuls les champs de sa nature sont envoyés :
- * présences (mode, valeur), remplacement (mets remplacé, mets proposé), prix (denrée, pourcentage), part (mets, pourcentage).
+ * présences (mode, valeur, contingent — vide : tout le site), remplacement (mets remplacé, mets proposé), prix (denrée, pourcentage),
+ * part (mets, pourcentage).
  */
 export interface SaisieVariation {
   readonly cle: string;
   readonly nature: NatureVariation;
   readonly mode: ModeVariation;
   readonly valeur: string;
+  readonly contingentId: string;
   readonly remplaceId: string;
   readonly proposeId: string;
   readonly denreeId: string;
@@ -73,6 +75,7 @@ export interface VariationSimulee {
   readonly repasTouches: number;
   readonly mode: string | null;
   readonly valeur: number | null;
+  readonly contingentId: string | null;
   readonly remplaceId: string | null;
   readonly proposeId: string | null;
   readonly denreeId: string | null;
@@ -119,6 +122,14 @@ export interface Simulation {
   readonly denrees: readonly DenreeSimulee[];
   readonly variations: readonly VariationSimulee[];
   readonly facteurs: readonly FacteurRecommandation[];
+  /** Contingents présents sur la période (VF-42) : ceux dont une variation des présences peut porter sur eux seuls. */
+  readonly contingents: readonly ContingentSimule[];
+}
+
+/** Contingent présent sur la période simulée. */
+export interface ContingentSimule {
+  readonly id: string;
+  readonly nom: string;
 }
 
 /** Deux ou trois scénarios de la même période, recalculés côte à côte. */

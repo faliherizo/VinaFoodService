@@ -40,11 +40,20 @@ function TableauIndicateurs({ simulation, t, langue }: { readonly simulation: Si
   );
 }
 
+/** Nature écrite d'une variation ; celle des présences d'un seul contingent le nomme (VF-42). */
+function natureDe(simulation: Simulation, variation: Simulation["variations"][number], t: ProprietesTraduites["t"]): string {
+  const nature = t(`menu.simulation.nature.${variation.nature}`, { defaultValue: variation.nature });
+  if (variation.contingentId === null) return nature;
+  const contingent = simulation.contingents.find((present) => present.id === variation.contingentId)?.nom
+    ?? t("menu.simulation.contingentInconnu");
+  return t("menu.simulation.natureContingent", { nature, contingent });
+}
+
 /** Effet de chaque variation sur chaque indicateur, dans l'ordre d'application : leur somme fait l'écart (ADR 0151). */
 function TableauEffets({ simulation, t, langue }: { readonly simulation: Simulation } & ProprietesTraduites) {
   if (simulation.variations.length === 0) return <p>{t("menu.simulation.sansVariation")}</p>;
   const titres = simulation.variations.map((variation) => t("menu.simulation.effetColonne", { rang: variation.rang,
-    nature: t(`menu.simulation.nature.${variation.nature}`, { defaultValue: variation.nature }), repas: variation.repasTouches }));
+    nature: natureDe(simulation, variation, t), repas: variation.repasTouches }));
   return (
     <table className="tableau-registre tableau-simulation">
       <caption>{t("menu.simulation.effets")}</caption>

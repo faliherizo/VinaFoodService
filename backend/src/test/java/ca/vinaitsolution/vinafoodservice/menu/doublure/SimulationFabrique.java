@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.IngredientParPortio
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.MenusCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.PresencesPrevues;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
+import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepartitionObservee;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RepasDuCycle;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TauxPertes;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
@@ -76,6 +77,6 @@ public final class SimulationFabrique {
 
     public static DonneesSimulation donnees(Map<RecetteId, List<IngredientParPortion>> mets) {
         return new DonneesSimulation(new DonneesSimulation.Cycle(menus(), DEBUT, new Horizon(DEBUT, 2)), presences(), mets,
-                Map.of(VOLAILLE, new BigDecimal("2")), pertes());
+                Map.of(VOLAILLE, new BigDecimal("2")), pertes(), RepartitionObservee.aucune());
     }
 }
