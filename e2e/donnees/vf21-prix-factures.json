@@ -25,7 +25,7 @@
     "fermer": "Fermer"
   },
   "textes": {
-    "enEcart": "En écart",
+    "ecartLu": "plus 12,00 $",
     "emise": "Émise",
     "commandeIntrouvable": "Commande introuvable ou hors de votre portée",
     "motifInvalide": "Saisissez un motif de 1 à 500 caractères"

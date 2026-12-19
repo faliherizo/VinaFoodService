@@ -2,6 +2,12 @@ import { expect, test } from "../src/session";
 import { verifierConformite, verifierSansSuperposition } from "../src/conformite";
 import { VF22 } from "../src/donnees";
 
+/**
+ * Ligne du site : à 390 px, chaque cellule écrit d'abord son en-tête de colonne (data-libelle), qui entre dans le nom de la ligne ;
+ * le nom du site n'y est donc plus en tête.
+ */
+const LIGNE_SITE = new RegExp(VF22.site.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+
 const STATUT = new RegExp(VF22.textes.statuts);
 
 /**
@@ -19,7 +25,7 @@ test.describe("VF-22 — budgets et information financière", () => {
     await expect(page.getByRole("heading", { level: 1, name: VF22.libelles.titre })).toBeVisible();
     await expect(page.getByRole("list", { name: VF22.libelles.indicateurs })).toBeVisible();
     const sites = page.getByRole("tabpanel", { name: VF22.libelles.ongletSites });
-    await expect(sites.getByRole("row", { name: new RegExp(`^${VF22.site}`) })).toContainText(STATUT);
+    await expect(sites.getByRole("row", { name: LIGNE_SITE })).toContainText(STATUT);
     await verifierConformite(page);
     await verifierSansSuperposition(page, "main");
   });
@@ -44,7 +50,7 @@ test.describe("VF-22 — budgets et information financière", () => {
     await page.goto(VF22.chemin);
     await page.getByRole("tab", { name: VF22.libelles.ongletBudgets }).click();
     const budgets = page.getByRole("tabpanel", { name: VF22.libelles.ongletBudgets });
-    await expect(budgets.getByRole("row", { name: new RegExp(`^${VF22.site}`) })).toContainText(VF22.textes.approuve);
+    await expect(budgets.getByRole("row", { name: LIGNE_SITE })).toContainText(VF22.textes.approuve);
     await verifierConformite(page);
 
     // Act
