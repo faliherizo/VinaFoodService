@@ -19,7 +19,8 @@ test.describe("VF-21 — contrôle des prix facturés, demandes de crédit et de
     await expect(page.getByLabel(VF21.libelles.semaine, { exact: true })).toHaveValue(VF21.semaine);
     const lignes = page.getByRole("tabpanel", { name: VF21.libelles.ongletLignes });
     const ligne = lignes.getByRole("row", { name: LIGNE_EN_ECART });
-    await expect(ligne).toContainText(VF21.textes.enEcart);
+    // Une ligne portée par une demande montre la demande dans « Suite », et non son statut : l'écart signé dit qu'elle est en écart.
+    await expect(ligne).toContainText(VF21.textes.ecartLu);
     await expect(ligne).toContainText(VF21.demande);
     await verifierConformite(page);
     await verifierSansSuperposition(page, "main");
@@ -30,9 +31,11 @@ test.describe("VF-21 — contrôle des prix facturés, demandes de crédit et de
     await page.goto(VF21.chemin);
 
     // Act
-    await page.getByLabel(VF21.libelles.ecartsSeulement).check();
+    await page.getByLabel(VF21.libelles.ecartsSeulement).click();
 
     // Assert
+    // La case suit l'adresse, mise à jour dans une transition du routeur : `check()` lirait l'état avant ce rendu.
+    await expect(page.getByLabel(VF21.libelles.ecartsSeulement)).toBeChecked();
     await expect(page).toHaveURL(/ecarts=1/);
     await expect(page.getByRole("tabpanel", { name: VF21.libelles.ongletLignes }).getByRole("row", { name: LIGNE_EN_ECART }))
       .toBeVisible();

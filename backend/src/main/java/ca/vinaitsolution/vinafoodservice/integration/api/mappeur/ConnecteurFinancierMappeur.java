@@ -61,7 +61,7 @@ public final class ConnecteurFinancierMappeur {
     public static ChargementComptableReponse chargement(ChargementComptableVue vue) {
         ChargementComptableVue.CompteursChargementVue compteurs = vue.compteurs();
         return new ChargementComptableReponse(vue.id(), vue.type(), vue.declenchement(), vue.periode().debut(), vue.periode().fin(),
-                vue.echec().orElse(null), new ChargementComptableReponse.CompteursChargementComptableReponse(compteurs.lues(),
+                vue.periode().complet(), vue.echec().orElse(null), new ChargementComptableReponse.CompteursChargementComptableReponse(compteurs.lues(),
                 compteurs.importees(), compteurs.dejaPresentes(), compteurs.rejetees()));
     }
 

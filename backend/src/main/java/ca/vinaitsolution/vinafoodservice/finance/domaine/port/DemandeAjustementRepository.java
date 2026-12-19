@@ -13,13 +13,19 @@ import java.util.Set;
 /** Demandes de crédit ou de charge du tenant : lignes en ajout seul, suivi sur la version lue (ADR 0040, 0147). */
 public interface DemandeAjustementRepository {
 
-    /** Ajoute une demande préparée et ses lignes. */
+    /**
+     * Ajoute une demande préparée et ses lignes.
+     *
+     * @throws ca.vinaitsolution.vinafoodservice.finance.domaine.exception.LigneDejaDemandee si une de ses lignes est déjà portée par
+     *         une demande non refusée de la même facture (garanti par le stockage, même entre deux préparations simultanées)
+     */
     void ajouter(DemandeAjustement demande);
 
     Optional<DemandeAjustement> charger(LocataireId locataire, DemandeId demande);
 
     /**
-     * Écrit le suivi de la demande à la condition que sa version enregistrée soit encore {@code versionLue}.
+     * Écrit le suivi de la demande à la condition que sa version enregistrée soit encore {@code versionLue} ; une demande refusée
+     * libère ses lignes.
      *
      * @throws ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente sinon, en nommant l'auteur
      */

@@ -33,7 +33,8 @@ public final class EchangesComptablesMappeur {
     public static ChargementComptableVue chargement(ChargementComptable chargement) {
         ChargementComptable.Deroulement deroulement = chargement.deroulement();
         return new ChargementComptableVue(chargement.id().valeur(), deroulement.type().name(), deroulement.declenchement().name(),
-                new ChargementComptableVue.PeriodeChargementVue(deroulement.debut(), deroulement.fin()), chargement.echec(),
+                new ChargementComptableVue.PeriodeChargementVue(deroulement.debut(), deroulement.fin(),
+                        deroulement.complet()), chargement.echec(),
                 new ChargementComptableVue.CompteursChargementVue(chargement.bilan().lues(), chargement.bilan().importees(),
                         chargement.bilan().dejaPresentes(), chargement.bilan().rejetees().size()));
     }

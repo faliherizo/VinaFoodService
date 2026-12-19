@@ -234,3 +234,25 @@ export interface SaisieParametresBudget {
   readonly seuilAvertissement: string;
   readonly seuilCritique: string;
 }
+
+/** États de la file de reprise des imputations budgétaires (VF-41). */
+export const ETATS_IMPUTATION = ["EN_ATTENTE", "REPRISE", "ABANDONNEE"] as const;
+export type EtatImputation = (typeof ETATS_IMPUTATION)[number];
+
+/**
+ * Imputation d'un achat ou d'écritures qui a échoué (VF-41, EF-51) : reprise d'office à intervalles croissants, abandonnée après six
+ * échecs ; une imputation abandonnée se relance à la main. `reference` : absente pour une commande ou une réception.
+ */
+export interface ImputationEnReprise {
+  readonly id: string;
+  readonly genre: "ACHAT" | "ECRITURES";
+  readonly source: string;
+  readonly faitId: string;
+  readonly reference: string | null;
+  readonly etat: EtatImputation;
+  readonly essais: number;
+  readonly prochainEssai: string | null;
+  readonly dernierCode: string;
+  readonly consigneeLe: string;
+  readonly repriseLe: string | null;
+}

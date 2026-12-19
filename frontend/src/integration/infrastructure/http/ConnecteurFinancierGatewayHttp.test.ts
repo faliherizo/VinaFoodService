@@ -22,6 +22,7 @@ function gateway(lireConnecteur: () => unknown = () => CONNECTEUR_DTO) {
     [`${R}/protocoles`]: () => ["demonstration", "sap-btp-odata"],
     [`${R}/connecteur/test`]: () => ({ type: "TEST", resultat: "SUCCES" }),
     [`${R}/chargements?type=BUDGETS`]: () => CHARGEMENT_DTO,
+    [`${R}/chargements?type=FACTURES&complet=true`]: () => ({ ...CHARGEMENT_DTO, type: "FACTURES" }),
     [`${R}/correspondances?type=FOURNISSEUR&page=2&taille=10`]: () => page([{ type: "FOURNISSEUR", code: "F100", interne: "f" }]),
     [`${R}/correspondances?page=1&taille=10`]: () => page([]),
     [`PUT ${R}/correspondances`]: () => ({ type: "FOURNISSEUR", code: "F100", interne: "f" }),
@@ -89,12 +90,23 @@ describe("ConnecteurFinancierGatewayHttp", () => {
     const { financier } = gateway();
 
     // Act
-    const lus = await Promise.all([financier.listerProtocoles(), financier.tester(), financier.charger("BUDGETS")]);
+    const lus = await Promise.all([financier.listerProtocoles(), financier.tester(), financier.charger("BUDGETS", false)]);
 
     // Assert
     expect(lus).toEqual([["demonstration", "sap-btp-odata"], { type: "TEST", resultat: "SUCCES", code: null, lignes: null,
       enQuarantaine: null }, { id: "g/1", type: "BUDGETS", declenchement: "MANUEL", fin: "2026-12-06T10:00:01Z", echec: null, lues: 2,
       importees: 1, dejaPresentes: 0, rejetees: 1 }]);
+  });
+
+  it("recharge tout l'échange sans repère quand le chargement est complet", async () => {
+    // Arrange
+    const { financier } = gateway();
+
+    // Act
+    const chargement = await financier.charger("FACTURES", true);
+
+    // Assert
+    expect(chargement.type).toBe("FACTURES");
   });
 
   it("lit les correspondances filtrées ou non, et les objets internes", async () => {

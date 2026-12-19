@@ -133,7 +133,23 @@ describe("PageConnecteursReprise — connecteur financier", () => {
     // Assert
     expect(await screen.findByText("Budgets chargés : 2 lignes lues, 2 importées, 0 déjà présentes, 0 en quarantaine.")).toBeInTheDocument();
     expect(connecteurFinancier.charges).toEqual(["BUDGETS"]);
+    expect(connecteurFinancier.complets).toEqual([false]);
     expect(await screen.findByText("2 chargements")).toBeInTheDocument();
+  });
+
+  it("recharge tout l'échange quand la case est cochée, pour reprendre la quarantaine", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { connecteurFinancier } = rendre();
+    await utilisateur.click(await screen.findByRole("checkbox", { name: "Recharger tout l’échange" }));
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Charger les budgets" }));
+
+    // Assert
+    expect(await screen.findByText(/Budgets chargés/u)).toBeInTheDocument();
+    expect(connecteurFinancier.complets).toEqual([true]);
+    expect(screen.getByRole("checkbox", { name: "Recharger tout l’échange" })).toHaveAccessibleDescription(/quarantaine/u);
   });
 
   it("annonce un chargement en échec avec sa cause", async () => {

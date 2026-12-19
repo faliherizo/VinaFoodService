@@ -39,6 +39,9 @@ public class ChargementComptableJpa {
     private String echec;
 
     @Column(nullable = false, updatable = false)
+    private boolean complet;
+
+    @Column(nullable = false, updatable = false)
     private int lues;
 
     @Column(nullable = false, updatable = false)
@@ -54,8 +57,8 @@ public class ChargementComptableJpa {
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
 
-    /** Données, déclenchement, début, fin et code d'échec ({@code null} : réussi). */
-    public record Deroulement(String type, String declenchement, Instant debut, Instant fin, String echec) {
+    /** Données, déclenchement, début, fin, code d'échec ({@code null} : réussi) et relecture complète. */
+    public record Deroulement(String type, String declenchement, Instant debut, Instant fin, String echec, boolean complet) {
     }
 
     /** Lignes lues, importées, déjà présentes et rejetées. */
@@ -73,6 +76,7 @@ public class ChargementComptableJpa {
         this.debut = deroulement.debut();
         this.fin = deroulement.fin();
         this.echec = deroulement.echec();
+        this.complet = deroulement.complet();
         this.lues = compteurs.lues();
         this.importees = compteurs.importees();
         this.dejaPresentes = compteurs.dejaPresentes();
@@ -84,7 +88,7 @@ public class ChargementComptableJpa {
     }
 
     public Deroulement deroulement() {
-        return new Deroulement(type, declenchement, debut, fin, echec);
+        return new Deroulement(type, declenchement, debut, fin, echec, complet);
     }
 
     public Compteurs compteurs() {

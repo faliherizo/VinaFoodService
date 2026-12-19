@@ -223,3 +223,14 @@ export interface SaisieParametresControle {
   readonly toleranceMontant: string;
   readonly seuilDoubleControle: string;
 }
+
+/** Pièce jointe d'une demande (VF-41) : bon de livraison, photo, courriel ; PDF, JPEG ou PNG, au plus cinq par demande. */
+export interface PieceJointe {
+  readonly id: string;
+  readonly nom: string;
+  readonly typeMedia: string;
+  readonly taille: number;
+  readonly empreinte: string;
+  readonly deposeePar: string;
+  readonly deposeeLe: string;
+}

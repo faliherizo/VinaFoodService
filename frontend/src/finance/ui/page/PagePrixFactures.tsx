@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
-import { useReferencesControle } from "../../application/cas-utilisation/useControlePrix";
+import { useEnregistrerFichier } from "../../../commun/ui/composant/useEnregistrerFichier";
+import { useExporterControle, useReferencesControle } from "../../application/cas-utilisation/useControlePrix";
 import type { Transition } from "../../application/cas-utilisation/useControlePrix";
 import type { DemandeCreee, FiltresControle, LigneControlee, NatureDemande, ReferencesControle } from "../../domaine/modele/ControlePrix";
 import { FiltresControlePrix } from "../composant/FiltresControlePrix";
@@ -66,6 +67,8 @@ function Controle({ references, droits }: { readonly references: ReferencesContr
   const [filtres, changer] = useFiltres(references.semaineCourante);
   const [modale, setModale] = useState<Modale | null>(null);
   const [annonce, setAnnonce] = useState("");
+  const exportation = useExporterControle();
+  const enregistrer = useEnregistrerFichier();
   const saisie = droits.peutSaisir && references.perimetre !== "FOURNISSEUR";
   const annoncer = (message: string) => {
     setAnnonce(message);
@@ -82,10 +85,13 @@ function Controle({ references, droits }: { readonly references: ReferencesContr
       <div className="barre-controle">
         <FiltresControlePrix t={t} fournisseurs={references.fournisseurs} filtres={filtres} onChanger={changer} />
         <div className="actions">
+          <button type="button" disabled={exportation.isPending}
+            onClick={() => exportation.mutate(filtres, { onSuccess: enregistrer })}>{t("controlePrix.exporter")}</button>
           {saisie && <button type="button" onClick={() => setModale({ nature: "facture" })}>{t("controlePrix.saisie.ouvrir")}</button>}
           {droits.peutParametrer && <button type="button" onClick={() => setModale({ nature: "parametres" })}>{t("controlePrix.parametres.ouvrir")}</button>}
         </div>
       </div>
+      {exportation.isError && <AlerteErreur erreur={exportation.error} />}
       <p role="status" aria-live="polite" className="annonce">{annonce}</p>
       <Onglets libelle={t("controlePrix.onglets")} onglets={onglets} />
       <ModaleOuverte modale={modale} references={references} droits={{ peutSaisir: saisie, peutEmettre: droits.peutEmettre }} annoncer={annoncer}

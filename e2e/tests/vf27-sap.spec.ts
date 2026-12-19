@@ -22,6 +22,14 @@ async function controlerPuisFermer(page: Page, modale: Locator): Promise<void> {
   await expect(modale).toBeHidden();
 }
 
+/**
+ * Cellule dont le nom finit par la valeur : à 390 px, l'en-tête de colonne écrit devant chaque valeur (data-libelle) entre dans le
+ * nom de la cellule.
+ */
+function fin(valeur: string): RegExp {
+  return new RegExp(`(^|\\s)${valeur.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+}
+
 /** Échappe un libellé pour l'employer en tête d'une expression régulière. */
 function debut(libelle: string): RegExp {
   return new RegExp(`^${libelle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
@@ -41,8 +49,8 @@ test.describe("VF-27 — connecteur financier", () => {
     await expect(page.getByRole("heading", { level: 1, name: T.page })).toBeVisible();
     await expect(page.getByRole("tab", { name: L.ongletFinancier, selected: true })).toBeVisible();
     await expect(page.getByRole("region", { name: T.connecteur })).toContainText(X.strategie);
-    await expect(page.getByRole("region", { name: T.correspondances }).getByRole("cell", { name: VF27.centreCouts, exact: true })).toBeVisible();
-    await expect(page.getByRole("region", { name: T.envois }).getByRole("cell", { name: VF27.commande, exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: T.correspondances }).getByRole("cell", { name: fin(VF27.centreCouts) }).first()).toBeVisible();
+    await expect(page.getByRole("region", { name: T.envois }).getByRole("cell", { name: fin(VF27.commande) })).toBeVisible();
     await expect(page.getByRole("region", { name: T.chargements }).getByRole("row")).not.toHaveCount(0);
     await controlerPage(page);
   });
@@ -96,11 +104,11 @@ test.describe("VF-27 — connecteur financier", () => {
 
     // Assert
     const chargements = page.getByRole("region", { name: T.chargements });
-    await expect(chargements.getByRole("cell", { name: VF27.budgetRejete, exact: true })).toBeVisible();
+    await expect(chargements.getByRole("cell", { name: fin(VF27.budgetRejete) })).toBeVisible();
     await expect(chargements).toContainText(X.motifCentreCouts);
     await controlerPage(page);
     await chargements.getByRole("button", { name: L.fermerQuarantaine }).click();
-    await expect(chargements.getByRole("cell", { name: VF27.budgetRejete, exact: true })).toBeHidden();
+    await expect(chargements.getByRole("cell", { name: fin(VF27.budgetRejete) })).toBeHidden();
   });
 
   test("l'écran des budgets date ses données comptables du dernier chargement du connecteur (EF-56)", async ({ page }) => {

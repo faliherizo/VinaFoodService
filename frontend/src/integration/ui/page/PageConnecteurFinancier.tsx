@@ -5,7 +5,7 @@ import { Pagination } from "../../../commun/ui/composant/Pagination";
 import {
   useChargerDonneesComptables, useConnecteurFinancier, useCorrespondances, useRetirerCorrespondance, useTesterConnecteurFinancier,
 } from "../../application/cas-utilisation/useConnecteurFinancier";
-import { TYPES_CORRESPONDANCE, type Correspondance, type TypeCorrespondance } from "../../domaine/modele/ConnecteurFinancier";
+import { TYPES_CORRESPONDANCE, type ConnecteurFinancier, type Correspondance, type TypeCorrespondance } from "../../domaine/modele/ConnecteurFinancier";
 import { chargementsOfferts } from "../../domaine/regle/connecteurFinancier";
 import { ResumeConnecteurFinancier, TexteAnnonce, type Annonce } from "../composant/ResumeConnecteurFinancier";
 import { SectionChargementsComptables } from "../composant/SectionChargementsComptables";
@@ -19,6 +19,46 @@ interface Proprietes {
   readonly peutConnecter: boolean;
 }
 
+/** Rechargement complet (VF-41) : sans repère de date, pour reprendre les lignes mises en quarantaine une fois corrigées. */
+function CaseComplet({ complet, onChanger }: { readonly complet: boolean; readonly onChanger: (complet: boolean) => void }) {
+  const { t } = useTranslation();
+  const id = useId();
+  return (
+    <div className="champ">
+      <label className="case"><input type="checkbox" checked={complet} aria-describedby={id}
+        onChange={(evenement) => onChanger(evenement.currentTarget.checked)} />{t("integration.financier.chargement.complet")}</label>
+      <p id={id} className="aide">{t("integration.financier.chargement.aideComplet")}</p>
+    </div>
+  );
+}
+
+/** Commandes du connecteur réglé ou non : régler, tester, charger (au besoin tout l'échange) ; chaque issue est annoncée. */
+function ActionsConnecteur({ lu, onAnnoncer, onRegler }: { readonly lu: ConnecteurFinancier | null;
+  readonly onAnnoncer: (annonce: Annonce) => void; readonly onRegler: () => void }) {
+  const { t } = useTranslation();
+  const tester = useTesterConnecteurFinancier();
+  const charger = useChargerDonneesComptables();
+  const [complet, setComplet] = useState(false);
+  const offerts = lu === null ? [] : chargementsOfferts(lu.reglage);
+  return (
+    <>
+      {[tester.error, charger.error].filter((erreur) => erreur !== null).map((erreur, rang) => <AlerteErreur key={rang} erreur={erreur} />)}
+      <div className="actions">
+        <button type="button" onClick={onRegler}>{t("integration.financier.regler")}</button>
+        {lu !== null && <button type="button" disabled={tester.isPending}
+          onClick={() => tester.mutate(undefined, { onSuccess: (essai) => onAnnoncer({ essai }) })}>{t("integration.financier.tester")}</button>}
+        {offerts.map((type) => (
+          <button key={type} type="button" disabled={charger.isPending}
+            onClick={() => charger.mutate({ type, complet }, { onSuccess: (chargement) => onAnnoncer({ chargement }) })}>
+            {t(`integration.financier.chargement.charger.${type}`)}
+          </button>
+        ))}
+      </div>
+      {offerts.length > 0 && <CaseComplet complet={complet} onChanger={setComplet} />}
+    </>
+  );
+}
+
 /**
  * Connecteur financier (VF-27 ; EF-56) : état, stratégie, fraîcheur des données comptables et prochains chargements ; « Régler »
  * ouvre une modale, « Tester » et « Charger … » annoncent leur issue (`aria-live`).
@@ -26,8 +66,6 @@ interface Proprietes {
 function SectionConnecteurFinancier({ peutConnecter }: Proprietes) {
   const { t } = useTranslation();
   const connecteur = useConnecteurFinancier();
-  const tester = useTesterConnecteurFinancier();
-  const charger = useChargerDonneesComptables();
   const [regle, setRegle] = useState(false);
   const [annonce, setAnnonce] = useState<Annonce | null>(null);
   const lu = connecteur.isSuccess ? connecteur.data : null;
@@ -35,22 +73,9 @@ function SectionConnecteurFinancier({ peutConnecter }: Proprietes) {
     <section aria-labelledby="titre-financier">
       <h2 id="titre-financier">{t("integration.financier.titre")}</h2>
       <div role="status" aria-live="polite">{annonce !== null && <TexteAnnonce annonce={annonce} />}</div>
-      {[connecteur.error, tester.error, charger.error].filter((erreur) => erreur !== null)
-        .map((erreur, rang) => <AlerteErreur key={rang} erreur={erreur} />)}
+      {connecteur.isError && <AlerteErreur erreur={connecteur.error} />}
       {connecteur.isSuccess && (lu === null ? <p>{t("integration.financier.aucun")}</p> : <ResumeConnecteurFinancier connecteur={lu} />)}
-      {peutConnecter && connecteur.isSuccess && (
-        <div className="actions">
-          <button type="button" onClick={() => setRegle(true)}>{t("integration.financier.regler")}</button>
-          {lu !== null && <button type="button" disabled={tester.isPending}
-            onClick={() => tester.mutate(undefined, { onSuccess: (essai) => setAnnonce({ essai }) })}>{t("integration.financier.tester")}</button>}
-          {lu !== null && chargementsOfferts(lu.reglage).map((type) => (
-            <button key={type} type="button" disabled={charger.isPending}
-              onClick={() => charger.mutate(type, { onSuccess: (chargement) => setAnnonce({ chargement }) })}>
-              {t(`integration.financier.chargement.charger.${type}`)}
-            </button>
-          ))}
-        </div>
-      )}
+      {peutConnecter && connecteur.isSuccess && <ActionsConnecteur lu={lu} onAnnoncer={setAnnonce} onRegler={() => setRegle(true)} />}
       {regle && <ModaleConnecteurFinancier connecteur={lu} onFermer={() => setRegle(false)} />}
     </section>
   );

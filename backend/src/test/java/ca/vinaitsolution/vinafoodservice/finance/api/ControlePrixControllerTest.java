@@ -11,8 +11,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
@@ -36,6 +39,7 @@ class ControlePrixControllerTest extends IntegrationPostgres {
     private static final String SEMAINE = "2026-W49";
     private static final String COMMANDE = "C-2026-0101";
     private static final String EN_ATTENTE = "C-2026-0102";
+    private static final byte[] PDF = "%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\n%%EOF".getBytes(StandardCharsets.ISO_8859_1);
 
     private CoutJeuEssai jeu;
     private String acheteur;
@@ -281,6 +285,103 @@ class ControlePrixControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.erreurs[0].champ").value("semaine"));
         envoyer(get(DEMANDES).param("etat", "OUVERTE"), lecteur).andExpect(status().isBadRequest());
         envoyer(get(DEMANDES + "/" + UUID.randomUUID()), lecteur).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void doitExporterLeControleFiltreEnCsvDansLaLangueDemandee() throws Exception {
+        // Arrange
+        envoyer(post(FINANCE + "/factures"), acheteur, facture("F-77812", COMMANDE, jeu.poulet, "92")).andExpect(status().isCreated());
+        envoyer(post(FINANCE + "/factures"), acheteur, facture("F-77813", EN_ATTENTE, jeu.lait, "21.40")).andExpect(status().isCreated());
+
+        // Act
+        ResultActions export = envoyer(get(CONTROLE + "/export.csv").param("semaine", SEMAINE).param("ecartsSeulement", "true"), lecteur);
+
+        // Assert
+        String csv = export.andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, startsWith("text/csv")))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("controle-prix-2026-W49.csv")))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(csv).contains("Semaine;2026-W49", "Lignes en écart;1", "Facture", "Prix de référence", "F-77812", "Contrat", "En écart",
+                "Demande de crédit", "F-77813;", "Suspendu");
+        String anglais = envoyer(get(CONTROLE + "/export.csv").param("semaine", SEMAINE).header(HttpHeaders.ACCEPT_LANGUAGE, "en-CA"),
+                lecteur).andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(anglais).contains("Reference price", "F-77812", "F-77813", "On hold");
+        String horsPortee = envoyer(get(CONTROLE + "/export.csv").param("semaine", SEMAINE), ailleurs).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(horsPortee).doesNotContain("F-77812");
+        envoyer(get(CONTROLE + "/export.csv"), lecteur).andExpect(status().isBadRequest());
+        envoyer(get(CONTROLE + "/export.csv").param("semaine", SEMAINE), Jetons.porteur(jeu.locataire, "finance.lire"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doitJoindreListerEtTelechargerLesPiecesDUneDemande() throws Exception {
+        // Arrange
+        String demande = demandeEnEcart();
+        String pieces = DEMANDES + "/" + demande + "/pieces-jointes";
+
+        // Act
+        ResultActions ajout = envoyer(post(pieces).param("nom", "C:\\BL\\bon de livraison.pdf").contentType("application/pdf").content(PDF),
+                acheteur);
+
+        // Assert
+        String adresse = ajout.andExpect(status().isCreated()).andExpect(header().string(HttpHeaders.LOCATION, startsWith(pieces + "/")))
+                .andReturn().getResponse().getHeader(HttpHeaders.LOCATION);
+        envoyer(get(pieces), lecteur).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nom").value("bon de livraison.pdf"))
+                .andExpect(jsonPath("$[0].typeMedia").value("application/pdf"))
+                .andExpect(jsonPath("$[0].taille").value(PDF.length))
+                .andExpect(jsonPath("$[0].empreinte").value(matchesPattern("[0-9a-f]{64}")))
+                .andExpect(jsonPath("$[0].deposeeLe").isString());
+        byte[] relu = envoyer(get(adresse), lecteur).andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CONTENT_TYPE, "application/pdf"))
+                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, startsWith("attachment")))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(relu).isEqualTo(PDF);
+        envoyer(get(pieces), ailleurs).andExpect(status().isNotFound());
+        envoyer(get(adresse), ailleurs).andExpect(status().isNotFound());
+        envoyer(get(pieces + "/" + UUID.randomUUID()), lecteur).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("finance.piece-jointe.introuvable"));
+    }
+
+    @Test
+    void doitRefuserUnePieceActiveDUnAutreFormatAuDelaDuPlafondOuSurUneDemandeRefusee() throws Exception {
+        // Arrange
+        String demande = demandeEnEcart();
+        String pieces = DEMANDES + "/" + demande + "/pieces-jointes";
+        byte[] actif = "%PDF-1.7\n<< /OpenAction << /S /JavaScript /JS (x) >> >>\n%%EOF".getBytes(StandardCharsets.ISO_8859_1);
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0};
+
+        // Act
+        ResultActions refusActif = envoyer(post(pieces).param("nom", "piege.pdf").contentType("application/pdf").content(actif), acheteur);
+
+        // Assert
+        refusActif.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].code").value("finance.piece-jointe.contenu-actif"));
+        envoyer(post(pieces).param("nom", "page.pdf").contentType("application/pdf").content("<html>".getBytes(StandardCharsets.UTF_8)),
+                acheteur).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].code").value("finance.piece-jointe.format-invalide"));
+        envoyer(post(pieces).param("nom", "page.html").contentType(MediaType.TEXT_HTML).content(png), acheteur)
+                .andExpect(status().isUnsupportedMediaType());
+        envoyer(post(pieces).param("nom", "photo.png").contentType(MediaType.IMAGE_PNG).content(png), lecteur)
+                .andExpect(status().isForbidden());
+        envoyer(post(DEMANDES + "/" + UUID.randomUUID() + "/pieces-jointes").param("nom", "photo.png").contentType(MediaType.IMAGE_PNG)
+                .content(png), acheteur).andExpect(status().isNotFound());
+        envoyer(post(pieces).param("nom", "photo-1.png").contentType(MediaType.IMAGE_PNG).content(png), acheteur).andExpect(status().isCreated());
+        envoyer(post(pieces).param("nom", "photo-2.png").contentType(MediaType.IMAGE_PNG).content(png), acheteur).andExpect(status().isCreated());
+        envoyer(post(pieces).param("nom", "photo-3.png").contentType(MediaType.IMAGE_PNG).content(png), acheteur).andExpect(status().isCreated());
+        envoyer(post(pieces).param("nom", "photo-4.png").contentType(MediaType.IMAGE_PNG).content(png), acheteur).andExpect(status().isCreated());
+        envoyer(post(pieces).param("nom", "photo-5.png").contentType(MediaType.IMAGE_PNG).content(png), acheteur).andExpect(status().isCreated());
+        envoyer(post(pieces).param("nom", "photo-6.png").contentType(MediaType.IMAGE_PNG).content(png), acheteur)
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("finance.demande.plafond-pieces-jointes"));
+        envoyer(post(DEMANDES + "/" + demande + "/emission").header(HttpHeaders.IF_MATCH, "\"0\""), verificatrice)
+                .andExpect(status().isNoContent());
+        envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur,
+                "{\"acceptee\": false, \"motif\": \"Prix conforme à la liste du fournisseur\"}").andExpect(status().isNoContent());
+        envoyer(post(pieces).param("nom", "tardive.png").contentType(MediaType.IMAGE_PNG).content(png), acheteur)
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("finance.demande.pieces-jointes-closes"));
+        envoyer(get(pieces), lecteur).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(5));
     }
 
     private ResultActions envoyer(MockHttpServletRequestBuilder requete, String jeton) throws Exception {

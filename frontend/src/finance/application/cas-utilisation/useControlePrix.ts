@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
+import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type {
   CommandeAFacturer, ControleHebdomadaire, Demande, DemandeCreee, DetailDemande, EtatDemande, FiltresControle, PageControle,
-  ParametresControle, ReferencesControle, ReponseFournisseur, SaisieDemande, SaisieFacture, SaisieParametresControle,
+  ParametresControle, PieceJointe, ReferencesControle, ReponseFournisseur, SaisieDemande, SaisieFacture, SaisieParametresControle,
 } from "../../domaine/modele/ControlePrix";
 import { clesControlePrix } from "../cle/clesControlePrix";
 import { useControlePrixGateway } from "./useControlePrixGateway";
@@ -87,4 +88,29 @@ export function useRemplacerParametresControle(): UseMutationResult<void, Error,
   const gateway = useControlePrixGateway();
   const relire = useRelireControle();
   return useMutation({ mutationFn: ({ saisie, version }) => gateway.remplacerParametres(saisie, version), onSuccess: relire });
+}
+
+/** Export CSV du contrôle filtré (VF-41) ; le fichier rendu est enregistré par l'écran. */
+export function useExporterControle(): UseMutationResult<FichierTelecharge, Error, FiltresControle> {
+  const gateway = useControlePrixGateway();
+  return useMutation({ mutationFn: (filtres: FiltresControle) => gateway.exporterControle(filtres) });
+}
+
+export function usePiecesJointes(demandeId: string): UseQueryResult<readonly PieceJointe[]> {
+  const gateway = useControlePrixGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesControlePrix.pieces(session.locataire(), demandeId), queryFn: () => gateway.listerPiecesJointes(demandeId) });
+}
+
+export function useJoindrePiece(demandeId: string): UseMutationResult<void, Error, File> {
+  const gateway = useControlePrixGateway();
+  const client = useQueryClient();
+  const session = useSession();
+  return useMutation({ mutationFn: (fichier: File) => gateway.joindrePiece(demandeId, fichier),
+    onSuccess: () => client.invalidateQueries({ queryKey: clesControlePrix.pieces(session.locataire(), demandeId) }) });
+}
+
+export function useTelechargerPiece(demandeId: string): UseMutationResult<FichierTelecharge, Error, string> {
+  const gateway = useControlePrixGateway();
+  return useMutation({ mutationFn: (pieceId: string) => gateway.telechargerPiece(demandeId, pieceId) });
 }

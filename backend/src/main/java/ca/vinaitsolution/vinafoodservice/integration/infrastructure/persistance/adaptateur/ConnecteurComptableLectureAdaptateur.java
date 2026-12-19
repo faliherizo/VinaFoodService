@@ -144,7 +144,7 @@ public class ConnecteurComptableLectureAdaptateur implements ConnecteurComptable
         ChargementComptableJpa.Deroulement deroulement = jpa.deroulement();
         ChargementComptableJpa.Compteurs compteurs = jpa.compteurs();
         return new ChargementComptableVue(jpa.cle().id(), deroulement.type(), deroulement.declenchement(),
-                new ChargementComptableVue.PeriodeChargementVue(deroulement.debut(), deroulement.fin()),
+                new ChargementComptableVue.PeriodeChargementVue(deroulement.debut(), deroulement.fin(), deroulement.complet()),
                 Optional.ofNullable(deroulement.echec()), new ChargementComptableVue.CompteursChargementVue(compteurs.lues(),
                 compteurs.importees(), compteurs.dejaPresentes(), compteurs.rejetees()));
     }

@@ -1,6 +1,7 @@
+import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type {
   CommandeAFacturer, ControleHebdomadaire, Demande, DemandeCreee, DetailDemande, EtatDemande, FiltresControle, PageControle,
-  ParametresControle, ReferencesControle, ReponseFournisseur, SaisieDemande, SaisieFacture, SaisieParametresControle,
+  ParametresControle, PieceJointe, ReferencesControle, ReponseFournisseur, SaisieDemande, SaisieFacture, SaisieParametresControle,
 } from "../../domaine/modele/ControlePrix";
 
 /**
@@ -21,4 +22,10 @@ export interface ControlePrixGateway {
   constaterReglement(id: string, version: number): Promise<void>;
   lireParametres(): Promise<ParametresControle>;
   remplacerParametres(saisie: SaisieParametresControle, version: number): Promise<void>;
+  /** Toutes les lignes contrôlées de la semaine filtrée, en CSV (VF-41). */
+  exporterControle(filtres: FiltresControle): Promise<FichierTelecharge>;
+  listerPiecesJointes(demandeId: string): Promise<readonly PieceJointe[]>;
+  /** Corps brut du fichier ; le serveur juge le format par ses octets. */
+  joindrePiece(demandeId: string, fichier: File): Promise<void>;
+  telechargerPiece(demandeId: string, pieceId: string): Promise<FichierTelecharge>;
 }

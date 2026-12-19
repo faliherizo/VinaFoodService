@@ -85,6 +85,20 @@
     "la boîte d'envoi comptable": {
       "methode": "GET",
       "chemin": "/api/v1/integration/financier/envois"
+    },
+    "le rechargement complet des budgets": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/financier/chargements?type=BUDGETS&complet=true",
+      "retenir": "chargement"
+    },
+    "un article relié à une denrée inconnue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/financier/correspondances",
+      "corps": {
+        "type": "ARTICLE",
+        "code": "ART-DEMO-01",
+        "interne": "7d1f0c2e-0000-4000-8000-000000000041"
+      }
     }
   }
 }

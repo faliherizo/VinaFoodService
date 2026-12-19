@@ -949,6 +949,7 @@ svg.barre rect { fill: var(--primaire); }
   .tableau-saisies td { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: 0.5rem; border-bottom: 0; padding: 0.25rem 0; }
   .tableau-saisies td::before { content: attr(data-libelle); font-weight: 700; }
   .resultat-refus button { width: 100%; }
+}
 
 /* Contrôle des prix facturés (VF-21, maquette 17) : filtres, indicateurs, lignes contrôlées en cartes sous 48rem. */
 .barre-controle { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--espace); margin-bottom: var(--espace); }

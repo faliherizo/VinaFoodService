@@ -7,7 +7,8 @@ public enum NatureObjetAlerte {
     SURPLUS(EcranAlerte.REGISTRE_SURPLUS),
     DENREE(EcranAlerte.INVENTAIRE),
     PERTES(EcranAlerte.RAPPORTS_PERTES),
-    ANOMALIE(EcranAlerte.ANOMALIES);
+    ANOMALIE(EcranAlerte.ANOMALIES),
+    BUDGET(EcranAlerte.BUDGETS);
 
     private final EcranAlerte ecran;
 

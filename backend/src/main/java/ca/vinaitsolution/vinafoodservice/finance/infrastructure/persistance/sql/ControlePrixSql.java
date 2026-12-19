@@ -37,10 +37,15 @@ public final class ControlePrixSql {
             + "VALUES (:locataire, :id, :numero, :nature, :facture, :fournisseur, :site, :devise, :montant, :motif, :etat, :version, "
             + ":par, :le, :par, :le)";
 
+    /** Ligne figée, en cours tant que sa demande n'est pas refusée : l'index unique partiel refuse une seconde ligne en cours. */
     public static final String INSERTION_LIGNE_AJUSTEMENT = "INSERT INTO finance.ligne_ajustement (locataire_id, demande_id, rang, denree_id, "
-            + "designation, ecart, prix_convenu, source_prix, prix_facture, quantite_facturee, quantite_recue, ecart_prix, ecart_quantite) "
-            + "VALUES (:locataire, :demande, :rang, :denree, :designation, :ecart, :prixConvenu, :source, :prixFacture, :quantiteFacturee, "
-            + ":quantiteRecue, :ecartPrix, :ecartQuantite)";
+            + "designation, ecart, prix_convenu, source_prix, prix_facture, quantite_facturee, quantite_recue, ecart_prix, ecart_quantite, "
+            + "facture_id, en_cours) VALUES (:locataire, :demande, :rang, :denree, :designation, :ecart, :prixConvenu, :source, :prixFacture, "
+            + ":quantiteFacturee, :quantiteRecue, :ecartPrix, :ecartQuantite, :facture, true)";
+
+    /** Une demande refusée libère ses lignes (ADR 0169). */
+    public static final String LIBERATION_LIGNES = "UPDATE finance.ligne_ajustement SET en_cours = false "
+            + "WHERE locataire_id = :locataire AND demande_id = :demande AND en_cours";
 
     /** Suivi d'une demande sur la version lue (ADR 0040) : 0 ligne si une autre écriture l'a dépassée. */
     public static final String MISE_A_JOUR_DEMANDE = "UPDATE finance.demande_ajustement SET etat = :etat, version = :version, "

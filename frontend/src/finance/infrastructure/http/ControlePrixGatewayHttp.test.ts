@@ -34,6 +34,12 @@ function gateway() {
     [`${BASE}/demandes/d2/reglement`]: () => undefined,
     [`${BASE}/controle-prix/parametres`]: () => PARAMETRES,
     [`PUT ${BASE}/controle-prix/parametres`]: () => undefined,
+    [`${BASE}/controle-prix/export.csv?semaine=2026-W48&ecartsSeulement=false`]: () => "Facture;Date",
+    [`${BASE}/demandes/d%2F1/pieces-jointes`]: () => [{ id: "p1", nom: "bon.pdf", typeMedia: "application/pdf", taille: 12, empreinte: "a",
+      deposeePar: "c", deposeeLe: "2026-12-15T14:00:00Z" }],
+    [`DEPOT ${BASE}/demandes/d%2F1/pieces-jointes?nom=bon+de+livraison.pdf`]: () => ({ id: "p2" }),
+    [`DEPOT ${BASE}/demandes/d%2F1/pieces-jointes?nom=sans-type`]: () => ({ id: "p3" }),
+    [`${BASE}/demandes/d%2F1/pieces-jointes/p%2F1`]: () => "%PDF-",
   });
   return { http, controle: new ControlePrixGatewayHttp(http) };
 }
@@ -115,5 +121,34 @@ describe("ControlePrixGatewayHttp", () => {
     expect(http.appels.at(-1)).toEqual({ chemin: `PUT ${BASE}/controle-prix/parametres`,
       corps: { tolerancePourcentage: 1.5, toleranceMontant: 5, seuilDoubleControle: null }, version: 1 });
     expect(await controle.lireParametres()).toEqual(PARAMETRES);
+  });
+
+  it("exporte le contrôle filtré en CSV sans envoyer le fournisseur vide", async () => {
+    // Arrange
+    const { controle } = gateway();
+
+    // Act
+    const fichier = await controle.exporterControle({ semaine: "2026-W48", fournisseurId: "", ecartsSeulement: false });
+
+    // Assert
+    expect(await fichier.contenu.text()).toBe("Facture;Date");
+  });
+
+  it("liste, joint avec son nom et son type, et télécharge les pièces d'une demande", async () => {
+    // Arrange
+    const { http, controle } = gateway();
+
+    const pieces = await controle.listerPiecesJointes("d/1");
+    const fichier = await controle.telechargerPiece("d/1", "p/1");
+
+    // Act
+    await Promise.all([controle.joindrePiece("d/1", new File(["%PDF-"], "bon de livraison.pdf", { type: "application/pdf" })),
+      controle.joindrePiece("d/1", new File(["?"], "sans-type"))]);
+
+    // Assert
+    expect(pieces.map((piece) => piece.nom)).toEqual(["bon.pdf"]);
+    expect(http.appels.filter((appel) => appel.chemin.startsWith("DEPOT")).map((appel) => appel.corps)).toEqual([
+      { typeMedia: "application/pdf", texte: "%PDF-" }, { typeMedia: "application/octet-stream", texte: "?" }]);
+    expect(await fichier.contenu.text()).toBe("%PDF-");
   });
 });

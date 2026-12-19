@@ -5,9 +5,12 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.Rec
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.cout.doublure.CoutJeuEssai;
+import ca.vinaitsolution.vinafoodservice.finance.application.port.ConsommationBudgetsPubliee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.ChargeInterneInscrite;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.DemandeChargeEmise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.DemandeCreditEmise;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.BudgetsPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.BudgetSitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
@@ -22,11 +25,17 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
@@ -51,6 +60,12 @@ class BudgetsControllerTest extends IntegrationPostgres {
 
     @Autowired
     private ApplicationEventPublisher evenements;
+
+    @Autowired
+    private BudgetsPilotage budgetsPilotage;
+
+    @Autowired
+    private ConsommationBudgetsPubliee consommationsPubliees;
 
     private CoutJeuEssai jeu;
     private LocataireId locataire;
@@ -201,6 +216,39 @@ class BudgetsControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.prestataires[0].nom").value("Cuisine boréale"))
                 .andExpect(jsonPath("$.derniereEcriture").isString())
                 .andExpect(jsonPath("$.parametres.version").value(0));
+    }
+
+    @Test
+    void doitPublierAuPilotageLaConsommationDuBudgetApprouveDesSitesDemandes() throws Exception {
+        // Arrange
+        String id = idCree(envoyer(post(BUDGETS), gestion, budget(EXERCICE, "10")));
+        envoyer(post(BUDGETS + "/" + id + "/approbation").header(HttpHeaders.IF_MATCH, "\"0\""), approbation)
+                .andExpect(status().isNoContent());
+        imputerUnAchatFactureEtDebourse();
+
+        // Act
+        List<BudgetSitePilotageVue> consommations = budgetsPilotage.consommations(locataire, Set.of(jeu.site, jeu.autreSite),
+                LocalDate.of(2026, 12, 15));
+
+        // Assert
+        assertThat(consommations).singleElement().satisfies(vue -> {
+            assertThat(vue.siteId()).isEqualTo(jeu.site);
+            assertThat(vue.budgetId()).hasToString(id);
+            assertThat(vue.exercice()).isEqualTo(2026);
+            assertThat(vue.montants().budgetAnnuel()).isEqualByComparingTo("120");
+            assertThat(vue.montants().realise()).isEqualByComparingTo("278");
+            assertThat(vue.montants().disponible()).isNegative();
+            assertThat(vue.ecart()).hasValueSatisfying(ecart -> assertThat(ecart).isPositive());
+        });
+        assertThat(budgetsPilotage.consommations(locataire, Set.of(jeu.site), LocalDate.of(2025, 6, 1))).isEmpty();
+        assertThat(budgetsPilotage.consommations(new LocataireId(UUID.randomUUID()), Set.of(jeu.site), LocalDate.of(2026, 12, 15)))
+                .isEmpty();
+        assertThat(budgetsPilotage.consommations(locataire, Set.of(), LocalDate.of(2026, 12, 15))).isEmpty();
+        Set<UUID> nombreux = Stream.concat(Stream.of(jeu.site), Stream.generate(UUID::randomUUID).limit(ConsommationBudgetsPubliee.SITES_MAX))
+                .collect(Collectors.toSet());
+        assertThat(budgetsPilotage.consommations(locataire, nombreux, LocalDate.of(2026, 12, 15))).hasSize(1);
+        assertThatIllegalArgumentException().isThrownBy(() -> consommationsPubliees.consommations(locataire, nombreux,
+                LocalDate.of(2026, 12, 15)));
     }
 
     /** Commande envoyée, reçue et facturée, charge interne, crédit et charge émis, puis débours de 100 $ sur la facture. */

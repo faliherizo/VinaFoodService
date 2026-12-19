@@ -3653,6 +3653,100 @@
         "tags" : [ "journal-budgets-controller" ]
       }
     },
+    "/api/v1/finance/budgets/imputations" : {
+      "get" : {
+        "operationId" : "listerImputationsEnReprise",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "etat",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseImputationEnRepriseReponse"
+                }
+              }
+            },
+            "description" : "Page de la file de reprise"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "État invalide"
+          }
+        },
+        "summary" : "Imputations budgétaires en échec et leur reprise, des plus récentes aux plus anciennes",
+        "tags" : [ "imputations-en-reprise-controller" ]
+      }
+    },
+    "/api/v1/finance/budgets/imputations/{id}/relance" : {
+      "post" : {
+        "operationId" : "relancerImputation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Imputation remise en attente"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Imputation absente du tenant"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Imputation en attente ou déjà reprise"
+          }
+        },
+        "summary" : "Relance une imputation abandonnée : essai au prochain passage",
+        "tags" : [ "imputations-en-reprise-controller" ]
+      }
+    },
     "/api/v1/finance/budgets/parametres" : {
       "put" : {
         "operationId" : "remplacerParametresBudget",
@@ -4123,6 +4217,93 @@
         "tags" : [ "controle-prix-controller" ]
       }
     },
+    "/api/v1/finance/controle-prix/export.csv" : {
+      "get" : {
+        "operationId" : "exporterControlePrixCsv",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "semaine",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fournisseurId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ecartsSeulement",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "Fichier CSV"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Semaine manquante ou invalide"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Plus de 300 factures dans la semaine filtrée"
+          }
+        },
+        "summary" : "Toutes les lignes contrôlées de la semaine filtrée, avec leurs facteurs, en CSV (sans formule) ; même filtre et même portée que l'écran, en-têtes dans la langue demandée (VF-41)",
+        "tags" : [ "export-controle-prix-controller" ]
+      }
+    },
     "/api/v1/finance/controle-prix/parametres" : {
       "get" : {
         "operationId" : "lireParametresControlePrix",
@@ -4393,6 +4574,186 @@
         },
         "summary" : "Émet un brouillon au fournisseur, sur la version lue",
         "tags" : [ "transitions-demande-controller" ]
+      }
+    },
+    "/api/v1/finance/demandes/{id}/pieces-jointes" : {
+      "get" : {
+        "operationId" : "listerPiecesJointesDemande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PieceJointeReponse"
+                  }
+                }
+              }
+            },
+            "description" : "Pièces jointes de la demande"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Demande absente du tenant ou hors portée"
+          }
+        },
+        "summary" : "Pièces jointes d'une demande, de la plus ancienne à la plus récente (au plus cinq)",
+        "tags" : [ "pieces-jointes-demande-controller" ]
+      },
+      "post" : {
+        "operationId" : "joindrePieceDemande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nom",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/pdf" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "binary"
+              }
+            },
+            "image/jpeg" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "binary"
+              }
+            },
+            "image/png" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "binary"
+              }
+            }
+          },
+          "description" : "Binaire brut du fichier, au plus 5 Mio",
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Pièce jointe ; son adresse en Location"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Nom, taille, format ou contenu actif refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Demande absente du tenant ou hors portée"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Demande refusée ou réglée, ou plafond de cinq pièces atteint"
+          }
+        },
+        "summary" : "Joint une pièce (PDF, JPEG ou PNG, au plus 5 Mio) à une demande ; au plus cinq par demande",
+        "tags" : [ "ajout-piece-jointe-controller" ]
+      }
+    },
+    "/api/v1/finance/demandes/{id}/pieces-jointes/{pieceId}" : {
+      "get" : {
+        "operationId" : "telechargerPieceJointeDemande",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "pieceId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "image/jpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "image/png" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "Binaire de la pièce, au type reconnu à l'ajout"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Demande ou pièce absente du tenant ou hors portée"
+          }
+        },
+        "summary" : "Binaire d'une pièce jointe, en pièce attachée",
+        "tags" : [ "pieces-jointes-demande-controller" ]
       }
     },
     "/api/v1/finance/demandes/{id}/reglement" : {
@@ -5697,6 +6058,14 @@
           "schema" : {
             "type" : "string"
           }
+        }, {
+          "in" : "query",
+          "name" : "complet",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
         } ],
         "responses" : {
           "200" : {
@@ -5710,7 +6079,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Charge à la demande les données comptables d'un type (BUDGETS, FACTURES, PAIEMENTS) modifiées depuis le dernier chargement réussi ; les lignes refusées vont en quarantaine (VF-27)",
+        "summary" : "Charge à la demande les données comptables d'un type (BUDGETS, FACTURES, PAIEMENTS) modifiées depuis le dernier chargement réussi, ou tout l'échange avec complet=true (reprise de la quarantaine) ; les lignes refusées vont en quarantaine (VF-27, VF-41)",
         "tags" : [ "exploitation-connecteur-financier-controller" ]
       }
     },
@@ -16777,6 +17146,9 @@
       "ChargementComptableReponse" : {
         "type" : "object",
         "properties" : {
+          "complet" : {
+            "type" : "boolean"
+          },
           "compteurs" : {
             "$ref" : "#/components/schemas/CompteursChargementComptableReponse"
           },
@@ -20088,6 +20460,50 @@
             "format" : "uuid"
           },
           "sujetExterne" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ImputationEnRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "consigneeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "dernierCode" : {
+            "type" : "string"
+          },
+          "essais" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "etat" : {
+            "type" : "string"
+          },
+          "faitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "genre" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prochainEssai" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "repriseLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "source" : {
             "type" : "string"
           }
         }
@@ -23875,6 +24291,33 @@
           }
         }
       },
+      "PageReponseImputationEnRepriseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ImputationEnRepriseReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseLigneControleeReponse" : {
         "type" : "object",
         "properties" : {
@@ -25643,6 +26086,35 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "PieceJointeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "deposeeLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deposeePar" : {
+            "type" : "string"
+          },
+          "empreinte" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typeMedia" : {
+            "type" : "string"
           }
         }
       },

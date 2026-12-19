@@ -1,0 +1,80 @@
+package ca.vinaitsolution.vinafoodservice.finance.infrastructure.publication.adaptateur;
+
+import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresFenetre;
+import ca.vinaitsolution.vinafoodservice.finance.application.port.BudgetsLecture;
+import ca.vinaitsolution.vinafoodservice.finance.application.port.ConsommationBudgetsPubliee;
+import ca.vinaitsolution.vinafoodservice.finance.application.port.EcrituresLecture;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetExerciceVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConsommationBudgetPublieeVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresBudgetVue;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.service.ConsommationBudget;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Cumuls;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilsBudget;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+/**
+ * Consommation publiée des budgets (VF-41, ADR 0169) : budgets approuvés de l'exercice du jour, cumuls du journal de tous les sites
+ * demandés en une lecture, mesure par le service de domaine de l'écran des budgets ({@link ConsommationBudget}). Une transaction en
+ * lecture seule pour l'ensemble (lecture cohérente).
+ */
+@Component
+public class ConsommationBudgetsPublieeAdaptateur implements ConsommationBudgetsPubliee {
+
+    private final BudgetsLecture budgets;
+    private final EcrituresLecture ecritures;
+
+    public ConsommationBudgetsPublieeAdaptateur(BudgetsLecture budgets, EcrituresLecture ecritures) {
+        this.budgets = budgets;
+        this.ecritures = ecritures;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @LectureComposeeBornee(borne = "≤ 200 sites : budgets de l'exercice et cumuls du journal en une lecture chacun")
+    public List<ConsommationBudgetPublieeVue> consommations(LocataireId locataire, Set<UUID> sites, LocalDate jour) {
+        if (sites.size() > SITES_MAX) {
+            throw new IllegalArgumentException("au plus " + SITES_MAX + " sites par lecture");
+        }
+        Exercice exercice = Exercice.de(jour);
+        List<BudgetExerciceVue> approuves = budgets.budgetsExercice(locataire, exercice).stream()
+                .filter(budget -> sites.contains(budget.siteId()) && budget.approuve().isPresent()).toList();
+        if (approuves.isEmpty()) {
+            return List.of();
+        }
+        SeuilsBudget seuils = budgets.parametres(locataire).map(ParametresBudgetVue::seuils).orElse(SeuilsBudget.PAR_DEFAUT);
+        ConsommationBudget.Mesure mesure = new ConsommationBudget.Mesure(exercice, jour, seuils);
+        Map<UUID, Cumuls> cumuls = cumuls(locataire, new CriteresFenetre(exercice.du(), exercice.au(), approuves.stream()
+                .map(budget -> new SiteId(budget.siteId())).collect(Collectors.toSet())));
+        return approuves.stream().map(budget -> vue(budget, ConsommationBudget.site(budget.approuve(),
+                cumuls.getOrDefault(budget.siteId(), Cumuls.AUCUN), mesure), exercice)).toList();
+    }
+
+    private Map<UUID, Cumuls> cumuls(LocataireId locataire, CriteresFenetre fenetre) {
+        Map<UUID, Cumuls> parSite = new HashMap<>();
+        for (CumulSiteVue cumul : ecritures.cumulsParSite(locataire, fenetre)) {
+            parSite.merge(cumul.siteId(), Cumuls.AUCUN.plus(cumul.nature(), cumul.somme()), Cumuls::plus);
+        }
+        return parSite;
+    }
+
+    private static ConsommationBudgetPublieeVue vue(BudgetExerciceVue budget, ConsommationBudget.Consommation consommation,
+                                                    Exercice exercice) {
+        return new ConsommationBudgetPublieeVue(budget.siteId(), budget.budgetId(), exercice.annee(),
+                new ConsommationBudgetPublieeVue.Montants(consommation.budgetAnnuel(), consommation.budgetAuJour(),
+                        consommation.cumuls().realise(), consommation.cumuls().engage(), consommation.disponible()), consommation.ecart());
+    }
+}

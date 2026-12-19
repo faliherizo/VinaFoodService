@@ -1,5 +1,5 @@
 import type {
-  Budget, CompteAPayer, Consommation, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
+  Budget, CompteAPayer, EtatImputation, ImputationEnReprise, Consommation, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
   ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget,
 } from "../../domaine/modele/Budgets";
 
@@ -22,4 +22,8 @@ export interface BudgetsGateway {
   listerComptesAPayer(exercice: number, siteId: string, page: number): Promise<PageBudgets<CompteAPayer>>;
   saisirDebours(factureId: string, saisie: SaisieDebours): Promise<{ readonly id: string }>;
   remplacerParametres(saisie: SaisieParametresBudget, version: number): Promise<void>;
+  /** File de reprise des imputations (VF-41) ; `etat` vide : tous les états. */
+  listerImputations(etat: EtatImputation | "", page: number): Promise<PageBudgets<ImputationEnReprise>>;
+  /** Remet en attente une imputation abandonnée ; une autre : 409 `finance.imputation.non-relancable`. */
+  relancerImputation(id: string): Promise<void>;
 }

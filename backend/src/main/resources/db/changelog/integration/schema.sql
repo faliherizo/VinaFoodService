@@ -392,3 +392,9 @@ GRANT UPDATE (etat, essais, prochain_essai, dernier_code, envoye_le) ON integrat
 GRANT SELECT, INSERT ON integration.chargement_comptable TO ${role_application};
 GRANT SELECT, INSERT ON integration.ligne_rejetee_comptable TO ${role_application};
 --rollback DROP TABLE integration.ligne_rejetee_comptable; DROP TABLE integration.chargement_comptable; DROP TABLE integration.envoi_comptable; DROP TABLE integration.correspondance_comptable; DROP TABLE integration.connecteur_comptable;
+
+--changeset vinafood:integration:004-chargement-comptable-complet
+-- VF-41 (EF-56 ; ADR 0169) : un chargement manuel peut relire tout l'échange, sans « depuis », pour reprendre une ligne en quarantaine
+-- que le système comptable n'a pas modifiée ; le journal dit si le chargement était complet.
+ALTER TABLE integration.chargement_comptable ADD COLUMN complet BOOLEAN NOT NULL DEFAULT false;
+--rollback ALTER TABLE integration.chargement_comptable DROP COLUMN complet;
