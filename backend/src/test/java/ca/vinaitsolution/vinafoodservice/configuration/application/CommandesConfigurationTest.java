@@ -67,10 +67,10 @@ class CommandesConfigurationTest {
         // Assert
         assertThat(vue).get().satisfies(tableau -> {
             assertThat(tableau.estParDefaut()).isTrue();
-            assertThat(tableau.indicateurs()).hasSize(8).isEqualTo(tableau.disponibles());
+            assertThat(tableau.indicateurs()).hasSize(9).isEqualTo(tableau.disponibles());
         });
         assertThat(new LireSessionGestionnaire(memoire, chef).traiter(new LireSessionRequete(locataire))).get()
-                .extracting(SessionVue::indicateurs).asInstanceOf(InstanceOfAssertFactories.LIST).containsExactly("VALEUR_INVENTAIRE", "DENREES_A_SURVEILLER");
+                .extracting(SessionVue::indicateurs).asInstanceOf(InstanceOfAssertFactories.LIST).containsExactly("VALEUR_INVENTAIRE", "DENREES_A_SURVEILLER", "ALERTES");
     }
 
     @Test

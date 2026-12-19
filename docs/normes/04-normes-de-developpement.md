@@ -167,6 +167,26 @@ Ils s'appliquent aux deux langages. Le tableau dit **comment** chacun se traduit
 | Bout en bout | parcours utilisateur, a11y, mise en page, langues, locataires | **Playwright** (projet `e2e/`) + axe-core | chaîne PR < 20 min |
 | Mutation | domaine, application, infrastructure | PIT · Stryker | MSI ≥ 80 % (≥ 90 % domaine) |
 
+**Suites lancées séparément** ([ADR 0166](../adr/0166-suites-de-tests-lancees-separement.md)) : chaque niveau a sa commande et son
+job de CI ; `scripts/tester.sh <suite>…` les enchaîne une à une.
+
+| Suite | Sélection | Commande |
+|---|---|---|
+| analyse | Checkstyle | `./mvnw validate` |
+| unitaires | tout test non étiqueté (ni Spring, ni conteneur) | `./mvnw verify -Punitaires` |
+| architecture | `@Tag("architecture")` · `@ArchTag("architecture")` | `./mvnw verify -Parchitecture` |
+| integration | `@Tag("integration")`, hérité de `IntegrationPostgres` | `./mvnw verify -Pintegration` |
+| bdd | `ScenariosBddTest` (Cucumber) | `./mvnw verify -Pbdd` |
+| couverture | fusion des traces des quatre suites, portes JaCoCo | `./mvnw verify -Pcouverture` |
+| interface | lint, tsc, Vitest avec couverture, construction | `npm run verifier` (ou chaque script) |
+| écrans · parcours | e2e : axe-core et géométrie de chaque écran · specs des stories | `npm run test:ecrans` · `npm run test:parcours` |
+
+Rejouer quelques scénarios BDD : `./mvnw verify -Pbdd -Dcucumber.filter.name=".*(motif 1|motif 2).*"` (le motif couvre le nom
+entier ; préférer des caractères ASCII, `.` tenant lieu d'une lettre accentuée).
+
+Un test qui démarre Spring, un conteneur ou la base porte l'étiquette `integration` (garde `SuitesDeTestsTest`). Sans profil,
+`./mvnw verify` lance toutes les suites du serveur puis les portes.
+
 ### 6.2 Structure AAA — obligatoire pour tout test
 
 Chaque test suit **Arrange / Act / Assert**, rendu **explicite** par trois commentaires de section, dans cet ordre :
@@ -232,7 +252,7 @@ it("affiche le résumé d’erreurs et y place le focus quand le NIV est invalid
 | Cliquet | la couverture ne baisse jamais, même au-dessus du seuil | CI (comparaison au rapport de la branche principale) |
 | Mutation | MSI ≥ 80 % global, ≥ 90 % domaine | PIT · Stryker |
 
-- La porte vit **dans l'outil de construction** (`./mvnw verify`, `npm run verifier`) : un build qui passe sous le seuil est impossible.
+- La porte vit **dans l'outil de construction** (`./mvnw verify` ou `-Pcouverture` après les suites, `npm run verifier`) : un build qui passe sous le seuil est impossible.
 - **Exclusions nominatives** seulement (ex. `VinaFleetApplication`, `src/app/main.tsx`), chacune avec son motif en commentaire là où elle est déclarée ; jamais d'exclusion par paquet ou par motif générique.
 - Le code exercé uniquement par les E2E compte pour **0 %** dans le rapport : écrire les tests unitaires ou d'intégration qui manquent.
 - Écrire les tests là où ils ont du sens (invariants, autorisations, mappages, erreurs), pas là où le rapport est rouge ; un test sans assertion significative est détecté par la mutation.

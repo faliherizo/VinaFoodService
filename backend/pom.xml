@@ -25,6 +25,9 @@
         <springdoc.version>3.1.1</springdoc.version>
         <archunit.version>1.5.1</archunit.version>
         <jacoco.version>0.8.15</jacoco.version>
+        <!-- Trace JaCoCo de l'exécution : chaque suite lancée seule (profils unitaires, architecture, integration, bdd) écrit la
+             sienne dans target/jacoco/ ; le profil couverture les fusionne ici avant les portes (ADR 0166). -->
+        <jacoco.fichier>${project.build.directory}/jacoco.exec</jacoco.fichier>
         <pitest.version>1.30.0</pitest.version>
         <pitest-junit5.version>1.2.3</pitest-junit5.version>
         <!-- BDD (src/bdd) : scénarios des exigences du client écrits en Markdown, exécutés par Cucumber-JVM sur l'API réelle. -->
@@ -329,6 +332,9 @@
                         <goals>
                             <goal>prepare-agent</goal>
                         </goals>
+                        <configuration>
+                            <destFile>${jacoco.fichier}</destFile>
+                        </configuration>
                     </execution>
                     <execution>
                         <id>rapport</id>
@@ -398,6 +404,188 @@
     </build>
 
     <profiles>
+        <profile>
+            <!-- Suite unitaire : tout test non étiqueté, sans Spring, sans conteneur ni Docker (./mvnw verify -Punitaires). -->
+            <id>unitaires</id>
+            <properties>
+                <jacoco.fichier>${project.build.directory}/jacoco/unitaires.exec</jacoco.fichier>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <excludedGroups>integration,architecture</excludedGroups>
+                            <excludeJUnit5Engines>
+                                <excludeJUnit5Engine>archunit</excludeJUnit5Engine>
+                                <excludeJUnit5Engine>junit-platform-suite</excludeJUnit5Engine>
+                                <excludeJUnit5Engine>cucumber</excludeJUnit5Engine>
+                            </excludeJUnit5Engines>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <!-- Une suite seule ne mesure qu'une part de la couverture : rapport et portes reviennent au profil couverture. -->
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>rapport</id>
+                                <phase>none</phase>
+                            </execution>
+                            <execution>
+                                <id>portes</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Règles exécutables : ArchUnit, conventions des tests (./mvnw verify -Parchitecture). -->
+            <id>architecture</id>
+            <properties>
+                <jacoco.fichier>${project.build.directory}/jacoco/architecture.exec</jacoco.fichier>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <groups>architecture</groups>
+                            <includeJUnit5Engines>
+                                <includeJUnit5Engine>junit-jupiter</includeJUnit5Engine>
+                                <includeJUnit5Engine>archunit</includeJUnit5Engine>
+                            </includeJUnit5Engines>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <!-- Une suite seule ne mesure qu'une part de la couverture : rapport et portes reviennent au profil couverture. -->
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>rapport</id>
+                                <phase>none</phase>
+                            </execution>
+                            <execution>
+                                <id>portes</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Intégration sur PostgreSQL 17 réel (Testcontainers), API et adaptateurs (./mvnw verify -Pintegration). -->
+            <id>integration</id>
+            <properties>
+                <jacoco.fichier>${project.build.directory}/jacoco/integration.exec</jacoco.fichier>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <groups>integration</groups>
+                            <includeJUnit5Engines>
+                                <includeJUnit5Engine>junit-jupiter</includeJUnit5Engine>
+                            </includeJUnit5Engines>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <!-- Une suite seule ne mesure qu'une part de la couverture : rapport et portes reviennent au profil couverture. -->
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>rapport</id>
+                                <phase>none</phase>
+                            </execution>
+                            <execution>
+                                <id>portes</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Scénarios BDD des exigences du client, Cucumber sur l'API réelle (./mvnw verify -Pbdd). -->
+            <id>bdd</id>
+            <properties>
+                <jacoco.fichier>${project.build.directory}/jacoco/bdd.exec</jacoco.fichier>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <includeJUnit5Engines>
+                                <includeJUnit5Engine>junit-platform-suite</includeJUnit5Engine>
+                            </includeJUnit5Engines>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <!-- Une suite seule ne mesure qu'une part de la couverture : rapport et portes reviennent au profil couverture. -->
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>rapport</id>
+                                <phase>none</phase>
+                            </execution>
+                            <execution>
+                                <id>portes</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Fusionne les traces des suites (target/jacoco/*.exec) puis applique les portes, agrégée et par classe (ADR 0166) :
+                 ./mvnw verify -Pcouverture, après les quatre suites. Aucun test n'est rejoué. -->
+            <id>couverture</id>
+            <properties>
+                <skipTests>true</skipTests>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>fusion</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>merge</goal>
+                                </goals>
+                                <configuration>
+                                    <fileSets>
+                                        <fileSet>
+                                            <directory>${project.build.directory}/jacoco</directory>
+                                            <includes>
+                                                <include>*.exec</include>
+                                            </includes>
+                                        </fileSet>
+                                    </fileSets>
+                                    <destFile>${project.build.directory}/jacoco.exec</destFile>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>pitest</id>
             <build>

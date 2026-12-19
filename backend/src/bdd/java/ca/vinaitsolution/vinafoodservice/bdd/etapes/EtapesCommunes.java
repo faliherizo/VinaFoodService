@@ -13,6 +13,7 @@ import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Étantdonné;
 import tools.jackson.databind.JsonNode;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -98,9 +99,16 @@ public class EtapesCommunes {
         assertThat(monde.derniere().corps()).contains(code);
     }
 
+    /** Un nombre se compare en valeur : 310, 310.0 et 310.000 (colonne NUMERIC) disent la même chose au client. */
     @Et("le champ {texte} vaut {texte}")
     public void leChampVaut(String chemin, String valeur) {
-        assertThat(String.valueOf((Object) JsonPath.read(monde.derniere().corps(), chemin))).isEqualTo(monde.remplir(valeur));
+        Object lu = JsonPath.read(monde.derniere().corps(), chemin);
+        String attendu = monde.remplir(valeur);
+        if (lu instanceof Number nombre && attendu.matches("-?\\d+(\\.\\d+)?")) {
+            assertThat(new BigDecimal(nombre.toString())).isEqualByComparingTo(attendu);
+            return;
+        }
+        assertThat(String.valueOf(lu)).isEqualTo(attendu);
     }
 
     @Et("le champ {texte} compte {int} élément(s)")

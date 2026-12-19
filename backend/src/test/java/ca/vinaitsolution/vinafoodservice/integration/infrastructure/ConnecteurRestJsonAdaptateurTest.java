@@ -44,6 +44,12 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
  */
 class ConnecteurRestJsonAdaptateurTest implements ConnecteurFournisseurContrat {
 
+    /**
+     * Délai de réponse du client : assez large pour qu'une réponse immédiate du fournisseur simulé arrive même sur une machine
+     * chargée (800 ms échouait), plus court que la réponse retardée de 2 s qui éprouve le dépassement.
+     */
+    private static final Duration DELAI_REPONSE = Duration.ofMillis(1500);
+
     private static final String LISTE = """
             {"enVigueurLe":"2026-12-08","prix":[{"codeProduit":"DN-44120","prix":"52.40"},{"codeProduit":"DN-20410","prix":23.15}]}""";
 
@@ -51,7 +57,7 @@ class ConnecteurRestJsonAdaptateurTest implements ConnecteurFournisseurContrat {
     private final LocataireId locataire = EchangesFabrique.locataire();
     private final EchangesMemoire hotes = new EchangesMemoire();
     private final ConnecteurRestJsonAdaptateur rest = new ConnecteurRestJsonAdaptateur(new ClientHttpEchanges(
-            FournisseurSimule.client(Duration.ofSeconds(2)), new ClientHttpEchanges.Reglages(Duration.ofMillis(800), 4096, true)),
+            FournisseurSimule.client(Duration.ofSeconds(2)), new ClientHttpEchanges.Reglages(DELAI_REPONSE, 4096, true)),
             new SecretsConnecteurs(Map.of(locataire.valeur() + "/fournisseur-essai", "jeton-essai")), hotes, JsonMapper.builder().build());
 
     ConnecteurRestJsonAdaptateurTest() {

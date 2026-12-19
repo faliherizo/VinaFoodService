@@ -49,7 +49,10 @@ Fonctionnalité: Anomalies de saisie et journal d'audit des saisies
     Et le champ « $.anomalies.elements[0].facteurs[0].valeur » vaut « 3 »
     Et le champ « $.anomalies.elements[0].facteurs[5].code » vaut « VALEURS »
     Et le champ « $.anomalies.elements[0].facteurs[7].code » vaut « ROLES_AUTEURS »
-    Et le champ « $.anomalies.elements[0].faussees[0] » vaut « PREVISION_PRESENCES »
+    Et le champ « $.anomalies.elements[0].faussees » compte 3 éléments
+    Et le champ « $.anomalies.elements[0].faussees[0] » vaut « BESOINS_COMMANDES »
+    Et le champ « $.anomalies.elements[0].faussees[1] » vaut « PREVISION_PRESENCES »
+    Et le champ « $.anomalies.elements[0].faussees[2] » vaut « QUANTITES_RECOMMANDEES »
     Et le champ « $.anomalies.elements[0].lien.ecran » vaut « PRESENCES »
     Et le champ « $.indisponibles » compte 0 élément
 

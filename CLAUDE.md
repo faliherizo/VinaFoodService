@@ -70,11 +70,14 @@ Ports locaux, **distincts de VinaMedic et de PCI** :
 
 ```bash
 docker compose up -d postgres                                   # base locale
-cd backend  && ./mvnw verify                                    # Checkstyle + tests + ArchUnit + portes JaCoCo
+cd backend  && ./mvnw verify                                    # tout : Checkstyle + toutes les suites + portes JaCoCo
+cd backend  && ./mvnw verify -Punitaires                        # une suite seule : unitaires | architecture | integration | bdd
+cd backend  && ./mvnw verify -Pcouverture                       # fusion des traces des 4 suites + portes JaCoCo (ADR 0166)
+scripts/tester.sh unitaires architecture integration bdd couverture   # suites une à une, chronométrées
 cd backend  && ./mvnw verify -Dopenapi.regenerer=true           # régénère docs/api/openapi.json
 cd backend  && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 cd frontend && npm run verifier                                 # ESLint (frontières) + tsc + tests + couverture + build
-cd e2e      && npm ci && npx playwright install && npm test
+cd e2e      && npm ci && npx playwright install && npm test   # ou npm run test:ecrans | test:parcours
 docker compose up -d --build                                    # application complète
 python3 scripts/convertir_documents_ao.py                       # 00_sources/*.md
 python3 scripts/construire_matrice_tracabilite.py               # matrice de traçabilité
@@ -127,7 +130,7 @@ Mêmes portes que le socle :
 
 Tout test suit **Arrange / Act / Assert**. Cadence :
 - **pendant une série de stories** : essais ciblés ;
-- **en fin de série** : `mvn verify`, `npm run verifier`, e2e de la série et `ecrans.spec.ts` aux 4 largeurs ;
+- **en fin de série** : les suites une à une (`scripts/tester.sh tout`, puis `test:ecrans` et les e2e de la série aux 4 largeurs) ;
 - **la nuit ou en fin de semaine** : suite e2e complète, mutation, JMeter.
 
 ## Interface — exigences permanentes

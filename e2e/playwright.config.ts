@@ -15,9 +15,23 @@ const EXIGENCES = /exigences(-completude)?\.spec\.ts$/;
 const API = "http://localhost:8122";
 const CLIENT = process.env["VINAFOOD_E2E_CLIENT"] ?? "http://localhost:5191";
 const PILE_FOURNIE = process.env["VINAFOOD_E2E_API"] !== undefined && process.env["VINAFOOD_E2E_CLIENT"] !== undefined;
+/**
+ * Suites lancées séparément (ADR 0166), choisies par `VINAFOOD_E2E_SUITE` : « ecrans » (accessibilité et géométrie de chaque
+ * écran) ou « parcours » (specs des stories). Sans valeur, toutes ; une valeur inconnue arrête le tir plutôt que de tout jouer.
+ */
+const SUITES: Readonly<Record<string, { testMatch?: RegExp; testIgnore?: RegExp }>> = {
+  ecrans: { testMatch: /ecrans\.spec\.ts$/ },
+  parcours: { testIgnore: /ecrans\.spec\.ts$/ },
+};
+const NOM_SUITE = process.env["VINAFOOD_E2E_SUITE"];
+const SUITE = NOM_SUITE === undefined ? {} : SUITES[NOM_SUITE];
+if (SUITE === undefined) {
+  throw new Error(`VINAFOOD_E2E_SUITE inconnue : ${String(NOM_SUITE)} (attendu : ${Object.keys(SUITES).join(", ")})`);
+}
 
 export default defineConfig({
   testDir: "tests",
+  ...SUITE,
   fullyParallel: true,
   reporter: [["list"], ["html", { outputFolder: "rapport/html", open: "never" }], ["./src/rapport-exigences.ts"]],
   use: { baseURL: CLIENT, trace: "retain-on-failure" },

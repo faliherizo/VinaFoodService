@@ -14,7 +14,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -253,7 +252,7 @@ class SynchronisationControllerTest extends IntegrationPostgres {
         envoyer(post(COMMANDES + "/" + id + "/validation").header(HttpHeaders.IF_MATCH, "\"1\""), conseiller)
                 .andExpect(status().isNoContent());
         envoyer(post(COMMANDES + "/" + id + "/reception"), receveur, "{\"numeroBonLivraison\": \"BL-15\", \"livreeLe\": \""
-                + LocalDate.now(ZoneOffset.UTC) + "\"}").andExpect(status().isCreated());
+                + LocalDate.now(Jetons.FUSEAU_TENANT) + "\"}").andExpect(status().isCreated());
         return id;
     }
 

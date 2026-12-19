@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.ReferencePhoto;
 import ca.vinaitsolution.vinafoodservice.recette.doublure.StockagePhotosContrat;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.stockage.CleStockage;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -38,6 +39,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
  * Contrat du stockage contre un serveur compatible S3 réel (MinIO). L'image {@code minio/minio} n'étant plus publiée, on emploie
  * sa reconstruction Chainguard, de même interface, épinglée par condensé (seule l'étiquette « latest » est publiée).
  */
+@Tag("integration")
 class StockagePhotosObjetAdaptateurTest implements StockagePhotosContrat {
 
     private static final String SEAU = "photos-essai";

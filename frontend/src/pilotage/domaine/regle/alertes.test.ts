@@ -37,6 +37,7 @@ describe("règles des alertes", () => {
     ["REGISTRE_CONGELATION", "/site/registres?registre=congelation&siteId=s%2F1"],
     ["REGISTRE_SURPLUS", "/site/registres?registre=surplus&siteId=s%2F1"],
     ["RAPPORTS_PERTES", "/site/registres?registre=pertes&siteId=s%2F1"],
+    ["ANOMALIES", "/administration/anomalies?site=s%2F1"],
   ] as const)("mène l'écran %s au site de l'alerte", (ecran, chemin) => {
     // Act
     const lien = cheminAlerte(alerteDoublure({ ecran, siteId: "s/1" }));
