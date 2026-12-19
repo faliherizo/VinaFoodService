@@ -17,6 +17,6 @@ public class LireParametresTraiteurGestionnaire {
 
     @ReferentielBorne
     public ParametresTraiteurVue traiter(LireParametresTraiteurRequete requete) {
-        return parametres.parametres(requete.locataire()).orElseGet(() -> new ParametresTraiteurVue(DelaiMinimal.PAR_DEFAUT, 0));
+        return parametres.parametres(requete.locataire()).orElseGet(() -> new ParametresTraiteurVue(DelaiMinimal.PAR_DEFAUT, false, 0));
     }
 }

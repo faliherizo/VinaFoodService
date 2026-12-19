@@ -6,7 +6,7 @@ interface Proprietes {
   readonly libelle: string;
   readonly nom: string;
   readonly erreur: unknown;
-  readonly type?: "text" | "number" | "date" | "time";
+  readonly type?: "text" | "number" | "date" | "time" | "email";
   /** Zone de texte sur plusieurs lignes plutôt qu'un champ d'une ligne. */
   readonly multiligne?: boolean;
   readonly aide?: string;

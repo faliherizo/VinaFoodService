@@ -4,10 +4,11 @@ import java.util.List;
 
 /**
  * Référentiels d'une demande : types de service et unités (valeurs retirées comprises) des catalogues désignés, sites ouverts de la
- * portée, délai minimal du tenant et rôles non désignés.
+ * portée, délai minimal du tenant, activation de l'avis au résident par courriel (ADR 0171) et rôles non désignés.
  */
 public record ReferencesTraiteurVue(List<ReferenceTraiteurVue> typesTraiteur, List<ReferenceTraiteurVue> unites,
-                                    List<SiteTraiteurVue> sites, int delaiMinimalHeures, List<String> cataloguesManquants) {
+                                    List<SiteTraiteurVue> sites, int delaiMinimalHeures, boolean avisCourrielResident,
+                                    List<String> cataloguesManquants) {
 
     public ReferencesTraiteurVue {
         typesTraiteur = List.copyOf(typesTraiteur);

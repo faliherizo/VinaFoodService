@@ -1173,7 +1173,10 @@
       "integration.comptable.secret-requis": "Saisissez le nom de référence du secret client OAuth 2.0",
       "integration.comptable.type-chargement-invalide": "Type de chargement inconnu : BUDGETS, FACTURES ou PAIEMENTS",
       "integration.comptable.type-correspondance-invalide": "Type de correspondance inconnu : CENTRE_COUTS, FOURNISSEUR ou ARTICLE",
-      "synchronisation.parametres.duree-invalide": "Indiquez une durée entière, en heures, comprise entre les bornes affichées."
+      "synchronisation.parametres.duree-invalide": "Indiquez une durée entière, en heures, comprise entre les bornes affichées.",
+      "traiteur.avis.courriel-invalide": "Indiquez une adresse courriel valide (254 caractères au plus) ou laissez le champ vide.",
+      "traiteur.avis.consentement-requis": "Cochez la case pour consentir à recevoir les avis, ou retirez l'adresse.",
+      "traiteur.avis.canal-inactif": "Les avis par courriel ne sont pas offerts par votre organisation : laissez le champ vide."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -8715,7 +8718,9 @@
         "ANNULEE": "Message : {{message}}"
       },
       "modifier": "Modifier la demande {{objet}}",
-      "annuler": "Annuler la demande {{objet}}"
+      "annuler": "Annuler la demande {{objet}}",
+      "avis": "Avis par courriel à {{courriel}}",
+      "retirerAvis": "Retirer l'adresse d'avis de la demande {{objet}}"
     },
     "mesDemandes": {
       "titre": "Mes demandes",
@@ -8816,7 +8821,9 @@
       "remarques": "Remarques : {{remarques}}",
       "historique": "Historique de la demande",
       "etape": "{{etat}}, le {{instant}}",
-      "fermer": "Fermer le détail"
+      "fermer": "Fermer le détail",
+      "avisOui": "Avis au résident par courriel : oui",
+      "avisNon": "Avis au résident par courriel : non"
     },
     "parametres": {
       "ouvrir": "Paramètres",
@@ -8825,7 +8832,17 @@
       "delai": "Délai minimal en heures (obligatoire)",
       "aideDelai": "De 0 à 720 heures entre la demande et le service.",
       "enregistrer": "Enregistrer les paramètres",
-      "rappel": "Version courante : délai minimal de {{heures}} h. Votre saisie est conservée."
+      "rappel": "Version courante : délai minimal de {{heures}} h. Votre saisie est conservée.",
+      "avisCourriel": "Aviser les résidents par courriel",
+      "aideAvisCourriel": "Le résident peut alors donner, à chaque demande et avec son consentement, une adresse où être avisé. Désactivé, aucune adresse n'est recueillie."
+    },
+    "avis": {
+      "titre": "Avis par courriel (facultatif)",
+      "courriel": "Courriel pour être avisé",
+      "aideCourriel": "Vous recevrez un courriel quand le chef acceptera, refusera, vous demandera une précision ou servira votre demande. Il ne contient qu'un lien vers « Mes demandes ».",
+      "consentement": "J'accepte de recevoir ces avis à cette adresse",
+      "aideConsentement": "Obligatoire si vous donnez une adresse. Elle est effacée dès que la demande est terminée, et vous pouvez la retirer avant.",
+      "retire": "Adresse retirée : vous ne recevrez plus d'avis par courriel pour cette demande."
     }
   },
   "controlePrix": {

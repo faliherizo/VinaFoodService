@@ -9,14 +9,14 @@ import { TraiteurMemoire, type DonneesTraiteur } from "../../../test/TraiteurMem
 import type { DemandeAExaminer, DetailDemande } from "../../domaine/modele/Traiteur";
 
 const SOUMISE: DemandeAExaminer = { id: "d1", typeTraiteurId: "t-pause", date: "2026-12-10", heure: "10:00", personnes: 18,
-  demandeur: "Alex Morin", etat: "SOUMISE", demandeeLe: "2026-12-03T14:12:00Z" };
+  demandeur: "Alex Morin", etat: "SOUMISE", demandeeLe: "2026-12-03T14:12:00Z", avisCourriel: false };
 const ACCEPTEE: DemandeAExaminer = { ...SOUMISE, id: "d2", typeTraiteurId: "t-bbq", personnes: 60, demandeur: null, etat: "ACCEPTEE" };
 const DETAIL_SOUMISE: DetailDemande = { id: "d1", siteId: "s-lac", typeTraiteurId: "t-pause", date: "2026-12-10", heure: "10:00",
   personnes: 18, lieu: "Salle de réunion B", restrictions: "2 sans gluten", remarques: "Muffins aux bleuets", etat: "SOUMISE",
   demandeur: "Alex Morin", demandeeLe: "2026-12-03T14:12:00Z", message: null, proposition: [], coutEstime: null,
-  historique: [{ etat: "SOUMISE", le: "2026-12-03T14:12:00Z", message: null }] };
+  historique: [{ etat: "SOUMISE", le: "2026-12-03T14:12:00Z", message: null }], avisCourriel: false };
 const DETAIL_ACCEPTEE: DetailDemande = { ...DETAIL_SOUMISE, id: "d2", typeTraiteurId: "t-bbq", personnes: 60, restrictions: null,
-  remarques: null, demandeur: null, etat: "ACCEPTEE", message: "Confirmé",
+  remarques: null, demandeur: null, etat: "ACCEPTEE", message: "Confirmé", avisCourriel: true,
   proposition: [{ nature: "METS", objetId: "m-burger", nom: "Burgers", quantite: 60, uniteId: null },
     { nature: "DENREE", objetId: "c-cafe", nom: "Café", quantite: 1.5, uniteId: "u-kg" }],
   coutEstime: { montant: 312.4, estPartiel: false },
@@ -25,7 +25,7 @@ const DETAIL_ACCEPTEE: DetailDemande = { ...DETAIL_SOUMISE, id: "d2", typeTraite
 const DONNEES: DonneesTraiteur = { demandesSite: [SOUMISE, ACCEPTEE], details: [DETAIL_SOUMISE, DETAIL_ACCEPTEE],
   mets: [{ id: "m-muffin", nom: "Muffins" }, { id: "m-burger", nom: "Burgers" }],
   denrees: [{ id: "c-cafe", nom: "Café moulu", unitePrincipaleId: "u-kg" }, { id: "c-the", nom: "Thé noir", unitePrincipaleId: "u-kg" }],
-  parametres: { delaiMinimalHeures: 72, version: 3 } };
+  parametres: { delaiMinimalHeures: 72, avisCourrielResident: false, version: 3 } };
 
 function rendre(chemin = "/site/traiteur", donnees: DonneesTraiteur = DONNEES, permissions: readonly string[] = ["traiteur.examiner",
   "traiteur.parametrer"]) {
@@ -129,6 +129,7 @@ describe("PageDemandesTraiteur — détail et décisions", () => {
     expect(detail).toHaveTextContent("Remarques : Muffins aux bleuets");
     expect(within(detail).getByText("Aucun article proposé pour l'instant.")).toBeInTheDocument();
     expect(within(detail).getByRole("button", { name: "Estimer le coût" })).toBeDisabled();
+    expect(detail).toHaveTextContent("Avis au résident par courriel : non");
     expect(screen.getByRole("row", { current: true })).toHaveTextContent("Alex Morin");
     expect(await violations(container)).toEqual([]);
   });
@@ -311,6 +312,7 @@ describe("PageDemandesTraiteur — détail et décisions", () => {
     expect(detail).toHaveTextContent("Demandeur inconnu");
     expect(detail).toHaveTextContent("Restrictions : aucune");
     expect(detail).toHaveTextContent("Message du chef : Confirmé");
+    expect(detail).toHaveTextContent("Avis au résident par courriel : oui");
     expect(within(detail).getByText("Historique de la demande")).toBeInTheDocument();
     expect(detail).toHaveTextContent("Acceptée, le");
     expect(detail).toHaveTextContent("— Confirmé");
@@ -388,8 +390,28 @@ describe("PageDemandesTraiteur — paramètres", () => {
 
     // Assert
     await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
-    expect(traiteur.remplacements).toEqual([{ delaiMinimalHeures: "48", version: 3 }]);
+    expect(traiteur.remplacements).toEqual([{ saisie: { delaiMinimalHeures: "48", avisCourrielResident: false }, version: 3 }]);
     expect(screen.getByRole("button", { name: "Paramètres" })).toHaveFocus();
+  });
+
+  it("active l'avis au résident par courriel, case décrite par son aide", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, traiteur } = rendre();
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+    const modale = await screen.findByRole("dialog", { name: "Paramètres du service de traiteur" });
+    const avis = await within(modale).findByRole("checkbox", { name: "Aviser les résidents par courriel" });
+    expect(avis).not.toBeChecked();
+    expect(avis).toHaveAccessibleDescription(/Désactivé, aucune adresse n'est recueillie/);
+    await utilisateur.click(avis);
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les paramètres" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
+    expect(traiteur.remplacements).toEqual([{ saisie: { delaiMinimalHeures: "72", avisCourrielResident: true }, version: 3 }]);
   });
 
   it("nomme un délai invalide", async () => {
@@ -430,7 +452,7 @@ describe("PageDemandesTraiteur — paramètres", () => {
     expect(delai).toHaveValue(48);
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les paramètres" }));
     await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
-    expect(traiteur.remplacements).toEqual([{ delaiMinimalHeures: "48", version: 4 }]);
+    expect(traiteur.remplacements).toEqual([{ saisie: { delaiMinimalHeures: "48", avisCourrielResident: false }, version: 4 }]);
   });
 
   it("signale une panne de lecture des paramètres", async () => {

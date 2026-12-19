@@ -14725,7 +14725,7 @@
                 }
               }
             },
-            "description" : "Saisie invalide, nommée par champ ; traiteur.demande.delai-insuffisant sous le délai minimal du tenant"
+            "description" : "Saisie invalide, nommée par champ ; traiteur.demande.delai-insuffisant sous le délai minimal du tenant ; traiteur.avis.consentement-requis, traiteur.avis.canal-inactif ou traiteur.avis.courriel-invalide sur l'adresse d'avis"
           }
         },
         "summary" : "Dépose une demande de service de traiteur (VF-30, EF-57)",
@@ -14825,7 +14825,7 @@
             "description" : "Demande déjà décidée, ou modifiée entre-temps"
           }
         },
-        "summary" : "Modifie sa demande en examen ou répond à une précision (VF-30)",
+        "summary" : "Modifie sa demande en examen ou répond à une précision ; l'adresse d'avis est remplacée ou retirée (VF-30, VF-43)",
         "tags" : [ "ma-demande-traiteur-controller" ]
       }
     },
@@ -14868,6 +14868,47 @@
         },
         "summary" : "Annule sa demande ni refusée ni servie (VF-30)",
         "tags" : [ "ma-demande-traiteur-controller" ]
+      }
+    },
+    "/api/v1/traiteur/demandes/{id}/avis-courriel" : {
+      "delete" : {
+        "operationId" : "retirerAvisCourrielTraiteur",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Adresse retirée ; plus aucun avis n'est préparé pour cette demande"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Demande inconnue ou d'une autre personne"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Demande refusée, servie ou annulée (adresse déjà effacée), ou modifiée entre-temps"
+          }
+        },
+        "summary" : "Retire l'adresse où être avisé, tant que la demande n'est pas finale (VF-43)",
+        "tags" : [ "avis-courriel-traiteur-controller" ]
       }
     },
     "/api/v1/traiteur/demandes/{id}/decisions" : {
@@ -15148,7 +15189,7 @@
             }
           }
         },
-        "summary" : "Délai minimal du tenant et sa version (VF-30)",
+        "summary" : "Délai minimal, avis au résident par courriel et version (VF-30, VF-43)",
         "tags" : [ "parametres-traiteur-controller" ]
       },
       "put" : {
@@ -15217,7 +15258,7 @@
             "description" : "If-Match absent ou « * » : aucune écriture aveugle"
           }
         },
-        "summary" : "Remplace le délai minimal, sur la version lue (VF-30)",
+        "summary" : "Remplace le délai minimal et l'avis au résident, sur la version lue (VF-30, VF-43)",
         "tags" : [ "parametres-traiteur-controller" ]
       }
     },
@@ -16159,6 +16200,12 @@
       "BesoinTraiteurDemande" : {
         "type" : "object",
         "properties" : {
+          "consentementAvis" : {
+            "type" : "boolean"
+          },
+          "courrielAvis" : {
+            "type" : "string"
+          },
           "date" : {
             "type" : "string",
             "format" : "date"
@@ -18425,6 +18472,12 @@
       "DemandeTraiteurDemande" : {
         "type" : "object",
         "properties" : {
+          "consentementAvis" : {
+            "type" : "boolean"
+          },
+          "courrielAvis" : {
+            "type" : "string"
+          },
           "date" : {
             "type" : "string",
             "format" : "date"
@@ -18459,6 +18512,9 @@
       "DemandeTraiteurDetailReponse" : {
         "type" : "object",
         "properties" : {
+          "avisCourriel" : {
+            "type" : "boolean"
+          },
           "coutEstime" : {
             "$ref" : "#/components/schemas/CoutTraiteurEstime"
           },
@@ -18524,6 +18580,9 @@
       "DemandeTraiteurSiteReponse" : {
         "type" : "object",
         "properties" : {
+          "avisCourriel" : {
+            "type" : "boolean"
+          },
           "date" : {
             "type" : "string",
             "format" : "date"
@@ -21618,6 +21677,9 @@
       "MaDemandeTraiteurReponse" : {
         "type" : "object",
         "properties" : {
+          "courrielAvis" : {
+            "type" : "string"
+          },
           "date" : {
             "type" : "string",
             "format" : "date"
@@ -25399,6 +25461,9 @@
       "ParametresTraiteurDemande" : {
         "type" : "object",
         "properties" : {
+          "avisCourrielResident" : {
+            "type" : "boolean"
+          },
           "delaiMinimalHeures" : {
             "type" : "integer",
             "format" : "int32"
@@ -25408,6 +25473,9 @@
       "ParametresTraiteurReponse" : {
         "type" : "object",
         "properties" : {
+          "avisCourrielResident" : {
+            "type" : "boolean"
+          },
           "delaiMinimalHeures" : {
             "type" : "integer",
             "format" : "int32"
@@ -27449,6 +27517,9 @@
       "ReferencesTraiteurReponse" : {
         "type" : "object",
         "properties" : {
+          "avisCourrielResident" : {
+            "type" : "boolean"
+          },
           "cataloguesManquants" : {
             "type" : "array",
             "items" : {

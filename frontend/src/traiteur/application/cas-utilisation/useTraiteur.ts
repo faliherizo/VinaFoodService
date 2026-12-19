@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type UseMutationResult, type Use
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
   CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, Denree, DetailDemande, EtatDemande, MaDemande, Mets,
-  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande,
+  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande, SaisieParametresTraiteur,
 } from "../../domaine/modele/Traiteur";
 import { clesTraiteur } from "../cle/clesTraiteur";
 import { useTraiteurGateway } from "./useTraiteurGateway";
@@ -94,6 +94,13 @@ export function useAnnulerDemande(): UseMutationResult<void, Error, string> {
   return useMutation({ mutationFn: (demandeId: string) => gateway.annuler(demandeId), onSuccess: () => invalider() });
 }
 
+/** Retire l'adresse où le résident est avisé, puis invalide les demandes (ADR 0171). */
+export function useRetirerAvis(): UseMutationResult<void, Error, string> {
+  const gateway = useTraiteurGateway();
+  const invalider = useInvaliderDemandes();
+  return useMutation({ mutationFn: (demandeId: string) => gateway.retirerAvis(demandeId), onSuccess: () => invalider() });
+}
+
 /** Décision du chef (accepter, refuser, demander une précision), puis invalide les demandes. */
 export function useDeciderDemande(): UseMutationResult<void, Error, DecisionDemande> {
   const gateway = useTraiteurGateway();
@@ -114,13 +121,13 @@ export function useEstimerProposition(): UseMutationResult<CoutEstime, Error, De
   return useMutation({ mutationFn: (demande: DemandeEstimation) => gateway.estimer(demande) });
 }
 
-/** Remplace le délai minimal sur la version lue, puis invalide les paramètres et les références. */
+/** Remplace le délai minimal et l'avis au résident sur la version lue, puis invalide les paramètres et les références. */
 export function useRemplacerParametresTraiteur():
-UseMutationResult<void, Error, { readonly delaiMinimalHeures: string; readonly version: number }> {
+UseMutationResult<void, Error, { readonly saisie: SaisieParametresTraiteur; readonly version: number }> {
   const gateway = useTraiteurGateway();
   const session = useSession();
   const client = useQueryClient();
-  return useMutation({ mutationFn: ({ delaiMinimalHeures, version }) => gateway.remplacerParametres(delaiMinimalHeures, version),
+  return useMutation({ mutationFn: ({ saisie, version }) => gateway.remplacerParametres(saisie, version),
     onSuccess: async () => {
       await Promise.all([client.invalidateQueries({ queryKey: clesTraiteur.parametres(session.locataire()) }),
         client.invalidateQueries({ queryKey: clesTraiteur.references(session.locataire()) })]);

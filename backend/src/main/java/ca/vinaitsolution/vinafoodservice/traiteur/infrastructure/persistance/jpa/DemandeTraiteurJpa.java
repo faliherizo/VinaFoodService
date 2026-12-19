@@ -50,6 +50,8 @@ public class DemandeTraiteurJpa {
 
     private Instant demandeeLe;
 
+    private String courrielAvis;
+
     protected DemandeTraiteurJpa() {
     }
 
@@ -62,8 +64,9 @@ public class DemandeTraiteurJpa {
                          String remarques) {
     }
 
-    /** État, dernier message, coût estimé, version et instant du dépôt. */
-    public record Suivi(String etat, String message, BigDecimal coutEstime, Boolean coutPartiel, long version, Instant demandeeLe) {
+    /** État, dernier message, coût estimé, version, instant du dépôt et adresse d'avis consentie (ADR 0171). */
+    public record Suivi(String etat, String message, BigDecimal coutEstime, Boolean coutPartiel, long version, Instant demandeeLe,
+                        String courrielAvis) {
     }
 
     public Cle cle() {
@@ -75,6 +78,6 @@ public class DemandeTraiteurJpa {
     }
 
     public Suivi suivi() {
-        return new Suivi(etat, message, coutEstime, coutPartiel, version, demandeeLe);
+        return new Suivi(etat, message, coutEstime, coutPartiel, version, demandeeLe, courrielAvis);
     }
 }

@@ -91,7 +91,8 @@ class RequetesTraiteurTest {
         // Arrange
         BancTraiteur vierge = new BancTraiteur();
         BancTraiteur autre = new BancTraiteur();
-        vierge.parametrer().traiter(new RemplacerParametresTraiteurCommande(vierge.locataire, VersionAgregat.INITIALE, 24, CHEF));
+        vierge.parametrer().traiter(new RemplacerParametresTraiteurCommande(vierge.locataire, VersionAgregat.INITIALE, 24, false,
+                CHEF));
         ReferencesTraiteur aucun = (locataire, role) -> Optional.empty();
 
         // Act
@@ -245,11 +246,11 @@ class RequetesTraiteurTest {
 
         // Act
         ParametresTraiteurVue remplaces = banc.parametrer().traiter(new RemplacerParametresTraiteurCommande(banc.locataire,
-                new VersionAgregat(parDefaut.version()), 48, CHEF));
+                new VersionAgregat(parDefaut.version()), 48, true, CHEF));
 
         // Assert
-        assertThat(parDefaut).isEqualTo(new ParametresTraiteurVue(72, 0));
-        assertThat(remplaces).isEqualTo(new ParametresTraiteurVue(48, 1));
+        assertThat(parDefaut).isEqualTo(new ParametresTraiteurVue(72, false, 0));
+        assertThat(remplaces).isEqualTo(new ParametresTraiteurVue(48, true, 1));
         assertThat(banc.lireParametres().traiter(new LireParametresTraiteurRequete(banc.locataire))).isEqualTo(remplaces);
     }
 
@@ -257,7 +258,7 @@ class RequetesTraiteurTest {
     void doitRefuserUnDelaiHorsBornes() {
         // Arrange
         RemplacerParametresTraiteurCommande commande = new RemplacerParametresTraiteurCommande(banc.locataire, VersionAgregat.INITIALE,
-                721, CHEF);
+                721, false, CHEF);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.parametrer().traiter(commande));
@@ -276,9 +277,10 @@ class RequetesTraiteurTest {
     void doitRefuserDesServicesIncomplets() {
         // Arrange
         List<Runnable> constructions = List.of(
-                () -> new EnvironnementTraiteur(null, UUID::randomUUID, evenement -> { }),
-                () -> new EnvironnementTraiteur(banc.horloge, null, evenement -> { }),
-                () -> new EnvironnementTraiteur(banc.horloge, UUID::randomUUID, null),
+                () -> new EnvironnementTraiteur(null, UUID::randomUUID, evenement -> { }, banc.unite),
+                () -> new EnvironnementTraiteur(banc.horloge, null, evenement -> { }, banc.unite),
+                () -> new EnvironnementTraiteur(banc.horloge, UUID::randomUUID, null, banc.unite),
+                () -> new EnvironnementTraiteur(banc.horloge, UUID::randomUUID, evenement -> { }, null),
                 () -> new PorteeTraiteur(null, banc.sources),
                 () -> new PorteeTraiteur(banc.portee, null),
                 () -> new LectureBesoin(null, banc.demandes, banc.horloge),
@@ -295,7 +297,7 @@ class RequetesTraiteurTest {
         long refus = constructions.stream().filter(RequetesTraiteurTest::echoueSurNul).count();
 
         // Assert
-        assertThat(refus).isEqualTo(14);
+        assertThat(refus).isEqualTo(15);
     }
 
     @Test

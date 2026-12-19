@@ -17,6 +17,8 @@ public class ParametresTraiteurJpa {
 
     private int delaiMinimalHeures;
 
+    private boolean avisCourrielResident;
+
     private long version;
 
     private String modifiePar;
@@ -26,11 +28,11 @@ public class ParametresTraiteurJpa {
     protected ParametresTraiteurJpa() {
     }
 
-    /** Délai, version, auteur et instant de la dernière écriture. */
-    public record Contenu(int delaiMinimalHeures, long version, String par, Instant le) {
+    /** Délai, avis au résident par courriel, version, auteur et instant de la dernière écriture. */
+    public record Contenu(int delaiMinimalHeures, boolean avisCourrielResident, long version, String par, Instant le) {
     }
 
     public Contenu contenu() {
-        return new Contenu(delaiMinimalHeures, version, modifiePar, modifieLe);
+        return new Contenu(delaiMinimalHeures, avisCourrielResident, version, modifiePar, modifieLe);
     }
 }

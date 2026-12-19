@@ -1,0 +1,18 @@
+{
+  "cheminNouvelleDemande": "/resident/traiteur/nouvelle",
+  "cheminExamen": "/site/traiteur?siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
+  "routeReferences": "**/api/v1/traiteur/references",
+  "routeDepot": "**/api/v1/traiteur/demandes",
+  "formulaire": "Nouvelle demande",
+  "groupeAvis": "Avis par courriel (facultatif)",
+  "courriel": "Courriel pour être avisé",
+  "courrielFictif": "e2e-vf43@exemple.test",
+  "consentement": "J'accepte de recevoir ces avis à cette adresse",
+  "consentementRequis": "Cochez la case pour consentir à recevoir les avis, ou retirez l'adresse.",
+  "envoyer": "Envoyer la demande",
+  "parametres": "Paramètres",
+  "titreParametres": "Paramètres du service de traiteur",
+  "caseAvis": "Aviser les résidents par courriel",
+  "aideAvis": "Désactivé, aucune adresse n'est recueillie.",
+  "fermer": "Fermer"
+}

@@ -8,12 +8,13 @@ import java.util.UUID;
 
 /**
  * Détail d'une demande pour son examen : besoin, état, demandeur, dernier message, proposition retenue, coût estimé figé à
- * l'acceptation (nul sans {@code cout.lire} sur le site ou avant l'acceptation) et journal des étapes.
+ * l'acceptation (nul sans {@code cout.lire} sur le site ou avant l'acceptation), journal des étapes, et si le résident est avisé par
+ * courriel (jamais son adresse, ADR 0171).
  */
 public record DemandeTraiteurDetailReponse(UUID id, UUID siteId, UUID typeTraiteurId, LocalDate date, String heure, int personnes,
                                            String lieu, String restrictions, String remarques, String etat, String demandeur,
                                            Instant demandeeLe, String message, List<ArticleTraiteurPropose> proposition,
-                                           CoutTraiteurEstime coutEstime, List<EtapeTraiteur> historique) {
+                                           CoutTraiteurEstime coutEstime, List<EtapeTraiteur> historique, boolean avisCourriel) {
 
     /** Article retenu : nature ({@code METS} en portions, {@code DENREE} dans son unité), objet, nom, quantité, unité. */
     public record ArticleTraiteurPropose(String nature, UUID objetId, String nom, BigDecimal quantite, UUID uniteId) {

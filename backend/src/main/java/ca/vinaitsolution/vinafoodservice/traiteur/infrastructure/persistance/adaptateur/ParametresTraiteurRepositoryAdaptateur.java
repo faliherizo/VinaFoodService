@@ -51,7 +51,8 @@ public class ParametresTraiteurRepositoryAdaptateur implements ParametresTraiteu
         }
         Revision revision = parametres.revision();
         int ecrites = ecriture.setParameter("locataire", parametres.locataire().valeur())
-                .setParameter("delai", parametres.delai().heures()).setParameter("version", revision.version().numero())
+                .setParameter("delai", parametres.delai().heures())
+                .setParameter("avis", parametres.estAvisCourrielActif()).setParameter("version", revision.version().numero())
                 .setParameter("par", revision.auteur().orElseThrow().sujet()).setParameter("le", revision.le()).executeUpdate();
         if (ecrites == 0) {
             entites.clear();

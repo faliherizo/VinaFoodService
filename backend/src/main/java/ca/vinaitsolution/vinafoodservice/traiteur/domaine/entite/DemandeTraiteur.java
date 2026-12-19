@@ -4,10 +4,12 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.evenement.DemandeTraiteurServie;
+import ca.vinaitsolution.vinafoodservice.traiteur.domaine.evenement.EtatDemandeTraiteurChange;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.exception.JournalDemandeComplet;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.exception.TransitionInvalide;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.ArticlePropose;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.Besoin;
+import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.CourrielAvis;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.CoutEstime;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.DemandeId;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.EtatDemandeTraiteur;
@@ -26,7 +28,9 @@ import java.util.stream.IntStream;
 /**
  * Demande de service de traiteur d'un résident (EF-57, BPMN P7) : machine à états du domaine. Chaque transition ajoute une étape au
  * journal de la demande (ajout seul) ; une transition que l'état n'admet pas est refusée par {@link TransitionInvalide}. Le
- * demandeur n'est connu que par son sujet : aucun nom n'est conservé (minimisation des renseignements personnels).
+ * demandeur n'est connu que par son sujet : aucun nom n'est conservé (minimisation des renseignements personnels). Une adresse d'avis,
+ * consentie par le résident, peut être portée tant que la demande n'est pas finale (ADR 0171) : chaque passage fait par une autre
+ * personne vers un état avisé produit un {@link EtatDemandeTraiteurChange}, et l'adresse est effacée au passage à un état final.
  */
 public final class DemandeTraiteur {
 
@@ -37,7 +41,9 @@ public final class DemandeTraiteur {
     private Besoin besoin;
     private EtatDemandeTraiteur etat;
     private Optional<Acceptation> acceptation;
+    private Optional<CourrielAvis> avis;
     private final List<Etape> etapes;
+    private final List<EtatDemandeTraiteurChange> changements = new ArrayList<>();
     private final int etapesChargees;
     private final VersionAgregat versionChargee;
 
@@ -61,16 +67,24 @@ public final class DemandeTraiteur {
         }
     }
 
-    /** État courant, acceptation, journal des étapes (dans l'ordre) et version telle que chargée. */
-    public record Etat(EtatDemandeTraiteur etat, Optional<Acceptation> acceptation, List<Etape> etapes, VersionAgregat version) {
+    /**
+     * État courant, acceptation, adresse d'avis, journal des étapes (dans l'ordre) et version telle que chargée. Une demande finale ne
+     * porte aucune adresse.
+     */
+    public record Etat(EtatDemandeTraiteur etat, Optional<Acceptation> acceptation, Optional<CourrielAvis> avis, List<Etape> etapes,
+                       VersionAgregat version) {
 
         public Etat {
             Objects.requireNonNull(etat, "etat");
             Objects.requireNonNull(acceptation, "acceptation");
+            Objects.requireNonNull(avis, "avis");
             Objects.requireNonNull(version, "version");
             etapes = List.copyOf(etapes);
             if (etapes.isEmpty() || etapes.getLast().etat() != etat) {
                 throw new IllegalArgumentException("Le journal doit finir sur l'état courant");
+            }
+            if (etat.estFinale() && avis.isPresent()) {
+                throw new IllegalArgumentException("Une demande finale ne porte aucune adresse d'avis");
             }
         }
     }
@@ -85,6 +99,7 @@ public final class DemandeTraiteur {
         this.besoin = Objects.requireNonNull(besoin, "besoin");
         this.etat = etat.etat();
         this.acceptation = etat.acceptation();
+        this.avis = etat.avis();
         this.etapes = new ArrayList<>(etat.etapes());
         this.etapesChargees = etapesChargees;
         this.versionChargee = etat.version();
@@ -92,7 +107,7 @@ public final class DemandeTraiteur {
 
     /** Dépôt par le résident : la demande, neuve, est soumise à l'examen du chef. */
     public static DemandeTraiteur deposer(Identite identite, Besoin besoin, Instant le) {
-        return new DemandeTraiteur(identite, besoin, new Etat(EtatDemandeTraiteur.SOUMISE, Optional.empty(),
+        return new DemandeTraiteur(identite, besoin, new Etat(EtatDemandeTraiteur.SOUMISE, Optional.empty(), Optional.empty(),
                 List.of(new Etape(EtatDemandeTraiteur.SOUMISE, identite.demandeur(), le, Optional.empty())), VersionAgregat.INITIALE), 0);
     }
 
@@ -147,6 +162,15 @@ public final class DemandeTraiteur {
                 new DemandeTraiteurServie.Service(chef.sujet(), le));
     }
 
+    /**
+     * Le résident donne, remplace ou retire (vide) l'adresse où il est avisé, tant que la demande n'est pas finale ; le consentement
+     * et le canal du tenant sont vérifiés à la saisie ({@link CourrielAvis#consentie}).
+     */
+    public void definirAvis(Optional<CourrielAvis> nouvel) {
+        exiger(!etat.estFinale());
+        avis = Objects.requireNonNull(nouvel, "nouvel");
+    }
+
     /** La demande a-t-elle été déposée par cette personne ? */
     public boolean estDemandeePar(Acteur personne) {
         return identite.demandeur().equals(personne);
@@ -174,6 +198,13 @@ public final class DemandeTraiteur {
         }
         etapes.add(new Etape(cible, par, le, message));
         etat = cible;
+        if (cible.estAvisee() && !estDemandeePar(par)) {
+            changements.add(new EtatDemandeTraiteurChange(identite.locataire(), identite.id().valeur(), cible.name(),
+                    avis.map(CourrielAvis::valeur)));
+        }
+        if (cible.estFinale()) {
+            avis = Optional.empty();
+        }
     }
 
     public Identite identite() {
@@ -190,6 +221,16 @@ public final class DemandeTraiteur {
 
     public Optional<Acceptation> acceptation() {
         return acceptation;
+    }
+
+    /** Adresse d'avis consentie ; vide si le résident n'en a pas donné ou si la demande est finale. */
+    public Optional<CourrielAvis> avis() {
+        return avis;
+    }
+
+    /** Changements d'état faits par une autre personne que le demandeur depuis le chargement, à publier après l'écriture. */
+    public List<EtatDemandeTraiteurChange> changements() {
+        return List.copyOf(changements);
     }
 
     /** Journal complet, dans l'ordre. */

@@ -57,10 +57,12 @@ public class DemandeResidentController {
     @Operation(operationId = "deposerDemandeTraiteur", summary = "Dépose une demande de service de traiteur (VF-30, EF-57)")
     @ApiResponse(responseCode = "201", description = "Demande soumise à l'examen du chef")
     @ApiResponse(responseCode = "400", description = "Saisie invalide, nommée par champ ; traiteur.demande.delai-insuffisant sous le délai "
-            + "minimal du tenant", content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
+            + "minimal du tenant ; "
+            + "traiteur.avis.consentement-requis, traiteur.avis.canal-inactif ou traiteur.avis.courriel-invalide sur l'adresse d'avis",
+            content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<DemandeTraiteurCreeeReponse> deposerDemandeTraiteur(@RequestBody DemandeTraiteurDemande demande) {
         DemandeId id = depot.traiter(new DeposerDemandeCommande(contexte.locataireId(), utilisateur.acteur(),
-                Optional.ofNullable(demande.siteId()), TraiteurApiMappeur.besoin(demande)));
+                Optional.ofNullable(demande.siteId()), TraiteurApiMappeur.besoin(demande), TraiteurApiMappeur.avis(demande)));
         return ResponseEntity.created(URI.create(DEMANDES + "/" + id.valeur())).body(new DemandeTraiteurCreeeReponse(id.valeur()));
     }
 

@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.traiteur.api.dto.MetsTraiteurReponse;
 import ca.vinaitsolution.vinafoodservice.traiteur.api.dto.ParametresTraiteurReponse;
 import ca.vinaitsolution.vinafoodservice.traiteur.api.dto.ReferencesTraiteurReponse;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.ArticleSaisiCommande;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.AvisSaisiCommande;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.BesoinSaisiCommande;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.BesoinVue;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.CoutEstimeVue;
@@ -46,7 +47,16 @@ public final class TraiteurApiMappeur {
 
     public static BesoinSaisiCommande besoin(DemandeTraiteurDemande demande) {
         return besoin(new BesoinTraiteurDemande(demande.typeTraiteurId(), demande.date(), demande.heure(), demande.personnes(),
-                demande.lieu(), demande.restrictions(), demande.remarques()));
+                demande.lieu(), demande.restrictions(), demande.remarques(), demande.courrielAvis(), demande.consentementAvis()));
+    }
+
+    /** Adresse d'avis et consentement saisis ; un consentement absent vaut refus. */
+    public static AvisSaisiCommande avis(BesoinTraiteurDemande demande) {
+        return new AvisSaisiCommande(demande.courrielAvis(), Boolean.TRUE.equals(demande.consentementAvis()));
+    }
+
+    public static AvisSaisiCommande avis(DemandeTraiteurDemande demande) {
+        return new AvisSaisiCommande(demande.courrielAvis(), Boolean.TRUE.equals(demande.consentementAvis()));
     }
 
     public static BesoinSaisiCommande besoin(BesoinTraiteurDemande demande) {
@@ -64,7 +74,7 @@ public final class TraiteurApiMappeur {
         return new ReferencesTraiteurReponse(vue.typesTraiteur().stream().map(TraiteurApiMappeur::reference).toList(),
                 vue.unites().stream().map(TraiteurApiMappeur::reference).toList(),
                 vue.sites().stream().map(site -> new ReferencesTraiteurReponse.SiteTraiteur(site.id(), site.nom())).toList(),
-                vue.delaiMinimalHeures(), vue.cataloguesManquants());
+                vue.delaiMinimalHeures(), vue.avisCourrielResident(), vue.cataloguesManquants());
     }
 
     public static MaDemandeTraiteurReponse maDemande(MaDemandeVue vue) {
@@ -72,14 +82,15 @@ public final class TraiteurApiMappeur {
         BesoinVue besoin = demande.besoin();
         return new MaDemandeTraiteurReponse(demande.id(), demande.siteId(), vue.nomSite(), besoin.typeTraiteurId(), besoin.date(),
                 heure(besoin.heure()), besoin.personnes(), besoin.lieu(), besoin.restrictions().orElse(null),
-                besoin.remarques().orElse(null), demande.etat(), demande.message().orElse(null), demande.depot().le());
+                besoin.remarques().orElse(null), demande.etat(), demande.message().orElse(null), demande.depot().le(),
+                demande.courrielAvis().orElse(null));
     }
 
     public static DemandeTraiteurSiteReponse demandeSite(DemandeSiteVue vue) {
         DemandeResumeVue demande = vue.demande();
         BesoinVue besoin = demande.besoin();
         return new DemandeTraiteurSiteReponse(demande.id(), besoin.typeTraiteurId(), besoin.date(), heure(besoin.heure()),
-                besoin.personnes(), vue.demandeur().orElse(null), demande.etat(), demande.depot().le());
+                besoin.personnes(), vue.demandeur().orElse(null), demande.etat(), demande.depot().le(), demande.courrielAvis().isPresent());
     }
 
     public static DemandeTraiteurDetailReponse detail(DemandeExamineeVue vue) {
@@ -95,7 +106,7 @@ public final class TraiteurApiMappeur {
                 detail.cout().flatMap(cout -> cout.montant().map(montant ->
                         new DemandeTraiteurDetailReponse.CoutTraiteurEstime(montant, cout.estPartiel()))).orElse(null),
                 detail.historique().stream().map(etape -> new DemandeTraiteurDetailReponse.EtapeTraiteur(etape.etat(), etape.le(),
-                        etape.message().orElse(null))).toList());
+                        etape.message().orElse(null))).toList(), demande.courrielAvis().isPresent());
     }
 
     public static CoutTraiteurReponse cout(CoutEstimeVue vue) {
@@ -111,7 +122,7 @@ public final class TraiteurApiMappeur {
     }
 
     public static ParametresTraiteurReponse parametres(ParametresTraiteurVue vue) {
-        return new ParametresTraiteurReponse(vue.delaiMinimalHeures(), vue.version());
+        return new ParametresTraiteurReponse(vue.delaiMinimalHeures(), vue.avisCourrielResident(), vue.version());
     }
 
     public static Pagination pagination(Integer page, Integer taille) {

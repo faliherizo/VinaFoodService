@@ -39,6 +39,19 @@ class RedactionNotificationTest {
                 .contains("no health information");
     }
 
+    @Test
+    void doitRedigerLAvisAuResidentSansRienDeLaDemande() {
+        // Act
+        CourrielVue courriel = redaction.rediger("DEMANDE_TRAITEUR", "/resident/traiteur", "resident@exemple.ca");
+
+        // Assert
+        assertThat(courriel.sujet()).isEqualTo("VinaFoodService — votre demande de traiteur a changé d'état / VinaFoodService — your "
+                + "catering request has changed status");
+        assertThat(courriel.corps()).contains("https://vinafood.exemple.test/resident/traiteur").contains("L'état de votre demande")
+                .contains("« Mes demandes »").contains("aucun détail de la demande").contains("no request details")
+                .doesNotContain("{0}").doesNotContain("''");
+    }
+
     private static ResourceBundleMessageSource messages() {
         ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
         messages.setBasename("messages");

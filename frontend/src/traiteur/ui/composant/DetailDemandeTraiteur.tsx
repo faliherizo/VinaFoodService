@@ -169,6 +169,7 @@ function Contenu({ detail, references, peutExaminer, onAnnonce, onRefuser }: Pro
       <p>{t("traiteur.detail.restrictions", { restrictions: detail.restrictions ?? t("traiteur.detail.aucune") })}</p>
       {detail.remarques !== null && <p>{t("traiteur.detail.remarques", { remarques: detail.remarques })}</p>}
       <p><span className="pastille">{t(`traiteur.etat.${detail.etat}`)}</span></p>
+      <p>{t(detail.avisCourriel ? "traiteur.detail.avisOui" : "traiteur.detail.avisNon")}</p>
       {detail.message !== null && <p>{t(`traiteur.carte.message.${detail.etat}`, { message: detail.message })}</p>}
       {enExamen ? <Examen key={detail.id} detail={detail} references={references} onAnnonce={onAnnonce}
         onRefuser={(commande) => { onRefuser(detail.id, commande); }} />

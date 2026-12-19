@@ -1173,7 +1173,10 @@
       "integration.comptable.secret-requis": "Enter the reference name of the OAuth 2.0 client secret",
       "integration.comptable.type-chargement-invalide": "Unknown load type: BUDGETS, FACTURES or PAIEMENTS",
       "integration.comptable.type-correspondance-invalide": "Unknown mapping type: CENTRE_COUTS, FOURNISSEUR or ARTICLE",
-      "synchronisation.parametres.duree-invalide": "Enter a whole number of hours within the bounds shown."
+      "synchronisation.parametres.duree-invalide": "Enter a whole number of hours within the bounds shown.",
+      "traiteur.avis.courriel-invalide": "Enter a valid email address (254 characters at most) or leave the field empty.",
+      "traiteur.avis.consentement-requis": "Check the box to consent to the notices, or remove the address.",
+      "traiteur.avis.canal-inactif": "Email notices are not offered by your organization: leave the field empty."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -8715,7 +8718,9 @@
         "ANNULEE": "Message: {{message}}"
       },
       "modifier": "Edit the request {{objet}}",
-      "annuler": "Cancel the request {{objet}}"
+      "annuler": "Cancel the request {{objet}}",
+      "avis": "Email notices to {{courriel}}",
+      "retirerAvis": "Remove the notice address from request {{objet}}"
     },
     "mesDemandes": {
       "titre": "My requests",
@@ -8816,7 +8821,9 @@
       "remarques": "Remarks: {{remarques}}",
       "historique": "Request history",
       "etape": "{{etat}}, on {{instant}}",
-      "fermer": "Close the details"
+      "fermer": "Close the details",
+      "avisOui": "Email notices to the resident: yes",
+      "avisNon": "Email notices to the resident: no"
     },
     "parametres": {
       "ouvrir": "Settings",
@@ -8825,7 +8832,17 @@
       "delai": "Minimum notice in hours (required)",
       "aideDelai": "From 0 to 720 hours between the request and the service.",
       "enregistrer": "Save the settings",
-      "rappel": "Current version: minimum notice of {{heures}} h. Your entry is kept."
+      "rappel": "Current version: minimum notice of {{heures}} h. Your entry is kept.",
+      "avisCourriel": "Notify residents by email",
+      "aideAvisCourriel": "Residents may then give, for each request and with their consent, an address to be notified at. When off, no address is collected."
+    },
+    "avis": {
+      "titre": "Email notices (optional)",
+      "courriel": "Email to be notified",
+      "aideCourriel": "You will receive an email when the chef accepts, declines, asks you for details or serves your request. It only contains a link to “My requests”.",
+      "consentement": "I agree to receive these notices at this address",
+      "aideConsentement": "Required if you give an address. It is erased as soon as the request is closed, and you can remove it before then.",
+      "retire": "Address removed: you will no longer receive email notices for this request."
     }
   },
   "controlePrix": {
