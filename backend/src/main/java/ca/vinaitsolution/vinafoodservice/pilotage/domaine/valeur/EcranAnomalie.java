@@ -4,5 +4,7 @@ package ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur;
 public enum EcranAnomalie {
     PRESENCES,
     PRODUCTION,
-    INVENTAIRE
+    INVENTAIRE,
+    PERTES,
+    RECEPTIONS
 }

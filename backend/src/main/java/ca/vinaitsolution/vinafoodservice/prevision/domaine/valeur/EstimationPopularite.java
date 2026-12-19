@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -17,5 +18,12 @@ public record EstimationPopularite(CodeStrategiePopularite strategie, boolean es
         if (estimee == parts.isEmpty()) {
             throw new IllegalArgumentException("Une estimation a des parts, et seulement elle");
         }
+    }
+
+    /** La même estimation, un facteur publié de plus (services écartés, VF-39). */
+    public EstimationPopularite avec(FacteurPopularite facteur) {
+        List<FacteurPopularite> complets = new ArrayList<>(facteurs);
+        complets.add(facteur);
+        return new EstimationPopularite(strategie, estimee, repli, observations, parts, complets);
     }
 }

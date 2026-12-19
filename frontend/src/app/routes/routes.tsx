@@ -78,6 +78,7 @@ import { PageReceptions } from "../../approvisionnement/ui/page/PageReceptions";
 import { PageAlertes } from "../../pilotage/ui/page/PageAlertes";
 import { PageAnomalies } from "../../pilotage/ui/page/PageAnomalies";
 import { PageParametresAlertes } from "../../pilotage/ui/page/PageParametresAlertes";
+import { PageParametresAnomalies } from "../../pilotage/ui/page/PageParametresAnomalies";
 import { PageRapportsCouts } from "../../pilotage/ui/page/PageRapportsCouts";
 import { PageTableauDeBordPilotage } from "../../pilotage/ui/page/PageTableauDeBordPilotage";
 import { PageConnecteursReprise } from "../../integration/ui/page/PageConnecteursReprise";
@@ -188,6 +189,7 @@ function groupesPermis(permissions: ReadonlySet<string> | null, estPlateforme: b
 
 /** Onglets des journaux et anomalies (maquette 24), dans l'ordre de la maquette ; seuls ceux permis sont offerts. */
 const ONGLETS_JOURNAUX = [{ chemin: "/administration/anomalies", vue: "anomalies", permission: "pilotage.anomalies.lire" },
+  { chemin: "/administration/anomalies/seuils", vue: "seuilsAnomalies", permission: "pilotage.anomalies.configurer" },
   { chemin: "/administration/saisies", vue: "journalSaisies", permission: "audit.saisies.lire" },
   { chemin: "/administration/journal", vue: "journal", permission: "audit.configuration.lire" }] as const;
 
@@ -515,6 +517,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: "/administration/journal", element: <PageJournal />, handle: reperes("administration", "journal") },
           { path: "/administration/anomalies", element: <PageAnomalies />, handle: reperes("administration", "anomalies") },
+          { path: "/administration/anomalies/seuils", element: <PageParametresAnomalies />, handle: reperes("administration", "seuilsAnomalies") },
           { path: "/administration/saisies", element: <PageJournalSaisies />, handle: reperes("administration", "journalSaisies") },
         ],
       },

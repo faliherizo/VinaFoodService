@@ -1,10 +1,11 @@
 import type { Anomalie, DecisionAnomalie, EcranAnomalie, EtatAnomalie, FiltresAnomalies, TypeAnomalie } from "../modele/Anomalie";
 
 /** Types connus du client, dans l'ordre du catalogue. */
-export const TYPES_ANOMALIE: readonly TypeAnomalie[] = ["CORRECTIONS_REPETEES", "ECART_HORS_NORME", "SAISIE_INCOHERENTE", "MODIFICATION_TARDIVE"];
+export const TYPES_ANOMALIE: readonly TypeAnomalie[] = ["CORRECTIONS_REPETEES", "ECART_HORS_NORME", "SAISIE_INCOHERENTE", "MODIFICATION_TARDIVE",
+  "SERVI_SUPERIEUR_PRODUIT", "PERTE_SUPERIEURE_STOCK", "RECEPTION_SUPERIEURE_COMMANDE", "PRIX_RECU_HORS_INTERVALLE", "MODIFICATION_APRES_CLOTURE"];
 export const ETATS_ANOMALIE: readonly EtatAnomalie[] = ["A_EXAMINER", "PRISE_EN_CHARGE", "JUSTIFIEE", "EXCLUE"];
 export const DECISIONS_ANOMALIE: readonly DecisionAnomalie[] = ["PRISE_EN_CHARGE", "JUSTIFIEE", "EXCLUE"];
-export const ECRANS_ANOMALIE: readonly EcranAnomalie[] = ["PRESENCES", "PRODUCTION", "INVENTAIRE"];
+export const ECRANS_ANOMALIE: readonly EcranAnomalie[] = ["PRESENCES", "PRODUCTION", "INVENTAIRE", "PERTES", "RECEPTIONS"];
 
 /** Anomalies par page de la liste. */
 export const ANOMALIES_PAR_PAGE = 20;
@@ -39,6 +40,8 @@ const ECRANS: Readonly<Record<EcranAnomalie, (site: string, jour: string) => str
   PRESENCES: () => "/planification/previsions",
   PRODUCTION: (site, jour) => `/site/journee?siteId=${site}&jour=${jour}`,
   INVENTAIRE: (site) => `/site/inventaire?site=${site}`,
+  PERTES: (site) => `/site/inventaire?site=${site}`,
+  RECEPTIONS: () => "/approvisionnement/receptions",
 };
 
 /** Écran où corriger la donnée d'une anomalie, à son site et à son jour. */

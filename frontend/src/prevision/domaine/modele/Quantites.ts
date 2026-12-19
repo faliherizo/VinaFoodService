@@ -1,7 +1,7 @@
 import type { FacteurExplicatif } from "./Prevision";
 
 /** Facteur d'une quantité recommandée (ADR 0104), dans l'ordre du calcul. */
-export type SourceQuantite = "FREQUENTATION" | "POPULARITE" | "CONSOMMATION" | "SURPLUS";
+export type SourceQuantite = "FREQUENTATION" | "POPULARITE" | "CONSOMMATION" | "SURPLUS" | "EXCLUSIONS";
 
 /**
  * Facteur d'une quantité : retenu ou non par le calcul, sa valeur (personnes, pourcentage, portions par convive ou portions en

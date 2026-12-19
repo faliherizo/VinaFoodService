@@ -1,8 +1,10 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.application;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
+import ca.vinaitsolution.vinafoodservice.commun.application.vue.DonneeExclueVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
+import ca.vinaitsolution.vinafoodservice.commun.doublure.DonneesExcluesMemoire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresFenetre;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ProductionPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.EvolutionCoutsRequete;
@@ -19,14 +21,14 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.MetsServiVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.PerteObjetVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.RapportCoutsVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.ReferencesPilotageVue;
-import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancPilotage;
-import ca.vinaitsolution.vinafoodservice.pilotage.doublure.ProductionPilotageContrat;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.RapportTropVaste;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.SitePilotageIntrouvable;
-import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AxeConsolidation;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Attribution;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AxeConsolidation;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Periode;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.PertesValorisees;
+import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.doublure.ProductionPilotageContrat;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -215,6 +217,35 @@ class RapportsPilotageTest {
     }
 
     @Test
+    void doitEcarterDuServiLesRepasDontLaProductionEstExclueDesCalculsEtLeDire() {
+        // Arrange
+        banc.servir(banc.camp, OCTOBRE, poulet, "10");
+        banc.servir(banc.camp, OCTOBRE.plusDays(1), poulet, "30");
+        banc.servir(banc.camp, NOVEMBRE, poulet, "20");
+        banc.exclusions.exclure(banc.locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRODUCTION, banc.camp, OCTOBRE.plusDays(1),
+                banc.diner));
+        banc.exclusions.exclure(banc.locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRESENCE, banc.camp, NOVEMBRE, banc.diner));
+
+        // Act
+        RapportCoutsVue rapport = banc.rapport().traiter(requete("SERVI", "RECETTE", Optional.of(NOVEMBRE)));
+
+        // Assert
+        assertThat(rapport.explication().lacunes().repasExclus()).isEqualTo(1);
+        assertThat(rapport.total().valeurs().a().quantite()).isEqualByComparingTo("10");
+        assertThat(rapport.total().valeurs().b().orElseThrow().quantite()).isEqualByComparingTo("20");
+    }
+
+    @Test
+    void doitNeConsulterAucuneExclusionPourLesPertes() {
+        // Act
+        RapportCoutsVue rapport = banc.rapport().traiter(requete("PERTES", "SITE", Optional.empty()));
+
+        // Assert
+        assertThat(rapport.explication().lacunes().repasExclus()).isZero();
+        assertThat(banc.exclusions.demandes).isEmpty();
+    }
+
+    @Test
     void doitNePasChiffrerBQuandRienNYEstServi() {
         // Arrange
         banc.servir(banc.camp, OCTOBRE, poulet, "10");
@@ -286,7 +317,7 @@ class RapportsPilotageTest {
                         UUID.randomUUID(), "Perte", new PertesValorisees(Optional.empty(), BigDecimal.ZERO, false, 1)));
             }
         };
-        CalculRapport calcul = new CalculRapport(debordee, banc.couts);
+        CalculRapport calcul = new CalculRapport(debordee, banc.couts, new DonneesExcluesMemoire());
         var parametres = ca.vinaitsolution.vinafoodservice.pilotage.application.validator.ParametresRapportValidation
                 .rapport(parametres("SERVI", "SITE", Optional.empty(), Optional.empty()));
         var pertes = ca.vinaitsolution.vinafoodservice.pilotage.application.validator.ParametresRapportValidation

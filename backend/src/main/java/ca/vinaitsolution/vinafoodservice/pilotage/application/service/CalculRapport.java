@@ -1,5 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.application.service;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.DonneesExclues;
+import ca.vinaitsolution.vinafoodservice.commun.application.vue.DonneeExclueVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.critere.CriteresFenetre;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
@@ -27,13 +29,23 @@ import java.util.stream.Stream;
 /**
  * Faits d'un rapport sur un ensemble de sites (ADR 0128) : pertes en vigueur de chaque période, ou portions servies chiffrées site par
  * site aux jours de référence — version de A aux prix de A pour tous les mets, puis, en comparaison, version de B aux prix de A et
- * aux prix de B pour les mets servis en B. Toute lecture qui dépasse sa borne est refusée, jamais tronquée.
+ * aux prix de B pour les mets servis en B. Toute lecture qui dépasse sa borne est refusée, jamais tronquée. Les portions servies
+ * des repas dont la production est exclue des calculs (VF-39, ADR 0167) sont écartées, et leur nombre publié.
  */
-public record CalculRapport(ProductionPilotage production, CoutsPilotage couts) {
+public record CalculRapport(ProductionPilotage production, CoutsPilotage couts, DonneesExclues exclusions) {
 
     public CalculRapport {
         Objects.requireNonNull(production, "production");
         Objects.requireNonNull(couts, "couts");
+        Objects.requireNonNull(exclusions, "exclusions");
+    }
+
+    /** Faits du rapport et nombre de repas dont la production, exclue des calculs, a été écartée. */
+    public record Faits(List<FaitRapport> faits, int repasExclus) {
+
+        public Faits {
+            faits = List.copyOf(faits);
+        }
     }
 
     /** Jours de référence des coûts : celui de A, et celui de B en comparaison. */
@@ -50,12 +62,34 @@ public record CalculRapport(ProductionPilotage production, CoutsPilotage couts) 
     }
 
     public List<FaitRapport> faits(LocataireId locataire, ParametresRapport parametres, Set<UUID> sites, LocalDate aujourdhui) {
+        return expliques(locataire, parametres, sites, aujourdhui).faits();
+    }
+
+    /** Faits et repas écartés (seul un rapport des portions servies en écarte). */
+    public Faits expliques(LocataireId locataire, ParametresRapport parametres, Set<UUID> sites, LocalDate aujourdhui) {
         if (parametres.rapport().estAttribuable()) {
-            return servis(locataire, parametres, sites, Jours.de(parametres, aujourdhui));
+            Set<CriteresFenetre.RepasExclu> exclusA = exclus(locataire, sites, parametres.a());
+            Set<CriteresFenetre.RepasExclu> exclusB = parametres.b().map(periode -> exclus(locataire, sites, periode)).orElse(Set.of());
+            return new Faits(servis(locataire, parametres, new Exclus(sites, exclusA, exclusB), Jours.de(parametres, aujourdhui)),
+                    exclusA.size() + exclusB.size());
         }
         Stream<FaitRapport> a = pertes(locataire, sites, parametres.a(), false);
         Stream<FaitRapport> b = parametres.b().map(periode -> pertes(locataire, sites, periode, true)).orElseGet(Stream::empty);
-        return Stream.concat(a, b).toList();
+        return new Faits(Stream.concat(a, b).toList(), 0);
+    }
+
+    /** Sites lus et repas exclus de chaque période. */
+    private record Exclus(Set<UUID> sites, Set<CriteresFenetre.RepasExclu> a, Set<CriteresFenetre.RepasExclu> b) {
+    }
+
+    private Set<CriteresFenetre.RepasExclu> exclus(LocataireId locataire, Set<UUID> sites, Periode periode) {
+        if (sites.isEmpty()) {
+            return Set.of();
+        }
+        return exclusions.exclues(locataire, new DonneesExclues.Demande(sites, periode.debut(), periode.fin())).stream()
+                .filter(donnee -> donnee.nature() == DonneeExclueVue.Nature.PRODUCTION)
+                .map(donnee -> new CriteresFenetre.RepasExclu(donnee.site(), donnee.jour(), donnee.typeRepas()))
+                .collect(Collectors.toSet());
     }
 
     private Stream<FaitRapport> pertes(LocataireId locataire, Set<UUID> sites, Periode periode, boolean enB) {
@@ -68,11 +102,11 @@ public record CalculRapport(ProductionPilotage production, CoutsPilotage couts) 
                 perte.pertes().contribution(enB));
     }
 
-    private List<FaitRapport> servis(LocataireId locataire, ParametresRapport parametres, Set<UUID> sites, Jours jours) {
+    private List<FaitRapport> servis(LocataireId locataire, ParametresRapport parametres, Exclus lus, Jours jours) {
         Map<FaitRapport.Origine, Servi> servis = new LinkedHashMap<>();
-        borne(production.servis(locataire, new CriteresFenetre(sites, parametres.a())))
+        borne(production.servis(locataire, new CriteresFenetre(lus.sites(), parametres.a(), lus.a())))
                 .forEach(mets -> servis.merge(origine(mets), new Servi(mets.portions(), BigDecimal.ZERO, mets.nom()), Servi::plus));
-        parametres.b().ifPresent(periode -> borne(production.servis(locataire, new CriteresFenetre(sites, periode)))
+        parametres.b().ifPresent(periode -> borne(production.servis(locataire, new CriteresFenetre(lus.sites(), periode, lus.b())))
                 .forEach(mets -> servis.merge(origine(mets), new Servi(BigDecimal.ZERO, mets.portions(), mets.nom()), Servi::plus)));
         return servis.entrySet().stream()
                 .collect(Collectors.groupingBy(entree -> entree.getKey().siteId(), LinkedHashMap::new,

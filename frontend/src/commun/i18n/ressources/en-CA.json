@@ -109,7 +109,8 @@
     "budgets": "Budgets",
     "anomalies": "Anomalies",
     "journalSaisies": "Data entry audit log",
-    "ongletsJournaux": "Logs and anomalies"
+    "ongletsJournaux": "Logs and anomalies",
+    "seuilsAnomalies": "Anomaly thresholds"
   },
   "commun": {
     "chargement": "Loading…",
@@ -4307,6 +4308,18 @@
       "notions": [
         "The author is named only if you may identify them; otherwise only their roles are shown."
       ]
+    },
+    "seuilsAnomalies": {
+      "titre": "Anomaly thresholds",
+      "objet": "Turn each entry consistency check on and set its threshold and window.",
+      "etapes": [
+        "Check the checks to turn on and enter their threshold, and their window if they have one, within the stated bounds.",
+        "Save: if someone else changed them meanwhile, reload and start again."
+      ],
+      "notions": [
+        "Tolerance: difference, in percent, below which no anomaly is reported.",
+        "Thresholds apply to the whole organization; each save is recorded in the configuration log."
+      ]
     }
   },
   "vitrine": {
@@ -5617,7 +5630,8 @@
       "CEDULES": "Contingent schedules",
       "HISTORIQUE": "Historical variances",
       "TRAVAUX": "Type of work",
-      "EVENEMENT": "Exceptional event"
+      "EVENEMENT": "Exceptional event",
+      "EXCLUSIONS": "Meals excluded from calculations"
     },
     "nature": {
       "TRAVAUX": "Work",
@@ -7221,7 +7235,8 @@
         "FREQUENTATION": "Expected attendance",
         "POPULARITE": "Dish popularity",
         "CONSOMMATION": "Portions served per diner",
-        "SURPLUS": "Usable surpluses"
+        "SURPLUS": "Usable surpluses",
+        "EXCLUSIONS": "Meals excluded from calculations"
       },
       "preRemplir": "Prefill with the recommended"
     }
@@ -7260,6 +7275,10 @@
       "OBSERVATIONS": {
         "retenu": "Observed services used: {{valeur}}",
         "relache": "Observed services: {{valeur}}"
+      },
+      "EXCLUSIONS": {
+        "retenu": "Meals excluded from calculations: {{valeur}}",
+        "relache": "Meals excluded from calculations: {{valeur}}"
       }
     },
     "repli": "Too few observations with every criterion: the strategy relaxed some, as the factors state.",
@@ -7887,7 +7906,9 @@
       "metsNonChiffres_one": "{{count}} dish without a cost: amounts marked “≥” are minimums.",
       "metsNonChiffres_other": "{{count}} dishes without a cost: amounts marked “≥” are minimums.",
       "pertesNonValorisees_one": "{{count}} loss not valued: amounts marked “≥” are minimums.",
-      "pertesNonValorisees_other": "{{count}} losses not valued: amounts marked “≥” are minimums."
+      "pertesNonValorisees_other": "{{count}} losses not valued: amounts marked “≥” are minimums.",
+      "repasExclus_one": "{{count}} meal set aside: its production is excluded from calculations by an anomaly decision.",
+      "repasExclus_other": "{{count}} meals set aside: their production is excluded from calculations by an anomaly decision."
     },
     "export": {
       "csv": "Export as CSV",
@@ -8086,7 +8107,23 @@
         "JOUR_CONCERNE": "Day concerned",
         "SAISIE_LE": "Entered on",
         "DELAI_JOURS": "Delay (days)",
-        "CORRECTION": "Correction of an earlier entry"
+        "CORRECTION": "Correction of an earlier entry",
+        "METS": "Dish",
+        "PRODUITES": "Portions produced",
+        "SERVIES": "Portions served",
+        "SURPLUS": "Portions put in surplus",
+        "PERDUES": "Portions lost",
+        "TOLERANCE_POURCENTAGE": "Tolerance (%)",
+        "DENREE": "Food item",
+        "PERDUE": "Quantity lost",
+        "STOCK_AVANT": "Stock before the loss",
+        "COMMANDE": "Order",
+        "COMMANDEE": "Quantity ordered",
+        "LIVREE": "Quantity delivered",
+        "PRIX_CONVENU": "Agreed price",
+        "PRIX_RECU": "Received price",
+        "CLOTURE_LE": "Period closed on",
+        "DELAI_CLOTURE_JOURS": "Closing delay (days)"
       },
       "parametres": {
         "titre": "Alert thresholds",
@@ -8156,7 +8193,12 @@
         "CORRECTIONS_REPETEES": "Repeated corrections",
         "ECART_HORS_NORME": "Out-of-norm value",
         "SAISIE_INCOHERENTE": "Inconsistent entry",
-        "MODIFICATION_TARDIVE": "Late change"
+        "MODIFICATION_TARDIVE": "Late change",
+        "SERVI_SUPERIEUR_PRODUIT": "Served above produced",
+        "PERTE_SUPERIEURE_STOCK": "Loss above stock",
+        "RECEPTION_SUPERIEURE_COMMANDE": "Receipt above order",
+        "PRIX_RECU_HORS_INTERVALLE": "Received price out of range",
+        "MODIFICATION_APRES_CLOTURE": "Change after closing"
       },
       "etat": {
         "A_EXAMINER": "To review",
@@ -8193,7 +8235,47 @@
       "aideMotif": "Required to justify or exclude; at most {{maximum}} characters.",
       "enregistrer": "Record the decision",
       "oui": "Yes",
-      "non": "No"
+      "non": "No",
+      "parametres": {
+        "titre": "Anomaly thresholds",
+        "explication": "Turn each consistency check on or off and set its threshold, and its window when it has one. Each save is versioned and recorded in the configuration log.",
+        "reglages": "Consistency checks",
+        "actif": "On",
+        "seuil": {
+          "JOURS": "Threshold (days)",
+          "PORTIONS": "Threshold (portions)",
+          "POURCENTAGE": "Tolerance (%)",
+          "CORRECTIONS": "Threshold (corrections)",
+          "HEURES": "Threshold (hours)",
+          "DIXIEMES": "Score threshold (tenths)",
+          "PORTIONS_PAR_CONVIVE": "Threshold (portions per diner)",
+          "SANS_OBJET": "Threshold"
+        },
+        "fenetre": {
+          "JOURS": "Window (days)",
+          "HEURES": "Window (hours)",
+          "PORTIONS": "Window (portions)",
+          "POURCENTAGE": "Window (%)",
+          "CORRECTIONS": "Window (corrections)",
+          "DIXIEMES": "Window (tenths)",
+          "PORTIONS_PAR_CONVIVE": "Window (portions per diner)",
+          "SANS_OBJET": "Window"
+        },
+        "bornes": "Between {{minimum}} and {{maximum}}; {{parDefaut}} by default.",
+        "definition": {
+          "CORRECTIONS_REPETEES": "The same entry corrected at least the set number of times within the window of hours.",
+          "ECART_HORS_NORME": "An entry whose deviation from the median of previous days reaches the set score.",
+          "SAISIE_INCOHERENTE": "Portions served with no attendance entered, or more portions per diner than the threshold.",
+          "MODIFICATION_TARDIVE": "An entry changed more than this number of days after the day concerned.",
+          "SERVI_SUPERIEUR_PRODUIT": "Portions of a dish served, put in surplus and lost beyond its portions produced, by more than the tolerance.",
+          "PERTE_SUPERIEURE_STOCK": "A loss recorded beyond the available stock of the food item, by more than the tolerance.",
+          "RECEPTION_SUPERIEURE_COMMANDE": "A quantity received beyond the quantity ordered, without substitution, by more than the tolerance.",
+          "PRIX_RECU_HORS_INTERVALLE": "A received price that differs from the agreed price by more than the tolerance, up or down.",
+          "MODIFICATION_APRES_CLOTURE": "An entry made after its period closed: the month of the day concerned, closed this number of days after its end."
+        },
+        "enregistrer": "Save thresholds",
+        "enregistres": "Thresholds saved."
+      }
     }
   },
   "finance": {
@@ -8346,7 +8428,8 @@
       "FREQUENTATION": "Expected attendance",
       "POPULARITE": "Dish popularity",
       "CONSOMMATION": "Portions served per diner",
-      "SURPLUS": "Usable surpluses"
+      "SURPLUS": "Usable surpluses",
+      "EXCLUSIONS": "Meals excluded from calculations"
     },
     "fondement": {
       "FREQUENTATION_one": "Attendance forecast for the meal",

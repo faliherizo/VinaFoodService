@@ -24,17 +24,49 @@ public interface ProductionPubliee {
     /** Rôle du catalogue des types de repas désigné par le tenant, dont les productions portent les valeurs. */
     String ROLE_TYPES_REPAS = ReferencesProduction.ROLE_REPAS;
 
-    /** Sites lus (au plus 200, ceux du référentiel) et jours, bornes incluses. */
-    record Fenetre(Set<UUID> sites, LocalDate du, LocalDate au) {
+    /** Repas exclus au plus par lecture. */
+    int EXCLUS_MAX = 20_000;
+
+    /**
+     * Sites lus (au plus 200, ceux du référentiel) et jours, bornes incluses ; repas dont les portions servies sont écartées (au plus
+     * {@value #EXCLUS_MAX} : production exclue des calculs par le traitement d'une anomalie, VF-39).
+     */
+    record Fenetre(Set<UUID> sites, LocalDate du, LocalDate au, Set<RepasExclu> exclus) {
 
         public Fenetre {
             sites = Set.copyOf(sites);
             Objects.requireNonNull(du, "du");
             Objects.requireNonNull(au, "au");
+            exclus = Set.copyOf(exclus);
+            if (exclus.size() > EXCLUS_MAX) {
+                throw new IllegalArgumentException("au plus " + EXCLUS_MAX + " repas exclus par lecture : " + exclus.size());
+            }
+        }
+
+        public Fenetre(Set<UUID> sites, LocalDate du, LocalDate au) {
+            this(sites, du, au, Set.of());
         }
     }
 
-    /** Portions servies (saisies) par site, repas et mets, triées par site, repas, mets ; les productions sans servi sont omises. */
+    /** Repas d'un type, à un site et à un jour. */
+    record RepasExclu(UUID site, LocalDate jour, UUID typeRepas) {
+
+        public RepasExclu {
+            Objects.requireNonNull(site, "site");
+            Objects.requireNonNull(jour, "jour");
+            Objects.requireNonNull(typeRepas, "typeRepas");
+        }
+
+        /** Clé du repas (« site|jour|type »), comparée en base à celle de chaque production. */
+        public String cle() {
+            return site + "|" + jour + "|" + typeRepas;
+        }
+    }
+
+    /**
+     * Portions servies (saisies) par site, repas et mets, triées par site, repas, mets ; les productions sans servi et celles des
+     * repas exclus sont omises.
+     */
     List<PortionsServiesVue> portionsServies(LocataireId locataire, Fenetre fenetre);
 
     /** Pertes en vigueur (non corrigées) par site, repas (facultatif) et objet ; une correction remplace la perte corrigée. */

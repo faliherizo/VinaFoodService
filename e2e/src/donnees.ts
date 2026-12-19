@@ -48,6 +48,7 @@ import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
+import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1177,3 +1178,23 @@ exiger(VF31.chemin === "/administration/anomalies" && VF31.cheminSaisies === "/a
   "vf31 : écrans des anomalies et du journal des saisies");
 exiger(/^\d{4}-\d{2}-\d{2}$/.test(VF31.debutFictif) && /^\d{4}-\d{2}-\d{2}$/.test(VF31.finFictive) && VF31.finFictive < VF31.debutFictif,
   "vf31 : période fictive inversée (fin avant début), dates AAAA-MM-JJ");
+
+/**
+ * VF-39 — seuils des anomalies (EF-63), onglet des journaux et anomalies : seul un seuil hors bornes est soumis, refusé par champ,
+ * si bien que les paramètres du tenant restent intacts.
+ */
+export const VF39 = {
+  chemin: texte(vf39.chemin, "vf39.chemin"),
+  titre: texte(vf39.titre, "vf39.titre"),
+  onglets: texte(vf39.onglets, "vf39.onglets"),
+  onglet: texte(vf39.onglet, "vf39.onglet"),
+  controles: vf39.controles.map((controle, rang) => texte(controle, `vf39.controles[${String(rang)}]`)),
+  controlePrix: texte(vf39.controlePrix, "vf39.controlePrix"),
+  tolerance: texte(vf39.tolerance, "vf39.tolerance"),
+  toleranceHorsBornes: texte(vf39.toleranceHorsBornes, "vf39.toleranceHorsBornes"),
+  enregistrer: texte(vf39.enregistrer, "vf39.enregistrer"),
+  erreurSeuil: texte(vf39.erreurSeuil, "vf39.erreurSeuil"),
+};
+exiger(VF39.chemin === "/administration/anomalies/seuils", "vf39 : écran des seuils des anomalies");
+exiger(VF39.controles.includes(VF39.controlePrix), "vf39.controlePrix : un des contrôles listés");
+exiger(/^\d+$/.test(VF39.toleranceHorsBornes) && Number(VF39.toleranceHorsBornes) > 100, "vf39.toleranceHorsBornes : entier au-delà de 100 %");

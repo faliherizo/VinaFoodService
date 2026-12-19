@@ -41,7 +41,7 @@ export function versRapport(dto: RapportCoutsDto): RapportCouts {
     total: versLigne(dto.total),
     lignes: { elements: (lignes.elements ?? []).map(versLigne), page: lignes.page,
       totalPages: lignes.totalPages ?? Math.max(1, Math.ceil(lignes.total / Math.max(lignes.taille, 1))) },
-    explication: { ...dto.explication },
+    explication: { ...dto.explication, repasExclus: dto.explication.repasExclus ?? 0 },
   };
 }
 

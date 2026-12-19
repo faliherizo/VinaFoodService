@@ -99,7 +99,7 @@ public final class PilotageMappeur {
 
     private static ExplicationReponse explication(ExplicationVue vue) {
         return new ExplicationReponse(vue.methode(), vue.referenceA(), vue.referenceB().orElse(null), vue.lacunes().metsNonChiffres(),
-                vue.lacunes().pertesNonValorisees());
+                vue.lacunes().pertesNonValorisees(), vue.lacunes().repasExclus());
     }
 
     private static PointEvolutionReponse point(PointEvolutionVue vue) {

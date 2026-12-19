@@ -1,7 +1,8 @@
 import type { TypePrevision } from "./Prevision";
 
 /** Critère d'une popularité, publié comme facteur (ADR 0104) ; `retenu` dit s'il a filtré les observations. */
-export type SourcePopularite = "AUTRES_CHOIX" | "SITE" | "SAISON" | "CONTINGENT" | "CEDULE" | "HISTORIQUE" | "OBSERVATIONS";
+export type SourcePopularite = "AUTRES_CHOIX" | "SITE" | "SAISON" | "CONTINGENT" | "CEDULE" | "HISTORIQUE" | "OBSERVATIONS"
+  | "EXCLUSIONS";
 
 /** Facteur d'une popularité : sa source, s'il a été retenu ou relâché, et ses valeurs (identifiants, noms, dates, nombre). */
 export interface FacteurPopularite {

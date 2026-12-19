@@ -1,11 +1,13 @@
 package ca.vinaitsolution.vinafoodservice.prevision.application;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.application.vue.DonneeExclueVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinafoodservice.commun.doublure.DonneesExcluesMemoire;
 import ca.vinaitsolution.vinafoodservice.prevision.application.port.CedulesSite;
 import ca.vinaitsolution.vinafoodservice.prevision.application.port.TypesPrevision;
 import ca.vinaitsolution.vinafoodservice.prevision.application.requete.ListerFacteursRequete;
@@ -61,6 +63,8 @@ import static org.assertj.core.api.Assertions.tuple;
 /** Prévision expliquée, facteurs et types sur doublures (VF-16, CA-4 à CA-9 ; ADR 0104). */
 class PrevisionRequetesTest {
 
+    private final DonneesExcluesMemoire exclusions = new DonneesExcluesMemoire();
+
     private static final PorteeUtilisateur TOUT_LE_TENANT = permission -> Optional.empty();
     private static final PorteeUtilisateur AUCUN_SITE = permission -> Optional.of(Set.of());
     private static final int EFFECTIF = 150;
@@ -101,7 +105,7 @@ class PrevisionRequetesTest {
 
     private PrevisionPresencesVue prevoir(PorteeUtilisateur portee, String du, String au) {
         PrevoirPresencesGestionnaire gestionnaire = new PrevoirPresencesGestionnaire(
-                new SourcesPrevision(CEDULES, presences, facteurs, parametres), types,
+                new SourcesPrevision(CEDULES, presences, facteurs, parametres, exclusions), types,
                 new PolitiquesPrevision(List.of(new PolitiquePrevisionContingents(), new PolitiquePrevisionCorrectionEcarts())),
                 new EnvironnementPrevision(lisible(portee), horloge));
         return gestionnaire.traiter(new PrevoirPresencesRequete(locataire, camp, LocalDate.parse(du), LocalDate.parse(au)));
@@ -195,6 +199,47 @@ class PrevisionRequetesTest {
     }
 
     @Test
+    void doitEcarterDeLHistoriqueLesPresencesExcluesDesCalculsEtLeDire() {
+        // Arrange
+        reels("2026-11-05", 9, 120);
+        reels("2026-11-14", 1, 1_200);
+        exclusions.exclure(locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRESENCE, camp.valeur(), LocalDate.parse("2026-11-14"),
+                DINER));
+        exclusions.exclure(locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRESENCE, camp.valeur(), LocalDate.parse("2026-11-13"),
+                SOUPER_RETIRE));
+
+        // Act
+        PrevisionPresencesVue prevision = prevoir(TOUT_LE_TENANT, "2026-11-20", "2026-11-20");
+
+        // Assert
+        assertThat(prevision.lignes()).singleElement().extracting(PrevisionPresencesVue.Ligne::prevision).satisfies(calcul -> {
+            assertThat(calcul.valeur()).isEqualTo(120);
+            assertThat(calcul.facteurs()).filteredOn(facteur -> facteur.source().equals("EXCLUSIONS")).singleElement()
+                    .satisfies(facteur -> {
+                        assertThat(facteur.valeur()).isEqualByComparingTo("1");
+                        assertThat(facteur.effet()).isZero();
+                    });
+        });
+        assertThat(exclusions.demandes).singleElement().satisfies(demande -> {
+            assertThat(demande.sites()).containsExactly(camp.valeur());
+            assertThat(demande.au()).isEqualTo(LocalDate.parse("2026-11-15"));
+        });
+    }
+
+    @Test
+    void doitTaireLesExclusionsQuandAucunePresenceNEstEcartee() {
+        // Arrange
+        reels("2026-11-05", 10, 120);
+
+        // Act
+        PrevisionPresencesVue prevision = prevoir(TOUT_LE_TENANT, "2026-11-20", "2026-11-20");
+
+        // Assert
+        assertThat(prevision.lignes().getFirst().prevision().facteurs()).extracting(PrevisionPresencesVue.Facteur::source)
+                .doesNotContain("EXCLUSIONS");
+    }
+
+    @Test
     void doitReplierSurLesContingentsFauteDObservationsSuffisantes() {
         // Arrange
         reels("2026-11-13", 2, 120);
@@ -281,7 +326,7 @@ class PrevisionRequetesTest {
     void doitRefuserLaPrevisionDUnSiteInconnuDuTenant() {
         // Arrange
         PrevoirPresencesGestionnaire gestionnaire = new PrevoirPresencesGestionnaire(
-                new SourcesPrevision(CEDULES, presences, facteurs, parametres), types,
+                new SourcesPrevision(CEDULES, presences, facteurs, parametres, exclusions), types,
                 new PolitiquesPrevision(List.of(new PolitiquePrevisionContingents(), new PolitiquePrevisionCorrectionEcarts())),
                 new EnvironnementPrevision(lisible(TOUT_LE_TENANT), horloge));
         PrevoirPresencesRequete ailleurs = new PrevoirPresencesRequete(new LocataireId(UUID.randomUUID()), camp,

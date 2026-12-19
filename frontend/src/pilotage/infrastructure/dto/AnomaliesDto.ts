@@ -19,3 +19,17 @@ export interface AnomaliesDto {
   readonly sites?: readonly { readonly id: string; readonly nom: string | null }[];
   readonly indisponibles?: readonly string[];
 }
+
+/** Paramètres des anomalies rendus par l'API (VF-39) ; la liste peut être absente. */
+export interface BorneAnomalieDto {
+  readonly valeur: number;
+  readonly unite: string;
+  readonly minimum: number;
+  readonly maximum: number;
+  readonly parDefaut: number;
+}
+
+export interface ParametresAnomaliesDto {
+  readonly reglages?: readonly { readonly type: string; readonly actif: boolean; readonly seuil: BorneAnomalieDto; readonly fenetre: BorneAnomalieDto }[];
+  readonly version: number;
+}

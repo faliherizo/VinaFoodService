@@ -1,5 +1,5 @@
 /** Facteur d'une quantité recommandée, tel que la prévision le publie (ADR 0104), dans l'ordre du calcul. */
-export type SourceRecommandation = "FREQUENTATION" | "POPULARITE" | "CONSOMMATION" | "SURPLUS";
+export type SourceRecommandation = "FREQUENTATION" | "POPULARITE" | "CONSOMMATION" | "SURPLUS" | "EXCLUSIONS";
 
 export interface FacteurRecommandation {
   readonly source: SourceRecommandation;

@@ -1,10 +1,12 @@
 package ca.vinaitsolution.vinafoodservice.prevision.application;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.application.vue.DonneeExclueVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinafoodservice.commun.doublure.DonneesExcluesMemoire;
 import ca.vinaitsolution.vinafoodservice.prevision.application.commande.RemplacerParametresPopulariteCommande;
 import ca.vinaitsolution.vinafoodservice.prevision.application.commande.gestionnaire.RemplacerParametresPopulariteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.prevision.application.port.CedulesSite;
@@ -22,8 +24,8 @@ import ca.vinaitsolution.vinafoodservice.prevision.application.vue.ContingentPre
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.JourPresenceVue;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.ParametresPopulariteVue;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.ParametresRemplacesVue;
-import ca.vinaitsolution.vinafoodservice.prevision.application.vue.PopularitesRepasVue;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.PopulariteVue;
+import ca.vinaitsolution.vinafoodservice.prevision.application.vue.PopularitesRepasVue;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.PortionServieVue;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.RotationVue;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.TypePrevisionVue;
@@ -68,6 +70,8 @@ import static org.assertj.core.api.Assertions.tuple;
  * les 7 et 8, le sauté et le pouding. L'équipe A (cédule 14-7) est présente chaque jour sauf le 2.
  */
 class PopulariteApplicationTest {
+
+    private final DonneesExcluesMemoire exclusions = new DonneesExcluesMemoire();
 
     private static final PorteeUtilisateur TOUT_LE_TENANT = permission -> Optional.empty();
     private static final PorteeUtilisateur AUCUN_SITE = permission -> Optional.of(Set.of());
@@ -128,7 +132,7 @@ class PopulariteApplicationTest {
     }
 
     private EstimationsPopularite estimations() {
-        return new EstimationsPopularite(new SourcesPopularite(portions, types, CEDULES, parametres),
+        return new EstimationsPopularite(new SourcesPopularite(portions, types, CEDULES, parametres, exclusions),
                 new PolitiquesPopularite(List.of(new PolitiquePopulariteObservee())), horloge);
     }
 
@@ -163,6 +167,32 @@ class PopulariteApplicationTest {
                 .containsExactly(tuple(casserole.valeur(), new BigDecimal("75.0")), tuple(dessert.valeur(), new BigDecimal("25.0")));
         assertThat(facteurs(popularite)).containsEntry("CONTINGENT", List.of("Équipe A")).containsEntry("CEDULE", List.of("14-7"))
                 .containsEntry("HISTORIQUE", List.of("2025-11-15", "2026-11-14"));
+    }
+
+    @Test
+    void doitEcarterLesPortionsDUnRepasExcluDesCalculsEtLeDire() {
+        // Arrange
+        exclusions.exclure(locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRODUCTION, camp.valeur(), LocalDate.of(2026, 11, 10),
+                diner.valeur()));
+        exclusions.exclure(locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRESENCE, camp.valeur(), LocalDate.of(2026, 11, 9),
+                diner.valeur()));
+
+        // Act
+        PopularitesRepasVue vue = estimer(diner, Optional.empty(), Set.of());
+
+        // Assert
+        PopulariteVue popularite = vue.popularite().orElseThrow();
+        assertThat(popularite.estimation().observations()).isEqualTo(8);
+        assertThat(facteurs(popularite)).containsEntry("EXCLUSIONS", List.of("1"));
+    }
+
+    @Test
+    void doitTaireLesExclusionsQuandAucunRepasNEstEcarte() {
+        // Act
+        PopularitesRepasVue vue = estimer(diner, Optional.empty(), Set.of());
+
+        // Assert
+        assertThat(facteurs(vue.popularite().orElseThrow())).doesNotContainKey("EXCLUSIONS");
     }
 
     @Test

@@ -1,10 +1,12 @@
 package ca.vinaitsolution.vinafoodservice.prevision.application;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.application.vue.DonneeExclueVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinafoodservice.commun.doublure.DonneesExcluesMemoire;
 import ca.vinaitsolution.vinafoodservice.prevision.application.commande.RemplacerParametresQuantitesCommande;
 import ca.vinaitsolution.vinafoodservice.prevision.application.commande.gestionnaire.RemplacerParametresQuantitesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.prevision.application.port.CedulesSite;
@@ -83,6 +85,8 @@ import static org.assertj.core.api.Assertions.tuple;
  */
 class QuantitesApplicationTest {
 
+    private final DonneesExcluesMemoire exclusions = new DonneesExcluesMemoire();
+
     private static final PorteeUtilisateur TOUT_LE_TENANT = permission -> Optional.empty();
     private static final PorteeUtilisateur AUCUN_SITE = permission -> Optional.of(Set.of());
     private static final UUID EQUIPE = UUID.randomUUID();
@@ -144,9 +148,9 @@ class QuantitesApplicationTest {
 
     private RecommanderQuantitesGestionnaire gestionnaire(PorteeUtilisateur portee) {
         EstimationsPopularite popularite = new EstimationsPopularite(new SourcesPopularite(portions, types, CEDULES,
-                new ParametresPopulariteMemoire()), new PolitiquesPopularite(List.of(new PolitiquePopulariteObservee())), horloge);
+                new ParametresPopulariteMemoire(), exclusions), new PolitiquesPopularite(List.of(new PolitiquePopulariteObservee())), horloge);
         PrevisionSite presences = new PrevisionSite(new SourcesPrevision(CEDULES, reelles, new FacteursMemoire(),
-                new ParametresPrevisionMemoire()), typesPrevision, new PolitiquesPrevision(List.of(new PolitiquePrevisionContingents(),
+                new ParametresPrevisionMemoire(), exclusions), typesPrevision, new PolitiquesPrevision(List.of(new PolitiquePrevisionContingents(),
                 new PolitiquePrevisionCorrectionEcarts())), horloge);
         EnvironnementQuantites environnement = new EnvironnementQuantites(new PolitiquesQuantites(List.of(
                 new PolitiqueQuantitesPartsPrevues(), new PolitiqueQuantitesConsommationObservee())), presences, reelles);
@@ -218,6 +222,26 @@ class QuantitesApplicationTest {
         QuantitesRecommandeesVue.Facteur consommation = vue.mets().get(0).quantite().orElseThrow().facteurs().get(2);
         assertThat(consommation.observations()).isEqualTo(10);
         assertThat(consommation.valeur()).isEqualByComparingTo("1.10");
+    }
+
+    @Test
+    void doitEcarterDeLaConsommationLesRepasExclusDesCalculsEtLeDire() {
+        // Arrange
+        exclusions.exclure(locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRESENCE, camp.valeur(), LocalDate.of(2026, 11, 13),
+                diner.valeur()));
+        exclusions.exclure(locataire, new DonneeExclueVue(DonneeExclueVue.Nature.PRODUCTION, camp.valeur(), LocalDate.of(2026, 11, 14),
+                diner.valeur()));
+
+        // Act
+        QuantitesRecommandeesVue vue = recommander(Optional.of(JOUR), List.of());
+
+        // Assert
+        List<QuantitesRecommandeesVue.Facteur> facteurs = vue.mets().get(0).quantite().orElseThrow().facteurs();
+        assertThat(facteurs.get(2).observations()).isEqualTo(8);
+        assertThat(facteurs.getLast()).extracting(QuantitesRecommandeesVue.Facteur::source, QuantitesRecommandeesVue.Facteur::retenu,
+                QuantitesRecommandeesVue.Facteur::effet, QuantitesRecommandeesVue.Facteur::observations)
+                .containsExactly("EXCLUSIONS", false, 0, 2);
+        assertThat(facteurs.getLast().valeur()).isEqualByComparingTo("2");
     }
 
     @Test

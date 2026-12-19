@@ -54,6 +54,16 @@ describe("PageAnomalies", () => {
     expect(within(onglets).getByRole("link", { name: "Anomalies" })).toHaveAttribute("aria-current", "page");
     expect(within(onglets).getByRole("link", { name: "Journal d'audit des saisies" })).toHaveAttribute("href", "/administration/saisies");
     expect(within(onglets).getByRole("link", { name: "Journal de configuration" })).toHaveAttribute("href", "/administration/journal");
+    expect(within(onglets).queryByRole("link", { name: "Seuils des anomalies" })).not.toBeInTheDocument();
+  });
+
+  it("offre l'onglet des seuils des anomalies à qui les configure", async () => {
+    // Act
+    rendre("/administration/anomalies", {}, ["pilotage.anomalies.lire", "pilotage.anomalies.configurer"]);
+
+    // Assert
+    const onglets = await screen.findByRole("navigation", { name: "Journaux et anomalies" });
+    expect(within(onglets).getByRole("link", { name: "Seuils des anomalies" })).toHaveAttribute("href", "/administration/anomalies/seuils");
   });
 
   it("n'offre pas d'onglets à qui ne lit que les anomalies", async () => {

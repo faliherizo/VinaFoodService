@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.config;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.DonneesExclues;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CommandesPilotage;
@@ -52,8 +53,8 @@ public class ConfigurationPilotage {
     }
 
     @Bean
-    CalculRapport calculRapport(ProductionPilotage production, CoutsPilotage couts) {
-        return new CalculRapport(production, couts);
+    CalculRapport calculRapport(ProductionPilotage production, CoutsPilotage couts, DonneesExclues exclusions) {
+        return new CalculRapport(production, couts, exclusions);
     }
 
     @Bean

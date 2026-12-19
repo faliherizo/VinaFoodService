@@ -12,20 +12,28 @@ import ca.vinaitsolution.vinafoodservice.prevision.domaine.entite.PresenceReelle
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.politique.PolitiquePrevision;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.service.PrevisionPresence;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ContextePrevision;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.FacteurExplicatif;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.Observation;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.Recommandation;
+import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SourceFacteur;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.TypeRepasId;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Calcul de la prévision d'une période (VF-16) sur les données chargées une fois : effectif des contingents présents par jour
- * depuis le début de la fenêtre d'historique, présences réelles du site, facteurs déclarés de la période.
+ * depuis le début de la fenêtre d'historique, présences réelles du site, facteurs déclarés de la période. Une présence réelle exclue
+ * des calculs par le traitement d'une anomalie (VF-39) reste affichée comme constat, mais n'entre pas dans l'historique : la
+ * prévision publie combien elle en a écarté.
  */
 public final class CalculPrevisions {
 
@@ -35,6 +43,7 @@ public final class CalculPrevisions {
     private final Map<LocalDate, Integer> prevus;
     private final Map<PresenceReelle.Repas, Integer> reels;
     private final List<FacteurPrevision> facteurs;
+    private final ExclusionsRepas exclusions;
 
     private CalculPrevisions(PrevoirPresencesRequete requete, ParametresPrevision.Reglage reglage, LocalDate aujourdhui,
                              Donnees donnees) {
@@ -44,6 +53,7 @@ public final class CalculPrevisions {
         this.prevus = donnees.prevus;
         this.reels = donnees.reels;
         this.facteurs = donnees.facteurs;
+        this.exclusions = donnees.exclusions;
     }
 
     /** Données chargées une fois pour la période. */
@@ -52,11 +62,14 @@ public final class CalculPrevisions {
         private final Map<LocalDate, Integer> prevus;
         private final Map<PresenceReelle.Repas, Integer> reels;
         private final List<FacteurPrevision> facteurs;
+        private final ExclusionsRepas exclusions;
 
-        private Donnees(Map<LocalDate, Integer> prevus, Map<PresenceReelle.Repas, Integer> reels, List<FacteurPrevision> facteurs) {
+        private Donnees(Map<LocalDate, Integer> prevus, Map<PresenceReelle.Repas, Integer> reels, List<FacteurPrevision> facteurs,
+                        ExclusionsRepas exclusions) {
             this.prevus = prevus;
             this.reels = reels;
             this.facteurs = facteurs;
+            this.exclusions = exclusions;
         }
     }
 
@@ -68,8 +81,11 @@ public final class CalculPrevisions {
                 requete.au()).stream().collect(Collectors.toMap(JourPresenceVue::jour, CalculPrevisions::effectif));
         Map<PresenceReelle.Repas, Integer> reels = sources.presences().duSite(requete.locataire(), requete.site(), debut,
                 requete.au()).stream().collect(Collectors.toMap(PresenceReelle::repas, presence -> presence.nombre().valeur()));
+        LocalDate dernierObserve = requete.au().isBefore(horloge.aujourdhui()) ? requete.au() : horloge.aujourdhui();
+        ExclusionsRepas exclusions = ExclusionsRepas.lire(sources.exclusions(), new ExclusionsRepas.Cible(requete.locataire(),
+                requete.site()), debut, dernierObserve);
         return new CalculPrevisions(requete, reglage, horloge.aujourdhui(), new Donnees(prevus, reels,
-                sources.facteurs().duSite(requete.locataire(), requete.site(), requete.du(), requete.au())));
+                sources.facteurs().duSite(requete.locataire(), requete.site(), requete.du(), requete.au()), exclusions));
     }
 
     public List<PrevisionPresencesVue.Ligne> lignes(PolitiquePrevision strategie, List<TypePrevisionVue> repas) {
@@ -82,10 +98,11 @@ public final class CalculPrevisions {
         List<FacteurPrevision> duJour = facteurs.stream().filter(facteur -> facteur.couvre(jour)).toList();
         Recommandation recommandation = PrevisionPresence.prevoir(strategie,
                 new ContextePrevision(prevu, historique(jour, type), reglage.minimum()), duJour);
+        long ecartees = ecartees(jour, type);
         Integer reel = reels.get(repas(jour, type));
         PrevisionPresencesVue.Constat constat = reel == null ? new PrevisionPresencesVue.Constat(OptionalInt.empty(), OptionalInt.empty())
                 : new PrevisionPresencesVue.Constat(OptionalInt.of(reel), OptionalInt.of(reel - recommandation.valeur()));
-        return new PrevisionPresencesVue.Ligne(jour, type, prevu, prevision(recommandation), constat);
+        return new PrevisionPresencesVue.Ligne(jour, type, prevu, prevision(recommandation, ecartees), constat);
     }
 
     /**
@@ -93,20 +110,32 @@ public final class CalculPrevisions {
      * fenêtre s'achève aujourd'hui (aucun réel n'existe au-delà).
      */
     private List<Observation> historique(LocalDate jour, UUID type) {
-        LocalDate fin = jour.isAfter(aujourdhui) ? aujourdhui.plusDays(1) : jour;
-        return fin.minusDays(reglage.fenetre().valeur()).datesUntil(fin)
-                .filter(passe -> reels.containsKey(repas(passe, type)))
+        return fenetre(jour).filter(passe -> reels.containsKey(repas(passe, type)) && !exclusions.presenceExclue(passe, type))
                 .map(passe -> new Observation(prevus.getOrDefault(passe, 0), reels.get(repas(passe, type)))).toList();
+    }
+
+    /** Présences réelles de la fenêtre écartées parce qu'exclues des calculs. */
+    private long ecartees(LocalDate jour, UUID type) {
+        return fenetre(jour).filter(passe -> reels.containsKey(repas(passe, type)) && exclusions.presenceExclue(passe, type)).count();
+    }
+
+    private Stream<LocalDate> fenetre(LocalDate jour) {
+        LocalDate fin = jour.isAfter(aujourdhui) ? aujourdhui.plusDays(1) : jour;
+        return fin.minusDays(reglage.fenetre().valeur()).datesUntil(fin);
     }
 
     private PresenceReelle.Repas repas(LocalDate jour, UUID type) {
         return new PresenceReelle.Repas(requete.site(), jour, new TypeRepasId(type));
     }
 
-    private static PrevisionPresencesVue.Prevision prevision(Recommandation recommandation) {
+    private static PrevisionPresencesVue.Prevision prevision(Recommandation recommandation, long ecartees) {
+        List<FacteurExplicatif> facteurs = new ArrayList<>(recommandation.facteurs());
+        if (ecartees > 0) {
+            facteurs.add(new FacteurExplicatif(SourceFacteur.EXCLUSIONS, Optional.empty(), "", BigDecimal.valueOf(ecartees), 0));
+        }
         return new PrevisionPresencesVue.Prevision(recommandation.valeur(), recommandation.intervalle().minimum(),
                 recommandation.intervalle().maximum(), recommandation.strategie().code(), recommandation.repli(),
-                recommandation.facteurs().stream().map(facteur -> new PrevisionPresencesVue.Facteur(facteur.source().name(),
+                facteurs.stream().map(facteur -> new PrevisionPresencesVue.Facteur(facteur.source().name(),
                         facteur.typeId(), facteur.detail(), facteur.valeur(), facteur.effet())).toList());
     }
 

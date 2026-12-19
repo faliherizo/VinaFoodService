@@ -166,6 +166,11 @@
       "titre": "Anomalies de saisie"
     },
     {
+      "nom": "Seuils des anomalies",
+      "chemin": "/administration/anomalies/seuils",
+      "titre": "Seuils des anomalies"
+    },
+    {
       "nom": "Journal d'audit des saisies",
       "chemin": "/administration/saisies",
       "titre": "Journal d'audit des saisies"

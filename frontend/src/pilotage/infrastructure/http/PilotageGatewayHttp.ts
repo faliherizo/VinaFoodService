@@ -2,18 +2,22 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type {
   AccuseAlerte, DenreeAlerte, FiltresAlertes, PageAlertes, ParametresAlertes, SaisieParametresAlertes,
 } from "../../domaine/modele/Alerte";
-import type { FiltresAnomalies, PageAnomalies, TraitementAnomalie } from "../../domaine/modele/Anomalie";
+import type {
+  FiltresAnomalies, PageAnomalies, ParametresAnomalies, SaisieParametresAnomalies, TraitementAnomalie,
+} from "../../domaine/modele/Anomalie";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { PilotageGateway } from "../../application/port/PilotageGateway";
 import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, ReferencesPilotage } from "../../domaine/modele/Rapport";
 import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 import { versRecherche } from "../../domaine/regle/rapports";
 import type { AlertesDto, DenreeAlerteDto, ParametresAlertesDto } from "../dto/AlertesDto";
-import type { AnomaliesDto } from "../dto/AnomaliesDto";
+import type { AnomaliesDto, ParametresAnomaliesDto } from "../dto/AnomaliesDto";
 import type { EvolutionCoutsDto, RapportCoutsDto, ReferencesPilotageDto, TableauDeBordPilotageDto } from "../dto/PilotageDto";
 import { versEvolution, versRapport, versReferences } from "../mappeur/mappeurPilotage";
 import { versDemandeParametresAlertes, versDenreeAlerte, versPageAlertes, versParametresAlertes } from "../mappeur/mappeurAlertes";
-import { versDemandeTraitement, versPageAnomalies } from "../mappeur/mappeurAnomalies";
+import {
+  versDemandeParametresAnomalies, versDemandeTraitement, versPageAnomalies, versParametresAnomalies,
+} from "../mappeur/mappeurAnomalies";
 import { versTableauDeBord } from "../mappeur/mappeurTableauDeBord";
 
 const PILOTAGE = "/api/v1/pilotage";
@@ -86,5 +90,13 @@ export class PilotageGatewayHttp implements PilotageGateway {
 
   async traiterAnomalie(traitement: TraitementAnomalie): Promise<void> {
     await this.http.envoyer<unknown>(`${ANOMALIES}/traitements`, versDemandeTraitement(traitement));
+  }
+
+  async parametresAnomalies(): Promise<ParametresAnomalies> {
+    return versParametresAnomalies(await this.http.lire<ParametresAnomaliesDto>(`${ANOMALIES}/parametres`));
+  }
+
+  async remplacerParametresAnomalies(saisie: SaisieParametresAnomalies, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${ANOMALIES}/parametres`, versDemandeParametresAnomalies(saisie), version);
   }
 }

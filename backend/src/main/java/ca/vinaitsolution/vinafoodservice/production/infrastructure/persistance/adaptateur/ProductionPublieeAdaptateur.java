@@ -24,13 +24,16 @@ public class ProductionPublieeAdaptateur implements ProductionPubliee {
 
     private static final String SERVIES = "select p.siteId, p.typeRepasId, p.recetteId, max(p.nomMets), sum(p.servie)"
             + " from ProductionJpa p where p.locataireId = :locataire and p.siteId in :sites and p.jour between :du and :au"
-            + " and p.servie is not null group by p.siteId, p.typeRepasId, p.recetteId order by p.siteId, p.typeRepasId, p.recetteId";
+            + " and p.servie is not null and str(p.siteId) || '|' || str(p.jour) || '|' || str(p.typeRepasId) not in :exclus"
+            + " group by p.siteId, p.typeRepasId, p.recetteId order by p.siteId, p.typeRepasId, p.recetteId";
     private static final String PERTES = "select p.siteId, p.typeRepasId, p.objetNature, p.objetId, max(p.objetNom),"
             + " sum(case when p.objetNature = 'METS' then p.quantite else 0 end), sum(p.valeur),"
             + " max(case when p.valeurPartielle = true then 1 else 0 end), sum(case when p.valeur is null then 1 else 0 end)"
             + " from PerteJpa p where p.locataireId = :locataire and p.siteId in :sites and p.jour between :du and :au"
             + " and not exists (select c.id from PerteJpa c where c.locataireId = p.locataireId and c.corrigeId = p.id)"
             + " group by p.siteId, p.typeRepasId, p.objetNature, p.objetId order by p.siteId, p.objetNature, p.objetId";
+
+    private static final String AUCUN_EXCLU = "-";
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
@@ -47,7 +50,8 @@ public class ProductionPublieeAdaptateur implements ProductionPubliee {
             return List.of();
         }
         portee.appliquer(locataire);
-        return parametrer(entites.createQuery(SERVIES, Object[].class), locataire, fenetre).getResultList().stream()
+        return parametrer(entites.createQuery(SERVIES, Object[].class), locataire, fenetre)
+                .setParameter("exclus", exclus(fenetre)).getResultList().stream()
                 .map(ligne -> new PortionsServiesVue((UUID) ligne[0], (UUID) ligne[1], (UUID) ligne[2], (String) ligne[3],
                         (BigDecimal) ligne[4])).toList();
     }
@@ -61,6 +65,11 @@ public class ProductionPublieeAdaptateur implements ProductionPubliee {
         portee.appliquer(locataire);
         return parametrer(entites.createQuery(PERTES, Object[].class), locataire, fenetre).getResultList().stream()
                 .map(ProductionPublieeAdaptateur::pertes).toList();
+    }
+
+    /** Clés des repas exclus ; une clé impossible quand il n'y en a aucun (une liste vide ne se lie pas à {@code not in}). */
+    private static List<String> exclus(Fenetre fenetre) {
+        return fenetre.exclus().isEmpty() ? List.of(AUCUN_EXCLU) : fenetre.exclus().stream().map(RepasExclu::cle).toList();
     }
 
     private static PertesAgregeesVue pertes(Object[] ligne) {

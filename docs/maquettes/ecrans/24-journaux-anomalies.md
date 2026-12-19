@@ -54,3 +54,10 @@ les écarts justifiés ci-dessous font foi.
 | Décision « Corriger » | Lien « Corriger la donnée » vers l'écran où elle se saisit (prévisions de présence, journée de production, inventaire) ; décisions enregistrées : prendre en charge, justifier (motif), exclure des calculs (motif) | La correction se fait dans le module propriétaire de la donnée ; la décision est consignée en ajout seul. |
 | Journal d'audit (onglet) | Journal des **saisies** de terrain (présences, production, comptes d'inventaire) : nature, jour, valeur, auteur nommé ou réduit à ses rôles ; filtres nature, donnée, période ; paginé | Le journal de configuration du socle couvre déjà les modifications de configuration ; EF-62 manquait de la trace des saisies opérationnelles. |
 | 390 px : filtres repliables | Filtres en colonne, tableau en cartes libellées ; onglets qui passent à la ligne | Les filtres sont peu nombreux ; aucun repli nécessaire. |
+
+## Écarts de la livraison VF-39
+
+| Maquette | Livraison | Motif |
+|---|---|---|
+| Annotation 1 : seuils de détection, données du tenant (sans écran) | Quatrième onglet **Seuils des anomalies** (`/administration/anomalies/seuils`), offert sous `pilotage.anomalies.configurer` : un groupe par type (activation, seuil, fenêtre s'il en a une, bornes), « Enregistrer les seuils » | Les seuils étaient réglables par l'API seulement ; l'onglet les rend administrables à côté des anomalies qu'ils produisent ([ADR 0167](../../adr/0167-exclusion-effective-des-donnees-et-controles-de-coherence.md)). |
+| Types : corrections répétées, écart hors norme, saisie incohérente, exclue des calculs | S'ajoutent servi supérieur au produit, perte supérieure au stock, réception supérieure à la commande, prix reçu hors intervalle, modification après clôture ; « Corriger la donnée » mène à l'inventaire (pertes) ou aux réceptions | Contrôles de cohérence entre données demandés par EF-63. |

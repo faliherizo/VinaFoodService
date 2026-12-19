@@ -2,7 +2,9 @@ import type { FacteurAlerte, GraviteAlerte } from "./Alerte";
 import type { SitePilotage } from "./Rapport";
 
 /** Types d'anomalie du catalogue (EF-63, ADR 0155) : chacun a son seuil, sa fenêtre et son activation, données du tenant. */
-export type TypeAnomalie = "CORRECTIONS_REPETEES" | "ECART_HORS_NORME" | "SAISIE_INCOHERENTE" | "MODIFICATION_TARDIVE";
+export type TypeAnomalie = "CORRECTIONS_REPETEES" | "ECART_HORS_NORME" | "SAISIE_INCOHERENTE" | "MODIFICATION_TARDIVE"
+  | "SERVI_SUPERIEUR_PRODUIT" | "PERTE_SUPERIEURE_STOCK" | "RECEPTION_SUPERIEURE_COMMANDE" | "PRIX_RECU_HORS_INTERVALLE"
+  | "MODIFICATION_APRES_CLOTURE";
 
 /** État d'une anomalie pour le tenant : à examiner tant que personne ne l'a traitée ; le dernier traitement fait l'état. */
 export type EtatAnomalie = "A_EXAMINER" | "PRISE_EN_CHARGE" | "JUSTIFIEE" | "EXCLUE";
@@ -11,7 +13,7 @@ export type EtatAnomalie = "A_EXAMINER" | "PRISE_EN_CHARGE" | "JUSTIFIEE" | "EXC
 export type DecisionAnomalie = Exclude<EtatAnomalie, "A_EXAMINER">;
 
 /** Écran où corriger la donnée d'une anomalie. */
-export type EcranAnomalie = "PRESENCES" | "PRODUCTION" | "INVENTAIRE";
+export type EcranAnomalie = "PRESENCES" | "PRODUCTION" | "INVENTAIRE" | "PERTES" | "RECEPTIONS";
 
 /** Anomalie détectée à la lecture : sa donnée, son site, son jour, sa gravité, ses facteurs (ADR 0104) et ce qu'elle peut fausser. */
 export interface Anomalie {
@@ -56,4 +58,36 @@ export interface TraitementAnomalie {
   readonly siteId: string;
   readonly decision: DecisionAnomalie;
   readonly motif: string;
+}
+
+/** Unité d'un seuil ou d'une fenêtre d'anomalie ; SANS_OBJET : non réglable (le type n'a pas de fenêtre). */
+export type UniteReglageAnomalie = "JOURS" | "PORTIONS" | "POURCENTAGE" | "CORRECTIONS" | "HEURES" | "DIXIEMES" | "PORTIONS_PAR_CONVIVE"
+  | "SANS_OBJET";
+
+/** Valeur réglée d'un seuil ou d'une fenêtre, son unité et ses bornes. */
+export interface BorneAnomalie {
+  readonly valeur: number;
+  readonly unite: UniteReglageAnomalie;
+  readonly minimum: number;
+  readonly maximum: number;
+  readonly parDefaut: number;
+}
+
+/** Réglage d'un type d'anomalie (VF-39 ; EF-63) : activation, seuil et fenêtre, données du tenant. */
+export interface ReglageAnomalie {
+  readonly type: TypeAnomalie;
+  readonly actif: boolean;
+  readonly seuil: BorneAnomalie;
+  readonly fenetre: BorneAnomalie;
+}
+
+/** Paramètres de la détection d'anomalies du tenant et leur version (If-Match). */
+export interface ParametresAnomalies {
+  readonly reglages: readonly ReglageAnomalie[];
+  readonly version: number;
+}
+
+/** Saisie des paramètres : les nombres tels que tapés, contrôlés par le serveur ; fenêtre vide pour un type sans fenêtre. */
+export interface SaisieParametresAnomalies {
+  readonly reglages: readonly { readonly type: TypeAnomalie; readonly actif: boolean; readonly seuil: string; readonly fenetre: string }[];
 }

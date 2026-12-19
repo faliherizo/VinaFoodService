@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 /** Contrat du port {@link ProductionPilotage}, exécuté contre la doublure mémoire et contre PostgreSQL (LSP). */
 public interface ProductionPilotageContrat {
@@ -119,5 +120,26 @@ public interface ProductionPilotageContrat {
         assertThat(tofu.pertes().portions()).isEqualByComparingTo("0");
         assertThat(tofu.pertes().nonValorisees()).isEqualTo(1);
         assertThat(production().pertes(locataire, new CriteresFenetre(Set.of(), OCTOBRE))).isEmpty();
+    }
+
+    @Test
+    default void doitEcarterLesPortionsServiesDesRepasExclusDesCalculs() {
+        // Arrange
+        UUID site = UUID.randomUUID();
+        UUID diner = UUID.randomUUID();
+        UUID souper = UUID.randomUUID();
+        UUID recette = UUID.randomUUID();
+        LocataireId locataire = tenant(Set.of(site));
+        servir(locataire, new Servi(site, JOUR, diner, recette, "Poulet", new BigDecimal("50")));
+        servir(locataire, new Servi(site, JOUR.plusDays(1), diner, recette, "Poulet", new BigDecimal("40")));
+        servir(locataire, new Servi(site, JOUR, souper, recette, "Poulet", new BigDecimal("30")));
+
+        // Act
+        List<MetsServiVue> servis = production().servis(locataire, new CriteresFenetre(Set.of(site), OCTOBRE,
+                Set.of(new CriteresFenetre.RepasExclu(site, JOUR, diner))));
+
+        // Assert
+        assertThat(servis).extracting(MetsServiVue::typeRepasId, servi -> servi.portions().intValueExact())
+                .containsExactlyInAnyOrder(tuple(diner, 40), tuple(souper, 30));
     }
 }

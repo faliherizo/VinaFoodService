@@ -49,6 +49,7 @@ const VALEURS: Readonly<Record<SourcePopularite, Valeurs>> = {
   CEDULE: enumeration,
   SITE: premiere,
   OBSERVATIONS: premiere,
+  EXCLUSIONS: premiere,
 };
 
 /** Sources dont une liste vide, retenue, se dit « aucun » (aucun contingent présent, aucune cédule en vigueur). */

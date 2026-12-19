@@ -81,6 +81,7 @@ public class RenduRapportAdaptateur implements RenduRapport {
                 + rapport.explication().referenceB().map(jour -> " / " + jour).orElse("")));
         lignes.add(List.of(textes.texte("metsNonChiffres"), String.valueOf(rapport.explication().lacunes().metsNonChiffres())));
         lignes.add(List.of(textes.texte("pertesNonValorisees"), String.valueOf(rapport.explication().lacunes().pertesNonValorisees())));
+        lignes.add(List.of(textes.texte("repasExclus"), String.valueOf(rapport.explication().lacunes().repasExclus())));
         return lignes;
     }
 

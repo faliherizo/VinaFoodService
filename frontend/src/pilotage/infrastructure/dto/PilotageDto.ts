@@ -49,6 +49,7 @@ export interface RapportCoutsDto {
     readonly dateReferenceB: string | null;
     readonly metsNonChiffres: number;
     readonly pertesNonValorisees: number;
+    readonly repasExclus?: number;
   };
 }
 

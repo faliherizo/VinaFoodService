@@ -52,14 +52,15 @@ public record AssemblageRapport(PorteePilotage portee, CalculRapport calcul, Sou
         }
         List<SitePilotageVue> sites = portee.perimetre(locataire, parametres.site());
         CalculRapport.Jours jours = CalculRapport.Jours.de(parametres, horloge.aujourdhui());
-        List<FaitRapport> faits = calcul.faits(locataire, parametres, identifiants(sites), horloge.aujourdhui());
+        CalculRapport.Faits expliques = calcul.expliques(locataire, parametres, identifiants(sites), horloge.aujourdhui());
+        List<FaitRapport> faits = expliques.faits();
         Map<CleLigne, Contribution> lignes = new Consolidation(parametres.axe(), libelles(locataire, parametres, sites, langue))
                 .consolider(faits);
         LigneRapport total = ligne(faits.stream().map(FaitRapport::contribution).reduce(Contribution.NULLE, Contribution::plus),
                 parametres);
         return new RapportProduit(parametres, new LigneRapportVue(CleLigne.AUCUNE.id(), CleLigne.AUCUNE.libelle(), total,
                 Optional.empty()), lignes.entrySet().stream().map(entree -> vue(entree, parametres, total)).toList(),
-                explication(jours, lignes));
+                explication(jours, lignes, expliques.repasExclus()));
     }
 
     private Consolidation.Libelles libelles(LocataireId locataire, ParametresRapport parametres, List<SitePilotageVue> sites,
@@ -87,11 +88,11 @@ public record AssemblageRapport(PorteePilotage portee, CalculRapport calcul, Sou
         return LigneRapport.de(cumul, parametres.estUneComparaison(), parametres.rapport().estAttribuable());
     }
 
-    private static ExplicationVue explication(CalculRapport.Jours jours, Map<CleLigne, Contribution> lignes) {
+    private static ExplicationVue explication(CalculRapport.Jours jours, Map<CleLigne, Contribution> lignes, int repasExclus) {
         Contribution.Lacunes lacunes = lignes.values().stream().map(Contribution::lacunes)
                 .reduce(Contribution.Lacunes.AUCUNE, Contribution.Lacunes::plus);
         return new ExplicationVue(ExplicationVue.SEQUENTIELLE, jours.a(), jours.b(),
-                new ExplicationVue.Lacunes(lacunes.metsNonChiffres(), lacunes.pertesNonValorisees()));
+                new ExplicationVue.Lacunes(lacunes.metsNonChiffres(), lacunes.pertesNonValorisees(), repasExclus));
     }
 
     private static Set<UUID> identifiants(List<SitePilotageVue> sites) {

@@ -38,6 +38,7 @@ public final class ProductionPilotageMemoire implements ProductionPilotage {
         Map<List<UUID>, MetsServiVue> agreges = new LinkedHashMap<>();
         servis.stream().filter(ecriture -> ecriture.locataire().equals(locataire)).map(Ecriture::fait)
                 .filter(servi -> fenetre.sites().contains(servi.site()) && dans(fenetre, servi.jour()))
+                .filter(servi -> !fenetre.exclus().contains(new CriteresFenetre.RepasExclu(servi.site(), servi.jour(), servi.typeRepas())))
                 .forEach(servi -> agreges.merge(List.of(servi.site(), servi.typeRepas(), servi.recette()),
                         new MetsServiVue(servi.site(), servi.typeRepas(), servi.recette(), servi.nom(), servi.portions()),
                         (premier, second) -> new MetsServiVue(premier.siteId(), premier.typeRepasId(), premier.recetteId(), second.nom(),

@@ -6,6 +6,10 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisate
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RolesActeurs;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.RemplacerParametresAnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.TraiterAnomalieGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ArticlesRecusPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.BilansMetsPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.DenreesPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PertesStockPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PortionsServiesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PresencesReellesPilotage;
@@ -18,11 +22,13 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnai
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.AuteursAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurAnomalies;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurModificationsApresCloture;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurCorrectionsRepetees;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurModificationsTardives;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurPortionsHorsNorme;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurPresencesHorsNorme;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurSaisiesIncoherentes;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourcesControles;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.HorodatageTraitement;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ObjetsSaisis;
@@ -33,6 +39,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -56,10 +63,19 @@ public class ConfigurationAnomalies {
     /** Registre des détecteurs d'anomalies (ADR 0155), dans l'ordre du catalogue des types. */
     @Bean
     List<DetecteurAnomalies> detecteursAnomalies(SaisiesPilotage saisies, DetecteurSaisiesIncoherentes.Sources sources,
-                                                 AuteursAnomalies auteurs) {
-        return List.of(new DetecteurCorrectionsRepetees(saisies, auteurs), new DetecteurPresencesHorsNorme(sources.presences()),
-                new DetecteurPortionsHorsNorme(sources.portions()), new DetecteurSaisiesIncoherentes(sources),
-                new DetecteurModificationsTardives(saisies, auteurs));
+                                                 AuteursAnomalies auteurs, SourcesControles controles) {
+        List<DetecteurAnomalies> detecteurs = new ArrayList<>(List.of(new DetecteurCorrectionsRepetees(saisies, auteurs),
+                new DetecteurPresencesHorsNorme(sources.presences()), new DetecteurPortionsHorsNorme(sources.portions()),
+                new DetecteurSaisiesIncoherentes(sources), new DetecteurModificationsTardives(saisies, auteurs)));
+        detecteurs.addAll(controles.detecteurs());
+        detecteurs.add(new DetecteurModificationsApresCloture(saisies, auteurs));
+        return List.copyOf(detecteurs);
+    }
+
+    @Bean
+    SourcesControles sourcesControles(BilansMetsPilotage bilans, PertesStockPilotage pertes, DenreesPilotage denrees,
+                                      ArticlesRecusPilotage articles) {
+        return new SourcesControles(bilans, pertes, denrees, articles);
     }
 
     @Bean

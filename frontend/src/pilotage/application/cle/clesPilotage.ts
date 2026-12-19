@@ -22,4 +22,5 @@ export const clesPilotage = {
   anomalies: (locataire: string) => ["pilotage", locataire, "anomalies"] as const,
   pageAnomalies: (locataire: string, filtres: FiltresAnomalies, page: number, taille: number) =>
     ["pilotage", locataire, "anomalies", "liste", filtres.siteId, filtres.type, filtres.etat, filtres.depuis, page, taille] as const,
+  parametresAnomalies: (locataire: string) => ["pilotage", locataire, "parametres-anomalies"] as const,
 };

@@ -1,7 +1,9 @@
 import type {
   AccuseAlerte, DenreeAlerte, FiltresAlertes, PageAlertes, ParametresAlertes, SaisieParametresAlertes,
 } from "../../domaine/modele/Alerte";
-import type { FiltresAnomalies, PageAnomalies, TraitementAnomalie } from "../../domaine/modele/Anomalie";
+import type {
+  FiltresAnomalies, PageAnomalies, ParametresAnomalies, SaisieParametresAnomalies, TraitementAnomalie,
+} from "../../domaine/modele/Anomalie";
 import type { FichierTelecharge } from "../../../commun/domaine/modele/FichierTelecharge";
 import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, ReferencesPilotage } from "../../domaine/modele/Rapport";
 import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
@@ -33,4 +35,8 @@ export interface PilotageGateway {
   anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies>;
   /** Traitement d'une anomalie (ajout seul). */
   traiterAnomalie(traitement: TraitementAnomalie): Promise<void>;
+  /** Activation, seuil et fenêtre de chaque type d'anomalie (VF-39 ; EF-63). */
+  parametresAnomalies(): Promise<ParametresAnomalies>;
+  /** Remplacement sur la version lue (If-Match) ; 409 si elle est dépassée. */
+  remplacerParametresAnomalies(saisie: SaisieParametresAnomalies, version: number): Promise<void>;
 }
