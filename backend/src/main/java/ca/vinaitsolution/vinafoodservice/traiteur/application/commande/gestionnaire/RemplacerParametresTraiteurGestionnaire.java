@@ -9,7 +9,7 @@ import ca.vinaitsolution.vinafoodservice.traiteur.domaine.port.ParametresTraiteu
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.DelaiMinimal;
 
 /**
- * Remplace le délai minimal du tenant sur la version lue (ADR 0040). Le service de traiteur reste hors du journal de configuration
+ * Remplace le délai minimal du tenant et l'activation de l'avis au résident par courriel (ADR 0171) sur la version lue (ADR 0040). Le service de traiteur reste hors du journal de configuration
  * (ADR 0145) : l'auteur et l'instant de la version courante sont tenus avec les paramètres.
  */
 public class RemplacerParametresTraiteurGestionnaire {
@@ -23,11 +23,13 @@ public class RemplacerParametresTraiteurGestionnaire {
     }
 
     public ParametresTraiteurVue traiter(RemplacerParametresTraiteurCommande commande) {
-        DelaiMinimal delai = DelaiMinimal.lire(commande.delaiMinimalHeures());
+        ParametresTraiteur.Reglages reglages = new ParametresTraiteur.Reglages(DelaiMinimal.lire(commande.delaiMinimalHeures()),
+                commande.estAvisCourrielActif());
         ParametresTraiteur courants = parametres.charger(commande.locataire())
                 .orElseGet(() -> ParametresTraiteur.parDefaut(commande.locataire()));
-        courants.remplacer(delai, new Modification(commande.versionLue(), commande.auteur(), horloge.maintenant()));
+        courants.remplacer(reglages, new Modification(commande.versionLue(), commande.auteur(), horloge.maintenant()));
         parametres.enregistrer(courants, commande.versionLue());
-        return new ParametresTraiteurVue(delai.heures(), courants.revision().version().numero());
+        return new ParametresTraiteurVue(reglages.delai().heures(), reglages.estAvisCourrielActif(),
+                courants.revision().version().numero());
     }
 }

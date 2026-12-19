@@ -21,6 +21,7 @@ import ca.vinaitsolution.vinafoodservice.traiteur.domaine.entite.ParametresTrait
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.port.DemandeTraiteurRepository;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.port.ParametresTraiteurRepository;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.Besoin;
+import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.CourrielAvis;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.DemandeId;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.Etape;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.TexteBorne;
@@ -62,12 +63,12 @@ public class DemandesTraiteurMemoire implements DemandeTraiteurRepository, Param
 
     private static DemandeTraiteur copie(DemandeTraiteur demande, VersionAgregat version) {
         return new DemandeTraiteur(demande.identite(), demande.besoin(), new DemandeTraiteur.Etat(demande.etat(), demande.acceptation(),
-                demande.etapes(), version));
+                demande.avis(), demande.etapes(), version));
     }
 
     @Override
     public Optional<ParametresTraiteur> charger(LocataireId locataire) {
-        return Optional.ofNullable(parametres.get(locataire)).map(lus -> new ParametresTraiteur(locataire, lus.delai(), lus.revision()));
+        return Optional.ofNullable(parametres.get(locataire)).map(lus -> new ParametresTraiteur(locataire, lus.reglages(), lus.revision()));
     }
 
     @Override
@@ -76,12 +77,14 @@ public class DemandesTraiteurMemoire implements DemandeTraiteurRepository, Param
         if (!courante.equals(versionLue)) {
             throw parametres.get(nouveaux.locataire()).revision().concurrente();
         }
-        parametres.put(nouveaux.locataire(), new ParametresTraiteur(nouveaux.locataire(), nouveaux.delai(), nouveaux.revision()));
+        parametres.put(nouveaux.locataire(), new ParametresTraiteur(nouveaux.locataire(), nouveaux.reglages(),
+                nouveaux.revision()));
     }
 
     @Override
     public Optional<ParametresTraiteurVue> parametres(LocataireId locataire) {
-        return charger(locataire).map(lus -> new ParametresTraiteurVue(lus.delai().heures(), lus.revision().version().numero()));
+        return charger(locataire).map(lus -> new ParametresTraiteurVue(lus.delai().heures(), lus.estAvisCourrielActif(),
+                lus.revision().version().numero()));
     }
 
     @Override
@@ -121,6 +124,6 @@ public class DemandesTraiteurMemoire implements DemandeTraiteurRepository, Param
                 besoin.type().valeur(), besoin.moment().jour(), besoin.moment().heure(), besoin.personnes(), besoin.lieu().valeur(),
                 besoin.restrictions().map(TexteBorne::valeur), besoin.remarques().map(TexteBorne::valeur)), demande.etat().name(),
                 demande.message().map(TexteBorne::valeur), new DemandeResumeVue.Depot(demande.identite().demandeur().sujet(),
-                demande.etapes().getFirst().le()));
+                demande.etapes().getFirst().le()), demande.avis().map(CourrielAvis::valeur));
     }
 }

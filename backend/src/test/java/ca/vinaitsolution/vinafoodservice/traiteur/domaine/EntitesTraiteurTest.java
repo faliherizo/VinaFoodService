@@ -230,7 +230,7 @@ class EntitesTraiteurTest {
         List<Etape> journal = Collections.nCopies(DemandeTraiteur.ETAPES_MAX, new Etape(EtatDemandeTraiteur.SOUMISE, RESIDENT, MAINTENANT,
                 Optional.empty()));
         DemandeTraiteur pleine = new DemandeTraiteur(deposee.identite(), deposee.besoin(), new DemandeTraiteur.Etat(
-                EtatDemandeTraiteur.SOUMISE, Optional.empty(), journal, VersionAgregat.INITIALE));
+                EtatDemandeTraiteur.SOUMISE, Optional.empty(), Optional.empty(), journal, VersionAgregat.INITIALE));
 
         // Act & Assert
         assertThatExceptionOfType(JournalDemandeComplet.class).isThrownBy(() -> pleine.annuler(PLUS_TARD))
@@ -244,14 +244,14 @@ class EntitesTraiteurTest {
 
         // Act & Assert
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new DemandeTraiteur.Etat(EtatDemandeTraiteur.ACCEPTEE,
-                Optional.empty(), journal, VersionAgregat.INITIALE));
+                Optional.empty(), Optional.empty(), journal, VersionAgregat.INITIALE));
     }
 
     @Test
     void doitExigerUnJournalNonVide() {
         // Act & Assert
         assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new DemandeTraiteur.Etat(EtatDemandeTraiteur.SOUMISE,
-                Optional.empty(), List.of(), VersionAgregat.INITIALE));
+                Optional.empty(), Optional.empty(), List.of(), VersionAgregat.INITIALE));
     }
 
     @Test
@@ -260,7 +260,7 @@ class EntitesTraiteurTest {
         DemandeTraiteur d = TraiteurFabrique.demande();
         DemandeTraiteur.Identite i = d.identite();
         List<Etape> journal = d.etapes();
-        DemandeTraiteur.Etat etat = new DemandeTraiteur.Etat(EtatDemandeTraiteur.SOUMISE, Optional.empty(), journal, VersionAgregat.INITIALE);
+        DemandeTraiteur.Etat etat = new DemandeTraiteur.Etat(EtatDemandeTraiteur.SOUMISE, Optional.empty(), Optional.empty(), journal, VersionAgregat.INITIALE);
         List<Runnable> constructions = List.of(
                 () -> new DemandeTraiteur.Identite(null, i.locataire(), i.site(), RESIDENT),
                 () -> new DemandeTraiteur.Identite(i.id(), null, i.site(), RESIDENT),
@@ -268,9 +268,11 @@ class EntitesTraiteurTest {
                 () -> new DemandeTraiteur.Identite(i.id(), i.locataire(), i.site(), null),
                 () -> new DemandeTraiteur.Acceptation(null, TraiteurFabrique.acceptation().cout()),
                 () -> new DemandeTraiteur.Acceptation(TraiteurFabrique.acceptation().proposition(), null),
-                () -> new DemandeTraiteur.Etat(null, Optional.empty(), journal, VersionAgregat.INITIALE),
-                () -> new DemandeTraiteur.Etat(EtatDemandeTraiteur.SOUMISE, null, journal, VersionAgregat.INITIALE),
-                () -> new DemandeTraiteur.Etat(EtatDemandeTraiteur.SOUMISE, Optional.empty(), journal, null),
+                () -> new DemandeTraiteur.Etat(null, Optional.empty(), Optional.empty(), journal, VersionAgregat.INITIALE),
+                () -> new DemandeTraiteur.Etat(EtatDemandeTraiteur.SOUMISE, null, Optional.empty(), journal, VersionAgregat.INITIALE),
+                () -> new DemandeTraiteur.Etat(EtatDemandeTraiteur.SOUMISE, Optional.empty(), Optional.empty(), journal, null),
+                () -> new DemandeTraiteur.Etat(EtatDemandeTraiteur.SOUMISE, Optional.empty(), null, journal, VersionAgregat.INITIALE),
+                () -> d.definirAvis(null),
                 () -> new DemandeTraiteur(null, d.besoin(), etat),
                 () -> new DemandeTraiteur(i, null, etat),
                 () -> d.modifier(null, PLUS_TARD),
@@ -280,7 +282,7 @@ class EntitesTraiteurTest {
         long refus = constructions.stream().filter(EntitesTraiteurTest::echoueSurNul).count();
 
         // Assert
-        assertThat(refus).isEqualTo(13);
+        assertThat(refus).isEqualTo(15);
     }
 
     @Test
@@ -294,6 +296,7 @@ class EntitesTraiteurTest {
         // Assert
         assertThat(parametres.locataire()).isEqualTo(locataire);
         assertThat(parametres.delai()).isEqualTo(new DelaiMinimal(72));
+        assertThat(parametres.estAvisCourrielActif()).isFalse();
         assertThat(parametres.revision().version()).isEqualTo(VersionAgregat.INITIALE);
     }
 
@@ -303,10 +306,13 @@ class EntitesTraiteurTest {
         ParametresTraiteur parametres = ParametresTraiteur.parDefaut(new LocataireId(UUID.randomUUID()));
 
         // Act
-        parametres.remplacer(new DelaiMinimal(48), new Modification(VersionAgregat.INITIALE, CHEF, MAINTENANT));
+        parametres.remplacer(new ParametresTraiteur.Reglages(new DelaiMinimal(48), true), new Modification(VersionAgregat.INITIALE,
+                CHEF, MAINTENANT));
 
         // Assert
         assertThat(parametres.delai()).isEqualTo(new DelaiMinimal(48));
+        assertThat(parametres.estAvisCourrielActif()).isTrue();
+        assertThat(parametres.reglages()).isEqualTo(new ParametresTraiteur.Reglages(new DelaiMinimal(48), true));
         assertThat(parametres.revision()).isEqualTo(new Revision(new VersionAgregat(1), Optional.of(CHEF), MAINTENANT));
     }
 
@@ -315,9 +321,10 @@ class EntitesTraiteurTest {
         // Arrange
         ParametresTraiteur parametres = ParametresTraiteur.parDefaut(new LocataireId(UUID.randomUUID()));
         Modification perimee = new Modification(new VersionAgregat(4), CHEF, MAINTENANT);
+        ParametresTraiteur.Reglages reglages = new ParametresTraiteur.Reglages(new DelaiMinimal(48), false);
 
         // Act & Assert
-        assertThatExceptionOfType(ModificationConcurrente.class).isThrownBy(() -> parametres.remplacer(new DelaiMinimal(48), perimee));
+        assertThatExceptionOfType(ModificationConcurrente.class).isThrownBy(() -> parametres.remplacer(reglages, perimee));
     }
 
     @Test
@@ -325,24 +332,25 @@ class EntitesTraiteurTest {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         Revision revision = new Revision(VersionAgregat.INITIALE, Optional.empty(), Instant.EPOCH);
-        DelaiMinimal delai = new DelaiMinimal(1);
+        ParametresTraiteur.Reglages reglages = new ParametresTraiteur.Reglages(new DelaiMinimal(1), false);
         List<Runnable> constructions = List.of(
-                () -> new ParametresTraiteur(null, delai, revision),
+                () -> new ParametresTraiteur(null, reglages, revision),
                 () -> new ParametresTraiteur(locataire, null, revision),
-                () -> new ParametresTraiteur(locataire, delai, null),
-                () -> new ParametresTraiteur(locataire, delai, revision).remplacer(null, new Modification(VersionAgregat.INITIALE, CHEF,
+                () -> new ParametresTraiteur(locataire, reglages, null),
+                () -> new ParametresTraiteur.Reglages(null, false),
+                () -> new ParametresTraiteur(locataire, reglages, revision).remplacer(null, new Modification(VersionAgregat.INITIALE, CHEF,
                         MAINTENANT)));
 
         // Act
         long refus = constructions.stream().filter(EntitesTraiteurTest::echoueSurNul).count();
 
         // Assert
-        assertThat(refus).isEqualTo(4);
+        assertThat(refus).isEqualTo(5);
     }
 
     private static DemandeTraiteur recharger(DemandeTraiteur demande, VersionAgregat version) {
         return new DemandeTraiteur(demande.identite(), demande.besoin(), new DemandeTraiteur.Etat(demande.etat(), demande.acceptation(),
-                demande.etapes(), version));
+                demande.avis(), demande.etapes(), version));
     }
 
     private static DemandeTraiteur dans(EtatDemandeTraiteur etat) {

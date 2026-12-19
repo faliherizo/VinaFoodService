@@ -180,7 +180,8 @@ class DecisionTraiteurTest {
 
         // Assert
         assertThat(banc.demandes.charger(banc.locataire, id).orElseThrow().etat()).isEqualTo(EtatDemandeTraiteur.SERVIE);
-        assertThat(banc.publies).singleElement().isInstanceOfSatisfying(DemandeTraiteurServie.class, servie -> {
+        assertThat(banc.publies).filteredOn(DemandeTraiteurServie.class::isInstance).singleElement()
+                .isInstanceOfSatisfying(DemandeTraiteurServie.class, servie -> {
             assertThat(servie.siteId()).isEqualTo(banc.residence.valeur());
             assertThat(servie.articles()).singleElement().satisfies(article -> {
                 assertThat(article.objetId()).isEqualTo(banc.pouding);

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
-import { useMesDemandes, useReferencesTraiteur } from "../../application/cas-utilisation/useTraiteur";
+import { useMesDemandes, useReferencesTraiteur, useRetirerAvis } from "../../application/cas-utilisation/useTraiteur";
 import type { MaDemande, ReferencesTraiteur } from "../../domaine/modele/Traiteur";
 import { libelleReference } from "../../domaine/regle/traiteur";
 import { CarteDemande } from "../composant/CarteDemande";
@@ -38,6 +38,7 @@ function ListeDemandes({ references }: { readonly references: ReferencesTraiteur
   const [annonce, setAnnonce] = useState("");
   const origine = useRef<HTMLElement | null>(null);
   const demandes = useMesDemandes(page);
+  const retrait = useRetirerAvis();
   useEffect(() => {
     if (action === null) origine.current?.focus();
   }, [action]);
@@ -50,12 +51,15 @@ function ListeDemandes({ references }: { readonly references: ReferencesTraiteur
   return (
     <>
       <p role="status">{annonce}</p>
+      {retrait.isError && <AlerteErreur erreur={retrait.error} />}
       {demandes.data.elements.length === 0 ? <p>{t("traiteur.mesDemandes.aucune")}</p> : (
         <ul className="cartes-demandes">
           {demandes.data.elements.map((demande) => (
             <li key={demande.id}>
               <CarteDemande demande={demande} typesTraiteur={references.typesTraiteur} onModifier={ouvrir("modifier")}
-                onAnnuler={ouvrir("annuler")} />
+                onAnnuler={ouvrir("annuler")} retraitEnCours={retrait.isPending} onRetirerAvis={(retiree) => {
+                  retrait.mutate(retiree.id, { onSuccess: () => { setAnnonce(t("traiteur.avis.retire")); } });
+                }} />
             </li>
           ))}
         </ul>

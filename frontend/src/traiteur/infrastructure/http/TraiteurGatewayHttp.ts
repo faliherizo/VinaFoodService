@@ -2,7 +2,7 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { TraiteurGateway } from "../../application/port/TraiteurGateway";
 import type {
   CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, Denree, DetailDemande, EtatDemande, MaDemande, Mets,
-  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande,
+  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande, SaisieParametresTraiteur,
 } from "../../domaine/modele/Traiteur";
 import type {
   CoutEstimeDto, DemandeAExaminerDto, DenreeTraiteurDto, DetailDemandeDto, IdentifiantCreeTraiteurDto, MaDemandeDto, MetsTraiteurDto,
@@ -49,6 +49,10 @@ export class TraiteurGatewayHttp implements TraiteurGateway {
     await this.http.envoyer<unknown>(`${cheminDemande(demandeId)}/annulation`);
   }
 
+  async retirerAvis(demandeId: string): Promise<void> {
+    await this.http.supprimer(`${cheminDemande(demandeId)}/avis-courriel`);
+  }
+
   async demandes(siteId: string, etats: readonly EtatDemande[], page: number): Promise<PageListe<DemandeAExaminer>> {
     const parametres = requete([["siteId", siteId], ...etats.map((etat) => ["etats", etat] as const), ["page", String(page)],
       ["taille", TAILLE]]);
@@ -85,10 +89,12 @@ export class TraiteurGatewayHttp implements TraiteurGateway {
 
   async lireParametres(): Promise<ParametresTraiteur> {
     const dto = await this.http.lire<ParametresTraiteurDto>(`${TRAITEUR}/parametres`);
-    return { delaiMinimalHeures: dto.delaiMinimalHeures, version: dto.version };
+    return { delaiMinimalHeures: dto.delaiMinimalHeures, avisCourrielResident: dto.avisCourrielResident === true,
+      version: dto.version };
   }
 
-  async remplacerParametres(delaiMinimalHeures: string, version: number): Promise<void> {
-    await this.http.remplacer<unknown>(`${TRAITEUR}/parametres`, { delaiMinimalHeures: nombreSaisi(delaiMinimalHeures) }, version);
+  async remplacerParametres(saisie: SaisieParametresTraiteur, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${TRAITEUR}/parametres`, { delaiMinimalHeures: nombreSaisi(saisie.delaiMinimalHeures),
+      avisCourrielResident: saisie.avisCourrielResident }, version);
   }
 }

@@ -82,6 +82,28 @@
       "chemin": "/api/v1/traiteur/parametres",
       "entetes": {"If-Match": "\"0\""},
       "corps": {"delaiMinimalHeures": 24}
-    }
+    },
+    "l'avis au résident par courriel activé sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/traiteur/parametres",
+      "entetes": {"If-Match": "\"0\""},
+      "corps": {"delaiMinimalHeures": 72, "avisCourrielResident": true}
+    },
+    "les paramètres du traiteur": {"methode": "GET", "chemin": "/api/v1/traiteur/parametres"},
+    "la demande d'un buffet avec avis par courriel consenti": {
+      "methode": "POST",
+      "chemin": "/api/v1/traiteur/demandes",
+      "corps": {"siteId": "${camp}", "typeTraiteurId": "${buffet}", "date": "${aujourdhui+10}", "heure": "18:00", "personnes": 20,
+        "lieu": "Salle commune", "courrielAvis": "residente@exemple.test", "consentementAvis": true},
+      "retenir": "demande"
+    },
+    "la demande d'un buffet avec avis par courriel sans consentement": {
+      "methode": "POST",
+      "chemin": "/api/v1/traiteur/demandes",
+      "corps": {"siteId": "${camp}", "typeTraiteurId": "${buffet}", "date": "${aujourdhui+10}", "heure": "18:00", "personnes": 20,
+        "lieu": "Salle commune", "courrielAvis": "residente@exemple.test", "consentementAvis": false}
+    },
+    "le retrait de l'adresse d'avis": {"methode": "DELETE", "chemin": "/api/v1/traiteur/demandes/${demande}/avis-courriel"},
+    "les avis envoyés": {"methode": "GET", "chemin": "/api/v1/notifications"}
   }
 }

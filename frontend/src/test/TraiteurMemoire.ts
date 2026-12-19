@@ -2,7 +2,7 @@ import { ErreurApi, type ErreurDeChamp } from "../commun/domaine/erreur/ErreursA
 import type { TraiteurGateway } from "../traiteur/application/port/TraiteurGateway";
 import type {
   CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, Denree, DetailDemande, EtatDemande, MaDemande, Mets,
-  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande,
+  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande, SaisieParametresTraiteur,
 } from "../traiteur/domaine/modele/Traiteur";
 
 const INVALIDE = "commun.validation.invalide";
@@ -27,6 +27,8 @@ function erreursSaisie(saisie: SaisieDemande): ErreurDeChamp[] {
     ...(!Number.isInteger(personnes) || personnes < 1 || personnes > 500
       ? [{ champ: "personnes", code: "traiteur.demande.personnes-invalides" }] : []),
     ...(saisie.lieu.trim() === "" ? [{ champ: "lieu", code: "traiteur.demande.lieu-invalide" }] : []),
+    ...(saisie.courrielAvis.trim() !== "" && !saisie.consentementAvis
+      ? [{ champ: "consentementAvis", code: "traiteur.avis.consentement-requis" }] : []),
   ];
 }
 
@@ -42,7 +44,7 @@ export interface DonneesTraiteur {
   readonly parametres?: ParametresTraiteur;
   /** Erreurs imposées, par opération. */
   readonly pannes?: Readonly<Partial<Record<"references" | "mesDemandes" | "demandes" | "depot" | "modification" | "annulation"
-    | "decision" | "service" | "estimation" | "parametres", Error>>>;
+    | "retraitAvis" | "decision" | "service" | "estimation" | "parametres", Error>>>;
 }
 
 export const REFERENCES_TRAITEUR: ReferencesTraiteur = {
@@ -52,6 +54,7 @@ export const REFERENCES_TRAITEUR: ReferencesTraiteur = {
   unites: [{ id: "u-kg", code: "KG", libelles: { "fr-CA": "kg" }, estEnVigueur: true }],
   sites: [{ id: "s-lac", nom: "Camp Lac-Vert" }],
   delaiMinimalHeures: 72,
+  avisCourrielResident: false,
   cataloguesManquants: [],
 };
 
@@ -60,17 +63,18 @@ export class TraiteurMemoire implements TraiteurGateway {
   readonly depots: NouvelleDemande[] = [];
   readonly modifications: { demandeId: string; saisie: SaisieDemande }[] = [];
   readonly annulations: string[] = [];
+  readonly retraitsAvis: string[] = [];
   readonly decisions: DecisionDemande[] = [];
   readonly services: string[] = [];
   readonly estimations: DemandeEstimation[] = [];
-  readonly remplacements: { delaiMinimalHeures: string; version: number }[] = [];
+  readonly remplacements: { saisie: SaisieParametresTraiteur; version: number }[] = [];
   readonly lectures: { siteId: string; etats: readonly EtatDemande[]; page: number }[] = [];
   private details: DetailDemande[];
   private parametres: ParametresTraiteur;
 
   constructor(private readonly donnees: DonneesTraiteur = {}) {
     this.details = [...(donnees.details ?? [])];
-    this.parametres = donnees.parametres ?? { delaiMinimalHeures: 72, version: 0 };
+    this.parametres = donnees.parametres ?? { delaiMinimalHeures: 72, avisCourrielResident: false, version: 0 };
   }
 
   private panne(operation: keyof NonNullable<DonneesTraiteur["pannes"]>): void {
@@ -114,6 +118,13 @@ export class TraiteurMemoire implements TraiteurGateway {
     return Promise.resolve().then(() => {
       this.panne("annulation");
       this.annulations.push(demandeId);
+    });
+  }
+
+  retirerAvis(demandeId: string): Promise<void> {
+    return Promise.resolve().then(() => {
+      this.panne("retraitAvis");
+      this.retraitsAvis.push(demandeId);
     });
   }
 
@@ -183,22 +194,22 @@ export class TraiteurMemoire implements TraiteurGateway {
     });
   }
 
-  remplacerParametres(delaiMinimalHeures: string, version: number): Promise<void> {
+  remplacerParametres(saisie: SaisieParametresTraiteur, version: number): Promise<void> {
     return Promise.resolve().then(() => {
       if (version !== this.parametres.version) {
         throw new ErreurApi(409, "commun.conflit.modification-concurrente", [], { auteur: "Autre administratrice",
           modifieLe: "2026-12-05T14:00:00Z" });
       }
-      const delai = Number(delaiMinimalHeures);
+      const delai = Number(saisie.delaiMinimalHeures);
       refuser(!Number.isInteger(delai) || delai < 0 || delai > 720
         ? [{ champ: "delaiMinimalHeures", code: "traiteur.parametres.delai-invalide" }] : []);
-      this.remplacements.push({ delaiMinimalHeures, version });
-      this.parametres = { delaiMinimalHeures: delai, version: version + 1 };
+      this.remplacements.push({ saisie, version });
+      this.parametres = { delaiMinimalHeures: delai, avisCourrielResident: saisie.avisCourrielResident, version: version + 1 };
     });
   }
 
   /** Une autre personne enregistre les paramètres entre la lecture et l'écriture (essai du conflit). */
   modifierParAutrui(delaiMinimalHeures: number): void {
-    this.parametres = { delaiMinimalHeures, version: this.parametres.version + 1 };
+    this.parametres = { ...this.parametres, delaiMinimalHeures, version: this.parametres.version + 1 };
   }
 }

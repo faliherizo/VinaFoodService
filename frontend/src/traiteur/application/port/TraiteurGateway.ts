@@ -1,6 +1,6 @@
 import type {
   CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, Denree, DetailDemande, EtatDemande, MaDemande, Mets,
-  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande,
+  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande, SaisieParametresTraiteur,
 } from "../../domaine/modele/Traiteur";
 
 /** Référentiels du tenant pour le traiteur : types, unités, sites de la portée, délai minimal (EF-57). */
@@ -14,6 +14,8 @@ export interface DemandesResidentGateway {
   deposer(nouvelle: NouvelleDemande): Promise<string>;
   modifier(demandeId: string, saisie: SaisieDemande): Promise<void>;
   annuler(demandeId: string): Promise<void>;
+  /** Retire l'adresse où le résident est avisé, tant que la demande n'est pas finale (ADR 0171). */
+  retirerAvis(demandeId: string): Promise<void>;
 }
 
 /** Examen par le chef : demandes des sites de sa portée, décisions, service, estimation du coût. */
@@ -30,7 +32,7 @@ export interface ExamenTraiteurGateway {
 /** Paramètres du service de traiteur du tenant, versionnés (ADR 0040). */
 export interface ParametresTraiteurGateway {
   lireParametres(): Promise<ParametresTraiteur>;
-  remplacerParametres(delaiMinimalHeures: string, version: number): Promise<void>;
+  remplacerParametres(saisie: SaisieParametresTraiteur, version: number): Promise<void>;
 }
 
 export type TraiteurGateway = ReferencesTraiteurGateway & DemandesResidentGateway & ExamenTraiteurGateway & ParametresTraiteurGateway;

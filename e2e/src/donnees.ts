@@ -52,6 +52,7 @@ import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
 import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json" };
 import vf41 from "../donnees/vf41-suites-finance.json" with { type: "json" };
 import vf42 from "../donnees/vf42-menu-du-jour.json" with { type: "json" };
+import vf43 from "../donnees/vf43-avis-resident.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1252,6 +1253,14 @@ exiger(VF41.imputations.elements.every((imputation) => imputation.reference.incl
 export const VF42 = textes(vf42, "vf42");
 exiger(VF42.chemin.startsWith("/resident/menu-du-jour?site="), "vf42.chemin : menu du jour d'un site désigné");
 exiger(VF42.site.includes("démonstration"), "vf42.site : site de démonstration, jamais un client");
+
+/**
+ * VF-43 — avis au résident par courriel consenti (ADR 0171) : le canal étant désactivé dans la démonstration, les références et le
+ * dépôt sont simulés ; rien n'est écrit et le paramètre du tenant n'est jamais modifié.
+ */
+export const VF43 = textes(vf43, "vf43");
+exiger(VF43.courrielFictif.endsWith("@exemple.test"), "vf43.courrielFictif : adresse fictive en exemple.test");
+exiger(VF43.cheminExamen.startsWith("/site/traiteur?siteId="), "vf43.cheminExamen : examen d'un site désigné");
 
 /* ---- VF-37 — exigences fonctionnelles du client : scénarios de validation pilotés par JSON (ADR 0165) ----
  *

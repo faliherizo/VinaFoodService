@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.AnnulerDemandeCommande;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.AvisSaisiCommande;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.BesoinSaisiCommande;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.DeposerDemandeCommande;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.ModifierDemandeCommande;
@@ -42,6 +43,8 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /** Dépôt, modification et annulation d'une demande de traiteur par le résident (VF-30, EF-57). */
 class DemandesResidentTest {
+
+    private static final AvisSaisiCommande SANS_AVIS = new AvisSaisiCommande(null, false);
 
     private final BancTraiteur banc = new BancTraiteur();
 
@@ -124,7 +127,8 @@ class DemandesResidentTest {
     void doitExigerLeDelaiMinimalParametreDansLeFuseauDuSite() {
         // Arrange
         ParametresTraiteur parametres = ParametresTraiteur.parDefaut(banc.locataire);
-        parametres.remplacer(new DelaiMinimal(240), new Modification(VersionAgregat.INITIALE, CHEF, MAINTENANT));
+        parametres.remplacer(new ParametresTraiteur.Reglages(new DelaiMinimal(240), false), new Modification(VersionAgregat.INITIALE,
+                CHEF, MAINTENANT));
         banc.demandes.enregistrer(parametres, VersionAgregat.INITIALE);
         DeposerDemandeCommande commande = depot(Optional.of(banc.residence.valeur()), saisie(banc.buffet, JOUR, 4));
 
@@ -166,7 +170,8 @@ class DemandesResidentTest {
         DemandeTraiteur chargee = banc.demandes.charger(banc.locataire, id).orElseThrow();
         chargee.demanderPrecision(new TexteBorne("Combien ?"), CHEF, MAINTENANT);
         banc.demandes.enregistrer(chargee);
-        ModifierDemandeCommande commande = new ModifierDemandeCommande(banc.locataire, RESIDENT, id, saisie(banc.buffet, JOUR, 30));
+        ModifierDemandeCommande commande = new ModifierDemandeCommande(banc.locataire, RESIDENT, id, saisie(banc.buffet, JOUR, 30),
+                SANS_AVIS);
 
         // Act
         banc.modifier().traiter(commande);
@@ -181,7 +186,7 @@ class DemandesResidentTest {
     void doitTaireLaDemandeDAutrui() {
         // Arrange
         ModifierDemandeCommande commande = new ModifierDemandeCommande(banc.locataire, new Acteur("voisin"), deposee(),
-                saisie(banc.buffet, JOUR, 30));
+                saisie(banc.buffet, JOUR, 30), SANS_AVIS);
 
         // Act & Assert
         assertThatExceptionOfType(DemandeIntrouvable.class).isThrownBy(() -> banc.modifier().traiter(commande));
@@ -194,7 +199,7 @@ class DemandesResidentTest {
         DemandeTraiteur chargee = banc.demandes.charger(banc.locataire, id).orElseThrow();
         chargee.refuser(new TexteBorne("Complet"), CHEF, MAINTENANT);
         banc.demandes.enregistrer(chargee);
-        ModifierDemandeCommande commande = new ModifierDemandeCommande(banc.locataire, RESIDENT, id, saisie(null, JOUR, 0));
+        ModifierDemandeCommande commande = new ModifierDemandeCommande(banc.locataire, RESIDENT, id, saisie(null, JOUR, 0), SANS_AVIS);
 
         // Act & Assert
         assertThatExceptionOfType(TransitionInvalide.class).isThrownBy(() -> banc.modifier().traiter(commande));
@@ -203,7 +208,8 @@ class DemandesResidentTest {
     @Test
     void doitValiderLaModification() {
         // Arrange
-        ModifierDemandeCommande commande = new ModifierDemandeCommande(banc.locataire, RESIDENT, deposee(), saisie(banc.buffet, JOUR, 0));
+        ModifierDemandeCommande commande = new ModifierDemandeCommande(banc.locataire, RESIDENT, deposee(), saisie(banc.buffet, JOUR, 0),
+                SANS_AVIS);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.modifier().traiter(commande))
@@ -251,7 +257,7 @@ class DemandesResidentTest {
     }
 
     private DeposerDemandeCommande depot(Optional<UUID> site, BesoinSaisiCommande saisie) {
-        return new DeposerDemandeCommande(banc.locataire, RESIDENT, site, saisie);
+        return new DeposerDemandeCommande(banc.locataire, RESIDENT, site, saisie, SANS_AVIS);
     }
 
     private static BesoinSaisiCommande saisie(UUID type, LocalDate jour, Integer personnes) {

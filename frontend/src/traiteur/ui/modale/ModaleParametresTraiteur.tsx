@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { AlerteConflitVersion } from "../../../commun/ui/composant/AlerteConflitVersion";
@@ -22,11 +22,13 @@ function FormulaireParametres({ parametres, onFermer }: ProprietesFormulaire) {
   const remplacement = useRemplacerParametresTraiteur();
   const rechargement = useRechargerParametresTraiteur();
   const [version, setVersion] = useState(parametres.version);
+  const idAideAvis = useId();
   const conflit = remplacement.error instanceof ErreurApi ? remplacement.error.conflit : null;
   const soumettre = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
-    remplacement.mutate({ version, delaiMinimalHeures: valeurDuChamp(new FormData(evenement.currentTarget), "delaiMinimalHeures") },
-      { onSuccess: onFermer });
+    const donnees = new FormData(evenement.currentTarget);
+    remplacement.mutate({ version, saisie: { delaiMinimalHeures: valeurDuChamp(donnees, "delaiMinimalHeures"),
+      avisCourrielResident: donnees.get("avisCourrielResident") === "on" } }, { onSuccess: onFermer });
   };
   const recharger = () => {
     rechargement.mutate(undefined, { onSuccess: (relus) => { setVersion(relus.version); remplacement.reset(); } });
@@ -41,13 +43,21 @@ function FormulaireParametres({ parametres, onFermer }: ProprietesFormulaire) {
       <form onSubmit={soumettre} noValidate aria-label={t("traiteur.parametres.titre")}>
         <ChampTraiteur libelle={t("traiteur.parametres.delai")} aide={t("traiteur.parametres.aideDelai")} nom="delaiMinimalHeures"
           type="number" valeurInitiale={String(parametres.delaiMinimalHeures)} erreur={remplacement.error} />
+        <div className="champ">
+          <label className="case">
+            <input type="checkbox" name="avisCourrielResident" defaultChecked={parametres.avisCourrielResident}
+              aria-describedby={idAideAvis} />
+            {t("traiteur.parametres.avisCourriel")}
+          </label>
+          <p id={idAideAvis}>{t("traiteur.parametres.aideAvisCourriel")}</p>
+        </div>
         <button type="submit" disabled={remplacement.isPending}>{t("traiteur.parametres.enregistrer")}</button>
       </form>
     </>
   );
 }
 
-/** Paramètres du service de traiteur du tenant : délai minimal entre la demande et le service. */
+/** Paramètres du service de traiteur du tenant : délai minimal entre la demande et le service, avis au résident par courriel. */
 export function ModaleParametresTraiteur({ onFermer }: { readonly onFermer: () => void }) {
   const { t } = useTranslation();
   const parametres = useParametresTraiteur();
