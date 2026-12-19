@@ -45,14 +45,20 @@ export function useSynchroniser(): UseMutationResult<void, Error, void> {
   return useMutation({ mutationFn: () => file.synchroniser() });
 }
 
+/**
+ * Une saisie s'écrit dans la file chiffrée de la tablette, sans réseau : la mutation ne doit pas attendre le retour du réseau
+ * comme le fait TanStack Query par défaut (`networkMode: "online"`), sinon le bouton reste bloqué hors ligne.
+ */
+const LOCALE = { networkMode: "always" } as const;
+
 export function useSaisirConstat(): UseMutationResult<void, Error, { readonly constat: ConstatSaisi; readonly designation: string }> {
   const file = useFileSynchronisation();
-  return useMutation({ mutationFn: ({ constat, designation }) => file.saisirConstat(constat, designation) });
+  return useMutation({ ...LOCALE, mutationFn: ({ constat, designation }) => file.saisirConstat(constat, designation) });
 }
 
 export function useSaisirCompte(): UseMutationResult<void, Error, { readonly compte: CompteSaisi; readonly designation: string }> {
   const file = useFileSynchronisation();
-  return useMutation({ mutationFn: ({ compte, designation }) => file.saisirCompte(compte, designation) });
+  return useMutation({ ...LOCALE, mutationFn: ({ compte, designation }) => file.saisirCompte(compte, designation) });
 }
 
 /** Saisie hors ligne d'un registre (VF-40) : production, surplus, mise au congélateur, sortie, lot. */
@@ -68,7 +74,7 @@ export interface SaisieRegistre {
 
 export function useSaisirRegistre(): UseMutationResult<void, Error, SaisieRegistre> {
   const file = useFileSynchronisation();
-  return useMutation({ mutationFn: ({ saisie, designation }) => {
+  return useMutation({ ...LOCALE, mutationFn: ({ saisie, designation }) => {
     switch (saisie.type) {
       case "PRODUCTION_REPAS": return file.saisirProduction(saisie.production, designation);
       case "SURPLUS_REPAS": return file.saisirSurplus(saisie.surplus, designation);
@@ -81,10 +87,10 @@ export function useSaisirRegistre(): UseMutationResult<void, Error, SaisieRegist
 
 export function useResoudreConflit(): UseMutationResult<void, Error, { readonly operationId: string; readonly choix: ChoixConflit }> {
   const file = useFileSynchronisation();
-  return useMutation({ mutationFn: ({ operationId, choix }) => file.resoudre(operationId, choix) });
+  return useMutation({ ...LOCALE, mutationFn: ({ operationId, choix }) => file.resoudre(operationId, choix) });
 }
 
 export function useRetirerSaisie(): UseMutationResult<void, Error, string> {
   const file = useFileSynchronisation();
-  return useMutation({ mutationFn: (operationId: string) => file.retirer(operationId) });
+  return useMutation({ ...LOCALE, mutationFn: (operationId: string) => file.retirer(operationId) });
 }

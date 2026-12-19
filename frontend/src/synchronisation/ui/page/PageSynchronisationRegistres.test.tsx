@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { onlineManager } from "@tanstack/react-query";
+import { afterEach, describe, expect, it } from "vitest";
 import { violations } from "../../../test/accessibilite";
 import { JOURNEE_REGISTRES, PAQUET_REGISTRES, registreLocal } from "../../../test/donneesSynchronisation";
 import { permissionsInventaire } from "../../../test/donneesInventaire";
@@ -23,6 +24,25 @@ function formulaire(nom: string): HTMLElement {
 }
 
 describe("PageSynchronisation — registres hors ligne (VF-40)", () => {
+  afterEach(() => { onlineManager.setOnline(true); });
+
+  it("met la production en file même quand le navigateur se sait hors ligne", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { stockage } = await preparer();
+    const production = await screen.findByRole("form", { name: "Production du repas" });
+    onlineManager.setOnline(false);
+    await utilisateur.selectOptions(within(production).getByLabelText("Mets"), "soupe");
+    await utilisateur.type(within(production).getByLabelText("Portions produites"), "38");
+
+    // Act
+    await utilisateur.click(within(production).getByRole("button", { name: "Enregistrer la production" }));
+
+    // Assert
+    expect(await screen.findByRole("cell", { name: "Soupe aux pois" })).toBeInTheDocument();
+    expect(await stockage().lire("operations")).toMatchObject([{ charge: { type: "PRODUCTION_REPAS", production: { produite: 38 } } }]);
+  });
+
   it("présente les registres du site sans violation d'accessibilité", async () => {
     // Act
     const { container } = await preparer();
