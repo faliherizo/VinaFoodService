@@ -21,6 +21,29 @@ describe("ConfigurationGatewayHttp", () => {
     expect(session.indicateurs).toEqual(["COMMANDES_A_VALIDER"]);
     expect(tableau.estParDefaut).toBe(false);
     expect(http.appels.at(-1)?.corps).toEqual({ indicateurs: ["COMMANDES_ENVOYEES", "COMMANDES_A_VALIDER"] });
+    expect(tableau.profils).toEqual([]);
+    expect(tableau.roles).toEqual([]);
+  });
+
+  it("crée, remplace sur la version lue et retire un profil de composition (VF-52)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      "/api/v1/configuration/tableau-de-bord/profils": () => ({ id: "p-1" }),
+      "PUT /api/v1/configuration/tableau-de-bord/profils/p%2F1": () => undefined,
+      "/api/v1/configuration/tableau-de-bord/profils/p%2F1/retrait": () => undefined,
+    });
+    const configuration = new ConfigurationGatewayHttp(http);
+    const contenu = { nom: "Terrain", priorite: 1, roles: ["r-chef"], indicateurs: ["BUDGET"] };
+
+    // Act
+    const [id] = await Promise.all([configuration.creerProfil(contenu), configuration.modifierProfil("p/1", contenu, 3),
+      configuration.retirerProfil("p/1")]);
+
+    // Assert
+    expect(id).toBe("p-1");
+    expect(http.appels).toEqual([{ chemin: "/api/v1/configuration/tableau-de-bord/profils", corps: contenu },
+      { chemin: "PUT /api/v1/configuration/tableau-de-bord/profils/p%2F1", corps: contenu, version: 3 },
+      { chemin: "/api/v1/configuration/tableau-de-bord/profils/p%2F1/retrait", corps: undefined }]);
   });
 
   it("crée, rédige et publie un formulaire en n'envoyant que les contraintes saisies", async () => {

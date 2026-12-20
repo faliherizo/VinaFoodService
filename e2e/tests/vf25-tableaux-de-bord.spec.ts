@@ -65,12 +65,14 @@ test.describe("VF-25 — tableaux de bord par profil", () => {
     await verifierSansSuperposition(page, "main");
   });
 
-  test("un profil inconnu est annoncé", async ({ page }) => {
+  test("un profil inconnu dans l'adresse revient au premier profil offert", async ({ page }) => {
     // Act
     await page.goto(VF25.cheminProfilInconnu);
 
-    // Assert
-    await expect(page.getByRole("alert")).toBeVisible();
+    // Assert : `choixDemande` écarte une valeur hors des profils connus ; le serveur n'est jamais interrogé avec elle.
+    await expect(page.getByRole("tablist", { name: VF25.profils }).getByRole("tab", { name: VF25.terrain }))
+      .toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("alert")).toHaveCount(0);
     await verifierConformite(page);
   });
 });

@@ -37,7 +37,7 @@ const SEMAINE = { debut: "2026-11-30", fin: "2026-12-06" };
 /** Indicateur disponible de la doublure, à compléter. */
 export function indicateurTableau(code: string, valeurs: Partial<IndicateurTableau> = {}): IndicateurTableau {
   return { code, unite: "NOMBRE", horizon: "INSTANT", disponible: true, motif: null, periode: { debut: "2026-12-05", fin: "2026-12-05" },
-    periodeComparee: null, nombreSites: 2, valeur: 3, valeurComparee: null, partiel: false, facteurs: [], parSite: [], ...valeurs };
+    periodeComparee: null, nombreSites: 2, valeur: 3, valeurComparee: null, partiel: false, facteurs: [], parSite: [], devise: null, ...valeurs };
 }
 
 /** Tableau du gestionnaire de la doublure : coût servi comparé, présences du jour, commandes à valider ventilées par site. */
@@ -52,6 +52,7 @@ export const TABLEAU_GESTIONNAIRE: TableauDeBordPilotage = {
       parSite: [{ siteId: "s-camp", nom: "Camp Lac-Vert", valeur: 400 }, { siteId: "s-caf", nom: "Cafétéria", valeur: 212 }] }),
     indicateurTableau("COMMANDES_A_VALIDER", { parSite: [{ siteId: "s-caf", nom: "Cafétéria", valeur: 3 }] }),
   ],
+  composition: null,
 };
 
 /** Alerte de la doublure, à compléter : lot périmé de farine au camp. */

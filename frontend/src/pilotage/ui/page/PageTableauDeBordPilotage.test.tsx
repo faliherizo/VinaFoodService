@@ -26,7 +26,44 @@ function carte(nom: RegExp) {
   return screen.getByRole("listitem", { name: nom });
 }
 
+const BUDGET: TableauDeBordPilotage = { ...TABLEAU_GESTIONNAIRE, composition: "Direction",
+  indicateurs: [indicateurTableau("BUDGET", { unite: "POURCENTAGE", valeur: 87.5, devise: "EUR",
+    facteurs: [{ code: "BUDGET_AU_JOUR", valeur: 1000 }, { code: "SITES_AVEC_BUDGET", valeur: 2 }] }),
+  indicateurTableau("COUTS_SERVIS", { unite: "MONTANT", horizon: "PERIODE", periode: TABLEAU_GESTIONNAIRE.periode, valeur: 4,
+    facteurs: [{ code: "MONTANT", valeur: 40 }] }),
+  indicateurTableau("PERTES", { unite: "POURCENTAGE", disponible: false, motif: "pilotage.indicateur.non-permis", valeur: null })] };
+
 describe("PageTableauDeBordPilotage", () => {
+  it("nomme le profil de composition et écrit le budget consommé en pour cent, ses montants dans la devise de tenue (VF-52)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendre("/", { tableau: BUDGET });
+    const budget = await screen.findByRole("listitem", { name: /^Budget consommé 87,5\s%/u }, { timeout: 5000 });
+
+    // Act
+    await utilisateur.click(within(budget).getByText("Définition"));
+
+    // Assert
+    expect(screen.getByText("Composition du profil « Direction »")).toBeInTheDocument();
+    expect(within(budget).getByText("Budget au jour").nextElementSibling).toHaveTextContent("1 000,00 €");
+    expect(within(budget).getByText("Sites avec budget").nextElementSibling).toHaveTextContent("2");
+    expect(screen.getByText("Vous n'avez pas la permission de lire cet indicateur.")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("écrit les montants en dollars canadiens quand l'indicateur ne publie pas de devise", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre("/", { tableau: BUDGET });
+    const couts = await screen.findByRole("listitem", { name: /^Coût moyen par portion servie/u });
+
+    // Act
+    await utilisateur.click(within(couts).getByText("Définition"));
+
+    // Assert
+    expect(within(couts).getByText("Montant servi").nextElementSibling).toHaveTextContent("40,00 $");
+  });
+
   it("affiche le profil offert, ses indicateurs nommés avec valeur et période, et la ventilation par site, sans violation", async () => {
     // Act
     const { container, pilotage } = rendre("/");

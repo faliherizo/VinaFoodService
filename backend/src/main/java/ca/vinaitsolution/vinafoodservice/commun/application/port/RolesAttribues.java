@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.commun.application.port;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.RoleTenantVue;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 
 import java.util.List;
@@ -24,4 +25,10 @@ public interface RolesAttribues {
 
     /** Sujets des comptes actifs de chaque rôle demandé ; un rôle sans membre est absent. */
     Map<UUID, Set<String>> membres(LocataireId locataire, Set<UUID> roles);
+
+    /**
+     * Rôles attribués à la personne si son compte est actif (VF-52 : composition du tableau de bord de son profil) ; aucun pour un
+     * compte inconnu, désactivé ou d'un autre tenant.
+     */
+    Set<UUID> rolesDe(LocataireId locataire, Acteur acteur);
 }

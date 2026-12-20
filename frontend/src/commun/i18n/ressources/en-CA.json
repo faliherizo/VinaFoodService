@@ -1222,7 +1222,18 @@
       "pilotage.abonnement.doublon": "The same target is checked twice.",
       "pilotage.abonnement.trop-de-cibles": "A subscription has at most 50 targets.",
       "pilotage.abonnement.role-introuvable": "This role does not exist in your organization.",
-      "pilotage.avis.introuvable": "This notice does not exist or is not addressed to you."
+      "pilotage.avis.introuvable": "This notice does not exist or is not addressed to you.",
+      "pilotage.indicateur.non-permis": "You do not have permission to read this indicator.",
+      "pilotage.indicateur.budget-absent": "No budget has been entered for the sites in your scope.",
+      "configuration.tableau.profil-nom-invalide": "Give the profile a name of 1 to 80 characters.",
+      "configuration.tableau.profil-priorite-invalide": "Enter a priority from 1 to 99.",
+      "configuration.tableau.profil-roles-trop-nombreux": "Attach at most 50 roles to a profile.",
+      "configuration.tableau.profils-trop-nombreux": "Your organization already has 20 profiles: remove one before creating another.",
+      "configuration.tableau.role-deja-rattache": "This role already belongs to another profile: remove it from this one or the other.",
+      "configuration.tableau.role-en-double": "This role is checked twice.",
+      "configuration.tableau.role-inconnu": "This role no longer exists: uncheck it.",
+      "configuration.tableau.profil-introuvable": "This profile no longer exists: close the window to reload the list.",
+      "configuration.tableau.profil-en-conflit": "Another profile already has this name or one of these roles."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2687,7 +2698,8 @@
       "VALEUR_INVENTAIRE": "Inventory value",
       "DENREES_A_SURVEILLER": "Items to watch",
       "CYCLES_EN_VALIDATION": "Menu cycles awaiting approval",
-      "ALERTES": "Alerts"
+      "ALERTES": "Alerts",
+      "BUDGET": "Budget used"
     },
     "formulaire": {
       "titre": "Event forms",
@@ -2726,6 +2738,25 @@
       "enregistrer": "Save the form",
       "enregistrerBrouillon": "Save the draft",
       "aucunCatalogue": "None"
+    },
+    "profil": {
+      "titre": "Dashboard profiles",
+      "explication": "A profile gives its own composition to the people who hold one of its roles. A role belongs to a single profile; a person covered by several profiles sees the one with the highest priority (1 is highest, then the name). Without a profile, the composition above applies.",
+      "aucun": "No profile: everyone sees the organization's composition.",
+      "entete": "{{nom}} · priority {{priorite}}",
+      "rolesRattaches": "Roles: {{roles}}",
+      "aucunRole": "none",
+      "roleInconnu": "removed role",
+      "indicateursRetenus": "Indicators: {{indicateurs}}",
+      "nouveau": "New profile",
+      "modifier": "Edit the “{{nom}}” profile",
+      "retirer": "Remove the “{{nom}}” profile",
+      "nom": "Profile name",
+      "priorite": "Priority",
+      "aidePriorite": "From 1 (highest) to 99.",
+      "roles": "Attached roles",
+      "indicateurs": "Profile indicators, in platform order",
+      "enregistrer": "Save the profile"
     }
   },
   "notification": {
@@ -8220,6 +8251,10 @@
         "ALERTES": {
           "titre": "Active alerts",
           "definition": "New or seen alerts at the sites counted, computed now against your organization's thresholds; the factors break them down by severity."
+        },
+        "BUDGET": {
+          "titre": "Budget used",
+          "definition": "Spending to date at the permitted sites, as a percentage of the budget pro-rated to the day (annual budget × elapsed days of the fiscal year ÷ days in the fiscal year); the contractors' share follows the budget allocation. The factors give the amounts in the holding currency."
         }
       },
       "facteur": {
@@ -8232,8 +8267,16 @@
         "ECARTS_HORS_SEUIL": "Variances over the threshold",
         "CRITIQUE": "Critical",
         "AVERTISSEMENT": "Warnings",
-        "INFORMATION": "Information"
-      }
+        "INFORMATION": "Information",
+        "BUDGET_ANNUEL": "Annual budget",
+        "BUDGET_AU_JOUR": "Budget to date",
+        "REALISE": "Actual",
+        "ENGAGE": "Committed",
+        "DISPONIBLE": "Available",
+        "SITES_AVEC_BUDGET": "Sites with a budget",
+        "SITES_SANS_BUDGET": "Sites without a budget"
+      },
+      "composition": "Composition of the “{{nom}}” profile"
     },
     "alertes": {
       "titre": "Alerts",

@@ -4,7 +4,8 @@ import type { Periode, SitePilotage } from "./Rapport";
 export type ProfilTableau = "TERRAIN" | "GESTIONNAIRE" | "DIRECTION" | "ORGANISATION";
 
 /** Unité de la valeur d'un indicateur. */
-export type UniteIndicateur = "MONTANT" | "NOMBRE" | "PERSONNES";
+/** Unité de la valeur d'un indicateur ; le budget consommé est un pourcentage du budget au jour (VF-52). */
+export type UniteIndicateur = "MONTANT" | "NOMBRE" | "PERSONNES" | "POURCENTAGE";
 
 /** Horizon d'un indicateur : la période du profil, le jour même ou l'état à l'instant de la lecture. */
 export type HorizonIndicateur = "PERIODE" | "JOUR" | "INSTANT";
@@ -40,6 +41,8 @@ export interface IndicateurTableau {
   readonly partiel: boolean;
   readonly facteurs: readonly FacteurIndicateur[];
   readonly parSite: readonly ValeurSiteIndicateur[];
+  /** Devise de tenue des montants de ses facteurs (ISO 4217) ; nulle si l'indicateur n'en publie pas (VF-52). */
+  readonly devise: string | null;
 }
 
 /** Tableau de bord d'un profil ; sans profil offert, `profil` est nul et la liste des indicateurs vide. */
@@ -51,6 +54,8 @@ export interface TableauDeBordPilotage {
   readonly siteId: string | null;
   readonly sites: readonly SitePilotage[];
   readonly indicateurs: readonly IndicateurTableau[];
+  /** Nom du profil de composition du tenant retenu pour l'utilisateur ; nul : la composition du tenant (VF-52, ADR 0180). */
+  readonly composition: string | null;
 }
 
 /** Profil et site demandés ; nuls : le premier profil offert, le premier site lisible pour le terrain. */

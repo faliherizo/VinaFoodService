@@ -1,16 +1,14 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.application.port;
 
-import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
-
-import java.util.List;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.CompositionPilotageVue;
 
 /**
- * Indicateurs retenus par le tenant pour ses tableaux de bord, dans l'ordre choisi (couche anticorruption vers la composition du
- * tableau de bord du socle, au plus 12 noms) ; la composition par défaut sans enregistrement.
+ * Composition du tableau de bord d'une personne (couche anticorruption vers la configuration du socle, VF-52) : celle du profil de
+ * ses rôles, sinon celle du tenant, sinon celle du logiciel ; au plus 12 indicateurs, dans l'ordre.
  */
 public interface CompositionPilotage {
 
-    @ReferentielBorne
-    List<String> retenus(LocataireId locataire);
+    CompositionPilotageVue composition(LocataireId locataire, Acteur acteur);
 }

@@ -25,7 +25,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Tableaux de bord de bout en bout sur PostgreSQL réel (VF-25 ; EF-60) : production chiffrée, présences prévues, commandes, cycles
- * en validation et inventaire lus par les ports publiés, profils et portée, composition du tenant.
+ * en validation et inventaire lus par les ports publiés, profils et portée, composition du tenant et du profil du rôle, budget
+ * annoncé (VF-52).
  */
 class TableauDeBordPilotageControllerTest extends IntegrationPostgres {
 
@@ -108,6 +109,33 @@ class TableauDeBordPilotageControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitComposerLeTableauDuProfilDuRoleEtAnnoncerLeBudget() throws Exception {
+        // Arrange
+        String administrateur = Jetons.porteur(jeu.locataire(), "configuration.administrer");
+        String budgetaire = Jetons.porteur(jeu.locataire(), "menu.lire", "finance.budget.lire");
+        String roles = "[\"" + roleDe("pilotage.lire", "cout.lire", "prevision.lire", "approvisionnement.lire", "inventaire.lire", "menu.lire")
+                + "\", \"" + roleDe("menu.lire", "finance.budget.lire") + "\"]";
+        mvc.perform(post("/api/v1/configuration/tableau-de-bord/profils").header(HttpHeaders.AUTHORIZATION, administrateur)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"nom\": \"Direction\", \"priorite\": 1, \"roles\": " + roles
+                        + ", \"indicateurs\": [\"BUDGET\", \"CYCLES_EN_VALIDATION\"]}")).andExpect(status().isCreated());
+
+        // Act
+        ResultActions reponse = lire(get(TABLEAU).param("profil", "GESTIONNAIRE"), pilote);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.composition").value("Direction"))
+                .andExpect(jsonPath("$.indicateurs[*].code", contains("BUDGET", "CYCLES_EN_VALIDATION")))
+                .andExpect(jsonPath("$.indicateurs[0].etat").value("INDISPONIBLE"))
+                .andExpect(jsonPath("$.indicateurs[0].motif").value("pilotage.indicateur.non-permis"))
+                .andExpect(jsonPath("$.indicateurs[0].unite").value("POURCENTAGE"))
+                .andExpect(jsonPath("$.indicateurs[1].valeur").value(1));
+        lire(get(TABLEAU), budgetaire).andExpect(status().isOk())
+                .andExpect(jsonPath("$.indicateurs[0].motif").value("pilotage.indicateur.budget-absent"));
+        lire(get(TABLEAU), Jetons.porteur(jeu.locataire(), "menu.lire")).andExpect(jsonPath("$.composition").value(nullValue()))
+                .andExpect(jsonPath("$.indicateurs[*].code", contains("CYCLES_EN_VALIDATION")));
+    }
+
+    @Test
     void doitRendreUnTableauVideSansLectureEtRefuserLesDemandesInvalides() throws Exception {
         // Act
         ResultActions vide = lire(get(TABLEAU), Jetons.porteur(jeu.locataire(), "catalogue.lire"));
@@ -161,6 +189,12 @@ class TableauDeBordPilotageControllerTest extends IntegrationPostgres {
                                               soumis_par, soumis_le)
                 VALUES (:t, gen_random_uuid(), :s, 'Cycle soumis', 7, :debut, 'EN_VALIDATION', 1, 'essai', now(), 'essai', now())
                 """).param("t", jeu.locataire()).param("s", jeu.cout.site).param("debut", aujourdhui.plusDays(14)).update();
+    }
+
+    /** Rôle de test que l'outillage des jetons attribue au sujet de ces permissions. */
+    private String roleDe(String... permissions) {
+        return proprietaire().sql("SELECT id::text FROM identite.role WHERE locataire_id = :l AND code = :c")
+                .param("l", jeu.locataire()).param("c", "r-" + Jetons.sujet(permissions).substring(5)).query(String.class).single();
     }
 
     private ResultActions lire(MockHttpServletRequestBuilder requete, String jeton) throws Exception {

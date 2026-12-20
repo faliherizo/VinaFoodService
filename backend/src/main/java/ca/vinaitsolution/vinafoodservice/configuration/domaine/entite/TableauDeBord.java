@@ -3,8 +3,6 @@ package ca.vinaitsolution.vinafoodservice.configuration.domaine.entite;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.configuration.domaine.valeur.IndicateurTableau;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -15,7 +13,7 @@ import java.util.Set;
  */
 public record TableauDeBord(LocataireId locataire, List<IndicateurTableau> indicateurs) {
 
-    public static final int MAXIMUM = 12;
+    public static final int MAXIMUM = IndicateurTableau.COMPOSITION_MAXIMUM;
 
     public TableauDeBord {
         Objects.requireNonNull(locataire, "locataire");
@@ -25,13 +23,13 @@ public record TableauDeBord(LocataireId locataire, List<IndicateurTableau> indic
         }
     }
 
-    /** Sans configuration : tous les indicateurs du code, dans leur ordre par défaut. */
+    /** Sans configuration : les indicateurs par défaut du code, dans leur ordre de déclaration. */
     public static TableauDeBord parDefaut(LocataireId locataire) {
-        return new TableauDeBord(locataire, Arrays.asList(IndicateurTableau.values()));
+        return new TableauDeBord(locataire, IndicateurTableau.parDefaut());
     }
 
     public static boolean estValide(List<IndicateurTableau> indicateurs) {
-        return !indicateurs.isEmpty() && indicateurs.size() <= MAXIMUM && new HashSet<>(indicateurs).size() == indicateurs.size();
+        return IndicateurTableau.estCompositionValide(indicateurs);
     }
 
     public List<IndicateurTableau> visibles(Set<String> permissions) {

@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-7 table(s), 15 opération(s) d'API.
+9 table(s), 21 opération(s) d'API.
 
 ## Exigences servies
 
@@ -11,10 +11,12 @@
 - EF-15 — VF-24
 - EF-16 — VF-24
 - EF-43 — VF-41
-- EF-47 — VF-14, VF-41
-- EF-51 — VF-41
+- EF-47 — VF-14, VF-41, VF-50
+- EF-51 — VF-41, VF-52
+- EF-52 — VF-52
+- EF-53 — VF-52
 - EF-56 — VF-41
-- EF-60 — VF-25
+- EF-60 — VF-25, VF-52
 - EF-62 — VF-31, VF-39
 - EF-63 — VF-31, VF-39
 
@@ -28,6 +30,31 @@
 | [23 — Administration : référentiels, paramètres, rôles, connecteurs et reprise](../maquettes/ecrans/23-administration.md) | `/administration/catalogues`, `/administration/parametres`, `/administration/acces`, `/administration/connecteurs` | oui |
 
 ## Tables
+
+### `pilotage.abonnement_alerte`
+
+- Créée par le changeset `vinafood:pilotage:004-abonnements-avis-alertes` — ADR 0178, EF-47, VF-50
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : DELETE, INSERT, SELECT
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `id` | UUID | oui |  |
+| `abonne_nature` | VARCHAR(12) | oui |  |
+| `abonne` | VARCHAR(255) | oui |  |
+| `site_id` | UUID | non |  |
+| `type` | VARCHAR(30) | oui |  |
+| `modifie_par` | VARCHAR(255) | oui |  |
+| `modifie_le` | TIMESTAMPTZ | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `abonnement_alerte_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `abonnement_alerte_nature_ck` | vérification | `CHECK (abonne_nature IN ('UTILISATEUR', 'ROLE'))` |
+
+Index : `abonnement_alerte_cible_uk` unique (locataire_id, abonne_nature, abonne, type, COALESCE(site_id, '00000000-0000-0000-0000-000000000000'::uuid))
 
 ### `pilotage.accuse_alerte`
 
@@ -54,6 +81,31 @@
 | `accuse_alerte_motif_ck` | vérification | `CHECK (etat <> 'TRAITEE' OR motif IS NOT NULL)` |
 
 Index : `accuse_alerte_cle_ix` (locataire_id, cle, accuse_le DESC, id)
+
+### `pilotage.avis_alerte`
+
+- Créée par le changeset `vinafood:pilotage:004-abonnements-avis-alertes` — ADR 0178, EF-47, VF-50
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE (lu_le)
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `id` | UUID | oui |  |
+| `destinataire` | VARCHAR(255) | oui |  |
+| `cle` | VARCHAR(300) | oui |  |
+| `type` | VARCHAR(30) | oui |  |
+| `site_id` | UUID | oui |  |
+| `emis_le` | TIMESTAMPTZ | oui |  |
+| `lu_le` | TIMESTAMPTZ | non |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `avis_alerte_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `avis_alerte_cle_destinataire_uk` | unicité | `UNIQUE (locataire_id, cle, destinataire)` |
+
+Index : `avis_alerte_destinataire_ix` (locataire_id, destinataire, emis_le DESC, id)
 
 ### `pilotage.niveau_critique`
 
@@ -188,7 +240,13 @@ Index : `traitement_anomalie_cle_ix` (locataire_id, cle, traite_le DESC, id) ; `
 | Méthode | Chemin | Opération |
 |---|---|---|
 | GET | `/api/v1/pilotage/alertes` | `listerAlertesPilotage` |
+| GET | `/api/v1/pilotage/alertes/abonnements/moi` | `lireMesAbonnementsAlertes` |
+| PUT | `/api/v1/pilotage/alertes/abonnements/moi` | `remplacerMesAbonnementsAlertes` |
+| GET | `/api/v1/pilotage/alertes/abonnements/roles` | `lireAbonnementsRolesAlertes` |
+| PUT | `/api/v1/pilotage/alertes/abonnements/roles/{roleId}` | `remplacerAbonnementsRoleAlertes` |
 | POST | `/api/v1/pilotage/alertes/accuses` | `accuserAlertePilotage` |
+| GET | `/api/v1/pilotage/alertes/avis` | `listerMesAvisAlertes` |
+| POST | `/api/v1/pilotage/alertes/avis/{id}/lecture` | `marquerAvisAlerteLu` |
 | GET | `/api/v1/pilotage/alertes/denrees` | `rechercherDenreesAlertes` |
 | GET | `/api/v1/pilotage/alertes/parametres` | `lireParametresAlertes` |
 | PUT | `/api/v1/pilotage/alertes/parametres` | `remplacerParametresAlertes` |

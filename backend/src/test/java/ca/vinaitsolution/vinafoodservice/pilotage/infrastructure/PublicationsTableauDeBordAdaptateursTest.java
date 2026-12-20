@@ -2,7 +2,10 @@ package ca.vinaitsolution.vinafoodservice.pilotage.infrastructure;
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.CommandesPubliees;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.configuration.application.port.CompositionTableauPubliee;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.DevisePilotage;
+import ca.vinaitsolution.vinafoodservice.configuration.application.vue.CompositionTableauPublieeVue;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.InventairesPublies;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.EtatInventairePublieVue;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.CyclesPublies;
@@ -36,6 +39,8 @@ class PublicationsTableauDeBordAdaptateursTest extends IntegrationPostgres {
     private InventairesPublies inventaires;
     @Autowired
     private CompositionTableauPubliee composition;
+    @Autowired
+    private DevisePilotage devise;
 
     @Test
     void doitRefuserPlusDeDeuxCentsSitesDeCommandesPlutotQueTronquer() {
@@ -81,9 +86,19 @@ class PublicationsTableauDeBordAdaptateursTest extends IntegrationPostgres {
     @Test
     void doitPublierLaCompositionParDefautSansEnregistrement() {
         // Act
-        List<String> retenus = composition.retenus(locataire);
+        CompositionTableauPublieeVue publiee = composition.composition(locataire, new Acteur("personne-sans-compte"));
 
         // Assert
-        assertThat(retenus).hasSize(9).startsWith("COUTS_SERVIS", "PRESENCES_PREVUES").endsWith("ALERTES");
+        assertThat(publiee.profil()).isEmpty();
+        assertThat(publiee.indicateurs()).hasSize(9).startsWith("COUTS_SERVIS", "PRESENCES_PREVUES").endsWith("ALERTES");
+    }
+
+    @Test
+    void doitPublierLaDeviseDeTenueParDefautDUnTenantSansParametres() {
+        // Act
+        String lue = devise.devise(locataire);
+
+        // Assert
+        assertThat(lue).isEqualTo("CAD");
     }
 }

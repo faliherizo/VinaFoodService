@@ -2615,6 +2615,95 @@
         "tags" : [ "tableau-de-bord-controller" ]
       }
     },
+    "/api/v1/configuration/tableau-de-bord/profils" : {
+      "post" : {
+        "operationId" : "creerProfilTableauDeBord",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProfilTableauDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentifiantProfilReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Crée un profil du tableau de bord : nom, priorité, rôles, indicateurs",
+        "tags" : [ "profils-tableau-de-bord-controller" ]
+      }
+    },
+    "/api/v1/configuration/tableau-de-bord/profils/{id}" : {
+      "put" : {
+        "operationId" : "modifierProfilTableauDeBord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue du profil (\"0\" après sa création)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProfilTableauDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remplace un profil du tableau de bord sur la version lue",
+        "tags" : [ "profils-tableau-de-bord-controller" ]
+      }
+    },
+    "/api/v1/configuration/tableau-de-bord/profils/{id}/retrait" : {
+      "post" : {
+        "operationId" : "retirerProfilTableauDeBord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Retire un profil : ses rôles retrouvent la composition par défaut",
+        "tags" : [ "profils-tableau-de-bord-controller" ]
+      }
+    },
     "/api/v1/connexion/annuaire/sessions" : {
       "post" : {
         "operationId" : "ouvrir_2",
@@ -21210,6 +21299,15 @@
           }
         }
       },
+      "IdentifiantProfilReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "IdentifiantReponse" : {
         "type" : "object",
         "properties" : {
@@ -21337,6 +21435,9 @@
         "type" : "object",
         "properties" : {
           "code" : {
+            "type" : "string"
+          },
+          "devise" : {
             "type" : "string"
           },
           "etat" : {
@@ -27885,6 +27986,63 @@
           }
         }
       },
+      "ProfilTableauDemande" : {
+        "type" : "object",
+        "properties" : {
+          "indicateurs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "priorite" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ProfilTableauReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "indicateurs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "priorite" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PropositionReponse" : {
         "type" : "object",
         "properties" : {
@@ -29658,6 +29816,18 @@
           }
         }
       },
+      "RoleTableauReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "RolesGroupeDemande" : {
         "type" : "object",
         "properties" : {
@@ -30895,6 +31065,9 @@
       "TableauDeBordPilotageReponse" : {
         "type" : "object",
         "properties" : {
+          "composition" : {
+            "type" : "string"
+          },
           "indicateurs" : {
             "type" : "array",
             "items" : {
@@ -30944,6 +31117,18 @@
             "type" : "array",
             "items" : {
               "type" : "string"
+            }
+          },
+          "profils" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProfilTableauReponse"
+            }
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoleTableauReponse"
             }
           }
         }

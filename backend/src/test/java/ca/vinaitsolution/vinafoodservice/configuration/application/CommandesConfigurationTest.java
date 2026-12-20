@@ -13,6 +13,9 @@ import ca.vinaitsolution.vinafoodservice.configuration.application.requete.gesti
 import ca.vinaitsolution.vinafoodservice.configuration.application.requete.gestionnaire.LireTableauDeBordGestionnaire;
 import ca.vinaitsolution.vinafoodservice.configuration.application.vue.SessionVue;
 import ca.vinaitsolution.vinafoodservice.configuration.application.vue.TableauDeBordVue;
+import ca.vinaitsolution.vinafoodservice.configuration.application.service.CompositionDuProfil;
+import ca.vinaitsolution.vinafoodservice.configuration.doublure.ProfilsCompositionMemoire;
+import ca.vinaitsolution.vinafoodservice.configuration.doublure.RolesFixes;
 import ca.vinaitsolution.vinafoodservice.configuration.doublure.TableauDeBordMemoire;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,6 +38,8 @@ class CommandesConfigurationTest {
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final TableauDeBordMemoire memoire = new TableauDeBordMemoire();
+    private final ProfilsCompositionMemoire profils = new ProfilsCompositionMemoire();
+    private final RolesFixes roles = new RolesFixes();
     private final PermissionsCourantes chef = new PermissionsCourantes() {
         @Override
         public String sujet() {
@@ -53,7 +58,7 @@ class CommandesConfigurationTest {
         definir(List.of("PRESENCES_PREVUES", "VALEUR_INVENTAIRE"));
 
         // Act
-        Optional<SessionVue> session = new LireSessionGestionnaire(memoire, chef).traiter(new LireSessionRequete(locataire));
+        Optional<SessionVue> session = new LireSessionGestionnaire(new CompositionDuProfil(profils, memoire, roles), chef).traiter(new LireSessionRequete(locataire));
 
         // Assert
         assertThat(session).contains(new SessionVue("chef-1", List.of("catalogue.lire", "inventaire.lire"), List.of("VALEUR_INVENTAIRE")));
@@ -62,14 +67,15 @@ class CommandesConfigurationTest {
     @Test
     void doitProposerLaCompositionParDefautSansConfiguration() {
         // Act
-        Optional<TableauDeBordVue> vue = new LireTableauDeBordGestionnaire(memoire).traiter(new LireTableauDeBordRequete(locataire));
+        Optional<TableauDeBordVue> vue = new LireTableauDeBordGestionnaire(memoire, profils, roles).traiter(new LireTableauDeBordRequete(locataire));
 
         // Assert
         assertThat(vue).get().satisfies(tableau -> {
             assertThat(tableau.estParDefaut()).isTrue();
-            assertThat(tableau.indicateurs()).hasSize(9).isEqualTo(tableau.disponibles());
+            assertThat(tableau.indicateurs()).hasSize(9).doesNotContain("BUDGET");
+            assertThat(tableau.disponibles()).hasSize(10).endsWith("BUDGET");
         });
-        assertThat(new LireSessionGestionnaire(memoire, chef).traiter(new LireSessionRequete(locataire))).get()
+        assertThat(new LireSessionGestionnaire(new CompositionDuProfil(profils, memoire, roles), chef).traiter(new LireSessionRequete(locataire))).get()
                 .extracting(SessionVue::indicateurs).asInstanceOf(InstanceOfAssertFactories.LIST).containsExactly("VALEUR_INVENTAIRE", "DENREES_A_SURVEILLER", "ALERTES");
     }
 
@@ -79,7 +85,7 @@ class CommandesConfigurationTest {
         definir(List.of("CYCLES_EN_VALIDATION"));
 
         // Act
-        Optional<TableauDeBordVue> vue = new LireTableauDeBordGestionnaire(memoire).traiter(new LireTableauDeBordRequete(locataire));
+        Optional<TableauDeBordVue> vue = new LireTableauDeBordGestionnaire(memoire, profils, roles).traiter(new LireTableauDeBordRequete(locataire));
 
         // Assert
         assertThat(vue).get().satisfies(tableau -> {

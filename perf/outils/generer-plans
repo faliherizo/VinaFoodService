@@ -2270,6 +2270,27 @@ VF50 = plan("VF-50 — avis d'alertes par abonnement : mon abonnement lu et remp
            + requete("PUT /api/v1/pilotage/alertes/abonnements/roles/{roleId}", ABONNEMENTS_VF50 + "/roles/${roleVf50}", "204",
                      '{"cibles": [{"type": "INVENTAIRE_CRITIQUE"}]}')),
 ])
+PROFILS_VF52 = CONFIGURATION + "/tableau-de-bord/profils"
+VF52 = plan("VF-52 — profils de composition du tableau de bord : session et tableau de bord composés par le profil du rôle, "
+            "carte budget ; profil créé, remplacé sur la version lue puis retiré (jeu « volume »)", [
+    groupe("Personnes (session et tableau de bord composés par leur profil)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/configuration/session", CONFIGURATION + "/session", "200",
+                   enfants=contenu_attendu('"indicateurs"'))
+           + requete("GET /api/v1/pilotage/tableau-de-bord", TABLEAU_VF25, "200", enfants=contenu_attendu('"indicateurs"'))),
+    # Un seul administrateur : créer, remplacer (version 0, rendue par la création) puis retirer garde le nombre de profils
+    # stable sous la borne de 20 ; un profil de trop (422) ou déjà retiré (404) reste une issue métier admise.
+    groupe("Administration (profils de composition)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/configuration/tableau-de-bord", CONFIGURATION + "/tableau-de-bord", "200",
+                   enfants=contenu_attendu('"profils"'))
+           + requete("POST /api/v1/configuration/tableau-de-bord/profils", PROFILS_VF52, "201|422",
+                     '{"nom": "Perf ${__counter(FALSE,)}", "priorite": 50, "roles": [], "indicateurs": ["BUDGET", "ALERTES"]}',
+                     enfants=extraire("profilVf52", "$.id"))
+           + requete("PUT /api/v1/configuration/tableau-de-bord/profils/{id}", PROFILS_VF52 + "/${profilVf52}", "204|400|404",
+                     '{"nom": "Perf modifié ${__counter(FALSE,)}", "priorite": 60, "roles": [], "indicateurs": ["ALERTES"]}',
+                     entete("If-Match", "\"0\""))
+           + requete("POST /api/v1/configuration/tableau-de-bord/profils/{id}/retrait", PROFILS_VF52 + "/${profilVf52}/retrait",
+                     "204|400|404")),
+])
 VF42 = plan("VF-42 — menu du jour de l'espace résident : sites consultables, menu approuvé du site au jour, mets et allergènes "
             "publiés, sans écriture (jeu « volume »)", [
     groupe("Résidents (menu du jour du premier site consultable, puis d'un site et d'un jour désignés)", "${__P(fils,10)}",
@@ -2485,6 +2506,7 @@ if __name__ == "__main__":
     (PLANS / "vf45.jmx").write_text(VF45, encoding="utf-8")
     (PLANS / "vf47.jmx").write_text(VF47, encoding="utf-8")
     (PLANS / "vf50.jmx").write_text(VF50, encoding="utf-8")
+    (PLANS / "vf52.jmx").write_text(VF52, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.identite.infrastructure.publication.ad
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RolesAttribues;
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.RoleTenantVue;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -28,6 +29,10 @@ public class RolesAttribuesAdaptateur implements RolesAttribues {
             JOIN identite.utilisateur u ON u.locataire_id = a.locataire_id AND u.id = a.utilisateur_id
             WHERE a.locataire_id = :locataire AND u.est_actif AND a.role_id IN (:roles)
             ORDER BY a.role_id, u.sujet LIMIT :limite""";
+    static final String ROLES_DU_SUJET = """
+            SELECT DISTINCT a.role_id FROM identite.attribution a
+            JOIN identite.utilisateur u ON u.locataire_id = a.locataire_id AND u.id = a.utilisateur_id
+            WHERE a.locataire_id = :locataire AND u.est_actif AND u.sujet = :sujet""";
 
     private final JdbcClient jdbc;
     private final PorteeLocataire portee;
@@ -57,5 +62,13 @@ public class RolesAttribuesAdaptateur implements RolesAttribues {
                 .query((ligne, rang) -> Map.entry(ligne.getObject("role_id", UUID.class), ligne.getString("sujet"))).list()
                 .forEach(membre -> membres.computeIfAbsent(membre.getKey(), role -> new HashSet<>()).add(membre.getValue()));
         return membres;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> rolesDe(LocataireId locataire, Acteur acteur) {
+        portee.appliquer(locataire);
+        return Set.copyOf(jdbc.sql(ROLES_DU_SUJET).param("locataire", locataire.valeur()).param("sujet", acteur.sujet())
+                .query(UUID.class).list());
     }
 }

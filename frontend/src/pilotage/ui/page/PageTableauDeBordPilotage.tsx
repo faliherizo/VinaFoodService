@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { RangeeIndicateurs } from "../../../commun/ui/composant/Indicateurs";
@@ -57,6 +58,13 @@ function Panneau({ tableau, profil, formats, onSite }: ProprietesPanneau) {
   );
 }
 
+/** Profil de composition du tenant retenu pour la personne (VF-52) ; rien sous la composition du tenant. */
+function NomComposition({ tableau }: { readonly tableau: TableauDeBordPilotage | undefined }) {
+  const { t } = useTranslation();
+  if (tableau?.composition == null) return null;
+  return <p className="composition-tableau">{t("pilotage.tableauDeBord.composition", { nom: tableau.composition })}</p>;
+}
+
 /**
  * Tableau de bord par profil (VF-25 ; EF-60, maquette 01) : profils offerts par la portée en onglets (terrain, gestionnaire,
  * direction, organisation), indicateurs retenus par l'organisation et permis à l'utilisateur, chacun avec sa période ; un
@@ -64,7 +72,8 @@ function Panneau({ tableau, profil, formats, onSite }: ProprietesPanneau) {
  */
 export function PageTableauDeBordPilotage() {
   const rapport = useFormatsRapport();
-  const formats = formatsTableau(rapport);
+  const { i18n } = useTranslation();
+  const formats = formatsTableau(rapport, i18n.language);
   const { t } = rapport;
   const [adresse, setAdresse] = useSearchParams();
   const choix = choixDemande((nom) => adresse.get(nom));
@@ -76,6 +85,7 @@ export function PageTableauDeBordPilotage() {
     <main aria-busy={tableau.isPending || tableau.isPlaceholderData}>
       <h1>{t("application.tableauDeBord")}</h1>
       <p>{t("pilotage.tableauDeBord.explication")}</p>
+      <NomComposition tableau={donnees} />
       {tableau.isPending && <p role="status">{t("commun.chargement")}</p>}
       {tableau.isError && <AlerteErreur erreur={tableau.error} />}
       {donnees?.profil === null && <p role="status">{t("pilotage.tableauDeBord.aucunIndicateur")}</p>}
