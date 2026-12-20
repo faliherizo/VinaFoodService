@@ -1,4 +1,5 @@
 import { expect, test } from "../src/session";
+import { allerJusqua } from "../src/listes";
 import { verifierConformite, verifierSansSuperposition } from "../src/conformite";
 import { VF22 } from "../src/donnees";
 
@@ -31,8 +32,9 @@ test.describe("VF-22 — budgets et information financière", () => {
   });
 
   test("le prévisionnel bascule entre graphique et tableau (EF-52)", async ({ page }) => {
-    // Arrange
-    await page.goto(VF22.chemin);
+    // Arrange — le prévisionnel de « tous les sites » est refusé au-delà de 20 sites (PrevisionnelTropVaste), que les sites créés par
+    // d'autres specs dépassent : il est lu pour le camp de démonstration (VF-57).
+    await page.goto(VF22.cheminPrevisionnel);
     const bascule = page.getByRole("button", { name: VF22.libelles.afficherTableau });
     const avant = await bascule.getAttribute("aria-pressed");
 
@@ -90,7 +92,11 @@ test.describe("VF-22 — budgets et information financière", () => {
 
     // Assert
     const journal = page.getByRole("tabpanel", { name: VF22.libelles.ongletJournal });
-    await expect(journal.getByRole("row", { name: new RegExp(VF22.facture) }).first()).toBeVisible();
+    const ecritures = journal.getByRole("row", { name: new RegExp(VF22.facture) });
+    // Le journal liste les écritures les plus récentes d'abord : celles que d'autres specs inscrivent le jour du tir repoussent les
+    // écritures datées du jeu de démonstration aux pages suivantes (VF-57).
+    await allerJusqua(journal, ecritures);
+    await expect(ecritures.first()).toBeVisible();
     await verifierConformite(page);
     await verifierSansSuperposition(page, "main");
   });

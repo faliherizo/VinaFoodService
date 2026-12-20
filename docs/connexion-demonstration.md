@@ -54,7 +54,9 @@ curl -H "Authorization: Bearer $(outils/jeton-dev.sh)" http://localhost:8123/api
 ```
 
 En mode Vite, `VITE_JETON_DEVELOPPEMENT=$(../backend/outils/jeton-dev.sh) npm run dev` ouvre directement une session (utilisé par
-les tests de bout en bout locaux) ; sans cette variable, on passe par la page Connexion.
+les tests de bout en bout locaux) ; sans cette variable, on passe par la page Connexion. Les specs e2e d'un visiteur sans session
+(MT-02 ter, EFT-006) ferment d'abord la session de l'onglet (`visiteur` de `e2e/src/session.ts`) : elles passent par la page
+Connexion avec ou sans jeton initial.
 
 ## Dépannage
 

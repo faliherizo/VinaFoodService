@@ -24,5 +24,38 @@
   "confirmerDepassement": "Confirmer la perte",
   "revenir": "Corriger la quantité",
   "corriger": "Corriger :",
-  "titreCorrection": "Corriger la perte"
+  "titreCorrection": "Corriger la perte",
+  "demonstration": {
+    "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+    "siteId": "6b2e0d7c-0000-4000-8000-0000000000b1",
+    "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+    "lieuId": "6b2e0d7c-0000-4000-8000-0000000000c2",
+    "production": [
+      {
+        "recetteId": "7c3f1e2a-0000-4000-8000-0000000004a1",
+        "planifiee": 60,
+        "produite": 62,
+        "servie": 50
+      },
+      {
+        "recetteId": "7c3f1e2a-0000-4000-8000-0000000004a2",
+        "planifiee": 40,
+        "produite": 40,
+        "servie": 35
+      }
+    ],
+    "surplus": {
+      "recetteId": "7c3f1e2a-0000-4000-8000-0000000004a1",
+      "portions": 12
+    },
+    "perte": {
+      "objet": {
+        "nature": "METS",
+        "id": "7c3f1e2a-0000-4000-8000-0000000004a2"
+      },
+      "quantite": 3,
+      "categorieId": "3abe93b1-548b-4bf6-31c1-b83e822f866c",
+      "causeId": "a8af140d-8d43-6df2-376f-2dfb9c754f5b"
+    }
+  }
 }

@@ -59,7 +59,9 @@ test.describe("VF-18 — quantités recommandées", () => {
     await page.getByRole("button", { name: VF18.preRemplir }).click();
 
     // Assert
-    await expect(page.getByRole("columnheader", { name: VF18.colonne })).toBeVisible();
+    // À 390 px, l'en-tête du tableau est masqué visuellement (chaque cellule écrit le sien, data-libelle) mais reste exposé aux
+    // technologies d'assistance : sa présence dans l'arbre d'accessibilité vaut à toutes les largeurs.
+    await expect(page.getByRole("columnheader", { name: VF18.colonne })).toBeAttached();
     await expect(page.getByRole("button", { name: new RegExp(`^${VF18.pourquoi}`) }).first()).toBeVisible();
     await verifierConformite(page);
     await verifierSansSuperposition(page, "main");

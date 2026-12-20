@@ -168,22 +168,23 @@ test.describe("MT-04 — catalogues et correspondances", () => {
     expect(await resolution.json()).toMatchObject({ estResolu: false });
   });
 
-  test("une installation créée avec un type du catalogue l'affiche dans la liste (CA-7)", async ({ page }) => {
+  test("un site créé avec un type du catalogue l'affiche dans la liste (CA-7)", async ({ page }) => {
     // Arrange
-    const code = valeurUnique(MT04.typeInstallation.gabaritCode);
-    await page.goto("/administration/installations");
-    await page.getByRole("button", { name: "Nouvelle installation" }).click();
+    const { typeInstallation: site } = MT04;
+    const code = valeurUnique(site.gabaritCode);
+    await page.goto(site.chemin);
+    await page.getByRole("button", { name: site.nouveau, exact: true }).click();
     const modale = page.getByRole("dialog");
     await modale.getByLabel("Code", { exact: true }).fill(code);
-    await modale.getByLabel("Nom", { exact: true }).fill(MT04.typeInstallation.nom);
-    await modale.getByLabel("Type d'installation (facultatif)").selectOption({ label: MT04.typeInstallation.type });
+    await modale.getByLabel("Nom", { exact: true }).fill(site.nom);
+    await modale.getByLabel(site.champType).selectOption({ label: site.type });
 
     // Act
-    await modale.getByRole("button", { name: "Enregistrer l'installation" }).click();
+    await modale.getByRole("button", { name: site.enregistrer }).click();
 
     // Assert
     await filtrerListe(page, code);
-    await expect(page.getByRole("row", { name: new RegExp(`^${code} — `) })).toContainText(MT04.typeInstallation.type);
+    await expect(page.getByRole("row", { name: new RegExp(`${code} — `) })).toContainText(site.type);
     await verifierConformite(page);
   });
 

@@ -17,5 +17,28 @@
   "decisions": "Décisions enregistrées",
   "cheminSurplus": "/site/registres?registre=surplus&siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
   "surplusDisponibles": "Surplus disponibles",
-  "reemploi": "^(Proposé|Accepté par le conseiller|Refusé|Aucun réemploi trouvé)"
+  "reemploi": "^(Proposé|Accepté par le conseiller|Refusé|Aucun réemploi trouvé)",
+  "cycleIngredients": {
+    "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+    "nom": "E2E-VF19 Ingrédients communs",
+    "siteId": "6b2e0d7c-0000-4000-8000-0000000000b1",
+    "dureeJours": 7,
+    "debut": "2026-10-05",
+    "repas": [
+      {
+        "jour": 1,
+        "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+        "choix": [
+          "7c3f1e2a-0000-4000-8000-0000000004a1"
+        ]
+      },
+      {
+        "jour": 2,
+        "typeRepasId": "981ff621-56c6-5576-a72e-c259e306a8e1",
+        "choix": [
+          "7c3f1e2a-0000-4000-8000-0000000004a4"
+        ]
+      }
+    ]
+  }
 }

@@ -1,16 +1,9 @@
-import { expect, test, type APIRequestContext, type Browser, type Page, type TestInfo } from "../src/session";
+import { expect, test, visiteur, type APIRequestContext, type Page } from "../src/session";
 import { creerRecette, nomUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { EFT006 } from "../src/donnees";
 
 const BOTTIN = "/planification/recettes";
-
-/** Onglet sans session, mêmes adresse et largeur que le projet en cours : la connexion se fait par la page /connexion. */
-async function visiteur(navigateur: Browser, info: TestInfo): Promise<Page> {
-  const { baseURL, viewport } = info.project.use;
-  const contexte = await navigateur.newContext({ ...(baseURL === undefined ? {} : { baseURL }), ...(viewport === undefined ? {} : { viewport }) });
-  return contexte.newPage();
-}
 
 /** Connexion par un profil de démonstration, puis recherche de la recette par son nom de mets (bottin de recettes). */
 async function connecterEtChercher(page: Page, profil: string, nom: string): Promise<void> {

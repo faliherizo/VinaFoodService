@@ -146,6 +146,8 @@ services:
       VINAFOOD_E2E_CLIENT: http://web:8080
       VINAFOOD_E2E_ENTRA: http://entra-bac-a-sable:8080
       VINAFOOD_E2E_ENTRA_API: http://entra-bac-a-sable:8080
+      # VF-57 : services externes joints (e2e/src/services.ts) ; « entra » seulement si le profil entra est démarré.
+      VINAFOOD_E2E_SERVICES: ${VINAFOOD_E2E_SERVICES:-oidc}
     volumes:
       - ./e2e/rapport:/depot/e2e/rapport
 
