@@ -4355,10 +4355,10 @@
                 }
               }
             },
-            "description" : "Tolérance ou seuil invalide"
+            "description" : "Tolérance, seuil ou canal de réponse invalide"
           }
         },
-        "summary" : "Remplace les tolérances d'écart et le seuil de double contrôle, sur la version lue",
+        "summary" : "Remplace les tolérances d'écart, le seuil de double contrôle et les canaux de réponse aux demandes, sur la version lue",
         "tags" : [ "parametres-controle-controller" ]
       }
     },
@@ -4827,7 +4827,7 @@
         },
         "responses" : {
           "204" : {
-            "description" : "Réponse consignée"
+            "description" : "Réponse enregistrée avec son canal ; l'événement ReponseFournisseurDonnee est publié"
           },
           "400" : {
             "content" : {
@@ -4839,6 +4839,26 @@
             },
             "description" : "Réponse manquante ou refus sans motif"
           },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Canal de réponse refusé par les paramètres du tenant (finance.demande.canal-refuse)"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Demande absente du tenant, hors portée, ou d'un autre fournisseur"
+          },
           "409" : {
             "content" : {
               "application/problem+json" : {
@@ -4847,10 +4867,10 @@
                 }
               }
             },
-            "description" : "Transition invalide ou version dépassée"
+            "description" : "Transition invalide ou version dépassée (la première réponse l'emporte)"
           }
         },
-        "summary" : "Consigne la réponse du fournisseur : acceptée, ou refusée avec motif",
+        "summary" : "Consigne la réponse du fournisseur, ou la donne comme fournisseur dans le portail : acceptée, ou refusée avec motif ; le canal est déduit de la portée de l'appelant (ADR 0174)",
         "tags" : [ "transitions-demande-controller" ]
       }
     },
@@ -25497,6 +25517,9 @@
       "ParametresControleDemande" : {
         "type" : "object",
         "properties" : {
+          "reponseDemandes" : {
+            "type" : "string"
+          },
           "seuilDoubleControle" : {
             "type" : "number"
           },
@@ -25511,6 +25534,9 @@
       "ParametresControleReponse" : {
         "type" : "object",
         "properties" : {
+          "reponseDemandes" : {
+            "type" : "string"
+          },
           "seuilDoubleControle" : {
             "type" : "number"
           },
@@ -28467,6 +28493,9 @@
         "properties" : {
           "acceptee" : {
             "type" : "boolean"
+          },
+          "canal" : {
+            "type" : "string"
           },
           "le" : {
             "type" : "string",

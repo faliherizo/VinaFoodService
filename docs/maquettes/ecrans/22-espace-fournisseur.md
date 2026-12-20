@@ -41,3 +41,11 @@ la date et les substitutions.
 ## Annotations
 
 1. Portée du fournisseur : ses articles, ses prix, ses commandes seulement.
+
+## Écarts de la réalisation
+
+- **VF-46 (ADR 0174)** : « Mes crédits et charges » est livré seul, sur sa route `/fournisseur/credits`, avant le reste de
+  l'espace. La carte « Demandes de crédit » y devient une page : tableau des demandes émises au fournisseur (cartes à 390 px),
+  filtre d'état (« Émise » par défaut), « Ouvrir », « Accepter » et « Refuser » — libellé retenu plutôt que « Contester », pour
+  reprendre l'état « Refusée » de la demande. Le refus passe par une modale dont le motif est exigé. Les autres cartes et
+  routes de l'espace restent à réaliser.

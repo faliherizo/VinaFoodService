@@ -10,7 +10,7 @@ import type {
   ReferencesControleDto,
 } from "../dto/ControlePrixDto";
 import {
-  versControle, versCorpsDemande, versCorpsFacture, versCorpsParametres, versCorpsReponse, versDemande, versDemandeCreee, versDetailDemande,
+  versControle, versCorpsDemande, versCorpsFacture, versCorpsParametres, versCorpsReponse, versDemande, versDemandeCreee, versDetailDemande, versParametresControle,
   versPageControle, versReferencesControle,
 } from "../mappeur/mappeurControlePrix";
 
@@ -77,7 +77,7 @@ export class ControlePrixGatewayHttp implements ControlePrixGateway {
   }
 
   async lireParametres(): Promise<ParametresControle> {
-    return { ...(await this.http.lire<ParametresControleDto>(`${CONTROLE}/parametres`)) };
+    return versParametresControle(await this.http.lire<ParametresControleDto>(`${CONTROLE}/parametres`));
   }
 
   async remplacerParametres(saisie: SaisieParametresControle, version: number): Promise<void> {

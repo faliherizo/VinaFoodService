@@ -32,7 +32,8 @@ par courriel.
   Le canal est enregistré dans la réponse (`ReponseFournisseur.canal`) et publié dans le détail de la demande.
 - **Portée** : un fournisseur ne répond qu'aux demandes **émises à son nom**. Une demande d'un autre fournisseur, ou d'un autre
   tenant, rend 404 ; une demande qui n'est pas émise rend la transition invalide. Le premier qui répond l'emporte : la réponse
-  exige la version lue (`If-Match`), et le second reçoit 412.
+  exige la version lue (`If-Match`), et le second reçoit 409 (`ModificationConcurrente`, ADR 0040), comme toute écriture sur une
+  version dépassée de la plateforme.
 - **Paramètre du tenant** `reponseDemandes` dans les paramètres du contrôle :
   - valeurs : `ACHETEUR`, `FOURNISSEUR` ou `LES_DEUX` (défaut) ;
   - un canal non permis par ce paramètre rend 403 (`finance.demande.canal-refuse`) ;
@@ -52,3 +53,16 @@ par courriel.
 - Négatives : le fournisseur dispose d'un geste d'écriture dans le tenant. Ce geste reste borné à ses demandes émises et au seul
   choix entre accepter et refuser ; la matrice d'accès du test d'intrusion le couvre.
 - **Si le client répond autrement** : le paramètre passe à `ACHETEUR`.
+
+## Précisions de l'implémentation (VF-46)
+
+- Le statut du second répondant est 409 et non 412 : la plateforme rend 409 à toute écriture sur une version dépassée, en nommant
+  l'auteur de la version courante (ADR 0040).
+- La permission utilisée pour résoudre la portée est `finance.controle.repondre` si l'appelant la détient, sinon
+  `finance.controle.saisir`. Le canal découle de la nature du périmètre obtenu : `PORTAIL_FOURNISSEUR` pour un fournisseur rattaché,
+  `CONSIGNEE` pour le tenant ou des sites.
+- L'événement publié s'appelle `ReponseFournisseurDonnee` (demande, numéro, canal, instant) ; il est publié pour chaque réponse,
+  et seul l'écouteur de la notification filtre le canal du portail.
+- Données : colonnes `finance.demande_ajustement.reponse_canal` (réponses antérieures reprises en `CONSIGNEE`) et
+  `finance.parametres_controle.reponse_demandes` (défaut `LES_DEUX`).
+- Écran : `/fournisseur/credits` (« Espace fournisseur » → « Mes crédits et charges »), route de la maquette 22.

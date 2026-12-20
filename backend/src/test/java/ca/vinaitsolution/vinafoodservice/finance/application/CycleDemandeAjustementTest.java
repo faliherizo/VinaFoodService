@@ -15,10 +15,14 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.VersionEnregist
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.DemandeAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.DemandeCreditEmise;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.ReponseFournisseurDonnee;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.CanalRepondantRefuse;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.ControleHorsPortee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.DemandeIntrouvable;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.EmissionParLAuteur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.FactureIntrouvable;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.LigneDejaDemandee;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CanalRepondant;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DemandeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
@@ -27,6 +31,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Justification;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionControlePrix;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourcePrixConvenu;
 import ca.vinaitsolution.vinafoodservice.finance.doublure.BancControlePrix;
 import ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique;
@@ -42,11 +47,13 @@ import static ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFab
 import static ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique.q;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Préparation, émission, réponse et règlement d'une demande de crédit ou de charge (VF-21, EF-43 ; ADR 0148). */
 class CycleDemandeAjustementTest {
 
     private static final String MOTIF = "Prix facturé au-dessus du prix convenu";
+    private static final Acteur FOURNISSEUR = new Acteur("fournisseur-portail");
 
     private final BancControlePrix banc = new BancControlePrix();
     private final ControlePrixFabrique.Destination destination = ControlePrixFabrique.Destination.nouvelle();
@@ -104,7 +111,7 @@ class CycleDemandeAjustementTest {
     void doitPreparerUneChargeAvecLesTolerancesEnregistreesDuTenant() {
         // Arrange
         banc.remplacerParametres().traiter(new RemplacerParametresControleCommande(banc.locataire, VersionAgregat.INITIALE,
-                new RemplacerParametresControleCommande.Valeurs(Optional.of(q("0")), Optional.of(q("1")), Optional.empty()), ACHETEUR));
+                new RemplacerParametresControleCommande.Valeurs(Optional.of(q("0")), Optional.of(q("1")), Optional.empty(), Optional.empty()), ACHETEUR));
         FactureFournisseur sousFacturee = facture("80");
 
         // Act
@@ -193,7 +200,7 @@ class CycleDemandeAjustementTest {
     void doitExigerUneAutrePersonneAuDelaDuSeuilEnregistre() {
         // Arrange
         banc.remplacerParametres().traiter(new RemplacerParametresControleCommande(banc.locataire, VersionAgregat.INITIALE,
-                new RemplacerParametresControleCommande.Valeurs(Optional.of(q("0")), Optional.of(q("0")), Optional.of(q("10"))), ACHETEUR));
+                new RemplacerParametresControleCommande.Valeurs(Optional.of(q("0")), Optional.of(q("0")), Optional.of(q("10")), Optional.empty()), ACHETEUR));
         FaireAvancerDemandeCommande parLAuteur = transition(preparee(), FaireAvancerDemandeCommande.Transition.emission(), 0, ACHETEUR);
 
         // Act & Assert
@@ -292,5 +299,124 @@ class CycleDemandeAjustementTest {
 
         // Assert
         assertThat(version.version()).isEqualTo(2);
+    }
+    private DemandePrepareeVue emiseAuFournisseur() {
+        DemandePrepareeVue demande = preparee();
+        banc.avancer().traiter(transition(demande, FaireAvancerDemandeCommande.Transition.emission(), 0, VERIFICATRICE));
+        banc.evenements.clear();
+        return demande;
+    }
+
+    private void reglerReponseDemandes(String valeur) {
+        banc.remplacerParametres().traiter(new RemplacerParametresControleCommande(banc.locataire, VersionAgregat.INITIALE,
+                new RemplacerParametresControleCommande.Valeurs(Optional.of(q("0")), Optional.of(q("0")), Optional.empty(), Optional.of(valeur)),
+                ACHETEUR));
+    }
+
+    private FaireAvancerDemandeCommande refus(DemandePrepareeVue demande, long version) {
+        return transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(false), Optional.of("Prix déjà crédité")),
+                version, FOURNISSEUR);
+    }
+
+    @Test
+    void doitEnregistrerLaReponseDuFournisseurParLePortailEtPublierSonEvenement() {
+        // Arrange
+        DemandePrepareeVue demande = emiseAuFournisseur();
+        banc.rattacher(destination.fournisseur());
+
+        // Act
+        banc.avancer().traiter(refus(demande, 1));
+
+        // Assert
+        assertThat(banc.registres.charger(banc.locataire, new DemandeId(demande.id()))).get().satisfies(refusee -> {
+            assertThat(refusee.etat()).isEqualTo(EtatAjustement.REFUSEE);
+            assertThat(refusee.suivi().reponse()).get().satisfies(reponse -> {
+                assertThat(reponse.canal()).isEqualTo(CanalRepondant.PORTAIL_FOURNISSEUR);
+                assertThat(reponse.acte().par()).isEqualTo(FOURNISSEUR);
+            });
+        });
+        assertThat(banc.evenements).singleElement().isInstanceOfSatisfying(ReponseFournisseurDonnee.class,
+                donnee -> assertThat(donnee.estParLePortail()).isTrue());
+    }
+
+    @Test
+    void doitConsignerLaReponseSaisieParLAcheteur() {
+        // Arrange
+        DemandePrepareeVue demande = emiseAuFournisseur();
+        banc.restreindre(PermissionControlePrix.REPONDRE);
+
+        // Act
+        banc.avancer().traiter(transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(true), Optional.empty()), 1,
+                ACHETEUR));
+
+        // Assert
+        assertThat(banc.registres.charger(banc.locataire, new DemandeId(demande.id()))).get()
+                .satisfies(acceptee -> assertThat(acceptee.suivi().reponse()).get().extracting(ReponseFournisseur::canal)
+                        .isEqualTo(CanalRepondant.CONSIGNEE));
+        assertThat(banc.evenements).singleElement().isInstanceOfSatisfying(ReponseFournisseurDonnee.class,
+                donnee -> assertThat(donnee.estParLePortail()).isFalse());
+    }
+
+    @Test
+    void doitRefuserLaReponseDuFournisseurQuandLeTenantNeLAdmetPas() {
+        // Arrange
+        DemandePrepareeVue demande = emiseAuFournisseur();
+        reglerReponseDemandes("ACHETEUR");
+        banc.rattacher(destination.fournisseur());
+
+        // Act
+        Throwable refuse = catchThrowable(() -> banc.avancer().traiter(refus(demande, 1)));
+
+        // Assert
+        assertThat(refuse).isInstanceOf(CanalRepondantRefuse.class);
+        assertThat(banc.registres.charger(banc.locataire, new DemandeId(demande.id()))).get()
+                .satisfies(intacte -> assertThat(intacte.etat()).isEqualTo(EtatAjustement.EMISE));
+        assertThat(banc.evenements).isEmpty();
+    }
+
+    @Test
+    void doitRefuserLaConsignationQuandSeulLeFournisseurRepond() {
+        // Arrange
+        DemandePrepareeVue demande = emiseAuFournisseur();
+        reglerReponseDemandes("FOURNISSEUR");
+        FaireAvancerDemandeCommande consignation = transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(true),
+                Optional.empty()), 1, ACHETEUR);
+
+        // Act & Assert
+        assertThatExceptionOfType(CanalRepondantRefuse.class).isThrownBy(() -> banc.avancer().traiter(consignation));
+    }
+
+    @Test
+    void doitTenirPourIntrouvableLaDemandeDUnAutreFournisseur() {
+        // Arrange
+        DemandePrepareeVue demande = emiseAuFournisseur();
+        banc.rattacher(new FournisseurId(UUID.randomUUID()));
+
+        // Act & Assert
+        assertThatExceptionOfType(DemandeIntrouvable.class).isThrownBy(() -> banc.avancer().traiter(refus(demande, 1)));
+    }
+
+    @Test
+    void doitRefuserAuFournisseurSansPermissionDeRepondre() {
+        // Arrange
+        DemandePrepareeVue demande = emiseAuFournisseur();
+        banc.rattacher(destination.fournisseur());
+        banc.restreindre(PermissionControlePrix.REPONDRE);
+        banc.restreindre(PermissionControlePrix.SAISIR);
+
+        // Act & Assert
+        assertThatExceptionOfType(ControleHorsPortee.class).isThrownBy(() -> banc.avancer().traiter(refus(demande, 1)));
+    }
+
+    @Test
+    void doitRefuserLaSecondeReponseSurLaVersionDejaDepassee() {
+        // Arrange
+        DemandePrepareeVue demande = emiseAuFournisseur();
+        banc.avancer().traiter(transition(demande, FaireAvancerDemandeCommande.Transition.reponse(Optional.of(true), Optional.empty()), 1,
+                ACHETEUR));
+        banc.rattacher(destination.fournisseur());
+
+        // Act & Assert
+        assertThatExceptionOfType(ModificationConcurrente.class).isThrownBy(() -> banc.avancer().traiter(refus(demande, 1)));
     }
 }

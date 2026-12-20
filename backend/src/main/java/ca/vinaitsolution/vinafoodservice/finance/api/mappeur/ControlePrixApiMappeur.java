@@ -48,7 +48,7 @@ public final class ControlePrixApiMappeur {
 
     public static ParametresControleReponse parametres(ParametresControleVue vue) {
         return new ParametresControleReponse(vue.tolerancePourcentage(), vue.toleranceMontant(), vue.seuilDoubleControle().orElse(null),
-                vue.version());
+                vue.reponseDemandes(), vue.version());
     }
 
     public static ReferencesControleReponse references(ReferencesControleVue vue) {
@@ -107,7 +107,7 @@ public final class ControlePrixApiMappeur {
                 new DemandeAjustementDetailReponse.ActesAjustementReponse(demande.preparee(),
                         actes.emission().map(ControlePrixApiMappeur::acte).orElse(null),
                         actes.reponse().map(r -> new DemandeAjustementDetailReponse.ReponseAjustementReponse(r.acte().par(), r.acte().le(),
-                                r.estAcceptee(), r.motifRefus().orElse(null))).orElse(null),
+                                r.estAcceptee(), r.motifRefus().orElse(null), r.canal())).orElse(null),
                         actes.reglement().map(ControlePrixApiMappeur::acte).orElse(null)));
     }
 

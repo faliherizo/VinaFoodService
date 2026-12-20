@@ -115,7 +115,8 @@ export class ControlePrixMemoire implements ControlePrixGateway {
 
   lireParametres(): Promise<ParametresControle> {
     if (this.donnees.panneParametres !== undefined) return Promise.reject(this.donnees.panneParametres);
-    return Promise.resolve(this.donnees.parametres ?? { tolerancePourcentage: 1, toleranceMontant: 5, seuilDoubleControle: null, version: 1 });
+    return Promise.resolve(this.donnees.parametres ?? { tolerancePourcentage: 1, toleranceMontant: 5, seuilDoubleControle: null, reponseDemandes: "LES_DEUX",
+      version: 1 });
   }
 
   remplacerParametres(saisie: SaisieParametresControle, version: number): Promise<void> {

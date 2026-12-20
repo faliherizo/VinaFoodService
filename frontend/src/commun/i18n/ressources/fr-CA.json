@@ -26,7 +26,8 @@
       "approvisionnement": "Approvisionnement",
       "site": "Site au quotidien",
       "finances": "Finances",
-      "resident": "Espace résident"
+      "resident": "Espace résident",
+      "fournisseur": "Espace fournisseur"
     },
     "tableau": {
       "indicateurs": "Indicateurs de la portée"
@@ -112,7 +113,8 @@
     "ongletsJournaux": "Journaux et anomalies",
     "seuilsAnomalies": "Seuils des anomalies",
     "parametresSynchronisation": "Durée hors ligne",
-    "menuDuJour": "Menu du jour"
+    "menuDuJour": "Menu du jour",
+    "creditsFournisseur": "Mes crédits et charges"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -1187,7 +1189,9 @@
       "finance.demande.pieces-jointes-closes": "Une demande refusée ou réglée ne reçoit plus de pièce jointe",
       "finance.imputation.introuvable": "Imputation introuvable",
       "finance.imputation.non-relancable": "Seule une imputation abandonnée peut être relancée : relisez la file",
-      "finance.imputation.etat-invalide": "Choisissez un état : en attente, reprise ou abandonnée"
+      "finance.imputation.etat-invalide": "Choisissez un état : en attente, reprise ou abandonnée",
+      "finance.demande.canal-refuse": "Votre organisation ne permet pas de répondre aux demandes par ce canal.",
+      "finance.controle.reponse-demandes-invalide": "Choisissez qui répond aux demandes : l'acheteur, le fournisseur ou l'un et l'autre."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2653,7 +2657,8 @@
       "EVENEMENT_SECURITE": "Événement de sécurité détecté",
       "COMPLICATION": "Complication saisie",
       "BON_DE_COMMANDE": "Bon de commande émis",
-      "DEMANDE_REMBOURSEMENT": "Demande de remboursement émise"
+      "DEMANDE_REMBOURSEMENT": "Demande de remboursement émise",
+      "REPONSE_FOURNISSEUR": "Réponse d'un fournisseur par le portail"
     },
     "aide": {
       "ALERTE_PORTEUR": "Une adresse par ligne, au plus 20. Prévenues à chaque alerte clinique émise.",
@@ -4364,6 +4369,21 @@
         "Seul un menu approuvé est affiché ; un jour sans menu approuvé l'indique.",
         "Les allergènes sont calculés à partir des ingrédients de chaque plat ; les traces possibles sont écrites à part.",
         "Le menu se consulte une semaine avant et après aujourd'hui."
+      ]
+    },
+    "creditsFournisseur": {
+      "titre": "Mes crédits et charges",
+      "objet": "Répondre aux demandes de crédit et de charge que le donneur d'ordre vous a émises à la suite du contrôle de vos factures.",
+      "etapes": [
+        "Par défaut, la liste montre les demandes émises qui attendent votre réponse ; choisissez un autre état pour revoir les demandes traitées.",
+        "Choisissez « Ouvrir » pour lire les lignes de la demande et les facteurs de chaque écart : prix convenu, prix facturé, quantités.",
+        "Choisissez « Accepter » si la demande est fondée : le donneur d'ordre en constatera ensuite le règlement.",
+        "Choisissez « Refuser » pour la contester : le motif est exigé et sera lu par l'acheteur."
+      ],
+      "notions": [
+        "Vous ne voyez que les demandes émises à votre nom ; une demande en préparation chez le donneur d'ordre n'apparaît pas.",
+        "La première réponse l'emporte : si l'acheteur a déjà consigné une réponse, la vôtre est refusée et la liste est relue.",
+        "Votre organisation cliente peut réserver la réponse à ses acheteurs ; le geste vous est alors refusé."
       ]
     }
   },
@@ -8998,7 +9018,8 @@
       "preparation": "Préparée par {{par}} le {{le}}",
       "emission": "Émise par {{par}} le {{le}}",
       "reponse": "Réponse consignée par {{par}} le {{le}}",
-      "reglement": "Règlement constaté par {{par}} le {{le}}"
+      "reglement": "Règlement constaté par {{par}} le {{le}}",
+      "reponsePortail": "Réponse donnée dans le portail par {{par}} le {{le}}"
     },
     "actions": {
       "emettre": "Émettre la demande",
@@ -9038,9 +9059,11 @@
       "aide": {
         "tolerancePourcentage": "De 0 à 100, deux décimales ; celle du contrat s'applique à un prix convenu au contrat.",
         "toleranceMontant": "De 0 à 100 000 $, au cent.",
-        "seuilDoubleControle": "Au-delà, une autre personne émet la demande ; vide : aucun double contrôle."
+        "seuilDoubleControle": "Au-delà, une autre personne émet la demande ; vide : aucun double contrôle.",
+        "reponseDemandes": "L'acheteur consigne la réponse reçue, le fournisseur répond dans son espace, ou l'un et l'autre (la première réponse l'emporte)."
       },
-      "enregistrer": "Enregistrer"
+      "enregistrer": "Enregistrer",
+      "reponseDemandes": "Qui répond aux demandes émises"
     },
     "annonce": {
       "facture": "Facture {{numero}} enregistrée.",
@@ -9057,6 +9080,11 @@
       "aideFichier": "PDF, JPEG ou PNG d’au plus 5 Mo ; au plus {{maximum}} pièces par demande.",
       "joindre": "Joindre la pièce",
       "telecharger": "Télécharger {{nom}}"
+    },
+    "reponseDemandes": {
+      "LES_DEUX": "L'acheteur et le fournisseur",
+      "ACHETEUR": "L'acheteur seulement (consignation)",
+      "FOURNISSEUR": "Le fournisseur seulement (portail)"
     }
   },
   "budgets": {
@@ -9330,6 +9358,23 @@
       },
       "relancer": "Relancer {{fait}}",
       "relancee": "Imputation remise en attente : elle sera reprise au prochain passage."
+    }
+  },
+  "creditsFournisseur": {
+    "titre": "Mes crédits et charges",
+    "explication": "Demandes de crédit ou de charge émises à votre nom à la suite du contrôle de vos factures. Acceptez-les ou refusez-les avec un motif.",
+    "vide": "Aucune demande dans cet état.",
+    "accepter": "Accepter {{numero}}",
+    "refuser": "Refuser {{numero}}",
+    "refus": {
+      "titre": "Refuser la demande {{numero}}",
+      "motif": "Motif du refus",
+      "aide": "Requis, jusqu'à 500 caractères : il sera lu par l'acheteur.",
+      "confirmer": "Refuser {{numero}}"
+    },
+    "annonce": {
+      "acceptee": "Demande {{numero}} acceptée.",
+      "refusee": "Demande {{numero}} refusée."
     }
   }
 }
