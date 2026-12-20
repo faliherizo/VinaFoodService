@@ -147,6 +147,7 @@ class ReceptionDomaineTest {
         EntreeRecue lait = attestation.entrees().stream().filter(entree -> entree.denree().equals(LAIT)).findFirst().orElseThrow();
         assertThat(lait.coutUnitaire()).isEqualByComparingTo("1.5");
         assertThat(lait.peremption()).isEmpty();
+        assertThat(lait.lot()).isEmpty();
         assertThat(reception.nouvelleAttestation()).contains(attestation);
     }
 
@@ -180,7 +181,10 @@ class ReceptionDomaineTest {
 
         // Assert
         assertThat(attestation.demande()).isEmpty();
-        assertThat(attestation.entrees()).singleElement().satisfies(entree -> assertThat(entree.peremption()).isPresent());
+        assertThat(attestation.entrees()).singleElement().satisfies(entree -> {
+            assertThat(entree.peremption()).isPresent();
+            assertThat(entree.lot()).contains(ReceptionFabrique.LOT);
+        });
     }
 
     @Test
@@ -223,7 +227,8 @@ class ReceptionDomaineTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new ConstatArticle(new QuantiteRecue(BigDecimal.TWO),
-                        Optional.of(new Retour(ReceptionFabrique.QUALITE, new QuantiteRecue(BigDecimal.ONE))), Optional.of(refusee), Optional.empty()))
+                        Optional.of(new Retour(ReceptionFabrique.QUALITE, new QuantiteRecue(BigDecimal.ONE))), Optional.of(refusee), Optional.empty(),
+                        Optional.empty()))
                 .extracting(refus -> refus.erreurs().getFirst().code()).isEqualTo(ConstatArticle.SUBSTITUTION_A_RETOURNER);
     }
 
@@ -234,7 +239,7 @@ class ReceptionDomaineTest {
 
         // Act
         ConstatArticle constat = new ConstatArticle(new QuantiteRecue(BigDecimal.TWO), Optional.of(new Retour(ReceptionFabrique.QUALITE,
-                new QuantiteRecue(BigDecimal.TWO))), Optional.of(refusee), Optional.empty());
+                new QuantiteRecue(BigDecimal.TWO))), Optional.of(refusee), Optional.empty(), Optional.empty());
 
         // Assert
         assertThat(constat.acceptee()).isEqualByComparingTo("0");
@@ -248,7 +253,7 @@ class ReceptionDomaineTest {
 
         // Act & Assert
         assertThatThrownBy(() -> new ConstatArticle(new QuantiteRecue(BigDecimal.ONE), Optional.empty(), Optional.of(refusee),
-                Optional.empty())).isInstanceOf(ValidationEchouee.class);
+                Optional.empty(), Optional.empty())).isInstanceOf(ValidationEchouee.class);
     }
 
     @ParameterizedTest

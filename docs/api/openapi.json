@@ -7837,6 +7837,13 @@
           "schema" : {
             "type" : "boolean"
           }
+        }, {
+          "in" : "query",
+          "name" : "numero",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -7850,7 +7857,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Lots d'un site par péremption ; « aEcheance » : ceux qui approchent de leur échéance",
+        "summary" : "Lots d'un site par péremption ; « aEcheance » : ceux qui approchent de leur échéance ; « numero » : ceux dont le numéro de lot du fournisseur contient ce texte (rappel)",
         "tags" : [ "lots-inventaire-controller" ]
       },
       "post" : {
@@ -16904,6 +16911,30 @@
           }
         }
       },
+      "AnnonceAvisPaquetReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codeSubstitut" : {
+            "type" : "string"
+          },
+          "lot" : {
+            "type" : "string"
+          },
+          "numeroAvis" : {
+            "type" : "string"
+          },
+          "peremptionLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantite" : {
+            "type" : "number"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "ArticleAFacturerReponse" : {
         "type" : "object",
         "properties" : {
@@ -16934,6 +16965,9 @@
       "ArticlePaquetReponse" : {
         "type" : "object",
         "properties" : {
+          "annonce" : {
+            "$ref" : "#/components/schemas/AnnonceAvisPaquetReponse"
+          },
           "commandee" : {
             "type" : "number"
           },
@@ -18689,6 +18723,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "numeroLot" : {
+            "type" : "string"
+          },
           "peremptionLe" : {
             "type" : "string",
             "format" : "date"
@@ -18713,6 +18750,9 @@
           "motifRetourId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "numeroLot" : {
+            "type" : "string"
           },
           "peremptionLe" : {
             "type" : "string",
@@ -18752,6 +18792,9 @@
           "motifRetourId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "numeroLot" : {
+            "type" : "string"
           },
           "peremptionLe" : {
             "type" : "string",

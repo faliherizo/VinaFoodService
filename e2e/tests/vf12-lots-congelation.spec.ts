@@ -5,7 +5,7 @@ import { VF12 } from "../src/donnees";
 
 async function ouvrirLots(page: Page): Promise<void> {
   await page.goto(VF12.chemin);
-  await page.getByLabel(VF12.libelles.choixSite).selectOption({ label: VF12.site });
+  await page.getByLabel(VF12.libelles.choixSite, { exact: true }).selectOption({ label: VF12.site });
   await page.getByRole("tab", { name: VF12.libelles.ongletLots }).click();
 }
 
@@ -41,7 +41,7 @@ test.describe("VF-12 — lots, péremption et registre de congélation", () => {
   test("l'inscription d'un lot sans péremption est refusée sous son champ (EF-34)", async ({ page }) => {
     // Arrange
     await page.goto(VF12.chemin);
-    await page.getByLabel(VF12.libelles.choixSite).selectOption({ label: VF12.site });
+    await page.getByLabel(VF12.libelles.choixSite, { exact: true }).selectOption({ label: VF12.site });
     await page.getByRole("button", { name: VF12.libelles.inscrireLot, exact: true }).click();
     const modale = page.getByRole("dialog", { name: VF12.libelles.titreLot });
 

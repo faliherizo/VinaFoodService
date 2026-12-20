@@ -117,6 +117,26 @@ class LotsInventaireControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitRetrouverUnLotParSonNumeroSansEgardALaCasse() throws Exception {
+        // Arrange
+        scenario.entreeEnLot("1", aujourdhui.plusDays(2), Optional.empty(), le);
+        scenario.entreeEnLot("1", aujourdhui.plusDays(400), Optional.empty(), le);
+        String recherche = ("l-" + aujourdhui.plusDays(400)).substring(0, 6);
+
+        // Act
+        ResultActions rappel = inventaire.envoyer(get(lots).param("numero", "  " + recherche + " "));
+
+        // Assert
+        rappel.andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.elements[0].numero").value("L-" + aujourdhui.plusDays(400)));
+        inventaire.envoyer(get(lots).param("numero", "Z-0")).andExpect(jsonPath("$.total").value(0));
+        inventaire.envoyer(get(lots).param("numero", " ")).andExpect(jsonPath("$.total").value(2));
+        inventaire.envoyer(get(lots).param("numero", "L".repeat(41))).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("numero"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("inventaire.lot.numero-trop-long"));
+    }
+
+    @Test
     void doitElargirLEcheanceAuDelaiDuTenant() throws Exception {
         // Arrange
         scenario.entreeEnLot("1", aujourdhui.plusDays(10), Optional.empty(), le);

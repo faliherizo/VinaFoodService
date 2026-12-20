@@ -116,6 +116,28 @@
       "corps": {
         "operations": []
       }
+    },
+    "le constat hors ligne du poulet, lot du fournisseur L-2611": {
+      "methode": "POST",
+      "chemin": "/api/v1/synchronisation/lots",
+      "corps": {
+        "operations": [
+          {
+            "operationId": "6f1c2b8e-0000-4000-8000-000000007101",
+            "type": "CONSTAT_RECEPTION",
+            "saisieLe": "${aujourdhui-1}T12:00:00Z",
+            "constat": {
+              "commandeId": "${commande}",
+              "denreeId": "${poulet}",
+              "versionLue": 0,
+              "quantiteLivree": 0.5,
+              "estConforme": true,
+              "peremptionLe": "${aujourdhui+20}",
+              "numeroLot": "L-2611"
+            }
+          }
+        ]
+      }
     }
   }
 }

@@ -28,7 +28,9 @@ export class SynchronisationGatewayHttp implements SynchronisationGateway {
 
   async telechargerPaquet(siteId: string): Promise<PaquetSite> {
     const dto = await this.http.lire<PaquetSiteDto>(`${RACINE}/sites/${encodeURIComponent(siteId)}/paquet`);
-    return { site: dto.site, validite: dto.validite, receptions: dto.receptions, motifsRetour: dto.motifsRetour, prise: dto.prise,
+    const receptions = dto.receptions.map((reception) => ({ ...reception,
+      articles: reception.articles.map((article) => ({ ...article, annonce: article.annonce ?? null })) }));
+    return { site: dto.site, validite: dto.validite, receptions, motifsRetour: dto.motifsRetour, prise: dto.prise,
       lieux: dto.lieux ?? [], production: dto.production, congelation: dto.congelation, denreesLot: dto.denreesLot };
   }
 

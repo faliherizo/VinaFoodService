@@ -53,11 +53,12 @@ public class LotsInventaireController {
     }
 
     @GetMapping(LOTS)
-    @Operation(operationId = "listerLotsInventaire", summary = "Lots d'un site par péremption ; « aEcheance » : ceux qui approchent de leur échéance")
+    @Operation(operationId = "listerLotsInventaire", summary = "Lots d'un site par péremption ; « aEcheance » : ceux qui approchent de leur échéance ; « numero » : "
+            + "ceux dont le numéro de lot du fournisseur contient ce texte (rappel)")
     public PageReponse<LotReponse> lots(@PathVariable UUID siteId, @ParameterObject @ModelAttribute LotsDemande demande) {
         return InventaireMappeur.page(lecture.traiter(new LotsSiteRequete(contexte.locataireId(), new SiteId(siteId),
                 new LotsSiteRequete.Filtre(Optional.ofNullable(demande.denreeId()).map(DenreeId::new),
-                        Boolean.TRUE.equals(demande.aEcheance())), InventaireMappeur.pagination(demande.page(), demande.taille()))),
+                        Boolean.TRUE.equals(demande.aEcheance()), Optional.ofNullable(demande.numero())), InventaireMappeur.pagination(demande.page(), demande.taille()))),
                 LotsMappeur::lot);
     }
 

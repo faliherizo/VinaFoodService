@@ -57,23 +57,24 @@ function choixInitial(article: ArticleReception, proposition: PropositionAvis | 
 interface Initiales {
   readonly quantiteLivree: string;
   readonly peremptionLe: string;
+  readonly numeroLot: string;
   readonly description: string;
 }
 
 function initiales(article: ArticleReception, proposition: PropositionAvis | null, substitut: (code: string) => string): Initiales {
   const constat = article.constat;
   if (constat !== null) {
-    return { quantiteLivree: String(constat.quantiteLivree), peremptionLe: constat.peremptionLe ?? "",
+    return { quantiteLivree: String(constat.quantiteLivree), peremptionLe: constat.peremptionLe ?? "", numeroLot: constat.numeroLot ?? "",
       description: constat.substitution?.description ?? "" };
   }
-  return proposition === null ? { quantiteLivree: String(article.commandee), peremptionLe: "", description: "" }
+  return proposition === null ? { quantiteLivree: String(article.commandee), peremptionLe: "", numeroLot: "", description: "" }
     : proposees(proposition, substitut);
 }
 
 function proposees(proposition: PropositionAvis, substitut: (code: string) => string): Initiales {
   const code = proposition.codeSubstitut;
   return { quantiteLivree: String(proposition.quantiteLivree), peremptionLe: proposition.peremptionLe ?? "",
-    description: code === null ? "" : substitut(code) };
+    numeroLot: proposition.lot ?? "", description: code === null ? "" : substitut(code) };
 }
 
 /** Mention de la proposition : l'avis qui la fonde et le lot annoncé ; la personne vérifie, corrige, puis enregistre. */
@@ -107,7 +108,7 @@ function lireSaisie(formulaire: FormData, choix: Choix): SaisieConstat | ErreurA
     ...refusSi(prix === null, "substitution.prix", "approvisionnement.reception.prix-invalide")];
   if (erreurs.length > 0) return new ErreurApi(400, INVALIDE, erreurs);
   return { quantiteLivree: livree, estConforme: choix.estConforme, motifRetourId: choix.estConforme ? "" : texte("motifRetourId"),
-    quantiteRetournee: retournee ?? null, peremptionLe: texte("peremptionLe"), substitution: choix.estSubstitue
+    quantiteRetournee: retournee ?? null, peremptionLe: texte("peremptionLe"), numeroLot: texte("numeroLot"), substitution: choix.estSubstitue
       ? { description: texte("substitution.description"), prix: prix ?? null, estAcceptee: choix.estAcceptee } : null };
 }
 
@@ -172,7 +173,7 @@ interface ProprietesChamps {
   readonly onChoisir: (choix: Choix) => void;
 }
 
-/** Champs du constat : quantité livrée, qualité (et retour), substitution, péremption. */
+/** Champs du constat : quantité livrée, qualité (et retour), substitution, péremption et lot du fournisseur. */
 function ChampsConstat({ article, motifs, erreur, choix, initiales, onChoisir }: ProprietesChamps) {
   const { t } = useTranslation();
   return (
@@ -191,19 +192,22 @@ function ChampsConstat({ article, motifs, erreur, choix, initiales, onChoisir }:
         description={initiales.description} onDecider={(estAcceptee) => onChoisir({ ...choix, estAcceptee })} />}
       <ChampFormulaire libelle={t("approvisionnement.reception.constat.peremption")} nom="peremptionLe" type="date" erreur={erreur}
         valeurInitiale={initiales.peremptionLe} />
+      <ChampFormulaire libelle={t("approvisionnement.reception.constat.numeroLot")} nom="numeroLot" erreur={erreur}
+        aide={t("approvisionnement.reception.constat.aideNumeroLot")} valeurInitiale={initiales.numeroLot} />
     </>
   );
 }
 
 /** Champs affichés selon les choix : un refus porté par un champ masqué est annoncé en alerte. */
 function champsVisibles(choix: Choix): readonly string[] {
-  return ["quantiteLivree", "peremptionLe", ...(choix.estConforme ? [] : ["motifRetourId", "quantiteRetournee"]),
+  return ["quantiteLivree", "peremptionLe", "numeroLot", ...(choix.estConforme ? [] : ["motifRetourId", "quantiteRetournee"]),
     ...(choix.estSubstitue ? ["substitution.description", "substitution.prix"] : [])];
 }
 
 /**
- * Constat d'un article (EF-39 à EF-41) : quantité livrée, qualité, retour, substitution et péremption, sur la version lue. Un article
- * encore à constater reprend ce que l'avis du fournisseur annonce (VF-53) ; rien n'est envoyé avant « Enregistrer ».
+ * Constat d'un article (EF-39 à EF-41) : quantité livrée, qualité, retour, substitution, péremption et lot du fournisseur (VF-55), sur
+ * la version lue. Un article encore à constater reprend ce que l'avis du fournisseur annonce (VF-53) ; rien n'est envoyé avant
+ * « Enregistrer ».
  */
 export function ModaleConstat({ reception, article, motifs, proposition, onEnregistre, onFermer }: Proprietes) {
   const { t } = useTranslation();

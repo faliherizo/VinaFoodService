@@ -1233,7 +1233,8 @@
       "configuration.tableau.role-en-double": "Ce rôle est coché deux fois.",
       "configuration.tableau.role-inconnu": "Ce rôle n'existe plus : décochez-le.",
       "configuration.tableau.profil-introuvable": "Ce profil n'existe plus : fermez la fenêtre pour relire la liste.",
-      "configuration.tableau.profil-en-conflit": "Un autre profil porte déjà ce nom ou l'un de ces rôles."
+      "configuration.tableau.profil-en-conflit": "Un autre profil porte déjà ce nom ou l'un de ces rôles.",
+      "approvisionnement.reception.lot-invalide": "Numéro de lot du fournisseur invalide : de 1 à 40 caractères (lettres, chiffres, espace, . _ / -), commençant par une lettre ou un chiffre."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -7750,7 +7751,12 @@
       "echeance": "Échéance",
       "aucuneEcheance": "—",
       "aucun": "Aucun lot au site : les livraisons reçues avec une péremption en créent.",
-      "aucunAEcheance": "Aucun lot n'approche de sa péremption."
+      "aucunAEcheance": "Aucun lot n'approche de sa péremption.",
+      "rechercheNumero": "Numéro de lot du fournisseur",
+      "aideRechercheNumero": "Rappel de produits : saisissez tout ou partie du numéro ; la casse est ignorée.",
+      "chercher": "Chercher",
+      "effacer": "Effacer la recherche",
+      "aucunNumero": "Aucun lot en stock ne porte le numéro « {{numero}} »."
     },
     "lot": {
       "ouvrir": "Inscrire un lot",
@@ -7969,7 +7975,8 @@
         "peremption": "Péremption le {{jour}}",
         "constater": "Constater {{denree}}",
         "precedent": "Article précédent",
-        "suivant": "Article suivant"
+        "suivant": "Article suivant",
+        "lot": "Lot du fournisseur : {{lot}}"
       },
       "constat": {
         "titre": "Constat de {{denree}}",
@@ -7990,7 +7997,9 @@
         "refuser": "Refuser et retourner",
         "aideRefus": "Une substitution refusée est retournée en entier : choisissez « Non conforme » et retournez toute la quantité livrée.",
         "peremption": "Date de péremption (facultative)",
-        "enregistrer": "Enregistrer le constat"
+        "enregistrer": "Enregistrer le constat",
+        "numeroLot": "Lot du fournisseur (facultatif)",
+        "aideNumeroLot": "Numéro inscrit sur l'emballage : 40 caractères au plus (lettres, chiffres, espace, . _ / -). Il suit la denrée dans l'inventaire."
       },
       "retours": {
         "legende": "Articles retournés au fournisseur",
@@ -8874,7 +8883,13 @@
       "ajouterCompte": "Enregistrer le compte",
       "aucunePrise": "Aucune prise d'inventaire en cours dans les données du site.",
       "quantiteRequise": "Indiquez une quantité positive ou nulle.",
-      "motifRequis": "Choisissez le motif du retour d'un article non conforme."
+      "motifRequis": "Choisissez le motif du retour d'un article non conforme.",
+      "peremption": "Date de péremption (facultative)",
+      "numeroLot": "Lot du fournisseur (facultatif)",
+      "aideNumeroLot": "40 caractères au plus : lettres, chiffres, espace, . _ / -.",
+      "proposeParAvis": "Proposé par l'avis du fournisseur {{numero}} : vérifiez, corrigez au besoin, puis enregistrez.",
+      "substitutionAnnoncee": "L'avis annonce l'article {{code}} livré à la place.",
+      "lotInvalide": "Numéro de lot invalide : de 1 à 40 caractères (lettres, chiffres, espace, . _ / -), commençant par une lettre ou un chiffre."
     },
     "parametres": {
       "titre": "Durée hors ligne",

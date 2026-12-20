@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.evenement.Rec
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Attestation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DemandeRemboursement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EntreeRecue;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroLotFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PermissionApprovisionnement;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
@@ -66,7 +67,7 @@ public class AttesterReceptionGestionnaire {
 
     private static ReceptionAttestee.Entree entree(EntreeRecue entree) {
         return new ReceptionAttestee.Entree(entree.denree().valeur(), entree.quantite().valeur(), entree.quantite().unite().valeur(),
-                entree.coutUnitaire(), entree.peremption());
+                entree.coutUnitaire(), entree.peremption(), entree.lot().map(NumeroLotFournisseur::valeur));
     }
 
     private DemandeRemboursementEmise remboursement(Reception reception, DemandeRemboursement demande) {

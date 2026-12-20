@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.Refe
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.vue.MotifRetourVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifRetourId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroLotFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.QuantiteRecue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Retour;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Substitution;
@@ -17,7 +18,8 @@ import java.util.Optional;
 /**
  * Saisie d'un constat → {@link ConstatArticle} (EF-39, EF-40) : chaque champ par son objet valeur, toutes les erreurs ensemble ; une
  * non-conformité exige un motif <strong>en vigueur</strong> du catalogue désigné et une quantité retournée ; puis les règles qui lient
- * les champs (retour au plus égal au livré, substitution refusée rendue en entier).
+ * les champs (retour au plus égal au livré, substitution refusée rendue en entier). Le numéro de lot du fournisseur, facultatif, garde
+ * la forme de celui que l'avis de livraison annonce (VF-55).
  */
 public class ConstatValidation {
 
@@ -38,8 +40,10 @@ public class ConstatValidation {
         Optional<Retour> retour = saisie.qualite().estConforme() ? Optional.empty() : retour(locataire, saisie.qualite(), erreurs);
         Optional<Substitution> substitution = saisie.substitution().flatMap(produit -> erreurs.champ(() -> new Substitution(
                 produit.description().orElse(null), produit.prix(), produit.estAcceptee())));
+        Optional<NumeroLotFournisseur> lot = erreurs.champ(() -> NumeroLotFournisseur.saisi(saisie.tracabilite().lot()))
+                .flatMap(inscrit -> inscrit);
         erreurs.verifier();
-        return new ConstatArticle(livree.orElseThrow(), retour, substitution, saisie.peremption());
+        return new ConstatArticle(livree.orElseThrow(), retour, substitution, saisie.tracabilite().peremption(), lot);
     }
 
     private Optional<Retour> retour(LocataireId locataire, ConstaterArticleCommande.Qualite qualite, ErreursValidation erreurs) {

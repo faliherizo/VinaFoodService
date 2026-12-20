@@ -28,6 +28,7 @@ function ResumeConstat({ constat }: { readonly constat: Constat }) {
         decision: t(`approvisionnement.reception.article.${substitution.estAcceptee ? "acceptee" : "refusee"}`) })}</li>}
       {constat.peremptionLe !== null && <li>{t("approvisionnement.reception.article.peremption",
         { jour: formaterDateCivile(constat.peremptionLe, i18n.language) })}</li>}
+      {constat.numeroLot !== null && <li>{t("approvisionnement.reception.article.lot", { lot: constat.numeroLot })}</li>}
     </ul>
   );
 }

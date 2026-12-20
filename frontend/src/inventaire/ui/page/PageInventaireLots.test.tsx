@@ -59,6 +59,54 @@ describe("PageInventaire — lots et péremption (VF-12, EF-34)", () => {
     expect(inventaire.filtresLots.at(-1)).toBe(true);
   });
 
+  it("retrouve un lot par son numéro de fournisseur, le dit quand aucun ne le porte, puis efface la recherche (VF-55)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const inventaire = memoire();
+    const { container } = rendre(inventaire);
+    await ouvrirLots(utilisateur);
+    const recherche = screen.getByRole("search");
+    await utilisateur.type(within(recherche).getByLabelText("Numéro de lot du fournisseur"), " l-44 ");
+
+    // Act
+    await utilisateur.click(within(recherche).getByRole("button", { name: "Chercher" }));
+
+    // Assert
+    const tableau = () => screen.getByRole("table", { name: "Lots restants au site, du premier périmé au dernier" });
+    await waitFor(() => {
+      expect(within(tableau()).getAllByRole("row")).toHaveLength(3);
+    });
+    expect(within(tableau()).getAllByRole("row").slice(1).map((ligne) => ligne.textContent)).toEqual([
+      expect.stringContaining("L-4471"), expect.stringContaining("L-4471")]);
+    expect(inventaire.numerosLots.at(-1)).toBe("l-44");
+    expect(await violations(container)).toEqual([]);
+    const champ = within(screen.getByRole("search")).getByLabelText("Numéro de lot du fournisseur");
+    await utilisateur.clear(champ);
+    await utilisateur.type(champ, "ZZ-9");
+    await utilisateur.click(within(screen.getByRole("search")).getByRole("button", { name: "Chercher" }));
+    expect(await screen.findByText("Aucun lot en stock ne porte le numéro « ZZ-9 ».")).toBeInTheDocument();
+    await utilisateur.click(within(screen.getByRole("search")).getByRole("button", { name: "Effacer la recherche" }));
+    expect(await screen.findByRole("table", { name: "Lots restants au site, du premier périmé au dernier" })).toBeInTheDocument();
+    expect(inventaire.numerosLots.at(-1)).toBe("");
+    expect(within(screen.getByRole("search")).getByLabelText("Numéro de lot du fournisseur")).toHaveValue("");
+  });
+
+  it("dit sous le champ qu'un numéro cherché est trop long", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendre(memoire());
+    await ouvrirLots(utilisateur);
+    await utilisateur.type(within(screen.getByRole("search")).getByLabelText("Numéro de lot du fournisseur"), "L".repeat(41));
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("search")).getByRole("button", { name: "Chercher" }));
+
+    // Assert
+    expect(await screen.findAllByText("Le numéro de lot dépasse 40 caractères : raccourcissez-le.")).not.toHaveLength(0);
+    expect(within(screen.getByRole("search")).getByLabelText("Numéro de lot du fournisseur")).toHaveAttribute("aria-invalid", "true");
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("dit qu'aucun lot n'existe encore au site", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

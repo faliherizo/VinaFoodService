@@ -19,10 +19,16 @@ public record ConstaterArticleCommande(Article article, Saisie saisie, VersionAg
     }
 
     /**
-     * Quantité livrée ; qualité (conforme, sinon motif et quantité retournée exigés) ; substitution ; date de péremption inscrite.
+     * Quantité livrée ; qualité (conforme, sinon motif et quantité retournée exigés) ; substitution ; date de péremption et numéro de
+     * lot du fournisseur inscrits.
      */
-    public record Saisie(Optional<BigDecimal> livree, Qualite qualite, Optional<SaisieSubstitution> substitution,
-                         Optional<LocalDate> peremption) {
+    public record Saisie(Optional<BigDecimal> livree, Qualite qualite, Optional<SaisieSubstitution> substitution, Tracabilite tracabilite) {
+    }
+
+    /** Date de péremption et numéro de lot du fournisseur inscrits (VF-12, VF-55) ; chacun facultatif. */
+    public record Tracabilite(Optional<LocalDate> peremption, Optional<String> lot) {
+
+        public static final Tracabilite AUCUNE = new Tracabilite(Optional.empty(), Optional.empty());
     }
 
     /** Conforme, ou non conforme avec son motif et la quantité rendue au livreur. */

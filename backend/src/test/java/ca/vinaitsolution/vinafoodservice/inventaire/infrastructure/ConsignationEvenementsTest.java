@@ -51,7 +51,7 @@ class ConsignationEvenementsTest extends IntegrationPostgres {
         ReceptionAttestee attestee = new ReceptionAttestee(locataire, new ReceptionAttestee.Origine(reception, UUID.randomUUID(), jeu.site),
                 new ReceptionAttestee.Attestation(new Acteur("chef-essai"), ATTESTEE),
                 List.of(new ReceptionAttestee.Entree(jeu.poulet, new BigDecimal("18"), jeu.kg, new BigDecimal("4.972222"),
-                        Optional.of(JOUR.plusDays(5)))));
+                        Optional.of(JOUR.plusDays(5)), Optional.empty())));
         publication.publishEvent(attestee);
 
         // Act
@@ -67,20 +67,23 @@ class ConsignationEvenementsTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitCreerALEntreeLeLotDeChaqueLigneRecueAvecUnePeremption() {
+    void doitCreerALEntreeLeLotDeChaqueLigneRecueAvecUnePeremptionOuUnNumeroDeLot() {
         // Arrange
         ReceptionAttestee attestee = new ReceptionAttestee(locataire, new ReceptionAttestee.Origine(UUID.randomUUID(), UUID.randomUUID(), jeu.site),
                 new ReceptionAttestee.Attestation(new Acteur("chef-essai"), ATTESTEE),
                 List.of(new ReceptionAttestee.Entree(jeu.poulet, new BigDecimal("18"), jeu.kg, new BigDecimal("4.972222"),
-                        Optional.of(JOUR.plusDays(5))),
-                        new ReceptionAttestee.Entree(jeu.lait, new BigDecimal("4"), jeu.litre, new BigDecimal("1.5"), Optional.empty())));
+                        Optional.of(JOUR.plusDays(5)), Optional.empty()),
+                        new ReceptionAttestee.Entree(jeu.lait, new BigDecimal("4"), jeu.litre, new BigDecimal("1.5"), Optional.empty(),
+                                Optional.of("LOT-LAIT-12"))));
 
         // Act
         publication.publishEvent(attestee);
 
         // Assert
-        assertThat(lots()).singleElement().satisfies(lot -> assertThat(lot).containsEntry("denree_id", jeu.poulet)
-                .containsEntry("site_id", jeu.site).containsEntry("peremption", JOUR.plusDays(5).toString()).containsEntry("numero", null));
+        assertThat(lots()).hasSize(2).anySatisfy(lot -> assertThat(lot).containsEntry("denree_id", jeu.poulet)
+                .containsEntry("site_id", jeu.site).containsEntry("peremption", JOUR.plusDays(5).toString()).containsEntry("numero", null))
+                .anySatisfy(lot -> assertThat(lot).containsEntry("denree_id", jeu.lait).containsEntry("numero", "LOT-LAIT-12")
+                        .containsEntry("peremption", null));
         assertThat(mouvements()).hasSize(2);
     }
 

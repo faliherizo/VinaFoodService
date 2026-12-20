@@ -9,11 +9,11 @@ import java.util.Optional;
 
 /**
  * Ce que le chef constate au quai pour un article (EF-39 à EF-41) : la quantité livrée, le retour d'une non-conformité, la substitution
- * éventuelle et la date de péremption inscrite (transportée vers l'inventaire ; les lots sont l'affaire de VF-12). On ne retourne pas
- * plus que ce qui est livré, et une substitution refusée est rendue en entier.
+ * éventuelle, la date de péremption et le numéro de lot du fournisseur inscrits (transportés vers le lot d'inventaire, VF-12, VF-55).
+ * On ne retourne pas plus que ce qui est livré, et une substitution refusée est rendue en entier.
  */
 public record ConstatArticle(QuantiteRecue livree, Optional<Retour> retour, Optional<Substitution> substitution,
-                             Optional<LocalDate> peremption) {
+                             Optional<LocalDate> peremption, Optional<NumeroLotFournisseur> lot) {
 
     public static final String RETOUR_SUPERIEUR = "approvisionnement.reception.retour-superieur";
     public static final String SUBSTITUTION_A_RETOURNER = "approvisionnement.reception.substitution-a-retourner";
@@ -23,6 +23,7 @@ public record ConstatArticle(QuantiteRecue livree, Optional<Retour> retour, Opti
         Objects.requireNonNull(retour, "retour");
         Objects.requireNonNull(substitution, "substitution");
         Objects.requireNonNull(peremption, "peremption");
+        Objects.requireNonNull(lot, "lot");
         if (retour.filter(rendu -> rendu.quantite().valeur().compareTo(livree.valeur()) > 0).isPresent()) {
             throw ValidationEchouee.surLeChamp("quantiteRetournee", RETOUR_SUPERIEUR);
         }

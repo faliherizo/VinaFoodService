@@ -7,7 +7,7 @@ import {
 import { A_RECEVOIR, ARTICLE_LAIT, ARTICLE_POULET, AVIS_NORD, EN_COURS } from "../../../test/donneesApprovisionnement";
 
 const CONSTAT: Constat = { quantiteLivree: 1, quantiteRetournee: 0, quantiteAcceptee: 1, motifRetourId: null, substitution: null,
-  peremptionLe: null, ecart: "EXACT", saisie: { par: "chef", le: "2026-12-07T13:00:00Z" } };
+  peremptionLe: null, numeroLot: null, ecart: "EXACT", saisie: { par: "chef", le: "2026-12-07T13:00:00Z" } };
 
 function constatee(reception: Reception, ...constats: readonly Constat[]): Reception {
   return { ...reception, articles: reception.articles.map((article, rang) => ({ ...article, constat: constats[rang] ?? null })) };

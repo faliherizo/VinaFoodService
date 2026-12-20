@@ -1233,7 +1233,8 @@
       "configuration.tableau.role-en-double": "This role is checked twice.",
       "configuration.tableau.role-inconnu": "This role no longer exists: uncheck it.",
       "configuration.tableau.profil-introuvable": "This profile no longer exists: close the window to reload the list.",
-      "configuration.tableau.profil-en-conflit": "Another profile already has this name or one of these roles."
+      "configuration.tableau.profil-en-conflit": "Another profile already has this name or one of these roles.",
+      "approvisionnement.reception.lot-invalide": "Invalid supplier lot number: 1 to 40 characters (letters, digits, space, . _ / -), starting with a letter or a digit."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -7750,7 +7751,12 @@
       "echeance": "Status",
       "aucuneEcheance": "—",
       "aucun": "No lot at the site: deliveries received with an expiry date create them.",
-      "aucunAEcheance": "No lot is about to expire."
+      "aucunAEcheance": "No lot is about to expire.",
+      "rechercheNumero": "Supplier lot number",
+      "aideRechercheNumero": "Product recall: enter all or part of the number; case is ignored.",
+      "chercher": "Search",
+      "effacer": "Clear the search",
+      "aucunNumero": "No lot in stock has the number “{{numero}}”."
     },
     "lot": {
       "ouvrir": "Record a lot",
@@ -7969,7 +7975,8 @@
         "peremption": "Expires on {{jour}}",
         "constater": "Record {{denree}}",
         "precedent": "Previous item",
-        "suivant": "Next item"
+        "suivant": "Next item",
+        "lot": "Supplier lot: {{lot}}"
       },
       "constat": {
         "titre": "Record of {{denree}}",
@@ -7990,7 +7997,9 @@
         "refuser": "Refuse and return",
         "aideRefus": "A refused substitution is returned in full: choose “Non-compliant” and return the whole delivered quantity.",
         "peremption": "Expiry date (optional)",
-        "enregistrer": "Save the record"
+        "enregistrer": "Save the record",
+        "numeroLot": "Supplier lot (optional)",
+        "aideNumeroLot": "Number printed on the packaging: at most 40 characters (letters, digits, space, . _ / -). It follows the item into inventory."
       },
       "retours": {
         "legende": "Items returned to the supplier",
@@ -8874,7 +8883,13 @@
       "ajouterCompte": "Save the count",
       "aucunePrise": "No inventory count in progress in the site data.",
       "quantiteRequise": "Enter a quantity of zero or more.",
-      "motifRequis": "Choose the return reason for a non-compliant item."
+      "motifRequis": "Choose the return reason for a non-compliant item.",
+      "peremption": "Expiry date (optional)",
+      "numeroLot": "Supplier lot (optional)",
+      "aideNumeroLot": "At most 40 characters: letters, digits, space, . _ / -.",
+      "proposeParAvis": "Proposed by supplier notice {{numero}}: check, correct if needed, then save.",
+      "substitutionAnnoncee": "The notice announces item {{code}} delivered instead.",
+      "lotInvalide": "Invalid lot number: 1 to 40 characters (letters, digits, space, . _ / -), starting with a letter or a digit."
     },
     "parametres": {
       "titre": "Offline period",

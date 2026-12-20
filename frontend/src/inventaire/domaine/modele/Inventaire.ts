@@ -229,6 +229,15 @@ export interface Lot {
   readonly echeance: Echeance | null;
 }
 
+/**
+ * Filtres des lots d'un site : ceux qui approchent de leur échéance ; ceux dont le numéro de lot du fournisseur contient ce texte
+ * (rappel de produits, VF-55 ; vide : tous).
+ */
+export interface FiltreLots {
+  readonly aEcheance: boolean;
+  readonly numero: string;
+}
+
 /** Inscription en lot d'une partie du stock présent hors lot, telle que saisie (le serveur valide). */
 export interface SaisieLot {
   readonly denreeId: string;

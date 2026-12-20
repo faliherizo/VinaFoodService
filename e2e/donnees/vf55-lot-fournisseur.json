@@ -1,0 +1,40 @@
+{
+  "reception": {
+    "commandeId": "6b2e0d7c-0000-4000-8000-0000000055e1",
+    "numero": "C-2026-0955",
+    "numeroBonLivraison": "BL-E2E-55",
+    "livreeLe": "2026-12-05",
+    "version": 0,
+    "articles": [
+      {
+        "denreeId": "6b2e0d7c-0000-4000-8000-0000000002a1",
+        "denreeNom": "Poitrine de poulet désossée",
+        "format": "Caisse de 4 × 4,5 kg",
+        "commandee": 3,
+        "livree": null,
+        "annonce": {
+          "numeroAvis": "ASN-E2E-55",
+          "type": "QUANTITE",
+          "quantite": 2,
+          "lot": "LOT-E2E-2611",
+          "peremptionLe": "2027-01-15",
+          "codeSubstitut": null
+        }
+      }
+    ]
+  },
+  "lotMalForme": "#LOT",
+  "numeroInconnu": "ZZ-E2E-55",
+  "libelles": {
+    "peremption": "Date de péremption (facultative)",
+    "numeroLot": "Lot du fournisseur (facultatif)",
+    "rechercheNumero": "Numéro de lot du fournisseur",
+    "chercher": "Chercher",
+    "effacer": "Effacer la recherche"
+  },
+  "textes": {
+    "propose": "Proposé par l'avis du fournisseur ASN-E2E-55",
+    "lotInvalide": "Numéro de lot invalide",
+    "aucunNumero": "Aucun lot en stock ne porte le numéro « ZZ-E2E-55 »."
+  }
+}

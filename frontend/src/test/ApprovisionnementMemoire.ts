@@ -43,6 +43,11 @@ function montant(quantite: number, prix: number): number {
 }
 
 /** Doublure en mémoire : mêmes refus que l'API (400 par champ, 404, 409 sur une version dépassée ou un état refusé). */
+/** Numéro de lot du fournisseur conservé comme au serveur : sans ses espaces de bord, `null` s'il est vide (VF-55). */
+function lotSaisi(texte: string): string | null {
+  return texte.trim() === "" ? null : texte.trim();
+}
+
 export class ApprovisionnementMemoire implements ApprovisionnementGateway {
   private readonly commandes = new Map<string, Commande>();
   private readonly canaux = new Map<string, Canal>();
@@ -195,6 +200,9 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
       if (saisie.quantiteLivree === null) {
         throw new ErreurApi(400, INVALIDE, [{ champ: "quantiteLivree", code: "approvisionnement.reception.quantite-invalide" }]);
       }
+      if (!/^([A-Za-z0-9][A-Za-z0-9 ._/-]{0,39})?$/.test(saisie.numeroLot.trim())) {
+        throw new ErreurApi(400, INVALIDE, [{ champ: "numeroLot", code: "approvisionnement.reception.lot-invalide" }]);
+      }
       if (!saisie.estConforme && saisie.motifRetourId === "") {
         throw new ErreurApi(400, INVALIDE, [{ champ: "motifRetourId", code: "approvisionnement.reception.motif-requis" }]);
       }
@@ -206,7 +214,8 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
       const articles = reception.articles.map((article) => (article.denreeId !== denreeId ? article : { ...article, constat: {
         quantiteLivree: livree, quantiteRetournee: retournee, quantiteAcceptee: livree - retournee,
         motifRetourId: saisie.estConforme ? null : saisie.motifRetourId, substitution: saisie.substitution,
-        peremptionLe: saisie.peremptionLe === "" ? null : saisie.peremptionLe, ecart: ecart(article.commandee, livree), saisie: this.acte() } }));
+        peremptionLe: saisie.peremptionLe === "" ? null : saisie.peremptionLe, numeroLot: lotSaisi(saisie.numeroLot),
+        ecart: ecart(article.commandee, livree), saisie: this.acte() } }));
       if (articles.every((article) => article.denreeId !== denreeId)) {
         throw new ErreurApi(404, "approvisionnement.commande.ligne-introuvable");
       }

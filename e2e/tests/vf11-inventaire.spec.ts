@@ -10,7 +10,7 @@ interface ReferenceBrute { readonly id: string; readonly libelles?: Readonly<Rec
 interface ReferencesBrutes { readonly periodicites?: readonly ReferenceBrute[] | null; readonly unites?: readonly ReferenceBrute[] | null }
 
 async function choisirSite(page: Page): Promise<void> {
-  await page.getByLabel(VF11.libelles.choixSite).selectOption({ label: VF11.site });
+  await page.getByLabel(VF11.libelles.choixSite, { exact: true }).selectOption({ label: VF11.site });
 }
 
 function json(route: Route, corps: unknown, status = 200): Promise<void> {
@@ -158,7 +158,10 @@ test.describe("VF-11 — inventaire, prises d'inventaire, écarts et ajustements
     // Arrange
     await page.goto(VF11.cheminPrises);
     await choisirSite(page);
-    const terminee = page.getByRole("row").filter({ hasText: VF11.textes.terminee }).first();
+    // Filtre sur une cellule de corps : l'en-tête « Terminée le » contient aussi le mot, et à 390 px l'en-tête de colonne
+    // précède la valeur dans le nom de la cellule.
+    const etatTermine = page.getByRole("cell", { name: new RegExp(`${VF11.textes.terminee}$`) });
+    const terminee = page.getByRole("row").filter({ has: etatTermine }).first();
 
     // Act
     await terminee.getByRole("link").click();
