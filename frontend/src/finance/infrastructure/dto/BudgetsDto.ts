@@ -106,6 +106,7 @@ export interface EcritureDto {
   readonly source: string;
   readonly reference: string;
   readonly inscriteLe: string;
+  readonly conversion: ConversionDto | null;
 }
 
 export interface CompteAPayerDto {
@@ -119,6 +120,7 @@ export interface CompteAPayerDto {
   readonly debourse: number;
   readonly solde: number;
   readonly devise: string;
+  readonly conversion: ConversionDto | null;
 }
 
 export interface PageBudgetsDto<T> {
@@ -141,4 +143,27 @@ export interface ImputationEnRepriseDto {
   readonly dernierCode: string;
   readonly consigneeLe: string;
   readonly repriseLe: string | null;
+}
+
+export interface ConversionDto {
+  readonly devise: string;
+  readonly montant: number;
+  readonly taux: number;
+  readonly dateEffet: string;
+}
+
+export interface ParametresDeviseDto {
+  readonly seuilApprobation: number | null;
+  readonly deviseTenue: string;
+  readonly version: number;
+}
+
+export interface TauxChangeDto {
+  readonly id: string;
+  readonly devise: string;
+  readonly dateEffet: string;
+  readonly taux: number;
+  readonly source: string;
+  readonly ajoutePar: string;
+  readonly ajouteLe: string;
 }

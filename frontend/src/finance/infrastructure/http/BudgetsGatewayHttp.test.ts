@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
 import { BudgetsGatewayHttp } from "./BudgetsGatewayHttp";
 
-const BUDGETS = "/api/v1/finance/budgets";
+const FINANCE = "/api/v1/finance";
+const BUDGETS = `${FINANCE}/budgets`;
+const TAUX = { id: "t1", devise: "USD", dateEffet: "2026-11-28", taux: 1.5, source: "COMPTABLE", ajoutePar: "a", ajouteLe: "2026-11-28T14:00:00Z" };
 const MONTANTS = { budgetAnnuel: 120000, budgetAuJour: 110000, realise: 276, engage: 0, aPayer: 176, debours: 100, disponible: 119724,
   ecartPourcentage: null, statut: "CONFORME" };
 const BUDGET = { id: "b/1", siteId: "camp", siteNom: "Camp", prestataireId: "p", prestataireNom: "Saveurs", exercice: 2026, etat: "APPROUVE",
@@ -48,6 +50,10 @@ function gateway() {
     [`${BUDGETS}/imputations?etat=ABANDONNEE&page=1&taille=20`]: () => ({ ...page([IMPUTATION]), page: 1 }),
     [`${BUDGETS}/imputations?page=1&taille=20`]: () => ({ ...page([]), page: 1, total: 0, totalPages: 0 }),
     [`${BUDGETS}/imputations/i%2F1/relance`]: () => undefined,
+    [`${FINANCE}/parametres`]: () => ({ seuilApprobation: 500, deviseTenue: "CAD", version: 3 }),
+    [`PUT ${FINANCE}/parametres`]: () => undefined,
+    [`${FINANCE}/taux-change?devise=USD&page=1&taille=20`]: () => ({ ...page([TAUX]), page: 1 }),
+    [`${FINANCE}/taux-change`]: () => ({ id: "t2" }),
   });
   return { http, budgets: new BudgetsGatewayHttp(http) };
 }
@@ -207,5 +213,41 @@ describe("BudgetsGatewayHttp", () => {
     // Assert
     expect(lues.slice(0, 2).map((lue) => (lue === undefined ? [] : lue.elements))).toEqual([[IMPUTATION], []]);
     expect(http.appels.at(-1)).toEqual({ chemin: `${BUDGETS}/imputations/i%2F1/relance`, corps: undefined });
+  });
+
+  it("lit la devise de tenue puis la remplace en renvoyant le seuil sur la version lue (VF-44)", async () => {
+    // Arrange
+    const { http, budgets } = gateway();
+    const parametres = await budgets.lireDevises();
+
+    // Act
+    await budgets.remplacerDeviseTenue(" eur ", parametres);
+
+    // Assert
+    expect(parametres).toEqual({ deviseTenue: "CAD", seuilApprobation: 500, version: 3 });
+    expect(http.appels.at(-1)).toEqual({ chemin: `PUT ${FINANCE}/parametres`, corps: { seuilApprobation: 500, deviseTenue: "EUR" }, version: 3 });
+  });
+
+  it("liste les taux de change d'une devise", async () => {
+    // Arrange
+    const { budgets } = gateway();
+
+    // Act
+    const taux = await budgets.listerTauxChange("USD", 1);
+
+    // Assert
+    expect(taux.elements).toEqual([TAUX]);
+  });
+
+  it("ajoute un taux en majuscules et envoie nuls les champs vides pour que le serveur les nomme", async () => {
+    // Arrange
+    const { http, budgets } = gateway();
+
+    // Act
+    const cree = await budgets.ajouterTauxChange({ devise: " usd", dateEffet: "", taux: "" });
+
+    // Assert
+    expect(cree).toEqual({ id: "t2" });
+    expect(http.appels.at(-1)).toEqual({ chemin: `${FINANCE}/taux-change`, corps: { devise: "USD", dateEffet: null, taux: null } });
   });
 });

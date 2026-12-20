@@ -1,5 +1,6 @@
 import type {
   Budget, CompteAPayer, Consommation, ConsommationSite, DetailBudget, Ecriture, Previsionnel, ReferencesBudgets, SemainePrevisionnel,
+  TauxChange,
 } from "../finance/domaine/modele/Budgets";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "./ConfigurationMemoire";
 import type { DonneesBudgets } from "./BudgetsMemoire";
@@ -61,15 +62,23 @@ export const DETAIL_BROUILLON: DetailBudget = { budget: BUDGET_BROUILLON, montan
     ...DETAIL_APPROUVE.revisions] };
 
 export const ECRITURE: Ecriture = { id: "e1", siteId: "camp", siteNom: "Camp Lac-Vert", date: "2026-11-30", nature: "COMPTE_A_PAYER", montant: 276,
-  devise: "CAD", source: "FACTURE", reference: "F-2026-0001", inscriteLe: "2026-12-01T10:00:00Z" };
+  devise: "CAD", source: "FACTURE", reference: "F-2026-0001", inscriteLe: "2026-12-01T10:00:00Z",
+  conversion: null };
 
 export const COMPTE: CompteAPayer = { factureId: "f1", numero: "F-2026-0001", date: "2026-11-30", fournisseurNom: "Distribution Nord",
-  siteId: "camp", siteNom: "Camp Lac-Vert", montant: 276, debourse: 100, solde: 176, devise: "CAD" };
+  siteId: "camp", siteNom: "Camp Lac-Vert", montant: 276, debourse: 100, solde: 176, devise: "CAD", conversion: null };
+
+/** Facture en devise étrangère convertie au taux en vigueur à sa date (VF-44). */
+export const CONVERSION_USD = { devise: "USD", montant: 184, taux: 1.5, dateEffet: "2026-11-28" } as const;
+
+export const TAUX_USD: TauxChange = { id: "t1", devise: "USD", dateEffet: "2026-11-28", taux: 1.5, source: "SAISIE", ajoutePar: "conseillere",
+  ajouteLe: "2026-11-28T14:00:00Z" };
 
 export function contenuBudgets(): DonneesBudgets {
   return { references: REFERENCES_BUDGETS, consommation: CONSOMMATION, previsionnel: PREVISIONNEL, budgets: [BUDGET_APPROUVE, BUDGET_BROUILLON],
     details: [DETAIL_APPROUVE, DETAIL_BROUILLON], ecritures: [ECRITURE, { ...ECRITURE, id: "e2", nature: "DEBOURS", montant: -100, reference: "CHQ-1" }],
-    comptes: [COMPTE, { ...COMPTE, factureId: "f2", numero: "F-2026-0002", solde: 0, debourse: 276 }] };
+    comptes: [COMPTE, { ...COMPTE, factureId: "f2", numero: "F-2026-0002", solde: 0, debourse: 276, conversion: CONVERSION_USD }],
+    taux: [TAUX_USD, { ...TAUX_USD, id: "t2", devise: "EUR", taux: 1.4625, source: "COMPTABLE" }] };
 }
 
 /** Configuration dont l'utilisateur détient ces permissions du module finance (en plus des autres). */

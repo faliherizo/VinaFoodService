@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.ImputerAchatCommande;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.AchatsFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.UniteDeTravailFinance;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.DeviseTenue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.AchatFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.Ecriture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.JournalRepository;
@@ -29,7 +30,7 @@ import java.util.Optional;
 /**
  * Impute un fait d'achat au journal (VF-22, EF-51 ; ADR 0160) : relit la commande (port publié de l'approvisionnement) et ses factures,
  * calcule l'engagement et le compte à payer cibles, et inscrit l'écart avec ce que le journal porte déjà, sous le verrou de la
- * commande. Rejouer un fait n'inscrit rien ; une commande inconnue ou non envoyée n'inscrit rien.
+ * commande, dans la devise de tenue (ADR 0172 : les prix convenus le sont déjà, les factures étrangères y sont converties). Rejouer un fait n'inscrit rien ; une commande inconnue ou non envoyée n'inscrit rien.
  */
 public class ImputerAchatGestionnaire {
 
@@ -40,8 +41,8 @@ public class ImputerAchatGestionnaire {
     private final AchatsFinance achats;
     private final Services services;
 
-    /** Unité de travail, horloge et identifiants. */
-    public record Services(UniteDeTravailFinance unite, Horloge horloge, GenerateurIdentifiant identifiants) {
+    /** Unité de travail, horloge, identifiants et devise de tenue du tenant. */
+    public record Services(UniteDeTravailFinance unite, Horloge horloge, GenerateurIdentifiant identifiants, DeviseTenue tenue) {
     }
 
     public ImputerAchatGestionnaire(JournalRepository journal, AchatsFinance achats, Services services) {
@@ -76,9 +77,10 @@ public class ImputerAchatGestionnaire {
         Ecriture.Origine origine = new Ecriture.Origine(fait.source(), fait.id(), reference,
                 new Ecriture.Rattachement(Optional.of(commande.commande()), facture));
         Acte inscrite = new Acte(IMPUTATION, services.horloge().maintenant());
+        Devise devise = services.tenue().de(locataire);
         List<Ecriture> ecritures = ecarts.entrySet().stream().map(ecart -> new Ecriture(new EcritureId(services.identifiants().nouveau()),
                 locataire, new Ecriture.Imputation(new SiteId(achat.site()), date),
-                new Ecriture.Mouvement(ecart.getKey(), ecart.getValue(), Devise.CAD), origine, inscrite)).toList();
+                new Ecriture.Mouvement(ecart.getKey(), ecart.getValue(), devise), origine, inscrite)).toList();
         journal.inscrire(locataire, ecritures);
     }
 

@@ -15,7 +15,7 @@ export const LIGNE_EN_ECART: LigneControlee = { factureId: "f1", factureNumero: 
   siteId: "camp", siteNom: "Camp nord", dateFacture: "2026-11-24", commandeNumero: "C-2026-0003", devise: "CAD", receptionAttestee: true,
   livreeLe: "2026-11-24", denreeId: "saumon", designation: "Saumon frais", quantiteFacturee: 40, prixFacture: 21, quantiteRecue: 40, prixConvenu: 19.8,
   sourcePrix: "CONTRAT", tolerancePourcentage: 1, toleranceMontant: 5, ecartPrix: 48, ecartQuantite: 0, ecart: 48, statut: "EN_ECART",
-  suite: "CREDIT", demande: null };
+  suite: "CREDIT", demande: null, conversion: null, prixOrigine: null };
 
 export const LIGNE_DEMANDEE: LigneControlee = { ...LIGNE_EN_ECART, denreeId: "beurre", designation: "Beurre non salé", prixConvenu: 9.5, prixFacture: 9.95,
   quantiteFacturee: 60, quantiteRecue: 60, ecartPrix: 27, ecart: 27, demande: { id: "d1", numero: "CR-2026-0001", nature: "CREDIT", etat: "EMISE" } };

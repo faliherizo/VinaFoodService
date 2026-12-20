@@ -51,6 +51,10 @@ ou budgets en devise étrangère ?) reste sans réponse.
 - **Contrôle des prix** : le prix facturé est converti avant d'être comparé au prix convenu. L'écart publie le taux.
 - **Lecture** : chaque facture étrangère publie sa devise, son montant d'origine, son taux, sa date d'effet et son montant
   converti. Les consommations et les vues d'ensemble ne voient que la devise de tenue.
+- **Écran** : onglet « Devises » de la page des budgets, sous `finance.parametrer` ; la lecture des paramètres financiers
+  (`GET /api/v1/finance/parametres`) est ouverte à ce droit en plus de `finance.lire`, pour que la devise de tenue s'y lise sans
+  le droit des transferts. Les prix d'une ligne du contrôle sont publiés dans la devise de tenue ; la devise et le prix
+  d'origine sont dans sa conversion.
 
 ## Conséquences
 

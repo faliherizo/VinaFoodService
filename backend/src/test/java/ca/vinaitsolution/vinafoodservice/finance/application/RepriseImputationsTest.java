@@ -147,7 +147,7 @@ class RepriseImputationsTest {
                     public void traiter(ImputerAchatCommande commande) {
                         achats.add(commande);
                     }
-                }, new InscrireEcrituresGestionnaire(null, null, null) {
+                }, new InscrireEcrituresGestionnaire(null, null, null, null) {
                     @Override
                     public void traiter(InscrireEcrituresCommande commande) {
                         ecritures.add(commande);

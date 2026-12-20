@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisse
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.ControlePrix;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneControlee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrixReference;
@@ -14,8 +15,11 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReceptionConstat
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SemaineIso;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourcePrixConvenu;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.StatutLigneControlee;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxApplique;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ToleranceEcart;
 import ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeRattachee;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -58,7 +62,8 @@ class FactureFournisseurTest {
                 saisie(ControlePrixFabrique.denree(), "1.5", "10.3333")));
 
         // Act
-        FactureFournisseur facture = FactureFournisseur.saisir(new FactureId(UUID.randomUUID()), LOCATAIRE, entete(), saisie);
+        FactureFournisseur facture = FactureFournisseur.saisir(new FactureFournisseur.Identite(new FactureId(UUID.randomUUID()), LOCATAIRE), entete(), saisie,
+                TauxApplique.identite(Devise.CAD, JOUR));
 
         // Assert
         assertThat(facture.lignes()).hasSize(2);
@@ -75,7 +80,8 @@ class FactureFournisseurTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> FactureFournisseur.saisir(new FactureId(UUID.randomUUID()), LOCATAIRE, entete(), saisie))
+                .isThrownBy(() -> FactureFournisseur.saisir(new FactureFournisseur.Identite(new FactureId(UUID.randomUUID()), LOCATAIRE), entete(), saisie,
+                TauxApplique.identite(Devise.CAD, JOUR)))
                 .extracting(ValidationEchouee::erreurs).asList().containsExactly(
                         new ErreurChamp("lignes[0].quantiteFacturee", FactureFournisseur.QUANTITE_INVALIDE),
                         new ErreurChamp("lignes[1].prixFacture", FactureFournisseur.PRIX_INVALIDE),
@@ -130,5 +136,60 @@ class FactureFournisseurTest {
 
         // Assert
         assertThat(lignes).extracting(LigneControlee::statut).containsExactly(StatutLigneControlee.EN_ECART, StatutLigneControlee.SANS_PRIX);
+    }
+
+    private static final Devise USD = new Devise("USD");
+    private static final TauxApplique USD_CAD = new TauxApplique(USD, Devise.CAD, JOUR.minusDays(3), q("1.3456"));
+
+    private static FactureFournisseur.Entete enteteUsd() {
+        ControlePrixFabrique.Destination destination = ControlePrixFabrique.Destination.nouvelle();
+        return new FactureFournisseur.Entete(new FactureFournisseur.Emission(new NumeroFacture("F-US-0001"), JOUR), destination.fournisseur(),
+                "Importateur (fictif)", destination.site(), new CommandeRattachee(UUID.randomUUID(), "C-2026-0009"), USD);
+    }
+
+    @Test
+    void doitConvertirChaqueLigneAuCentPuisAdditionnerLesLignesConverties() {
+        // Arrange
+        TauxApplique taux = new TauxApplique(USD, Devise.CAD, JOUR, q("1.5"));
+        FactureFournisseur facture = ControlePrixFabrique.facture(LOCATAIRE, enteteUsd(), List.of(
+                ControlePrixFabrique.ligne(ControlePrixFabrique.denree(), "1", "0.01"),
+                ControlePrixFabrique.ligne(ControlePrixFabrique.denree(), "1", "0.01")), taux);
+
+        // Act
+        BigDecimal tenue = facture.montantTenue();
+
+        // Assert : 0,01 × 1,5 = 0,015 → 0,02 par ligne, soit 0,04 (le total d'origine converti, 0,02 × 1,5, donnerait 0,03)
+        assertThat(facture.montant()).isEqualByComparingTo("0.02");
+        assertThat(tenue).isEqualByComparingTo("0.04").hasScaleOf(2);
+        assertThat(facture.taux()).isEqualTo(taux);
+    }
+
+    @Test
+    void doitControlerLePrixFactureConvertiDansLaDeviseDeTenue() {
+        // Arrange
+        DenreeId denree = ControlePrixFabrique.denree();
+        FactureFournisseur facture = ControlePrixFabrique.facture(LOCATAIRE, enteteUsd(), List.of(ControlePrixFabrique.ligne(denree, "2", "10")),
+                USD_CAD);
+        ReceptionConstatee reception = new ReceptionConstatee(true, Optional.of(JOUR), Map.of(denree, q("2")));
+
+        // Act
+        List<LigneControlee> lignes = facture.controler(new ControlePrix(ToleranceEcart.AUCUNE), reception,
+                Map.of(denree, new PrixReference(q("13.4560"), SourcePrixConvenu.CONTRAT, Optional.empty())));
+
+        // Assert : 10 USD × 1,3456 = 13,4560 CAD, égal au prix convenu
+        assertThat(lignes).singleElement().satisfies(ligne -> {
+            assertThat(ligne.statut()).isEqualTo(StatutLigneControlee.CONFORME);
+            assertThat(ligne.ligne().prix()).isEqualByComparingTo("13.4560");
+        });
+    }
+
+    @Test
+    void doitRefuserUnTauxDUneAutreDeviseQueLaFacture() {
+        // Arrange
+        FactureFournisseur.Entete entete = entete();
+
+        // Act & Assert
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> ControlePrixFabrique.facture(LOCATAIRE, entete,
+                List.of(ControlePrixFabrique.ligne(ControlePrixFabrique.denree(), "1", "1")), USD_CAD));
     }
 }

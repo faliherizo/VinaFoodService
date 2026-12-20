@@ -1,3 +1,5 @@
+import type { ConversionDto } from "./BudgetsDto";
+
 /** Contrats JSON de l'API du contrôle des prix facturés (docs/api/openapi.json), tels que reçus ou envoyés. */
 export interface ParametresControleDto {
   readonly tolerancePourcentage: number;
@@ -41,6 +43,8 @@ export interface LigneControleeDto {
   readonly statut: string;
   readonly suite: string | null;
   readonly demande: { readonly id: string; readonly numero: string; readonly nature: string; readonly etat: string } | null;
+  readonly conversion: ConversionDto | null;
+  readonly prixOrigine: number | null;
 }
 
 export interface PageControleDto<T> {

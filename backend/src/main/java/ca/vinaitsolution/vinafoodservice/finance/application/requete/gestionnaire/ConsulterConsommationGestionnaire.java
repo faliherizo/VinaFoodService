@@ -18,7 +18,6 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.ReferencesBudge
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.SiteIntrouvable;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.ConsommationBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Cumuls;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Frequence;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeBudget;
@@ -101,7 +100,7 @@ public class ConsulterConsommationGestionnaire {
         ConsommationBudget.Consommation ensemble = ConsommationBudget.ensemble(parSite.stream()
                 .map(ConsommationVue.SiteConsommationVue::consommation).toList(), seuils);
         return new ConsommationVue(new ConsommationVue.Mesure(mesure.exercice(), frequence.orElseThrow(), aujourdhui,
-                ConsommationBudget.partEcoulee(mesure.exercice(), aujourdhui), seuils, Devise.CAD.code()), ensemble, parSite,
+                ConsommationBudget.partEcoulee(mesure.exercice(), aujourdhui), seuils, services.tenue().de(requete.locataire()).code()), ensemble, parSite,
                 periodes(requete.locataire(), retenus, fenetre, frequence.orElseThrow().periodes(mesure.exercice())));
     }
 

@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresEcr
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresFenetre;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.EcrituresLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CompteAPayerVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConversionVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.EcritureVue;
@@ -85,7 +86,14 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
     private static EcritureVue ecriture(Object[] colonnes) {
         return new EcritureVue((UUID) colonnes[0], new EcritureVue.Lieu((UUID) colonnes[1], ""), (LocalDate) colonnes[2],
                 new EcritureVue.Montant((String) colonnes[3], (BigDecimal) colonnes[4], ((String) colonnes[5]).strip()),
-                new EcritureVue.Origine((String) colonnes[6], (String) colonnes[7]), (Instant) colonnes[8]);
+                new EcritureVue.Origine((String) colonnes[6], (String) colonnes[7]), (Instant) colonnes[8], conversion(colonnes, 9));
+    }
+
+    /** Conversion lue à partir de cette colonne (devise, montant d'origine, taux, date d'effet) ; absente sans devise d'origine. */
+    private static Optional<ConversionVue> conversion(Object[] colonnes, int premiere) {
+        return Optional.ofNullable((String) colonnes[premiere]).map(devise -> new ConversionVue(devise.strip(),
+                (BigDecimal) colonnes[premiere + 1], TauxChangeAdaptateur.sansZerosInutiles((BigDecimal) colonnes[premiere + 2]),
+                (LocalDate) colonnes[premiere + 3]));
     }
 
     @Override
@@ -103,7 +111,7 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
     private static CompteAPayerVue compte(Object[] colonnes) {
         return new CompteAPayerVue((UUID) colonnes[0], new CompteAPayerVue.Piece((String) colonnes[1], (LocalDate) colonnes[2],
                 (String) colonnes[3]), new EcritureVue.Lieu((UUID) colonnes[4], ""), (BigDecimal) colonnes[6], (BigDecimal) colonnes[7],
-                ((String) colonnes[5]).strip());
+                ((String) colonnes[5]).strip(), conversion(colonnes, 8).filter(trouvee -> !trouvee.devise().equals(((String) colonnes[5]).strip())));
     }
 
     private static Query filtrer(Query requete, LocataireId locataire, CriteresEcritures criteres) {

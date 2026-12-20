@@ -80,7 +80,8 @@ public final class ControlePrixApiMappeur {
                 controle.tolerances().montant(), facteurs.map(FacteursEcart::ecartPrix).orElse(BigDecimal.ZERO),
                 facteurs.map(FacteursEcart::ecartQuantite).orElse(BigDecimal.ZERO), controle.ecart(), controle.statut().name(),
                 controle.suite().map(Enum::name).orElse(null), vue.demande().map(d -> new LigneControleeReponse.DemandeEnCoursReponse(d.id(),
-                d.numero(), d.nature().name(), d.etat().name())).orElse(null));
+                d.numero(), d.nature().name(), d.etat().name())).orElse(null), BudgetsApiMappeur.conversion(facture.conversion()),
+                vue.article().prixOrigine().orElse(null));
     }
 
     public static CommandeAFacturerReponse commande(CommandeAFacturerVue vue) {

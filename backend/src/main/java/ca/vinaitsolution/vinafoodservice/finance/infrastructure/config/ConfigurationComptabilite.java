@@ -18,6 +18,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.UniteDeTravail
 import ca.vinaitsolution.vinafoodservice.finance.application.service.AccesBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeControle;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.TauxEnVigueur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.BudgetRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.JournalRepository;
@@ -60,7 +61,8 @@ public class ConfigurationComptabilite {
                                                                      ConfigurationBudgets.ServicesBudgets services) {
         PorteeBudgets portee = new PorteeBudgets(TOUT_LE_TENANT);
         return new ImporterBudgetComptableGestionnaire.Actions(new SaisirBudgetGestionnaire(budgets, new SaisirBudgetGestionnaire.Sources(
-                sites, prestataires), new SaisirBudgetGestionnaire.Services(portee, services.horloge(), services.identifiants())),
+                sites, prestataires), new SaisirBudgetGestionnaire.Services(portee, services.horloge(), services.identifiants(),
+                services.tenue())),
                 new ReviserBudgetGestionnaire(new AccesBudgets(budgets, portee), services.horloge()));
     }
 
@@ -73,9 +75,10 @@ public class ConfigurationComptabilite {
 
     @Bean
     ImporterFactureComptableGestionnaire importerFactureComptableGestionnaire(FactureRepository factures, AchatsComptables achats,
+                                                                              TauxEnVigueur taux,
                                                                               SaisirFactureGestionnaire.Services communs) {
         SaisirFactureGestionnaire saisir = new SaisirFactureGestionnaire(factures, new SaisirFactureGestionnaire.Sources(achats.commandes(),
-                achats.fournisseurs()), new SaisirFactureGestionnaire.Services(new PorteeControle(TOUT_LE_TENANT), communs.horloge(),
+                achats.fournisseurs(), taux), new SaisirFactureGestionnaire.Services(new PorteeControle(TOUT_LE_TENANT), communs.horloge(),
                 communs.identifiants(), communs.evenements()));
         return new ImporterFactureComptableGestionnaire(saisir, achats.commandes(), achats.unite());
     }

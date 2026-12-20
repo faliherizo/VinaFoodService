@@ -25,6 +25,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilDoubleControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxApplique;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourcePrixConvenu;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ToleranceEcart;
 
@@ -47,9 +48,11 @@ public final class ControlePrixPersistanceMappeur {
                 new NumeroFacture((String) colonnes[1]), (LocalDate) colonnes[2]), new FournisseurId((UUID) colonnes[3]),
                 (String) colonnes[4], new SiteId((UUID) colonnes[5]), new CommandeRattachee((UUID) colonnes[6], (String) colonnes[7]),
                 new Devise((String) colonnes[8]));
+        TauxApplique taux = new TauxApplique(entete.devise(), new Devise((String) colonnes[11]), (LocalDate) colonnes[13],
+                (BigDecimal) colonnes[12]);
         return new FactureFournisseur(new FactureId((UUID) colonnes[0]), locataire, entete, lignes.stream()
                 .map(ligne -> new LigneFacture(new DenreeId((UUID) ligne[2]), (String) ligne[3], (BigDecimal) ligne[4], (BigDecimal) ligne[5]))
-                .toList(), new Acte(new Acteur((String) colonnes[9]), (Instant) colonnes[10]));
+                .toList(), new Acte(new Acteur((String) colonnes[9]), (Instant) colonnes[10]), taux);
     }
 
     /** Demande ({@code COLONNES_DEMANDE}) et ses lignes ({@code LIGNES_AJUSTEMENT}). */

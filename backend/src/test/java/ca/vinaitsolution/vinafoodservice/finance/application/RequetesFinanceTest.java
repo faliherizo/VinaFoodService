@@ -160,7 +160,7 @@ class RequetesFinanceTest {
         // Arrange
         banc.sources.designer(ReferencesFinance.ROLE_UNITES, "KG", true);
         banc.remplacerParametres().traiter(new RemplacerParametresFinanceCommande(banc.locataire, VersionAgregat.INITIALE,
-                Optional.of(q("500")), CHEF));
+                new RemplacerParametresFinanceCommande.Reglages(Optional.of(q("500")), Optional.empty()), CHEF));
 
         // Act
         ReferencesFinanceVue references = banc.references().traiter(new ReferencesFinanceRequete(banc.locataire));
@@ -177,10 +177,10 @@ class RequetesFinanceTest {
 
         // Act
         VersionEnregistreeVue version = banc.remplacerParametres().traiter(new RemplacerParametresFinanceCommande(banc.locataire,
-                VersionAgregat.INITIALE, Optional.of(q("750.50")), CHEF));
+                VersionAgregat.INITIALE, new RemplacerParametresFinanceCommande.Reglages(Optional.of(q("750.50")), Optional.empty()), CHEF));
 
         // Assert
-        assertThat(parDefaut).isEqualTo(new ParametresFinanceVue(Optional.empty(), 0));
+        assertThat(parDefaut).isEqualTo(new ParametresFinanceVue(Optional.empty(), "CAD", 0));
         assertThat(version.version()).isEqualTo(1);
         assertThat(banc.lireParametres().traiter(new LireParametresFinanceRequete(banc.locataire))).get()
                 .satisfies(vue -> assertThat(vue.seuilApprobation()).contains(q("750.50")));
@@ -190,7 +190,7 @@ class RequetesFinanceTest {
     void doitRefuserUnSeuilInvalide() {
         // Arrange
         RemplacerParametresFinanceCommande negatif = new RemplacerParametresFinanceCommande(banc.locataire, VersionAgregat.INITIALE,
-                Optional.of(q("-1")), CHEF);
+                new RemplacerParametresFinanceCommande.Reglages(Optional.of(q("-1")), Optional.empty()), CHEF);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.remplacerParametres().traiter(negatif))
@@ -202,7 +202,7 @@ class RequetesFinanceTest {
     void doitRefuserDesParametresSurUneVersionPerimee() {
         // Arrange
         RemplacerParametresFinanceCommande perimee = new RemplacerParametresFinanceCommande(banc.locataire, new VersionAgregat(4),
-                Optional.empty(), CHEF);
+                new RemplacerParametresFinanceCommande.Reglages(Optional.empty(), Optional.empty()), CHEF);
 
         // Act & Assert
         assertThatExceptionOfType(ModificationConcurrente.class).isThrownBy(() -> banc.remplacerParametres().traiter(perimee));

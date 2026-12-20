@@ -1,10 +1,11 @@
 import type {
   Budget, Consommation, ConsommationSite, DetailBudget, Ecriture, EtatBudget, Frequence, MontantsConsommation, NatureEcriture, PageBudgets,
-  Previsionnel, ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget, StatutBudget,
+  ParametresDevise, Previsionnel, ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget, SaisieTauxChange, SourceTaux,
+  StatutBudget, TauxChange,
 } from "../../domaine/modele/Budgets";
 import type {
   BudgetDto, ConsommationDto, ConsommationSiteDto, DetailBudgetDto, EcritureDto, MontantsConsommationDto, PageBudgetsDto, PrevisionnelDto,
-  ReferencesBudgetsDto,
+  ReferencesBudgetsDto, TauxChangeDto,
 } from "../dto/BudgetsDto";
 import { nombreSaisi } from "./mappeurFinance";
 
@@ -74,4 +75,19 @@ export function versCorpsDebours(saisie: SaisieDebours): unknown {
 
 export function versCorpsParametresBudget(saisie: SaisieParametresBudget): unknown {
   return { seuilAvertissement: nombreSaisi(saisie.seuilAvertissement), seuilCritique: nombreSaisi(saisie.seuilCritique) };
+}
+
+export function versTauxChange(dto: TauxChangeDto): TauxChange {
+  return { ...dto, source: dto.source as SourceTaux };
+}
+
+/** Saisie d'un taux : devise en majuscules, taux vide envoyé nul pour que le serveur nomme le champ. */
+export function versCorpsTauxChange(saisie: SaisieTauxChange): unknown {
+  return { devise: saisie.devise.trim().toUpperCase(), dateEffet: saisie.dateEffet === "" ? null : saisie.dateEffet,
+    taux: nombreSaisi(saisie.taux) };
+}
+
+/** Le seuil est renvoyé tel quel : absent, le serveur le retirerait. */
+export function versCorpsDeviseTenue(devise: string, parametres: ParametresDevise): unknown {
+  return { seuilApprobation: parametres.seuilApprobation, deviseTenue: devise.trim().toUpperCase() };
 }

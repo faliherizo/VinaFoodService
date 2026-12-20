@@ -52,6 +52,7 @@ import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
 import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json" };
 import vf41 from "../donnees/vf41-suites-finance.json" with { type: "json" };
 import vf42 from "../donnees/vf42-menu-du-jour.json" with { type: "json" };
+import vf44 from "../donnees/vf44-devise-de-tenue.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1252,6 +1253,20 @@ exiger(VF41.imputations.elements.every((imputation) => imputation.reference.incl
 export const VF42 = textes(vf42, "vf42");
 exiger(VF42.chemin.startsWith("/resident/menu-du-jour?site="), "vf42.chemin : menu du jour d'un site désigné");
 exiger(VF42.site.includes("démonstration"), "vf42.site : site de démonstration, jamais un client");
+
+/**
+ * VF-44 — devise de tenue et taux de change (EF-51 ; ADR 0172) : onglet « Devises » des budgets, liste servie par une route
+ * simulée (taux fictif marqué e2e-vf44) ; rien n'est écrit, l'ajout sans date est refusé par le serveur.
+ */
+export const VF44 = {
+  cheminBudgets: texte(vf44.cheminBudgets, "vf44.cheminBudgets"),
+  routeTaux: texte(vf44.routeTaux, "vf44.routeTaux"),
+  taux: vf44.taux,
+  libelles: textes(vf44.libelles, "vf44.libelles"),
+  textes: textes(vf44.textes, "vf44.textes"),
+};
+exiger(VF44.cheminBudgets.startsWith("/finances/budgets"), "vf44 : écran du groupe « Finances »");
+exiger(VF44.taux.elements.every((taux) => taux.ajoutePar === "e2e-vf44"), "vf44.taux : taux fictif marqué e2e-vf44");
 
 /* ---- VF-37 — exigences fonctionnelles du client : scénarios de validation pilotés par JSON (ADR 0165) ----
  *

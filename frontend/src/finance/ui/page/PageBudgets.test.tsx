@@ -640,4 +640,102 @@ describe("PageBudgets — budgets, approbation, débours, journal, seuils", () =
     expect(await screen.findByRole("tab", { name: "Journal" })).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "Imputations en reprise" })).not.toBeInTheDocument();
   });
+
+  it("montre le montant d'origine et le taux d'une facture en devise étrangère, et rien de plus pour une facture en devise de tenue", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre();
+
+    // Act
+    const panneau = await onglet(utilisateur, "Comptes à payer");
+
+    // Assert
+    const convertie = await within(panneau).findByRole("row", { name: /F-2026-0002/ });
+    expect(convertie).toHaveTextContent(/Origine : 184,00\s\$\sUS au taux 1,5 du 28 novembre 2026/u);
+    expect(within(panneau).getByRole("row", { name: /F-2026-0001/ })).not.toHaveTextContent("Origine");
+  });
+
+  it("affiche la devise de tenue, liste les taux, filtre par devise complète et ajoute un taux", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { budgets } = rendre();
+    const panneau = await onglet(utilisateur, "Devises");
+    expect(await within(panneau).findByText("Devise de tenue : CAD")).toBeInTheDocument();
+    expect(await within(panneau).findByRole("row", { name: /^USD/ })).toHaveTextContent("Saisie");
+    expect(within(panneau).getByRole("row", { name: /^EUR/ })).toHaveTextContent("Système comptable");
+    expect(await violations(panneau)).toEqual([]);
+    await utilisateur.type(within(panneau).getByLabelText("Devise"), "eu");
+    expect(within(panneau).getByRole("row", { name: /^USD/ })).toBeInTheDocument();
+    await utilisateur.type(within(panneau).getByLabelText("Devise"), "r");
+    await vi.waitFor(() => expect(within(panneau).queryByRole("row", { name: /^USD/ })).not.toBeInTheDocument());
+    await utilisateur.click(within(panneau).getByRole("button", { name: "Ajouter un taux" }));
+    const modale = await screen.findByRole("dialog", { name: "Ajouter un taux de change" });
+    expect(await violations(modale)).toEqual([]);
+    await utilisateur.type(within(modale).getByLabelText("Devise d’origine"), "usd");
+    await utilisateur.type(within(modale).getByLabelText("Taux vers la devise de tenue"), "1.3725");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Ajouter le taux" }));
+
+    // Assert
+    expect(await screen.findByText("Taux de change ajouté.")).toBeInTheDocument();
+    expect(budgets.ajoutsTaux).toEqual([{ devise: "usd", dateEffet: "2026-12-06", taux: "1.3725" }]);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("nomme sous son champ le refus d'un taux sans date et la devise de tenue figée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { budgets } = rendre({ ...contenuBudgets(), devises: { deviseTenue: "CAD", seuilApprobation: 500, version: 3 },
+      refusDeviseTenue: new ErreurApi(400, "commun.validation.invalide", [{ champ: "deviseTenue", code: "finance.devise.tenue-figee" }]) });
+    const panneau = await onglet(utilisateur, "Devises");
+    await utilisateur.click(within(panneau).getByRole("button", { name: "Ajouter un taux" }));
+    const ajout = await screen.findByRole("dialog", { name: "Ajouter un taux de change" });
+    await utilisateur.clear(within(ajout).getByLabelText("En vigueur à partir du"));
+    await utilisateur.click(within(ajout).getByRole("button", { name: "Ajouter le taux" }));
+    expect(await within(ajout).findByText("Saisissez la date à partir de laquelle le taux est en vigueur")).toBeInTheDocument();
+    expect(await violations(ajout)).toEqual([]);
+    await utilisateur.click(within(ajout).getByRole("button", { name: "Fermer" }));
+    await utilisateur.click(await within(panneau).findByRole("button", { name: "Changer la devise de tenue" }));
+    const tenue = await screen.findByRole("dialog", { name: "Devise de tenue" });
+    const champ = within(tenue).getByLabelText("Code de devise");
+    await utilisateur.clear(champ);
+    await utilisateur.type(champ, "EUR");
+
+    // Act
+    await utilisateur.click(within(tenue).getByRole("button", { name: "Enregistrer la devise" }));
+
+    // Assert
+    expect(await within(tenue).findByText("La devise de tenue ne peut plus changer : un budget ou une écriture existe déjà")).toBeInTheDocument();
+    expect(budgets.devisesTenue).toEqual([{ devise: "EUR", parametres: { deviseTenue: "CAD", seuilApprobation: 500, version: 3 } }]);
+    expect(await violations(tenue)).toEqual([]);
+  });
+
+  it("enregistre une nouvelle devise de tenue tant qu'aucune pièce n'existe", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { budgets } = rendre({ ...contenuBudgets(), taux: [] });
+    const panneau = await onglet(utilisateur, "Devises");
+    expect(await within(panneau).findByText("Aucun taux de change.")).toBeInTheDocument();
+    await utilisateur.click(await within(panneau).findByRole("button", { name: "Changer la devise de tenue" }));
+    const tenue = await screen.findByRole("dialog", { name: "Devise de tenue" });
+    await utilisateur.clear(within(tenue).getByLabelText("Code de devise"));
+    await utilisateur.type(within(tenue).getByLabelText("Code de devise"), "EUR");
+
+    // Act
+    await utilisateur.click(within(tenue).getByRole("button", { name: "Enregistrer la devise" }));
+
+    // Assert
+    expect(await screen.findByText("Devise de tenue enregistrée.")).toBeInTheDocument();
+    expect(budgets.devisesTenue.map((changement) => changement.devise)).toEqual(["EUR"]);
+  });
+
+  it("ne propose pas les devises sans la permission de paramétrer", async () => {
+    // Act
+    rendre(contenuBudgets(), ["finance.budget.lire"]);
+
+    // Assert
+    expect(await screen.findByRole("tab", { name: "Journal" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Devises" })).not.toBeInTheDocument();
+  });
 });

@@ -32,6 +32,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.ControleTropV
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DemandeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureAjustement;
@@ -40,6 +41,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionContro
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourcePrixConvenu;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.StatutLigneControlee;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxApplique;
 import ca.vinaitsolution.vinafoodservice.finance.doublure.BancControlePrix;
 import ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique;
 import org.junit.jupiter.api.Test;
@@ -128,6 +130,34 @@ class RequetesControlePrixTest {
             assertThat(enCours.etat()).isEqualTo(EtatAjustement.BROUILLON);
         });
         assertThat(banc.sources.achats()).isNotEmpty().allSatisfy(achat -> assertThat(achat.jour()).isEqualTo(JOUR));
+    }
+
+    @Test
+    void doitControlerLePrixConvertiDUneFactureEtrangereEtPublierSonPrixDOrigineEtLeTaux() {
+        // Arrange
+        FactureFournisseur.Entete gabarit = ControlePrixFabrique.entete("F-USD", JOUR, new ControlePrixFabrique.Destination(
+                new FournisseurId(attestee.fournisseurId()), new SiteId(attestee.siteId())));
+        FactureFournisseur.Entete entete = new FactureFournisseur.Entete(gabarit.emission(), gabarit.fournisseur(), gabarit.fournisseurNom(),
+                gabarit.site(), new CommandeRattachee(attestee.id(), attestee.numero()), new Devise("USD"));
+        banc.registres.ajouter(ControlePrixFabrique.facture(banc.locataire, entete,
+                List.of(ControlePrixFabrique.ligne(new DenreeId(attestee.articles().getFirst().denreeId()), "3", "64")),
+                new TauxApplique(new Devise("USD"), Devise.CAD, JOUR.minusDays(3), q("1.375"))));
+
+        // Act
+        ControleSemaineVue controle = banc.controler().traiter(semaine(Optional.empty(), Optional.empty(), false, PREMIERE));
+
+        // Assert
+        LigneControleeVue ligne = controle.lignes().elements().getFirst();
+        assertThat(ligne.controle().statut()).isEqualTo(StatutLigneControlee.CONFORME);
+        assertThat(ligne.article().prixFacture()).isEqualByComparingTo("88");
+        assertThat(ligne.article().prixOrigine()).hasValueSatisfying(prix -> assertThat(prix).isEqualByComparingTo("64"));
+        assertThat(ligne.facture().devise()).isEqualTo("CAD");
+        assertThat(ligne.facture().conversion()).hasValueSatisfying(conversion -> {
+            assertThat(conversion.devise()).isEqualTo("USD");
+            assertThat(conversion.montant()).isEqualByComparingTo("192");
+            assertThat(conversion.taux()).isEqualByComparingTo("1.375");
+            assertThat(conversion.dateEffet()).isEqualTo(JOUR.minusDays(3));
+        });
     }
 
     @Test

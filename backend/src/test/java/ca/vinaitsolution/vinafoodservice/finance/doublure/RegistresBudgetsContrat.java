@@ -26,6 +26,11 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresBudget
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.BudgetDejaSaisi;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.BudgetRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
+import java.math.BigDecimal;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxApplique;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.JournalRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.ParametresBudgetRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.PrevisionnelRepository;
@@ -463,6 +468,72 @@ public interface RegistresBudgetsContrat {
         });
         assertThat(lectureEcritures().previsionnels(FinanceFabrique.locataire(), new CriteresFenetre(semaine.du(), semaine.au(),
                 Set.of(site)))).isEmpty();
+    }
+
+    @Test
+    default void doitLireUneFactureEtrangereDansLaDeviseDeTenueEtPublierSaConversion() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        ControlePrixFabrique.Destination destination = ControlePrixFabrique.Destination.nouvelle();
+        FactureFournisseur.Entete entete = new FactureFournisseur.Entete(new FactureFournisseur.Emission(new NumeroFacture("F-US-0001"),
+                ControlePrixFabrique.JOUR), destination.fournisseur(), "Importateur (fictif)", destination.site(),
+                new CommandeRattachee(UUID.randomUUID(), "C-2026-0010"), new Devise("USD"));
+        TauxApplique taux = new TauxApplique(new Devise("USD"), Devise.CAD, ControlePrixFabrique.JOUR.minusDays(3), new BigDecimal("1.5"));
+        FactureFournisseur facture = ControlePrixFabrique.facture(locataire, entete, List.of(
+                ControlePrixFabrique.ligne(ControlePrixFabrique.denree(), "1", "0.01"),
+                ControlePrixFabrique.ligne(ControlePrixFabrique.denree(), "3", "92")), taux);
+        factures().ajouter(facture);
+        UUID commande = entete.commande().id();
+        journal().inscrire(locataire, List.of(BudgetsFabrique.achat(locataire, destination.site(), new BudgetsFabrique.Achat(
+                SourceEcriture.FACTURE, NatureEcriture.COMPTE_A_PAYER, "414.02", commande, Optional.of(facture.id())))));
+
+        // Act
+        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, new CriteresEcritures(EXERCICE, Optional.empty(),
+                Optional.empty(), Optional.empty()), PREMIERE_PAGE);
+
+        // Assert : 0,01 × 1,5 → 0,02 et 276,00 × 1,5 = 414,00, soit 414,02 dans la devise de tenue
+        assertThat(journal().factureAchat(locataire, new CommandeId(commande))).hasValueSatisfying(montant ->
+                assertThat(montant).isEqualByComparingTo("414.02"));
+        assertThat(journal().solde(locataire, facture.id())).get().satisfies(solde -> {
+            assertThat(solde.devise()).isEqualTo(Devise.CAD);
+            assertThat(solde.montant()).isEqualByComparingTo("414.02");
+        });
+        assertThat(comptes.elements()).singleElement().satisfies(compte -> {
+            assertThat(compte.montant()).isEqualByComparingTo("414.02");
+            assertThat(compte.devise()).isEqualTo("CAD");
+            assertThat(compte.conversion()).get().satisfies(conversion -> {
+                assertThat(conversion.devise()).isEqualTo("USD");
+                assertThat(conversion.montant()).isEqualByComparingTo("276.01");
+                assertThat(conversion.taux()).isEqualByComparingTo("1.5");
+                assertThat(conversion.dateEffet()).isEqualTo(ControlePrixFabrique.JOUR.minusDays(3));
+            });
+        });
+        assertThat(lectureEcritures().ecritures(locataire, new CriteresEcritures(EXERCICE, Optional.empty(), Optional.empty(),
+                Optional.empty()), PREMIERE_PAGE).elements()).singleElement().satisfies(ecriture ->
+                assertThat(ecriture.conversion()).get().satisfies(conversion -> {
+                    assertThat(conversion.devise()).isEqualTo("USD");
+                    assertThat(conversion.taux()).isEqualByComparingTo("1.5");
+                }));
+    }
+
+    @Test
+    default void doitNePublierAucuneConversionPourUneFactureDansLaDeviseDeTenue() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        FactureFournisseur facture = facture(locataire, "F-2026-0103");
+        factures().ajouter(facture);
+        journal().inscrire(locataire, List.of(BudgetsFabrique.achat(locataire, facture.entete().site(), new BudgetsFabrique.Achat(
+                SourceEcriture.FACTURE, NatureEcriture.COMPTE_A_PAYER, "276", facture.entete().commande().id(), Optional.of(facture.id())))));
+
+        // Act
+        Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, new CriteresEcritures(EXERCICE, Optional.empty(),
+                Optional.empty(), Optional.empty()), PREMIERE_PAGE);
+
+        // Assert
+        assertThat(comptes.elements()).singleElement().satisfies(compte -> assertThat(compte.conversion()).isEmpty());
+        assertThat(lectureEcritures().ecritures(locataire, new CriteresEcritures(EXERCICE, Optional.empty(), Optional.empty(),
+                Optional.empty()), PREMIERE_PAGE).elements()).singleElement()
+                .satisfies(ecriture -> assertThat(ecriture.conversion()).isEmpty());
     }
 
     private static FactureFournisseur facture(LocataireId locataire, String numero) {

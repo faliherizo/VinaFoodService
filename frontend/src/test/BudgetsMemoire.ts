@@ -2,7 +2,7 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { BudgetsGateway } from "../finance/application/port/BudgetsGateway";
 import type {
   Budget, CompteAPayer, Consommation, EtatImputation, ImputationEnReprise, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
-  ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget,
+  ParametresDevise, ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget, SaisieTauxChange, TauxChange,
 } from "../finance/domaine/modele/Budgets";
 
 const TAILLE = 20;
@@ -18,6 +18,10 @@ export interface DonneesBudgets {
   readonly comptes?: readonly CompteAPayer[];
   readonly imputations?: readonly ImputationEnReprise[];
   readonly refusRelance?: Error;
+  readonly devises?: ParametresDevise;
+  readonly taux?: readonly TauxChange[];
+  /** Refus de la devise de tenue (figée par une pièce, par exemple). */
+  readonly refusDeviseTenue?: Error;
   /** Ces lectures ou écritures échouent de cette erreur. */
   readonly panneReferences?: Error;
   readonly panneConsommation?: Error;
@@ -62,6 +66,8 @@ export class BudgetsMemoire implements BudgetsGateway {
   readonly saisiesPrevisionnel: { readonly siteId: string; readonly semaine: string; readonly montant: string }[] = [];
   readonly parametres: { readonly saisie: SaisieParametresBudget; readonly version: number }[] = [];
   readonly relances: string[] = [];
+  readonly devisesTenue: { readonly devise: string; readonly parametres: ParametresDevise }[] = [];
+  readonly ajoutsTaux: SaisieTauxChange[] = [];
 
   constructor(private readonly donnees: DonneesBudgets = {}) {}
 
@@ -146,5 +152,26 @@ export class BudgetsMemoire implements BudgetsGateway {
   relancerImputation(id: string): Promise<void> {
     this.relances.push(id);
     return rejet(this.donnees.refusRelance) ?? Promise.resolve();
+  }
+
+  lireDevises(): Promise<ParametresDevise> {
+    return Promise.resolve(this.donnees.devises ?? { deviseTenue: "CAD", seuilApprobation: null, version: 0 });
+  }
+
+  remplacerDeviseTenue(devise: string, parametres: ParametresDevise): Promise<void> {
+    if (!/^[A-Za-z]{3}$/.test(devise.trim())) return Promise.reject(invalide("deviseTenue", "finance.facture.devise-invalide"));
+    this.devisesTenue.push({ devise, parametres });
+    return rejet(this.donnees.refusDeviseTenue) ?? Promise.resolve();
+  }
+
+  listerTauxChange(devise: string, numero: number): Promise<PageBudgets<TauxChange>> {
+    return rejet(this.donnees.panneListes) ?? Promise.resolve(page((this.donnees.taux ?? [])
+      .filter((taux) => devise === "" || taux.devise === devise), numero));
+  }
+
+  ajouterTauxChange(saisie: SaisieTauxChange): Promise<{ readonly id: string }> {
+    if (saisie.dateEffet === "") return Promise.reject(invalide("dateEffet", "finance.taux.date-requise"));
+    this.ajoutsTaux.push(saisie);
+    return Promise.resolve({ id: `t-${String(this.ajoutsTaux.length)}` });
   }
 }

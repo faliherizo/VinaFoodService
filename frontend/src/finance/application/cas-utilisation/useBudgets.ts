@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient, type UseMutationResult, type Use
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
   Budget, CompteAPayer, Consommation, EtatImputation, ImputationEnReprise, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
-  ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget,
+  ParametresDevise, ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget, SaisieTauxChange, TauxChange,
 } from "../../domaine/modele/Budgets";
 import { clesBudgets } from "../cle/clesBudgets";
+import { clesFinance } from "../cle/clesFinance";
 import { useBudgetsGateway } from "./useBudgetsGateway";
 
 /** Exercice et semaine du jour, sites de la portée et leur prestataire, fréquences, seuils et fraîcheur des écritures. */
@@ -109,4 +110,37 @@ export function useRelancerImputation(): UseMutationResult<void, Error, string> 
   const gateway = useBudgetsGateway();
   const relire = useRelireBudgets();
   return useMutation({ mutationFn: (id: string) => gateway.relancerImputation(id), onSuccess: relire });
+}
+
+/** Devise de tenue et version des paramètres financiers (VF-44, ADR 0172). */
+export function useDevises(): UseQueryResult<ParametresDevise> {
+  const gateway = useBudgetsGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesBudgets.devises(session.locataire()), queryFn: () => gateway.lireDevises() });
+}
+
+/** Taux de change du tenant, par page, le plus récent d'abord. */
+export function useTauxChange(devise: string, page: number): UseQueryResult<PageBudgets<TauxChange>> {
+  const gateway = useBudgetsGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesBudgets.tauxChange(session.locataire(), devise, page), queryFn: () => gateway.listerTauxChange(devise, page) });
+}
+
+/** Les paramètres financiers sont partagés avec les transferts (seuil) : leur cache est relu aussi. */
+export function useRemplacerDeviseTenue(): UseMutationResult<void, Error, { readonly devise: string; readonly parametres: ParametresDevise }> {
+  const gateway = useBudgetsGateway();
+  const client = useQueryClient();
+  const session = useSession();
+  const relire = useRelireBudgets();
+  return useMutation({ mutationFn: ({ devise, parametres }) => gateway.remplacerDeviseTenue(devise, parametres),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: clesFinance.parametres(session.locataire()) });
+      await relire();
+    } });
+}
+
+export function useAjouterTauxChange(): UseMutationResult<{ readonly id: string }, Error, SaisieTauxChange> {
+  const gateway = useBudgetsGateway();
+  const relire = useRelireBudgets();
+  return useMutation({ mutationFn: (saisie: SaisieTauxChange) => gateway.ajouterTauxChange(saisie), onSuccess: relire });
 }

@@ -1184,7 +1184,13 @@
       "finance.demande.pieces-jointes-closes": "Une demande refusée ou réglée ne reçoit plus de pièce jointe",
       "finance.imputation.introuvable": "Imputation introuvable",
       "finance.imputation.non-relancable": "Seule une imputation abandonnée peut être relancée : relisez la file",
-      "finance.imputation.etat-invalide": "Choisissez un état : en attente, reprise ou abandonnée"
+      "finance.imputation.etat-invalide": "Choisissez un état : en attente, reprise ou abandonnée",
+      "finance.taux.introuvable": "Aucun taux de change n’est en vigueur à la date de la pièce pour cette devise : ajoutez-le dans l’onglet Devises",
+      "finance.taux.devise-tenue": "Saisissez une devise autre que la devise de tenue",
+      "finance.taux.date-requise": "Saisissez la date à partir de laquelle le taux est en vigueur",
+      "finance.taux.taux-invalide": "Saisissez un taux positif d’au plus dix décimales",
+      "finance.devise.tenue-figee": "La devise de tenue ne peut plus changer : un budget ou une écriture existe déjà",
+      "finance.budget.devise-non-tenue": "Un budget se saisit dans la devise de tenue des livres"
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -9040,7 +9046,8 @@
       "aideFichier": "PDF, JPEG ou PNG d’au plus 5 Mo ; au plus {{maximum}} pièces par demande.",
       "joindre": "Joindre la pièce",
       "telecharger": "Télécharger {{nom}}"
-    }
+    },
+    "prixOrigine": "Origine : {{prix}} au taux {{taux}}"
   },
   "budgets": {
     "titre": "Budgets et information financière",
@@ -9054,7 +9061,8 @@
       "budgets": "Budgets",
       "comptes": "Comptes à payer",
       "journal": "Journal",
-      "imputations": "Imputations en reprise"
+      "imputations": "Imputations en reprise",
+      "devises": "Devises"
     },
     "filtres": {
       "exercice": "Exercice",
@@ -9275,7 +9283,9 @@
       "approuve": "Budget {{site}} {{exercice}} approuvé.",
       "debours": "Débours de la facture {{numero}} enregistré.",
       "previsionnel": "Prévisionnel de la semaine {{semaine}} enregistré pour {{site}}.",
-      "parametres": "Seuils d'alerte enregistrés."
+      "parametres": "Seuils d'alerte enregistrés.",
+      "deviseTenue": "Devise de tenue enregistrée.",
+      "taux": "Taux de change ajouté."
     },
     "fraicheur": {
       "echec": "Attention : données comptables du {{jour}} ; l'échange suivant a échoué le {{echec}}.",
@@ -9313,6 +9323,40 @@
       },
       "relancer": "Relancer {{fait}}",
       "relancee": "Imputation remise en attente : elle sera reprise au prochain passage."
+    },
+    "devises": {
+      "explication": "Les livres sont tenus dans une seule devise. Une facture dans une autre devise est convertie, ligne par ligne, au taux en vigueur à sa date ; son montant d’origine et le taux restent consultables.",
+      "tenue": "Devise de tenue : {{devise}}",
+      "figee": "Elle ne peut plus changer dès qu’un budget ou une écriture existe.",
+      "changer": "Changer la devise de tenue",
+      "titreTenue": "Devise de tenue",
+      "champTenue": "Code de devise",
+      "aideTenue": "Trois lettres, par exemple CAD ou EUR",
+      "enregistrerTenue": "Enregistrer la devise",
+      "tauxTitre": "Taux de change",
+      "filtreDevise": "Devise",
+      "toutes": "Toutes les devises",
+      "ajouter": "Ajouter un taux",
+      "titreTaux": "Ajouter un taux de change",
+      "champDevise": "Devise d’origine",
+      "aideDevise": "Trois lettres, autre que la devise de tenue",
+      "champDate": "En vigueur à partir du",
+      "champTaux": "Taux vers la devise de tenue",
+      "aideTaux": "Montant en devise de tenue pour une unité de la devise d’origine",
+      "enregistrerTaux": "Ajouter le taux",
+      "vide": "Aucun taux de change.",
+      "colonne": {
+        "devise": "Devise",
+        "dateEffet": "En vigueur le",
+        "taux": "Taux",
+        "source": "Source",
+        "ajout": "Ajouté par"
+      },
+      "source": {
+        "SAISIE": "Saisie",
+        "COMPTABLE": "Système comptable"
+      },
+      "origine": "Origine : {{montant}} au taux {{taux}} du {{date}}"
     }
   }
 }

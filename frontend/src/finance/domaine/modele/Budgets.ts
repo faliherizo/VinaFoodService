@@ -171,6 +171,14 @@ export interface DetailBudget {
   readonly revisions: readonly RevisionBudget[];
 }
 
+/** Montant d'origine d'une pièce en devise étrangère et taux qui l'a convertie en devise de tenue (VF-44, ADR 0172). */
+export interface Conversion {
+  readonly devise: string;
+  readonly montant: number;
+  readonly taux: number;
+  readonly dateEffet: string;
+}
+
 export interface Ecriture {
   readonly id: string;
   readonly siteId: string;
@@ -182,6 +190,8 @@ export interface Ecriture {
   readonly source: string;
   readonly reference: string;
   readonly inscriteLe: string;
+  /** Absente pour une pièce tenue dans la devise de tenue. */
+  readonly conversion: Conversion | null;
 }
 
 export interface CompteAPayer {
@@ -195,6 +205,8 @@ export interface CompteAPayer {
   readonly debourse: number;
   readonly solde: number;
   readonly devise: string;
+  /** Absente pour une facture dans la devise de tenue. */
+  readonly conversion: Conversion | null;
 }
 
 export interface PageBudgets<T> {
@@ -255,4 +267,31 @@ export interface ImputationEnReprise {
   readonly dernierCode: string;
   readonly consigneeLe: string;
   readonly repriseLe: string | null;
+}
+
+/** Devise de tenue des livres du tenant, figée dès le premier budget ou la première écriture (VF-44, ADR 0172). */
+export interface ParametresDevise {
+  readonly deviseTenue: string;
+  /** Seuil d'approbation des transferts, renvoyé tel quel : les deux réglages partagent une version. */
+  readonly seuilApprobation: number | null;
+  readonly version: number;
+}
+
+export type SourceTaux = "SAISIE" | "COMPTABLE";
+
+/** Taux daté d'une devise vers la devise de tenue ; en ajout seul, le dernier ajouté fait foi à date égale. */
+export interface TauxChange {
+  readonly id: string;
+  readonly devise: string;
+  readonly dateEffet: string;
+  readonly taux: number;
+  readonly source: SourceTaux;
+  readonly ajoutePar: string;
+  readonly ajouteLe: string;
+}
+
+export interface SaisieTauxChange {
+  readonly devise: string;
+  readonly dateEffet: string;
+  readonly taux: string;
 }

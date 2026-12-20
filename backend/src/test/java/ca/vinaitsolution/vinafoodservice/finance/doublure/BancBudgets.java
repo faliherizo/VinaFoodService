@@ -11,6 +11,8 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.UniteDeTravail
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ConsulterConsommationGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.PrevisionnelHebdomadaireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ContexteBudgets;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.DeviseTenue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.LecturesBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.FraicheurComptableFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeBudgets;
@@ -40,6 +42,8 @@ public final class BancBudgets {
     private final Map<String, Optional<Set<UUID>>> portees = new HashMap<>();
     private final GenerateurIdentifiant identifiants = UUID::randomUUID;
     private final UniteDeTravailFinance unite = Supplier::get;
+    private String deviseTenue = "CAD";
+    private final DeviseTenue tenue = new DeviseTenue(tenant -> Optional.of(new ParametresFinanceVue(Optional.empty(), deviseTenue, 1)));
     private final PorteeBudgets portee = new PorteeBudgets(new PorteeUtilisateur() {
         @Override
         public Optional<Set<UUID>> installationsAutorisees(String permission) {
@@ -57,13 +61,18 @@ public final class BancBudgets {
         portees.put(permission.code(), Optional.of(Set.of(sites)));
     }
 
+    /** Fixe la devise de tenue du tenant (CAD par défaut). */
+    public void tenirEn(String devise) {
+        deviseTenue = devise;
+    }
+
     public PorteeBudgets portee() {
         return portee;
     }
 
     public SaisirBudgetGestionnaire saisir() {
         return new SaisirBudgetGestionnaire(registres, new SaisirBudgetGestionnaire.Sources(sources, sources),
-                new SaisirBudgetGestionnaire.Services(portee, horloge, identifiants));
+                new SaisirBudgetGestionnaire.Services(portee, horloge, identifiants, tenue));
     }
 
     public SaisirPrevisionnelGestionnaire saisirPrevisionnel() {
@@ -71,20 +80,20 @@ public final class BancBudgets {
     }
 
     public InscrireEcrituresGestionnaire inscrire() {
-        return new InscrireEcrituresGestionnaire(registres, horloge, identifiants);
+        return new InscrireEcrituresGestionnaire(registres, horloge, identifiants, tenue);
     }
 
     public ImputerAchatGestionnaire imputerAchat() {
-        return new ImputerAchatGestionnaire(registres, sources, new ImputerAchatGestionnaire.Services(unite, horloge, identifiants));
+        return new ImputerAchatGestionnaire(registres, sources, new ImputerAchatGestionnaire.Services(unite, horloge, identifiants, tenue));
     }
 
     public ConsulterConsommationGestionnaire consommation() {
         return new ConsulterConsommationGestionnaire(new SitesBudgets(sources, sources), new LecturesBudgets(registres, registres, locataire -> FraicheurComptableFinanceVue.SANS_CONNECTEUR),
-                new ContexteBudgets(portee, horloge));
+                new ContexteBudgets(portee, horloge, tenue));
     }
 
     public PrevisionnelHebdomadaireGestionnaire previsionnel() {
         return new PrevisionnelHebdomadaireGestionnaire(new SourcesPrevisionnel(sources, sources, sources), new SitesBudgets(sources, sources),
-                registres, new ContexteBudgets(portee, horloge));
+                registres, new ContexteBudgets(portee, horloge, tenue));
     }
 }

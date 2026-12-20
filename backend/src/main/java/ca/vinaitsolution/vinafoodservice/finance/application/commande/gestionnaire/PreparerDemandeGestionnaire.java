@@ -77,7 +77,8 @@ public class PreparerDemandeGestionnaire {
         Instant maintenant = services.horloge().maintenant();
         int annee = maintenant.atZone(ZoneOffset.UTC).getYear();
         DemandeAjustement.Preparation preparation = new DemandeAjustement.Preparation(new DemandeAjustement.Origine(facture.id(),
-                facture.entete().fournisseur(), facture.entete().site()), facture.entete().devise(), lignes, motif,
+                // Les écarts sont calculés sur les prix convertis : la demande est dans la devise de tenue (ADR 0172).
+                facture.entete().fournisseur(), facture.entete().site()), facture.taux().cible(), lignes, motif,
                 new Acte(commande.auteur(), maintenant));
         return services.unite().executer(() -> {
             DemandeAjustement demande = DemandeAjustement.preparer(new DemandeId(services.identifiants().nouveau()), commande.locataire(),

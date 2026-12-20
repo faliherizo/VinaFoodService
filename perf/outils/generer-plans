@@ -2186,6 +2186,24 @@ VF41 = plan("VF-41 — suites de la finance : export CSV du contrôle de la sema
                    enfants=contenu_attendu('"compteurs"'))),
 ])
 
+TAUX_CHANGE_VF44 = FINANCE + "/taux-change"
+# Un taux daté du jour, ajouté par un seul fil : le référentiel est en ajout seul, le dernier ajouté fait foi à date égale.
+TAUX_VF44 = '{"devise": "USD", "dateEffet": "${__time(yyyy-MM-dd,)}", "taux": 1.3725}'
+VF44 = plan("VF-44 — devise de tenue et taux de change : référentiel des taux paginé et filtré, paramètres financiers, comptes à "
+            "payer et journal portant le montant d'origine et le taux d'une pièce étrangère (jeu « volume » ; ajout d'un taux daté "
+            "par un seul fil)", [
+    groupe("Paramétrage et information financière (taux, comptes à payer et journal convertis)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/finance/taux-change", TAUX_CHANGE_VF44 + "?page=1&taille=20", "200",
+                   enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/finance/taux-change", TAUX_CHANGE_VF44 + "?devise=USD&page=1&taille=20", "200")
+           + requete("GET /api/v1/finance/parametres", FINANCE + "/parametres", "200", enfants=contenu_attendu('"deviseTenue"'))
+           + requete("GET /api/v1/finance/budgets/comptes-a-payer", BUDGETS_VF22 + "/comptes-a-payer?exercice=2026&page=1&taille=20",
+                     "200", enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/finance/budgets/ecritures", BUDGETS_VF22 + "/ecritures?exercice=2026&page=1&taille=20", "200")),
+    groupe("Ajout de taux datés", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/finance/taux-change", TAUX_CHANGE_VF44, "201", TAUX_VF44)),
+])
+
 SYNCHRONISATION = "/api/v1/synchronisation"
 # Lot rejoué par une tablette : un compte d'inventaire sur une prise absente (refusé par le module cible, 200 et statut REFUSEE)
 # mesure le chemin complet sans rien écrire hors du journal des clés : réservation de la clé, fenêtre hors ligne, délégation.
@@ -2422,6 +2440,7 @@ if __name__ == "__main__":
     (PLANS / "vf40.jmx").write_text(VF40, encoding="utf-8")
     (PLANS / "vf41.jmx").write_text(VF41, encoding="utf-8")
     (PLANS / "vf42.jmx").write_text(VF42, encoding="utf-8")
+    (PLANS / "vf44.jmx").write_text(VF44, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

@@ -26,8 +26,9 @@ import java.util.UUID;
 /**
  * Importe un budget du système comptable (VF-27, I7, EF-51) : saisi en brouillon s'il n'existe pas pour ce site et cet exercice
  * (prestataire : celui qui dessert le site au jour ramené dans l'exercice), sinon révisé en brouillon s'il diffère de la révision courante.
- * Une personne l'approuve ensuite dans la finance : le connecteur ne contourne pas le double contrôle. Les gestionnaires reçus agissent
- * pour tout le tenant (compte de service).
+ * Une personne l'approuve ensuite dans la finance : le connecteur ne contourne pas le double contrôle. Un budget reçu dans une autre
+ * devise que la devise de tenue est refusé et va donc en quarantaine (ADR 0172). Les gestionnaires reçus agissent pour tout le tenant
+ * (compte de service).
  *
  * @see SaisirBudgetGestionnaire
  */
@@ -55,6 +56,7 @@ public class ImporterBudgetComptableGestionnaire {
     public boolean traiter(ImporterBudgetComptableCommande commande) {
         Exercice exercice = new Exercice(commande.exercice());
         SiteId site = new SiteId(commande.site());
+        actions.saisir().devise(commande.locataire(), commande.devise());
         Optional<BudgetVue> existant = lectures.budgets().budgets(commande.locataire(), new CriteresBudgets(Optional.of(exercice),
                 Optional.of(site), Optional.empty(), Optional.empty()), new Pagination(1, 1)).elements().stream().findFirst();
         if (existant.isPresent()) {

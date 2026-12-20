@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { LigneControlee } from "../../domaine/modele/ControlePrix";
 import { aUnEcartDeQuantite, suiteDe } from "../../domaine/regle/controlePrix";
 import { EcartSigne } from "./EcartSigne";
+import { PrixConverti } from "./PrixConverti";
 import { useEcritureEcart, useFormatDevise, useFormatNombre } from "./useFormatsControle";
 
 interface Proprietes {
@@ -52,7 +53,6 @@ function Suite({ ligne, onDemander }: { readonly ligne: LigneControlee; readonly
 /** Lignes de facture contrôlées ; à 390 px, chaque ligne devient une carte où l'en-tête de colonne précède chaque valeur. */
 export function TableauLignesControlees({ lignes, onDemander }: Proprietes) {
   const { t } = useTranslation();
-  const devise = useFormatDevise();
   const ecart = useEcritureEcart();
   const colonnes = { facture: t("controlePrix.colonne.facture"), fournisseur: t("controlePrix.colonne.fournisseur"),
     article: t("controlePrix.colonne.article"), convenu: t("controlePrix.colonne.convenu"), facture_: t("controlePrix.colonne.facturePrix"),
@@ -69,7 +69,7 @@ export function TableauLignesControlees({ lignes, onDemander }: Proprietes) {
             <td data-libelle={colonnes.fournisseur}>{ligne.fournisseurNom}</td>
             <td data-libelle={colonnes.article}>{ligne.designation}</td>
             <td data-libelle={colonnes.convenu} className="montant"><Convenu ligne={ligne} /></td>
-            <td data-libelle={colonnes.facture_} className="montant">{devise(ligne.prixFacture, ligne.devise)}</td>
+            <td data-libelle={colonnes.facture_} className="montant"><PrixConverti ligne={ligne} /></td>
             <td data-libelle={colonnes.quantite}><Quantite ligne={ligne} /></td>
             <td data-libelle={colonnes.ecart} className="montant"><EcartSigne ecriture={ecart(ligne.ecart, ligne.devise)} /></td>
             <td data-libelle={colonnes.suite}><Suite ligne={ligne} onDemander={onDemander} /></td>

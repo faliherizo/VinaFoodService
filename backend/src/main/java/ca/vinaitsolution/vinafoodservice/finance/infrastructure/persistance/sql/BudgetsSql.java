@@ -82,12 +82,13 @@ public final class BudgetsSql {
             + "COALESCE(SUM(montant) FILTER (WHERE nature = 'COMPTE_A_PAYER'), 0) FROM finance.ecriture "
             + "WHERE locataire_id = :locataire AND commande_id = :commande";
 
-    public static final String FACTURE_ACHAT = "SELECT SUM(ROUND(l.quantite * l.prix, 2)) FROM finance.facture f "
+    /** Montant des factures d'une commande dans la devise de tenue : lignes converties une à une à la saisie (ADR 0172). */
+    public static final String FACTURE_ACHAT = "SELECT SUM(l.montant_tenue) FROM finance.facture f "
             + "JOIN finance.ligne_facture l ON l.locataire_id = f.locataire_id AND l.facture_id = f.id "
             + "WHERE f.locataire_id = :locataire AND f.commande_id = :commande";
 
-    public static final String SOLDE = "SELECT f.numero, f.site_id, f.devise, "
-            + "(SELECT SUM(ROUND(l.quantite * l.prix, 2)) FROM finance.ligne_facture l WHERE l.locataire_id = f.locataire_id "
+    public static final String SOLDE = "SELECT f.numero, f.site_id, f.devise_tenue, "
+            + "(SELECT SUM(l.montant_tenue) FROM finance.ligne_facture l WHERE l.locataire_id = f.locataire_id "
             + "AND l.facture_id = f.id), "
             + "(SELECT COALESCE(SUM(e.montant), 0) FROM finance.ecriture e WHERE e.locataire_id = f.locataire_id AND e.facture_id = f.id "
             + "AND e.nature = 'DEBOURS') FROM finance.facture f WHERE f.locataire_id = :locataire AND f.id = :facture";
@@ -98,25 +99,35 @@ public final class BudgetsSql {
     public static final String CUMULS_PAR_JOUR = "SELECT date_effet, nature, SUM(montant) FROM finance.ecriture "
             + "WHERE locataire_id = :locataire AND date_effet BETWEEN :du AND :au AND site_id IN (:sites) GROUP BY date_effet, nature";
 
-    private static final String FILTRE_ECRITURES = "FROM finance.ecriture WHERE locataire_id = :locataire "
+    private static final String FILTRE_ECRITURES = "WHERE locataire_id = :locataire "
             + "AND date_effet BETWEEN :du AND :au AND (:tousSites OR site_id = :site) AND (:toutePortee OR site_id IN (:portee)) "
             + "AND (:toutesNatures OR nature = :nature)";
 
-    public static final String NOMBRE_ECRITURES = "SELECT COUNT(*) " + FILTRE_ECRITURES;
+    public static final String NOMBRE_ECRITURES = "SELECT COUNT(*) FROM finance.ecriture " + FILTRE_ECRITURES;
 
-    public static final String ECRITURES = "SELECT id, site_id, date_effet, nature, montant, devise, source, reference, inscrite_le "
-            + FILTRE_ECRITURES + " ORDER BY date_effet DESC, inscrite_le DESC, id LIMIT :taille OFFSET :decalage";
+    /** Montant d'origine d'une facture : somme de ses lignes dans sa devise, au cent. */
+    private static final String MONTANT_ORIGINE = "(SELECT SUM(ROUND(l.quantite * l.prix, 2)) FROM finance.ligne_facture l "
+            + "WHERE l.locataire_id = f.locataire_id AND l.facture_id = f.id)";
+
+    /** Écritures, et la conversion de la facture étrangère qui les a fait naître (devise, montant d'origine, taux, date d'effet). */
+    public static final String ECRITURES = "SELECT e.id, e.site_id, e.date_effet, e.nature, e.montant, e.devise, e.source, e.reference, "
+            + "e.inscrite_le, c.devise_origine, c.montant_origine, c.taux_applique, c.taux_date FROM finance.ecriture e "
+            + "LEFT JOIN LATERAL (SELECT f.devise AS devise_origine, " + MONTANT_ORIGINE + " AS montant_origine, f.taux AS taux_applique, "
+            + "f.taux_date_effet AS taux_date FROM finance.facture f WHERE f.locataire_id = e.locataire_id AND f.id = e.facture_id "
+            + "AND f.devise <> f.devise_tenue) c ON TRUE " + FILTRE_ECRITURES
+            + " ORDER BY e.date_effet DESC, e.inscrite_le DESC, e.id LIMIT :taille OFFSET :decalage";
 
     private static final String FILTRE_COMPTES = "FROM finance.facture f WHERE f.locataire_id = :locataire "
             + "AND f.date_facture BETWEEN :du AND :au AND (:tousSites OR f.site_id = :site) AND (:toutePortee OR f.site_id IN (:portee))";
 
     public static final String NOMBRE_COMPTES = "SELECT COUNT(*) " + FILTRE_COMPTES;
 
-    public static final String COMPTES = "SELECT f.id, f.numero, f.date_facture, f.fournisseur_nom, f.site_id, f.devise, "
-            + "(SELECT SUM(ROUND(l.quantite * l.prix, 2)) FROM finance.ligne_facture l WHERE l.locataire_id = f.locataire_id "
-            + "AND l.facture_id = f.id), "
+    /** Comptes à payer dans la devise de tenue ; pour une facture étrangère, sa devise, son montant d'origine, le taux et sa date. */
+    public static final String COMPTES = "SELECT f.id, f.numero, f.date_facture, f.fournisseur_nom, f.site_id, f.devise_tenue, "
+            + "(SELECT SUM(l.montant_tenue) FROM finance.ligne_facture l WHERE l.locataire_id = f.locataire_id AND l.facture_id = f.id), "
             + "(SELECT COALESCE(SUM(e.montant), 0) FROM finance.ecriture e WHERE e.locataire_id = f.locataire_id AND e.facture_id = f.id "
-            + "AND e.nature = 'DEBOURS') " + FILTRE_COMPTES + " ORDER BY f.date_facture DESC, f.numero LIMIT :taille OFFSET :decalage";
+            + "AND e.nature = 'DEBOURS'), f.devise, " + MONTANT_ORIGINE + ", f.taux, f.taux_date_effet " + FILTRE_COMPTES
+            + " ORDER BY f.date_facture DESC, f.numero LIMIT :taille OFFSET :decalage";
 
     public static final String DERNIERE_ECRITURE = "SELECT MAX(date_effet) FROM finance.ecriture WHERE locataire_id = :locataire";
 

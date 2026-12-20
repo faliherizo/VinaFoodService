@@ -30,11 +30,11 @@ public final class FinanceSql {
     public static final String PROCHAIN_NUMERO = "INSERT INTO finance.compteur_transfert AS c (locataire_id, annee, dernier) "
             + "VALUES (:locataire, :annee, 1) ON CONFLICT (locataire_id, annee) DO UPDATE SET dernier = c.dernier + 1 RETURNING c.dernier";
 
-    public static final String INSERTION_PARAMETRES = "INSERT INTO finance.parametres (locataire_id, seuil_approbation, version, "
-            + "modifie_par, modifie_le) VALUES (:locataire, :seuil, :version, :par, :le) ON CONFLICT (locataire_id) DO NOTHING";
+    public static final String INSERTION_PARAMETRES = "INSERT INTO finance.parametres (locataire_id, seuil_approbation, devise_tenue, "
+            + "version, modifie_par, modifie_le) VALUES (:locataire, :seuil, :devise, :version, :par, :le) ON CONFLICT (locataire_id) DO NOTHING";
 
-    public static final String MISE_A_JOUR_PARAMETRES = "UPDATE finance.parametres SET seuil_approbation = :seuil, version = :version, "
-            + "modifie_par = :par, modifie_le = :le WHERE locataire_id = :locataire AND version = :versionLue";
+    public static final String MISE_A_JOUR_PARAMETRES = "UPDATE finance.parametres SET seuil_approbation = :seuil, devise_tenue = :devise, "
+            + "version = :version, modifie_par = :par, modifie_le = :le WHERE locataire_id = :locataire AND version = :versionLue";
 
     /** Liste des transferts d'un site : clause du sens choisie parmi les constantes, paramètres liés. */
     public static final String TRANSFERTS = "FROM TransfertJpa t WHERE t.locataireId = :locataire";

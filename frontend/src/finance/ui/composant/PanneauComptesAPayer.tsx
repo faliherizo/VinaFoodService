@@ -4,6 +4,7 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useComptesAPayer } from "../../application/cas-utilisation/useBudgets";
 import type { CompteAPayer } from "../../domaine/modele/Budgets";
+import { MontantConverti } from "./MontantConverti";
 import { useFormatDevise, useFormatJour } from "./useFormatsControle";
 
 interface Proprietes {
@@ -39,7 +40,7 @@ function TableauComptes({ comptes, onDebourser }: { readonly comptes: readonly C
             </th>
             <td data-libelle={colonnes.fournisseur}>{compte.fournisseurNom}</td>
             <td data-libelle={colonnes.site}>{compte.siteNom}</td>
-            <td data-libelle={colonnes.montant} className="montant">{montant(compte.montant, compte.devise)}</td>
+            <td data-libelle={colonnes.montant} className="montant"><MontantConverti {...compte} /></td>
             <td data-libelle={colonnes.debourse} className="montant">{montant(compte.debourse, compte.devise)}</td>
             <td data-libelle={colonnes.solde} className="montant">{montant(compte.solde, compte.devise)}</td>
             {onDebourser !== undefined && (

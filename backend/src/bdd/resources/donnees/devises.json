@@ -1,0 +1,105 @@
+{
+  "_description": "Devise de tenue et taux de change (VF-44, ADR 0172) : taux daté du dollar américain, refus nommés par champ, devise de tenue choisie avant toute pièce puis figée par le premier budget. S'appuie sur le jeu « portee-organisation » (${camp}, ${prestataire}). Valeurs fictives.",
+  "requetes": {
+    "le taux du dollar américain au 1er décembre": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/taux-change",
+      "corps": {
+        "devise": "USD",
+        "dateEffet": "2026-12-01",
+        "taux": 1.3725
+      }
+    },
+    "les taux du dollar américain": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/taux-change?devise=USD"
+    },
+    "les taux de change": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/taux-change"
+    },
+    "un taux de la devise de tenue sans date ni taux positif": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/taux-change",
+      "corps": {
+        "devise": "CAD",
+        "taux": 0
+      }
+    },
+    "les paramètres financiers": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/parametres"
+    },
+    "la tenue des livres en euros": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "deviseTenue": "EUR"
+      }
+    },
+    "le retour de la tenue en dollars canadiens": {
+      "methode": "PUT",
+      "chemin": "/api/v1/finance/parametres",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "deviseTenue": "CAD"
+      }
+    },
+    "le budget 2099 du camp en dollars canadiens": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets",
+      "corps": {
+        "siteId": "${camp}",
+        "prestataireId": "${prestataire}",
+        "exercice": 2099,
+        "montants": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "devise": "CAD"
+      }
+    },
+    "le budget 2099 du camp dans la devise de tenue": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets",
+      "corps": {
+        "siteId": "${camp}",
+        "prestataireId": "${prestataire}",
+        "exercice": 2099,
+        "montants": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ]
+      }
+    },
+    "les budgets 2099": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets?exercice=2099"
+    }
+  }
+}

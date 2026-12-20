@@ -2,18 +2,21 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { BudgetsGateway } from "../../application/port/BudgetsGateway";
 import type {
   Budget, EtatImputation, ImputationEnReprise, CompteAPayer, Consommation, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
-  ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget,
+  ParametresDevise, ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget, SaisieTauxChange, TauxChange,
 } from "../../domaine/modele/Budgets";
 import type {
-  BudgetDto, CompteAPayerDto, ImputationEnRepriseDto, ConsommationDto, DetailBudgetDto, EcritureDto, PageBudgetsDto, PrevisionnelDto, ReferencesBudgetsDto,
+  BudgetDto, CompteAPayerDto, ImputationEnRepriseDto, ConsommationDto, DetailBudgetDto, EcritureDto, PageBudgetsDto, ParametresDeviseDto, PrevisionnelDto, ReferencesBudgetsDto,
+  TauxChangeDto,
 } from "../dto/BudgetsDto";
 import {
   versBudget, versConsommation, versCorpsBudget, versCorpsDebours, versCorpsParametresBudget, versCorpsRevision, versDetailBudget, versEcriture,
-  versPageBudgets, versPrevisionnel, versReferencesBudgets,
+  versCorpsDeviseTenue, versCorpsTauxChange, versPageBudgets, versPrevisionnel, versReferencesBudgets, versTauxChange,
 } from "../mappeur/mappeurBudgets";
 import { nombreSaisi } from "../mappeur/mappeurFinance";
 
-const BUDGETS = "/api/v1/finance/budgets";
+const FINANCE = "/api/v1/finance";
+const BUDGETS = `${FINANCE}/budgets`;
+const TAUX_CHANGE = `${FINANCE}/taux-change`;
 /** Taille des pages : celle des listes de l'interface. */
 const TAILLE = "20";
 
@@ -98,5 +101,24 @@ export class BudgetsGatewayHttp implements BudgetsGateway {
 
   async relancerImputation(id: string): Promise<void> {
     await this.http.envoyer<unknown>(`${BUDGETS}/imputations/${encodeURIComponent(id)}/relance`, undefined);
+  }
+
+  async lireDevises(): Promise<ParametresDevise> {
+    const dto = await this.http.lire<ParametresDeviseDto>(`${FINANCE}/parametres`);
+    return { deviseTenue: dto.deviseTenue, seuilApprobation: dto.seuilApprobation, version: dto.version };
+  }
+
+  async remplacerDeviseTenue(devise: string, parametres: ParametresDevise): Promise<void> {
+    await this.http.remplacer<unknown>(`${FINANCE}/parametres`, versCorpsDeviseTenue(devise, parametres), parametres.version);
+  }
+
+  async listerTauxChange(devise: string, page: number): Promise<PageBudgets<TauxChange>> {
+    const parametres = requete({ devise, page: String(page), taille: TAILLE });
+    return versPageBudgets(await this.http.lire<PageBudgetsDto<TauxChangeDto>>(`${TAUX_CHANGE}?${parametres}`), versTauxChange);
+  }
+
+  async ajouterTauxChange(saisie: SaisieTauxChange): Promise<{ readonly id: string }> {
+    const cree = await this.http.envoyer<{ readonly id: string }>(TAUX_CHANGE, versCorpsTauxChange(saisie));
+    return { id: cree.id };
   }
 }

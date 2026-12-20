@@ -1,3 +1,5 @@
+import type { Conversion } from "./Budgets";
+
 /** Portée de l'utilisateur sur le contrôle des prix facturés : tout le tenant, son fournisseur (lecture seule) ou ses sites. */
 export type PerimetreControle = "TENANT" | "FOURNISSEUR" | "SITES";
 
@@ -79,6 +81,9 @@ export interface LigneControlee {
   readonly statut: StatutLigneControlee;
   readonly suite: NatureDemande | null;
   readonly demande: DemandeDeLigne | null;
+  /** Facture étrangère (VF-44) : prix publiés dans la devise de tenue, devise, montant et prix d'origine, taux appliqué. */
+  readonly conversion: Conversion | null;
+  readonly prixOrigine: number | null;
 }
 
 export interface IndicateursControle {
