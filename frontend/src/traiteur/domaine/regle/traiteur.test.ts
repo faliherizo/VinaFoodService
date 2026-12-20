@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { LignePropositionSaisie, Reference } from "../modele/Traiteur";
 import {
   ajouterLigne, changerQuantite, decisionsPermises, enVigueur, instantLisible, libelleReference, LIGNES_MAXIMALES, momentLisible,
-  montantLisible, nombrePages, ongletDemande, peutAnnuler, peutModifier, peutServir, retirerLigne,
+  montantLisible, nombrePages, ongletDemande, peutAnnuler, peutModifier, peutRetirerAvis, peutServir, retirerLigne,
 } from "./traiteur";
 
 const PAUSE: Reference = { id: "t-pause", code: "PAUSE_CAFE", libelles: { "fr-CA": "Pause-café", "en-CA": "Coffee break" }, estEnVigueur: true };
@@ -34,6 +34,15 @@ describe("règles du traiteur", () => {
 
     // Assert
     expect(permis).toEqual(["SOUMISE", "PRECISION_DEMANDEE", "ACCEPTEE"]);
+  });
+
+  it("ne permet de retirer l'adresse d'avis que d'une demande en cours qui en porte une", () => {
+    // Act
+    const permis = (["SOUMISE", "ACCEPTEE", "REFUSEE"] as const).filter((etat) => peutRetirerAvis(etat, "alex@exemple.test"));
+
+    // Assert
+    expect(permis).toEqual(["SOUMISE", "ACCEPTEE"]);
+    expect(peutRetirerAvis("SOUMISE", null)).toBe(false);
   });
 
   it.each([["SOUMISE", ["ACCEPTER", "DEMANDER_PRECISION", "REFUSER"]], ["PRECISION_DEMANDEE", ["REFUSER"]], ["ACCEPTEE", []],

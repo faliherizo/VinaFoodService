@@ -30,6 +30,7 @@ describe("PageNouvelleDemande", () => {
     expect(within(formulaire).getByLabelText("Restrictions alimentaires")).toHaveAccessibleDescription(/ne nommez personne/);
     expect(within(formulaire).getByLabelText("Site (obligatoire)")).toHaveValue("s-lac");
     expect(screen.getByRole("link", { name: "Annuler" })).toHaveAttribute("href", "/resident/traiteur");
+    expect(within(formulaire).queryByRole("group", { name: "Avis par courriel (facultatif)" })).toBeNull();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -49,6 +50,32 @@ describe("PageNouvelleDemande", () => {
     expect(within(formulaire).getByLabelText("Lieu (obligatoire)")).toHaveAttribute("aria-invalid", "true");
     expect(traiteur.depots).toEqual([]);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("offre l'avis par courriel lorsque l'organisation l'active et envoie l'adresse consentie ; conforme", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, traiteur } = rendre({ mesDemandes: [], references: { ...REFERENCES_TRAITEUR, avisCourrielResident: true } });
+    const formulaire = await screen.findByRole("form", { name: "Nouvelle demande" });
+    const groupe = within(formulaire).getByRole("group", { name: "Avis par courriel (facultatif)" });
+    const courriel = within(groupe).getByLabelText("Courriel pour être avisé");
+    expect(courriel).toHaveAttribute("type", "email");
+    expect(courriel).toHaveAccessibleDescription(/qu'un lien vers « Mes demandes »/);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Type de service (obligatoire)"), "t-pause");
+    await utilisateur.type(within(formulaire).getByLabelText("Date (obligatoire)"), "2026-12-20");
+    await utilisateur.type(within(formulaire).getByLabelText("Heure (obligatoire)"), "10:00");
+    await utilisateur.type(within(formulaire).getByLabelText("Nombre de personnes (obligatoire)"), "18");
+    await utilisateur.type(within(formulaire).getByLabelText("Lieu (obligatoire)"), "Salle B");
+    await utilisateur.type(courriel, "alex@exemple.test");
+    await utilisateur.click(within(groupe).getByRole("checkbox", { name: "J'accepte de recevoir ces avis à cette adresse" }));
+
+    // Act
+    await utilisateur.click(within(formulaire).getByRole("button", { name: "Envoyer la demande" }));
+
+    // Assert
+    expect(await screen.findByRole("heading", { level: 1, name: "Mes demandes" })).toBeInTheDocument();
+    expect(traiteur.depots[0]).toMatchObject({ courrielAvis: "alex@exemple.test", consentementAvis: true });
   });
 
   it("dit que le délai minimal n'est pas respecté", async () => {

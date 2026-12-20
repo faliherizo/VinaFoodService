@@ -11,12 +11,14 @@ import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionna
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionnaire.DeposerDemandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionnaire.ModifierDemandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionnaire.RemplacerParametresTraiteurGestionnaire;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionnaire.RetirerAvisGestionnaire;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionnaire.ServirDemandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.port.CoutsTraiteur;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.port.DenreesTraiteur;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.port.MetsTraiteur;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.port.ReferencesTraiteur;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.port.SitesTraiteur;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.requete.gestionnaire.DemandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.requete.gestionnaire.DemandesSiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.requete.gestionnaire.EstimerCoutGestionnaire;
@@ -70,8 +72,9 @@ public class ConfigurationTraiteur {
     }
 
     @Bean
-    EnvironnementTraiteur environnementTraiteur(Horloge horloge, GenerateurIdentifiant generateur, PublicateurEvenements publicateur) {
-        return new EnvironnementTraiteur(horloge, generateur, publicateur);
+    EnvironnementTraiteur environnementTraiteur(Horloge horloge, GenerateurIdentifiant generateur, PublicateurEvenements publicateur,
+                                                UniteDeTravail unite) {
+        return new EnvironnementTraiteur(horloge, generateur, publicateur, unite);
     }
 
     @Bean
@@ -108,8 +111,14 @@ public class ConfigurationTraiteur {
 
     @Bean
     DeciderDemandeGestionnaire deciderDemandeGestionnaireTraiteur(DemandeTraiteurRepository demandes, PorteeTraiteur portee,
-                                                          DeciderDemandeGestionnaire.Services services, Horloge horloge) {
-        return new DeciderDemandeGestionnaire(demandes, portee, services, horloge);
+                                                          DeciderDemandeGestionnaire.Services services,
+                                                          EnvironnementTraiteur environnement) {
+        return new DeciderDemandeGestionnaire(demandes, portee, services, environnement);
+    }
+
+    @Bean
+    RetirerAvisGestionnaire retirerAvisGestionnaireTraiteur(DemandeTraiteurRepository demandes) {
+        return new RetirerAvisGestionnaire(demandes);
     }
 
     @Bean

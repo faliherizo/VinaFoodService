@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionnaire;
 
-import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.DeciderDemandeCommande;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.service.EnvironnementTraiteur;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.service.EstimationCout;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.service.PorteeTraiteur;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.service.PreparationProposition;
@@ -21,7 +21,8 @@ import java.util.Optional;
 /**
  * Décision du chef (BPMN P7) sur une demande d'un site de sa portée d'examen (sinon 404) : accepter avec une proposition dont le
  * coût estimé est figé, refuser avec un motif, ou demander une précision ; toutes les erreurs par champ, puis la transition du
- * domaine (409 si l'état ne l'admet pas).
+ * domaine (409 si l'état ne l'admet pas). L'écriture et l'avis au résident ({@code EtatDemandeTraiteurChange}) forment une seule
+ * unité de travail (ADR 0171).
  */
 public class DeciderDemandeGestionnaire {
 
@@ -31,7 +32,7 @@ public class DeciderDemandeGestionnaire {
     private final DemandeTraiteurRepository demandes;
     private final PorteeTraiteur portee;
     private final Services services;
-    private final Horloge horloge;
+    private final EnvironnementTraiteur environnement;
 
     /** Préparation de la proposition et estimation de son coût. */
     public record Services(PreparationProposition preparation, EstimationCout estimation) {
@@ -42,11 +43,12 @@ public class DeciderDemandeGestionnaire {
         }
     }
 
-    public DeciderDemandeGestionnaire(DemandeTraiteurRepository demandes, PorteeTraiteur portee, Services services, Horloge horloge) {
+    public DeciderDemandeGestionnaire(DemandeTraiteurRepository demandes, PorteeTraiteur portee, Services services,
+                                      EnvironnementTraiteur environnement) {
         this.demandes = demandes;
         this.portee = portee;
         this.services = services;
-        this.horloge = horloge;
+        this.environnement = environnement;
     }
 
     public void traiter(DeciderDemandeCommande commande) {
@@ -64,7 +66,7 @@ public class DeciderDemandeGestionnaire {
                 .flatMap(lue -> services.preparation().lire(commande.locataire(), saisie.proposition(), erreurs));
         erreurs.verifier();
         appliquer(demande, decision.orElseThrow(), new Motivation(message.orElseThrow(), proposition), commande);
-        demandes.enregistrer(demande);
+        environnement.ecrireEtPublier(() -> demandes.enregistrer(demande), demande.changements());
     }
 
     /** Message au résident et proposition, validés. */
@@ -72,7 +74,7 @@ public class DeciderDemandeGestionnaire {
     }
 
     private void appliquer(DemandeTraiteur demande, Decision decision, Motivation motivation, DeciderDemandeCommande commande) {
-        Instant maintenant = horloge.maintenant();
+        Instant maintenant = environnement.horloge().maintenant();
         if (decision == Decision.ACCEPTER) {
             Proposition proposition = motivation.proposition().orElseThrow();
             demande.accepter(new DemandeTraiteur.Acceptation(proposition, services.estimation().estimer(commande.locataire(),

@@ -27,7 +27,7 @@ function versReference(dto: ReferenceTraiteurDto): Reference {
 export function versReferences(dto: ReferencesTraiteurDto): ReferencesTraiteur {
   return { typesTraiteur: (dto.typesTraiteur ?? []).map(versReference), unites: (dto.unites ?? []).map(versReference),
     sites: (dto.sites ?? []).map((site) => ({ id: site.id, nom: site.nom })), delaiMinimalHeures: dto.delaiMinimalHeures,
-    cataloguesManquants: [...(dto.cataloguesManquants ?? [])] };
+    avisCourrielResident: dto.avisCourrielResident === true, cataloguesManquants: [...(dto.cataloguesManquants ?? [])] };
 }
 
 export function versPage<D, M>(dto: PageTraiteurDto<D>, conversion: (element: D) => M): PageListe<M> {
@@ -38,12 +38,12 @@ export function versPage<D, M>(dto: PageTraiteurDto<D>, conversion: (element: D)
 export function versMaDemande(dto: MaDemandeDto): MaDemande {
   return { id: dto.id, siteId: dto.siteId, nomSite: dto.nomSite, typeTraiteurId: dto.typeTraiteurId, date: dto.date, heure: dto.heure,
     personnes: dto.personnes, lieu: dto.lieu, restrictions: dto.restrictions ?? null, remarques: dto.remarques ?? null, etat: dto.etat,
-    message: dto.message ?? null, demandeeLe: dto.demandeeLe };
+    message: dto.message ?? null, demandeeLe: dto.demandeeLe, courrielAvis: dto.courrielAvis ?? null };
 }
 
 export function versDemandeAExaminer(dto: DemandeAExaminerDto): DemandeAExaminer {
   return { id: dto.id, typeTraiteurId: dto.typeTraiteurId, date: dto.date, heure: dto.heure, personnes: dto.personnes,
-    demandeur: dto.demandeur ?? null, etat: dto.etat, demandeeLe: dto.demandeeLe };
+    demandeur: dto.demandeur ?? null, etat: dto.etat, demandeeLe: dto.demandeeLe, avisCourriel: dto.avisCourriel === true };
 }
 
 export function versCoutEstime(dto: CoutEstimeDto): CoutEstime {
@@ -57,14 +57,16 @@ export function versDetail(dto: DetailDemandeDto): DetailDemande {
     proposition: (dto.proposition ?? []).map((ligne) => ({ nature: ligne.nature, objetId: ligne.objetId, nom: ligne.nom,
       quantite: ligne.quantite, uniteId: ligne.uniteId ?? null })),
     coutEstime: dto.coutEstime === undefined || dto.coutEstime === null ? null : versCoutEstime(dto.coutEstime),
-    historique: (dto.historique ?? []).map((etape) => ({ etat: etape.etat, le: etape.le, message: etape.message ?? null })) };
+    historique: (dto.historique ?? []).map((etape) => ({ etat: etape.etat, le: etape.le, message: etape.message ?? null })),
+    avisCourriel: dto.avisCourriel === true };
 }
 
-/** Détails d'une demande tels que le serveur les attend. */
+/** Détails d'une demande tels que le serveur les attend ; sans adresse d'avis, celle donnée auparavant est retirée. */
 export function versDemandeDetails(saisie: SaisieDemande): Demande {
   return { typeTraiteurId: texteOuNull(saisie.typeTraiteurId), date: texteOuNull(saisie.date), heure: texteOuNull(saisie.heure),
     personnes: nombreSaisi(saisie.personnes), lieu: texteOuNull(saisie.lieu), restrictions: texteOuNull(saisie.restrictions),
-    remarques: texteOuNull(saisie.remarques) };
+    remarques: texteOuNull(saisie.remarques), courrielAvis: texteOuNull(saisie.courrielAvis),
+    consentementAvis: saisie.consentementAvis };
 }
 
 export function versDemandeCreation(nouvelle: NouvelleDemande): Demande {

@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.traiteur.domaine.entite.DemandeTraiteur
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.entite.ParametresTraiteur;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.ArticlePropose;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.Besoin;
+import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.CourrielAvis;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.CoutEstime;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.DelaiMinimal;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.DemandeId;
@@ -49,7 +50,8 @@ public final class TraiteurPersistanceMappeur {
                 .toList()), new CoutEstime(suivi.coutEstime(), Boolean.TRUE.equals(suivi.coutPartiel()))));
         return new DemandeTraiteur(new DemandeTraiteur.Identite(new DemandeId(cle.id()), new LocataireId(cle.locataireId()),
                 new SiteId(cle.siteId()), new Acteur(cle.demandeur())), besoin(ligne.besoin()),
-                new DemandeTraiteur.Etat(EtatDemandeTraiteur.valueOf(suivi.etat()), acceptation, etapes.stream()
+                new DemandeTraiteur.Etat(EtatDemandeTraiteur.valueOf(suivi.etat()), acceptation,
+                        Optional.ofNullable(suivi.courrielAvis()).map(CourrielAvis::new), etapes.stream()
                         .map(TraiteurPersistanceMappeur::etape).toList(), new VersionAgregat(suivi.version())));
     }
 
@@ -59,7 +61,8 @@ public final class TraiteurPersistanceMappeur {
         DemandeTraiteurJpa.Suivi suivi = ligne.suivi();
         return new DemandeResumeVue(cle.id(), cle.siteId(), new BesoinVue(besoin.typeTraiteurId(), besoin.jour(), besoin.heure(),
                 besoin.personnes(), besoin.lieu(), Optional.ofNullable(besoin.restrictions()), Optional.ofNullable(besoin.remarques())),
-                suivi.etat(), Optional.ofNullable(suivi.message()), new DemandeResumeVue.Depot(cle.demandeur(), suivi.demandeeLe()));
+                suivi.etat(), Optional.ofNullable(suivi.message()), new DemandeResumeVue.Depot(cle.demandeur(), suivi.demandeeLe()),
+                Optional.ofNullable(suivi.courrielAvis()));
     }
 
     public static DemandeDetailVue detail(DemandeTraiteurJpa ligne, List<EtapeDemandeJpa> etapes, List<ArticleProposeJpa> articles) {
@@ -78,13 +81,13 @@ public final class TraiteurPersistanceMappeur {
 
     public static ParametresTraiteur parametres(LocataireId locataire, ParametresTraiteurJpa ligne) {
         ParametresTraiteurJpa.Contenu contenu = ligne.contenu();
-        return new ParametresTraiteur(locataire, new DelaiMinimal(contenu.delaiMinimalHeures()),
-                new Revision(new VersionAgregat(contenu.version()), Optional.of(new Acteur(contenu.par())), contenu.le()));
+        return new ParametresTraiteur(locataire, new ParametresTraiteur.Reglages(new DelaiMinimal(contenu.delaiMinimalHeures()),
+                contenu.avisCourrielResident()), new Revision(new VersionAgregat(contenu.version()), Optional.of(new Acteur(contenu.par())), contenu.le()));
     }
 
     public static ParametresTraiteurVue vue(ParametresTraiteurJpa ligne) {
         ParametresTraiteurJpa.Contenu contenu = ligne.contenu();
-        return new ParametresTraiteurVue(contenu.delaiMinimalHeures(), contenu.version());
+        return new ParametresTraiteurVue(contenu.delaiMinimalHeures(), contenu.avisCourrielResident(), contenu.version());
     }
 
     private static Besoin besoin(DemandeTraiteurJpa.Besoin ligne) {

@@ -23,12 +23,16 @@ export interface SiteTraiteur {
   readonly nom: string;
 }
 
-/** Types de traiteur et unités du tenant, sites de la portée, délai minimal et rôles de catalogue non désignés. */
+/**
+ * Types de traiteur et unités du tenant, sites de la portée, délai minimal, avis au résident par courriel offert ou non (ADR 0171)
+ * et rôles de catalogue non désignés.
+ */
 export interface ReferencesTraiteur {
   readonly typesTraiteur: readonly Reference[];
   readonly unites: readonly Reference[];
   readonly sites: readonly SiteTraiteur[];
   readonly delaiMinimalHeures: number;
+  readonly avisCourrielResident: boolean;
   readonly cataloguesManquants: readonly string[];
 }
 
@@ -41,6 +45,9 @@ export interface SaisieDemande {
   readonly lieu: string;
   readonly restrictions: string;
   readonly remarques: string;
+  /** Adresse où être avisé de l'état de la demande (facultative) et consentement explicite (ADR 0171). */
+  readonly courrielAvis: string;
+  readonly consentementAvis: boolean;
 }
 
 /** Nouvelle demande : le site, puis les détails. */
@@ -64,6 +71,8 @@ export interface MaDemande {
   /** Dernier message du chef : motif d'un refus, précision demandée, message d'acceptation. */
   readonly message: string | null;
   readonly demandeeLe: string;
+  /** Adresse où le résident est avisé ; nulle s'il n'en a pas donné ou si la demande est finale. */
+  readonly courrielAvis: string | null;
 }
 
 /** Une demande d'un site, vue dans le tableau d'examen. */
@@ -77,6 +86,8 @@ export interface DemandeAExaminer {
   readonly demandeur: string | null;
   readonly etat: EtatDemande;
   readonly demandeeLe: string;
+  /** Le résident est-il avisé par courriel ? Jamais son adresse. */
+  readonly avisCourriel: boolean;
 }
 
 /** Ligne de la proposition retenue à l'acceptation. */
@@ -128,6 +139,8 @@ export interface DetailDemande {
   readonly proposition: readonly LigneProposee[];
   readonly coutEstime: CoutEstime | null;
   readonly historique: readonly EtapeDemande[];
+  /** Le résident est-il avisé par courriel ? Jamais son adresse. */
+  readonly avisCourriel: boolean;
 }
 
 /** Décision du chef : message (requis pour un refus ou une précision), proposition (pour une acceptation). */
@@ -167,5 +180,12 @@ export interface PageListe<T> {
 /** Paramètres du service de traiteur du tenant, versionnés (ADR 0040). */
 export interface ParametresTraiteur {
   readonly delaiMinimalHeures: number;
+  readonly avisCourrielResident: boolean;
   readonly version: number;
+}
+
+/** Paramètres saisis : le délai reste tel que saisi, le serveur nomme l'erreur. */
+export interface SaisieParametresTraiteur {
+  readonly delaiMinimalHeures: string;
+  readonly avisCourrielResident: boolean;
 }
