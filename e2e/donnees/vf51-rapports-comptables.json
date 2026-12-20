@@ -1,0 +1,17 @@
+{
+  "chemin": "/finances/rapports",
+  "formulaire": "Paramètres du rapport",
+  "rapport": "Rapport",
+  "axe": "Consolider par",
+  "achats": "Achats reçus",
+  "valeurInventaire": "Valeur de l'inventaire",
+  "coutConvive": "Coût par convive",
+  "fournisseur": "Fournisseur",
+  "famille": "Famille d'aliments",
+  "menu": "Menu (repas)",
+  "presences": "Présences",
+  "facteurs": "Facteurs du rapport",
+  "methodeCoutConvive": "Coût par convive : valeur des denrées consommées",
+  "graphiqueValeur": "Valeur de l'inventaire",
+  "exporterCsv": "Exporter en CSV"
+}

@@ -23,7 +23,8 @@ function gateway() {
       lignes: { elements: [LIGNE], page: 2, taille: 20, total: 41 }, explication: EXPLICATION }),
     [`${RAPPORT}?rapport=PERTES&periodicite=ANNUELLE&periodeA=2021-01-01&axe=MENU&siteId=s&page=1&taille=20`]: () => ({
       rapport: "PERTES", periodicite: "ANNUELLE", axe: "MENU", periodeA: { debut: "2021-01-01", fin: "2021-12-31" }, periodeB: null,
-      total: TOTAL, lignes: { page: 1, taille: 20, total: 0, totalPages: 0 }, explication: { ...EXPLICATION, dateReferenceB: null } }),
+      total: TOTAL, lignes: { page: 1, taille: 20, total: 0, totalPages: 0 }, explication: { ...EXPLICATION, dateReferenceB: null,
+        joursPresencesPrevues: 4 } }),
     [`${RAPPORT}/evolution?rapport=SERVI&periodicite=MENSUELLE&jusquAu=2026-11-01&nombre=6`]: () => ({ rapport: "SERVI",
       periodicite: "MENSUELLE", points: [{ debut: "2026-11-01", fin: "2026-11-30", montant: 110, quantite: 10, coutUnitaire: 11,
         partiel: false }] }),
@@ -44,7 +45,8 @@ describe("PilotageGatewayHttp", () => {
 
     // Assert
     expect(references).toEqual({ sites: [{ id: "s", nom: "Camp" }, { id: "t", nom: "" }], organisationEntiere: false,
-      rapports: ["SERVI"], periodicites: ["MENSUELLE"], axes: ["SITE"] });
+      rapports: ["SERVI"], periodicites: ["MENSUELLE"], axes: ["SITE"], axesParRapport: { SERVI: ["SITE"], PERTES: ["SITE"],
+        ACHATS: ["SITE"], VALEUR_INVENTAIRE: ["SITE"], COUT_CONVIVE: ["SITE"] } });
   });
 
   it("lit une page du rapport comparé, ses facteurs et le nombre de pages déduit du total", async () => {
@@ -58,7 +60,7 @@ describe("PilotageGatewayHttp", () => {
     expect(rapport.periodeB).toEqual({ debut: "2026-11-01", fin: "2026-11-30" });
     expect(rapport.lignes).toEqual({ elements: [LIGNE], page: 2, totalPages: 3 });
     expect(rapport.total.attribution).toBeNull();
-    expect(rapport.explication).toEqual({ ...EXPLICATION, repasExclus: 0 });
+    expect(rapport.explication).toEqual({ ...EXPLICATION, repasExclus: 0, joursPresencesPrevues: 0 });
   });
 
   it("lit un rapport sans comparaison ni ligne, filtré sur un site", async () => {
@@ -73,6 +75,7 @@ describe("PilotageGatewayHttp", () => {
     expect(rapport.rapport).toBe("PERTES");
     expect(rapport.periodeB).toBeNull();
     expect(rapport.lignes).toEqual({ elements: [], page: 1, totalPages: 0 });
+    expect(rapport.explication.joursPresencesPrevues).toBe(4);
   });
 
   it("lit l'évolution de tous les sites", async () => {
@@ -117,6 +120,22 @@ describe("PilotageGatewayHttp", () => {
     const references = await new PilotageGatewayHttp(http).references();
 
     // Assert
-    expect(references).toEqual({ sites: [], organisationEntiere: true, rapports: [], periodicites: [], axes: ["ORGANISATION"] });
+    expect(references).toMatchObject({ sites: [], organisationEntiere: true, rapports: [], periodicites: [], axes: ["ORGANISATION"] });
+  });
+
+  it("retient les axes publiés pour chaque rapport, connus et offerts seulement (VF-51)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "/api/v1/pilotage/references": () => ({ organisationEntiere: false,
+      rapports: ["ACHATS", "COUT_CONVIVE"], axes: ["SITE", "FOURNISSEUR", "FAMILLE", "ORGANISATION"],
+      axesParRapport: { ACHATS: ["FOURNISSEUR", "AUTRE", "ORGANISATION", "SITE"], COUT_CONVIVE: ["SITE"] } }) });
+
+    // Act
+    const references = await new PilotageGatewayHttp(http).references();
+
+    // Assert
+    expect(references.rapports).toEqual(["ACHATS", "COUT_CONVIVE"]);
+    expect(references.axesParRapport.ACHATS).toEqual(["SITE", "FOURNISSEUR"]);
+    expect(references.axesParRapport.COUT_CONVIVE).toEqual(["SITE"]);
+    expect(references.axesParRapport.SERVI).toEqual([]);
   });
 });

@@ -3,26 +3,36 @@ package ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.config;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.DonneesExclues;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.AchatsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CommandesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CompositionPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CyclesPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.FamillesPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.FournisseursPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.InventairePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PresencesConvivesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PresencesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PrestatairesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ProductionPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.RenduRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SitesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.TypesRepasPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ValorisationInventairePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.EvolutionCoutsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ExporterRapportGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.RapportCoutsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ReferencesPilotageGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.TableauDeBordGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.AssemblageRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.BornesJournee;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAchats;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAlertes;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculCoutConvive;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculFaits;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculValeurInventaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesTableau;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteeTableau;
@@ -38,6 +48,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeRapport;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.time.Clock;
 import java.util.Map;
 
 /**
@@ -52,14 +63,31 @@ public class ConfigurationPilotage {
         return new PorteePilotage(portee, sites);
     }
 
+    /** Registre des rapports comptables (VF-51, ADR 0179) : chaque type de rapport et son calcul. */
+    record RapportsComptables(Map<TypeRapport, CalculFaits> calculs) {
+    }
+
+    /** Un rapport comptable ajouté au logiciel s'inscrit ici avec son calcul (ADR 0179). */
     @Bean
-    CalculRapport calculRapport(ProductionPilotage production, CoutsPilotage couts, DonneesExclues exclusions) {
-        return new CalculRapport(production, couts, exclusions);
+    RapportsComptables rapportsComptables(AchatsPilotage achats, ValorisationInventairePilotage valorisation,
+                                          PresencesConvivesPilotage presences, Clock clock) {
+        BornesJournee journees = new BornesJournee(clock.getZone());
+        return new RapportsComptables(Map.of(
+                TypeRapport.ACHATS, new CalculAchats(achats),
+                TypeRapport.VALEUR_INVENTAIRE, new CalculValeurInventaire(valorisation, journees),
+                TypeRapport.COUT_CONVIVE, new CalculCoutConvive(new CalculCoutConvive.Sources(valorisation, presences), journees)));
     }
 
     @Bean
-    AssemblageRapport.Sources sourcesPilotage(PrestatairesPilotage prestataires, TypesRepasPilotage typesRepas) {
-        return new AssemblageRapport.Sources(prestataires, typesRepas);
+    CalculRapport calculRapport(ProductionPilotage production, CoutsPilotage couts, DonneesExclues exclusions,
+                                RapportsComptables comptables) {
+        return new CalculRapport(production, couts, exclusions, comptables.calculs());
+    }
+
+    @Bean
+    AssemblageRapport.Sources sourcesPilotage(PrestatairesPilotage prestataires, TypesRepasPilotage typesRepas,
+                                              FournisseursPilotage fournisseurs, FamillesPilotage familles) {
+        return new AssemblageRapport.Sources(prestataires, typesRepas, fournisseurs, familles);
     }
 
     @Bean

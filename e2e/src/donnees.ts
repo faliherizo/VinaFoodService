@@ -33,6 +33,7 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
+import vf51 from "../donnees/vf51-rapports-comptables.json" with { type: "json" };
 import vf14 from "../donnees/vf14-alertes.json" with { type: "json" };
 import vf50 from "../donnees/vf50-abonnements-alertes.json" with { type: "json" };
 import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
@@ -583,6 +584,13 @@ exiger(/^\d+$/.test(VF13.quantiteExcessive), "vf13.quantiteExcessive doit être 
  */
 export const VF24 = textes(vf24, "vf24");
 exiger(VF24.cheminAucuneDonnee.startsWith(`${VF24.chemin}?`), "vf24.cheminAucuneDonnee doit viser l'écran des rapports");
+
+/**
+ * VF-51 — rapports comptables (achats reçus, valeur de l'inventaire, coût par convive) dans l'écran des rapports de VF-24 : libellés
+ * des choix et des colonnes ; rien n'est écrit.
+ */
+export const VF51 = textes(vf51, "vf51");
+exiger(VF51.chemin === VF24.chemin, "vf51.chemin doit viser l'écran des rapports");
 
 /**
  * VF-25 — tableaux de bord par profil : libellés de l'écran `/` ; l'utilisateur des tirs lit les rapports et les coûts sur tout le

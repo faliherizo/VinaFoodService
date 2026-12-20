@@ -271,4 +271,88 @@ describe("PageRapportsCouts", () => {
     expect(await screen.findByRole("table", { name: "Results, week of November 30, 2026" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Cost reports" })).toBeInTheDocument();
   });
+
+  it("n'offre que les axes du rapport choisi, et demande les achats par fournisseur (VF-51)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { pilotage } = rendre("/finances/rapports");
+    const formulaire = await screen.findByRole("form", { name: "Paramètres du rapport" });
+    expect(within(within(formulaire).getByLabelText("Consolider par")).queryByRole("option", { name: "Fournisseur" }))
+      .not.toBeInTheDocument();
+    await utilisateur.selectOptions(within(formulaire).getByLabelText("Rapport"), "ACHATS");
+    const axe = within(formulaire).getByLabelText("Consolider par");
+    await utilisateur.selectOptions(axe, "FOURNISSEUR");
+
+    // Act
+    await utilisateur.click(within(formulaire).getByRole("button", { name: "Produire le rapport" }));
+
+    // Assert
+    const axeOffert = await screen.findByLabelText("Consolider par");
+    expect(within(axeOffert).getByRole("option", { name: "Famille d'aliments" })).toBeInTheDocument();
+    expect(within(axeOffert).queryByRole("option", { name: "Menu (repas)" })).not.toBeInTheDocument();
+    await waitFor(() => expect(pilotage.demandes).toHaveLength(1));
+    expect(pilotage.demandes[0]?.parametres).toMatchObject({ rapport: "ACHATS", axe: "FOURNISSEUR" });
+  });
+
+  it("présente les achats d'une période en montant seul, sans portions ni coût unitaire (VF-51)", async () => {
+    // Arrange
+    const sansFournisseur: LigneRapport = { ...LIGNE_VIDE, montantA: 480 };
+
+    // Act
+    const { container } = rendre("/finances/rapports?rapport=ACHATS&periodicite=MENSUELLE&periodeA=2026-10-01&axe=FOURNISSEUR",
+      { ...DONNEES, lignes: [sansFournisseur], total: sansFournisseur });
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Résultats, octobre 2026" });
+    expect(within(tableau).getAllByRole("columnheader").map((entete) => entete.textContent)).toEqual(["Fournisseur", "Montant"]);
+    expect(within(tableau).getByRole("row", { name: /Fournisseur sans nom/ })).toHaveTextContent("480,00 $");
+    expect(screen.getByRole("heading", { level: 2, name: "Achats reçus, octobre 2026" })).toBeInTheDocument();
+    expect(screen.getByText(/^Achats reçus : quantités gardées des réceptions attestées/u)).toBeInTheDocument();
+    const evolution = await screen.findByRole("table", { name: "Achats reçus, 2 dernières périodes" });
+    expect(within(evolution).getAllByRole("columnheader").map((entete) => entete.textContent)).toEqual(["Période", "Montant"]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("compare la valeur de l'inventaire en montants, aux jours de référence de la valeur (VF-51)", async () => {
+    // Act
+    rendre("/finances/rapports?rapport=VALEUR_INVENTAIRE&periodicite=MENSUELLE&periodeA=2026-10-01&periodeB=2026-11-01&axe=SITE");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: /^Comparaison/ });
+    expect(within(tableau).getAllByRole("columnheader")).toHaveLength(4);
+    expect(screen.getByRole("figure", { name: /Valeur de l'inventaire/ })).toHaveTextContent("total du rapport : 2 750,00 $");
+    expect(screen.getByText("Jours de référence de la valeur : 31 octobre 2026 (période A) et 30 novembre 2026 (période B)."))
+      .toBeInTheDocument();
+    expect(screen.queryByText(/Jour de référence des prix/u)).not.toBeInTheDocument();
+  });
+
+  it("présente le coût par convive en présences et annonce les jours estimés sur présences prévues (VF-51)", async () => {
+    // Act
+    const { container } = rendre("/finances/rapports?rapport=COUT_CONVIVE&periodicite=MENSUELLE&periodeA=2026-10-01&axe=SITE",
+      { ...DONNEES, joursPresencesPrevues: 3 });
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Résultats, octobre 2026" });
+    expect(within(tableau).getAllByRole("columnheader").map((entete) => entete.textContent))
+      .toEqual(["Site", "Montant", "Présences", "Coût par convive", "Écart à la moyenne"]);
+    expect(screen.getByText(/^Coût par convive : valeur des denrées consommées/u)).toBeInTheDocument();
+    expect(screen.getByText("3 jours de site sans présence réelle comptent les présences prévues par les cédules : les coûts marqués « ≥ » "
+      + "sont estimés.")).toBeInTheDocument();
+    const evolution = await screen.findByRole("table", { name: "Coût par convive, 2 dernières périodes" });
+    expect(within(evolution).getAllByRole("columnheader").map((entete) => entete.textContent))
+      .toEqual(["Période", "Montant", "Présences", "Coût par convive"]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("parle anglais pour le coût par convive", async () => {
+    // Act
+    rendre("/finances/rapports?rapport=COUT_CONVIVE&periodicite=MENSUELLE&periodeA=2026-10-01&axe=SITE",
+      { ...DONNEES, joursPresencesPrevues: 1 }, "en-CA");
+
+    // Assert
+    const tableau = await screen.findByRole("table", { name: "Results, October 2026" });
+    expect(within(tableau).getAllByRole("columnheader").map((entete) => entete.textContent))
+      .toEqual(["Site", "Amount", "Attendance", "Cost per diner", "Variance from average"]);
+    expect(screen.getByText(/^1 site day without actual attendance/u)).toBeInTheDocument();
+  });
 });

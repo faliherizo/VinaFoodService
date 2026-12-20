@@ -1,11 +1,14 @@
-/** Rapport produit (VF-24) : coût des portions servies, ou valeur figée des pertes (EF-13 à EF-16). */
-export type TypeRapport = "SERVI" | "PERTES";
+/**
+ * Rapport produit (EF-13 à EF-16) : coût des portions servies ou valeur figée des pertes (VF-24) ; achats reçus, valeur de
+ * l'inventaire ou coût par convive (VF-51).
+ */
+export type TypeRapport = "SERVI" | "PERTES" | "ACHATS" | "VALEUR_INVENTAIRE" | "COUT_CONVIVE";
 
 /** Périodicités du logiciel (invariants du domaine, EF-13) : la période est celle qui contient le jour choisi. */
 export type Periodicite = "QUOTIDIENNE" | "HEBDOMADAIRE" | "MENSUELLE" | "TRIMESTRIELLE" | "ANNUELLE";
 
 /** Axe de consolidation (EF-14) ; « ORGANISATION » n'est offert qu'à qui lit tout le tenant. */
-export type Axe = "RECETTE" | "MENU" | "SITE" | "PRESTATAIRE" | "ORGANISATION";
+export type Axe = "RECETTE" | "MENU" | "SITE" | "PRESTATAIRE" | "ORGANISATION" | "FOURNISSEUR" | "FAMILLE";
 
 /** Site de la portée de l'utilisateur. */
 export interface SitePilotage {
@@ -20,6 +23,8 @@ export interface ReferencesPilotage {
   readonly rapports: readonly TypeRapport[];
   readonly periodicites: readonly Periodicite[];
   readonly axes: readonly Axe[];
+  /** Axes que chaque rapport admet, parmi ceux offerts (VF-51) : un achat n'a pas de menu, une valeur de site pas de recette. */
+  readonly axesParRapport: Readonly<Record<TypeRapport, readonly Axe[]>>;
 }
 
 /** Paramètres d'un rapport ; `periodeB` et `siteId` vides : sans comparaison, tous les sites de la portée. */
@@ -78,6 +83,8 @@ export interface Explication {
   readonly pertesNonValorisees: number;
   /** Repas dont la production est exclue des calculs par le traitement d'une anomalie (VF-39 ; EF-63). */
   readonly repasExclus: number;
+  /** Jours de site comptés en présences prévues faute de présences réelles (coût par convive, VF-51, ADR 0179). */
+  readonly joursPresencesPrevues: number;
 }
 
 export interface RapportCouts {

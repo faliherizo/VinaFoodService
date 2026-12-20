@@ -8009,7 +8009,10 @@
     },
     "rapport": {
       "SERVI": "Cost of portions served",
-      "PERTES": "Value of losses"
+      "PERTES": "Value of losses",
+      "ACHATS": "Purchases received",
+      "VALEUR_INVENTAIRE": "Inventory value",
+      "COUT_CONVIVE": "Cost per diner"
     },
     "periodicite": {
       "QUOTIDIENNE": "Daily",
@@ -8023,7 +8026,9 @@
       "MENU": "Menu (meal)",
       "SITE": "Site",
       "PRESTATAIRE": "Service provider",
-      "ORGANISATION": "Organization"
+      "ORGANISATION": "Organization",
+      "FOURNISSEUR": "Supplier",
+      "FAMILLE": "Food family"
     },
     "periode": {
       "jour": "{{date}}",
@@ -8036,21 +8041,32 @@
         "MENU": "No meal",
         "SITE": "Unnamed site",
         "PRESTATAIRE": "No service provider",
-        "ORGANISATION": "Organization"
+        "ORGANISATION": "Organization",
+        "FOURNISSEUR": "Unnamed supplier",
+        "FAMILLE": "No family"
       }
     },
     "titreRapport": {
       "SERVI": "Cost of portions served, {{periode}}",
-      "PERTES": "Value of losses, {{periode}}"
+      "PERTES": "Value of losses, {{periode}}",
+      "ACHATS": "Purchases received, {{periode}}",
+      "VALEUR_INVENTAIRE": "Inventory value, {{periode}}",
+      "COUT_CONVIVE": "Cost per diner, {{periode}}"
     },
     "graphique": {
       "titre": {
         "SERVI": "Cost per portion served, {{periode}}",
-        "PERTES": "Value of losses, {{periode}}"
+        "PERTES": "Value of losses, {{periode}}",
+        "ACHATS": "Purchases received, {{periode}}",
+        "VALEUR_INVENTAIRE": "Inventory value, {{periode}}",
+        "COUT_CONVIVE": "Cost per diner, {{periode}}"
       },
       "reference": {
         "SERVI": "Comparison · average of the whole report:",
-        "PERTES": "Comparison · report total:"
+        "PERTES": "Comparison · report total:",
+        "ACHATS": "Comparison · report total:",
+        "VALEUR_INVENTAIRE": "Comparison · report total:",
+        "COUT_CONVIVE": "Comparison · average of the whole report:"
       }
     },
     "tableau": {
@@ -8065,7 +8081,9 @@
       "portions": "Portions",
       "coutUnitaire": "Cost per portion",
       "ecartMoyenne": "Variance from average",
-      "total": "Total"
+      "total": "Total",
+      "presences": "Attendance",
+      "coutParConvive": "Cost per diner"
     },
     "evolution": {
       "titre": "Trend over time",
@@ -8073,7 +8091,10 @@
       "periode": "Period",
       "legende": {
         "SERVI": "Cost of portions served, last {{nombre}} periods",
-        "PERTES": "Value of losses, last {{nombre}} periods"
+        "PERTES": "Value of losses, last {{nombre}} periods",
+        "ACHATS": "Purchases received, last {{nombre}} periods",
+        "VALEUR_INVENTAIRE": "Inventory value, last {{nombre}} periods",
+        "COUT_CONVIVE": "Cost per diner, last {{nombre}} periods"
       }
     },
     "explication": {
@@ -8088,7 +8109,14 @@
       "pertesNonValorisees_one": "{{count}} loss not valued: amounts marked “≥” are minimums.",
       "pertesNonValorisees_other": "{{count}} losses not valued: amounts marked “≥” are minimums.",
       "repasExclus_one": "{{count}} meal set aside: its production is excluded from calculations by an anomaly decision.",
-      "repasExclus_other": "{{count}} meals set aside: their production is excluded from calculations by an anomaly decision."
+      "repasExclus_other": "{{count}} meals set aside: their production is excluded from calculations by an anomaly decision.",
+      "methodeAchats": "Purchases received: quantities kept from attested receipts, at the receipt price (substitution price if any), by delivery day.",
+      "methodeValeurInventaire": "Inventory value: theoretical value of each site at the end of the reference day, sum of movements valued at weighted average cost.",
+      "referenceInventaire": "Reference day of the value: {{a}}.",
+      "referenceInventaireAB": "Reference days of the value: {{a}} (period A) and {{b}} (period B).",
+      "methodeCoutConvive": "Cost per diner: value of food consumed (production issues and losses, at weighted average cost) divided by meal attendance.",
+      "joursPresencesPrevues_one": "{{count}} site day without actual attendance counts the attendance forecast by the schedules: costs marked “≥” are estimates.",
+      "joursPresencesPrevues_other": "{{count}} site days without actual attendance count the attendance forecast by the schedules: costs marked “≥” are estimates."
     },
     "export": {
       "csv": "Export as CSV",

@@ -1,5 +1,5 @@
 {
-  "_description": "Rapports de coûts (VF-24) au camp ${camp} : portions servies du poulet à la crème (${recette}) inscrites par le jeu « production ». Dates relatives au jour d'exécution. Valeurs fictives.",
+  "_description": "Rapports de coûts (VF-24) au camp ${camp} : portions servies du poulet à la crème (${recette}) inscrites par le jeu « production ». Dates relatives au jour d'exécution. Valeurs fictives ; rapports comptables (VF-51) : achats, valeur d'inventaire et coût par convive au camp.",
   "requetes": {
     "les références des rapports": {
       "methode": "GET",
@@ -27,7 +27,7 @@
     },
     "un rapport mal paramétré": {
       "methode": "GET",
-      "chemin": "/api/v1/pilotage/rapports/couts?rapport=ACHATS&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=FOURNISSEUR"
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=INCONNU&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=INCONNU"
     },
     "l'évolution des six derniers mois": {
       "methode": "GET",
@@ -36,6 +36,98 @@
     "l'export CSV du rapport": {
       "methode": "GET",
       "chemin": "/api/v1/pilotage/rapports/couts/export.csv?rapport=SERVI&periodicite=MENSUELLE&periodeA=${aujourdhui-1}&axe=RECETTE"
+    },
+    "les achats du mois par menu": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=ACHATS&periodicite=MENSUELLE&periodeA=${aujourdhui}&axe=MENU"
+    },
+    "les achats du mois par fournisseur": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=ACHATS&periodicite=MENSUELLE&periodeA=${aujourdhui}&axe=FOURNISSEUR"
+    },
+    "les achats du mois par famille d'aliments": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=ACHATS&periodicite=MENSUELLE&periodeA=${aujourdhui}&axe=FAMILLE"
+    },
+    "la valeur d'inventaire du mois par site": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=VALEUR_INVENTAIRE&periodicite=MENSUELLE&periodeA=${aujourdhui}&axe=SITE"
+    },
+    "l'export CSV de la valeur d'inventaire": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts/export.csv?rapport=VALEUR_INVENTAIRE&periodicite=MENSUELLE&periodeA=${aujourdhui}&axe=SITE"
+    },
+    "les repas de la prévision désignés": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues",
+        "corps": {
+          "code": "types-repas-prevision",
+          "libelles": {
+            "fr-CA": "Types de repas"
+          }
+        },
+        "retenir": "repasPrevision"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/catalogues/${repasPrevision}/valeurs",
+        "corps": {
+          "code": "DINER",
+          "libelles": {
+            "fr-CA": "Dîner"
+          },
+          "effetDu": "2020-01-01"
+        },
+        "retenir": "dinerPrevision"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/referentiels/designations",
+        "corps": {
+          "role": "prevision.types-repas",
+          "catalogueId": "${repasPrevision}"
+        }
+      }
+    ],
+    "l'équipe de dix au camp": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/prevision/contingents",
+        "corps": {
+          "nom": "Équipe de forage",
+          "effectif": 10
+        },
+        "retenir": "equipe"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/prevision/contingents/${equipe}/cedules",
+        "corps": {
+          "siteId": "${camp}",
+          "joursPresents": 60,
+          "joursAbsents": 0,
+          "premiereArrivee": "${aujourdhui-40}"
+        }
+      }
+    ],
+    "le réel de 8 au dîner d'hier au camp": {
+      "methode": "PUT",
+      "chemin": "/api/v1/prevision/presences-reelles",
+      "corps": {
+        "siteId": "${camp}",
+        "jour": "${aujourdhui-1}",
+        "typeRepasId": "${dinerPrevision}",
+        "nombre": 8
+      }
+    },
+    "le coût par convive d'hier comparé à avant-hier": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=COUT_CONVIVE&periodicite=QUOTIDIENNE&periodeA=${aujourdhui-1}&periodeB=${aujourdhui-2}&axe=SITE"
+    },
+    "la valeur d'inventaire du mois précédent comparée à ce mois": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/rapports/couts?rapport=VALEUR_INVENTAIRE&periodicite=MENSUELLE&periodeA=${aujourdhui-40}&periodeB=${aujourdhui}&axe=SITE"
     }
   }
 }
