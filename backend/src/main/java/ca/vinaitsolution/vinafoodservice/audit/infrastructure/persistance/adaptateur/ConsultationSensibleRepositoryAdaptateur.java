@@ -31,7 +31,7 @@ public class ConsultationSensibleRepositoryAdaptateur implements ConsultationSen
         jdbc.sql(ConsultationSensibleSql.INSERTION)
                 .param("locataire", consultation.locataire().valeur()).param("id", consultation.id().valeur())
                 .param("acteur", consultation.acteur().sujet()).param("nature", detail.nature().name())
-                .param("patient", detail.patient()).param("element", detail.element())
+                .param("personne", detail.personne()).param("element", detail.element())
                 .param("motif", detail.motif().orElse(null)).param("horodatage", Timestamp.from(detail.moment()))
                 .update();
     }

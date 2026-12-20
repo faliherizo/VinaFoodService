@@ -1,5 +1,5 @@
 /**
- * Catégorie proposée par la plateforme (MT-08 b et c) : famille (clinique, surveillance, administrative, audit), protégée si toujours
+ * Catégorie proposée par la plateforme (MT-08 b et c) : famille (sécurité, administrative, audit), protégée si toujours
  * archivée et disposée seulement sur approbation, bornes de la durée active en jours.
  */
 export interface CategorieRetention {

@@ -64,7 +64,7 @@ describe("PageLocataire", () => {
 
     // Assert
     expect(await screen.findByText("Destruction exécutée : 4 lignes détruites.")).toBeInTheDocument();
-    expect(screen.getByRole("row", { name: "patient.patient 3" })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: "recette.recette 3" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Réactiver le tenant" })).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
@@ -93,16 +93,16 @@ describe("PageLocataire", () => {
   it("liste les modules du tenant avec leur état et le socle (MT-10 a, CA-1)", async () => {
     // Arrange
     const plateforme = memoire("ACTIF");
-    plateforme.inactifs.set("t-1", ["laboratoire"]);
+    plateforme.inactifs.set("t-1", ["menu"]);
 
     // Act
     const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
 
     // Assert
     const tableau = await screen.findByRole("table", { name: "Modules du tenant et leur état" }, { timeout: 5000 });
-    expect(within(tableau).getByRole("row", { name: /Résultats de laboratoire Désactivé Interfaces HL7 \(ADT\)/ })).toBeInTheDocument();
+    expect(within(tableau).getByRole("row", { name: /Cycles et menus Désactivé Échanges avec les fournisseurs et la comptabilité/ })).toBeInTheDocument();
     expect(within(tableau).getByRole("row", { name: /Utilisateurs et rôles Socle, toujours actif/ })).toBeInTheDocument();
-    expect(within(tableau).getByRole("row", { name: /Interfaces HL7 \(ADT\) Actif/ })).toBeInTheDocument();
+    expect(within(tableau).getByRole("row", { name: /Échanges avec les fournisseurs et la comptabilité Actif/ })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -115,15 +115,15 @@ describe("PageLocataire", () => {
     const modale = screen.getByRole("dialog");
     expect(within(modale).getByRole("checkbox", { name: /Utilisateurs et rôles/ })).toBeDisabled();
     expect(await violations(container)).toEqual([]);
-    await utilisateur.click(within(modale).getByRole("checkbox", { name: "Résultats de laboratoire" }));
+    await utilisateur.click(within(modale).getByRole("checkbox", { name: "Cycles et menus" }));
 
     // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les modules" }));
 
     // Assert
-    expect(await screen.findByRole("row", { name: /Résultats de laboratoire Désactivé/ })).toBeInTheDocument();
+    expect(await screen.findByRole("row", { name: /Cycles et menus Désactivé/ })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(plateforme.inactifs.get("t-1")).toEqual(["laboratoire"]);
+    expect(plateforme.inactifs.get("t-1")).toEqual(["menu"]);
   });
 
   it("explique sous la liste qu'un module encore requis ne peut pas être désactivé (CA-4)", async () => {
@@ -133,7 +133,7 @@ describe("PageLocataire", () => {
     const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier les modules" }, { timeout: 5000 }));
     const modale = screen.getByRole("dialog");
-    await utilisateur.click(within(modale).getByRole("checkbox", { name: "Interfaces HL7 (ADT)" }));
+    await utilisateur.click(within(modale).getByRole("checkbox", { name: "Échanges avec les fournisseurs et la comptabilité" }));
 
     // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les modules" }));
@@ -150,7 +150,7 @@ describe("PageLocataire", () => {
     const utilisateur = userEvent.setup();
     rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier les modules" }, { timeout: 5000 }));
-    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("checkbox", { name: "Interfaces HL7 (ADT)" }));
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("checkbox", { name: "Échanges avec les fournisseurs et la comptabilité" }));
     await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer les modules" }));
     await screen.findAllByText(/Un module actif a besoin/);
     await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Annuler" }));
@@ -165,7 +165,7 @@ describe("PageLocataire", () => {
   it("présente décoché un module déjà désactivé", async () => {
     // Arrange
     const plateforme = memoire("ACTIF");
-    plateforme.inactifs.set("t-1", ["laboratoire"]);
+    plateforme.inactifs.set("t-1", ["menu"]);
     const utilisateur = userEvent.setup();
     rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
 
@@ -173,8 +173,8 @@ describe("PageLocataire", () => {
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier les modules" }, { timeout: 5000 }));
 
     // Assert
-    expect(within(screen.getByRole("dialog")).getByRole("checkbox", { name: "Résultats de laboratoire" })).not.toBeChecked();
-    expect(within(screen.getByRole("dialog")).getByRole("checkbox", { name: "Interfaces HL7 (ADT)" })).toBeChecked();
+    expect(within(screen.getByRole("dialog")).getByRole("checkbox", { name: "Cycles et menus" })).not.toBeChecked();
+    expect(within(screen.getByRole("dialog")).getByRole("checkbox", { name: "Échanges avec les fournisseurs et la comptabilité" })).toBeChecked();
   });
 
   it("signale un accès refusé aux modules du tenant", async () => {
@@ -194,7 +194,7 @@ describe("PageLocataire", () => {
     // Arrange
     const plateforme = memoire("ACTIF");
     plateforme.catalogueOffres = [{ id: "o-1", code: "essentielle", nom: "Essentielle", modulesInclus: ["integration"],
-      modulesOptionnels: ["laboratoire"], licencesIncluses: 2, plafondLicences: null, tarif: { abonnement: 0, licenceEnSus: 0, modules: {} } }];
+      modulesOptionnels: ["menu"], licencesIncluses: 2, plafondLicences: null, tarif: { abonnement: 0, licenceEnSus: 0, modules: {} } }];
     plateforme.licencesActives.set("t-1", 3);
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/plateforme/locataires/t-1", { session: sessionPlateforme(), plateforme });
@@ -213,7 +213,7 @@ describe("PageLocataire", () => {
     // Assert
     expect(await screen.findByText("Essentielle (essentielle)")).toBeInTheDocument();
     expect(screen.getByText("Licences en sus du quota").nextElementSibling).toHaveTextContent("1");
-    expect(screen.getByRole("row", { name: "Résultats de laboratoire Désactivé Interfaces HL7 (ADT)" })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: "Cycles et menus Désactivé Échanges avec les fournisseurs et la comptabilité" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

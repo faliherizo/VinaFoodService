@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinafoodservice.identite.domaine.valeur;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 
-/** Nom du rôle tel que le tenant le présente (ex. « Pharmacienne ATB »). */
+/** Nom du rôle tel que le tenant le présente (ex. « Chef cuisinier »). */
 public record NomRole(String valeur) {
 
     static final int LONGUEUR_MINIMALE = 2;

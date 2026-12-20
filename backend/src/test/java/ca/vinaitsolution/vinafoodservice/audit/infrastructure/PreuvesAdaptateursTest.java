@@ -79,7 +79,7 @@ class PreuvesAdaptateursTest extends IntegrationPostgres {
         assertThat(pieces).containsOnlyKeys("journal-configuration.csv", "consultations-sensibles.csv", "attestation-isolement.json",
                 "manifeste.json");
         assertThat(new String(pieces.get("consultations-sensibles.csv"), StandardCharsets.UTF_8))
-                .startsWith("id,acteur,nature,patient_id,element_id,motif,horodatage\r\n").contains(",\"Vérification, \"\"urgente\"\"\",");
+                .startsWith("id,acteur,nature,personne_id,element_id,motif,horodatage\r\n").contains(",\"Vérification, \"\"urgente\"\"\",");
         JsonNode manifeste = json.readTree(pieces.get("manifeste.json"));
         assertThat(manifeste.get("periode").get("fin").asString()).isEqualTo("2026-11-12");
         manifeste.get("pieces").forEach(piece -> assertThat(piece.get("sha256").asString())

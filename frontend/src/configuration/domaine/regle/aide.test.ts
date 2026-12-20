@@ -68,7 +68,7 @@ describe("aide (MT-11)", () => {
 
   it.each([
     [{ vue: "sejours" }, "sejours"],
-    [{ vue: "patients", aide: "patientsFiche" }, "patientsFiche"],
+    [{ vue: "recettes", aide: "ficheRecette" }, "ficheRecette"],
   ])("prend la clé d'aide de la route, à défaut sa vue (%o)", (reperes, attendue) => {
     // Arrange (repères fournis)
 

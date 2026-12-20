@@ -61,7 +61,12 @@ test.describe("MT-10 a — modules activables par tenant", () => {
       expect(session.permissions).toContain(MT10A.moduleRequis.permission);
     });
 
-  test("un module encore requis par un module actif ne se désactive pas, expliqué sous la liste (CA-4)", async ({ page, request }) => {
+  /*
+   * Aucune dépendance entre modules n'est configurée dans VinaFoodService (application.yml : vinafood.modules.dependances vide) :
+   * le couple « laboratoire requiert intégration HL7 » du socle n'existe plus (VF-54). La règle reste couverte par les essais
+   * unitaires du serveur ; ce scénario reprendra dès qu'une dépendance sera déclarée (question au client, fiche VF-54).
+   */
+  test.fixme("un module encore requis par un module actif ne se désactive pas, expliqué sous la liste (CA-4)", async ({ page, request }) => {
     // Arrange
     const tenant = await tenantAvecRole(request);
     await ouvrirModules(page, tenant);

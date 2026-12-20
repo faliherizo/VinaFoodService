@@ -154,7 +154,7 @@ class AdministrationAnnuaireTest {
     @Test
     void doitRefuserLEnrolementDUnUtilisateurInconnuDesLaReauthentification() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         DemarrerEnrolementCommande demarrage = new DemarrerEnrolementCommande(TENANT, new SujetUtilisateur("fantome"), AnnuaireBanc.preuve());
 
         // Act
@@ -314,10 +314,10 @@ class AdministrationAnnuaireTest {
     @Test
     void doitAjouterPuisRetirerUneCorrespondance() {
         // Arrange
-        Role role = IdentiteFabrique.role(TENANT, "pharm", "pharmacie.lire");
+        Role role = IdentiteFabrique.role(TENANT, "cuis", "inventaire.lire");
         banc.identite.ajouter(role);
         CorrespondanceGroupeId id = banc.ajoutCorrespondance().traiter(new AjouterCorrespondanceCommande(TENANT,
-                AnnuaireBanc.GROUPE_PHARMACIENS, role.id().valeur()));
+                AnnuaireBanc.GROUPE_CUISINIERS, role.id().valeur()));
 
         // Act
         banc.retraitCorrespondance().traiter(new RetirerCorrespondanceCommande(TENANT, id));
@@ -331,9 +331,9 @@ class AdministrationAnnuaireTest {
     @Test
     void doitRefuserUneCorrespondanceEnDoubleOuVersUnRoleInconnu() {
         // Arrange
-        Role role = IdentiteFabrique.role(TENANT, "pharm", "pharmacie.lire");
+        Role role = IdentiteFabrique.role(TENANT, "cuis", "inventaire.lire");
         banc.identite.ajouter(role);
-        AjouterCorrespondanceCommande commande = new AjouterCorrespondanceCommande(TENANT, AnnuaireBanc.GROUPE_PHARMACIENS,
+        AjouterCorrespondanceCommande commande = new AjouterCorrespondanceCommande(TENANT, AnnuaireBanc.GROUPE_CUISINIERS,
                 role.id().valeur());
         banc.ajoutCorrespondance().traiter(commande);
 
@@ -343,11 +343,11 @@ class AdministrationAnnuaireTest {
         // Assert
         assertThat(refus).isInstanceOf(CorrespondanceExistante.class);
         assertThatExceptionOfType(RoleIntrouvable.class).isThrownBy(() -> banc.ajoutCorrespondance().traiter(
-                new AjouterCorrespondanceCommande(TENANT, AnnuaireBanc.GROUPE_PHARMACIENS, UUID.randomUUID())));
+                new AjouterCorrespondanceCommande(TENANT, AnnuaireBanc.GROUPE_CUISINIERS, UUID.randomUUID())));
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.ajoutCorrespondance().traiter(
-                new AjouterCorrespondanceCommande(TENANT, AnnuaireBanc.GROUPE_PHARMACIENS, null)));
+                new AjouterCorrespondanceCommande(TENANT, AnnuaireBanc.GROUPE_CUISINIERS, null)));
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.ajoutCorrespondance().traiter(
-                new AjouterCorrespondanceCommande(TENANT, "pharmaciens", role.id().valeur())));
+                new AjouterCorrespondanceCommande(TENANT, "cuisiniers", role.id().valeur())));
     }
 
     @Test

@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 /** Clés des cartes, dans l'ordre d'affichage : le texte vit dans les ressources i18n (`vitrine.*`), jamais ici. */
-const FONCTIONS = ["depistage", "alertes", "ligneTemps", "listes", "interventions", "rapports"] as const;
-const INDICATEURS = ["consommation", "antibiogrammes", "interventions", "correlations"] as const;
-const CONFIANCE = ["hebergement", "loi25", "annuaire", "hl7", "francais", "terminologie"] as const;
+const FONCTIONS = ["recettes", "menus", "previsions", "approvisionnement", "inventaire", "rapports"] as const;
+const INDICATEURS = ["coutRepas", "pertes", "budget", "popularite"] as const;
+const CONFIANCE = ["hebergement", "loi25", "annuaire", "echanges", "francais", "referentiels"] as const;
 
 /** Une preuve : son terme fort, puis sa précision, dans le même élément de liste. */
 function Preuves({ section, cles }: { readonly section: string; readonly cles: readonly string[] }) {

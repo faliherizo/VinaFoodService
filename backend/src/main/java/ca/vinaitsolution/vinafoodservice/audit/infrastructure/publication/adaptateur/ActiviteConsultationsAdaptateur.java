@@ -33,7 +33,7 @@ public class ActiviteConsultationsAdaptateur implements ActiviteConsultations {
         portee.appliquer(locataire);
         return jdbc.sql(ConsultationSensibleSql.ACTIVITE).params(Map.of("locataire", locataire.valeur(), "acteur", acteur, "nature", nature,
                 "depuis", Timestamp.from(depuis))).query((ligne, rang) -> new ActiviteActeurVue(ligne.getLong("consultations"),
-                ligne.getLong("patients"), Optional.ofNullable(ligne.getObject("premiere", OffsetDateTime.class)).map(OffsetDateTime::toInstant)))
+                ligne.getLong("personnes"), Optional.ofNullable(ligne.getObject("premiere", OffsetDateTime.class)).map(OffsetDateTime::toInstant)))
                 .single();
     }
 }

@@ -192,7 +192,7 @@ class LocataireControllerTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRefuserLesDonneesCliniquesAUnJetonDePlateforme() throws Exception {
+    void doitRefuserLesDonneesDuTenantAUnJetonDePlateforme() throws Exception {
         // Act
         ResultActions reponse = mvc.perform(get("/api/v1/installations")
                 .header(HttpHeaders.AUTHORIZATION, Jetons.porteurPlateforme("organisation.lire")));

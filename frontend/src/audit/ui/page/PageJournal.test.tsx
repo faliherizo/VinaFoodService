@@ -11,7 +11,7 @@ const entree = (rang: number, domaine: string): EntreeJournal => ({ rang, horoda
 
 function memoire(): AuditMemoire {
   const audit = new AuditMemoire();
-  audit.entrees = Array.from({ length: 21 }, (_valeur, indice) => entree(21 - indice, indice === 0 ? "laboratoire.parametres.reviser"
+  audit.entrees = Array.from({ length: 21 }, (_valeur, indice) => entree(21 - indice, indice === 0 ? "recette.parametres.reviser"
     : "referentiel.catalogue.creer"));
   return audit;
 }
@@ -36,13 +36,13 @@ describe("PageJournal", () => {
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/journal", { audit: memoire() });
     const filtres = await screen.findByRole("form", { name: "Filtrer le journal" }, { timeout: 5000 });
-    await utilisateur.type(within(filtres).getByLabelText("Famille"), "laboratoire");
+    await utilisateur.type(within(filtres).getByLabelText("Famille"), "recette");
 
     // Act
     await utilisateur.click(within(filtres).getByRole("button", { name: "Filtrer" }));
 
     // Assert
-    expect(await screen.findByRole("row", { name: /laboratoire\.parametres\.reviser/ })).toBeInTheDocument();
+    expect(await screen.findByRole("row", { name: /recette\.parametres\.reviser/ })).toBeInTheDocument();
     expect(screen.getAllByRole("row")).toHaveLength(2);
     await utilisateur.type(within(filtres).getByLabelText("Premier jour"), "2026-11-12");
     await utilisateur.type(within(filtres).getByLabelText("Dernier jour"), "2026-11-01");
@@ -53,9 +53,9 @@ describe("PageJournal", () => {
   it("montre les versions d'un objet et leurs écarts dans une modale", async () => {
     // Arrange
     const audit = memoire();
-    audit.versionsFixees = [{ entree: { ...entree(21, "laboratoire.parametres.reviser"), version: 2 }, ecarts: [{ chemin: "formule.multiplicateur",
+    audit.versionsFixees = [{ entree: { ...entree(21, "recette.parametres.reviser"), version: 2 }, ecarts: [{ chemin: "formule.multiplicateur",
       nature: "MODIFICATION", avant: "1000", apres: "100" }, { chemin: "formule.etats[0]", nature: "RETRAIT", avant: "e", apres: null }] },
-    { entree: entree(1, "laboratoire.parametres.creer"), ecarts: [] }];
+    { entree: entree(1, "recette.parametres.creer"), ecarts: [] }];
     const utilisateur = userEvent.setup();
     const { container } = rendreRoute("/administration/journal", { audit });
 
@@ -124,7 +124,7 @@ describe("PageJournal", () => {
   it("pagine les versions et referme leur modale", async () => {
     // Arrange
     const audit = memoire();
-    audit.versionsFixees = [{ entree: entree(21, "laboratoire.parametres.reviser"), ecarts: [] }];
+    audit.versionsFixees = [{ entree: entree(21, "recette.parametres.reviser"), ecarts: [] }];
     audit.pagesDeVersions = 2;
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/journal", { audit });

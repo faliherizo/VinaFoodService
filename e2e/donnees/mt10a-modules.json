@@ -9,11 +9,11 @@
     "administrateurInitial": "admin@modules-e2e"
   },
   "role": {
-    "gabaritCode": "e2e-laboratoire-######",
-    "nom": "Laboratoire (E2E)",
+    "gabaritCode": "e2e-menus-######",
+    "nom": "Menus (E2E)",
     "permissions": [
-      "laboratoire.lire",
-      "integration.lire"
+      "menu.lire",
+      "recette.lire"
     ]
   },
   "operateur": {
@@ -24,13 +24,13 @@
     ]
   },
   "module": {
-    "libelle": "Résultats de laboratoire",
-    "permission": "laboratoire.lire",
-    "route": "/api/v1/laboratoire/parametres"
+    "libelle": "Cycles et menus",
+    "permission": "menu.lire",
+    "route": "/api/v1/menu/cycles"
   },
   "moduleRequis": {
-    "libelle": "Interfaces HL7 (ADT)",
-    "permission": "integration.lire"
+    "libelle": "Bottin de recettes",
+    "permission": "recette.lire"
   },
   "attendus": {
     "desactive": "Désactivé",

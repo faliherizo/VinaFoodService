@@ -30,7 +30,7 @@ class PreuvesApplicationTest {
 
     private static final Instant MAINTENANT = Instant.parse("2026-11-12T21:00:00Z");
     private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
-    private static final TableIsolementVue ISOLEE = new TableIsolementVue("patient.patient", true, true, true, false);
+    private static final TableIsolementVue ISOLEE = new TableIsolementVue("recette.recette", true, true, true, false);
     private final Horloge horloge = new Horloge() {
         @Override
         public Instant maintenant() {

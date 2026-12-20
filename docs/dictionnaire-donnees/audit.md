@@ -17,7 +17,7 @@ Aucun écran rattaché (module sans interface propre ou socle).
 
 ### `audit.consultation_sensible`
 
-- Créée par le changeset `vinafood:audit:001-consultation-sensible`
+- Créée par le changeset `vinafood:audit:001-consultation-sensible` — ADR 0100, VF-54
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT
@@ -28,7 +28,7 @@ Aucun écran rattaché (module sans interface propre ou socle).
 | `id` | UUID | oui |  |
 | `acteur` | VARCHAR(255) | oui |  |
 | `nature` | VARCHAR(40) | oui |  |
-| `patient_id` | UUID | oui |  |
+| `personne_id` | UUID | oui |  |
 | `element_id` | UUID | oui |  |
 | `motif` | VARCHAR(500) | non |  |
 | `horodatage` | TIMESTAMPTZ | oui |  |

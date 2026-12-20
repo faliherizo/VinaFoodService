@@ -4,13 +4,13 @@ import { ErreurApi } from "./ErreursApi";
 describe("ErreurApi", () => {
   it("retrouve le code d'erreur d'un champ", () => {
     // Arrange
-    const erreur = new ErreurApi(400, "commun.validation.invalide", [{ champ: "motif", code: "patient.demasquage.motif-requis" }]);
+    const erreur = new ErreurApi(400, "commun.validation.invalide", [{ champ: "libelles", code: "referentiel.libelles.francais-requis" }]);
 
     // Act
-    const code = erreur.erreurDuChamp("motif");
+    const code = erreur.erreurDuChamp("libelles");
 
     // Assert
-    expect(code).toBe("patient.demasquage.motif-requis");
+    expect(code).toBe("referentiel.libelles.francais-requis");
     expect(erreur.erreurDuChamp("nom")).toBeUndefined();
   });
 

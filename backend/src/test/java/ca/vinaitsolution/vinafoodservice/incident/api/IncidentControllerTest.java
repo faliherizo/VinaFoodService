@@ -84,7 +84,7 @@ class IncidentControllerTest extends IntegrationPostgres {
         lire(EVENEMENTS).andExpect(jsonPath("$.total").value(0));
         mvc.perform(get(EVENEMENTS + "/" + UUID.randomUUID()).header(HttpHeaders.AUTHORIZATION, responsable)).andExpect(status().isNotFound());
         envoyer("/api/v1/securite/seuils", "{\"seuil\": 0}").andExpect(status().isBadRequest());
-        mvc.perform(get(EVENEMENTS).header(HttpHeaders.AUTHORIZATION, Jetons.porteur(locataire, "patient.lire"))).andExpect(status().isForbidden());
+        mvc.perform(get(EVENEMENTS).header(HttpHeaders.AUTHORIZATION, Jetons.porteur(locataire, "recette.lire"))).andExpect(status().isForbidden());
     }
 
     private void demasquer(String acteur) {

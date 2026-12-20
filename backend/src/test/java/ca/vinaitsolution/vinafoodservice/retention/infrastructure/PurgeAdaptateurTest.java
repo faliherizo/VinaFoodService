@@ -178,7 +178,7 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     }
 
     private void consultation(UUID tenant, String horodatage) {
-        proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, patient_id, element_id, horodatage) "
+        proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, personne_id, element_id, horodatage) "
                 + "VALUES (:l, :id, 'admin-1', 'DEMASQUAGE', :p, :e, CAST(:h AS timestamptz))").param("l", tenant).param("id", UUID.randomUUID())
                 .param("p", UUID.randomUUID()).param("e", UUID.randomUUID()).param("h", horodatage).update();
     }

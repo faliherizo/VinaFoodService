@@ -41,7 +41,7 @@ describe("routes", () => {
     await utilisateur.click(await screen.findByRole("link", { name: "Types d'identifiant" }));
 
     // Assert
-    expect(await screen.findByRole("heading", { level: 1, name: "Types d'identifiant patient" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Types d'identifiant des personnes" })).toBeInTheDocument();
   });
 
   it("mène à l'administration des sites depuis la navigation", async () => {

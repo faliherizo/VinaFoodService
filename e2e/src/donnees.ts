@@ -88,15 +88,6 @@ import { readdirSync, readFileSync } from "node:fs";
 /** Données de test lues depuis JSON et validées au chargement : aucun littéral métier dans les tests (normes §6.2). */
 /** Écran contrôlé à chaque largeur ; `estAvecAide` : bouton « Aide » du bandeau (toute page sous session, MT-11). */
 export interface Ecran { readonly nom: string; readonly chemin: string; readonly titre: string; readonly estAvecAide: boolean }
-export interface IdentifiantGabarit {
-  readonly codeType: string; readonly libelle: string; readonly gabaritValeur: string; readonly visibles: number;
-  readonly installationId?: string;
-}
-export interface PatientGabarit {
-  readonly cas: string; readonly gabaritNom: string; readonly prenom: string; readonly dateNaissance: string;
-  readonly identifiants: readonly IdentifiantGabarit[];
-}
-export interface TypeAttendu { readonly code: string; readonly libelle: string; readonly sensibilite: string; readonly etat: string }
 
 function exiger(condition: boolean, message: string): void {
   if (!condition) throw new Error(`Données E2E invalides : ${message}`);
@@ -298,9 +289,6 @@ export const MT07 = {
   attendus: { actif: texte(mt07.attendus.actif, "attendus.actif"), toutLeTenant: texte(mt07.attendus.toutLeTenant, "attendus.toutLeTenant") },
 };
 
-export interface GabaritHl7 { readonly evenement: string; readonly segments: readonly string[] }
-
-
 exiger(st14.utilisatrice.identifiant !== st14.refus.identifiant, "st14 : l'utilisatrice refusée est distincte (le verrouillage d'un compte ne gêne pas l'autre)");
 exiger(Object.values(st14.fournisseur).every((selecteur) => selecteur.startsWith("#")), "st14 : sélecteurs d'identifiant de la page du fournisseur");
 
@@ -331,7 +319,7 @@ exiger(Object.values(mt08.destinataires).every((adresses) => adresses.length >= 
   && adresses.every((adresse) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(adresse))), "destinataires : 1 à 20 adresses courriel valides par type");
 exiger(Object.keys(mt08.destinataires).every((type) => type in mt08.libelles), "libellé de chaque type désigné");
 
-/** MT-08 a — destinataires désignés dans l'interface, notification préparée à la mise en exception d'un message HL7 fictif. */
+/** MT-08 a — destinataires désignés dans l'interface, notification préparée à la mise en exception d'un échange fictif. */
 export const MT08 = { ...mt08, tenant: texte(mt08.tenant, "tenant"),
   premierDestinataire: texte(mt08.destinataires.MESSAGE_EN_EXCEPTION[0], "destinataires.MESSAGE_EN_EXCEPTION[0]") };
 
@@ -400,17 +388,9 @@ exiger(mt02ter.pageProtegee.startsWith("/") && !mt02ter.pageProtegee.startsWith(
 /** MT-02 ter — aucune page sans session : connexion par un profil de démonstration, expiration, déconnexion. */
 export const MT02TER = { ...mt02ter, profil: texte(mt02ter.profil, "profil") };
 
-/** Message HL7 du gabarit, champs remplacés ; segments séparés par CR (HL7 v2). */
-export function messageHl7(gabarit: GabaritHl7, champs: Readonly<Record<string, string>>): string {
-  return gabarit.segments.join("\r").replace(/\{(\w+)\}/g, (_tout, champ: string) => {
-    const valeur = champs[champ];
-    exiger(valeur !== undefined, `champ HL7 {${champ}} non fourni`);
-    return valeur as string;
-  });
-}
-
 exiger(eft006.profils.demonstration !== eft006.profils.voisine, "eft006 : deux profils de connexion distincts (un même sujet, deux tenants)");
-exiger(eft006.patient.gabaritNom.includes("Isolement") && /#/.test(eft006.patient.gabaritNam), "eft006 : gabarits du patient");
+exiger(eft006.recette.gabaritNom.includes("Isolement") && Number.isInteger(eft006.recette.portionsBase) && eft006.recette.portionsBase >= 1,
+  "eft006 : gabarit de la recette (nom, portions de base entières)");
 
 /** EFT-006 — un même utilisateur affecté à deux tenants ne voit, dans chacun, que les données de ce tenant (profils MT-02 ter). */
 export const EFT006 = { ...eft006, tenant: texte(eft006.tenant, "tenant") };

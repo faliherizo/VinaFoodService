@@ -11,8 +11,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** MT-CA-6 et MT-CA-8 : isolation vérifiée dans le catalogue PostgreSQL, pas seulement dans le code. */
 class InspectionCatalogueTest extends IntegrationPostgres {
 
-    private static final String SCHEMAS = "('locataire', 'organisation', 'referentiel', 'patient', 'audit', 'pharmacie', "
-            + "'microbiologie', 'consommation', 'decision', 'intervention', 'suivi', 'catalogue', 'prevision', 'tarification', 'recette', "
+    private static final String SCHEMAS = "('locataire', 'organisation', 'referentiel', 'audit', "
+            + "'catalogue', 'prevision', 'tarification', 'recette', "
             + "'approvisionnement', 'pilotage')";
 
     @Test

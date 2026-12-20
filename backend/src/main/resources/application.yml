@@ -154,7 +154,7 @@ vinafood:
     cle-maitresse: ${VINAFOOD_SECOND_FACTEUR_CLE:}
     # Défis expirés ou épuisés retirés toutes les 15 minutes, tenant par tenant.
     purge-defis: ${VINAFOOD_SECOND_FACTEUR_PURGE_DEFIS:true}
-  # Clés maîtresses des identifiants patient (ADR 0006) : fournies par le coffre de secrets. Absentes = démarrage refusé.
+  # Clés maîtresses des identifiants des personnes (ADR 0006) : fournies par le coffre de secrets. Absentes = démarrage refusé.
   chiffrement:
     cle-maitresse: ${VINAFOOD_CHIFFREMENT_CLE_MAITRESSE:}
     cle-empreinte: ${VINAFOOD_CHIFFREMENT_CLE_EMPREINTE:}

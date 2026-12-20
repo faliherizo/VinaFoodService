@@ -11,7 +11,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Type d'identifiant patient défini par le tenant (ADR 0006). Invariant : un type de sensibilité élevée naît inactif et ne
+ * Type d'identifiant d'une personne défini par le tenant (ADR 0006). Invariant : un type de sensibilité élevée naît inactif et ne
  * s'active qu'avec une justification (principe de nécessité).
  */
 public final class TypeIdentifiant {

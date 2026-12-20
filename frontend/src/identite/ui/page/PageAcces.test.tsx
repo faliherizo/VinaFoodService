@@ -9,7 +9,7 @@ import { rendreRoute } from "../../../test/rendu";
 import type { Role, Utilisateur } from "../../domaine/modele/Acces";
 
 const CHEMIN = "/administration/acces";
-const CONSEILLERE: Role = { id: "r-1", code: "pharmacienne-atb", nom: "Pharmacienne ATB", permissions: ["patient.lire"] };
+const CONSEILLERE: Role = { id: "r-1", code: "cheffe-cuisine", nom: "Cheffe cuisinière", permissions: ["recette.lire"] };
 const JEANNE: Utilisateur = { id: "u-1", sujet: "jtremblay", nomAffiche: "Jeanne Tremblay", estActif: true };
 const MARC: Utilisateur = { id: "u-2", sujet: "mroy", nomAffiche: "Marc Roy", estActif: false };
 const LUCIE: Utilisateur = { id: "u-3", sujet: "lcote", nomAffiche: "Lucie Côté", estActif: true };
@@ -32,7 +32,7 @@ describe("PageAcces", () => {
     const { container } = rendreRoute(CHEMIN, { acces: new AccesMemoire([CONSEILLERE], [JEANNE, MARC]) });
 
     // Assert
-    expect(await screen.findByText("pharmacienne-atb — Pharmacienne ATB : patient.lire")).toBeInTheDocument();
+    expect(await screen.findByText("cheffe-cuisine — Cheffe cuisinière : recette.lire")).toBeInTheDocument();
     expect(await screen.findByRole("cell", { name: "Jeanne Tremblay (jtremblay)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Désactiver Jeanne Tremblay" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Réactiver Marc Roy" })).toBeInTheDocument();
@@ -78,16 +78,16 @@ describe("PageAcces", () => {
     // Arrange
     const acces = new AccesMemoire();
     const { utilisateur, container } = await ouvrir("Nouveau rôle", acces);
-    await utilisateur.type(within(modale()).getByLabelText("Code"), "Pharmacienne-ATB");
-    await utilisateur.type(within(modale()).getByLabelText("Nom"), "Pharmacienne ATB");
-    await utilisateur.click(await within(modale()).findByRole("checkbox", { name: "patient.lire" }));
+    await utilisateur.type(within(modale()).getByLabelText("Code"), "Cheffe-Cuisine");
+    await utilisateur.type(within(modale()).getByLabelText("Nom"), "Cheffe cuisinière");
+    await utilisateur.click(await within(modale()).findByRole("checkbox", { name: "recette.lire" }));
     expect(await violations(container)).toEqual([]);
 
     // Act
     await utilisateur.click(within(modale()).getByRole("button", { name: "Enregistrer le rôle" }));
 
     // Assert
-    expect(await screen.findByText("pharmacienne-atb — Pharmacienne ATB : patient.lire")).toBeInTheDocument();
+    expect(await screen.findByText("cheffe-cuisine — Cheffe cuisinière : recette.lire")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -160,16 +160,16 @@ describe("PageAcces", () => {
     // Arrange
     const { utilisateur, container } = await ouvrir("Accès de Jeanne Tremblay", new AccesMemoire([CONSEILLERE], [JEANNE], [HULL]));
     expect(await within(modale()).findByText("Aucun rôle n'est attribué à cet utilisateur.")).toBeInTheDocument();
-    await within(within(modale()).getByLabelText("Rôle")).findByRole("option", { name: "pharmacienne-atb — Pharmacienne ATB" });
-    await utilisateur.selectOptions(within(modale()).getByLabelText("Rôle"), "pharmacienne-atb — Pharmacienne ATB");
+    await within(within(modale()).getByLabelText("Rôle")).findByRole("option", { name: "cheffe-cuisine — Cheffe cuisinière" });
+    await utilisateur.selectOptions(within(modale()).getByLabelText("Rôle"), "cheffe-cuisine — Cheffe cuisinière");
     await within(within(modale()).getByLabelText("Portée")).findByRole("option", { name: "HULL — Hôpital de Hull" });
     await utilisateur.selectOptions(within(modale()).getByLabelText("Portée"), "HULL — Hôpital de Hull");
     await utilisateur.click(within(modale()).getByRole("button", { name: "Attribuer le rôle" }));
-    expect(await within(modale()).findByText(/pharmacienne-atb — HULL/)).toBeInTheDocument();
+    expect(await within(modale()).findByText(/cheffe-cuisine — HULL/)).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
 
     // Act
-    await utilisateur.click(within(modale()).getByRole("button", { name: "Retirer le rôle pharmacienne-atb" }));
+    await utilisateur.click(within(modale()).getByRole("button", { name: "Retirer le rôle cheffe-cuisine" }));
 
     // Assert
     expect(await within(modale()).findByText("Aucun rôle n'est attribué à cet utilisateur.")).toBeInTheDocument();
@@ -178,25 +178,25 @@ describe("PageAcces", () => {
   it("affiche une attribution pour toute l'organisation", async () => {
     // Arrange
     const acces = new AccesMemoire([CONSEILLERE], [JEANNE]);
-    acces.attributions.set(JEANNE.id, [{ id: "a-1", roleId: CONSEILLERE.id, codeRole: "pharmacienne-atb", installationId: null }]);
+    acces.attributions.set(JEANNE.id, [{ id: "a-1", roleId: CONSEILLERE.id, codeRole: "cheffe-cuisine", installationId: null }]);
 
     // Act
     await ouvrir("Accès de Jeanne Tremblay", acces);
 
     // Assert
-    expect(await within(modale()).findByText(/pharmacienne-atb — Toute l'organisation/)).toBeInTheDocument();
+    expect(await within(modale()).findByText(/cheffe-cuisine — Toute l'organisation/)).toBeInTheDocument();
   });
 
   it("affiche l'identifiant d'une installation inconnue de la liste", async () => {
     // Arrange
     const acces = new AccesMemoire([CONSEILLERE], [JEANNE]);
-    acces.attributions.set(JEANNE.id, [{ id: "a-1", roleId: CONSEILLERE.id, codeRole: "pharmacienne-atb", installationId: "i-x" }]);
+    acces.attributions.set(JEANNE.id, [{ id: "a-1", roleId: CONSEILLERE.id, codeRole: "cheffe-cuisine", installationId: "i-x" }]);
 
     // Act
     await ouvrir("Accès de Jeanne Tremblay", acces);
 
     // Assert
-    expect(await within(modale()).findByText(/pharmacienne-atb — i-x/)).toBeInTheDocument();
+    expect(await within(modale()).findByText(/cheffe-cuisine — i-x/)).toBeInTheDocument();
   });
 
   it("explique un rôle manquant à l'attribution", async () => {
@@ -225,12 +225,12 @@ describe("PageAcces", () => {
   it("annonce un refus de retrait", async () => {
     // Arrange
     const acces = new AccesMemoire([CONSEILLERE], [JEANNE]);
-    acces.attributions.set(JEANNE.id, [{ id: "a-1", roleId: CONSEILLERE.id, codeRole: "pharmacienne-atb", installationId: null }]);
+    acces.attributions.set(JEANNE.id, [{ id: "a-1", roleId: CONSEILLERE.id, codeRole: "cheffe-cuisine", installationId: null }]);
     acces.retirerAttribution = () => Promise.reject(new ErreurApi(404, "identite.attribution.introuvable"));
     const { utilisateur } = await ouvrir("Accès de Jeanne Tremblay", acces);
 
     // Act
-    await utilisateur.click(await within(modale()).findByRole("button", { name: "Retirer le rôle pharmacienne-atb" }));
+    await utilisateur.click(await within(modale()).findByRole("button", { name: "Retirer le rôle cheffe-cuisine" }));
 
     // Assert
     expect(await within(modale()).findByRole("alert")).toBeInTheDocument();

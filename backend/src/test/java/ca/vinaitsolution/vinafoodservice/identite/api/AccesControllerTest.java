@@ -69,7 +69,7 @@ class AccesControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnePermissionInconnue() throws Exception {
         // Act
-        ResultActions reponse = role("gestionnaire-site", "\"patient.tout\"");
+        ResultActions reponse = role("gestionnaire-site", "\"recette.tout\"");
 
         // Assert
         reponse.andExpect(status().isBadRequest())

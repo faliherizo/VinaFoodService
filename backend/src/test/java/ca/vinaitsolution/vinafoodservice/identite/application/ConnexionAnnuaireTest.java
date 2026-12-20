@@ -52,7 +52,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitOuvrirUneSessionDepuisLeReseauInterneAvecLesRolesDesGroupes() {
         // Arrange
-        Role role = banc.annuaireActifAvecPharmacien("jtremblay");
+        Role role = banc.annuaireActifAvecCuisinier("jtremblay");
 
         // Act
         IssueConnexionVue issue = ouvrir("jtremblay", BON, INTERNE);
@@ -69,9 +69,9 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRetirerLeRoleALaConnexionSuivanteQuandLeGroupeEstRetire() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         ouvrir("jtremblay", BON, INTERNE);
-        banc.ad.changerGroupes("jtremblay", AnnuaireBanc.GROUPE_INFIRMIERES);
+        banc.ad.changerGroupes("jtremblay", AnnuaireBanc.GROUPE_PLONGEURS);
 
         // Act
         Throwable refus = catchThrowable(() -> ouvrir("jtremblay", BON, INTERNE));
@@ -88,7 +88,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRefuserSansAucunGroupeCorrespondantSansCompterDEchec() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         banc.ad.changerGroupes("jtremblay");
 
         // Act
@@ -103,7 +103,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitCompterUnMauvaisMotDePasseEtImposerLeDelaiAuDelaDeCinq() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         IntStream.range(0, 4).forEach(rang -> catchThrowable(() -> ouvrir("jtremblay", "Mauvais-1", INTERNE)));
 
         // Act
@@ -120,8 +120,8 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRefuserUnUtilisateurNonInscritSansLiaisonASonNomApresUneSonde() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
-        banc.ad.inscrire("inconnu", BON, AnnuaireBanc.GROUPE_PHARMACIENS);
+        banc.annuaireActifAvecCuisinier("jtremblay");
+        banc.ad.inscrire("inconnu", BON, AnnuaireBanc.GROUPE_CUISINIERS);
 
         // Act
         Throwable refus = catchThrowable(() -> ouvrir("inconnu", BON, INTERNE));
@@ -137,7 +137,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRepondreLaMemePanneAUnIdentifiantInconnuQuAUnInscrit() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         banc.ad.tomberEnPanne();
 
         // Act
@@ -170,7 +170,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitTransmettreLaPanneDeLAnnuaireSansCompterDEchec() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         banc.ad.tomberEnPanne();
 
         // Act
@@ -185,7 +185,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitExigerLEnrolementHorsReseauSansSecondFacteur() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
 
         // Act
         Throwable refus = catchThrowable(() -> ouvrir("jtremblay", BON, EXTERNE));
@@ -202,7 +202,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitExigerLeSecondFacteurSansPlageInterneDeclaree() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         banc.annuaire.plages(TENANT).forEach(plage -> banc.annuaire.retirer(TENANT, plage.id()));
 
         // Act
@@ -215,7 +215,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRemettreUnDefiHorsReseauPuisOuvrirLaSessionApresLeCode() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
         banc.secondFacteurActif(utilisateur);
         IssueConnexionVue issue = ouvrir("jtremblay", BON, EXTERNE);
@@ -236,7 +236,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRefuserLeRejeuDuCodeEtLeDefiDejaRelevé() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
         banc.secondFacteurActif(utilisateur);
         IssueConnexionVue premiere = ouvrir("jtremblay", BON, EXTERNE);
@@ -256,7 +256,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitEpuiserPuisRetirerLeDefiApresCinqCodesFaux() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
         banc.secondFacteurActif(utilisateur);
         IssueConnexionVue issue = ouvrir("jtremblay", BON, EXTERNE);
@@ -274,7 +274,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRetirerAuRefusUnDefiExpire() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
         banc.secondFacteurActif(utilisateur);
         IssueConnexionVue issue = ouvrir("jtremblay", BON, EXTERNE);
@@ -291,7 +291,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitAccepterUnCodeDeSecoursUneSeuleFois() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
         banc.secondFacteurActif(utilisateur);
         banc.facteurs.remplacerCodesSecours(TENANT, utilisateur.id(), java.util.Set.of(banc.cryptographie.empreinte("AAAAAAAAAAAAAAAB")));
@@ -310,7 +310,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRefuserToutCodePendantLeDelaiDuSecondFacteur() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
         banc.secondFacteurActif(utilisateur);
         banc.facteurs.remplacerCodesSecours(TENANT, utilisateur.id(), java.util.Set.of(banc.cryptographie.empreinte("AAAAAAAAAAAAAAAB")));
@@ -351,7 +351,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRefuserLeDefiQuandLeSecondFacteurAEteReinitialiseEntreTemps() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
         banc.secondFacteurActif(utilisateur);
         IssueConnexionVue issue = ouvrir("jtremblay", BON, EXTERNE);
@@ -367,7 +367,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRefuserLeDefiDUnUtilisateurDesactiveEntreTemps() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
         banc.secondFacteurActif(utilisateur);
         IssueConnexionVue issue = ouvrir("jtremblay", BON, EXTERNE);
@@ -384,7 +384,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRenouvelerUneSessionDAnnuaireAvecSaMethodeEtSonSecondFacteur() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         ouvrir("jtremblay", BON, INTERNE);
         RenouvelerSessionLocaleCommande commande = new RenouvelerSessionLocaleCommande(TENANT, new SujetUtilisateur("jtremblay"),
                 banc.horloge.maintenant(), MethodeAuthentification.ANNUAIRE, true, EXTERNE);
@@ -399,7 +399,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRefuserDeRenouvelerHorsReseauUneSessionOuverteSansSecondFacteur() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         ouvrir("jtremblay", BON, INTERNE);
         RenouvelerSessionLocaleCommande commande = new RenouvelerSessionLocaleCommande(TENANT, new SujetUtilisateur("jtremblay"),
                 banc.horloge.maintenant(), MethodeAuthentification.ANNUAIRE, false, EXTERNE);
@@ -411,7 +411,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitRefuserDeRenouvelerQuandLAnnuaireEstDesactive() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         ouvrir("jtremblay", BON, INTERNE);
         banc.annuaire.enregistrer(ca.vinaitsolution.vinafoodservice.identite.domaine.entite.ParametresAnnuaire.initiaux(TENANT),
                 new VersionAgregat(1));
@@ -425,7 +425,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitFermerLesSessionsDAnnuaireALaDeconnexion() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
         ouvrir("jtremblay", BON, INTERNE);
         Utilisateur utilisateur = banc.identite.parSujet(TENANT, new SujetUtilisateur("jtremblay")).orElseThrow();
 
@@ -485,7 +485,7 @@ class ConnexionAnnuaireTest {
     @Test
     void doitBornerLaSessionDeLAnnuaireParLeDelaiDInactiviteDuTenant() {
         // Arrange
-        banc.annuaireActifAvecPharmacien("jtremblay");
+        banc.annuaireActifAvecCuisinier("jtremblay");
 
         // Act
         SessionLocaleVue session = ouvrir("jtremblay", BON, INTERNE).session().orElseThrow();

@@ -1,6 +1,6 @@
 export type Sensibilite = "FAIBLE" | "MODEREE" | "ELEVEE";
 
-/** Type d'identifiant patient configuré par le tenant (ADR 0006) : libellés par langue, jamais une liste du code. */
+/** Type d'identifiant d'une personne configuré par le tenant (ADR 0006) : libellés par langue, jamais une liste du code. */
 export interface TypeIdentifiant {
   readonly id: string;
   readonly code: string;

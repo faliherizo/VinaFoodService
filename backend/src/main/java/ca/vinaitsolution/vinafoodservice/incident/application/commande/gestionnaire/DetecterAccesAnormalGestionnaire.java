@@ -65,10 +65,10 @@ public class DetecterAccesAnormalGestionnaire {
 
     /** Rubriques préremplies : identifiants internes et nombres seulement (aucun nom, aucune valeur d'identifiant). */
     private static Rubriques rubriques(String acteur, ActiviteActeurVue constatee, SeuilsDetection seuils, Rubriques.Periode periode) {
-        return new Rubriques("Identifiants de patients (valeurs démasquées) de " + constatee.patients() + " dossiers du tenant.",
+        return new Rubriques("Identifiants de personnes (valeurs démasquées) de " + constatee.personnes() + " dossiers du tenant.",
                 "Détection automatique : l'utilisateur " + acteur + " a effectué " + constatee.consultations() + " démasquages en "
                         + seuils.fenetre().toMinutes() + " minutes (seuil : " + seuils.seuil() + "). Cause à établir par l'enquête.",
-                periode, periode.fin(), new Rubriques.Personnes(constatee.patients(), constatee.patients()),
+                periode, periode.fin(), new Rubriques.Personnes(constatee.personnes(), constatee.personnes()),
                 "Signalement immédiat aux destinataires désignés ; enquête à entreprendre ; mesures à documenter.");
     }
 }

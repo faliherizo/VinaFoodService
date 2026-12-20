@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ComplementAideControllerTest extends IntegrationPostgres {
 
     private static final String AIDES = "/api/v1/configuration/aides";
-    private static final String COMPLEMENT = "{\"blocs\": {\"fr-CA\": [{\"type\": \"PARAGRAPHE\", \"texte\": \"Joindre l'équipe d'antibiogouvernance au poste 1234.\"},"
+    private static final String COMPLEMENT = "{\"blocs\": {\"fr-CA\": [{\"type\": \"PARAGRAPHE\", \"texte\": \"Joindre la diététiste au poste 1234.\"},"
             + " {\"type\": \"LIEN\", \"libelle\": \"Guide\", \"adresse\": \"/aide\"}]}}";
 
     private final UUID locataire = UUID.randomUUID();
@@ -39,7 +39,7 @@ class ComplementAideControllerTest extends IntegrationPostgres {
 
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$.cle").value("cas"))
-                .andExpect(jsonPath("$.blocs['fr-CA'][0].texte").value("Joindre l'équipe d'antibiogouvernance au poste 1234."))
+                .andExpect(jsonPath("$.blocs['fr-CA'][0].texte").value("Joindre la diététiste au poste 1234."))
                 .andExpect(jsonPath("$.blocs['fr-CA'][1].adresse").value("/aide"));
     }
 

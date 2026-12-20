@@ -93,21 +93,21 @@ class AnnuaireValeursTest {
     @Test
     void doitComparerLesNomsDistinctifsSansEgardALaCasseNiAuxEspaces() {
         // Arrange
-        NomDistinctif saisi = new NomDistinctif("  CN=Pharmaciens , OU=Groupes,DC=EXEMPLE ,DC=local ");
+        NomDistinctif saisi = new NomDistinctif("  CN=Cuisiniers , OU=Groupes,DC=EXEMPLE ,DC=local ");
 
         // Act
-        boolean memeNom = saisi.designeLeMeme(new NomDistinctif("cn=pharmaciens,ou=groupes,dc=exemple,dc=local"));
+        boolean memeNom = saisi.designeLeMeme(new NomDistinctif("cn=cuisiniers,ou=groupes,dc=exemple,dc=local"));
 
         // Assert
         assertThat(memeNom).isTrue();
-        assertThat(saisi.valeur()).isEqualTo("CN=Pharmaciens , OU=Groupes,DC=EXEMPLE ,DC=local");
-        assertThat(saisi.designeLeMeme(new NomDistinctif("cn=infirmieres,ou=groupes,dc=exemple,dc=local"))).isFalse();
+        assertThat(saisi.valeur()).isEqualTo("CN=Cuisiniers , OU=Groupes,DC=EXEMPLE ,DC=local");
+        assertThat(saisi.designeLeMeme(new NomDistinctif("cn=plongeurs,ou=groupes,dc=exemple,dc=local"))).isFalse();
         assertThat(new NomDistinctif("CN=Doe\\, John,OU=Personnel,DC=x").normalise()).isEqualTo("cn=doe\\, john,ou=personnel,dc=x");
     }
 
     @ParameterizedTest(name = "« {0} »")
     @NullAndEmptySource
-    @ValueSource(strings = {"pharmaciens", "cn=", "=x", "cn=a,,dc=b", "cn=a\u0000", "cn=a=b"})
+    @ValueSource(strings = {"cuisiniers", "cn=", "=x", "cn=a,,dc=b", "cn=a\u0000", "cn=a=b"})
     void doitRefuserUnNomDistinctifMalForme(String texte) {
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> NomDistinctif.lire("baseRecherche", texte))

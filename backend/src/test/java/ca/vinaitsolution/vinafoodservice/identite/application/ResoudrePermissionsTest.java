@@ -37,7 +37,7 @@ class ResoudrePermissionsTest {
     private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
     private static final UUID HULL = UUID.randomUUID();
     private static final UUID CAMP = UUID.randomUUID();
-    private static final PermissionsEffectivesVue ATTRIBUEES = new PermissionsEffectivesVue(Set.of("patient.lire"),
+    private static final PermissionsEffectivesVue ATTRIBUEES = new PermissionsEffectivesVue(Set.of("recette.lire"),
             Map.of("organisation.lire", Set.of(HULL)));
 
     private final AppartenanceOrganisationMemoire appartenances = new AppartenanceOrganisationMemoire();
@@ -81,10 +81,10 @@ class ResoudrePermissionsTest {
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
-            assertThat(effectives.toutLeTenant()).containsExactlyInAnyOrder("patient.lire", "identite.lire",
+            assertThat(effectives.toutLeTenant()).containsExactlyInAnyOrder("recette.lire", "identite.lire",
                     "identite.administrer");
             assertThat(effectives.installationsAutorisees("organisation.lire")).contains(Set.of(HULL));
-            assertThat(effectives.installationsAutorisees("patient.lire")).isEmpty();
+            assertThat(effectives.installationsAutorisees("recette.lire")).isEmpty();
         });
     }
 
@@ -102,7 +102,7 @@ class ResoudrePermissionsTest {
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
             assertThat(effectives.toutLeTenant()).isEmpty();
-            assertThat(effectives.installationsAutorisees("patient.lire")).contains(Set.of(CAMP, HULL));
+            assertThat(effectives.installationsAutorisees("recette.lire")).contains(Set.of(CAMP, HULL));
             assertThat(effectives.installationsAutorisees("organisation.lire")).contains(Set.of(HULL));
         });
     }
@@ -119,8 +119,8 @@ class ResoudrePermissionsTest {
 
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
-            assertThat(effectives.toutesPortees()).containsExactlyInAnyOrder("patient.lire", "organisation.lire");
-            assertThat(effectives.installationsAutorisees("patient.lire")).contains(Set.of());
+            assertThat(effectives.toutesPortees()).containsExactlyInAnyOrder("recette.lire", "organisation.lire");
+            assertThat(effectives.installationsAutorisees("recette.lire")).contains(Set.of());
             assertThat(effectives.installationsAutorisees("organisation.lire")).contains(Set.of());
         });
     }
@@ -139,7 +139,7 @@ class ResoudrePermissionsTest {
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
             assertThat(effectives.fournisseur()).contains(fournisseur);
-            assertThat(effectives.installationsAutorisees("patient.lire")).contains(Set.of());
+            assertThat(effectives.installationsAutorisees("recette.lire")).contains(Set.of());
         });
     }
 
@@ -202,7 +202,7 @@ class ResoudrePermissionsTest {
         // Assert
         assertThat(permissions).get().satisfies(effectives -> {
             assertThat(effectives.toutLeTenant()).containsExactlyInAnyOrder("identite.lire", "identite.administrer");
-            assertThat(effectives.installationsAutorisees("patient.lire")).contains(Set.of(CAMP));
+            assertThat(effectives.installationsAutorisees("recette.lire")).contains(Set.of(CAMP));
         });
     }
 

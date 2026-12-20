@@ -27,7 +27,7 @@ public final class DestructionFabrique {
     }
 
     public static Attestation attestation() {
-        return new Attestation(new Effacement(APPROBATEUR, MAINTENANT, Map.of("patient.patient", 3L, "alerte.alerte", 2L),
+        return new Attestation(new Effacement(APPROBATEUR, MAINTENANT, Map.of("recette.recette", 3L, "alerte.alerte", 2L),
                 MAINTENANT.plusSeconds(86_400L * 35)), EMPREINTE);
     }
 }

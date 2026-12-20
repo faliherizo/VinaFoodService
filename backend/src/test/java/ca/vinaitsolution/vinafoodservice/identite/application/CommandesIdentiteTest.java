@@ -48,7 +48,7 @@ class CommandesIdentiteTest {
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final IdentiteMemoire memoire = new IdentiteMemoire();
     private final CreerRoleGestionnaire creationRole = new CreerRoleGestionnaire(
-            new CreerRoleValidator(() -> Set.of("patient.lire", "organisation.lire")), memoire, UUID::randomUUID);
+            new CreerRoleValidator(() -> Set.of("recette.lire", "organisation.lire")), memoire, UUID::randomUUID);
     private final RegistreLocataires registre = new RegistreLocataires() {
         @Override
         public boolean estActif(LocataireId tenant) {
@@ -72,19 +72,19 @@ class CommandesIdentiteTest {
     @Test
     void doitCreerUnRoleAuxPermissionsConnues() {
         // Act
-        RoleId id = creationRole.traiter(new CreerRoleCommande(locataire, "pharmacienne-atb", "Pharmacienne ATB",
-                Set.of("patient.lire")));
+        RoleId id = creationRole.traiter(new CreerRoleCommande(locataire, "cheffe-cuisine", "Cheffe cuisinière",
+                Set.of("recette.lire")));
 
         // Assert
         assertThat(memoire.charger(locataire, id)).get().extracting(role -> role.permissions().codes())
-                .isEqualTo(Set.of("patient.lire"));
+                .isEqualTo(Set.of("recette.lire"));
     }
 
     @Test
     void doitRefuserUnePermissionInconnueDuLogiciel() {
         // Arrange
-        CreerRoleCommande commande = new CreerRoleCommande(locataire, "pharmacienne-atb", "Pharmacienne ATB",
-                Set.of("patient.lire", "patient.tout"));
+        CreerRoleCommande commande = new CreerRoleCommande(locataire, "cheffe-cuisine", "Cheffe cuisinière",
+                Set.of("recette.lire", "recette.tout"));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> creationRole.traiter(commande))
@@ -313,7 +313,7 @@ class CommandesIdentiteTest {
 
         // Assert
         assertThat(aucune.toutesPortees()).isEmpty();
-        assertThat(aucune.installationsAutorisees("patient.lire")).contains(Set.of());
+        assertThat(aucune.installationsAutorisees("recette.lire")).contains(Set.of());
     }
 
     private Utilisateur utilisateur() {
@@ -323,7 +323,7 @@ class CommandesIdentiteTest {
     }
 
     private Role role() {
-        Role role = IdentiteFabrique.role(locataire, "r" + UUID.randomUUID().toString().substring(0, 8), "patient.lire");
+        Role role = IdentiteFabrique.role(locataire, "r" + UUID.randomUUID().toString().substring(0, 8), "recette.lire");
         memoire.ajouter(role);
         return role;
     }

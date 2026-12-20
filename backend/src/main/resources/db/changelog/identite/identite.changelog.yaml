@@ -44,3 +44,6 @@ databaseChangeLog:
   - include:
       file: volume-tardif.sql
       relativeToChangelogFile: true
+  - include:
+      file: retrait-vestiges-sante.sql
+      relativeToChangelogFile: true

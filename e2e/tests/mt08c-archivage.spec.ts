@@ -3,7 +3,7 @@ import { verifierConformite } from "../src/conformite";
 import { MT08C } from "../src/donnees";
 
 /**
- * MT-08 c — disposition des archives cliniques : la demande est confirmée en modale et reste en attente ; la personne qui l'a demandée
+ * MT-08 c — disposition des archives protégées : la demande est confirmée en modale et reste en attente ; la personne qui l'a demandée
  * ne peut pas l'approuver (CA-2). L'archivage et la destruction approuvée sont prouvés en intégration (fonctions de base, ADR 0031).
  */
 test.describe("MT-08 c — archivage et disposition", () => {

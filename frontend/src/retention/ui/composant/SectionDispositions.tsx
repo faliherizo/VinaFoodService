@@ -60,7 +60,7 @@ function TableauDispositions({ dispositions, onApprouver }: { readonly dispositi
 }
 
 /**
- * Dispositions des archives cliniques et de surveillance (MT-08 c, règle 4, CA-2) : une personne demande, une autre approuve ; seule
+ * Dispositions des archives des catégories protégées (MT-08 c, règle 4, CA-2) : une personne demande, une autre approuve ; seule
  * l'approbation détruit, et l'opération est consignée au registre.
  */
 export function SectionDispositions({ categories, onConfirmer }: { readonly categories: readonly CategorieRetention[];

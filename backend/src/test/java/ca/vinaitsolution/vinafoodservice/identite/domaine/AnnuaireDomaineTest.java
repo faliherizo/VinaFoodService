@@ -164,19 +164,19 @@ class AnnuaireDomaineTest {
     @Test
     void doitDonnerLesRolesDesSeulsGroupesPresents() {
         // Arrange
-        RoleId pharmacien = new RoleId(UUID.randomUUID());
-        RoleId infirmiere = new RoleId(UUID.randomUUID());
+        RoleId cuisinier = new RoleId(UUID.randomUUID());
+        RoleId plongeur = new RoleId(UUID.randomUUID());
         List<CorrespondanceGroupe> correspondances = List.of(
                 new CorrespondanceGroupe(new CorrespondanceGroupeId(UUID.randomUUID()), TENANT,
-                        new NomDistinctif("CN=Pharmaciens,OU=Groupes,DC=exemple"), pharmacien),
+                        new NomDistinctif("CN=Cuisiniers,OU=Groupes,DC=exemple"), cuisinier),
                 new CorrespondanceGroupe(new CorrespondanceGroupeId(UUID.randomUUID()), TENANT,
-                        new NomDistinctif("cn=infirmieres,ou=groupes,dc=exemple"), infirmiere));
+                        new NomDistinctif("cn=plongeurs,ou=groupes,dc=exemple"), plongeur));
 
         // Act
-        Set<RoleId> roles = PolitiqueRolesParGroupe.roles(correspondances, Set.of(new NomDistinctif("cn=pharmaciens, ou=groupes, dc=exemple")));
+        Set<RoleId> roles = PolitiqueRolesParGroupe.roles(correspondances, Set.of(new NomDistinctif("cn=cuisiniers, ou=groupes, dc=exemple")));
 
         // Assert
-        assertThat(roles).containsExactly(pharmacien);
+        assertThat(roles).containsExactly(cuisinier);
         assertThat(PolitiqueRolesParGroupe.roles(correspondances, Set.of())).isEmpty();
     }
 

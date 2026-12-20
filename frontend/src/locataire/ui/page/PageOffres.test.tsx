@@ -6,7 +6,7 @@ import { PlateformeMemoire } from "../../../test/PlateformeMemoire";
 import { rendreRoute, sessionPlateforme } from "../../../test/rendu";
 import type { Offre } from "../../domaine/modele/Locataire";
 
-const ESSENTIELLE: Offre = { id: "o-1", code: "essentielle", nom: "Essentielle", modulesInclus: ["integration"], modulesOptionnels: ["laboratoire"],
+const ESSENTIELLE: Offre = { id: "o-1", code: "essentielle", nom: "Essentielle", modulesInclus: ["integration"], modulesOptionnels: ["menu"],
   licencesIncluses: 10, plafondLicences: 15, tarif: { abonnement: 0, licenceEnSus: 0, modules: {} } };
 
 function memoire(offres: readonly Offre[]): PlateformeMemoire {
@@ -26,18 +26,18 @@ describe("PageOffres", () => {
     await utilisateur.type(within(modale).getByLabelText("Code de l'offre"), "essentielle");
     await utilisateur.type(within(modale).getByLabelText("Nom de l'offre"), "Offre essentielle");
     await utilisateur.type(within(modale).getByLabelText("Licences incluses"), "10");
-    await utilisateur.selectOptions(within(modale).getByLabelText("Résultats de laboratoire"), "Inclus");
+    await utilisateur.selectOptions(within(modale).getByLabelText("Cycles et menus"), "Inclus");
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer l'offre" }));
     expect(await within(modale).findByText("Un module de l'offre a besoin d'un module qu'elle ne comprend pas : ajoutez le module requis."))
       .toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
-    await utilisateur.selectOptions(within(modale).getByLabelText("Interfaces HL7 (ADT)"), "Inclus");
+    await utilisateur.selectOptions(within(modale).getByLabelText("Échanges avec les fournisseurs et la comptabilité"), "Inclus");
 
     // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer l'offre" }));
 
     // Assert
-    expect(await screen.findByRole("row", { name: /essentielle Offre essentielle Interfaces HL7 \(ADT\), Résultats de laboratoire — 10 Aucun plafond/ })).toBeInTheDocument();
+    expect(await screen.findByRole("row", { name: /essentielle Offre essentielle Échanges avec les fournisseurs et la comptabilité, Cycles et menus — 10 Aucun plafond/ })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -49,12 +49,12 @@ describe("PageOffres", () => {
     const { container } = rendreRoute("/plateforme/offres", { session: sessionPlateforme(), plateforme });
     await utilisateur.click(await screen.findByRole("button", { name: "Modifier l'offre Essentielle" }, { timeout: 5000 }));
     const modale = screen.getByRole("dialog");
-    await utilisateur.selectOptions(within(modale).getByLabelText("Résultats de laboratoire"), "Non compris");
+    await utilisateur.selectOptions(within(modale).getByLabelText("Cycles et menus"), "Non compris");
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer l'offre" }));
     expect(await within(modale).findByText("Cette offre est attribuée à un tenant : ses modules ne changent plus. Créez une nouvelle offre."))
       .toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
-    await utilisateur.selectOptions(within(modale).getByLabelText("Résultats de laboratoire"), "Optionnel");
+    await utilisateur.selectOptions(within(modale).getByLabelText("Cycles et menus"), "Optionnel");
     await utilisateur.clear(within(modale).getByLabelText("Nom de l'offre"));
     await utilisateur.type(within(modale).getByLabelText("Nom de l'offre"), "Essentielle 2028");
 
@@ -109,15 +109,15 @@ describe("PageOffres", () => {
     expect(await violations(container)).toEqual([]);
     await utilisateur.clear(within(modale).getByLabelText("Abonnement par mois"));
     await utilisateur.type(within(modale).getByLabelText("Abonnement par mois"), "1250");
-    await utilisateur.clear(within(modale).getByLabelText("Prix du module optionnel « Résultats de laboratoire »"));
-    await utilisateur.type(within(modale).getByLabelText("Prix du module optionnel « Résultats de laboratoire »"), "99,90");
+    await utilisateur.clear(within(modale).getByLabelText("Prix du module optionnel « Cycles et menus »"));
+    await utilisateur.type(within(modale).getByLabelText("Prix du module optionnel « Cycles et menus »"), "99,90");
 
     // Act
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le tarif" }));
 
     // Assert
     expect(await screen.findByRole("cell", { name: /1\s?250,00\s\$/ })).toBeInTheDocument();
-    expect(plateforme.catalogueOffres[0]?.tarif).toEqual({ abonnement: 1250, licenceEnSus: 0, modules: { laboratoire: 99.9 } });
+    expect(plateforme.catalogueOffres[0]?.tarif).toEqual({ abonnement: 1250, licenceEnSus: 0, modules: { menu: 99.9 } });
   });
 
   it("n'ouvre pas la modification d'une offre sans le catalogue des modules et annonce le refus", async () => {

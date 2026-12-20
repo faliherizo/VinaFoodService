@@ -20,7 +20,7 @@ import java.util.Arrays;
 /**
  * Tâche planifiée de conservation (MT-08 b, règles 2 et 3 ; MT-08 c, règles 2 et 3 ; ADR 0031) : par catégorie dont le tenant a fixé la
  * durée, un lot de données échues est archivé (famille protégée ou durée d'archivage fixée) ou détruit ; les archives administratives et
- * d'audit échues sont détruites. Les archives cliniques et de surveillance ne le sont que par une disposition approuvée. Toute opération
+ * d'audit échues sont détruites. Les archives des catégories protégées ne le sont que par une disposition approuvée. Toute opération
  * non vide est consignée. Un gros arriéré se résorbe sur plusieurs passages.
  */
 public class PurgerGestionnaire {

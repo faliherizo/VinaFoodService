@@ -35,7 +35,7 @@ class IdentiteDomaineTest {
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final Utilisateur utilisateur = IdentiteFabrique.utilisateur(locataire, "jtremblay");
-    private final Role role = IdentiteFabrique.role(locataire, "pharmacienne-atb", "patient.lire");
+    private final Role role = IdentiteFabrique.role(locataire, "cheffe-cuisine", "recette.lire");
 
     @Test
     void doitNaitreActif() {
@@ -92,7 +92,7 @@ class IdentiteDomaineTest {
     @Test
     void doitRefuserLeRoleDUnAutreTenant() {
         // Arrange
-        Role etranger = IdentiteFabrique.role(new LocataireId(UUID.randomUUID()), "pharmacienne-atb", "patient.lire");
+        Role etranger = IdentiteFabrique.role(new LocataireId(UUID.randomUUID()), "cheffe-cuisine", "recette.lire");
         AttributionId id = new AttributionId(UUID.randomUUID());
 
         // Act & Assert
@@ -112,15 +112,15 @@ class IdentiteDomaineTest {
     @Test
     void doitSavoirQuelleSPermissionsLeRoleAccorde() {
         // Act
-        boolean accorde = role.permissions().contient("patient.lire");
+        boolean accorde = role.permissions().contient("recette.lire");
 
         // Assert
         assertThat(accorde).isTrue();
-        assertThat(role.permissions().contient("patient.creer")).isFalse();
+        assertThat(role.permissions().contient("recette.creer")).isFalse();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "plateforme.locataires.lire", "patient.lire,plateforme.locataires.administrer"})
+    @ValueSource(strings = {"", "plateforme.locataires.lire", "recette.lire,plateforme.locataires.administrer"})
     void doitRefuserDesPermissionsVidesOuDePlateforme(String codes) {
         // Arrange
         Set<String> permissions = codes.isEmpty() ? Set.of() : Set.of(codes.split(","));
@@ -134,7 +134,7 @@ class IdentiteDomaineTest {
     @Test
     void doitRefuserUnePermissionNulle() {
         // Arrange
-        Set<String> avecNul = new HashSet<>(Arrays.asList("patient.lire", null));
+        Set<String> avecNul = new HashSet<>(Arrays.asList("recette.lire", null));
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new PermissionsRole(avecNul));

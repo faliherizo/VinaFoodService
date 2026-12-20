@@ -29,7 +29,7 @@ describe("retourApresConnexion", () => {
     ["/connexion?retour=%2F", "/"],
     ["/\t/ailleurs.exemple", "/"],
     ["/\n/ailleurs.exemple", "/"],
-    ["/patients\u007f", "/"],
+    ["/recettes\u007f", "/"],
   ])("ramène %s à %s", (retour, attendu) => {
     // Act
     const page = retourApresConnexion(retour);

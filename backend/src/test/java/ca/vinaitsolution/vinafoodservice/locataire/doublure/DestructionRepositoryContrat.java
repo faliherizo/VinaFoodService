@@ -33,7 +33,7 @@ public interface DestructionRepositoryContrat {
         assertThat(destructions().charger(locataire)).get().satisfies(lue -> {
             assertThat(lue.demande()).isEqualTo(DestructionFabrique.demandee(locataire).demande());
             assertThat(lue.attestation()).contains(DestructionFabrique.attestation());
-            assertThat(lue.attestation().orElseThrow().effacement().decompte()).isEqualTo(Map.of("alerte.alerte", 2L, "patient.patient", 3L));
+            assertThat(lue.attestation().orElseThrow().effacement().decompte()).isEqualTo(Map.of("alerte.alerte", 2L, "recette.recette", 3L));
         });
         assertThat(destructions().charger(new LocataireId(UUID.randomUUID()))).isEmpty();
     }

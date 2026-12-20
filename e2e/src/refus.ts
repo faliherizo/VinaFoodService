@@ -10,7 +10,7 @@ export type Preparations = Readonly<Record<string, () => Promise<string>>>;
 
 const CIBLE = /\{(\w+)\}/g;
 
-/** Mémorise une préparation : plusieurs cibles d'un même tir partagent le même patient, le même cas. */
+/** Mémorise une préparation : plusieurs cibles d'un même tir partagent la même installation, le même catalogue. */
 export function une<T>(preparer: () => Promise<T>): () => Promise<T> {
   let resultat: Promise<T> | undefined;
   return () => {

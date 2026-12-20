@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Tableau à exporter (EF-06), commun aux rapports (VM-15) et à l'antibiogramme cumulé (VM-14) : titre (nom de la feuille), contexte
+ * Tableau à exporter (EF-06), commun aux rapports et aux exports tabulaires : titre (nom de la feuille), contexte
  * (période, périmètre, version des paramètres… : paires libellé–valeur déjà traduites), en-têtes et lignes.
  */
 public record TableExport(String titre, Contexte contexte, List<String> entetes, List<List<CelluleExport>> lignes) {

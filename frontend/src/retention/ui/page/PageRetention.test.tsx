@@ -92,7 +92,7 @@ describe("PageRetention", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("demande la disposition d'une catégorie clinique après confirmation", async () => {
+  it("demande la disposition d'une catégorie protégée après confirmation", async () => {
     // Arrange
     const retention = memoire();
     const utilisateur = userEvent.setup();

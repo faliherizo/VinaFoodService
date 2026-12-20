@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Contrat du port des désignations de catalogues (ST-13 bis), exécuté contre la doublure et contre PostgreSQL. */
 public interface DesignationsContrat {
 
-    RoleCatalogue SEXE = new RoleCatalogue("patient.sexe");
+    RoleCatalogue SEXE = new RoleCatalogue("recette.allergene");
 
     DesignationCatalogueRepository designations();
 

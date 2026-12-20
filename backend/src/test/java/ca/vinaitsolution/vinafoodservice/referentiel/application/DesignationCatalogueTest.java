@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 /** Désignation du catalogue d'un rôle par le tenant (ST-13 bis), journalisée comme configuration. */
 class DesignationCatalogueTest {
 
-    private static final RoleCatalogue SEXE = new RoleCatalogue("patient.sexe");
+    private static final RoleCatalogue SEXE = new RoleCatalogue("recette.allergene");
 
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final DesignationsMemoire designations = new DesignationsMemoire();
@@ -48,7 +48,7 @@ class DesignationCatalogueTest {
     @Test
     void doitDesignerUnCatalogueDuTenant() {
         // Act
-        designation.traiter(new DesignerCatalogueCommande(locataire, "patient.sexe", Optional.of(sexes.id().valeur())));
+        designation.traiter(new DesignerCatalogueCommande(locataire, "recette.allergene", Optional.of(sexes.id().valeur())));
 
         // Assert
         assertThat(designations.charger(locataire, SEXE)).contains(new DesignationCatalogue(locataire, SEXE, sexes.id()));
@@ -57,10 +57,10 @@ class DesignationCatalogueTest {
     @Test
     void doitRetirerLaDesignation() {
         // Arrange
-        designation.traiter(new DesignerCatalogueCommande(locataire, "patient.sexe", Optional.of(sexes.id().valeur())));
+        designation.traiter(new DesignerCatalogueCommande(locataire, "recette.allergene", Optional.of(sexes.id().valeur())));
 
         // Act
-        designation.traiter(new DesignerCatalogueCommande(locataire, "patient.sexe", Optional.empty()));
+        designation.traiter(new DesignerCatalogueCommande(locataire, "recette.allergene", Optional.empty()));
 
         // Assert
         assertThat(designations.charger(locataire, SEXE)).isEmpty();
@@ -69,7 +69,7 @@ class DesignationCatalogueTest {
     @Test
     void doitRefuserUnCatalogueInconnu() {
         // Act
-        List<ErreurChamp> erreurs = erreurs(() -> designation.traiter(new DesignerCatalogueCommande(locataire, "patient.sexe",
+        List<ErreurChamp> erreurs = erreurs(() -> designation.traiter(new DesignerCatalogueCommande(locataire, "recette.allergene",
                 Optional.of(UUID.randomUUID()))));
 
         // Assert
@@ -77,7 +77,7 @@ class DesignationCatalogueTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"sexe", "Patient.Sexe", "patient.", "a.b"})
+    @ValueSource(strings = {"sexe", "Recette.Allergene", "recette.", "a.b"})
     void doitRefuserUnRoleMalForme(String role) {
         // Act
         List<ErreurChamp> erreurs = erreurs(() -> new RoleCatalogue(role));

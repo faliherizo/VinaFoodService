@@ -173,7 +173,7 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
     }
 
     private void consultation(UUID tenant, String horodatage) {
-        proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, patient_id, element_id, horodatage) "
+        proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, personne_id, element_id, horodatage) "
                 + "VALUES (?, ?, 'archiviste', 'DEMASQUAGE_IDENTIFIANT', ?, ?, ?::timestamptz)").params(tenant, UUID.randomUUID(),
                 UUID.randomUUID(), UUID.randomUUID(), horodatage).update();
     }

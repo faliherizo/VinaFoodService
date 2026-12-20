@@ -6,7 +6,7 @@ import java.util.Base64;
 
 /**
  * Clés maîtresses (256 bits, Base64) de la plateforme : une pour le chiffrement, une pour l'empreinte. Chaque usage en dérive sa
- * propre clé par tenant (identifiants patient, ADR 0006 ; contenu des messages en quarantaine, ADR 0042) : un seul lieu de lecture
+ * propre clé par tenant (identifiants des personnes, ADR 0006 ; contenu des messages en quarantaine, ADR 0042) : un seul lieu de lecture
  * du secret. Fournies par le coffre de secrets en production ; jamais dans le dépôt hors des valeurs de développement du profil
  * local et des tests.
  */

@@ -88,7 +88,7 @@ class DestructionDomaineTest {
         // Assert
         assertThat(contenu).isEqualTo(String.join("\n", "tenant=0f3c2b1a-0000-4000-8000-0000000000aa", "demandeur=operateur-a",
                 "motif=Fin du contrat signé", "demandeeLe=2026-11-12T20:00:00Z", "approbateur=operateur-b", "executeeLe=2026-11-12T20:00:00Z",
-                "sauvegardesExpirentLe=2026-12-17T20:00:00Z", "alerte.alerte=2", "patient.patient=3"));
+                "sauvegardesExpirentLe=2026-12-17T20:00:00Z", "alerte.alerte=2", "recette.recette=3"));
         assertThat(effacement.total()).isEqualTo(5);
     }
 

@@ -9,7 +9,7 @@ import ca.vinaitsolution.vinafoodservice.retention.domaine.port.DispositionRepos
 import ca.vinaitsolution.vinafoodservice.retention.domaine.valeur.CategorieRetention;
 import ca.vinaitsolution.vinafoodservice.retention.domaine.valeur.DispositionId;
 
-/** Demande la disposition des archives échues d'une catégorie clinique ou de surveillance (MT-08 c, règle 4) : rien n'est détruit ici. */
+/** Demande la disposition des archives échues d'une catégorie protégée (MT-08 c, règle 4) : rien n'est détruit ici. */
 public class DemanderDispositionGestionnaire {
 
     static final String CATEGORIE_INCONNUE = "retention.categorie-inconnue";

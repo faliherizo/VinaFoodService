@@ -75,8 +75,8 @@ final class AnnuaireBanc {
 
     static final LocataireId TENANT = new LocataireId(UUID.randomUUID());
     static final CodeOrganisation ORGANISATION = new CodeOrganisation("camp-nord");
-    static final String GROUPE_PHARMACIENS = "cn=pharmaciens,ou=groupes,dc=demo,dc=local";
-    static final String GROUPE_INFIRMIERES = "cn=infirmieres,ou=groupes,dc=demo,dc=local";
+    static final String GROUPE_CUISINIERS = "cn=cuisiniers,ou=groupes,dc=demo,dc=local";
+    static final String GROUPE_PLONGEURS = "cn=plongeurs,ou=groupes,dc=demo,dc=local";
     static final String BON = "Annuaire-2026";
     static final Optional<AdresseReseau> INTERNE = AdresseReseau.lire("10.20.1.5");
     static final Optional<AdresseReseau> EXTERNE = AdresseReseau.lire("203.0.113.9");
@@ -110,15 +110,15 @@ final class AnnuaireBanc {
         annuaire.ajouter(new PlageReseauInterne(new PlageReseauId(UUID.randomUUID()), TENANT, PlageReseau.lire("10.20.0.0/16"), "Siège"));
     }
 
-    /** Annuaire actif, utilisateur inscrit de cet identifiant, membre du groupe des pharmaciens, qui donne un rôle. */
-    Role annuaireActifAvecPharmacien(String identifiant) {
+    /** Annuaire actif, utilisateur inscrit de cet identifiant, membre du groupe des cuisiniers, qui donne un rôle. */
+    Role annuaireActifAvecCuisinier(String identifiant) {
         annuaire.enregistrer(AnnuaireFabrique.actif(TENANT), VersionAgregat.INITIALE);
-        Role role = IdentiteFabrique.role(TENANT, "pharm", "pharmacie.lire");
+        Role role = IdentiteFabrique.role(TENANT, "cuis", "inventaire.lire");
         identite.ajouter(role);
-        annuaire.ajouter(new CorrespondanceGroupe(new CorrespondanceGroupeId(UUID.randomUUID()), TENANT, new NomDistinctif(GROUPE_PHARMACIENS),
+        annuaire.ajouter(new CorrespondanceGroupe(new CorrespondanceGroupeId(UUID.randomUUID()), TENANT, new NomDistinctif(GROUPE_CUISINIERS),
                 role.id()));
         inscrire(identifiant);
-        ad.inscrire(identifiant, BON, GROUPE_PHARMACIENS);
+        ad.inscrire(identifiant, BON, GROUPE_CUISINIERS);
         return role;
     }
 
@@ -191,11 +191,11 @@ final class AnnuaireBanc {
     }
 
     /**
-     * Personne qui peut s'enrôler : annuaire actif, inscrite, membre des pharmaciens, compte d'annuaire ouvert (une première connexion
+     * Personne qui peut s'enrôler : annuaire actif, inscrite, membre des cuisiniers, compte d'annuaire ouvert (une première connexion
      * réussie).
      */
     Utilisateur enrolable(String sujet) {
-        annuaireActifAvecPharmacien(sujet);
+        annuaireActifAvecCuisinier(sujet);
         Utilisateur utilisateur = identite.parSujet(TENANT, new SujetUtilisateur(sujet)).orElseThrow();
         comptes.enregistrer(CompteAnnuaire.ouvrir(utilisateur));
         return utilisateur;

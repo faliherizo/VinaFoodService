@@ -12,11 +12,11 @@ class ValidationEchoueeTest {
     @Test
     void doitPorterLeCodeCommunEtLErreurDuChamp() {
         // Act
-        ValidationEchouee exception = ValidationEchouee.surLeChamp("nom", "patient.nom.invalide");
+        ValidationEchouee exception = ValidationEchouee.surLeChamp("nom", "recette.nom.invalide");
 
         // Assert
         assertThat(exception.code()).isEqualTo(ValidationEchouee.CODE);
-        assertThat(exception.erreurs()).containsExactly(new ErreurChamp("nom", "patient.nom.invalide"));
+        assertThat(exception.erreurs()).containsExactly(new ErreurChamp("nom", "recette.nom.invalide"));
     }
 
     @Test

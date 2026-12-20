@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.Optional;
 
-/** Demandes de disposition d'archives cliniques et de surveillance (MT-08 c, règle 4) : demande et liste paginée. */
+/** Demandes de disposition d'archives des catégories protégées (MT-08 c, règle 4) : demande et liste paginée. */
 @RestController
 @RequestMapping(DispositionController.CHEMIN)
 public class DispositionController {
