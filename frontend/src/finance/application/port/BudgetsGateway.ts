@@ -1,6 +1,6 @@
 import type {
   Budget, CompteAPayer, EtatImputation, ImputationEnReprise, Consommation, DetailBudget, Ecriture, FiltreEcritures, FiltreListeBudgets, FiltresBudgets, PageBudgets, Previsionnel,
-  ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget,
+  ParametresDevise, ReferencesBudgets, SaisieBudget, SaisieDebours, SaisieParametresBudget, SaisieTauxChange, TauxChange,
 } from "../../domaine/modele/Budgets";
 
 /**
@@ -26,4 +26,11 @@ export interface BudgetsGateway {
   listerImputations(etat: EtatImputation | "", page: number): Promise<PageBudgets<ImputationEnReprise>>;
   /** Remet en attente une imputation abandonnée ; une autre : 409 `finance.imputation.non-relancable`. */
   relancerImputation(id: string): Promise<void>;
+  /** Devise de tenue et version des paramètres financiers (VF-44, ADR 0172). */
+  lireDevises(): Promise<ParametresDevise>;
+  /** Figée dès le premier budget ou la première écriture : 400 `finance.devise.tenue-figee`. */
+  remplacerDeviseTenue(devise: string, parametres: ParametresDevise): Promise<void>;
+  /** Taux de change du tenant, le plus récent d'abord ; `devise` vide : toutes. */
+  listerTauxChange(devise: string, page: number): Promise<PageBudgets<TauxChange>>;
+  ajouterTauxChange(saisie: SaisieTauxChange): Promise<{ readonly id: string }>;
 }

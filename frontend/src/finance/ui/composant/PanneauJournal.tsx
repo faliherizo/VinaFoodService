@@ -4,12 +4,12 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useEcritures } from "../../application/cas-utilisation/useBudgets";
 import { NATURES_ECRITURE, type Ecriture, type NatureEcriture } from "../../domaine/modele/Budgets";
-import { useFormatDevise, useFormatJour } from "./useFormatsControle";
+import { MontantConverti } from "./MontantConverti";
+import { useFormatJour } from "./useFormatsControle";
 
 /** Une ligne par écriture, la plus récente d'abord ; montant signé. */
 function TableauEcritures({ ecritures }: { readonly ecritures: readonly Ecriture[] }) {
   const { t } = useTranslation();
-  const montant = useFormatDevise();
   const jour = useFormatJour();
   const colonnes = { date: t("budgets.journal.colonne.date"), nature: t("budgets.journal.colonne.nature"), site: t("budgets.journal.colonne.site"),
     reference: t("budgets.journal.colonne.reference"), montant: t("budgets.journal.colonne.montant") };
@@ -24,7 +24,7 @@ function TableauEcritures({ ecritures }: { readonly ecritures: readonly Ecriture
             <td data-libelle={colonnes.nature}>{t(`budgets.nature.${ecriture.nature}`)}</td>
             <td data-libelle={colonnes.site}>{ecriture.siteNom}</td>
             <td data-libelle={colonnes.reference}>{ecriture.reference}</td>
-            <td data-libelle={colonnes.montant} className="montant">{montant(ecriture.montant, ecriture.devise)}</td>
+            <td data-libelle={colonnes.montant} className="montant"><MontantConverti {...ecriture} /></td>
           </tr>
         ))}
       </tbody>

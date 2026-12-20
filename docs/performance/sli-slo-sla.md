@@ -204,7 +204,7 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/finance/transferts/{id}/approbation` | E1 | 500 ms | à mesurer (plan `vf23`) — approbation à la version lue (`If-Match`) puis expédition sous le verrou du site émetteur (VF-23, EF-54) |
 | `POST /api/v1/finance/transferts/{id}/refus` | E1 | 500 ms | à mesurer (plan `vf23`) — refus motivé à la version lue (`If-Match`) (VF-23, EF-54) |
 | `POST /api/v1/finance/transferts/{id}/reception` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 586 éch.) : p95 245 ms ✔ — réception, entrée au coût d'expédition et charge interne (VF-23, EF-54) |
-| `GET /api/v1/finance/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 1980 éch.) : p95 143 ms ✔ — seuil d'approbation des transferts du tenant, avec sa version (VF-23, EF-54) |
+| `GET /api/v1/finance/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 1980 éch.) : p95 143 ms ✔ — seuil d'approbation des transferts et devise de tenue du tenant, avec leur version (VF-23, VF-44, EF-54, EF-51) |
 | `PUT /api/v1/finance/parametres` | E1 | 500 ms | à mesurer — remplacement du seuil à la version lue (`If-Match`), journal de configuration (VF-23, EF-54) |
 | `GET /api/v1/finance/controle-prix/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf21`, 4709 éch.) : p95 79 ms ✔ — périmètre, fournisseurs et sites filtrables, semaine ISO courante et tolérances (VF-21, EF-43) |
 | `GET /api/v1/finance/controle-prix` | L3 | 1 s | VF-34, 6 déc. 2026 : charge 50 util. (`vf34-charge`, 73 éch.) : p95 127 ms ✔ · charge 100 util. (`vf34-charge`, 143 éch.) : p95 93 ms ✔ · 10 util. (`vf21`, 9415 éch.) : p95 72 ms ✔ — contrôle d'une semaine ISO calculé à la lecture, ≤ 300 factures : réceptions en une lecture, prix une lecture par facture, lignes paginées (VF-21, EF-43) |
@@ -233,6 +233,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/finance/budgets/{id}/approbation` | E1 | 500 ms | à mesurer — approbation par une autre personne que l'auteur, à la version lue (`If-Match`) (VF-22, EF-51) |
 | `GET /api/v1/finance/budgets/imputations` | L2 | 300 ms | à mesurer (plan `vf41`) — file de reprise des imputations budgétaires, filtrée par état, paginée (VF-41, EF-51) |
 | `POST /api/v1/finance/budgets/imputations/{id}/relance` | E1 | 500 ms | à mesurer (plan `vf41`) — remise en attente d'une imputation abandonnée (VF-41, EF-51) |
+| `GET /api/v1/finance/taux-change` | L2 | 300 ms | à mesurer (plan `vf44`) — taux de change du tenant, filtrés par devise, paginés (VF-44, EF-51) |
+| `POST /api/v1/finance/taux-change` | E1 | 500 ms | à mesurer (plan `vf44`) — ajout d'un taux daté vers la devise de tenue, journal de configuration (VF-44, EF-51) |
 | `GET /api/v1/finance/budgets/ecritures` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf22`, 1184 éch.) : p95 140 ms ✔ — journal immuable des écritures d'un exercice, paginé (VF-22, EF-51) |
 | `GET /api/v1/finance/budgets/comptes-a-payer` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf22`, 1184 éch.) : p95 131 ms ✔ — factures de l'exercice, débours et solde, paginées (VF-22, EF-51) |
 | `POST /api/v1/finance/budgets/comptes-a-payer/{factureId}/debours` | E1 | 500 ms | à mesurer (attente du verrou consultatif de la facture comprise) — débours borné au solde (VF-22, EF-51) |

@@ -19,6 +19,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxApplique;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourcePrixConvenu;
 
@@ -68,7 +69,14 @@ public final class ControlePrixFabrique {
 
     /** Facture d'essai, déjà valide, des lignes données. */
     public static FactureFournisseur facture(LocataireId locataire, FactureFournisseur.Entete entete, List<LigneFacture> lignes) {
-        return new FactureFournisseur(new FactureId(UUID.randomUUID()), locataire, entete, lignes, new Acte(ACHETEUR, LE));
+        return new FactureFournisseur(new FactureId(UUID.randomUUID()), locataire, entete, lignes, new Acte(ACHETEUR, LE),
+                TauxApplique.identite(entete.devise(), entete.emission().date()));
+    }
+
+    /** Facture d'essai dans une devise étrangère, convertie au taux donné vers la devise de tenue. */
+    public static FactureFournisseur facture(LocataireId locataire, FactureFournisseur.Entete entete, List<LigneFacture> lignes,
+                                             TauxApplique taux) {
+        return new FactureFournisseur(new FactureId(UUID.randomUUID()), locataire, entete, lignes, new Acte(ACHETEUR, LE), taux);
     }
 
     public static LigneFacture ligne(DenreeId denree, String quantite, String prix) {

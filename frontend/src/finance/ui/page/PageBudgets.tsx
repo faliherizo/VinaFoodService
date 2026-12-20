@@ -4,7 +4,9 @@ import { useSearchParams } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useEnregistrerFichier } from "../../../commun/ui/composant/useEnregistrerFichier";
 import { useConsommation, usePrevisionnel, useReferencesBudgets } from "../../application/cas-utilisation/useBudgets";
-import type { CompteAPayer, Consommation, FiltresBudgets as Filtres, Frequence, ReferencesBudgets, SemainePrevisionnel } from "../../domaine/modele/Budgets";
+import type {
+  CompteAPayer, Consommation, FiltresBudgets as Filtres, Frequence, ParametresDevise, ReferencesBudgets, SemainePrevisionnel,
+} from "../../domaine/modele/Budgets";
 import { fraicheurComptable, versCsv } from "../../domaine/regle/budgets";
 import { FiltresBudgets } from "../composant/FiltresBudgets";
 import { GraphiquePrevisionnel } from "../composant/GraphiquePrevisionnel";
@@ -12,16 +14,19 @@ import { IndicateursBudgets } from "../composant/IndicateursBudgets";
 import { Onglets } from "../composant/Onglets";
 import { PanneauBudgets } from "../composant/PanneauBudgets";
 import { PanneauComptesAPayer } from "../composant/PanneauComptesAPayer";
+import { PanneauDevises } from "../composant/PanneauDevises";
 import { PanneauImputations } from "../composant/PanneauImputations";
 import { PanneauJournal } from "../composant/PanneauJournal";
 import { TableauPeriodes } from "../composant/TableauPeriodes";
-import { COLONNES_SITES, TableauSites } from "../composant/TableauSites";
+import { COLONNES_SITES, TableauParts, TableauSites } from "../composant/TableauSites";
 import { useFormatJour } from "../composant/useFormatsControle";
 import { ModaleBudget } from "../modale/ModaleBudget";
 import { ModaleDebours } from "../modale/ModaleDebours";
+import { ModaleDeviseTenue } from "../modale/ModaleDeviseTenue";
 import { ModaleParametresBudget } from "../modale/ModaleParametresBudget";
 import { ModalePrevisionnel } from "../modale/ModalePrevisionnel";
 import { ModaleSaisieBudget, type BudgetARevoir } from "../modale/ModaleSaisieBudget";
+import { ModaleTauxChange } from "../modale/ModaleTauxChange";
 
 interface Proprietes {
   /** `finance.budget.saisir` : saisir ou réviser un budget, saisir un débours. */
@@ -37,7 +42,7 @@ interface Proprietes {
 type Modale = { readonly nature: "saisie" } | { readonly nature: "parametres" } | { readonly nature: "revision"; readonly budget: BudgetARevoir }
   | { readonly nature: "budget"; readonly id: string; readonly titre: string } | { readonly nature: "debours"; readonly compte: CompteAPayer }
   | { readonly nature: "previsionnel"; readonly siteId: string; readonly siteNom: string; readonly semaines: readonly SemainePrevisionnel[];
-    readonly devise: string };
+    readonly devise: string } | { readonly nature: "deviseTenue"; readonly parametres: ParametresDevise } | { readonly nature: "taux" };
 
 /** Sous 36rem (téléphone), le graphique cède d'office la place à son tableau (maquette 18, responsive). */
 const PETIT_ECRAN = "(max-width: 36rem)";
@@ -130,12 +135,16 @@ function ModaleOuverte({ modale, references, filtres, droits, annoncer, ouvrir, 
     case "previsionnel":
       return <ModalePrevisionnel siteId={modale.siteId} siteNom={modale.siteNom} semaines={modale.semaines} devise={modale.devise} onSaisi={annoncer}
         onFermer={onFermer} />;
+    case "deviseTenue":
+      return <ModaleDeviseTenue parametres={modale.parametres} onEnregistre={annoncer} onFermer={onFermer} />;
+    case "taux":
+      return <ModaleTauxChange aujourdhui={references.aujourdhui} onEnregistre={annoncer} onFermer={onFermer} />;
     default:
       return <ModaleParametresBudget parametres={references.parametres} onEnregistre={annoncer} onFermer={onFermer} />;
   }
 }
 
-/** Onglets de l'information financière : par site, par période, budgets, comptes à payer, journal. */
+/** Onglets de l'information financière : par site, par période, budgets, comptes à payer, journal ; imputations et devises au paramétrage. */
 function useOnglets(consommation: Consommation | undefined, filtres: Filtres, droits: Proprietes, actions: { readonly ouvrir: (modale: Modale) => void;
   readonly annoncer: (message: string) => void }) {
   const { ouvrir, annoncer } = actions;
@@ -143,14 +152,17 @@ function useOnglets(consommation: Consommation | undefined, filtres: Filtres, dr
   const devise = consommation?.devise ?? "CAD";
   const debourser = droits.peutSaisir ? { onDebourser: (compte: CompteAPayer) => ouvrir({ nature: "debours", compte }) } : {};
   return [
-    { cle: "sites", libelle: t("budgets.onglet.sites"), contenu: consommation === undefined ? null : <TableauSites sites={consommation.sites} devise={devise} /> },
+    { cle: "sites", libelle: t("budgets.onglet.sites"), contenu: consommation === undefined ? null
+      : <><TableauSites sites={consommation.sites} devise={devise} /><TableauParts sites={consommation.sites} devise={devise} /></> },
     { cle: "periodes", libelle: t("budgets.onglet.periodes"),
       contenu: consommation === undefined ? null : <TableauPeriodes periodes={consommation.periodes} devise={devise} /> },
     { cle: "budgets", libelle: t("budgets.onglet.budgets"), contenu: <PanneauBudgets exercice={filtres.exercice} siteId={filtres.siteId}
       onOuvrir={(budget) => ouvrir({ nature: "budget", id: budget.id, titre: t("budgets.detail.titre", { site: budget.siteNom, exercice: budget.exercice }) })} /> },
     { cle: "comptes", libelle: t("budgets.onglet.comptes"), contenu: <PanneauComptesAPayer exercice={filtres.exercice} siteId={filtres.siteId} {...debourser} /> },
     { cle: "journal", libelle: t("budgets.onglet.journal"), contenu: <PanneauJournal exercice={filtres.exercice} siteId={filtres.siteId} /> },
-    ...(droits.peutParametrer ? [{ cle: "imputations", libelle: t("budgets.onglet.imputations"), contenu: <PanneauImputations onRelancee={annoncer} /> }] : []),
+    ...(droits.peutParametrer ? [{ cle: "imputations", libelle: t("budgets.onglet.imputations"), contenu: <PanneauImputations onRelancee={annoncer} /> },
+      { cle: "devises", libelle: t("budgets.onglet.devises"), contenu: <PanneauDevises
+        onChangerTenue={(parametres) => ouvrir({ nature: "deviseTenue", parametres })} onAjouterTaux={() => ouvrir({ nature: "taux" })} /> }] : []),
   ];
 }
 

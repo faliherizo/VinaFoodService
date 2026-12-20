@@ -16,8 +16,11 @@ import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnair
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerDemandesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ReferencesControleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ControleFactures;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.DeviseTenue;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeControle;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ProjectionControle;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.TauxEnVigueur;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionControlePrix;
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
@@ -39,6 +42,8 @@ public final class BancControlePrix {
     public final SourcesControlePrixFixes sources = new SourcesControlePrixFixes();
     public final HorlogeReglable horloge = new HorlogeReglable(ControlePrixFabrique.LE);
     public final List<EvenementDomaine> evenements = new ArrayList<>();
+    public final TauxChangeMemoire taux = new TauxChangeMemoire();
+    private String deviseTenue = "CAD";
     private final Map<String, Optional<Set<UUID>>> portees = new HashMap<>();
     private Optional<String> fournisseurRattache = Optional.empty();
     private final GenerateurIdentifiant identifiants = UUID::randomUUID;
@@ -70,8 +75,19 @@ public final class BancControlePrix {
     }
 
     public SaisirFactureGestionnaire saisir() {
-        return new SaisirFactureGestionnaire(registres, new SaisirFactureGestionnaire.Sources(sources, sources),
+        return new SaisirFactureGestionnaire(registres, new SaisirFactureGestionnaire.Sources(sources, sources, tauxEnVigueur()),
                 new SaisirFactureGestionnaire.Services(portee, horloge, identifiants, evenements::add));
+    }
+
+    /** Taux en vigueur du référentiel {@link #taux}, vers la devise de tenue réglée par {@link #tenirEn} (CAD par défaut). */
+    public TauxEnVigueur tauxEnVigueur() {
+        return new TauxEnVigueur(new DeviseTenue(tenant -> Optional.of(new ParametresFinanceVue(Optional.empty(), deviseTenue, 1))),
+                taux);
+    }
+
+    /** Fixe la devise de tenue du tenant. */
+    public void tenirEn(String devise) {
+        deviseTenue = devise;
     }
 
     public PreparerDemandeGestionnaire preparer() {

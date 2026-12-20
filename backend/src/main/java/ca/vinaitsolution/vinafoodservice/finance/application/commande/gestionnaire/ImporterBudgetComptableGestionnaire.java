@@ -24,10 +24,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Importe un budget du système comptable (VF-27, I7, EF-51) : saisi en brouillon s'il n'existe pas pour ce site et cet exercice
- * (prestataire : celui qui dessert le site au jour ramené dans l'exercice), sinon révisé en brouillon s'il diffère de la révision courante.
- * Une personne l'approuve ensuite dans la finance : le connecteur ne contourne pas le double contrôle. Les gestionnaires reçus agissent
- * pour tout le tenant (compte de service).
+ * Importe un budget du système comptable (VF-27, I7, EF-51) : saisi en brouillon s'il n'existe pas pour ce site, cet exercice
+ * et le prestataire qui dessert le site au jour ramené dans l'exercice (sur l'exercice entier ; ADR 0173), sinon révisé en brouillon s'il diffère de la révision courante.
+ * Une personne l'approuve ensuite dans la finance : le connecteur ne contourne pas le double contrôle. Un budget reçu dans une autre
+ * devise que la devise de tenue est refusé et va donc en quarantaine (ADR 0172). Les gestionnaires reçus agissent pour tout le tenant
+ * (compte de service).
  *
  * @see SaisirBudgetGestionnaire
  */
@@ -55,14 +56,17 @@ public class ImporterBudgetComptableGestionnaire {
     public boolean traiter(ImporterBudgetComptableCommande commande) {
         Exercice exercice = new Exercice(commande.exercice());
         SiteId site = new SiteId(commande.site());
+        actions.saisir().devise(commande.locataire(), commande.devise());
+        UUID prestataire = prestataire(commande, exercice);
         Optional<BudgetVue> existant = lectures.budgets().budgets(commande.locataire(), new CriteresBudgets(Optional.of(exercice),
-                Optional.of(site), Optional.empty(), Optional.empty()), new Pagination(1, 1)).elements().stream().findFirst();
+                        Optional.of(site), Optional.empty(), Optional.empty()), new Pagination(1, Pagination.TAILLE_MAXIMALE)).elements().stream()
+                .filter(budget -> budget.lieu().prestataireId().equals(prestataire)).findFirst();
         if (existant.isPresent()) {
             return reviser(commande, existant.get().id());
         }
         actions.saisir().traiter(new SaisirBudgetCommande(commande.locataire(), new SaisirBudgetCommande.Saisie(Optional.of(site.valeur()),
-                Optional.of(prestataire(commande, exercice)), Optional.of(exercice.annee()), commande.montants(), commande.devise()),
-                commande.auteur()));
+                Optional.of(prestataire), Optional.of(exercice.annee()), commande.montants(), commande.devise(),
+                SaisirBudgetCommande.Periode.AFFECTATION), commande.auteur()));
         return true;
     }
 

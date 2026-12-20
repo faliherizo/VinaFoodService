@@ -3356,10 +3356,10 @@
                 }
               }
             },
-            "description" : "Budget déjà saisi pour ce site et cet exercice"
+            "description" : "Budget déjà saisi pour ce site, cet exercice et ce prestataire"
           }
         },
-        "summary" : "Saisit le budget d'un site pour un exercice : douze montants mensuels, en brouillon",
+        "summary" : "Saisit le budget d'un site pour un exercice et un prestataire, sur sa période de service : douze montants mensuels, en brouillon",
         "tags" : [ "saisie-budgets-controller" ]
       }
     },
@@ -5024,7 +5024,7 @@
             "description" : "Paramètres (version 0 et aucun seuil s'ils n'ont jamais été enregistrés)"
           }
         },
-        "summary" : "Seuil d'approbation des transferts ; la version est rendue en ETag",
+        "summary" : "Seuil d'approbation des transferts et devise de tenue ; la version est rendue en ETag",
         "tags" : [ "parametres-finance-controller" ]
       },
       "put" : {
@@ -5060,10 +5060,10 @@
                 }
               }
             },
-            "description" : "Seuil invalide"
+            "description" : "Seuil ou devise invalide, ou devise de tenue figée par un budget ou une écriture"
           }
         },
-        "summary" : "Remplace le seuil d'approbation des transferts, sur la version lue",
+        "summary" : "Remplace le seuil d'approbation des transferts et la devise de tenue (absente : inchangée), sur la version lue",
         "tags" : [ "parametres-finance-controller" ]
       }
     },
@@ -5084,6 +5084,96 @@
         },
         "summary" : "Types de charges internes, unités, sites et seuil d'approbation du tenant",
         "tags" : [ "references-finance-controller" ]
+      }
+    },
+    "/api/v1/finance/taux-change" : {
+      "get" : {
+        "operationId" : "listerTauxChange",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "devise",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageReponseTauxChangeReponse"
+                }
+              }
+            },
+            "description" : "Page des taux de change"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Devise ou pagination invalide"
+          }
+        },
+        "summary" : "Taux de change du tenant, de la date d'effet la plus récente à la plus ancienne",
+        "tags" : [ "taux-change-controller" ]
+      },
+      "post" : {
+        "operationId" : "ajouterTauxChange",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TauxChangeDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TauxChangeCreeReponse"
+                }
+              }
+            },
+            "description" : "Taux ajouté"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Saisie invalide, nommée par champ"
+          }
+        },
+        "summary" : "Ajoute un taux de change daté vers la devise de tenue (le dernier ajouté fait foi à date égale)",
+        "tags" : [ "taux-change-controller" ]
       }
     },
     "/api/v1/finance/transferts" : {
@@ -17017,6 +17107,14 @@
           "montantAnnuel" : {
             "type" : "number"
           },
+          "periodeAu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "periodeDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "prestataireId" : {
             "type" : "string",
             "format" : "uuid"
@@ -17048,8 +17146,16 @@
       "BudgetSaisiDemande" : {
         "type" : "object",
         "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "devise" : {
             "type" : "string"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
           },
           "exercice" : {
             "type" : "integer",
@@ -17629,6 +17735,9 @@
       "CompteAPayerReponse" : {
         "type" : "object",
         "properties" : {
+          "conversion" : {
+            "$ref" : "#/components/schemas/ConversionDeviseReponse"
+          },
           "date" : {
             "type" : "string",
             "format" : "date"
@@ -18385,6 +18494,24 @@
           "uniteId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "ConversionDeviseReponse" : {
+        "type" : "object",
+        "properties" : {
+          "dateEffet" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "devise" : {
+            "type" : "string"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "taux" : {
+            "type" : "number"
           }
         }
       },
@@ -19691,6 +19818,9 @@
       "EcritureBudgetReponse" : {
         "type" : "object",
         "properties" : {
+          "conversion" : {
+            "$ref" : "#/components/schemas/ConversionDeviseReponse"
+          },
           "date" : {
             "type" : "string",
             "format" : "date"
@@ -21532,6 +21662,9 @@
           "commandeNumero" : {
             "type" : "string"
           },
+          "conversion" : {
+            "$ref" : "#/components/schemas/ConversionDeviseReponse"
+          },
           "dateFacture" : {
             "type" : "string",
             "format" : "date"
@@ -21580,6 +21713,9 @@
             "type" : "number"
           },
           "prixFacture" : {
+            "type" : "number"
+          },
+          "prixOrigine" : {
             "type" : "number"
           },
           "quantiteFacturee" : {
@@ -25243,6 +25379,33 @@
           }
         }
       },
+      "PageReponseTauxChangeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "elements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TauxChangeReponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taille" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PageReponseTransfertReponse" : {
         "type" : "object",
         "properties" : {
@@ -25669,6 +25832,9 @@
       "ParametresFinanceDemande" : {
         "type" : "object",
         "properties" : {
+          "deviseTenue" : {
+            "type" : "string"
+          },
           "seuilApprobation" : {
             "type" : "number"
           }
@@ -25677,6 +25843,9 @@
       "ParametresFinanceReponse" : {
         "type" : "object",
         "properties" : {
+          "deviseTenue" : {
+            "type" : "string"
+          },
           "seuilApprobation" : {
             "type" : "number"
           },
@@ -26084,6 +26253,54 @@
           "typePlatId" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }
+      },
+      "PartPrestataireReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "budgetAnnuel" : {
+            "type" : "number"
+          },
+          "budgetAuJour" : {
+            "type" : "number"
+          },
+          "budgetId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "disponible" : {
+            "type" : "number"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "ecartPourcentage" : {
+            "type" : "number"
+          },
+          "engage" : {
+            "type" : "number"
+          },
+          "etatBudget" : {
+            "type" : "string"
+          },
+          "prestataireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prestataireNom" : {
+            "type" : "string"
+          },
+          "realise" : {
+            "type" : "number"
+          },
+          "statut" : {
+            "type" : "string"
           }
         }
       },
@@ -29606,6 +29823,18 @@
           "etatBudget" : {
             "type" : "string"
           },
+          "nonAttribueEngage" : {
+            "type" : "number"
+          },
+          "nonAttribueRealise" : {
+            "type" : "number"
+          },
+          "parts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PartPrestataireReponse"
+            }
+          },
           "prestataireId" : {
             "type" : "string",
             "format" : "uuid"
@@ -30164,6 +30393,59 @@
             "additionalProperties" : {
               "type" : "number"
             }
+          }
+        }
+      },
+      "TauxChangeCreeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "TauxChangeDemande" : {
+        "type" : "object",
+        "properties" : {
+          "dateEffet" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "devise" : {
+            "type" : "string"
+          },
+          "taux" : {
+            "type" : "number"
+          }
+        }
+      },
+      "TauxChangeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "ajouteLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "ajoutePar" : {
+            "type" : "string"
+          },
+          "dateEffet" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "devise" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "taux" : {
+            "type" : "number"
           }
         }
       },

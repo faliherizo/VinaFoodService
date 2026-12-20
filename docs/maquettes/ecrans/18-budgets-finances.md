@@ -66,3 +66,27 @@ couleur.
 - Bandeau `role="note"` quand l'échange suivant a échoué : « Attention : données comptables du … ; l'échange suivant a échoué le … ».
   Sans aucun chargement réussi : « Attention : aucune donnée comptable chargée ; le dernier échange a échoué le … » (cas absent de
   la maquette). Le bandeau suit le sous-titre, avant les filtres.
+
+## VF-44 — devise de tenue et taux de change (écart justifié)
+
+- **Onglet « Devises »**, réservé à `finance.parametrer` comme « Imputations en reprise » : la maquette suppose une seule devise.
+  L'onglet affiche la devise de tenue (« Devise de tenue : CAD ») et sa règle (figée dès le premier budget ou la première
+  écriture), le bouton « Changer la devise de tenue » (modale `<dialog>`, un champ « Code de devise »), puis la liste paginée des
+  taux de change (devise, en vigueur le, taux, source, ajouté par), filtrée par code de devise complet, et le bouton « Ajouter un
+  taux » (modale : devise d'origine, en vigueur à partir du — le jour par défaut —, taux vers la devise de tenue). Chaque refus est
+  écrit sous son champ.
+- **Montant d'origine** sous le montant d'une facture étrangère, dans les comptes à payer et le journal : « Origine : 184,00 $ US
+  au taux 1,5 du 28 novembre 2026 » (classe `precision`, comme la date sous le numéro de facture). Même principe sous le prix
+  facturé du contrôle des prix (« Origine : 64,00 $ US au taux 1,375 »). Une pièce dans la devise de tenue n'affiche rien de plus.
+
+## VF-45 — changement de prestataire en cours d'exercice (écart justifié)
+
+- **Saisie d'un budget** : deux dates facultatives après l'exercice, « Période de service : du » et « au », chacune avec l'aide
+  « Laissez vide pour reprendre la période d'affectation du prestataire au site. » ; un refus (période inversée ou hors de
+  l'exercice, chevauchement d'un autre prestataire) est écrit sous « du », un mois hors période sous son mois. La maquette suppose
+  un seul budget par site et exercice.
+- **Onglet « Budgets »** : colonne « Période de service » (« du 1 juillet 2026 au 31 décembre 2026 ») après « Prestataire ».
+- **Onglet « Par site »** : sous le tableau par site, un second tableau « Consommation par prestataire des sites partagés »
+  (site, prestataire, période, budget, réel, engagé, écart en pastille), une ligne par budget d'un site desservi par plusieurs
+  prestataires, puis une ligne « Non attribué — Hors de toute période de service » pour les écritures qu'aucune période ne
+  couvre. Absent tant qu'aucun site n'est partagé. À 390 px, une carte par ligne, comme le tableau par site.

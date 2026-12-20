@@ -7,14 +7,17 @@ package ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.sql
 public final class ControlePrixSql {
 
     public static final String INSERTION_FACTURE = "INSERT INTO finance.facture (locataire_id, id, numero, date_facture, fournisseur_id, "
-            + "fournisseur_nom, site_id, commande_id, commande_numero, devise, saisie_par, saisie_le) VALUES (:locataire, :id, :numero, "
-            + ":date, :fournisseur, :fournisseurNom, :site, :commande, :commandeNumero, :devise, :par, :le)";
+            + "fournisseur_nom, site_id, commande_id, commande_numero, devise, saisie_par, saisie_le, devise_tenue, taux, taux_date_effet) "
+            + "VALUES (:locataire, :id, :numero, :date, :fournisseur, :fournisseurNom, :site, :commande, :commandeNumero, :devise, :par, :le, "
+            + ":deviseTenue, :taux, :tauxDate)";
 
     public static final String INSERTION_LIGNE_FACTURE = "INSERT INTO finance.ligne_facture (locataire_id, facture_id, rang, denree_id, "
-            + "designation, quantite, prix) VALUES (:locataire, :facture, :rang, :denree, :designation, :quantite, :prix)";
+            + "designation, quantite, prix, montant_tenue) VALUES (:locataire, :facture, :rang, :denree, :designation, :quantite, :prix, "
+            + ":montantTenue)";
 
     private static final String COLONNES_FACTURE = "SELECT f.id, f.numero, f.date_facture, f.fournisseur_id, f.fournisseur_nom, f.site_id, "
-            + "f.commande_id, f.commande_numero, f.devise, f.saisie_par, f.saisie_le FROM finance.facture f WHERE f.locataire_id = :locataire ";
+            + "f.commande_id, f.commande_numero, f.devise, f.saisie_par, f.saisie_le, f.devise_tenue, f.taux, f.taux_date_effet "
+            + "FROM finance.facture f WHERE f.locataire_id = :locataire ";
 
     public static final String FACTURE = COLONNES_FACTURE + "AND f.id = :id";
 

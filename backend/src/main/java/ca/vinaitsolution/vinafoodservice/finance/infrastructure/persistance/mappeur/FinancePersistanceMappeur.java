@@ -19,6 +19,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureTransfert;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroTransfert;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ObjetTransfere;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Quantite;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilApprobation;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TransfertId;
@@ -105,10 +106,10 @@ public final class FinancePersistanceMappeur {
 
     public static ParametresFinance parametres(ParametresFinanceJpa ligne) {
         return new ParametresFinance(new LocataireId(ligne.locataireId()), new SeuilApprobation(Optional.ofNullable(ligne.seuilApprobation())),
-                new Revision(new VersionAgregat(ligne.version()), Optional.of(new Acteur(ligne.modifiePar())), ligne.modifieLe()));
+                new Devise(ligne.deviseTenue()), new Revision(new VersionAgregat(ligne.version()), Optional.of(new Acteur(ligne.modifiePar())), ligne.modifieLe()));
     }
 
     public static ParametresFinanceVue parametresVue(ParametresFinanceJpa ligne) {
-        return new ParametresFinanceVue(Optional.ofNullable(ligne.seuilApprobation()), ligne.version());
+        return new ParametresFinanceVue(Optional.ofNullable(ligne.seuilApprobation()), ligne.deviseTenue(), ligne.version());
     }
 }

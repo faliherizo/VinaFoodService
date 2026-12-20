@@ -11,12 +11,14 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.BudgetId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeService;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrestataireId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.RepartitionBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,10 +36,15 @@ public final class BudgetsPersistanceMappeur {
     public static Budget budget(LocataireId locataire, Object[] entete, List<Object[]> revisions) {
         Budget.Affectation affectation = new Budget.Affectation(new SiteId((UUID) entete[1]), new Budget.Prestataire(
                 new PrestataireId((UUID) entete[2]), (String) entete[3]), new Exercice(((Number) entete[4]).intValue()),
-                new Devise(((String) entete[5]).strip()));
+                new Devise(((String) entete[5]).strip()), periode(entete[10], entete[11]));
         Revision revision = new Revision(new VersionAgregat(((Number) entete[7]).longValue()), Optional.of(new Acteur((String) entete[8])),
                 (Instant) entete[9]);
         return new Budget(new Budget.Identite(new BudgetId((UUID) entete[0]), locataire), affectation, revisions(revisions), revision);
+    }
+
+    /** Période de service lue en base (colonnes {@code DATE}). */
+    public static PeriodeService periode(Object du, Object au) {
+        return new PeriodeService((LocalDate) du, (LocalDate) au);
     }
 
     /** Lignes (numéro, saisie par, le, approuvée par, le, mois, montant) triées par révision puis par mois. */
@@ -57,7 +64,7 @@ public final class BudgetsPersistanceMappeur {
     public static BudgetVue vue(Budget budget) {
         Budget.Affectation affectation = budget.affectation();
         return new BudgetVue(budget.id().valeur(), new BudgetVue.Lieu(affectation.site().valeur(), "", affectation.prestataire().id().valeur(),
-                affectation.prestataire().nom()), affectation.exercice().annee(), budget.etat().name(),
+                affectation.prestataire().nom(), affectation.periode()), affectation.exercice().annee(), budget.etat().name(),
                 new BudgetVue.Revisions(budget.courante().numero(), budget.approuvee().map(Budget.RevisionBudget::numero)),
                 budget.courante().montants().annuel(), affectation.devise().code(), budget.revision().version().numero());
     }

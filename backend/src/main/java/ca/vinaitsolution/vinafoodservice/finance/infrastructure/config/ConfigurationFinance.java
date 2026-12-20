@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnai
 import ca.vinaitsolution.vinafoodservice.finance.application.port.CoutsTransfert;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.ObjetsFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.ParametresFinanceLecture;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.PiecesComptables;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.ReferencesFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.SitesFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.StocksTransfert;
@@ -115,8 +116,9 @@ public class ConfigurationFinance {
     }
 
     @Bean
-    RemplacerParametresFinanceGestionnaire remplacerParametresFinanceGestionnaire(ParametresFinanceRepository parametres, Horloge horloge) {
-        return new RemplacerParametresFinanceGestionnaire(parametres, horloge);
+    RemplacerParametresFinanceGestionnaire remplacerParametresFinanceGestionnaire(ParametresFinanceRepository parametres,
+                                                                                  PiecesComptables pieces, Horloge horloge) {
+        return new RemplacerParametresFinanceGestionnaire(parametres, pieces, horloge);
     }
 
     @Bean

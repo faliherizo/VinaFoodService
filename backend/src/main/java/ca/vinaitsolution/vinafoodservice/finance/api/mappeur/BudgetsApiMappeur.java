@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.finance.api.mappeur;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.BudgetDetailReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.BudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.CompteAPayerReponse;
+import ca.vinaitsolution.vinafoodservice.finance.api.dto.ConversionDeviseReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.ConsommationBudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.EcritureBudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.FacteursPrevisionnelReponse;
@@ -17,10 +18,12 @@ import ca.vinaitsolution.vinafoodservice.finance.api.dto.RevisionBudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.SeuilsBudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.SemainePrevisionnelleReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.SiteBudgetReponse;
+import ca.vinaitsolution.vinafoodservice.finance.api.dto.PartPrestataireReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.SiteConsommationReponse;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetDetailVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CompteAPayerVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConversionVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConsommationVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.EcritureVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ImputationEnEchecVue;
@@ -33,6 +36,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.service.CalculPrevision
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.ConsommationBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Cumuls;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /** Traductions des vues des budgets (VF-22) vers les DTO de l'API ; l'absence devient {@code null} dans le JSON. */
@@ -80,7 +84,7 @@ public final class BudgetsApiMappeur {
     public static BudgetReponse budget(BudgetVue vue) {
         BudgetVue.Lieu lieu = vue.lieu();
         return new BudgetReponse(vue.id(), lieu.siteId(), lieu.siteNom(), lieu.prestataireId(), lieu.prestataireNom(), vue.exercice(),
-                vue.etat(), vue.revisions().courante(), vue.revisions().approuvee().orElse(null), vue.montantAnnuel(), vue.devise(),
+                lieu.periode().du(), lieu.periode().au(), vue.etat(), vue.revisions().courante(), vue.revisions().approuvee().orElse(null), vue.montantAnnuel(), vue.devise(),
                 vue.version());
     }
 
@@ -93,12 +97,18 @@ public final class BudgetsApiMappeur {
 
     public static EcritureBudgetReponse ecriture(EcritureVue vue) {
         return new EcritureBudgetReponse(vue.id(), vue.lieu().siteId(), vue.lieu().siteNom(), vue.date(), vue.montant().nature(),
-                vue.montant().valeur(), vue.montant().devise(), vue.origine().source(), vue.origine().reference(), vue.inscriteLe());
+                vue.montant().valeur(), vue.montant().devise(), vue.origine().source(), vue.origine().reference(), vue.inscriteLe(),
+                conversion(vue.conversion()));
     }
 
     public static CompteAPayerReponse compteAPayer(CompteAPayerVue vue) {
         return new CompteAPayerReponse(vue.factureId(), vue.piece().numero(), vue.piece().date(), vue.piece().fournisseurNom(),
-                vue.lieu().siteId(), vue.lieu().siteNom(), vue.montant(), vue.debourse(), vue.solde(), vue.devise());
+                vue.lieu().siteId(), vue.lieu().siteNom(), vue.montant(), vue.debourse(), vue.solde(), vue.devise(),
+                conversion(vue.conversion()));
+    }
+
+    static ConversionDeviseReponse conversion(Optional<ConversionVue> conversion) {
+        return conversion.map(vue -> new ConversionDeviseReponse(vue.devise(), vue.montant(), vue.taux(), vue.dateEffet())).orElse(null);
     }
 
     private static SiteBudgetReponse site(ReferencesBudgetsVue.SiteReferenceVue site) {
@@ -114,7 +124,16 @@ public final class BudgetsApiMappeur {
                 site.prestataire().map(PrestataireSiteFinanceVue::nom).orElse(null), vue.budgetId().orElse(null),
                 vue.etat().map(Enum::name).orElse(null), consommation.budgetAnnuel(), consommation.budgetAuJour(), cumuls.realise(),
                 cumuls.engage(), cumuls.aPayer(), cumuls.debours(), consommation.disponible(), consommation.ecart().orElse(null),
-                consommation.statut().name());
+                consommation.statut().name(), vue.parts().budgets().stream().map(BudgetsApiMappeur::part).toList(),
+                vue.parts().nonAttribue().realise(), vue.parts().nonAttribue().engage());
+    }
+
+    private static PartPrestataireReponse part(ConsommationVue.PartPrestataireVue vue) {
+        ConsommationBudget.Consommation consommation = vue.consommation();
+        return new PartPrestataireReponse(vue.budgetId(), vue.prestataire().prestataireId(), vue.prestataire().nom(), vue.periode().du(),
+                vue.periode().au(), vue.etat().name(), consommation.budgetAnnuel(), consommation.budgetAuJour(),
+                consommation.cumuls().realise(), consommation.cumuls().engage(), consommation.disponible(),
+                consommation.ecart().orElse(null), consommation.statut().name());
     }
 
     private static UUID prestataireId(ReferencesBudgetsVue.SiteReferenceVue site) {

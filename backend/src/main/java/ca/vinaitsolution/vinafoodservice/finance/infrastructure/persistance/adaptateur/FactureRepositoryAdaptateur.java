@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.Viola
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.NumeroFactureDejaSaisi;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.service.Conversion;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltreFactures;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
@@ -54,7 +55,8 @@ public class FactureRepositoryAdaptateur implements FactureRepository {
                     .setParameter("fournisseurNom", entete.fournisseurNom()).setParameter("site", entete.site().valeur())
                     .setParameter("commande", entete.commande().id()).setParameter("commandeNumero", entete.commande().numero())
                     .setParameter("devise", entete.devise().code()).setParameter("par", facture.saisie().par().sujet())
-                    .setParameter("le", facture.saisie().le()).executeUpdate();
+                    .setParameter("le", facture.saisie().le()).setParameter("deviseTenue", facture.taux().cible().code())
+                    .setParameter("taux", facture.taux().taux()).setParameter("tauxDate", facture.taux().dateEffet()).executeUpdate();
         } catch (RuntimeException erreur) {
             throw ViolationUnicite.traduire(erreur, NumeroFactureDejaSaisi::new);
         }
@@ -65,7 +67,8 @@ public class FactureRepositoryAdaptateur implements FactureRepository {
         entites.createNativeQuery(ControlePrixSql.INSERTION_LIGNE_FACTURE).setParameter("locataire", facture.locataire().valeur())
                 .setParameter("facture", facture.id().valeur()).setParameter("rang", rang).setParameter("denree", ligne.denree().valeur())
                 .setParameter("designation", ligne.designation()).setParameter("quantite", ligne.quantite())
-                .setParameter("prix", ligne.prix()).executeUpdate();
+                .setParameter("prix", ligne.prix())
+                .setParameter("montantTenue", Conversion.montant(ligne.montant(), facture.taux())).executeUpdate();
     }
 
     @Override

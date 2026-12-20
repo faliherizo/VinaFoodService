@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.ControlePrix;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.service.Conversion;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
@@ -17,6 +18,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrixReference;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReceptionConstatee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SemaineIso;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxApplique;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Valorisation;
 
 import java.math.BigDecimal;
@@ -32,9 +34,11 @@ import java.util.Set;
 /**
  * Facture d'un fournisseur (EF-43 ; ADR 0147) : un numéro unique chez ce fournisseur, une date, le site livré, la commande qu'elle
  * règle, une devise et de 1 à {@value #LIGNES_MAX} lignes, une par denrée de la commande. Enregistrée en ajout seul : une facture
- * erronée se corrige par la demande qu'elle appelle, jamais en la réécrivant. Son contrôle se calcule à la lecture.
+ * erronée se corrige par la demande qu'elle appelle, jamais en la réécrivant. Son contrôle se calcule à la lecture. Le taux appliqué
+ * vers la devise de tenue est figé à la saisie (ADR 0172) : taux 1 pour une facture déjà dans la devise de tenue.
  */
-public record FactureFournisseur(FactureId id, LocataireId locataire, Entete entete, List<LigneFacture> lignes, Acte saisie) {
+public record FactureFournisseur(FactureId id, LocataireId locataire, Entete entete, List<LigneFacture> lignes, Acte saisie,
+                                 TauxApplique taux) {
 
     public static final int LIGNES_MAX = 100;
     public static final String LIGNES_INVALIDES = "finance.facture.lignes-invalides";
@@ -82,6 +86,10 @@ public record FactureFournisseur(FactureId id, LocataireId locataire, Entete ent
         Objects.requireNonNull(entete, "entete");
         lignes = List.copyOf(lignes);
         Objects.requireNonNull(saisie, "saisie");
+        Objects.requireNonNull(taux, "taux");
+        if (!taux.source().equals(entete.devise())) {
+            throw new IllegalArgumentException("taux d'une autre devise que la facture");
+        }
     }
 
     /**
@@ -90,13 +98,22 @@ public record FactureFournisseur(FactureId id, LocataireId locataire, Entete ent
      *
      * @throws ValidationEchouee sur {@code lignes}, {@code lignes[i].quantiteFacturee}, {@code lignes[i].prixFacture} ou {@code dateFacture}
      */
-    public static FactureFournisseur saisir(FactureId id, LocataireId locataire, Entete entete, Saisie saisie) {
+    public static FactureFournisseur saisir(Identite identite, Entete entete, Saisie saisie, TauxApplique taux) {
         List<ErreurChamp> erreurs = new ArrayList<>();
         List<LigneFacture> lignes = lignes(Optional.of(entete.emission().date()), saisie, erreurs);
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);
         }
-        return new FactureFournisseur(id, locataire, entete, lignes, saisie.par());
+        return new FactureFournisseur(identite.id(), identite.locataire(), entete, lignes, saisie.par(), taux);
+    }
+
+    /** Identifiant de la facture et tenant. */
+    public record Identite(FactureId id, LocataireId locataire) {
+
+        public Identite {
+            Objects.requireNonNull(id, "id");
+            Objects.requireNonNull(locataire, "locataire");
+        }
     }
 
     /**
@@ -152,13 +169,22 @@ public record FactureFournisseur(FactureId id, LocataireId locataire, Entete ent
         return SemaineIso.de(entete.emission().date());
     }
 
-    /** Montant facturé : somme des lignes, au cent. */
+    /** Montant facturé dans la devise de la facture : somme des lignes, au cent. */
     public BigDecimal montant() {
         return lignes.stream().map(LigneFacture::montant).reduce(BigDecimal.ZERO.setScale(Valorisation.DECIMALES_MONTANT), BigDecimal::add);
     }
 
-    /** Chaque ligne contrôlée, dans l'ordre, contre la réception et les prix de référence de ses denrées. */
+    /** Montant dans la devise de tenue : chaque ligne convertie au cent, puis additionnée (ADR 0172). */
+    public BigDecimal montantTenue() {
+        return Conversion.total(lignes.stream().map(LigneFacture::montant).toList(), taux);
+    }
+
+    /**
+     * Chaque ligne contrôlée, dans l'ordre, contre la réception et les prix de référence de ses denrées ; le prix facturé est converti
+     * dans la devise de tenue avant d'être comparé au prix convenu (ADR 0172).
+     */
     public List<LigneControlee> controler(ControlePrix controle, ReceptionConstatee reception, Map<DenreeId, PrixReference> prix) {
-        return lignes.stream().map(ligne -> controle.controler(ligne, reception, Optional.ofNullable(prix.get(ligne.denree())))).toList();
+        return lignes.stream().map(ligne -> controle.controler(Conversion.ligne(ligne, taux), reception,
+                Optional.ofNullable(prix.get(ligne.denree())))).toList();
     }
 }

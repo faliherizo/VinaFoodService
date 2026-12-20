@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.finance.application.service;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.ControlePrixLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.SitesFinance;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConversionVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.LigneControleeVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.LigneDemandeeVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresControleVue;
@@ -11,8 +12,10 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisse
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneControlee;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PerimetreControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseDemandes;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxApplique;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -65,15 +68,32 @@ public record ProjectionControle(ControlePrixLecture lecture, SitesFinance sites
         LigneControleeVue.Facture enTete = new LigneControleeVue.Facture(facture.id().valeur(), entete.emission().numero().valeur(),
                 new LigneControleeVue.Fournisseur(entete.fournisseur().valeur(), entete.fournisseurNom()),
                 new LigneControleeVue.Site(site, contexte.nomsSites().getOrDefault(site, "")), entete.emission().date(),
-                entete.commande().numero(), entete.devise().code(), controlee.reception().livreeLe(), controlee.reception().estAttestee());
+                entete.commande().numero(), facture.taux().cible().code(), new LigneControleeVue.Livraison(controlee.reception().livreeLe(),
+                controlee.reception().estAttestee()), conversion(facture));
         LigneControleeVue.Article article = new LigneControleeVue.Article(ligne.ligne().denree().valeur(), ligne.ligne().designation(),
-                ligne.ligne().quantite(), ligne.ligne().prix());
+                ligne.ligne().quantite(), ligne.ligne().prix(), prixOrigine(facture, ligne));
         LigneControleeVue.Controle verdict = new LigneControleeVue.Controle(ligne.statut(), ligne.facteurs(),
                 new LigneControleeVue.Tolerances(ligne.tolerancePourcentage(), contexte.toleranceMontant()), ligne.ecart(), ligne.suite());
         Optional<LigneControleeVue.DemandeEnCours> demande = Optional.ofNullable(contexte.demandees()
                 .get(cle(facture.id().valeur(), ligne.ligne().denree().valeur())))
                 .map(porte -> new LigneControleeVue.DemandeEnCours(porte.demande(), porte.numero(), porte.nature(), porte.etat()));
         return new LigneControleeVue(enTete, article, verdict, demande);
+    }
+
+    /** Conversion d'une facture étrangère : devise et montant d'origine, taux et sa date d'effet (ADR 0172). */
+    private static Optional<ConversionVue> conversion(FactureFournisseur facture) {
+        TauxApplique taux = facture.taux();
+        return Optional.of(taux).filter(TauxApplique::estConversion)
+                .map(applique -> new ConversionVue(applique.source().code(), facture.montant(), applique.taux(), applique.dateEffet()));
+    }
+
+    /** Prix facturé d'origine d'une ligne d'une facture étrangère (le prix contrôlé est converti). */
+    private static Optional<BigDecimal> prixOrigine(FactureFournisseur facture, LigneControlee ligne) {
+        if (!facture.taux().estConversion()) {
+            return Optional.empty();
+        }
+        return facture.lignes().stream().filter(origine -> origine.denree().equals(ligne.ligne().denree())).findFirst()
+                .map(LigneFacture::prix);
     }
 
     private static String cle(UUID facture, UUID denree) {

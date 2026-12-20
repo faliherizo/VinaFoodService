@@ -13,7 +13,9 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetDetailVue
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetExerciceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CompteAPayerVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConversionVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulJourVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.EcritureVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresBudgetVue;
@@ -37,6 +39,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureEcriture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrevisionnelSaisi;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SoldeFacture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxApplique;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.BudgetsPersistanceMappeur;
 
 import java.math.BigDecimal;
@@ -85,7 +88,8 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
     public void ajouter(Budget budget) {
         boolean estDoublon = budgets.values().stream().anyMatch(autre -> autre.locataire().equals(budget.locataire())
                 && autre.affectation().site().equals(budget.affectation().site())
-                && autre.affectation().exercice().equals(budget.affectation().exercice()));
+                && autre.affectation().exercice().equals(budget.affectation().exercice())
+                && autre.affectation().prestataire().id().equals(budget.affectation().prestataire().id()));
         if (estDoublon) {
             throw new BudgetDejaSaisi();
         }
@@ -149,7 +153,7 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
     @Override
     public Optional<BigDecimal> factureAchat(LocataireId locataire, CommandeId commande) {
         return factures(locataire).filter(facture -> facture.entete().commande().id().equals(commande.valeur()))
-                .map(FactureFournisseur::montant).reduce(BigDecimal::add);
+                .map(FactureFournisseur::montantTenue).reduce(BigDecimal::add);
     }
 
     private Stream<FactureFournisseur> factures(LocataireId locataire) {
@@ -159,7 +163,7 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
     @Override
     public Optional<SoldeFacture> solde(LocataireId locataire, FactureId facture) {
         return factures(locataire).filter(trouvee -> trouvee.id().equals(facture)).findFirst().map(trouvee -> new SoldeFacture(
-                trouvee.entete().emission().numero().valeur(), trouvee.entete().site(), trouvee.entete().devise(), trouvee.montant(),
+                trouvee.entete().emission().numero().valeur(), trouvee.entete().site(), trouvee.taux().cible(), trouvee.montantTenue(),
                 debourse(trouvee)));
     }
 
@@ -197,7 +201,8 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .filter(budget -> dansLaPortee(criteres.portee(), budget.affectation().site()))
                 .filter(budget -> criteres.etat().filter(etat -> etat != budget.etat()).isEmpty())
                 .sorted(Comparator.comparing((Budget budget) -> budget.affectation().exercice().annee()).reversed()
-                        .thenComparing(budget -> budget.affectation().site().valeur().toString()))
+                        .thenComparing(budget -> budget.affectation().site().valeur().toString())
+                        .thenComparing(budget -> budget.affectation().periode().du()))
                 .map(BudgetsPersistanceMappeur::vue).toList();
         return page(retenus, pagination);
     }
@@ -223,7 +228,9 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .map(budget -> new BudgetExerciceVue(budget.id().valeur(), budget.affectation().site().valeur(),
                         new PrestataireSiteFinanceVue(budget.affectation().site().valeur(), budget.affectation().prestataire().id().valeur(),
                                 budget.affectation().prestataire().nom()), budget.etat(),
-                        budget.approuvee().map(Budget.RevisionBudget::montants))).toList();
+                        budget.approuvee().map(Budget.RevisionBudget::montants), budget.affectation().periode()))
+                .sorted(Comparator.comparing((BudgetExerciceVue vue) -> vue.siteId().toString()).thenComparing(vue -> vue.periode().du()))
+                .toList();
     }
 
     @Override
@@ -246,6 +253,13 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
         return cumuls(fenetre(locataire, fenetre), ecriture -> List.of(ecriture.imputation().site().valeur(), ecriture.mouvement().nature()))
                 .entrySet().stream().map(entree -> new CumulSiteVue((UUID) entree.getKey().get(0),
                         (NatureEcriture) entree.getKey().get(1), entree.getValue())).toList();
+    }
+
+    @Override
+    public List<CumulSiteJourVue> cumulsParSiteEtJour(LocataireId locataire, CriteresFenetre fenetre) {
+        return cumuls(fenetre(locataire, fenetre), ecriture -> List.of(ecriture.imputation().site().valeur(), ecriture.imputation().date(),
+                ecriture.mouvement().nature())).entrySet().stream().map(entree -> new CumulSiteJourVue((UUID) entree.getKey().get(0),
+                (LocalDate) entree.getKey().get(1), (NatureEcriture) entree.getKey().get(2), entree.getValue())).toList();
     }
 
     @Override
@@ -272,9 +286,16 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .map(ecriture -> new EcritureVue(ecriture.id().valeur(), new EcritureVue.Lieu(ecriture.imputation().site().valeur(), ""),
                         ecriture.imputation().date(), new EcritureVue.Montant(ecriture.mouvement().nature().name(),
                         ecriture.mouvement().montant(), ecriture.mouvement().devise().code()),
-                        new EcritureVue.Origine(ecriture.origine().source().name(), ecriture.origine().reference()), ecriture.inscrite().le()))
+                        new EcritureVue.Origine(ecriture.origine().source().name(), ecriture.origine().reference()), ecriture.inscrite().le(),
+                        ecriture.origine().rattachement().facture().flatMap(id -> factures(locataire).filter(f -> f.id().equals(id))
+                                .findFirst()).flatMap(BudgetsMemoire::conversion)))
                 .toList();
         return page(retenues, pagination);
+    }
+
+    private static Optional<ConversionVue> conversion(FactureFournisseur facture) {
+        return Optional.of(facture.taux()).filter(TauxApplique::estConversion).map(taux -> new ConversionVue(taux.source().code(),
+                facture.montant(), taux.taux(), taux.dateEffet()));
     }
 
     @Override
@@ -287,8 +308,8 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                         .thenComparing(facture -> facture.entete().emission().numero().valeur()))
                 .map(facture -> new CompteAPayerVue(facture.id().valeur(), new CompteAPayerVue.Piece(
                         facture.entete().emission().numero().valeur(), facture.entete().emission().date(), facture.entete().fournisseurNom()),
-                        new EcritureVue.Lieu(facture.entete().site().valeur(), ""), facture.montant(), debourse(facture),
-                        facture.entete().devise().code())).toList();
+                        new EcritureVue.Lieu(facture.entete().site().valeur(), ""), facture.montantTenue(), debourse(facture),
+                        facture.taux().cible().code(), conversion(facture))).toList();
         return page(retenus, pagination);
     }
 

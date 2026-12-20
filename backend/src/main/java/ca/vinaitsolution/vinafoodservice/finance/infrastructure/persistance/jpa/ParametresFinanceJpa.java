@@ -21,6 +21,9 @@ public class ParametresFinanceJpa {
     @Column(name = "seuil_approbation")
     private BigDecimal seuilApprobation;
 
+    @Column(name = "devise_tenue", nullable = false)
+    private String deviseTenue;
+
     @Column(name = "version", nullable = false)
     private long version;
 
@@ -39,6 +42,10 @@ public class ParametresFinanceJpa {
 
     public BigDecimal seuilApprobation() {
         return seuilApprobation;
+    }
+
+    public String deviseTenue() {
+        return deviseTenue;
     }
 
     public long version() {

@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EcritureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureEcriture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeService;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrestataireId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.RepartitionBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
@@ -18,6 +19,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourceEcriture;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -38,14 +40,24 @@ public final class BudgetsFabrique {
         return new RepartitionBudget(Collections.nCopies(RepartitionBudget.MOIS, new BigDecimal(montant)));
     }
 
+    /** Six premiers mois à {@code premier}, six derniers à {@code second} : le budget d'un prestataire sur un semestre (VF-45). */
+    public static RepartitionBudget semestres(String premier, String second) {
+        List<BigDecimal> mois = new ArrayList<>(Collections.nCopies(RepartitionBudget.MOIS / 2, new BigDecimal(premier)));
+        mois.addAll(Collections.nCopies(RepartitionBudget.MOIS / 2, new BigDecimal(second)));
+        return new RepartitionBudget(mois);
+    }
+
     /** Douze saisies du même montant. */
     public static List<Optional<BigDecimal>> saisies(String montant) {
         return Collections.nCopies(RepartitionBudget.MOIS, Optional.of(new BigDecimal(montant)));
     }
 
+    /** Prestataire des budgets fabriqués : deux budgets d'un même site et exercice sont donc des doublons. */
+    public static final PrestataireId PRESTATAIRE = new PrestataireId(UUID.fromString("00000000-0000-0000-0000-00000000b0b0"));
+
     public static Budget.Affectation affectation(SiteId site) {
-        return new Budget.Affectation(site, new Budget.Prestataire(new PrestataireId(UUID.randomUUID()), "Cuisine boréale"), EXERCICE,
-                Devise.CAD);
+        return new Budget.Affectation(site, new Budget.Prestataire(PRESTATAIRE, "Cuisine boréale"), EXERCICE,
+                Devise.CAD, PeriodeService.exercice(EXERCICE));
     }
 
     /** Budget 2026 en brouillon, révision 1 de 10 000 $ par mois, saisie par {@link #AUTEUR}. */
@@ -57,6 +69,14 @@ public final class BudgetsFabrique {
     /** Budget 2026 approuvé par {@link #APPROBATEUR} (version 1). */
     public static Budget approuve(LocataireId locataire, SiteId site) {
         Budget budget = brouillon(locataire, site);
+        budget.approuver(FinanceFabrique.modification(0, APPROBATEUR));
+        return budget;
+    }
+
+    /** Budget approuvé par {@link #APPROBATEUR} sur cette affectation et ces montants (VF-45). */
+    public static Budget approuve(LocataireId locataire, Budget.Affectation affectation, RepartitionBudget montants) {
+        Budget budget = Budget.saisir(new Budget.Identite(new BudgetId(UUID.randomUUID()), locataire), affectation, montants,
+                new Acte(AUTEUR, FinanceFabrique.LE));
         budget.approuver(FinanceFabrique.modification(0, APPROBATEUR));
         return budget;
     }

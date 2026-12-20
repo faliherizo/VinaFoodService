@@ -119,7 +119,7 @@ public final class FinanceMemoire implements TransfertRepository, NumerosTransfe
     @Override
     public synchronized Optional<ParametresFinanceVue> parametres(LocataireId locataire) {
         return Optional.ofNullable(parametres.get(locataire)).map(trouves -> new ParametresFinanceVue(trouves.seuil().montant(),
-                trouves.revision().version().numero()));
+                trouves.deviseTenue().code(), trouves.revision().version().numero()));
     }
 
     private TransfertVue vue(TransfertIntersite transfert) {
@@ -161,6 +161,6 @@ public final class FinanceMemoire implements TransfertRepository, NumerosTransfe
     }
 
     private static ParametresFinance copie(ParametresFinance source) {
-        return new ParametresFinance(source.locataire(), source.seuil(), source.revision());
+        return new ParametresFinance(source.locataire(), source.seuil(), source.deviseTenue(), source.revision());
     }
 }

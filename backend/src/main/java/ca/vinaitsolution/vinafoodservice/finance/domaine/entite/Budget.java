@@ -1,5 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.finance.domaine.entite;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
@@ -10,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.BudgetId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeService;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrestataireId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.RepartitionBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
@@ -20,7 +23,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Budget d'un site pour un exercice, servi par un prestataire (EF-51, EF-52 ; ADR 0159). Chaque saisie ajoute une révision (montants
+ * Budget d'un site pour un exercice, servi par un prestataire pendant sa période de service (EF-51, EF-52 ; ADR 0159, 0173). Chaque saisie ajoute une révision (montants
  * mois par mois, auteur) en brouillon, jamais modifiée ; une autre personne que son auteur approuve la révision courante. La
  * consommation se mesure toujours contre la dernière révision approuvée. Chaque changement succède à la version lue (ADR 0040).
  */
@@ -32,14 +35,33 @@ public final class Budget {
     private List<RevisionBudget> revisions;
     private Revision revision;
 
-    /** Site, prestataire qui le dessert (et son nom à la saisie), exercice et devise. */
-    public record Affectation(SiteId site, Prestataire prestataire, Exercice exercice, Devise devise) {
+    /**
+     * Site, prestataire qui le dessert (et son nom à la saisie), exercice, devise et période de service dans l'exercice (ADR 0173) : le
+     * budget ne mesure que les jours de sa période.
+     */
+    public record Affectation(SiteId site, Prestataire prestataire, Exercice exercice, Devise devise, PeriodeService periode) {
 
         public Affectation {
             Objects.requireNonNull(site, "site");
             Objects.requireNonNull(prestataire, "prestataire");
             Objects.requireNonNull(exercice, "exercice");
             Objects.requireNonNull(devise, "devise");
+            Objects.requireNonNull(periode, "periode");
+            if (!exercice.contient(periode.du()) || !exercice.contient(periode.au())) {
+                throw new IllegalArgumentException("période hors de l'exercice");
+            }
+        }
+
+        /**
+         * Un mois que la période ne touche pas vaut 0.
+         *
+         * @throws ValidationEchouee sur chaque {@code montants[i]} fautif
+         */
+        void verifier(RepartitionBudget montants) {
+            List<ErreurChamp> erreurs = montants.horsPeriode(exercice, periode);
+            if (!erreurs.isEmpty()) {
+                throw new ValidationEchouee(erreurs);
+            }
         }
     }
 
@@ -90,14 +112,24 @@ public final class Budget {
         }
     }
 
-    /** Nouveau budget, révision 1 en brouillon, version 0. */
+    /**
+     * Nouveau budget, révision 1 en brouillon, version 0.
+     *
+     * @throws ValidationEchouee si un mois hors de la période de service n'est pas nul
+     */
     public static Budget saisir(Identite identite, Affectation affectation, RepartitionBudget montants, Acte par) {
+        affectation.verifier(montants);
         return new Budget(identite, affectation, List.of(new RevisionBudget(1, montants, par, Optional.empty())),
                 Revision.initiale(par.par(), par.le()));
     }
 
-    /** Nouvelle révision en brouillon de ces montants ; la révision approuvée reste celle qui mesure la consommation. */
+    /**
+     * Nouvelle révision en brouillon de ces montants ; la révision approuvée reste celle qui mesure la consommation.
+     *
+     * @throws ValidationEchouee si un mois hors de la période de service n'est pas nul
+     */
     public void reviser(RepartitionBudget montants, Modification modification) {
+        affectation.verifier(montants);
         Revision suivante = revision.succeder(modification);
         List<RevisionBudget> toutes = new ArrayList<>(revisions);
         toutes.add(new RevisionBudget(courante().numero() + 1, montants, new Acte(modification.auteur(), modification.le()),

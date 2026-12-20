@@ -1067,10 +1067,10 @@
       "finance.budget.introuvable": "Budget not found or outside your scope.",
       "finance.budget.exercice-invalide": "Enter a fiscal year from 2000 to 2100.",
       "finance.budget.frequence-invalide": "Choose an offered frequency.",
-      "finance.budget.prestataire-non-affecte": "Choose a provider assigned to this site during the fiscal year.",
+      "finance.budget.prestataire-non-affecte": "Choose a provider assigned to this site during the service period.",
       "finance.budget.montants-invalides": "Enter exactly twelve monthly amounts.",
       "finance.budget.montant-invalide": "Enter an amount from $0 to $100,000,000, to the cent.",
-      "finance.budget.deja-saisi": "This site already has a budget for this fiscal year: revise it.",
+      "finance.budget.deja-saisi": "This provider already has a budget for this site and fiscal year: revise it.",
       "finance.budget.approbation-par-l-auteur": "You entered this revision: another person must approve it.",
       "finance.budget.transition-invalide": "This budget is already approved.",
       "finance.budget.seuil-invalide": "Enter a threshold from 0 to 100%; the critical threshold is at least the warning threshold.",
@@ -1190,6 +1190,15 @@
       "finance.imputation.introuvable": "Posting not found",
       "finance.imputation.non-relancable": "Only an abandoned posting can be retried: reload the queue",
       "finance.imputation.etat-invalide": "Choose a status: pending, recovered or abandoned",
+      "finance.taux.introuvable": "No exchange rate is in effect on the document date for this currency: add it in the Currencies tab",
+      "finance.taux.devise-tenue": "Enter a currency other than the book currency",
+      "finance.taux.date-requise": "Enter the date from which the rate is in effect",
+      "finance.taux.taux-invalide": "Enter a positive rate with at most ten decimals",
+      "finance.devise.tenue-figee": "The book currency can no longer change: a budget or an entry already exists",
+      "finance.budget.devise-non-tenue": "A budget is entered in the book currency",
+      "finance.budget.periode-invalide": "The period must fit within the fiscal year, and its end must follow its start.",
+      "finance.budget.periodes-chevauchantes": "This period overlaps another provider's budget for this site; adjust its dates.",
+      "finance.budget.mois-hors-periode": "This month is outside the service period: its amount must be 0.",
       "integration.profil.nom-invalide": "Enter an OData identifier: a letter or “_”, then letters, digits or “_”, up to 128 characters.",
       "integration.profil.champ-en-double": "This name is already used by another field of the same collection.",
       "integration.profil.code-inconnu": "Collection or field unknown to the OData profile.",
@@ -9139,6 +9148,7 @@
       "joindre": "Attach the file",
       "telecharger": "Download {{nom}}"
     },
+    "prixOrigine": "Original: {{prix}} at rate {{taux}}",
     "reponseDemandes": {
       "LES_DEUX": "The buyer and the supplier",
       "ACHETEUR": "The buyer only (recorded)",
@@ -9157,7 +9167,8 @@
       "budgets": "Budgets",
       "comptes": "Accounts payable",
       "journal": "Journal",
-      "imputations": "Postings being retried"
+      "imputations": "Postings being retried",
+      "devises": "Currencies"
     },
     "filtres": {
       "exercice": "Fiscal year",
@@ -9272,7 +9283,8 @@
         "montant": "Annual amount",
         "etat": "Status",
         "revision": "Revision",
-        "actions": "Actions"
+        "actions": "Actions",
+        "periode": "Service period"
       }
     },
     "comptes": {
@@ -9322,7 +9334,10 @@
       "total": "Annual total: {{montant}}",
       "totalIncomplet": "Annual total: enter all twelve amounts.",
       "brouillon": "The budget is saved as a draft; another person approves it.",
-      "enregistrer": "Save the draft"
+      "enregistrer": "Save the draft",
+      "du": "Service period: from",
+      "au": "to",
+      "periodeAide": "Leave empty to use the provider's assignment period at the site."
     },
     "detail": {
       "titre": "Budget {{site}} {{exercice}}",
@@ -9378,7 +9393,9 @@
       "approuve": "Budget {{site}} {{exercice}} approved.",
       "debours": "Disbursement of invoice {{numero}} saved.",
       "previsionnel": "Forecast for week {{semaine}} saved for {{site}}.",
-      "parametres": "Alert thresholds saved."
+      "parametres": "Alert thresholds saved.",
+      "deviseTenue": "Book currency saved.",
+      "taux": "Exchange rate added."
     },
     "fraicheur": {
       "echec": "Warning: accounting data as of {{jour}}; the next exchange failed on {{echec}}.",
@@ -9416,6 +9433,56 @@
       },
       "relancer": "Retry {{fait}}",
       "relancee": "Posting set back to pending: it will be retried on the next pass."
+    },
+    "devises": {
+      "explication": "The books are kept in a single currency. An invoice in another currency is converted, line by line, at the rate in effect on its date; its original amount and the rate remain available.",
+      "tenue": "Book currency: {{devise}}",
+      "figee": "It can no longer change once a budget or an entry exists.",
+      "changer": "Change the book currency",
+      "titreTenue": "Book currency",
+      "champTenue": "Currency code",
+      "aideTenue": "Three letters, for example CAD or EUR",
+      "enregistrerTenue": "Save the currency",
+      "tauxTitre": "Exchange rates",
+      "filtreDevise": "Currency",
+      "toutes": "All currencies",
+      "ajouter": "Add a rate",
+      "titreTaux": "Add an exchange rate",
+      "champDevise": "Original currency",
+      "aideDevise": "Three letters, other than the book currency",
+      "champDate": "In effect from",
+      "champTaux": "Rate to the book currency",
+      "aideTaux": "Amount in the book currency for one unit of the original currency",
+      "enregistrerTaux": "Add the rate",
+      "vide": "No exchange rate.",
+      "colonne": {
+        "devise": "Currency",
+        "dateEffet": "In effect on",
+        "taux": "Rate",
+        "source": "Source",
+        "ajout": "Added by"
+      },
+      "source": {
+        "SAISIE": "Entered",
+        "COMPTABLE": "Accounting system"
+      },
+      "origine": "Original: {{montant}} at rate {{taux}} of {{date}}"
+    },
+    "periode": "from {{du}} to {{au}}",
+    "parts": {
+      "titre": "Consumption by provider for shared sites",
+      "nonAttribue": "Unattributed",
+      "horsPeriode": "Outside any service period",
+      "sansEcart": "No budget",
+      "colonne": {
+        "site": "Site",
+        "prestataire": "Provider",
+        "periode": "Period",
+        "budget": "Budget",
+        "realise": "Actual",
+        "engage": "Committed",
+        "ecart": "Variance"
+      }
     }
   },
   "creditsFournisseur": {

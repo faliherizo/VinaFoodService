@@ -52,6 +52,7 @@ public class ParametresFinanceRepositoryAdaptateur implements ParametresFinanceR
         Revision revision = parametres.revision();
         int ecrites = ecriture.setParameter("locataire", parametres.locataire().valeur())
                 .setParameter("seuil", parametres.seuil().montant().orElse(null))
+                .setParameter("devise", parametres.deviseTenue().code())
                 .setParameter("version", revision.version().numero()).setParameter("par", revision.auteur().orElseThrow().sujet())
                 .setParameter("le", revision.le()).executeUpdate();
         if (ecrites == 0) {

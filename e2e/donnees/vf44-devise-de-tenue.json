@@ -1,0 +1,36 @@
+{
+  "cheminBudgets": "/finances/budgets?exercice=2026",
+  "routeTaux": "**/api/v1/finance/taux-change?**",
+  "taux": {
+    "elements": [
+      {
+        "id": "00000000-0000-4000-8000-0000000e2e44",
+        "devise": "USD",
+        "dateEffet": "2026-12-01",
+        "taux": 1.3725,
+        "source": "SAISIE",
+        "ajoutePar": "e2e-vf44",
+        "ajouteLe": "2026-12-01T14:00:00Z"
+      }
+    ],
+    "page": 1,
+    "taille": 20,
+    "total": 1,
+    "totalPages": 1
+  },
+  "libelles": {
+    "ongletDevises": "Devises",
+    "changer": "Changer la devise de tenue",
+    "titreTenue": "Devise de tenue",
+    "ajouter": "Ajouter un taux",
+    "titreTaux": "Ajouter un taux de change",
+    "enregistrerTaux": "Ajouter le taux",
+    "devise": "Devise d’origine",
+    "date": "En vigueur à partir du"
+  },
+  "textes": {
+    "tenue": "Devise de tenue : ",
+    "saisie": "Saisie",
+    "dateRequise": "Saisissez la date à partir de laquelle le taux est en vigueur"
+  }
+}

@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Optional;
 
-/** Paramètres financiers du tenant (VF-23) : seuil d'approbation des transferts, versionné (ADR 0040). */
+/** Paramètres financiers du tenant (VF-23) : seuil d'approbation des transferts et devise de tenue (VF-44), versionnés (ADR 0040). */
 @RestController
 @RequestMapping(ParametresFinanceController.CHEMIN)
 public class ParametresFinanceController {
@@ -51,18 +51,20 @@ public class ParametresFinanceController {
     }
 
     @GetMapping
-    @Operation(operationId = "lireParametresFinance", summary = "Seuil d'approbation des transferts ; la version est rendue en ETag")
+    @Operation(operationId = "lireParametresFinance",
+            summary = "Seuil d'approbation des transferts et devise de tenue ; la version est rendue en ETag")
     @ApiResponse(responseCode = "200", description = "Paramètres (version 0 et aucun seuil s'ils n'ont jamais été enregistrés)")
     public ResponseEntity<ParametresFinanceReponse> lireParametresFinance() {
         ParametresFinanceVue vue = lecture.traiter(new LireParametresFinanceRequete(contexte.locataireId())).orElseThrow();
         return ResponseEntity.ok().header(HttpHeaders.ETAG, VersionTraducteur.etiquette(new VersionAgregat(vue.version())))
-                .body(new ParametresFinanceReponse(vue.seuilApprobation().orElse(null), vue.version()));
+                .body(new ParametresFinanceReponse(vue.seuilApprobation().orElse(null), vue.deviseTenue(), vue.version()));
     }
 
     @PutMapping
-    @Operation(operationId = "remplacerParametresFinance", summary = "Remplace le seuil d'approbation des transferts, sur la version lue")
+    @Operation(operationId = "remplacerParametresFinance",
+            summary = "Remplace le seuil d'approbation des transferts et la devise de tenue (absente : inchangée), sur la version lue")
     @ApiResponse(responseCode = "204", description = "Paramètres enregistrés ; nouvelle version en ETag")
-    @ApiResponse(responseCode = "400", description = "Seuil invalide", content = @Content(mediaType = PROBLEME,
+    @ApiResponse(responseCode = "400", description = "Seuil ou devise invalide, ou devise de tenue figée par un budget ou une écriture", content = @Content(mediaType = PROBLEME,
             schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<Void> remplacerParametresFinance(@Parameter(in = ParameterIn.HEADER, name = VersionTraducteur.SI_CORRESPOND,
                                                                    required = true, description = "Version lue (ETag) : \"0\" la première fois")
@@ -70,8 +72,8 @@ public class ParametresFinanceController {
                                                            @RequestHeader(name = VersionTraducteur.SI_CORRESPOND, required = false) String siCorrespond,
                                                            @RequestBody ParametresFinanceDemande demande) {
         long version = remplacement.traiter(new RemplacerParametresFinanceCommande(contexte.locataireId(),
-                VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond)), Optional.ofNullable(demande.seuilApprobation()),
-                utilisateur.acteur())).version();
+                VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond)), new RemplacerParametresFinanceCommande.Reglages(
+                Optional.ofNullable(demande.seuilApprobation()), Optional.ofNullable(demande.deviseTenue())), utilisateur.acteur())).version();
         return ResponseEntity.noContent().header(HttpHeaders.ETAG, VersionTraducteur.etiquette(new VersionAgregat(version))).build();
     }
 }

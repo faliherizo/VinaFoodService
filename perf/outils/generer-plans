@@ -2186,6 +2186,39 @@ VF41 = plan("VF-41 — suites de la finance : export CSV du contrôle de la sema
                    enfants=contenu_attendu('"compteurs"'))),
 ])
 
+TAUX_CHANGE_VF44 = FINANCE + "/taux-change"
+# Un taux daté du jour, ajouté par un seul fil : le référentiel est en ajout seul, le dernier ajouté fait foi à date égale.
+TAUX_VF44 = '{"devise": "USD", "dateEffet": "${__time(yyyy-MM-dd,)}", "taux": 1.3725}'
+VF44 = plan("VF-44 — devise de tenue et taux de change : référentiel des taux paginé et filtré, paramètres financiers, comptes à "
+            "payer et journal portant le montant d'origine et le taux d'une pièce étrangère (jeu « volume » ; ajout d'un taux daté "
+            "par un seul fil)", [
+    groupe("Paramétrage et information financière (taux, comptes à payer et journal convertis)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/finance/taux-change", TAUX_CHANGE_VF44 + "?page=1&taille=20", "200",
+                   enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/finance/taux-change", TAUX_CHANGE_VF44 + "?devise=USD&page=1&taille=20", "200")
+           + requete("GET /api/v1/finance/parametres", FINANCE + "/parametres", "200", enfants=contenu_attendu('"deviseTenue"'))
+           + requete("GET /api/v1/finance/budgets/comptes-a-payer", BUDGETS_VF22 + "/comptes-a-payer?exercice=2026&page=1&taille=20",
+                     "200", enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/finance/budgets/ecritures", BUDGETS_VF22 + "/ecritures?exercice=2026&page=1&taille=20", "200")),
+    groupe("Ajout de taux datés", "1", "${__P(duree,120)}",
+           requete("POST /api/v1/finance/taux-change", TAUX_CHANGE_VF44, "201", TAUX_VF44)),
+])
+
+# VF-45, ADR 0173 : la consommation attribue chaque écriture au budget dont la période couvre sa date ; elle lit désormais les cumuls par
+# site et par jour en une requête agrégée (au plus 200 sites × 366 jours × 5 natures). Un prestataire inconnu du tenant mesure le filtre
+# par prestataire sans rien retenir.
+VF45 = plan("VF-45 — changement de prestataire : consommation de l'exercice attribuée par date aux budgets de chaque prestataire, "
+            "parts et non attribué publiés, filtre par prestataire, budgets d'un site avec leur période de service (jeu « volume »)", [
+    groupe("Conseillers et prestataires (consommation par site et par prestataire, budgets d'un site)", "${__P(fils,10)}",
+           "${__P(duree,120)}",
+           requete("GET /api/v1/finance/budgets/consommation", BUDGETS_VF22 + "/consommation?exercice=2026&frequence=MENSUELLE", "200",
+                   enfants=contenu_attendu('"parts"'))
+           + requete("GET /api/v1/finance/budgets/consommation", BUDGETS_VF22 + "/consommation?exercice=2026&frequence=ANNUELLE"
+                     "&prestataireId=${__UUID()}", "200")
+           + requete("GET /api/v1/finance/budgets", BUDGETS_VF22 + "?exercice=2026&siteId=" + SITE_VF11 + "&page=1&taille=20", "200",
+                     enfants=contenu_attendu('"periodeDu"'))),
+])
+
 SYNCHRONISATION = "/api/v1/synchronisation"
 # Lot rejoué par une tablette : un compte d'inventaire sur une prise absente (refusé par le module cible, 200 et statut REFUSEE)
 # mesure le chemin complet sans rien écrire hors du journal des clés : réservation de la clé, fenêtre hors ligne, délégation.
@@ -2429,6 +2462,8 @@ if __name__ == "__main__":
     (PLANS / "vf40.jmx").write_text(VF40, encoding="utf-8")
     (PLANS / "vf41.jmx").write_text(VF41, encoding="utf-8")
     (PLANS / "vf42.jmx").write_text(VF42, encoding="utf-8")
+    (PLANS / "vf44.jmx").write_text(VF44, encoding="utf-8")
+    (PLANS / "vf45.jmx").write_text(VF45, encoding="utf-8")
     (PLANS / "vf47.jmx").write_text(VF47, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")

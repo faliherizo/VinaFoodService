@@ -5,7 +5,8 @@ import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { BudgetsMemoire, type DonneesBudgets } from "../../../test/BudgetsMemoire";
 import {
-  BUDGET_BROUILLON, COMPTE, CONSOMMATION_SANS_BUDGET, contenuBudgets, permissionsBudgets, PREVISIONNEL, REFERENCES_BUDGETS,
+  BUDGET_BROUILLON, COMPTE, CONSOMMATION, CONSOMMATION_SANS_BUDGET, contenuBudgets, permissionsBudgets, PREVISIONNEL, REFERENCES_BUDGETS,
+  SITE_CAMP, SITE_DEUX_PRESTATAIRES,
 } from "../../../test/donneesBudgets";
 import { rendreRoute } from "../../../test/rendu";
 import type { ImputationEnReprise } from "../../domaine/modele/Budgets";
@@ -354,6 +355,73 @@ describe("PageBudgets — budgets, approbation, débours, journal, seuils", () =
     expect(exercice).toHaveAccessibleDescription(/.+/);
   });
 
+  it("saisit un budget sur la période de service du prestataire et nomme la période refusée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { budgets, container } = rendre();
+    await utilisateur.click(await screen.findByRole("button", { name: "Saisir le budget" }));
+    const modale = await screen.findByRole("dialog", { name: "Saisir un budget" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Site"), "Camp Lac-Vert");
+    await utilisateur.type(within(modale).getByLabelText("Montant annuel à répartir"), "1200");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Répartir sur 12 mois" }));
+    const du = within(modale).getByLabelText("Période de service : du");
+    await utilisateur.type(du, "2026-07-01");
+    await utilisateur.type(within(modale).getByLabelText("au"), "2026-06-01");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le brouillon" }));
+    expect(await within(modale).findByText("La période doit tenir dans l'exercice, et sa fin suivre son début.")).toBeInTheDocument();
+    expect(du).toHaveAttribute("aria-invalid", "true");
+    expect(du).toHaveAccessibleDescription(/période d'affectation du prestataire.+La période doit tenir/);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.clear(within(modale).getByLabelText("au"));
+    await utilisateur.type(within(modale).getByLabelText("au"), "2026-12-31");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le brouillon" }));
+
+    // Assert
+    expect(await screen.findByText("Budget 2026 enregistré en brouillon.")).toBeInTheDocument();
+    expect(budgets.creations.at(-1)).toMatchObject({ siteId: "camp", prestataireId: "saveurs", du: "2026-07-01", au: "2026-12-31" });
+  });
+
+  it("présente la part de chaque prestataire d'un site partagé et ses écritures non attribuées", async () => {
+    // Arrange
+    const donnees = { ...contenuBudgets(), consommation: { ...CONSOMMATION, sites: [SITE_DEUX_PRESTATAIRES, ...CONSOMMATION.sites] } };
+
+    // Act
+    const { container } = rendre(donnees);
+
+    // Assert
+    const parts = await screen.findByRole("table", { name: "Consommation par prestataire des sites partagés" });
+    const rangees = within(parts).getAllByRole("row").slice(1);
+    expect(rangees).toHaveLength(4);
+    expect(rangees[0]).toHaveTextContent(/Relais Rivière-NoireSaveurs du Norddu 1 janvier 2026 au 30 juin 2026/);
+    expect(rangees[1]).toHaveTextContent(/Cuisine Boréaledu 1 juillet 2026 au 31 décembre 2026/);
+    expect(rangees[2]).toHaveTextContent(/Non attribuéHors de toute période de service0,00\s\$1\s250,00\s\$/);
+    expect(rangees[3]).toHaveTextContent(/Résidence Pointe-BoréaleNon attribué/);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("n'ajoute aucun tableau par prestataire quand aucun site n'est partagé", async () => {
+    // Act
+    rendre({ ...contenuBudgets(), consommation: { ...CONSOMMATION, sites: [SITE_CAMP] } });
+
+    // Assert
+    expect(await screen.findByRole("table", { name: "Information par site" })).toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Consommation par prestataire des sites partagés" })).not.toBeInTheDocument();
+  });
+
+  it("liste chaque budget avec la période de service de son prestataire", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre({ ...contenuBudgets(), budgets: [{ ...BUDGET_BROUILLON, periodeDu: "2026-07-01" }] });
+
+    // Act
+    const panneau = await onglet(utilisateur, "Budgets");
+
+    // Assert
+    expect(await within(panneau).findByRole("row", { name: /^Chantier Nord/ })).toHaveTextContent("du 1 juillet 2026 au 31 décembre 2026");
+  });
+
   it("liste un budget jamais approuvé par sa seule révision", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
@@ -639,5 +707,103 @@ describe("PageBudgets — budgets, approbation, débours, journal, seuils", () =
     // Assert
     expect(await screen.findByRole("tab", { name: "Journal" })).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "Imputations en reprise" })).not.toBeInTheDocument();
+  });
+
+  it("montre le montant d'origine et le taux d'une facture en devise étrangère, et rien de plus pour une facture en devise de tenue", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre();
+
+    // Act
+    const panneau = await onglet(utilisateur, "Comptes à payer");
+
+    // Assert
+    const convertie = await within(panneau).findByRole("row", { name: /F-2026-0002/ });
+    expect(convertie).toHaveTextContent(/Origine : 184,00\s\$\sUS au taux 1,5 du 28 novembre 2026/u);
+    expect(within(panneau).getByRole("row", { name: /F-2026-0001/ })).not.toHaveTextContent("Origine");
+  });
+
+  it("affiche la devise de tenue, liste les taux, filtre par devise complète et ajoute un taux", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { budgets } = rendre();
+    const panneau = await onglet(utilisateur, "Devises");
+    expect(await within(panneau).findByText("Devise de tenue : CAD")).toBeInTheDocument();
+    expect(await within(panneau).findByRole("row", { name: /^USD/ })).toHaveTextContent("Saisie");
+    expect(within(panneau).getByRole("row", { name: /^EUR/ })).toHaveTextContent("Système comptable");
+    expect(await violations(panneau)).toEqual([]);
+    await utilisateur.type(within(panneau).getByLabelText("Devise"), "eu");
+    expect(within(panneau).getByRole("row", { name: /^USD/ })).toBeInTheDocument();
+    await utilisateur.type(within(panneau).getByLabelText("Devise"), "r");
+    await vi.waitFor(() => expect(within(panneau).queryByRole("row", { name: /^USD/ })).not.toBeInTheDocument());
+    await utilisateur.click(within(panneau).getByRole("button", { name: "Ajouter un taux" }));
+    const modale = await screen.findByRole("dialog", { name: "Ajouter un taux de change" });
+    expect(await violations(modale)).toEqual([]);
+    await utilisateur.type(within(modale).getByLabelText("Devise d’origine"), "usd");
+    await utilisateur.type(within(modale).getByLabelText("Taux vers la devise de tenue"), "1.3725");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Ajouter le taux" }));
+
+    // Assert
+    expect(await screen.findByText("Taux de change ajouté.")).toBeInTheDocument();
+    expect(budgets.ajoutsTaux).toEqual([{ devise: "usd", dateEffet: "2026-12-06", taux: "1.3725" }]);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("nomme sous son champ le refus d'un taux sans date et la devise de tenue figée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { budgets } = rendre({ ...contenuBudgets(), devises: { deviseTenue: "CAD", seuilApprobation: 500, version: 3 },
+      refusDeviseTenue: new ErreurApi(400, "commun.validation.invalide", [{ champ: "deviseTenue", code: "finance.devise.tenue-figee" }]) });
+    const panneau = await onglet(utilisateur, "Devises");
+    await utilisateur.click(within(panneau).getByRole("button", { name: "Ajouter un taux" }));
+    const ajout = await screen.findByRole("dialog", { name: "Ajouter un taux de change" });
+    await utilisateur.clear(within(ajout).getByLabelText("En vigueur à partir du"));
+    await utilisateur.click(within(ajout).getByRole("button", { name: "Ajouter le taux" }));
+    expect(await within(ajout).findByText("Saisissez la date à partir de laquelle le taux est en vigueur")).toBeInTheDocument();
+    expect(await violations(ajout)).toEqual([]);
+    await utilisateur.click(within(ajout).getByRole("button", { name: "Fermer" }));
+    await utilisateur.click(await within(panneau).findByRole("button", { name: "Changer la devise de tenue" }));
+    const tenue = await screen.findByRole("dialog", { name: "Devise de tenue" });
+    const champ = within(tenue).getByLabelText("Code de devise");
+    await utilisateur.clear(champ);
+    await utilisateur.type(champ, "EUR");
+
+    // Act
+    await utilisateur.click(within(tenue).getByRole("button", { name: "Enregistrer la devise" }));
+
+    // Assert
+    expect(await within(tenue).findByText("La devise de tenue ne peut plus changer : un budget ou une écriture existe déjà")).toBeInTheDocument();
+    expect(budgets.devisesTenue).toEqual([{ devise: "EUR", parametres: { deviseTenue: "CAD", seuilApprobation: 500, version: 3 } }]);
+    expect(await violations(tenue)).toEqual([]);
+  });
+
+  it("enregistre une nouvelle devise de tenue tant qu'aucune pièce n'existe", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { budgets } = rendre({ ...contenuBudgets(), taux: [] });
+    const panneau = await onglet(utilisateur, "Devises");
+    expect(await within(panneau).findByText("Aucun taux de change.")).toBeInTheDocument();
+    await utilisateur.click(await within(panneau).findByRole("button", { name: "Changer la devise de tenue" }));
+    const tenue = await screen.findByRole("dialog", { name: "Devise de tenue" });
+    await utilisateur.clear(within(tenue).getByLabelText("Code de devise"));
+    await utilisateur.type(within(tenue).getByLabelText("Code de devise"), "EUR");
+
+    // Act
+    await utilisateur.click(within(tenue).getByRole("button", { name: "Enregistrer la devise" }));
+
+    // Assert
+    expect(await screen.findByText("Devise de tenue enregistrée.")).toBeInTheDocument();
+    expect(budgets.devisesTenue.map((changement) => changement.devise)).toEqual(["EUR"]);
+  });
+
+  it("ne propose pas les devises sans la permission de paramétrer", async () => {
+    // Act
+    rendre(contenuBudgets(), ["finance.budget.lire"]);
+
+    // Assert
+    expect(await screen.findByRole("tab", { name: "Journal" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Devises" })).not.toBeInTheDocument();
   });
 });

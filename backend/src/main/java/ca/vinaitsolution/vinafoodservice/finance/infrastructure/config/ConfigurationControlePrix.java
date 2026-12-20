@@ -24,6 +24,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnair
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ReferencesControleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ControleFactures;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeControle;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.TauxEnVigueur;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ProjectionControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.DemandeAjustementRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
@@ -59,9 +60,15 @@ public class ConfigurationControlePrix {
     }
 
     @Bean
-    SaisirFactureGestionnaire saisirFactureGestionnaire(FactureRepository factures, CommandesFacturation commandes,
-                                                        FournisseursFacturation fournisseurs, SaisirFactureGestionnaire.Services services) {
-        return new SaisirFactureGestionnaire(factures, new SaisirFactureGestionnaire.Sources(commandes, fournisseurs), services);
+    SaisirFactureGestionnaire saisirFactureGestionnaire(FactureRepository factures,
+                                                        SaisirFactureGestionnaire.Sources sources, SaisirFactureGestionnaire.Services services) {
+        return new SaisirFactureGestionnaire(factures, sources, services);
+    }
+
+    @Bean
+    SaisirFactureGestionnaire.Sources sourcesSaisieFacture(CommandesFacturation commandes, FournisseursFacturation fournisseurs,
+                                                           TauxEnVigueur taux) {
+        return new SaisirFactureGestionnaire.Sources(commandes, fournisseurs, taux);
     }
 
     @Bean

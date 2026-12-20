@@ -29,6 +29,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnair
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ReferencesBudgetsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.AccesBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ContexteBudgets;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.DeviseTenue;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.LecturesBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.SourcesPrevisionnel;
@@ -46,7 +47,7 @@ import org.springframework.context.annotation.Configuration;
 public class ConfigurationBudgets {
 
     /** Horloge et identifiants injectés (ADR 0002), partagés par les gestionnaires des budgets. */
-    record ServicesBudgets(PorteeBudgets portee, Horloge horloge, GenerateurIdentifiant identifiants) {
+    record ServicesBudgets(PorteeBudgets portee, Horloge horloge, GenerateurIdentifiant identifiants, DeviseTenue tenue) {
     }
 
     @Bean
@@ -55,8 +56,8 @@ public class ConfigurationBudgets {
     }
 
     @Bean
-    ServicesBudgets servicesBudgets(PorteeBudgets portee, Horloge horloge, GenerateurIdentifiant identifiants) {
-        return new ServicesBudgets(portee, horloge, identifiants);
+    ServicesBudgets servicesBudgets(PorteeBudgets portee, Horloge horloge, GenerateurIdentifiant identifiants, DeviseTenue tenue) {
+        return new ServicesBudgets(portee, horloge, identifiants, tenue);
     }
 
     @Bean
@@ -75,10 +76,11 @@ public class ConfigurationBudgets {
     }
 
     @Bean
-    SaisirBudgetGestionnaire saisirBudgetGestionnaire(BudgetRepository budgets, SitesFinance sites, PrestatairesFinance prestataires,
+    SaisirBudgetGestionnaire saisirBudgetGestionnaire(BudgetRepository budgets, SitesBudgets sources, BudgetsLecture lecture,
                                                       ServicesBudgets services) {
-        return new SaisirBudgetGestionnaire(budgets, new SaisirBudgetGestionnaire.Sources(sites, prestataires),
-                new SaisirBudgetGestionnaire.Services(services.portee(), services.horloge(), services.identifiants()));
+        return new SaisirBudgetGestionnaire(budgets, new SaisirBudgetGestionnaire.Sources(sources.sites(), sources.prestataires(), lecture),
+                new SaisirBudgetGestionnaire.Services(services.portee(), services.horloge(), services.identifiants(),
+                services.tenue()));
     }
 
     @Bean
@@ -113,12 +115,12 @@ public class ConfigurationBudgets {
     ImputerAchatGestionnaire imputerAchatGestionnaire(JournalRepository journal, AchatsFinance achats, UniteDeTravailFinance unite,
                                                       ServicesBudgets services) {
         return new ImputerAchatGestionnaire(journal, achats, new ImputerAchatGestionnaire.Services(unite, services.horloge(),
-                services.identifiants()));
+                services.identifiants(), services.tenue()));
     }
 
     @Bean
     InscrireEcrituresGestionnaire inscrireEcrituresGestionnaire(JournalRepository journal, ServicesBudgets services) {
-        return new InscrireEcrituresGestionnaire(journal, services.horloge(), services.identifiants());
+        return new InscrireEcrituresGestionnaire(journal, services.horloge(), services.identifiants(), services.tenue());
     }
 
     @Bean
@@ -165,6 +167,6 @@ public class ConfigurationBudgets {
     }
 
     private static ContexteBudgets contexte(ServicesBudgets services) {
-        return new ContexteBudgets(services.portee(), services.horloge());
+        return new ContexteBudgets(services.portee(), services.horloge(), services.tenue());
     }
 }

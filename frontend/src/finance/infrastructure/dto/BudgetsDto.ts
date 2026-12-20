@@ -34,6 +34,25 @@ export interface ConsommationSiteDto extends MontantsConsommationDto {
   readonly prestataireNom: string | null;
   readonly budgetId: string | null;
   readonly etatBudget: string | null;
+  readonly parts: readonly PartPrestataireDto[];
+  readonly nonAttribueRealise: number;
+  readonly nonAttribueEngage: number;
+}
+
+export interface PartPrestataireDto {
+  readonly budgetId: string;
+  readonly prestataireId: string;
+  readonly prestataireNom: string;
+  readonly du: string;
+  readonly au: string;
+  readonly etatBudget: string;
+  readonly budgetAnnuel: number;
+  readonly budgetAuJour: number;
+  readonly realise: number;
+  readonly engage: number;
+  readonly disponible: number;
+  readonly ecartPourcentage: number | null;
+  readonly statut: string;
 }
 
 export interface ConsommationDto {
@@ -79,6 +98,8 @@ export interface BudgetDto {
   readonly prestataireId: string;
   readonly prestataireNom: string;
   readonly exercice: number;
+  readonly periodeDu: string;
+  readonly periodeAu: string;
   readonly etat: string;
   readonly revision: number;
   readonly revisionApprouvee: number | null;
@@ -106,6 +127,7 @@ export interface EcritureDto {
   readonly source: string;
   readonly reference: string;
   readonly inscriteLe: string;
+  readonly conversion: ConversionDto | null;
 }
 
 export interface CompteAPayerDto {
@@ -119,6 +141,7 @@ export interface CompteAPayerDto {
   readonly debourse: number;
   readonly solde: number;
   readonly devise: string;
+  readonly conversion: ConversionDto | null;
 }
 
 export interface PageBudgetsDto<T> {
@@ -141,4 +164,27 @@ export interface ImputationEnRepriseDto {
   readonly dernierCode: string;
   readonly consigneeLe: string;
   readonly repriseLe: string | null;
+}
+
+export interface ConversionDto {
+  readonly devise: string;
+  readonly montant: number;
+  readonly taux: number;
+  readonly dateEffet: string;
+}
+
+export interface ParametresDeviseDto {
+  readonly seuilApprobation: number | null;
+  readonly deviseTenue: string;
+  readonly version: number;
+}
+
+export interface TauxChangeDto {
+  readonly id: string;
+  readonly devise: string;
+  readonly dateEffet: string;
+  readonly taux: number;
+  readonly source: string;
+  readonly ajoutePar: string;
+  readonly ajouteLe: string;
 }

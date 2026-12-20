@@ -2,6 +2,8 @@ package ca.vinaitsolution.vinafoodservice.finance.domaine.service;
 
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Cumuls;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.MontantsServis;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeService;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.RepartitionBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilsBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.StatutBudget;
@@ -57,9 +59,18 @@ public final class ConsommationBudget {
 
     /** Consommation d'un site : sans révision approuvée, statut {@code SANS_BUDGET} et budget nul. */
     public static Consommation site(Optional<RepartitionBudget> approuve, Cumuls cumuls, Mesure mesure) {
-        BigDecimal annuel = approuve.map(RepartitionBudget::annuel).orElse(BigDecimal.ZERO.setScale(2));
-        BigDecimal auJour = approuve.map(montants -> auJour(montants, mesure)).orElse(BigDecimal.ZERO.setScale(2));
-        return mesurer(new Montants(annuel, auJour, cumuls), approuve.isPresent(), mesure.seuils());
+        return site(approuve.map(montants -> List.of(new MontantsServis(montants, PeriodeService.exercice(mesure.exercice()))))
+                .orElse(List.of()), cumuls, mesure);
+    }
+
+    /**
+     * Consommation d'un site servi par un ou plusieurs prestataires (ADR 0173) : la somme des budgets approuvés, chacun mesuré sur sa
+     * période de service ; sans budget approuvé, statut {@code SANS_BUDGET} et budget nul.
+     */
+    public static Consommation site(List<MontantsServis> approuves, Cumuls cumuls, Mesure mesure) {
+        BigDecimal annuel = approuves.stream().map(MontantsServis::annuel).reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
+        BigDecimal auJour = approuves.stream().map(montants -> auJour(montants, mesure)).reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
+        return mesurer(new Montants(annuel, auJour, cumuls), !approuves.isEmpty(), mesure.seuils());
     }
 
     /** Consommation de l'ensemble : sommes des sites ; sans budget si aucun site n'en a. */
@@ -76,7 +87,7 @@ public final class ConsommationBudget {
         return BigDecimal.valueOf(ecoules).multiply(CENT).divide(BigDecimal.valueOf(jours), DECIMALES_ECART, RoundingMode.HALF_UP);
     }
 
-    private static BigDecimal auJour(RepartitionBudget montants, Mesure mesure) {
+    private static BigDecimal auJour(MontantsServis montants, Mesure mesure) {
         Exercice exercice = mesure.exercice();
         if (mesure.aujourdhui().isBefore(exercice.du())) {
             return BigDecimal.ZERO.setScale(2);

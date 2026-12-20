@@ -1,0 +1,96 @@
+{
+  "cheminBudgets": "/finances/budgets?exercice=2026",
+  "routeConsommation": "**/api/v1/finance/budgets/consommation?**",
+  "consommation": {
+    "exercice": 2026,
+    "du": "2026-01-01",
+    "au": "2026-12-31",
+    "aujourdhui": "2026-12-06",
+    "partEcoulee": 92.6,
+    "devise": "CAD",
+    "frequence": "MENSUELLE",
+    "seuils": {
+      "avertissement": 5,
+      "critique": 10
+    },
+    "indicateurs": {
+      "budgetAnnuel": 120000,
+      "budgetAuJour": 111000,
+      "realise": 108669,
+      "engage": 6400,
+      "aPayer": 2140,
+      "debours": 500,
+      "disponible": 4931,
+      "ecartPourcentage": -2.1,
+      "statut": "CONFORME"
+    },
+    "sites": [
+      {
+        "budgetAnnuel": 120000,
+        "budgetAuJour": 111000,
+        "realise": 108669,
+        "engage": 6400,
+        "aPayer": 2140,
+        "debours": 500,
+        "disponible": 4931,
+        "ecartPourcentage": -2.1,
+        "statut": "CONFORME",
+        "siteId": "00000000-0000-4000-8000-0000000e2e45",
+        "siteCode": "E2E-VF45",
+        "siteNom": "Relais fictif e2e-vf45",
+        "prestataireId": "00000000-0000-4000-8000-0000000e2e47",
+        "prestataireNom": "Relève fictive",
+        "budgetId": "00000000-0000-4000-8000-0000000e2e49",
+        "etatBudget": "APPROUVE",
+        "nonAttribueRealise": 1250,
+        "nonAttribueEngage": 0,
+        "parts": [
+          {
+            "budgetId": "00000000-0000-4000-8000-0000000e2e48",
+            "prestataireId": "00000000-0000-4000-8000-0000000e2e46",
+            "prestataireNom": "Sortant fictif",
+            "du": "2026-01-01",
+            "au": "2026-06-30",
+            "etatBudget": "APPROUVE",
+            "budgetAnnuel": 60000,
+            "budgetAuJour": 55500,
+            "realise": 58000,
+            "engage": 0,
+            "disponible": 2000,
+            "ecartPourcentage": -2.1,
+            "statut": "CONFORME"
+          },
+          {
+            "budgetId": "00000000-0000-4000-8000-0000000e2e49",
+            "prestataireId": "00000000-0000-4000-8000-0000000e2e47",
+            "prestataireNom": "Relève fictive",
+            "du": "2026-07-01",
+            "au": "2026-12-31",
+            "etatBudget": "APPROUVE",
+            "budgetAnnuel": 60000,
+            "budgetAuJour": 55500,
+            "realise": 49419,
+            "engage": 0,
+            "disponible": 10581,
+            "ecartPourcentage": -2.1,
+            "statut": "CONFORME"
+          }
+        ]
+      }
+    ],
+    "periodes": []
+  },
+  "libelles": {
+    "saisir": "Saisir le budget",
+    "titreSaisie": "Saisir un budget",
+    "du": "Période de service : du",
+    "au": "au",
+    "enregistrer": "Enregistrer le brouillon",
+    "tableauParts": "Consommation par prestataire des sites partagés"
+  },
+  "textes": {
+    "sortant": "Sortant fictif",
+    "nonAttribue": "Non attribué",
+    "periodeInvalide": "La période doit tenir dans l'exercice, et sa fin suivre son début."
+  }
+}

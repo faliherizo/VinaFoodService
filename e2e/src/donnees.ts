@@ -52,6 +52,8 @@ import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
 import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json" };
 import vf41 from "../donnees/vf41-suites-finance.json" with { type: "json" };
 import vf42 from "../donnees/vf42-menu-du-jour.json" with { type: "json" };
+import vf44 from "../donnees/vf44-devise-de-tenue.json" with { type: "json" };
+import vf45 from "../donnees/vf45-prestataires-successifs.json" with { type: "json" };
 import vf47 from "../donnees/vf47-profil-odata.json" with { type: "json" };
 import vf46 from "../donnees/vf46-credits-fournisseur.json" with { type: "json" };
 import vf43 from "../donnees/vf43-avis-resident.json" with { type: "json" };
@@ -1255,6 +1257,35 @@ exiger(VF41.imputations.elements.every((imputation) => imputation.reference.incl
 export const VF42 = textes(vf42, "vf42");
 exiger(VF42.chemin.startsWith("/resident/menu-du-jour?site="), "vf42.chemin : menu du jour d'un site désigné");
 exiger(VF42.site.includes("démonstration"), "vf42.site : site de démonstration, jamais un client");
+
+/**
+ * VF-44 — devise de tenue et taux de change (EF-51 ; ADR 0172) : onglet « Devises » des budgets, liste servie par une route
+ * simulée (taux fictif marqué e2e-vf44) ; rien n'est écrit, l'ajout sans date est refusé par le serveur.
+ */
+export const VF44 = {
+  cheminBudgets: texte(vf44.cheminBudgets, "vf44.cheminBudgets"),
+  routeTaux: texte(vf44.routeTaux, "vf44.routeTaux"),
+  taux: vf44.taux,
+  libelles: textes(vf44.libelles, "vf44.libelles"),
+  textes: textes(vf44.textes, "vf44.textes"),
+};
+exiger(VF44.cheminBudgets.startsWith("/finances/budgets"), "vf44 : écran du groupe « Finances »");
+exiger(VF44.taux.elements.every((taux) => taux.ajoutePar === "e2e-vf44"), "vf44.taux : taux fictif marqué e2e-vf44");
+
+/**
+ * VF-45 — changement de prestataire (EF-51, EF-53 ; ADR 0173) : consommation simulée d'un relais fictif desservi par deux prestataires
+ * (marqué e2e-vf45), saisie d'un budget sur une période refusée par le serveur ; rien n'est écrit.
+ */
+export const VF45 = {
+  cheminBudgets: texte(vf45.cheminBudgets, "vf45.cheminBudgets"),
+  routeConsommation: texte(vf45.routeConsommation, "vf45.routeConsommation"),
+  consommation: vf45.consommation,
+  libelles: textes(vf45.libelles, "vf45.libelles"),
+  textes: textes(vf45.textes, "vf45.textes"),
+};
+exiger(VF45.cheminBudgets.startsWith("/finances/budgets"), "vf45 : écran du groupe « Finances »");
+exiger(VF45.consommation.sites.every((site) => site.siteNom.includes("e2e-vf45") && site.parts.length === 2),
+  "vf45.consommation : relais fictif marqué e2e-vf45, desservi par deux prestataires");
 
 /**
  * VF-47 — profil OData du connecteur comptable (EF-56, ENF-04, ADR 0175) : la lecture du connecteur de démonstration est présentée

@@ -16,9 +16,24 @@ import java.util.UUID;
  */
 public record LigneControleeVue(Facture facture, Article article, Controle controle, Optional<DemandeEnCours> demande) {
 
-    /** Facture : identifiant, numéro, fournisseur, site, date, commande, devise et réception. */
+    /**
+     * Facture : identifiant, numéro, fournisseur, site, date, commande, devise des prix publiés (celle de tenue), réception et
+     * conversion d'une facture étrangère : devise et montant d'origine, taux (ADR 0172).
+     */
     public record Facture(UUID id, String numero, Fournisseur fournisseur, Site site, LocalDate date, String commandeNumero,
-                          String devise, Optional<LocalDate> livreeLe, boolean receptionAttestee) {
+                          String devise, Livraison livraison, Optional<ConversionVue> conversion) {
+
+        public Optional<LocalDate> livreeLe() {
+            return livraison.livreeLe();
+        }
+
+        public boolean receptionAttestee() {
+            return livraison.estAttestee();
+        }
+    }
+
+    /** Jour de livraison de la réception et son attestation. */
+    public record Livraison(Optional<LocalDate> livreeLe, boolean estAttestee) {
     }
 
     /** Fournisseur et son nom retenu. */
@@ -29,8 +44,9 @@ public record LigneControleeVue(Facture facture, Article article, Controle contr
     public record Site(UUID id, String nom) {
     }
 
-    /** Denrée facturée, quantité et prix facturés. */
-    public record Article(UUID denreeId, String designation, BigDecimal quantiteFacturee, BigDecimal prixFacture) {
+    /** Denrée facturée, quantité et prix facturés (dans la devise de tenue) ; prix d'origine d'une facture étrangère. */
+    public record Article(UUID denreeId, String designation, BigDecimal quantiteFacturee, BigDecimal prixFacture,
+                          Optional<BigDecimal> prixOrigine) {
     }
 
     /** Verdict, facteurs, tolérances appliquées, écart signé et suite. */

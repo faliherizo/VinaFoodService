@@ -6,7 +6,13 @@ import ca.vinaitsolution.vinafoodservice.finance.application.commande.SaisirFact
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirFactureGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CommandeFactureeVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.FactureSaisieVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.TauxEnVigueur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisseur;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.TauxChange;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourceTaux;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxApplique;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxChangeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.CommandeIntrouvable;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.ControleHorsPortee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
@@ -28,8 +34,9 @@ import static ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFab
 import static ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique.q;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
-/** Saisie d'une facture fournisseur rattachée à une commande envoyée (VF-21, EF-43). */
+/** Saisie d'une facture fournisseur rattachée à une commande envoyée (VF-21, EF-43), convertie dans la devise de tenue (VF-44). */
 class SaisirFactureTest {
 
     private final BancControlePrix banc = new BancControlePrix();
@@ -76,8 +83,12 @@ class SaisirFactureTest {
     }
 
     @Test
-    void doitRetenirLeNumeroDeCommandeQuandLeFournisseurEstSansNom() {
+    void doitRetenirLeNumeroDeCommandeQuandLeFournisseurEstSansNomEtAppliquerLeTauxEnVigueurAUneFactureEtrangere() {
         // Arrange
+        banc.taux.ajouter(taux("USD", JOUR.minusDays(10), "1.30", 0));
+        banc.taux.ajouter(taux("USD", JOUR.minusDays(2), "1.35", 0));
+        banc.taux.ajouter(taux("USD", JOUR.minusDays(2), "1.36", 60));
+        banc.taux.ajouter(taux("USD", JOUR.plusDays(1), "1.50", 0));
         SaisirFactureGestionnaire gestionnaire = banc.saisir();
 
         // Act
@@ -88,7 +99,48 @@ class SaisirFactureTest {
         assertThat(banc.registres.charger(banc.locataire, new FactureId(saisie.id()))).get().satisfies(facture -> {
             assertThat(facture.entete().fournisseurNom()).isEqualTo("C-2026-0004");
             assertThat(facture.entete().devise()).isEqualTo(new Devise("USD"));
+            assertThat(facture.taux()).isEqualTo(new TauxApplique(new Devise("USD"), Devise.CAD, JOUR.minusDays(2), q("1.36")));
+            assertThat(facture.montant()).isEqualByComparingTo("276.00");
+            assertThat(facture.montantTenue()).isEqualByComparingTo("375.36");
         });
+    }
+
+    @Test
+    void doitRefuserUneFactureEtrangereSansTauxEnVigueurASaDate() {
+        // Arrange
+        banc.taux.ajouter(taux("USD", JOUR.plusDays(1), "1.35", 0));
+        banc.taux.ajouter(taux("EUR", JOUR.minusDays(1), "1.50", 0));
+        SaisirFactureCommande usd = saisie(Optional.of("F-2026-0003"), Optional.of(JOUR), Optional.of("USD"), List.of(ligne(poulet, "3", "92")));
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.saisir().traiter(usd));
+
+        // Assert
+        assertThat(refus).isInstanceOfSatisfying(ValidationEchouee.class, erreur ->
+                assertThat(erreur.erreurs()).containsExactly(new ErreurChamp("devise", TauxEnVigueur.INTROUVABLE)));
+        assertThat(banc.registres.factures()).isEmpty();
+        assertThat(banc.evenements).isEmpty();
+    }
+
+    @Test
+    void doitRetenirLaDeviseDeTenueSansDeviseSaisieEtNeConvertirAucuneFactureDansCetteDevise() {
+        // Arrange
+        banc.tenirEn("USD");
+
+        // Act
+        FactureSaisieVue saisie = banc.saisir().traiter(saisie(Optional.of("F-2026-0004"), Optional.of(JOUR), Optional.empty(),
+                List.of(ligne(poulet, "3", "92"))));
+
+        // Assert
+        assertThat(banc.registres.charger(banc.locataire, new FactureId(saisie.id()))).get().satisfies(facture -> {
+            assertThat(facture.entete().devise()).isEqualTo(new Devise("USD"));
+            assertThat(facture.taux()).isEqualTo(TauxApplique.identite(new Devise("USD"), JOUR));
+        });
+    }
+
+    private TauxChange taux(String devise, LocalDate date, String valeur, long secondes) {
+        return new TauxChange(new TauxChangeId(UUID.randomUUID()), banc.locataire, new Devise(devise), date, q(valeur),
+                new TauxChange.Origine(SourceTaux.SAISIE, new Acte(ACHETEUR, ControlePrixFabrique.LE.plusSeconds(secondes))));
     }
 
     @Test

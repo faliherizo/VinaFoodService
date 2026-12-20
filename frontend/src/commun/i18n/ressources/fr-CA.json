@@ -1067,10 +1067,10 @@
       "finance.budget.introuvable": "Budget introuvable ou hors de votre portée.",
       "finance.budget.exercice-invalide": "Saisissez un exercice de 2000 à 2100.",
       "finance.budget.frequence-invalide": "Choisissez une fréquence proposée.",
-      "finance.budget.prestataire-non-affecte": "Choisissez un prestataire affecté à ce site pendant l'exercice.",
+      "finance.budget.prestataire-non-affecte": "Choisissez un prestataire affecté à ce site pendant la période de service.",
       "finance.budget.montants-invalides": "Saisissez exactement douze montants mensuels.",
       "finance.budget.montant-invalide": "Saisissez un montant de 0 à 100 000 000 $, au cent.",
-      "finance.budget.deja-saisi": "Ce site a déjà un budget pour cet exercice : révisez-le.",
+      "finance.budget.deja-saisi": "Ce prestataire a déjà un budget pour ce site et cet exercice : révisez-le.",
       "finance.budget.approbation-par-l-auteur": "Vous avez saisi cette révision : une autre personne doit l'approuver.",
       "finance.budget.transition-invalide": "Ce budget est déjà approuvé.",
       "finance.budget.seuil-invalide": "Saisissez un seuil de 0 à 100 % ; le seuil critique est au moins le seuil d'avertissement.",
@@ -1190,6 +1190,15 @@
       "finance.imputation.introuvable": "Imputation introuvable",
       "finance.imputation.non-relancable": "Seule une imputation abandonnée peut être relancée : relisez la file",
       "finance.imputation.etat-invalide": "Choisissez un état : en attente, reprise ou abandonnée",
+      "finance.taux.introuvable": "Aucun taux de change n’est en vigueur à la date de la pièce pour cette devise : ajoutez-le dans l’onglet Devises",
+      "finance.taux.devise-tenue": "Saisissez une devise autre que la devise de tenue",
+      "finance.taux.date-requise": "Saisissez la date à partir de laquelle le taux est en vigueur",
+      "finance.taux.taux-invalide": "Saisissez un taux positif d’au plus dix décimales",
+      "finance.devise.tenue-figee": "La devise de tenue ne peut plus changer : un budget ou une écriture existe déjà",
+      "finance.budget.devise-non-tenue": "Un budget se saisit dans la devise de tenue des livres",
+      "finance.budget.periode-invalide": "La période doit tenir dans l'exercice, et sa fin suivre son début.",
+      "finance.budget.periodes-chevauchantes": "Cette période chevauche celle du budget d'un autre prestataire pour ce site ; ajustez ses dates.",
+      "finance.budget.mois-hors-periode": "Ce mois est hors de la période de service : son montant doit être 0.",
       "integration.profil.nom-invalide": "Saisissez un identifiant OData : une lettre ou « _ », puis lettres, chiffres ou « _ », au plus 128 caractères.",
       "integration.profil.champ-en-double": "Ce nom sert déjà à un autre champ de la même collection.",
       "integration.profil.code-inconnu": "Collection ou champ inconnu du profil OData.",
@@ -9139,6 +9148,7 @@
       "joindre": "Joindre la pièce",
       "telecharger": "Télécharger {{nom}}"
     },
+    "prixOrigine": "Origine : {{prix}} au taux {{taux}}",
     "reponseDemandes": {
       "LES_DEUX": "L'acheteur et le fournisseur",
       "ACHETEUR": "L'acheteur seulement (consignation)",
@@ -9157,7 +9167,8 @@
       "budgets": "Budgets",
       "comptes": "Comptes à payer",
       "journal": "Journal",
-      "imputations": "Imputations en reprise"
+      "imputations": "Imputations en reprise",
+      "devises": "Devises"
     },
     "filtres": {
       "exercice": "Exercice",
@@ -9272,7 +9283,8 @@
         "montant": "Montant annuel",
         "etat": "État",
         "revision": "Révision",
-        "actions": "Actions"
+        "actions": "Actions",
+        "periode": "Période de service"
       }
     },
     "comptes": {
@@ -9322,7 +9334,10 @@
       "total": "Total annuel : {{montant}}",
       "totalIncomplet": "Total annuel : saisissez les douze montants.",
       "brouillon": "Le budget est enregistré en brouillon ; une autre personne l'approuve.",
-      "enregistrer": "Enregistrer le brouillon"
+      "enregistrer": "Enregistrer le brouillon",
+      "du": "Période de service : du",
+      "au": "au",
+      "periodeAide": "Laissez vide pour reprendre la période d'affectation du prestataire au site."
     },
     "detail": {
       "titre": "Budget {{site}} {{exercice}}",
@@ -9378,7 +9393,9 @@
       "approuve": "Budget {{site}} {{exercice}} approuvé.",
       "debours": "Débours de la facture {{numero}} enregistré.",
       "previsionnel": "Prévisionnel de la semaine {{semaine}} enregistré pour {{site}}.",
-      "parametres": "Seuils d'alerte enregistrés."
+      "parametres": "Seuils d'alerte enregistrés.",
+      "deviseTenue": "Devise de tenue enregistrée.",
+      "taux": "Taux de change ajouté."
     },
     "fraicheur": {
       "echec": "Attention : données comptables du {{jour}} ; l'échange suivant a échoué le {{echec}}.",
@@ -9416,6 +9433,56 @@
       },
       "relancer": "Relancer {{fait}}",
       "relancee": "Imputation remise en attente : elle sera reprise au prochain passage."
+    },
+    "devises": {
+      "explication": "Les livres sont tenus dans une seule devise. Une facture dans une autre devise est convertie, ligne par ligne, au taux en vigueur à sa date ; son montant d’origine et le taux restent consultables.",
+      "tenue": "Devise de tenue : {{devise}}",
+      "figee": "Elle ne peut plus changer dès qu’un budget ou une écriture existe.",
+      "changer": "Changer la devise de tenue",
+      "titreTenue": "Devise de tenue",
+      "champTenue": "Code de devise",
+      "aideTenue": "Trois lettres, par exemple CAD ou EUR",
+      "enregistrerTenue": "Enregistrer la devise",
+      "tauxTitre": "Taux de change",
+      "filtreDevise": "Devise",
+      "toutes": "Toutes les devises",
+      "ajouter": "Ajouter un taux",
+      "titreTaux": "Ajouter un taux de change",
+      "champDevise": "Devise d’origine",
+      "aideDevise": "Trois lettres, autre que la devise de tenue",
+      "champDate": "En vigueur à partir du",
+      "champTaux": "Taux vers la devise de tenue",
+      "aideTaux": "Montant en devise de tenue pour une unité de la devise d’origine",
+      "enregistrerTaux": "Ajouter le taux",
+      "vide": "Aucun taux de change.",
+      "colonne": {
+        "devise": "Devise",
+        "dateEffet": "En vigueur le",
+        "taux": "Taux",
+        "source": "Source",
+        "ajout": "Ajouté par"
+      },
+      "source": {
+        "SAISIE": "Saisie",
+        "COMPTABLE": "Système comptable"
+      },
+      "origine": "Origine : {{montant}} au taux {{taux}} du {{date}}"
+    },
+    "periode": "du {{du}} au {{au}}",
+    "parts": {
+      "titre": "Consommation par prestataire des sites partagés",
+      "nonAttribue": "Non attribué",
+      "horsPeriode": "Hors de toute période de service",
+      "sansEcart": "Sans budget",
+      "colonne": {
+        "site": "Site",
+        "prestataire": "Prestataire",
+        "periode": "Période",
+        "budget": "Budget",
+        "realise": "Réel",
+        "engage": "Engagé",
+        "ecart": "Écart"
+      }
     }
   },
   "creditsFournisseur": {

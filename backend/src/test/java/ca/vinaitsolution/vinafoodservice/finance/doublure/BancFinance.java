@@ -16,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnair
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.RechercherDenreesFinanceGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ReferencesFinanceGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.AccesTransferts;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.PiecesComptables;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ValorisationTransferts;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.VerificationEnvoi;
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
@@ -34,6 +35,7 @@ public final class BancFinance {
 
     public final LocataireId locataire = FinanceFabrique.locataire();
     public final FinanceMemoire registres = new FinanceMemoire();
+    public final BudgetsMemoire budgets = new BudgetsMemoire(new ControlePrixMemoire());
     public final SourcesFinanceFixes sources = new SourcesFinanceFixes();
     public final HorlogeReglable horloge = new HorlogeReglable(FinanceFabrique.LE);
     public final List<EvenementDomaine> evenements = new ArrayList<>();
@@ -65,7 +67,7 @@ public final class BancFinance {
     }
 
     public RemplacerParametresFinanceGestionnaire remplacerParametres() {
-        return new RemplacerParametresFinanceGestionnaire(registres, horloge);
+        return new RemplacerParametresFinanceGestionnaire(registres, new PiecesComptables(budgets, budgets), horloge);
     }
 
     public ListerTransfertsGestionnaire lister() {

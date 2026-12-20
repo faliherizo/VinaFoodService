@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.CoutsRecettesF
 import ca.vinaitsolution.vinafoodservice.finance.application.port.MenusFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.PresencesFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.PrestatairesFinance;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.AffectationFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.SitesFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.AchatFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrestataireSiteFinanceVue;
@@ -13,6 +14,8 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.SiteFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.CalculPrevisionnel;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SemaineIso;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeService;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 
 import java.time.LocalDate;
@@ -34,7 +37,7 @@ public final class SourcesBudgetsFixes implements SitesFinance, PrestatairesFina
         AchatsFinance {
 
     private final Map<UUID, SiteFinanceVue> sites = new LinkedHashMap<>();
-    private final List<PrestataireSiteFinanceVue> prestataires = new ArrayList<>();
+    private final List<Affecte> prestataires = new ArrayList<>();
     private final Map<UUID, List<CalculPrevisionnel.RepasPrevu>> presences = new HashMap<>();
     private final Map<UUID, List<CalculPrevisionnel.MenuServi>> menus = new HashMap<>();
     private final Map<UUID, CalculPrevisionnel.CoutRecette> couts = new HashMap<>();
@@ -47,9 +50,22 @@ public final class SourcesBudgetsFixes implements SitesFinance, PrestatairesFina
         return id;
     }
 
-    /** Le prestataire donné dessert le site. */
+    /** Affectation d'un prestataire à un site, du premier jour servi au premier jour non servi (sans fin : toujours en cours). */
+    private record Affecte(PrestataireSiteFinanceVue prestataire, LocalDate debut, Optional<LocalDate> fin) {
+
+        boolean dessert(LocalDate jour) {
+            return !jour.isBefore(debut) && fin.filter(premierNonServi -> !jour.isBefore(premierNonServi)).isEmpty();
+        }
+    }
+
+    /** Le prestataire donné dessert le site, de tout temps. */
     public void affecter(UUID site, UUID prestataire, String nom) {
-        prestataires.add(new PrestataireSiteFinanceVue(site, prestataire, nom));
+        prestataires.add(new Affecte(new PrestataireSiteFinanceVue(site, prestataire, nom), LocalDate.MIN, Optional.empty()));
+    }
+
+    /** Le prestataire donné dessert le site du jour {@code debut} au jour {@code fin} exclu. */
+    public void affecter(PrestataireSiteFinanceVue prestataire, LocalDate debut, LocalDate fin) {
+        prestataires.add(new Affecte(prestataire, debut, Optional.of(fin)));
     }
 
     public void prevoir(UUID site, CalculPrevisionnel.RepasPrevu repas) {
@@ -80,7 +96,16 @@ public final class SourcesBudgetsFixes implements SitesFinance, PrestatairesFina
 
     @Override
     public List<PrestataireSiteFinanceVue> prestataires(LocataireId locataire, LocalDate jour) {
-        return List.copyOf(prestataires);
+        return prestataires.stream().filter(affecte -> affecte.dessert(jour)).map(Affecte::prestataire).toList();
+    }
+
+    @Override
+    public List<AffectationFinanceVue> affectations(LocataireId locataire, Exercice exercice) {
+        PeriodeService entier = PeriodeService.exercice(exercice);
+        return prestataires.stream().flatMap(affecte -> entier.inter(affecte.debut(), affecte.fin().map(fin -> fin.minusDays(1))
+                        .orElse(exercice.au())).map(periode -> new AffectationFinanceVue(affecte.prestataire().siteId(),
+                        affecte.prestataire().prestataireId(), affecte.prestataire().nom(), periode)).stream())
+                .toList();
     }
 
     @Override

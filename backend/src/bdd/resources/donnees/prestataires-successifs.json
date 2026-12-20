@@ -1,0 +1,188 @@
+{
+  "_description": "Changement de prestataire en cours d'exercice (VF-45, ADR 0173) : un relais desservi en 2099 par un prestataire sortant jusqu'au 1er juillet exclu, puis par un entrant ; un budget par prestataire borné à sa période de service. Identifiants retenus : ${relais}, ${sortant}, ${entrant}. Valeurs fictives.",
+  "requetes": {
+    "le relais desservi par deux prestataires successifs en 2099": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/installations",
+        "corps": {
+          "code": "RELAIS-RIV",
+          "nom": "Relais de la rivière",
+          "activeDu": "${aujourdhui-30}"
+        },
+        "retenir": "relais"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires",
+        "corps": {
+          "code": "SAVEURS-SUD",
+          "nom": "Saveurs du sud",
+          "nature": "PRESTATAIRE"
+        },
+        "retenir": "sortant"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires/${sortant}/affectations",
+        "corps": {
+          "installationId": "${relais}",
+          "debut": "2099-01-01",
+          "fin": "2099-07-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires",
+        "corps": {
+          "code": "RELEVE-NORD",
+          "nom": "Relève du nord",
+          "nature": "PRESTATAIRE"
+        },
+        "retenir": "entrant"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires/${entrant}/affectations",
+        "corps": {
+          "installationId": "${relais}",
+          "debut": "2099-07-01"
+        }
+      }
+    ],
+    "le budget 2099 du sortant sur toute l'année": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets",
+      "corps": {
+        "siteId": "${relais}",
+        "prestataireId": "${sortant}",
+        "exercice": 2099,
+        "montants": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000,
+          1000
+        ]
+      }
+    },
+    "le budget 2099 du sortant": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets",
+      "corps": {
+        "siteId": "${relais}",
+        "prestataireId": "${sortant}",
+        "exercice": 2099,
+        "montants": [
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "le budget 2099 de l'entrant dès le 15 juin": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets",
+      "corps": {
+        "siteId": "${relais}",
+        "prestataireId": "${entrant}",
+        "exercice": 2099,
+        "montants": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6000,
+          6000,
+          6000,
+          6000,
+          6000,
+          6000
+        ],
+        "du": "2099-06-15"
+      }
+    },
+    "le budget 2099 de l'entrant pour le premier semestre": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets",
+      "corps": {
+        "siteId": "${relais}",
+        "prestataireId": "${entrant}",
+        "exercice": 2099,
+        "montants": [
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "du": "2099-01-01",
+        "au": "2099-06-30"
+      }
+    },
+    "le budget 2099 de l'entrant": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/budgets",
+      "corps": {
+        "siteId": "${relais}",
+        "prestataireId": "${entrant}",
+        "exercice": 2099,
+        "montants": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6000,
+          6000,
+          6000,
+          6000,
+          6000,
+          6000
+        ]
+      }
+    },
+    "les budgets 2099 du relais": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets?exercice=2099&siteId=${relais}"
+    },
+    "les budgets 2099": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets?exercice=2099"
+    },
+    "la consommation 2099 du relais": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/consommation?exercice=2099&siteId=${relais}&frequence=ANNUELLE"
+    },
+    "la consommation 2099 du relais pour le sortant": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/consommation?exercice=2099&siteId=${relais}&prestataireId=${sortant}&frequence=ANNUELLE"
+    }
+  }
+}
