@@ -4,7 +4,7 @@ import { verifierConformite, verifierSansSuperposition } from "../src/conformite
 import { VF23 } from "../src/donnees";
 
 async function choisirSite(page: Page, site: string): Promise<void> {
-  await page.getByLabel(VF23.libelles.choixSite).selectOption({ label: site });
+  await page.getByLabel(VF23.libelles.choixSite, { exact: true }).selectOption({ label: site });
 }
 
 /**

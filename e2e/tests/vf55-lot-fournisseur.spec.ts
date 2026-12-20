@@ -22,7 +22,7 @@ async function telecharger(page: Page): Promise<void> {
 
 async function ouvrirLots(page: Page): Promise<void> {
   await page.goto(VF12.chemin);
-  await page.getByLabel(VF12.libelles.choixSite).selectOption({ label: VF12.site });
+  await page.getByLabel(VF12.libelles.choixSite, { exact: true }).selectOption({ label: VF12.site });
   await page.getByRole("tab", { name: VF12.libelles.ongletLots }).click();
 }
 
