@@ -1,0 +1,20 @@
+{
+  "cheminExamen": "/site/traiteur?siteId=6b2e0d7c-0000-4000-8000-0000000000b1",
+  "demandeServie": "e2e00048-0000-4000-8000-000000000001",
+  "routeImputation": "**/api/v1/traiteur/parametres/imputation",
+  "routeDemandesSite": "**/api/v1/traiteur/demandes?*",
+  "routeDetail": "**/api/v1/traiteur/demandes/e2e00048-0000-4000-8000-000000000001",
+  "parametres": "Paramètres",
+  "titreParametres": "Paramètres du service de traiteur",
+  "ongletImputation": "Imputation au budget",
+  "categorie": "Catégorie budgétaire (obligatoire)",
+  "aideCategorie": "Engagement : montant réservé.",
+  "prefixeForfait": "Forfait par personne : ",
+  "forfaitInvalide": "Indiquez un forfait de 0 à 1 000 $, deux décimales au plus.",
+  "enregistrer": "Enregistrer l'imputation",
+  "fermer": "Fermer",
+  "titreCout": "Coût du service",
+  "referenceFictive": "TRAITEUR-E2E00048",
+  "lieuFictif": "Salle E2E-VF48",
+  "imputeConsommation": "Imputé au budget du site en charge interne, référence TRAITEUR-E2E00048."
+}

@@ -5,7 +5,7 @@ import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { rendreRoute } from "../../../test/rendu";
-import { TraiteurMemoire, type DonneesTraiteur } from "../../../test/TraiteurMemoire";
+import { REFERENCES_TRAITEUR, TraiteurMemoire, type DonneesTraiteur } from "../../../test/TraiteurMemoire";
 import type { DemandeAExaminer, DetailDemande } from "../../domaine/modele/Traiteur";
 
 const SOUMISE: DemandeAExaminer = { id: "d1", typeTraiteurId: "t-pause", date: "2026-12-10", heure: "10:00", personnes: 18,
@@ -14,7 +14,7 @@ const ACCEPTEE: DemandeAExaminer = { ...SOUMISE, id: "d2", typeTraiteurId: "t-bb
 const DETAIL_SOUMISE: DetailDemande = { id: "d1", siteId: "s-lac", typeTraiteurId: "t-pause", date: "2026-12-10", heure: "10:00",
   personnes: 18, lieu: "Salle de réunion B", restrictions: "2 sans gluten", remarques: "Muffins aux bleuets", etat: "SOUMISE",
   demandeur: "Alex Morin", demandeeLe: "2026-12-03T14:12:00Z", message: null, proposition: [], coutEstime: null,
-  historique: [{ etat: "SOUMISE", le: "2026-12-03T14:12:00Z", message: null }], avisCourriel: false };
+  historique: [{ etat: "SOUMISE", le: "2026-12-03T14:12:00Z", message: null }], avisCourriel: false, coutService: null };
 const DETAIL_ACCEPTEE: DetailDemande = { ...DETAIL_SOUMISE, id: "d2", typeTraiteurId: "t-bbq", personnes: 60, restrictions: null,
   remarques: null, demandeur: null, etat: "ACCEPTEE", message: "Confirmé", avisCourriel: true,
   proposition: [{ nature: "METS", objetId: "m-burger", nom: "Burgers", quantite: 60, uniteId: null },
@@ -335,6 +335,46 @@ describe("PageDemandesTraiteur — détail et décisions", () => {
     expect(await screen.findByText(new RegExp(attendu))).toBeInTheDocument();
   });
 
+  it("montre le coût de revient d'une demande servie et la référence de son imputation ; conforme", async () => {
+    // Arrange
+    const servie: DetailDemande = { ...DETAIL_ACCEPTEE, etat: "SERVIE", coutService: { reference: "TRAITEUR-1A2B3C4D",
+      categorie: "CONSOMMATION", etabliLe: "2026-12-10T15:00:00Z", valeurSorties: 9, forfaitParPersonne: 2.5, personnes: 60,
+      montant: 159 } };
+
+    // Act
+    const { container } = rendre(`${SITE}&onglet=acceptees&demande=d2`, { ...DONNEES, details: [servie] });
+
+    // Assert
+    const cout = await screen.findByRole("region", { name: "Coût du service" });
+    expect(cout).toHaveTextContent(/Sorties d'inventaire\s*9,00\s\$/);
+    expect(cout).toHaveTextContent(/2,50\s\$ × 60 personnes/);
+    expect(cout).toHaveTextContent(/Coût de revient\s*159,00\s\$/);
+    expect(cout).toHaveTextContent("Imputé au budget du site en charge interne, référence TRAITEUR-1A2B3C4D.");
+    expect(cout).toHaveTextContent("Établi le");
+    expect(screen.queryByRole("button", { name: "Marquer comme servie" })).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it.each([
+    [{ montant: null, valeurSorties: null, forfaitParPersonne: null, personnes: null, categorie: "ENGAGEMENT" as const },
+      /Les montants ne sont pas affichés.*en engagement, référence TRAITEUR-1A2B3C4D\./],
+    [{ montant: 120, valeurSorties: 120, forfaitParPersonne: 0, personnes: 60, categorie: "AUCUNE" as const },
+      /Non imputé au budget \(référence TRAITEUR-1A2B3C4D\)\./],
+    [{ montant: 0, valeurSorties: 0, forfaitParPersonne: 0, personnes: 60, categorie: "CONSOMMATION" as const },
+      /Coût nul : rien n'est imputé au budget \(référence TRAITEUR-1A2B3C4D\)\./],
+  ])("écrit le coût du service %j", async (partiel, attendu) => {
+    // Arrange
+    const servie: DetailDemande = { ...DETAIL_ACCEPTEE, etat: "SERVIE", coutService: { reference: "TRAITEUR-1A2B3C4D",
+      etabliLe: "2026-12-10T15:00:00Z", ...partiel } };
+
+    // Act
+    rendre(`${SITE}&onglet=acceptees&demande=d2`, { ...DONNEES, details: [servie] });
+
+    // Assert
+    const cout = await screen.findByRole("region", { name: "Coût du service" });
+    expect(cout).toHaveTextContent(attendu);
+  });
+
   it("signale une panne du service", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
@@ -465,5 +505,113 @@ describe("PageDemandesTraiteur — paramètres", () => {
 
     // Assert
     expect(await within(await screen.findByRole("dialog")).findByRole("alert")).toHaveTextContent("Une erreur inattendue s'est produite.");
+  });
+});
+
+describe("PageDemandesTraiteur — imputation au budget", () => {
+  const IMPUTATION = { categorie: "CONSOMMATION" as const, forfaits: [{ typeTraiteurId: "t-bbq", montantParPersonne: 4.25 },
+    { typeTraiteurId: "t-retire", montantParPersonne: 9 }], version: 2 };
+
+  async function ouvrirOnglet(utilisateur: ReturnType<typeof userEvent.setup>) {
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres" }));
+    const modale = await screen.findByRole("dialog", { name: "Paramètres du service de traiteur" });
+    await utilisateur.click(within(modale).getByRole("tab", { name: "Imputation au budget" }));
+    return modale;
+  }
+
+  it("enregistre la catégorie et un forfait par type en vigueur dans un onglet conforme", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, traiteur } = rendre("/site/traiteur", { ...DONNEES, imputation: IMPUTATION });
+    const modale = await ouvrirOnglet(utilisateur);
+    const pause = await within(modale).findByLabelText("Forfait par personne : Pause-café");
+    expect(within(modale).getByRole("tab", { name: "Imputation au budget", selected: true })).toBeInTheDocument();
+    expect(pause).toHaveValue(null);
+    expect(within(modale).getByLabelText("Forfait par personne : BBQ")).toHaveValue(4.25);
+    expect(within(modale).queryByLabelText("Forfait par personne : Type retiré")).toBeNull();
+    expect(within(modale).getByLabelText("Catégorie budgétaire (obligatoire)")).toHaveAccessibleDescription(/Engagement : montant réservé/);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.type(pause, "12.5");
+    await utilisateur.selectOptions(within(modale).getByLabelText("Catégorie budgétaire (obligatoire)"), "ENGAGEMENT");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer l'imputation" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
+    expect(traiteur.remplacementsImputation).toEqual([{ version: 2, saisie: { categorie: "ENGAGEMENT", forfaits: [
+      { typeTraiteurId: "t-pause", montantParPersonne: "12.5" }, { typeTraiteurId: "t-bbq", montantParPersonne: "4.25" }] } }]);
+  });
+
+  it("nomme le forfait invalide sur son champ", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendre();
+    const modale = await ouvrirOnglet(utilisateur);
+    await utilisateur.type(await within(modale).findByLabelText("Forfait par personne : BBQ"), "1000.5");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer l'imputation" }));
+
+    // Assert
+    const champ = within(modale).getByLabelText("Forfait par personne : BBQ");
+    expect(await within(modale).findByText("Indiquez un forfait de 0 à 1 000 $, deux décimales au plus.")).toBeInTheDocument();
+    expect(champ).toHaveAttribute("aria-invalid", "true");
+    expect(champ).toHaveAccessibleDescription("Indiquez un forfait de 0 à 1 000 $, deux décimales au plus.");
+    expect(within(modale).getByLabelText("Forfait par personne : Pause-café")).toHaveAttribute("aria-invalid", "false");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("nomme l'auteur d'un conflit, recharge sans effacer la saisie, puis enregistre sur la version relue", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { traiteur } = rendre("/site/traiteur", { ...DONNEES, imputation: IMPUTATION });
+    const modale = await ouvrirOnglet(utilisateur);
+    const pause = await within(modale).findByLabelText("Forfait par personne : Pause-café");
+    traiteur.modifierImputationParAutrui();
+    await utilisateur.type(pause, "3");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer l'imputation" }));
+    expect(await within(modale).findByText(/Autre administratrice/)).toBeInTheDocument();
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: /Recharger/ }));
+
+    // Assert
+    expect(await within(modale).findByText("Version courante relue. Votre saisie est conservée.")).toBeInTheDocument();
+    expect(pause).toHaveValue(3);
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer l'imputation" }));
+    await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
+    expect(traiteur.remplacementsImputation.map((remplacement) => remplacement.version)).toEqual([3]);
+  });
+
+  it("dit qu'aucun type n'est en vigueur : seule la catégorie s'applique", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const references = { ...REFERENCES_TRAITEUR, typesTraiteur: REFERENCES_TRAITEUR.typesTraiteur.filter((type) => !type.estEnVigueur) };
+    const { traiteur } = rendre("/site/traiteur", { ...DONNEES, references });
+    const modale = await ouvrirOnglet(utilisateur);
+    expect(await within(modale).findByText("Aucun type de service n'est en vigueur : seule la catégorie s'applique.")).toBeInTheDocument();
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer l'imputation" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
+    expect(traiteur.remplacementsImputation).toEqual([{ version: 0, saisie: { categorie: "CONSOMMATION", forfaits: [] } }]);
+  });
+
+  it("revient à l'onglet du délai et signale une panne de lecture de l'imputation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre("/site/traiteur", { ...DONNEES, pannes: { imputation: new ErreurApi(500, "commun.erreur-interne") } });
+    const modale = await ouvrirOnglet(utilisateur);
+    expect(await within(modale).findByRole("alert")).toHaveTextContent("Une erreur inattendue s'est produite.");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("tab", { name: "Délai et avis" }));
+
+    // Assert
+    expect(await within(modale).findByLabelText("Délai minimal en heures (obligatoire)")).toHaveValue(72);
+    expect(within(modale).queryByRole("alert")).toBeNull();
   });
 });

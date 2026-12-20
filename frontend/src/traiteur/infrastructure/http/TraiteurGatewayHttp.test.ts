@@ -27,6 +27,8 @@ function gateway() {
     [`${BASE}/demandes/d%2F1`]: () => DETAIL,
     [`${BASE}/demandes/d%2F2`]: () => ({ ...DETAIL, id: "d/2", restrictions: "2 sans gluten", remarques: "Muffins", demandeur: "Alex Morin",
       message: "Confirmé", coutEstime: { montant: 61.2, estPartiel: true }, avisCourriel: true,
+      coutService: { reference: "TRAITEUR-1A2B3C4D", categorie: "ENGAGEMENT", etabliLe: "2026-12-10T15:00:00Z", valeurSorties: 9,
+        forfaitParPersonne: 2.5, personnes: 18, montant: 54 },
       proposition: [{ nature: "METS", objetId: "m", nom: "Muffins", quantite: 18 }, { nature: "DENREE", objetId: "c", nom: "Café",
         quantite: 1.5, uniteId: "u-kg" }],
       historique: [{ etat: "SOUMISE", le: "2026-12-03T14:12:00Z" }, { etat: "ACCEPTEE", le: "2026-12-04T09:00:00Z", message: "Confirmé" }] }),
@@ -37,6 +39,9 @@ function gateway() {
     [`${BASE}/denrees?texte=caf%C3%A9`]: () => [{ id: "c", nom: "Café", unitePrincipaleId: "u-kg" }],
     [`${BASE}/parametres`]: () => ({ delaiMinimalHeures: 72, avisCourrielResident: true, version: 3 }),
     [`PUT ${BASE}/parametres`]: () => undefined,
+    [`${BASE}/parametres/imputation`]: () => ({ categorie: "CONSOMMATION", forfaits: [{ typeTraiteurId: "t", montantParPersonne: 2.5 }],
+      version: 4 }),
+    [`PUT ${BASE}/parametres/imputation`]: () => undefined,
   });
   return { http, traiteur: new TraiteurGatewayHttp(http) };
 }
@@ -140,7 +145,7 @@ describe("TraiteurGatewayHttp", () => {
 
     // Assert
     expect(detail).toEqual({ ...DETAIL, restrictions: null, remarques: null, demandeur: null, message: null, proposition: [],
-      coutEstime: null, historique: [], avisCourriel: false });
+      coutEstime: null, historique: [], avisCourriel: false, coutService: null });
   });
 
   it("lit le détail complet : proposition, coût figé, historique", async () => {
@@ -158,6 +163,50 @@ describe("TraiteurGatewayHttp", () => {
       { etat: "ACCEPTEE", le: "2026-12-04T09:00:00Z", message: "Confirmé" }]);
     expect(detail).toMatchObject({ restrictions: "2 sans gluten", remarques: "Muffins", demandeur: "Alex Morin", message: "Confirmé",
       avisCourriel: true });
+    expect(detail.coutService).toEqual({ reference: "TRAITEUR-1A2B3C4D", categorie: "ENGAGEMENT", etabliLe: "2026-12-10T15:00:00Z",
+      valeurSorties: 9, forfaitParPersonne: 2.5, personnes: 18, montant: 54 });
+  });
+
+  it("lit un coût de service aux montants masqués", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${BASE}/demandes/d`]: () => ({ ...DETAIL, id: "d", coutService: { reference: "TRAITEUR-1",
+      categorie: "AUCUNE", etabliLe: "2026-12-10T15:00:00Z" } }) });
+    const traiteur = new TraiteurGatewayHttp(http);
+
+    // Act
+    const detail = await traiteur.demande("d");
+
+    // Assert
+    expect(detail.coutService).toEqual({ reference: "TRAITEUR-1", categorie: "AUCUNE", etabliLe: "2026-12-10T15:00:00Z",
+      valeurSorties: null, forfaitParPersonne: null, personnes: null, montant: null });
+  });
+
+  it("lit l'imputation et la remplace sur la version lue : chaque type à son rang, un forfait vide vaut 0", async () => {
+    // Arrange
+    const { http, traiteur } = gateway();
+
+    // Act
+    const imputation = await traiteur.lireImputation();
+
+    // Assert
+    expect(imputation).toEqual({ categorie: "CONSOMMATION", forfaits: [{ typeTraiteurId: "t", montantParPersonne: 2.5 }], version: 4 });
+    await traiteur.remplacerImputation({ categorie: "ENGAGEMENT", forfaits: [{ typeTraiteurId: "t", montantParPersonne: "12,5" },
+      { typeTraiteurId: "u", montantParPersonne: " " }, { typeTraiteurId: "v", montantParPersonne: "abc" }] }, 4);
+    expect(http.appels[1]).toEqual({ chemin: `PUT ${BASE}/parametres/imputation`, version: 4, corps: { categorie: "ENGAGEMENT",
+      forfaits: [{ typeTraiteurId: "t", montantParPersonne: 12.5 }, { typeTraiteurId: "u", montantParPersonne: 0 },
+        { typeTraiteurId: "v", montantParPersonne: Number.NaN }] } });
+  });
+
+  it("lit une imputation sans forfait", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${BASE}/parametres/imputation`]: () => ({ categorie: "AUCUNE", version: 0 }) });
+    const traiteur = new TraiteurGatewayHttp(http);
+
+    // Act
+    const imputation = await traiteur.lireImputation();
+
+    // Assert
+    expect(imputation).toEqual({ categorie: "AUCUNE", forfaits: [], version: 0 });
   });
 
   it("envoie une acceptation avec sa proposition, un refus avec son message seulement", async () => {

@@ -10,4 +10,5 @@ export const clesTraiteur = {
   mets: (locataire: string, page: number) => ["traiteur", locataire, "mets", page] as const,
   denrees: (locataire: string, texte: string) => ["traiteur", locataire, "denrees", texte] as const,
   parametres: (locataire: string) => ["traiteur", locataire, "parametres"] as const,
+  imputation: (locataire: string) => ["traiteur", locataire, "parametres", "imputation"] as const,
 };

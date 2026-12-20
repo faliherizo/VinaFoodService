@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-2 table(s), 3 opération(s) d'API.
+2 table(s), 5 opération(s) d'API.
 
 ## Exigences servies
 
@@ -66,10 +66,14 @@ Index : `operation_recue_ix` (locataire_id, recue_le)
 | `parametres_duree_ck` | vérification | `CHECK (duree_hors_ligne_heures BETWEEN 1 AND 720)` |
 | `parametres_version_ck` | vérification | `CHECK (version >= 1)` |
 
+Opérations d'API qui la nomment : `GET /api/v1/synchronisation/parametres` ; `PUT /api/v1/synchronisation/parametres`
+
 ## Opérations d'API du module
 
 | Méthode | Chemin | Opération |
 |---|---|---|
 | POST | `/api/v1/synchronisation/lots` | `synchroniserLot` |
+| GET | `/api/v1/synchronisation/parametres` | `lireParametresSynchronisation` |
+| PUT | `/api/v1/synchronisation/parametres` | `remplacerParametresSynchronisation` |
 | GET | `/api/v1/synchronisation/sites` | `listerSitesSynchronisation` |
 | GET | `/api/v1/synchronisation/sites/{siteId}/paquet` | `telechargerPaquetSite` |

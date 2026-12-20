@@ -15,7 +15,7 @@
 | Fiche | Routes | Contrôlé en e2e |
 |---|---|---|
 | [05 — Prix fournisseurs et contrats d'approvisionnement](../maquettes/ecrans/05-prix-et-contrats.md) | `/approvisionnement/prix` | oui |
-| [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | non |
+| [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | oui |
 
 ## Tables
 

@@ -40,6 +40,15 @@ import ca.vinaitsolution.vinafoodservice.traiteur.infrastructure.persistance.dep
 import ca.vinaitsolution.vinafoodservice.traiteur.infrastructure.persistance.depot.DemandeTraiteurDepot;
 import ca.vinaitsolution.vinafoodservice.traiteur.infrastructure.persistance.depot.EtapeDemandeDepot;
 import ca.vinaitsolution.vinafoodservice.traiteur.infrastructure.persistance.depot.ParametresTraiteurDepot;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.requete.gestionnaire.LireImputationTraiteurGestionnaire;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionnaire.RemplacerImputationTraiteurGestionnaire;
+import ca.vinaitsolution.vinafoodservice.traiteur.domaine.port.CoutsServiceRepository;
+import ca.vinaitsolution.vinafoodservice.traiteur.domaine.port.ImputationTraiteurRepository;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.port.ImputationTraiteurLecture;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.port.CoutsServiceLecture;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.port.SortiesInventaireTraiteur;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.service.LectureImputation;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.service.ChiffrageService;
 import jakarta.persistence.EntityManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -127,9 +136,26 @@ public class ConfigurationTraiteur {
     }
 
     @Bean
+    ChiffrageService chiffrageServiceTraiteur(SortiesInventaireTraiteur sorties, ImputationTraiteurRepository imputations,
+                                              CoutsServiceRepository couts) {
+        return new ChiffrageService(sorties, imputations, couts);
+    }
+
+    @Bean
     ServirDemandeGestionnaire servirDemandeGestionnaireTraiteur(DemandeTraiteurRepository demandes, PorteeTraiteur portee,
-                                                        EnvironnementTraiteur environnement) {
-        return new ServirDemandeGestionnaire(demandes, portee, environnement);
+                                                        EnvironnementTraiteur environnement, ChiffrageService chiffrage) {
+        return new ServirDemandeGestionnaire(demandes, portee, environnement, chiffrage);
+    }
+
+    @Bean
+    RemplacerImputationTraiteurGestionnaire remplacerImputationTraiteurGestionnaire(ImputationTraiteurRepository imputations,
+                                                                                    ReferencesTraiteur references, Horloge horloge) {
+        return new RemplacerImputationTraiteurGestionnaire(imputations, new LectureImputation(references), horloge);
+    }
+
+    @Bean
+    LireImputationTraiteurGestionnaire lireImputationTraiteurGestionnaire(ImputationTraiteurLecture imputations) {
+        return new LireImputationTraiteurGestionnaire(imputations);
     }
 
     @Bean
@@ -156,8 +182,9 @@ public class ConfigurationTraiteur {
     }
 
     @Bean
-    DemandeGestionnaire demandeTraiteurGestionnaire(LecturesTraiteurAdaptateur lectures, PorteeTraiteur portee, AnnuaireAuteurs annuaire) {
-        return new DemandeGestionnaire(lectures, portee, annuaire);
+    DemandeGestionnaire demandeTraiteurGestionnaire(LecturesTraiteurAdaptateur lectures, PorteeTraiteur portee, AnnuaireAuteurs annuaire,
+                                                    CoutsServiceLecture couts) {
+        return new DemandeGestionnaire(lectures, portee, annuaire, couts);
     }
 
     @Bean

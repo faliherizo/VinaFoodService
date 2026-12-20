@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, Denree, DetailDemande, EtatDemande, MaDemande, Mets,
-  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande, SaisieParametresTraiteur,
+  CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, Denree, DetailDemande, EtatDemande, ImputationTraiteur, MaDemande,
+  Mets, NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande, SaisieImputationTraiteur,
+  SaisieParametresTraiteur,
 } from "../../domaine/modele/Traiteur";
 import { clesTraiteur } from "../cle/clesTraiteur";
 import { useTraiteurGateway } from "./useTraiteurGateway";
@@ -138,4 +139,27 @@ UseMutationResult<void, Error, { readonly saisie: SaisieParametresTraiteur; read
 export function useRechargerParametresTraiteur(): UseMutationResult<ParametresTraiteur, Error, void> {
   const gateway = useTraiteurGateway();
   return useMutation({ mutationFn: () => gateway.lireParametres() });
+}
+
+/** Catégorie d'imputation et forfaits par type des services servis, et leur version (ADR 0176). */
+export function useImputationTraiteur(): UseQueryResult<ImputationTraiteur> {
+  const gateway = useTraiteurGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesTraiteur.imputation(session.locataire()), queryFn: () => gateway.lireImputation() });
+}
+
+/** Remplace l'imputation sur la version lue, puis invalide l'imputation. */
+export function useRemplacerImputationTraiteur():
+UseMutationResult<void, Error, { readonly saisie: SaisieImputationTraiteur; readonly version: number }> {
+  const gateway = useTraiteurGateway();
+  const session = useSession();
+  const client = useQueryClient();
+  return useMutation({ mutationFn: ({ saisie, version }) => gateway.remplacerImputation(saisie, version),
+    onSuccess: async () => { await client.invalidateQueries({ queryKey: clesTraiteur.imputation(session.locataire()) }); } });
+}
+
+/** Relit la version courante de l'imputation (après un conflit), sans effacer la saisie. */
+export function useRechargerImputationTraiteur(): UseMutationResult<ImputationTraiteur, Error, void> {
+  const gateway = useTraiteurGateway();
+  return useMutation({ mutationFn: () => gateway.lireImputation() });
 }

@@ -26,6 +26,15 @@ Chaque hypothèse respecte les mêmes trois règles :
 - L'ordre est **VF-44**, puis **VF-45**, puis **VF-46**, puis **VF-47**. La conversion de devise passe en premier parce que
   l'attribution par prestataire additionne des montants déjà convertis.
 
+## Suite de VF-30 : coût des services de traiteur servis (VF-48)
+
+La « facturation des services de traiteur », suite inscrite au carnet après VF-30, n'est pas exigée explicitement par l'appel. Elle
+est livrée sur la même méthode, sans attendre le client.
+
+| Sujet | Constat dans le code | Risque si l'on attend | Hypothèse retenue | Si le client répond autrement | Story · ADR |
+|---|---|---|---|---|---|
+| Coût des services de traiteur | Un service servi sort ses denrées de l'inventaire au coût moyen pondéré, mais **rien n'atteint le budget** du site | La consommation du site sous-estime ce qu'il sert ; le coût d'un service reste inconnu du chef | **Imputation interne** au budget du site : valeur des sorties + forfait par personne du type (donnée du tenant, 0 par défaut), une fois par demande, après validation, file de reprise ; catégorie au choix du tenant (consommation, engagement, aucune) ; **aucune facture au résident** | Facturation au résident ou à un centre de coûts : nouvelle source de la finance abonnée au même événement ; aucune imputation : catégorie « aucune » | VF-48 · [ADR 0176](../adr/0176-imputation-interne-des-services-de-traiteur-servis.md) |
+
 ## Ce qui reste à confirmer avec le client
 
 Les questions Q-06, Q-30, Q-31, Q-33 et Q-34 restent ouvertes dans le fichier des questions. La réponse du client **confirme ou
