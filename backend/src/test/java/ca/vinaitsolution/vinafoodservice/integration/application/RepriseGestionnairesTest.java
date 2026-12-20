@@ -56,6 +56,7 @@ import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Cas d'utilisation de la reprise des données (VF-29, EF-59) : dépôt validé sans rien écrire, application en une transaction,
@@ -75,7 +76,7 @@ class RepriseGestionnairesTest {
     private final Transaction transaction = new Transaction();
     private final HorlogeReglable horloge = new HorlogeReglable(RepriseFabrique.INSTANT);
     private final ValiderLotGestionnaire validation = new ValiderLotGestionnaire(cibles, toutLeTenant,
-            new ValiderLotGestionnaire.Outils(lots, () -> ID, horloge));
+            new ValiderLotGestionnaire.Outils(lots, () -> ID, horloge, transaction));
     private final AppliquerLotGestionnaire application = new AppliquerLotGestionnaire(cibles, toutLeTenant,
             new AppliquerLotGestionnaire.Services(lots, transaction, horloge));
     private final Rendu rendu = new Rendu();
@@ -93,6 +94,28 @@ class RepriseGestionnairesTest {
         assertThat(lot.verdicts()).extracting(verdict -> verdict.statut()).containsExactly(StatutLigneReprise.A_APPLIQUER,
                 StatutLigneReprise.REJETEE);
         assertThat(cible.journal()).isEmpty();
+    }
+
+    @Test
+    void doitTirerLeNumeroEtAjouterLeLotDansUneSeuleTransaction() {
+        // Act
+        validation.traiter(depot(Optional.of(CibleEssai.TYPE), FICHIER));
+
+        // Assert
+        assertThat(transaction.executions).isEqualTo(1);
+    }
+
+    @Test
+    void doitRefuserUnFichierHorsGabaritSansOuvrirDeTransaction() {
+        // Arrange
+        byte[] autre = "code_produit;prix\nA;1\n".getBytes(StandardCharsets.UTF_8);
+
+        // Act
+        Throwable refus = catchThrowable(() -> validation.traiter(depot(Optional.of(CibleEssai.TYPE), autre)));
+
+        // Assert
+        assertThat(refus).isInstanceOf(ValidationEchouee.class);
+        assertThat(transaction.executions).isZero();
     }
 
     @Test
@@ -125,7 +148,8 @@ class RepriseGestionnairesTest {
     @Test
     void doitRefuserLaRepriseAQuiNeLaDetientQueSurCertainsSites() {
         // Arrange
-        ValiderLotGestionnaire limite = new ValiderLotGestionnaire(cibles, unSite, new ValiderLotGestionnaire.Outils(lots, () -> ID, horloge));
+        ValiderLotGestionnaire limite = new ValiderLotGestionnaire(cibles, unSite,
+                new ValiderLotGestionnaire.Outils(lots, () -> ID, horloge, transaction));
 
         // Act & Assert
         assertThatExceptionOfType(RepriseHorsPortee.class).isThrownBy(() -> limite.traiter(depot(Optional.of(CibleEssai.TYPE), FICHIER)));
@@ -136,6 +160,7 @@ class RepriseGestionnairesTest {
         // Arrange
         LotRepriseId id = validation.traiter(new ValiderLotCommande(locataire, new ValiderLotCommande.Depot(Optional.of(CibleEssai.TYPE),
                 true, FICHIER), RepriseFabrique.AUTEUR));
+        int avantApplication = transaction.executions;
 
         // Act
         application.traiter(new AppliquerLotCommande(locataire, id, VersionAgregat.INITIALE, RepriseFabrique.AUTEUR));
@@ -145,7 +170,7 @@ class RepriseGestionnairesTest {
         assertThat(lot.etat()).isEqualTo(EtatLot.APPLIQUE);
         assertThat(lot.nombre(StatutLigneReprise.APPLIQUEE)).isEqualTo(1);
         assertThat(cible.journal()).containsExactly("A active par " + RepriseFabrique.AUTEUR.sujet());
-        assertThat(transaction.executions).isEqualTo(1);
+        assertThat(transaction.executions - avantApplication).isEqualTo(1);
     }
 
     @Test

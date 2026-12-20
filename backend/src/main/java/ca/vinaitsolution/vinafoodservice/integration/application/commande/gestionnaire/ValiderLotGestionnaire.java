@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.ValiderLotCommande;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleReprise;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.UniteDeTravailReprise;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.CiblesReprise;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.LectureLot;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.PorteeReprise;
@@ -32,8 +33,11 @@ public class ValiderLotGestionnaire {
     private final PorteeReprise portee;
     private final Outils outils;
 
-    /** Dépôt des lots, identifiants et horloge. */
-    public record Outils(LotRepriseRepository lots, GenerateurIdentifiant generateur, Horloge horloge) {
+    /**
+     * Dépôt des lots, identifiants, horloge et transaction : le numéro du lot est tiré et le lot ajouté dans une même transaction,
+     * pour que deux dépôts simultanés du tenant ne reçoivent pas le même numéro.
+     */
+    public record Outils(LotRepriseRepository lots, GenerateurIdentifiant generateur, Horloge horloge, UniteDeTravailReprise transaction) {
     }
 
     public ValiderLotGestionnaire(CiblesReprise cibles, PorteeReprise portee, Outils outils) {
@@ -51,13 +55,15 @@ public class ValiderLotGestionnaire {
         Optional<List<LigneRepriseVue>> lignes = cible.flatMap(trouvee -> erreurs.champ(() -> LectureLot.lignes(commande.depot().fichier(),
                 trouvee.gabarit())));
         erreurs.verifier();
-        LotReprise lot = LotReprise.valide(new LotReprise.Identite(new LotRepriseId(outils.generateur().nouveau()), commande.locataire(),
-                        outils.lots().prochainNumero(commande.locataire())),
-                new LotReprise.Depot(new ContenuLot(type.orElseThrow(), commande.depot().activer(), commande.depot().fichier()),
-                        new Trace(commande.auteur(), outils.horloge().maintenant())),
-                LectureLot.verdicts(lignes.orElseThrow(), cible.orElseThrow().valider(commande.locataire(), lignes.orElseThrow(),
-                        commande.depot().activer())));
-        outils.lots().ajouter(lot);
-        return lot.id();
+        return outils.transaction().executer(() -> {
+            LotReprise lot = LotReprise.valide(new LotReprise.Identite(new LotRepriseId(outils.generateur().nouveau()),
+                            commande.locataire(), outils.lots().prochainNumero(commande.locataire())),
+                    new LotReprise.Depot(new ContenuLot(type.orElseThrow(), commande.depot().activer(), commande.depot().fichier()),
+                            new Trace(commande.auteur(), outils.horloge().maintenant())),
+                    LectureLot.verdicts(lignes.orElseThrow(), cible.orElseThrow().valider(commande.locataire(), lignes.orElseThrow(),
+                            commande.depot().activer())));
+            outils.lots().ajouter(lot);
+            return lot.id();
+        });
     }
 }

@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.integration.infrastructure;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.LotRepriseLecture;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.UniteDeTravailReprise;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.LotReprise;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.LotRepriseRepository;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.LotRepriseLectureContrat;
@@ -11,6 +13,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,6 +31,9 @@ class ReprisesPostgresTest extends IntegrationPostgres implements LotRepriseRepo
     @Autowired
     private LotRepriseLecture lecture;
 
+    @Autowired
+    private UniteDeTravailReprise transaction;
+
     @Override
     public LotRepriseRepository depot() {
         return lots;
@@ -39,6 +47,46 @@ class ReprisesPostgresTest extends IntegrationPostgres implements LotRepriseRepo
     @Override
     public LotRepriseLecture lecture() {
         return lecture;
+    }
+
+    /**
+     * Deux dépôts simultanés du même tenant : le second attend, sous le verrou du tenant, que le premier ait validé son lot, puis
+     * lit le numéro suivant. Sans le verrou, tous deux lisaient le même maximum et le second heurtait {@code lot_reprise_numero_uk}.
+     */
+    @Test
+    void doitNumeroterSansDoublonDeuxDepotsSimultanesDuMemeTenant() throws Exception {
+        // Arrange
+        LocataireId locataire = RepriseFabrique.locataire();
+        CountDownLatch premierNumeroLu = new CountDownLatch(1);
+        CountDownLatch secondNumeroLu = new CountDownLatch(1);
+        CompletableFuture<Integer> premier = CompletableFuture.supplyAsync(() -> transaction.executer(() -> {
+            int numero = lots.prochainNumero(locataire);
+            premierNumeroLu.countDown();
+            attendre(secondNumeroLu);
+            lots.ajouter(RepriseFabrique.lot(locataire, numero));
+            return numero;
+        }));
+        attendre(premierNumeroLu);
+
+        // Act
+        int second = transaction.executer(() -> {
+            int numero = lots.prochainNumero(locataire);
+            secondNumeroLu.countDown();
+            lots.ajouter(RepriseFabrique.lot(locataire, numero));
+            return numero;
+        });
+
+        // Assert
+        assertThat(List.of(premier.get(30, TimeUnit.SECONDS), second)).containsExactly(1, 2);
+    }
+
+    /** Laisse au second dépôt le temps de lire son numéro s'il n'est pas retenu par le verrou ; sinon, l'attente expire sans erreur. */
+    private static void attendre(CountDownLatch signal) {
+        try {
+            signal.await(2, TimeUnit.SECONDS);
+        } catch (InterruptedException interruption) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     @Test
@@ -78,6 +126,6 @@ class ReprisesPostgresTest extends IntegrationPostgres implements LotRepriseRepo
                         WHERE n.nspname = 'integration' AND c.relkind = 'r' ORDER BY c.relname""").query(Boolean.class).list();
 
         // Assert
-        assertThat(forcees).hasSize(15).containsOnly(true);
+        assertThat(forcees).hasSize(16).containsOnly(true);
     }
 }

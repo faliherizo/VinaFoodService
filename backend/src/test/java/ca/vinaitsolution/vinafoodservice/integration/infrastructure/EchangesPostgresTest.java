@@ -95,6 +95,10 @@ class EchangesPostgresTest extends IntegrationPostgres implements ConnecteurRepo
         assertThat(privileges).containsExactly(false);
     }
 
+    /**
+     * Seule la référence du secret est gardée, jamais sa valeur. {@code envoi_secret} (profil OData, VF-47) ne dit que le mode
+     * d'envoi : la contrainte {@code profil_odata_envoi_ck} la borne à {@code BASIC} ou {@code CORPS}, ce qui exclut tout secret.
+     */
     @Test
     void doitNeGarderAucuneColonneDeSecret() {
         // Act
@@ -103,6 +107,17 @@ class EchangesPostgresTest extends IntegrationPostgres implements ConnecteurRepo
                         AND column_name LIKE '%secret%'""").query(String.class).list();
 
         // Assert
-        assertThat(colonnes).containsOnly("secret_reference");
+        assertThat(colonnes).containsOnly("secret_reference", "envoi_secret");
+    }
+
+    @Test
+    void doitBornerLeModeDEnvoiDuSecretABasicOuCorps() {
+        // Act
+        String modeEnvoi = proprietaire().sql("""
+                        SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'profil_odata_envoi_ck'""")
+                .query(String.class).single();
+
+        // Assert
+        assertThat(modeEnvoi).contains("envoi_secret", "'BASIC'", "'CORPS'");
     }
 }
