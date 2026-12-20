@@ -55,8 +55,8 @@ appelle le fournisseur hors de toute transaction.
   envoyé deux fois par le serveur (idempotence chez le fournisseur) ; aucun verrou n'est tenu pendant un appel ; `integration` reste
   une feuille (la tarification et l'approvisionnement implémentent ou appellent ses ports, sans cycle).
 - **Négatives** :
-  - **réassociation DNS** (TOCTOU) : l'hôte est résolu et contrôlé, puis le client HTTP du JDK résout à nouveau ; la liste d'hôtes
-    du tenant borne le risque, l'épinglage de l'adresse résolue reste ouvert ;
+  - ~~**réassociation DNS** (TOCTOU) : l'hôte est résolu et contrôlé, puis le client HTTP du JDK résout à nouveau~~ — levé par
+    l'[ADR 0181](0181-epinglage-de-l-adresse-resolue-des-appels-sortants.md) (VF-53) : l'adresse contrôlée est celle de la connexion ;
   - les secrets se fournissent par variable d'environnement : ajouter un secret exige un redéploiement (un gestionnaire de secrets
     interrogé à chaud est une suite) ;
   - le bon part au plus une minute après l'émission (cadence du passage) ;

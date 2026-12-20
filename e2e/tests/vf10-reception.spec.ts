@@ -37,8 +37,8 @@ test.describe("VF-10 — réception des commandes", () => {
 
     // Assert
     await expect(page.getByRole("heading", { level: 1, name: VF10.envoyee })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: VF10.etapes }).getByRole("listitem").and(page.locator("[aria-current=step]")))
-      .toHaveCount(1);
+    // À 390 px, la liste des étapes est masquée au profit de « Étape n sur 4 » : l'étape courante se compte dans le DOM.
+    await expect(page.getByRole("navigation", { name: VF10.etapes }).locator("li[aria-current=step]")).toHaveCount(1);
     await expect(page.getByRole("link", { name: VF10.terminerPlusTard })).toHaveAttribute("href", VF10.listeChemin);
     await verifierCiblesTablette(page);
     await verifierConformite(page);

@@ -8,12 +8,13 @@ import { AlerteConflitVersion } from "../../../commun/ui/composant/AlerteConflit
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { useActionReception, useMotifsRetour, useReception, type ActionReception } from "../../application/cas-utilisation/useReceptions";
 import type { ArticleReception, EtapeReception, MotifRetour, Reception } from "../../domaine/modele/Reception";
-import { estEnCours, etapeDeReprise, etapeVoisine } from "../../domaine/regle/receptions";
+import { estEnCours, etapeDeReprise, etapeVoisine, propositionAvis } from "../../domaine/regle/receptions";
 import { EtapeArticles } from "../composant/EtapeArticles";
 import { EtapeAttestation } from "../composant/EtapeAttestation";
 import { EtapeBon } from "../composant/EtapeBon";
 import { EtapeRetours } from "../composant/EtapeRetours";
 import { EtapesReception } from "../composant/EtapesReception";
+import { ResumeAvisLivraison } from "../composant/ResumeAvisLivraison";
 import { ModaleConstat } from "../modale/ModaleConstat";
 
 const RETOUR_LISTE = "/approvisionnement/receptions";
@@ -85,7 +86,7 @@ function EtapeCourante({ etape, reception, peutRecevoir, motifs, action, onAgir,
       <h2 id="titre-etape">{t(`approvisionnement.reception.etape.${etape}`)}</h2>
       {etape === "bon" && <EtapeBon reception={reception} peutRecevoir={peutRecevoir} erreur={action.error} enCours={action.isPending}
         onAgir={onAgir} />}
-      {etape === "articles" && <EtapeArticles articles={reception.articles} rang={rang} onChoisir={setRang}
+      {etape === "articles" && <EtapeArticles articles={reception.articles} avis={reception.avis} rang={rang} onChoisir={setRang}
         onConstater={peutRecevoir && estEnCours(reception) ? onConstater : undefined} />}
       {etape === "retours" && <EtapeRetours reception={reception} motifs={motifs} />}
       {etape === "attestation" && <EtapeAttestation reception={reception} peutRecevoir={peutRecevoir} enCours={action.isPending}
@@ -94,7 +95,7 @@ function EtapeCourante({ etape, reception, peutRecevoir, motifs, action, onAgir,
   );
 }
 
-/** Réception lue : en-tête, étapes, étape courante, modale de constat et annonces (`aria-live`). */
+/** Réception lue : en-tête, avis du fournisseur (VF-53), étapes, étape courante, modale de constat et annonces (`aria-live`). */
 function ContenuReception({ reception, peutRecevoir, enRechargement, onRecharger }: ProprietesContenu) {
   const { t } = useTranslation();
   const [etape, setEtape] = useState<EtapeReception>(() => etapeDeReprise(reception));
@@ -111,13 +112,15 @@ function ContenuReception({ reception, peutRecevoir, enRechargement, onRecharger
     <>
       <EnteteReception reception={reception} />
       <p role="status" aria-live="polite" className="annonce-reception">{message}</p>
+      {reception.avis !== null && <ResumeAvisLivraison avis={reception.avis} />}
       <EtapesReception courante={etape} estCommencee={estCommencee} onChoisir={setEtape} />
       {action.error !== null && <ErreurAction erreur={action.error} enRechargement={enRechargement}
         onRecharger={() => { onRecharger(); action.reset(); }} />}
       <EtapeCourante etape={etape} reception={reception} peutRecevoir={peutRecevoir} motifs={motifs} action={action} onAgir={agir}
         onConstater={setConstate} />
       <NavigationEtapes etape={etape} estCommencee={estCommencee} onChoisir={setEtape} />
-      {constate !== null && <ModaleConstat reception={reception} article={constate} motifs={motifs} onFermer={() => setConstate(null)}
+      {constate !== null && <ModaleConstat reception={reception} article={constate} motifs={motifs}
+        proposition={constate.constat === null ? propositionAvis(reception.avis, constate) : null} onFermer={() => setConstate(null)}
         onEnregistre={() => { setMessage(t("approvisionnement.reception.message.constat", { denree: constate.denree })); setConstate(null); }} />}
     </>
   );

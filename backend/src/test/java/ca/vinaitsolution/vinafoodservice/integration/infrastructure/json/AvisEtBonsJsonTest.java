@@ -5,6 +5,8 @@ import ca.vinaitsolution.vinafoodservice.integration.application.vue.BonAEnvoyer
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneBonVue;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CodeProduit;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ContenuAvis;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.LigneAvis;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroLotAnnonce;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.json.adaptateur.ContenusBonsAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.json.adaptateur.LectureAvisLivraisonAdaptateur;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,46 @@ class AvisEtBonsJsonTest {
         assertThat(avis.lignes()).extracting(ligne -> ligne.code().valeur(), ligne -> ligne.quantite(), ligne -> ligne.remplace())
                 .containsExactly(org.assertj.core.groups.Tuple.tuple("DN-1", new BigDecimal("2.5"), Optional.empty()),
                         org.assertj.core.groups.Tuple.tuple("DN-2", BigDecimal.ONE, Optional.of(new CodeProduit("DN-3"))));
+    }
+
+    @Test
+    void doitLireLeLotEtLaPeremptionAnnoncesParLigne() {
+        // Arrange
+        byte[] corps = octets("{\"numeroAvis\":\"ASN-1\",\"numeroCommande\":\"C-2026-0042\",\"lignes\":["
+                + "{\"codeProduit\":\"DN-1\",\"quantite\":2,\"lot\":\"L-2611\",\"peremption\":\"2027-01-15\"},"
+                + "{\"codeProduit\":\"DN-2\",\"quantite\":1,\"lot\":null,\"peremption\":null}]}");
+
+        // Act
+        ContenuAvis avis = lecture.lire(corps);
+
+        // Assert
+        assertThat(avis.lignes()).extracting(LigneAvis::tracabilite).containsExactly(new LigneAvis.Tracabilite(
+                Optional.of(new NumeroLotAnnonce("L-2611")), Optional.of(LocalDate.of(2027, 1, 15))), LigneAvis.Tracabilite.AUCUNE);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"codeProduit\":\"DN-1\",\"quantite\":1,\"peremption\":\"15 janvier\"}",
+            "{\"codeProduit\":\"DN-1\",\"quantite\":1,\"peremption\":20270115}",
+            "{\"codeProduit\":\"DN-1\",\"quantite\":1,\"lot\":12}"})
+    void doitRefuserUneTracabiliteIllisible(String ligne) {
+        // Arrange
+        byte[] corps = octets("{\"numeroAvis\":\"A\",\"numeroCommande\":\"C-2026-0042\",\"lignes\":[" + ligne + "]}");
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> lecture.lire(corps))
+                .satisfies(refus -> assertThat(refus.erreurs()).extracting("code").containsExactly("integration.echanges.avis-illisible"));
+    }
+
+    @Test
+    void doitRefuserUnLotMalForme() {
+        // Arrange
+        byte[] corps = octets("{\"numeroAvis\":\"A\",\"numeroCommande\":\"C-2026-0042\",\"lignes\":["
+                + "{\"codeProduit\":\"DN-1\",\"quantite\":1,\"lot\":\"<script>\"}]}");
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> lecture.lire(corps))
+                .satisfies(refus -> assertThat(refus.erreurs()).extracting("champ", "code")
+                        .containsExactly(org.assertj.core.groups.Tuple.tuple("lot", "integration.echanges.avis-lot-invalide")));
     }
 
     @Test

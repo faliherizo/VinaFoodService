@@ -82,8 +82,8 @@ class ConnecteurSapBtpAdaptateurTest implements PasserelleComptableContrat {
     private final LocataireId locataire = EchangesFabrique.locataire();
     private final EchangesMemoire hotes = new EchangesMemoire();
     private final ProfilsODataMemoire profils = new ProfilsODataMemoire();
-    private final ConnecteurSapBtpAdaptateur sap = new ConnecteurSapBtpAdaptateur(new ClientODataComptable(new ClientHttpEchanges(
-            FournisseurSimule.client(Duration.ofSeconds(2)), new ClientHttpEchanges.Reglages(Duration.ofSeconds(2), 1_000_000, true)),
+    private final ConnecteurSapBtpAdaptateur sap = new ConnecteurSapBtpAdaptateur(new ClientODataComptable(FournisseurSimule.client(
+            new ClientHttpEchanges.Reglages(Duration.ofSeconds(2), Duration.ofSeconds(2), 1_000_000, true)),
             new SecretsConnecteurs(Map.of(locataire.valeur() + "/comptable-essai", "client-essai:secret essai&=",
                     locataire.valeur() + "/sans-separateur", "secret-seul")), hotes, JsonMapper.builder().build()), profils);
 

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Constat, Reception } from "../modele/Reception";
 import {
-  articlesConstates, articlesRetournes, bonRecu, ecartLivraison, ecartsGlobaux, estEnCours, estToutConstate, etapeDeReprise, etapeVoisine, etatReception, prixSaisi,
+  annoncesNonCommandees, articlesConstates, articlesRetournes, bonRecu, ecartAvis, ecartLivraison, ecartsAvis, ecartsGlobaux, estEnCours,
+  estToutConstate, etapeDeReprise, etapeVoisine, etatReception, prixSaisi, propositionAvis,
 } from "./receptions";
-import { A_RECEVOIR, EN_COURS } from "../../../test/donneesApprovisionnement";
+import { A_RECEVOIR, ARTICLE_LAIT, ARTICLE_POULET, AVIS_NORD, EN_COURS } from "../../../test/donneesApprovisionnement";
 
 const CONSTAT: Constat = { quantiteLivree: 1, quantiteRetournee: 0, quantiteAcceptee: 1, motifRetourId: null, substitution: null,
   peremptionLe: null, ecart: "EXACT", saisie: { par: "chef", le: "2026-12-07T13:00:00Z" } };
@@ -116,5 +117,49 @@ describe("règles des réceptions", () => {
 
     // Assert
     expect(bon).toEqual({ numero: "BL-88412", livreeLe: "2026-12-07", par: "Alex Morin" });
+  });
+
+  it.each([["CONFORME", "CONFORME"], ["SUBSTITUTION", "SUBSTITUTION"], ["NON_COMMANDE", "NON_COMMANDE"], ["AUTRE", "INCONNU"],
+    [null, "INCONNU"]])("lit le constat d'avis %s comme %s", (code, attendu) => {
+    // Act
+    const ecart = ecartAvis(code);
+
+    // Assert
+    expect(ecart).toBe(attendu);
+  });
+
+  it("propose la quantité, le lot et la péremption annoncés, zéro pour un manquant, rien sans avis ni ligne", () => {
+    // Arrange
+    const sansLigne = { ...ARTICLE_LAIT, codeProduit: "N-000" };
+
+    // Act
+    const propositions = [propositionAvis(AVIS_NORD, ARTICLE_LAIT), propositionAvis(AVIS_NORD, ARTICLE_POULET),
+      propositionAvis(null, ARTICLE_LAIT), propositionAvis(AVIS_NORD, sansLigne)];
+
+    // Assert
+    expect(propositions).toEqual([
+      { numeroAvis: "ASN-2026-0412", type: "QUANTITE", quantiteLivree: 0.5, lot: "L-2611", peremptionLe: "2027-01-15", codeSubstitut: null },
+      { numeroAvis: "ASN-2026-0412", type: "MANQUANT", quantiteLivree: 0, lot: null, peremptionLe: null, codeSubstitut: null },
+      null, null]);
+  });
+
+  it("propose le code du produit annoncé à la place d'une substitution", () => {
+    // Arrange
+    const avis = { ...AVIS_NORD, constats: [{ type: "SUBSTITUTION" as const, commandee: { codeProduit: "N-204", denree: "Lait 2 %",
+      quantite: 1 }, annoncee: { codeProduit: "N-777", quantite: 1, lot: null, peremptionLe: null } }] };
+
+    // Act
+    const proposition = propositionAvis(avis, ARTICLE_LAIT);
+
+    // Assert
+    expect(proposition?.codeSubstitut).toBe("N-777");
+  });
+
+  it("compte les écarts de l'avis et signale les lignes non commandées", () => {
+    // Act
+    const resultat = [ecartsAvis(AVIS_NORD), annoncesNonCommandees(AVIS_NORD).map((constat) => constat.annoncee?.codeProduit)];
+
+    // Assert
+    expect(resultat).toEqual([3, ["N-990"]]);
   });
 });

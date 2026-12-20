@@ -4,6 +4,9 @@ import ca.vinaitsolution.vinafoodservice.support.CertificatsEssai;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;
+import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientHttpEchanges;
+import org.apache.hc.client5.http.ssl.DefaultClientTlsStrategy;
+import org.apache.hc.client5.http.ssl.TlsSocketStrategy;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
@@ -12,7 +15,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
-import java.net.http.HttpClient;
+import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
@@ -64,8 +67,8 @@ public final class FournisseurSimule implements AutoCloseable {
         }
     }
 
-    /** Client qui fait confiance à l'autorité d'essai seulement, sans redirection. */
-    public static HttpClient client(Duration delaiConnexion) {
+    /** Stratégie TLS qui fait confiance à l'autorité d'essai seulement (le nom d'hôte reste vérifié). */
+    public static TlsSocketStrategy tls() {
         try {
             KeyStore magasin = KeyStore.getInstance("PKCS12");
             magasin.load(null, null);
@@ -74,11 +77,15 @@ public final class FournisseurSimule implements AutoCloseable {
             confiance.init(magasin);
             SSLContext contexte = SSLContext.getInstance("TLS");
             contexte.init(null, confiance.getTrustManagers(), null);
-            return HttpClient.newBuilder().sslContext(contexte).connectTimeout(delaiConnexion)
-                    .followRedirects(HttpClient.Redirect.NEVER).version(HttpClient.Version.HTTP_1_1).build();
+            return new DefaultClientTlsStrategy(contexte);
         } catch (IOException | GeneralSecurityException echec) {
             throw new IllegalStateException(echec);
         }
+    }
+
+    /** Client des échanges qui fait confiance à l'autorité d'essai, résolu par le DNS du système. */
+    public static ClientHttpEchanges client(ClientHttpEchanges.Reglages reglages) {
+        return new ClientHttpEchanges(reglages, InetAddress::getAllByName, tls());
     }
 
     public String adresse() {
@@ -101,7 +108,7 @@ public final class FournisseurSimule implements AutoCloseable {
     private void repondre(HttpExchange echange) throws IOException {
         String corps = new String(echange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         Map<String, String> entetes = new ConcurrentHashMap<>();
-        List.of("Authorization", "Idempotency-key", "Content-type").forEach(nom -> {
+        List.of("Authorization", "Idempotency-key", "Content-type", "Host").forEach(nom -> {
             String valeur = echange.getRequestHeaders().getFirst(nom);
             if (valeur != null) {
                 entetes.put(nom, valeur);

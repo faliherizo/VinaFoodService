@@ -21,7 +21,7 @@ public record AvisLivraisonDetailReponse(AvisLivraisonReponse avis, LocalDate li
     public record LigneCommandeeAvisReponse(String codeProduit, String denree, String format, BigDecimal quantite) {
     }
 
-    /** Ligne de l'avis : code produit et quantité annoncée. */
-    public record LigneAnnonceeAvisReponse(String codeProduit, BigDecimal quantite) {
+    /** Ligne de l'avis : code produit, quantité annoncée, lot et date de péremption annoncés ({@code null} : non annoncés). */
+    public record LigneAnnonceeAvisReponse(String codeProduit, BigDecimal quantite, String lot, LocalDate peremption) {
     }
 }

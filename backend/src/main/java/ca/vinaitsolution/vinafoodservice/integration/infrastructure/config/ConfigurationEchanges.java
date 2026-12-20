@@ -20,8 +20,10 @@ import ca.vinaitsolution.vinafoodservice.integration.application.port.ContenusBo
 import ca.vinaitsolution.vinafoodservice.integration.application.port.EchangeLecture;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.EnvoisBons;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.FournisseursConnectables;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.AvisLivraisonPublies;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.LectureAvisLivraison;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.SignaturesAvis;
+import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.LireAvisCommandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.LireAvisGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.LireConnecteurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.LireHotesAutorisesGestionnaire;
@@ -50,6 +52,7 @@ import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientH
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.json.adaptateur.ContenusBonsAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.json.adaptateur.LectureAvisLivraisonAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.proprietes.ProprietesEchanges;
+import ca.vinaitsolution.vinafoodservice.integration.infrastructure.publication.adaptateur.AvisLivraisonPubliesAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.publication.adaptateur.EnvoisBonsAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.secret.SecretsConnecteurs;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.signature.adaptateur.SignaturesAvisAdaptateur;
@@ -78,8 +81,8 @@ public class ConfigurationEchanges {
 
     @Bean
     ClientHttpEchanges clientHttpEchanges(ProprietesEchanges proprietes) {
-        return new ClientHttpEchanges(ClientHttpEchanges.client(proprietes.delaiConnexion()), new ClientHttpEchanges.Reglages(
-                proprietes.delaiReponse(), proprietes.tailleReponse(), proprietes.reseauInterneAdmis()));
+        return new ClientHttpEchanges(new ClientHttpEchanges.Reglages(proprietes.delaiConnexion(), proprietes.delaiReponse(),
+                proprietes.tailleReponse(), proprietes.reseauInterneAdmis()));
     }
 
     @Bean
@@ -282,5 +285,16 @@ public class ConfigurationEchanges {
     @Bean
     LireAvisGestionnaire lireAvisGestionnaire(AvisLivraisonRepository avis, RapprochementAvis rapprochement, PorteeEchanges portee) {
         return new LireAvisGestionnaire(avis, rapprochement, portee);
+    }
+
+    @Bean
+    LireAvisCommandeGestionnaire lireAvisCommandeGestionnaire(AvisLivraisonRepository avis, RapprochementAvis rapprochement) {
+        return new LireAvisCommandeGestionnaire(avis, rapprochement);
+    }
+
+    /** Port publié à l'approvisionnement : l'avis le plus récent d'une commande, proposé à la réception (VF-53). */
+    @Bean
+    AvisLivraisonPublies avisLivraisonPublies(LireAvisCommandeGestionnaire lecture) {
+        return new AvisLivraisonPubliesAdaptateur(lecture);
     }
 }

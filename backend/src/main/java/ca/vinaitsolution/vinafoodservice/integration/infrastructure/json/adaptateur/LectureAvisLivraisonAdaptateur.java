@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CodeProduit;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ContenuAvis;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.LigneAvis;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroAvis;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroLotAnnonce;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -21,7 +22,8 @@ import java.util.Set;
 /**
  * Schéma de l'avis de livraison (OWASP API8 ; ADR 0158), contrôlé aux frontières : un objet aux seuls champs {@code numeroAvis},
  * {@code numeroCommande}, {@code livraisonPrevue} (facultatif, AAAA-MM-JJ) et {@code lignes} ; chaque ligne aux seuls champs
- * {@code codeProduit}, {@code quantite} (nombre) et {@code remplace} (facultatif). Au plus {@value #TAILLE_MAXIMALE} octets. Tout champ
+ * {@code codeProduit}, {@code quantite} (nombre), {@code remplace}, {@code lot} et {@code peremption} (AAAA-MM-JJ), ces trois derniers
+ * facultatifs. Au plus {@value #TAILLE_MAXIMALE} octets. Tout champ
  * inconnu, type inattendu ou corps illisible refuse l'avis entier ; les valeurs sont ensuite contrôlées par leurs objets valeur.
  */
 public class LectureAvisLivraisonAdaptateur implements LectureAvisLivraison {
@@ -29,7 +31,7 @@ public class LectureAvisLivraisonAdaptateur implements LectureAvisLivraison {
     public static final int TAILLE_MAXIMALE = 262_144;
     static final String ILLISIBLE = "integration.echanges.avis-illisible";
     private static final Set<String> CHAMPS = Set.of("numeroAvis", "numeroCommande", "livraisonPrevue", "lignes");
-    private static final Set<String> CHAMPS_LIGNE = Set.of("codeProduit", "quantite", "remplace");
+    private static final Set<String> CHAMPS_LIGNE = Set.of("codeProduit", "quantite", "remplace", "lot", "peremption");
 
     private final JsonMapper json;
 
@@ -68,14 +70,19 @@ public class LectureAvisLivraisonAdaptateur implements LectureAvisLivraison {
         }
         BigDecimal quantite = ligne.path("quantite").decimalValue();
         return new LigneAvis(new CodeProduit(texte(ligne, "codeProduit").orElse(null)), quantite,
-                texte(ligne, "remplace").map(CodeProduit::new));
+                texte(ligne, "remplace").map(CodeProduit::new), new LigneAvis.Tracabilite(texte(ligne, "lot").map(NumeroLotAnnonce::new),
+                date(ligne, "peremption")));
     }
 
     private static Optional<LocalDate> date(JsonNode avis) {
+        return date(avis, "livraisonPrevue");
+    }
+
+    private static Optional<LocalDate> date(JsonNode noeud, String champ) {
         try {
-            return texte(avis, "livraisonPrevue").map(LocalDate::parse);
+            return texte(noeud, champ).map(LocalDate::parse);
         } catch (DateTimeParseException illisible) {
-            throw ValidationEchouee.surLeChamp("livraisonPrevue", ILLISIBLE);
+            throw ValidationEchouee.surLeChamp(champ, ILLISIBLE);
         }
     }
 

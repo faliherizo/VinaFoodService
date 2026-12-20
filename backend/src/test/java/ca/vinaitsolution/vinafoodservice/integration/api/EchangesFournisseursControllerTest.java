@@ -226,6 +226,54 @@ class EchangesFournisseursControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitProposerALaReceptionLeDernierAvisAvecLotEtPeremptionPuisPlusUneFoisAttestee() throws Exception {
+        // Arrange
+        // Un premier avis, puis un second, plus récent, qui annonce lot et péremption (VF-53).
+        UUID fournisseur = connecteurAvis();
+        Commande commande = commandeEnvoyee(fournisseur);
+        recevoir(fournisseur, "{\"numeroAvis\":\"ASN-A-" + commande.numero() + "\",\"numeroCommande\":\"" + commande.numero() + "\","
+                + "\"lignes\":[{\"codeProduit\":\"DN-44120\",\"quantite\":3}]}", Instant.now(), SECRET).andExpect(status().isOk());
+        recevoir(fournisseur, "{\"numeroAvis\":\"ASN-B-" + commande.numero() + "\",\"numeroCommande\":\"" + commande.numero() + "\","
+                + "\"lignes\":[{\"codeProduit\":\"DN-44120\",\"quantite\":2,\"lot\":\"L-2611\",\"peremption\":\"2027-01-15\"}]}",
+                Instant.now(), SECRET).andExpect(status().isOk());
+        String chef = Jetons.porteur(locataire, "approvisionnement.lire");
+        String reception = "/api/v1/approvisionnement/commandes/" + commande.id() + "/reception";
+
+        // Act
+        ResultActions lue = envoyer(get(reception), chef);
+
+        // Assert
+        lue.andExpect(status().isOk()).andExpect(jsonPath("$.avisLivraison.numero").value("ASN-B-" + commande.numero()))
+                .andExpect(jsonPath("$.avisLivraison.conforme").value(false))
+                .andExpect(jsonPath("$.avisLivraison.ecarts[0].type").value("QUANTITE"))
+                .andExpect(jsonPath("$.avisLivraison.ecarts[0].commandee.codeProduit").value("DN-44120"))
+                .andExpect(jsonPath("$.avisLivraison.ecarts[0].annoncee.lot").value("L-2611"))
+                .andExpect(jsonPath("$.avisLivraison.ecarts[0].annoncee.peremption").value("2027-01-15"))
+                .andExpect(jsonPath("$.avisLivraison.ecarts[1].type").value("MANQUANT"));
+        proprietaire().sql("""
+                        INSERT INTO approvisionnement.reception (locataire_id, id, commande_id, bon_livraison, livree_le, etat, version,
+                            commencee_par, commencee_le, modifie_par, modifie_le, attestee_par, attestee_le)
+                        VALUES (:l, :id, :c, 'BL-1', DATE '2026-12-08', 'ATTESTEE', 3, 'essai', now(), 'essai', now(), 'essai', now())""")
+                .param("l", locataire).param("id", UUID.randomUUID()).param("c", commande.id()).update();
+        envoyer(get(reception), chef).andExpect(status().isOk()).andExpect(jsonPath("$.etat").value("ATTESTEE"))
+                .andExpect(jsonPath("$.avisLivraison").doesNotExist());
+    }
+
+    @Test
+    void doitRefuserUnAvisAuLotMalForme() throws Exception {
+        // Arrange
+        UUID fournisseur = connecteurAvis();
+        Commande commande = commandeEnvoyee(fournisseur);
+
+        // Act
+        ResultActions refus = recevoir(fournisseur, "{\"numeroAvis\":\"ASN-L\",\"numeroCommande\":\"" + commande.numero() + "\","
+                + "\"lignes\":[{\"codeProduit\":\"DN-44120\",\"quantite\":2,\"lot\":\"<lot>\"}]}", Instant.now(), SECRET);
+
+        // Assert
+        refus.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("integration.echanges.avis-lot-invalide"));
+    }
+
+    @Test
     void doitRefuserUnAvisMalSigneOuPerime() throws Exception {
         // Arrange
         UUID fournisseur = connecteurAvis();
