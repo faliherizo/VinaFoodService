@@ -1,17 +1,6 @@
-import { expect, test, type Browser, type Page, type TestInfo } from "../src/session";
+import { expect, test, visiteur } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { MT02TER } from "../src/donnees";
-
-/** Onglet d'un visiteur sans session (aucune connexion préalable), mêmes adresse et largeur que le projet en cours. */
-async function visiteur(navigateur: Browser, info: TestInfo, jetonInitial?: string): Promise<Page> {
-  const { baseURL, viewport } = info.project.use;
-  const contexte = await navigateur.newContext({ ...(baseURL === undefined ? {} : { baseURL }), ...(viewport === undefined ? {} : { viewport }) });
-  const page = await contexte.newPage();
-  if (jetonInitial !== undefined) {
-    await page.addInitScript((jeton) => { sessionStorage.setItem("vinafood.jeton-developpement", jeton); }, jetonInitial);
-  }
-  return page;
-}
 
 /** Jeton à la charge lisible mais échu : seule son expiration compte pour le client (le serveur le refuserait de toute façon). */
 function jetonEchu(): string {

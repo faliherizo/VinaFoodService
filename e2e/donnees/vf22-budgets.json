@@ -1,5 +1,6 @@
 {
   "chemin": "/finances/budgets?exercice=2026",
+  "cheminPrevisionnel": "/finances/budgets?exercice=2026&site=6b2e0d7c-0000-4000-8000-0000000000b1",
   "exercice": "2026",
   "site": "Camp de démonstration",
   "facture": "F-2026-0001",

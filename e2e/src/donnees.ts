@@ -244,6 +244,10 @@ export const MT04 = {
     gabaritCode: mt04.typeInstallation.gabaritCode,
     nom: texte(mt04.typeInstallation.nom, "typeInstallation.nom"),
     type: texte(mt04.typeInstallation.type, "typeInstallation.type"),
+    chemin: texte(mt04.typeInstallation.chemin, "typeInstallation.chemin"),
+    nouveau: texte(mt04.typeInstallation.nouveau, "typeInstallation.nouveau"),
+    champType: texte(mt04.typeInstallation.champType, "typeInstallation.champType"),
+    enregistrer: texte(mt04.typeInstallation.enregistrer, "typeInstallation.enregistrer"),
   },
   donneesReference: {
     libelleCatalogue: texte(mt04.donneesReference.libelleCatalogue, "donneesReference.libelleCatalogue"),
@@ -443,7 +447,7 @@ exiger(mt12a.rattachee.oid !== mt12a.sansCompte.oid, "MT-12 a : la personne ratt
 exiger(mt12a.repertoire.etendue.startsWith(`api://${mt12a.repertoire.audience}/`), "MT-12 a : l'étendue désigne l'API dont l'audience est attendue");
 
 /** MT-12 a — fournisseur d'identité du tenant joué par le bac à sable Entra ID ; adresses selon le lieu d'exécution. */
-export const MT12A = { ...mt12a, bacASable: { navigateur: process.env["VINAFOOD_E2E_ENTRA"] ?? "http://localhost:8106",
+export const MT12A = { ...mt12a, bacASable: { navigateur: process.env["VINAFOOD_E2E_ENTRA"] ?? "http://localhost:8126",
   api: process.env["VINAFOOD_E2E_ENTRA_API"] ?? "http://entra-bac-a-sable:8080" } };
 
 /* ---- Refus et cas limites par exigence fonctionnelle (26 novembre 2026, e2e/scenarios/refus-par-exigence.md) ---- */
@@ -553,12 +557,18 @@ export const VF07 = {
   exception: texte(vf07.exception, "vf07.exception"),
 };
 
+const { demonstration: vf13Demonstration, ...vf13Textes } = vf13;
+
 /**
- * VF-13 — journée du site et registres : site du jeu de démonstration (production/demo.sql : productions du jour au dîner, un
- * surplus de riz pilaf, deux pertes). Rien n'est enregistré : la perte excessive est refusée par le serveur (EF-63) tant
- * qu'elle n'est pas confirmée, et l'essai revient corriger la quantité au lieu de confirmer.
+ * VF-13 — journée du site et registres, sur le camp de démonstration. Le jeu de démonstration (production/demo.sql) date sa journée
+ * du jour de la migration : la spec ne s'y fie pas et pose elle-même, par l'API, la production du dîner, un surplus et une perte du
+ * jour s'ils manquent (`demonstration`), pour ne dépendre ni d'une base vierge ni du jour de sa création (VF-57). La perte excessive
+ * est refusée par le serveur (EF-63) tant qu'elle n'est pas confirmée, et l'essai revient corriger la quantité au lieu de confirmer.
  */
-export const VF13 = textes(vf13, "vf13");
+export const VF13 = { ...textes(vf13Textes, "vf13"), demonstration: { ...vf13Demonstration,
+  tenant: texte(vf13Demonstration.tenant, "vf13.demonstration.tenant") } };
+exiger(VF13.demonstration.production.some((ligne) => ligne.recetteId === VF13.demonstration.surplus.recetteId),
+  "vf13.demonstration : le surplus vient d'un mets produit au dîner");
 exiger(/^\d+$/.test(VF13.quantiteExcessive), "vf13.quantiteExcessive doit être un entier");
 
 /**
@@ -908,7 +918,19 @@ exiger(VF17.titreChoix.endsWith(VF17.composer.slice(VF17.composer.indexOf(":") +
  * refus contrôlée sans être envoyée, réemploi des surplus lu dans le registre. Rien n'est décidé : le jeu reste intact d'un tir à
  * l'autre (accepter modifierait le cycle de démonstration).
  */
-export const VF19 = textes(vf19, "vf19");
+const { cycleIngredients: vf19Cycle, ...vf19Textes } = vf19;
+
+/**
+ * VF-19 — recommandations. Les propositions « ingrédients communs » se lisent sur un cycle propre à la spec (`cycleIngredients`,
+ * retrouvé par son nom ou créé par l'API) : le poulet à la crème au dîner du jour 1, le sauté de protéines au dîner du jour 2. Le
+ * remplacement du poulet par le sauté retire la farine, que seul le poulet emploie : une proposition existe quel que soit l'état du
+ * cycle d'hiver de démonstration, que d'autres specs et la date du jour font varier (VF-57).
+ */
+export const VF19 = { ...textes(vf19Textes, "vf19"), cycleIngredients: { ...vf19Cycle,
+  nom: texte(vf19Cycle.nom, "vf19.cycleIngredients.nom") } };
+exiger(DATE.test(VF19.cycleIngredients.debut), "vf19.cycleIngredients.debut : date AAAA-MM-JJ");
+exiger(VF19.cycleIngredients.repas.every((repas) => repas.jour >= 1 && repas.jour <= VF19.cycleIngredients.dureeJours),
+  "vf19.cycleIngredients.repas : jours du cycle");
 exiger(VF19.chemin === VF17.chemin, "vf19.chemin : l'écran des recommandations de vf17");
 exiger(VF19.cycleId === VF17.cycleId, "vf19.cycleId : le cycle d'hiver de vf17");
 exiger(["ingredients-communs", "mets-apprecies", "reemploi-surplus"].includes(VF19.strategie), "vf19.strategie : stratégie du registre");
@@ -1047,6 +1069,7 @@ exiger(VF21.libelles.ouvrirDemande.endsWith(VF21.demande) && VF21.libelles.titre
  */
 export const VF22 = {
   chemin: texte(vf22.chemin, "vf22.chemin"),
+  cheminPrevisionnel: texte(vf22.cheminPrevisionnel, "vf22.cheminPrevisionnel"),
   exercice: texte(vf22.exercice, "vf22.exercice"),
   site: texte(vf22.site, "vf22.site"),
   facture: texte(vf22.facture, "vf22.facture"),
@@ -1055,6 +1078,8 @@ export const VF22 = {
 };
 exiger(VF22.chemin === `/finances/budgets?exercice=${VF22.exercice}`, "vf22 : écran du groupe « Finances », ouvert sur l'exercice de démonstration");
 exiger(/^\d{4}$/.test(VF22.exercice), "vf22.exercice : année AAAA");
+exiger(VF22.cheminPrevisionnel.startsWith(`${VF22.chemin}&site=`),
+  "vf22.cheminPrevisionnel : l'exercice restreint au camp de démonstration (le prévisionnel « tous les sites » est borné à 20 sites)");
 exiger(/^F-\d{4}-\d{4}$/.test(VF22.facture), "vf22.facture : numéro F-AAAA-NNNN fictif");
 exiger(VF22.libelles.ouvrirBudget.endsWith(`${VF22.site} ${VF22.exercice}`) && VF22.libelles.titreBudget.endsWith(`${VF22.site} ${VF22.exercice}`),
   "vf22 : l'ouverture et la modale nomment le budget du site de démonstration");

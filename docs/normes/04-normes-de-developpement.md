@@ -184,6 +184,15 @@ job de CI ; `scripts/tester.sh <suite>…` les enchaîne une à une.
 Rejouer quelques scénarios BDD : `./mvnw verify -Pbdd -Dcucumber.filter.name=".*(motif 1|motif 2).*"` (le motif couvre le nom
 entier ; préférer des caractères ASCII, `.` tenant lieu d'une lettre accentuée).
 
+Pile visée par les e2e (VF-57) : `VINAFOOD_E2E_API` et `VINAFOOD_E2E_CLIENT` ensemble désignent une pile déjà démarrée (aucun
+serveur n'est alors lancé par Playwright) ; sans elles, Playwright démarre la pile de poste (8122 / 5191).
+`VINAFOOD_E2E_SERVICES` déclare les services externes que cette pile joint, liste séparée par des virgules : `oidc` (Keycloak
+fédéré à l'annuaire LDAP fictif, ST-14) et `entra` (bac à sable Entra ID, MT-12 a, profil compose `entra`). Aucun par défaut :
+une spec qui en dépend est **sautée, motif affiché** (`e2e/src/services.ts`), jamais en échec sur un délai d'attente. Le service
+compose `e2e` déclare `oidc` ; la CI démarre le profil `entra` et déclare `oidc,entra`. Une spec ne dépend ni d'une base vierge
+ni de l'ordre des specs : elle pose par l'API ce qu'elle lit (données propres retrouvées par leur nom, ou « créer si absent »),
+ou lit l'état de façon tolérante (parcourir les pages d'une liste plutôt que lire la première).
+
 Un test qui démarre Spring, un conteneur ou la base porte l'étiquette `integration` (garde `SuitesDeTestsTest`). Sans profil,
 `./mvnw verify` lance toutes les suites du serveur puis les portes.
 

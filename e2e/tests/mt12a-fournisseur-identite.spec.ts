@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from "../src/session"
 import { ADRESSE_API, jetonOperateur, jetonSujet, valeurUnique } from "../src/api";
 import { verifierConformite } from "../src/conformite";
 import { MT12A } from "../src/donnees";
+import { estJoint, motifSansService } from "../src/services";
 
 const PLATEFORME = `${ADRESSE_API}/api/v1/plateforme`;
 const ACCES = `${ADRESSE_API}/api/v1/acces`;
@@ -90,6 +91,7 @@ async function seConnecter(page: Page, code: string, compte: string): Promise<vo
 
 test.describe("MT-12 a — connexion par le fournisseur d'identité du tenant (bac à sable Entra ID)", () => {
   test.describe.configure({ mode: "serial" });
+  test.skip(!estJoint("entra"), motifSansService("entra"));
   test.skip(({ viewport }) => (viewport?.width ?? 0) !== 1280, "tenant et fournisseur créés par test : une largeur suffit au parcours");
 
   test("la personne rattachée ouvre sa session et atteint le tableau de bord de son tenant (CA-1, CA-8)", async ({ page, request }) => {

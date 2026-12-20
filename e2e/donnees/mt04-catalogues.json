@@ -9,7 +9,9 @@
   "correspondance": { "systemeSource": "SIL-P", "gabaritCodeSource": "MRSA-######" },
   "retrait": { "date": "2026-01-01" },
   "remplacement": { "date": "2026-06-01" },
-  "typeInstallation": { "gabaritCode": "HTYP-######", "nom": "Hôpital typé", "type": "Centre hospitalier" },
+  "typeInstallation": { "gabaritCode": "TYP-######", "nom": "Site typé (E2E)", "type": "Camp de travailleurs",
+    "chemin": "/administration/installations", "nouveau": "Nouveau site", "champType": "Type de site (facultatif)",
+    "enregistrer": "Enregistrer le site" },
   "donneesReference": { "libelleCatalogue": "Organismes surveillés (E2E)", "libelleValeur": "Staphylocoque doré résistant (E2E)", "ordreValeur": "7" },
   "attendus": {
     "enVigueur": "En vigueur",

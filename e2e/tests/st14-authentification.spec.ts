@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "../src/session";
 import { verifierConformite } from "../src/conformite";
 import { ST14 } from "../src/donnees";
+import { estJoint, motifSansService } from "../src/services";
 
 /** Onglet sans session au premier chargement seulement : le retour du fournisseur peut ensuite ouvrir la session. */
 async function sansSession(page: Page): Promise<void> {
@@ -22,6 +23,8 @@ async function seConnecter(page: Page, compte: { readonly identifiant: string; r
 }
 
 test.describe("ST-14 — connexion par le compte de l'organisation (annuaire LDAP fédéré)", () => {
+  test.skip(!estJoint("oidc"), motifSansService("oidc"));
+
   test("une utilisatrice de l'annuaire ouvre sa session et atteint le tableau de bord de son tenant (CA-1, CA-3)", async ({ page }) => {
     // Arrange
     await sansSession(page);
