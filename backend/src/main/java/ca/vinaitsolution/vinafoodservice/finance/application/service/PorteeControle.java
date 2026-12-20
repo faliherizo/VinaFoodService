@@ -18,6 +18,11 @@ import java.util.stream.Collectors;
  */
 public record PorteeControle(PorteeUtilisateur portee) {
 
+    /** La permission est-elle détenue, quelle qu'en soit la portée ? */
+    public boolean detient(PermissionControlePrix permission) {
+        return portee.detient(permission.code());
+    }
+
     /** @throws ControleHorsPortee si la permission ne vaut ni sur le tenant, ni pour un fournisseur rattaché, ni sur un site */
     public PerimetreControle perimetre(PermissionControlePrix permission) {
         if (!portee.detient(permission.code())) {

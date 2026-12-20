@@ -26,7 +26,8 @@
       "approvisionnement": "Procurement",
       "site": "Daily site operations",
       "finances": "Finances",
-      "resident": "Resident area"
+      "resident": "Resident area",
+      "fournisseur": "Supplier space"
     },
     "tableau": {
       "indicateurs": "Indicators within your scope"
@@ -112,7 +113,8 @@
     "ongletsJournaux": "Logs and anomalies",
     "seuilsAnomalies": "Anomaly thresholds",
     "parametresSynchronisation": "Offline period",
-    "menuDuJour": "Today's menu"
+    "menuDuJour": "Today's menu",
+    "creditsFournisseur": "My credits and charges"
   },
   "commun": {
     "chargement": "Loading…",
@@ -1192,7 +1194,9 @@
       "integration.profil.champ-en-double": "This name is already used by another field of the same collection.",
       "integration.profil.code-inconnu": "Collection or field unknown to the OData profile.",
       "integration.profil.envoi-invalide": "Choose how the secret is sent: Basic header or form body.",
-      "integration.profil.collections-absentes": "Some collections of the OData profile are missing from the service metadata."
+      "integration.profil.collections-absentes": "Some collections of the OData profile are missing from the service metadata.",
+      "finance.demande.canal-refuse": "Your organization does not allow answering requests through this channel.",
+      "finance.controle.reponse-demandes-invalide": "Choose who answers requests: the buyer, the supplier or both."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2711,7 +2715,8 @@
       "EVENEMENT_SECURITE": "Security event detected",
       "COMPLICATION": "Complication recorded",
       "BON_DE_COMMANDE": "Purchase order issued",
-      "DEMANDE_REMBOURSEMENT": "Refund request issued"
+      "DEMANDE_REMBOURSEMENT": "Refund request issued",
+      "REPONSE_FOURNISSEUR": "Supplier answer through the portal"
     },
     "aide": {
       "ALERTE_PORTEUR": "One address per line, at most 20. Notified of each clinical alert issued.",
@@ -4422,6 +4427,21 @@
         "Only an approved menu is shown; a day without an approved menu says so.",
         "Allergens are computed from each dish's ingredients; possible traces are listed separately.",
         "The menu can be viewed one week before and after today."
+      ]
+    },
+    "creditsFournisseur": {
+      "titre": "My credits and charges",
+      "objet": "Answer the credit and charge requests the client organization issued to you after checking your invoices.",
+      "etapes": [
+        "By default, the list shows issued requests awaiting your answer; choose another status to review handled requests.",
+        "Choose “Open” to read the request lines and the factors of each discrepancy: agreed price, invoiced price, quantities.",
+        "Choose “Accept” if the request is justified: the client organization will then record its settlement.",
+        "Choose “Refuse” to dispute it: a reason is required and will be read by the buyer."
+      ],
+      "notions": [
+        "You only see requests issued in your name; a request still being prepared by the client organization does not appear.",
+        "The first answer wins: if the buyer already recorded an answer, yours is refused and the list is reloaded.",
+        "Your client organization may reserve answers to its buyers; the action is then refused to you."
       ]
     }
   },
@@ -9056,7 +9076,8 @@
       "preparation": "Prepared by {{par}} on {{le}}",
       "emission": "Issued by {{par}} on {{le}}",
       "reponse": "Answer recorded by {{par}} on {{le}}",
-      "reglement": "Settlement recorded by {{par}} on {{le}}"
+      "reglement": "Settlement recorded by {{par}} on {{le}}",
+      "reponsePortail": "Answer given in the portal by {{par}} on {{le}}"
     },
     "actions": {
       "emettre": "Issue the request",
@@ -9096,9 +9117,11 @@
       "aide": {
         "tolerancePourcentage": "From 0 to 100, two decimals; the contract's applies to a contract price.",
         "toleranceMontant": "From $0 to $100,000, to the cent.",
-        "seuilDoubleControle": "Above it, another person issues the request; empty: no dual control."
+        "seuilDoubleControle": "Above it, another person issues the request; empty: no dual control.",
+        "reponseDemandes": "The buyer records the answer received, the supplier answers in its space, or both (the first answer wins)."
       },
-      "enregistrer": "Save"
+      "enregistrer": "Save",
+      "reponseDemandes": "Who answers issued requests"
     },
     "annonce": {
       "facture": "Invoice {{numero}} saved.",
@@ -9115,6 +9138,11 @@
       "aideFichier": "PDF, JPEG or PNG up to 5 MB; at most {{maximum}} attachments per request.",
       "joindre": "Attach the file",
       "telecharger": "Download {{nom}}"
+    },
+    "reponseDemandes": {
+      "LES_DEUX": "The buyer and the supplier",
+      "ACHETEUR": "The buyer only (recorded)",
+      "FOURNISSEUR": "The supplier only (portal)"
     }
   },
   "budgets": {
@@ -9388,6 +9416,23 @@
       },
       "relancer": "Retry {{fait}}",
       "relancee": "Posting set back to pending: it will be retried on the next pass."
+    }
+  },
+  "creditsFournisseur": {
+    "titre": "My credits and charges",
+    "explication": "Credit or charge requests issued in your name after your invoices were checked. Accept them or refuse them with a reason.",
+    "vide": "No request in this status.",
+    "accepter": "Accept {{numero}}",
+    "refuser": "Refuse {{numero}}",
+    "refus": {
+      "titre": "Refuse request {{numero}}",
+      "motif": "Reason for refusal",
+      "aide": "Required, up to 500 characters: it will be read by the buyer.",
+      "confirmer": "Refuse {{numero}}"
+    },
+    "annonce": {
+      "acceptee": "Request {{numero}} accepted.",
+      "refusee": "Request {{numero}} refused."
     }
   }
 }

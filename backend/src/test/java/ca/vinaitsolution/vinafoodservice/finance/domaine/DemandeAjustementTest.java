@@ -9,13 +9,16 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.DemandeAjustemen
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.DemandeChargeEmise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.DemandeCreditEmise;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.ReponseFournisseurDonnee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.EmissionParLAuteur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.TransitionDemandeInvalide;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CanalRepondant;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Justification;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureAjustement;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilDoubleControle;
 import ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique;
 import org.junit.jupiter.api.Test;
@@ -174,7 +177,7 @@ class DemandeAjustementTest {
         DemandeAjustement demande = emise();
 
         // Act
-        demande.consignerReponse(true, Optional.of(new Justification("ignoré")), modification(1, ACHETEUR));
+        demande.consignerReponse(true, Optional.of(new Justification("ignoré")), CanalRepondant.CONSIGNEE, modification(1, ACHETEUR));
 
         // Assert
         assertThat(demande.etat()).isEqualTo(EtatAjustement.ACCEPTEE);
@@ -192,7 +195,7 @@ class DemandeAjustementTest {
         DemandeAjustement demande = emise();
 
         // Act
-        demande.consignerReponse(false, Optional.of(new Justification("Prix révisé au contrat")), modification(1, ACHETEUR));
+        demande.consignerReponse(false, Optional.of(new Justification("Prix révisé au contrat")), CanalRepondant.CONSIGNEE, modification(1, ACHETEUR));
 
         // Assert
         assertThat(demande.etat()).isEqualTo(EtatAjustement.REFUSEE);
@@ -202,13 +205,49 @@ class DemandeAjustementTest {
     }
 
     @Test
+    void doitPublierLaReponseDonneeParLePortailAvecSonCanal() {
+        // Arrange
+        DemandeAjustement demande = emise();
+
+        // Act
+        EvenementDomaine evenement = demande.consignerReponse(false, Optional.of(new Justification("Prix déjà crédité")),
+                CanalRepondant.PORTAIL_FOURNISSEUR, modification(1, ACHETEUR));
+
+        // Assert
+        assertThat(demande.suivi().reponse()).get().extracting(ReponseFournisseur::canal).isEqualTo(CanalRepondant.PORTAIL_FOURNISSEUR);
+        assertThat(evenement).isInstanceOfSatisfying(ReponseFournisseurDonnee.class, donnee -> {
+            assertThat(donnee.locataire()).isEqualTo(LOCATAIRE);
+            assertThat(donnee.demande()).isEqualTo(demande.id().valeur());
+            assertThat(donnee.numero()).isEqualTo(demande.entete().numero().valeur());
+            assertThat(donnee.canal()).isEqualTo("PORTAIL_FOURNISSEUR");
+            assertThat(donnee.le()).isEqualTo(modification(1, ACHETEUR).le());
+            assertThat(donnee.estParLePortail()).isTrue();
+        });
+    }
+
+    @Test
+    void doitPublierUneReponseConsigneeQuiNEstPasParLePortail() {
+        // Arrange
+        DemandeAjustement demande = emise();
+
+        // Act
+        EvenementDomaine evenement = demande.consignerReponse(true, Optional.empty(), CanalRepondant.CONSIGNEE, modification(1, ACHETEUR));
+
+        // Assert
+        assertThat(evenement).isInstanceOfSatisfying(ReponseFournisseurDonnee.class, donnee -> {
+            assertThat(donnee.canal()).isEqualTo("CONSIGNEE");
+            assertThat(donnee.estParLePortail()).isFalse();
+        });
+    }
+
+    @Test
     void doitExigerLeMotifDUnRefus() {
         // Arrange
         DemandeAjustement demande = emise();
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class)
-                .isThrownBy(() -> demande.consignerReponse(false, Optional.empty(), modification(1, ACHETEUR)))
+                .isThrownBy(() -> demande.consignerReponse(false, Optional.empty(), CanalRepondant.CONSIGNEE, modification(1, ACHETEUR)))
                 .extracting(ValidationEchouee::erreurs).asList().containsExactly(new ErreurChamp("motif", Justification.INVALIDE));
     }
 
@@ -216,7 +255,7 @@ class DemandeAjustementTest {
     void doitReglerUneDemandeAcceptee() {
         // Arrange
         DemandeAjustement demande = emise();
-        demande.consignerReponse(true, Optional.empty(), modification(1, ACHETEUR));
+        demande.consignerReponse(true, Optional.empty(), CanalRepondant.CONSIGNEE, modification(1, ACHETEUR));
 
         // Act
         demande.regler(modification(2, ACHETEUR));
@@ -244,7 +283,7 @@ class DemandeAjustementTest {
 
         // Act & Assert
         assertThatExceptionOfType(TransitionDemandeInvalide.class)
-                .isThrownBy(() -> brouillon.consignerReponse(true, Optional.empty(), modification(0, ACHETEUR)));
+                .isThrownBy(() -> brouillon.consignerReponse(true, Optional.empty(), CanalRepondant.CONSIGNEE, modification(0, ACHETEUR)));
     }
 
     @Test

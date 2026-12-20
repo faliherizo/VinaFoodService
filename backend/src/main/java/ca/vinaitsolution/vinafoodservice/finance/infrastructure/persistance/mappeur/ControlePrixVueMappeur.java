@@ -52,12 +52,12 @@ public final class ControlePrixVueMappeur {
 
     private static DemandeDetailVue.Reponse reponse(ReponseFournisseur reponse) {
         return new DemandeDetailVue.Reponse(acte(reponse.acte()), reponse.estAcceptee(),
-                reponse.motifRefus().map(Justification::valeur));
+                reponse.motifRefus().map(Justification::valeur), reponse.canal().name());
     }
 
     public static ParametresControleVue parametres(ParametresControle parametres) {
         Optional<BigDecimal> seuil = parametres.seuil().montant();
         return new ParametresControleVue(parametres.tolerance().pourcentage(), parametres.tolerance().montant(), seuil,
-                parametres.revision().version().numero());
+                parametres.reponseDemandes().name(), parametres.revision().version().numero());
     }
 }

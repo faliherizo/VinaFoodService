@@ -23,8 +23,8 @@ public record DemandeDetailVue(DemandeVue demande, String motif, List<Ligne> lig
     public record Acte(String par, Instant le) {
     }
 
-    /** Réponse consignée : qui, quand, acceptée ou refusée et le motif d'un refus. */
-    public record Reponse(Acte acte, boolean estAcceptee, Optional<String> motifRefus) {
+    /** Réponse : qui, quand, acceptée ou refusée, le motif d'un refus et le canal ({@code CONSIGNEE} ou {@code PORTAIL_FOURNISSEUR}). */
+    public record Reponse(Acte acte, boolean estAcceptee, Optional<String> motifRefus, String canal) {
     }
 
     public DemandeDetailVue {

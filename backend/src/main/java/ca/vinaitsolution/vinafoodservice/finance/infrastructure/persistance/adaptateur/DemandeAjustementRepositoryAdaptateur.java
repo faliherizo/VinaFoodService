@@ -107,6 +107,7 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
                 .setParameter("par", suivi.revision().auteur().map(Acteur::sujet).orElseThrow()).setParameter("le", suivi.revision().le())
                 .setParameter("emisePar", sujet(suivi.emission())).setParameter("emiseLe", suivi.emission().map(Acte::le).orElse(null))
                 .setParameter("reponsePar", sujet(reponse)).setParameter("reponseLe", reponse.map(Acte::le).orElse(null))
+                .setParameter("reponseCanal", suivi.reponse().map(fait -> fait.canal().name()).orElse(null))
                 .setParameter("motifRefus", suivi.reponse().flatMap(ReponseFournisseur::motifRefus).map(Justification::valeur).orElse(null))
                 .setParameter("regleePar", sujet(suivi.reglement())).setParameter("regleeLe", suivi.reglement().map(Acte::le).orElse(null))
                 .setParameter("locataire", demande.locataire().valeur()).setParameter("id", demande.id().valeur())

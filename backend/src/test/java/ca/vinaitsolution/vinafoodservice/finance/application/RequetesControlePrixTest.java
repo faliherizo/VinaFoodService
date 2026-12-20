@@ -37,6 +37,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PerimetreControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionControlePrix;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseDemandes;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourcePrixConvenu;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.StatutLigneControlee;
@@ -444,7 +445,8 @@ class RequetesControlePrixTest {
         boolean parDefaut = banc.lireParametres().traiter(new LireParametresControleRequete(banc.locataire)).orElseThrow()
                 .equals(ProjectionControle.PAR_DEFAUT);
         banc.remplacerParametres().traiter(new RemplacerParametresControleCommande(banc.locataire, VersionAgregat.INITIALE,
-                new RemplacerParametresControleCommande.Valeurs(Optional.of(q("1")), Optional.of(q("5")), Optional.of(q("1000"))), ACHETEUR));
+                new RemplacerParametresControleCommande.Valeurs(Optional.of(q("1")), Optional.of(q("5")), Optional.of(q("1000")),
+                        Optional.of("ACHETEUR")), ACHETEUR));
 
         // Act
         var parametres = banc.lireParametres().traiter(new LireParametresControleRequete(banc.locataire));
@@ -453,6 +455,7 @@ class RequetesControlePrixTest {
         assertThat(parDefaut).isTrue();
         assertThat(parametres).get().satisfies(vue -> {
             assertThat(vue.tolerancePourcentage()).isEqualByComparingTo("1");
+            assertThat(vue.reponseDemandes()).isEqualTo("ACHETEUR");
             assertThat(vue.version()).isEqualTo(1);
         });
     }
@@ -461,11 +464,24 @@ class RequetesControlePrixTest {
     void doitRefuserDesParametresManquants() {
         // Arrange
         RemplacerParametresControleCommande sansValeurs = new RemplacerParametresControleCommande(banc.locataire, VersionAgregat.INITIALE,
-                new RemplacerParametresControleCommande.Valeurs(Optional.empty(), Optional.empty(), Optional.empty()), ACHETEUR);
+                new RemplacerParametresControleCommande.Valeurs(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()), ACHETEUR);
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.remplacerParametres().traiter(sansValeurs))
                 .extracting(ValidationEchouee::erreurs).asList().hasSize(2);
+    }
+
+    @Test
+    void doitRefuserUnCanalDeReponseInconnu() {
+        // Arrange
+        RemplacerParametresControleCommande inconnu = new RemplacerParametresControleCommande(banc.locataire, VersionAgregat.INITIALE,
+                new RemplacerParametresControleCommande.Valeurs(Optional.of(q("1")), Optional.of(q("5")), Optional.empty(), Optional.of("TOUS")),
+                ACHETEUR);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.remplacerParametres().traiter(inconnu))
+                .extracting(ValidationEchouee::erreurs).asList()
+                .containsExactly(new ErreurChamp("reponseDemandes", ReponseDemandes.INVALIDE));
     }
 
     @Test
