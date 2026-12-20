@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.traiteur.api.dto.ArticleTraiteurDemande;
 import ca.vinaitsolution.vinafoodservice.traiteur.api.dto.BesoinTraiteurDemande;
+import ca.vinaitsolution.vinafoodservice.traiteur.api.dto.ImputationTraiteurReponse;
 import ca.vinaitsolution.vinafoodservice.traiteur.api.dto.CoutTraiteurReponse;
 import ca.vinaitsolution.vinafoodservice.traiteur.api.dto.DemandeTraiteurDemande;
 import ca.vinaitsolution.vinafoodservice.traiteur.api.dto.DemandeTraiteurDetailReponse;
@@ -20,7 +21,9 @@ import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.BesoinSai
 import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.BesoinVue;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.CoutEstimeVue;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.DemandeDetailVue;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.CoutServiceVue;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.DemandeExamineeVue;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.ImputationTraiteurVue;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.DemandeResumeVue;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.DemandeSiteVue;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.DenreeTraiteurVue;
@@ -106,7 +109,22 @@ public final class TraiteurApiMappeur {
                 detail.cout().flatMap(cout -> cout.montant().map(montant ->
                         new DemandeTraiteurDetailReponse.CoutTraiteurEstime(montant, cout.estPartiel()))).orElse(null),
                 detail.historique().stream().map(etape -> new DemandeTraiteurDetailReponse.EtapeTraiteur(etape.etat(), etape.le(),
-                        etape.message().orElse(null))).toList(), demande.courrielAvis().isPresent());
+                        etape.message().orElse(null))).toList(), demande.courrielAvis().isPresent(),
+                vue.service().map(TraiteurApiMappeur::coutService).orElse(null));
+    }
+
+    private static DemandeTraiteurDetailReponse.CoutServiceTraiteur coutService(CoutServiceVue cout) {
+        Optional<CoutServiceVue.Montants> montants = cout.montants();
+        return new DemandeTraiteurDetailReponse.CoutServiceTraiteur(cout.reference(), cout.categorie(), cout.etabliLe(),
+                montants.map(CoutServiceVue.Montants::valeurSorties).orElse(null),
+                montants.map(CoutServiceVue.Montants::forfaitParPersonne).orElse(null),
+                montants.map(CoutServiceVue.Montants::personnes).orElse(null), montants.map(CoutServiceVue.Montants::montant).orElse(null));
+    }
+
+    public static ImputationTraiteurReponse imputation(ImputationTraiteurVue vue) {
+        return new ImputationTraiteurReponse(vue.categorie(), vue.forfaits().stream()
+                .map(forfait -> new ImputationTraiteurReponse.Forfait(forfait.typeTraiteurId(), forfait.montantParPersonne())).toList(),
+                vue.version());
     }
 
     public static CoutTraiteurReponse cout(CoutEstimeVue vue) {

@@ -4,6 +4,7 @@ import io.cucumber.spring.ScenarioScope;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.temporal.IsoFields;
 import java.util.HashMap;
 import java.util.Map;
@@ -42,10 +43,12 @@ public class Monde {
     /**
      * Remplace chaque {@code ${nom}} par l'identifiant retenu, {@code ${locataire}} par le tenant et {@code ${aujourdhui}},
      * {@code ${aujourdhui+5}}, {@code ${aujourdhui-3}} par le jour civil de la plateforme décalé (les dates d'effet admises dépendent
-     * du jour d'exécution) ; {@code ${semaine}} par la semaine ISO de ce jour ({@code AAAA-Www}, contrôle des prix VF-21).
+     * du jour d'exécution) ; {@code ${semaine}} par la semaine ISO de ce jour ({@code AAAA-Www}, contrôle des prix VF-21) ;
+     * {@code ${annee}} par l'année UTC du jour, exercice des écritures datées du jour UTC (VF-48).
      */
     public String remplir(String gabarit) {
-        String rempli = jours(gabarit.replace("${locataire}", locataire.toString()).replace("${semaine}", semaine()));
+        String rempli = jours(gabarit.replace("${locataire}", locataire.toString()).replace("${semaine}", semaine())
+                .replace("${annee}", String.valueOf(LocalDate.now(ZoneOffset.UTC).getYear())));
         for (Map.Entry<String, String> entree : identifiants.entrySet()) {
             rempli = rempli.replace("${" + entree.getKey() + "}", entree.getValue());
         }

@@ -8,18 +8,24 @@
 
 - EF-01 — VF-04
 - EF-02 — VF-05, VF-05b
-- EF-03 — VF-04
+- EF-03 — VF-04, VF-42
 - EF-04 — VF-04
 - EF-05 — VF-04
 - EF-06 — VF-04
 - EF-07 — VF-04b
+- EF-23 — VF-42
+- EF-25 — VF-42
+- EF-28 — VF-42
 - EF-30 — VF-05b
+- EF-58 — VF-42
+- EF-64 — VF-42
 
 ## Écrans
 
 | Fiche | Routes | Contrôlé en e2e |
 |---|---|---|
 | [06 — Bottin de recettes, fiche recette, recette en cuisine](../maquettes/ecrans/06-recettes.md) | `/planification/recettes`, `/planification/recettes/:id`, `/planification/recettes/:id/cuisine` | oui |
+| [20 — Espace résident (menu du jour, traiteur) et examen des demandes](../maquettes/ecrans/20-espace-resident-traiteur.md) | `/resident/menu-du-jour`, `/resident/traiteur`, `/resident/traiteur/nouvelle`, `/site/traiteur` | oui |
 
 ## Tables
 

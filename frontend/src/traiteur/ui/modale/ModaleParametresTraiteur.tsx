@@ -8,8 +8,10 @@ import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import {
   useParametresTraiteur, useRechargerParametresTraiteur, useRemplacerParametresTraiteur,
 } from "../../application/cas-utilisation/useTraiteur";
-import type { ParametresTraiteur } from "../../domaine/modele/Traiteur";
+import type { ParametresTraiteur, Reference } from "../../domaine/modele/Traiteur";
 import { ChampTraiteur } from "../composant/ChampTraiteur";
+import { FormulaireImputation } from "../composant/FormulaireImputation";
+import { OngletsTraiteur } from "../composant/OngletsTraiteur";
 
 interface ProprietesFormulaire {
   readonly parametres: ParametresTraiteur;
@@ -57,16 +59,40 @@ function FormulaireParametres({ parametres, onFermer }: ProprietesFormulaire) {
   );
 }
 
-/** Paramètres du service de traiteur du tenant : délai minimal entre la demande et le service, avis au résident par courriel. */
-export function ModaleParametresTraiteur({ onFermer }: { readonly onFermer: () => void }) {
+function DelaiEtAvis({ onFermer }: { readonly onFermer: () => void }) {
   const { t } = useTranslation();
   const parametres = useParametresTraiteur();
   return (
-    <ModaleDialogue titre={t("traiteur.parametres.titre")} onFermer={onFermer}>
+    <>
       <p>{t("traiteur.parametres.explication")}</p>
       {parametres.isSuccess && <FormulaireParametres parametres={parametres.data} onFermer={onFermer} />}
       {parametres.isError && <AlerteErreur erreur={parametres.error} />}
       {parametres.isPending && <p role="status">{t("commun.chargement")}</p>}
+    </>
+  );
+}
+
+interface Proprietes {
+  /** Types de service du tenant : seuls ceux en vigueur reçoivent un forfait. */
+  readonly typesTraiteur: readonly Reference[];
+  readonly onFermer: () => void;
+}
+
+/**
+ * Paramètres du service de traiteur du tenant, en deux onglets : délai minimal et avis au résident par courriel ; imputation au
+ * budget des services servis (catégorie, forfait par personne de chaque type, ADR 0176).
+ */
+export function ModaleParametresTraiteur({ typesTraiteur, onFermer }: Proprietes) {
+  const { t } = useTranslation();
+  const [onglet, setOnglet] = useState("delai");
+  const onglets = [{ cle: "delai", libelle: t("traiteur.parametres.ongletDelai") },
+    { cle: "imputation", libelle: t("traiteur.parametres.ongletImputation") }];
+  return (
+    <ModaleDialogue titre={t("traiteur.parametres.titre")} onFermer={onFermer}>
+      <OngletsTraiteur libelle={t("traiteur.parametres.onglets")} onglets={onglets} actif={onglet} onChoisir={setOnglet}>
+        {onglet === "delai" ? <DelaiEtAvis onFermer={onFermer} />
+          : <FormulaireImputation types={typesTraiteur.filter((type) => type.estEnVigueur)} onFermer={onFermer} />}
+      </OngletsTraiteur>
     </ModaleDialogue>
   );
 }

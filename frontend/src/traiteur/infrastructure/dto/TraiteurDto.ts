@@ -97,6 +97,30 @@ export interface DetailDemandeDto {
   readonly coutEstime?: CoutEstimeDto | null;
   readonly historique?: readonly EtapeDemandeDto[] | null;
   readonly avisCourriel?: boolean | null;
+  readonly coutService?: CoutServiceTraiteurDto | null;
+}
+
+export interface CoutServiceTraiteurDto {
+  readonly reference: string;
+  readonly categorie: CategorieImputationDto;
+  readonly etabliLe: string;
+  readonly valeurSorties?: number | null;
+  readonly forfaitParPersonne?: number | null;
+  readonly personnes?: number | null;
+  readonly montant?: number | null;
+}
+
+export type CategorieImputationDto = "CONSOMMATION" | "ENGAGEMENT" | "AUCUNE";
+
+export interface ForfaitTraiteurDto {
+  readonly typeTraiteurId: string;
+  readonly montantParPersonne: number;
+}
+
+export interface ImputationTraiteurDto {
+  readonly categorie: CategorieImputationDto;
+  readonly forfaits?: readonly ForfaitTraiteurDto[] | null;
+  readonly version: number;
 }
 
 export interface MetsTraiteurDto {

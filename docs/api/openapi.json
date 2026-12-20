@@ -16059,6 +16059,104 @@
         "tags" : [ "parametres-traiteur-controller" ]
       }
     },
+    "/api/v1/traiteur/parametres/imputation" : {
+      "get" : {
+        "operationId" : "lireImputationTraiteur",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImputationTraiteurReponse"
+                }
+              }
+            },
+            "description" : "Paramètres ; CONSOMMATION sans forfait à la version 0 s'ils n'ont jamais été enregistrés",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "summary" : "Catégorie budgétaire et forfaits par personne du traiteur (VF-48)",
+        "tags" : [ "imputation-traiteur-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerImputationTraiteur",
+        "parameters" : [ {
+          "description" : "Version lue (ETag) : \"0\"",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ImputationTraiteurDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Paramètres remplacés ; ils s'appliquent aux services servis ensuite",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Catégorie, type ou montant invalide, par champ ; If-Match illisible"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Version dépassée : problème portant auteur et modifieLe"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "If-Match absent ou « * » : aucune écriture aveugle"
+          }
+        },
+        "summary" : "Remplace la catégorie budgétaire et les forfaits du traiteur, sur la version lue (VF-48)",
+        "tags" : [ "imputation-traiteur-controller" ]
+      }
+    },
     "/api/v1/traiteur/references" : {
       "get" : {
         "operationId" : "lireReferencesTraiteur",
@@ -18993,6 +19091,34 @@
           }
         }
       },
+      "CoutServiceTraiteur" : {
+        "type" : "object",
+        "properties" : {
+          "categorie" : {
+            "type" : "string"
+          },
+          "etabliLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "forfaitParPersonne" : {
+            "type" : "number"
+          },
+          "montant" : {
+            "type" : "number"
+          },
+          "personnes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "valeurSorties" : {
+            "type" : "number"
+          }
+        }
+      },
       "CoutTraiteurEstime" : {
         "type" : "object",
         "properties" : {
@@ -19406,6 +19532,9 @@
           },
           "coutEstime" : {
             "$ref" : "#/components/schemas/CoutTraiteurEstime"
+          },
+          "coutService" : {
+            "$ref" : "#/components/schemas/CoutServiceTraiteur"
           },
           "date" : {
             "type" : "string",
@@ -20751,6 +20880,18 @@
           }
         }
       },
+      "Forfait" : {
+        "type" : "object",
+        "properties" : {
+          "montantParPersonne" : {
+            "type" : "number"
+          },
+          "typeTraiteurId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "FormulaireDemande" : {
         "type" : "object",
         "properties" : {
@@ -21084,6 +21225,38 @@
           },
           "source" : {
             "type" : "string"
+          }
+        }
+      },
+      "ImputationTraiteurDemande" : {
+        "type" : "object",
+        "properties" : {
+          "categorie" : {
+            "type" : "string"
+          },
+          "forfaits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Forfait"
+            }
+          }
+        }
+      },
+      "ImputationTraiteurReponse" : {
+        "type" : "object",
+        "properties" : {
+          "categorie" : {
+            "type" : "string"
+          },
+          "forfaits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Forfait"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },

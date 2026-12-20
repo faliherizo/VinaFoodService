@@ -63,3 +63,7 @@ chaque ligne (colonne, code — jamais la valeur saisie), version d'agrégat ; r
   d'ouverture) exige une nouvelle valeur `TypeOrigine.REPRISE` dans le domaine de l'inventaire ; ce domaine était en cours de
   modification par VF-12 et VF-23, la cible sera ajoutée après leur fusion — une classe `RepriseInventaireAdaptateur` dans
   `inventaire.infrastructure.integration.adaptateur`, sans autre changement de `integration`.
+- **Complément (VF-49, 20 déc. 2026)** : la cible « inventaire d'ouverture » est livrée comme prévu
+  (`inventaire.infrastructure.integration.adaptateur.RepriseInventaireAdaptateur`, `TypeOrigine.REPRISE`). Clé naturelle : site,
+  denrée et numéro de lot, d'où un identifiant d'origine dérivé (UUID nommé) que la contrainte `mouvement_origine_uk` rend unique.
+  Un site qui porte déjà un mouvement d'une autre origine refuse l'ouverture (hypothèse Q-49-1 de [VF-49](../stories/VF-49.md)).

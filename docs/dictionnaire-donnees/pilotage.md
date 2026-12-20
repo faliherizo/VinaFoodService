@@ -10,10 +10,13 @@
 - EF-14 — VF-24
 - EF-15 — VF-24
 - EF-16 — VF-24
-- EF-47 — VF-14
+- EF-43 — VF-41
+- EF-47 — VF-14, VF-41
+- EF-51 — VF-41
+- EF-56 — VF-41
 - EF-60 — VF-25
-- EF-62 — VF-31
-- EF-63 — VF-31
+- EF-62 — VF-31, VF-39
+- EF-63 — VF-31, VF-39
 
 ## Écrans
 
@@ -178,7 +181,7 @@ Index : `niveau_critique_denree_site_uk` unique (locataire_id, denree_id, COALES
 | `traitement_anomalie_decision_ck` | vérification | `CHECK (decision IN ('PRISE_EN_CHARGE', 'JUSTIFIEE', 'EXCLUE'))` |
 | `traitement_anomalie_motif_ck` | vérification | `CHECK (decision = 'PRISE_EN_CHARGE' OR motif IS NOT NULL)` |
 
-Index : `traitement_anomalie_cle_ix` (locataire_id, cle, traite_le DESC, id)
+Index : `traitement_anomalie_cle_ix` (locataire_id, cle, traite_le DESC, id) ; `traitement_anomalie_site_ix` (locataire_id, site_id, cle, traite_le DESC, id DESC)
 
 ## Opérations d'API du module
 

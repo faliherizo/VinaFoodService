@@ -5,7 +5,9 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import {
   useDeciderDemande, useDemande, useEstimerProposition, useServirDemande,
 } from "../../application/cas-utilisation/useTraiteur";
-import type { CoutEstime, Decision, DetailDemande, LignePropositionSaisie, ReferencesTraiteur } from "../../domaine/modele/Traiteur";
+import type {
+  CoutEstime, CoutService, Decision, DetailDemande, LignePropositionSaisie, ReferencesTraiteur,
+} from "../../domaine/modele/Traiteur";
 import {
   decisionsPermises, instantLisible, libelleReference, momentLisible, montantLisible, peutServir,
 } from "../../domaine/regle/traiteur";
@@ -29,6 +31,40 @@ function Cout({ cout }: { readonly cout: CoutEstime }) {
   if (cout.montant === null) return <p>{t("traiteur.cout.nonVisible")}</p>;
   const montant = montantLisible(cout.montant, i18n.language);
   return <p>{t(cout.estPartiel ? "traiteur.cout.partiel" : "traiteur.cout.estime", { montant })}</p>;
+}
+
+/** Montants du coût de revient, visibles avec la permission de lire les coûts du site. */
+function MontantsService({ cout }: { readonly cout: CoutService }) {
+  const { t, i18n } = useTranslation();
+  if (cout.montant === null || cout.valeurSorties === null || cout.forfaitParPersonne === null || cout.personnes === null) {
+    return <p>{t("traiteur.coutService.nonVisible")}</p>;
+  }
+  return (
+    <dl className="cout-service">
+      <dt>{t("traiteur.coutService.sorties")}</dt>
+      <dd>{montantLisible(cout.valeurSorties, i18n.language)}</dd>
+      <dt>{t("traiteur.coutService.forfait")}</dt>
+      <dd>{t("traiteur.coutService.forfaitDetail", { montant: montantLisible(cout.forfaitParPersonne, i18n.language),
+        personnes: cout.personnes })}</dd>
+      <dt>{t("traiteur.coutService.total")}</dt>
+      <dd>{montantLisible(cout.montant, i18n.language)}</dd>
+    </dl>
+  );
+}
+
+/** Coût de revient établi au service et référence de son imputation au budget du site (ADR 0176) ; rien avant le service. */
+function CoutDuService({ cout }: { readonly cout: CoutService | null }) {
+  const { t, i18n } = useTranslation();
+  if (cout === null) return null;
+  return (
+    <section aria-labelledby="titre-cout-service">
+      <h3 id="titre-cout-service">{t("traiteur.coutService.titre")}</h3>
+      <MontantsService cout={cout} />
+      <p>{cout.montant === 0 ? t("traiteur.coutService.nul", { reference: cout.reference })
+        : t(`traiteur.coutService.categorie.${cout.categorie}`, { reference: cout.reference })}</p>
+      <p>{t("traiteur.coutService.etabliLe", { instant: instantLisible(cout.etabliLe, i18n.language) })}</p>
+    </section>
+  );
 }
 
 function PropositionRetenue({ detail, references }: { readonly detail: DetailDemande; readonly references: ReferencesTraiteur }) {
@@ -175,6 +211,7 @@ function Contenu({ detail, references, peutExaminer, onAnnonce, onRefuser }: Pro
         onRefuser={(commande) => { onRefuser(detail.id, commande); }} />
         : <PropositionRetenue detail={detail} references={references} />}
       {peutExaminer && peutServir(detail.etat) && <Service detail={detail} onAnnonce={onAnnonce} />}
+      <CoutDuService cout={detail.coutService} />
       <details className="historique-demande">
         <summary>{t("traiteur.detail.historique")}</summary>
         <ol>

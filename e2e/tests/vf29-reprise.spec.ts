@@ -7,6 +7,14 @@ const L = VF29.libelles;
 const T = VF29.titres;
 const X = VF29.textes;
 
+/**
+ * Nom accessible qui se termine par la valeur : à 390 px, l'en-tête de colonne écrit par `::before` (attribut `data-libelle`)
+ * précède la valeur dans le nom de la cellule, ce qui exclut une recherche exacte.
+ */
+function finDeNom(valeur: string): RegExp {
+  return new RegExp(`(^|\\s)${valeur.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+}
+
 /** Contrôle la page entière : axe-core, débordement horizontal, cibles et superposition. */
 async function controlerPage(page: Page): Promise<void> {
   await verifierConformite(page);
@@ -79,8 +87,8 @@ test.describe("VF-29 — reprise des données", () => {
     await page.getByLabel(L.seulementRejetees).check();
 
     // Assert
-    await expect(page.getByRole("cell", { name: VF29.lotDemonstration.cleRejetee, exact: true })).toBeVisible();
-    await expect(page.getByRole("cell", { name: VF29.lotDemonstration.cleAAppliquer, exact: true })).toBeHidden();
+    await expect(page.getByRole("cell", { name: finDeNom(VF29.lotDemonstration.cleRejetee) })).toBeVisible();
+    await expect(page.getByRole("cell", { name: finDeNom(VF29.lotDemonstration.cleAAppliquer) })).toBeHidden();
     await controlerPage(page);
   });
 

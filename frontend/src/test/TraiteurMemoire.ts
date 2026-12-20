@@ -1,8 +1,9 @@
 import { ErreurApi, type ErreurDeChamp } from "../commun/domaine/erreur/ErreursApi";
 import type { TraiteurGateway } from "../traiteur/application/port/TraiteurGateway";
 import type {
-  CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, Denree, DetailDemande, EtatDemande, MaDemande, Mets,
-  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande, SaisieParametresTraiteur,
+  CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, Denree, DetailDemande, EtatDemande, ImputationTraiteur, MaDemande,
+  Mets, NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande, SaisieImputationTraiteur,
+  SaisieParametresTraiteur,
 } from "../traiteur/domaine/modele/Traiteur";
 
 const INVALIDE = "commun.validation.invalide";
@@ -42,9 +43,10 @@ export interface DonneesTraiteur {
   readonly denrees?: readonly Denree[];
   readonly estimation?: CoutEstime;
   readonly parametres?: ParametresTraiteur;
+  readonly imputation?: ImputationTraiteur;
   /** Erreurs imposées, par opération. */
   readonly pannes?: Readonly<Partial<Record<"references" | "mesDemandes" | "demandes" | "depot" | "modification" | "annulation"
-    | "retraitAvis" | "decision" | "service" | "estimation" | "parametres", Error>>>;
+    | "retraitAvis" | "decision" | "service" | "estimation" | "parametres" | "imputation", Error>>>;
 }
 
 export const REFERENCES_TRAITEUR: ReferencesTraiteur = {
@@ -68,13 +70,16 @@ export class TraiteurMemoire implements TraiteurGateway {
   readonly services: string[] = [];
   readonly estimations: DemandeEstimation[] = [];
   readonly remplacements: { saisie: SaisieParametresTraiteur; version: number }[] = [];
+  readonly remplacementsImputation: { saisie: SaisieImputationTraiteur; version: number }[] = [];
   readonly lectures: { siteId: string; etats: readonly EtatDemande[]; page: number }[] = [];
   private details: DetailDemande[];
   private parametres: ParametresTraiteur;
+  private imputation: ImputationTraiteur;
 
   constructor(private readonly donnees: DonneesTraiteur = {}) {
     this.details = [...(donnees.details ?? [])];
     this.parametres = donnees.parametres ?? { delaiMinimalHeures: 72, avisCourrielResident: false, version: 0 };
+    this.imputation = donnees.imputation ?? { categorie: "CONSOMMATION", forfaits: [], version: 0 };
   }
 
   private panne(operation: keyof NonNullable<DonneesTraiteur["pannes"]>): void {
@@ -211,5 +216,35 @@ export class TraiteurMemoire implements TraiteurGateway {
   /** Une autre personne enregistre les paramètres entre la lecture et l'écriture (essai du conflit). */
   modifierParAutrui(delaiMinimalHeures: number): void {
     this.parametres = { ...this.parametres, delaiMinimalHeures, version: this.parametres.version + 1 };
+  }
+
+  lireImputation(): Promise<ImputationTraiteur> {
+    return Promise.resolve().then(() => {
+      this.panne("imputation");
+      return this.imputation;
+    });
+  }
+
+  /** Mêmes refus que l'API : version lue, forfait de 0 à 1 000 au cent, nommé à son rang. */
+  remplacerImputation(saisie: SaisieImputationTraiteur, version: number): Promise<void> {
+    return Promise.resolve().then(() => {
+      if (version !== this.imputation.version) {
+        throw new ErreurApi(409, "commun.conflit.modification-concurrente", [], { auteur: "Autre administratrice",
+          modifieLe: "2026-12-05T14:00:00Z" });
+      }
+      const montants = saisie.forfaits.map((forfait) => forfait.montantParPersonne.trim() === "" ? 0
+        : Number(forfait.montantParPersonne.replace(",", ".")));
+      refuser(montants.flatMap((montant, rang) => !Number.isFinite(montant) || montant < 0 || montant > 1000
+        || Math.round(montant * 100) !== montant * 100
+        ? [{ champ: `forfaits[${String(rang)}].montantParPersonne`, code: "traiteur.imputation.forfait-invalide" }] : []));
+      this.remplacementsImputation.push({ saisie, version });
+      this.imputation = { categorie: saisie.categorie, version: version + 1,
+        forfaits: saisie.forfaits.map((forfait, rang) => ({ typeTraiteurId: forfait.typeTraiteurId, montantParPersonne: montants[rang] ?? 0 })) };
+    });
+  }
+
+  /** Une autre personne enregistre l'imputation entre la lecture et l'écriture (essai du conflit). */
+  modifierImputationParAutrui(): void {
+    this.imputation = { ...this.imputation, categorie: "ENGAGEMENT", version: this.imputation.version + 1 };
   }
 }

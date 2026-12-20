@@ -885,6 +885,11 @@
       "inventaire.seuil.invalide": "Saisissez un seuil entier de 1 à 100 %.",
       "inventaire.periode.invalide": "Corrigez la période : le premier jour précède le dernier, et elle compte au plus 366 jours.",
       "inventaire.cout.invalide": "Le coût unitaire d'une entrée est exigé et ne peut être négatif.",
+      "inventaire.cout.requis": "Indiquez le coût unitaire de cette entrée.",
+      "inventaire.reprise.site-inconnu": "Indiquez le code d'un site de votre organisation où vous pouvez écrire l'inventaire.",
+      "inventaire.reprise.unite-inconnue": "Indiquez le code d'une unité en vigueur du catalogue de votre organisation.",
+      "inventaire.reprise.quantite-invalide": "Saisissez une quantité supérieure à 0, d'au plus 1 000 000 avec 3 décimales au plus.",
+      "inventaire.reprise.site-en-exploitation": "Ce site a déjà des mouvements d'inventaire : son inventaire d'ouverture ne se reprend plus, corrigez son stock par une prise d'inventaire.",
       "approvisionnement.commande.introuvable": "Commande introuvable.",
       "approvisionnement.commande.ligne-introuvable": "Cette denrée ne figure pas à la commande.",
       "approvisionnement.commande.site-requis": "Choisissez le site à approvisionner.",
@@ -954,7 +959,7 @@
       "menu.recommandation.motif-requis": "Écrivez le motif du refus, de 1 à 500 caractères.",
       "menu.recommandation.decision-invalide": "La décision doit être une acceptation ou un refus.",
       "menu.recommandation.perimee": "Cette proposition n'est plus proposée : le cycle ou ses données ont changé depuis le calcul. Recalculez les propositions.",
-      "integration.reprise.type-inconnu": "Choisissez un type de données à reprendre : denrées, prix ou recettes.",
+      "integration.reprise.type-inconnu": "Choisissez un type de données à reprendre : denrées, prix, recettes ou inventaire d'ouverture.",
       "integration.reprise.type-introuvable": "Gabarit de reprise introuvable.",
       "integration.reprise.lot-introuvable": "Lot de reprise introuvable.",
       "integration.reprise.portee-refusee": "Seule l'administration du client, sur l'ensemble de ses sites, reprend des données.",
@@ -1179,6 +1184,11 @@
       "traiteur.avis.courriel-invalide": "Indiquez une adresse courriel valide (254 caractères au plus) ou laissez le champ vide.",
       "traiteur.avis.consentement-requis": "Cochez la case pour consentir à recevoir les avis, ou retirez l'adresse.",
       "traiteur.avis.canal-inactif": "Les avis par courriel ne sont pas offerts par votre organisation : laissez le champ vide.",
+      "traiteur.imputation.categorie-invalide": "Choisissez une catégorie budgétaire.",
+      "traiteur.imputation.forfait-invalide": "Indiquez un forfait de 0 à 1 000 $, deux décimales au plus.",
+      "traiteur.imputation.forfaits-trop-nombreux": "Au plus 50 forfaits peuvent être définis.",
+      "traiteur.imputation.type-inconnu": "Ce type de service n'est plus en vigueur : retirez son forfait.",
+      "traiteur.imputation.type-en-double": "Ce type de service a déjà un forfait.",
       "finance.piece-jointe.requise": "Choisissez un fichier à joindre",
       "finance.piece-jointe.taille-invalide": "Joignez un fichier de 1 octet à 5 Mo",
       "finance.piece-jointe.format-invalide": "Joignez un fichier PDF, JPEG ou PNG",
@@ -1813,7 +1823,7 @@
         "denrees": "Denrées",
         "prix": "Prix des fournisseurs",
         "recettes": "Recettes",
-        "inventaire": "Inventaire d'ouverture"
+        "inventaire-ouverture": "Inventaire d'ouverture"
       },
       "etat": {
         "VALIDE": "Validé",
@@ -7588,6 +7598,7 @@
       "PERTE": "Perte déclarée",
       "TRAITEUR": "Service de traiteur",
       "TRANSFERT": "Transfert intersites",
+      "REPRISE": "Reprise des données",
       "AUTRE": "Autre origine"
     },
     "bilan": {
@@ -8973,7 +8984,24 @@
       "enregistrer": "Enregistrer les paramètres",
       "rappel": "Version courante : délai minimal de {{heures}} h. Votre saisie est conservée.",
       "avisCourriel": "Aviser les résidents par courriel",
-      "aideAvisCourriel": "Le résident peut alors donner, à chaque demande et avec son consentement, une adresse où être avisé. Désactivé, aucune adresse n'est recueillie."
+      "aideAvisCourriel": "Le résident peut alors donner, à chaque demande et avec son consentement, une adresse où être avisé. Désactivé, aucune adresse n'est recueillie.",
+      "onglets": "Sections des paramètres du traiteur",
+      "ongletDelai": "Délai et avis",
+      "ongletImputation": "Imputation au budget",
+      "explicationImputation": "Le coût de revient d'un service servi est la valeur des sorties d'inventaire qu'il a causées, plus le forfait par personne de son type. Il est imputé au budget du site à la date du service ; aucune facture n'est adressée au résident.",
+      "categorie": "Catégorie budgétaire (obligatoire)",
+      "aideCategorie": "Consommation : charge interne du site. Engagement : montant réservé. Aucune : le coût est établi sans être imputé.",
+      "categories": {
+        "CONSOMMATION": "Consommation (charge interne)",
+        "ENGAGEMENT": "Engagement",
+        "AUCUNE": "Aucune imputation"
+      },
+      "forfaits": "Forfait par personne, par type de service",
+      "aideForfaits": "De 0 à 1 000 $ par personne, deux décimales au plus. Laissé vide, le forfait vaut 0.",
+      "forfait": "Forfait par personne : {{type}}",
+      "aucunType": "Aucun type de service n'est en vigueur : seule la catégorie s'applique.",
+      "enregistrerImputation": "Enregistrer l'imputation",
+      "rappelImputation": "Version courante relue. Votre saisie est conservée."
     },
     "avis": {
       "titre": "Avis par courriel (facultatif)",
@@ -8982,6 +9010,21 @@
       "consentement": "J'accepte de recevoir ces avis à cette adresse",
       "aideConsentement": "Obligatoire si vous donnez une adresse. Elle est effacée dès que la demande est terminée, et vous pouvez la retirer avant.",
       "retire": "Adresse retirée : vous ne recevrez plus d'avis par courriel pour cette demande."
+    },
+    "coutService": {
+      "titre": "Coût du service",
+      "sorties": "Sorties d'inventaire",
+      "forfait": "Forfait",
+      "forfaitDetail": "{{montant}} × {{personnes}} personnes",
+      "total": "Coût de revient",
+      "nonVisible": "Les montants ne sont pas affichés : vous n'avez pas accès aux coûts de ce site.",
+      "categorie": {
+        "CONSOMMATION": "Imputé au budget du site en charge interne, référence {{reference}}.",
+        "ENGAGEMENT": "Imputé au budget du site en engagement, référence {{reference}}.",
+        "AUCUNE": "Non imputé au budget (référence {{reference}})."
+      },
+      "etabliLe": "Établi le {{instant}}.",
+      "nul": "Coût nul : rien n'est imputé au budget (référence {{reference}})."
     }
   },
   "controlePrix": {
@@ -9460,7 +9503,8 @@
         "FACTURE": "Facture",
         "DEBOURS": "Débours",
         "TRANSFERT": "Transfert",
-        "DEMANDE": "Demande d’ajustement"
+        "DEMANDE": "Demande d’ajustement",
+        "TRAITEUR": "Service de traiteur"
       },
       "relancer": "Relancer {{fait}}",
       "relancee": "Imputation remise en attente : elle sera reprise au prochain passage."

@@ -21,7 +21,7 @@
 |---|---|---|
 | [05 — Prix fournisseurs et contrats d'approvisionnement](../maquettes/ecrans/05-prix-et-contrats.md) | `/approvisionnement/prix` | oui |
 | [18 — Budgets et information financière](../maquettes/ecrans/18-budgets-finances.md) | `/finances/budgets` | oui |
-| [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | non |
+| [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | oui |
 | [23 — Administration : référentiels, paramètres, rôles, connecteurs et reprise](../maquettes/ecrans/23-administration.md) | `/administration/catalogues`, `/administration/parametres`, `/administration/acces`, `/administration/connecteurs` | oui |
 
 ## Tables

@@ -124,3 +124,20 @@ hypothèse Q-30). Remplace, quand le tenant l'active, la note « Avis au réside
 - **Carte de « Mes demandes »** : ligne « Avis par courriel à … » et commande « Retirer l'adresse d'avis », tant que la demande
   n'est ni refusée, ni servie, ni annulée ; le retrait est annoncé (`role="status"`).
 - **Détail côté chef** : ligne « Avis au résident par courriel : oui / non » — jamais l'adresse.
+
+## Écarts de la livraison VF-48 — imputation des services servis
+
+Livré avec [VF-48](../../stories/VF-48.md) ([ADR 0176](../../adr/0176-imputation-interne-des-services-de-traiteur-servis.md)).
+Aucun écran nouveau.
+
+- **Paramètres du traiteur (modale du chef)** : deux onglets (motif « tabs » de l'APG, flèches, Début et Fin) : « Délai et
+  avis » (contenu antérieur, inchangé) et « Imputation au budget ». Le second porte une phrase d'explication (coût de revient =
+  sorties d'inventaire + forfait par personne ; imputé au budget du site à la date du service ; aucune facture au résident), la
+  liste « Catégorie budgétaire » (Consommation, Engagement, Aucune imputation) avec son aide, puis le groupe « Forfait par
+  personne, par type de service » : un champ numérique par type **en vigueur**, libellé du nom du type, vide valant 0 ; une
+  erreur est écrite sous le champ en cause. Enregistrement sur la version lue ; un conflit nomme l'auteur et recharge sans
+  effacer la saisie.
+- **Détail d'une demande servie** : section « Coût du service » sous le reste du détail — sorties d'inventaire, forfait
+  (« 2,50 $ × 12 personnes »), coût de revient, puis la phrase d'imputation avec la référence `TRAITEUR-XXXXXXXX` et la date
+  d'établissement. Sans accès aux coûts du site, les montants ne sont pas affichés et la phrase l'explique ; la catégorie et la
+  référence restent lisibles. Un coût nul dit que rien n'est imputé.

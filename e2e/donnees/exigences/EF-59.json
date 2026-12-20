@@ -2,14 +2,10 @@
   "id": "EF-59",
   "libelle": "Les données existantes se reprennent (recettes, denrées, prix, inventaires)",
   "stories": [
-    "VF-29"
+    "VF-29",
+    "VF-49"
   ],
-  "ecarts": [
-    {
-      "description": "La reprise de l'inventaire d'ouverture n'est pas proposée : seuls les denrées, les prix et les recettes se reprennent.",
-      "story": "VF-29"
-    }
-  ],
+  "ecarts": [],
   "scenarios": [
     {
       "titre": "les recettes, denrées et prix se reprennent selon un gabarit CSV publié par type",
@@ -258,6 +254,137 @@
             "texte": "code;nom;categorie;unite_principale\n{code};Orge (essai);FECULENTS;KG\n"
           },
           "statut": 403
+        }
+      ]
+    },
+    {
+      "titre": "l'inventaire d'ouverture se reprend selon son gabarit ; un site déjà exploité le refuse, et sans l'écriture de l'inventaire le site est inconnu, sans rien écrire",
+      "population": "administrateur",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/integration/reprises/types"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "",
+              "contient": {
+                "type": "inventaire-ouverture",
+                "cleNaturelle": "site+denree+numero_lot"
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/integration/reprises/types/inventaire-ouverture/gabarit"
+          },
+          "statut": 200,
+          "texteContient": [
+            "site",
+            "denree",
+            "quantite",
+            "unite",
+            "cout_unitaire",
+            "lieu",
+            "numero_lot",
+            "peremption"
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/integration/reprises/lots?type=inventaire-ouverture",
+            "typeContenu": "text/csv",
+            "texte": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nDEMO-CAMP;PRO-0001;5;KG;3,20;;;\n"
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "type",
+              "egal": "inventaire-ouverture"
+            },
+            {
+              "chemin": "lignes.rejetees",
+              "egal": 1
+            },
+            {
+              "chemin": "lignes.aAppliquer",
+              "egal": 0
+            }
+          ],
+          "memoriser": {
+            "lot": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/integration/reprises/lots/{lot}/lignes?statut=REJETEE"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "contient": {
+                "cle": "DEMO-CAMP/PRO-0001",
+                "erreurs": [
+                  {
+                    "colonne": "site",
+                    "code": "inventaire.reprise.site-en-exploitation"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "api": {
+            "methode": "POST",
+            "chemin": "/api/v1/integration/reprises/lots?type=inventaire-ouverture",
+            "typeContenu": "text/csv",
+            "population": "administratrice",
+            "texte": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nDEMO-CAF;PRO-0001;5;KG;3,20;;;\n"
+          },
+          "statut": 201,
+          "verifier": [
+            {
+              "chemin": "lignes.rejetees",
+              "egal": 1
+            }
+          ],
+          "memoriser": {
+            "lotSansEcriture": "id"
+          }
+        },
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/integration/reprises/lots/{lotSansEcriture}/lignes?statut=REJETEE"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "elements",
+              "contient": {
+                "erreurs": [
+                  {
+                    "colonne": "site",
+                    "code": "inventaire.reprise.site-inconnu"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "ecran": "Reprise des données (onglet Reprise)"
+        },
+        {
+          "voir": "Télécharger le gabarit Inventaire d'ouverture"
         }
       ]
     }

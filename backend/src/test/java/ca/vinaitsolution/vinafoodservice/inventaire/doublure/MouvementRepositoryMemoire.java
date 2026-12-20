@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.OrigineMouvement;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Position;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.TypeOrigine;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -31,6 +32,13 @@ public class MouvementRepositoryMemoire implements MouvementRepository {
         return journal.stream().anyMatch(mouvement -> mouvement.ecriture().locataire().equals(locataire)
                 && mouvement.ecriture().site().equals(site)
                 && mouvement.demande().denree().equals(denree) && mouvement.demande().justification().origine().equals(Optional.of(origine)));
+    }
+
+    @Override
+    public synchronized boolean aUnMouvementHors(LocataireId locataire, SiteId site, TypeOrigine origine) {
+        return journal.stream().anyMatch(mouvement -> mouvement.ecriture().locataire().equals(locataire)
+                && mouvement.ecriture().site().equals(site)
+                && mouvement.demande().justification().origine().map(OrigineMouvement::type).filter(origine::equals).isEmpty());
     }
 
     @Override

@@ -104,6 +104,26 @@
         "lieu": "Salle commune", "courrielAvis": "residente@exemple.test", "consentementAvis": false}
     },
     "le retrait de l'adresse d'avis": {"methode": "DELETE", "chemin": "/api/v1/traiteur/demandes/${demande}/avis-courriel"},
-    "les avis envoyés": {"methode": "GET", "chemin": "/api/v1/notifications"}
+    "les avis envoyés": {"methode": "GET", "chemin": "/api/v1/notifications"},
+    "l'imputation au budget avec un forfait de 12,50 $ par personne sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/traiteur/parametres/imputation",
+      "entetes": {"If-Match": "\"0\""},
+      "corps": {"categorie": "CONSOMMATION", "forfaits": [{"typeTraiteurId": "${buffet}", "montantParPersonne": 12.50}]}
+    },
+    "l'imputation sans imputation au budget sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/traiteur/parametres/imputation",
+      "entetes": {"If-Match": "\"0\""},
+      "corps": {"categorie": "AUCUNE", "forfaits": [{"typeTraiteurId": "${buffet}", "montantParPersonne": 12.50}]}
+    },
+    "l'imputation à une catégorie inconnue avec un forfait négatif": {
+      "methode": "PUT",
+      "chemin": "/api/v1/traiteur/parametres/imputation",
+      "entetes": {"If-Match": "\"0\""},
+      "corps": {"categorie": "FACTURE", "forfaits": [{"typeTraiteurId": "${buffet}", "montantParPersonne": -1}]}
+    },
+    "les paramètres d'imputation du traiteur": {"methode": "GET", "chemin": "/api/v1/traiteur/parametres/imputation"},
+    "le journal budgétaire de l'exercice en cours": {"methode": "GET", "chemin": "/api/v1/finance/budgets/ecritures?exercice=${annee}"}
   }
 }

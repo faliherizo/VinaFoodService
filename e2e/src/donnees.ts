@@ -47,6 +47,7 @@ import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf27 from "../donnees/vf27-sap.json" with { type: "json" };
 import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
+import vf49 from "../donnees/vf49-reprise-inventaire.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
 import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
@@ -58,6 +59,7 @@ import vf45 from "../donnees/vf45-prestataires-successifs.json" with { type: "js
 import vf47 from "../donnees/vf47-profil-odata.json" with { type: "json" };
 import vf46 from "../donnees/vf46-credits-fournisseur.json" with { type: "json" };
 import vf43 from "../donnees/vf43-avis-resident.json" with { type: "json" };
+import vf48 from "../donnees/vf48-imputation-traiteur.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1129,6 +1131,20 @@ exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.con
   && fichier.nom.endsWith(".csv")), "vf29 : fichiers CSV au gabarit des denrées");
 exiger([VF29.fichierValide, VF29.fichierEnErreur].every((fichier) => fichier.contenu.split("\n").slice(1)
   .every((ligne) => ligne === "" || ligne.startsWith("E2E-VF29-"))), "vf29 : codes fictifs préfixés E2E-VF29-, jamais un code réel");
+
+/**
+ * VF-49 — inventaire d'ouverture : un fichier FICTIF qui vise le camp de démonstration, déjà exploité (inventaire/demo.sql) ; il est
+ * rejeté à chaque tir, donc rien n'est jamais écrit au journal (l'application est couverte par les tests du serveur et le BDD 65).
+ */
+export const VF49 = {
+  chemin: texte(vf49.chemin, "vf49.chemin"),
+  fichierSiteExploite: textes(vf49.fichierSiteExploite, "vf49.fichierSiteExploite"),
+  libelles: textes(vf49.libelles, "vf49.libelles"),
+  textes: textes(vf49.textes, "vf49.textes"),
+};
+exiger(VF49.chemin === VF29.chemin, "vf49.chemin : onglet de la reprise, comme vf29");
+exiger(VF49.fichierSiteExploite.contenu.startsWith("site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\n")
+  && VF49.fichierSiteExploite.contenu.includes("DEMO-CAMP;"), "vf49.fichierSiteExploite : gabarit de l'ouverture, camp de démonstration exploité");
 exiger(Object.values(VF29.titres).slice(1).every((titre) => titre.includes("{}")), "vf29.titres : le lot est nommé par {}");
 
 /**
@@ -1336,6 +1352,12 @@ exiger(Object.values(VF46.libelles).filter((libelle) => libelle.endsWith(VF46.de
 export const VF43 = textes(vf43, "vf43");
 exiger(VF43.courrielFictif.endsWith("@exemple.test"), "vf43.courrielFictif : adresse fictive en exemple.test");
 exiger(VF43.cheminExamen.startsWith("/site/traiteur?siteId="), "vf43.cheminExamen : examen d'un site désigné");
+
+/* ---- VF-48 — imputation des services de traiteur servis (ADR 0176) : onglet des paramètres et coût du service ---- */
+export const VF48 = textes(vf48, "vf48");
+exiger(VF48.cheminExamen.startsWith("/site/traiteur?siteId="), "vf48.cheminExamen : examen d'un site désigné");
+exiger(VF48.routeDetail.endsWith(VF48.demandeServie), "vf48.routeDetail : détail de la demande servie simulée");
+exiger(VF48.imputeConsommation.includes(VF48.referenceFictive), "vf48.imputeConsommation : nomme la référence fictive");
 
 /* ---- VF-37 — exigences fonctionnelles du client : scénarios de validation pilotés par JSON (ADR 0165) ----
  *

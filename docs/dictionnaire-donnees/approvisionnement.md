@@ -13,6 +13,8 @@
 - EF-40 — VF-10
 - EF-41 — VF-10
 - EF-42 — VF-10
+- EF-62 — VF-39
+- EF-63 — VF-39
 
 ## Écrans
 
@@ -20,7 +22,7 @@
 |---|---|---|
 | [12 — Commandes](../maquettes/ecrans/12-commandes.md) | `/approvisionnement/commandes`, `/approvisionnement/commandes/:id` | oui |
 | [13 — Réception, retours et attestation (tablette)](../maquettes/ecrans/13-receptions.md) | `/approvisionnement/receptions`, `/approvisionnement/receptions/:commande` | oui |
-| [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | non |
+| [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | oui |
 
 ## Tables
 

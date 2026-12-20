@@ -2,30 +2,32 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-17 table(s), 36 opération(s) d'API.
+21 table(s), 44 opération(s) d'API.
 
 ## Exigences servies
 
-- EF-43 — VF-21
-- EF-51 — VF-22
-- EF-52 — VF-22
-- EF-53 — VF-22
-- EF-54 — VF-23
-- EF-56 — VF-27
+- EF-43 — VF-21, VF-41, VF-44, VF-46
+- EF-47 — VF-41
+- EF-51 — VF-22, VF-41, VF-44, VF-45, VF-48
+- EF-52 — VF-22, VF-44, VF-45
+- EF-53 — VF-22, VF-45, VF-48
+- EF-54 — VF-23, VF-48
+- EF-56 — VF-27, VF-41
+- EF-57 — VF-48
 
 ## Écrans
 
 | Fiche | Routes | Contrôlé en e2e |
 |---|---|---|
 | [18 — Budgets et information financière](../maquettes/ecrans/18-budgets-finances.md) | `/finances/budgets` | oui |
-| [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | non |
+| [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | oui |
 | [23 — Administration : référentiels, paramètres, rôles, connecteurs et reprise](../maquettes/ecrans/23-administration.md) | `/administration/catalogues`, `/administration/parametres`, `/administration/acces`, `/administration/connecteurs` | oui |
 
 ## Tables
 
 ### `finance.budget`
 
-- Créée par le changeset `vinafood:finance:003-budgets-journal` — ADR 0159, ADR 0160, EF-51, EF-53, VF-22
+- Créée par le changeset `vinafood:finance:003-budgets-journal` — ADR 0159, ADR 0160, ADR 0173, EF-51, EF-53, VF-22, VF-45
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT, UPDATE (revision_courante, version, modifie_par, modifie_le)
@@ -43,19 +45,22 @@
 | `version` | BIGINT | oui |  |
 | `modifie_par` | VARCHAR(255) | oui |  |
 | `modifie_le` | TIMESTAMPTZ | oui |  |
+| `periode_du` | DATE | oui |  |
+| `periode_au` | DATE | oui |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `budget_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
-| `budget_site_exercice_uk` | unicité | `UNIQUE (locataire_id, site_id, exercice)` |
 | `budget_exercice_ck` | vérification | `CHECK (exercice BETWEEN 2000 AND 2100)` |
 | `budget_devise_ck` | vérification | `CHECK (devise ~ '^[A-Z]{3}$')` |
 | `budget_revision_ck` | vérification | `CHECK (revision_courante >= 1)` |
 | `budget_version_ck` | vérification | `CHECK (version >= 0)` |
+| `budget_periode_ck` | vérification | `CHECK (periode_du <= periode_au AND EXTRACT(YEAR FROM periode_du) = exercice AND EXTRACT(YEAR FROM periode_au) = exercice)` |
+| `budget_site_exercice_prestataire_uk` | unicité | `UNIQUE (locataire_id, site_id, exercice, prestataire_id)` |
 
 Index : `budget_exercice_ix` (locataire_id, exercice, site_id)
 
-Opérations d'API qui la nomment : `GET /api/v1/finance/budgets` ; `POST /api/v1/finance/budgets` ; `GET /api/v1/finance/budgets/comptes-a-payer` ; `POST /api/v1/finance/budgets/comptes-a-payer/{factureId}/debours` ; `GET /api/v1/finance/budgets/consommation` ; `GET /api/v1/finance/budgets/ecritures` ; `PUT /api/v1/finance/budgets/parametres` ; `GET /api/v1/finance/budgets/previsionnel` ; `PUT /api/v1/finance/budgets/previsionnel/{siteId}/{semaine}` ; `GET /api/v1/finance/budgets/references` ; `GET /api/v1/finance/budgets/{id}` ; `PUT /api/v1/finance/budgets/{id}` ; `POST /api/v1/finance/budgets/{id}/approbation`
+Opérations d'API qui la nomment : `GET /api/v1/finance/budgets` ; `POST /api/v1/finance/budgets` ; `GET /api/v1/finance/budgets/comptes-a-payer` ; `POST /api/v1/finance/budgets/comptes-a-payer/{factureId}/debours` ; `GET /api/v1/finance/budgets/consommation` ; `GET /api/v1/finance/budgets/ecritures` ; `GET /api/v1/finance/budgets/imputations` ; `POST /api/v1/finance/budgets/imputations/{id}/relance` ; `PUT /api/v1/finance/budgets/parametres` ; `GET /api/v1/finance/budgets/previsionnel` ; `PUT /api/v1/finance/budgets/previsionnel/{siteId}/{semaine}` ; `GET /api/v1/finance/budgets/references` ; `GET /api/v1/finance/budgets/{id}` ; `PUT /api/v1/finance/budgets/{id}` ; `POST /api/v1/finance/budgets/{id}/approbation`
 
 ### `finance.charge_interne`
 
@@ -124,10 +129,10 @@ Index : `charge_interne_site_ix` (locataire_id, site_id, inscrite_le DESC)
 
 ### `finance.demande_ajustement`
 
-- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, EF-43, VF-21
+- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, ADR 0174, EF-43, VF-21, VF-46
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
-- Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, version, modifie_par, modifie_le, emise_par, emise_le, reponse_par, reponse_le, motif_refus, reglee_par, reglee_le)
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, version, modifie_par, modifie_le, emise_par, emise_le, reponse_par, reponse_le, motif_refus, reglee_par, reglee_le), UPDATE (reponse_canal)
 
 | Colonne | Type | Obligatoire | Défaut |
 |---|---|---|---|
@@ -154,6 +159,7 @@ Index : `charge_interne_site_ix` (locataire_id, site_id, inscrite_le DESC)
 | `motif_refus` | VARCHAR(500) | non |  |
 | `reglee_par` | VARCHAR(255) | non |  |
 | `reglee_le` | TIMESTAMPTZ | non |  |
+| `reponse_canal` | VARCHAR(20) | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -168,12 +174,13 @@ Index : `charge_interne_site_ix` (locataire_id, site_id, inscrite_le DESC)
 | `demande_ajustement_reponse_ck` | vérification | `CHECK ((etat IN ('ACCEPTEE', 'REFUSEE', 'REGLEE')) = (reponse_le IS NOT NULL AND reponse_par IS NOT NULL))` |
 | `demande_ajustement_refus_ck` | vérification | `CHECK ((etat = 'REFUSEE') = (motif_refus IS NOT NULL))` |
 | `demande_ajustement_reglement_ck` | vérification | `CHECK ((etat = 'REGLEE') = (reglee_le IS NOT NULL AND reglee_par IS NOT NULL))` |
+| `demande_ajustement_canal_ck` | vérification | `CHECK (reponse_canal IN ('CONSIGNEE', 'PORTAIL_FOURNISSEUR') AND reponse_le IS NOT NULL OR reponse_canal IS NULL AND reponse_le IS NULL)` |
 
 Index : `demande_ajustement_recentes_ix` (locataire_id, preparee_le DESC, numero) ; `demande_ajustement_facture_ix` (locataire_id, facture_id)
 
 ### `finance.ecriture`
 
-- Créée par le changeset `vinafood:finance:003-budgets-journal` — ADR 0159, ADR 0160, EF-51, EF-53, VF-22
+- Créée par le changeset `vinafood:finance:003-budgets-journal` — ADR 0159, ADR 0160, ADR 0169, ADR 0176, EF-51, EF-53, EF-57, VF-22, VF-48
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT
@@ -200,9 +207,9 @@ Index : `demande_ajustement_recentes_ix` (locataire_id, preparee_le DESC, numero
 | `ecriture_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 | `ecriture_fait_uk` | unicité | `UNIQUE (locataire_id, source, fait_id, nature, site_id)` |
 | `ecriture_nature_ck` | vérification | `CHECK (nature IN ('ENGAGEMENT', 'COMPTE_A_PAYER', 'DEBOURS', 'CHARGE_INTERNE', 'AJUSTEMENT'))` |
-| `ecriture_source_ck` | vérification | `CHECK (source IN ('COMMANDE', 'RECEPTION', 'FACTURE', 'DEBOURS', 'TRANSFERT', 'DEMANDE'))` |
 | `ecriture_montant_ck` | vérification | `CHECK (montant <> 0 AND (nature <> 'DEBOURS' OR montant > 0))` |
 | `ecriture_devise_ck` | vérification | `CHECK (devise ~ '^[A-Z]{3}$')` |
+| `ecriture_source_ck` | vérification | `CHECK (source IN ('COMMANDE', 'RECEPTION', 'FACTURE', 'DEBOURS', 'TRANSFERT', 'DEMANDE', 'TRAITEUR'))` |
 
 Index : `ecriture_date_ix` (locataire_id, date_effet, site_id) ; `ecriture_commande_ix` (locataire_id, commande_id) WHERE commande_id IS NOT NULL ; `ecriture_facture_ix` (locataire_id, facture_id) WHERE facture_id IS NOT NULL
 
@@ -210,7 +217,7 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/budgets/ecritures`
 
 ### `finance.facture`
 
-- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, EF-43, VF-21
+- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, ADR 0172, EF-43, EF-51, EF-52, VF-21, VF-44
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT
@@ -229,23 +236,62 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/budgets/ecritures`
 | `devise` | CHAR(3) | oui |  |
 | `saisie_par` | VARCHAR(255) | oui |  |
 | `saisie_le` | TIMESTAMPTZ | oui |  |
+| `devise_tenue` | CHAR(3) | oui |  |
+| `taux` | NUMERIC(20, 10) | oui |  |
+| `taux_date_effet` | DATE | oui |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `facture_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 | `facture_numero_uk` | unicité | `UNIQUE (locataire_id, fournisseur_id, numero)` |
 | `facture_devise_ck` | vérification | `CHECK (devise ~ '^[A-Z]{3}$')` |
+| `facture_taux_ck` | vérification | `CHECK (devise_tenue ~ '^[A-Z]{3}$' AND taux > 0 AND (devise <> devise_tenue OR taux = 1) AND taux_date_effet <= date_facture)` |
 
 Index : `facture_semaine_ix` (locataire_id, date_facture, fournisseur_id, numero) ; `facture_commande_ix` (locataire_id, commande_id)
 
 Opérations d'API qui la nomment : `POST /api/v1/finance/factures`
 
-### `finance.ligne_ajustement`
+### `finance.imputation_en_echec`
 
-- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, EF-43, VF-21
+- Créée par le changeset `vinafood:finance:004-suites-controle-et-budgets` — ADR 0169, ADR 0176, EF-43, EF-51, EF-57, VF-41, VF-48
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
-- Droits du rôle applicatif : INSERT, SELECT
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, essais, prochain_essai, dernier_code, reprise_le)
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `id` | UUID | oui |  |
+| `genre` | VARCHAR(10) | oui |  |
+| `source` | VARCHAR(10) | oui |  |
+| `fait_id` | UUID | oui |  |
+| `commande_id` | UUID | non |  |
+| `reference` | VARCHAR(40) | non |  |
+| `date_effet` | DATE | non |  |
+| `devise` | CHAR(3) | non |  |
+| `etat` | VARCHAR(10) | oui |  |
+| `essais` | INTEGER | oui |  |
+| `prochain_essai` | TIMESTAMPTZ | non |  |
+| `dernier_code` | VARCHAR(80) | oui |  |
+| `consignee_le` | TIMESTAMPTZ | oui |  |
+| `reprise_le` | TIMESTAMPTZ | non |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `imputation_en_echec_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `imputation_en_echec_fait_uk` | unicité | `UNIQUE (locataire_id, source, fait_id)` |
+| `imputation_en_echec_genre_ck` | vérification | `CHECK ((genre = 'ACHAT' AND commande_id IS NOT NULL) OR (genre = 'ECRITURES' AND reference IS NOT NULL AND date_effet IS NOT NULL AND devise ~ '^[A-Z]{3}$'))` |
+| `imputation_en_echec_etat_ck` | vérification | `CHECK (etat IN ('EN_ATTENTE', 'REPRISE', 'ABANDONNEE') AND essais >= 0 AND (etat = 'EN_ATTENTE') = (prochain_essai IS NOT NULL) AND (etat = 'REPRISE') = (reprise_le IS NOT NULL))` |
+| `imputation_en_echec_source_ck` | vérification | `CHECK (source IN ('COMMANDE', 'RECEPTION', 'FACTURE', 'DEBOURS', 'TRANSFERT', 'DEMANDE', 'TRAITEUR'))` |
+
+Index : `imputation_en_echec_dues_ix` (locataire_id, etat, prochain_essai) ; `imputation_en_echec_recentes_ix` (locataire_id, consignee_le DESC, id)
+
+### `finance.ligne_ajustement`
+
+- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, ADR 0169, EF-43, EF-51, VF-21, VF-41
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE (en_cours)
 
 | Colonne | Type | Obligatoire | Défaut |
 |---|---|---|---|
@@ -262,6 +308,8 @@ Opérations d'API qui la nomment : `POST /api/v1/finance/factures`
 | `quantite_recue` | NUMERIC(8, 3) | oui |  |
 | `ecart_prix` | NUMERIC(14, 2) | oui |  |
 | `ecart_quantite` | NUMERIC(14, 2) | oui |  |
+| `facture_id` | UUID | oui |  |
+| `en_cours` | BOOLEAN | oui | true |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -271,10 +319,13 @@ Opérations d'API qui la nomment : `POST /api/v1/finance/factures`
 | `ligne_ajustement_rang_ck` | vérification | `CHECK (rang BETWEEN 1 AND 100)` |
 | `ligne_ajustement_ecart_ck` | vérification | `CHECK (ecart <> 0)` |
 | `ligne_ajustement_source_ck` | vérification | `CHECK (source_prix IN ('CONTRAT', 'LISTE_PRIX'))` |
+| `ligne_ajustement_facture_fk` | clé étrangère | `FOREIGN KEY (locataire_id, facture_id) REFERENCES finance.facture (locataire_id, id)` |
+
+Index : `ligne_ajustement_en_cours_uk` unique (locataire_id, facture_id, denree_id) WHERE en_cours
 
 ### `finance.ligne_facture`
 
-- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, EF-43, VF-21
+- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, ADR 0172, EF-43, EF-51, EF-52, VF-21, VF-44
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT
@@ -288,6 +339,7 @@ Opérations d'API qui la nomment : `POST /api/v1/finance/factures`
 | `designation` | VARCHAR(200) | oui |  |
 | `quantite` | NUMERIC(8, 3) | oui |  |
 | `prix` | NUMERIC(14, 4) | oui |  |
+| `montant_tenue` | NUMERIC(14, 2) | oui |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -296,6 +348,28 @@ Opérations d'API qui la nomment : `POST /api/v1/finance/factures`
 | `ligne_facture_denree_uk` | unicité | `UNIQUE (locataire_id, facture_id, denree_id)` |
 | `ligne_facture_rang_ck` | vérification | `CHECK (rang BETWEEN 1 AND 100)` |
 | `ligne_facture_valeurs_ck` | vérification | `CHECK (quantite > 0 AND quantite <= 99999 AND prix > 0 AND prix <= 1000000)` |
+
+### `finance.ligne_imputation_en_echec`
+
+- Créée par le changeset `vinafood:finance:004-suites-controle-et-budgets` — ADR 0169, EF-43, EF-51, VF-41
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `imputation_id` | UUID | oui |  |
+| `rang` | SMALLINT | oui |  |
+| `site_id` | UUID | oui |  |
+| `nature` | VARCHAR(15) | oui |  |
+| `montant` | NUMERIC(14, 2) | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `ligne_imputation_en_echec_pk` | clé primaire | `PRIMARY KEY (locataire_id, imputation_id, rang)` |
+| `ligne_imputation_en_echec_fk` | clé étrangère | `FOREIGN KEY (locataire_id, imputation_id) REFERENCES finance.imputation_en_echec (locataire_id, id)` |
+| `ligne_imputation_en_echec_rang_ck` | vérification | `CHECK (rang BETWEEN 1 AND 20)` |
 
 ### `finance.ligne_transfert`
 
@@ -351,7 +425,7 @@ Opérations d'API qui la nomment : `POST /api/v1/finance/factures`
 
 ### `finance.parametres`
 
-- Créée par le changeset `vinafood:finance:001-transferts-charges-internes` — ADR 0134, ADR 0135, EF-54, VF-23
+- Créée par le changeset `vinafood:finance:001-transferts-charges-internes` — ADR 0134, ADR 0135, ADR 0172, EF-43, EF-51, EF-52, EF-54, VF-23, VF-44
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT, UPDATE
@@ -363,12 +437,14 @@ Opérations d'API qui la nomment : `POST /api/v1/finance/factures`
 | `version` | BIGINT | oui |  |
 | `modifie_par` | VARCHAR(255) | oui |  |
 | `modifie_le` | TIMESTAMPTZ | oui |  |
+| `devise_tenue` | CHAR(3) | oui | 'CAD' |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `parametres_pk` | clé primaire | `PRIMARY KEY (locataire_id)` |
 | `parametres_seuil_ck` | vérification | `CHECK (seuil_approbation IS NULL OR seuil_approbation BETWEEN 0 AND 10000000)` |
 | `parametres_version_ck` | vérification | `CHECK (version >= 1)` |
+| `parametres_devise_tenue_ck` | vérification | `CHECK (devise_tenue ~ '^[A-Z]{3}$')` |
 
 Opérations d'API qui la nomment : `PUT /api/v1/finance/budgets/parametres` ; `GET /api/v1/finance/controle-prix/parametres` ; `PUT /api/v1/finance/controle-prix/parametres` ; `GET /api/v1/finance/parametres` ; `PUT /api/v1/finance/parametres`
 
@@ -396,7 +472,7 @@ Opérations d'API qui la nomment : `PUT /api/v1/finance/budgets/parametres` ; `G
 
 ### `finance.parametres_controle`
 
-- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, EF-43, VF-21
+- Créée par le changeset `vinafood:finance:002-controle-prix-factures` — ADR 0147, ADR 0148, ADR 0174, EF-43, VF-21, VF-46
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT, UPDATE
@@ -410,6 +486,7 @@ Opérations d'API qui la nomment : `PUT /api/v1/finance/budgets/parametres` ; `G
 | `version` | BIGINT | oui |  |
 | `modifie_par` | VARCHAR(255) | oui |  |
 | `modifie_le` | TIMESTAMPTZ | oui |  |
+| `reponse_demandes` | VARCHAR(12) | oui | 'LES_DEUX' |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -417,6 +494,36 @@ Opérations d'API qui la nomment : `PUT /api/v1/finance/budgets/parametres` ; `G
 | `parametres_controle_tolerance_ck` | vérification | `CHECK (tolerance_pourcentage BETWEEN 0 AND 100 AND tolerance_montant BETWEEN 0 AND 100000)` |
 | `parametres_controle_seuil_ck` | vérification | `CHECK (seuil_double_controle IS NULL OR seuil_double_controle BETWEEN 0 AND 10000000)` |
 | `parametres_controle_version_ck` | vérification | `CHECK (version >= 1)` |
+| `parametres_controle_reponse_ck` | vérification | `CHECK (reponse_demandes IN ('ACHETEUR', 'FOURNISSEUR', 'LES_DEUX'))` |
+
+### `finance.piece_jointe_demande`
+
+- Créée par le changeset `vinafood:finance:004-suites-controle-et-budgets` — ADR 0169, EF-43, EF-51, VF-41
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `id` | UUID | oui |  |
+| `demande_id` | UUID | oui |  |
+| `nom` | VARCHAR(120) | oui |  |
+| `type_media` | VARCHAR(40) | oui |  |
+| `taille` | INTEGER | oui |  |
+| `empreinte` | CHAR(64) | oui |  |
+| `deposee_par` | VARCHAR(255) | oui |  |
+| `deposee_le` | TIMESTAMPTZ | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `piece_jointe_demande_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `piece_jointe_demande_fk` | clé étrangère | `FOREIGN KEY (locataire_id, demande_id) REFERENCES finance.demande_ajustement (locataire_id, id)` |
+| `piece_jointe_demande_type_ck` | vérification | `CHECK (type_media IN ('application/pdf', 'image/jpeg', 'image/png'))` |
+| `piece_jointe_demande_taille_ck` | vérification | `CHECK (taille BETWEEN 1 AND 5242880)` |
+| `piece_jointe_demande_empreinte_ck` | vérification | `CHECK (empreinte ~ '^[0-9a-f]{64}$')` |
+
+Index : `piece_jointe_demande_ix` (locataire_id, demande_id, deposee_le)
 
 ### `finance.previsionnel_saisi`
 
@@ -467,6 +574,35 @@ Opérations d'API qui la nomment : `PUT /api/v1/finance/budgets/parametres` ; `G
 | `revision_budget_montant_ck` | vérification | `CHECK (montant_annuel BETWEEN 0 AND 1200000000)` |
 | `revision_budget_approbation_ck` | vérification | `CHECK ((approuvee_par IS NULL) = (approuvee_le IS NULL))` |
 | `revision_budget_auteur_ck` | vérification | `CHECK (approuvee_par IS NULL OR approuvee_par <> saisie_par)` |
+
+### `finance.taux_change`
+
+- Créée par le changeset `vinafood:finance:006-devise-de-tenue` — ADR 0172, EF-43, EF-51, EF-52, VF-44
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `id` | UUID | oui |  |
+| `devise` | CHAR(3) | oui |  |
+| `date_effet` | DATE | oui |  |
+| `taux` | NUMERIC(20, 10) | oui |  |
+| `source` | VARCHAR(10) | oui |  |
+| `saisi_par` | VARCHAR(255) | oui |  |
+| `saisi_le` | TIMESTAMPTZ | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `taux_change_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `taux_change_devise_ck` | vérification | `CHECK (devise ~ '^[A-Z]{3}$')` |
+| `taux_change_taux_ck` | vérification | `CHECK (taux > 0 AND taux <= 1000000)` |
+| `taux_change_source_ck` | vérification | `CHECK (source IN ('SAISIE', 'COMPTABLE'))` |
+
+Index : `taux_change_vigueur_ix` (locataire_id, devise, date_effet DESC, saisi_le DESC)
+
+Opérations d'API qui la nomment : `GET /api/v1/finance/taux-change` ; `POST /api/v1/finance/taux-change`
 
 ### `finance.transfert`
 
@@ -525,6 +661,8 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/transferts` ; `POST /api
 | POST | `/api/v1/finance/budgets/comptes-a-payer/{factureId}/debours` | `saisirDebours` |
 | GET | `/api/v1/finance/budgets/consommation` | `consulterConsommationBudgets` |
 | GET | `/api/v1/finance/budgets/ecritures` | `listerEcrituresBudget` |
+| GET | `/api/v1/finance/budgets/imputations` | `listerImputationsEnReprise` |
+| POST | `/api/v1/finance/budgets/imputations/{id}/relance` | `relancerImputation` |
 | PUT | `/api/v1/finance/budgets/parametres` | `remplacerParametresBudget` |
 | GET | `/api/v1/finance/budgets/previsionnel` | `lirePrevisionnelHebdomadaire` |
 | PUT | `/api/v1/finance/budgets/previsionnel/{siteId}/{semaine}` | `saisirPrevisionnelHebdomadaire` |
@@ -534,6 +672,7 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/transferts` ; `POST /api
 | POST | `/api/v1/finance/budgets/{id}/approbation` | `approuverBudget` |
 | GET | `/api/v1/finance/controle-prix` | `controlerPrixSemaine` |
 | GET | `/api/v1/finance/controle-prix/commandes/{numero}` | `lireCommandeAFacturer` |
+| GET | `/api/v1/finance/controle-prix/export.csv` | `exporterControlePrixCsv` |
 | GET | `/api/v1/finance/controle-prix/parametres` | `lireParametresControlePrix` |
 | PUT | `/api/v1/finance/controle-prix/parametres` | `remplacerParametresControlePrix` |
 | GET | `/api/v1/finance/controle-prix/references` | `referencesControlePrix` |
@@ -541,6 +680,9 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/transferts` ; `POST /api
 | POST | `/api/v1/finance/demandes` | `preparerDemandeAjustement` |
 | GET | `/api/v1/finance/demandes/{id}` | `lireDemandeAjustement` |
 | POST | `/api/v1/finance/demandes/{id}/emission` | `emettreDemandeAjustement` |
+| GET | `/api/v1/finance/demandes/{id}/pieces-jointes` | `listerPiecesJointesDemande` |
+| POST | `/api/v1/finance/demandes/{id}/pieces-jointes` | `joindrePieceDemande` |
+| GET | `/api/v1/finance/demandes/{id}/pieces-jointes/{pieceId}` | `telechargerPieceJointeDemande` |
 | POST | `/api/v1/finance/demandes/{id}/reglement` | `reglerDemandeAjustement` |
 | POST | `/api/v1/finance/demandes/{id}/reponse` | `consignerReponseDemandeAjustement` |
 | GET | `/api/v1/finance/denrees` | `rechercherDenreesFinance` |
@@ -549,6 +691,8 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/transferts` ; `POST /api
 | GET | `/api/v1/finance/parametres` | `lireParametresFinance` |
 | PUT | `/api/v1/finance/parametres` | `remplacerParametresFinance` |
 | GET | `/api/v1/finance/references` | `lireReferencesFinance` |
+| GET | `/api/v1/finance/taux-change` | `listerTauxChange` |
+| POST | `/api/v1/finance/taux-change` | `ajouterTauxChange` |
 | GET | `/api/v1/finance/transferts` | `listerTransferts` |
 | POST | `/api/v1/finance/transferts` | `envoyerTransfert` |
 | GET | `/api/v1/finance/transferts/{id}` | `lireTransfert` |

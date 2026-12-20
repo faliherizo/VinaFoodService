@@ -10,14 +10,11 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.NatureMouveme
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.OrigineMouvement;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.QuantiteSaisie;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.RecetteId;
-import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.TypeOrigine;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.UniteId;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.charset.StandardCharsets;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Demande de traiteur servie (VF-30 → inventaire, ADR 0145) : chaque article sort du stock du site ({@code SORTIE_TRAITEUR}) sous
@@ -42,8 +39,7 @@ public class ConsignerTraiteurGestionnaire {
     }
 
     private void consigner(ConsignerTraiteurCommande commande, ConsignerTraiteurCommande.Article article) {
-        OrigineMouvement origine = new OrigineMouvement(TypeOrigine.TRAITEUR, UUID.nameUUIDFromBytes(("traiteur:" + commande.demande()
-                + ":" + article.rang()).getBytes(StandardCharsets.UTF_8)));
+        OrigineMouvement origine = OrigineMouvement.traiteur(commande.demande(), article.rang());
         if (!article.estUnMets()) {
             sortir(commande, new Sortie(new DenreeId(article.objet()), article.quantite(), new UniteId(article.unite().orElseThrow())),
                     origine);
