@@ -1,0 +1,8 @@
+{
+  "receptionChemin": "/approvisionnement/receptions/6b2e0d7c-0000-4000-8000-0000000009c3",
+  "commande": "C-2026-0003",
+  "avis": "ASN-DEMO-0001",
+  "titreAvis": "Avis de livraison du fournisseur",
+  "aide": "Les quantités, lots et dates de péremption annoncés sont proposés à chaque constat ; rien n'est enregistré sans votre saisie.",
+  "cibleTablette": "44"
+}

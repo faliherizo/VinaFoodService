@@ -56,8 +56,8 @@ class ConnecteurRestJsonAdaptateurTest implements ConnecteurFournisseurContrat {
     private final FournisseurSimule simule = new FournisseurSimule();
     private final LocataireId locataire = EchangesFabrique.locataire();
     private final EchangesMemoire hotes = new EchangesMemoire();
-    private final ConnecteurRestJsonAdaptateur rest = new ConnecteurRestJsonAdaptateur(new ClientHttpEchanges(
-            FournisseurSimule.client(Duration.ofSeconds(2)), new ClientHttpEchanges.Reglages(DELAI_REPONSE, 4096, true)),
+    private final ConnecteurRestJsonAdaptateur rest = new ConnecteurRestJsonAdaptateur(FournisseurSimule.client(
+            new ClientHttpEchanges.Reglages(Duration.ofSeconds(2), DELAI_REPONSE, 4096, true)),
             new SecretsConnecteurs(Map.of(locataire.valeur() + "/fournisseur-essai", "jeton-essai")), hotes, JsonMapper.builder().build());
 
     ConnecteurRestJsonAdaptateurTest() {

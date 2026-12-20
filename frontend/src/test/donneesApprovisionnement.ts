@@ -1,5 +1,5 @@
 import type { Commande, LigneCommande, Site } from "../approvisionnement/domaine/modele/Commande";
-import type { ArticleReception, MotifRetour, Reception } from "../approvisionnement/domaine/modele/Reception";
+import type { ArticleReception, AvisReception, MotifRetour, Reception } from "../approvisionnement/domaine/modele/Reception";
 
 /** Données fictives des écrans de commandes (VF-09). */
 export const NORD: Site = { id: "s-nord", code: "CAMP-NORD", nom: "Camp Nord" };
@@ -35,7 +35,15 @@ export const ARTICLE_LAIT: ArticleReception = { denreeId: "d-lait", denree: "Lai
 
 export const A_RECEVOIR: Reception = { commande: { ...ENVOYEE, etat: "ENVOYEE" }, etat: "A_RECEVOIR", version: 0,
   numeroBonLivraison: null, livreeLe: null, commencee: null, attestee: null, articles: [ARTICLE_LAIT, ARTICLE_POULET], montantRetours: 0,
-  remboursement: null };
+  remboursement: null, avis: null };
+
+/** Avis du fournisseur (VF-53) : lait en quantité moindre avec lot et péremption, poulet manquant, fromage non commandé. */
+export const AVIS_NORD: AvisReception = { numero: "ASN-2026-0412", recuLe: "2026-12-06T21:00:00Z", livraisonPrevue: "2026-12-07",
+  estConforme: false, constats: [
+    { type: "QUANTITE", commandee: { codeProduit: "N-204", denree: "Lait 2 %", quantite: 1 },
+      annoncee: { codeProduit: "N-204", quantite: 0.5, lot: "L-2611", peremptionLe: "2027-01-15" } },
+    { type: "NON_COMMANDE", commandee: null, annoncee: { codeProduit: "N-990", quantite: 2, lot: null, peremptionLe: null } },
+    { type: "MANQUANT", commandee: { codeProduit: "N-118", denree: "Poitrine de poulet", quantite: 1 }, annoncee: null }] };
 
 export const EN_COURS: Reception = { ...A_RECEVOIR, etat: "EN_COURS", numeroBonLivraison: "BL-88412", livreeLe: "2026-12-07",
   commencee: { par: "Alex Morin", le: "2026-12-07T13:00:00Z" } };

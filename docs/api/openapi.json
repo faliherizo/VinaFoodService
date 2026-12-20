@@ -17037,6 +17037,35 @@
           }
         }
       },
+      "AvisLivraisonReceptionReponse" : {
+        "type" : "object",
+        "properties" : {
+          "conforme" : {
+            "type" : "boolean"
+          },
+          "ecarts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EcartAvisReponse"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "livraisonPrevue" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "recuLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
       "AvisLivraisonRecuReponse" : {
         "type" : "object",
         "properties" : {
@@ -20130,6 +20159,23 @@
           }
         }
       },
+      "EcartAvisReponse" : {
+        "type" : "object",
+        "properties" : {
+          "annoncee" : {
+            "$ref" : "#/components/schemas/LigneAnnonceeReponse"
+          },
+          "commandee" : {
+            "$ref" : "#/components/schemas/LigneCommandeeReponse"
+          },
+          "difference" : {
+            "type" : "number"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
       "EcartReponse" : {
         "type" : "object",
         "properties" : {
@@ -22014,6 +22060,31 @@
           "codeProduit" : {
             "type" : "string"
           },
+          "lot" : {
+            "type" : "string"
+          },
+          "peremption" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
+      "LigneAnnonceeReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "lot" : {
+            "type" : "string"
+          },
+          "peremption" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "quantite" : {
             "type" : "number"
           }
@@ -22073,6 +22144,23 @@
         }
       },
       "LigneCommandeeAvisReponse" : {
+        "type" : "object",
+        "properties" : {
+          "codeProduit" : {
+            "type" : "string"
+          },
+          "denree" : {
+            "type" : "string"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
+      "LigneCommandeeReponse" : {
         "type" : "object",
         "properties" : {
           "codeProduit" : {
@@ -28077,6 +28165,9 @@
           },
           "attestee" : {
             "$ref" : "#/components/schemas/ActeReceptionReponse"
+          },
+          "avisLivraison" : {
+            "$ref" : "#/components/schemas/AvisLivraisonReceptionReponse"
           },
           "commande" : {
             "$ref" : "#/components/schemas/CommandeReponse"

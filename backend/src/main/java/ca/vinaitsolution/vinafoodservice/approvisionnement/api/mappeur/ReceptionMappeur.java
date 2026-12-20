@@ -1,5 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.api.mappeur;
 
+import ca.vinaitsolution.vinafoodservice.approvisionnement.api.dto.AvisLivraisonReceptionReponse;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.AvisDetailVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.EcartVue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.api.dto.ActeReceptionReponse;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.api.dto.ArticleReceptionReponse;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.api.dto.ConstatReceptionReponse;
@@ -65,7 +68,20 @@ public final class ReceptionMappeur {
                 reception.map(lue -> lue.bon().numero()).orElse(null), reception.map(lue -> lue.bon().livreLe()).orElse(null),
                 reception.map(lue -> acte(lue.suivi().commencee())).orElse(null),
                 reception.flatMap(lue -> lue.suivi().attestee()).map(ReceptionMappeur::acte).orElse(null), articles, retours,
-                reception.flatMap(ReceptionVue::remboursement).map(ReceptionMappeur::remboursement).orElse(null));
+                reception.flatMap(ReceptionVue::remboursement).map(ReceptionMappeur::remboursement).orElse(null),
+                vue.avis().map(ReceptionMappeur::avis).orElse(null));
+    }
+
+    static AvisLivraisonReceptionReponse avis(AvisDetailVue vue) {
+        return new AvisLivraisonReceptionReponse(vue.avis().id(), vue.avis().numero(), vue.avis().recuLe(), vue.livraisonPrevue().orElse(null),
+                vue.conforme(), vue.ecarts().stream().map(ReceptionMappeur::ecart).toList());
+    }
+
+    private static AvisLivraisonReceptionReponse.EcartAvisReponse ecart(EcartVue vue) {
+        return new AvisLivraisonReceptionReponse.EcartAvisReponse(vue.type(), vue.commandee().map(ligne ->
+                new AvisLivraisonReceptionReponse.LigneCommandeeReponse(ligne.codeProduit(), ligne.denree(), ligne.format(), ligne.quantite()))
+                .orElse(null), vue.annoncee().map(ligne -> new AvisLivraisonReceptionReponse.LigneAnnonceeReponse(ligne.codeProduit(),
+                ligne.quantite(), ligne.lot().orElse(null), ligne.peremption().orElse(null))).orElse(null), vue.difference());
     }
 
     private static BigDecimal prixEffectif(ArticleReceptionReponse article, Map<DenreeId, ConstatSaisi> constats) {

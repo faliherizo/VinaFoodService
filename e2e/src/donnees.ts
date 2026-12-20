@@ -47,6 +47,7 @@ import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf27 from "../donnees/vf27-sap.json" with { type: "json" };
 import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json" };
+import vf53 from "../donnees/vf53-reception-avis.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf49 from "../donnees/vf49-reprise-inventaire.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
@@ -1198,6 +1199,15 @@ exiger(VF28.fournisseur.includes("démonstration"), "vf28.fournisseur : fourniss
 exiger(VF28.hote.endsWith(".example"), "vf28.hote : domaine réservé .example, jamais un hôte réel");
 exiger(/^ASN-DEMO-\d{4}$/.test(VF28.avis) && /^C-\d{4}-\d{4}$/.test(VF28.commande), "vf28 : avis ASN-DEMO-NNNN et commande C-AAAA-NNNN");
 exiger(Object.values(VF28.titres).slice(2).every((titre) => titre.includes("{}")), "vf28.titres : le fournisseur ou l'avis est nommé par {}");
+
+/**
+ * VF-53 — avis de livraison fictif ASN-DEMO-0001 de la commande C-2026-0003 (integration/demo.sql, vf53-demo-avis-lots), proposé à
+ * la réception laissée à réceptionner par VF-10. Lecture seule : rien n'est enregistré.
+ */
+export const VF53 = textes(vf53, "vf53");
+exiger(VF53.receptionChemin === `${VF10.listeChemin}/${VF10.envoyeeId}`, "vf53.receptionChemin : la réception de la commande de vf10");
+exiger(VF53.commande === VF10.envoyee && VF53.avis === VF28.avis, "vf53 : la commande de vf10 et l'avis de démonstration de vf28");
+exiger(Number(VF53.cibleTablette) >= 44, "vf53.cibleTablette : au moins 44 px");
 
 /**
  * VF-30 — espace résident et examen des demandes de traiteur (EF du service de traiteur) : seuls des refus sont provoqués

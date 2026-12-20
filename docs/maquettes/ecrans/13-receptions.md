@@ -69,3 +69,16 @@ Un écart suivi d'une story se referme avec elle ; les autres sont retenus.
 - **Retours** : tableau avec le total « Remboursement demandé » ; après l'attestation, le numéro `R-AAAA-NNNN` et le jour
   d'émission de la demande.
 - **Livraison sans commande** : non applicable (on ne reçoit qu'une commande envoyée ; la liste ne montre que celles-là).
+
+## Ajout VF-53 — avis de livraison du fournisseur
+
+Livré avec [VF-53](../../stories/VF-53.md) ([ADR 0158, complément](../../adr/0158-avis-de-livraison-entrants-signes-compares-et-offerts-a-la-reception.md)).
+La maquette ne prévoyait pas d'avis ; il s'ajoute sans changer le parcours.
+
+- **Résumé de l'avis** (section « Avis de livraison du fournisseur », sous l'en-tête de la réception, tant qu'elle n'est pas
+  attestée) : numéro, réception, livraison prévue, nombre d'écarts à la commande et liste des lignes annoncées non commandées
+  (signalées, jamais ajoutées).
+- **Carte d'article** : ce que l'avis annonce (quantité, lot, péremption) et le type d'écart, en texte, jamais par la seule couleur.
+- **Modale du constat** d'un article non encore constaté : quantité, péremption et substitut pré-remplis, avec la mention
+  « Proposé par l'avis du fournisseur {numéro} » et le lot annoncé ; la personne vérifie, corrige, puis enregistre. Un article
+  déjà constaté reprend son dernier constat.

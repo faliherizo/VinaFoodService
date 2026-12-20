@@ -1,11 +1,12 @@
 import type { Acte, PageListe } from "../../domaine/modele/Commande";
 import type {
-  ArticleReception, BonLivraison, Constat, MotifRetour, Reception, ReceptionResume, Remboursement, SaisieConstat,
+  ArticleReception, AvisReception, BonLivraison, Constat, ConstatAvis, MotifRetour, Reception, ReceptionResume, Remboursement,
+  SaisieConstat,
 } from "../../domaine/modele/Reception";
-import { ecartLivraison, etatReception } from "../../domaine/regle/receptions";
+import { ecartAvis, ecartLivraison, etatReception } from "../../domaine/regle/receptions";
 import type {
-  ActeDto, ArticleReceptionDto, ConstatReceptionDto, MotifRetourDto, PageReceptionsDto, ReceptionDetailDto, ReceptionResumeDto,
-  RemboursementReceptionDto,
+  ActeDto, ArticleReceptionDto, AvisLivraisonReceptionDto, ConstatReceptionDto, EcartAvisDto, MotifRetourDto, PageReceptionsDto,
+  ReceptionDetailDto, ReceptionResumeDto, RemboursementReceptionDto,
 } from "../dto/ApprovisionnementDto";
 import { versCommandeResume } from "./mappeurApprovisionnement";
 
@@ -45,12 +46,27 @@ function versRemboursement(dto: RemboursementReceptionDto): Remboursement {
     prix: retour.prix, montant: retour.montant })) };
 }
 
+function versConstatAvis(dto: EcartAvisDto): ConstatAvis {
+  const commandee = dto.commandee ?? null;
+  const annoncee = dto.annoncee ?? null;
+  return { type: ecartAvis(dto.type),
+    commandee: commandee === null ? null : { codeProduit: commandee.codeProduit, denree: commandee.denree ?? "", quantite: commandee.quantite },
+    annoncee: annoncee === null ? null : { codeProduit: annoncee.codeProduit, quantite: annoncee.quantite, lot: annoncee.lot ?? null,
+      peremptionLe: annoncee.peremption ?? null } };
+}
+
+function versAvis(dto: AvisLivraisonReceptionDto | null | undefined): AvisReception | null {
+  if (dto === null || dto === undefined) return null;
+  return { numero: dto.numero, recuLe: dto.recuLe, livraisonPrevue: dto.livraisonPrevue ?? null, estConforme: dto.conforme,
+    constats: (dto.ecarts ?? []).map(versConstatAvis) };
+}
+
 export function versReception(dto: ReceptionDetailDto): Reception {
   const remboursement = dto.remboursement ?? null;
   return { commande: versCommandeResume(dto.commande), etat: etatReception(dto.etat), version: dto.version,
     numeroBonLivraison: dto.numeroBonLivraison ?? null, livreeLe: dto.livreeLe ?? null, commencee: versActe(dto.commencee),
     attestee: versActe(dto.attestee), articles: (dto.articles ?? []).map(versArticle), montantRetours: dto.montantRetours,
-    remboursement: remboursement === null ? null : versRemboursement(remboursement) };
+    remboursement: remboursement === null ? null : versRemboursement(remboursement), avis: versAvis(dto.avisLivraison) };
 }
 
 function vide(texte: string): string | null {

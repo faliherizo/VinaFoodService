@@ -1129,6 +1129,7 @@
       "integration.echanges.avis-non-authentifie": "Avis de livraison refusé : authentification du fournisseur invalide",
       "integration.echanges.avis-numero-invalide": "Numéro d'avis invalide (lettres, chiffres, . _ / -, 1 à 40 caractères)",
       "integration.echanges.avis-quantite-invalide": "Quantité invalide (0 à 99 999, au plus 3 décimales)",
+      "integration.echanges.avis-lot-invalide": "Numéro de lot invalide (1 à 40 caractères : lettres, chiffres, espace, . _ / -)",
       "integration.echanges.capacite-inconnue": "Échange inconnu : choisissez parmi les prix, les bons et les avis de livraison",
       "integration.echanges.capacite-non-offerte": "Ce connecteur n'assure pas cet échange",
       "integration.echanges.capacites-vides": "Choisissez au moins un échange assuré par le connecteur",
@@ -7977,6 +7978,31 @@
         "commencee": "Réception commencée.",
         "constat": "Constat de {{denree}} enregistré.",
         "attestee": "Réception attestée."
+      },
+      "avis": {
+        "titre": "Avis de livraison du fournisseur",
+        "recu": "Avis {{numero}} reçu le {{jour}}, livraison prévue le {{livraison}}.",
+        "recuSansDate": "Avis {{numero}} reçu le {{jour}}.",
+        "conforme": "L'avis est conforme à la commande.",
+        "ecarts_one": "L'avis annonce {{count}} écart à la commande.",
+        "ecarts_other": "L'avis annonce {{count}} écarts à la commande.",
+        "aide": "Les quantités, lots et dates de péremption annoncés sont proposés à chaque constat ; rien n'est enregistré sans votre saisie.",
+        "nonCommandes": "Annoncés sans être commandés",
+        "nonCommande": "{{code}} : {{quantite}}",
+        "propose": "Proposé par l'avis du fournisseur {{numero}} : vérifiez et corrigez au besoin.",
+        "annonce": "Annoncé par le fournisseur : {{quantite}} × {{format}}",
+        "lot": "Lot annoncé : {{lot}}",
+        "peremption": "Péremption annoncée : {{jour}}",
+        "substitut": "Produit annoncé à la place : {{code}}",
+        "substitution": "Produit {{code}} annoncé par le fournisseur",
+        "type": {
+          "CONFORME": "Conforme à la commande",
+          "QUANTITE": "Quantité différente",
+          "MANQUANT": "Annoncé manquant",
+          "SUBSTITUTION": "Substitution annoncée",
+          "NON_COMMANDE": "Non commandé",
+          "INCONNU": "Écart inconnu"
+        }
       }
     }
   },

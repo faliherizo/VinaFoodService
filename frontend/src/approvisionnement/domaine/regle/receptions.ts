@@ -1,6 +1,6 @@
 import {
-  ECARTS_LIVRAISON, ETAPES_RECEPTION, ETATS_RECEPTION, type ArticleReception, type EcartLivraison, type EtapeReception, type EtatReception,
-  type Reception,
+  ECARTS_AVIS, ECARTS_LIVRAISON, ETAPES_RECEPTION, ETATS_RECEPTION, type ArticleReception, type AvisReception, type ConstatAvis,
+  type EcartAvis, type EcartLivraison, type EtapeReception, type EtatReception, type PropositionAvis, type Reception,
 } from "../modele/Reception";
 
 /** État reçu du serveur ; un code inconnu devient « INCONNU » (jamais modifiable). */
@@ -10,6 +10,44 @@ export function etatReception(code: string | null | undefined): EtatReception {
 
 export function ecartLivraison(code: string | null | undefined): EcartLivraison {
   return ECARTS_LIVRAISON.find((ecart) => ecart === code) ?? "INCONNU";
+}
+
+export function ecartAvis(code: string | null | undefined): EcartAvis {
+  return ECARTS_AVIS.find((ecart) => ecart === code) ?? "INCONNU";
+}
+
+/** Constat de l'avis qui porte sur l'article commandé (même code produit) ; `null` si l'avis n'en dit rien. */
+function constatDeLArticle(avis: AvisReception, article: ArticleReception): ConstatAvis | null {
+  return avis.constats.find((constat) => constat.commandee?.codeProduit === article.codeProduit) ?? null;
+}
+
+/**
+ * Proposition de l'avis pour un article (VF-53, ADR 0158) : la quantité annoncée (zéro si l'article manque), le lot et la péremption
+ * annoncés et, pour une substitution, le code de l'article livré à la place ; `null` sans avis, ou si l'avis ne nomme pas l'article.
+ */
+export function propositionAvis(avis: AvisReception | null, article: ArticleReception): PropositionAvis | null {
+  if (avis === null) return null;
+  const constat = constatDeLArticle(avis, article);
+  if (constat === null) return null;
+  return proposee(avis.numero, constat);
+}
+
+/** Un article manquant n'a pas de ligne annoncée : la proposition est alors une livraison de zéro, sans lot ni péremption. */
+function proposee(numeroAvis: string, constat: ConstatAvis): PropositionAvis {
+  const annoncee = constat.annoncee;
+  if (annoncee === null) return { numeroAvis, type: constat.type, quantiteLivree: 0, lot: null, peremptionLe: null, codeSubstitut: null };
+  return { numeroAvis, type: constat.type, quantiteLivree: annoncee.quantite, lot: annoncee.lot, peremptionLe: annoncee.peremptionLe,
+    codeSubstitut: constat.type === "SUBSTITUTION" ? annoncee.codeProduit : null };
+}
+
+/** Lignes que l'avis annonce sans qu'elles soient commandées : signalées, jamais ajoutées à la réception. */
+export function annoncesNonCommandees(avis: AvisReception): readonly ConstatAvis[] {
+  return avis.constats.filter((constat) => constat.type === "NON_COMMANDE");
+}
+
+/** Nombre de constats de l'avis qui ne sont pas conformes à la commande. */
+export function ecartsAvis(avis: AvisReception): number {
+  return avis.constats.filter((constat) => constat.type !== "CONFORME").length;
 }
 
 /** Seule une réception en cours se constate et s'atteste ; attestée, elle est figée (ADR 0130). */

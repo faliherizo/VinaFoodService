@@ -172,7 +172,7 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
     const commande = this.commandes.get(commandeId);
     if (commande?.etat !== "ENVOYEE") return Promise.reject(new ErreurApi(404, RECEPTION_INTROUVABLE));
     return Promise.resolve(this.receptions.get(commandeId) ?? { commande, etat: "A_RECEVOIR", version: 0, numeroBonLivraison: null,
-      livreeLe: null, commencee: null, attestee: null, montantRetours: 0, remboursement: null,
+      livreeLe: null, commencee: null, attestee: null, montantRetours: 0, remboursement: null, avis: null,
       articles: commande.lignesCommandees.filter((ligne) => ligne.quantite > 0).map((ligne): ArticleReception => ({
         denreeId: ligne.denreeId, denree: ligne.denree, uniteId: ligne.uniteId, codeProduit: ligne.codeProduit, format: ligne.format,
         facteur: ligne.facteur, commandee: ligne.quantite, prix: ligne.prix, constat: null })) });
@@ -226,7 +226,7 @@ export class ApprovisionnementMemoire implements ApprovisionnementGateway {
         return { denreeId: article.denreeId, denree: article.denree, motifRetourId: article.constat?.motifRetourId ?? "", quantite, prix,
           montant: montant(quantite, prix) };
       });
-      return { ...reception, etat: "ATTESTEE", attestee: this.acte(), remboursement: retours.length === 0 ? null
+      return { ...reception, etat: "ATTESTEE", attestee: this.acte(), avis: null, remboursement: retours.length === 0 ? null
         : { numero: reception.commande.numero.replace(/^C/, "R"), montant: reception.montantRetours, emiseLe: this.acte().le, retours } };
     });
   }
