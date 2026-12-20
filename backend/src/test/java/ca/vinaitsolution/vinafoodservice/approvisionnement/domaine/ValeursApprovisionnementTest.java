@@ -26,6 +26,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Denree
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatCommandeFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroCommandeFournisseur;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroLotFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.OffreFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PeriodeBesoins;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.PermissionApprovisionnement;
@@ -123,6 +124,57 @@ class ValeursApprovisionnementTest {
 
         // Assert
         assertThat(adresse.valeur()).isEqualTo("commandes@fournisseur-fictif.example");
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   ", "#L-2611", "-L2611", "L\u00e92611", "L-2611;DROP", "L\n2611"})
+    void doitRefuserUnNumeroDeLotDuFournisseurHorsDeSaForme(String texte) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new NumeroLotFournisseur(texte))
+                .extracting(ValidationEchouee::erreurs).asInstanceOf(LIST)
+                .containsExactly(new ErreurChamp(NumeroLotFournisseur.CHAMP, NumeroLotFournisseur.INVALIDE));
+    }
+
+    @Test
+    void doitRefuserUnNumeroDeLotDuFournisseurTropLong() {
+        // Arrange
+        String texte = "L" + "1".repeat(NumeroLotFournisseur.MAXIMUM);
+
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new NumeroLotFournisseur(texte));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"L-2611", "2611", "lot 12.a_b/3", " L-2611 "})
+    void doitAdmettreUnNumeroDeLotDuFournisseurDeSaForme(String texte) {
+        // Act
+        NumeroLotFournisseur lot = new NumeroLotFournisseur(texte);
+
+        // Assert
+        assertThat(lot.valeur()).isEqualTo(texte.strip());
+    }
+
+    @Test
+    void doitAdmettreUnNumeroDeLotDuFournisseurDeLongueurMaximale() {
+        // Arrange
+        String texte = "L" + "1".repeat(NumeroLotFournisseur.MAXIMUM - 1);
+
+        // Act
+        NumeroLotFournisseur lot = new NumeroLotFournisseur(texte);
+
+        // Assert
+        assertThat(lot.valeur()).hasSize(NumeroLotFournisseur.MAXIMUM);
+    }
+
+    @Test
+    void doitLaisserVideUnNumeroDeLotNonInscrit() {
+        // Act
+        List<Optional<NumeroLotFournisseur>> saisis = Stream.of(Optional.<String>empty(), Optional.of("  "), Optional.of("L-1"))
+                .map(NumeroLotFournisseur::saisi).toList();
+
+        // Assert
+        assertThat(saisis).containsExactly(Optional.empty(), Optional.empty(), Optional.of(new NumeroLotFournisseur("L-1")));
     }
 
     @ParameterizedTest

@@ -70,7 +70,7 @@ function ChampsSurplus({ references, erreur }: { readonly references: References
 function ChampsDenree({ siteId, denreeId, erreur }: { readonly siteId: string; readonly denreeId: string; readonly erreur: unknown }) {
   const { t, i18n } = useTranslation();
   const positions = usePositions(siteId, 1).data?.elements ?? [];
-  const lots = (useLots(siteId, false, 1).data?.elements ?? []).filter((lot) => lot.denreeId === denreeId && lot.congeleLe === null);
+  const lots = (useLots(siteId, { aEcheance: false, numero: "" }, 1).data?.elements ?? []).filter((lot) => lot.denreeId === denreeId && lot.congeleLe === null);
   const unites = useReferencesInventaire().data?.unites ?? [];
   const principale = positions.find((position) => position.denreeId === denreeId)?.unitePrincipaleId ?? "";
   return (

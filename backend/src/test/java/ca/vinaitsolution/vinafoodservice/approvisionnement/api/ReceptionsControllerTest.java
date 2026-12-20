@@ -269,6 +269,33 @@ class ReceptionsControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitConserverLeNumeroDeLotDuFournisseurInscritAuConstat() throws Exception {
+        // Arrange
+        String commande = commencee();
+
+        // Act
+        ResultActions reponse = constater(commande, jeu.cout.poulet, "\"0\"", "{\"quantiteLivree\": 1, \"numeroLot\": \" L-2611/b \"}");
+
+        // Assert
+        reponse.andExpect(status().isNoContent());
+        String poulet = "$.articles[?(@.denreeId == '" + jeu.cout.poulet + "')].constat";
+        envoyer(get(reception(commande)), lectrice).andExpect(jsonPath(poulet + ".numeroLot").value("L-2611/b"));
+    }
+
+    @Test
+    void doitRefuserUnNumeroDeLotDuFournisseurHorsDeSaForme() throws Exception {
+        // Arrange
+        String commande = commencee();
+
+        // Act
+        ResultActions reponse = constater(commande, jeu.cout.poulet, "\"0\"", "{\"quantiteLivree\": 1, \"numeroLot\": \"#L-2611\"}");
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("numeroLot"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("approvisionnement.reception.lot-invalide"));
+    }
+
+    @Test
     void doitRendreIntrouvableLeConstatDUneDenreeNonCommandee() throws Exception {
         // Arrange
         String commande = commencee();
@@ -313,7 +340,7 @@ class ReceptionsControllerTest extends IntegrationPostgres {
         constater(commande, jeu.cout.poulet, "\"0\"", "{\"quantiteLivree\": 1, \"estConforme\": false, \"motifRetourId\": \"" + motif
                 + "\", \"quantiteRetournee\": 1}").andExpect(status().isNoContent());
         constater(commande, jeu.cout.lait, "\"1\"", "{\"quantiteLivree\": 1, \"peremptionLe\": \"" + aujourdhui().plusDays(10) + "\", "
-                + "\"substitution\": {\"description\": \"Lait 1 %\", \"prix\": 24, \"estAcceptee\": true}}").andExpect(status().isNoContent());
+                + "\"numeroLot\": \"L-2611\", \"substitution\": {\"description\": \"Lait 1 %\", \"prix\": 24, \"estAcceptee\": true}}").andExpect(status().isNoContent());
 
         // Act
         ResultActions reponse = attester(commande, "\"2\"", true);
@@ -332,6 +359,8 @@ class ReceptionsControllerTest extends IntegrationPostgres {
                     .containsEntry("origine_type", "RECEPTION");
             assertThat((BigDecimal) mouvement.get("cout_unitaire")).isPositive();
         });
+        assertThat(proprietaire().sql("SELECT numero FROM inventaire.lot WHERE locataire_id = :t").param("t", jeu.locataire())
+                .query(String.class).list()).containsExactly("L-2611");
         assertThat(proprietaire().sql("SELECT destinataire FROM notification.notification WHERE locataire_id = :t "
                 + "AND type = 'DEMANDE_REMBOURSEMENT'").param("t", jeu.locataire()).query(String.class).list())
                 .containsExactly("commandes@nord.example");

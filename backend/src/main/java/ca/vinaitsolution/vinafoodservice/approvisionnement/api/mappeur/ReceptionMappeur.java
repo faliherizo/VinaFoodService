@@ -23,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Articl
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatSaisi;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroLotFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.RetourFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.UniteId;
 import ca.vinaitsolution.vinafoodservice.commun.api.dto.PageReponse;
@@ -104,7 +105,8 @@ public final class ReceptionMappeur {
                 constat.retour().map(retour -> retour.motif().valeur()).orElse(null),
                 constat.substitution().map(produit -> new SubstitutionReceptionReponse(produit.description(), produit.prix().orElse(null),
                         produit.estAcceptee())).orElse(null),
-                constat.peremption().orElse(null), attendu.ecart(constat).name(), acte(saisi.saisie()));
+                constat.peremption().orElse(null), constat.lot().map(NumeroLotFournisseur::valeur).orElse(null),
+                attendu.ecart(constat).name(), acte(saisi.saisie()));
     }
 
     private static RemboursementReceptionReponse remboursement(ReceptionVue.RemboursementVue demande) {

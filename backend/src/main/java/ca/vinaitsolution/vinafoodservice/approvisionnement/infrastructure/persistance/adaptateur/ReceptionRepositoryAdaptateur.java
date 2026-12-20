@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatRe
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifRetourId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroCommandeFournisseur;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroLotFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.RetourFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SiteId;
@@ -130,7 +131,8 @@ public class ReceptionRepositoryAdaptateur implements ReceptionRepository {
                 .setParameter("substitution", substitution.map(Substitution::description).orElse(null))
                 .setParameter("prixSubstitution", substitution.flatMap(Substitution::prix).orElse(null))
                 .setParameter("acceptee", substitution.map(Substitution::estAcceptee).orElse(null))
-                .setParameter("peremption", constat.peremption().orElse(null)).setParameter("par", saisi.saisie().par().sujet())
+                .setParameter("peremption", constat.peremption().orElse(null))
+                .setParameter("lot", constat.lot().map(NumeroLotFournisseur::valeur).orElse(null)).setParameter("par", saisi.saisie().par().sujet())
                 .setParameter("le", saisi.saisie().le()).executeUpdate();
     }
 

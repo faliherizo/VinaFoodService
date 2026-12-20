@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
-import { compteLocal, constatLocal, PAQUET, PAQUET_REGISTRES, registreLocal } from "../../../test/donneesSynchronisation";
+import {
+  compteLocal, constatLocal, PAQUET, PAQUET_AVIS, PAQUET_REGISTRES, registreLocal,
+} from "../../../test/donneesSynchronisation";
 import { SynchronisationGatewayHttp } from "./SynchronisationGatewayHttp";
 
 const RESULTAT = { operationId: "a", statut: "APPLIQUEE", code: null, version: 4, conflit: null };
@@ -11,6 +13,9 @@ function gateway(statut = "APPLIQUEE") {
     "/api/v1/synchronisation/sites/site%2Fnord/paquet": () => ({ ...PAQUET, extra: true }),
     "/api/v1/synchronisation/sites/site-nord/paquet": () => PAQUET_REGISTRES,
     "/api/v1/synchronisation/sites/site-sans-lieux/paquet": () => ({ ...PAQUET, lieux: null }),
+    "/api/v1/synchronisation/sites/site-avis/paquet": () => PAQUET_AVIS,
+    "/api/v1/synchronisation/sites/site-ancien/paquet": () => ({ ...PAQUET, receptions: PAQUET.receptions.map((reception) => ({
+      ...reception, articles: reception.articles.map((article) => ({ ...article, annonce: undefined })) })) }),
     "/api/v1/synchronisation/lots": () => ({ resultats: [{ ...RESULTAT, statut }] }),
   });
   return { http, synchronisation: new SynchronisationGatewayHttp(http) };
@@ -37,6 +42,18 @@ describe("SynchronisationGatewayHttp", () => {
 
     // Assert
     expect(paquet).toEqual(PAQUET);
+  });
+
+  it("lit ce que l'avis annonce par article, absent d'un serveur antérieur à VF-55 (VF-55)", async () => {
+    // Arrange
+    const { synchronisation } = gateway();
+
+    // Act
+    const paquets = [await synchronisation.telechargerPaquet("site-avis"), await synchronisation.telechargerPaquet("site-ancien")];
+
+    // Assert
+    expect(paquets[0]).toEqual(PAQUET_AVIS);
+    expect(paquets[1]).toEqual(PAQUET);
   });
 
   it("envoie chaque saisie avec sa clé, son type, son instant et son contenu", async () => {

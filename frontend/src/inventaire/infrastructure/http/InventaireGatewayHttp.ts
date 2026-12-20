@@ -2,7 +2,7 @@ import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { InventaireGateway } from "../../application/port/InventaireGateway";
 import { nombreSaisi } from "../../domaine/regle/quantites";
 import type {
-  Congelation, Lot, ReferencesCongelation, SaisieCongelation, SaisieLot,
+  Congelation, FiltreLots, Lot, ReferencesCongelation, SaisieCongelation, SaisieLot,
   LigneBilan, LignePrise, Mouvement, PageListe, ParametresInventaire, Periode, PositionDenree, Prise, PriseResume, ReferencesInventaire,
   SaisieAjustement, SaisieComptage, SaisieParametres, SyntheseSite, ValeurSite,
 } from "../../domaine/modele/Inventaire";
@@ -102,8 +102,8 @@ export class InventaireGatewayHttp implements InventaireGateway {
     return versPrise(await this.http.envoyer<PriseDto>(`${prise(priseId)}/terminer`));
   }
 
-  async listerLots(siteId: string, aEcheance: boolean, page: number): Promise<PageListe<Lot>> {
-    const parametres = requete({ aEcheance: aEcheance ? "true" : "", ...pagination(page) });
+  async listerLots(siteId: string, filtre: FiltreLots, page: number): Promise<PageListe<Lot>> {
+    const parametres = requete({ aEcheance: filtre.aEcheance ? "true" : "", numero: filtre.numero.trim(), ...pagination(page) });
     return versPage(await this.http.lire<PageDto<LotDto>>(`${site(siteId)}/lots?${parametres}`), versLot);
   }
 

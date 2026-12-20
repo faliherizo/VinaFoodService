@@ -49,6 +49,7 @@ import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf27 from "../donnees/vf27-sap.json" with { type: "json" };
 import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json" };
 import vf53 from "../donnees/vf53-reception-avis.json" with { type: "json" };
+import vf55 from "../donnees/vf55-lot-fournisseur.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf49 from "../donnees/vf49-reprise-inventaire.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
@@ -1212,6 +1213,24 @@ export const VF53 = textes(vf53, "vf53");
 exiger(VF53.receptionChemin === `${VF10.listeChemin}/${VF10.envoyeeId}`, "vf53.receptionChemin : la réception de la commande de vf10");
 exiger(VF53.commande === VF10.envoyee && VF53.avis === VF28.avis, "vf53 : la commande de vf10 et l'avis de démonstration de vf28");
 exiger(Number(VF53.cibleTablette) >= 44, "vf53.cibleTablette : au moins 44 px");
+
+/**
+ * VF-55 — lot du fournisseur et avis hors ligne : une réception attendue fictive, avec ce que l'avis annonce pour son article, est
+ * ajoutée au paquet téléchargé (le jeu de démonstration n'en a aucune en cours) ; la recherche d'un numéro de lot lit le lot de
+ * démonstration de vf12. Rien n'est enregistré.
+ */
+export const VF55 = {
+  reception: vf55.reception,
+  lot: texte(vf55.reception.articles[0]?.annonce.lot, "vf55.reception.articles[0].annonce.lot"),
+  peremption: texte(vf55.reception.articles[0]?.annonce.peremptionLe, "vf55.reception.articles[0].annonce.peremptionLe"),
+  quantite: String(vf55.reception.articles[0]?.annonce.quantite),
+  lotMalForme: texte(vf55.lotMalForme, "vf55.lotMalForme"),
+  numeroInconnu: texte(vf55.numeroInconnu, "vf55.numeroInconnu"),
+  libelles: textes(vf55.libelles, "vf55.libelles"),
+  textes: textes(vf55.textes, "vf55.textes"),
+};
+exiger(VF55.textes.aucunNumero.includes(VF55.numeroInconnu), "vf55.textes.aucunNumero : cite le numéro inconnu");
+exiger(VF55.textes.propose.endsWith(vf55.reception.articles[0]?.annonce.numeroAvis ?? "?"), "vf55.textes.propose : cite l'avis");
 
 /**
  * VF-30 — espace résident et examen des demandes de traiteur (EF du service de traiteur) : seuls des refus sont provoqués

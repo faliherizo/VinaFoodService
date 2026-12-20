@@ -5,8 +5,8 @@ export const PAQUET: PaquetSite = {
   site: { id: "site-nord", nom: "Camp Nord" },
   validite: { telechargeLe: "2026-12-05T11:00:00Z", valideJusquau: "2026-12-08T11:00:00Z", dureeHeures: 72 },
   receptions: [{ commandeId: "cmd-1", numero: "BC-2026-0042", numeroBonLivraison: "BL-881", livreeLe: "2026-12-05", version: 3,
-    articles: [{ denreeId: "farine", denreeNom: "Farine tout usage", format: "sac 20 kg", commandee: 4, livree: null },
-      { denreeId: "lait", denreeNom: "Lait 2 %", format: "caisse 4 × 4 L", commandee: 6, livree: 6 }] }],
+    articles: [{ denreeId: "farine", denreeNom: "Farine tout usage", format: "sac 20 kg", commandee: 4, livree: null, annonce: null },
+      { denreeId: "lait", denreeNom: "Lait 2 %", format: "caisse 4 × 4 L", commandee: 6, livree: 6, annonce: null }] }],
   motifsRetour: [{ id: "motif-bris", code: "BRIS", libelles: { "fr-CA": "Emballage brisé", "en-CA": "Broken packaging" } },
     { id: "motif-temp", code: "TEMP", libelles: { "fr-CA": "Température non conforme" } }],
   prise: { id: "prise-1", commenceeLe: "2026-12-05T10:30:00Z", lignes: [
@@ -14,6 +14,17 @@ export const PAQUET: PaquetSite = {
     { denreeId: "lait", denreeNom: "Lait 2 %", uniteId: "l", quantite: 12, compteeLe: "2026-12-05T10:40:00Z" }] },
   lieux: [], production: null, congelation: null, denreesLot: null,
 };
+
+/**
+ * Le même site dont le fournisseur a envoyé un avis de livraison (VF-55) : la farine, encore à constater, est annoncée à 3 sacs avec
+ * un lot et une péremption, livrés à la place par un autre article ; le lait, déjà constaté, est annoncé conforme.
+ */
+export const PAQUET_AVIS: PaquetSite = { ...PAQUET, receptions: [{ commandeId: "cmd-1", numero: "BC-2026-0042",
+  numeroBonLivraison: "BL-881", livreeLe: "2026-12-05", version: 3, articles: [
+    { denreeId: "farine", denreeNom: "Farine tout usage", format: "sac 20 kg", commandee: 4, livree: null, annonce: {
+      numeroAvis: "ASN-2026-0412", type: "SUBSTITUTION", quantite: 3, lot: "L-2611", peremptionLe: "2027-01-15", codeSubstitut: "FAR-25" } },
+    { denreeId: "lait", denreeNom: "Lait 2 %", format: "caisse 4 × 4 L", commandee: 6, livree: 6, annonce: {
+      numeroAvis: "ASN-2026-0412", type: "CONFORME", quantite: 6, lot: "L-LAIT", peremptionLe: null, codeSubstitut: null } }] }] };
 
 /**
  * Le même site avec les registres tenus hors ligne (VF-40) : deux lieux, le dîner du jour (un mets déjà saisi), deux durées, un

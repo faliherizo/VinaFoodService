@@ -30,6 +30,7 @@ public final class LotsSql {
             + "ON i.locataire_id = l.locataire_id AND i.lot_id = l.id WHERE l.locataire_id = :locataire AND l.site_id = :site "
             + "AND (CAST(:denree AS uuid) IS NULL OR l.denree_id = :denree) "
             + "AND (CAST(:horizon AS date) IS NULL OR l.peremption <= :horizon) "
+            + "AND (CAST(:numero AS varchar) IS NULL OR strpos(upper(l.numero), upper(CAST(:numero AS varchar))) > 0) "
             + "GROUP BY l.locataire_id, l.id HAVING SUM(i.quantite) > 0) lots";
 
     public static final String LOTS = "SELECT id, denree_id, unite_id, numero, peremption, lieu_id, congele_le, cree_le, restant"

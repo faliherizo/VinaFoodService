@@ -71,6 +71,48 @@ class SynchronisationControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitJoindreAChaqueArticleCeQueLAvisDeLivraisonAnnonce() throws Exception {
+        // Arrange
+        String code = proprietaire().sql("SELECT code_produit FROM approvisionnement.ligne_commande WHERE locataire_id = :t "
+                + "AND commande_id = :c AND denree_id = :d").param("t", jeu.locataire()).param("c", UUID.fromString(commande))
+                .param("d", jeu.cout.poulet).query(String.class).single();
+        proprietaire().sql("INSERT INTO integration.avis_livraison (locataire_id, id, fournisseur_id, numero, commande_id, numero_commande, "
+                + "site_id, nombre_lignes, lignes, recu_le) SELECT locataire_id, gen_random_uuid(), fournisseur_id, 'ASN-55', id, numero, "
+                + "site_id, 1, :lignes, now() FROM approvisionnement.commande WHERE locataire_id = :t AND id = :c")
+                .param("lignes", "[{\"code\":\"" + code + "\",\"quantite\":0.5,\"remplace\":null,\"lot\":\"L-2611\","
+                        + "\"peremption\":\"2027-01-15\"}]").param("t", jeu.locataire()).param("c", UUID.fromString(commande)).update();
+        String poulet = "$.receptions[0].articles[?(@.denreeId == '" + jeu.cout.poulet + "')].annonce";
+
+        // Act
+        ResultActions reponse = envoyer(get(paquet(jeu.cout.site)), tablette);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath(poulet + ".numeroAvis").value("ASN-55"))
+                .andExpect(jsonPath(poulet + ".type").value("QUANTITE")).andExpect(jsonPath(poulet + ".quantite").value(0.5))
+                .andExpect(jsonPath(poulet + ".lot").value("L-2611")).andExpect(jsonPath(poulet + ".peremptionLe").value("2027-01-15"))
+                .andExpect(jsonPath("$.receptions[0].articles[?(@.denreeId == '" + jeu.cout.lait + "')].annonce.type")
+                        .value("MANQUANT"));
+    }
+
+    @Test
+    void doitRejouerLeLotDuFournisseurSaisiHorsLigne() throws Exception {
+        // Arrange
+        String operation = "{\"operationId\": \"" + UUID.randomUUID() + "\", \"type\": \"CONSTAT_RECEPTION\", \"saisieLe\": \""
+                + Instant.now() + "\", \"constat\": {\"commandeId\": \"" + commande + "\", \"denreeId\": \"" + jeu.cout.poulet
+                + "\", \"versionLue\": 0, \"quantiteLivree\": 1, \"peremptionLe\": \"2027-01-15\", \"numeroLot\": \"L-2611\"}}";
+
+        // Act
+        ResultActions reponse = envoyer(post(LOTS), tablette, lot(operation));
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.resultats[0].statut").value("APPLIQUEE"));
+        assertThat(proprietaire().sql("SELECT numero_lot FROM approvisionnement.constat_reception WHERE locataire_id = :t")
+                .param("t", jeu.locataire()).query(String.class).single()).isEqualTo("L-2611");
+        envoyer(post(LOTS), tablette, lot(operation.replace("L-2611", "#mal"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.resultats[0].statut").value("DOUBLON"));
+    }
+
+    @Test
     void doitListerLesSitesDeLaPortee() throws Exception {
         // Arrange
         String limite = Jetons.porteurLimite(jeu.locataire(), jeu.cout.site, TABLETTE);

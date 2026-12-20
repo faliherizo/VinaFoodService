@@ -388,7 +388,7 @@ class SynchronisationApplicationTest {
         return new SynchroniserLotCommande.OperationSaisie(new OperationId(cle), MAINTENANT.minusSeconds(120),
                 new SynchroniserLotCommande.ConstatReception(new ReceptionsHorsLigne.Constat(UUID.randomUUID(), UUID.randomUUID(), 2,
                         new ReceptionsHorsLigne.Saisie(Optional.of(BigDecimal.ONE), true, ReceptionsHorsLigne.Retour.AUCUN,
-                                Optional.empty()))));
+                                Optional.empty(), Optional.empty()))));
     }
 
     private static SynchroniserLotCommande.OperationSaisie compte() {

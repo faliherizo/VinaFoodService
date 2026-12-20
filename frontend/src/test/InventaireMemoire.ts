@@ -1,7 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { InventaireGateway } from "../inventaire/application/port/InventaireGateway";
 import type {
-  Congelation, Lot, ReferencesCongelation, SaisieCongelation, SaisieLot,
+  Congelation, FiltreLots, Lot, ReferencesCongelation, SaisieCongelation, SaisieLot,
   LigneBilan, LignePrise, Mouvement, PageListe, ParametresInventaire, Periode, PositionDenree, Prise, PriseResume, ReferencesInventaire,
   SaisieAjustement, SaisieComptage, SaisieParametres, SyntheseSite, ValeurSite,
 } from "../inventaire/domaine/modele/Inventaire";
@@ -67,6 +67,7 @@ export class InventaireMemoire implements InventaireGateway {
   readonly congelationsInscrites: SaisieCongelation[] = [];
   readonly retraits: { congelationId: string; quantite: string }[] = [];
   readonly filtresLots: boolean[] = [];
+  readonly numerosLots: string[] = [];
   readonly filtresCongelations: boolean[] = [];
 
   constructor(contenu: ContenuInventaire = {}) {
@@ -233,11 +234,17 @@ export class InventaireMemoire implements InventaireGateway {
     });
   }
 
-  listerLots(siteId: string, aEcheance: boolean, numero: number): Promise<PageListe<Lot>> {
-    this.filtresLots.push(aEcheance);
+  listerLots(siteId: string, filtre: FiltreLots, numero: number): Promise<PageListe<Lot>> {
+    this.filtresLots.push(filtre.aEcheance);
+    this.numerosLots.push(filtre.numero);
+    const cherche = filtre.numero.trim().toUpperCase();
     return this.lecture(() => {
       this.exigerSite(siteId);
-      return page(this.contenu.lots.filter((lot) => !aEcheance || lot.echeance !== null), numero);
+      if (cherche.length > 40) {
+        throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "numero", code: "inventaire.lot.numero-trop-long" }]);
+      }
+      return page(this.contenu.lots.filter((lot) => (!filtre.aEcheance || lot.echeance !== null)
+        && (lot.numero ?? "").toUpperCase().includes(cherche)), numero);
     });
   }
 

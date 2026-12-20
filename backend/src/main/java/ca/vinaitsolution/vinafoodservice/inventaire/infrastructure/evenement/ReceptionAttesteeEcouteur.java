@@ -19,8 +19,8 @@ import java.util.Optional;
 /**
  * Réception attestée (VF-10, EF-42 ; ADR 0123, 0130) : une entrée par denrée gardée, au coût figé de la commande, origine
  * {@code RECEPTION}. Synchrone, dans la transaction de l'attestation : un refus de l'inventaire annule l'attestation ; un événement
- * rejoué n'écrit rien (idempotence du point d'entrée). Une ligne reçue avec une date de péremption crée son lot à l'entrée (VF-12,
- * ADR 0132) ; le numéro de lot du fournisseur n'est pas encore saisi au constat.
+ * rejoué n'écrit rien (idempotence du point d'entrée). Une ligne reçue avec une date de péremption ou un numéro de lot du fournisseur
+ * crée son lot à l'entrée, qui porte l'un et l'autre (VF-12, VF-55 ; ADR 0132) : le lot se retrouve par son numéro lors d'un rappel.
  */
 @Component
 public class ReceptionAttesteeEcouteur {
@@ -41,7 +41,7 @@ public class ReceptionAttesteeEcouteur {
     }
 
     private static EnregistrerMouvementCommande.Mouvement entree(ReceptionAttestee.Entree entree) {
-        CaracteristiquesLot lot = new CaracteristiquesLot(entree.peremption(), Optional.empty(), Optional.empty());
+        CaracteristiquesLot lot = new CaracteristiquesLot(entree.peremption(), entree.numeroLot(), Optional.empty());
         return new EnregistrerMouvementCommande.Mouvement(new DenreeId(entree.denree()), NatureMouvement.ENTREE,
                 new QuantiteSaisie(Optional.of(entree.quantite()), Optional.of(new UniteId(entree.unite()))),
                 Optional.of(entree.coutUnitaire()), Optional.of(lot).filter(CaracteristiquesLot::estIdentifiable));

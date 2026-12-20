@@ -47,6 +47,8 @@ export interface Constat {
   readonly motifRetourId: string | null;
   readonly substitution: Substitution | null;
   readonly peremptionLe: string | null;
+  /** Numéro de lot du fournisseur inscrit au constat (VF-55) ; `null` : non inscrit. */
+  readonly numeroLot: string | null;
   readonly ecart: EcartLivraison;
   readonly saisie: Acte;
 }
@@ -151,7 +153,7 @@ export interface BonLivraison {
   readonly livreeLe: string;
 }
 
-/** Constat saisi ; quantités `null` si absentes, motif et péremption vides si non choisis. */
+/** Constat saisi ; quantités `null` si absentes, motif, péremption et lot du fournisseur vides si non choisis. */
 export interface SaisieConstat {
   readonly quantiteLivree: number | null;
   readonly estConforme: boolean;
@@ -159,4 +161,5 @@ export interface SaisieConstat {
   readonly quantiteRetournee: number | null;
   readonly substitution: Substitution | null;
   readonly peremptionLe: string;
+  readonly numeroLot: string;
 }

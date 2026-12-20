@@ -11,7 +11,9 @@ export interface PaquetSiteDto {
   readonly receptions: readonly {
     readonly commandeId: string; readonly numero: string; readonly numeroBonLivraison: string; readonly livreeLe: string;
     readonly version: number; readonly articles: readonly { readonly denreeId: string; readonly denreeNom: string;
-      readonly format: string; readonly commandee: number; readonly livree: number | null }[];
+      readonly format: string; readonly commandee: number; readonly livree: number | null;
+      readonly annonce?: { readonly numeroAvis: string; readonly type: string; readonly quantite: number; readonly lot: string | null;
+        readonly peremptionLe: string | null; readonly codeSubstitut: string | null } | null }[];
   }[];
   readonly motifsRetour: readonly { readonly id: string; readonly code: string; readonly libelles: Readonly<Record<string, string>> }[];
   readonly prise: {

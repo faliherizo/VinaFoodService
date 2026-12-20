@@ -1,5 +1,5 @@
 import type {
-  Congelation, Lot, ReferencesCongelation, SaisieCongelation, SaisieLot,
+  Congelation, FiltreLots, Lot, ReferencesCongelation, SaisieCongelation, SaisieLot,
   LigneBilan, LignePrise, Mouvement, PageListe, ParametresInventaire, Periode, PositionDenree, Prise, PriseResume, ReferencesInventaire,
   SaisieAjustement, SaisieComptage, SaisieParametres, SyntheseSite, ValeurSite,
 } from "../../domaine/modele/Inventaire";
@@ -28,8 +28,11 @@ export interface InventaireGateway {
   listerLignes(priseId: string, page: number): Promise<PageListe<LignePrise>>;
   compter(priseId: string, denreeId: string, saisie: SaisieComptage): Promise<LignePrise>;
   terminerPrise(priseId: string): Promise<Prise>;
-  /** Lots du site restants, du premier périmé (VF-12, EF-34) ; `aEcheance` : ceux qui approchent de leur échéance ou l'ont passée. */
-  listerLots(siteId: string, aEcheance: boolean, page: number): Promise<PageListe<Lot>>;
+  /**
+   * Lots du site restants, du premier périmé (VF-12, EF-34) ; `aEcheance` : ceux qui approchent de leur échéance ou l'ont passée ;
+   * `numero` : ceux dont le numéro de lot du fournisseur le contient (VF-55).
+   */
+  listerLots(siteId: string, filtre: FiltreLots, page: number): Promise<PageListe<Lot>>;
   /** Inscrit en lot une partie du stock hors lot ; rend l'identifiant du lot. */
   inscrireLot(siteId: string, saisie: SaisieLot): Promise<string>;
   lireReferencesCongelation(siteId: string): Promise<ReferencesCongelation>;

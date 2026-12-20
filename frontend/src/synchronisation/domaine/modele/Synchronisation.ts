@@ -9,7 +9,10 @@ export type TypeOperation = "CONSTAT_RECEPTION" | "COMPTE_INVENTAIRE" | "PRODUCT
 /** En attente d'envoi, puis le résultat rendu par le serveur. */
 export type StatutOperation = "EN_ATTENTE" | "APPLIQUEE" | "DOUBLON" | "CONFLIT" | "REFUSEE";
 
-/** Constat d'un article reçu, sur la version lue de la réception (unités de commande). */
+/**
+ * Constat d'un article reçu, sur la version lue de la réception (unités de commande) ; date de péremption et numéro de lot du
+ * fournisseur inscrits (VF-55), `null` s'ils ne le sont pas — absents des saisies mises en file avant VF-55 et gardées par la tablette.
+ */
 export interface ConstatHorsLigne {
   readonly commandeId: string;
   readonly denreeId: string;
@@ -18,6 +21,8 @@ export interface ConstatHorsLigne {
   readonly estConforme: boolean;
   readonly motifRetourId: string | null;
   readonly quantiteRetournee: number | null;
+  readonly peremptionLe?: string | null;
+  readonly numeroLot?: string | null;
 }
 
 /** Compte d'une denrée à une prise, dans l'unité principale ; `luLe` : instant du téléchargement des données. */
@@ -118,12 +123,27 @@ export interface ResultatSynchronisation {
   readonly conflit: ConflitServeur | null;
 }
 
+/**
+ * Ce que l'avis de livraison le plus récent du fournisseur annonce pour un article (VF-53, VF-55), proposé à la saisie hors ligne comme
+ * en ligne : quantité (zéro pour un article manquant), lot et péremption annoncés, code de l'article livré à la place d'une substitution.
+ */
+export interface AnnoncePaquet {
+  readonly numeroAvis: string;
+  readonly type: string;
+  readonly quantite: number;
+  readonly lot: string | null;
+  readonly peremptionLe: string | null;
+  readonly codeSubstitut: string | null;
+}
+
 export interface ArticlePaquet {
   readonly denreeId: string;
   readonly denreeNom: string;
   readonly format: string;
   readonly commandee: number;
   readonly livree: number | null;
+  /** Absente d'un paquet téléchargé avant VF-55 et gardé par la tablette. */
+  readonly annonce?: AnnoncePaquet | null;
 }
 
 export interface ReceptionPaquet {
