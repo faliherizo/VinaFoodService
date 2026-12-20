@@ -28,6 +28,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.MotifId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.QuantiteSaisie;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SeuilEcart;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.inventaire.doublure.DenreesInventaireMemoire;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -220,6 +221,6 @@ class ServicesInventaireTest {
     }
 
     private static DenreesInventaire denrees(DenreeInventaireVue denree) {
-        return (tenant, demandees) -> demandees.contains(new DenreeId(denree.id())) ? Map.of(new DenreeId(denree.id()), denree) : Map.of();
+        return new DenreesInventaireMemoire(denree);
     }
 }

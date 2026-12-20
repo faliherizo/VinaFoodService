@@ -18,7 +18,8 @@ public class PolitiqueValorisationCoutMoyenPondere implements PolitiqueValorisat
 
     public static final String COUT_REQUIS = "inventaire.cout.requis";
     public static final String COUT_INVALIDE = "inventaire.cout.invalide";
-    static final BigDecimal COUT_MAXIMAL = new BigDecimal("1000000");
+    /** Coût unitaire maximal d'une entrée, par unité principale. */
+    public static final BigDecimal COUT_MAXIMAL = new BigDecimal("1000000");
     static final int DECIMALES_VALEUR = 4;
 
     @Override
