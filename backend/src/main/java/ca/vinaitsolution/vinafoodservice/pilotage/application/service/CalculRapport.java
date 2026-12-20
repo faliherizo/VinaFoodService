@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.CoutUnitaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.CoutsUnitaires;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.FaitServi;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Periode;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeRapport;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -30,21 +31,36 @@ import java.util.stream.Stream;
  * Faits d'un rapport sur un ensemble de sites (ADR 0128) : pertes en vigueur de chaque période, ou portions servies chiffrées site par
  * site aux jours de référence — version de A aux prix de A pour tous les mets, puis, en comparaison, version de B aux prix de A et
  * aux prix de B pour les mets servis en B. Toute lecture qui dépasse sa borne est refusée, jamais tronquée. Les portions servies
- * des repas dont la production est exclue des calculs (VF-39, ADR 0167) sont écartées, et leur nombre publié.
+ * des repas dont la production est exclue des calculs (VF-39, ADR 0167) sont écartées, et leur nombre publié. Les rapports comptables
+ * (achats, valeur d'inventaire, coût par convive, VF-51) sont confiés au calcul inscrit pour leur type (registre, ADR 0179).
  */
-public record CalculRapport(ProductionPilotage production, CoutsPilotage couts, DonneesExclues exclusions) {
+public record CalculRapport(ProductionPilotage production, CoutsPilotage couts, DonneesExclues exclusions,
+                            Map<TypeRapport, CalculFaits> comptables) {
 
     public CalculRapport {
         Objects.requireNonNull(production, "production");
         Objects.requireNonNull(couts, "couts");
         Objects.requireNonNull(exclusions, "exclusions");
+        comptables = Map.copyOf(comptables);
     }
 
-    /** Faits du rapport et nombre de repas dont la production, exclue des calculs, a été écartée. */
-    public record Faits(List<FaitRapport> faits, int repasExclus) {
+    /** Calcul des seuls rapports de la production (portions servies, pertes). */
+    public CalculRapport(ProductionPilotage production, CoutsPilotage couts, DonneesExclues exclusions) {
+        this(production, couts, exclusions, Map.of());
+    }
+
+    /**
+     * Faits du rapport ; nombre de repas dont la production, exclue des calculs, a été écartée ; nombre de jours de site comptés en
+     * présences prévues faute de présences réelles (coût par convive, ADR 0179).
+     */
+    public record Faits(List<FaitRapport> faits, int repasExclus, int joursEstimes) {
 
         public Faits {
             faits = List.copyOf(faits);
+        }
+
+        public Faits(List<FaitRapport> faits, int repasExclus) {
+            this(faits, repasExclus, 0);
         }
     }
 
@@ -65,8 +81,17 @@ public record CalculRapport(ProductionPilotage production, CoutsPilotage couts, 
         return expliques(locataire, parametres, sites, aujourdhui).faits();
     }
 
-    /** Faits et repas écartés (seul un rapport des portions servies en écarte). */
+    /**
+     * Faits et repas écartés (seul un rapport des portions servies en écarte).
+     *
+     * @throws IllegalStateException pour un rapport comptable sans calcul inscrit (assemblage incomplet)
+     */
     public Faits expliques(LocataireId locataire, ParametresRapport parametres, Set<UUID> sites, LocalDate aujourdhui) {
+        if (!parametres.rapport().litLaProduction()) {
+            return Optional.ofNullable(comptables.get(parametres.rapport()))
+                    .orElseThrow(() -> new IllegalStateException("Aucun calcul inscrit pour le rapport " + parametres.rapport()))
+                    .expliques(locataire, parametres, sites, aujourdhui);
+        }
         if (parametres.rapport().estAttribuable()) {
             Set<CriteresFenetre.RepasExclu> exclusA = exclus(locataire, sites, parametres.a());
             Set<CriteresFenetre.RepasExclu> exclusB = parametres.b().map(periode -> exclus(locataire, sites, periode)).orElse(Set.of());

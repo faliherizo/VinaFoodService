@@ -7,7 +7,7 @@ import type { ArticleReception, Constat, Reception } from "../../domaine/modele/
 import { ApprovisionnementMemoire, type ContenuApprovisionnement } from "../../../test/ApprovisionnementMemoire";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import {
-  ARTICLE_LAIT, ARTICLE_POULET, BROUILLON, EN_COURS, ENVOYEE, MOTIF_QUALITE, MOTIF_RETIRE, NORD,
+  ARTICLE_LAIT, ARTICLE_POULET, AVIS_NORD, BROUILLON, EN_COURS, ENVOYEE, MOTIF_QUALITE, MOTIF_RETIRE, NORD,
 } from "../../../test/donneesApprovisionnement";
 import { rendreRoute } from "../../../test/rendu";
 
@@ -244,6 +244,90 @@ describe("PageReception", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await utilisateur.click(screen.getByRole("button", { name: "Retours" }));
     expect(screen.getByRole("row", { name: /Lait 2 %/ })).toHaveTextContent(/Ancien motif1\s*21,40\s\$/);
+  });
+
+  it("signale l'avis du fournisseur et propose ses quantité, lot et péremption sans rien enregistrer avant la saisie", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendre(doublure({ receptions: [{ ...EN_COURS, avis: AVIS_NORD }] }), "approvisionnement.recevoir");
+    const avis = await screen.findByRole("region", { name: "Avis de livraison du fournisseur" });
+    expect(avis).toHaveTextContent("Avis ASN-2026-0412 reçu le 6 décembre 2026, livraison prévue le 7 décembre 2026.");
+    expect(avis).toHaveTextContent("L'avis annonce 3 écarts à la commande.");
+    expect(within(avis).getByRole("listitem")).toHaveTextContent("N-990 : 2");
+    const carte = screen.getByRole("region", { name: "Lait 2 %" });
+    expect(carte).toHaveTextContent("Annoncé par le fournisseur : 0,5 × caisses de 16 L");
+    expect(carte).toHaveTextContent("Quantité différente");
+    expect(carte).toHaveTextContent("Lot annoncé : L-2611");
+    expect(carte).toHaveTextContent("Péremption annoncée : 15 janvier 2027");
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Constater Lait 2 %" }));
+
+    // Assert
+    const modale = within(screen.getByRole("dialog", { name: "Constat de Lait 2 %" }));
+    expect(modale.getByText("Proposé par l'avis du fournisseur ASN-2026-0412 : vérifiez et corrigez au besoin.")).toBeInTheDocument();
+    expect(modale.getByText("Lot annoncé : L-2611")).toBeInTheDocument();
+    expect(modale.getByLabelText("Quantité livrée, en caisses de 16 L")).toHaveValue("0.5");
+    expect(modale.getByLabelText("Date de péremption (facultative)")).toHaveValue("2027-01-15");
+    expect(modale.getByRole("checkbox", { name: "Un autre produit a été livré à la place" })).not.toBeChecked();
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.click(modale.getByRole("button", { name: "Fermer" }));
+    expect(screen.getByRole("region", { name: "Lait 2 %" })).toHaveTextContent("À constater");
+    await utilisateur.click(screen.getByRole("button", { name: "Constater Lait 2 %" }));
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer le constat" }));
+    expect(await screen.findByText("Constat de Lait 2 % enregistré.")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Lait 2 %" })).toHaveTextContent("Livré 0,5, gardé 0,5, retourné 0");
+  });
+
+  it("propose zéro pour un article annoncé manquant, et coche la substitution annoncée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const substitution = { ...AVIS_NORD, constats: [{ type: "SUBSTITUTION" as const, commandee: { codeProduit: "N-204", denree: "Lait 2 %",
+      quantite: 1 }, annoncee: { codeProduit: "N-777", quantite: 1, lot: null, peremptionLe: null } }, ...AVIS_NORD.constats.slice(2)] };
+    rendre(doublure({ receptions: [{ ...EN_COURS, avis: substitution }] }), "approvisionnement.recevoir");
+    await utilisateur.click(await screen.findByRole("button", { name: "Constater Lait 2 %" }));
+    const lait = within(screen.getByRole("dialog"));
+    expect(lait.getByRole("checkbox", { name: "Un autre produit a été livré à la place" })).toBeChecked();
+    expect(lait.getByLabelText("Produit livré à la place")).toHaveValue("Produit N-777 annoncé par le fournisseur");
+    expect(lait.queryByText(/Lot annoncé/)).not.toBeInTheDocument();
+    await utilisateur.click(lait.getByRole("button", { name: "Fermer" }));
+    expect(screen.getByRole("region", { name: "Lait 2 %" })).toHaveTextContent("Produit annoncé à la place : N-777");
+    expect(screen.getByRole("region", { name: "Avis de livraison du fournisseur" })).not.toHaveTextContent("Annoncés sans être commandés");
+    await utilisateur.click(screen.getByRole("button", { name: "Article suivant" }));
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Constater Poitrine de poulet" }));
+
+    // Assert
+    const poulet = within(screen.getByRole("dialog"));
+    expect(poulet.getByLabelText("Quantité livrée, en caisses de 18 kg")).toHaveValue("0");
+    expect(poulet.getByLabelText("Date de péremption (facultative)")).toHaveValue("");
+  });
+
+  it("garde le constat déjà saisi plutôt que la proposition, et annonce un avis conforme sans date prévue", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const conforme = { ...AVIS_NORD, livraisonPrevue: null, estConforme: true, constats: [{ type: "CONFORME" as const,
+      commandee: { codeProduit: "N-204", denree: "Lait 2 %", quantite: 1 }, annoncee: { codeProduit: "N-204", quantite: 1, lot: "L-1",
+        peremptionLe: "2027-02-01" } }] };
+    rendre(doublure({ receptions: [{ ...EN_COURS, articles: [constate(ARTICLE_LAIT, EXACT), ARTICLE_POULET], avis: conforme }] }),
+      "approvisionnement.recevoir");
+    const avis = await screen.findByRole("region", { name: "Avis de livraison du fournisseur" });
+    expect(avis).toHaveTextContent("Avis ASN-2026-0412 reçu le 6 décembre 2026.");
+    expect(avis).toHaveTextContent("L'avis est conforme à la commande.");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Constater Lait 2 %" }));
+
+    // Assert
+    const modale = within(screen.getByRole("dialog"));
+    expect(modale.queryByText(/Proposé par l'avis/)).not.toBeInTheDocument();
+    expect(modale.getByLabelText("Quantité livrée, en caisses de 16 L")).toHaveValue("1");
+    expect(modale.getByLabelText("Date de péremption (facultative)")).toHaveValue("");
+    await utilisateur.click(modale.getByRole("button", { name: "Fermer" }));
+    await utilisateur.click(screen.getByRole("button", { name: "Article suivant" }));
+    expect(screen.getByRole("region", { name: "Poitrine de poulet" })).not.toHaveTextContent("Annoncé par le fournisseur");
   });
 
   it("exige la case d'attestation, puis annonce les articles encore à constater", async () => {

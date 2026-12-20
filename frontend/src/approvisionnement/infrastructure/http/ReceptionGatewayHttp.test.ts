@@ -33,6 +33,14 @@ function gateway() {
         ecart: "MANQUANT", saisie: ACTE, substitution: { description: "Lait 1 %", estAcceptee: true } } },
       { ...ARTICLE, denreeId: "g", constat: { quantiteLivree: 0, quantiteRetournee: 0, quantiteAcceptee: 0, ecart: "MANQUANT",
         saisie: ACTE } }] }),
+    "/api/v1/approvisionnement/commandes/a/reception": () => ({ commande: RESUME, etat: "EN_COURS", version: 1, montantRetours: 0,
+      avisLivraison: { id: "av", numero: "ASN-1", recuLe: "2026-12-06T21:00:00Z", livraisonPrevue: "2026-12-07", conforme: false,
+        ecarts: [{ type: "QUANTITE", commandee: { codeProduit: "N-1", denree: "Poulet", format: "Caisse", quantite: 1 },
+          annoncee: { codeProduit: "N-1", quantite: 0.5, lot: "L-1", peremption: "2027-01-15" }, difference: -0.5 },
+        { type: "MANQUANT", commandee: { codeProduit: "N-2", denree: null, quantite: 1 }, annoncee: null },
+        { type: "NON_COMMANDE", annoncee: { codeProduit: "N-9", quantite: 2 } }, { type: "INATTENDU" }] } }),
+    "/api/v1/approvisionnement/commandes/b/reception": () => ({ commande: RESUME, etat: "EN_COURS", version: 1, montantRetours: 0,
+      avisLivraison: { id: "av", numero: "ASN-2", recuLe: "2026-12-06T21:00:00Z", conforme: true } }),
     "/api/v1/approvisionnement/commandes/c%2F1/reception": () => ({ id: "r" }),
     "PUT /api/v1/approvisionnement/commandes/c/reception/lignes/d%2F1": () => undefined,
     "/api/v1/approvisionnement/commandes/c/reception/attestation": () => undefined,
@@ -110,6 +118,27 @@ describe("ApprovisionnementGatewayHttp — réceptions (VF-10)", () => {
         saisie: ACTE, substitution: { description: "Lait 1 %", prix: null, estAcceptee: true } },
       { quantiteLivree: 0, quantiteRetournee: 0, quantiteAcceptee: 0, motifRetourId: null, peremptionLe: null, ecart: "MANQUANT",
         saisie: ACTE, substitution: null }]);
+  });
+
+  it("lit l'avis de livraison proposé : constats, lot, péremption ; champs absents et type inconnu tolérés", async () => {
+    // Arrange
+    const { approvisionnement } = gateway();
+
+    // Act
+    const [avec, sansDetail, sans] = await Promise.all([approvisionnement.lireReception("a"), approvisionnement.lireReception("b"),
+      approvisionnement.lireReception("w")]);
+
+    // Assert
+    expect(avec.avis).toEqual({ numero: "ASN-1", recuLe: "2026-12-06T21:00:00Z", livraisonPrevue: "2026-12-07", estConforme: false,
+      constats: [
+        { type: "QUANTITE", commandee: { codeProduit: "N-1", denree: "Poulet", quantite: 1 },
+          annoncee: { codeProduit: "N-1", quantite: 0.5, lot: "L-1", peremptionLe: "2027-01-15" } },
+        { type: "MANQUANT", commandee: { codeProduit: "N-2", denree: "", quantite: 1 }, annoncee: null },
+        { type: "NON_COMMANDE", commandee: null, annoncee: { codeProduit: "N-9", quantite: 2, lot: null, peremptionLe: null } },
+        { type: "INCONNU", commandee: null, annoncee: null }] });
+    expect(sansDetail.avis).toEqual({ numero: "ASN-2", recuLe: "2026-12-06T21:00:00Z", livraisonPrevue: null, estConforme: true,
+      constats: [] });
+    expect(sans.avis).toBeNull();
   });
 
   it("commence la réception et envoie les champs vides comme absents", async () => {

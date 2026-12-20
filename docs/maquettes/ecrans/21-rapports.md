@@ -62,3 +62,14 @@ Livrés avec [VF-24](../../stories/VF-24.md) ; chaque écart se referme avec la 
 - **390 px** : le tableau d'attribution devient une liste de cartes au lieu d'une région défilante (une région défilante
   focalisable enfreint la règle ESLint `no-noninteractive-tabindex` du dépôt).
 - **Navigation** : nouveau groupe « Finances » ; « Prix facturés » et « Budgets » n'existent pas encore.
+
+## Écarts de la livraison VF-51
+
+- **Rapports ajoutés** à la liste « Rapport » : « Achats reçus », « Valeur de l'inventaire », « Coût par convive »
+  ([VF-51](../../stories/VF-51.md), [ADR 0179](../../adr/0179-rapports-comptables-par-registre-et-presences-prevues.md)).
+- **« Consolider par »** n'offre que les axes du rapport choisi : « Fournisseur » et « Famille d'aliments » pour les achats ;
+  site, prestataire et organisation seulement pour la valeur de l'inventaire et le coût par convive.
+- **Colonnes** : achats et valeur de l'inventaire en montant seul (ni portions, ni coût unitaire, ni écart à la moyenne) ; coût
+  par convive en « Présences » et « Coût par convive ». Le graphique compare le montant (achats, valeur) ou le coût par convive.
+- **Facteurs** : méthode de chaque rapport, jours de référence de la valeur ; pour le coût par convive, nombre de jours de site
+  comptés en présences prévues (coûts marqués « ≥ »).

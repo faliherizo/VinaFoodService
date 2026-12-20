@@ -81,7 +81,7 @@ class RapportsPilotageTest {
         // Assert
         assertThat(references.organisationEntiere()).isFalse();
         assertThat(references.sites()).extracting(site -> site.id()).containsExactly(banc.camp);
-        assertThat(references.axes()).doesNotContain(AxeConsolidation.ORGANISATION).hasSize(4);
+        assertThat(references.axes()).doesNotContain(AxeConsolidation.ORGANISATION).hasSize(6);
     }
 
     @Test
@@ -139,8 +139,8 @@ class RapportsPilotageTest {
     @Test
     void doitRapporterToutesLesErreursDeParametresEnsemble() {
         // Arrange
-        ParametresRapportRequete invalides = new ParametresRapportRequete(Optional.of("ACHATS"), Optional.empty(),
-                new ParametresRapportRequete.Periodes(Optional.empty(), Optional.empty()), Optional.of("FOURNISSEUR"), Optional.empty());
+        ParametresRapportRequete invalides = new ParametresRapportRequete(Optional.of("INCONNU"), Optional.empty(),
+                new ParametresRapportRequete.Periodes(Optional.empty(), Optional.empty()), Optional.of("INCONNU"), Optional.empty());
 
         // Act & Assert
         assertThatThrownBy(() -> banc.rapport().traiter(new RapportCoutsRequete(banc.locataire, invalides, new Pagination(1, 20), "fr-CA")))

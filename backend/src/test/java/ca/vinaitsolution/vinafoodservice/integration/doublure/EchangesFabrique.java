@@ -21,6 +21,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.HotesAutoris
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.LigneAvis;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.LigneCommandee;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroAvis;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroLotAnnonce;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ReferenceSecret;
 
 import java.math.BigDecimal;
@@ -90,6 +91,12 @@ public final class EchangesFabrique {
         return new LigneAvis(new CodeProduit(code), new BigDecimal(quantite), Optional.empty());
     }
 
+    /** Ligne qui annonce son lot et sa date de péremption (VF-53). */
+    public static LigneAvis tracee(String code, String quantite, String lot, LocalDate peremption) {
+        return new LigneAvis(new CodeProduit(code), new BigDecimal(quantite), Optional.empty(), new LigneAvis.Tracabilite(
+                Optional.of(new NumeroLotAnnonce(lot)), Optional.of(peremption)));
+    }
+
     public static LigneAvis substitut(String code, String quantite, String remplace) {
         return new LigneAvis(new CodeProduit(code), new BigDecimal(quantite), Optional.of(new CodeProduit(remplace)));
     }
@@ -100,6 +107,12 @@ public final class EchangesFabrique {
 
     public static ContenuAvis contenu(String numero, LigneAvis... lignes) {
         return new ContenuAvis(new NumeroAvis(numero), NUMERO_COMMANDE, Optional.of(LocalDate.of(2026, 12, 3)), List.of(lignes));
+    }
+
+    /** Avis rattaché à cette commande, reçu à cet instant. */
+    public static AvisLivraison avisDeCommande(LocataireId locataire, UUID commande, ContenuAvis contenu, Instant recuLe) {
+        return new AvisLivraison(new AvisLivraisonId(UUID.randomUUID()), locataire, new AvisLivraison.Rattachement(fournisseur(),
+                commande, UUID.randomUUID()), contenu, recuLe);
     }
 
     public static AvisLivraison avis(LocataireId locataire, FournisseurId fournisseur, UUID site, ContenuAvis contenu) {

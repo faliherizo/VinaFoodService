@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.LigneRapportVu
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.RapportCoutsVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Attribution;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.LigneRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeRapport;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
@@ -30,7 +31,8 @@ import java.util.stream.Stream;
 /**
  * Rapport mis en forme dans la langue demandée (VF-24) : CSV du socle (UTF-8 avec marque, point-virgule, cellule texte commençant
  * par {@code = + - @} neutralisée) et PDF/A-2b balisé PDF/UA du socle (ADR 0028). Mêmes colonnes dans les deux formats : celles de
- * la période A, puis, en comparaison, la période B, l'écart et son attribution ; la ligne de total termine le tableau.
+ * la période A, puis, en comparaison, la période B, l'écart et son attribution ; la ligne de total termine le tableau. Un rapport
+ * sans quantité (achats, valeur d'inventaire) n'a ni quantité ni coût unitaire ; le coût par convive nomme ses présences (VF-51).
  */
 @Component
 public class RenduRapportAdaptateur implements RenduRapport {
@@ -82,19 +84,33 @@ public class RenduRapportAdaptateur implements RenduRapport {
         lignes.add(List.of(textes.texte("metsNonChiffres"), String.valueOf(rapport.explication().lacunes().metsNonChiffres())));
         lignes.add(List.of(textes.texte("pertesNonValorisees"), String.valueOf(rapport.explication().lacunes().pertesNonValorisees())));
         lignes.add(List.of(textes.texte("repasExclus"), String.valueOf(rapport.explication().lacunes().repasExclus())));
+        lignes.add(List.of(textes.texte("joursPresencesPrevues"),
+                String.valueOf(rapport.explication().lacunes().joursPresencesPrevues())));
         return lignes;
     }
 
     static List<String> entetes(RapportCoutsVue rapport, Textes textes) {
-        List<String> entetes = new ArrayList<>(List.of(textes.texte("axe." + rapport.cadre().axe().name()), textes.texte("montantA"),
-                textes.texte("quantiteA"), textes.texte("coutUnitaireA"), textes.texte("partielA")));
+        List<String> entetes = new ArrayList<>(List.of(textes.texte("axe." + rapport.cadre().axe().name())));
+        entetes.addAll(entetesPeriode(rapport.cadre().rapport(), "A", textes));
         if (rapport.cadre().periodes().b().isPresent()) {
-            Stream.of("montantB", "quantiteB", "coutUnitaireB", "partielB", "ecart", "ecartPourcentage").map(textes::texte)
-                    .forEach(entetes::add);
+            entetes.addAll(entetesPeriode(rapport.cadre().rapport(), "B", textes));
+            Stream.of("ecart", "ecartPourcentage").map(textes::texte).forEach(entetes::add);
             if (rapport.cadre().rapport().estAttribuable()) {
                 Stream.of("prix", "ingredients", "recettes").map(textes::texte).forEach(entetes::add);
             }
         }
+        return entetes;
+    }
+
+    /** Montant, quantité et coût unitaire nommés selon le rapport (portions, présences ou aucun), puis la marque du montant minimal. */
+    private static List<String> entetesPeriode(TypeRapport type, String periode, Textes textes) {
+        List<String> entetes = new ArrayList<>(List.of(textes.texte("montant" + periode)));
+        if (type.mesureUneQuantite()) {
+            String mesure = type.mesureDesPresences() ? "presences" : "portions";
+            entetes.add(textes.texte("quantite" + periode + "." + mesure));
+            entetes.add(textes.texte("coutUnitaire" + periode + "." + mesure));
+        }
+        entetes.add(textes.texte("partiel" + periode));
         return entetes;
     }
 
@@ -107,8 +123,9 @@ public class RenduRapportAdaptateur implements RenduRapport {
 
     private static List<CelluleExport> ligne(RapportCoutsVue rapport, LigneRapportVue ligne, String libelle, Textes textes) {
         List<CelluleExport> cellules = new ArrayList<>(List.of(CelluleExport.de(libelle)));
-        cellules.addAll(valeurs(ligne.valeurs().a(), textes));
-        ligne.valeurs().b().ifPresent(b -> cellules.addAll(valeurs(b, textes)));
+        TypeRapport type = rapport.cadre().rapport();
+        cellules.addAll(valeurs(type, ligne.valeurs().a(), textes));
+        ligne.valeurs().b().ifPresent(b -> cellules.addAll(valeurs(type, b, textes)));
         ligne.valeurs().ecart().ifPresent(ecart -> cellules.addAll(List.of(CelluleExport.nombre(ecart.montant()),
                 nombre(ecart.pourcentage()))));
         if (rapport.cadre().periodes().b().isPresent() && rapport.cadre().rapport().estAttribuable()) {
@@ -119,9 +136,14 @@ public class RenduRapportAdaptateur implements RenduRapport {
         return cellules;
     }
 
-    private static List<CelluleExport> valeurs(LigneRapport.Valeurs valeurs, Textes textes) {
-        return List.of(CelluleExport.nombre(valeurs.montant()), CelluleExport.nombre(valeurs.quantite()), nombre(valeurs.coutUnitaire()),
-                CelluleExport.de(textes.texte(valeurs.estPartiel() ? "oui" : "non")));
+    private static List<CelluleExport> valeurs(TypeRapport type, LigneRapport.Valeurs valeurs, Textes textes) {
+        List<CelluleExport> cellules = new ArrayList<>(List.of(CelluleExport.nombre(valeurs.montant())));
+        if (type.mesureUneQuantite()) {
+            cellules.add(CelluleExport.nombre(valeurs.quantite()));
+            cellules.add(nombre(valeurs.coutUnitaire()));
+        }
+        cellules.add(CelluleExport.de(textes.texte(valeurs.estPartiel() ? "oui" : "non")));
+        return cellules;
     }
 
     private static CelluleExport nombre(Optional<BigDecimal> nombre) {

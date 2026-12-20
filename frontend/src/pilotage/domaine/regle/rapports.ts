@@ -1,8 +1,8 @@
-import type { Axe, LigneRapport, ParametresRapport, Periode, Periodicite, RapportCouts, TypeRapport } from "../modele/Rapport";
+import type { Axe, LigneRapport, ParametresRapport, Periode, Periodicite, RapportCouts, ReferencesPilotage, TypeRapport } from "../modele/Rapport";
 
-export const RAPPORTS: readonly TypeRapport[] = ["SERVI", "PERTES"];
+export const RAPPORTS: readonly TypeRapport[] = ["SERVI", "PERTES", "ACHATS", "VALEUR_INVENTAIRE", "COUT_CONVIVE"];
 export const PERIODICITES: readonly Periodicite[] = ["QUOTIDIENNE", "HEBDOMADAIRE", "MENSUELLE", "TRIMESTRIELLE", "ANNUELLE"];
-export const AXES: readonly Axe[] = ["RECETTE", "MENU", "SITE", "PRESTATAIRE", "ORGANISATION"];
+export const AXES: readonly Axe[] = ["RECETTE", "MENU", "SITE", "PRESTATAIRE", "ORGANISATION", "FOURNISSEUR", "FAMILLE"];
 const MOIS_PAR_TRIMESTRE = 3;
 const POURCENT = 100;
 
@@ -53,11 +53,42 @@ export function signe(valeur: number): "plus" | "moins" | "nul" {
   return valeur < 0 ? "moins" : "nul";
 }
 
-/** Valeur comparée entre les lignes : coût par portion des portions servies, valeur des pertes ; période B si comparée. */
+/** Ce que compte la quantité d'un rapport : portions (servies, perdues) ou présences ; un montant seul n'en a pas (VF-51). */
+export type MesureRapport = "portions" | "presences" | "aucune";
+
+export function mesureDu(rapport: TypeRapport): MesureRapport {
+  if (rapport === "SERVI" || rapport === "PERTES") return "portions";
+  return rapport === "COUT_CONVIVE" ? "presences" : "aucune";
+}
+
+/**
+ * Clés des colonnes d'un rapport non comparé : la quantité et le coût unitaire nomment ce qu'ils comptent (portions ou présences) ;
+ * un montant seul (achats, valeur de l'inventaire) n'en a pas (VF-51).
+ */
+export function colonnesSimples(rapport: TypeRapport): readonly string[] {
+  const mesure = mesureDu(rapport);
+  if (mesure === "aucune") return ["montant"];
+  return mesure === "presences" ? ["montant", "presences", "coutParConvive", "ecartMoyenne"]
+    : ["montant", "portions", "coutUnitaire", "ecartMoyenne"];
+}
+
+/** Le rapport compare-t-il un coût unitaire (par portion servie, par convive) plutôt qu'un montant ? */
+export function compareUnCoutUnitaire(rapport: TypeRapport): boolean {
+  return rapport === "SERVI" || rapport === "COUT_CONVIVE";
+}
+
+/** Valeur comparée entre les lignes : coût unitaire (portion servie, convive) ou montant ; période B si comparée. */
 export function valeurComparee(rapport: TypeRapport, ligne: LigneRapport): number | null {
   const comparee = ligne.montantB !== null;
-  if (rapport === "PERTES") return comparee ? ligne.montantB : ligne.montantA;
+  if (!compareUnCoutUnitaire(rapport)) return comparee ? ligne.montantB : ligne.montantA;
   return comparee ? ligne.coutUnitaireB : ligne.coutUnitaireA;
+}
+
+/** Axes offerts pour le rapport choisi, dans l'ordre des références ; un rapport inconnu du client n'en offre aucun. */
+export function axesDu(references: ReferencesPilotage, rapport: string): readonly Axe[] {
+  const connu = RAPPORTS.find((valeur) => valeur === rapport);
+  if (connu === undefined) return [];
+  return references.axesParRapport[connu].filter((axe) => references.axes.includes(axe));
 }
 
 /** Longueur relative d'une barre, en pour cent de la plus grande valeur (0 si rien à comparer). */

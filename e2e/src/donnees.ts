@@ -33,6 +33,7 @@ import vm06 from "../donnees/vm06-ldaps-mfa.json" with { type: "json" };
 import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
+import vf51 from "../donnees/vf51-rapports-comptables.json" with { type: "json" };
 import vf14 from "../donnees/vf14-alertes.json" with { type: "json" };
 import vf50 from "../donnees/vf50-abonnements-alertes.json" with { type: "json" };
 import vf52 from "../donnees/vf52-profils-tableau-de-bord.json" with { type: "json" };
@@ -47,6 +48,7 @@ import vf26 from "../donnees/vf26-federation.json" with { type: "json" };
 import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf27 from "../donnees/vf27-sap.json" with { type: "json" };
 import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json" };
+import vf53 from "../donnees/vf53-reception-avis.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf49 from "../donnees/vf49-reprise-inventaire.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
@@ -584,6 +586,14 @@ exiger(/^\d+$/.test(VF13.quantiteExcessive), "vf13.quantiteExcessive doit être 
  */
 export const VF24 = textes(vf24, "vf24");
 exiger(VF24.cheminAucuneDonnee.startsWith(`${VF24.chemin}?`), "vf24.cheminAucuneDonnee doit viser l'écran des rapports");
+
+/**
+ * VF-51 — rapports comptables (achats reçus, valeur de l'inventaire, coût par convive) dans l'écran des rapports de VF-24 : libellés
+ * des choix et des colonnes ; rien n'est écrit.
+ */
+export const VF51 = textes(vf51, "vf51");
+exiger(VF51.chemin === VF24.chemin, "vf51.chemin doit viser l'écran des rapports");
+exiger(/^\d{4}-\d{2}-01$/u.test(VF51.moisAchats), "vf51.moisAchats doit être le premier jour d'un mois (AAAA-MM-01)");
 
 /**
  * VF-25 — tableaux de bord par profil : libellés de l'écran `/` ; l'utilisateur des tirs lit les rapports et les coûts sur tout le
@@ -1193,6 +1203,15 @@ exiger(VF28.fournisseur.includes("démonstration"), "vf28.fournisseur : fourniss
 exiger(VF28.hote.endsWith(".example"), "vf28.hote : domaine réservé .example, jamais un hôte réel");
 exiger(/^ASN-DEMO-\d{4}$/.test(VF28.avis) && /^C-\d{4}-\d{4}$/.test(VF28.commande), "vf28 : avis ASN-DEMO-NNNN et commande C-AAAA-NNNN");
 exiger(Object.values(VF28.titres).slice(2).every((titre) => titre.includes("{}")), "vf28.titres : le fournisseur ou l'avis est nommé par {}");
+
+/**
+ * VF-53 — avis de livraison fictif ASN-DEMO-0001 de la commande C-2026-0003 (integration/demo.sql, vf53-demo-avis-lots), proposé à
+ * la réception laissée à réceptionner par VF-10. Lecture seule : rien n'est enregistré.
+ */
+export const VF53 = textes(vf53, "vf53");
+exiger(VF53.receptionChemin === `${VF10.listeChemin}/${VF10.envoyeeId}`, "vf53.receptionChemin : la réception de la commande de vf10");
+exiger(VF53.commande === VF10.envoyee && VF53.avis === VF28.avis, "vf53 : la commande de vf10 et l'avis de démonstration de vf28");
+exiger(Number(VF53.cibleTablette) >= 44, "vf53.cibleTablette : au moins 44 px");
 
 /**
  * VF-30 — espace résident et examen des demandes de traiteur (EF du service de traiteur) : seuls des refus sont provoqués

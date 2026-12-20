@@ -11,7 +11,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -68,12 +72,16 @@ class PilotageControllerTest extends IntegrationPostgres {
         entier.andExpect(status().isOk())
                 .andExpect(jsonPath("$.sites", hasSize(3)))
                 .andExpect(jsonPath("$.organisationEntiere").value(true))
-                .andExpect(jsonPath("$.axes", hasSize(5)))
+                .andExpect(jsonPath("$.axes", hasSize(7)))
+                .andExpect(jsonPath("$.rapports", hasSize(5)))
+                .andExpect(jsonPath("$.axesParRapport.ACHATS").value(contains("RECETTE", "SITE", "PRESTATAIRE", "ORGANISATION",
+                        "FOURNISSEUR", "FAMILLE")))
+                .andExpect(jsonPath("$.axesParRapport.COUT_CONVIVE").value(contains("SITE", "PRESTATAIRE", "ORGANISATION")))
                 .andExpect(jsonPath("$.periodicites", hasSize(5)));
         envoyer(get("/api/v1/pilotage/references"), gerant).andExpect(status().isOk())
                 .andExpect(jsonPath("$.sites[*].id").value(contains(jeu.site.toString())))
                 .andExpect(jsonPath("$.organisationEntiere").value(false))
-                .andExpect(jsonPath("$.axes", hasSize(4)));
+                .andExpect(jsonPath("$.axes", hasSize(6)));
     }
 
     @Test
@@ -148,7 +156,7 @@ class PilotageControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserLesParametresInvalidesLaPorteeEtLAccesSansPermission() throws Exception {
         // Act
-        ResultActions invalides = envoyer(get(RAPPORTS).param("rapport", "ACHATS").param("axe", "SITE"), pilote);
+        ResultActions invalides = envoyer(get(RAPPORTS).param("rapport", "INCONNU").param("axe", "SITE"), pilote);
 
         // Assert
         invalides.andExpect(status().isBadRequest())
@@ -160,6 +168,91 @@ class PilotageControllerTest extends IntegrationPostgres {
         envoyer(rapport("SERVI", "SITE"), Jetons.porteur(jeu.locataire, "cout.lire")).andExpect(status().isForbidden());
         envoyer(get(RAPPORTS + "/evolution").param("rapport", "SERVI").param("periodicite", "MENSUELLE").param("nombre", "20"), pilote)
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("nombre"));
+    }
+
+    @Test
+    void doitProduireLaValeurDInventaireDuSiteAuCoutMoyen() throws Exception {
+        // Arrange
+        stockConsomme();
+
+        // Act
+        ResultActions reponse = envoyer(rapport("VALEUR_INVENTAIRE", "SITE", aujourdhui), comptable());
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.rapport").value("VALEUR_INVENTAIRE"))
+                .andExpect(jsonPath("$.total.montantA").value(60.0))
+                .andExpect(jsonPath("$.total.coutUnitaireA").value(nullValue()));
+    }
+
+    @Test
+    void doitDiviserLesDenreesConsommeesParLesPresencesReelles() throws Exception {
+        // Arrange
+        stockConsomme();
+        proprietaire().sql("""
+                INSERT INTO prevision.presence_reelle (locataire_id, id, site_id, jour, type_repas_id, nombre, saisie_par, saisie_le)
+                VALUES (:t, gen_random_uuid(), :site, :jour, :type, 20, 'essai', now())
+                """).param("t", jeu.locataire).param("site", jeu.site).param("jour", aujourdhui).param("type", UUID.fromString(diner))
+                .update();
+
+        // Act
+        ResultActions reponse = envoyer(rapport("COUT_CONVIVE", "ORGANISATION", aujourdhui), comptable());
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.total.montantA").value(40.0))
+                .andExpect(jsonPath("$.total.quantiteA").value(20))
+                .andExpect(jsonPath("$.total.coutUnitaireA").value(2.0))
+                .andExpect(jsonPath("$.explication.joursPresencesPrevues").value(notNullValue()));
+    }
+
+    @Test
+    void doitNeRetenirAucunSiteSansLaLectureDeLInventaire() throws Exception {
+        // Arrange
+        stockConsomme();
+
+        // Act
+        ResultActions reponse = envoyer(rapport("VALEUR_INVENTAIRE", "SITE", aujourdhui), pilote);
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.lignes.elements", hasSize(0)));
+    }
+
+    @Test
+    void doitRefuserUnAxeQueLeRapportNAdmetPas() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(rapport("ACHATS", "MENU"), comptable());
+
+        // Assert
+        reponse.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("axe"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("pilotage.rapport.axe-inapplicable"));
+    }
+
+    @Test
+    void doitConsoliderLesAchatsParFournisseur() throws Exception {
+        // Act
+        ResultActions reponse = envoyer(rapport("ACHATS", "FOURNISSEUR"), comptable());
+
+        // Assert
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$.rapport").value("ACHATS"))
+                .andExpect(jsonPath("$.axe").value("FOURNISSEUR"));
+    }
+
+    private String comptable() {
+        return Jetons.porteur(jeu.locataire, "pilotage.lire", "cout.lire", "inventaire.lire", "approvisionnement.lire");
+    }
+
+    private void stockConsomme() {
+        mouvement("ENTREE", "100", Duration.ofDays(40));
+        mouvement("SORTIE_PRODUCTION", "-40", Duration.ofSeconds(1));
+    }
+
+    private void mouvement(String nature, String valeur, Duration avant) {
+        proprietaire().sql("""
+                INSERT INTO inventaire.mouvement (locataire_id, id, site_id, denree_id, nature, quantite, unite_id, cout_unitaire, valeur,
+                                                  auteur, survenu_le)
+                VALUES (:t, gen_random_uuid(), :site, gen_random_uuid(), :nature, :quantite, gen_random_uuid(), 1, :valeur, 'essai', :le)
+                """).param("t", jeu.locataire).param("site", jeu.site).param("nature", nature)
+                .param("quantite", valeur.startsWith("-") ? -1 : 1).param("valeur", new BigDecimal(valeur))
+                .param("le", Timestamp.from(Instant.now().minus(avant))).update();
     }
 
     private MockHttpServletRequestBuilder rapport(String type, String axe) {

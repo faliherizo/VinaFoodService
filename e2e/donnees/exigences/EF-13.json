@@ -2,7 +2,8 @@
   "id": "EF-13",
   "libelle": "Les rapports de coûts se produisent par jour, semaine, mois, trimestre et année",
   "stories": [
-    "VF-24"
+    "VF-24",
+    "VF-51"
   ],
   "scenarios": [
     {
@@ -171,6 +172,52 @@
         {
           "ligne": [
             "Camp de démonstration"
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "la valeur de l'inventaire du camp se lit à la fin de la période, au coût moyen pondéré (VF-51)",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=VALEUR_INVENTAIRE&periodicite=QUOTIDIENNE&periodeA={jour-1}&axe=SITE&siteId={siteCamp}"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "rapport",
+              "egal": "VALEUR_INVENTAIRE"
+            },
+            {
+              "chemin": "lignes.elements[cle={siteCamp}].montantA",
+              "auMoins": 0.01
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "le coût par convive publie les jours comptés en présences prévues (VF-51)",
+      "population": "gestion-contrats",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/pilotage/rapports/couts?rapport=COUT_CONVIVE&periodicite=MENSUELLE&periodeA={jour-1}&axe=SITE"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "rapport",
+              "egal": "COUT_CONVIVE"
+            },
+            {
+              "chemin": "explication.joursPresencesPrevues",
+              "auMoins": 0
+            }
           ]
         }
       ]

@@ -48,3 +48,18 @@ Pré-remplissage : (1) nouveau port de l'approvisionnement que la réception app
   - un fournisseur qui annonce à nouveau sous le même numéro n'est pas pris en compte (envoyer un nouveau numéro) ;
   - l'horloge du fournisseur doit être juste à 5 minutes près ;
   - le secret est symétrique : sa rotation se coordonne avec le fournisseur.
+
+## Complément VF-53 (2026-12-20)
+
+L'option de pré-remplissage passe de (2) à **(1)** : la lecture d'une réception (`GET /api/v1/approvisionnement/receptions/{commandeId}`)
+joint le **dernier avis reçu** pour la commande (`avisLivraison`, absent sans avis ou une fois la réception attestée), lu par le
+port publié `AvisLivraisonPublies` du module `integration`, sur le modèle d'`EnvoisBons`. La réception est déjà filtrée par la
+portée d'organisation et les sites autorisés : le chef de cuisine voit l'avis sans la permission `integration.avis.lire`, et le
+client ne compose plus deux appels.
+
+- Chaque ligne d'avis peut annoncer un **lot** (`NumeroLotAnnonce`, 40 caractères au plus) et une **date de péremption** ; l'écart
+  les publie avec la ligne annoncée.
+- Le client propose, à l'ouverture du constat d'un article non encore constaté, la quantité, la péremption et le substitut annoncés,
+  avec la mention « proposé par l'avis du fournisseur » ; rien n'est enregistré sans que la personne confirme. Les lignes annoncées
+  non commandées sont signalées, jamais ajoutées.
+- Le numéro de lot du fournisseur n'est pas conservé dans le constat ni dans le lot d'inventaire (point ouvert de VF-53).

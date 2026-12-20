@@ -1129,6 +1129,7 @@
       "integration.echanges.avis-non-authentifie": "Avis de livraison refusé : authentification du fournisseur invalide",
       "integration.echanges.avis-numero-invalide": "Numéro d'avis invalide (lettres, chiffres, . _ / -, 1 à 40 caractères)",
       "integration.echanges.avis-quantite-invalide": "Quantité invalide (0 à 99 999, au plus 3 décimales)",
+      "integration.echanges.avis-lot-invalide": "Numéro de lot invalide (1 à 40 caractères : lettres, chiffres, espace, . _ / -)",
       "integration.echanges.capacite-inconnue": "Échange inconnu : choisissez parmi les prix, les bons et les avis de livraison",
       "integration.echanges.capacite-non-offerte": "Ce connecteur n'assure pas cet échange",
       "integration.echanges.capacites-vides": "Choisissez au moins un échange assuré par le connecteur",
@@ -8008,6 +8009,31 @@
         "commencee": "Réception commencée.",
         "constat": "Constat de {{denree}} enregistré.",
         "attestee": "Réception attestée."
+      },
+      "avis": {
+        "titre": "Avis de livraison du fournisseur",
+        "recu": "Avis {{numero}} reçu le {{jour}}, livraison prévue le {{livraison}}.",
+        "recuSansDate": "Avis {{numero}} reçu le {{jour}}.",
+        "conforme": "L'avis est conforme à la commande.",
+        "ecarts_one": "L'avis annonce {{count}} écart à la commande.",
+        "ecarts_other": "L'avis annonce {{count}} écarts à la commande.",
+        "aide": "Les quantités, lots et dates de péremption annoncés sont proposés à chaque constat ; rien n'est enregistré sans votre saisie.",
+        "nonCommandes": "Annoncés sans être commandés",
+        "nonCommande": "{{code}} : {{quantite}}",
+        "propose": "Proposé par l'avis du fournisseur {{numero}} : vérifiez et corrigez au besoin.",
+        "annonce": "Annoncé par le fournisseur : {{quantite}} × {{format}}",
+        "lot": "Lot annoncé : {{lot}}",
+        "peremption": "Péremption annoncée : {{jour}}",
+        "substitut": "Produit annoncé à la place : {{code}}",
+        "substitution": "Produit {{code}} annoncé par le fournisseur",
+        "type": {
+          "CONFORME": "Conforme à la commande",
+          "QUANTITE": "Quantité différente",
+          "MANQUANT": "Annoncé manquant",
+          "SUBSTITUTION": "Substitution annoncée",
+          "NON_COMMANDE": "Non commandé",
+          "INCONNU": "Écart inconnu"
+        }
       }
     }
   },
@@ -8040,7 +8066,10 @@
     },
     "rapport": {
       "SERVI": "Coût des portions servies",
-      "PERTES": "Valeur des pertes"
+      "PERTES": "Valeur des pertes",
+      "ACHATS": "Achats reçus",
+      "VALEUR_INVENTAIRE": "Valeur de l'inventaire",
+      "COUT_CONVIVE": "Coût par convive"
     },
     "periodicite": {
       "QUOTIDIENNE": "Quotidienne",
@@ -8054,7 +8083,9 @@
       "MENU": "Menu (repas)",
       "SITE": "Site",
       "PRESTATAIRE": "Prestataire",
-      "ORGANISATION": "Organisation"
+      "ORGANISATION": "Organisation",
+      "FOURNISSEUR": "Fournisseur",
+      "FAMILLE": "Famille d'aliments"
     },
     "periode": {
       "jour": "{{date}}",
@@ -8067,21 +8098,32 @@
         "MENU": "Sans repas",
         "SITE": "Site sans nom",
         "PRESTATAIRE": "Sans prestataire",
-        "ORGANISATION": "Organisation"
+        "ORGANISATION": "Organisation",
+        "FOURNISSEUR": "Fournisseur sans nom",
+        "FAMILLE": "Sans famille"
       }
     },
     "titreRapport": {
       "SERVI": "Coût des portions servies, {{periode}}",
-      "PERTES": "Valeur des pertes, {{periode}}"
+      "PERTES": "Valeur des pertes, {{periode}}",
+      "ACHATS": "Achats reçus, {{periode}}",
+      "VALEUR_INVENTAIRE": "Valeur de l'inventaire, {{periode}}",
+      "COUT_CONVIVE": "Coût par convive, {{periode}}"
     },
     "graphique": {
       "titre": {
         "SERVI": "Coût par portion servie, {{periode}}",
-        "PERTES": "Valeur des pertes, {{periode}}"
+        "PERTES": "Valeur des pertes, {{periode}}",
+        "ACHATS": "Achats reçus, {{periode}}",
+        "VALEUR_INVENTAIRE": "Valeur de l'inventaire, {{periode}}",
+        "COUT_CONVIVE": "Coût par convive, {{periode}}"
       },
       "reference": {
         "SERVI": "Comparaison · moyenne de l'ensemble du rapport :",
-        "PERTES": "Comparaison · total du rapport :"
+        "PERTES": "Comparaison · total du rapport :",
+        "ACHATS": "Comparaison · total du rapport :",
+        "VALEUR_INVENTAIRE": "Comparaison · total du rapport :",
+        "COUT_CONVIVE": "Comparaison · moyenne de l'ensemble du rapport :"
       }
     },
     "tableau": {
@@ -8096,7 +8138,9 @@
       "portions": "Portions",
       "coutUnitaire": "Coût par portion",
       "ecartMoyenne": "Écart à la moyenne",
-      "total": "Total"
+      "total": "Total",
+      "presences": "Présences",
+      "coutParConvive": "Coût par convive"
     },
     "evolution": {
       "titre": "Évolution dans le temps",
@@ -8104,7 +8148,10 @@
       "periode": "Période",
       "legende": {
         "SERVI": "Coût des portions servies, {{nombre}} dernières périodes",
-        "PERTES": "Valeur des pertes, {{nombre}} dernières périodes"
+        "PERTES": "Valeur des pertes, {{nombre}} dernières périodes",
+        "ACHATS": "Achats reçus, {{nombre}} dernières périodes",
+        "VALEUR_INVENTAIRE": "Valeur de l'inventaire, {{nombre}} dernières périodes",
+        "COUT_CONVIVE": "Coût par convive, {{nombre}} dernières périodes"
       }
     },
     "explication": {
@@ -8119,7 +8166,14 @@
       "pertesNonValorisees_one": "{{count}} perte non valorisée : les montants marqués « ≥ » sont des minimums.",
       "pertesNonValorisees_other": "{{count}} pertes non valorisées : les montants marqués « ≥ » sont des minimums.",
       "repasExclus_one": "{{count}} repas écarté : sa production est exclue des calculs par le traitement d'une anomalie.",
-      "repasExclus_other": "{{count}} repas écartés : leur production est exclue des calculs par le traitement d'une anomalie."
+      "repasExclus_other": "{{count}} repas écartés : leur production est exclue des calculs par le traitement d'une anomalie.",
+      "methodeAchats": "Achats reçus : quantités gardées des réceptions attestées, au prix de la réception (prix de substitution s'il y en a un), selon le jour de livraison.",
+      "methodeValeurInventaire": "Valeur de l'inventaire : valeur théorique de chaque site à la fin du jour de référence, somme des mouvements valorisés au coût moyen pondéré.",
+      "referenceInventaire": "Jour de référence de la valeur : {{a}}.",
+      "referenceInventaireAB": "Jours de référence de la valeur : {{a}} (période A) et {{b}} (période B).",
+      "methodeCoutConvive": "Coût par convive : valeur des denrées consommées (sorties de production et pertes, au coût moyen pondéré) divisée par les présences des repas.",
+      "joursPresencesPrevues_one": "{{count}} jour de site sans présence réelle compte les présences prévues par les cédules : les coûts marqués « ≥ » sont estimés.",
+      "joursPresencesPrevues_other": "{{count}} jours de site sans présence réelle comptent les présences prévues par les cédules : les coûts marqués « ≥ » sont estimés."
     },
     "export": {
       "csv": "Exporter en CSV",

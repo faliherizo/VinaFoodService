@@ -11,14 +11,23 @@ function connue<T extends string>(valeurs: readonly T[], recue: string, defaut: 
   return valeurs.find((valeur) => valeur === recue) ?? defaut;
 }
 
+/** Axes admis par chaque rapport ; un serveur antérieur à VF-51, qui ne les publie pas, les admet tous. */
+function axesParRapport(dto: ReferencesPilotageDto, axes: readonly Axe[]): Record<TypeRapport, readonly Axe[]> {
+  const publies = dto.axesParRapport;
+  return Object.fromEntries(RAPPORTS.map((rapport) => [rapport,
+    publies === undefined ? axes : connues<Axe>(axes, publies[rapport])])) as Record<TypeRapport, readonly Axe[]>;
+}
+
 export function versReferences(dto: ReferencesPilotageDto): ReferencesPilotage {
-  const axes = connues<Axe>(AXES, dto.axes);
+  const connus = connues<Axe>(AXES, dto.axes);
+  const axes = dto.organisationEntiere ? connus : connus.filter((axe) => axe !== "ORGANISATION");
   return {
     sites: (dto.sites ?? []).map((site) => ({ id: site.id, nom: site.nom ?? "" })),
     organisationEntiere: dto.organisationEntiere,
     rapports: connues<TypeRapport>(RAPPORTS, dto.rapports),
     periodicites: connues<Periodicite>(PERIODICITES, dto.periodicites),
-    axes: dto.organisationEntiere ? axes : axes.filter((axe) => axe !== "ORGANISATION"),
+    axes,
+    axesParRapport: axesParRapport(dto, axes),
   };
 }
 
@@ -41,7 +50,8 @@ export function versRapport(dto: RapportCoutsDto): RapportCouts {
     total: versLigne(dto.total),
     lignes: { elements: (lignes.elements ?? []).map(versLigne), page: lignes.page,
       totalPages: lignes.totalPages ?? Math.max(1, Math.ceil(lignes.total / Math.max(lignes.taille, 1))) },
-    explication: { ...dto.explication, repasExclus: dto.explication.repasExclus ?? 0 },
+    explication: { ...dto.explication, repasExclus: dto.explication.repasExclus ?? 0,
+      joursPresencesPrevues: dto.explication.joursPresencesPrevues ?? 0 },
   };
 }
 

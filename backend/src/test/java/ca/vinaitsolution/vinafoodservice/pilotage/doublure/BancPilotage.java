@@ -10,17 +10,23 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnai
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.RapportCoutsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.ReferencesPilotageGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.AssemblageRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.BornesJournee;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAchats;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculCoutConvive;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculValeurInventaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.PrestatairePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.RapportCoutsVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.CoutUnitaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeRapport;
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -41,6 +47,13 @@ public final class BancPilotage {
     public final UUID diner = UUID.randomUUID();
     public final UUID souper = UUID.randomUUID();
     public final UUID prestataire = UUID.randomUUID();
+    public final UUID fournisseur = UUID.randomUUID();
+    public final UUID farineux = UUID.randomUUID();
+    /** Fuseau du tenant : une journée commence à minuit à Toronto (VF-51). */
+    public final BornesJournee journees = new BornesJournee(ZoneId.of("America/Toronto"));
+    public final AchatsPilotageMemoire achats = new AchatsPilotageMemoire();
+    public final ValorisationInventairePilotageMemoire valorisation = new ValorisationInventairePilotageMemoire();
+    public final PresencesConvivesPilotageMemoire presences = new PresencesConvivesPilotageMemoire();
     public final ProductionPilotageMemoire production = new ProductionPilotageMemoire();
     /** Repas dont la production est exclue des calculs par le traitement d'une anomalie (VF-39). */
     public final DonneesExcluesMemoire exclusions = new DonneesExcluesMemoire();
@@ -51,6 +64,8 @@ public final class BancPilotage {
     /** Sites où valent les permissions de pilotage et de coût ; vide : tout le tenant. */
     public Optional<Set<UUID>> sitesPilotage = Optional.empty();
     public Optional<Set<UUID>> sitesCout = Optional.empty();
+    /** Sites où valent les lectures des modules sources (approvisionnement, inventaire) ; vide : tout le tenant (VF-51). */
+    public Optional<Set<UUID>> sitesSource = Optional.empty();
 
     /** Coûts par portion fixés par site, jour de version, jour des prix et recette ; demandes retenues. */
     public static final class Couts implements CoutsPilotage {
@@ -98,7 +113,11 @@ public final class BancPilotage {
     }
 
     public PorteePilotage portee() {
-        PorteeUtilisateur portee = permission -> permission.equals("pilotage.lire") ? sitesPilotage : sitesCout;
+        PorteeUtilisateur portee = permission -> switch (permission) {
+            case "pilotage.lire" -> sitesPilotage;
+            case "cout.lire" -> sitesCout;
+            default -> sitesSource;
+        };
         return new PorteePilotage(portee, locataire -> List.of(new SitePilotageVue(camp, "Camp Lac-Vert"),
                 new SitePilotageVue(cafeteria, "Cafétéria Centre-Nord")));
     }
@@ -106,11 +125,14 @@ public final class BancPilotage {
     public AssemblageRapport assemblage() {
         return new AssemblageRapport(portee(), calcul(), new AssemblageRapport.Sources((locataire, jour) ->
                 List.of(new PrestatairePilotageVue(camp, prestataire, "Services Boréal")),
-                (locataire, langue) -> Map.of(diner, "Dîner " + langue)), horloge);
+                (locataire, langue) -> Map.of(diner, "Dîner " + langue), locataire -> Map.of(fournisseur, "Fournisseur Nord"),
+                (locataire, langue) -> Map.of(farineux, "Farineux " + langue)), horloge);
     }
 
     public CalculRapport calcul() {
-        return new CalculRapport(production, couts, exclusions);
+        return new CalculRapport(production, couts, exclusions, Map.of(TypeRapport.ACHATS, new CalculAchats(achats),
+                TypeRapport.VALEUR_INVENTAIRE, new CalculValeurInventaire(valorisation, journees),
+                TypeRapport.COUT_CONVIVE, new CalculCoutConvive(new CalculCoutConvive.Sources(valorisation, presences), journees)));
     }
 
     public ReferencesPilotageGestionnaire references() {

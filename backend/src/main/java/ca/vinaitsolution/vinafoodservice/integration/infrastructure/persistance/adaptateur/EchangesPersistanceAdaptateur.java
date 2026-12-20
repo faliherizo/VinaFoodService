@@ -16,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.port.AvisLivraisonR
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.EchangeRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.EnvoiBonRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.AvisLivraisonId;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.Echange;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EnvoiBonId;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EtatEnvoi;
@@ -61,6 +62,9 @@ public class EchangesPersistanceAdaptateur implements EnvoiBonRepository, AvisLi
             ON CONFLICT (locataire_id, fournisseur_id, numero) DO NOTHING""";
     private static final String PAR_NUMERO = """
             select a from AvisLivraisonJpa a where a.locataireId = :locataire and a.fournisseurId = :fournisseur and a.numero = :numero""";
+    private static final String DERNIER_PAR_COMMANDE = """
+            select a from AvisLivraisonJpa a where a.locataireId = :locataire and a.commandeId = :commande
+            order by a.recuLe desc, a.id desc""";
     private static final String ECHANGES = """
             from EchangeJpa e where e.locataireId = :locataire and (:tous = true or e.fournisseurId = :fournisseur)""";
     private static final String ENVOIS = "from EnvoiBonJpa e where e.locataireId = :locataire and (:tous = true or e.etat = :etat)";
@@ -152,6 +156,15 @@ public class EchangesPersistanceAdaptateur implements EnvoiBonRepository, AvisLi
         portee.appliquer(locataire);
         return entites.createQuery(PAR_NUMERO, AvisLivraisonJpa.class).setParameter("locataire", locataire.valeur())
                 .setParameter("fournisseur", fournisseur.valeur()).setParameter("numero", numero.valeur()).getResultStream().findFirst()
+                .map(jpa -> EchangesPersistanceMappeur.avis(jpa, json));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<AvisLivraison> dernierPourCommande(LocataireId locataire, CommandeRattachee commande) {
+        portee.appliquer(locataire);
+        return entites.createQuery(DERNIER_PAR_COMMANDE, AvisLivraisonJpa.class).setParameter("locataire", locataire.valeur())
+                .setParameter("commande", commande.valeur()).setMaxResults(1).getResultStream().findFirst()
                 .map(jpa -> EchangesPersistanceMappeur.avis(jpa, json));
     }
 

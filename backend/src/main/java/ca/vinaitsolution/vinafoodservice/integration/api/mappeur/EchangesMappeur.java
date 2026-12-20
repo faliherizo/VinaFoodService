@@ -107,7 +107,8 @@ public final class EchangesMappeur {
         return new AvisLivraisonDetailReponse.EcartAvisLivraisonReponse(vue.type(), vue.commandee()
                 .map(ligne -> new AvisLivraisonDetailReponse.LigneCommandeeAvisReponse(ligne.codeProduit(), ligne.denree(), ligne.format(),
                         ligne.quantite())).orElse(null), vue.annoncee()
-                .map(ligne -> new AvisLivraisonDetailReponse.LigneAnnonceeAvisReponse(ligne.codeProduit(), ligne.quantite()))
+                .map(ligne -> new AvisLivraisonDetailReponse.LigneAnnonceeAvisReponse(ligne.codeProduit(), ligne.quantite(),
+                        ligne.lot().orElse(null), ligne.peremption().orElse(null)))
                 .orElse(null), vue.difference());
     }
 

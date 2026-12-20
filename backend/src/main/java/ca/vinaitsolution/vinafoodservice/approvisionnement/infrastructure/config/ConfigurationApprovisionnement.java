@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.config;
 
+import ca.vinaitsolution.vinafoodservice.integration.application.port.AvisLivraisonPublies;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.AttesterReceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.CommencerReceptionGestionnaire;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.commande.gestionnaire.ConstaterArticleGestionnaire;
@@ -204,8 +205,9 @@ public class ConfigurationApprovisionnement {
     }
 
     @Bean
-    LireReceptionGestionnaire lireReceptionGestionnaire(LireCommandeGestionnaire commandes, ReceptionLecture receptions) {
-        return new LireReceptionGestionnaire(commandes, receptions);
+    LireReceptionGestionnaire lireReceptionGestionnaire(LireCommandeGestionnaire commandes, ReceptionLecture receptions,
+                                                        AvisLivraisonPublies avis) {
+        return new LireReceptionGestionnaire(commandes, receptions, avis);
     }
 
     @Bean

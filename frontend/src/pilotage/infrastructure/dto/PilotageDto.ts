@@ -5,6 +5,7 @@ export interface ReferencesPilotageDto {
   readonly rapports?: readonly string[];
   readonly periodicites?: readonly string[];
   readonly axes?: readonly string[];
+  readonly axesParRapport?: Readonly<Record<string, readonly string[]>>;
 }
 
 export interface PeriodeDto {
@@ -50,6 +51,7 @@ export interface RapportCoutsDto {
     readonly metsNonChiffres: number;
     readonly pertesNonValorisees: number;
     readonly repasExclus?: number;
+    readonly joursPresencesPrevues?: number;
   };
 }
 

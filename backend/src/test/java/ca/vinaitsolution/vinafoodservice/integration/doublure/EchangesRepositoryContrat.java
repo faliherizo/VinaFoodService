@@ -14,6 +14,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.politique.Politique
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.AvisLivraisonRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.EchangeRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.EnvoiBonRepository;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ContenuAvis;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.Echange;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EtatEnvoi;
@@ -26,6 +27,8 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -175,6 +178,59 @@ public interface EchangesRepositoryContrat {
         assertThat(List.of(relu, avis().parNumero(recu.locataire(), recu.rattachement().fournisseur(), new NumeroAvis("ASN-2"))))
                 .allSatisfy(lu -> assertThat(lu).get().usingRecursiveComparison().withComparatorForType(BigDecimal::compareTo,
                         BigDecimal.class).isEqualTo(recu));
+    }
+
+    @Test
+    default void doitRelireLeLotEtLaPeremptionAnnonces() {
+        // Arrange
+        AvisLivraison recu = EchangesFabrique.avis(EchangesFabrique.locataire(), EchangesFabrique.fournisseur(), UUID.randomUUID(),
+                EchangesFabrique.contenu("ASN-5", EchangesFabrique.tracee("DN-1", "3", "L-2026/12.A", LocalDate.of(2027, 1, 15)),
+                        EchangesFabrique.ligne("DN-2", "1")));
+        avis().ajouter(recu);
+
+        // Act
+        Optional<AvisLivraison> relu = avis().charger(recu.locataire(), recu.id());
+
+        // Assert
+        assertThat(relu).get().usingRecursiveComparison().withComparatorForType(BigDecimal::compareTo, BigDecimal.class).isEqualTo(recu);
+    }
+
+    @Test
+    default void doitRendreLAvisLePlusRecentDUneCommande() {
+        // Arrange
+        LocataireId locataire = EchangesFabrique.locataire();
+        UUID commande = UUID.randomUUID();
+        Instant midi = Instant.parse("2026-12-03T17:00:00Z");
+        AvisLivraison ancien = EchangesFabrique.avisDeCommande(locataire, commande, EchangesFabrique.contenu("ASN-6",
+                EchangesFabrique.ligne("DN-1", "1")), midi.minusSeconds(3600));
+        AvisLivraison recent = EchangesFabrique.avisDeCommande(locataire, commande, EchangesFabrique.contenu("ASN-7",
+                EchangesFabrique.ligne("DN-1", "2")), midi);
+        avis().ajouter(recent);
+        avis().ajouter(ancien);
+        avis().ajouter(EchangesFabrique.avisDeCommande(locataire, UUID.randomUUID(), EchangesFabrique.contenu("ASN-8",
+                EchangesFabrique.ligne("DN-1", "3")), midi.plusSeconds(60)));
+
+        // Act
+        Optional<AvisLivraison> dernier = avis().dernierPourCommande(locataire, new CommandeRattachee(commande));
+
+        // Assert
+        assertThat(dernier.map(AvisLivraison::id)).contains(recent.id());
+    }
+
+    @Test
+    default void doitNeRendreAucunAvisPourUneCommandeSansAvisOuDUnAutreTenant() {
+        // Arrange
+        LocataireId locataire = EchangesFabrique.locataire();
+        UUID commande = UUID.randomUUID();
+        avis().ajouter(EchangesFabrique.avisDeCommande(locataire, commande, EchangesFabrique.contenu("ASN-9",
+                EchangesFabrique.ligne("DN-1", "1")), Instant.parse("2026-12-03T17:00:00Z")));
+
+        // Act
+        List<Optional<AvisLivraison>> lus = List.of(avis().dernierPourCommande(EchangesFabrique.locataire(), new CommandeRattachee(commande)),
+                avis().dernierPourCommande(locataire, new CommandeRattachee(UUID.randomUUID())));
+
+        // Assert
+        assertThat(lus).containsOnly(Optional.empty());
     }
 
     @Test
