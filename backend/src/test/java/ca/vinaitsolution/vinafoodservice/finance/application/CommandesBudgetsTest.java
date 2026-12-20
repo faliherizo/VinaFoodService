@@ -33,7 +33,7 @@ class CommandesBudgetsTest {
 
     private SaisirBudgetCommande budget(UUID site, Optional<UUID> prestataire) {
         return new SaisirBudgetCommande(banc.locataire, new SaisirBudgetCommande.Saisie(Optional.of(site), prestataire, Optional.of(2026),
-                BudgetsFabrique.saisies("1000"), Optional.empty()), BudgetsFabrique.AUTEUR);
+                BudgetsFabrique.saisies("1000"), Optional.empty(), SaisirBudgetCommande.Periode.AFFECTATION), BudgetsFabrique.AUTEUR);
     }
 
     @Test

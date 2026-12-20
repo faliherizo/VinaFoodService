@@ -53,6 +53,7 @@ import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json"
 import vf41 from "../donnees/vf41-suites-finance.json" with { type: "json" };
 import vf42 from "../donnees/vf42-menu-du-jour.json" with { type: "json" };
 import vf44 from "../donnees/vf44-devise-de-tenue.json" with { type: "json" };
+import vf45 from "../donnees/vf45-prestataires-successifs.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1267,6 +1268,21 @@ export const VF44 = {
 };
 exiger(VF44.cheminBudgets.startsWith("/finances/budgets"), "vf44 : écran du groupe « Finances »");
 exiger(VF44.taux.elements.every((taux) => taux.ajoutePar === "e2e-vf44"), "vf44.taux : taux fictif marqué e2e-vf44");
+
+/**
+ * VF-45 — changement de prestataire (EF-51, EF-53 ; ADR 0173) : consommation simulée d'un relais fictif desservi par deux prestataires
+ * (marqué e2e-vf45), saisie d'un budget sur une période refusée par le serveur ; rien n'est écrit.
+ */
+export const VF45 = {
+  cheminBudgets: texte(vf45.cheminBudgets, "vf45.cheminBudgets"),
+  routeConsommation: texte(vf45.routeConsommation, "vf45.routeConsommation"),
+  consommation: vf45.consommation,
+  libelles: textes(vf45.libelles, "vf45.libelles"),
+  textes: textes(vf45.textes, "vf45.textes"),
+};
+exiger(VF45.cheminBudgets.startsWith("/finances/budgets"), "vf45 : écran du groupe « Finances »");
+exiger(VF45.consommation.sites.every((site) => site.siteNom.includes("e2e-vf45") && site.parts.length === 2),
+  "vf45.consommation : relais fictif marqué e2e-vf45, desservi par deux prestataires");
 
 /* ---- VF-37 — exigences fonctionnelles du client : scénarios de validation pilotés par JSON (ADR 0165) ----
  *

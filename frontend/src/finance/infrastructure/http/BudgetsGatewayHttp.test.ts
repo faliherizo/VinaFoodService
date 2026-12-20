@@ -8,7 +8,7 @@ const TAUX = { id: "t1", devise: "USD", dateEffet: "2026-11-28", taux: 1.5, sour
 const MONTANTS = { budgetAnnuel: 120000, budgetAuJour: 110000, realise: 276, engage: 0, aPayer: 176, debours: 100, disponible: 119724,
   ecartPourcentage: null, statut: "CONFORME" };
 const BUDGET = { id: "b/1", siteId: "camp", siteNom: "Camp", prestataireId: "p", prestataireNom: "Saveurs", exercice: 2026, etat: "APPROUVE",
-  revision: 1, revisionApprouvee: 1, montantAnnuel: 120000, devise: "CAD", version: 2 };
+  periodeDu: "2026-01-01", periodeAu: "2026-12-31", revision: 1, revisionApprouvee: 1, montantAnnuel: 120000, devise: "CAD", version: 2 };
 const ECRITURE = { id: "e1", siteId: "camp", siteNom: "Camp", date: "2026-12-02", nature: "COMPTE_A_PAYER", montant: 276, devise: "CAD",
   source: "FACTURE", reference: "F-2026-0001", inscriteLe: "2026-12-02T14:00:00Z" };
 const COMPTE = { factureId: "f/1", numero: "F-2026-0001", date: "2026-12-02", fournisseurNom: "Boréal", siteId: "camp", siteNom: "Camp",
@@ -32,7 +32,9 @@ function gateway() {
     [`${BUDGETS}/consommation?exercice=2026&frequence=MENSUELLE`]: () => ({ exercice: 2026, du: "2026-01-01", au: "2026-12-31",
       aujourdhui: "2026-12-06", partEcoulee: 92.9, devise: "CAD", frequence: "MENSUELLE", seuils: { avertissement: 5, critique: 10 },
       indicateurs: MONTANTS, sites: [{ ...MONTANTS, siteId: "camp", siteCode: "CAMP", siteNom: "Camp", prestataireId: "p",
-        prestataireNom: "Saveurs", budgetId: "b/1", etatBudget: "APPROUVE" }],
+        prestataireNom: "Saveurs", budgetId: "b/1", etatBudget: "APPROUVE", nonAttribueRealise: 125, nonAttribueEngage: 10,
+        parts: [{ budgetId: "b/1", prestataireId: "p", prestataireNom: "Saveurs", du: "2026-01-01", au: "2026-06-30", etatBudget: "APPROUVE",
+          budgetAnnuel: 60000, budgetAuJour: 60000, realise: 58000, engage: 0, disponible: 2000, ecartPourcentage: null, statut: "SANS_BUDGET" }] }],
       periodes: [{ code: "2026-M12", du: "2026-12-01", au: "2026-12-31", budget: 10000, realise: 276, engage: 0 }] }),
     [`${BUDGETS}/previsionnel?semaine=2026-W49&siteId=camp`]: () => ({ du: "2026-10-27", au: "2026-12-06", siteId: "camp", estModifiable: true,
       semaines: [{ ...SEMAINE, source: "SAISI" }, { ...SEMAINE, saisi: null, source: "AUTRE" }] }),
@@ -81,7 +83,9 @@ describe("BudgetsGatewayHttp", () => {
 
     // Assert
     expect(consommation.indicateurs.ecartPourcentage).toBeNull();
-    expect(consommation.sites[0]).toMatchObject({ siteId: "camp", budgetId: "b/1", etatBudget: "APPROUVE", statut: "CONFORME" });
+    expect(consommation.sites[0]).toMatchObject({ siteId: "camp", budgetId: "b/1", etatBudget: "APPROUVE", statut: "CONFORME",
+      nonAttribue: { realise: 125, engage: 10 } });
+    expect(consommation.sites[0]?.parts[0]).toMatchObject({ prestataireNom: "Saveurs", du: "2026-01-01", au: "2026-06-30", statut: "SANS_BUDGET" });
     expect(consommation.periodes[0]?.code).toBe("2026-M12");
   });
 
@@ -138,18 +142,19 @@ describe("BudgetsGatewayHttp", () => {
     expect(detail.montantsApprouves).toEqual(approuves);
   });
 
-  it("crée un budget : identifiants et montants convertis, champs vides envoyés à null", async () => {
+  it("crée un budget : identifiants et montants convertis, champs vides (dont une borne de période) envoyés à null", async () => {
     // Arrange
     const { http, budgets } = gateway();
     const montants = ["10000", "", ...Array.from({ length: 10 }, () => "1,5")];
 
     // Act
-    const cree = await budgets.creerBudget({ siteId: " camp ", prestataireId: "", exercice: "2027", montants });
+    const cree = await budgets.creerBudget({ siteId: " camp ", prestataireId: "", exercice: "2027", montants, du: "2027-07-01",
+      au: "" });
 
     // Assert
     expect(cree).toEqual({ id: "b2" });
     expect(http.appels.at(-1)).toEqual({ chemin: BUDGETS, corps: { siteId: "camp", prestataireId: null, exercice: 2027,
-      montants: [10000, null, ...Array.from({ length: 10 }, () => 1.5)] } });
+      montants: [10000, null, ...Array.from({ length: 10 }, () => 1.5)], du: "2027-07-01", au: null } });
   });
 
   it("révise puis approuve un budget en envoyant la version attendue", async () => {

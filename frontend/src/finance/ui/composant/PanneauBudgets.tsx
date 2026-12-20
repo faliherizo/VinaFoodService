@@ -4,14 +4,15 @@ import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useListeBudgets } from "../../application/cas-utilisation/useBudgets";
 import { ETATS_BUDGET, type Budget, type EtatBudget } from "../../domaine/modele/Budgets";
-import { useFormatDevise } from "./useFormatsControle";
+import { useFormatDevise, useFormatJour } from "./useFormatsControle";
 
 /** Une ligne par budget : révision courante, révision approuvée, montant annuel ; à 390 px, une carte par budget. */
 function TableauBudgets({ budgets, onOuvrir }: { readonly budgets: readonly Budget[]; readonly onOuvrir: (budget: Budget) => void }) {
   const { t } = useTranslation();
   const montant = useFormatDevise();
+  const jour = useFormatJour();
   const colonnes = { site: t("budgets.liste.colonne.site"), prestataire: t("budgets.liste.colonne.prestataire"),
-    montant: t("budgets.liste.colonne.montant"), etat: t("budgets.liste.colonne.etat"), revision: t("budgets.liste.colonne.revision"),
+    periode: t("budgets.liste.colonne.periode"), montant: t("budgets.liste.colonne.montant"), etat: t("budgets.liste.colonne.etat"), revision: t("budgets.liste.colonne.revision"),
     actions: t("budgets.liste.colonne.actions") };
   return (
     <table className="tableau-controle">
@@ -22,6 +23,7 @@ function TableauBudgets({ budgets, onOuvrir }: { readonly budgets: readonly Budg
           <tr key={budget.id}>
             <th scope="row" data-libelle={colonnes.site}>{budget.siteNom}</th>
             <td data-libelle={colonnes.prestataire}>{budget.prestataireNom}</td>
+            <td data-libelle={colonnes.periode}>{t("budgets.periode", { du: jour(budget.periodeDu), au: jour(budget.periodeAu) })}</td>
             <td data-libelle={colonnes.montant} className="montant">{montant(budget.montantAnnuel, budget.devise)}</td>
             <td data-libelle={colonnes.etat}>{t(`budgets.etat.${budget.etat}`)}</td>
             <td data-libelle={colonnes.revision}>{budget.revisionApprouvee === null

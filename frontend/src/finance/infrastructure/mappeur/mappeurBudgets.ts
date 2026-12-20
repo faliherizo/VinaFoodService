@@ -24,7 +24,9 @@ function versMontants(dto: MontantsConsommationDto): MontantsConsommation {
 
 function versSite(dto: ConsommationSiteDto): ConsommationSite {
   return { ...versMontants(dto), siteId: dto.siteId, siteCode: dto.siteCode, siteNom: dto.siteNom, prestataireId: dto.prestataireId,
-    prestataireNom: dto.prestataireNom, budgetId: dto.budgetId, etatBudget: dto.etatBudget as EtatBudget | null };
+    prestataireNom: dto.prestataireNom, budgetId: dto.budgetId, etatBudget: dto.etatBudget as EtatBudget | null,
+    parts: dto.parts.map((part) => ({ ...part, etatBudget: part.etatBudget as EtatBudget, statut: part.statut as StatutBudget })),
+    nonAttribue: { realise: dto.nonAttribueRealise, engage: dto.nonAttribueEngage } };
 }
 
 export function versConsommation(dto: ConsommationDto): Consommation {
@@ -59,10 +61,10 @@ function texteOuNull(saisie: string): string | null {
   return saisie.trim() === "" ? null : saisie.trim();
 }
 
-/** Exercice et montants envoyés en nombres ; un champ vide part `null` et le serveur le nomme. */
+/** Exercice et montants envoyés en nombres ; un champ vide part `null` et le serveur le nomme (une borne vide : celle de l'affectation). */
 export function versCorpsBudget(saisie: SaisieBudget): unknown {
   return { siteId: texteOuNull(saisie.siteId), prestataireId: texteOuNull(saisie.prestataireId), exercice: nombreSaisi(saisie.exercice),
-    montants: saisie.montants.map(nombreSaisi) };
+    montants: saisie.montants.map(nombreSaisi), du: texteOuNull(saisie.du), au: texteOuNull(saisie.au) };
 }
 
 export function versCorpsRevision(montants: readonly string[]): unknown {

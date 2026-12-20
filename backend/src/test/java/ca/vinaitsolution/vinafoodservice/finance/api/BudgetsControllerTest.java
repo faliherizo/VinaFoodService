@@ -156,6 +156,60 @@ class BudgetsControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.code").value("finance.budget.deja-saisi"));
     }
 
+    private UUID affecter(String code, String nom, String debut, String fin) {
+        UUID partenaire = UUID.randomUUID();
+        proprietaire().sql("""
+                INSERT INTO organisation.partenaire (locataire_id, id, nature, code, nom) VALUES (:t, :id, 'PRESTATAIRE', :code, :nom)
+                """).param("t", jeu.locataire).param("id", partenaire).param("code", code).param("nom", nom).update();
+        proprietaire().sql("""
+                INSERT INTO organisation.affectation_site (locataire_id, id, partenaire_id, installation_id, debut, fin)
+                VALUES (:t, :id, :p, :site, CAST(:debut AS DATE), CAST(:fin AS DATE))
+                """).param("t", jeu.locataire).param("id", UUID.randomUUID()).param("p", partenaire).param("site", jeu.autreSite)
+                .param("debut", debut).param("fin", fin).update();
+        return partenaire;
+    }
+
+    private String semestres(UUID partenaire, String premier, String second, String periode) {
+        return """
+                {"siteId": "%s", "prestataireId": "%s", "exercice": 2026, "montants": [%s, %s]%s}
+                """.formatted(jeu.autreSite, partenaire, String.join(", ", Collections.nCopies(6, premier)),
+                String.join(", ", Collections.nCopies(6, second)), periode);
+    }
+
+    @Test
+    void doitTenirUnBudgetParPrestataireSurSaPeriodeDeServiceEtPublierSaPart() throws Exception {
+        // Arrange
+        UUID sortant = affecter("SAVEURS", "Saveurs du Nord", "2020-01-01", "2026-07-01");
+        UUID entrant = affecter("RELEVE", "Cuisine de la relève", "2026-07-01", null);
+        envoyer(post(BUDGETS), gestion, semestres(sortant, "3000", "3000", "")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[?(@.champ == 'montants[6]')].code").value("finance.budget.mois-hors-periode"));
+        envoyer(post(BUDGETS), gestion, semestres(sortant, "3000", "0", "")).andExpect(status().isCreated());
+        envoyer(post(BUDGETS), gestion, semestres(entrant, "0", "6000", ", \"du\": \"2026-06-15\"")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("du"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("finance.budget.periodes-chevauchantes"));
+        envoyer(post(BUDGETS), gestion, semestres(entrant, "0", "6000", ", \"du\": \"2026-08-01\", \"au\": \"2026-07-01\""))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].code").value("finance.budget.periode-invalide"));
+
+        // Act
+        envoyer(post(BUDGETS), gestion, semestres(entrant, "0", "6000", "")).andExpect(status().isCreated());
+
+        // Assert
+        envoyer(get(BUDGETS).param("exercice", EXERCICE).param("siteId", jeu.autreSite.toString()), lecteur).andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2))
+                .andExpect(jsonPath("$.elements[0].prestataireNom").value("Saveurs du Nord"))
+                .andExpect(jsonPath("$.elements[0].periodeDu").value("2026-01-01"))
+                .andExpect(jsonPath("$.elements[0].periodeAu").value("2026-06-30"))
+                .andExpect(jsonPath("$.elements[1].periodeDu").value("2026-07-01"))
+                .andExpect(jsonPath("$.elements[1].periodeAu").value("2026-12-31"));
+        envoyer(get(BUDGETS + "/consommation").param("exercice", EXERCICE).param("siteId", jeu.autreSite.toString()), lecteur)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sites[0].parts", hasSize(2)))
+                .andExpect(jsonPath("$.sites[0].parts[0].prestataireNom").value("Saveurs du Nord"))
+                .andExpect(jsonPath("$.sites[0].parts[0].au").value("2026-06-30"))
+                .andExpect(jsonPath("$.sites[0].parts[1].du").value("2026-07-01"))
+                .andExpect(jsonPath("$.sites[0].nonAttribueRealise").value(0.0));
+    }
+
     @Test
     void doitNommerChaqueChampInvalideDUnBudget() throws Exception {
         // Act

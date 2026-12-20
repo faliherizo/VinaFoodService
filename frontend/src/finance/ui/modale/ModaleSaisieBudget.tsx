@@ -27,7 +27,7 @@ interface Proprietes {
   readonly onFermer: () => void;
 }
 
-const CHAMPS_ENTETE = ["siteId", "prestataireId", "exercice", "montants"];
+const CHAMPS_ENTETE = ["siteId", "prestataireId", "exercice", "montants", "du", "au"];
 
 function useNomsDesMois(): readonly string[] {
   const { i18n } = useTranslation();
@@ -124,6 +124,32 @@ function Entete({ references, exercice, siteId, erreur }: { readonly references:
   );
 }
 
+/** Champ de date relié à son erreur et à son aide. */
+function ChampDate({ nom, libelle, aide, erreur }: { readonly nom: string; readonly libelle: string; readonly aide: string; readonly erreur: Error | null }) {
+  const id = useId();
+  const code = codeDuChamp(erreur, nom);
+  return (
+    <div className="champ">
+      <label htmlFor={id}>{libelle}</label>
+      <input id={id} name={nom} type="date" aria-invalid={code !== undefined}
+        aria-describedby={code === undefined ? `${id}-aide` : `${id}-aide ${id}-erreur`} />
+      <p id={`${id}-aide`} className="aide">{aide}</p>
+      <ErreurDeChamp id={`${id}-erreur`} code={code} />
+    </div>
+  );
+}
+
+/** Période de service du prestataire dans l'exercice (ADR 0173) ; vide, celle de son affectation au site. */
+function ChampsPeriode({ erreur }: { readonly erreur: Error | null }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <ChampDate nom="du" libelle={t("budgets.saisie.du")} aide={t("budgets.saisie.periodeAide")} erreur={erreur} />
+      <ChampDate nom="au" libelle={t("budgets.saisie.au")} aide={t("budgets.saisie.periodeAide")} erreur={erreur} />
+    </>
+  );
+}
+
 /** Saisie d'un budget en brouillon, ou d'une nouvelle révision sur la version lue (`finance.budget.saisir`). */
 export function ModaleSaisieBudget({ references, exercice, siteId, revision, onEnregistre, onFermer }: Proprietes) {
   const { t } = useTranslation();
@@ -141,7 +167,8 @@ export function ModaleSaisieBudget({ references, exercice, siteId, revision, onE
     }
     const formulaire = new FormData(evenement.currentTarget);
     const texte = (nom: string) => valeurDuChamp(formulaire, nom);
-    creation.mutate({ siteId: texte("siteId"), prestataireId: texte("prestataireId"), exercice: texte("exercice"), montants },
+    creation.mutate({ siteId: texte("siteId"), prestataireId: texte("prestataireId"), exercice: texte("exercice"), montants, du: texte("du"),
+      au: texte("au") },
       { onSuccess: () => onEnregistre(t("budgets.annonce.cree", { exercice: texte("exercice") })) });
   };
   const titre = revision === undefined ? t("budgets.saisie.titre")
@@ -149,7 +176,8 @@ export function ModaleSaisieBudget({ references, exercice, siteId, revision, onE
   return (
     <ModaleDialogue titre={titre} onFermer={onFermer}>
       <form onSubmit={enregistrer} noValidate>
-        {revision === undefined ? <Entete references={references} exercice={exercice} siteId={siteId} erreur={erreur} />
+        {revision === undefined ? <><Entete references={references} exercice={exercice} siteId={siteId} erreur={erreur} />
+          <ChampsPeriode erreur={erreur} /></>
           : <p>{t("budgets.saisie.prestataireDe", { prestataire: revision.prestataireNom })}</p>}
         <MontantsMensuels montants={montants} onChanger={setMontants} erreur={erreur} />
         <ErreursRestantes erreur={erreur} champs={(champ) => CHAMPS_ENTETE.includes(champ) || champ.startsWith("montants[")} />

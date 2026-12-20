@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.EcrituresLectu
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CompteAPayerVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConversionVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulJourVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.EcritureVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrevisionnelSaisiVue;
@@ -58,6 +59,16 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
         return fenetre(BudgetsSql.CUMULS_PAR_JOUR, locataire, fenetre).stream().map(Object[].class::cast)
                 .map(colonnes -> new CumulJourVue((LocalDate) colonnes[0], NatureEcriture.valueOf((String) colonnes[1]),
                         (BigDecimal) colonnes[2]))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @LectureComposeeBornee(borne = "≤ 200 sites × 366 jours × 5 natures ; une requête agrégée")
+    public List<CumulSiteJourVue> cumulsParSiteEtJour(LocataireId locataire, CriteresFenetre fenetre) {
+        return fenetre(BudgetsSql.CUMULS_PAR_SITE_ET_JOUR, locataire, fenetre).stream().map(Object[].class::cast)
+                .map(colonnes -> new CumulSiteJourVue((UUID) colonnes[0], (LocalDate) colonnes[1], NatureEcriture.valueOf((String) colonnes[2]),
+                        (BigDecimal) colonnes[3]))
                 .toList();
     }
 

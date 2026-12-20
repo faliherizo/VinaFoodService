@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresEcr
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresFenetre;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CompteAPayerVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulJourVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.EcritureVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrevisionnelSaisiVue;
@@ -24,6 +25,10 @@ public interface EcrituresLecture {
 
     @LectureComposeeBornee(borne = "≤ 366 jours × 5 natures ; une requête agrégée")
     List<CumulJourVue> cumulsParJour(LocataireId locataire, CriteresFenetre fenetre);
+
+    /** Cumuls par site et par jour, pour attribuer les écritures d'un site à ses budgets par leur date (ADR 0173). */
+    @LectureComposeeBornee(borne = "≤ 200 sites × 366 jours × 5 natures ; une requête agrégée")
+    List<CumulSiteJourVue> cumulsParSiteEtJour(LocataireId locataire, CriteresFenetre fenetre);
 
     /** Écritures filtrées, des plus récentes aux plus anciennes. */
     Page<EcritureVue> ecritures(LocataireId locataire, CriteresEcritures criteres, Pagination pagination);

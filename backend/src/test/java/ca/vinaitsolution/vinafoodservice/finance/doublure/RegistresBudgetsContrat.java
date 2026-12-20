@@ -16,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetExerciceV
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CompteAPayerVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulJourVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.EcritureVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrevisionnelSaisiVue;
@@ -30,6 +31,8 @@ import java.math.BigDecimal;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxApplique;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeService;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PrestataireId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.JournalRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.ParametresBudgetRepository;
@@ -104,7 +107,7 @@ public interface RegistresBudgetsContrat {
     }
 
     @Test
-    default void doitRefuserUnSecondBudgetPourLeMemeSiteEtExercice() {
+    default void doitRefuserUnSecondBudgetPourLeMemeSiteExerciceEtPrestataire() {
         // Arrange
         LocataireId locataire = FinanceFabrique.locataire();
         SiteId site = FinanceFabrique.site();
@@ -202,6 +205,34 @@ public interface RegistresBudgetsContrat {
                 Optional.of(Set.of())), PREMIERE_PAGE).total()).isZero();
         assertThat(lectureBudgets().budgets(locataire, new CriteresBudgets(Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.empty()), new Pagination(2, 1)).elements()).hasSize(1);
+    }
+
+    @Test
+    default void doitTenirUnBudgetParPrestataireSurSaPeriodeDeService() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        SiteId relais = FinanceFabrique.site();
+        PeriodeService premier = new PeriodeService(EXERCICE.du(), LocalDate.of(2026, 6, 30));
+        PeriodeService second = new PeriodeService(LocalDate.of(2026, 7, 1), EXERCICE.au());
+        Budget entrant = BudgetsFabrique.approuve(locataire, new Budget.Affectation(relais, new Budget.Prestataire(
+                new PrestataireId(UUID.randomUUID()), "Cuisine boréale"), EXERCICE, Devise.CAD, second), BudgetsFabrique.semestres("0", "6000"));
+        Budget sortant = BudgetsFabrique.approuve(locataire, new Budget.Affectation(relais, new Budget.Prestataire(
+                new PrestataireId(UUID.randomUUID()), "Saveurs du Nord"), EXERCICE, Devise.CAD, premier), BudgetsFabrique.semestres("3000", "0"));
+        budgets().ajouter(entrant);
+
+        // Act
+        budgets().ajouter(sortant);
+
+        // Assert
+        assertThat(budgets().charger(locataire, sortant.id())).hasValueSatisfying(relu ->
+                assertThat(relu.affectation().periode()).isEqualTo(premier));
+        assertThat(lectureBudgets().budgets(locataire, new CriteresBudgets(Optional.of(EXERCICE), Optional.of(relais), Optional.empty(),
+                Optional.empty()), PREMIERE_PAGE).elements()).extracting(vue -> vue.lieu().prestataireNom(), vue -> vue.lieu().periode())
+                .containsExactly(tuple("Saveurs du Nord", premier), tuple("Cuisine boréale", second));
+        assertThat(lectureBudgets().budgetsExercice(locataire, EXERCICE)).extracting(BudgetExerciceVue::budgetId, BudgetExerciceVue::periode)
+                .containsExactly(tuple(sortant.id().valeur(), premier), tuple(entrant.id().valeur(), second));
+        assertThat(lectureBudgets().budget(locataire, entrant.id())).hasValueSatisfying(detail ->
+                assertThat(detail.budget().lieu().periode()).isEqualTo(second));
     }
 
     @Test
@@ -406,6 +437,11 @@ public interface RegistresBudgetsContrat {
                 cumul -> cumul.somme().setScale(2)).containsExactlyInAnyOrder(
                 tuple(lundi, NatureEcriture.COMPTE_A_PAYER, q("150.00")),
                 tuple(lundi.plusDays(1), NatureEcriture.ENGAGEMENT, q("30.00")));
+        assertThat(lectureEcritures().cumulsParSiteEtJour(locataire, new CriteresFenetre(lundi, lundi.plusDays(6), Set.of(camp, autre))))
+                .extracting(CumulSiteJourVue::siteId, CumulSiteJourVue::jour, CumulSiteJourVue::nature, cumul -> cumul.somme().setScale(2))
+                .containsExactlyInAnyOrder(tuple(camp.valeur(), lundi, NatureEcriture.COMPTE_A_PAYER, q("150.00")),
+                        tuple(camp.valeur(), lundi.plusDays(1), NatureEcriture.ENGAGEMENT, q("30.00")),
+                        tuple(autre.valeur(), lundi, NatureEcriture.COMPTE_A_PAYER, q("7.00")));
         assertThat(lectureEcritures().cumulsParSite(locataire, new CriteresFenetre(lundi, lundi, Set.of()))).isEmpty();
         assertThat(lectureEcritures().derniereEcriture(locataire)).contains(lundi.plusDays(40));
         assertThat(lectureEcritures().derniereEcriture(FinanceFabrique.locataire())).isEmpty();

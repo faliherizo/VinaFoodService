@@ -58,15 +58,16 @@ public class SaisieBudgetsController {
     }
 
     @PostMapping(BudgetsController.CHEMIN)
-    @Operation(operationId = "saisirBudget", summary = "Saisit le budget d'un site pour un exercice : douze montants mensuels, en brouillon")
+    @Operation(operationId = "saisirBudget", summary = "Saisit le budget d'un site pour un exercice et un prestataire, sur sa période de service : douze montants mensuels, en brouillon")
     @ApiResponse(responseCode = "201", description = "Budget créé, révision 1 en brouillon")
     @ApiResponse(responseCode = "400", description = "Saisie invalide, nommée par champ", content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "Site hors portée", content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
-    @ApiResponse(responseCode = "409", description = "Budget déjà saisi pour ce site et cet exercice", content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Budget déjà saisi pour ce site, cet exercice et ce prestataire", content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<BudgetCreeReponse> saisirBudget(@RequestBody BudgetSaisiDemande demande) {
         BudgetCreeVue cree = saisie.traiter(new SaisirBudgetCommande(contexte.locataireId(), new SaisirBudgetCommande.Saisie(
                 Optional.ofNullable(demande.siteId()), Optional.ofNullable(demande.prestataireId()), Optional.ofNullable(demande.exercice()),
-                montants(demande.montants()), Optional.ofNullable(demande.devise())), utilisateur.acteur()));
+                montants(demande.montants()), Optional.ofNullable(demande.devise()), new SaisirBudgetCommande.Periode(
+                Optional.ofNullable(demande.du()), Optional.ofNullable(demande.au()))), utilisateur.acteur()));
         return ResponseEntity.created(URI.create(BudgetsController.CHEMIN + "/" + cree.id()))
                 .body(new BudgetCreeReponse(cree.id(), cree.version()));
     }

@@ -187,7 +187,7 @@ class DevisesTenueTest {
 
     private SaisirBudgetCommande budget(UUID site, UUID prestataire, Optional<String> devise) {
         return new SaisirBudgetCommande(budgets.locataire, new SaisirBudgetCommande.Saisie(Optional.of(site), Optional.of(prestataire),
-                Optional.of(2026), BudgetsFabrique.saisies("1000"), devise), BudgetsFabrique.AUTEUR);
+                Optional.of(2026), BudgetsFabrique.saisies("1000"), devise, SaisirBudgetCommande.Periode.AFFECTATION), BudgetsFabrique.AUTEUR);
     }
 
     @Test

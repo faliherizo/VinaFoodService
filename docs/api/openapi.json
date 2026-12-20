@@ -3356,10 +3356,10 @@
                 }
               }
             },
-            "description" : "Budget déjà saisi pour ce site et cet exercice"
+            "description" : "Budget déjà saisi pour ce site, cet exercice et ce prestataire"
           }
         },
-        "summary" : "Saisit le budget d'un site pour un exercice : douze montants mensuels, en brouillon",
+        "summary" : "Saisit le budget d'un site pour un exercice et un prestataire, sur sa période de service : douze montants mensuels, en brouillon",
         "tags" : [ "saisie-budgets-controller" ]
       }
     },
@@ -16926,6 +16926,14 @@
           "montantAnnuel" : {
             "type" : "number"
           },
+          "periodeAu" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "periodeDu" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "prestataireId" : {
             "type" : "string",
             "format" : "uuid"
@@ -16957,8 +16965,16 @@
       "BudgetSaisiDemande" : {
         "type" : "object",
         "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "devise" : {
             "type" : "string"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
           },
           "exercice" : {
             "type" : "integer",
@@ -26032,6 +26048,54 @@
           }
         }
       },
+      "PartPrestataireReponse" : {
+        "type" : "object",
+        "properties" : {
+          "au" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "budgetAnnuel" : {
+            "type" : "number"
+          },
+          "budgetAuJour" : {
+            "type" : "number"
+          },
+          "budgetId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "disponible" : {
+            "type" : "number"
+          },
+          "du" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "ecartPourcentage" : {
+            "type" : "number"
+          },
+          "engage" : {
+            "type" : "number"
+          },
+          "etatBudget" : {
+            "type" : "string"
+          },
+          "prestataireId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "prestataireNom" : {
+            "type" : "string"
+          },
+          "realise" : {
+            "type" : "number"
+          },
+          "statut" : {
+            "type" : "string"
+          }
+        }
+      },
       "PartenaireReponse" : {
         "type" : "object",
         "properties" : {
@@ -29488,6 +29552,18 @@
           },
           "etatBudget" : {
             "type" : "string"
+          },
+          "nonAttribueEngage" : {
+            "type" : "number"
+          },
+          "nonAttribueRealise" : {
+            "type" : "number"
+          },
+          "parts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PartPrestataireReponse"
+            }
           },
           "prestataireId" : {
             "type" : "string",

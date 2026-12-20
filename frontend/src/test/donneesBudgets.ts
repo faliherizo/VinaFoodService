@@ -20,11 +20,20 @@ export const REFERENCES_BUDGETS: ReferencesBudgets = {
 const MONTANTS = { budgetAnnuel: 120000, budgetAuJour: 111000, realise: 108669, engage: 6400, aPayer: 2140, debours: 500, disponible: 4931 };
 
 export const SITE_CAMP: ConsommationSite = { ...MONTANTS, ecartPourcentage: -2.1, statut: "CONFORME", siteId: "camp", siteCode: "CAMP",
-  siteNom: "Camp Lac-Vert", prestataireId: "saveurs", prestataireNom: "Saveurs du Nord", budgetId: "b1", etatBudget: "APPROUVE" };
+  siteNom: "Camp Lac-Vert", prestataireId: "saveurs", prestataireNom: "Saveurs du Nord", budgetId: "b1", etatBudget: "APPROUVE", parts: [],
+  nonAttribue: { realise: 0, engage: 0 } };
+
+/** Site desservi par deux prestataires dans l'exercice (ADR 0173) : une part chacun et des écritures hors de leurs périodes. */
+export const SITE_DEUX_PRESTATAIRES: ConsommationSite = { ...SITE_CAMP, siteId: "relais", siteCode: "REL", siteNom: "Relais Rivière-Noire",
+  prestataireNom: "Cuisine Boréale", prestataireId: "boreale", budgetId: "b3", nonAttribue: { realise: 1250, engage: 0 },
+  parts: [{ budgetId: "b4", prestataireId: "saveurs", prestataireNom: "Saveurs du Nord", du: "2026-01-01", au: "2026-06-30", etatBudget: "APPROUVE",
+    budgetAnnuel: 60000, budgetAuJour: 60000, realise: 58000, engage: 0, disponible: 2000, ecartPourcentage: -3.3, statut: "CONFORME" },
+  { budgetId: "b3", prestataireId: "boreale", prestataireNom: "Cuisine Boréale", du: "2026-07-01", au: "2026-12-31", etatBudget: "APPROUVE",
+    budgetAnnuel: 60000, budgetAuJour: 51000, realise: 49419, engage: 6400, disponible: 4181, ecartPourcentage: -3.1, statut: "CONFORME" }] };
 
 export const SITE_RESIDENCE: ConsommationSite = { ...MONTANTS, budgetAnnuel: 0, budgetAuJour: 0, realise: 950, ecartPourcentage: null,
   statut: "SANS_BUDGET", siteId: "residence", siteCode: "RES", siteNom: "Résidence Pointe-Boréale", prestataireId: null, prestataireNom: null,
-  budgetId: null, etatBudget: null };
+  budgetId: null, etatBudget: null, parts: [], nonAttribue: { realise: 950, engage: 0 } };
 
 export const CONSOMMATION: Consommation = {
   exercice: 2026, du: "2026-01-01", au: "2026-12-31", aujourdhui: "2026-12-06", partEcoulee: 92.6, devise: "CAD", frequence: "HEBDOMADAIRE",
@@ -46,7 +55,7 @@ export const PREVISIONNEL: Previsionnel = { du: "2026-10-26", au: "2026-12-06", 
   semaines: [semaine(44, 64000, 62000), semaine(45, 66000, 67000), { ...semaine(49, 67000, 0), saisi: 67000, source: "SAISI", calcule: 65000 }] };
 
 export const BUDGET_APPROUVE: Budget = { id: "b1", siteId: "camp", siteNom: "Camp Lac-Vert", prestataireId: "saveurs", prestataireNom: "Saveurs du Nord",
-  exercice: 2026, etat: "APPROUVE", revision: 1, revisionApprouvee: 1, montantAnnuel: 120000, devise: "CAD", version: 1 };
+  exercice: 2026, periodeDu: "2026-01-01", periodeAu: "2026-12-31", etat: "APPROUVE", revision: 1, revisionApprouvee: 1, montantAnnuel: 120000, devise: "CAD", version: 1 };
 
 export const BUDGET_BROUILLON: Budget = { ...BUDGET_APPROUVE, id: "b2", etat: "BROUILLON", revision: 2, revisionApprouvee: 1, version: 2,
   siteNom: "Chantier Nord" };

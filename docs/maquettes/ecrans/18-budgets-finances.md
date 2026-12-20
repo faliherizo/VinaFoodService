@@ -78,3 +78,15 @@ couleur.
 - **Montant d'origine** sous le montant d'une facture étrangère, dans les comptes à payer et le journal : « Origine : 184,00 $ US
   au taux 1,5 du 28 novembre 2026 » (classe `precision`, comme la date sous le numéro de facture). Même principe sous le prix
   facturé du contrôle des prix (« Origine : 64,00 $ US au taux 1,375 »). Une pièce dans la devise de tenue n'affiche rien de plus.
+
+## VF-45 — changement de prestataire en cours d'exercice (écart justifié)
+
+- **Saisie d'un budget** : deux dates facultatives après l'exercice, « Période de service : du » et « au », chacune avec l'aide
+  « Laissez vide pour reprendre la période d'affectation du prestataire au site. » ; un refus (période inversée ou hors de
+  l'exercice, chevauchement d'un autre prestataire) est écrit sous « du », un mois hors période sous son mois. La maquette suppose
+  un seul budget par site et exercice.
+- **Onglet « Budgets »** : colonne « Période de service » (« du 1 juillet 2026 au 31 décembre 2026 ») après « Prestataire ».
+- **Onglet « Par site »** : sous le tableau par site, un second tableau « Consommation par prestataire des sites partagés »
+  (site, prestataire, période, budget, réel, engagé, écart en pastille), une ligne par budget d'un site desservi par plusieurs
+  prestataires, puis une ligne « Non attribué — Hors de toute période de service » pour les écritures qu'aucune période ne
+  couvre. Absent tant qu'aucun site n'est partagé. À 390 px, une carte par ligne, comme le tableau par site.

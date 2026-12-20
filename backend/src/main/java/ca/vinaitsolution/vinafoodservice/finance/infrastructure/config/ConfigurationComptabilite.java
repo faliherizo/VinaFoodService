@@ -13,7 +13,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.BudgetsLecture
 import ca.vinaitsolution.vinafoodservice.finance.application.port.CommandesFacturation;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.FournisseursFacturation;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.PrestatairesFinance;
-import ca.vinaitsolution.vinafoodservice.finance.application.port.SitesFinance;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.SitesBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.UniteDeTravailFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.AccesBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeBudgets;
@@ -56,12 +56,11 @@ public class ConfigurationComptabilite {
     }
 
     @Bean
-    ImporterBudgetComptableGestionnaire.Actions actionsImportBudgets(BudgetRepository budgets, SitesFinance sites,
-                                                                     PrestatairesFinance prestataires,
-                                                                     ConfigurationBudgets.ServicesBudgets services) {
+    ImporterBudgetComptableGestionnaire.Actions actionsImportBudgets(BudgetRepository budgets, SitesBudgets sources,
+                                                                     BudgetsLecture lecture, ConfigurationBudgets.ServicesBudgets services) {
         PorteeBudgets portee = new PorteeBudgets(TOUT_LE_TENANT);
         return new ImporterBudgetComptableGestionnaire.Actions(new SaisirBudgetGestionnaire(budgets, new SaisirBudgetGestionnaire.Sources(
-                sites, prestataires), new SaisirBudgetGestionnaire.Services(portee, services.horloge(), services.identifiants(),
+                sources.sites(), sources.prestataires(), lecture), new SaisirBudgetGestionnaire.Services(portee, services.horloge(), services.identifiants(),
                 services.tenue())),
                 new ReviserBudgetGestionnaire(new AccesBudgets(budgets, portee), services.horloge()));
     }

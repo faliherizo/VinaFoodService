@@ -1065,10 +1065,10 @@
       "finance.budget.introuvable": "Budget not found or outside your scope.",
       "finance.budget.exercice-invalide": "Enter a fiscal year from 2000 to 2100.",
       "finance.budget.frequence-invalide": "Choose an offered frequency.",
-      "finance.budget.prestataire-non-affecte": "Choose a provider assigned to this site during the fiscal year.",
+      "finance.budget.prestataire-non-affecte": "Choose a provider assigned to this site during the service period.",
       "finance.budget.montants-invalides": "Enter exactly twelve monthly amounts.",
       "finance.budget.montant-invalide": "Enter an amount from $0 to $100,000,000, to the cent.",
-      "finance.budget.deja-saisi": "This site already has a budget for this fiscal year: revise it.",
+      "finance.budget.deja-saisi": "This provider already has a budget for this site and fiscal year: revise it.",
       "finance.budget.approbation-par-l-auteur": "You entered this revision: another person must approve it.",
       "finance.budget.transition-invalide": "This budget is already approved.",
       "finance.budget.seuil-invalide": "Enter a threshold from 0 to 100%; the critical threshold is at least the warning threshold.",
@@ -1190,7 +1190,10 @@
       "finance.taux.date-requise": "Enter the date from which the rate is in effect",
       "finance.taux.taux-invalide": "Enter a positive rate with at most ten decimals",
       "finance.devise.tenue-figee": "The book currency can no longer change: a budget or an entry already exists",
-      "finance.budget.devise-non-tenue": "A budget is entered in the book currency"
+      "finance.budget.devise-non-tenue": "A budget is entered in the book currency",
+      "finance.budget.periode-invalide": "The period must fit within the fiscal year, and its end must follow its start.",
+      "finance.budget.periodes-chevauchantes": "This period overlaps another provider's budget for this site; adjust its dates.",
+      "finance.budget.mois-hors-periode": "This month is outside the service period: its amount must be 0."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -9177,7 +9180,8 @@
         "montant": "Annual amount",
         "etat": "Status",
         "revision": "Revision",
-        "actions": "Actions"
+        "actions": "Actions",
+        "periode": "Service period"
       }
     },
     "comptes": {
@@ -9227,7 +9231,10 @@
       "total": "Annual total: {{montant}}",
       "totalIncomplet": "Annual total: enter all twelve amounts.",
       "brouillon": "The budget is saved as a draft; another person approves it.",
-      "enregistrer": "Save the draft"
+      "enregistrer": "Save the draft",
+      "du": "Service period: from",
+      "au": "to",
+      "periodeAide": "Leave empty to use the provider's assignment period at the site."
     },
     "detail": {
       "titre": "Budget {{site}} {{exercice}}",
@@ -9357,6 +9364,22 @@
         "COMPTABLE": "Accounting system"
       },
       "origine": "Original: {{montant}} at rate {{taux}} of {{date}}"
+    },
+    "periode": "from {{du}} to {{au}}",
+    "parts": {
+      "titre": "Consumption by provider for shared sites",
+      "nonAttribue": "Unattributed",
+      "horsPeriode": "Outside any service period",
+      "sansEcart": "No budget",
+      "colonne": {
+        "site": "Site",
+        "prestataire": "Provider",
+        "periode": "Period",
+        "budget": "Budget",
+        "realise": "Actual",
+        "engage": "Committed",
+        "ecart": "Variance"
+      }
     }
   }
 }

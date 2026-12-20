@@ -76,9 +76,9 @@ public class ConfigurationBudgets {
     }
 
     @Bean
-    SaisirBudgetGestionnaire saisirBudgetGestionnaire(BudgetRepository budgets, SitesFinance sites, PrestatairesFinance prestataires,
+    SaisirBudgetGestionnaire saisirBudgetGestionnaire(BudgetRepository budgets, SitesBudgets sources, BudgetsLecture lecture,
                                                       ServicesBudgets services) {
-        return new SaisirBudgetGestionnaire(budgets, new SaisirBudgetGestionnaire.Sources(sites, prestataires),
+        return new SaisirBudgetGestionnaire(budgets, new SaisirBudgetGestionnaire.Sources(sources.sites(), sources.prestataires(), lecture),
                 new SaisirBudgetGestionnaire.Services(services.portee(), services.horloge(), services.identifiants(),
                 services.tenue()));
     }

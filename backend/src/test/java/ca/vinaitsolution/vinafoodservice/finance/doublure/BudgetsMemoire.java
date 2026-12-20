@@ -15,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CompteAPayerVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConversionVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulJourVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.EcritureVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresBudgetVue;
@@ -87,7 +88,8 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
     public void ajouter(Budget budget) {
         boolean estDoublon = budgets.values().stream().anyMatch(autre -> autre.locataire().equals(budget.locataire())
                 && autre.affectation().site().equals(budget.affectation().site())
-                && autre.affectation().exercice().equals(budget.affectation().exercice()));
+                && autre.affectation().exercice().equals(budget.affectation().exercice())
+                && autre.affectation().prestataire().id().equals(budget.affectation().prestataire().id()));
         if (estDoublon) {
             throw new BudgetDejaSaisi();
         }
@@ -199,7 +201,8 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .filter(budget -> dansLaPortee(criteres.portee(), budget.affectation().site()))
                 .filter(budget -> criteres.etat().filter(etat -> etat != budget.etat()).isEmpty())
                 .sorted(Comparator.comparing((Budget budget) -> budget.affectation().exercice().annee()).reversed()
-                        .thenComparing(budget -> budget.affectation().site().valeur().toString()))
+                        .thenComparing(budget -> budget.affectation().site().valeur().toString())
+                        .thenComparing(budget -> budget.affectation().periode().du()))
                 .map(BudgetsPersistanceMappeur::vue).toList();
         return page(retenus, pagination);
     }
@@ -225,7 +228,9 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .map(budget -> new BudgetExerciceVue(budget.id().valeur(), budget.affectation().site().valeur(),
                         new PrestataireSiteFinanceVue(budget.affectation().site().valeur(), budget.affectation().prestataire().id().valeur(),
                                 budget.affectation().prestataire().nom()), budget.etat(),
-                        budget.approuvee().map(Budget.RevisionBudget::montants))).toList();
+                        budget.approuvee().map(Budget.RevisionBudget::montants), budget.affectation().periode()))
+                .sorted(Comparator.comparing((BudgetExerciceVue vue) -> vue.siteId().toString()).thenComparing(vue -> vue.periode().du()))
+                .toList();
     }
 
     @Override
@@ -248,6 +253,13 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
         return cumuls(fenetre(locataire, fenetre), ecriture -> List.of(ecriture.imputation().site().valeur(), ecriture.mouvement().nature()))
                 .entrySet().stream().map(entree -> new CumulSiteVue((UUID) entree.getKey().get(0),
                         (NatureEcriture) entree.getKey().get(1), entree.getValue())).toList();
+    }
+
+    @Override
+    public List<CumulSiteJourVue> cumulsParSiteEtJour(LocataireId locataire, CriteresFenetre fenetre) {
+        return cumuls(fenetre(locataire, fenetre), ecriture -> List.of(ecriture.imputation().site().valeur(), ecriture.imputation().date(),
+                ecriture.mouvement().nature())).entrySet().stream().map(entree -> new CumulSiteJourVue((UUID) entree.getKey().get(0),
+                (LocalDate) entree.getKey().get(1), (NatureEcriture) entree.getKey().get(2), entree.getValue())).toList();
     }
 
     @Override

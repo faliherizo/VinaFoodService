@@ -7,11 +7,12 @@ import ca.vinaitsolution.vinafoodservice.commun.application.validator.ErreursVal
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresFenetre;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.ConsulterConsommationRequete;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.AttributionEcritures;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.SitesBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetExerciceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConsommationVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulJourVue;
-import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresBudgetVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrestataireSiteFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ReferencesBudgetsVue;
@@ -22,25 +23,25 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Frequence;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionBudget;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.RepartitionBudget;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.MontantsServis;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilsBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Consommation des budgets d'un exercice (VF-22, EF-51 à EF-53 ; ADR 0104, 0159) : pour chaque site de la portée de
- * {@code finance.budget.lire}, filtré par site et prestataire, le budget approuvé, le budget au jour, l'engagé, le réalisé, le solde à
- * payer, le disponible et l'écart classé par les seuils du tenant ; leur ensemble ; et chaque période de la fréquence.
+ * Consommation des budgets d'un exercice (VF-22, EF-51 à EF-53 ; ADR 0104, 0159, 0173) : pour chaque site de la portée de
+ * {@code finance.budget.lire}, filtré par site et prestataire, la somme de ses budgets approuvés, le budget au jour, l'engagé, le
+ * réalisé, le solde à payer, le disponible et l'écart classé par les seuils du tenant ; la part de chaque prestataire sur sa période et
+ * les écritures qu'aucune période ne couvre ; leur ensemble ; et chaque période de la fréquence. Filtré par prestataire, un site ne
+ * compte que les budgets de ce prestataire et les écritures que leurs périodes couvrent.
  */
 public class ConsulterConsommationGestionnaire {
 
@@ -54,36 +55,61 @@ public class ConsulterConsommationGestionnaire {
         this.services = services;
     }
 
-    /** Site retenu, son budget de l'exercice s'il en a un. */
+    /**
+     * Site retenu, ses budgets de l'exercice (ceux du prestataire filtré, s'il l'est) et le jour de la mesure. Classe et non record :
+     * les accesseurs d'un record sont publics, et une lecture publique d'un gestionnaire de requête doit être bornée (ADR 0050).
+     */
     private static final class SiteRetenu {
 
         private final ReferencesBudgetsVue.SiteReferenceVue site;
-        private final Optional<BudgetExerciceVue> budget;
+        private final List<BudgetExerciceVue> budgets;
+        private final LocalDate jour;
 
-        SiteRetenu(ReferencesBudgetsVue.SiteReferenceVue site, Optional<BudgetExerciceVue> budget) {
+        SiteRetenu(ReferencesBudgetsVue.SiteReferenceVue site, List<BudgetExerciceVue> budgets, LocalDate jour) {
             this.site = site;
-            this.budget = budget;
+            this.budgets = List.copyOf(budgets);
+            this.jour = jour;
         }
 
         ReferencesBudgetsVue.SiteReferenceVue site() {
             return site;
         }
 
-        Optional<BudgetExerciceVue> budget() {
-            return budget;
+        List<BudgetExerciceVue> budgets() {
+            return budgets;
         }
 
-        Optional<RepartitionBudget> approuve() {
-            return budget.flatMap(BudgetExerciceVue::approuve);
+        List<MontantsServis> approuves() {
+            return budgets.stream().flatMap(budget -> budget.servis().stream()).toList();
+        }
+
+        /** Le budget en vigueur au jour, sinon le dernier de l'exercice. */
+        Optional<BudgetExerciceVue> enVigueur() {
+            return budgets.stream().filter(budget -> budget.periode().contient(jour)).findFirst()
+                    .or(() -> budgets.stream().reduce((premier, second) -> second));
         }
 
         Optional<UUID> prestataire() {
-            return budget.map(trouve -> trouve.prestataire().prestataireId())
+            return enVigueur().map(budget -> budget.prestataire().prestataireId())
                     .or(() -> site.prestataire().map(PrestataireSiteFinanceVue::prestataireId));
         }
     }
 
-    @LectureComposeeBornee(borne = "les sites de la portée (au plus quelques centaines), un budget et des cumuls par site et par jour de l’exercice")
+    /** Mesure, présence d'un filtre par prestataire et cumuls par site et par jour. */
+    private static final class Contexte {
+
+        private final ConsommationBudget.Mesure mesure;
+        private final boolean filtre;
+        private final Map<UUID, List<CumulSiteJourVue>> jours;
+
+        Contexte(ConsommationBudget.Mesure mesure, boolean filtre, Map<UUID, List<CumulSiteJourVue>> jours) {
+            this.mesure = mesure;
+            this.filtre = filtre;
+            this.jours = jours;
+        }
+    }
+
+    @LectureComposeeBornee(borne = "les sites de la portée (au plus quelques centaines), leurs budgets et des cumuls par site et par jour de l’exercice")
     public ConsommationVue traiter(ConsulterConsommationRequete requete) {
         Optional<Set<SiteId>> portee = services.portee().sites(PermissionBudget.LIRE);
         LocalDate aujourdhui = services.horloge().aujourdhui();
@@ -94,14 +120,15 @@ public class ConsulterConsommationGestionnaire {
         List<SiteRetenu> retenus = retenir(requete, portee, exercice.orElseThrow());
         SeuilsBudget seuils = lectures.budgets().parametres(requete.locataire()).map(ParametresBudgetVue::seuils).orElse(SeuilsBudget.PAR_DEFAUT);
         ConsommationBudget.Mesure mesure = new ConsommationBudget.Mesure(exercice.orElseThrow(), aujourdhui, seuils);
-        CriteresFenetre fenetre = new CriteresFenetre(mesure.exercice().du(), mesure.exercice().au(),
-                retenus.stream().map(retenu -> new SiteId(retenu.site().id())).collect(Collectors.toSet()));
-        List<ConsommationVue.SiteConsommationVue> parSite = parSite(requete.locataire(), retenus, fenetre, mesure);
+        Contexte contexte = new Contexte(mesure, requete.filtre().prestataire().isPresent(),
+                jours(requete.locataire(), retenus, mesure.exercice()));
+        List<Mesuree> mesurees = retenus.stream().map(retenu -> mesurer(retenu, contexte)).toList();
+        List<ConsommationVue.SiteConsommationVue> parSite = mesurees.stream().map(mesuree -> mesuree.vue).toList();
         ConsommationBudget.Consommation ensemble = ConsommationBudget.ensemble(parSite.stream()
                 .map(ConsommationVue.SiteConsommationVue::consommation).toList(), seuils);
         return new ConsommationVue(new ConsommationVue.Mesure(mesure.exercice(), frequence.orElseThrow(), aujourdhui,
                 ConsommationBudget.partEcoulee(mesure.exercice(), aujourdhui), seuils, services.tenue().de(requete.locataire()).code()), ensemble, parSite,
-                periodes(requete.locataire(), retenus, fenetre, frequence.orElseThrow().periodes(mesure.exercice())));
+                periodes(mesurees, mesure.exercice(), frequence.orElseThrow().periodes(mesure.exercice())));
     }
 
     private List<SiteRetenu> retenir(ConsulterConsommationRequete requete, Optional<Set<SiteId>> portee, Exercice exercice) {
@@ -111,43 +138,68 @@ public class ConsulterConsommationGestionnaire {
         if (site.isPresent() && disponibles.stream().noneMatch(disponible -> disponible.id().equals(site.get()))) {
             throw new SiteIntrouvable();
         }
-        Map<UUID, BudgetExerciceVue> budgets = lectures.budgets().budgetsExercice(requete.locataire(), exercice).stream()
-                .collect(Collectors.toMap(BudgetExerciceVue::siteId, Function.identity()));
+        Optional<UUID> prestataire = requete.filtre().prestataire();
+        Map<UUID, List<BudgetExerciceVue>> budgets = lectures.budgets().budgetsExercice(requete.locataire(), exercice).stream()
+                .filter(budget -> prestataire.map(budget.prestataire().prestataireId()::equals).orElse(true))
+                .collect(Collectors.groupingBy(BudgetExerciceVue::siteId));
         return disponibles.stream().filter(disponible -> site.map(disponible.id()::equals).orElse(true))
-                .map(disponible -> new SiteRetenu(disponible, Optional.ofNullable(budgets.get(disponible.id()))))
-                .filter(retenu -> requete.filtre().prestataire().map(prestataire -> retenu.prestataire().filter(prestataire::equals)
-                        .isPresent()).orElse(true))
+                .map(disponible -> new SiteRetenu(disponible, budgets.getOrDefault(disponible.id(), List.of()), jour))
+                .filter(retenu -> prestataire.map(attendu -> retenu.prestataire().filter(attendu::equals).isPresent()).orElse(true))
                 .toList();
     }
 
-    private List<ConsommationVue.SiteConsommationVue> parSite(LocataireId locataire, List<SiteRetenu> retenus, CriteresFenetre fenetre,
-                                                             ConsommationBudget.Mesure mesure) {
-        Map<UUID, Cumuls> cumuls = new HashMap<>();
-        if (!retenus.isEmpty()) {
-            for (CumulSiteVue cumul : lectures.ecritures().cumulsParSite(locataire, fenetre)) {
-                cumuls.merge(cumul.siteId(), Cumuls.AUCUN.plus(cumul.nature(), cumul.somme()), Cumuls::plus);
-            }
+    private Map<UUID, List<CumulSiteJourVue>> jours(LocataireId locataire, List<SiteRetenu> retenus, Exercice exercice) {
+        if (retenus.isEmpty()) {
+            return Map.of();
         }
-        return retenus.stream().map(retenu -> new ConsommationVue.SiteConsommationVue(site(retenu),
-                retenu.budget().map(BudgetExerciceVue::budgetId), retenu.budget().map(BudgetExerciceVue::etat),
-                ConsommationBudget.site(retenu.approuve(), cumuls.getOrDefault(retenu.site().id(), Cumuls.AUCUN), mesure))).toList();
+        CriteresFenetre fenetre = new CriteresFenetre(exercice.du(), exercice.au(),
+                retenus.stream().map(retenu -> new SiteId(retenu.site().id())).collect(Collectors.toSet()));
+        return lectures.ecritures().cumulsParSiteEtJour(locataire, fenetre).stream().collect(Collectors.groupingBy(CumulSiteJourVue::siteId));
     }
 
-    /** Le site, nommé par le prestataire de son budget s'il en a un, sinon par celui qui le dessert au jour. */
+    /** Un site mesuré : sa vue publiée, ses budgets servis et les cumuls du jour qui comptent pour lui (séries par période). */
+    private static final class Mesuree {
+
+        private final ConsommationVue.SiteConsommationVue vue;
+        private final List<MontantsServis> approuves;
+        private final List<CumulJourVue> jours;
+
+        Mesuree(ConsommationVue.SiteConsommationVue vue, List<MontantsServis> approuves, List<CumulJourVue> jours) {
+            this.vue = vue;
+            this.approuves = approuves;
+            this.jours = jours;
+        }
+    }
+
+    private static Mesuree mesurer(SiteRetenu retenu, Contexte contexte) {
+        List<CumulSiteJourVue> jours = contexte.jours.getOrDefault(retenu.site().id(), List.of());
+        AttributionEcritures.Attribution attribution = AttributionEcritures.attribuer(retenu.budgets(), jours);
+        boolean restreint = contexte.filtre && !retenu.budgets().isEmpty();
+        Cumuls cumuls = restreint ? attribution.attribue() : attribution.total();
+        List<ConsommationVue.PartPrestataireVue> parts = retenu.budgets().stream().map(budget -> new ConsommationVue.PartPrestataireVue(
+                budget.budgetId(), budget.prestataire(), budget.periode(), budget.etat(), ConsommationBudget.site(budget.servis().stream()
+                        .toList(), attribution.du(budget.budgetId()), contexte.mesure))).toList();
+        Optional<BudgetExerciceVue> enVigueur = retenu.enVigueur();
+        ConsommationVue.SiteConsommationVue vue = new ConsommationVue.SiteConsommationVue(site(retenu), enVigueur.map(BudgetExerciceVue::budgetId),
+                enVigueur.map(BudgetExerciceVue::etat), ConsommationBudget.site(retenu.approuves(), cumuls, contexte.mesure),
+                new ConsommationVue.Parts(parts, contexte.filtre ? Cumuls.AUCUN : attribution.nonAttribue()));
+        return new Mesuree(vue, retenu.approuves(), restreint ? attribution.attribues() : jours.stream()
+                .map(jour -> new CumulJourVue(jour.jour(), jour.nature(), jour.somme())).toList());
+    }
+
+    /** Le site, nommé par le prestataire de son budget en vigueur s'il en a un, sinon par celui qui le dessert au jour. */
     private static ReferencesBudgetsVue.SiteReferenceVue site(SiteRetenu retenu) {
         ReferencesBudgetsVue.SiteReferenceVue site = retenu.site();
         return new ReferencesBudgetsVue.SiteReferenceVue(site.id(), site.code(), site.nom(),
-                retenu.budget().map(BudgetExerciceVue::prestataire).or(site::prestataire));
+                retenu.enVigueur().map(BudgetExerciceVue::prestataire).or(site::prestataire));
     }
 
-    private List<ConsommationVue.PeriodeConsommationVue> periodes(LocataireId locataire, List<SiteRetenu> retenus, CriteresFenetre fenetre,
-                                                                 List<PeriodeBudget> periodes) {
-        List<CumulJourVue> jours = retenus.isEmpty() ? List.of() : lectures.ecritures().cumulsParJour(locataire, fenetre);
-        Exercice exercice = new Exercice(fenetre.du().getYear());
+    private static List<ConsommationVue.PeriodeConsommationVue> periodes(List<Mesuree> mesurees, Exercice exercice, List<PeriodeBudget> periodes) {
         return periodes.stream().map(periode -> {
-            BigDecimal budget = retenus.stream().flatMap(retenu -> retenu.approuve().stream())
+            BigDecimal budget = mesurees.stream().flatMap(mesuree -> mesuree.approuves.stream())
                     .map(montants -> montants.pour(exercice, periode.du(), periode.au())).reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
-            Cumuls cumuls = jours.stream().filter(jour -> !jour.jour().isBefore(periode.du()) && !jour.jour().isAfter(periode.au()))
+            Cumuls cumuls = mesurees.stream().flatMap(mesuree -> mesuree.jours.stream())
+                    .filter(jour -> !jour.jour().isBefore(periode.du()) && !jour.jour().isAfter(periode.au()))
                     .reduce(Cumuls.AUCUN, (somme, jour) -> somme.plus(jour.nature(), jour.somme()), Cumuls::plus);
             return new ConsommationVue.PeriodeConsommationVue(periode, budget, cumuls.realise(), cumuls.engage());
         }).toList();

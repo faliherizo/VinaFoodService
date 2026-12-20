@@ -18,7 +18,7 @@ import { PanneauDevises } from "../composant/PanneauDevises";
 import { PanneauImputations } from "../composant/PanneauImputations";
 import { PanneauJournal } from "../composant/PanneauJournal";
 import { TableauPeriodes } from "../composant/TableauPeriodes";
-import { COLONNES_SITES, TableauSites } from "../composant/TableauSites";
+import { COLONNES_SITES, TableauParts, TableauSites } from "../composant/TableauSites";
 import { useFormatJour } from "../composant/useFormatsControle";
 import { ModaleBudget } from "../modale/ModaleBudget";
 import { ModaleDebours } from "../modale/ModaleDebours";
@@ -152,7 +152,8 @@ function useOnglets(consommation: Consommation | undefined, filtres: Filtres, dr
   const devise = consommation?.devise ?? "CAD";
   const debourser = droits.peutSaisir ? { onDebourser: (compte: CompteAPayer) => ouvrir({ nature: "debours", compte }) } : {};
   return [
-    { cle: "sites", libelle: t("budgets.onglet.sites"), contenu: consommation === undefined ? null : <TableauSites sites={consommation.sites} devise={devise} /> },
+    { cle: "sites", libelle: t("budgets.onglet.sites"), contenu: consommation === undefined ? null
+      : <><TableauSites sites={consommation.sites} devise={devise} /><TableauParts sites={consommation.sites} devise={devise} /></> },
     { cle: "periodes", libelle: t("budgets.onglet.periodes"),
       contenu: consommation === undefined ? null : <TableauPeriodes periodes={consommation.periodes} devise={devise} /> },
     { cle: "budgets", libelle: t("budgets.onglet.budgets"), contenu: <PanneauBudgets exercice={filtres.exercice} siteId={filtres.siteId}

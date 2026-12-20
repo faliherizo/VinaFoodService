@@ -23,8 +23,8 @@ public interface BudgetsLecture {
 
     Optional<BudgetDetailVue> budget(LocataireId locataire, BudgetId budget);
 
-    /** Un budget au plus par site : au plus autant que de sites (≤ 200). */
-    @LectureComposeeBornee(borne = "≤ 200 sites ; deux requêtes, budgets puis montants approuvés (≤ 200 × 12)")
+    /** Budgets de l'exercice, par site puis par période : quelques-uns par site au plus (un par prestataire qui s'y succède). */
+    @LectureComposeeBornee(borne = "≤ 200 sites, quelques budgets chacun ; une requête, budgets et montants approuvés (× 12)")
     List<BudgetExerciceVue> budgetsExercice(LocataireId locataire, Exercice exercice);
 
     Optional<ParametresBudgetVue> parametres(LocataireId locataire);

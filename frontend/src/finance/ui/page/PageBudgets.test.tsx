@@ -5,7 +5,8 @@ import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { BudgetsMemoire, type DonneesBudgets } from "../../../test/BudgetsMemoire";
 import {
-  BUDGET_BROUILLON, COMPTE, CONSOMMATION_SANS_BUDGET, contenuBudgets, permissionsBudgets, PREVISIONNEL, REFERENCES_BUDGETS,
+  BUDGET_BROUILLON, COMPTE, CONSOMMATION, CONSOMMATION_SANS_BUDGET, contenuBudgets, permissionsBudgets, PREVISIONNEL, REFERENCES_BUDGETS,
+  SITE_CAMP, SITE_DEUX_PRESTATAIRES,
 } from "../../../test/donneesBudgets";
 import { rendreRoute } from "../../../test/rendu";
 import type { ImputationEnReprise } from "../../domaine/modele/Budgets";
@@ -352,6 +353,73 @@ describe("PageBudgets — budgets, approbation, débours, journal, seuils", () =
     const exercice = within(modale).getByLabelText("Exercice");
     await vi.waitFor(() => expect(exercice).toHaveAttribute("aria-invalid", "true"));
     expect(exercice).toHaveAccessibleDescription(/.+/);
+  });
+
+  it("saisit un budget sur la période de service du prestataire et nomme la période refusée", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { budgets, container } = rendre();
+    await utilisateur.click(await screen.findByRole("button", { name: "Saisir le budget" }));
+    const modale = await screen.findByRole("dialog", { name: "Saisir un budget" });
+    await utilisateur.selectOptions(within(modale).getByLabelText("Site"), "Camp Lac-Vert");
+    await utilisateur.type(within(modale).getByLabelText("Montant annuel à répartir"), "1200");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Répartir sur 12 mois" }));
+    const du = within(modale).getByLabelText("Période de service : du");
+    await utilisateur.type(du, "2026-07-01");
+    await utilisateur.type(within(modale).getByLabelText("au"), "2026-06-01");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le brouillon" }));
+    expect(await within(modale).findByText("La période doit tenir dans l'exercice, et sa fin suivre son début.")).toBeInTheDocument();
+    expect(du).toHaveAttribute("aria-invalid", "true");
+    expect(du).toHaveAccessibleDescription(/période d'affectation du prestataire.+La période doit tenir/);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.clear(within(modale).getByLabelText("au"));
+    await utilisateur.type(within(modale).getByLabelText("au"), "2026-12-31");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le brouillon" }));
+
+    // Assert
+    expect(await screen.findByText("Budget 2026 enregistré en brouillon.")).toBeInTheDocument();
+    expect(budgets.creations.at(-1)).toMatchObject({ siteId: "camp", prestataireId: "saveurs", du: "2026-07-01", au: "2026-12-31" });
+  });
+
+  it("présente la part de chaque prestataire d'un site partagé et ses écritures non attribuées", async () => {
+    // Arrange
+    const donnees = { ...contenuBudgets(), consommation: { ...CONSOMMATION, sites: [SITE_DEUX_PRESTATAIRES, ...CONSOMMATION.sites] } };
+
+    // Act
+    const { container } = rendre(donnees);
+
+    // Assert
+    const parts = await screen.findByRole("table", { name: "Consommation par prestataire des sites partagés" });
+    const rangees = within(parts).getAllByRole("row").slice(1);
+    expect(rangees).toHaveLength(4);
+    expect(rangees[0]).toHaveTextContent(/Relais Rivière-NoireSaveurs du Norddu 1 janvier 2026 au 30 juin 2026/);
+    expect(rangees[1]).toHaveTextContent(/Cuisine Boréaledu 1 juillet 2026 au 31 décembre 2026/);
+    expect(rangees[2]).toHaveTextContent(/Non attribuéHors de toute période de service0,00\s\$1\s250,00\s\$/);
+    expect(rangees[3]).toHaveTextContent(/Résidence Pointe-BoréaleNon attribué/);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("n'ajoute aucun tableau par prestataire quand aucun site n'est partagé", async () => {
+    // Act
+    rendre({ ...contenuBudgets(), consommation: { ...CONSOMMATION, sites: [SITE_CAMP] } });
+
+    // Assert
+    expect(await screen.findByRole("table", { name: "Information par site" })).toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Consommation par prestataire des sites partagés" })).not.toBeInTheDocument();
+  });
+
+  it("liste chaque budget avec la période de service de son prestataire", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre({ ...contenuBudgets(), budgets: [{ ...BUDGET_BROUILLON, periodeDu: "2026-07-01" }] });
+
+    // Act
+    const panneau = await onglet(utilisateur, "Budgets");
+
+    // Assert
+    expect(await within(panneau).findByRole("row", { name: /^Chantier Nord/ })).toHaveTextContent("du 1 juillet 2026 au 31 décembre 2026");
   });
 
   it("liste un budget jamais approuvé par sa seule révision", async () => {

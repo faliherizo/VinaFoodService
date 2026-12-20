@@ -109,6 +109,7 @@ export class BudgetsMemoire implements BudgetsGateway {
     if (!/^\d{4}$/.test(saisie.exercice.trim())) return Promise.reject(invalide("exercice", "finance.budget.exercice-invalide"));
     const vide = saisie.montants.findIndex((montant) => montant.trim() === "");
     if (vide >= 0) return Promise.reject(invalide(`montants[${String(vide)}]`, "finance.budget.montant-invalide"));
+    if (saisie.du !== "" && saisie.au !== "" && saisie.au < saisie.du) return Promise.reject(invalide("du", "finance.budget.periode-invalide"));
     this.creations.push(saisie);
     return rejet(this.donnees.refusBudget) ?? Promise.resolve({ id: `b-${String(this.creations.length)}` });
   }

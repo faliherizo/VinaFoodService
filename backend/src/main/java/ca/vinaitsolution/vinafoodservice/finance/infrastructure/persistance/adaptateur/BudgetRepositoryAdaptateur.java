@@ -46,7 +46,8 @@ public class BudgetRepositoryAdaptateur implements BudgetRepository {
                 .setParameter("prestataire", affectation.prestataire().id().valeur()).setParameter("nom", affectation.prestataire().nom())
                 .setParameter("exercice", affectation.exercice().annee()).setParameter("devise", affectation.devise().code())
                 .setParameter("revision", budget.courante().numero()).setParameter("version", revision.version().numero())
-                .setParameter("par", revision.auteur().orElseThrow().sujet()).setParameter("le", revision.le()).executeUpdate();
+                .setParameter("par", revision.auteur().orElseThrow().sujet()).setParameter("le", revision.le())
+                .setParameter("du", affectation.periode().du()).setParameter("au", affectation.periode().au()).executeUpdate();
         if (ecrites == 0) {
             throw new BudgetDejaSaisi();
         }

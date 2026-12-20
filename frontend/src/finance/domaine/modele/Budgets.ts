@@ -76,6 +76,23 @@ export interface MontantsConsommation {
   readonly statut: StatutBudget;
 }
 
+/** Part d'un prestataire dans la consommation d'un site : son budget sur sa période de service (ADR 0173). */
+export interface PartPrestataire {
+  readonly budgetId: string;
+  readonly prestataireId: string;
+  readonly prestataireNom: string;
+  readonly du: string;
+  readonly au: string;
+  readonly etatBudget: EtatBudget;
+  readonly budgetAnnuel: number;
+  readonly budgetAuJour: number;
+  readonly realise: number;
+  readonly engage: number;
+  readonly disponible: number;
+  readonly ecartPourcentage: number | null;
+  readonly statut: StatutBudget;
+}
+
 export interface ConsommationSite extends MontantsConsommation {
   readonly siteId: string;
   readonly siteCode: string;
@@ -84,6 +101,10 @@ export interface ConsommationSite extends MontantsConsommation {
   readonly prestataireNom: string | null;
   readonly budgetId: string | null;
   readonly etatBudget: EtatBudget | null;
+  /** Un budget par prestataire ayant desservi le site pendant l'exercice. */
+  readonly parts: readonly PartPrestataire[];
+  /** Écritures qu'aucune période de service ne couvre. */
+  readonly nonAttribue: { readonly realise: number; readonly engage: number };
 }
 
 export interface PeriodeConsommation {
@@ -146,6 +167,9 @@ export interface Budget {
   readonly prestataireId: string;
   readonly prestataireNom: string;
   readonly exercice: number;
+  /** Période de service du prestataire, dans l'exercice. */
+  readonly periodeDu: string;
+  readonly periodeAu: string;
   readonly etat: EtatBudget;
   readonly revision: number;
   readonly revisionApprouvee: number | null;
@@ -234,6 +258,9 @@ export interface SaisieBudget {
   readonly prestataireId: string;
   readonly exercice: string;
   readonly montants: readonly string[];
+  /** Vides : la période d'affectation du prestataire dans l'exercice. */
+  readonly du: string;
+  readonly au: string;
 }
 
 export interface SaisieDebours {

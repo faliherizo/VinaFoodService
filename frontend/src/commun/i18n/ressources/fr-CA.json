@@ -1065,10 +1065,10 @@
       "finance.budget.introuvable": "Budget introuvable ou hors de votre portée.",
       "finance.budget.exercice-invalide": "Saisissez un exercice de 2000 à 2100.",
       "finance.budget.frequence-invalide": "Choisissez une fréquence proposée.",
-      "finance.budget.prestataire-non-affecte": "Choisissez un prestataire affecté à ce site pendant l'exercice.",
+      "finance.budget.prestataire-non-affecte": "Choisissez un prestataire affecté à ce site pendant la période de service.",
       "finance.budget.montants-invalides": "Saisissez exactement douze montants mensuels.",
       "finance.budget.montant-invalide": "Saisissez un montant de 0 à 100 000 000 $, au cent.",
-      "finance.budget.deja-saisi": "Ce site a déjà un budget pour cet exercice : révisez-le.",
+      "finance.budget.deja-saisi": "Ce prestataire a déjà un budget pour ce site et cet exercice : révisez-le.",
       "finance.budget.approbation-par-l-auteur": "Vous avez saisi cette révision : une autre personne doit l'approuver.",
       "finance.budget.transition-invalide": "Ce budget est déjà approuvé.",
       "finance.budget.seuil-invalide": "Saisissez un seuil de 0 à 100 % ; le seuil critique est au moins le seuil d'avertissement.",
@@ -1190,7 +1190,10 @@
       "finance.taux.date-requise": "Saisissez la date à partir de laquelle le taux est en vigueur",
       "finance.taux.taux-invalide": "Saisissez un taux positif d’au plus dix décimales",
       "finance.devise.tenue-figee": "La devise de tenue ne peut plus changer : un budget ou une écriture existe déjà",
-      "finance.budget.devise-non-tenue": "Un budget se saisit dans la devise de tenue des livres"
+      "finance.budget.devise-non-tenue": "Un budget se saisit dans la devise de tenue des livres",
+      "finance.budget.periode-invalide": "La période doit tenir dans l'exercice, et sa fin suivre son début.",
+      "finance.budget.periodes-chevauchantes": "Cette période chevauche celle du budget d'un autre prestataire pour ce site ; ajustez ses dates.",
+      "finance.budget.mois-hors-periode": "Ce mois est hors de la période de service : son montant doit être 0."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -9177,7 +9180,8 @@
         "montant": "Montant annuel",
         "etat": "État",
         "revision": "Révision",
-        "actions": "Actions"
+        "actions": "Actions",
+        "periode": "Période de service"
       }
     },
     "comptes": {
@@ -9227,7 +9231,10 @@
       "total": "Total annuel : {{montant}}",
       "totalIncomplet": "Total annuel : saisissez les douze montants.",
       "brouillon": "Le budget est enregistré en brouillon ; une autre personne l'approuve.",
-      "enregistrer": "Enregistrer le brouillon"
+      "enregistrer": "Enregistrer le brouillon",
+      "du": "Période de service : du",
+      "au": "au",
+      "periodeAide": "Laissez vide pour reprendre la période d'affectation du prestataire au site."
     },
     "detail": {
       "titre": "Budget {{site}} {{exercice}}",
@@ -9357,6 +9364,22 @@
         "COMPTABLE": "Système comptable"
       },
       "origine": "Origine : {{montant}} au taux {{taux}} du {{date}}"
+    },
+    "periode": "du {{du}} au {{au}}",
+    "parts": {
+      "titre": "Consommation par prestataire des sites partagés",
+      "nonAttribue": "Non attribué",
+      "horsPeriode": "Hors de toute période de service",
+      "sansEcart": "Sans budget",
+      "colonne": {
+        "site": "Site",
+        "prestataire": "Prestataire",
+        "periode": "Période",
+        "budget": "Budget",
+        "realise": "Réel",
+        "engage": "Engagé",
+        "ecart": "Écart"
+      }
     }
   }
 }

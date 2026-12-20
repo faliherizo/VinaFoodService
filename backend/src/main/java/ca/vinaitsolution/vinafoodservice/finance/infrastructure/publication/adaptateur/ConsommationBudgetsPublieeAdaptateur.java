@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -50,17 +51,24 @@ public class ConsommationBudgetsPublieeAdaptateur implements ConsommationBudgets
             throw new IllegalArgumentException("au plus " + SITES_MAX + " sites par lecture");
         }
         Exercice exercice = Exercice.de(jour);
-        List<BudgetExerciceVue> approuves = budgets.budgetsExercice(locataire, exercice).stream()
-                .filter(budget -> sites.contains(budget.siteId()) && budget.approuve().isPresent()).toList();
+        Map<UUID, List<BudgetExerciceVue>> approuves = budgets.budgetsExercice(locataire, exercice).stream()
+                .filter(budget -> sites.contains(budget.siteId()) && budget.approuve().isPresent())
+                .collect(Collectors.groupingBy(BudgetExerciceVue::siteId, LinkedHashMap::new, Collectors.toList()));
         if (approuves.isEmpty()) {
             return List.of();
         }
         SeuilsBudget seuils = budgets.parametres(locataire).map(ParametresBudgetVue::seuils).orElse(SeuilsBudget.PAR_DEFAUT);
         ConsommationBudget.Mesure mesure = new ConsommationBudget.Mesure(exercice, jour, seuils);
-        Map<UUID, Cumuls> cumuls = cumuls(locataire, new CriteresFenetre(exercice.du(), exercice.au(), approuves.stream()
-                .map(budget -> new SiteId(budget.siteId())).collect(Collectors.toSet())));
-        return approuves.stream().map(budget -> vue(budget, ConsommationBudget.site(budget.approuve(),
-                cumuls.getOrDefault(budget.siteId(), Cumuls.AUCUN), mesure), exercice)).toList();
+        Map<UUID, Cumuls> cumuls = cumuls(locataire, new CriteresFenetre(exercice.du(), exercice.au(), approuves.keySet().stream()
+                .map(SiteId::new).collect(Collectors.toSet())));
+        return approuves.values().stream().map(duSite -> vue(enVigueur(duSite, jour), ConsommationBudget.site(duSite.stream()
+                .flatMap(budget -> budget.servis().stream()).toList(), cumuls.getOrDefault(duSite.getFirst().siteId(), Cumuls.AUCUN),
+                mesure), exercice)).toList();
+    }
+
+    /** Le budget dont la période couvre le jour, sinon le dernier du site ; le site, lui, est mesuré sur la somme de ses budgets. */
+    private static BudgetExerciceVue enVigueur(List<BudgetExerciceVue> duSite, LocalDate jour) {
+        return duSite.stream().filter(budget -> budget.periode().contient(jour)).findFirst().orElse(duSite.getLast());
     }
 
     private Map<UUID, Cumuls> cumuls(LocataireId locataire, CriteresFenetre fenetre) {

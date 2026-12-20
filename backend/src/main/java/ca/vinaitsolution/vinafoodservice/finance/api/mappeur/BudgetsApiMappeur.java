@@ -18,6 +18,7 @@ import ca.vinaitsolution.vinafoodservice.finance.api.dto.RevisionBudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.SeuilsBudgetReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.SemainePrevisionnelleReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.SiteBudgetReponse;
+import ca.vinaitsolution.vinafoodservice.finance.api.dto.PartPrestataireReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.SiteConsommationReponse;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetDetailVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetVue;
@@ -83,7 +84,7 @@ public final class BudgetsApiMappeur {
     public static BudgetReponse budget(BudgetVue vue) {
         BudgetVue.Lieu lieu = vue.lieu();
         return new BudgetReponse(vue.id(), lieu.siteId(), lieu.siteNom(), lieu.prestataireId(), lieu.prestataireNom(), vue.exercice(),
-                vue.etat(), vue.revisions().courante(), vue.revisions().approuvee().orElse(null), vue.montantAnnuel(), vue.devise(),
+                lieu.periode().du(), lieu.periode().au(), vue.etat(), vue.revisions().courante(), vue.revisions().approuvee().orElse(null), vue.montantAnnuel(), vue.devise(),
                 vue.version());
     }
 
@@ -123,7 +124,16 @@ public final class BudgetsApiMappeur {
                 site.prestataire().map(PrestataireSiteFinanceVue::nom).orElse(null), vue.budgetId().orElse(null),
                 vue.etat().map(Enum::name).orElse(null), consommation.budgetAnnuel(), consommation.budgetAuJour(), cumuls.realise(),
                 cumuls.engage(), cumuls.aPayer(), cumuls.debours(), consommation.disponible(), consommation.ecart().orElse(null),
-                consommation.statut().name());
+                consommation.statut().name(), vue.parts().budgets().stream().map(BudgetsApiMappeur::part).toList(),
+                vue.parts().nonAttribue().realise(), vue.parts().nonAttribue().engage());
+    }
+
+    private static PartPrestataireReponse part(ConsommationVue.PartPrestataireVue vue) {
+        ConsommationBudget.Consommation consommation = vue.consommation();
+        return new PartPrestataireReponse(vue.budgetId(), vue.prestataire().prestataireId(), vue.prestataire().nom(), vue.periode().du(),
+                vue.periode().au(), vue.etat().name(), consommation.budgetAnnuel(), consommation.budgetAuJour(),
+                consommation.cumuls().realise(), consommation.cumuls().engage(), consommation.disponible(),
+                consommation.ecart().orElse(null), consommation.statut().name());
     }
 
     private static UUID prestataireId(ReferencesBudgetsVue.SiteReferenceVue site) {

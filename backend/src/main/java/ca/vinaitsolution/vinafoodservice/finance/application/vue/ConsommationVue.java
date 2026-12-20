@@ -2,7 +2,9 @@ package ca.vinaitsolution.vinafoodservice.finance.application.vue;
 
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.ConsommationBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatBudget;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Cumuls;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeService;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Frequence;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PeriodeBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilsBudget;
@@ -25,9 +27,27 @@ public record ConsommationVue(Mesure mesure, ConsommationBudget.Consommation ind
                          String devise) {
     }
 
-    /** Site, prestataire, budget (identifiant, état) et consommation. */
+    /**
+     * Site, prestataire, budget en vigueur (identifiant, état), consommation du site (somme de ses budgets), part de chaque prestataire
+     * sur sa période et écritures qu'aucune période ne couvre (ADR 0173).
+     */
     public record SiteConsommationVue(ReferencesBudgetsVue.SiteReferenceVue site, Optional<UUID> budgetId, Optional<EtatBudget> etat,
-                                      ConsommationBudget.Consommation consommation) {
+                                      ConsommationBudget.Consommation consommation, Parts parts) {
+    }
+
+    /** Consommation de chaque budget du site, et cumuls non attribués. */
+    public record Parts(List<PartPrestataireVue> budgets, Cumuls nonAttribue) {
+
+        public static final Parts AUCUNE = new Parts(List.of(), Cumuls.AUCUN);
+
+        public Parts {
+            budgets = List.copyOf(budgets);
+        }
+    }
+
+    /** Budget d'un prestataire sur sa période de service, et sa consommation, des seules écritures que cette période couvre. */
+    public record PartPrestataireVue(UUID budgetId, PrestataireSiteFinanceVue prestataire, PeriodeService periode, EtatBudget etat,
+                                     ConsommationBudget.Consommation consommation) {
     }
 
     /** Période, budget, réalisé et engagé. */

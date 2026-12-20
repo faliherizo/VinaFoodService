@@ -34,6 +34,25 @@ export interface ConsommationSiteDto extends MontantsConsommationDto {
   readonly prestataireNom: string | null;
   readonly budgetId: string | null;
   readonly etatBudget: string | null;
+  readonly parts: readonly PartPrestataireDto[];
+  readonly nonAttribueRealise: number;
+  readonly nonAttribueEngage: number;
+}
+
+export interface PartPrestataireDto {
+  readonly budgetId: string;
+  readonly prestataireId: string;
+  readonly prestataireNom: string;
+  readonly du: string;
+  readonly au: string;
+  readonly etatBudget: string;
+  readonly budgetAnnuel: number;
+  readonly budgetAuJour: number;
+  readonly realise: number;
+  readonly engage: number;
+  readonly disponible: number;
+  readonly ecartPourcentage: number | null;
+  readonly statut: string;
 }
 
 export interface ConsommationDto {
@@ -79,6 +98,8 @@ export interface BudgetDto {
   readonly prestataireId: string;
   readonly prestataireNom: string;
   readonly exercice: number;
+  readonly periodeDu: string;
+  readonly periodeAu: string;
   readonly etat: string;
   readonly revision: number;
   readonly revisionApprouvee: number | null;

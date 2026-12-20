@@ -71,7 +71,8 @@ public class BudgetsLectureAdaptateur implements BudgetsLecture {
 
     private static BudgetVue budget(Object[] colonnes) {
         boolean estApprouve = (Boolean) colonnes[8];
-        return new BudgetVue((UUID) colonnes[0], new BudgetVue.Lieu((UUID) colonnes[1], "", (UUID) colonnes[2], (String) colonnes[3]),
+        return new BudgetVue((UUID) colonnes[0], new BudgetVue.Lieu((UUID) colonnes[1], "", (UUID) colonnes[2], (String) colonnes[3],
+                BudgetsPersistanceMappeur.periode(colonnes[11], colonnes[12])),
                 ((Number) colonnes[4]).intValue(), (estApprouve ? EtatBudget.APPROUVE : EtatBudget.BROUILLON).name(),
                 new BudgetVue.Revisions(((Number) colonnes[6]).intValue(), Optional.ofNullable((Number) colonnes[10]).map(Number::intValue)),
                 (BigDecimal) colonnes[9], ((String) colonnes[5]).strip(), ((Number) colonnes[7]).longValue());
@@ -120,7 +121,7 @@ public class BudgetsLectureAdaptateur implements BudgetsLecture {
                 .map(toutes -> new RepartitionBudget(toutes.stream().map(ligne -> (BigDecimal) ligne[6]).toList()));
         return new BudgetExerciceVue((UUID) premiere[0], (UUID) premiere[1], new PrestataireSiteFinanceVue((UUID) premiere[1],
                 (UUID) premiere[2], (String) premiere[3]), Boolean.TRUE.equals(premiere[4]) ? EtatBudget.APPROUVE : EtatBudget.BROUILLON,
-                approuve);
+                approuve, BudgetsPersistanceMappeur.periode(premiere[7], premiere[8]));
     }
 
     @Override

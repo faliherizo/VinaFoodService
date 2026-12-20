@@ -7,8 +7,9 @@ package ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.sql
 public final class BudgetsSql {
 
     public static final String INSERTION_BUDGET = "INSERT INTO finance.budget (locataire_id, id, site_id, prestataire_id, prestataire_nom, "
-            + "exercice, devise, revision_courante, version, modifie_par, modifie_le) VALUES (:locataire, :id, :site, :prestataire, :nom, "
-            + ":exercice, :devise, :revision, :version, :par, :le) ON CONFLICT (locataire_id, site_id, exercice) DO NOTHING";
+            + "exercice, devise, revision_courante, version, modifie_par, modifie_le, periode_du, periode_au) VALUES (:locataire, :id, :site, "
+            + ":prestataire, :nom, :exercice, :devise, :revision, :version, :par, :le, :du, :au) "
+            + "ON CONFLICT (locataire_id, site_id, exercice, prestataire_id) DO NOTHING";
 
     public static final String INSERTION_REVISION = "INSERT INTO finance.revision_budget (locataire_id, budget_id, numero, montant_annuel, "
             + "saisie_par, saisie_le, approuvee_par, approuvee_le) VALUES (:locataire, :budget, :numero, :annuel, :par, :le, :approuveePar, "
@@ -28,7 +29,7 @@ public final class BudgetsSql {
             + "WHERE locataire_id = :locataire AND budget_id = :budget";
 
     public static final String BUDGET = "SELECT id, site_id, prestataire_id, prestataire_nom, exercice, devise, revision_courante, version, "
-            + "modifie_par, modifie_le FROM finance.budget WHERE locataire_id = :locataire AND id = :id";
+            + "modifie_par, modifie_le, periode_du, periode_au FROM finance.budget WHERE locataire_id = :locataire AND id = :id";
 
     public static final String REVISIONS = "SELECT r.numero, r.saisie_par, r.saisie_le, r.approuvee_par, r.approuvee_le, m.mois, m.montant "
             + "FROM finance.revision_budget r JOIN finance.montant_budget m ON m.locataire_id = r.locataire_id AND m.budget_id = r.budget_id "
@@ -45,16 +46,17 @@ public final class BudgetsSql {
     public static final String BUDGETS = "SELECT b.id, b.site_id, b.prestataire_id, b.prestataire_nom, b.exercice, b.devise, "
             + "b.revision_courante, b.version, r.approuvee_le IS NOT NULL, r.montant_annuel, "
             + "(SELECT MAX(a.numero) FROM finance.revision_budget a WHERE a.locataire_id = b.locataire_id AND a.budget_id = b.id "
-            + "AND a.approuvee_le IS NOT NULL) " + FILTRE_BUDGETS + " ORDER BY b.exercice DESC, b.site_id LIMIT :taille OFFSET :decalage";
+            + "AND a.approuvee_le IS NOT NULL), b.periode_du, b.periode_au " + FILTRE_BUDGETS
+            + " ORDER BY b.exercice DESC, b.site_id, b.periode_du LIMIT :taille OFFSET :decalage";
 
     /** Budgets d'un exercice et montants de leur dernière révision approuvée (aucune ligne de montant sans approbation). */
     public static final String BUDGETS_EXERCICE = "SELECT b.id, b.site_id, b.prestataire_id, b.prestataire_nom, "
             + "(SELECT r.approuvee_le IS NOT NULL FROM finance.revision_budget r WHERE r.locataire_id = b.locataire_id "
-            + "AND r.budget_id = b.id AND r.numero = b.revision_courante), m.mois, m.montant "
+            + "AND r.budget_id = b.id AND r.numero = b.revision_courante), m.mois, m.montant, b.periode_du, b.periode_au "
             + "FROM finance.budget b LEFT JOIN LATERAL (SELECT MAX(a.numero) AS numero FROM finance.revision_budget a "
             + "WHERE a.locataire_id = b.locataire_id AND a.budget_id = b.id AND a.approuvee_le IS NOT NULL) ap ON TRUE "
             + "LEFT JOIN finance.montant_budget m ON m.locataire_id = b.locataire_id AND m.budget_id = b.id AND m.revision = ap.numero "
-            + "WHERE b.locataire_id = :locataire AND b.exercice = :exercice ORDER BY b.site_id, m.mois";
+            + "WHERE b.locataire_id = :locataire AND b.exercice = :exercice ORDER BY b.site_id, b.periode_du, b.id, m.mois";
 
     public static final String PARAMETRES = "SELECT seuil_avertissement, seuil_critique, version, modifie_par, modifie_le "
             + "FROM finance.parametres_budget WHERE locataire_id = :locataire";
@@ -98,6 +100,10 @@ public final class BudgetsSql {
 
     public static final String CUMULS_PAR_JOUR = "SELECT date_effet, nature, SUM(montant) FROM finance.ecriture "
             + "WHERE locataire_id = :locataire AND date_effet BETWEEN :du AND :au AND site_id IN (:sites) GROUP BY date_effet, nature";
+
+    public static final String CUMULS_PAR_SITE_ET_JOUR = "SELECT site_id, date_effet, nature, SUM(montant) FROM finance.ecriture "
+            + "WHERE locataire_id = :locataire AND date_effet BETWEEN :du AND :au AND site_id IN (:sites) "
+            + "GROUP BY site_id, date_effet, nature ORDER BY site_id, date_effet";
 
     private static final String FILTRE_ECRITURES = "WHERE locataire_id = :locataire "
             + "AND date_effet BETWEEN :du AND :au AND (:tousSites OR site_id = :site) AND (:toutePortee OR site_id IN (:portee)) "
