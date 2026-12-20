@@ -1,6 +1,7 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type {
-  AccuseAlerte, DenreeAlerte, FiltresAlertes, PageAlertes, ParametresAlertes, SaisieParametresAlertes,
+  AbonnementsRoles, AccuseAlerte, CibleAbonnement, DenreeAlerte, FiltresAlertes, MesAbonnements, PageAlertes, PageAvis,
+  ParametresAlertes, SaisieParametresAlertes,
 } from "../../domaine/modele/Alerte";
 import type {
   FiltresAnomalies, PageAnomalies, ParametresAnomalies, SaisieParametresAnomalies, TraitementAnomalie,
@@ -10,7 +11,10 @@ import type { PilotageGateway } from "../../application/port/PilotageGateway";
 import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, ReferencesPilotage } from "../../domaine/modele/Rapport";
 import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 import { versRecherche } from "../../domaine/regle/rapports";
-import type { AlertesDto, DenreeAlerteDto, ParametresAlertesDto } from "../dto/AlertesDto";
+import type {
+  AbonnementsRolesDto, AlertesDto, DenreeAlerteDto, MesAbonnementsDto, MesAvisDto, ParametresAlertesDto,
+} from "../dto/AlertesDto";
+import { versAbonnementsRoles, versDemandeAbonnement, versMesAbonnements, versPageAvis } from "../mappeur/mappeurAbonnements";
 import type { AnomaliesDto, ParametresAnomaliesDto } from "../dto/AnomaliesDto";
 import type { EvolutionCoutsDto, RapportCoutsDto, ReferencesPilotageDto, TableauDeBordPilotageDto } from "../dto/PilotageDto";
 import { versEvolution, versRapport, versReferences } from "../mappeur/mappeurPilotage";
@@ -81,6 +85,30 @@ export class PilotageGatewayHttp implements PilotageGateway {
   async denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]> {
     return (await this.http.lire<readonly DenreeAlerteDto[]>(`${ALERTES}/denrees?${requete({ texte })}`)).map(versDenreeAlerte);
   }
+  async mesAbonnements(): Promise<MesAbonnements> {
+    return versMesAbonnements(await this.http.lire<MesAbonnementsDto>(`${ALERTES}/abonnements/moi`));
+  }
+
+  async remplacerMesAbonnements(cibles: readonly CibleAbonnement[]): Promise<void> {
+    await this.http.remplacer<unknown>(`${ALERTES}/abonnements/moi`, versDemandeAbonnement(cibles));
+  }
+
+  async abonnementsRoles(): Promise<AbonnementsRoles> {
+    return versAbonnementsRoles(await this.http.lire<AbonnementsRolesDto>(`${ALERTES}/abonnements/roles`));
+  }
+
+  async remplacerAbonnementsRole(roleId: string, cibles: readonly CibleAbonnement[]): Promise<void> {
+    await this.http.remplacer<unknown>(`${ALERTES}/abonnements/roles/${encodeURIComponent(roleId)}`, versDemandeAbonnement(cibles));
+  }
+
+  async mesAvis(page: number, taille: number): Promise<PageAvis> {
+    return versPageAvis(await this.http.lire<MesAvisDto>(`${ALERTES}/avis?${requete({ page: String(page), taille: String(taille) })}`));
+  }
+
+  async marquerAvisLu(id: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${ALERTES}/avis/${encodeURIComponent(id)}/lecture`);
+  }
+
 
   async anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies> {
     const recherche = requete(Object.fromEntries(Object.entries({ siteId: filtres.siteId, type: filtres.type, etat: filtres.etat,

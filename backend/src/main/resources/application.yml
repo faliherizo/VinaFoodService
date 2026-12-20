@@ -192,6 +192,11 @@ vinafood:
     reprise-imputations:
       active: ${VINAFOOD_REPRISE_IMPUTATIONS_ACTIVE:true}
       intervalle: ${VINAFOOD_REPRISE_IMPUTATIONS_INTERVALLE:PT1M}
+  # Avis des alertes métier aux abonnés (VF-50, ADR 0178) : un passage par cadence, chaque tenant actif servi.
+  pilotage:
+    avis-alertes:
+      active: ${VINAFOOD_AVIS_ALERTES_ACTIVE:true}
+      intervalle: ${VINAFOOD_AVIS_ALERTES_INTERVALLE:PT15M}
   # Rétention des sauvegardes déclarée par l'exploitation : annoncée dans l'attestation de destruction d'un tenant (MT-09 b, ADR 0017).
   sauvegardes:
     retention: ${VINAFOOD_SAUVEGARDES_RETENTION:P35D}

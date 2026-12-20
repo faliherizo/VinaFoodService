@@ -22,7 +22,7 @@ describe("PageParametresAlertes", () => {
 
     // Assert
     expect(await screen.findByRole("group", { name: "Date limite" })).toBeInTheDocument();
-    expect(screen.getAllByRole("group")).toHaveLength(5);
+    expect(within(screen.getByRole("region", { name: "Genres d'alerte" })).getAllByRole("group")).toHaveLength(5);
     expect(within(reglage("Écart")).getByLabelText("Activée")).not.toBeChecked();
     expect(within(reglage("Surplus")).getByLabelText("Seuil (portions)")).toHaveValue("1");
     expect(within(reglage("Stock critique")).getByText("Entre 0 et 100 ; 20 par défaut.")).toBeInTheDocument();

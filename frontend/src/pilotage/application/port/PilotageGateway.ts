@@ -1,5 +1,6 @@
 import type {
-  AccuseAlerte, DenreeAlerte, FiltresAlertes, PageAlertes, ParametresAlertes, SaisieParametresAlertes,
+  AbonnementsRoles, AccuseAlerte, CibleAbonnement, DenreeAlerte, FiltresAlertes, MesAbonnements, PageAlertes, PageAvis,
+  ParametresAlertes, SaisieParametresAlertes,
 } from "../../domaine/modele/Alerte";
 import type {
   FiltresAnomalies, PageAnomalies, ParametresAnomalies, SaisieParametresAnomalies, TraitementAnomalie,
@@ -31,6 +32,16 @@ export interface PilotageGateway {
   remplacerParametresAlertes(saisie: SaisieParametresAlertes, version: number): Promise<void>;
   /** Denrées actives dont le nom ou le code contient le texte, pour un niveau critique. */
   denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]>;
+  /** Mon abonnement aux alertes et, site par site, les types que je peux suivre (VF-50). */
+  mesAbonnements(): Promise<MesAbonnements>;
+  /** Remplace toutes mes cibles ; aucune : je me désabonne. */
+  remplacerMesAbonnements(cibles: readonly CibleAbonnement[]): Promise<void>;
+  /** Rôles du tenant et leurs cibles (configuration des alertes). */
+  abonnementsRoles(): Promise<AbonnementsRoles>;
+  remplacerAbonnementsRole(roleId: string, cibles: readonly CibleAbonnement[]): Promise<void>;
+  /** Mes avis d'alertes, du plus récent au plus ancien, et le nombre de non lus. */
+  mesAvis(page: number, taille: number): Promise<PageAvis>;
+  marquerAvisLu(id: string): Promise<void>;
   /** Page d'anomalies filtrées, de la plus grave à la moins grave. */
   anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies>;
   /** Traitement d'une anomalie (ajout seul). */

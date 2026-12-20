@@ -2251,6 +2251,25 @@ VF47 = plan("VF-47 — profil OData du connecteur comptable : lecture du profil 
     groupe("Administratrices des connecteurs (profil OData du tenant)", "${__P(fils,10)}", "${__P(duree,120)}",
            requete("GET " + PROFIL_ODATA, PROFIL_ODATA, "200", enfants=contenu_attendu('"filtreIncremental"'))),
 ])
+AVIS_VF50 = ALERTES_VF14 + "/avis"
+ABONNEMENTS_VF50 = ALERTES_VF14 + "/abonnements"
+VF50 = plan("VF-50 — avis d'alertes par abonnement : mon abonnement lu et remplacé, mes avis paginés et marqués lus, abonnements "
+            "des rôles lus et remplacés (jeu « volume »)", [
+    groupe("Personnes abonnées (mon abonnement, mes avis)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/alertes/abonnements/moi", ABONNEMENTS_VF50 + "/moi", "200",
+                   enfants=contenu_attendu('"sites"'))
+           + requete("PUT /api/v1/pilotage/alertes/abonnements/moi", ABONNEMENTS_VF50 + "/moi", "204",
+                     '{"cibles": [{"type": "DATE_LIMITE"}, {"type": "INVENTAIRE_CRITIQUE"}]}')
+           + requete("GET /api/v1/pilotage/alertes/avis", AVIS_VF50 + "?page=1&taille=10", "200",
+                     enfants=contenu_attendu('"nonLus"') + extraire("avisVf50", "$.avis.elements[0].id"))
+           # Lecture en ajout seul : 204 sur le premier avis ; 404 si aucun avis n'a encore été émis (AUCUN n'est pas un UUID : 400).
+           + requete("POST /api/v1/pilotage/alertes/avis/{id}/lecture", AVIS_VF50 + "/${avisVf50}/lecture", "204|400|404")),
+    groupe("Administration (abonnements des rôles)", "1", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/alertes/abonnements/roles", ABONNEMENTS_VF50 + "/roles", "200",
+                   enfants=contenu_attendu('"roles"') + extraire("roleVf50", "$.roles[0].id"))
+           + requete("PUT /api/v1/pilotage/alertes/abonnements/roles/{roleId}", ABONNEMENTS_VF50 + "/roles/${roleVf50}", "204",
+                     '{"cibles": [{"type": "INVENTAIRE_CRITIQUE"}]}')),
+])
 VF42 = plan("VF-42 — menu du jour de l'espace résident : sites consultables, menu approuvé du site au jour, mets et allergènes "
             "publiés, sans écriture (jeu « volume »)", [
     groupe("Résidents (menu du jour du premier site consultable, puis d'un site et d'un jour désignés)", "${__P(fils,10)}",
@@ -2465,6 +2484,7 @@ if __name__ == "__main__":
     (PLANS / "vf44.jmx").write_text(VF44, encoding="utf-8")
     (PLANS / "vf45.jmx").write_text(VF45, encoding="utf-8")
     (PLANS / "vf47.jmx").write_text(VF47, encoding="utf-8")
+    (PLANS / "vf50.jmx").write_text(VF50, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")

@@ -8,6 +8,8 @@ import { ALERTES_PAR_PAGE, filtresDemandes, versAdresseAlertes } from "../../dom
 import { FiltresAlertes } from "../composant/FiltresAlertes";
 import { TableauAlertes } from "../composant/TableauAlertes";
 import { useFormatsAlertes, type FormatsAlertes } from "../composant/useFormatsAlertes";
+import { SectionMesAvis } from "../composant/SectionMesAvis";
+import { ModaleAbonnementAlertes } from "../modale/ModaleAbonnementAlertes";
 import { ModaleTraiterAlerte } from "../modale/ModaleTraiterAlerte";
 
 /** Sources en échec : annoncées, les alertes des autres sources restent affichées. */
@@ -18,7 +20,8 @@ function Indisponibles({ sources, formats }: { readonly sources: readonly string
 
 /**
  * Alertes métier (VF-14 ; EF-47, maquette 01) : liste paginée de la plus grave à la moins grave, filtres par site, genre, gravité
- * et état (dans l'adresse), facteurs de chaque alerte, lien vers l'écran où agir, accusé « vue » ou traitement motivé.
+ * et état (dans l'adresse), facteurs de chaque alerte, lien vers l'écran où agir, accusé « vue » ou traitement motivé ; abonnement et
+ * avis des alertes nouvelles (VF-50).
  */
 export function PageAlertes() {
   const formats = useFormatsAlertes();
@@ -34,6 +37,8 @@ export function PageAlertes() {
     <main aria-busy={alertes.isPending || alertes.isPlaceholderData}>
       <h1>{t("pilotage.alertes.titre")}</h1>
       <p>{t("pilotage.alertes.explication")}</p>
+      <ModaleAbonnementAlertes formats={formats} />
+      <SectionMesAvis formats={formats} />
       <FiltresAlertes filtres={filtres} sites={donnees?.sites ?? []} formats={formats} onChanger={(suivants) => { naviguer(suivants, 1); }} />
       {alertes.isPending && <p role="status">{t("commun.chargement")}</p>}
       {alertes.isError && <AlerteErreur erreur={alertes.error} />}

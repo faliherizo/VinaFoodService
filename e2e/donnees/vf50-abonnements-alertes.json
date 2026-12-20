@@ -1,0 +1,14 @@
+{
+  "chemin": "/alertes",
+  "abonner": "M'abonner",
+  "modale": "M'abonner aux alertes",
+  "tousMesSites": "Tous mes sites",
+  "enregistrer": "Enregistrer l'abonnement",
+  "fermer": "Fermer",
+  "mesAvis": "Mes avis",
+  "cheminParametres": "/administration/alertes",
+  "sectionRoles": "Abonnements par rôle",
+  "role": "Rôle",
+  "tousLesSites": "Tous les sites",
+  "enregistrerRole": "Enregistrer l'abonnement du rôle"
+}

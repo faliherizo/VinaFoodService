@@ -55,6 +55,10 @@ vinafood:
   finance:
     reprise-imputations:
       active: false
+  # Avis des alertes (VF-50) : passage planifié coupé, les tests le déclenchent eux-mêmes.
+  pilotage:
+    avis-alertes:
+      active: false
   # Connexion de démonstration (ADR 0018) : un profil de tenant et un profil de plateforme, pour SessionDemonstrationControllerTest.
   developpement:
     connexion:

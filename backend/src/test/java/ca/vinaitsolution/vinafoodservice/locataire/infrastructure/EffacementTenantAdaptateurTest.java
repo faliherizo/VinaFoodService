@@ -37,6 +37,10 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
     private static final List<String> TABLES_ANOMALIES = List.of("audit.trace_saisie", "pilotage.traitement_anomalie",
             "pilotage.reglage_anomalie", "pilotage.parametres_anomalies");
 
+    /** Paramètres, accusés, abonnements et avis des alertes : détruits avec le tenant et repris dans son export (VF-50). */
+    private static final List<String> TABLES_ALERTES = List.of("pilotage.parametres_alertes", "pilotage.reglage_alerte",
+            "pilotage.niveau_critique", "pilotage.accuse_alerte", "pilotage.abonnement_alerte", "pilotage.avis_alerte");
+
     @Autowired
     private EffacementTenant effacement;
 
@@ -105,6 +109,23 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
         assertThat(decompte).containsEntry("audit.trace_saisie", 1L).containsEntry("pilotage.traitement_anomalie", 1L)
                 .containsEntry("pilotage.reglage_anomalie", 1L).containsEntry("pilotage.parametres_anomalies", 1L);
         assertThat(TABLES_ANOMALIES).allSatisfy(table -> assertThat(compter(table, detruit)).as(table).isZero());
+    }
+
+    @Test
+    void doitDetruireLesParametresAccusesAbonnementsEtAvisDesAlertesEtLesExporter() throws Exception {
+        // Arrange
+        UUID detruit = UUID.randomUUID();
+        TenantExporte.preparer(mvc, detruit, "aled-85041299");
+        alertesSuivies(detruit);
+        suspendre(detruit);
+
+        // Act
+        Map<String, Long> decompte = effacement.effacer(new LocataireId(detruit));
+
+        // Assert
+        assertThat(applicatif.sql(CatalogueExportSql.TABLES_DU_TENANT).query(String.class).list()).containsAll(TABLES_ALERTES);
+        assertThat(TABLES_ALERTES).allSatisfy(table -> assertThat(decompte).as(table).containsEntry(table, 1L));
+        assertThat(TABLES_ALERTES).allSatisfy(table -> assertThat(compter(table, detruit)).as(table).isZero());
     }
 
     @Test
@@ -177,6 +198,32 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
                 INSERT INTO pilotage.reglage_anomalie (locataire_id, type, actif, seuil, fenetre)
                 VALUES (:l, 'PRIX_RECU_HORS_INTERVALLE', true, 10, 0)
                 """).param("l", locataire).update();
+    }
+
+    /** Réglage et niveau critique des alertes, accusé, abonnement d'un chef et avis émis (VF-14, VF-50). */
+    private static void alertesSuivies(UUID locataire) {
+        UUID site = UUID.randomUUID();
+        proprietaire().sql("""
+                INSERT INTO pilotage.parametres_alertes (locataire_id, version, modifie_par, modifie_le) VALUES (:l, 1, 'essai', now())
+                """).param("l", locataire).update();
+        proprietaire().sql("INSERT INTO pilotage.reglage_alerte (locataire_id, type, actif, seuil) VALUES (:l, 'SURPLUS', true, 1)")
+                .param("l", locataire).update();
+        proprietaire().sql("""
+                INSERT INTO pilotage.niveau_critique (locataire_id, id, denree_id, site_id, quantite)
+                VALUES (:l, gen_random_uuid(), gen_random_uuid(), NULL, 20)
+                """).param("l", locataire).update();
+        proprietaire().sql("""
+                INSERT INTO pilotage.accuse_alerte (locataire_id, id, cle, site_id, etat, motif, accuse_par, accuse_le)
+                VALUES (:l, gen_random_uuid(), 'SURPLUS:SURPLUS:objet:repere', :s, 'VUE', NULL, 'essai', now())
+                """).param("l", locataire).param("s", site).update();
+        proprietaire().sql("""
+                INSERT INTO pilotage.abonnement_alerte (locataire_id, id, abonne_nature, abonne, site_id, type, modifie_par, modifie_le)
+                VALUES (:l, gen_random_uuid(), 'UTILISATEUR', 'chef', :s, 'SURPLUS', 'chef', now())
+                """).param("l", locataire).param("s", site).update();
+        proprietaire().sql("""
+                INSERT INTO pilotage.avis_alerte (locataire_id, id, destinataire, cle, type, site_id, emis_le)
+                VALUES (:l, gen_random_uuid(), 'chef', 'SURPLUS:SURPLUS:objet:repere', 'SURPLUS', :s, now())
+                """).param("l", locataire).param("s", site).update();
     }
 
     private static void suspendre(UUID locataire) {

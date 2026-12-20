@@ -1205,7 +1205,13 @@
       "integration.profil.envoi-invalide": "Choisissez l'envoi du secret : en-tête Basic ou corps du formulaire.",
       "integration.profil.collections-absentes": "Des collections du profil OData sont absentes des métadonnées du service.",
       "finance.demande.canal-refuse": "Votre organisation ne permet pas de répondre aux demandes par ce canal.",
-      "finance.controle.reponse-demandes-invalide": "Choisissez qui répond aux demandes : l'acheteur, le fournisseur ou l'un et l'autre."
+      "finance.controle.reponse-demandes-invalide": "Choisissez qui répond aux demandes : l'acheteur, le fournisseur ou l'un et l'autre.",
+      "pilotage.abonnement.type-requis": "Choisissez le genre d'alerte de chaque cible.",
+      "pilotage.abonnement.type-illisible": "Ce genre d'alerte ne peut être suivi sur ce site : sa source vous est fermée.",
+      "pilotage.abonnement.doublon": "Une même cible est cochée deux fois.",
+      "pilotage.abonnement.trop-de-cibles": "Un abonnement compte au plus 50 cibles.",
+      "pilotage.abonnement.role-introuvable": "Ce rôle n'existe pas dans votre organisation.",
+      "pilotage.avis.introuvable": "Cet avis n'existe pas ou ne vous est pas adressé."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -8331,6 +8337,31 @@
         "ajouter": "Ajouter {{nom}}",
         "enregistrer": "Enregistrer les seuils",
         "enregistres": "Seuils enregistrés."
+      },
+      "abonnement": {
+        "ouvrir": "M'abonner",
+        "titre": "M'abonner aux alertes",
+        "explication": "Cochez les genres d'alertes à suivre, sur tous vos sites ou site par site : chaque alerte nouvelle vous vaut un avis dans l'application. Aucune case cochée : vous n'êtes plus abonné.",
+        "tousLesSites": "Tous les sites",
+        "aucunSite": "Aucun site de votre portée n'a d'alertes à suivre.",
+        "enregistrer": "Enregistrer l'abonnement",
+        "roles": "Abonnements par rôle",
+        "explicationRoles": "Chaque membre actif du rôle reçoit un avis des alertes nouvelles cochées, limitées aux sites et aux sources qu'il peut lire.",
+        "role": "Rôle",
+        "aucunRole": "Le tenant n'a aucun rôle.",
+        "enregistrerRole": "Enregistrer l'abonnement du rôle",
+        "roleEnregistre": "Abonnement du rôle {{role}} enregistré.",
+        "tousMesSites": "Tous mes sites"
+      },
+      "avis": {
+        "titre": "Mes avis",
+        "phrase": "{{type}}, {{site}}, avisé le {{date}}",
+        "voir": "Voir les alertes",
+        "lu": "Lu",
+        "marquerLu": "Marquer comme lu",
+        "nonLus_zero": "Aucun avis non lu",
+        "nonLus_one": "{{count}} avis non lu",
+        "nonLus_other": "{{count}} avis non lus"
       }
     },
     "anomalies": {

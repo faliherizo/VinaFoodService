@@ -34,3 +34,30 @@ export interface DenreeAlerteDto {
   readonly nom: string | null;
   readonly unitePrincipaleId: string | null;
 }
+
+/** Cible d'un abonnement (VF-50) ; `siteId` nul : tous les sites. */
+export interface CibleAbonnementDto {
+  readonly siteId: string | null;
+  readonly type: string;
+}
+
+export interface MesAbonnementsDto {
+  readonly cibles?: readonly CibleAbonnementDto[];
+  readonly sites?: readonly { readonly id: string; readonly nom: string | null; readonly types?: readonly string[] }[];
+}
+
+export interface AbonnementsRolesDto {
+  readonly roles?: readonly { readonly id: string; readonly nom: string; readonly cibles?: readonly CibleAbonnementDto[] }[];
+  readonly sites?: readonly { readonly id: string; readonly nom: string | null }[];
+}
+
+export interface MesAvisDto {
+  readonly avis: {
+    readonly elements?: readonly {
+      readonly id: string; readonly type: string; readonly siteId: string; readonly nomSite: string | null; readonly lien: string;
+      readonly emisLe: string; readonly lu: boolean;
+    }[];
+    readonly page: number; readonly totalPages: number; readonly total: number;
+  };
+  readonly nonLus: number;
+}
