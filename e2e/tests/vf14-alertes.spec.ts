@@ -52,7 +52,8 @@ test.describe("VF-14 — alertes métier", () => {
     await page.getByRole("searchbox", { name: VF14.rechercheDenree }).fill(VF14.texteDenree);
 
     // Assert
-    await expect(page.getByRole("group")).toHaveCount(6);
+    // Sept genres depuis VF-41 (« Budget ») ; la région des abonnements par rôle (VF-50) a ses propres groupes.
+    await expect(page.getByRole("region", { name: VF14.regionGenres }).getByRole("group")).toHaveCount(7);
     await expect(page.getByRole("status").filter({ hasText: /\d|Aucune/u }).first()).toBeVisible();
     await verifierConformite(page);
     await verifierSansSuperposition(page, "main");

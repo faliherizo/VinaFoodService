@@ -16,5 +16,6 @@
   "enregistrer": "Enregistrer les seuils",
   "erreurSeuil": "Saisissez un seuil entier dans les bornes indiquées.",
   "rechercheDenree": "Ajouter une denrée",
-  "texteDenree": "far"
+  "texteDenree": "far",
+  "regionGenres": "Genres d'alerte"
 }
