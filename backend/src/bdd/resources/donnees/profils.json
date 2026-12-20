@@ -135,6 +135,12 @@
     "catalogue.ecrire",
     "referentiel.lire"
   ],
+  "administratrice de l'ouverture": [
+    "integration.lire",
+    "integration.reprendre",
+    "inventaire.lire",
+    "inventaire.ecrire"
+  ],
   "résidente": [
     "traiteur.demander"
   ],

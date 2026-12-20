@@ -14,6 +14,10 @@ public final class InventaireSql {
     public static final String EXISTE_ORIGINE = "SELECT EXISTS (SELECT 1 FROM inventaire.mouvement WHERE locataire_id = :locataire "
             + "AND site_id = :site AND origine_type = :origineType AND origine_id = :origineId AND denree_id = :denree)";
 
+    /** Un mouvement du site d'une autre origine, ou sans origine (saisie directe) : le site est en exploitation (VF-49). */
+    public static final String MOUVEMENT_HORS_ORIGINE = "SELECT EXISTS (SELECT 1 FROM inventaire.mouvement WHERE locataire_id = :locataire "
+            + "AND site_id = :site AND origine_type IS DISTINCT FROM :origineType)";
+
     /** Position : sommes du journal, et le coût du dernier mouvement entrant valorisé à son coût (entrée, transfert entrant). */
     private static final String POSITIONS = "SELECT denree_id, SUM(quantite) AS quantite, SUM(valeur) AS valeur, "
             + "(ARRAY_AGG(cout_unitaire ORDER BY survenu_le DESC, id DESC) FILTER (WHERE nature = 'ENTREE' "

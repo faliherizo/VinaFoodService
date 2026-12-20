@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -55,7 +56,7 @@ class RepriseControllerTest extends IntegrationPostgres {
         ResultActions reponse = envoyer(get(REPRISES + "/types"), administrateur);
 
         // Assert
-        reponse.andExpect(status().isOk()).andExpect(jsonPath("$[*].type").value(contains("denrees", "prix", "recettes")))
+        reponse.andExpect(status().isOk()).andExpect(jsonPath("$[*].type").value(contains("denrees", "prix", "recettes", "inventaire-ouverture")))
                 .andExpect(jsonPath("$[0].colonnes[3].nomEn").value("main_unit"))
                 .andExpect(jsonPath("$[0].colonnes[0].obligatoire").value(true));
     }
@@ -162,6 +163,43 @@ class RepriseControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitAppliquerUnInventaireDOuverturePuisLeRejouerSansDoublerLeStock() throws Exception {
+        // Arrange
+        UUID site = siteEtDenree();
+        String ouverture = Jetons.porteur(locataire, "integration.lire", "integration.reprendre", "inventaire.ecrire");
+        String csv = "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nCAMP-REP;REP-INV;12,5;KG;3,20;;;\n";
+        String id = id(envoyer(post(LOTS + "?type=inventaire-ouverture").contentType("text/csv").content(utf8(csv)), ouverture)
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.lignes.aAppliquer").value(1)));
+        envoyer(post(LOTS + "/" + id + "/application").header(HttpHeaders.IF_MATCH, "\"0\""), ouverture).andExpect(status().isOk())
+                .andExpect(jsonPath("$.lignes.appliquees").value(1));
+
+        // Act
+        ResultActions rejeu = envoyer(post(LOTS + "/" + id + "/application").header(HttpHeaders.IF_MATCH, "\"1\""), ouverture);
+
+        // Assert
+        rejeu.andExpect(status().isOk()).andExpect(jsonPath("$.lignes.inchangees").value(1));
+        assertThat(proprietaire().sql("SELECT sum(quantite) FROM inventaire.mouvement WHERE locataire_id = :l AND site_id = :s "
+                + "AND origine_type = 'REPRISE'").param("l", locataire).param("s", site).query(BigDecimal.class).single())
+                .isEqualByComparingTo("12.5");
+    }
+
+    @Test
+    void doitTenirPourInconnuLeSiteDUnInventaireDOuvertureSansPermissionDEcrireLInventaire() throws Exception {
+        // Arrange
+        siteEtDenree();
+        String csv = "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nCAMP-REP;REP-INV;1;KG;3;;;\n";
+
+        // Act
+        ResultActions depot = deposer("inventaire-ouverture", csv);
+
+        // Assert
+        String id = id(depot.andExpect(status().isCreated()).andExpect(jsonPath("$.lignes.rejetees").value(1)));
+        envoyer(get(LOTS + "/" + id + "/lignes?statut=REJETEE"), administrateur)
+                .andExpect(jsonPath("$.elements[0].erreurs[0].colonne").value("site"))
+                .andExpect(jsonPath("$.elements[0].erreurs[0].code").value("inventaire.reprise.site-inconnu"));
+    }
+
+    @Test
     void doitRefuserUnFichierQuiNeSuitPasLeGabarit() throws Exception {
         // Act
         ResultActions reponse = deposer("denrees", "code_produit;prix\nA;1\n");
@@ -260,6 +298,19 @@ class RepriseControllerTest extends IntegrationPostgres {
                 .param("l", locataire).param("id", UUID.randomUUID()).param("d", denree).param("f", fournisseur)
                 .param("u", UUID.randomUUID()).update();
         return fournisseur;
+    }
+
+    /** Site « CAMP-REP » sans mouvement et denrée « REP-INV » dont l'unité principale est le KG du catalogue désigné. */
+    private UUID siteEtDenree() {
+        UUID site = UUID.randomUUID();
+        proprietaire().sql("INSERT INTO organisation.installation (locataire_id, id, code, nom, active_du, fuseau) VALUES (:l, :id, "
+                + "'CAMP-REP', 'Camp de reprise', DATE '2020-01-01', 'America/Toronto')").param("l", locataire).param("id", site).update();
+        UUID kg = proprietaire().sql("SELECT id FROM referentiel.valeur_catalogue WHERE locataire_id = :l AND code = 'KG'")
+                .param("l", locataire).query(UUID.class).single();
+        proprietaire().sql("INSERT INTO catalogue.denree (locataire_id, id, code, nom, categorie_id, unite_principale_id, modifie_par) "
+                        + "VALUES (:l, :id, 'REP-INV', 'Riz', :c, :u, 'essai')").param("l", locataire).param("id", UUID.randomUUID())
+                .param("c", UUID.randomUUID()).param("u", kg).update();
+        return site;
     }
 
     private long denrees() {

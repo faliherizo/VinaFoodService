@@ -21,6 +21,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.NatureMouveme
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.TypeOrigine;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.inventaire.doublure.DenreesInventaireMemoire;
 import ca.vinaitsolution.vinafoodservice.inventaire.doublure.LotRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.inventaire.doublure.MouvementRepositoryMemoire;
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
@@ -66,8 +67,7 @@ class EcritureTransfertsTest {
         EnvironnementEcriture environnement = new EnvironnementEcriture(serialisation, mouvements, new HorlogeReglable(LE), UUID::randomUUID);
         DenreeInventaireVue vue = new DenreeInventaireVue(farine.valeur(), "EPI-3", "Farine tout usage", true,
                 new ConversionsDenree(kg, Map.of()));
-        ecriture = new EcritureTransferts((locataireLu, demandees) -> demandees.contains(farine) ? Map.of(farine, vue) : Map.of(),
-                environnement);
+        ecriture = new EcritureTransferts(new DenreesInventaireMemoire(vue), environnement);
         mouvements.ajouter(new Ecriture(locataire, camp, CHEF, LE), InventaireFabrique.entree(farine, "25", "1.80"));
     }
 

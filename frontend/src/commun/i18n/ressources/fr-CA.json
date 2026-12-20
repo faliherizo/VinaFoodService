@@ -885,6 +885,11 @@
       "inventaire.seuil.invalide": "Saisissez un seuil entier de 1 à 100 %.",
       "inventaire.periode.invalide": "Corrigez la période : le premier jour précède le dernier, et elle compte au plus 366 jours.",
       "inventaire.cout.invalide": "Le coût unitaire d'une entrée est exigé et ne peut être négatif.",
+      "inventaire.cout.requis": "Indiquez le coût unitaire de cette entrée.",
+      "inventaire.reprise.site-inconnu": "Indiquez le code d'un site de votre organisation où vous pouvez écrire l'inventaire.",
+      "inventaire.reprise.unite-inconnue": "Indiquez le code d'une unité en vigueur du catalogue de votre organisation.",
+      "inventaire.reprise.quantite-invalide": "Saisissez une quantité supérieure à 0, d'au plus 1 000 000 avec 3 décimales au plus.",
+      "inventaire.reprise.site-en-exploitation": "Ce site a déjà des mouvements d'inventaire : son inventaire d'ouverture ne se reprend plus, corrigez son stock par une prise d'inventaire.",
       "approvisionnement.commande.introuvable": "Commande introuvable.",
       "approvisionnement.commande.ligne-introuvable": "Cette denrée ne figure pas à la commande.",
       "approvisionnement.commande.site-requis": "Choisissez le site à approvisionner.",
@@ -954,7 +959,7 @@
       "menu.recommandation.motif-requis": "Écrivez le motif du refus, de 1 à 500 caractères.",
       "menu.recommandation.decision-invalide": "La décision doit être une acceptation ou un refus.",
       "menu.recommandation.perimee": "Cette proposition n'est plus proposée : le cycle ou ses données ont changé depuis le calcul. Recalculez les propositions.",
-      "integration.reprise.type-inconnu": "Choisissez un type de données à reprendre : denrées, prix ou recettes.",
+      "integration.reprise.type-inconnu": "Choisissez un type de données à reprendre : denrées, prix, recettes ou inventaire d'ouverture.",
       "integration.reprise.type-introuvable": "Gabarit de reprise introuvable.",
       "integration.reprise.lot-introuvable": "Lot de reprise introuvable.",
       "integration.reprise.portee-refusee": "Seule l'administration du client, sur l'ensemble de ses sites, reprend des données.",
@@ -1812,7 +1817,7 @@
         "denrees": "Denrées",
         "prix": "Prix des fournisseurs",
         "recettes": "Recettes",
-        "inventaire": "Inventaire d'ouverture"
+        "inventaire-ouverture": "Inventaire d'ouverture"
       },
       "etat": {
         "VALIDE": "Validé",
@@ -7587,6 +7592,7 @@
       "PERTE": "Perte déclarée",
       "TRAITEUR": "Service de traiteur",
       "TRANSFERT": "Transfert intersites",
+      "REPRISE": "Reprise des données",
       "AUTRE": "Autre origine"
     },
     "bilan": {

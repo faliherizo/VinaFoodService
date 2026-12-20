@@ -11,11 +11,13 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.NatureMouveme
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.OrigineMouvement;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Position;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.TypeOrigine;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Valorisation;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import static ca.vinaitsolution.vinafoodservice.inventaire.domaine.InventaireFabrique.q;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -143,6 +145,37 @@ public interface MouvementRepositoryContrat {
 
         // Assert
         assertThat(autreTenant).isFalse();
+    }
+
+    @Test
+    default void doitDireSiLeSiteAUnMouvementHorsDeLaReprise() {
+        // Arrange
+        LocataireId locataire = InventaireFabrique.locataire();
+        SiteId ouvert = InventaireFabrique.site();
+        SiteId exploite = InventaireFabrique.site();
+        SiteId saisi = InventaireFabrique.site();
+        DenreeId farine = InventaireFabrique.denree();
+        mouvements().ajouter(InventaireFabrique.mouvement(locataire, ouvert, entree(farine, TypeOrigine.REPRISE), new Valorisation(q("2"), q("2"))));
+        mouvements().ajouter(InventaireFabrique.mouvement(locataire, exploite, entree(farine, TypeOrigine.REPRISE),
+                new Valorisation(q("2"), q("2"))));
+        mouvements().ajouter(InventaireFabrique.mouvement(locataire, exploite, entree(farine, TypeOrigine.RECEPTION),
+                new Valorisation(q("2"), q("2"))));
+        mouvements().ajouter(InventaireFabrique.mouvement(locataire, saisi, InventaireFabrique.ajustement(farine, "-1"),
+                new Valorisation(q("0"), q("0"))));
+
+        // Act
+        boolean ouvertSeulement = mouvements().aUnMouvementHors(locataire, ouvert, TypeOrigine.REPRISE);
+
+        // Assert
+        assertThat(ouvertSeulement).isFalse();
+        assertThat(mouvements().aUnMouvementHors(locataire, exploite, TypeOrigine.REPRISE)).isTrue();
+        assertThat(mouvements().aUnMouvementHors(locataire, saisi, TypeOrigine.REPRISE)).isTrue();
+        assertThat(mouvements().aUnMouvementHors(InventaireFabrique.locataire(), exploite, TypeOrigine.REPRISE)).isFalse();
+    }
+
+    private static DemandeMouvement entree(DenreeId denree, TypeOrigine type) {
+        return new DemandeMouvement(denree, NatureMouvement.ENTREE, q("1"), InventaireFabrique.unite(), Optional.of(q("2")),
+                DemandeMouvement.Justification.parOrigine(new OrigineMouvement(type, UUID.randomUUID())));
     }
 
     private MouvementInventaire entreeEnregistree() {

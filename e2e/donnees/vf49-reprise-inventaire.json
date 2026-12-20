@@ -1,0 +1,21 @@
+{
+  "chemin": "/administration/connecteurs?onglet=reprise",
+  "fichierSiteExploite": {
+    "nom": "inventaire-ouverture.csv",
+    "contenu": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nDEMO-CAMP;PRO-0001;5;KG;3,20;;E2E-VF49-0001;\n"
+  },
+  "libelles": {
+    "type": "Type de données (obligatoire)",
+    "fichier": "Fichier CSV (obligatoire)",
+    "typeOuverture": "Inventaire d'ouverture",
+    "valider": "Valider le lot",
+    "telechargerGabarit": "Télécharger le gabarit Inventaire d'ouverture",
+    "nouveauLot": "Nouveau lot de reprise"
+  },
+  "textes": {
+    "colonnes": "Inventaire d'ouverture : site, denree, quantite, unite, cout_unitaire, lieu, numero_lot, peremption",
+    "rejete": "Rejeté.",
+    "verdict": "Lot L-",
+    "siteEnExploitation": "son inventaire d'ouverture ne se reprend plus"
+  }
+}
