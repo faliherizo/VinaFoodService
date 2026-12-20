@@ -96,3 +96,15 @@ La livraison VF-14 sert les alertes (EF-47, [ADR 0149](../../adr/0149-alertes-me
 | Liste `/alertes` : genre, objet, site, date, état « nouvelle / vue / traitée » | Même tableau, plus la gravité et les facteurs (lot, échéance, seuil appliqué, quantité) ; filtres site, type, gravité, état ; « Marquer vue » et « Traiter » (modale `<dialog>`, motif exigé) | Recommandations explicables (ADR 0104) ; un traitement se motive (ADR 0150). |
 | — | Les quantités des facteurs portent le code de l'unité (« KG ») | Libellé de l'unité non publié par le port des unités (point ouvert de VF-14). |
 | — | Une source en panne est annoncée (`role="status"`) ; les autres alertes restent affichées | Même règle que les indicateurs (ADR 0141). |
+
+## Écarts de la livraison VF-52
+
+La livraison VF-52 sert la composition par profil et le budget (EF-60, EF-51,
+[ADR 0180](../../adr/0180-profils-de-composition-du-tableau-de-bord-et-indicateur-budget.md)). Écarts justifiés à la maquette :
+
+| Maquette | Livraison | Motif |
+|---|---|---|
+| Composition des indicateurs par profil | Les **profils de composition**, données du tenant rattachées à ses rôles, composent le tableau ; la ligne « Composition du profil « … » » le nomme sous l'explication. Les onglets restent les horizons | Un horizon n'est pas un profil de personne : le chef qui ouvre l'onglet « direction » garde la composition de son rôle (ADR 0180). |
+| Coût moyen par repas, contre le budget | Carte **« Budget consommé »** : réalisé ÷ budget au prorata du jour, en pour cent ; ses facteurs (budget annuel, au jour, réalisé, engagé, disponible) sont écrits dans la devise de tenue | Le budget se lit sur la consommation budgétaire publiée de `finance`. Le coût par repas reste le coût par portion servie (VF-25). |
+| — | Sans `finance.budget.lire`, la carte est annoncée « Indisponible » avec le motif « Vous n'avez pas la permission de lire cet indicateur », sans valeur | La carte retenue par un profil ne disparaît pas sans explication ; aucune donnée budgétaire n'est montrée. |
+

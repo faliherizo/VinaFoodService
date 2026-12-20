@@ -2,7 +2,7 @@ import type { ConfigurationGateway } from "../configuration/application/port/Con
 import type { CatalogueTenant, ChampSaisi, Formulaire, NouveauFormulaire } from "../configuration/domaine/modele/Formulaire";
 import type { BlocAide, ComplementAide } from "../configuration/domaine/modele/Aide";
 import { estLienSur } from "../configuration/domaine/regle/aide";
-import type { Session, TableauDeBord } from "../configuration/domaine/modele/Session";
+import type { ContenuProfil, ProfilComposition, RoleTableau, Session, TableauDeBord } from "../configuration/domaine/modele/Session";
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 
 const INDICATEURS = ["COMMANDES_A_VALIDER", "COMMANDES_ENVOYEES"];
@@ -22,6 +22,9 @@ export class ConfigurationMemoire implements ConfigurationGateway {
   publicationRefusee = false;
   private compteur = 0;
   retenus: readonly string[] | null = null;
+  /** Profils de composition (VF-52) et rôles du tenant ; un rôle déjà pris ou une version dépassée sont refusés. */
+  profils: ProfilComposition[] = [];
+  roles: readonly RoleTableau[] = [{ id: "r-chef", nom: "Chef de cuisine" }, { id: "r-direction", nom: "Direction" }];
   complements: ComplementAide[] = [];
 
   lireSession(): Promise<Session> {
@@ -29,7 +32,40 @@ export class ConfigurationMemoire implements ConfigurationGateway {
   }
 
   lireTableauDeBord(): Promise<TableauDeBord> {
-    return Promise.resolve({ indicateurs: this.retenus ?? INDICATEURS, disponibles: INDICATEURS, estParDefaut: this.retenus === null });
+    return Promise.resolve({ indicateurs: this.retenus ?? INDICATEURS, disponibles: INDICATEURS, estParDefaut: this.retenus === null,
+      profils: [...this.profils], roles: this.roles });
+  }
+
+  creerProfil(contenu: ContenuProfil): Promise<string> {
+    const refuse = this.refusProfil(contenu, null);
+    if (refuse !== null) return refuse;
+    this.compteur += 1;
+    const id = `p-${String(this.compteur)}`;
+    this.profils = [...this.profils, { id, ...contenu, priorite: contenu.priorite ?? 0, version: 0 }];
+    return Promise.resolve(id);
+  }
+
+  modifierProfil(profil: string, contenu: ContenuProfil, version: number): Promise<void> {
+    const actuel = this.profils.find((p) => p.id === profil);
+    if (actuel?.version !== version) return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente"));
+    const refuse = this.refusProfil(contenu, profil);
+    if (refuse !== null) return refuse;
+    this.profils = this.profils.map((p) => (p.id === profil ? { id: p.id, ...contenu, priorite: contenu.priorite ?? 0, version: version + 1 } : p));
+    return Promise.resolve();
+  }
+
+  retirerProfil(profil: string): Promise<void> {
+    this.profils = this.profils.filter((p) => p.id !== profil);
+    return Promise.resolve();
+  }
+
+  private refusProfil(contenu: ContenuProfil, soi: string | null): Promise<never> | null {
+    if (contenu.nom.trim() === "") return refus("nom", "configuration.tableau.profil-nom-invalide");
+    if (contenu.priorite === null) return refus("priorite", "configuration.tableau.profil-priorite-invalide");
+    const pris = contenu.roles.findIndex((role) => this.profils.some((p) => p.id !== soi && p.roles.includes(role)));
+    if (pris >= 0) return refus(`roles[${String(pris)}]`, "configuration.tableau.role-deja-rattache");
+    if (contenu.indicateurs.length === 0) return refus("indicateurs", "configuration.tableau.nombre-invalide");
+    return null;
   }
 
   definirTableauDeBord(indicateurs: readonly string[]): Promise<void> {

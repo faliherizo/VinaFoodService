@@ -4,7 +4,7 @@ import { choixDemande, ecartRelatif, estProfil, periodiciteDuProfil, ventilation
 
 const BASE: IndicateurTableau = { code: "PERTES", unite: "MONTANT", horizon: "PERIODE", disponible: true, motif: null,
   periode: { debut: "2026-12-01", fin: "2026-12-31" }, periodeComparee: null, nombreSites: 2, valeur: 12, valeurComparee: 8,
-  partiel: false, facteurs: [], parSite: [] };
+  partiel: false, facteurs: [], parSite: [], devise: null };
 
 describe("tableauDeBord", () => {
   it("reconnaît les profils connus et leur périodicité", () => {
@@ -49,7 +49,8 @@ describe("tableauDeBord", () => {
       siteId: null, sites: [{ id: "a", nom: "Camp" }, { id: "b", nom: "Cafétéria" }, { id: "c", nom: "Chantier" }],
       indicateurs: [{ ...BASE, parSite: [{ siteId: "a", nom: "Camp", valeur: 12 }] },
         { ...BASE, code: "COMMANDES_A_VALIDER", parSite: [{ siteId: "b", nom: "Cafétéria", valeur: 2 }] },
-        { ...BASE, code: "VALEUR_INVENTAIRE", disponible: false, parSite: [{ siteId: "c", nom: "Chantier", valeur: 1 }] }] };
+        { ...BASE, code: "VALEUR_INVENTAIRE", disponible: false, parSite: [{ siteId: "c", nom: "Chantier", valeur: 1 }] }],
+      composition: null };
 
     // Act
     const { colonnes, lignes } = ventilation(tableau);

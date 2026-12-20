@@ -81,6 +81,7 @@ export interface IndicateurTableauDto {
   readonly partiel: boolean;
   readonly facteurs?: readonly { readonly code: string; readonly valeur: number }[];
   readonly parSite?: readonly { readonly siteId: string; readonly nom: string | null; readonly valeur: number }[];
+  readonly devise?: string | null;
 }
 
 export interface TableauDeBordPilotageDto {
@@ -91,4 +92,5 @@ export interface TableauDeBordPilotageDto {
   readonly siteId: string | null;
   readonly sites?: readonly { readonly id: string; readonly nom: string | null }[];
   readonly indicateurs?: readonly IndicateurTableauDto[];
+  readonly composition?: string | null;
 }

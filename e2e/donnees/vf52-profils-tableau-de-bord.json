@@ -1,0 +1,11 @@
+{
+  "chemin": "/administration/tableau-de-bord",
+  "sectionProfils": "Profils du tableau de bord",
+  "nouveau": "Nouveau profil",
+  "nom": "Nom du profil",
+  "roles": "Rôles rattachés",
+  "indicateurs": "Indicateurs du profil, dans l'ordre de la plateforme",
+  "enregistrer": "Enregistrer le profil",
+  "fermer": "Fermer",
+  "erreurNom": "Donnez au profil un nom de 1 à 80 caractères."
+}

@@ -66,3 +66,25 @@ VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('VF14-NIVEAU-FARINE')::uuid,
 --rollback DELETE FROM pilotage.reglage_alerte WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM pilotage.parametres_alertes WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0';
 --rollback DELETE FROM identite.permission_role WHERE permission = 'pilotage.alertes.configurer' AND locataire_id IN ('0f3c2b1a-0000-4000-8000-00000000d3a0', '0f3c2b1a-0000-4000-8000-00000000e2e9');
+
+--changeset vinafood:pilotage:demo-005-profils-tableau-de-bord context:demo
+-- Démonstration VF-52 (données FICTIVES, ADR 0180) : quatre profils de composition du tenant de démonstration, à rattacher à ses
+-- rôles fictifs. Ils ne sont que des données : le tenant les renomme, les retire ou en crée d'autres à l'écran « Tableau de bord de
+-- l'organisation ». Seul « Terrain » est rattaché, au rôle de la cheffe fictive : l'administratrice de démonstration (et les
+-- parcours e2e qui l'emploient) garde la composition du tenant ; les autres profils servent de modèles à rattacher.
+SELECT set_config('app.locataire_id', '0f3c2b1a-0000-4000-8000-00000000d3a0', true);
+INSERT INTO configuration.profil_tableau (locataire_id, id, nom, priorite, indicateurs, version, modifie_par, modifie_le)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('VF52-PROFIL-TERRAIN')::uuid, 'Terrain', 30,
+        '["PRESENCES_PREVUES", "COMMANDES_A_VALIDER", "DENREES_A_SURVEILLER", "ALERTES", "BUDGET"]'::jsonb, 0, 'demonstration', now()),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('VF52-PROFIL-GESTIONNAIRES')::uuid, 'Gestionnaires', 20,
+        '["CYCLES_EN_VALIDATION", "COMMANDES_A_VALIDER", "COUTS_SERVIS", "PERTES", "ALERTES"]'::jsonb, 0, 'demonstration', now()),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('VF52-PROFIL-DIRECTION')::uuid, 'Direction', 10,
+        '["BUDGET", "COUTS_SERVIS", "PERTES", "VALEUR_INVENTAIRE", "COMMANDES_ENVOYEES"]'::jsonb, 0, 'demonstration', now()),
+       ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('VF52-PROFIL-ORGANISATION')::uuid, 'Organisation', 40,
+        '["BUDGET", "COUTS_SERVIS", "PERTES", "VALEUR_INVENTAIRE"]'::jsonb, 0, 'demonstration', now())
+ON CONFLICT DO NOTHING;
+INSERT INTO configuration.profil_tableau_role (locataire_id, role_id, profil_id)
+VALUES ('0f3c2b1a-0000-4000-8000-00000000d3a0', md5('0f3c2b1a-0000-4000-8000-00000000d3a0' || 'role-chef-cuisine')::uuid,
+        md5('VF52-PROFIL-TERRAIN')::uuid)
+ON CONFLICT DO NOTHING;
+--rollback DELETE FROM configuration.profil_tableau WHERE locataire_id = '0f3c2b1a-0000-4000-8000-00000000d3a0' AND modifie_par = 'demonstration';

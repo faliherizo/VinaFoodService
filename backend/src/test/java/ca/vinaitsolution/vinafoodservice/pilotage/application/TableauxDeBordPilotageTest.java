@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceCout
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceDenreesASurveiller;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceValeurInventaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.validator.TableauDeBordValidation;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.BudgetSitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.CommandesSitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.DecompteSitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EtatInventairePilotageVue;
@@ -17,6 +18,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.TableauDeBordP
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancTableauDeBord;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.ProductionPilotageContrat;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.BudgetIndisponible;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.RapportTropVaste;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.SitePilotageIntrouvable;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.EtatIndicateur;
@@ -36,7 +38,7 @@ import static ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancTableauDeB
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-/** Tableaux de bord par profil (VF-25 ; EF-60) : profils offerts, composition, portée, périodes, indisponibilité annoncée. */
+/** Tableaux de bord par profil (VF-25, VF-52 ; EF-60) : composition du profil de la personne, budget annoncé, profils offerts, composition, portée, périodes, indisponibilité annoncée. */
 class TableauxDeBordPilotageTest {
 
     private static final LocalDate AUJOURDHUI = BancPilotage.AUJOURDHUI;
@@ -194,7 +196,7 @@ class TableauxDeBordPilotageTest {
         TableauDeBordPilotageVue tableau = lire(Optional.of("DIRECTION"), Optional.empty());
 
         // Assert
-        assertThat(tableau).isEqualTo(TableauDeBordPilotageVue.vide(AUJOURDHUI));
+        assertThat(tableau).isEqualTo(TableauDeBordPilotageVue.vide(AUJOURDHUI, Optional.empty()));
     }
 
     @Test
@@ -293,8 +295,79 @@ class TableauxDeBordPilotageTest {
         assertThat(tableau.indicateurs()).extracting(IndicateurTableauVue::indicateur).containsExactly(IndicateurPilotage.CYCLES_EN_VALIDATION);
     }
 
+    @Test
+    void doitComposerLeTableauDuProfilDeLaPersonneEtLeNommer() {
+        // Arrange
+        banc.toutLeTenant();
+        banc.composition.clear();
+        banc.composition.addAll(List.of("BUDGET", "CYCLES_EN_VALIDATION"));
+        banc.profilComposition = Optional.of("Direction");
+        banc.budgets.add(new BudgetSitePilotageVue(banc.rapports.camp, UUID.randomUUID(), 2026, new BudgetSitePilotageVue.Montants(
+                montant("1200.00"), montant("1000.00"), montant("900.00"), montant("0.00"), montant("300.00")), Optional.empty()));
+
+        // Act
+        TableauDeBordPilotageVue tableau = lire(Optional.of("GESTIONNAIRE"), Optional.empty());
+
+        // Assert
+        assertThat(tableau.composition()).contains("Direction");
+        assertThat(tableau.indicateurs()).extracting(IndicateurTableauVue::indicateur)
+                .containsExactly(IndicateurPilotage.BUDGET, IndicateurPilotage.CYCLES_EN_VALIDATION);
+        assertThat(valeur(tableau, IndicateurPilotage.BUDGET)).isEqualByComparingTo("90.0");
+        assertThat(indicateur(tableau, IndicateurPilotage.BUDGET).bornes().periode()).isEqualTo(new Periode(AUJOURDHUI, AUJOURDHUI));
+        assertThat(mesure(tableau, IndicateurPilotage.BUDGET).devise()).contains("CAD");
+    }
+
+    @Test
+    void doitAnnoncerLeBudgetNonPermisSansLeMontrerNiOffrirDeProfilPourLui() {
+        // Arrange
+        banc.composition.clear();
+        banc.composition.addAll(List.of("BUDGET", "CYCLES_EN_VALIDATION"));
+        banc.limiter("menu.lire", banc.rapports.camp);
+
+        // Act
+        TableauDeBordPilotageVue tableau = lire(Optional.empty(), Optional.empty());
+
+        // Assert
+        assertThat(tableau.profils()).containsExactly(ProfilTableau.TERRAIN);
+        IndicateurTableauVue budget = indicateur(tableau, IndicateurPilotage.BUDGET);
+        assertThat(budget.etat()).isEqualTo(EtatIndicateur.INDISPONIBLE);
+        assertThat(budget.motif()).contains(TableauDeBordGestionnaire.NON_PERMIS);
+        assertThat(budget.mesure()).isEmpty();
+        assertThat(budget.bornes().nombreSites()).isZero();
+        assertThat(tableau.sites()).extracting(SitePilotageVue::id).containsExactly(banc.rapports.camp);
+    }
+
+    @Test
+    void doitRendreVideSansAutreLectureQueLeBudgetAnnonce() {
+        // Arrange
+        banc.composition.clear();
+        banc.composition.add("BUDGET");
+        banc.profilComposition = Optional.of("Résidents");
+
+        // Act
+        TableauDeBordPilotageVue tableau = lire(Optional.empty(), Optional.empty());
+
+        // Assert
+        assertThat(tableau).isEqualTo(TableauDeBordPilotageVue.vide(AUJOURDHUI, Optional.of("Résidents")));
+    }
+
+    @Test
+    void doitAnnoncerLeBudgetSansBudgetApprouve() {
+        // Arrange
+        banc.toutLeTenant();
+        banc.composition.clear();
+        banc.composition.add("BUDGET");
+
+        // Act
+        TableauDeBordPilotageVue tableau = lire(Optional.of("ORGANISATION"), Optional.empty());
+
+        // Assert
+        assertThat(indicateur(tableau, IndicateurPilotage.BUDGET).motif()).contains(BudgetIndisponible.CODE);
+        assertThat(indicateur(tableau, IndicateurPilotage.BUDGET).bornes().nombreSites()).isEqualTo(2);
+    }
+
     private TableauDeBordPilotageVue lire(Optional<String> profil, Optional<UUID> site) {
-        return banc.gestionnaire().traiter(new TableauDeBordRequete(banc.rapports.locataire, profil, site));
+        return banc.gestionnaire().traiter(new TableauDeBordRequete(banc.rapports.locataire, BancTableauDeBord.PERSONNE, profil, site));
     }
 
     private void perdre(LocalDate jour, String valeur) {

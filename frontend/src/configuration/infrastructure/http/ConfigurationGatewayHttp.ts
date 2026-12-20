@@ -3,11 +3,12 @@ import type { ConfigurationGateway } from "../../application/port/ConfigurationG
 import type { CatalogueTenant, ChampSaisi, Formulaire, NouveauFormulaire } from "../../domaine/modele/Formulaire";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import type { BlocAide, ComplementAide } from "../../domaine/modele/Aide";
-import type { Session, TableauDeBord } from "../../domaine/modele/Session";
+import type { ContenuProfil, Session, TableauDeBord } from "../../domaine/modele/Session";
 
 const RACINE = "/api/v1/configuration";
 const FORMULAIRES = `${RACINE}/formulaires`;
 const AIDES = `${RACINE}/aides`;
+const PROFILS = `${RACINE}/tableau-de-bord/profils`;
 
 /** Nombre saisi, ou absent si vide (le serveur refuse un texte non numérique par champ). */
 function nombre(texte: string): number | string | undefined {
@@ -31,8 +32,23 @@ export class ConfigurationGatewayHttp implements ConfigurationGateway {
     return this.http.lire<Session>(`${RACINE}/session`);
   }
 
-  lireTableauDeBord(): Promise<TableauDeBord> {
-    return this.http.lire<TableauDeBord>(`${RACINE}/tableau-de-bord`);
+  async lireTableauDeBord(): Promise<TableauDeBord> {
+    const lu = await this.http.lire<Partial<TableauDeBord> & Pick<TableauDeBord, "indicateurs" | "disponibles" | "estParDefaut">>(
+      `${RACINE}/tableau-de-bord`);
+    return { ...lu, profils: lu.profils ?? [], roles: lu.roles ?? [] };
+  }
+
+  async creerProfil(contenu: ContenuProfil): Promise<string> {
+    const cree = await this.http.envoyer<{ readonly id: string }>(PROFILS, contenu);
+    return cree.id;
+  }
+
+  async modifierProfil(profil: string, contenu: ContenuProfil, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${PROFILS}/${encodeURIComponent(profil)}`, contenu, version);
+  }
+
+  async retirerProfil(profil: string): Promise<void> {
+    await this.http.envoyer<unknown>(`${PROFILS}/${encodeURIComponent(profil)}/retrait`);
   }
 
   async definirTableauDeBord(indicateurs: readonly string[]): Promise<void> {

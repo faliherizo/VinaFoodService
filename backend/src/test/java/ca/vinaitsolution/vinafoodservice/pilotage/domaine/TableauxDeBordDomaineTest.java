@@ -165,9 +165,24 @@ class TableauxDeBordDomaineTest {
     static Stream<ThrowingCallable> mesuresIncompletes() {
         return Stream.of(
                 () -> new MesureIndicateur(null, List.of(), Map.of()),
+                () -> new MesureIndicateur(MesureIndicateur.Valeurs.de(BigDecimal.ONE), List.of(), Map.of(), null),
                 () -> new MesureIndicateur.Valeurs(null, Optional.empty(), false),
                 () -> new MesureIndicateur.Valeurs(Optional.empty(), null, false),
                 () -> new MesureIndicateur.Facteur(null, BigDecimal.ONE),
                 () -> new MesureIndicateur.Facteur("F", null));
+    }
+
+    @Test
+    void doitAnnoncerLeSeulBudgetSansLectureEtLeMesurerEnPourcentageALInstant() {
+        // Act
+        List<IndicateurPilotage> annonces = Arrays.stream(IndicateurPilotage.values()).filter(IndicateurPilotage::estAnnonceSansLecture)
+                .toList();
+
+        // Assert
+        assertThat(annonces).containsExactly(IndicateurPilotage.BUDGET);
+        assertThat(IndicateurPilotage.BUDGET.permissions()).containsExactly("finance.budget.lire");
+        assertThat(IndicateurPilotage.BUDGET.unite()).isEqualTo(UniteIndicateur.POURCENTAGE);
+        assertThat(IndicateurPilotage.BUDGET.horizon()).isEqualTo(HorizonIndicateur.INSTANT);
+        assertThat(new MesureIndicateur(MesureIndicateur.Valeurs.de(BigDecimal.ONE), List.of(), Map.of()).devise()).isEmpty();
     }
 }

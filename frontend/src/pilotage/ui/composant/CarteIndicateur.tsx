@@ -44,7 +44,7 @@ function Definition({ indicateur, formats, titre }: Omit<Proprietes, "profil"> &
           {indicateur.facteurs.map((facteur) => (
             <div key={facteur.code}>
               <dt>{t(`pilotage.tableauDeBord.facteur.${facteur.code}`)}</dt>
-              <dd>{facteur.code === "MONTANT" ? formats.rapport.montant(facteur.valeur) : formats.rapport.nombre(facteur.valeur)}</dd>
+              <dd>{formats.facteur(indicateur, facteur)}</dd>
             </div>
           ))}
         </dl>

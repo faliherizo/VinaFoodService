@@ -34,12 +34,12 @@ class ConfigurationDomaineTest {
     }
 
     @Test
-    void doitProposerTousLesIndicateursDuCodeParDefaut() {
+    void doitProposerLesIndicateursParDefautDuCode() {
         // Act
         TableauDeBord tableau = TableauDeBord.parDefaut(LOCATAIRE);
 
         // Assert
-        assertThat(tableau.indicateurs()).containsExactly(IndicateurTableau.values());
+        assertThat(tableau.indicateurs()).containsExactlyElementsOf(IndicateurTableau.parDefaut()).endsWith(IndicateurTableau.ALERTES);
         assertThat(IndicateurTableau.parNom("CYCLES_EN_VALIDATION")).contains(IndicateurTableau.CYCLES_EN_VALIDATION);
         assertThat(IndicateurTableau.parNom("cycles_en_validation")).isEmpty();
         assertThat(PermissionConfiguration.ADMINISTRER.code()).isEqualTo("configuration.administrer");

@@ -7,7 +7,11 @@
 ## Exigences servies
 
 - EF-09 — VF-03b
-- EF-52 — VF-01c, VF-03b
+- EF-47 — VF-50
+- EF-51 — VF-52
+- EF-52 — VF-01c, VF-03b, VF-52
+- EF-53 — VF-52
+- EF-60 — VF-52
 
 ## Écrans
 

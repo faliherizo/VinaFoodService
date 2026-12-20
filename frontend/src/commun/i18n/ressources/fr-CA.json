@@ -1221,7 +1221,18 @@
       "pilotage.abonnement.doublon": "Une même cible est cochée deux fois.",
       "pilotage.abonnement.trop-de-cibles": "Un abonnement compte au plus 50 cibles.",
       "pilotage.abonnement.role-introuvable": "Ce rôle n'existe pas dans votre organisation.",
-      "pilotage.avis.introuvable": "Cet avis n'existe pas ou ne vous est pas adressé."
+      "pilotage.avis.introuvable": "Cet avis n'existe pas ou ne vous est pas adressé.",
+      "pilotage.indicateur.non-permis": "Vous n'avez pas la permission de lire cet indicateur.",
+      "pilotage.indicateur.budget-absent": "Aucun budget n'est saisi pour les sites de votre portée.",
+      "configuration.tableau.profil-nom-invalide": "Donnez au profil un nom de 1 à 80 caractères.",
+      "configuration.tableau.profil-priorite-invalide": "Saisissez une priorité de 1 à 99.",
+      "configuration.tableau.profil-roles-trop-nombreux": "Rattachez au plus 50 rôles à un profil.",
+      "configuration.tableau.profils-trop-nombreux": "Votre organisation compte déjà 20 profils : retirez-en un avant d'en créer un autre.",
+      "configuration.tableau.role-deja-rattache": "Ce rôle relève déjà d'un autre profil : retirez-le de celui-ci ou de l'autre.",
+      "configuration.tableau.role-en-double": "Ce rôle est coché deux fois.",
+      "configuration.tableau.role-inconnu": "Ce rôle n'existe plus : décochez-le.",
+      "configuration.tableau.profil-introuvable": "Ce profil n'existe plus : fermez la fenêtre pour relire la liste.",
+      "configuration.tableau.profil-en-conflit": "Un autre profil porte déjà ce nom ou l'un de ces rôles."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2686,7 +2697,8 @@
       "VALEUR_INVENTAIRE": "Valeur de l'inventaire",
       "DENREES_A_SURVEILLER": "Denrées à surveiller",
       "CYCLES_EN_VALIDATION": "Cycles de menus en validation",
-      "ALERTES": "Alertes"
+      "ALERTES": "Alertes",
+      "BUDGET": "Budget consommé"
     },
     "formulaire": {
       "titre": "Formulaires d'événement",
@@ -2725,6 +2737,25 @@
       "enregistrer": "Enregistrer le formulaire",
       "enregistrerBrouillon": "Enregistrer le brouillon",
       "aucunCatalogue": "Aucun"
+    },
+    "profil": {
+      "titre": "Profils du tableau de bord",
+      "explication": "Un profil donne sa propre composition aux personnes qui portent l'un de ses rôles. Un rôle ne relève que d'un profil ; une personne qui relève de plusieurs profils voit celui de plus forte priorité (1 la plus forte, puis le nom). Sans profil, la composition ci-dessus s'applique.",
+      "aucun": "Aucun profil : chacun voit la composition de l'organisation.",
+      "entete": "{{nom}} · priorité {{priorite}}",
+      "rolesRattaches": "Rôles : {{roles}}",
+      "aucunRole": "aucun",
+      "roleInconnu": "rôle retiré",
+      "indicateursRetenus": "Indicateurs : {{indicateurs}}",
+      "nouveau": "Nouveau profil",
+      "modifier": "Modifier le profil « {{nom}} »",
+      "retirer": "Retirer le profil « {{nom}} »",
+      "nom": "Nom du profil",
+      "priorite": "Priorité",
+      "aidePriorite": "De 1 (la plus forte) à 99.",
+      "roles": "Rôles rattachés",
+      "indicateurs": "Indicateurs du profil, dans l'ordre de la plateforme",
+      "enregistrer": "Enregistrer le profil"
     }
   },
   "notification": {
@@ -8166,6 +8197,10 @@
         "ALERTES": {
           "titre": "Alertes actives",
           "definition": "Alertes nouvelles ou vues des sites comptés, calculées à l'instant selon les seuils de votre organisation ; les facteurs les répartissent par gravité."
+        },
+        "BUDGET": {
+          "titre": "Budget consommé",
+          "definition": "Dépenses à ce jour des sites permis, rapportées au budget au prorata du jour (budget annuel × jours écoulés de l'exercice ÷ jours de l'exercice), en pour cent ; la part des prestataires suit l'attribution des budgets. Les facteurs donnent les montants dans la devise de tenue."
         }
       },
       "facteur": {
@@ -8178,8 +8213,16 @@
         "ECARTS_HORS_SEUIL": "Écarts hors seuil",
         "CRITIQUE": "Critiques",
         "AVERTISSEMENT": "Avertissements",
-        "INFORMATION": "Informations"
-      }
+        "INFORMATION": "Informations",
+        "BUDGET_ANNUEL": "Budget annuel",
+        "BUDGET_AU_JOUR": "Budget au jour",
+        "REALISE": "Réalisé",
+        "ENGAGE": "Engagé",
+        "DISPONIBLE": "Disponible",
+        "SITES_AVEC_BUDGET": "Sites avec budget",
+        "SITES_SANS_BUDGET": "Sites sans budget"
+      },
+      "composition": "Composition du profil « {{nom}} »"
     },
     "alertes": {
       "titre": "Alertes",

@@ -26,6 +26,12 @@ valeur ne se supprime pas : elle se ferme à une date (les données historiques 
 - **Tablette hors ligne** (ADR 0102) : durée de vie des données, effacement à la déconnexion, comptage à l'aveugle,
   fréquence des prises d'inventaire.
 - **Prévision et recommandations** (ADR 0104) : stratégie de prévision, historique pris en compte, poids de la météo.
+- **Tableau de bord de l'organisation** (MT-06 a, VF-52) : composition par défaut (indicateurs retenus et leur ordre), puis
+  **Profils du tableau de bord** : chaque profil (nom, priorité, rôles, indicateurs) est présenté avec « Modifier le profil « … » »
+  et « Retirer le profil « … » » ; « Nouveau profil » ouvre une modale `<dialog>` (nom, priorité de 1 à 99, cases des rôles,
+  cases des indicateurs dans l'ordre de la plateforme). Un rôle déjà rattaché à un autre profil est refusé sous sa case. Écart :
+  l'ordre des indicateurs d'un profil suit l'ordre de la plateforme ; seule la composition par défaut se réordonne (« Monter »,
+  « Descendre »). Le réordonnancement par profil est reporté.
 - Chaque modification est versionnée et inscrite au journal de configuration.
 
 ![Connecteurs et reprise](../svg/23-connecteurs-reprise-portable.svg)

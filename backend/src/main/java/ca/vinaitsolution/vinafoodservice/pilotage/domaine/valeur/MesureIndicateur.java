@@ -9,9 +9,10 @@ import java.util.UUID;
 
 /**
  * Mesure d'un indicateur (EF-60, ADR 0104) : valeur, valeur de la période comparée, montant minimal (une donnée manquait, jamais
- * comptée à zéro en silence), facteurs publiés qui l'expliquent et valeur de chaque site compté.
+ * comptée à zéro en silence), facteurs publiés qui l'expliquent, valeur de chaque site compté et, pour des montants d'une autre
+ * source que les coûts, leur devise (VF-52 : devise de tenue des budgets).
  */
-public record MesureIndicateur(Valeurs valeurs, List<Facteur> facteurs, Map<UUID, BigDecimal> parSite) {
+public record MesureIndicateur(Valeurs valeurs, List<Facteur> facteurs, Map<UUID, BigDecimal> parSite, Optional<String> devise) {
 
     /** Valeur (vide : rien à mesurer, ex. coût par portion sans portion servie), valeur comparée, montant minimal. */
     public record Valeurs(Optional<BigDecimal> valeur, Optional<BigDecimal> comparee, boolean estPartiel) {
@@ -39,6 +40,12 @@ public record MesureIndicateur(Valeurs valeurs, List<Facteur> facteurs, Map<UUID
         Objects.requireNonNull(valeurs, "valeurs");
         facteurs = List.copyOf(facteurs);
         parSite = Map.copyOf(parSite);
+        Objects.requireNonNull(devise, "devise");
+    }
+
+    /** Mesure sans devise propre : ses montants sont ceux des coûts. */
+    public MesureIndicateur(Valeurs valeurs, List<Facteur> facteurs, Map<UUID, BigDecimal> parSite) {
+        this(valeurs, facteurs, parSite, Optional.empty());
     }
 
     /** Somme des valeurs des sites : le total d'un décompte ou d'une valeur additive (stock, commandes, présences). */

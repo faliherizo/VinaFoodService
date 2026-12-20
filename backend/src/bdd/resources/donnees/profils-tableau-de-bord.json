@@ -1,0 +1,37 @@
+{
+  "_description": "Profils de composition du tableau de bord (VF-52) : données du tenant rattachées à ses rôles ; le rôle du chef est retenu par l'étape « le rôle de … est retenu sous … ». Valeurs fictives.",
+  "requetes": {
+    "le profil Terrain du rôle du chef": {
+      "methode": "POST",
+      "chemin": "/api/v1/configuration/tableau-de-bord/profils",
+      "corps": { "nom": "Terrain", "priorite": 10, "roles": ["${rôle du chef}"], "indicateurs": ["PRESENCES_PREVUES", "BUDGET"] },
+      "retenir": "profil Terrain"
+    },
+    "un second profil du même rôle": {
+      "methode": "POST",
+      "chemin": "/api/v1/configuration/tableau-de-bord/profils",
+      "corps": { "nom": "Cuisine", "priorite": 20, "roles": ["${rôle du chef}"], "indicateurs": ["PERTES"] }
+    },
+    "la modification du profil sans version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/configuration/tableau-de-bord/profils/${profil Terrain}",
+      "corps": { "nom": "Terrain", "priorite": 10, "roles": ["${rôle du chef}"], "indicateurs": ["PRESENCES_PREVUES"] }
+    },
+    "la modification du profil sur une version dépassée": {
+      "methode": "PUT",
+      "chemin": "/api/v1/configuration/tableau-de-bord/profils/${profil Terrain}",
+      "entetes": { "If-Match": "\"7\"" },
+      "corps": { "nom": "Terrain", "priorite": 10, "roles": ["${rôle du chef}"], "indicateurs": ["PRESENCES_PREVUES"] }
+    },
+    "la modification du profil sur la version lue": {
+      "methode": "PUT",
+      "chemin": "/api/v1/configuration/tableau-de-bord/profils/${profil Terrain}",
+      "entetes": { "If-Match": "\"0\"" },
+      "corps": { "nom": "Terrain", "priorite": 10, "roles": ["${rôle du chef}"], "indicateurs": ["PRESENCES_PREVUES"] }
+    },
+    "le retrait du profil Terrain": {
+      "methode": "POST",
+      "chemin": "/api/v1/configuration/tableau-de-bord/profils/${profil Terrain}/retrait"
+    }
+  }
+}

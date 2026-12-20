@@ -65,4 +65,113 @@ describe("PageParametresTableauDeBord", () => {
     // Assert
     expect(await screen.findByRole("alert", {}, { timeout: 5000 })).toBeInTheDocument();
   });
+
+  it("crée un profil rattaché à un rôle, dans une modale, sans violation (VF-52)", async () => {
+    // Arrange
+    const configuration = new ConfigurationMemoire();
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/administration/tableau-de-bord", { configuration });
+    const profils = await screen.findByRole("region", { name: "Profils du tableau de bord" }, { timeout: 5000 });
+    expect(within(profils).getByText("Aucun profil : chacun voit la composition de l'organisation.")).toBeInTheDocument();
+    await utilisateur.click(within(profils).getByRole("button", { name: "Nouveau profil" }));
+    const modale = screen.getByRole("dialog", { name: "Nouveau profil" });
+    await utilisateur.type(within(modale).getByLabelText("Nom du profil"), "Terrain");
+    await utilisateur.type(within(modale).getByLabelText("Priorité"), "2");
+    await utilisateur.click(within(modale).getByRole("checkbox", { name: "Chef de cuisine" }));
+    await utilisateur.click(within(modale).getByRole("checkbox", { name: "Commandes envoyées" }));
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le profil" }));
+
+    // Assert
+    expect(await within(profils).findByRole("heading", { name: "Terrain · priorité 2" })).toBeInTheDocument();
+    expect(within(profils).getByText("Rôles : Chef de cuisine")).toBeInTheDocument();
+    expect(within(profils).getByText("Indicateurs : Commandes envoyées")).toBeInTheDocument();
+    expect(configuration.profils).toEqual([{ id: "p-1", nom: "Terrain", priorite: 2, roles: ["r-chef"], indicateurs: ["COMMANDES_ENVOYEES"],
+      version: 0 }]);
+  });
+
+  it("dit quoi corriger : nom, priorité, rôle déjà rattaché, indicateurs", async () => {
+    // Arrange
+    const configuration = new ConfigurationMemoire();
+    configuration.profils = [{ id: "p-0", nom: "Direction", priorite: 1, roles: ["r-chef"], indicateurs: ["COMMANDES_A_VALIDER"], version: 0 }];
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/administration/tableau-de-bord", { configuration });
+    const profils = await screen.findByRole("region", { name: "Profils du tableau de bord" }, { timeout: 5000 });
+    await utilisateur.click(within(profils).getByRole("button", { name: "Nouveau profil" }));
+    const modale = screen.getByRole("dialog", { name: "Nouveau profil" });
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le profil" }));
+    await within(modale).findByText("Donnez au profil un nom de 1 à 80 caractères.");
+    await utilisateur.type(within(modale).getByLabelText("Nom du profil"), "Terrain");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le profil" }));
+    await within(modale).findByText("Saisissez une priorité de 1 à 99.");
+    await utilisateur.type(within(modale).getByLabelText(/^Priorité/u), "3");
+    await utilisateur.click(within(modale).getByRole("checkbox", { name: "Chef de cuisine" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le profil" }));
+
+    // Assert
+    expect(await within(modale).findByText("Ce rôle relève déjà d'un autre profil : retirez-le de celui-ci ou de l'autre.")).toBeInTheDocument();
+    expect(within(modale).getByRole("checkbox", { name: "Chef de cuisine" })).toHaveAttribute("aria-invalid", "true");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("modifie un profil sur la version lue, puis le retire", async () => {
+    // Arrange
+    const configuration = new ConfigurationMemoire();
+    configuration.profils = [{ id: "p-0", nom: "Direction", priorite: 1, roles: ["r-disparu"], indicateurs: ["COMMANDES_A_VALIDER"], version: 4 }];
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/tableau-de-bord", { configuration });
+    const profils = await screen.findByRole("region", { name: "Profils du tableau de bord" }, { timeout: 5000 });
+    expect(within(profils).getByText("Rôles : rôle retiré")).toBeInTheDocument();
+    await utilisateur.click(within(profils).getByRole("button", { name: "Modifier le profil « Direction »" }));
+    const modale = screen.getByRole("dialog", { name: "Modifier le profil « Direction »" });
+    await utilisateur.click(within(modale).getByRole("checkbox", { name: "Commandes envoyées" }));
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le profil" }));
+    await within(profils).findByText("Indicateurs : Commandes à valider, Commandes envoyées");
+
+    // Act
+    await utilisateur.click(within(profils).getByRole("button", { name: "Retirer le profil « Direction »" }));
+
+    // Assert
+    expect(await within(profils).findByText("Aucun profil : chacun voit la composition de l'organisation.")).toBeInTheDocument();
+    expect(configuration.profils).toEqual([]);
+  });
+
+  it("annonce un profil modifié entre-temps", async () => {
+    // Arrange
+    const configuration = new ConfigurationMemoire();
+    const direction = { id: "p-0", nom: "Direction", priorite: 1, roles: [], indicateurs: ["COMMANDES_A_VALIDER"], version: 0 };
+    configuration.profils = [direction];
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/tableau-de-bord", { configuration });
+    const profils = await screen.findByRole("region", { name: "Profils du tableau de bord" }, { timeout: 5000 });
+    expect(within(profils).getByText("Rôles : aucun")).toBeInTheDocument();
+    await utilisateur.click(within(profils).getByRole("button", { name: "Modifier le profil « Direction »" }));
+    configuration.profils = [{ ...direction, version: 1 }];
+
+    // Act
+    await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer le profil" }));
+
+    // Assert
+    expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent("Ce contenu a été modifié entre-temps");
+  });
+
+  it("annonce l'échec du retrait d'un profil", async () => {
+    // Arrange
+    const configuration = new ConfigurationMemoire();
+    configuration.profils = [{ id: "p-0", nom: "Direction", priorite: 1, roles: [], indicateurs: ["COMMANDES_A_VALIDER"], version: 0 }];
+    configuration.retirerProfil = () => Promise.reject(new Error("panne"));
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/tableau-de-bord", { configuration });
+    const profils = await screen.findByRole("region", { name: "Profils du tableau de bord" }, { timeout: 5000 });
+
+    // Act
+    await utilisateur.click(within(profils).getByRole("button", { name: "Retirer le profil « Direction »" }));
+
+    // Assert
+    expect(await within(profils).findByRole("alert")).toBeInTheDocument();
+  });
 });

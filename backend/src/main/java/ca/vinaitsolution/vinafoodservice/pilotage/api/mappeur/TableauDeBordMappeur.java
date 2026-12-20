@@ -25,7 +25,8 @@ public final class TableauDeBordMappeur {
         return new TableauDeBordPilotageReponse(vue.profil().map(Enum::name).orElse(null), vue.profils().stream().map(Enum::name).toList(),
                 periode(vue.cadrage().periode()), vue.cadrage().periodeComparee().map(TableauDeBordMappeur::periode).orElse(null),
                 vue.cadrage().site().orElse(null), vue.sites().stream().map(site -> new SitePilotageReponse(site.id(), site.nom()))
-                .toList(), vue.indicateurs().stream().map(indicateur -> indicateur(indicateur, vue.sites())).toList());
+                .toList(), vue.indicateurs().stream().map(indicateur -> indicateur(indicateur, vue.sites())).toList(),
+                vue.composition().orElse(null));
     }
 
     private static IndicateurTableauReponse indicateur(IndicateurTableauVue vue, List<SitePilotageVue> sites) {
@@ -38,7 +39,7 @@ public final class TableauDeBordMappeur {
                 mesure.map(valeurs -> valeurs.valeurs().estPartiel()).orElse(false),
                 mesure.map(MesureIndicateur::facteurs).orElse(List.of()).stream()
                         .map(facteur -> new FacteurIndicateurReponse(facteur.code(), facteur.valeur())).toList(),
-                mesure.map(valeurs -> parSite(valeurs, sites)).orElse(List.of()));
+                mesure.map(valeurs -> parSite(valeurs, sites)).orElse(List.of()), mesure.flatMap(MesureIndicateur::devise).orElse(null));
     }
 
     private static List<ValeurSiteIndicateurReponse> parSite(MesureIndicateur mesure, List<SitePilotageVue> sites) {

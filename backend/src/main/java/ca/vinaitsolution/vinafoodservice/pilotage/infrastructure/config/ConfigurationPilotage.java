@@ -3,10 +3,12 @@ package ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.config;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.DonneesExclues;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.BudgetsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CommandesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CompositionPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CoutsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.CyclesPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.DevisePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.InventairePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PresencesPilotage;
@@ -27,6 +29,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesTa
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteeTableau;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceAlertesIndicateur;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceBudgetIndicateur;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceCommandes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceCouts;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceDecompte;
@@ -41,7 +44,7 @@ import org.springframework.context.annotation.Configuration;
 import java.util.Map;
 
 /**
- * Assemblage du module pilotage (VF-24, VF-25, VF-14) : rapports et tableaux de bord composés à la lecture à partir des ports publiés des
+ * Assemblage du module pilotage (VF-24, VF-25, VF-14, VF-52) : rapports et tableaux de bord composés à la lecture à partir des ports publiés des
  * autres modules ; le registre des sources d'indicateurs associe chaque indicateur du logiciel à son calcul.
  */
 @Configuration
@@ -111,9 +114,15 @@ public class ConfigurationPilotage {
         return new LecturesTableau(sites, composition, lecture);
     }
 
+    @Bean
+    SourceBudgetIndicateur sourceBudgetIndicateur(BudgetsPilotage budgets, DevisePilotage devise) {
+        return new SourceBudgetIndicateur(budgets, devise);
+    }
+
     /** Registre des indicateurs (ADR 0141) : un indicateur ajouté au logiciel s'inscrit ici avec sa source. */
     @Bean
-    Map<IndicateurPilotage, SourceIndicateur> sourcesIndicateurs(CalculRapport calcul, SourcesTableau sources, CalculAlertes alertes) {
+    Map<IndicateurPilotage, SourceIndicateur> sourcesIndicateurs(CalculRapport calcul, SourcesTableau sources, CalculAlertes alertes,
+                                                                 SourceBudgetIndicateur budget) {
         return Map.of(IndicateurPilotage.COUTS_SERVIS, new SourceCouts(calcul, TypeRapport.SERVI),
                 IndicateurPilotage.PERTES, new SourceCouts(calcul, TypeRapport.PERTES),
                 IndicateurPilotage.PRESENCES_PREVUES, SourceDecompte.presencesDuJour(sources.presences()),
@@ -122,6 +131,7 @@ public class ConfigurationPilotage {
                 IndicateurPilotage.VALEUR_INVENTAIRE, new SourceValeurInventaire(sources.inventaire()),
                 IndicateurPilotage.DENREES_A_SURVEILLER, new SourceDenreesASurveiller(sources.inventaire()),
                 IndicateurPilotage.CYCLES_EN_VALIDATION, SourceDecompte.cyclesEnValidation(sources.cycles()),
-                IndicateurPilotage.ALERTES, new SourceAlertesIndicateur(alertes));
+                IndicateurPilotage.ALERTES, new SourceAlertesIndicateur(alertes),
+                IndicateurPilotage.BUDGET, budget);
     }
 }

@@ -1,16 +1,20 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.doublure;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.TableauDeBordGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesTableau;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteeTableau;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceBudgetIndicateur;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceCommandes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceCouts;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceDecompte;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceDenreesASurveiller;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceIndicateur;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceValeurInventaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.BudgetSitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.CommandesSitePilotageVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.CompositionPilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.DecompteSitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.EtatInventairePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SitePilotageVue;
@@ -37,7 +41,14 @@ public final class BancTableauDeBord {
 
     public final BancPilotage rapports = new BancPilotage();
     public final LectureUniqueDirecte lecture = new LectureUniqueDirecte();
-    public final List<String> composition = new ArrayList<>(Arrays.stream(IndicateurPilotage.values()).map(Enum::name).toList());
+    public static final Acteur PERSONNE = new Acteur("chef-1");
+
+    /** Composition par défaut du logiciel : tous les indicateurs sauf ceux qui s'annoncent sans lecture (le budget, VF-52). */
+    public final List<String> composition = new ArrayList<>(Arrays.stream(IndicateurPilotage.values())
+            .filter(indicateur -> !indicateur.estAnnonceSansLecture()).map(Enum::name).toList());
+    /** Nom du profil du tenant qui donne la composition (vide : composition par défaut). */
+    public Optional<String> profilComposition = Optional.empty();
+    public final List<BudgetSitePilotageVue> budgets = new ArrayList<>();
     public final Map<String, Optional<Set<UUID>>> permissions = new HashMap<>();
     public final List<EtatInventairePilotageVue> inventaires = new ArrayList<>();
     public final List<CommandesSitePilotageVue> commandes = new ArrayList<>();
@@ -60,7 +71,8 @@ public final class BancTableauDeBord {
         PorteeUtilisateur portee = permission -> permissions.getOrDefault(permission, Optional.of(Set.of()));
         return new TableauDeBordGestionnaire(new LecturesTableau(locataire -> List.of(
                 new SitePilotageVue(rapports.camp, "Camp Lac-Vert"), new SitePilotageVue(rapports.cafeteria, "Cafétéria Centre-Nord")),
-                locataire -> List.copyOf(composition), lecture), new PorteeTableau(portee), sources(), rapports.horloge);
+                (locataire, acteur) -> new CompositionPilotageVue(acteur.equals(PERSONNE) ? profilComposition : Optional.empty(),
+                        composition), lecture), new PorteeTableau(portee), sources(), rapports.horloge);
     }
 
     private Map<IndicateurPilotage, SourceIndicateur> sources() {
@@ -79,6 +91,8 @@ public final class BancTableauDeBord {
         sources.put(IndicateurPilotage.DENREES_A_SURVEILLER, new SourceDenreesASurveiller((locataire, sites) -> inventaires.stream()
                 .filter(site -> sites.contains(site.siteId())).toList()));
         sources.put(IndicateurPilotage.ALERTES, demande -> MesureIndicateur.somme(Map.of(), List.of()));
+        sources.put(IndicateurPilotage.BUDGET, new SourceBudgetIndicateur((locataire, sites, jour) -> budgets.stream()
+                .filter(budget -> sites.contains(budget.siteId())).toList(), locataire -> "CAD"));
         sources.putAll(remplacees);
         return sources;
     }

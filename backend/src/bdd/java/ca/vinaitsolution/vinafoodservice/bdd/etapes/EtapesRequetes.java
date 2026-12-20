@@ -77,6 +77,17 @@ public class EtapesRequetes {
         monde.retenir(nom, utilisateur.toString());
     }
 
+    /** Identifiant du rôle que le jeton d'un profil porte (créé avec lui) : le rattachement d'un profil de composition (VF-52). */
+    @Et("le rôle de {texte} est retenu sous {texte}")
+    public void retenirRole(String profil, String nom) {
+        profils.jeton(profil);
+        UUID role = ContexteBdd.base().sql("""
+                SELECT a.role_id FROM identite.attribution a JOIN identite.utilisateur u ON u.locataire_id = a.locataire_id
+                AND u.id = a.utilisateur_id WHERE a.locataire_id = :t AND u.sujet = :s""")
+                .param("t", monde.locataire()).param("s", profils.sujet(profil)).query(UUID.class).single();
+        monde.retenir(nom, role.toString());
+    }
+
     @Alors("l'en-tête {texte} vaut {texte}")
     public void lEnteteVaut(String nom, String valeur) {
         assertThat(monde.entete(nom)).as("en-tête %s", nom).contains(valeur);
