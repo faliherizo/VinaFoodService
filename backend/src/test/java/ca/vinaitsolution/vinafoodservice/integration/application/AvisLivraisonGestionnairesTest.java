@@ -1,5 +1,12 @@
 package ca.vinaitsolution.vinafoodservice.integration.application;
 
+import java.time.LocalDate;
+import ca.vinaitsolution.vinafoodservice.integration.infrastructure.publication.adaptateur.AvisLivraisonPubliesAdaptateur;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CommandeRattachee;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.CommandeAviseeVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.LireAvisCommandeGestionnaire;
+import ca.vinaitsolution.vinafoodservice.integration.application.requete.LireAvisCommandeRequete;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.AvisLivraisonPublies;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
@@ -284,6 +291,40 @@ class AvisLivraisonGestionnairesTest {
         // Assert
         assertThat(detail).get().extracting(AvisDetailVue::ecarts).asInstanceOf(InstanceOfAssertFactories.LIST)
                 .extracting("type").containsOnly(TypeEcart.NON_COMMANDE.name());
+    }
+
+    @Test
+    void doitPublierALaReceptionLeDernierAvisDeLaCommandeAvecSaTracabilite() {
+        // Arrange
+        // Aucune permission integration : la réception ne demande que des commandes qu'elle voit déjà.
+        contenu = EchangesFabrique.contenu("ASN-1", EchangesFabrique.tracee("DN-1", "2", "L-2611", LocalDate.of(2027, 1, 15)));
+        recu();
+        essai.restreindre("integration.lire");
+        essai.restreindre("integration.avis.lire", UUID.randomUUID());
+        AvisLivraisonPublies publies = new AvisLivraisonPubliesAdaptateur(new LireAvisCommandeGestionnaire(essai.memoire,
+                new RapprochementAvis(commandes())));
+
+        // Act
+        Optional<AvisDetailVue> detail = publies.dernierPourCommande(locataire, new CommandeAviseeVue(commande));
+
+        // Assert
+        assertThat(detail).get().satisfies(vue -> assertThat(List.of(vue.avis().numero(), vue.conforme(), vue.ecarts().getFirst().type(),
+                vue.ecarts().getFirst().annoncee().orElseThrow().lot(), vue.ecarts().getFirst().annoncee().orElseThrow().peremption()))
+                .containsExactly("ASN-1", false, "QUANTITE", Optional.of("L-2611"), Optional.of(LocalDate.of(2027, 1, 15))));
+    }
+
+    @Test
+    void doitNeRienPublierPourUneCommandeSansAvis() {
+        // Arrange
+        recu();
+        LireAvisCommandeGestionnaire gestionnaire = new LireAvisCommandeGestionnaire(essai.memoire, new RapprochementAvis(commandes()));
+
+        // Act
+        Optional<AvisDetailVue> detail = gestionnaire.traiter(new LireAvisCommandeRequete(locataire,
+                new CommandeRattachee(UUID.randomUUID())));
+
+        // Assert
+        assertThat(detail).isEmpty();
     }
 
     @Test

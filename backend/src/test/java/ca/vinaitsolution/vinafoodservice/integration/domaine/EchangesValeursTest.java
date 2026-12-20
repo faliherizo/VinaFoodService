@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.AdresseConne
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.AvisLivraisonId;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CodeProduit;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CodeProtocole;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ContenuAvis;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.Ecart;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.Echange;
@@ -14,6 +15,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.FrequenceTir
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.HotesAutorises;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.LigneAvis;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroAvis;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroLotAnnonce;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.PermissionIntegration;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ReferenceSecret;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ResultatEchange;
@@ -27,6 +29,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -245,6 +248,64 @@ class EchangesValeursTest {
 
         // Act & Assert
         assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new LigneAvis(code, null, Optional.empty()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"L", "LOT-2026/12.A_1", "9 B", "A234567890123456789012345678901234567890"})
+    void doitAdmettreUnNumeroDeLotAnnonceBienForme(String lot) {
+        // Act
+        NumeroLotAnnonce numero = new NumeroLotAnnonce(lot);
+
+        // Assert
+        assertThat(numero.valeur()).isEqualTo(lot);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " LOT", "-LOT", "LOT\n2", "LOT;DROP", "Lot é", "A2345678901234567890123456789012345678901"})
+    void doitRefuserUnNumeroDeLotAnnonceMalForme(String lot) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new NumeroLotAnnonce(lot))
+                .satisfies(refus -> assertThat(refus.erreurs()).extracting("champ", "code")
+                        .containsExactly(org.assertj.core.groups.Tuple.tuple("lot", NumeroLotAnnonce.INVALIDE)));
+    }
+
+    @Test
+    void doitPorterLaTracabiliteAnnonceeOuAucune() {
+        // Act
+        List<LigneAvis.Tracabilite> tracabilites = List.of(EchangesFabrique.ligne("DN-1", "1").tracabilite(),
+                EchangesFabrique.tracee("DN-2", "1", "L-1", LocalDate.of(2027, 1, 15)).tracabilite());
+
+        // Assert
+        assertThat(tracabilites).containsExactly(LigneAvis.Tracabilite.AUCUNE, new LigneAvis.Tracabilite(
+                Optional.of(new NumeroLotAnnonce("L-1")), Optional.of(LocalDate.of(2027, 1, 15))));
+    }
+
+    @Test
+    void doitExigerUneTracabilite() {
+        // Arrange
+        CodeProduit code = new CodeProduit("DN-1");
+
+        // Act & Assert
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new LigneAvis(code, BigDecimal.ONE, Optional.empty(), null));
+    }
+
+    @Test
+    void doitExigerLeLotDeLaTracabilite() {
+        // Act & Assert
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new LigneAvis.Tracabilite(null, Optional.empty()));
+    }
+
+    @Test
+    void doitExigerLaPeremptionDeLaTracabilite() {
+        // Act & Assert
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new LigneAvis.Tracabilite(Optional.empty(), null));
+    }
+
+    @Test
+    void doitExigerLIdentifiantDeLaCommandeRattachee() {
+        // Act & Assert
+        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> new CommandeRattachee(null));
     }
 
     @Test

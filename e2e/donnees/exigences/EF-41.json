@@ -3,7 +3,8 @@
   "libelle": "Le bon de livraison est rapproché de la commande (articles, quantités, substitutions)",
   "stories": [
     "VF-10",
-    "VF-28"
+    "VF-28",
+    "VF-53"
   ],
   "scenarios": [
     {
@@ -465,6 +466,33 @@
         },
         {
           "voir": "Poitrine de dinde, caisse de 18 kg"
+        }
+      ]
+    },
+    {
+      "titre": "la réception d'une commande avisée propose l'avis du fournisseur : numéro, écarts expliqués, lot et péremption annoncés (VF-53)",
+      "etapes": [
+        {
+          "api": {
+            "methode": "GET",
+            "chemin": "/api/v1/approvisionnement/commandes/{commandeRecue}/reception",
+            "population": "chef-cuisinier"
+          },
+          "statut": 200,
+          "verifier": [
+            {
+              "chemin": "avisLivraison.numero",
+              "egal": "ASN-DEMO-0001"
+            },
+            {
+              "chemin": "avisLivraison.ecarts",
+              "existe": true
+            },
+            {
+              "chemin": "avisLivraison.recuLe",
+              "existe": true
+            }
+          ]
         }
       ]
     }

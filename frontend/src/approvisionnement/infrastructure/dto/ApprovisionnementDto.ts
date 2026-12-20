@@ -152,6 +152,36 @@ export interface RemboursementReceptionDto {
   readonly retours?: readonly RetourReceptionDto[] | null;
 }
 
+export interface LigneCommandeeAvisDto {
+  readonly codeProduit: string;
+  readonly denree?: string | null;
+  readonly format?: string | null;
+  readonly quantite: number;
+}
+
+export interface LigneAnnonceeAvisDto {
+  readonly codeProduit: string;
+  readonly quantite: number;
+  readonly lot?: string | null;
+  readonly peremption?: string | null;
+}
+
+export interface EcartAvisDto {
+  readonly type: string;
+  readonly commandee?: LigneCommandeeAvisDto | null;
+  readonly annoncee?: LigneAnnonceeAvisDto | null;
+  readonly difference?: number | null;
+}
+
+export interface AvisLivraisonReceptionDto {
+  readonly id: string;
+  readonly numero: string;
+  readonly recuLe: string;
+  readonly livraisonPrevue?: string | null;
+  readonly conforme: boolean;
+  readonly ecarts?: readonly EcartAvisDto[] | null;
+}
+
 export interface ReceptionDetailDto {
   readonly commande: CommandeDto;
   readonly etat: string;
@@ -163,4 +193,5 @@ export interface ReceptionDetailDto {
   readonly articles?: readonly ArticleReceptionDto[] | null;
   readonly montantRetours: number;
   readonly remboursement?: RemboursementReceptionDto | null;
+  readonly avisLivraison?: AvisLivraisonReceptionDto | null;
 }

@@ -25,6 +25,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.port.EnvoiBonReposi
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.ListeHotesAutorisesRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.AdresseConnecteur;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.AvisLivraisonId;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.Capacite;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.Echange;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EnvoiBonId;
@@ -159,6 +160,13 @@ public class EchangesMemoire implements ConnecteurRepository, ListeHotesAutorise
     @Override
     public Optional<AvisLivraison> charger(LocataireId locataire, AvisLivraisonId id) {
         return Optional.ofNullable(avis.get(List.of(locataire, id)));
+    }
+
+    @Override
+    public Optional<AvisLivraison> dernierPourCommande(LocataireId locataire, CommandeRattachee commande) {
+        return avis.values().stream().filter(existant -> existant.locataire().equals(locataire)
+                        && existant.rattachement().commande().equals(commande.valeur()))
+                .max(Comparator.comparing(AvisLivraison::recuLe).thenComparing(existant -> existant.id().valeur()));
     }
 
     @Override

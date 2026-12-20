@@ -1129,6 +1129,7 @@
       "integration.echanges.avis-non-authentifie": "Delivery notice refused: invalid supplier authentication",
       "integration.echanges.avis-numero-invalide": "Invalid notice number (letters, digits, . _ / -, 1 to 40 characters)",
       "integration.echanges.avis-quantite-invalide": "Invalid quantity (0 to 99,999, at most 3 decimals)",
+      "integration.echanges.avis-lot-invalide": "Invalid lot number (1 to 40 characters: letters, digits, space, . _ / -)",
       "integration.echanges.capacite-inconnue": "Unknown exchange: choose among prices, orders and delivery notices",
       "integration.echanges.capacite-non-offerte": "This connector does not handle this exchange",
       "integration.echanges.capacites-vides": "Choose at least one exchange handled by the connector",
@@ -7977,6 +7978,31 @@
         "commencee": "Receipt started.",
         "constat": "Record of {{denree}} saved.",
         "attestee": "Receipt attested."
+      },
+      "avis": {
+        "titre": "Supplier's delivery notice",
+        "recu": "Notice {{numero}} received on {{jour}}, delivery expected on {{livraison}}.",
+        "recuSansDate": "Notice {{numero}} received on {{jour}}.",
+        "conforme": "The notice matches the order.",
+        "ecarts_one": "The notice reports {{count}} discrepancy with the order.",
+        "ecarts_other": "The notice reports {{count}} discrepancies with the order.",
+        "aide": "Announced quantities, lots and expiry dates are suggested in each check; nothing is saved until you enter it.",
+        "nonCommandes": "Announced but not ordered",
+        "nonCommande": "{{code}}: {{quantite}}",
+        "propose": "Suggested by supplier's notice {{numero}}: check and correct if needed.",
+        "annonce": "Announced by the supplier: {{quantite}} × {{format}}",
+        "lot": "Announced lot: {{lot}}",
+        "peremption": "Announced expiry: {{jour}}",
+        "substitut": "Product announced instead: {{code}}",
+        "substitution": "Product {{code}} announced by the supplier",
+        "type": {
+          "CONFORME": "Matches the order",
+          "QUANTITE": "Different quantity",
+          "MANQUANT": "Announced missing",
+          "SUBSTITUTION": "Substitution announced",
+          "NON_COMMANDE": "Not ordered",
+          "INCONNU": "Unknown discrepancy"
+        }
       }
     }
   },

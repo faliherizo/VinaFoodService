@@ -1,10 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { formaterDateCivile, formaterNombre } from "../../../commun/domaine/regle/formatsLocaux";
-import type { ArticleReception, Constat } from "../../domaine/modele/Reception";
+import type { ArticleReception, AvisReception, Constat, PropositionAvis } from "../../domaine/modele/Reception";
+import { propositionAvis } from "../../domaine/regle/receptions";
 import { useFormatMontant } from "./useFormatMontant";
 
 interface Proprietes {
   readonly articles: readonly ArticleReception[];
+  /** Avis du fournisseur : ce qu'il annonce pour l'article courant (VF-53) ; `null` sans avis. */
+  readonly avis: AvisReception | null;
   readonly rang: number;
   readonly onChoisir: (rang: number) => void;
   /** Absent : réception figée, pas encore commencée ou permission manquante. */
@@ -29,8 +32,23 @@ function ResumeConstat({ constat }: { readonly constat: Constat }) {
   );
 }
 
+/** Ce que l'avis du fournisseur annonce pour l'article : quantité, lot, péremption, substitution et type d'écart. */
+function AnnonceAvis({ proposition, format }: { readonly proposition: PropositionAvis; readonly format: string }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <ul className="resume-constat" aria-label={t("approvisionnement.reception.avis.titre")}>
+      <li>{t("approvisionnement.reception.avis.annonce", { quantite: formaterNombre(proposition.quantiteLivree, i18n.language), format })}
+        {" "}<span className="pastille">{t(`approvisionnement.reception.avis.type.${proposition.type}`)}</span></li>
+      {proposition.lot !== null && <li>{t("approvisionnement.reception.avis.lot", { lot: proposition.lot })}</li>}
+      {proposition.peremptionLe !== null && <li>{t("approvisionnement.reception.avis.peremption",
+        { jour: formaterDateCivile(proposition.peremptionLe, i18n.language) })}</li>}
+      {proposition.codeSubstitut !== null && <li>{t("approvisionnement.reception.avis.substitut", { code: proposition.codeSubstitut })}</li>}
+    </ul>
+  );
+}
+
 /** Liste des articles : chacun se choisit et dit s'il est constaté (1 280 px : à gauche de l'article courant). */
-function ListeArticles({ articles, rang, onChoisir }: Omit<Proprietes, "onConstater">) {
+function ListeArticles({ articles, rang, onChoisir }: Omit<Proprietes, "onConstater" | "avis">) {
   const { t } = useTranslation();
   return (
     <ul className="liste-articles" aria-label={t("approvisionnement.reception.article.liste")}>
@@ -47,11 +65,12 @@ function ListeArticles({ articles, rang, onChoisir }: Omit<Proprietes, "onConsta
 }
 
 /** Étape 2 : « Article n sur N », carte de l'article courant (commandé, prix convenu, constat), navigation entre articles. */
-export function EtapeArticles({ articles, rang, onChoisir, onConstater }: Proprietes) {
+export function EtapeArticles({ articles, avis, rang, onChoisir, onConstater }: Proprietes) {
   const { t, i18n } = useTranslation();
   const montant = useFormatMontant();
   const article = articles[rang];
   if (article === undefined) return null;
+  const proposition = propositionAvis(avis, article);
   return (
     <div className="disposition-reception">
       <ListeArticles articles={articles} rang={rang} onChoisir={onChoisir} />
@@ -62,6 +81,7 @@ export function EtapeArticles({ articles, rang, onChoisir, onConstater }: Propri
           format: article.format, prix: montant(article.prix) })}</p>
         {article.constat === null ? <p>{t("approvisionnement.reception.article.aConstater")}</p>
           : <ResumeConstat constat={article.constat} />}
+        {proposition !== null && <AnnonceAvis proposition={proposition} format={article.format} />}
         <div className="actions">
           <button type="button" disabled={rang === 0} onClick={() => onChoisir(rang - 1)}>
             {t("approvisionnement.reception.article.precedent")}</button>

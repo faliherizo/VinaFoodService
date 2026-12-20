@@ -81,6 +81,54 @@ export interface Remboursement {
   readonly retours: readonly RetourRembourse[];
 }
 
+/** Constat de l'avis de livraison du fournisseur sur une ligne (EF-41, ADR 0158) ; un type inconnu du client est montré tel quel. */
+export const ECARTS_AVIS = ["CONFORME", "QUANTITE", "MANQUANT", "SUBSTITUTION", "NON_COMMANDE"] as const;
+export type EcartAvis = (typeof ECARTS_AVIS)[number] | "INCONNU";
+
+/** Ligne commandée sur laquelle porte un constat de l'avis, en unités de commande. */
+export interface LigneCommandeeAvis {
+  readonly codeProduit: string;
+  readonly denree: string;
+  readonly quantite: number;
+}
+
+/** Ligne que l'avis annonce : article, quantité (unités de commande), lot et péremption annoncés (`null` : non annoncés). */
+export interface LigneAnnonceeAvis {
+  readonly codeProduit: string;
+  readonly quantite: number;
+  readonly lot: string | null;
+  readonly peremptionLe: string | null;
+}
+
+/** Constat expliqué : la ligne commandée et la ligne annoncée qui le fondent (l'une absente selon le type). */
+export interface ConstatAvis {
+  readonly type: EcartAvis;
+  readonly commandee: LigneCommandeeAvis | null;
+  readonly annoncee: LigneAnnonceeAvis | null;
+}
+
+/** Avis de livraison le plus récent du fournisseur, proposé à la saisie tant que la réception n'est pas attestée (VF-53). */
+export interface AvisReception {
+  readonly numero: string;
+  readonly recuLe: string;
+  readonly livraisonPrevue: string | null;
+  readonly estConforme: boolean;
+  readonly constats: readonly ConstatAvis[];
+}
+
+/**
+ * Ce que l'avis propose pour un article encore à constater : quantité livrée (zéro pour un article manquant), lot et péremption
+ * annoncés, et, pour une substitution, le code de l'article livré à la place. Rien n'est enregistré sans la saisie de la personne.
+ */
+export interface PropositionAvis {
+  readonly numeroAvis: string;
+  readonly type: EcartAvis;
+  readonly quantiteLivree: number;
+  readonly lot: string | null;
+  readonly peremptionLe: string | null;
+  readonly codeSubstitut: string | null;
+}
+
 /** Réception d'une commande envoyée ; version 0 et champs du bon vides tant qu'elle n'est pas commencée. */
 export interface Reception {
   readonly commande: CommandeResume;
@@ -93,6 +141,8 @@ export interface Reception {
   readonly articles: readonly ArticleReception[];
   readonly montantRetours: number;
   readonly remboursement: Remboursement | null;
+  /** Avis du fournisseur proposé à la saisie ; `null` sans avis ou une fois la réception attestée. */
+  readonly avis: AvisReception | null;
 }
 
 /** Bon de livraison saisi ; vide tant que non saisi (le serveur refuse par champ). */

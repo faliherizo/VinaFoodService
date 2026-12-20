@@ -19,6 +19,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.FournisseurI
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.FrequenceTirage;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.LigneAvis;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroAvis;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NumeroLotAnnonce;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ReferenceSecret;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.SanteConnecteur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.persistance.jpa.AvisLivraisonJpa;
@@ -29,6 +30,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -44,8 +46,8 @@ public final class EchangesPersistanceMappeur {
     private EchangesPersistanceMappeur() {
     }
 
-    /** Ligne d'avis rangée : code, quantité, code remplacé ({@code null} : aucun). */
-    record LigneJson(String code, BigDecimal quantite, String remplace) {
+    /** Ligne d'avis rangée : code, quantité, code remplacé, lot et péremption annoncés ({@code null} : aucun ou avis antérieur). */
+    record LigneJson(String code, BigDecimal quantite, String remplace, String lot, LocalDate peremption) {
     }
 
     public static ConnecteurJpa.Reglage reglage(Connecteur.Parametres parametres) {
@@ -103,15 +105,24 @@ public final class EchangesPersistanceMappeur {
     }
 
     public static String lignes(List<LigneAvis> lignes, JsonMapper json) {
-        return json.writeValueAsString(lignes.stream().map(ligne -> new LigneJson(ligne.code().valeur(), ligne.quantite(),
-                ligne.remplace().map(CodeProduit::valeur).orElse(null))).toList());
+        return json.writeValueAsString(lignes.stream().map(EchangesPersistanceMappeur::rangee).toList());
+    }
+
+    private static LigneJson rangee(LigneAvis ligne) {
+        LigneAvis.Tracabilite tracabilite = ligne.tracabilite();
+        return new LigneJson(ligne.code().valeur(), ligne.quantite(), ligne.remplace().map(CodeProduit::valeur).orElse(null),
+                tracabilite.lot().map(NumeroLotAnnonce::valeur).orElse(null), tracabilite.peremption().orElse(null));
+    }
+
+    private static LigneAvis lue(LigneJson ligne) {
+        return new LigneAvis(new CodeProduit(ligne.code()), ligne.quantite(), Optional.ofNullable(ligne.remplace()).map(CodeProduit::new),
+                new LigneAvis.Tracabilite(Optional.ofNullable(ligne.lot()).map(NumeroLotAnnonce::new), Optional.ofNullable(ligne.peremption())));
     }
 
     public static AvisLivraison avis(AvisLivraisonJpa jpa, JsonMapper json) {
         AvisLivraisonJpa.Rattachement rattachement = jpa.rattachement();
         AvisLivraisonJpa.Contenu contenu = jpa.contenu();
-        List<LigneAvis> lignes = json.readValue(contenu.lignes(), LIGNES).stream().map(ligne -> new LigneAvis(new CodeProduit(ligne.code()),
-                ligne.quantite(), Optional.ofNullable(ligne.remplace()).map(CodeProduit::new))).toList();
+        List<LigneAvis> lignes = json.readValue(contenu.lignes(), LIGNES).stream().map(EchangesPersistanceMappeur::lue).toList();
         return new AvisLivraison(new AvisLivraisonId(jpa.cle().id()), new LocataireId(jpa.cle().locataireId()), new AvisLivraison.Rattachement(
                 new FournisseurId(rattachement.fournisseurId()), rattachement.commandeId(), rattachement.siteId()), new ContenuAvis(
                 new NumeroAvis(contenu.numero()), rattachement.numeroCommande(), Optional.ofNullable(contenu.livraisonPrevue()), lignes),
