@@ -68,7 +68,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 19 décembre 2026 : 57 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b). Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 20 décembre 2026 : 58 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b). Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série. Les questions Q-06, Q-30, Q-31, Q-33 et Q-34 ne bloquent plus : VF-43 à VF-47
 les livrent sur des [hypothèses de travail](../architecture/hypotheses-de-travail-questions-ouvertes.md).
 
