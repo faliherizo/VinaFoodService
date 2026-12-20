@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestio
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ProgrammerEnvoiComptableGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ReglerConnecteurComptableGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RelancerEnvoiComptableGestionnaire;
+import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RemplacerProfilODataGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.RetirerCorrespondanceComptableGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.ServirEchangesComptablesDusGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.TesterConnecteurComptableGestionnaire;
@@ -19,6 +20,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.port.Fournisseu
 import ca.vinaitsolution.vinafoodservice.integration.application.port.PasserelleComptable;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.SitesComptables;
 import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.LireConnecteurComptableGestionnaire;
+import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.LireProfilODataGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.ListerChargementsComptablesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.ListerCorrespondancesComptablesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.ListerEnvoisComptablesGestionnaire;
@@ -36,6 +38,7 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.port.ConnecteurComp
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.CorrespondanceRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.EnvoiComptableRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.ListeHotesAutorisesRepository;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.port.ProfilODataRepository;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.comptable.adaptateur.ConnecteurComptableFictifAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.comptable.adaptateur.ConnecteurSapBtpAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientHttpEchanges;
@@ -64,8 +67,8 @@ public class ConfigurationEchangesComptables {
     }
 
     @Bean
-    PasserelleComptable passerelleSapBtp(ClientODataComptable odata) {
-        return new ConnecteurSapBtpAdaptateur(odata);
+    PasserelleComptable passerelleSapBtp(ClientODataComptable odata, ProfilODataRepository profils) {
+        return new ConnecteurSapBtpAdaptateur(odata, profils);
     }
 
     @Bean
@@ -196,6 +199,17 @@ public class ConfigurationEchangesComptables {
     @Bean
     DonneesComptables donneesComptables(ConnecteurComptableRepository connecteurs, ChargementComptableRepository chargements) {
         return new DonneesComptablesAdaptateur(connecteurs, chargements);
+    }
+
+    @Bean
+    LireProfilODataGestionnaire lireProfilODataGestionnaire(ProfilODataRepository profils, PorteeEchanges portee) {
+        return new LireProfilODataGestionnaire(profils, portee);
+    }
+
+    @Bean
+    RemplacerProfilODataGestionnaire remplacerProfilODataGestionnaire(ProfilODataRepository profils, PorteeEchanges portee,
+                                                                      Horloge horloge) {
+        return new RemplacerProfilODataGestionnaire(profils, portee, horloge);
     }
 
     @Bean

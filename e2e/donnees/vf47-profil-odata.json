@@ -1,0 +1,20 @@
+{
+  "_demonstration": "Le connecteur financier de démonstration suit la stratégie « demonstration » : sa lecture est servie par le serveur puis présentée comme SAP BTP (route interceptée), pour que la section « Profil OData » paraisse. Le profil est le vrai, au défaut ; le seul remplacement tenté porte un nom invalide, refusé : rien n'est écrit.",
+  "chemin": "/administration/connecteurs?onglet=financier",
+  "routeConnecteur": "**/api/v1/integration/financier/connecteur",
+  "protocoleOData": "sap-btp-odata",
+  "nomInvalide": "Budgets?$top=1",
+  "libelles": {
+    "section": "Profil OData",
+    "parDefaut": "Profil par défaut",
+    "ligneBudgets": "Budgets Budgets",
+    "modifier": "Modifier le profil OData",
+    "modale": "Modifier le profil OData",
+    "budgets": "Budgets",
+    "enregistrer": "Enregistrer le profil",
+    "fermer": "Fermer"
+  },
+  "textes": {
+    "nomInvalide": "Saisissez un identifiant OData"
+  }
+}

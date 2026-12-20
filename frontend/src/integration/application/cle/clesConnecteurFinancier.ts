@@ -5,6 +5,7 @@ export const clesConnecteurFinancier = {
   tout: (locataire: string) => ["financier", locataire] as const,
   connecteur: (locataire: string) => ["financier", locataire, "connecteur"] as const,
   protocoles: (locataire: string) => ["financier", locataire, "protocoles"] as const,
+  profil: (locataire: string) => ["financier", locataire, "profil"] as const,
   correspondances: (locataire: string, type: TypeCorrespondance | "", page: number) =>
     ["financier", locataire, "correspondances", type, page] as const,
   objets: (locataire: string, type: TypeCorrespondance) => ["financier", locataire, "objets", type] as const,

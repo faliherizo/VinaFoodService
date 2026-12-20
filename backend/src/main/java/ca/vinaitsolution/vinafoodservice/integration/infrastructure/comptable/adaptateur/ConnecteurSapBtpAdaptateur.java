@@ -6,8 +6,16 @@ import ca.vinaitsolution.vinafoodservice.integration.application.vue.EcritureSor
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.FactureExterneVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.PaiementExterneVue;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.ConnecteurComptable;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.ProfilOData;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.CollectionsAbsentes;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.port.ProfilODataRepository;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ChampOData;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CodeProtocole;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CollectionOData;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NomOData;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientODataComptable;
+import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientODataComptable.Chemin;
+import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientODataComptable.Session;
 import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
@@ -19,26 +27,24 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Plateforme d'intégration SAP BTP vers SAP S/4 en OData v4 (protocole {@value #CODE} ; ENF-04, I7 à I9 ; ADR 0161). La spécification du
- * client est inconnue (Q-06) : ensembles et champs sont des hypothèses consignées dans l'ADR et la fiche VF-27, de sorte qu'un changement
- * ne touche que cette classe et les correspondances. Une valeur absente ou d'un autre type que prévu est rendue vide : la ligne ira en
- * quarantaine avec son motif, sans bloquer les autres.
+ * client est inconnue (Q-06) : collections et champs sont lus du profil OData du tenant (VF-47, ADR 0175), dont le défaut reprend les
+ * hypothèses de VF-27. Une valeur absente ou d'un autre type que prévu est rendue vide : la ligne ira en quarantaine avec son motif, sans
+ * bloquer les autres. L'essai vérifie que chaque collection du profil figure dans le document {@code $metadata}.
  */
 public class ConnecteurSapBtpAdaptateur implements PasserelleComptable {
 
     public static final String CODE = "sap-btp-odata";
-    static final String BUDGETS = "Budgets";
-    static final String FACTURES = "SupplierInvoices?$expand=Items";
-    static final String PAIEMENTS = "SupplierPayments";
-    static final String ENGAGEMENTS = "Commitments";
-    static final String DEMANDES = "CreditChargeRequests";
 
     private final ClientODataComptable odata;
+    private final ProfilODataRepository profils;
 
-    public ConnecteurSapBtpAdaptateur(ClientODataComptable odata) {
+    public ConnecteurSapBtpAdaptateur(ClientODataComptable odata, ProfilODataRepository profils) {
         this.odata = odata;
+        this.profils = profils;
     }
 
     @Override
@@ -53,49 +59,105 @@ public class ConnecteurSapBtpAdaptateur implements PasserelleComptable {
 
     @Override
     public List<BudgetExterneVue> budgets(ConnecteurComptable connecteur, Optional<Instant> depuis) {
-        return odata.lire(connecteur, BUDGETS, depuis).stream().map(ligne -> new BudgetExterneVue(texte(ligne, "Document"),
-                texte(ligne, "CostCenter"), ligne.path("FiscalYear").isInt() ? ligne.path("FiscalYear").intValue() : 0,
-                montants(ligne.path("MonthlyAmounts")), texte(ligne, "Currency"))).toList();
+        Session session = session(connecteur);
+        Noms noms = new Noms(session.profil());
+        return odata.lire(session, chemin(session, CollectionOData.BUDGETS), depuis).stream().map(ligne -> new BudgetExterneVue(
+                noms.texte(ligne, ChampOData.DOCUMENT), noms.texte(ligne, ChampOData.CENTRE_COUTS), noms.entier(ligne, ChampOData.EXERCICE),
+                montants(noms.valeur(ligne, ChampOData.MONTANTS_MENSUELS)), noms.texte(ligne, ChampOData.DEVISE))).toList();
     }
 
     @Override
     public List<FactureExterneVue> factures(ConnecteurComptable connecteur, Optional<Instant> depuis) {
-        return odata.lire(connecteur, FACTURES, depuis).stream().map(ligne -> new FactureExterneVue(texte(ligne, "Document"),
-                texte(ligne, "Supplier"), new FactureExterneVue.PieceFactureExterne(texte(ligne, "InvoiceNumber"),
-                date(ligne, "DocumentDate"), texte(ligne, "PurchaseOrder"), texte(ligne, "Currency")), articles(ligne.path("Items"))))
-                .toList();
+        Session session = session(connecteur);
+        Noms noms = new Noms(session.profil());
+        String lignes = session.profil().collection(CollectionOData.LIGNES_FACTURE).valeur();
+        Chemin chemin = new Chemin(session.profil().collection(CollectionOData.FACTURES),
+                Optional.of(session.profil().collection(CollectionOData.LIGNES_FACTURE)));
+        return odata.lire(session, chemin, depuis).stream().map(ligne -> new FactureExterneVue(noms.texte(ligne, ChampOData.DOCUMENT),
+                noms.texte(ligne, ChampOData.FOURNISSEUR), new FactureExterneVue.PieceFactureExterne(noms.texte(ligne,
+                ChampOData.NUMERO_FACTURE), noms.date(ligne, ChampOData.DATE_FACTURE), noms.texte(ligne, ChampOData.COMMANDE),
+                noms.texte(ligne, ChampOData.DEVISE)), articles(noms, ligne.path(lignes)))).toList();
     }
 
     @Override
     public List<PaiementExterneVue> paiements(ConnecteurComptable connecteur, Optional<Instant> depuis) {
-        return odata.lire(connecteur, PAIEMENTS, depuis).stream().map(ligne -> new PaiementExterneVue(texte(ligne, "Document"),
-                texte(ligne, "Supplier"), texte(ligne, "InvoiceNumber"), date(ligne, "PaymentDate"), decimal(ligne.path("Amount"))))
+        Session session = session(connecteur);
+        Noms noms = new Noms(session.profil());
+        return odata.lire(session, chemin(session, CollectionOData.PAIEMENTS), depuis).stream().map(ligne -> new PaiementExterneVue(
+                noms.texte(ligne, ChampOData.DOCUMENT), noms.texte(ligne, ChampOData.FOURNISSEUR), noms.texte(ligne,
+                ChampOData.NUMERO_FACTURE), noms.date(ligne, ChampOData.DATE_PAIEMENT), decimal(noms.valeur(ligne, ChampOData.MONTANT))))
                 .toList();
     }
 
     @Override
     public void envoyer(ConnecteurComptable connecteur, EcritureSortanteVue ecriture) {
+        Session session = session(connecteur);
+        ProfilOData.Contenu profil = session.profil();
         Map<String, Object> ligne = new LinkedHashMap<>();
-        ligne.put("Reference", ecriture.reference());
-        ligne.put("Nature", ecriture.nature());
-        ligne.put("CostCenter", ecriture.imputation().centreCouts());
-        ligne.put("Supplier", ecriture.imputation().fournisseur());
-        ligne.put("PostingDate", ecriture.imputation().date().toString());
-        ligne.put("Amount", ecriture.somme().montant().toPlainString());
-        ligne.put("Currency", ecriture.somme().devise());
-        odata.ecrire(connecteur, "ENGAGEMENT".equals(ecriture.nature()) ? ENGAGEMENTS : DEMANDES, ecriture.cleIdempotence(), ligne);
+        ligne.put(profil.champ(ChampOData.REFERENCE).valeur(), ecriture.reference());
+        ligne.put(profil.champ(ChampOData.NATURE).valeur(), ecriture.nature());
+        ligne.put(profil.champ(ChampOData.CENTRE_COUTS).valeur(), ecriture.imputation().centreCouts());
+        ligne.put(profil.champ(ChampOData.FOURNISSEUR).valeur(), ecriture.imputation().fournisseur());
+        ligne.put(profil.champ(ChampOData.DATE_IMPUTATION).valeur(), ecriture.imputation().date().toString());
+        ligne.put(profil.champ(ChampOData.MONTANT).valeur(), ecriture.somme().montant().toPlainString());
+        ligne.put(profil.champ(ChampOData.DEVISE).valeur(), ecriture.somme().devise());
+        odata.ecrire(session, profil.collection("ENGAGEMENT".equals(ecriture.nature()) ? CollectionOData.ENGAGEMENTS
+                : CollectionOData.DEMANDES), ecriture.cleIdempotence(), ligne);
     }
 
+    /** Jeton, document de métadonnées, puis chaque collection du profil : celles qu'il ne déclare pas sont nommées. */
     @Override
     public void tester(ConnecteurComptable connecteur) {
-        odata.tester(connecteur);
+        Session session = session(connecteur);
+        String metadonnees = odata.metadonnees(session);
+        List<String> absentes = session.profil().collections().values().stream().map(NomOData::valeur)
+                .filter(nom -> !Pattern.compile("(Name=\"" + nom + "\")|(\"" + nom + "\"\\s*:)").matcher(metadonnees).find()).sorted()
+                .toList();
+        if (!absentes.isEmpty()) {
+            throw new CollectionsAbsentes(absentes);
+        }
     }
 
-    private static List<FactureExterneVue.ArticleFactureExterne> articles(JsonNode articles) {
+    private Session session(ConnecteurComptable connecteur) {
+        return new Session(connecteur, profils.charger(connecteur.locataire()).map(ProfilOData::contenu)
+                .orElse(ProfilOData.Contenu.PAR_DEFAUT));
+    }
+
+    private static Chemin chemin(Session session, CollectionOData collection) {
+        return new Chemin(session.profil().collection(collection), Optional.empty());
+    }
+
+    /** Lecture d'un champ logique d'une ligne par son nom distant. */
+    private record Noms(ProfilOData.Contenu profil) {
+
+        JsonNode valeur(JsonNode ligne, ChampOData champ) {
+            return ligne.path(profil.champ(champ).valeur());
+        }
+
+        String texte(JsonNode ligne, ChampOData champ) {
+            JsonNode valeur = valeur(ligne, champ);
+            return valeur.isString() ? valeur.asString() : null;
+        }
+
+        int entier(JsonNode ligne, ChampOData champ) {
+            JsonNode valeur = valeur(ligne, champ);
+            return valeur.isInt() ? valeur.intValue() : 0;
+        }
+
+        LocalDate date(JsonNode ligne, ChampOData champ) {
+            try {
+                return Optional.ofNullable(texte(ligne, champ)).map(LocalDate::parse).orElse(null);
+            } catch (DateTimeParseException illisible) {
+                return null;
+            }
+        }
+    }
+
+    private static List<FactureExterneVue.ArticleFactureExterne> articles(Noms noms, JsonNode articles) {
         List<FactureExterneVue.ArticleFactureExterne> lus = new ArrayList<>();
         for (JsonNode article : articles) {
-            lus.add(new FactureExterneVue.ArticleFactureExterne(texte(article, "Material"), decimal(article.path("Quantity")),
-                    decimal(article.path("NetPrice"))));
+            lus.add(new FactureExterneVue.ArticleFactureExterne(noms.texte(article, ChampOData.ARTICLE),
+                    decimal(noms.valeur(article, ChampOData.QUANTITE)), decimal(noms.valeur(article, ChampOData.PRIX_NET))));
         }
         return lus;
     }
@@ -104,19 +166,6 @@ public class ConnecteurSapBtpAdaptateur implements PasserelleComptable {
         List<BigDecimal> lus = new ArrayList<>();
         montants.forEach(montant -> lus.add(decimal(montant)));
         return lus;
-    }
-
-    private static String texte(JsonNode ligne, String champ) {
-        JsonNode valeur = ligne.path(champ);
-        return valeur.isString() ? valeur.asString() : null;
-    }
-
-    private static LocalDate date(JsonNode ligne, String champ) {
-        try {
-            return Optional.ofNullable(texte(ligne, champ)).map(LocalDate::parse).orElse(null);
-        } catch (DateTimeParseException illisible) {
-            return null;
-        }
     }
 
     /** Décimal OData : nombre JSON, ou texte (en-tête {@code IEEE754Compatible=true}) ; autre chose : absent. */

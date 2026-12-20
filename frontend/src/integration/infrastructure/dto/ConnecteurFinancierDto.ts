@@ -58,3 +58,11 @@ export interface CorrespondanceDto {
   readonly code: string;
   readonly interne: string;
 }
+
+export interface ProfilODataDto {
+  readonly collections: Readonly<Record<string, string>>;
+  readonly champs: Readonly<Record<string, string>>;
+  readonly filtreIncremental: string;
+  readonly envoiSecret: string;
+  readonly version: number;
+}

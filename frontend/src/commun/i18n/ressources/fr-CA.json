@@ -1187,7 +1187,12 @@
       "finance.demande.pieces-jointes-closes": "Une demande refusée ou réglée ne reçoit plus de pièce jointe",
       "finance.imputation.introuvable": "Imputation introuvable",
       "finance.imputation.non-relancable": "Seule une imputation abandonnée peut être relancée : relisez la file",
-      "finance.imputation.etat-invalide": "Choisissez un état : en attente, reprise ou abandonnée"
+      "finance.imputation.etat-invalide": "Choisissez un état : en attente, reprise ou abandonnée",
+      "integration.profil.nom-invalide": "Saisissez un identifiant OData : une lettre ou « _ », puis lettres, chiffres ou « _ », au plus 128 caractères.",
+      "integration.profil.champ-en-double": "Ce nom sert déjà à un autre champ de la même collection.",
+      "integration.profil.code-inconnu": "Collection ou champ inconnu du profil OData.",
+      "integration.profil.envoi-invalide": "Choisissez l'envoi du secret : en-tête Basic ou corps du formulaire.",
+      "integration.profil.collections-absentes": "Des collections du profil OData sont absentes des métadonnées du service."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2089,7 +2094,8 @@
       "essai": {
         "SUCCES": "Connexion au système comptable réussie.",
         "ECHEC": "Connexion au système comptable en échec.",
-        "REFUSE": "Connexion au système comptable refusée."
+        "REFUSE": "Connexion au système comptable refusée.",
+        "absentes": "Absentes : {{liste}}."
       },
       "chargement": {
         "type": {
@@ -2199,6 +2205,58 @@
           "motif": "Motif et correction"
         },
         "fermer": "Fermer la quarantaine"
+      },
+      "profil": {
+        "titre": "Profil OData",
+        "titreModale": "Modifier le profil OData",
+        "explication": "Noms que la plateforme comptable donne à ses collections et à ses champs. Modifiez-les si le service du système comptable les nomme autrement ; « Tester » vérifie ensuite que chaque collection existe.",
+        "modifier": "Modifier le profil OData",
+        "enregistrer": "Enregistrer le profil",
+        "version": "Version",
+        "parDefaut": "Profil par défaut",
+        "filtreIncremental": "Champ de dernière modification",
+        "envoiSecret": "Envoi du secret client",
+        "collections": "Collections",
+        "champs": "Champs",
+        "colonne": {
+          "logique": "Donnée",
+          "distant": "Nom dans le service"
+        },
+        "envoi": {
+          "BASIC": "En-tête HTTP Basic",
+          "CORPS": "Corps du formulaire"
+        },
+        "aide": {
+          "filtreIncremental": "Champ daté qui sert à ne lire que les modifications depuis le dernier chargement.",
+          "envoiSecret": "Selon ce qu'accepte le serveur de jetons OAuth 2.0 de la plateforme."
+        },
+        "collection": {
+          "BUDGETS": "Budgets",
+          "FACTURES": "Factures",
+          "LIGNES_FACTURE": "Lignes de facture (navigation)",
+          "PAIEMENTS": "Paiements",
+          "ENGAGEMENTS": "Engagements",
+          "DEMANDES": "Demandes de crédit ou de charge"
+        },
+        "champ": {
+          "DOCUMENT": "Document",
+          "CENTRE_COUTS": "Centre de coûts",
+          "EXERCICE": "Exercice",
+          "MONTANTS_MENSUELS": "Montants mensuels",
+          "DEVISE": "Devise",
+          "FOURNISSEUR": "Fournisseur",
+          "NUMERO_FACTURE": "Numéro de facture",
+          "DATE_FACTURE": "Date de la facture",
+          "COMMANDE": "Commande",
+          "ARTICLE": "Article",
+          "QUANTITE": "Quantité",
+          "PRIX_NET": "Prix net",
+          "DATE_PAIEMENT": "Date du paiement",
+          "MONTANT": "Montant",
+          "REFERENCE": "Référence",
+          "NATURE": "Nature",
+          "DATE_IMPUTATION": "Date d'imputation"
+        }
       }
     }
   },

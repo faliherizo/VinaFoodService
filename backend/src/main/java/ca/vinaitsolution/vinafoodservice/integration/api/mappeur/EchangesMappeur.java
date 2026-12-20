@@ -113,7 +113,7 @@ public final class EchangesMappeur {
 
     public static ResultatEchangeReponse resultat(ResultatEchangeVue vue) {
         return new ResultatEchangeReponse(vue.type(), vue.resultat(), vue.code().orElse(null),
-                vue.liste().map(EchangesMappeur::liste).orElse(null));
+                vue.liste().map(EchangesMappeur::liste).orElse(null), vue.absentes());
     }
 
     private static ResultatEchangeReponse.ListePrixTireeReponse liste(ListePrixAppliqueeVue vue) {

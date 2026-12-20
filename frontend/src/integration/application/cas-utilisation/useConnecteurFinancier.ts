@@ -3,7 +3,7 @@ import { useSession } from "../../../commun/application/cas-utilisation/useSessi
 import type { ResultatTirage } from "../../domaine/modele/Echanges";
 import type {
   ChargementComptable, ConnecteurFinancier, Correspondance, EnvoiComptable, EtatEnvoiComptable, LigneRejetee, ObjetInterne, PageListe,
-  ReglageFinancier, TypeChargement, TypeCorrespondance,
+  ProfilOData, ReglageFinancier, TypeChargement, TypeCorrespondance,
 } from "../../domaine/modele/ConnecteurFinancier";
 import { clesConnecteurFinancier as cles } from "../cle/clesConnecteurFinancier";
 import { useConnecteurFinancierGateway } from "./useConnecteurFinancierGateway";
@@ -18,6 +18,12 @@ export function useProtocolesComptables(): UseQueryResult<readonly string[]> {
   const gateway = useConnecteurFinancierGateway();
   const session = useSession();
   return useQuery({ queryKey: cles.protocoles(session.locataire()), queryFn: () => gateway.listerProtocoles() });
+}
+
+export function useProfilOData(): UseQueryResult<ProfilOData> {
+  const gateway = useConnecteurFinancierGateway();
+  const session = useSession();
+  return useQuery({ queryKey: cles.profil(session.locataire()), queryFn: () => gateway.lireProfilOData() });
 }
 
 export function useCorrespondances(type: TypeCorrespondance | "", page: number): UseQueryResult<PageListe<Correspondance>> {
@@ -101,4 +107,11 @@ export function useRelancerEnvoiComptable(): UseMutationResult<void, Error, stri
   const gateway = useConnecteurFinancierGateway();
   const recharger = useRecharger();
   return useMutation({ mutationFn: (id: string) => gateway.relancerEnvoi(id), onSuccess: recharger });
+}
+
+/** Remplace le profil OData sur la version lue ; le profil relu et l'essai suivant en dépendent. */
+export function useRemplacerProfilOData(): UseMutationResult<ProfilOData, Error, ProfilOData> {
+  const gateway = useConnecteurFinancierGateway();
+  const recharger = useRecharger();
+  return useMutation({ mutationFn: (profil: ProfilOData) => gateway.remplacerProfilOData(profil), onSuccess: recharger });
 }

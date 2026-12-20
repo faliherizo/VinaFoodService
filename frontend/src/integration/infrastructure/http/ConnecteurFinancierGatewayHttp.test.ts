@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { ClientHttpFactice } from "../../../test/ClientHttpFactice";
+import { PROFIL_ODATA_DEFAUT } from "../../../test/ConnecteurFinancierMemoire";
 import { REGLAGE_INITIAL } from "../../domaine/regle/connecteurFinancier";
 import { ConnecteurFinancierGatewayHttp } from "./ConnecteurFinancierGatewayHttp";
 
@@ -10,6 +11,9 @@ const CONNECTEUR_DTO = {
   sante: { echecsConsecutifs: 0 }, prochains: { budgets: "2026-12-07T05:00:00Z" }, fraicheur: { enRetard: false }, version: 3 };
 const CHARGEMENT_DTO = { id: "g/1", type: "BUDGETS", declenchement: "MANUEL", debut: "2026-12-06T10:00:00Z", fin: "2026-12-06T10:00:01Z",
   compteurs: { lues: 2, importees: 1, dejaPresentes: 0, rejetees: 1 } };
+
+const PROFIL_DTO = { collections: { ...PROFIL_ODATA_DEFAUT.collections }, champs: { ...PROFIL_ODATA_DEFAUT.champs },
+  filtreIncremental: "LastChangeDateTime", envoiSecret: "BASIC", version: 0 };
 
 function page<T>(elements: readonly T[]) {
   return { elements, page: 1, taille: 10, total: elements.length, totalPages: 1 };
@@ -21,6 +25,8 @@ function gateway(lireConnecteur: () => unknown = () => CONNECTEUR_DTO) {
     [`PUT ${R}/connecteur`]: () => CONNECTEUR_DTO,
     [`${R}/protocoles`]: () => ["demonstration", "sap-btp-odata"],
     [`${R}/connecteur/test`]: () => ({ type: "TEST", resultat: "SUCCES" }),
+    [`${R}/connecteur/profil`]: () => PROFIL_DTO,
+    [`PUT ${R}/connecteur/profil`]: () => ({ ...PROFIL_DTO, envoiSecret: "CORPS", version: 1 }),
     [`${R}/chargements?type=BUDGETS`]: () => CHARGEMENT_DTO,
     [`${R}/chargements?type=FACTURES&complet=true`]: () => ({ ...CHARGEMENT_DTO, type: "FACTURES" }),
     [`${R}/correspondances?type=FOURNISSEUR&page=2&taille=10`]: () => page([{ type: "FOURNISSEUR", code: "F100", interne: "f" }]),
@@ -83,6 +89,34 @@ describe("ConnecteurFinancierGatewayHttp", () => {
 
     // Assert
     expect(http.appels).toEqual([{ chemin: `PUT ${R}/connecteur`, corps: REGLAGE_INITIAL, version: 3 }]);
+  });
+
+  it("lit le profil OData puis le remplace sur la version lue, sans la version dans le corps (VF-47)", async () => {
+    // Arrange
+    const { financier, http } = gateway();
+    const lu = await financier.lireProfilOData();
+
+    // Act
+    const remplace = await financier.remplacerProfilOData({ ...lu, envoiSecret: "CORPS" });
+
+    // Assert
+    expect(lu).toEqual(PROFIL_ODATA_DEFAUT);
+    expect(remplace).toMatchObject({ envoiSecret: "CORPS", version: 1 });
+    expect(http.appels.at(-1)).toEqual({ chemin: `PUT ${R}/connecteur/profil`, corps: { collections: PROFIL_ODATA_DEFAUT.collections,
+      champs: PROFIL_ODATA_DEFAUT.champs, filtreIncremental: "LastChangeDateTime", envoiSecret: "CORPS" }, version: 0 });
+  });
+
+  it("rend les collections absentes nommées par l'essai (VF-47)", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ [`${R}/connecteur/test`]: () => ({ type: "TEST", resultat: "ECHEC",
+      code: "integration.profil.collections-absentes", absentes: ["Commitments"] }) });
+
+    // Act
+    const essai = await new ConnecteurFinancierGatewayHttp(http).tester();
+
+    // Assert
+    expect(essai).toEqual({ type: "TEST", resultat: "ECHEC", code: "integration.profil.collections-absentes", lignes: null,
+      enQuarantaine: null, absentes: ["Commitments"] });
   });
 
   it("lit les stratégies, teste et charge à la demande", async () => {

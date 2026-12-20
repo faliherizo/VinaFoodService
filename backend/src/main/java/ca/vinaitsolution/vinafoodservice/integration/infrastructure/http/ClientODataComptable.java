@@ -1,9 +1,12 @@
 package ca.vinaitsolution.vinafoodservice.integration.infrastructure.http;
 
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.ConnecteurComptable;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.ProfilOData;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.EchangeEchoue;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.ListeHotesAutorisesRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.AdresseConnecteur;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EnvoiSecret;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NomOData;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.secret.SecretsConnecteurs;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -18,11 +21,14 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * Client OData v4 de la plateforme d'intégration comptable (VF-27, ADR 0161 ; hypothèses H1 à H6, la spécification étant inconnue) :
- * jeton OAuth 2.0 « client credentials » obtenu à chaque opération (secret du coffre {@code client_id:client_secret} en HTTP Basic),
+ * jeton OAuth 2.0 « client credentials » obtenu à chaque opération (secret du coffre {@code client_id:client_secret}, envoyé en HTTP
+ * Basic ou dans le corps selon le profil OData du tenant, VF-47, ADR 0175), URL et {@code $filter} composés des seuls noms validés du
+ * profil, valeurs encodées,
  * lectures paginées par {@code @odata.nextLink} sur le même hôte (au plus {@value #PAGES_MAXIMUM} pages et 5 000 lignes), écritures
  * idempotentes par l'en-tête {@value #IDEMPOTENCE}. Adresses revérifiées contre la liste du tenant à chaque appel ; ni jeton ni secret
  * ne sortent de cette classe.
@@ -35,6 +41,8 @@ public class ClientODataComptable {
     private static final int CONFLIT = 409;
     private static final int NON_AUTHENTIFIE = 401;
     private static final int INTERDIT = 403;
+    private static final String FORMULAIRE = "application/x-www-form-urlencoded";
+    private static final String OCTROI = "grant_type=client_credentials";
 
     private final ClientHttpEchanges client;
     private final SecretsConnecteurs secrets;
@@ -48,11 +56,29 @@ public class ClientODataComptable {
         this.json = json;
     }
 
-    /** Lignes de l'ensemble, modifiées depuis l'instant s'il y en a un ({@code $filter=LastChangeDateTime ge …}). */
-    public List<JsonNode> lire(ConnecteurComptable connecteur, String ensemble, Optional<Instant> depuis) {
-        Map<String, String> entetes = entetes(connecteur);
-        URI base = base(connecteur);
-        URI page = URI.create(base + "/" + ensemble + depuis.map(ClientODataComptable::filtre).map(f -> separateur(ensemble) + f).orElse(""));
+    /** Connecteur et profil OData d'une opération : adresses, secret, noms distants et envoi du secret. */
+    public record Session(ConnecteurComptable connecteur, ProfilOData.Contenu profil) {
+
+        public Session {
+            Objects.requireNonNull(connecteur, "connecteur");
+            Objects.requireNonNull(profil, "profil");
+        }
+    }
+
+    /** Collection lue, et propriété de navigation développée s'il y en a une ({@code $expand}). */
+    public record Chemin(NomOData collection, Optional<NomOData> developpe) {
+
+        public Chemin {
+            Objects.requireNonNull(collection, "collection");
+            Objects.requireNonNull(developpe, "developpe");
+        }
+    }
+
+    /** Lignes de la collection, modifiées depuis l'instant s'il y en a un ({@code $filter=<champ du profil> ge …}). */
+    public List<JsonNode> lire(Session session, Chemin chemin, Optional<Instant> depuis) {
+        Map<String, String> entetes = entetes(session);
+        URI base = base(session.connecteur());
+        URI page = URI.create(base + "/" + chemin.collection() + requete(chemin, depuis.map(instant -> filtre(session.profil(), instant))));
         List<JsonNode> lignes = new ArrayList<>();
         for (int numero = 1; page != null; numero++) {
             if (numero > PAGES_MAXIMUM) {
@@ -65,30 +91,34 @@ public class ClientODataComptable {
         return lignes;
     }
 
-    /** Écrit une ligne dans l'ensemble ; 2xx ou 409 (déjà reçue sous cette clé) valent accusé de réception. */
-    public void ecrire(ConnecteurComptable connecteur, String ensemble, String cle, Map<String, Object> ligne) {
-        Map<String, String> entetes = new HashMap<>(entetes(connecteur));
+    /** Écrit une ligne dans la collection ; 2xx ou 409 (déjà reçue sous cette clé) valent accusé de réception. */
+    public void ecrire(Session session, NomOData collection, String cle, Map<String, Object> ligne) {
+        Map<String, String> entetes = new HashMap<>(entetes(session));
         entetes.put(IDEMPOTENCE, cle);
         entetes.put("Content-Type", "application/json");
-        ClientHttpEchanges.Reponse reponse = client.appeler(URI.create(base(connecteur) + "/" + ensemble), entetes,
+        ClientHttpEchanges.Reponse reponse = client.appeler(URI.create(base(session.connecteur()) + "/" + collection), entetes,
                 json.writeValueAsBytes(ligne));
         if (reponse.statut() != CONFLIT) {
             verifier(reponse);
         }
     }
 
-    /** Jeton et document de métadonnées : connexion et identité vérifiées, sans effet dans le système comptable. */
-    public void tester(ConnecteurComptable connecteur) {
-        verifier(client.appeler(URI.create(base(connecteur) + "/$metadata"), entetes(connecteur), null));
+    /** Jeton puis document de métadonnées, rendu tel quel : connexion et identité vérifiées, sans effet dans le système comptable. */
+    public String metadonnees(Session session) {
+        return new String(verifier(client.appeler(URI.create(base(session.connecteur()) + "/$metadata"), entetes(session), null)).corps(),
+                StandardCharsets.UTF_8);
     }
 
-    private Map<String, String> entetes(ConnecteurComptable connecteur) {
+    private Map<String, String> entetes(Session session) {
+        ConnecteurComptable connecteur = session.connecteur();
         String secret = connecteur.parametres().acces().secret().flatMap(reference -> secrets.secret(connecteur.locataire(), reference))
                 .filter(valeur -> valeur.indexOf(':') > 0).orElseThrow(() -> new EchangeEchoue(EchangeEchoue.SECRET_ABSENT));
         URI jeton = autorisee(connecteur, connecteur.parametres().acces().jeton());
-        Map<String, String> demande = Map.of("Authorization", "Basic " + Base64.getEncoder().encodeToString(
-                secret.getBytes(StandardCharsets.UTF_8)), "Content-Type", "application/x-www-form-urlencoded", "Accept", "application/json");
-        ClientHttpEchanges.Reponse reponse = client.appeler(jeton, demande, "grant_type=client_credentials".getBytes(StandardCharsets.UTF_8));
+        ClientHttpEchanges.Reponse reponse = session.profil().envoiSecret() == EnvoiSecret.CORPS
+                ? client.appeler(jeton, Map.of("Content-Type", FORMULAIRE, "Accept", "application/json"), dansLeCorps(secret))
+                : client.appeler(jeton, Map.of("Authorization", "Basic " + Base64.getEncoder().encodeToString(
+                        secret.getBytes(StandardCharsets.UTF_8)), "Content-Type", FORMULAIRE, "Accept", "application/json"),
+                        OCTROI.getBytes(StandardCharsets.UTF_8));
         if (!reponse.estReussie()) {
             throw new EchangeEchoue(EchangeEchoue.AUTHENTIFICATION_REFUSEE);
         }
@@ -97,6 +127,13 @@ public class ClientODataComptable {
             throw new EchangeEchoue(EchangeEchoue.REPONSE_ILLISIBLE);
         }
         return Map.of("Authorization", "Bearer " + acces.asString(), "Accept", "application/json");
+    }
+
+    /** Identifiants du client dans le formulaire (RFC 6749 § 2.3.1), chacun encodé. */
+    private static byte[] dansLeCorps(String secret) {
+        int separateur = secret.indexOf(':');
+        return (OCTROI + "&client_id=" + encoder(secret.substring(0, separateur)) + "&client_secret="
+                + encoder(secret.substring(separateur + 1))).getBytes(StandardCharsets.UTF_8);
     }
 
     private URI base(ConnecteurComptable connecteur) {
@@ -159,11 +196,19 @@ public class ClientODataComptable {
         }
     }
 
-    private static String separateur(String ensemble) {
-        return ensemble.contains("?") ? "&" : "?";
+    /** Options de requête : {@code $expand} de la navigation, puis {@code $filter} ; les noms sont validés, la date encodée. */
+    private static String requete(Chemin chemin, Optional<String> filtre) {
+        List<String> options = new ArrayList<>();
+        chemin.developpe().ifPresent(navigation -> options.add("$expand=" + navigation));
+        filtre.ifPresent(options::add);
+        return options.isEmpty() ? "" : "?" + String.join("&", options);
     }
 
-    private static String filtre(Instant depuis) {
-        return "$filter=" + URLEncoder.encode("LastChangeDateTime ge " + depuis, StandardCharsets.UTF_8).replace("+", "%20");
+    private static String filtre(ProfilOData.Contenu profil, Instant depuis) {
+        return "$filter=" + encoder(profil.filtreIncremental() + " ge " + depuis);
+    }
+
+    private static String encoder(String valeur) {
+        return URLEncoder.encode(valeur, StandardCharsets.UTF_8).replace("+", "%20");
     }
 }

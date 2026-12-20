@@ -27,6 +27,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.vue.ResultatEch
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.VersionEnregistreeVue;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.EnvoiComptable;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.CapaciteComptableNonOfferte;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.CollectionsAbsentes;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.ConnecteurComptableIntrouvable;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.CorrespondanceIntrouvable;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.EchangeEchoue;
@@ -204,6 +205,21 @@ class ComptabiliteGestionnairesTest {
         // Assert
         assertThat(resultat.code()).contains(EchangeEchoue.AUTHENTIFICATION_REFUSEE);
         assertThat(essai.memoire.sante(essai.locataire).echecsConsecutifs()).isEqualTo(1);
+    }
+
+    @Test
+    void doitNommerLesCollectionsDuProfilAbsentesDesMetadonnees() {
+        // Arrange
+        essai.regler(ComptabiliteFabrique.TOUTES, true);
+        essai.strategie.echouer(new CollectionsAbsentes(List.of("Budgets", "Commitments")));
+
+        // Act
+        ResultatEchangeVue resultat = new TesterConnecteurComptableGestionnaire(essai.memoire, essai.passerelles, essai.suivi(),
+                essai.portee()).traiter(new TesterConnecteurComptableCommande(essai.locataire));
+
+        // Assert
+        assertThat(resultat).isEqualTo(new ResultatEchangeVue("TEST", "ECHEC", Optional.of(CollectionsAbsentes.CODE), Optional.empty(),
+                List.of("Budgets", "Commitments")));
     }
 
     @Test

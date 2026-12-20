@@ -2,7 +2,7 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { ConnecteurFinancierGateway } from "../integration/application/port/ConnecteurFinancierGateway";
 import type {
   ChargementComptable, ConnecteurFinancier, Correspondance, EnvoiComptable, EtatEnvoiComptable, LigneRejetee, ObjetInterne, PageListe,
-  ReglageFinancier, TypeChargement, TypeCorrespondance,
+  ProfilOData, ReglageFinancier, TypeChargement, TypeCorrespondance,
 } from "../integration/domaine/modele/ConnecteurFinancier";
 import type { ResultatTirage } from "../integration/domaine/modele/Echanges";
 
@@ -31,6 +31,19 @@ export const CHARGEMENT_BUDGETS: ChargementComptable = { id: "chg-1", type: "BUD
   fin: "2026-11-25T05:00:00Z", echec: null, lues: 4, importees: 1, dejaPresentes: 1, rejetees: 2 };
 export const REJET_BUDGET: LigneRejetee = { rang: 3, reference: "BUD-2026-CC99", motif: "integration.comptable.centre-couts-inconnu" };
 export const REJET_SANS_REFERENCE: LigneRejetee = { rang: 4, reference: null, motif: "integration.comptable.reference-requise" };
+/** Profil par défaut (hypothèses H1 à H6 de VF-27), en version 0. */
+export const PROFIL_ODATA_DEFAUT: ProfilOData = {
+  collections: { BUDGETS: "Budgets", FACTURES: "SupplierInvoices", LIGNES_FACTURE: "Items", PAIEMENTS: "SupplierPayments",
+    ENGAGEMENTS: "Commitments", DEMANDES: "CreditChargeRequests" },
+  champs: { DOCUMENT: "Document", CENTRE_COUTS: "CostCenter", EXERCICE: "FiscalYear", MONTANTS_MENSUELS: "MonthlyAmounts",
+    DEVISE: "Currency", FOURNISSEUR: "Supplier", NUMERO_FACTURE: "InvoiceNumber", DATE_FACTURE: "DocumentDate", COMMANDE: "PurchaseOrder",
+    ARTICLE: "Material", QUANTITE: "Quantity", PRIX_NET: "NetPrice", DATE_PAIEMENT: "PaymentDate", MONTANT: "Amount",
+    REFERENCE: "Reference", NATURE: "Nature", DATE_IMPUTATION: "PostingDate" },
+  filtreIncremental: "LastChangeDateTime",
+  envoiSecret: "BASIC",
+  version: 0,
+};
+const NOM_ODATA = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/u;
 const CODE_COMPTABLE = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,39}$/;
 
 function page<T>(elements: readonly T[], numero: number): PageListe<T> {
@@ -54,6 +67,7 @@ export class ConnecteurFinancierMemoire implements ConnecteurFinancierGateway {
   readonly reglages: { reglage: ReglageFinancier; version: number }[] = [];
   readonly charges: TypeChargement[] = [];
   readonly complets: boolean[] = [];
+  profil: ProfilOData = PROFIL_ODATA_DEFAUT;
   /** Résultat du prochain essai de connexion. */
   prochainEssai: ResultatTirage = { type: "TEST", resultat: "SUCCES", code: null, lignes: null, enQuarantaine: null };
   /** Code d'échec du prochain chargement ; `null` : il réussit. */
@@ -151,5 +165,21 @@ export class ConnecteurFinancierMemoire implements ConnecteurFinancierGateway {
   listerRejets(chargement: string, numero: number): Promise<PageListe<LigneRejetee>> {
     if (this.rejetsIndisponibles) return Promise.reject(new ErreurApi(404, "integration.comptable.chargement-introuvable"));
     return Promise.resolve(page(chargement === CHARGEMENT_BUDGETS.id ? [REJET_BUDGET, REJET_SANS_REFERENCE] : [], numero));
+  }
+
+  lireProfilOData(): Promise<ProfilOData> {
+    return Promise.resolve(this.profil);
+  }
+
+  /** Mêmes refus que l'API : version dépassée (409), nom qui n'est pas un identifiant OData (400, champ nommé). */
+  remplacerProfilOData(profil: ProfilOData): Promise<ProfilOData> {
+    if (profil.version !== this.profil.version) {
+      return Promise.reject(new ErreurApi(409, "commun.conflit.modification-concurrente", []));
+    }
+    const invalides = Object.entries(profil.collections).filter(([, nom]) => !NOM_ODATA.test(nom))
+      .map(([code]) => ({ champ: `collections.${code}`, code: "integration.profil.nom-invalide" }));
+    if (invalides.length > 0) return Promise.reject(new ErreurApi(400, "commun.validation.invalide", invalides));
+    this.profil = { ...profil, version: profil.version + 1 };
+    return Promise.resolve(this.profil);
   }
 }
