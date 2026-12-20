@@ -48,8 +48,9 @@ public class ConfigurationIntegration {
     }
 
     @Bean
-    ValiderLotGestionnaire.Outils outilsValidationReprise(LotRepriseRepository lots, GenerateurIdentifiant generateur, Horloge horloge) {
-        return new ValiderLotGestionnaire.Outils(lots, generateur, horloge);
+    ValiderLotGestionnaire.Outils outilsValidationReprise(LotRepriseRepository lots, GenerateurIdentifiant generateur, Horloge horloge,
+                                                         UniteDeTravailReprise transaction) {
+        return new ValiderLotGestionnaire.Outils(lots, generateur, horloge, transaction);
     }
 
     @Bean
