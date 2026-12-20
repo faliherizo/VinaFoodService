@@ -8,3 +8,6 @@ databaseChangeLog:
   - include:
       file: volume.sql
       relativeToChangelogFile: true
+  - include:
+      file: profil-odata.sql
+      relativeToChangelogFile: true

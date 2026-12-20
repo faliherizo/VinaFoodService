@@ -327,7 +327,9 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/integration/envois-bons/{id}/relance` | E1 | 500 ms | à mesurer (fin de semaine) — envoi abandonné remis en attente ; l'appel suit, hors transaction (EF-37) |
 | `GET /api/v1/integration/financier/connecteur` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf27`, 5848 éch.) : p95 51 ms ✔ — réglage, santé, prochains chargements, fraîcheur (deux requêtes `max`) et `ETag` (VF-27) |
 | `PUT /api/v1/integration/financier/connecteur` | E1 | 500 ms | à mesurer (fin de semaine) — réglage sur la version lue, deux hôtes vérifiés, journalisé ; aucun appel réseau (VF-27) |
-| `POST /api/v1/integration/financier/connecteur/test` | T1 | 20 s | à mesurer avec le serveur comptable simulé — jeton OAuth 2.0 puis `GET $metadata`, bornés par les délais (VF-27, ADR 0161) |
+| `POST /api/v1/integration/financier/connecteur/test` | T1 | 20 s | à mesurer avec le serveur comptable simulé — jeton OAuth 2.0 (Basic ou corps selon le profil) puis `GET $metadata` et présence de chaque collection du profil, bornés par les délais (VF-27, VF-47, ADR 0161, 0175) |
+| `GET /api/v1/integration/financier/connecteur/profil` | L1 | 150 ms | à mesurer (plan `vf47`) — une ligne par tenant ou le défaut, 23 noms et `ETag` (VF-47) |
+| `PUT /api/v1/integration/financier/connecteur/profil` | E1 | 500 ms | à mesurer (fin de semaine) — 23 noms validés, remplacement sur la version lue sous verrou de ligne, journalisé ; aucun appel réseau (VF-47) |
 | `GET /api/v1/integration/financier/protocoles` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf27`, 5846 éch.) : p95 39 ms ✔ — stratégies comptables déployées, en mémoire (VF-27) |
 | `GET /api/v1/integration/financier/correspondances` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf27`, 5845 éch.) : p95 47 ms ✔ — correspondances paginées par clé primaire (VF-27) |
 | `PUT /api/v1/integration/financier/correspondances` | E1 | 500 ms | à mesurer (fin de semaine) — objet interne vérifié, unicité par type, journalisée (VF-27) |

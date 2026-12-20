@@ -67,3 +67,16 @@ réponse.
     toujours une nouvelle version de l'adaptateur.
 - **Si le client répond autrement** : le profil du tenant est rempli à partir de sa spécification ; un protocole différent
   appelle une nouvelle passerelle.
+
+## Précisions de l'implémentation (VF-47)
+
+- **Route** : le connecteur comptable est unique par tenant et publié sous `/api/v1/integration/financier/connecteur` depuis
+  VF-27. Le profil en est une sous-ressource sans identifiant : `GET` et `PUT /api/v1/integration/financier/connecteur/profil`.
+- **Version** : `ETag` `"0"` tant que le défaut s'applique ; un remplacement sur une version dépassée rend 409 (ADR 0040).
+- **Champs** : un nom distant par champ logique, partagé par les collections où il figure ; le doublon est jugé collection par
+  collection (`champs.<CHAMP>`). Un code inconnu est refusé (`integration.profil.code-inconnu`), un envoi inconnu aussi
+  (`integration.profil.envoi-invalide`).
+- **Essai** : une collection est tenue pour déclarée si `$metadata` contient `Name="<nom>"` (CSDL XML) ou la clé `"<nom>":`
+  (CSDL JSON). Les absentes sont rendues dans `absentes` du résultat de l'essai.
+- **Stockage** : `integration.profil_odata`, listes `CODE=Nom` contrôlées en base, RLS forcée, sans suppression.
+

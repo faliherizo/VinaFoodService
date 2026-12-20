@@ -52,6 +52,7 @@ import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
 import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json" };
 import vf41 from "../donnees/vf41-suites-finance.json" with { type: "json" };
 import vf42 from "../donnees/vf42-menu-du-jour.json" with { type: "json" };
+import vf47 from "../donnees/vf47-profil-odata.json" with { type: "json" };
 import vf46 from "../donnees/vf46-credits-fournisseur.json" with { type: "json" };
 import vf43 from "../donnees/vf43-avis-resident.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
@@ -1254,6 +1255,21 @@ exiger(VF41.imputations.elements.every((imputation) => imputation.reference.incl
 export const VF42 = textes(vf42, "vf42");
 exiger(VF42.chemin.startsWith("/resident/menu-du-jour?site="), "vf42.chemin : menu du jour d'un site désigné");
 exiger(VF42.site.includes("démonstration"), "vf42.site : site de démonstration, jamais un client");
+
+/**
+ * VF-47 — profil OData du connecteur comptable (EF-56, ENF-04, ADR 0175) : la lecture du connecteur de démonstration est présentée
+ * comme SAP BTP pour faire paraître la section ; le profil est le vrai (défaut) ; un nom invalide est refusé, rien n'est écrit.
+ */
+export const VF47 = {
+  chemin: texte(vf47.chemin, "vf47.chemin"),
+  routeConnecteur: texte(vf47.routeConnecteur, "vf47.routeConnecteur"),
+  protocoleOData: texte(vf47.protocoleOData, "vf47.protocoleOData"),
+  nomInvalide: texte(vf47.nomInvalide, "vf47.nomInvalide"),
+  libelles: textes(vf47.libelles, "vf47.libelles"),
+  textes: textes(vf47.textes, "vf47.textes"),
+} as const;
+exiger(VF47.chemin.startsWith("/administration/connecteurs?onglet=financier"), "vf47.chemin : onglet du connecteur financier");
+exiger(!/^[A-Za-z_][A-Za-z0-9_]{0,127}$/u.test(VF47.nomInvalide), "vf47.nomInvalide : n'est pas un identifiant OData");
 
 /**
  * VF-46 — réponse du fournisseur par le portail (EF-43, ADR 0174) : un fournisseur rattaché à Distribution Nord lit sa demande émise

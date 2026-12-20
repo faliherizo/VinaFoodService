@@ -8,15 +8,23 @@ import ca.vinaitsolution.vinafoodservice.integration.application.vue.FactureExte
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.PaiementExterneVue;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.ConnecteurComptable;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.ListeHotesAutorises;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.ProfilOData;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.CollectionsAbsentes;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.EchangeEchoue;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.AdresseConnecteur;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ChampOData;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CodeProtocole;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CollectionOData;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EnvoiSecret;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.HotesAutorises;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NomOData;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ReferenceSecret;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.ComptabiliteFabrique;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.EchangesFabrique;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.EchangesMemoire;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.PasserelleComptableContrat;
+import ca.vinaitsolution.vinafoodservice.integration.doublure.ProfilODataRepositoryContrat;
+import ca.vinaitsolution.vinafoodservice.integration.doublure.ProfilsODataMemoire;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.comptable.adaptateur.ConnecteurSapBtpAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientHttpEchanges;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientODataComptable;
@@ -33,6 +41,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -62,13 +71,21 @@ class ConnecteurSapBtpAdaptateurTest implements PasserelleComptableContrat {
     private static final String PAIEMENTS = """
             {"value":[{"Document":"PAI-1","Supplier":"F100","InvoiceNumber":"F-42","PaymentDate":"2026-12-01","Amount":"25.00"}]}""";
 
+    /** Document de métadonnées (CSDL XML) déclarant les collections du profil par défaut. */
+    private static final String METADONNEES = """
+            <edmx:Edmx Version="4.0"><edmx:DataServices><Schema Namespace="essai"><EntityContainer Name="Conteneur">
+            <EntitySet Name="Budgets"/><EntitySet Name="SupplierInvoices"/><EntitySet Name="SupplierPayments"/>
+            <EntitySet Name="Commitments"/><EntitySet Name="CreditChargeRequests"/></EntityContainer>
+            <EntityType Name="Facture"><NavigationProperty Name="Items"/></EntityType></Schema></edmx:DataServices></edmx:Edmx>""";
+
     private final FournisseurSimule simule = new FournisseurSimule();
     private final LocataireId locataire = EchangesFabrique.locataire();
     private final EchangesMemoire hotes = new EchangesMemoire();
+    private final ProfilsODataMemoire profils = new ProfilsODataMemoire();
     private final ConnecteurSapBtpAdaptateur sap = new ConnecteurSapBtpAdaptateur(new ClientODataComptable(new ClientHttpEchanges(
             FournisseurSimule.client(Duration.ofSeconds(2)), new ClientHttpEchanges.Reglages(Duration.ofSeconds(2), 1_000_000, true)),
-            new SecretsConnecteurs(Map.of(locataire.valeur() + "/comptable-essai", "client-essai:secret-essai",
-                    locataire.valeur() + "/sans-separateur", "secret-seul")), hotes, JsonMapper.builder().build()));
+            new SecretsConnecteurs(Map.of(locataire.valeur() + "/comptable-essai", "client-essai:secret essai&=",
+                    locataire.valeur() + "/sans-separateur", "secret-seul")), hotes, JsonMapper.builder().build()), profils);
 
     ConnecteurSapBtpAdaptateurTest() {
         hotes.enregistrer(ListeHotesAutorises.vide(locataire).remplacer(new HotesAutorises(Set.of("localhost")),
@@ -80,7 +97,7 @@ class ConnecteurSapBtpAdaptateurTest implements PasserelleComptableContrat {
         simule.programmer("/SupplierPayments", FournisseurSimule.Reponse.ok(PAIEMENTS));
         simule.programmer("/Commitments", new FournisseurSimule.Reponse(201, "", Duration.ZERO));
         simule.programmer("/CreditChargeRequests", new FournisseurSimule.Reponse(201, "", Duration.ZERO));
-        simule.programmer("/$metadata", FournisseurSimule.Reponse.ok("{}"));
+        simule.programmer("/$metadata", FournisseurSimule.Reponse.ok(METADONNEES));
     }
 
     @AfterEach
@@ -122,7 +139,7 @@ class ConnecteurSapBtpAdaptateurTest implements PasserelleComptableContrat {
         sap.tester(connecteurComptable());
 
         // Assert
-        String identifiants = Base64.getEncoder().encodeToString("client-essai:secret-essai".getBytes(StandardCharsets.UTF_8));
+        String identifiants = Base64.getEncoder().encodeToString("client-essai:secret essai&=".getBytes(StandardCharsets.UTF_8));
         assertThat(simule.recues()).extracting(FournisseurSimule.Recue::methode, FournisseurSimule.Recue::chemin,
                 recue -> recue.entetes().get("Authorization"), FournisseurSimule.Recue::corps).containsExactly(
                 tuple("POST", "/v1/oauth/token", "Basic " + identifiants, "grant_type=client_credentials"),
@@ -311,6 +328,75 @@ class ConnecteurSapBtpAdaptateurTest implements PasserelleComptableContrat {
         // Act & Assert
         assertThatExceptionOfType(EchangeEchoue.class).isThrownBy(() -> sap.budgets(sansSecret, Optional.empty()))
                 .satisfies(echec -> assertThat(echec.code()).isEqualTo(EchangeEchoue.SECRET_ABSENT));
+    }
+
+    @Test
+    void doitComposerLaLectureDesNomsDuProfilRenommeEtEnvoyerLeSecretDansLeCorps() {
+        // Arrange
+        profils.enregistrer(ProfilOData.parDefaut(locataire).remplacer(ProfilODataRepositoryContrat.renomme(),
+                EchangesFabrique.modification(0)), VersionAgregat.INITIALE);
+        simule.programmer("/ZBudgetsCds", FournisseurSimule.Reponse.ok("""
+                {"value":[{"Document":"BUD-9","KOSTL":"CC900","FiscalYear":2027,"Currency":"CAD","MonthlyAmounts":[]}]}"""));
+
+        // Act
+        List<BudgetExterneVue> budgets = sap.budgets(connecteurComptable(), Optional.of(EchangesFabrique.LE));
+
+        // Assert
+        assertThat(budgets).containsExactly(new BudgetExterneVue("BUD-9", "CC900", 2027, List.of(), "CAD"));
+        assertThat(simule.recues()).extracting(FournisseurSimule.Recue::chemin, FournisseurSimule.Recue::requete,
+                recue -> recue.entetes().get("Authorization"), FournisseurSimule.Recue::corps).containsExactly(
+                tuple("/v1/oauth/token", "", null,
+                        "grant_type=client_credentials&client_id=client-essai&client_secret=secret%20essai%26%3D"),
+                tuple("/v1/ZBudgetsCds", "$filter=ChangedOn%20ge%202026-12-01T14%3A00%3A00Z", "Bearer jeton-acces", ""));
+    }
+
+    @Test
+    void doitEcrireSousLesNomsDuProfil() {
+        // Arrange
+        Map<ChampOData, NomOData> champs = new EnumMap<>(ProfilOData.Contenu.PAR_DEFAUT.champs());
+        champs.put(ChampOData.REFERENCE, new NomOData("XBLNR"));
+        Map<CollectionOData, NomOData> collections = new EnumMap<>(ProfilOData.Contenu.PAR_DEFAUT.collections());
+        collections.put(CollectionOData.DEMANDES, new NomOData("ZDemandes"));
+        profils.enregistrer(ProfilOData.parDefaut(locataire).remplacer(new ProfilOData.Contenu(collections, champs,
+                new NomOData("LastChangeDateTime"), EnvoiSecret.BASIC), EchangesFabrique.modification(0)), VersionAgregat.INITIALE);
+        simule.programmer("/ZDemandes", new FournisseurSimule.Reponse(201, "", Duration.ZERO));
+
+        // Act
+        sap.envoyer(connecteurComptable(), PasserelleComptableContrat.ecriture("DEMANDE_CREDIT"));
+
+        // Assert
+        assertThat(simule.recues().getLast()).satisfies(recue -> {
+            assertThat(recue.chemin()).isEqualTo("/v1/ZDemandes");
+            assertThat(recue.corps()).startsWith("{\"XBLNR\":\"C-2026-0042\",\"Nature\":\"DEMANDE_CREDIT\"");
+        });
+    }
+
+    @Test
+    void doitNommerLesCollectionsDuProfilAbsentesDesMetadonnees() {
+        // Arrange
+        simule.programmer("/$metadata", FournisseurSimule.Reponse.ok("""
+                <EntityContainer Name="Conteneur"><EntitySet Name="Budgets"/><EntitySet Name="SupplierInvoices"/>
+                <EntitySet Name="SupplierPaymentsV2"/><NavigationProperty Name="Items"/></EntityContainer>"""));
+        ConnecteurComptable connecteur = connecteurComptable();
+
+        // Act & Assert
+        assertThatExceptionOfType(CollectionsAbsentes.class).isThrownBy(() -> sap.tester(connecteur))
+                .satisfies(echec -> assertThat(echec.absentes()).containsExactly("Commitments", "CreditChargeRequests",
+                        "SupplierPayments"));
+    }
+
+    @Test
+    void doitReconnaitreLesCollectionsDesMetadonneesEnJson() {
+        // Arrange
+        simule.programmer("/$metadata", FournisseurSimule.Reponse.ok("""
+                {"$Version":"4.01","essai":{"Conteneur":{"Budgets":{},"SupplierInvoices" : {},"SupplierPayments":{},"Commitments":{},
+                "CreditChargeRequests":{}},"Facture":{"Items":{"$Kind":"NavigationProperty"}}}}"""));
+
+        // Act
+        sap.tester(connecteurComptable());
+
+        // Assert
+        assertThat(simule.recues().getLast().chemin()).isEqualTo("/v1/$metadata");
     }
 
     @Test

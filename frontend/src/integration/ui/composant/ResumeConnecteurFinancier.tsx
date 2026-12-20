@@ -11,7 +11,11 @@ export type Annonce = { readonly essai: ResultatTirage } | { readonly chargement
 export function TexteAnnonce({ annonce }: { readonly annonce: Annonce }) {
   const { t } = useTranslation();
   const motif = (code: string | null) => (code === null ? "" : ` ${t(`commun.erreur.${code}`, { defaultValue: code })}`);
-  if ("essai" in annonce) return <p>{t(`integration.financier.essai.${annonce.essai.resultat}`) + motif(annonce.essai.code)}</p>;
+  if ("essai" in annonce) {
+    const absentes = annonce.essai.absentes ?? [];
+    return <p>{t(`integration.financier.essai.${annonce.essai.resultat}`) + motif(annonce.essai.code)
+      + (absentes.length === 0 ? "" : ` ${t("integration.financier.essai.absentes", { liste: absentes.join(", ") })}`)}</p>;
+  }
   const { chargement } = annonce;
   const type = t(`integration.financier.chargement.type.${chargement.type}`);
   return <p>{chargement.echec === null ? t("integration.financier.chargement.reussi", { ...chargement, type })

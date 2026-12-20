@@ -1,7 +1,7 @@
 import type { ResultatTirage } from "../../domaine/modele/Echanges";
 import type {
   ChargementComptable, ConnecteurFinancier, Correspondance, EnvoiComptable, EtatEnvoiComptable, LigneRejetee, ObjetInterne, PageListe,
-  ReglageFinancier, TypeChargement, TypeCorrespondance,
+  ProfilOData, ReglageFinancier, TypeChargement, TypeCorrespondance,
 } from "../../domaine/modele/ConnecteurFinancier";
 
 /**
@@ -27,4 +27,7 @@ export interface ConnecteurFinancierGateway {
   relancerEnvoi(id: string): Promise<void>;
   listerChargements(page: number): Promise<PageListe<ChargementComptable>>;
   listerRejets(chargement: string, page: number): Promise<PageListe<LigneRejetee>>;
+  /** Profil OData du connecteur (VF-47) ; version 0 : le défaut. */
+  lireProfilOData(): Promise<ProfilOData>;
+  remplacerProfilOData(profil: ProfilOData): Promise<ProfilOData>;
 }

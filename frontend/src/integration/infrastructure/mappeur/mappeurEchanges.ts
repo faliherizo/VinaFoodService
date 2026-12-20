@@ -43,6 +43,7 @@ export function versDetail(dto: AvisDetailDto): AvisDetail {
 }
 
 export function versResultat(dto: ResultatEchangeDto): ResultatTirage {
+  const absentes = dto.absentes ?? [];
   return { type: dto.type, resultat: dto.resultat, code: dto.code ?? null, lignes: dto.liste?.lignes ?? null,
-    enQuarantaine: dto.liste?.enQuarantaine ?? null };
+    enQuarantaine: dto.liste?.enQuarantaine ?? null, ...(absentes.length > 0 ? { absentes } : {}) };
 }

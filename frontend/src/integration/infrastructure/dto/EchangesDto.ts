@@ -60,4 +60,5 @@ export interface ResultatEchangeDto {
   readonly code?: string | null;
   readonly liste?: { readonly liste: string; readonly etat: string; readonly lignes: number; readonly enQuarantaine: number;
     readonly enErreur: number } | null;
+  readonly absentes?: readonly string[] | null;
 }

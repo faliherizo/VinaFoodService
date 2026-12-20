@@ -6221,6 +6221,120 @@
         "tags" : [ "connecteur-financier-controller" ]
       }
     },
+    "/api/v1/integration/financier/connecteur/profil" : {
+      "get" : {
+        "operationId" : "lireProfilOData",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfilODataReponse"
+                }
+              }
+            },
+            "description" : "Profil et sa version courante",
+            "headers" : {
+              "ETag" : {
+                "description" : "Version courante, à renvoyer en If-Match",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"0\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfilODataReponse"
+                }
+              }
+            },
+            "description" : "Sans integration.connecter sur tout le tenant"
+          }
+        },
+        "summary" : "Profil OData du connecteur comptable : noms distants des collections et des champs, filtre incrémental, envoi du secret ; le défaut (version 0) tant qu'aucun n'est enregistré (VF-47)",
+        "tags" : [ "profil-o-data-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerProfilOData",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProfilODataDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfilODataReponse"
+                }
+              }
+            },
+            "description" : "Profil remplacé et sa nouvelle version",
+            "headers" : {
+              "ETag" : {
+                "description" : "Nouvelle version du profil",
+                "schema" : {
+                  "type" : "string",
+                  "example" : "\"1\""
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfilODataReponse"
+                }
+              }
+            },
+            "description" : "Nom invalide, code inconnu, champ en double ou envoi du secret inconnu"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfilODataReponse"
+                }
+              }
+            },
+            "description" : "Version dépassée"
+          },
+          "428" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfilODataReponse"
+                }
+              }
+            },
+            "description" : "If-Match absent"
+          }
+        },
+        "summary" : "Remplace le profil OData du connecteur comptable sur la version lue (If-Match \"0\" pour le premier) ; chaque nom est un identifiant OData simple, sans doublon dans une collection (VF-47)",
+        "tags" : [ "profil-o-data-controller" ]
+      }
+    },
     "/api/v1/integration/financier/connecteur/test" : {
       "post" : {
         "operationId" : "testerConnecteurFinancier",
@@ -26966,6 +27080,56 @@
           }
         }
       },
+      "ProfilODataDemande" : {
+        "type" : "object",
+        "properties" : {
+          "champs" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "collections" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "envoiSecret" : {
+            "type" : "string"
+          },
+          "filtreIncremental" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ProfilODataReponse" : {
+        "type" : "object",
+        "properties" : {
+          "champs" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "collections" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "envoiSecret" : {
+            "type" : "string"
+          },
+          "filtreIncremental" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "PropositionReponse" : {
         "type" : "object",
         "properties" : {
@@ -28534,6 +28698,12 @@
       "ResultatEchangeReponse" : {
         "type" : "object",
         "properties" : {
+          "absentes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "code" : {
             "type" : "string"
           },

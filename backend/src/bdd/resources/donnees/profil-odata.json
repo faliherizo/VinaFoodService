@@ -1,0 +1,161 @@
+{
+  "_description": "Profil OData du connecteur comptable (VF-47, ADR 0175) : noms distants des collections et des champs, filtre incrémental et envoi du secret. Noms FICTIFS d'une extension CDS ; aucun appel réseau.",
+  "requetes": {
+    "le profil OData": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/financier/connecteur/profil"
+    },
+    "le profil OData renommé": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/financier/connecteur/profil",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "collections": {
+          "BUDGETS": "ZBudgetsCds",
+          "FACTURES": "SupplierInvoices",
+          "LIGNES_FACTURE": "Items",
+          "PAIEMENTS": "SupplierPayments",
+          "ENGAGEMENTS": "Commitments",
+          "DEMANDES": "CreditChargeRequests"
+        },
+        "champs": {
+          "DOCUMENT": "Document",
+          "CENTRE_COUTS": "KOSTL",
+          "EXERCICE": "FiscalYear",
+          "MONTANTS_MENSUELS": "MonthlyAmounts",
+          "DEVISE": "Currency",
+          "FOURNISSEUR": "Supplier",
+          "NUMERO_FACTURE": "InvoiceNumber",
+          "DATE_FACTURE": "DocumentDate",
+          "COMMANDE": "PurchaseOrder",
+          "ARTICLE": "Material",
+          "QUANTITE": "Quantity",
+          "PRIX_NET": "NetPrice",
+          "DATE_PAIEMENT": "PaymentDate",
+          "MONTANT": "Amount",
+          "REFERENCE": "Reference",
+          "NATURE": "Nature",
+          "DATE_IMPUTATION": "PostingDate"
+        },
+        "filtreIncremental": "ChangedOn",
+        "envoiSecret": "CORPS"
+      }
+    },
+    "le profil OData renommé sur une version dépassée": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/financier/connecteur/profil",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "collections": {
+          "BUDGETS": "ZBudgetsV2",
+          "FACTURES": "SupplierInvoices",
+          "LIGNES_FACTURE": "Items",
+          "PAIEMENTS": "SupplierPayments",
+          "ENGAGEMENTS": "Commitments",
+          "DEMANDES": "CreditChargeRequests"
+        },
+        "champs": {
+          "DOCUMENT": "Document",
+          "CENTRE_COUTS": "CostCenter",
+          "EXERCICE": "FiscalYear",
+          "MONTANTS_MENSUELS": "MonthlyAmounts",
+          "DEVISE": "Currency",
+          "FOURNISSEUR": "Supplier",
+          "NUMERO_FACTURE": "InvoiceNumber",
+          "DATE_FACTURE": "DocumentDate",
+          "COMMANDE": "PurchaseOrder",
+          "ARTICLE": "Material",
+          "QUANTITE": "Quantity",
+          "PRIX_NET": "NetPrice",
+          "DATE_PAIEMENT": "PaymentDate",
+          "MONTANT": "Amount",
+          "REFERENCE": "Reference",
+          "NATURE": "Nature",
+          "DATE_IMPUTATION": "PostingDate"
+        },
+        "filtreIncremental": "ChangedOn",
+        "envoiSecret": "CORPS"
+      }
+    },
+    "un profil OData au nom invalide": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/financier/connecteur/profil",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "collections": {
+          "BUDGETS": "Budgets?$top=1",
+          "FACTURES": "SupplierInvoices",
+          "LIGNES_FACTURE": "Items",
+          "PAIEMENTS": "SupplierPayments",
+          "ENGAGEMENTS": "Commitments",
+          "DEMANDES": "CreditChargeRequests"
+        },
+        "champs": {
+          "DOCUMENT": "Document",
+          "CENTRE_COUTS": "CostCenter",
+          "EXERCICE": "FiscalYear",
+          "MONTANTS_MENSUELS": "MonthlyAmounts",
+          "DEVISE": "Currency",
+          "FOURNISSEUR": "Supplier",
+          "NUMERO_FACTURE": "InvoiceNumber",
+          "DATE_FACTURE": "DocumentDate",
+          "COMMANDE": "PurchaseOrder",
+          "ARTICLE": "Material",
+          "QUANTITE": "Quantity",
+          "PRIX_NET": "NetPrice",
+          "DATE_PAIEMENT": "PaymentDate",
+          "MONTANT": "Amount",
+          "REFERENCE": "Reference",
+          "NATURE": "Nature",
+          "DATE_IMPUTATION": "PostingDate"
+        },
+        "filtreIncremental": "ChangedOn",
+        "envoiSecret": "CORPS"
+      }
+    },
+    "un profil OData au champ en double": {
+      "methode": "PUT",
+      "chemin": "/api/v1/integration/financier/connecteur/profil",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "collections": {
+          "BUDGETS": "Budgets",
+          "FACTURES": "SupplierInvoices",
+          "LIGNES_FACTURE": "Items",
+          "PAIEMENTS": "SupplierPayments",
+          "ENGAGEMENTS": "Commitments",
+          "DEMANDES": "CreditChargeRequests"
+        },
+        "champs": {
+          "DOCUMENT": "Document",
+          "CENTRE_COUTS": "CostCenter",
+          "EXERCICE": "FiscalYear",
+          "MONTANTS_MENSUELS": "MonthlyAmounts",
+          "DEVISE": "Currency",
+          "FOURNISSEUR": "Supplier",
+          "NUMERO_FACTURE": "InvoiceNumber",
+          "DATE_FACTURE": "DocumentDate",
+          "COMMANDE": "PurchaseOrder",
+          "ARTICLE": "Material",
+          "QUANTITE": "Quantity",
+          "PRIX_NET": "NetPrice",
+          "DATE_PAIEMENT": "PaymentDate",
+          "MONTANT": "Amount",
+          "REFERENCE": "Reference",
+          "NATURE": "Reference",
+          "DATE_IMPUTATION": "PostingDate"
+        },
+        "filtreIncremental": "ChangedOn",
+        "envoiSecret": "CORPS"
+      }
+    }
+  }
+}

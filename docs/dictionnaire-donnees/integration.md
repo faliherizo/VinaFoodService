@@ -2,15 +2,17 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-15 table(s), 36 opération(s) d'API.
+16 table(s), 38 opération(s) d'API.
 
 ## Exigences servies
 
 - EF-09 — VF-03, VF-28
 - EF-37 — VF-28
 - EF-41 — VF-28
-- EF-43 — VF-03
-- EF-56 — VF-27
+- EF-43 — VF-03, VF-41
+- EF-47 — VF-41
+- EF-51 — VF-41
+- EF-56 — VF-27, VF-41, VF-47
 - EF-59 — VF-29
 
 ## Écrans
@@ -57,7 +59,7 @@ Opérations d'API qui la nomment : `GET /api/v1/integration/avis-livraison` ; `P
 
 ### `integration.chargement_comptable`
 
-- Créée par le changeset `vinafood:integration:003-connecteur-financier` — ADR 0161, EF-56, ENF-04, VF-27
+- Créée par le changeset `vinafood:integration:003-connecteur-financier` — ADR 0161, ADR 0169, EF-56, ENF-04, VF-27, VF-41
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT
@@ -75,6 +77,7 @@ Opérations d'API qui la nomment : `GET /api/v1/integration/avis-livraison` ; `P
 | `importees` | INTEGER | oui |  |
 | `deja_presentes` | INTEGER | oui |  |
 | `rejetees` | INTEGER | oui |  |
+| `complet` | BOOLEAN | oui | false |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -430,6 +433,32 @@ Index : `ligne_lot_statut_ix` (locataire_id, lot_id, statut, numero)
 
 Index : `lot_reprise_recents_ix` (locataire_id, numero DESC)
 
+### `integration.profil_odata`
+
+- Créée par le changeset `vinafood:integration:vf47-profil-odata` — ADR 0175, VF-27, VF-47
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE (collections, champs, filtre_incremental, envoi_secret, version, modifie_par, modifie_le)
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `collections` | TEXT | oui |  |
+| `champs` | TEXT | oui |  |
+| `filtre_incremental` | VARCHAR(128) | oui |  |
+| `envoi_secret` | VARCHAR(5) | oui |  |
+| `version` | BIGINT | oui |  |
+| `modifie_par` | VARCHAR(255) | oui |  |
+| `modifie_le` | TIMESTAMPTZ | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `profil_odata_pk` | clé primaire | `PRIMARY KEY (locataire_id)` |
+| `profil_odata_noms_ck` | vérification | `CHECK (collections ~ '^[A-Z_]+=[A-Za-z_][A-Za-z0-9_]{0,127}(,[A-Z_]+=[A-Za-z_][A-Za-z0-9_]{0,127})*$' AND champs ~ '^[A-Z_]+=[A-Za-z_][A-Za-z0-9_]{0,127}(,[A-Z_]+=[A-Za-z_][A-Za-z0-9_]{0,127})*$')` |
+| `profil_odata_filtre_ck` | vérification | `CHECK (filtre_incremental ~ '^[A-Za-z_][A-Za-z0-9_]{0,127}$')` |
+| `profil_odata_envoi_ck` | vérification | `CHECK (envoi_secret IN ('BASIC', 'CORPS'))` |
+| `profil_odata_version_ck` | vérification | `CHECK (version > 0)` |
+
 ### `integration.sante_connecteur`
 
 La santé à part : tenue par les échanges, hors de la version du réglage.
@@ -474,6 +503,8 @@ Index : `sante_connecteur_tirage_ix` (locataire_id, prochain_tirage)
 | GET | `/api/v1/integration/financier/chargements/{id}/rejets` | `listerRejetsChargementComptable` |
 | GET | `/api/v1/integration/financier/connecteur` | `lireConnecteurFinancier` |
 | PUT | `/api/v1/integration/financier/connecteur` | `reglerConnecteurFinancier` |
+| GET | `/api/v1/integration/financier/connecteur/profil` | `lireProfilOData` |
+| PUT | `/api/v1/integration/financier/connecteur/profil` | `remplacerProfilOData` |
 | POST | `/api/v1/integration/financier/connecteur/test` | `testerConnecteurFinancier` |
 | DELETE | `/api/v1/integration/financier/correspondances` | `retirerCorrespondanceComptable` |
 | GET | `/api/v1/integration/financier/correspondances` | `listerCorrespondancesComptables` |

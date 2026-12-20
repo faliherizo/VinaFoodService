@@ -1190,6 +1190,11 @@
       "finance.imputation.introuvable": "Posting not found",
       "finance.imputation.non-relancable": "Only an abandoned posting can be retried: reload the queue",
       "finance.imputation.etat-invalide": "Choose a status: pending, recovered or abandoned",
+      "integration.profil.nom-invalide": "Enter an OData identifier: a letter or “_”, then letters, digits or “_”, up to 128 characters.",
+      "integration.profil.champ-en-double": "This name is already used by another field of the same collection.",
+      "integration.profil.code-inconnu": "Collection or field unknown to the OData profile.",
+      "integration.profil.envoi-invalide": "Choose how the secret is sent: Basic header or form body.",
+      "integration.profil.collections-absentes": "Some collections of the OData profile are missing from the service metadata.",
       "finance.demande.canal-refuse": "Your organization does not allow answering requests through this channel.",
       "finance.controle.reponse-demandes-invalide": "Choose who answers requests: the buyer, the supplier or both."
     },
@@ -2093,7 +2098,8 @@
       "essai": {
         "SUCCES": "Connection to the accounting system succeeded.",
         "ECHEC": "Connection to the accounting system failed.",
-        "REFUSE": "Connection to the accounting system refused."
+        "REFUSE": "Connection to the accounting system refused.",
+        "absentes": "Missing: {{liste}}."
       },
       "chargement": {
         "type": {
@@ -2203,6 +2209,58 @@
           "motif": "Reason and fix"
         },
         "fermer": "Close the quarantine"
+      },
+      "profil": {
+        "titre": "OData profile",
+        "titreModale": "Edit the OData profile",
+        "explication": "Names the accounting platform gives to its collections and fields. Change them if the accounting service names them differently; “Test” then checks that each collection exists.",
+        "modifier": "Edit the OData profile",
+        "enregistrer": "Save the profile",
+        "version": "Version",
+        "parDefaut": "Default profile",
+        "filtreIncremental": "Last-change field",
+        "envoiSecret": "Client secret delivery",
+        "collections": "Collections",
+        "champs": "Fields",
+        "colonne": {
+          "logique": "Data",
+          "distant": "Name in the service"
+        },
+        "envoi": {
+          "BASIC": "HTTP Basic header",
+          "CORPS": "Form body"
+        },
+        "aide": {
+          "filtreIncremental": "Dated field used to read only the changes since the last load.",
+          "envoiSecret": "Depending on what the platform's OAuth 2.0 token server accepts."
+        },
+        "collection": {
+          "BUDGETS": "Budgets",
+          "FACTURES": "Invoices",
+          "LIGNES_FACTURE": "Invoice lines (navigation)",
+          "PAIEMENTS": "Payments",
+          "ENGAGEMENTS": "Commitments",
+          "DEMANDES": "Credit or charge requests"
+        },
+        "champ": {
+          "DOCUMENT": "Document",
+          "CENTRE_COUTS": "Cost centre",
+          "EXERCICE": "Fiscal year",
+          "MONTANTS_MENSUELS": "Monthly amounts",
+          "DEVISE": "Currency",
+          "FOURNISSEUR": "Supplier",
+          "NUMERO_FACTURE": "Invoice number",
+          "DATE_FACTURE": "Invoice date",
+          "COMMANDE": "Purchase order",
+          "ARTICLE": "Item",
+          "QUANTITE": "Quantity",
+          "PRIX_NET": "Net price",
+          "DATE_PAIEMENT": "Payment date",
+          "MONTANT": "Amount",
+          "REFERENCE": "Reference",
+          "NATURE": "Type",
+          "DATE_IMPUTATION": "Posting date"
+        }
       }
     }
   },

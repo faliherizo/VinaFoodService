@@ -4,15 +4,16 @@ import type { ConnecteurFinancierGateway } from "../../application/port/Connecte
 import type { ResultatTirage } from "../../domaine/modele/Echanges";
 import type {
   ChargementComptable, ConnecteurFinancier, Correspondance, EnvoiComptable, EtatEnvoiComptable, LigneRejetee, ObjetInterne, PageListe,
-  ReglageFinancier, TypeChargement, TypeCorrespondance,
+  ProfilOData, ReglageFinancier, TypeChargement, TypeCorrespondance,
 } from "../../domaine/modele/ConnecteurFinancier";
 import type {
-  ChargementComptableDto, ConnecteurFinancierDto, CorrespondanceDto, EnvoiComptableDto, LigneRejeteeDto,
+  ChargementComptableDto, ConnecteurFinancierDto, CorrespondanceDto, EnvoiComptableDto, LigneRejeteeDto, ProfilODataDto,
 } from "../dto/ConnecteurFinancierDto";
 import type { ResultatEchangeDto } from "../dto/EchangesDto";
 import type { PageDto } from "../dto/RepriseDto";
 import {
-  versChargementComptable, versConnecteurFinancier, versCorrespondance, versEnvoiComptable, versLigneRejetee,
+  versChargementComptable, versConnecteurFinancier, versCorpsProfilOData, versCorrespondance, versEnvoiComptable, versLigneRejetee,
+  versProfilOData,
 } from "../mappeur/mappeurConnecteurFinancier";
 import { versResultat } from "../mappeur/mappeurEchanges";
 import { versPage } from "../mappeur/mappeurReprise";
@@ -89,5 +90,14 @@ export class ConnecteurFinancierGatewayHttp implements ConnecteurFinancierGatewa
   async listerRejets(chargement: string, page: number): Promise<PageListe<LigneRejetee>> {
     const chemin = `${RACINE}/chargements/${encodeURIComponent(chargement)}/rejets?${requete({}, page)}`;
     return versPage(await this.http.lire<PageDto<LigneRejeteeDto>>(chemin), versLigneRejetee);
+  }
+
+  async lireProfilOData(): Promise<ProfilOData> {
+    return versProfilOData(await this.http.lire<ProfilODataDto>(`${RACINE}/connecteur/profil`));
+  }
+
+  async remplacerProfilOData(profil: ProfilOData): Promise<ProfilOData> {
+    return versProfilOData(await this.http.remplacer<ProfilODataDto>(`${RACINE}/connecteur/profil`, versCorpsProfilOData(profil),
+      profil.version));
   }
 }
