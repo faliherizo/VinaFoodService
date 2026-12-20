@@ -8,7 +8,7 @@ const ACTE = { par: "chef", le: "2026-12-07T13:00:00Z" };
 const ARTICLE = { denreeId: "d", denree: "Poulet", uniteId: "kg", codeProduit: "N-1", format: "caisses de 18 kg", facteur: 18, commandee: 1,
   prix: 89.5 };
 const CONSTAT = { quantiteLivree: 1, quantiteRetournee: 0.5, quantiteAcceptee: 0.5, motifRetourId: "m", substitution: { description: "Lait 1 %",
-  prix: null, estAcceptee: true }, peremptionLe: "2026-12-20", ecart: "EXACT", saisie: ACTE };
+  prix: null, estAcceptee: true }, peremptionLe: "2026-12-20", numeroLot: "L-2611", ecart: "EXACT", saisie: ACTE };
 
 function gateway() {
   const http = new ClientHttpFactice({
@@ -114,10 +114,10 @@ describe("ApprovisionnementGatewayHttp — réceptions (VF-10)", () => {
     // Assert
     expect(reception).toMatchObject({ etat: "EN_COURS", numeroBonLivraison: null, livreeLe: null, attestee: null, remboursement: null });
     expect(reception.articles.map((article) => article.constat)).toEqual([null,
-      { quantiteLivree: 1, quantiteRetournee: 0, quantiteAcceptee: 1, motifRetourId: null, peremptionLe: null, ecart: "MANQUANT",
-        saisie: ACTE, substitution: { description: "Lait 1 %", prix: null, estAcceptee: true } },
-      { quantiteLivree: 0, quantiteRetournee: 0, quantiteAcceptee: 0, motifRetourId: null, peremptionLe: null, ecart: "MANQUANT",
-        saisie: ACTE, substitution: null }]);
+      { quantiteLivree: 1, quantiteRetournee: 0, quantiteAcceptee: 1, motifRetourId: null, peremptionLe: null, numeroLot: null,
+        ecart: "MANQUANT", saisie: ACTE, substitution: { description: "Lait 1 %", prix: null, estAcceptee: true } },
+      { quantiteLivree: 0, quantiteRetournee: 0, quantiteAcceptee: 0, motifRetourId: null, peremptionLe: null, numeroLot: null,
+        ecart: "MANQUANT", saisie: ACTE, substitution: null }]);
   });
 
   it("lit l'avis de livraison proposé : constats, lot, péremption ; champs absents et type inconnu tolérés", async () => {
@@ -155,12 +155,12 @@ describe("ApprovisionnementGatewayHttp — réceptions (VF-10)", () => {
 
   it.each([
     { cas: "conforme, sans substitution", saisie: { quantiteLivree: 1, estConforme: true, motifRetourId: "m", quantiteRetournee: 1,
-      substitution: null, peremptionLe: "" }, corps: { quantiteLivree: 1, estConforme: true, motifRetourId: null, quantiteRetournee: null,
-      substitution: null, peremptionLe: null } },
+      substitution: null, peremptionLe: "", numeroLot: " " }, corps: { quantiteLivree: 1, estConforme: true, motifRetourId: null,
+      quantiteRetournee: null, substitution: null, peremptionLe: null, numeroLot: null } },
     { cas: "non conforme, substituée", saisie: { quantiteLivree: 2, estConforme: false, motifRetourId: "", quantiteRetournee: 2,
-      substitution: { description: " ", prix: 24, estAcceptee: false }, peremptionLe: "2026-12-20" },
+      substitution: { description: " ", prix: 24, estAcceptee: false }, peremptionLe: "2026-12-20", numeroLot: " L-2611 " },
     corps: { quantiteLivree: 2, estConforme: false, motifRetourId: null, quantiteRetournee: 2,
-      substitution: { description: null, prix: 24, estAcceptee: false }, peremptionLe: "2026-12-20" } },
+      substitution: { description: null, prix: 24, estAcceptee: false }, peremptionLe: "2026-12-20", numeroLot: "L-2611" } },
   ])("constate un article $cas sur la version lue", async ({ saisie, corps }) => {
     // Arrange
     const { http, approvisionnement } = gateway();

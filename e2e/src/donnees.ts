@@ -37,6 +37,7 @@ import vf51 from "../donnees/vf51-rapports-comptables.json" with { type: "json" 
 import vf14 from "../donnees/vf14-alertes.json" with { type: "json" };
 import vf50 from "../donnees/vf50-abonnements-alertes.json" with { type: "json" };
 import vf52 from "../donnees/vf52-profils-tableau-de-bord.json" with { type: "json" };
+import vf56 from "../donnees/vf56-avis-et-ordre.json" with { type: "json" };
 import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
@@ -49,6 +50,7 @@ import vf32 from "../donnees/vf32-licences.json" with { type: "json" };
 import vf27 from "../donnees/vf27-sap.json" with { type: "json" };
 import vf28 from "../donnees/vf28-echanges-fournisseurs.json" with { type: "json" };
 import vf53 from "../donnees/vf53-reception-avis.json" with { type: "json" };
+import vf55 from "../donnees/vf55-lot-fournisseur.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf49 from "../donnees/vf49-reprise-inventaire.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
@@ -599,6 +601,9 @@ exiger(VF50.chemin === VF14.chemin, "vf50.chemin doit viser la liste des alertes
 exiger(VF50.cheminParametres === VF14.cheminParametres, "vf50.cheminParametres doit viser les seuils des alertes");
 export const VF52 = textes(vf52, "vf52");
 exiger(VF52.chemin === "/administration/tableau-de-bord", "vf52.chemin doit viser l'écran « Tableau de bord de l'organisation »");
+export const VF56 = textes(vf56, "vf56");
+exiger(VF56.cheminProfils === VF52.chemin, "vf56.cheminProfils doit viser l'écran « Tableau de bord de l'organisation »");
+exiger(VF56.cheminAvis === `${VF50.chemin}#mes-avis`, "vf56.cheminAvis doit viser la section « Mes avis » de la liste des alertes");
 
 /**
  * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les
@@ -1192,6 +1197,24 @@ export const VF53 = textes(vf53, "vf53");
 exiger(VF53.receptionChemin === `${VF10.listeChemin}/${VF10.envoyeeId}`, "vf53.receptionChemin : la réception de la commande de vf10");
 exiger(VF53.commande === VF10.envoyee && VF53.avis === VF28.avis, "vf53 : la commande de vf10 et l'avis de démonstration de vf28");
 exiger(Number(VF53.cibleTablette) >= 44, "vf53.cibleTablette : au moins 44 px");
+
+/**
+ * VF-55 — lot du fournisseur et avis hors ligne : une réception attendue fictive, avec ce que l'avis annonce pour son article, est
+ * ajoutée au paquet téléchargé (le jeu de démonstration n'en a aucune en cours) ; la recherche d'un numéro de lot lit le lot de
+ * démonstration de vf12. Rien n'est enregistré.
+ */
+export const VF55 = {
+  reception: vf55.reception,
+  lot: texte(vf55.reception.articles[0]?.annonce.lot, "vf55.reception.articles[0].annonce.lot"),
+  peremption: texte(vf55.reception.articles[0]?.annonce.peremptionLe, "vf55.reception.articles[0].annonce.peremptionLe"),
+  quantite: String(vf55.reception.articles[0]?.annonce.quantite),
+  lotMalForme: texte(vf55.lotMalForme, "vf55.lotMalForme"),
+  numeroInconnu: texte(vf55.numeroInconnu, "vf55.numeroInconnu"),
+  libelles: textes(vf55.libelles, "vf55.libelles"),
+  textes: textes(vf55.textes, "vf55.textes"),
+};
+exiger(VF55.textes.aucunNumero.includes(VF55.numeroInconnu), "vf55.textes.aucunNumero : cite le numéro inconnu");
+exiger(VF55.textes.propose.endsWith(vf55.reception.articles[0]?.annonce.numeroAvis ?? "?"), "vf55.textes.propose : cite l'avis");
 
 /**
  * VF-30 — espace résident et examen des demandes de traiteur (EF du service de traiteur) : seuls des refus sont provoqués

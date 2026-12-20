@@ -53,7 +53,8 @@ public record ArticleAttendu(DenreeId denree, String nom, UniteId unite, BigDeci
             return Optional.empty();
         }
         BigDecimal cout = constat.prixEffectif(commande.prix()).divide(facteur, DECIMALES_COUT, RoundingMode.HALF_UP);
-        return Optional.of(new EntreeRecue(denree, new EntreeRecue.Quantite(quantite, unite), cout, constat.peremption()));
+        return Optional.of(new EntreeRecue(denree, new EntreeRecue.Quantite(quantite, unite), cout, constat.peremption(),
+                constat.lot()));
     }
 
     /** Retour au fournisseur, valorisé au prix du livré ; vide si l'article est conforme. */

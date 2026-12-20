@@ -108,3 +108,12 @@ La livraison VF-52 sert la composition par profil et le budget (EF-60, EF-51,
 | Coût moyen par repas, contre le budget | Carte **« Budget consommé »** : réalisé ÷ budget au prorata du jour, en pour cent ; ses facteurs (budget annuel, au jour, réalisé, engagé, disponible) sont écrits dans la devise de tenue | Le budget se lit sur la consommation budgétaire publiée de `finance`. Le coût par repas reste le coût par portion servie (VF-25). |
 | — | Sans `finance.budget.lire`, la carte est annoncée « Indisponible » avec le motif « Vous n'avez pas la permission de lire cet indicateur », sans valeur | La carte retenue par un profil ne disparaît pas sans explication ; aucune donnée budgétaire n'est montrée. |
 
+## Écarts de la livraison VF-56
+
+La livraison VF-56 ajoute au bandeau de chaque écran le compteur des avis d'alertes non lus (EF-47,
+[ADR 0184](../../adr/0184-conservation-et-compteur-des-avis-d-alertes.md)). Le générateur des maquettes le montre sur le
+bandeau portable.
+
+| Maquette | Livraison | Motif |
+|---|---|---|
+| Bandeau : site, personne, « Aide », « Déconnexion » | Lien bordé **« n avis non lus »** avant « Aide », vers la section « Mes avis » de la liste des alertes (le focus s'y place) ; région `aria-live` polie ; « Aucun avis non lu » à zéro ; rien en cas d'échec de lecture. Absent de la console de la plateforme | Le client veut voir ses avis sans ouvrir la liste (Q-56). Le bandeau passe à la ligne sur un écran étroit (tablette, téléphone) plutôt que de recouvrir le titre. |

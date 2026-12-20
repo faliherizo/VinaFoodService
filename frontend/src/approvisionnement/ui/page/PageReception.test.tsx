@@ -14,9 +14,10 @@ import { rendreRoute } from "../../../test/rendu";
 const CHEMIN = "/approvisionnement/receptions/c-2";
 const ACTE = { par: "Alex Morin", le: "2026-12-07T14:00:00Z" };
 const EXACT: Constat = { quantiteLivree: 1, quantiteRetournee: 0, quantiteAcceptee: 1, motifRetourId: null, substitution: null,
-  peremptionLe: null, ecart: "EXACT", saisie: ACTE };
+  peremptionLe: null, numeroLot: null, ecart: "EXACT", saisie: ACTE };
 const RETOURNE: Constat = { quantiteLivree: 2, quantiteRetournee: 1, quantiteAcceptee: 1, motifRetourId: "m-qualite",
-  substitution: { description: "Cuisses de poulet", prix: 80, estAcceptee: true }, peremptionLe: "2026-12-20", ecart: "EN_TROP", saisie: ACTE };
+  substitution: { description: "Cuisses de poulet", prix: 80, estAcceptee: true }, peremptionLe: "2026-12-20",
+  numeroLot: "L-2611", ecart: "EN_TROP", saisie: ACTE };
 
 function constate(article: ArticleReception, constat: Constat): ArticleReception {
   return { ...article, constat };
@@ -270,6 +271,7 @@ describe("PageReception", () => {
     expect(modale.getByText("Lot annoncé : L-2611")).toBeInTheDocument();
     expect(modale.getByLabelText("Quantité livrée, en caisses de 16 L")).toHaveValue("0.5");
     expect(modale.getByLabelText("Date de péremption (facultative)")).toHaveValue("2027-01-15");
+    expect(modale.getByLabelText("Lot du fournisseur (facultatif)")).toHaveValue("L-2611");
     expect(modale.getByRole("checkbox", { name: "Un autre produit a été livré à la place" })).not.toBeChecked();
     expect(await violations(container)).toEqual([]);
     await utilisateur.click(modale.getByRole("button", { name: "Fermer" }));
@@ -278,6 +280,7 @@ describe("PageReception", () => {
     await utilisateur.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Enregistrer le constat" }));
     expect(await screen.findByText("Constat de Lait 2 % enregistré.")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Lait 2 %" })).toHaveTextContent("Livré 0,5, gardé 0,5, retourné 0");
+    expect(screen.getByRole("region", { name: "Lait 2 %" })).toHaveTextContent("Lot du fournisseur : L-2611");
   });
 
   it("propose zéro pour un article annoncé manquant, et coche la substitution annoncée", async () => {
@@ -325,9 +328,35 @@ describe("PageReception", () => {
     expect(modale.queryByText(/Proposé par l'avis/)).not.toBeInTheDocument();
     expect(modale.getByLabelText("Quantité livrée, en caisses de 16 L")).toHaveValue("1");
     expect(modale.getByLabelText("Date de péremption (facultative)")).toHaveValue("");
+    expect(modale.getByLabelText("Lot du fournisseur (facultatif)")).toHaveValue("");
     await utilisateur.click(modale.getByRole("button", { name: "Fermer" }));
     await utilisateur.click(screen.getByRole("button", { name: "Article suivant" }));
     expect(screen.getByRole("region", { name: "Poitrine de poulet" })).not.toHaveTextContent("Annoncé par le fournisseur");
+  });
+
+  it("refuse sous son champ un lot du fournisseur hors de sa forme, puis garde le lot corrigé (VF-55)", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container } = rendre(doublure({ receptions: [EN_COURS] }), "approvisionnement.recevoir");
+    await utilisateur.click(await screen.findByRole("button", { name: "Constater Lait 2 %" }));
+    const modale = within(screen.getByRole("dialog", { name: "Constat de Lait 2 %" }));
+    const lot = modale.getByLabelText("Lot du fournisseur (facultatif)");
+    await utilisateur.type(lot, "#L-77");
+    await utilisateur.click(modale.getByRole("button", { name: "Enregistrer le constat" }));
+    expect(await modale.findByText(/Numéro de lot du fournisseur invalide/)).toBeInTheDocument();
+    expect(lot).toHaveAttribute("aria-invalid", "true");
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.clear(lot);
+    await utilisateur.type(lot, " L-77 ");
+
+    // Act
+    await utilisateur.click(modale.getByRole("button", { name: "Enregistrer le constat" }));
+
+    // Assert
+    expect(await screen.findByText("Constat de Lait 2 % enregistré.")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Lait 2 %" })).toHaveTextContent("Lot du fournisseur : L-77");
+    await utilisateur.click(screen.getByRole("button", { name: "Constater Lait 2 %" }));
+    expect(within(screen.getByRole("dialog")).getByLabelText("Lot du fournisseur (facultatif)")).toHaveValue("L-77");
   });
 
   it("exige la case d'attestation, puis annonce les articles encore à constater", async () => {

@@ -1,5 +1,5 @@
 {
-  "_description": "Avis d'alertes par abonnement (VF-50, EF-47) : le camp ${camp} et la poitrine de poulet ${poulet} des jeux « prix-contrats » et « catalogue ». Le chef de cuisine suit les lots à utiliser en priorité sur tous ses sites. Valeurs fictives.",
+  "_description": "Avis d'alertes par abonnement (VF-50, EF-47) : le camp ${camp} et la poitrine de poulet ${poulet} des jeux « prix-contrats » et « catalogue ». Le chef de cuisine suit les lots à utiliser en priorité sur tous ses sites. Compteur des non lus et conservation des avis (VF-56). Valeurs fictives.",
   "requetes": {
     "mon abonnement": {
       "methode": "GET",
@@ -47,6 +47,20 @@
     "les abonnements des rôles": {
       "methode": "GET",
       "chemin": "/api/v1/pilotage/alertes/abonnements/roles"
+    },
+    "mes avis non lus": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes/avis/non-lus"
+    },
+    "la conservation des avis pendant un an": {
+      "methode": "POST",
+      "chemin": "/api/v1/retention/politique",
+      "corps": { "durees": { "AVIS_ALERTES": 365 } }
+    },
+    "la conservation des avis pendant six jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/retention/politique",
+      "corps": { "durees": { "AVIS_ALERTES": 6 } }
     }
   }
 }

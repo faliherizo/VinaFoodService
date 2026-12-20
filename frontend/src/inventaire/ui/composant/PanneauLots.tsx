@@ -1,9 +1,10 @@
-import { useId, useState } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { formaterDateCivile } from "../../../commun/domaine/regle/formatsLocaux";
+import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useLots } from "../../application/cas-utilisation/useInventaire";
-import type { Lot, Reference } from "../../domaine/modele/Inventaire";
+import type { FiltreLots, Lot, Reference } from "../../domaine/modele/Inventaire";
 import { ErreurLecture } from "./ErreurLecture";
 import { EtiquetteEcheance } from "./EtiquetteEcheance";
 import { useQuantiteAvecUnite } from "./useLibelles";
@@ -53,23 +54,55 @@ function TableauLots({ lots, unites }: { readonly lots: readonly Lot[]; readonly
   );
 }
 
-/** Onglet « Lots et péremption » (VF-12, EF-34) : lots restants du premier périmé ; filtre de ceux qui approchent de l'échéance. */
+/** Recherche d'un numéro de lot du fournisseur (rappel de produits, VF-55) : envoyée par « Chercher », retirée par « Effacer ». */
+function RechercheNumero({ numero, erreur, onChercher }: { readonly numero: string; readonly erreur: unknown;
+  readonly onChercher: (numero: string) => void }) {
+  const { t } = useTranslation();
+  const chercher = (evenement: SyntheticEvent<HTMLFormElement>) => {
+    evenement.preventDefault();
+    onChercher(valeurDuChamp(new FormData(evenement.currentTarget), "numero").trim());
+  };
+  return (
+    <form role="search" className="recherche-lot" onSubmit={chercher} noValidate>
+      <ChampFormulaire key={numero} libelle={t("inventaire.lots.rechercheNumero")} nom="numero" erreur={erreur}
+        aide={t("inventaire.lots.aideRechercheNumero")} valeurInitiale={numero} />
+      <div className="actions">
+        <button type="submit">{t("inventaire.lots.chercher")}</button>
+        {numero !== "" && <button type="button" onClick={() => onChercher("")}>{t("inventaire.lots.effacer")}</button>}
+      </div>
+    </form>
+  );
+}
+
+function MessageAucun({ filtre }: { readonly filtre: FiltreLots }) {
+  const { t } = useTranslation();
+  if (filtre.numero !== "") return <p>{t("inventaire.lots.aucunNumero", { numero: filtre.numero })}</p>;
+  return <p>{t(filtre.aEcheance ? "inventaire.lots.aucunAEcheance" : "inventaire.lots.aucun")}</p>;
+}
+
+/**
+ * Onglet « Lots et péremption » (VF-12, EF-34) : lots restants du premier périmé ; filtre de ceux qui approchent de l'échéance ;
+ * recherche par numéro de lot du fournisseur (rappel de produits, VF-55).
+ */
 export function PanneauLots({ siteId, unites }: Proprietes) {
   const { t } = useTranslation();
   const id = useId();
-  const [aEcheance, setAEcheance] = useState(false);
+  const [filtre, setFiltre] = useState<FiltreLots>({ aEcheance: false, numero: "" });
   const [page, setPage] = useState(1);
-  const lots = useLots(siteId, aEcheance, page);
+  const lots = useLots(siteId, filtre, page);
+  const aEcheance = filtre.aEcheance;
   return (
     <>
       <p>{t("inventaire.lots.explication")}</p>
+      <RechercheNumero numero={filtre.numero} erreur={lots.error}
+        onChercher={(numero) => { setFiltre({ ...filtre, numero }); setPage(1); }} />
       <div className="case">
-        <input id={id} type="checkbox" checked={aEcheance} onChange={(evenement) => { setAEcheance(evenement.currentTarget.checked); setPage(1); }} />
+        <input id={id} type="checkbox" checked={aEcheance} onChange={(evenement) => { setFiltre({ ...filtre, aEcheance: evenement.currentTarget.checked }); setPage(1); }} />
         <label htmlFor={id}>{t("inventaire.lots.seulementAEcheance")}</label>
       </div>
       {lots.isPending && <p role="status">{t("commun.chargement")}</p>}
       {lots.isError && <ErreurLecture erreur={lots.error} />}
-      {lots.data?.elements.length === 0 && <p>{t(aEcheance ? "inventaire.lots.aucunAEcheance" : "inventaire.lots.aucun")}</p>}
+      {lots.data?.elements.length === 0 && <MessageAucun filtre={filtre} />}
       {lots.data !== undefined && lots.data.elements.length > 0 && (
         <>
           <TableauLots lots={lots.data.elements} unites={unites} />

@@ -963,7 +963,8 @@
       "configuration.tableau.role-en-double": "This role is checked twice.",
       "configuration.tableau.role-inconnu": "This role no longer exists: uncheck it.",
       "configuration.tableau.profil-introuvable": "This profile no longer exists: close the window to reload the list.",
-      "configuration.tableau.profil-en-conflit": "Another profile already has this name or one of these roles."
+      "configuration.tableau.profil-en-conflit": "Another profile already has this name or one of these roles.",
+      "approvisionnement.reception.lot-invalide": "Invalid supplier lot number: 1 to 40 characters (letters, digits, space, . _ / -), starting with a letter or a digit."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -2045,7 +2046,11 @@
       "priorite": "Priority",
       "aidePriorite": "From 1 (highest) to 99.",
       "roles": "Attached roles",
-      "indicateurs": "Profile indicators, in platform order",
+      "indicateurs": "Profile indicators, in display order",
+      "aideOrdre": "Check the profile's indicators: they are displayed in the order of the list, which the “Move up” and “Move down” buttons change.",
+      "deplace": "“{{nom}}” at position {{position}} of {{total}}.",
+      "retenu": "“{{nom}}” selected, at position {{position}} of {{total}}.",
+      "retire": "“{{nom}}” removed from the profile.",
       "enregistrer": "Save the profile"
     }
   },
@@ -2096,7 +2101,7 @@
     "titre": "Retention and archiving",
     "explication": "Set, for each category, how long data stays active and then archived, according to your organization's retention schedule. Every operation is recorded in the register.",
     "durees": "Retention periods",
-    "sansDuree": "A category with no active period is never archived or destroyed, except the access log, kept 2 years until you set its period.",
+    "sansDuree": "A category with no active period is never archived or destroyed, except the access log, kept 2 years, and alert notices, kept 90 days, until you set their period.",
     "aide": "In days, from {{minimum}} to {{maximum}}. Leave empty to keep indefinitely.",
     "enregistrer": "Save retention periods",
     "enregistrees": "Retention periods saved.",
@@ -2104,7 +2109,8 @@
       "EVENEMENTS_SECURITE": "Closed security events",
       "NOTIFICATIONS": "Sent or failed notifications",
       "CONSULTATIONS_SENSIBLES": "Sensitive access log",
-      "JOURNAL_ACCES": "Access log (sign-ins, second factor)"
+      "JOURNAL_ACCES": "Access log (sign-ins, second factor)",
+      "AVIS_ALERTES": "Alert notices, read or unread"
     },
     "registre": {
       "titre": "Operations register",
@@ -5755,7 +5761,12 @@
       "echeance": "Status",
       "aucuneEcheance": "—",
       "aucun": "No lot at the site: deliveries received with an expiry date create them.",
-      "aucunAEcheance": "No lot is about to expire."
+      "aucunAEcheance": "No lot is about to expire.",
+      "rechercheNumero": "Supplier lot number",
+      "aideRechercheNumero": "Product recall: enter all or part of the number; case is ignored.",
+      "chercher": "Search",
+      "effacer": "Clear the search",
+      "aucunNumero": "No lot in stock has the number “{{numero}}”."
     },
     "lot": {
       "ouvrir": "Record a lot",
@@ -5974,7 +5985,8 @@
         "peremption": "Expires on {{jour}}",
         "constater": "Record {{denree}}",
         "precedent": "Previous item",
-        "suivant": "Next item"
+        "suivant": "Next item",
+        "lot": "Supplier lot: {{lot}}"
       },
       "constat": {
         "titre": "Record of {{denree}}",
@@ -5995,7 +6007,9 @@
         "refuser": "Refuse and return",
         "aideRefus": "A refused substitution is returned in full: choose “Non-compliant” and return the whole delivered quantity.",
         "peremption": "Expiry date (optional)",
-        "enregistrer": "Save the record"
+        "enregistrer": "Save the record",
+        "numeroLot": "Supplier lot (optional)",
+        "aideNumeroLot": "Number printed on the packaging: at most 40 characters (letters, digits, space, . _ / -). It follows the item into inventory."
       },
       "retours": {
         "legende": "Items returned to the supplier",
@@ -6879,7 +6893,13 @@
       "ajouterCompte": "Save the count",
       "aucunePrise": "No inventory count in progress in the site data.",
       "quantiteRequise": "Enter a quantity of zero or more.",
-      "motifRequis": "Choose the return reason for a non-compliant item."
+      "motifRequis": "Choose the return reason for a non-compliant item.",
+      "peremption": "Expiry date (optional)",
+      "numeroLot": "Supplier lot (optional)",
+      "aideNumeroLot": "At most 40 characters: letters, digits, space, . _ / -.",
+      "proposeParAvis": "Proposed by supplier notice {{numero}}: check, correct if needed, then save.",
+      "substitutionAnnoncee": "The notice announces item {{code}} delivered instead.",
+      "lotInvalide": "Invalid lot number: 1 to 40 characters (letters, digits, space, . _ / -), starting with a letter or a digit."
     },
     "parametres": {
       "titre": "Offline period",

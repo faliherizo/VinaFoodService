@@ -46,6 +46,20 @@ export function useMesAvis(page: number, taille: number): UseQueryResult<PageAvi
     placeholderData: keepPreviousData });
 }
 
+/** Relecture du compteur de l'en-tête : une minute, page visible seulement (budget de l'API, ADR 0184). */
+export const RELECTURE_COMPTEUR_AVIS_MS = 60_000;
+
+/**
+ * Nombre de mes avis non lus, pour l'en-tête (VF-56) : clé préfixée du tenant, sous celle des avis ; relu après chaque
+ * « Marquer comme lu » (invalidation du préfixe) et chaque minute tant que la page est visible.
+ */
+export function useAvisNonLus(): UseQueryResult<number> {
+  const gateway = usePilotageGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesPilotage.avisNonLus(session.locataire()), queryFn: () => gateway.avisNonLus(),
+    refetchInterval: RELECTURE_COMPTEUR_AVIS_MS, staleTime: RELECTURE_COMPTEUR_AVIS_MS / 2 });
+}
+
 export function useMarquerAvisLu(): UseMutationResult<void, Error, string> {
   const gateway = usePilotageGateway();
   const session = useSession();

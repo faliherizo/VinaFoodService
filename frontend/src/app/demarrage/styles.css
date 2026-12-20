@@ -220,6 +220,12 @@ header.bandeau { flex-wrap: wrap; }
   font-weight: 600; }
 .bouton-aide:hover { background: var(--survol-entete); }
 .bouton-aide + .deconnexion { margin-left: 0.5rem; }
+/* VF-56 : compteur des avis non lus, lien bordé comme « Aide », rangé à droite avant elle ; passe à la ligne sur un écran étroit. */
+.avis-en-tete { margin-left: auto; flex-shrink: 0; }
+.avis-en-tete a { padding: 0 var(--espace); border: 2px solid var(--sur-entete); border-radius: 6px; color: var(--sur-entete);
+  font-weight: 600; text-decoration: none; }
+.avis-en-tete a:hover { background: var(--survol-entete); text-decoration: underline; }
+.avis-en-tete + .bouton-aide, .avis-en-tete + .deconnexion { margin-left: 0.5rem; }
 .contenu-aide h3 { margin-top: 1rem; }
 .liste-aides { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 /* Connexion (UI-53) : colonne lisible, un bouton pleine largeur par profil de démonstration. */

@@ -15,11 +15,13 @@
 <rect x="310" y="8" width="258.5" height="44" rx="6" class="btn-e"/>
 <text x="326" y="35" class="bl" style="font-weight:700;">Site : Cuisine centrale Nord</text>
 <path d="M541.5 27 L546.5 33 L551.5 27" class="trait-bl"/>
+<rect x="921.3" y="8" width="132.2" height="44" rx="6" class="btn-e"/>
+<text x="987.4" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">2 avis non lus</text>
 <rect x="1065.5" y="8" width="64.1" height="44" rx="6" class="btn-e"/>
 <text x="1097.5" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Aide</text>
 <rect x="1141.6" y="8" width="122.4" height="44" rx="6" class="btn-e"/>
 <text x="1202.8" y="34.9" class="bl" style="font-weight:700;" text-anchor="middle">Déconnexion</text>
-<text x="1049.5" y="35" class="bl" text-anchor="end">Marc Tremblay · Chef cuisinier</text>
+<text x="905.3" y="35" class="bl" text-anchor="end">Marc Tremblay · Chef cuisinier</text>
 <rect x="0" y="60" width="256" height="800" rx="0" class="entete"/>
 <text x="20" y="99" class="bl" style="font-size:12.5px;font-weight:700;">SITE AU QUOTIDIEN</text>
 <path d="M222 97 L227 91 L232 97" class="trait-bl"/>

@@ -140,6 +140,77 @@ describe("PageParametresTableauDeBord", () => {
     expect(configuration.profils).toEqual([]);
   });
 
+  it("ordonne les indicateurs d'un profil au clavier, annonce chaque déplacement et garde le focus (VF-56)", async () => {
+    // Arrange
+    const configuration = new ConfigurationMemoire();
+    configuration.profils = [{ id: "p-0", nom: "Direction", priorite: 1, roles: [], indicateurs: ["COMMANDES_A_VALIDER", "COMMANDES_ENVOYEES"],
+      version: 2 }];
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/administration/tableau-de-bord", { configuration });
+    const profils = await screen.findByRole("region", { name: "Profils du tableau de bord" }, { timeout: 5000 });
+    await utilisateur.click(within(profils).getByRole("button", { name: "Modifier le profil « Direction »" }));
+    const modale = screen.getByRole("dialog", { name: "Modifier le profil « Direction »" });
+    const groupe = within(modale).getByRole("group", { name: "Indicateurs du profil, dans l'ordre d'affichage" });
+    expect(within(groupe).getByRole("button", { name: "Monter « Commandes à valider »" })).toBeDisabled();
+    within(groupe).getByRole("button", { name: "Descendre « Commandes à valider »" }).focus();
+
+    // Act
+    await utilisateur.keyboard("{Enter}");
+
+    // Assert
+    expect(within(groupe).getByText("« Commandes à valider » en position 2 sur 2.")).toBeInTheDocument();
+    expect(within(groupe).getByRole("button", { name: "Monter « Commandes à valider »" })).toHaveFocus();
+    expect(within(groupe).getAllByRole("listitem").map((item) => item.textContent.split("Monter")[0]))
+      .toEqual(["Commandes envoyées", "Commandes à valider"]);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le profil" }));
+    await within(profils).findByText("Indicateurs : Commandes envoyées, Commandes à valider");
+    expect(configuration.profils[0]?.indicateurs).toEqual(["COMMANDES_ENVOYEES", "COMMANDES_A_VALIDER"]);
+  });
+
+  it("garde le focus sur la commande du même indicateur entre deux extrémités, et annonce un indicateur retenu ou retiré (VF-56)", async () => {
+    // Arrange
+    const configuration = new ConfigurationMemoire();
+    configuration.profils = [{ id: "p-0", nom: "Direction", priorite: 1, roles: [], indicateurs: ["COMMANDES_A_VALIDER"], version: 0 }];
+    const utilisateur = userEvent.setup();
+    rendreRoute("/administration/tableau-de-bord", { configuration });
+    const profils = await screen.findByRole("region", { name: "Profils du tableau de bord" }, { timeout: 5000 });
+    await utilisateur.click(within(profils).getByRole("button", { name: "Modifier le profil « Direction »" }));
+    const groupe = within(screen.getByRole("dialog")).getByRole("group", { name: "Indicateurs du profil, dans l'ordre d'affichage" });
+    await utilisateur.click(within(groupe).getByRole("checkbox", { name: "Commandes envoyées" }));
+    expect(within(groupe).getByText("« Commandes envoyées » retenu, en position 2 sur 2.")).toBeInTheDocument();
+
+    // Act
+    await utilisateur.click(within(groupe).getByRole("button", { name: "Monter « Commandes envoyées »" }));
+
+    // Assert
+    expect(within(groupe).getByRole("button", { name: "Descendre « Commandes envoyées »" })).toHaveFocus();
+    await utilisateur.click(within(groupe).getByRole("checkbox", { name: "Commandes à valider" }));
+    expect(within(groupe).getByText("« Commandes à valider » retiré du profil.")).toBeInTheDocument();
+    expect(within(groupe).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("dit sous la légende des indicateurs qu'un profil en exige au moins un, et le relie à chaque case (VF-56)", async () => {
+    // Arrange
+    const configuration = new ConfigurationMemoire();
+    const utilisateur = userEvent.setup();
+    const { container } = rendreRoute("/administration/tableau-de-bord", { configuration });
+    const profils = await screen.findByRole("region", { name: "Profils du tableau de bord" }, { timeout: 5000 });
+    await utilisateur.click(within(profils).getByRole("button", { name: "Nouveau profil" }));
+    const modale = screen.getByRole("dialog", { name: "Nouveau profil" });
+    await utilisateur.type(within(modale).getByLabelText("Nom du profil"), "Terrain");
+    await utilisateur.type(within(modale).getByLabelText(/^Priorité/u), "2");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer le profil" }));
+
+    // Assert
+    const groupe = within(modale).getByRole("group", { name: "Indicateurs du profil, dans l'ordre d'affichage" });
+    expect(await within(groupe).findByText("Retenez de 1 à 12 indicateurs.")).toBeInTheDocument();
+    expect(within(groupe).getByRole("checkbox", { name: "Commandes envoyées" })).toHaveAccessibleDescription("Retenez de 1 à 12 indicateurs.");
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("annonce un profil modifié entre-temps", async () => {
     // Arrange
     const configuration = new ConfigurationMemoire();

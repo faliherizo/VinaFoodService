@@ -124,7 +124,8 @@ public class ReceptionCommandeController {
                 Optional.ofNullable(demande.motifRetourId()).map(MotifRetourId::new), Optional.ofNullable(demande.quantiteRetournee()));
         return new ConstaterArticleCommande.Saisie(Optional.ofNullable(demande.quantiteLivree()), qualite,
                 Optional.ofNullable(demande.substitution()).map(ReceptionCommandeController::substitution),
-                Optional.ofNullable(demande.peremptionLe()));
+                new ConstaterArticleCommande.Tracabilite(Optional.ofNullable(demande.peremptionLe()),
+                        Optional.ofNullable(demande.numeroLot())));
     }
 
     private static ConstaterArticleCommande.SaisieSubstitution substitution(SubstitutionReceptionDemande substitution) {

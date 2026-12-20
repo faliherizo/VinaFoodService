@@ -17,6 +17,7 @@ function client() {
       page: 2, totalPages: 2, total: 12 }, nonLus: 3 }),
     "/api/v1/pilotage/alertes/avis?page=1&taille=10": () => ({ avis: { page: 1, totalPages: 1, total: 0 }, nonLus: 0 }),
     "/api/v1/pilotage/alertes/avis/a%2Fb/lecture": () => undefined,
+    "/api/v1/pilotage/alertes/avis/non-lus": () => ({ nonLus: 4 }),
   });
 }
 
@@ -109,5 +110,13 @@ describe("PilotageGatewayHttp — abonnements et avis d'alertes", () => {
 
     // Assert
     expect(http.appels[0]?.chemin).toBe("/api/v1/pilotage/alertes/avis/a%2Fb/lecture");
+  });
+
+  it("lit le nombre de mes avis non lus (VF-56)", async () => {
+    // Act
+    const nonLus = await new PilotageGatewayHttp(client()).avisNonLus();
+
+    // Assert
+    expect(nonLus).toBe(4);
   });
 });

@@ -63,6 +63,7 @@ import { PageBrouillonRecette } from "../../recette/ui/page/PageBrouillonRecette
 import { PageCoutsRecettes } from "../../cout/ui/page/PageCoutsRecettes";
 import { PageJournee } from "../../production/ui/page/PageJournee";
 import { BandeauSynchronisation } from "../../synchronisation/ui/composant/BandeauSynchronisation";
+import { IndicateurAvisNonLus } from "../../pilotage/ui/composant/IndicateurAvisNonLus";
 import { PageParametresSynchronisation } from "../../synchronisation/ui/page/PageParametresSynchronisation";
 import { PageSynchronisation } from "../../synchronisation/ui/page/PageSynchronisation";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
@@ -452,6 +453,7 @@ function Gabarit() {
           {t("application.menu")}
         </button>
         <p>{t("application.titre")}</p>
+        {!estPlateforme && <IndicateurAvisNonLus />}
         <AideEcranCourant />
         <BoutonDeconnexion />
       </header>

@@ -31,7 +31,7 @@ function versConstat(dto: ConstatReceptionDto): Constat {
   return { quantiteLivree: dto.quantiteLivree, quantiteRetournee: dto.quantiteRetournee, quantiteAcceptee: dto.quantiteAcceptee,
     motifRetourId: dto.motifRetourId ?? null, substitution: substitution === null ? null
       : { description: substitution.description, prix: substitution.prix ?? null, estAcceptee: substitution.estAcceptee },
-    peremptionLe: dto.peremptionLe ?? null, ecart: ecartLivraison(dto.ecart), saisie: { par: dto.saisie.par, le: dto.saisie.le } };
+    peremptionLe: dto.peremptionLe ?? null, numeroLot: dto.numeroLot ?? null, ecart: ecartLivraison(dto.ecart), saisie: { par: dto.saisie.par, le: dto.saisie.le } };
 }
 
 function versArticle(dto: ArticleReceptionDto): ArticleReception {
@@ -85,5 +85,5 @@ export function versDemandeConstat(saisie: SaisieConstat): Record<string, unknow
     quantiteRetournee: saisie.estConforme ? null : saisie.quantiteRetournee,
     substitution: substitution === null ? null
       : { description: vide(substitution.description), prix: substitution.prix, estAcceptee: substitution.estAcceptee },
-    peremptionLe: vide(saisie.peremptionLe) };
+    peremptionLe: vide(saisie.peremptionLe), numeroLot: vide(saisie.numeroLot) };
 }

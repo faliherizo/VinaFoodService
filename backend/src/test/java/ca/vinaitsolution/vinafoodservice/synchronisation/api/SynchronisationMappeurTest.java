@@ -8,6 +8,8 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.ComptesHorsLigne;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.PriseHorsLigneVue;
+import ca.vinaitsolution.vinafoodservice.synchronisation.api.dto.AnnonceAvisPaquetReponse;
+import ca.vinaitsolution.vinafoodservice.synchronisation.api.dto.ArticlePaquetReponse;
 import ca.vinaitsolution.vinafoodservice.synchronisation.api.dto.CompteSynchronisationDemande;
 import ca.vinaitsolution.vinafoodservice.synchronisation.api.dto.ConstatSynchronisationDemande;
 import ca.vinaitsolution.vinafoodservice.synchronisation.api.dto.LotSynchronisationDemande;
@@ -46,7 +48,7 @@ class SynchronisationMappeurTest {
         UUID motif = UUID.randomUUID();
         OperationSynchronisationDemande constat = new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
                 new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), 2L, BigDecimal.TEN, false, motif, BigDecimal.ONE,
-                        LocalDate.of(2026, 12, 20)), null).demande();
+                        LocalDate.of(2026, 12, 20), "LOT-A1"), null).demande();
         OperationSynchronisationDemande compte = new Saisie(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null,
                 new CompteSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), BigDecimal.TWO, null, null, null)).demande();
 
@@ -60,6 +62,7 @@ class SynchronisationMappeurTest {
         assertThat(traduit.saisie().estConforme()).isFalse();
         assertThat(traduit.saisie().retour()).isEqualTo(new ReceptionsHorsLigne.Retour(Optional.of(motif), Optional.of(BigDecimal.ONE)));
         assertThat(traduit.saisie().peremption()).contains(LocalDate.of(2026, 12, 20));
+        assertThat(traduit.saisie().lot()).contains("LOT-A1");
         ComptesHorsLigne.Compte compteTraduit = ((SynchroniserLotCommande.CompteInventaire) commande.operations().get(1).charge()).compte();
         assertThat(compteTraduit.quantite()).isEqualTo(new ComptesHorsLigne.Quantite(Optional.of(BigDecimal.TWO), Optional.empty(), false));
         assertThat(compteTraduit.luLe()).isEmpty();
@@ -70,7 +73,7 @@ class SynchronisationMappeurTest {
         // Arrange
         OperationSynchronisationDemande constat = new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
                 new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), 0L, null, null, UUID.randomUUID(), BigDecimal.ONE,
-                        null), null).demande();
+                        null, null), null).demande();
 
         // Act
         SynchroniserLotCommande commande = SynchronisationMappeur.commande(LOCATAIRE, new LotSynchronisationDemande(List.of(constat)),
@@ -113,13 +116,13 @@ class SynchronisationMappeurTest {
                 new Saisie(null, "COMPTE_INVENTAIRE", null, null, null).demande(),
                 new Saisie(UUID.randomUUID(), "INCONNU", SAISIE, null, null).demande(),
                 new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
-                        new ConstatSynchronisationDemande(UUID.randomUUID(), null, 0L, null, null, null, null, null), null).demande(),
+                        new ConstatSynchronisationDemande(UUID.randomUUID(), null, 0L, null, null, null, null, null, null), null).demande(),
                 new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
-                        new ConstatSynchronisationDemande(null, UUID.randomUUID(), 0L, null, null, null, null, null), null).demande(),
+                        new ConstatSynchronisationDemande(null, UUID.randomUUID(), 0L, null, null, null, null, null, null), null).demande(),
                 new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
-                        new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), null, null, null, null, null, null), null).demande(),
+                        new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), null, null, null, null, null, null, null), null).demande(),
                 new Saisie(UUID.randomUUID(), "CONSTAT_RECEPTION", SAISIE,
-                        new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), -1L, null, null, null, null, null), null).demande(),
+                        new ConstatSynchronisationDemande(UUID.randomUUID(), UUID.randomUUID(), -1L, null, null, null, null, null, null), null).demande(),
                 new Saisie(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null,
                         new CompteSynchronisationDemande(UUID.randomUUID(), null, null, null, null, null)).demande(),
                 new Saisie(UUID.randomUUID(), "COMPTE_INVENTAIRE", SAISIE, null,
@@ -178,7 +181,11 @@ class SynchronisationMappeurTest {
                 new PaquetSiteVue.Validite(SAISIE, SAISIE.plusSeconds(3600), 1),
                 List.of(new ReceptionHorsLigneVue(UUID.randomUUID(), "C-1", new ReceptionHorsLigneVue.Bon("BL-1", LocalDate.of(2026, 12, 6)),
                         2, List.of(new ReceptionHorsLigneVue.ArticleHorsLigne(denree, "Poulet", "Caisse 18 kg", BigDecimal.TWO,
-                        Optional.empty())))),
+                        Optional.empty(), Optional.of(new ReceptionHorsLigneVue.AnnonceAvis("ASN-1", "SUBSTITUTION", BigDecimal.ONE,
+                        Optional.of("LOT-7"), Optional.of(LocalDate.of(2027, 1, 15)), Optional.of("DN-9")))),
+                        new ReceptionHorsLigneVue.ArticleHorsLigne(UUID.randomUUID(), "Lait", "Caisse 4 L", BigDecimal.ONE,
+                        Optional.of(BigDecimal.ONE), Optional.of(new ReceptionHorsLigneVue.AnnonceAvis("ASN-1", "MANQUANT",
+                        BigDecimal.ZERO, Optional.empty(), Optional.empty(), Optional.empty())))))),
                 List.of(new MotifRetourVue(UUID.randomUUID(), "QUALITE", Map.of("fr-CA", "Qualité"), true)),
                 Optional.of(new PriseHorsLigneVue(UUID.randomUUID(), SAISIE, List.of(new PriseHorsLigneVue.LigneHorsLigne(denree, "Farine",
                         UUID.randomUUID(), Optional.of(BigDecimal.ONE), Optional.of(SAISIE))))), PaquetSiteVue.Registres.AUCUN);
@@ -189,6 +196,9 @@ class SynchronisationMappeurTest {
         // Assert
         assertThat(reponse.receptions().getFirst().numeroBonLivraison()).isEqualTo("BL-1");
         assertThat(reponse.receptions().getFirst().articles().getFirst().livree()).isNull();
+        assertThat(reponse.receptions().getFirst().articles()).extracting(ArticlePaquetReponse::annonce).containsExactly(
+                new AnnonceAvisPaquetReponse("ASN-1", "SUBSTITUTION", BigDecimal.ONE, "LOT-7", LocalDate.of(2027, 1, 15), "DN-9"),
+                new AnnonceAvisPaquetReponse("ASN-1", "MANQUANT", BigDecimal.ZERO, null, null, null));
         assertThat(reponse.motifsRetour().getFirst().libelles()).containsEntry("fr-CA", "Qualité");
         assertThat(reponse.prise().lignes().getFirst().compteeLe()).isEqualTo(SAISIE);
         assertThat(SynchronisationMappeur.paquet(new PaquetSiteVue(paquet.site(), paquet.validite(), List.of(), List.of(),

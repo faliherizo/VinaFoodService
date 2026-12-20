@@ -15,7 +15,7 @@ function gateway() {
     "/api/v1/inventaire/parametres": () => ({ seuilEcart: 10, comptageAveugle: true, delaiEcheanceJours: 7, version: 2 }),
     "PUT /api/v1/inventaire/parametres": () => undefined,
     "/api/v1/inventaire/sites/s/lots?aEcheance=true&page=1&taille=20": () => ({ elements: [LOT], page: 1, totalPages: 1 }),
-    "/api/v1/inventaire/sites/s/lots?page=2&taille=20": () => ({ elements: [{ id: "m", denreeId: "d", uniteId: "kg", quantiteRestante: 1,
+    "/api/v1/inventaire/sites/s/lots?numero=l-26&page=2&taille=20": () => ({ elements: [{ id: "m", denreeId: "d", uniteId: "kg", quantiteRestante: 1,
       echeance: "INCONNUE" }], page: 2, totalPages: 2 }),
     "/api/v1/inventaire/sites/s/lots": () => ({ id: "l-nouveau" }),
     "/api/v1/inventaire/sites/s/references-congelation": () => ({ lieux: [{ id: "c", code: "C-1", nom: "Congélateur" }],
@@ -44,16 +44,16 @@ describe("InventaireGatewayHttp — lots et congélation (VF-12)", () => {
     expect(http.appels.at(-1)?.corps).toEqual({ seuilEcart: 10, comptageAveugle: true, delaiEcheanceJours: 14 });
   });
 
-  it("liste les lots à échéance, puis une page sans détail facultatif ni échéance connue", async () => {
+  it("liste les lots à échéance, puis une page d'un numéro de lot cherché sans détail facultatif ni échéance connue", async () => {
     // Arrange
     const { inventaire } = gateway();
 
     // Act
-    const aEcheance = await inventaire.listerLots("s", true, 1);
+    const aEcheance = await inventaire.listerLots("s", { aEcheance: true, numero: "" }, 1);
 
     // Assert
     expect(aEcheance.elements).toEqual([{ ...LOT, lieu: { id: "c", nom: "Congélateur" } }]);
-    expect((await inventaire.listerLots("s", false, 2)).elements).toEqual([{ id: "m", denreeId: "d", code: "", nom: "", uniteId: "kg",
+    expect((await inventaire.listerLots("s", { aEcheance: false, numero: "  l-26 " }, 2)).elements).toEqual([{ id: "m", denreeId: "d", code: "", nom: "", uniteId: "kg",
       numero: null, quantiteRestante: 1, peremption: null, congeleLe: null, lieu: null, echeance: null }]);
   });
 

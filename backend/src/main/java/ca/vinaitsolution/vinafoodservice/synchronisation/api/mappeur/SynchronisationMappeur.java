@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.ComptesHorsLigne;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.PriseHorsLigneVue;
+import ca.vinaitsolution.vinafoodservice.synchronisation.api.dto.AnnonceAvisPaquetReponse;
 import ca.vinaitsolution.vinafoodservice.synchronisation.api.dto.ArticlePaquetReponse;
 import ca.vinaitsolution.vinafoodservice.synchronisation.api.dto.CompteSynchronisationDemande;
 import ca.vinaitsolution.vinafoodservice.synchronisation.api.dto.ConflitSynchronisationReponse;
@@ -125,7 +126,7 @@ public final class SynchronisationMappeur {
                 Optional.ofNullable(constat.motifRetourId()), Optional.ofNullable(constat.quantiteRetournee()));
         return Optional.of(new SynchroniserLotCommande.ConstatReception(new ReceptionsHorsLigne.Constat(constat.commandeId(),
                 constat.denreeId(), constat.versionLue(), new ReceptionsHorsLigne.Saisie(Optional.ofNullable(constat.quantiteLivree()),
-                estConforme, retour, Optional.ofNullable(constat.peremptionLe())))));
+                estConforme, retour, Optional.ofNullable(constat.peremptionLe()), Optional.ofNullable(constat.numeroLot())))));
     }
 
     private static Optional<SynchroniserLotCommande.Charge> compte(CompteSynchronisationDemande compte, String champ,
@@ -164,7 +165,13 @@ public final class SynchronisationMappeur {
     private static ReceptionPaquetReponse reception(ReceptionHorsLigneVue reception) {
         return new ReceptionPaquetReponse(reception.commandeId(), reception.numero(), reception.bon().numero(), reception.bon().livreLe(),
                 reception.version(), reception.articles().stream().map(article -> new ArticlePaquetReponse(article.denreeId(),
-                        article.denreeNom(), article.format(), article.commandee(), article.livree().orElse(null))).toList());
+                        article.denreeNom(), article.format(), article.commandee(), article.livree().orElse(null),
+                        article.annonce().map(SynchronisationMappeur::annonce).orElse(null))).toList());
+    }
+
+    private static AnnonceAvisPaquetReponse annonce(ReceptionHorsLigneVue.AnnonceAvis annonce) {
+        return new AnnonceAvisPaquetReponse(annonce.numeroAvis(), annonce.type(), annonce.quantite(), annonce.lot().orElse(null),
+                annonce.peremption().orElse(null), annonce.codeSubstitut().orElse(null));
     }
 
     private static MotifRetourPaquetReponse motif(MotifRetourVue motif) {

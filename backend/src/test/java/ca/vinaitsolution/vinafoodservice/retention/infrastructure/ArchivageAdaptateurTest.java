@@ -96,6 +96,25 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitArchiverEnFamilleAdministrativeLesAvisDAlertesEchusPuisEnDisposer() {
+        // Arrange
+        avis(locataire, "2024-01-10T10:00:00Z");
+        avis(locataire, "2026-01-10T10:00:00Z");
+        avis(autre, "2024-01-10T10:00:00Z");
+
+        // Act
+        int archivees = archivage.archiver(new LocataireId(locataire), "AVIS_ALERTES", LIMITE, 1000);
+
+        // Assert
+        assertThat(archivees).isEqualTo(1);
+        assertThat(compter("pilotage.avis_alerte", locataire)).isEqualTo(1);
+        assertThat(compter("pilotage.avis_alerte", autre)).isEqualTo(1);
+        assertThat(archive.lister(new LocataireId(locataire), Optional.of("AVIS_ALERTES"), new Pagination(1, 20)).elements())
+                .singleElement().satisfies(document -> assertThat(document.famille()).isEqualTo("ADMINISTRATIVE"));
+        assertThat(archivage.disposer(new LocataireId(locataire), "AVIS_ALERTES", Instant.now().plusSeconds(60), 1000)).isEqualTo(1);
+    }
+
+    @Test
     void doitDetruireLesArchivesEchuesDeLaCategorieSeulement() {
         // Arrange
         evenement(locataire, "2024-01-10T08:00:00Z", "2024-01-20T10:00:00Z");
@@ -157,6 +176,13 @@ class ArchivageAdaptateurTest extends IntegrationPostgres {
         proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, personne_id, element_id, horodatage) "
                 + "VALUES (?, ?, 'archiviste', 'DEMASQUAGE_IDENTIFIANT', ?, ?, ?::timestamptz)").params(tenant, UUID.randomUUID(),
                 UUID.randomUUID(), UUID.randomUUID(), horodatage).update();
+    }
+
+    private void avis(UUID tenant, String emisLe) {
+        proprietaire().sql("INSERT INTO pilotage.avis_alerte (locataire_id, id, destinataire, cle, type, site_id, emis_le) "
+                + "VALUES (:l, :id, 'jtremblay', :cle, 'DATE_LIMITE', :site, CAST(:e AS timestamptz))").param("l", tenant)
+                .param("id", UUID.randomUUID()).param("cle", "DATE_LIMITE:" + UUID.randomUUID()).param("site", UUID.randomUUID())
+                .param("e", emisLe).update();
     }
 
     private void acces(UUID tenant, String horodatage) {

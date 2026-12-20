@@ -29,12 +29,14 @@ public interface ReceptionsHorsLigne {
     int RECEPTIONS_MAX = 50;
 
     /**
-     * Réceptions commencées et non attestées du site, avec leurs articles et le dernier constat de chacun ; vide pour un site
-     * inconnu, mal formé ou d'un autre tenant. Aucune portée d'utilisateur n'est appliquée : le lecteur vérifie la sienne.
+     * Réceptions commencées et non attestées du site, avec leurs articles, le dernier constat de chacun et ce que l'avis de livraison
+     * le plus récent de la commande en annonce (VF-55) ; vide pour un site inconnu, mal formé ou d'un autre tenant. Aucune portée
+     * d'utilisateur n'est appliquée : le lecteur vérifie la sienne.
      *
      * @param siteId identifiant (UUID textuel) du site
      */
-    @LectureComposeeBornee(borne = "≤ 50 réceptions en cours d'un site ; leurs articles (≤ 1 par denrée commandée)")
+    @LectureComposeeBornee(borne = "≤ 50 réceptions en cours d'un site ; leurs articles (≤ 1 par denrée commandée) ; "
+            + "l'avis le plus récent de chacune")
     List<ReceptionHorsLigneVue> enCours(LocataireId locataire, String siteId);
 
     /**
@@ -56,13 +58,14 @@ public interface ReceptionsHorsLigne {
         }
     }
 
-    /** Quantité livrée, conformité (sinon motif et quantité retournée) et date de péremption inscrite. */
-    record Saisie(Optional<BigDecimal> livree, boolean estConforme, Retour retour, Optional<LocalDate> peremption) {
+    /** Quantité livrée, conformité (sinon motif et quantité retournée), date de péremption et numéro de lot du fournisseur inscrits. */
+    record Saisie(Optional<BigDecimal> livree, boolean estConforme, Retour retour, Optional<LocalDate> peremption, Optional<String> lot) {
 
         public Saisie {
             Objects.requireNonNull(livree, "livree");
             Objects.requireNonNull(retour, "retour");
             Objects.requireNonNull(peremption, "peremption");
+            Objects.requireNonNull(lot, "lot");
         }
     }
 

@@ -4,7 +4,7 @@
   "nouveau": "Nouveau profil",
   "nom": "Nom du profil",
   "roles": "Rôles rattachés",
-  "indicateurs": "Indicateurs du profil, dans l'ordre de la plateforme",
+  "indicateurs": "Indicateurs du profil, dans l'ordre d'affichage",
   "enregistrer": "Enregistrer le profil",
   "fermer": "Fermer",
   "erreurNom": "Donnez au profil un nom de 1 à 80 caractères."

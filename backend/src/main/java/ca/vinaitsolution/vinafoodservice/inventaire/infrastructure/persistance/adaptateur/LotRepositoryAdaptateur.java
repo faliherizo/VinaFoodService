@@ -147,7 +147,7 @@ public class LotRepositoryAdaptateur implements LotRepository, LotsLecture {
                                                    CriteresLots criteres) {
         return requete.param("locataire", locataire.valeur()).param("site", site.valeur())
                 .param("denree", criteres.denree().map(DenreeId::valeur).orElse(null))
-                .param("horizon", criteres.peremptionAuPlusTard().orElse(null));
+                .param("horizon", criteres.peremptionAuPlusTard().orElse(null)).param("numero", criteres.numero().orElse(null));
     }
 
     private static Lot lot(LocataireId locataire, ResultSet ligne) throws SQLException {

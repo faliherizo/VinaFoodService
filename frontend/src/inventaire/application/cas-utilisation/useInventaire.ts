@@ -1,7 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  Congelation, Lot, ReferencesCongelation,
+  Congelation, FiltreLots, Lot, ReferencesCongelation,
   LigneBilan, Mouvement, PageListe, ParametresInventaire, Periode, PositionDenree, ReferencesInventaire, SyntheseSite, ValeurSite,
 } from "../../domaine/modele/Inventaire";
 import { clesInventaire } from "../cle/clesInventaire";
@@ -54,12 +54,15 @@ export function useBilan(siteId: string, periode: Periode, page: number): UseQue
     queryFn: () => gateway.lireBilan(siteId, periode, page) });
 }
 
-/** Lots du site (VF-12, EF-34), du premier périmé ; `aEcheance` : seulement ceux qui approchent de leur échéance. */
-export function useLots(siteId: string, aEcheance: boolean, page: number): UseQueryResult<PageListe<Lot>> {
+/**
+ * Lots du site (VF-12, EF-34), du premier périmé ; `aEcheance` : seulement ceux qui approchent de leur échéance ; `numero` : ceux dont
+ * le numéro de lot du fournisseur le contient (rappel, VF-55).
+ */
+export function useLots(siteId: string, filtre: FiltreLots, page: number): UseQueryResult<PageListe<Lot>> {
   const gateway = useInventaireGateway();
   const session = useSession();
-  return useQuery({ queryKey: clesInventaire.lots(session.locataire(), siteId, aEcheance, page),
-    queryFn: () => gateway.listerLots(siteId, aEcheance, page) });
+  return useQuery({ queryKey: clesInventaire.lots(session.locataire(), siteId, filtre, page),
+    queryFn: () => gateway.listerLots(siteId, filtre, page) });
 }
 
 /** Lieux, durées de conservation et surplus congelables du site ; rien n'est demandé sans site. */

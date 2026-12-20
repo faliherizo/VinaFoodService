@@ -180,6 +180,22 @@ class AbonnementsAlertesControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitCompterMesAvisNonLusPourLEnTeteEtLeRemettreAZeroApresLecture() throws Exception {
+        // Arrange
+        String id = premierAvis();
+        ResultActions avant = lire(AVIS + "/non-lus", lecteur);
+
+        // Act
+        envoyer(post(AVIS + "/" + id + "/lecture"), lecteur, "").andExpect(status().isNoContent());
+
+        // Assert
+        avant.andExpect(status().isOk()).andExpect(jsonPath("$.nonLus").value(1)).andExpect(jsonPath("$.*", hasSize(1)));
+        lire(AVIS + "/non-lus", lecteur).andExpect(jsonPath("$.nonLus").value(0));
+        lire(AVIS + "/non-lus", configurateur).andExpect(status().isOk()).andExpect(jsonPath("$.nonLus").value(0));
+        lire(AVIS + "/non-lus", Jetons.porteur(UUID.randomUUID(), LECTURES)).andExpect(jsonPath("$.nonLus").value(0));
+    }
+
+    @Test
     void doitRendreIntrouvableLAvisDAutrui() throws Exception {
         // Arrange
         String id = premierAvis();

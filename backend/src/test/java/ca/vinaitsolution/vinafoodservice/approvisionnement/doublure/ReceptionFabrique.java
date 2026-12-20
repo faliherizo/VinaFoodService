@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.BonLivraison;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifRetourId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroLotFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.QuantiteRecue;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Retour;
@@ -30,6 +31,7 @@ public final class ReceptionFabrique {
     public static final Instant RECUE = Instant.parse("2026-12-07T09:00:00Z");
     public static final LocalDate LIVRAISON = LocalDate.of(2026, 12, 7);
     public static final MotifRetourId QUALITE = new MotifRetourId(new UUID(7, 1));
+    public static final NumeroLotFournisseur LOT = new NumeroLotFournisseur("LOT-2611");
 
     private final CommandeFabrique commandes = new CommandeFabrique();
 
@@ -56,16 +58,16 @@ public final class ReceptionFabrique {
 
     public static ConstatArticle conforme(String livree) {
         return new ConstatArticle(new QuantiteRecue(new BigDecimal(livree)), Optional.empty(), Optional.empty(),
-                Optional.of(LIVRAISON.plusDays(5)));
+                Optional.of(LIVRAISON.plusDays(5)), Optional.of(LOT));
     }
 
     public static ConstatArticle nonConforme(String livree, String retournee) {
         return new ConstatArticle(new QuantiteRecue(new BigDecimal(livree)), Optional.of(new Retour(QUALITE,
-                new QuantiteRecue(new BigDecimal(retournee)))), Optional.empty(), Optional.empty());
+                new QuantiteRecue(new BigDecimal(retournee)))), Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     public static ConstatArticle substitue(String livree, String prix) {
         return new ConstatArticle(new QuantiteRecue(new BigDecimal(livree)), Optional.empty(),
-                Optional.of(new Substitution("Lait 1 %", Optional.of(new BigDecimal(prix)), true)), Optional.empty());
+                Optional.of(new Substitution("Lait 1 %", Optional.of(new BigDecimal(prix)), true)), Optional.empty(), Optional.empty());
     }
 }

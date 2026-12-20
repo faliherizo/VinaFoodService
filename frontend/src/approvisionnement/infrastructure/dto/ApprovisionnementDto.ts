@@ -120,6 +120,7 @@ export interface ConstatReceptionDto {
   readonly motifRetourId?: string | null;
   readonly substitution?: SubstitutionReceptionDto | null;
   readonly peremptionLe?: string | null;
+  readonly numeroLot?: string | null;
   readonly ecart: string;
   readonly saisie: ActeDto;
 }

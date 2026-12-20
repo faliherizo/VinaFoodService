@@ -42,9 +42,10 @@ public record ReceptionAttestee(LocataireId locataire, Origine origine, Attestat
 
     /**
      * Denrée gardée : quantité positive dans son unité principale, coût par unité principale (prix figé de la commande ou de la
-     * substitution), date de péremption reçue, qui identifie le lot créé à l'entrée (VF-12).
+     * substitution), date de péremption et numéro de lot du fournisseur reçus, qui identifient le lot créé à l'entrée (VF-12, VF-55).
      */
-    public record Entree(UUID denree, BigDecimal quantite, UUID unite, BigDecimal coutUnitaire, Optional<LocalDate> peremption) {
+    public record Entree(UUID denree, BigDecimal quantite, UUID unite, BigDecimal coutUnitaire, Optional<LocalDate> peremption,
+                         Optional<String> numeroLot) {
 
         public Entree {
             Objects.requireNonNull(denree, "denree");
@@ -52,6 +53,7 @@ public record ReceptionAttestee(LocataireId locataire, Origine origine, Attestat
             Objects.requireNonNull(unite, "unite");
             Objects.requireNonNull(coutUnitaire, "coutUnitaire");
             Objects.requireNonNull(peremption, "peremption");
+            Objects.requireNonNull(numeroLot, "numeroLot");
         }
     }
 

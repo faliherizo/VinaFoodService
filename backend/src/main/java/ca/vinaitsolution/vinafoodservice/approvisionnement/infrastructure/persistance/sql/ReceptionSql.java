@@ -20,8 +20,8 @@ public final class ReceptionSql {
 
     /** Dernier constat de chaque denrée (rang le plus élevé). */
     public static final String DERNIERS_CONSTATS = "SELECT DISTINCT ON (denree_id) denree_id, quantite_livree, quantite_retournee, "
-            + "motif_retour_id, substitution, prix_substitution, substitution_acceptee, peremption_le, saisi_par, saisi_le "
-            + "FROM approvisionnement.constat_reception WHERE locataire_id = :locataire AND reception_id = :reception "
+            + "motif_retour_id, substitution, prix_substitution, substitution_acceptee, peremption_le, saisi_par, saisi_le, "
+            + "numero_lot FROM approvisionnement.constat_reception WHERE locataire_id = :locataire AND reception_id = :reception "
             + "ORDER BY denree_id, rang DESC";
 
     /** Suivi de la réception sur la version lue (ADR 0040) : 0 ligne si une autre écriture l'a dépassée. */
@@ -32,9 +32,9 @@ public final class ReceptionSql {
     /** Ajoute un constat au rang suivant de sa denrée (journal en ajout seul). */
     public static final String INSERTION_CONSTAT = "INSERT INTO approvisionnement.constat_reception (locataire_id, reception_id, "
             + "denree_id, rang, quantite_livree, quantite_retournee, motif_retour_id, substitution, prix_substitution, "
-            + "substitution_acceptee, peremption_le, saisi_par, saisi_le) SELECT :locataire, :reception, :denree, "
-            + "coalesce(max(rang), 0) + 1, :livree, :retournee, :motif, :substitution, :prixSubstitution, :acceptee, :peremption, :par, "
-            + ":le FROM approvisionnement.constat_reception WHERE locataire_id = :locataire AND reception_id = :reception "
+            + "substitution_acceptee, peremption_le, numero_lot, saisi_par, saisi_le) SELECT :locataire, :reception, :denree, "
+            + "coalesce(max(rang), 0) + 1, :livree, :retournee, :motif, :substitution, :prixSubstitution, :acceptee, :peremption, :lot, "
+            + ":par, :le FROM approvisionnement.constat_reception WHERE locataire_id = :locataire AND reception_id = :reception "
             + "AND denree_id = :denree";
 
     public static final String INSERTION_DEMANDE = "INSERT INTO approvisionnement.demande_remboursement (locataire_id, id, "

@@ -2291,6 +2291,12 @@ VF52 = plan("VF-52 — profils de composition du tableau de bord : session et ta
            + requete("POST /api/v1/configuration/tableau-de-bord/profils/{id}/retrait", PROFILS_VF52 + "/${profilVf52}/retrait",
                      "204|400|404")),
 ])
+VF56 = plan("VF-56 — compteur des avis d'alertes non lus, lu par l'en-tête de chaque écran (une lecture par minute et par session "
+            "visible, puis après chaque avis marqué lu) ; aucune écriture (jeu « volume »)", [
+    groupe("Personnes connectées (compteur de l'en-tête)", "${__P(fils,10)}", "${__P(duree,120)}",
+           requete("GET /api/v1/pilotage/alertes/avis/non-lus", AVIS_VF50 + "/non-lus", "200",
+                   enfants=contenu_attendu('"nonLus"'))),
+])
 VF42 = plan("VF-42 — menu du jour de l'espace résident : sites consultables, menu approuvé du site au jour, mets et allergènes "
             "publiés, sans écriture (jeu « volume »)", [
     groupe("Résidents (menu du jour du premier site consultable, puis d'un site et d'un jour désignés)", "${__P(fils,10)}",
@@ -2507,6 +2513,7 @@ if __name__ == "__main__":
     (PLANS / "vf47.jmx").write_text(VF47, encoding="utf-8")
     (PLANS / "vf50.jmx").write_text(VF50, encoding="utf-8")
     (PLANS / "vf52.jmx").write_text(VF52, encoding="utf-8")
+    (PLANS / "vf56.jmx").write_text(VF56, encoding="utf-8")
     (PLANS / "vm09.jmx").write_text(VM09, encoding="utf-8")
     (PLANS / "vm10.jmx").write_text(VM10, encoding="utf-8")
     (PLANS / "vm11.jmx").write_text(VM11, encoding="utf-8")
