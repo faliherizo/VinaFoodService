@@ -51,6 +51,11 @@ export interface AbonnementsRolesDto {
   readonly sites?: readonly { readonly id: string; readonly nom: string | null }[];
 }
 
+/** Nombre de mes avis non lus (VF-56). */
+export interface AvisNonLusDto {
+  readonly nonLus: number;
+}
+
 export interface MesAvisDto {
   readonly avis: {
     readonly elements?: readonly {

@@ -6,7 +6,8 @@
 
 ## Exigences servies
 
-Aucune exigence EF rattachée au carnet.
+- EF-47 — VF-56
+- EF-60 — VF-56
 
 ## Écrans
 

@@ -22,6 +22,8 @@ export const clesPilotage = {
   abonnementsRoles: (locataire: string) => ["pilotage", locataire, "alertes", "abonnements", "roles"] as const,
   avis: (locataire: string) => ["pilotage", locataire, "alertes", "avis"] as const,
   pageAvis: (locataire: string, page: number, taille: number) => ["pilotage", locataire, "alertes", "avis", page, taille] as const,
+  /** Compteur de l'en-tête, sous le préfixe des avis : relu après « Marquer comme lu » (VF-56). */
+  avisNonLus: (locataire: string) => ["pilotage", locataire, "alertes", "avis", "non-lus"] as const,
   denreesAlertes: (locataire: string, texte: string) => ["pilotage", locataire, "parametres-alertes", "denrees", texte] as const,
   /** Préfixe de toutes les lectures d'anomalies du tenant, invalidées après un traitement. */
   anomalies: (locataire: string) => ["pilotage", locataire, "anomalies"] as const,

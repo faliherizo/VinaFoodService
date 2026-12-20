@@ -2755,7 +2755,11 @@
       "priorite": "Priorité",
       "aidePriorite": "De 1 (la plus forte) à 99.",
       "roles": "Rôles rattachés",
-      "indicateurs": "Indicateurs du profil, dans l'ordre de la plateforme",
+      "indicateurs": "Indicateurs du profil, dans l'ordre d'affichage",
+      "aideOrdre": "Cochez les indicateurs du profil : ils s'affichent dans l'ordre de la liste, que « Monter » et « Descendre » changent.",
+      "deplace": "« {{nom}} » en position {{position}} sur {{total}}.",
+      "retenu": "« {{nom}} » retenu, en position {{position}} sur {{total}}.",
+      "retire": "« {{nom}} » retiré du profil.",
       "enregistrer": "Enregistrer le profil"
     }
   },
@@ -2806,7 +2810,7 @@
     "titre": "Conservation et archivage",
     "explication": "Fixez, par catégorie, combien de temps les données restent actives puis archivées, selon le calendrier de conservation de votre organisation. Toute opération est consignée au registre.",
     "durees": "Durées de conservation",
-    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite, sauf le journal des accès, conservé 2 ans tant que vous ne fixez pas sa durée.",
+    "sansDuree": "Une catégorie sans durée active n'est jamais archivée ni détruite, sauf le journal des accès, conservé 2 ans, et les avis d'alertes, conservés 90 jours, tant que vous ne fixez pas leur durée.",
     "aide": "En jours, de {{minimum}} à {{maximum}}. Laissez vide pour conserver sans limite.",
     "enregistrer": "Enregistrer les durées",
     "enregistrees": "Durées enregistrées.",
@@ -2814,7 +2818,8 @@
       "EVENEMENTS_SECURITE": "Événements de sécurité clos",
       "NOTIFICATIONS": "Notifications envoyées ou en échec",
       "CONSULTATIONS_SENSIBLES": "Journal des consultations sensibles",
-      "JOURNAL_ACCES": "Journal des accès (connexions, second facteur)"
+      "JOURNAL_ACCES": "Journal des accès (connexions, second facteur)",
+      "AVIS_ALERTES": "Avis d'alertes, lus ou non"
     },
     "registre": {
       "titre": "Registre des opérations",

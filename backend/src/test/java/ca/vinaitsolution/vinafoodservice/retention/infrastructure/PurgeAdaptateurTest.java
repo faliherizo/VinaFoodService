@@ -90,6 +90,34 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitDetruireParLotsLesAvisDAlertesEchusLusOuNonDuSeulTenant() {
+        // Arrange
+        avis(locataire, "2026-07-01T00:00:00Z", true);
+        avis(locataire, "2026-07-02T00:00:00Z", false);
+        avis(locataire, "2026-10-02T00:00:00Z", false);
+        avis(autre, "2026-07-01T00:00:00Z", false);
+
+        // Act
+        int premierLot = destruction.detruire(new LocataireId(locataire), "AVIS_ALERTES", LIMITE, 1);
+
+        // Assert
+        assertThat(premierLot).isEqualTo(1);
+        assertThat(destruction.detruire(new LocataireId(locataire), "AVIS_ALERTES", LIMITE, 1000)).isEqualTo(1);
+        assertThat(proprietaire().sql("SELECT emis_le FROM pilotage.avis_alerte WHERE locataire_id = :l").param("l", locataire)
+                .query(java.time.OffsetDateTime.class).single().toInstant()).isEqualTo(Instant.parse("2026-10-02T00:00:00Z"));
+        assertThat(compter("pilotage.avis_alerte", autre)).isEqualTo(1);
+    }
+
+    @Test
+    void doitRefuserAuRoleApplicatifToutDeleteDirectDesAvisDAlertes() {
+        // Act & Assert
+        assertThatExceptionOfType(DataAccessException.class).isThrownBy(() -> transaction.executeWithoutResult(etat -> {
+            portee.appliquer(new LocataireId(locataire));
+            applicatif.sql("DELETE FROM pilotage.avis_alerte").update();
+        }));
+    }
+
+    @Test
     void doitRefuserAuRoleApplicatifToutDeleteDirectDuJournalDesAcces() {
         // Act & Assert
         assertThatExceptionOfType(DataAccessException.class).isThrownBy(() -> transaction.executeWithoutResult(etat -> {
@@ -159,6 +187,14 @@ class PurgeAdaptateurTest extends IntegrationPostgres {
         proprietaire().sql("INSERT INTO identite.journal_acces (locataire_id, id, horodatage, nature, sujet, methode, origine) "
                 + "VALUES (:l, :id, CAST(:h AS timestamptz), 'CONNEXION', 'jtremblay', 'ANNUAIRE', '10.20.0.7')").param("l", tenant)
                 .param("id", UUID.randomUUID()).param("h", horodatage).update();
+    }
+
+    private void avis(UUID tenant, String emisLe, boolean estLu) {
+        proprietaire().sql("INSERT INTO pilotage.avis_alerte (locataire_id, id, destinataire, cle, type, site_id, emis_le, lu_le) "
+                + "VALUES (:l, :id, 'jtremblay', :cle, 'DATE_LIMITE', :site, CAST(:e AS timestamptz), "
+                + "CASE WHEN :lu THEN CAST(:e AS timestamptz) END)").param("l", tenant).param("id", UUID.randomUUID())
+                .param("cle", "DATE_LIMITE:" + UUID.randomUUID()).param("site", UUID.randomUUID()).param("e", emisLe).param("lu", estLu)
+                .update();
     }
 
     private long compter(String table, UUID tenant) {

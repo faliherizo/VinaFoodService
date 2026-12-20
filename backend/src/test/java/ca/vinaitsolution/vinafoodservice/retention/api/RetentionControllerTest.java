@@ -15,6 +15,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
@@ -50,13 +51,48 @@ class RetentionControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isNoContent());
         lire(administrateur, POLITIQUE).andExpect(jsonPath("$.durees.NOTIFICATIONS").value(90))
-                .andExpect(jsonPath("$.durees.JOURNAL_ACCES").doesNotExist()).andExpect(jsonPath("$.categories", hasSize(4)))
+                .andExpect(jsonPath("$.durees.JOURNAL_ACCES").doesNotExist()).andExpect(jsonPath("$.categories", hasSize(5)))
                 .andExpect(jsonPath("$.categories[0].nom").value("EVENEMENTS_SECURITE")).andExpect(jsonPath("$.categories[0].famille").value("SECURITE"))
                 .andExpect(jsonPath("$.categories[0].estProtegee").value(true)).andExpect(jsonPath("$.categories[2].minimum").value(365))
                 .andExpect(jsonPath("$.categories[3].nom").value("JOURNAL_ACCES")).andExpect(jsonPath("$.categories[3].famille").value("AUDIT"))
+                .andExpect(jsonPath("$.categories[4].nom").value("AVIS_ALERTES")).andExpect(jsonPath("$.categories[4].minimum").value(7))
                 .andExpect(jsonPath("$.archivageMinimum").value(30));
         lire(administrateur, "/api/v1/audit/configuration?famille=retention.politique").andExpect(jsonPath("$.total").value(1));
         lire(Jetons.porteur(UUID.randomUUID(), "retention.administrer"), POLITIQUE).andExpect(jsonPath("$.durees").isEmpty());
+    }
+
+    @Test
+    void doitPurgerSansDureeFixeeLesAvisDAlertesDePlusDeQuatreVingtDixJoursDuSeulTenant() throws Exception {
+        // Arrange
+        UUID autre = UUID.randomUUID();
+        avis(locataire, 100);
+        avis(locataire, 10);
+        avis(autre, 100);
+
+        // Act
+        transaction.executeWithoutResult(etat -> purge.traiter(new PurgerCommande(new LocataireId(locataire))));
+
+        // Assert
+        lire(administrateur, "/api/v1/retention/purges").andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.elements[0].categorie").value("AVIS_ALERTES"))
+                .andExpect(jsonPath("$.elements[0].famille").value("ADMINISTRATIVE")).andExpect(jsonPath("$.elements[0].detruites").value(1));
+        assertThat(compterAvis(locataire)).isEqualTo(1);
+        assertThat(compterAvis(autre)).isEqualTo(1);
+    }
+
+    @Test
+    void doitGarderLesAvisDAlertesSelonLaDureeDuTenant() throws Exception {
+        // Arrange
+        envoyer(administrateur, "{\"durees\": {\"AVIS_ALERTES\": 365}}").andExpect(status().isNoContent());
+        avis(locataire, 100);
+
+        // Act
+        transaction.executeWithoutResult(etat -> purge.traiter(new PurgerCommande(new LocataireId(locataire))));
+
+        // Assert
+        assertThat(compterAvis(locataire)).isEqualTo(1);
+        envoyer(administrateur, "{\"durees\": {\"AVIS_ALERTES\": 6}}").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("durees.AVIS_ALERTES"));
     }
 
     @Test
@@ -166,6 +202,18 @@ class RetentionControllerTest extends IntegrationPostgres {
                 + "rapport, clos_le) VALUES (?, ?, 'ACCES_ANORMAL', 'jtremblay', now() - interval '800 days', '{}'::jsonb, "
                 + "jsonb_build_object('conclusion', ?::text), now() - interval '790 days')").params(locataire, UUID.randomUUID(), conclusion)
                 .update();
+    }
+
+    private void avis(UUID tenant, int jours) {
+        proprietaire().sql("INSERT INTO pilotage.avis_alerte (locataire_id, id, destinataire, cle, type, site_id, emis_le) "
+                + "VALUES (:l, :id, 'jtremblay', :cle, 'DATE_LIMITE', :site, now() - make_interval(days => :j))").param("l", tenant)
+                .param("id", UUID.randomUUID()).param("cle", "DATE_LIMITE:" + UUID.randomUUID()).param("site", UUID.randomUUID())
+                .param("j", jours).update();
+    }
+
+    private long compterAvis(UUID tenant) {
+        return proprietaire().sql("SELECT count(*) FROM pilotage.avis_alerte WHERE locataire_id = :l").param("l", tenant)
+                .query(Long.class).single();
     }
 
     private ResultActions lire(String jeton, String chemin) throws Exception {

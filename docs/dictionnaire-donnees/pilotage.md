@@ -2,21 +2,21 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-9 table(s), 21 opération(s) d'API.
+9 table(s), 22 opération(s) d'API.
 
 ## Exigences servies
 
-- EF-13 — VF-24
-- EF-14 — VF-24
-- EF-15 — VF-24
-- EF-16 — VF-24
+- EF-13 — VF-24, VF-51
+- EF-14 — VF-24, VF-51
+- EF-15 — VF-24, VF-51
+- EF-16 — VF-24, VF-51
 - EF-43 — VF-41
-- EF-47 — VF-14, VF-41, VF-50
+- EF-47 — VF-14, VF-41, VF-50, VF-56
 - EF-51 — VF-41, VF-52
 - EF-52 — VF-52
 - EF-53 — VF-52
 - EF-56 — VF-41
-- EF-60 — VF-25, VF-52
+- EF-60 — VF-25, VF-52, VF-56
 - EF-62 — VF-31, VF-39
 - EF-63 — VF-31, VF-39
 
@@ -105,7 +105,7 @@ Index : `accuse_alerte_cle_ix` (locataire_id, cle, accuse_le DESC, id)
 | `avis_alerte_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 | `avis_alerte_cle_destinataire_uk` | unicité | `UNIQUE (locataire_id, cle, destinataire)` |
 
-Index : `avis_alerte_destinataire_ix` (locataire_id, destinataire, emis_le DESC, id)
+Index : `avis_alerte_destinataire_ix` (locataire_id, destinataire, emis_le DESC, id) ; `avis_alerte_emission_ix` (locataire_id, emis_le) ; `avis_alerte_non_lus_ix` (locataire_id, destinataire) WHERE lu_le IS NULL
 
 ### `pilotage.niveau_critique`
 
@@ -246,6 +246,7 @@ Index : `traitement_anomalie_cle_ix` (locataire_id, cle, traite_le DESC, id) ; `
 | PUT | `/api/v1/pilotage/alertes/abonnements/roles/{roleId}` | `remplacerAbonnementsRoleAlertes` |
 | POST | `/api/v1/pilotage/alertes/accuses` | `accuserAlertePilotage` |
 | GET | `/api/v1/pilotage/alertes/avis` | `listerMesAvisAlertes` |
+| GET | `/api/v1/pilotage/alertes/avis/non-lus` | `compterMesAvisAlertesNonLus` |
 | POST | `/api/v1/pilotage/alertes/avis/{id}/lecture` | `marquerAvisAlerteLu` |
 | GET | `/api/v1/pilotage/alertes/denrees` | `rechercherDenreesAlertes` |
 | GET | `/api/v1/pilotage/alertes/parametres` | `lireParametresAlertes` |

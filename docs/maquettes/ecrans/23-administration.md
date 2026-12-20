@@ -29,9 +29,10 @@ valeur ne se supprime pas : elle se ferme à une date (les données historiques 
 - **Tableau de bord de l'organisation** (MT-06 a, VF-52) : composition par défaut (indicateurs retenus et leur ordre), puis
   **Profils du tableau de bord** : chaque profil (nom, priorité, rôles, indicateurs) est présenté avec « Modifier le profil « … » »
   et « Retirer le profil « … » » ; « Nouveau profil » ouvre une modale `<dialog>` (nom, priorité de 1 à 99, cases des rôles,
-  cases des indicateurs dans l'ordre de la plateforme). Un rôle déjà rattaché à un autre profil est refusé sous sa case. Écart :
-  l'ordre des indicateurs d'un profil suit l'ordre de la plateforme ; seule la composition par défaut se réordonne (« Monter »,
-  « Descendre »). Le réordonnancement par profil est reporté.
+  indicateurs du profil). Un rôle déjà rattaché à un autre profil est refusé sous sa case. Les indicateurs cochés d'un profil
+  forment une liste ordonnée, comme la composition par défaut : « Monter « … » » et « Descendre « … » » par indicateur, au
+  clavier ; chaque déplacement est annoncé (« … en position 2 sur 4 ») et le focus reste sur la commande de l'indicateur déplacé
+  (VF-56). Un indicateur coché s'ajoute en fin de liste ; décoché, il rejoint les autres dans l'ordre de la plateforme.
 - Chaque modification est versionnée et inscrite au journal de configuration.
 
 ![Connecteurs et reprise](../svg/23-connecteurs-reprise-portable.svg)

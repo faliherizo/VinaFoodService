@@ -2755,7 +2755,11 @@
       "priorite": "Priority",
       "aidePriorite": "From 1 (highest) to 99.",
       "roles": "Attached roles",
-      "indicateurs": "Profile indicators, in platform order",
+      "indicateurs": "Profile indicators, in display order",
+      "aideOrdre": "Check the profile's indicators: they are displayed in the order of the list, which the “Move up” and “Move down” buttons change.",
+      "deplace": "“{{nom}}” at position {{position}} of {{total}}.",
+      "retenu": "“{{nom}}” selected, at position {{position}} of {{total}}.",
+      "retire": "“{{nom}}” removed from the profile.",
       "enregistrer": "Save the profile"
     }
   },
@@ -2806,7 +2810,7 @@
     "titre": "Retention and archiving",
     "explication": "Set, for each category, how long data stays active and then archived, according to your organization's retention schedule. Every operation is recorded in the register.",
     "durees": "Retention periods",
-    "sansDuree": "A category with no active period is never archived or destroyed, except the access log, kept 2 years until you set its period.",
+    "sansDuree": "A category with no active period is never archived or destroyed, except the access log, kept 2 years, and alert notices, kept 90 days, until you set their period.",
     "aide": "In days, from {{minimum}} to {{maximum}}. Leave empty to keep indefinitely.",
     "enregistrer": "Save retention periods",
     "enregistrees": "Retention periods saved.",
@@ -2814,7 +2818,8 @@
       "EVENEMENTS_SECURITE": "Closed security events",
       "NOTIFICATIONS": "Sent or failed notifications",
       "CONSULTATIONS_SENSIBLES": "Sensitive access log",
-      "JOURNAL_ACCES": "Access log (sign-ins, second factor)"
+      "JOURNAL_ACCES": "Access log (sign-ins, second factor)",
+      "AVIS_ALERTES": "Alert notices, read or unread"
     },
     "registre": {
       "titre": "Operations register",
