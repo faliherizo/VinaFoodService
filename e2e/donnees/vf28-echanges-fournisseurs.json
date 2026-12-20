@@ -10,7 +10,8 @@
     "modifierHotes": "Modifier les hôtes autorisés",
     "relier": "Relier un fournisseur",
     "fermer": "Fermer",
-    "fermerEcarts": "Fermer les écarts"
+    "fermerEcarts": "Fermer les écarts",
+    "regionAvis": "Avis de livraison"
   },
   "titres": {
     "page": "Connecteurs et reprise des données",

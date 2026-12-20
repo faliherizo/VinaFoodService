@@ -44,7 +44,10 @@ test.describe("VF-28 — échanges fournisseurs", () => {
     await expect(page.getByRole("tab", { name: L.ongletConnecteurs, selected: true })).toBeVisible();
     await expect(page.getByText(VF28.hote, { exact: true })).toBeVisible();
     await expect(await connecteur(page)).toBeVisible();
-    await expect(page.getByRole("cell", { name: VF28.avis, exact: true })).toBeVisible();
+    // L'avis se cherche dans sa région : le journal des échanges porte la même référence, et à 390 px l'en-tête de colonne
+    // (`data-libelle`, un mot) précède la valeur dans le nom de la cellule ; la cellule d'actions, elle, se termine aussi
+    // par la référence.
+    await expect(page.getByRole("region", { name: L.regionAvis }).getByRole("cell", { name: new RegExp(`^(\\S+ )?${VF28.avis}$`) })).toBeVisible();
     await controlerPage(page);
   });
 
