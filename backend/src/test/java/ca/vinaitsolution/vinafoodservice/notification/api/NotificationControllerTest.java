@@ -38,7 +38,7 @@ class NotificationControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isNoContent());
         lire(administrateur, DESTINATAIRES).andExpect(jsonPath("$.destinataires.ALERTE_PORTEUR", hasSize(2)))
                 .andExpect(jsonPath("$.destinataires.ALERTE_PORTEUR[0]").value("garde@exemple.ca"))
-                .andExpect(jsonPath("$.destinataires.MESSAGE_EN_EXCEPTION").doesNotExist()).andExpect(jsonPath("$.types", hasSize(4)));
+                .andExpect(jsonPath("$.destinataires.MESSAGE_EN_EXCEPTION").doesNotExist()).andExpect(jsonPath("$.types", hasSize(5)));
         lire(administrateur, "/api/v1/audit/configuration?famille=notification.destinataires").andExpect(jsonPath("$.total").value(1));
     }
 
