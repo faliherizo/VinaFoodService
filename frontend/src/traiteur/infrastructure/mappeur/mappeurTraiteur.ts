@@ -1,13 +1,19 @@
 import type {
-  CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, DetailDemande, LignePropositionSaisie, MaDemande, NouvelleDemande,
-  PageListe, Reference, ReferencesTraiteur, SaisieDemande,
+  CoutEstime, CoutService, DecisionDemande, DemandeAExaminer, DemandeEstimation, DetailDemande, ImputationTraiteur,
+  LignePropositionSaisie, MaDemande, NouvelleDemande, PageListe, Reference, ReferencesTraiteur, SaisieDemande, SaisieImputationTraiteur,
 } from "../../domaine/modele/Traiteur";
 import { nombrePages } from "../../domaine/regle/traiteur";
 import type {
-  CoutEstimeDto, DemandeAExaminerDto, DetailDemandeDto, MaDemandeDto, PageTraiteurDto, ReferenceTraiteurDto, ReferencesTraiteurDto,
+  CoutEstimeDto, CoutServiceTraiteurDto, DemandeAExaminerDto, DetailDemandeDto, ImputationTraiteurDto, MaDemandeDto, PageTraiteurDto,
+  ReferenceTraiteurDto, ReferencesTraiteurDto,
 } from "../dto/TraiteurDto";
 
 type Demande = Readonly<Record<string, unknown>>;
+
+interface DemandeImputation {
+  readonly categorie: string;
+  readonly forfaits: readonly { readonly typeTraiteurId: string; readonly montantParPersonne: number | null }[];
+}
 
 /** Un texte vide est envoyé `null` : le serveur nomme le champ à corriger. */
 function texteOuNull(saisie: string): string | null {
@@ -46,6 +52,11 @@ export function versDemandeAExaminer(dto: DemandeAExaminerDto): DemandeAExaminer
     demandeur: dto.demandeur ?? null, etat: dto.etat, demandeeLe: dto.demandeeLe, avisCourriel: dto.avisCourriel === true };
 }
 
+/** Partie facultative du détail : absente ou nulle, elle est rendue nulle. */
+function facultatif<D, M>(dto: D | null | undefined, vers: (present: D) => M): M | null {
+  return dto === undefined || dto === null ? null : vers(dto);
+}
+
 export function versCoutEstime(dto: CoutEstimeDto): CoutEstime {
   return { montant: dto.montant ?? null, estPartiel: dto.estPartiel };
 }
@@ -56,9 +67,30 @@ export function versDetail(dto: DetailDemandeDto): DetailDemande {
     demandeur: dto.demandeur ?? null, demandeeLe: dto.demandeeLe, message: dto.message ?? null,
     proposition: (dto.proposition ?? []).map((ligne) => ({ nature: ligne.nature, objetId: ligne.objetId, nom: ligne.nom,
       quantite: ligne.quantite, uniteId: ligne.uniteId ?? null })),
-    coutEstime: dto.coutEstime === undefined || dto.coutEstime === null ? null : versCoutEstime(dto.coutEstime),
+    coutEstime: facultatif(dto.coutEstime, versCoutEstime),
     historique: (dto.historique ?? []).map((etape) => ({ etat: etape.etat, le: etape.le, message: etape.message ?? null })),
-    avisCourriel: dto.avisCourriel === true };
+    avisCourriel: dto.avisCourriel === true,
+    coutService: facultatif(dto.coutService, versCoutService) };
+}
+
+export function versCoutService(dto: CoutServiceTraiteurDto): CoutService {
+  return { reference: dto.reference, categorie: dto.categorie, etabliLe: dto.etabliLe, valeurSorties: dto.valeurSorties ?? null,
+    forfaitParPersonne: dto.forfaitParPersonne ?? null, personnes: dto.personnes ?? null, montant: dto.montant ?? null };
+}
+
+export function versImputation(dto: ImputationTraiteurDto): ImputationTraiteur {
+  return { categorie: dto.categorie, version: dto.version,
+    forfaits: (dto.forfaits ?? []).map((forfait) => ({ typeTraiteurId: forfait.typeTraiteurId,
+      montantParPersonne: forfait.montantParPersonne })) };
+}
+
+/**
+ * Imputation telle que le serveur l'attend : chaque type est transmis à son rang, pour que l'erreur nommée par le serveur
+ * (`forfaits[rang]`) désigne le bon champ ; un forfait laissé vide vaut 0, comme un type sans forfait.
+ */
+export function versDemandeImputation(saisie: SaisieImputationTraiteur): DemandeImputation {
+  return { categorie: saisie.categorie, forfaits: saisie.forfaits.map((forfait) => ({ typeTraiteurId: forfait.typeTraiteurId,
+    montantParPersonne: forfait.montantParPersonne.trim() === "" ? 0 : nombreSaisi(forfait.montantParPersonne) })) };
 }
 
 /** Détails d'une demande tels que le serveur les attend ; sans adresse d'avis, celle donnée auparavant est retirée. */

@@ -1184,6 +1184,11 @@
       "traiteur.avis.courriel-invalide": "Enter a valid email address (254 characters at most) or leave the field empty.",
       "traiteur.avis.consentement-requis": "Check the box to consent to the notices, or remove the address.",
       "traiteur.avis.canal-inactif": "Email notices are not offered by your organization: leave the field empty.",
+      "traiteur.imputation.categorie-invalide": "Choose a budget category.",
+      "traiteur.imputation.forfait-invalide": "Enter a flat rate from $0 to $1,000, at most two decimals.",
+      "traiteur.imputation.forfaits-trop-nombreux": "At most 50 flat rates can be defined.",
+      "traiteur.imputation.type-inconnu": "This service type is no longer in effect: remove its flat rate.",
+      "traiteur.imputation.type-en-double": "This service type already has a flat rate.",
       "finance.piece-jointe.requise": "Choose a file to attach",
       "finance.piece-jointe.taille-invalide": "Attach a file from 1 byte to 5 MB",
       "finance.piece-jointe.format-invalide": "Attach a PDF, JPEG or PNG file",
@@ -8948,7 +8953,24 @@
       "enregistrer": "Save the settings",
       "rappel": "Current version: minimum notice of {{heures}} h. Your entry is kept.",
       "avisCourriel": "Notify residents by email",
-      "aideAvisCourriel": "Residents may then give, for each request and with their consent, an address to be notified at. When off, no address is collected."
+      "aideAvisCourriel": "Residents may then give, for each request and with their consent, an address to be notified at. When off, no address is collected.",
+      "onglets": "Catering settings sections",
+      "ongletDelai": "Lead time and notices",
+      "ongletImputation": "Budget charge",
+      "explicationImputation": "The cost of a served service is the value of the inventory outputs it caused, plus the per-person flat rate of its type. It is charged to the site budget on the service date; no invoice is sent to the resident.",
+      "categorie": "Budget category (required)",
+      "aideCategorie": "Consumption: internal charge to the site. Commitment: reserved amount. None: the cost is established but not charged.",
+      "categories": {
+        "CONSOMMATION": "Consumption (internal charge)",
+        "ENGAGEMENT": "Commitment",
+        "AUCUNE": "No charge"
+      },
+      "forfaits": "Per-person flat rate, by service type",
+      "aideForfaits": "From $0 to $1,000 per person, at most two decimals. Left empty, the flat rate is 0.",
+      "forfait": "Per-person flat rate: {{type}}",
+      "aucunType": "No service type is in effect: only the category applies.",
+      "enregistrerImputation": "Save budget charge",
+      "rappelImputation": "Current version reloaded. Your entry is kept."
     },
     "avis": {
       "titre": "Email notices (optional)",
@@ -8957,6 +8979,21 @@
       "consentement": "I agree to receive these notices at this address",
       "aideConsentement": "Required if you give an address. It is erased as soon as the request is closed, and you can remove it before then.",
       "retire": "Address removed: you will no longer receive email notices for this request."
+    },
+    "coutService": {
+      "titre": "Service cost",
+      "sorties": "Inventory outputs",
+      "forfait": "Flat rate",
+      "forfaitDetail": "{{montant}} × {{personnes}} people",
+      "total": "Cost",
+      "nonVisible": "Amounts are not shown: you do not have access to this site's costs.",
+      "categorie": {
+        "CONSOMMATION": "Charged to the site budget as an internal charge, reference {{reference}}.",
+        "ENGAGEMENT": "Charged to the site budget as a commitment, reference {{reference}}.",
+        "AUCUNE": "Not charged to the budget (reference {{reference}})."
+      },
+      "etabliLe": "Established on {{instant}}.",
+      "nul": "Zero cost: nothing is charged to the budget (reference {{reference}})."
     }
   },
   "controlePrix": {
@@ -9435,7 +9472,8 @@
         "FACTURE": "Invoice",
         "DEBOURS": "Disbursement",
         "TRANSFERT": "Transfer",
-        "DEMANDE": "Adjustment request"
+        "DEMANDE": "Adjustment request",
+        "TRAITEUR": "Catering service"
       },
       "relancer": "Retry {{fait}}",
       "relancee": "Posting set back to pending: it will be retried on the next pass."

@@ -11,7 +11,8 @@ import java.util.Set;
 
 /**
  * Matrice route × permission du service de traiteur (ADR 0007) : le résident demande et ne voit que ses demandes, le chef examine
- * celles des sites de sa portée (ADR 0101), le gérant et le conseiller les lisent, l'administration paramètre le délai minimal.
+ * celles des sites de sa portée (ADR 0101), le gérant et le conseiller les lisent, l'administration paramètre le délai minimal et
+ * l'imputation des services servis (ADR 0176).
  */
 @Component
 public class ReglesAccesTraiteur implements ReglesAcces {
@@ -23,13 +24,15 @@ public class ReglesAccesTraiteur implements ReglesAcces {
     static final String RACINE = "/api/v1/traiteur";
     static final String DEMANDES = RACINE + "/demandes";
     static final String PARAMETRES = RACINE + "/parametres";
+    /** Catégorie budgétaire et forfaits du traiteur (VF-48, ADR 0176). */
+    static final String IMPUTATION = PARAMETRES + "/imputation";
 
     @Override
     public Set<String> permissions() {
         return Set.of(DEMANDER, LIRE, EXAMINER, PARAMETRER);
     }
 
-    /** Fonctions administratives (ENF-10, ADR 0111) : paramètres du service de traiteur du tenant. */
+    /** Fonctions administratives (ENF-10, ADR 0111) : paramètres du service de traiteur du tenant, imputation comprise. */
     @Override
     public Set<String> permissionsAdministratives() {
         return Set.of(PARAMETRER);
@@ -47,7 +50,7 @@ public class ReglesAccesTraiteur implements ReglesAcces {
                 .requestMatchers(HttpMethod.POST, DEMANDES + "/*/decisions", DEMANDES + "/*/service", RACINE + "/estimations")
                 .hasAuthority(EXAMINER)
                 .requestMatchers(HttpMethod.GET, RACINE + "/mets", RACINE + "/denrees").hasAuthority(EXAMINER)
-                .requestMatchers(HttpMethod.GET, PARAMETRES).hasAnyAuthority(LIRE, PARAMETRER)
-                .requestMatchers(HttpMethod.PUT, PARAMETRES).hasAuthority(PARAMETRER);
+                .requestMatchers(HttpMethod.GET, PARAMETRES, IMPUTATION).hasAnyAuthority(LIRE, PARAMETRER)
+                .requestMatchers(HttpMethod.PUT, PARAMETRES, IMPUTATION).hasAuthority(PARAMETRER);
     }
 }

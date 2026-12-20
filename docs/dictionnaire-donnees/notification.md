@@ -13,7 +13,9 @@
 - EF-40 — VF-10
 - EF-41 — VF-10
 - EF-42 — VF-10
+- EF-43 — VF-46
 - EF-47 — VF-14
+- EF-57 — VF-43
 
 ## Écrans
 
@@ -24,7 +26,7 @@
 | [12 — Commandes](../maquettes/ecrans/12-commandes.md) | `/approvisionnement/commandes`, `/approvisionnement/commandes/:id` | oui |
 | [13 — Réception, retours et attestation (tablette)](../maquettes/ecrans/13-receptions.md) | `/approvisionnement/receptions`, `/approvisionnement/receptions/:commande` | oui |
 | [14 — Inventaire et prises d'inventaire](../maquettes/ecrans/14-inventaire.md) | `/site/inventaire`, `/site/prises-inventaire`, `/site/prises-inventaire/:priseId` | oui |
-| [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | non |
+| [22 — Espace fournisseur](../maquettes/ecrans/22-espace-fournisseur.md) | `/fournisseur/commandes`, `/fournisseur/articles`, `/fournisseur/prix`, `/fournisseur/credits` | oui |
 | [23 — Administration : référentiels, paramètres, rôles, connecteurs et reprise](../maquettes/ecrans/23-administration.md) | `/administration/catalogues`, `/administration/parametres`, `/administration/acces`, `/administration/connecteurs` | oui |
 
 ## Tables

@@ -141,6 +141,25 @@ export interface DetailDemande {
   readonly historique: readonly EtapeDemande[];
   /** Le résident est-il avisé par courriel ? Jamais son adresse. */
   readonly avisCourriel: boolean;
+  /** Coût de revient établi au service (ADR 0176) ; nul tant que la demande n'est pas servie. */
+  readonly coutService: CoutService | null;
+}
+
+/** Catégorie budgétaire où le coût d'un service servi est imputé (ADR 0176) ; AUCUNE : rien n'est imputé. */
+export type CategorieImputation = "CONSOMMATION" | "ENGAGEMENT" | "AUCUNE";
+
+/**
+ * Coût de revient d'un service servi : valeur des sorties d'inventaire plus le forfait par personne du type, et la référence de
+ * l'imputation au budget du site. Les montants sont nuls sans la permission de lire les coûts du site.
+ */
+export interface CoutService {
+  readonly reference: string;
+  readonly categorie: CategorieImputation;
+  readonly etabliLe: string;
+  readonly valeurSorties: number | null;
+  readonly forfaitParPersonne: number | null;
+  readonly personnes: number | null;
+  readonly montant: number | null;
 }
 
 /** Décision du chef : message (requis pour un refus ou une précision), proposition (pour une acceptation). */
@@ -182,6 +201,31 @@ export interface ParametresTraiteur {
   readonly delaiMinimalHeures: number;
   readonly avisCourrielResident: boolean;
   readonly version: number;
+}
+
+/** Forfait par personne d'un type de traiteur, ajouté à la valeur des sorties d'inventaire. */
+export interface ForfaitTraiteur {
+  readonly typeTraiteurId: string;
+  readonly montantParPersonne: number;
+}
+
+/** Imputation au budget des services servis (ADR 0176), versionnée. */
+export interface ImputationTraiteur {
+  readonly categorie: CategorieImputation;
+  readonly forfaits: readonly ForfaitTraiteur[];
+  readonly version: number;
+}
+
+/** Forfait saisi : le montant reste tel que saisi, le serveur nomme l'erreur. */
+export interface SaisieForfaitTraiteur {
+  readonly typeTraiteurId: string;
+  readonly montantParPersonne: string;
+}
+
+/** Imputation saisie : un forfait par type en vigueur ; vide, il vaut 0. */
+export interface SaisieImputationTraiteur {
+  readonly categorie: CategorieImputation;
+  readonly forfaits: readonly SaisieForfaitTraiteur[];
 }
 
 /** Paramètres saisis : le délai reste tel que saisi, le serveur nomme l'erreur. */

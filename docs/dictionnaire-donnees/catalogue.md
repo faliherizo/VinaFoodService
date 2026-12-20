@@ -9,6 +9,10 @@
 - EF-02 — VF-05, VF-05b
 - EF-29 — VF-02
 - EF-30 — VF-02, VF-05b
+- EF-43 — VF-41
+- EF-47 — VF-41
+- EF-51 — VF-41
+- EF-56 — VF-41
 
 ## Écrans
 

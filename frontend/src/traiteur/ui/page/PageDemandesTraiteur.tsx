@@ -137,7 +137,9 @@ export function PageDemandesTraiteur({ peutExaminer, peutParametrer }: DroitsExa
             : <Examen references={references.data} adresse={adresse} peutExaminer={peutExaminer} onAdresse={naviguer} />}
         </>
       )}
-      {parametresOuverts && <ModaleParametresTraiteur onFermer={() => { setParametresOuverts(false); }} />}
+      {parametresOuverts && (
+        <ModaleParametresTraiteur typesTraiteur={references.data?.typesTraiteur ?? []} onFermer={() => { setParametresOuverts(false); }} />
+      )}
     </main>
   );
 }

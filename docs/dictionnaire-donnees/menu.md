@@ -2,10 +2,11 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-8 table(s), 33 opération(s) d'API.
+8 table(s), 34 opération(s) d'API.
 
 ## Exigences servies
 
+- EF-03 — VF-42
 - EF-11 — VF-08
 - EF-17 — VF-07
 - EF-18 — VF-08
@@ -13,13 +14,16 @@
 - EF-20 — VF-08
 - EF-21 — VF-08
 - EF-22 — VF-08
-- EF-23 — VF-17
+- EF-23 — VF-17, VF-42
 - EF-24 — VF-17
+- EF-25 — VF-42
 - EF-26 — VF-19
 - EF-27 — VF-08
-- EF-28 — VF-20
+- EF-28 — VF-20, VF-42
 - EF-48 — VF-19
 - EF-49 — VF-19
+- EF-58 — VF-42
+- EF-64 — VF-42
 
 ## Écrans
 
@@ -286,6 +290,7 @@ Index : `scenario_simulation_cycle_ix` (locataire_id, cycle_id, cree_le DESC)
 | POST | `/api/v1/menu/cycles/{id}/simulations/{scenarioId}/application` | `appliquerScenario` |
 | POST | `/api/v1/menu/cycles/{id}/soumission` | `soumettreCycle` |
 | GET | `/api/v1/menu/journees-thematiques` | `listerJourneesThematiques` |
+| GET | `/api/v1/menu/menu-du-jour` | `lireMenuDuJour` |
 | GET | `/api/v1/menu/mets` | `listerMetsMenu` |
 | PUT | `/api/v1/menu/mets/{recetteId}/familles` | `classerMets` |
 | GET | `/api/v1/menu/reemplois` | `reemploisSurplus` |

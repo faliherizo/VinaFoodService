@@ -58,6 +58,7 @@ import vf45 from "../donnees/vf45-prestataires-successifs.json" with { type: "js
 import vf47 from "../donnees/vf47-profil-odata.json" with { type: "json" };
 import vf46 from "../donnees/vf46-credits-fournisseur.json" with { type: "json" };
 import vf43 from "../donnees/vf43-avis-resident.json" with { type: "json" };
+import vf48 from "../donnees/vf48-imputation-traiteur.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1345,6 +1346,12 @@ exiger(Object.values(VF46.libelles).filter((libelle) => libelle.endsWith(VF46.de
 export const VF43 = textes(vf43, "vf43");
 exiger(VF43.courrielFictif.endsWith("@exemple.test"), "vf43.courrielFictif : adresse fictive en exemple.test");
 exiger(VF43.cheminExamen.startsWith("/site/traiteur?siteId="), "vf43.cheminExamen : examen d'un site désigné");
+
+/* ---- VF-48 — imputation des services de traiteur servis (ADR 0176) : onglet des paramètres et coût du service ---- */
+export const VF48 = textes(vf48, "vf48");
+exiger(VF48.cheminExamen.startsWith("/site/traiteur?siteId="), "vf48.cheminExamen : examen d'un site désigné");
+exiger(VF48.routeDetail.endsWith(VF48.demandeServie), "vf48.routeDetail : détail de la demande servie simulée");
+exiger(VF48.imputeConsommation.includes(VF48.referenceFictive), "vf48.imputeConsommation : nomme la référence fictive");
 
 /* ---- VF-37 — exigences fonctionnelles du client : scénarios de validation pilotés par JSON (ADR 0165) ----
  *

@@ -1,16 +1,17 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { TraiteurGateway } from "../../application/port/TraiteurGateway";
 import type {
-  CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, Denree, DetailDemande, EtatDemande, MaDemande, Mets,
-  NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande, SaisieParametresTraiteur,
+  CoutEstime, DecisionDemande, DemandeAExaminer, DemandeEstimation, Denree, DetailDemande, EtatDemande, ImputationTraiteur, MaDemande,
+  Mets, NouvelleDemande, PageListe, ParametresTraiteur, ReferencesTraiteur, SaisieDemande, SaisieImputationTraiteur,
+  SaisieParametresTraiteur,
 } from "../../domaine/modele/Traiteur";
 import type {
-  CoutEstimeDto, DemandeAExaminerDto, DenreeTraiteurDto, DetailDemandeDto, IdentifiantCreeTraiteurDto, MaDemandeDto, MetsTraiteurDto,
-  PageTraiteurDto, ParametresTraiteurDto, ReferencesTraiteurDto,
+  CoutEstimeDto, DemandeAExaminerDto, DenreeTraiteurDto, DetailDemandeDto, IdentifiantCreeTraiteurDto, ImputationTraiteurDto,
+  MaDemandeDto, MetsTraiteurDto, PageTraiteurDto, ParametresTraiteurDto, ReferencesTraiteurDto,
 } from "../dto/TraiteurDto";
 import {
   nombreSaisi, versCoutEstime, versDemandeAExaminer, versDemandeCreation, versDemandeDecision, versDemandeDetails,
-  versDemandeEstimation, versDetail, versMaDemande, versPage, versReferences,
+  versDemandeEstimation, versDemandeImputation, versDetail, versImputation, versMaDemande, versPage, versReferences,
 } from "../mappeur/mappeurTraiteur";
 
 const TRAITEUR = "/api/v1/traiteur";
@@ -96,5 +97,13 @@ export class TraiteurGatewayHttp implements TraiteurGateway {
   async remplacerParametres(saisie: SaisieParametresTraiteur, version: number): Promise<void> {
     await this.http.remplacer<unknown>(`${TRAITEUR}/parametres`, { delaiMinimalHeures: nombreSaisi(saisie.delaiMinimalHeures),
       avisCourrielResident: saisie.avisCourrielResident }, version);
+  }
+
+  async lireImputation(): Promise<ImputationTraiteur> {
+    return versImputation(await this.http.lire<ImputationTraiteurDto>(`${TRAITEUR}/parametres/imputation`));
+  }
+
+  async remplacerImputation(saisie: SaisieImputationTraiteur, version: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${TRAITEUR}/parametres/imputation`, versDemandeImputation(saisie), version);
   }
 }
