@@ -44,6 +44,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Devise de tenue, référentiel des taux de change et écritures tenues dans cette devise (VF-44, EF-51, EF-52 ; ADR 0172). */
 class DevisesTenueTest {
@@ -74,10 +75,10 @@ class DevisesTenueTest {
     void doitAjouterPuisListerLesTauxDuTenantVersSaDeviseDeTenue() {
         // Arrange
         AjouterTauxChangeGestionnaire gestionnaire = ajouter();
+        gestionnaire.traiter(ajout(finance, "EUR", MARS.plusDays(1), "1.5"));
 
         // Act
         TauxChangeCreeVue cree = gestionnaire.traiter(ajout(finance, "USD", MARS, "1.35"));
-        gestionnaire.traiter(ajout(finance, "EUR", MARS.plusDays(1), "1.5"));
 
         // Assert
         Page<TauxChangeVue> usd = new ListerTauxChangeGestionnaire(taux).traiter(new ListerTauxChangeRequete(finance.locataire,
@@ -98,19 +99,24 @@ class DevisesTenueTest {
         // Arrange
         finance.remplacerParametres().traiter(devise("USD", 0));
 
-        // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> ajouter().traiter(ajout(finance, "USD", MARS, "1.35")))
-                .extracting(ValidationEchouee::erreurs).asList().containsExactly(new ErreurChamp("devise", TauxChange.DEVISE_TENUE));
+        // Act
+        Throwable tenue = catchThrowable(() -> ajouter().traiter(ajout(finance, "USD", MARS, "1.35")));
+
+        // Assert
+        assertThat(tenue).isInstanceOfSatisfying(ValidationEchouee.class, erreur ->
+                assertThat(erreur.erreurs()).containsExactly(new ErreurChamp("devise", TauxChange.DEVISE_TENUE)));
         assertThat(ajouter().traiter(ajout(finance, "CAD", MARS, "0.74")).id()).isNotNull();
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> new ListerTauxChangeGestionnaire(taux).traiter(
-                new ListerTauxChangeRequete(finance.locataire, Optional.of("usd"), new Pagination(1, 20))))
-                .extracting(ValidationEchouee::erreurs).asList().containsExactly(new ErreurChamp("devise", Devise.INVALIDE));
+        assertThat(catchThrowable(() -> new ListerTauxChangeGestionnaire(taux).traiter(new ListerTauxChangeRequete(finance.locataire,
+                Optional.of("usd"), new Pagination(1, 20))))).isInstanceOfSatisfying(ValidationEchouee.class, erreur ->
+                assertThat(erreur.erreurs()).containsExactly(new ErreurChamp("devise", Devise.INVALIDE)));
     }
 
     @Test
     void doitChangerLaDeviseDeTenueTantQueLeTenantNAAucunePieceEtGarderLaDeviseSansDeviseSaisie() {
-        // Act
+        // Arrange
         finance.remplacerParametres().traiter(devise("USD", 0));
+
+        // Act
         finance.remplacerParametres().traiter(new RemplacerParametresFinanceCommande(finance.locataire, new VersionAgregat(1),
                 new RemplacerParametresFinanceCommande.Reglages(Optional.of(new BigDecimal("250")), Optional.empty()), ADMIN));
 
@@ -139,15 +145,21 @@ class DevisesTenueTest {
                 new SiteId(UUID.randomUUID()), NatureEcriture.ENGAGEMENT, "10")));
         ErreurChamp figee = new ErreurChamp("deviseTenue", ParametresFinance.DEVISE_FIGEE);
 
-        // Act & Assert
-        for (BancFinance banc : List.of(avecBudget, avecEcriture)) {
-            RemplacerParametresFinanceCommande usd = new RemplacerParametresFinanceCommande(banc.locataire, VersionAgregat.INITIALE,
-                    new RemplacerParametresFinanceCommande.Reglages(Optional.empty(), Optional.of("USD")), ADMIN);
-            assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.remplacerParametres().traiter(usd))
-                    .extracting(ValidationEchouee::erreurs).asList().containsExactly(figee);
-            assertThat(banc.remplacerParametres().traiter(new RemplacerParametresFinanceCommande(banc.locataire, VersionAgregat.INITIALE,
-                    new RemplacerParametresFinanceCommande.Reglages(Optional.empty(), Optional.of("CAD")), ADMIN)).version()).isEqualTo(1);
-        }
+        // Act
+        List<Throwable> refus = List.of(avecBudget, avecEcriture).stream()
+                .map(banc -> catchThrowable(() -> banc.remplacerParametres().traiter(tenue(banc, "USD")))).toList();
+
+        // Assert
+        assertThat(refus).hasSize(2).allSatisfy(erreur -> assertThat(erreur).isInstanceOfSatisfying(ValidationEchouee.class,
+                validation -> assertThat(validation.erreurs()).containsExactly(figee)));
+        assertThat(avecBudget.remplacerParametres().traiter(tenue(avecBudget, "CAD")).version()).isEqualTo(1);
+        assertThat(avecEcriture.remplacerParametres().traiter(tenue(avecEcriture, "CAD")).version()).isEqualTo(1);
+    }
+
+    /** Devise de tenue demandée sur la version initiale des paramètres de ce tenant. */
+    private static RemplacerParametresFinanceCommande tenue(BancFinance banc, String code) {
+        return new RemplacerParametresFinanceCommande(banc.locataire, VersionAgregat.INITIALE,
+                new RemplacerParametresFinanceCommande.Reglages(Optional.empty(), Optional.of(code)), ADMIN);
     }
 
     @Test
@@ -185,10 +197,10 @@ class DevisesTenueTest {
         UUID camp = budgets.sources.site("CAMP");
         UUID commande = UUID.randomUUID();
         budgets.sources.acheter(commande, new AchatFinanceVue("C-2026-0009", camp, new BigDecimal("264"), Optional.empty()));
-
-        // Act
         budgets.imputerAchat().traiter(new ImputerAchatCommande(budgets.locataire, commande,
                 new ImputerAchatCommande.Fait(SourceEcriture.COMMANDE, commande, Optional.empty())));
+
+        // Act
         budgets.inscrire().traiter(new InscrireEcrituresCommande(budgets.locataire, new InscrireEcrituresCommande.Fait(SourceEcriture.TRANSFERT,
                 UUID.randomUUID(), "T-2026-0001", LocalDate.of(2026, 11, 30), "CAD"),
                 List.of(new InscrireEcrituresCommande.Ligne(camp, NatureEcriture.CHARGE_INTERNE, BigDecimal.TEN))));

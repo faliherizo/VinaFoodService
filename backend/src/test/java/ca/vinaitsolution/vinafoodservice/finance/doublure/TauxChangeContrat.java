@@ -62,11 +62,10 @@ public interface TauxChangeContrat {
 
         // Act
         List<TauxChange> candidats = registre().candidats(locataire, USD, LocalDate.of(2026, 3, 10));
-        Optional<TauxChange> enVigueur = TauxChange.enVigueur(candidats, USD, LocalDate.of(2026, 3, 10));
 
         // Assert
         assertThat(candidats).hasSize(2).allSatisfy(candidat -> assertThat(candidat.dateEffet()).isEqualTo(LocalDate.of(2026, 3, 1)));
-        assertThat(enVigueur).map(TauxChange::taux).hasValueSatisfying(valeur -> assertThat(valeur).isEqualByComparingTo("1.36"));
+        assertThat(TauxChange.enVigueur(candidats, USD, LocalDate.of(2026, 3, 10))).map(TauxChange::taux).hasValueSatisfying(valeur -> assertThat(valeur).isEqualByComparingTo("1.36"));
         assertThat(registre().candidats(locataire, USD, LocalDate.of(2026, 1, 31))).isEmpty();
         assertThat(registre().candidats(locataire, USD, LocalDate.of(2026, 4, 1))).singleElement()
                 .satisfies(candidat -> assertThat(candidat.taux()).isEqualByComparingTo("1.40"));
@@ -83,21 +82,19 @@ public interface TauxChangeContrat {
 
         // Act
         Page<TauxChangeVue> premiere = lecture().taux(locataire, Optional.of(USD), new Pagination(1, 2));
-        Page<TauxChangeVue> seconde = lecture().taux(locataire, Optional.of(USD), new Pagination(2, 2));
-        Page<TauxChangeVue> toutes = lecture().taux(locataire, Optional.empty(), new Pagination(1, 10));
 
         // Assert
         assertThat(premiere.total()).isEqualTo(3);
         assertThat(premiere.elements()).extracting(TauxChangeVue::taux).usingElementComparator(BigDecimal::compareTo)
                 .containsExactly(new BigDecimal("1.36"), new BigDecimal("1.35"));
-        assertThat(seconde.elements()).singleElement().satisfies(vue -> {
+        assertThat(lecture().taux(locataire, Optional.of(USD), new Pagination(2, 2)).elements()).singleElement().satisfies(vue -> {
             assertThat(vue.devise()).isEqualTo("USD");
             assertThat(vue.dateEffet()).isEqualTo(LocalDate.of(2026, 2, 1));
             assertThat(vue.source()).isEqualTo("SAISIE");
             assertThat(vue.ajoutePar()).isEqualTo("admin@exemple.test");
             assertThat(vue.ajouteLe()).isEqualTo(LE);
         });
-        assertThat(toutes.elements()).extracting(TauxChangeVue::devise).containsExactly("EUR", "USD", "USD", "USD");
+        assertThat(lecture().taux(locataire, Optional.empty(), new Pagination(1, 10)).elements()).extracting(TauxChangeVue::devise).containsExactly("EUR", "USD", "USD", "USD");
     }
 
     @Test
@@ -109,10 +106,10 @@ public interface TauxChangeContrat {
 
         // Act
         List<TauxChange> candidats = registre().candidats(locataire, USD, LocalDate.of(2026, 3, 10));
-        Page<TauxChangeVue> liste = lecture().taux(locataire, Optional.empty(), new Pagination(1, 10));
 
         // Assert
         assertThat(candidats).isEmpty();
+        Page<TauxChangeVue> liste = lecture().taux(locataire, Optional.empty(), new Pagination(1, 10));
         assertThat(liste.total()).isZero();
         assertThat(liste.elements()).isEmpty();
     }

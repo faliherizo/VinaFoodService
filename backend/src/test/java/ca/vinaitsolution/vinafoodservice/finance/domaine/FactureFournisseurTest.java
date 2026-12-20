@@ -158,7 +158,8 @@ class FactureFournisseurTest {
         // Act
         BigDecimal tenue = facture.montantTenue();
 
-        // Assert : 0,01 × 1,5 = 0,015 → 0,02 par ligne, soit 0,04 (le total d'origine converti, 0,02 × 1,5, donnerait 0,03)
+        // Assert
+        // 0,01 × 1,5 = 0,015 → 0,02 par ligne, soit 0,04 (le total d'origine converti, 0,02 × 1,5, donnerait 0,03)
         assertThat(facture.montant()).isEqualByComparingTo("0.02");
         assertThat(tenue).isEqualByComparingTo("0.04").hasScaleOf(2);
         assertThat(facture.taux()).isEqualTo(taux);
@@ -176,7 +177,8 @@ class FactureFournisseurTest {
         List<LigneControlee> lignes = facture.controler(new ControlePrix(ToleranceEcart.AUCUNE), reception,
                 Map.of(denree, new PrixReference(q("13.4560"), SourcePrixConvenu.CONTRAT, Optional.empty())));
 
-        // Assert : 10 USD × 1,3456 = 13,4560 CAD, égal au prix convenu
+        // Assert
+        // 10 USD × 1,3456 = 13,4560 CAD, égal au prix convenu
         assertThat(lignes).singleElement().satisfies(ligne -> {
             assertThat(ligne.statut()).isEqualTo(StatutLigneControlee.CONFORME);
             assertThat(ligne.ligne().prix()).isEqualByComparingTo("13.4560");

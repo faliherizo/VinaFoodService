@@ -60,7 +60,7 @@ class JournalConfigurationArchitectureTest {
             "RemplacerBornesGestionnaire", "AjouterPhotoGestionnaire", "ModifierTextePhotoGestionnaire", "RetirerPhotoGestionnaire",
             "DefinirRegleGestionnaire", "ClasserMetsGestionnaire", "DesignerUniteMasseGestionnaire",
             "RemplacerParametresInventaireGestionnaire", "RemplacerParametresPopulariteGestionnaire",
-            "RemplacerParametresFinanceGestionnaire",
+            "RemplacerParametresFinanceGestionnaire", "AjouterTauxChangeGestionnaire",
             "RemplacerParametresControleGestionnaire", "RemplacerParametresBudgetGestionnaire",
             "RemplacerParametresQuantitesGestionnaire", "RemplacerParametresAlertesGestionnaire", "RemplacerParametresAnomaliesGestionnaire");
 

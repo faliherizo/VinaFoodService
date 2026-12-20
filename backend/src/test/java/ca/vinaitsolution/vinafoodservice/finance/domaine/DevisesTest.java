@@ -30,6 +30,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Devise de tenue, taux de change datés et conversion des pièces (VF-44, EF-43, EF-51 ; ADR 0172). */
 class DevisesTest {
@@ -71,14 +72,19 @@ class DevisesTest {
 
     @Test
     void doitRendreToutesLesErreursDUneSaisieDeTauxEnsemble() {
-        // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> TauxChange.ajouter(new TauxChangeId(UUID.randomUUID()),
-                LOCATAIRE, saisie("usd", null, "0"), CONTEXTE)).extracting(ValidationEchouee::erreurs).asList().containsExactly(
+        // Arrange
+        List<TauxChange.Saisie> saisies = List.of(saisie("usd", null, "0"), saisie(null, MARS, null));
+
+        // Act
+        List<Throwable> refus = saisies.stream().map(saisie -> catchThrowable(() -> TauxChange.ajouter(
+                new TauxChangeId(UUID.randomUUID()), LOCATAIRE, saisie, CONTEXTE))).toList();
+
+        // Assert
+        assertThat(refus.getFirst()).isInstanceOfSatisfying(ValidationEchouee.class, erreur -> assertThat(erreur.erreurs()).containsExactly(
                 new ErreurChamp("devise", Devise.INVALIDE), new ErreurChamp("dateEffet", TauxChange.DATE_REQUISE),
-                new ErreurChamp("taux", TauxChange.TAUX_INVALIDE));
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> TauxChange.ajouter(new TauxChangeId(UUID.randomUUID()),
-                LOCATAIRE, saisie(null, MARS, null), CONTEXTE)).extracting(ValidationEchouee::erreurs).asList().containsExactly(
-                new ErreurChamp("devise", Devise.INVALIDE), new ErreurChamp("taux", TauxChange.TAUX_INVALIDE));
+                new ErreurChamp("taux", TauxChange.TAUX_INVALIDE)));
+        assertThat(refus.getLast()).isInstanceOfSatisfying(ValidationEchouee.class, erreur -> assertThat(erreur.erreurs()).containsExactly(
+                new ErreurChamp("devise", Devise.INVALIDE), new ErreurChamp("taux", TauxChange.TAUX_INVALIDE)));
     }
 
     @Test
@@ -92,15 +98,21 @@ class DevisesTest {
     @ParameterizedTest
     @ValueSource(strings = {"-1", "0", "1000000.0000000001", "1000001", "1.12345678901"})
     void doitRefuserUnTauxHorsBornes(String taux) {
-        // Act & Assert
-        assertThat(TauxChange.estTauxValide(new BigDecimal(taux))).isFalse();
+        // Act
+        boolean valide = TauxChange.estTauxValide(new BigDecimal(taux));
+
+        // Assert
+        assertThat(valide).isFalse();
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"0.0000000001", "1", "1000000", "1.3500000000000"})
     void doitAccepterUnTauxDansLesBornes(String taux) {
-        // Act & Assert
-        assertThat(TauxChange.estTauxValide(new BigDecimal(taux))).isTrue();
+        // Act
+        boolean valide = TauxChange.estTauxValide(new BigDecimal(taux));
+
+        // Assert
+        assertThat(valide).isTrue();
     }
 
     @Test
@@ -162,8 +174,11 @@ class DevisesTest {
 
     @Test
     void doitPorterUnTauxStrictementPositifEtSavoirSIlConvertit() {
-        // Act & Assert
-        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> new TauxApplique(USD, Devise.CAD, MARS, BigDecimal.ZERO));
+        // Act
+        Throwable nul = catchThrowable(() -> new TauxApplique(USD, Devise.CAD, MARS, BigDecimal.ZERO));
+
+        // Assert
+        assertThat(nul).isInstanceOf(IllegalArgumentException.class);
         assertThat(TauxApplique.identite(USD, MARS)).isEqualTo(new TauxApplique(USD, USD, MARS, BigDecimal.ONE));
         assertThat(TauxApplique.identite(USD, MARS).estConversion()).isFalse();
         assertThat(new TauxApplique(USD, Devise.CAD, MARS, BigDecimal.ONE).estConversion()).isTrue();

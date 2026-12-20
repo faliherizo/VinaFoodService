@@ -491,7 +491,8 @@ public interface RegistresBudgetsContrat {
         Page<CompteAPayerVue> comptes = lectureEcritures().comptesAPayer(locataire, new CriteresEcritures(EXERCICE, Optional.empty(),
                 Optional.empty(), Optional.empty()), PREMIERE_PAGE);
 
-        // Assert : 0,01 × 1,5 → 0,02 et 276,00 × 1,5 = 414,00, soit 414,02 dans la devise de tenue
+        // Assert
+        // 0,01 × 1,5 → 0,02 et 276,00 × 1,5 = 414,00, soit 414,02 dans la devise de tenue
         assertThat(journal().factureAchat(locataire, new CommandeId(commande))).hasValueSatisfying(montant ->
                 assertThat(montant).isEqualByComparingTo("414.02"));
         assertThat(journal().solde(locataire, facture.id())).get().satisfies(solde -> {

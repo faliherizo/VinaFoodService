@@ -34,6 +34,7 @@ import static ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFab
 import static ca.vinaitsolution.vinafoodservice.finance.doublure.ControlePrixFabrique.q;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /** Saisie d'une facture fournisseur rattachée à une commande envoyée (VF-21, EF-43), convertie dans la devise de tenue (VF-44). */
 class SaisirFactureTest {
@@ -111,9 +112,12 @@ class SaisirFactureTest {
         banc.taux.ajouter(taux("EUR", JOUR.minusDays(1), "1.50", 0));
         SaisirFactureCommande usd = saisie(Optional.of("F-2026-0003"), Optional.of(JOUR), Optional.of("USD"), List.of(ligne(poulet, "3", "92")));
 
-        // Act & Assert
-        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> banc.saisir().traiter(usd))
-                .extracting(ValidationEchouee::erreurs).asList().containsExactly(new ErreurChamp("devise", TauxEnVigueur.INTROUVABLE));
+        // Act
+        Throwable refus = catchThrowable(() -> banc.saisir().traiter(usd));
+
+        // Assert
+        assertThat(refus).isInstanceOfSatisfying(ValidationEchouee.class, erreur ->
+                assertThat(erreur.erreurs()).containsExactly(new ErreurChamp("devise", TauxEnVigueur.INTROUVABLE)));
         assertThat(banc.registres.factures()).isEmpty();
         assertThat(banc.evenements).isEmpty();
     }
