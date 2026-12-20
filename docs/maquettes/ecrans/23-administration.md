@@ -44,8 +44,9 @@ rejeu avec `integration.reprendre`). Écarts assumés avec la maquette :
 - **Pas d'onglets** tant que l'onglet « Connecteurs » n'existe pas (VF-27, VF-28) : un seul onglet serait une liste d'onglets
   vide de sens. Titre « Connecteurs et reprise des données », puis les sections ci-dessous. *Levé par VF-28* : les deux
   onglets existent (voir plus bas).
-- **Types proposés** : ceux que l'API publie (denrées, prix, recettes) ; l'inventaire d'ouverture n'est pas encore offert
-  (il exige une origine « reprise » dans le domaine de l'inventaire). Aucun type n'est nommé par le client.
+- **Types proposés** : ceux que l'API publie (denrées, prix, recettes et, depuis VF-49, inventaire d'ouverture : site, denrée,
+  quantité, unité, coût unitaire, lieu, numéro de lot, péremption). Aucun type n'est nommé par le client. *Écart résorbé par
+  VF-49* : l'inventaire d'ouverture est proposé au dépôt et en gabarit ; un site qui a déjà des mouvements le refuse.
 - **Fichier CSV UTF-8 seulement** (au plus 1 Mio, 5 000 lignes), pas de classeur `.xlsx` : la borne est rappelée sous le champ,
   un fichier plus lourd est refusé avant l'envoi.
 - **Gabarits** : section dédiée, un bouton « Télécharger le gabarit … » par type, avec ses colonnes dans la langue de

@@ -68,6 +68,21 @@ describe("PageConnecteursReprise — lots et gabarits", () => {
     expect(screen.getByRole("button", { name: "Download the autre template" })).toBeInTheDocument();
   });
 
+  it("propose le gabarit et le dépôt de l'inventaire d'ouverture publié par l'inventaire (VF-49)", async () => {
+    // Arrange
+    const ouverture = { type: "inventaire-ouverture", cleNaturelle: "site+denree+numero_lot", colonnes: [
+      { nomFr: "site", nomEn: "site", obligatoire: true }, { nomFr: "denree", nomEn: "food_item", obligatoire: true }] };
+    const reprise = new RepriseMemoire({ types: [TYPE_DENREES, ouverture] });
+
+    // Act
+    rendre(reprise);
+
+    // Assert
+    expect(await screen.findByRole("button", { name: "Télécharger le gabarit Inventaire d'ouverture" })).toBeInTheDocument();
+    expect(screen.getByText("Inventaire d'ouverture : site, denree")).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Inventaire d'ouverture" })).toBeInTheDocument();
+  });
+
   it("télécharge le gabarit d'un type", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

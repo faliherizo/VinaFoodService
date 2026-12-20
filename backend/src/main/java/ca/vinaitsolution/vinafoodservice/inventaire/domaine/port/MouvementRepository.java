@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.OrigineMouvement;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Position;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.TypeOrigine;
 
 import java.util.Map;
 
@@ -17,6 +18,12 @@ public interface MouvementRepository {
 
     /** Un mouvement de cette origine existe-t-il déjà pour cette denrée (idempotence d'un événement rejoué) ? */
     boolean existe(LocataireId locataire, SiteId site, OrigineMouvement origine, DenreeId denree);
+
+    /**
+     * Le site porte-t-il un mouvement d'une autre origine que {@code origine}, une saisie sans origine comprise (VF-49 : un site déjà
+     * exploité n'accepte plus d'inventaire d'ouverture) ?
+     */
+    boolean aUnMouvementHors(LocataireId locataire, SiteId site, TypeOrigine origine);
 
     /** Position d'une denrée au site ; {@link Position#VIDE} sans mouvement. */
     Position position(LocataireId locataire, SiteId site, DenreeId denree);

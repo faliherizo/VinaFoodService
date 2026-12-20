@@ -1,0 +1,60 @@
+{
+  "_description": "Reprise de l'inventaire d'ouverture (VF-49) : 36 kg de poulet désossé à 5,00 $ le kg au camp Nord (CAMP-NORD, jeu « prix-contrats »), dont l'identifiant de lot est retenu (${lot}) ; une ligne à l'unité inconnue ; le gabarit anglais. Valeurs fictives.",
+  "requetes": {
+    "les types repris": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/reprises/types"
+    },
+    "le gabarit anglais de l'ouverture": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/reprises/types/inventaire-ouverture/gabarit",
+      "entetes": {
+        "Accept-Language": "en-CA"
+      }
+    },
+    "le lot d'ouverture du camp": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=inventaire-ouverture",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\ncamp-nord;PRO-0001;36;KG;5,00;;;\n",
+      "retenir": "lot"
+    },
+    "un lot à l'unité inconnue": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=inventaire-ouverture",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nCAMP-NORD;PRO-0001;2;GALLON;5,00;;;\n",
+      "retenir": "lot"
+    },
+    "l'application du lot": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots/${lot}/application",
+      "entetes": {
+        "If-Match": "\"0\""
+      }
+    },
+    "le rejeu du lot": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots/${lot}/application",
+      "entetes": {
+        "If-Match": "\"1\""
+      }
+    },
+    "les lignes rejetées du lot": {
+      "methode": "GET",
+      "chemin": "/api/v1/integration/reprises/lots/${lot}/lignes?statut=REJETEE"
+    },
+    "l'inventaire du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/denrees"
+    },
+    "le journal du camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/mouvements"
+    }
+  }
+}

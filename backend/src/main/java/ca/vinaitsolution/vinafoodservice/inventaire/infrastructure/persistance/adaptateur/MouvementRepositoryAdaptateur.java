@@ -89,6 +89,14 @@ public class MouvementRepositoryAdaptateur implements MouvementRepository, Mouve
 
     @Override
     @Transactional(readOnly = true)
+    public boolean aUnMouvementHors(LocataireId locataire, SiteId site, TypeOrigine origine) {
+        portee.appliquer(locataire);
+        return jdbc.sql(InventaireSql.MOUVEMENT_HORS_ORIGINE).param("locataire", locataire.valeur()).param("site", site.valeur())
+                .param("origineType", origine.name()).query(Boolean.class).single();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Position position(LocataireId locataire, SiteId site, DenreeId denree) {
         portee.appliquer(locataire);
         return jdbc.sql(InventaireSql.POSITION).param("locataire", locataire.valeur()).param("site", site.valeur())

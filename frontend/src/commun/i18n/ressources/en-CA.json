@@ -885,6 +885,11 @@
       "inventaire.seuil.invalide": "Enter a whole threshold from 1 to 100%.",
       "inventaire.periode.invalide": "Correct the period: the first day comes before the last, and it spans at most 366 days.",
       "inventaire.cout.invalide": "A receipt's unit cost is required and cannot be negative.",
+      "inventaire.cout.requis": "Enter the unit cost of this receipt.",
+      "inventaire.reprise.site-inconnu": "Enter the code of a site of your organization where you can record inventory.",
+      "inventaire.reprise.unite-inconnue": "Enter the code of a unit in effect in your organization's catalogue.",
+      "inventaire.reprise.quantite-invalide": "Enter a quantity greater than 0, of at most 1,000,000 with at most 3 decimals.",
+      "inventaire.reprise.site-en-exploitation": "This site already has inventory movements: its opening inventory can no longer be imported; correct its stock with an inventory count.",
       "approvisionnement.commande.introuvable": "Order not found.",
       "approvisionnement.commande.ligne-introuvable": "This food item is not on the order.",
       "approvisionnement.commande.site-requis": "Choose the site to supply.",
@@ -954,7 +959,7 @@
       "menu.recommandation.motif-requis": "Write the reason for declining, from 1 to 500 characters.",
       "menu.recommandation.decision-invalide": "The decision must be an acceptance or a refusal.",
       "menu.recommandation.perimee": "This proposal is no longer proposed: the cycle or its data changed since the calculation. Recalculate the proposals.",
-      "integration.reprise.type-inconnu": "Choose a type of data to import: food items, prices or recipes.",
+      "integration.reprise.type-inconnu": "Choose a type of data to import: food items, prices, recipes or opening inventory.",
       "integration.reprise.type-introuvable": "Import template not found.",
       "integration.reprise.lot-introuvable": "Import batch not found.",
       "integration.reprise.portee-refusee": "Only the client's administration, across all its sites, imports data.",
@@ -1807,7 +1812,7 @@
         "denrees": "Food items",
         "prix": "Supplier prices",
         "recettes": "Recipes",
-        "inventaire": "Opening inventory"
+        "inventaire-ouverture": "Opening inventory"
       },
       "etat": {
         "VALIDE": "Validated",
@@ -7582,6 +7587,7 @@
       "PERTE": "Declared loss",
       "TRAITEUR": "Catering service",
       "TRANSFERT": "Inter-site transfer",
+      "REPRISE": "Data migration",
       "AUTRE": "Other source"
     },
     "bilan": {

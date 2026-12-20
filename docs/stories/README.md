@@ -64,6 +64,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-45](VF-45.md) | Changement de prestataire en cours d'exercice : budgets bornés à la période de service, attribution par date (hypothèse Q-34) | EF-51-53, ENF-24 | `finance`, `organisation`, client | VF-44 | F | Fait, rapports VF-24 et portée datée non livrés ([ADR 0173](../adr/0173-budget-par-prestataire-borne-a-sa-periode-de-service.md)) |
 | [VF-46](VF-46.md) | Réponse du fournisseur aux demandes de crédit et de charge par le portail (hypothèse Q-31) | EF-43, ENF-24 | `finance`, `notification`, client | VF-41 | F | Fait ([ADR 0174](../adr/0174-reponse-du-fournisseur-par-le-portail.md) ; e2e `vf46` 12/12 aux 4 largeurs) |
 | [VF-47](VF-47.md) | Profil OData paramétrable du connecteur comptable (hypothèse Q-06) | EF-56, ENF-04 | `integration`, client | VF-41 | F | Fait ([ADR 0175](../adr/0175-profil-odata-parametrable-du-connecteur-comptable.md)) |
+| [VF-49](VF-49.md) | Reprise de l'inventaire d'ouverture (suite de VF-29) : entrée d'origine « reprise » par site, denrée et numéro de lot, au coût repris, lot et lieu ; rejeu sans doublon ; site déjà exploité refusé (hypothèse Q-49-1) | EF-59, EF-33, EF-34 | `inventaire`, client | VF-29, VF-11, VF-12 | F | Fait (ADR 0136 complété ; BDD 65 ; e2e `vf49` écrit, non joué) |
 
 ## Reste à faire
 
@@ -75,7 +76,7 @@ les livrent sur des [hypothèses de travail](../architecture/hypotheses-de-trava
 |---|---|
 | Prêtes (VF-34b faite) | Suites de VF-34b : présences prévues du tableau de bord et coûts du rapport lus pour tous les sites en une fois ; calcul asynchrone matérialisé des alertes et anomalies si le tir de recette à 200 sites l'exige (ADR 0163) ; tir de recette complet `vf34-charge` (50 puis 100 utilisateurs, 720 s) |
 | Prêtes | suites de VF-28 : pré-remplissage de la saisie de réception par l'avis de livraison (lecture publiée), épinglage de l'adresse résolue, gestionnaire de secrets interrogé à chaud ; suites de VF-31 : export des anomalies (Q-39), rétention du journal des saisies (Q-38) ; suites de VF-39 : prix facturé comparé au prix convenu, définition de la clôture de période à confirmer ; suites de VF-24 : coût par convive, achats, valeur d'inventaire ; suites de VF-25 : composition par profil, budget ; suites de VF-14 : notification des alertes par abonnement, alertes dans la destruction et la portabilité du tenant |
-| Prête (VF-23 fusionnée) | Suite de VF-29 : cible « inventaire d'ouverture » (`TypeOrigine.REPRISE`) ; suites de VF-23 : lots dans les transferts, retour d'un transfert en transit |
+| Prête (VF-23 fusionnée) | Suites de VF-23 : lots dans les transferts, retour d'un transfert en transit ; suites de VF-49 : date d'ouverture saisie (Q-49-2) |
 | Lots D et E | Suites de VF-35 : portée du prestataire sur la liste des organisations partenaires (à arbitrer), libellés HL7 hérités du client (vitrine, aides, modules du tenant, messages) à retirer ; suites de VF-36 : expiration du seau des journaux d'accès, signature des images, balayage planifié, mise à jour automatisée des dépendances, révision de `02-architecture-logicielle.md` |
 | VF-30 fusionnée | Suites de VF-30 : facturation des services de traiteur (`finance`) |
 
