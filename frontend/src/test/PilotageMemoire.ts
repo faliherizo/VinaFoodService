@@ -137,6 +137,8 @@ export interface DonneesPilotage {
   readonly abonnementsRoles?: AbonnementsRoles;
   readonly avis?: readonly AvisAlerte[];
   readonly panneAvis?: Error;
+  /** Le compteur des avis non lus de l'en-tête échoue de cette erreur (VF-56). */
+  readonly panneCompteurAvis?: Error;
   readonly refusAbonnement?: Error;
   readonly panneAbonnements?: Error;
   /** Anomalies servies (paginées par la taille demandée), premier jour examiné et détecteurs indisponibles annoncés. */
@@ -185,6 +187,8 @@ export class PilotageMemoire implements PilotageGateway {
   readonly abonnementsDeRoles: { roleId: string; cibles: readonly CibleAbonnement[] }[] = [];
   readonly demandesAvis: { page: number; taille: number }[] = [];
   readonly lus = new Set<string>();
+  /** Lectures du compteur de l'en-tête (VF-56) : une relecture suit chaque « Marquer comme lu ». */
+  lecturesCompteurAvis = 0;
   readonly demandesAnomalies: { filtres: FiltresAnomalies; page: number; taille: number }[] = [];
   readonly traitements: TraitementAnomalie[] = [];
   readonly remplacementsAnomalies: { saisie: SaisieParametresAnomalies; version: number }[] = [];
@@ -306,6 +310,12 @@ export class PilotageMemoire implements PilotageGateway {
   marquerAvisLu(id: string): Promise<void> {
     this.lus.add(id);
     return Promise.resolve();
+  }
+
+  avisNonLus(): Promise<number> {
+    this.lecturesCompteurAvis++;
+    if (this.donnees.panneCompteurAvis !== undefined) return Promise.reject(this.donnees.panneCompteurAvis);
+    return Promise.resolve((this.donnees.avis ?? []).filter((recu) => !recu.lu && !this.lus.has(recu.id)).length);
   }
 
   denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]> {

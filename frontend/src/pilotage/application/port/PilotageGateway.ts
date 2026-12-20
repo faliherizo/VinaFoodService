@@ -42,6 +42,8 @@ export interface PilotageGateway {
   /** Mes avis d'alertes, du plus récent au plus ancien, et le nombre de non lus. */
   mesAvis(page: number, taille: number): Promise<PageAvis>;
   marquerAvisLu(id: string): Promise<void>;
+  /** Nombre de mes avis non lus, pour l'en-tête de l'application (VF-56). */
+  avisNonLus(): Promise<number>;
   /** Page d'anomalies filtrées, de la plus grave à la moins grave. */
   anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies>;
   /** Traitement d'une anomalie (ajout seul). */

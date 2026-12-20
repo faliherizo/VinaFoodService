@@ -59,7 +59,8 @@ class CommandesRetentionTest {
         // Assert
         assertThat(detruites).isEqualTo(7);
         assertThat(demandes).containsExactly("NOTIFICATIONS<2026-10-13T03:00:00Z#1000",
-                "CONSULTATIONS_SENSIBLES<2025-10-08T03:00:00Z#1000", "JOURNAL_ACCES<2024-11-12T03:00:00Z#1000");
+                "CONSULTATIONS_SENSIBLES<2025-10-08T03:00:00Z#1000", "JOURNAL_ACCES<2024-11-12T03:00:00Z#1000",
+                "AVIS_ALERTES<2026-08-14T03:00:00Z#1000");
         assertThat(lister()).singleElement().satisfies(vue -> {
             assertThat(vue.cible()).isEqualTo(new PurgeVue.Cible("NOTIFICATIONS", "ADMINISTRATIVE", "DESTRUCTION"));
             assertThat(vue.detruites()).isEqualTo(7);
@@ -68,13 +69,13 @@ class CommandesRetentionTest {
     }
 
     @Test
-    void doitNeDetruireSansPolitiqueQueLeJournalDesAccesDepuisDeuxAns() {
+    void doitNeDetruireSansPolitiqueQueLeJournalDesAccesDepuisDeuxAnsEtLesAvisDAlertesDepuisQuatreVingtDixJours() {
         // Act
         int detruites = purge().traiter(new PurgerCommande(locataire));
 
         // Assert
         assertThat(detruites).isZero();
-        assertThat(demandes).containsExactly("JOURNAL_ACCES<2024-11-12T03:00:00Z#1000");
+        assertThat(demandes).containsExactly("JOURNAL_ACCES<2024-11-12T03:00:00Z#1000", "AVIS_ALERTES<2026-08-14T03:00:00Z#1000");
         assertThat(lister()).isEmpty();
     }
 
@@ -93,7 +94,8 @@ class CommandesRetentionTest {
                     new CategorieVue("EVENEMENTS_SECURITE", "SECURITE", true, new CategorieVue.Bornes(365, 3650)),
                     new CategorieVue("NOTIFICATIONS", "ADMINISTRATIVE", false, new CategorieVue.Bornes(30, 3650)),
                     new CategorieVue("CONSULTATIONS_SENSIBLES", "AUDIT", false, new CategorieVue.Bornes(365, 3650)),
-                    new CategorieVue("JOURNAL_ACCES", "AUDIT", false, new CategorieVue.Bornes(365, 3650)));
+                    new CategorieVue("JOURNAL_ACCES", "AUDIT", false, new CategorieVue.Bornes(365, 3650)),
+                    new CategorieVue("AVIS_ALERTES", "ADMINISTRATIVE", false, new CategorieVue.Bornes(7, 730)));
             assertThat(politique.archivage()).isEqualTo(new CategorieVue.Bornes(30, 36_500));
         });
     }

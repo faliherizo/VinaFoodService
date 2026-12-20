@@ -131,4 +131,21 @@ class RetentionDomaineTest {
         assertThat(CategorieRetention.JOURNAL_ACCES.admet(365)).isTrue();
         assertThat(CategorieRetention.JOURNAL_ACCES.admet(3651)).isFalse();
     }
+
+    @Test
+    void doitBornerLesAvisDAlertesEntreUneSemaineEtDeuxAnsEtLesGarderQuatreVingtDixJoursSansDureeDuTenant() {
+        // Arrange
+        DureesRetention politique = DureesRetention.aucune(LOCATAIRE);
+
+        // Act
+        Optional<Instant> limite = politique.limite(CategorieRetention.AVIS_ALERTES, MAINTENANT);
+
+        // Assert
+        assertThat(limite).contains(MAINTENANT.minus(java.time.Duration.ofDays(90)));
+        assertThat(CategorieRetention.AVIS_ALERTES.admet(6)).isFalse();
+        assertThat(CategorieRetention.AVIS_ALERTES.admet(7)).isTrue();
+        assertThat(CategorieRetention.AVIS_ALERTES.admet(730)).isTrue();
+        assertThat(CategorieRetention.AVIS_ALERTES.admet(731)).isFalse();
+        assertThat(politique.archive(CategorieRetention.AVIS_ALERTES)).isFalse();
+    }
 }

@@ -1,0 +1,16 @@
+{
+  "chemin": "/",
+  "compteur": "avis non lu",
+  "cheminAvis": "/alertes#mes-avis",
+  "mesAvis": "Mes avis",
+  "cheminProfils": "/administration/tableau-de-bord",
+  "sectionProfils": "Profils du tableau de bord",
+  "nouveau": "Nouveau profil",
+  "indicateurs": "Indicateurs du profil, dans l'ordre d'affichage",
+  "premier": "Alertes",
+  "second": "Budget consommé",
+  "monterSecond": "Monter « Budget consommé »",
+  "descendreSecond": "Descendre « Budget consommé »",
+  "annonce": "« Budget consommé » en position 1 sur 2.",
+  "fermer": "Fermer"
+}

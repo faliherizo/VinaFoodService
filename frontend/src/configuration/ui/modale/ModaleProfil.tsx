@@ -5,6 +5,7 @@ import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/Cha
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { useEnregistrerProfil } from "../../application/cas-utilisation/useConfiguration";
+import { ChoixIndicateursOrdonnes } from "../composant/ChoixIndicateursOrdonnes";
 import type { ContenuProfil, ProfilComposition, TableauDeBord } from "../../domaine/modele/Session";
 
 interface Proprietes {
@@ -56,7 +57,7 @@ function GroupeCases({ nom, legende, options, coches, erreur }: ProprietesGroupe
 
 /**
  * Profil de composition (VF-52, ADR 0180) : nom, priorité (1 la plus forte, retenue quand une personne relève de plusieurs
- * profils), rôles rattachés et indicateurs dans l'ordre de la plateforme ; une modification porte la version lue.
+ * profils), rôles rattachés et indicateurs dans l'ordre choisi (monter, descendre : VF-56) ; une modification porte la version lue.
  */
 export function ModaleProfil({ tableau, profil, onFermer }: Proprietes) {
   const { t } = useTranslation();
@@ -76,9 +77,8 @@ export function ModaleProfil({ tableau, profil, onFermer }: Proprietes) {
           aide={t("configuration.profil.aidePriorite")} valeurInitiale={profil === null ? "" : String(profil.priorite)} />
         <GroupeCases nom="roles" legende={t("configuration.profil.roles")} erreur={enregistrement.error} coches={profil?.roles ?? []}
           options={tableau.roles.map((role) => ({ valeur: role.id, libelle: role.nom }))} />
-        <GroupeCases nom="indicateurs" legende={t("configuration.profil.indicateurs")} erreur={enregistrement.error}
-          coches={profil?.indicateurs ?? []}
-          options={tableau.disponibles.map((code) => ({ valeur: code, libelle: t(`configuration.indicateur.${code}`) }))} />
+        <ChoixIndicateursOrdonnes nom="indicateurs" disponibles={tableau.disponibles} initiaux={profil?.indicateurs ?? []}
+          codes={codesDuGroupe(enregistrement.error, "indicateurs")} />
         <button type="submit" className="principal" disabled={enregistrement.isPending}>{t("configuration.profil.enregistrer")}</button>
       </form>
     </ModaleDialogue>

@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionna
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.AbonnesAlertesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.LireAbonnementsRolesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.LireMesAbonnementsGestionnaire;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.AvisNonLusGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.MesAvisGestionnaire;
 
 import java.util.ArrayList;
@@ -102,6 +103,10 @@ public final class BancAbonnements {
 
     public MesAvisGestionnaire mesAvis() {
         return new MesAvisGestionnaire(avis, locataire -> alertes.sites());
+    }
+
+    public AvisNonLusGestionnaire avisNonLus() {
+        return new AvisNonLusGestionnaire(avis);
     }
 
     public MarquerAvisLuGestionnaire marquer() {

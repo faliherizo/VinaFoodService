@@ -483,7 +483,8 @@ def coque_portable(t: Toile, role, lien_actif, fil, titre, sous_titre=None, site
         t.rect(x, 8, largeur, CIBLE, "btn-e", 6)
         t.texte(x + 16, 35, site, "bl", 14, True)
         chevron(t, x + largeur - 22, 30, "trait-bl")
-    x_debut = boutons_droite(t, t.largeur - 16, 8, [("Aide", "e"), ("Déconnexion", "e")], taille=14)
+    # VF-56 : compteur des avis non lus, lien bordé du bandeau vers « Mes avis », avant « Aide » (ADR 0184).
+    x_debut = boutons_droite(t, t.largeur - 16, 8, [("2 avis non lus", "e"), ("Aide", "e"), ("Déconnexion", "e")], taille=14)
     t.texte(x_debut - 16, 35, UTILISATEURS[role], "bl", 14, False, "end")
     barre_laterale(t, role, lien_actif)
     x0 = 272
