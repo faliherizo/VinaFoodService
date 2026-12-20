@@ -81,7 +81,7 @@ class PreuvesControllerTest extends IntegrationPostgres {
     @Test
     void doitRefuserUnDossierDePlusDeDixMilleConsultations() throws Exception {
         // Arrange
-        proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, patient_id, element_id, horodatage) "
+        proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, personne_id, element_id, horodatage) "
                 + "SELECT :l, gen_random_uuid(), 'admin-1', 'DEMASQUAGE_IDENTIFIANT', gen_random_uuid(), gen_random_uuid(), now() "
                 + "FROM generate_series(1, 10001)").param("l", locataire).update();
 
@@ -96,7 +96,7 @@ class PreuvesControllerTest extends IntegrationPostgres {
     @Test
     void doitExigerLesPermissions() throws Exception {
         // Arrange
-        String autre = Jetons.porteur(locataire, "patient.lire");
+        String autre = Jetons.porteur(locataire, "recette.lire");
 
         // Act
         ResultActions reponse = lire(autre, "/api/v1/audit/consultations");
@@ -113,7 +113,7 @@ class PreuvesControllerTest extends IntegrationPostgres {
     }
 
     private static void consigner(UUID tenant, String acteur, String motif) {
-        proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, patient_id, element_id, motif, horodatage) "
+        proprietaire().sql("INSERT INTO audit.consultation_sensible (locataire_id, id, acteur, nature, personne_id, element_id, motif, horodatage) "
                 + "VALUES (:l, :id, :a, 'DEMASQUAGE_IDENTIFIANT', :p, :e, :m, now())").param("l", tenant).param("id", UUID.randomUUID())
                 .param("a", acteur).param("p", UUID.randomUUID()).param("e", UUID.randomUUID()).param("m", motif).update();
     }

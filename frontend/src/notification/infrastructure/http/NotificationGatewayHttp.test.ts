@@ -14,11 +14,11 @@ describe("NotificationGatewayHttp", () => {
 
     // Act
     const [destinataires, , boite] = await Promise.all([notifications.lireDestinataires(),
-      notifications.definirDestinataires({ MESSAGE_EN_EXCEPTION: ["hl7@exemple.ca"] }), notifications.listerNotifications(2)]);
+      notifications.definirDestinataires({ MESSAGE_EN_EXCEPTION: ["echanges@exemple.ca"] }), notifications.listerNotifications(2)]);
 
     // Assert
     expect(destinataires.destinataires).toEqual({ ALERTE_PORTEUR: ["vinafood@exemple.ca"] });
     expect(boite.total).toBe(21);
-    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ destinataires: { MESSAGE_EN_EXCEPTION: ["hl7@exemple.ca"] } });
+    expect(http.appels.find((appel) => appel.corps !== undefined)?.corps).toEqual({ destinataires: { MESSAGE_EN_EXCEPTION: ["echanges@exemple.ca"] } });
   });
 });

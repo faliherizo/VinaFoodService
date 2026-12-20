@@ -61,7 +61,7 @@ public class ConsultationLectureAdaptateur implements ConsultationLecture {
 
     private static ConsultationVue vue(ResultSet ligne) throws SQLException {
         return new ConsultationVue(ligne.getObject("id", UUID.class), ligne.getString("acteur"), ligne.getString("nature"),
-                ligne.getObject("patient_id", UUID.class), ligne.getObject("element_id", UUID.class), Optional.ofNullable(ligne.getString("motif")),
+                ligne.getObject("personne_id", UUID.class), ligne.getObject("element_id", UUID.class), Optional.ofNullable(ligne.getString("motif")),
                 ligne.getObject("horodatage", OffsetDateTime.class).toInstant());
     }
 }

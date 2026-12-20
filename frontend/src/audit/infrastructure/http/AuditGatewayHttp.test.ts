@@ -8,7 +8,7 @@ const ENTREE = { rang: 2, horodatage: "2026-11-12T13:00:00Z", acteur: "admin", d
 function gateway() {
   const http = new ClientHttpFactice({
     "/api/v1/audit/configuration?famille=referentiel&page=1": () => ({ elements: [ENTREE], page: 1, totalPages: 1, total: 1 }),
-    "/api/v1/audit/configuration/versions?famille=laboratoire.parametres&objet=i%2F1&page=2": () => ({ elements: [{ entree: ENTREE,
+    "/api/v1/audit/configuration/versions?famille=recette.parametres&objet=i%2F1&page=2": () => ({ elements: [{ entree: ENTREE,
       ecarts: [{ chemin: "code", nature: "AJOUT", apres: "x" }, { chemin: "nom", nature: "RETRAIT", avant: "y", apres: null }] }],
     page: 2, totalPages: 2, total: 21 }),
     "/api/v1/audit/configuration/verification": () => ({ estIntegre: true, entrees: 2 }),
@@ -38,7 +38,7 @@ describe("AuditGatewayHttp", () => {
     const { audit } = gateway();
 
     // Act
-    const page = await audit.versions("laboratoire.parametres", "i/1", 2);
+    const page = await audit.versions("recette.parametres", "i/1", 2);
 
     // Assert
     expect(page.elements[0]?.ecarts).toEqual([{ chemin: "code", nature: "AJOUT", avant: null, apres: "x" },

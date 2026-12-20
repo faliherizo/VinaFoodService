@@ -5,7 +5,7 @@ import { useListePaginee } from "../../../commun/ui/composant/useListePaginee";
 import { useTypesIdentifiant } from "../../application/cas-utilisation/useTypesIdentifiant";
 import { libelleDe } from "../../domaine/modele/TypeIdentifiant";
 
-/** Console d'administration du tenant : types d'identifiant patient (UI-33). */
+/** Console d'administration du tenant : types d'identifiant des personnes (UI-33). */
 export function PageTypesIdentifiant() {
   const { t, i18n } = useTranslation();
   const types = useTypesIdentifiant();

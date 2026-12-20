@@ -36,7 +36,7 @@ class AidesTest {
 
     private static final Acteur ADMINISTRATRICE = new Acteur("admin-1");
     private static final DefinirComplementAideCommande.SaisieBloc POSTE = new DefinirComplementAideCommande.SaisieBloc(
-            Optional.of("PARAGRAPHE"), Optional.of("Joindre l'équipe d'antibiogouvernance au poste 1234."), Optional.empty(), Optional.empty());
+            Optional.of("PARAGRAPHE"), Optional.of("Joindre la diététiste au poste 1234."), Optional.empty(), Optional.empty());
     private static final DefinirComplementAideCommande.SaisieBloc GUIDE = new DefinirComplementAideCommande.SaisieBloc(
             Optional.of("LIEN"), Optional.empty(), Optional.of("Guide"), Optional.of("/aide"));
 
@@ -62,7 +62,7 @@ class AidesTest {
 
         // Assert
         assertThat(lu).get().satisfies(vue -> assertThat(vue.blocs().get("fr-CA")).containsExactly(
-                new BlocAideVue("PARAGRAPHE", Optional.of("Joindre l'équipe d'antibiogouvernance au poste 1234."), Optional.empty(), Optional.empty()),
+                new BlocAideVue("PARAGRAPHE", Optional.of("Joindre la diététiste au poste 1234."), Optional.empty(), Optional.empty()),
                 new BlocAideVue("LIEN", Optional.empty(), Optional.of("Guide"), Optional.of("/aide"))));
         assertThat(new LireComplementAideGestionnaire(memoire).traiter(new LireComplementAideRequete(new LocataireId(UUID.randomUUID()),
                 "cas"))).isEmpty();

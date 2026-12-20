@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.List;
 
-/** Console d'administration du tenant : liste et création des types d'identifiant patient (UI-33, ST-13). */
+/** Console d'administration du tenant : liste et création des types d'identifiant des personnes (UI-33, ST-13). */
 @RestController
 @RequestMapping("/api/v1/referentiels/types-identifiant")
 public class TypeIdentifiantController {

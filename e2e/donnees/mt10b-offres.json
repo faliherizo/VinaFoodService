@@ -10,11 +10,11 @@
   },
   "role": {
     "gabaritCode": "e2e-offre-role-######",
-    "nom": "Administration et laboratoire (E2E)",
+    "nom": "Administration et menus (E2E)",
     "permissions": [
       "identite.lire",
       "identite.administrer",
-      "laboratoire.lire",
+      "menu.lire",
       "integration.lire"
     ]
   },
@@ -32,12 +32,12 @@
     "nom": "Offre essentielle E2E",
     "inclus": {
       "code": "integration",
-      "libelle": "Interfaces HL7 (ADT)"
+      "libelle": "Échanges avec les fournisseurs et la comptabilité"
     },
     "optionnel": {
-      "code": "laboratoire",
-      "libelle": "Résultats de laboratoire",
-      "permission": "laboratoire.lire"
+      "code": "menu",
+      "libelle": "Cycles et menus",
+      "permission": "menu.lire"
     },
     "licencesIncluses": 5
   },

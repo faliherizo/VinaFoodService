@@ -137,12 +137,12 @@ describe("ClientHttpFetch", () => {
   it("convertit un problème RFC 9457 en ErreurApi", async () => {
     // Arrange
     const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(400, {
-      code: "commun.validation.invalide", erreurs: [{ champ: "motif", code: "patient.demasquage.motif-requis" }],
+      code: "commun.validation.invalide", erreurs: [{ champ: "libelles", code: "referentiel.libelles.francais-requis" }],
     }));
 
     // Act & Assert
     await expect(new ClientHttpFetch(SESSION, () => "fr-CA", transport).lire("/api/v1/x")).rejects.toEqual(
-      new ErreurApi(400, "commun.validation.invalide", [{ champ: "motif", code: "patient.demasquage.motif-requis" }]));
+      new ErreurApi(400, "commun.validation.invalide", [{ champ: "libelles", code: "referentiel.libelles.francais-requis" }]));
   });
 
   it("envoie la version lue en If-Match lors d'un remplacement (EF-03)", async () => {
@@ -249,10 +249,10 @@ describe("ClientHttpFetch", () => {
   it("convertit le refus d'un téléchargement en ErreurApi", async () => {
     // Arrange
     const transport = vi.fn<typeof fetch>().mockResolvedValue(reponse(400, { code: "commun.validation.invalide",
-      erreurs: [{ champ: "motif", code: "patient.demasquage.motif-requis" }] }));
+      erreurs: [{ champ: "libelles", code: "referentiel.libelles.francais-requis" }] }));
 
     // Act & Assert
     await expect(new ClientHttpFetch(SESSION, () => "fr-CA", transport).telecharger("/api/v1/x", {})).rejects.toEqual(
-      new ErreurApi(400, "commun.validation.invalide", [{ champ: "motif", code: "patient.demasquage.motif-requis" }]));
+      new ErreurApi(400, "commun.validation.invalide", [{ champ: "libelles", code: "referentiel.libelles.francais-requis" }]));
   });
 });

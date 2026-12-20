@@ -10,18 +10,18 @@ const VALEUR = { id: "v", catalogueId: "c", code: "SARM", libelles: { "fr-CA": "
 describe("mappeurCatalogue", () => {
   it("n'envoie pas un libellé anglais vide", () => {
     // Act
-    const libelles = versLibelles({ francais: "Classes d'antibiotiques", anglais: "  " });
+    const libelles = versLibelles({ francais: "Familles d'aliments", anglais: "  " });
 
     // Assert
-    expect(libelles).toEqual({ "fr-CA": "Classes d'antibiotiques" });
+    expect(libelles).toEqual({ "fr-CA": "Familles d'aliments" });
   });
 
   it("envoie les deux libellés saisis", () => {
     // Act
-    const demande = versDemandeCatalogue({ code: "classe-antibiotique", libelles: { francais: "Classes d'antibiotiques", anglais: "Antibiotic classes" } });
+    const demande = versDemandeCatalogue({ code: "famille-aliments", libelles: { francais: "Familles d'aliments", anglais: "Food families" } });
 
     // Assert
-    expect(demande).toEqual({ code: "classe-antibiotique", libelles: { "fr-CA": "Classes d'antibiotiques", "en-CA": "Antibiotic classes" } });
+    expect(demande).toEqual({ code: "famille-aliments", libelles: { "fr-CA": "Familles d'aliments", "en-CA": "Food families" } });
   });
 
   it("n'envoie ni ordre ni date d'effet vides pour une valeur", () => {

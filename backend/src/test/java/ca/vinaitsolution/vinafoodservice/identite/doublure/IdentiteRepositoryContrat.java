@@ -33,7 +33,7 @@ public interface IdentiteRepositoryContrat {
     @Test
     default void doitRelireUnRoleEtSesPermissionsDansSonTenantSeulement() {
         // Arrange
-        Role role = IdentiteFabrique.role(new LocataireId(UUID.randomUUID()), "pharmacienne-atb", "patient.lire",
+        Role role = IdentiteFabrique.role(new LocataireId(UUID.randomUUID()), "cheffe-cuisine", "recette.lire",
                 "organisation.lire");
         roles().ajouter(role);
 
@@ -49,8 +49,8 @@ public interface IdentiteRepositoryContrat {
     default void doitRefuserUnCodeDeRoleDejaUtilise() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
-        roles().ajouter(IdentiteFabrique.role(locataire, "pharmacienne-atb", "patient.lire"));
-        Role doublon = IdentiteFabrique.role(locataire, "pharmacienne-atb", "patient.creer");
+        roles().ajouter(IdentiteFabrique.role(locataire, "cheffe-cuisine", "recette.lire"));
+        Role doublon = IdentiteFabrique.role(locataire, "cheffe-cuisine", "recette.creer");
 
         // Act & Assert
         assertThatExceptionOfType(CodeRoleDejaUtilise.class).isThrownBy(() -> roles().ajouter(doublon));
@@ -154,7 +154,7 @@ public interface IdentiteRepositoryContrat {
 
     private Attribution attribution(PorteeAttribution portee) {
         LocataireId locataire = new LocataireId(UUID.randomUUID());
-        Role role = IdentiteFabrique.role(locataire, "pharmacienne-atb", "patient.lire");
+        Role role = IdentiteFabrique.role(locataire, "cheffe-cuisine", "recette.lire");
         roles().ajouter(role);
         Utilisateur utilisateur = IdentiteFabrique.utilisateur(locataire, "jtremblay");
         utilisateurs().ajouter(utilisateur);

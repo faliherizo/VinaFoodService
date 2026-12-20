@@ -19,24 +19,24 @@ class RedactionNotificationTest {
     @Test
     void doitRedigerUnCourrielBilingueAvecLeLienDeLaVue() {
         // Act
-        CourrielVue courriel = redaction.rediger("MESSAGE_EN_EXCEPTION", "/administration/integration", "hl7@exemple.ca");
+        CourrielVue courriel = redaction.rediger("MESSAGE_EN_EXCEPTION", "/administration/integration", "echanges@exemple.ca");
 
         // Assert
-        assertThat(courriel.destinataire()).isEqualTo("hl7@exemple.ca");
-        assertThat(courriel.sujet()).isEqualTo("VinaFoodService — message d'interface en exception / IPC — interface message in exception");
+        assertThat(courriel.destinataire()).isEqualTo("echanges@exemple.ca");
+        assertThat(courriel.sujet()).isEqualTo("VinaFoodService — message d'interface en exception / VinaFoodService — interface message in exception");
         assertThat(courriel.corps()).contains("https://vinafood.exemple.test/administration/integration").contains("Un message d'interface")
                 .contains("An interface message").doesNotContain("{0}").doesNotContain("''");
     }
 
     @Test
-    void doitRedigerLAlertePorteurSansRenseignementDeSante() {
+    void doitRedigerLAlertePorteurSansRenseignementPersonnel() {
         // Act
         CourrielVue courriel = redaction.rediger("ALERTE_PORTEUR", "/alertes", "vinafood@exemple.ca");
 
         // Assert
-        assertThat(courriel.sujet()).isEqualTo("VinaFoodService — nouvelle alerte de porteur / IPC — new carrier alert");
-        assertThat(courriel.corps()).contains("https://vinafood.exemple.test/alertes").contains("aucun renseignement de santé")
-                .contains("no health information");
+        assertThat(courriel.sujet()).isEqualTo("VinaFoodService — nouvelle alerte de porteur / VinaFoodService — new carrier alert");
+        assertThat(courriel.corps()).contains("https://vinafood.exemple.test/alertes").contains("aucun renseignement personnel")
+                .contains("no personal information");
     }
 
     @Test

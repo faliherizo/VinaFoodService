@@ -28,7 +28,7 @@ public interface AuthentificationAnnuaireContrat {
     String IDENTIFIANT = "jtremblay";
     String MOT_DE_PASSE = "Annuaire-Essai-2026";
     String NOM = "uid=jtremblay,ou=utilisateurs,dc=demo,dc=local";
-    String GROUPE = "cn=pharmaciens,ou=groupes,dc=demo,dc=local";
+    String GROUPE = "cn=cuisiniers,ou=groupes,dc=demo,dc=local";
     String AMBIGU = "double";
 
     /** Annuaire disponible. */

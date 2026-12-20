@@ -19,7 +19,7 @@ class ParametresSessionControllerTest extends IntegrationPostgres {
 
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "identite.lire", "identite.administrer");
-    private final String sansDroit = Jetons.porteur(locataire, "patient.lire");
+    private final String sansDroit = Jetons.porteur(locataire, "recette.lire");
 
     private ResultActions definir(String jeton, String minutes) throws Exception {
         return mvc.perform(post("/api/v1/acces/session").header(HttpHeaders.AUTHORIZATION, jeton).contentType(MediaType.APPLICATION_JSON)
@@ -39,7 +39,7 @@ class ParametresSessionControllerTest extends IntegrationPostgres {
         reponse.andExpect(status().isNoContent());
         lire("/api/v1/connexion/session", sansDroit).andExpect(status().isOk()).andExpect(jsonPath("$.inactiviteMinutes").value(45));
         lire("/api/v1/acces/session", administrateur).andExpect(jsonPath("$.inactiviteMinutes").value(45));
-        lire("/api/v1/connexion/session", Jetons.porteur(UUID.randomUUID(), "patient.lire")).andExpect(jsonPath("$.inactiviteMinutes").value(30));
+        lire("/api/v1/connexion/session", Jetons.porteur(UUID.randomUUID(), "recette.lire")).andExpect(jsonPath("$.inactiviteMinutes").value(30));
     }
 
     @Test

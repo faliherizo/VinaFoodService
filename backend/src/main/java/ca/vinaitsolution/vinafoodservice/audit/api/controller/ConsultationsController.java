@@ -37,7 +37,7 @@ public class ConsultationsController {
     }
 
     private static ConsultationReponse reponse(ConsultationVue vue) {
-        return new ConsultationReponse(vue.id(), vue.acteur(), vue.nature(), vue.patient(), vue.element(), vue.motif().orElse(null),
+        return new ConsultationReponse(vue.id(), vue.acteur(), vue.nature(), vue.personne(), vue.element(), vue.motif().orElse(null),
                 vue.horodatage());
     }
 }

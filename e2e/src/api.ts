@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import type { APIRequestContext } from "./session";
-import type { PatientGabarit } from "./donnees";
 
 const OUTIL_JETON = fileURLToPath(new URL("../../backend/outils/jeton-dev.sh", import.meta.url));
 
@@ -26,46 +25,6 @@ export function valeurUnique(gabarit: string): string {
 /** Nom unique au tir (lettres seulement, pour rester recherchable par préfixe). */
 export function nomUnique(gabarit: string): string {
   return `${gabarit}${valeurUnique("######").replace(/\d/g, (chiffre) => String.fromCharCode(97 + Number(chiffre)))}`;
-}
-
-export interface PatientCree { readonly id: string; readonly nom: string; readonly valeurs: readonly string[] }
-
-/** Prépare un patient par l'API (Arrange) ; l'interface est testée, pas réutilisée pour préparer. */
-export async function creerPatient(api: APIRequestContext, tenant: string, gabarit: PatientGabarit): Promise<PatientCree> {
-  const nom = nomUnique(gabarit.gabaritNom);
-  const valeurs = gabarit.identifiants.map((identifiant) => valeurUnique(identifiant.gabaritValeur));
-  const reponse = await api.post(`${ADRESSE_API}/api/v1/patients`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` },
-    data: {
-      nom, prenom: gabarit.prenom, dateNaissance: gabarit.dateNaissance,
-      identifiants: gabarit.identifiants.map((identifiant, rang) => ({
-        codeType: identifiant.codeType, installationId: identifiant.installationId, valeur: valeurs[rang],
-      })),
-    },
-  });
-  if (reponse.status() !== 201) throw new Error(`Création du patient refusée : ${String(reponse.status())} ${await reponse.text()}`);
-  const corps = (await reponse.json()) as { id: string };
-  return { id: corps.id, nom, valeurs };
-}
-
-/** Forme normalisée d'une valeur, comme le référentiel la conserve (sans espaces, points ni tirets ; majuscules). */
-export function normaliser(valeur: string): string {
-  return valeur.replace(/[\s.-]/g, "").toUpperCase();
-}
-
-/** Affichage masqué attendu : jamais plus de la moitié de la valeur visible (ValeurMasquee côté serveur). */
-export function masque(valeur: string, visibles: number): string {
-  const normalisee = normaliser(valeur);
-  const montres = Math.min(visibles, Math.floor(normalisee.length / 2));
-  return "•".repeat(normalisee.length - montres) + normalisee.slice(normalisee.length - montres);
-}
-
-/** Configure un type d'identifiant dans un tenant (Arrange) ; déjà présent (409) = déjà configuré. */
-export async function configurerType(api: APIRequestContext, tenant: string, type: Readonly<Record<string, unknown>>): Promise<void> {
-  const reponse = await api.post(`${ADRESSE_API}/api/v1/referentiels/types-identifiant`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: type,
-  });
-  if (![201, 409].includes(reponse.status())) throw new Error(`Type refusé : ${String(reponse.status())} ${await reponse.text()}`);
 }
 
 /** Crée un site par l'API (Arrange), au fuseau par défaut de la plateforme, et renvoie son identifiant. */
@@ -96,23 +55,18 @@ export async function renommerInstallationParAutreSession(api: APIRequestContext
 const CATALOGUES = "/api/v1/referentiels/catalogues";
 
 /**
- * Site fixe du tenant de démonstration, avec ses lieux de stockage et son connecteur (créés au premier tir, réutilisés ensuite) :
+ * Site fixe du tenant de démonstration, avec ses lieux de stockage (créés au premier tir, réutilisés ensuite) :
  * les scénarios ne multiplient pas les sites, référentiel borné à 200 par tenant.
  */
 export async function installationFixe(api: APIRequestContext, tenant: string,
-  fixe: { readonly code: string; readonly nom: string; readonly lieux: readonly { readonly code: string; readonly nom: string }[];
-    readonly connecteur?: Omit<ConnecteurDemande, "installationId"> }): Promise<string> {
+  fixe: { readonly code: string; readonly nom: string; readonly lieux: readonly { readonly code: string; readonly nom: string }[] }):
+  Promise<string> {
   const id = await creerOuRetrouver(api, tenant, { creation: "/api/v1/installations", liste: "/api/v1/installations" },
     { code: fixe.code, nom: fixe.nom, activeDu: "2020-01-01" });
   const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
   for (const lieu of fixe.lieux) {
     const reponse = await api.post(`${ADRESSE_API}/api/v1/installations/${id}/lieux-stockage`, { headers: autorisation, data: lieu });
     if (![201, 409].includes(reponse.status())) throw new Error(`Lieu de stockage refusé : ${String(reponse.status())}`);
-  }
-  if (fixe.connecteur !== undefined) {
-    const reponse = await api.post(`${ADRESSE_API}/api/v1/integration/connecteurs`, { headers: autorisation,
-      data: { ...fixe.connecteur, installationId: id } });
-    if (![201, 409].includes(reponse.status())) throw new Error(`Connecteur refusé : ${String(reponse.status())}`);
   }
   return id;
 }
@@ -213,38 +167,6 @@ export async function ouvrirLieuStockage(api: APIRequestContext, tenant: string,
   await creer(api, tenant, `/api/v1/installations/${installation}/lieux-stockage`, lieu);
 }
 
-/** Dépose un message HL7 v2 au connecteur, comme le moteur d'interface du tenant (ST-01). */
-export function envoyerHl7(api: APIRequestContext, tenant: string, connecteur: string, message: string) {
-  return api.post(`${ADRESSE_API}/api/v1/integration/connecteurs/${encodeURIComponent(connecteur)}/messages`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}`, "Content-Type": "text/plain" }, data: message,
-  });
-}
-
-/** Identifiant du patient portant ce numéro de dossier (recherche par empreinte), s'il existe. */
-export async function patientDuDossier(api: APIRequestContext, tenant: string, dossier: string): Promise<string | undefined> {
-  const recherche = await api.post(`${ADRESSE_API}/api/v1/patients/recherches`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { identifiant: { codeType: "DOSSIER", valeur: dossier } },
-  });
-  return ((await recherche.json()) as { elements: { id: string }[] }).elements[0]?.id;
-}
-
-/** Séjours du patient portant ce numéro de dossier. */
-export async function sejoursDuDossier(api: APIRequestContext, tenant: string, dossier: string): Promise<unknown[]> {
-  const patient = await patientDuDossier(api, tenant, dossier);
-  if (patient === undefined) return [];
-  return (await (await api.get(`${ADRESSE_API}/api/v1/patients/${patient}/sejours`,
-    { headers: { Authorization: `Bearer ${jeton(tenant)}` } })).json()) as unknown[];
-}
-
-/** Résultats de laboratoire du patient portant ce numéro de dossier (ST-01 bis), chacun avec ses versions. */
-export async function resultatsDuDossier(api: APIRequestContext, tenant: string, dossier: string): Promise<unknown[]> {
-  const patient = await patientDuDossier(api, tenant, dossier);
-  if (patient === undefined) return [];
-  const reponse = await api.get(`${ADRESSE_API}/api/v1/patients/${patient}/resultats`,
-    { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
-  return ((await reponse.json()) as { elements: unknown[] }).elements;
-}
-
 /** Crée, ou retrouve s'il existe (409), l'élément de ce code renvoyé par la liste (préparation partagée et idempotente). */
 async function creerOuRetrouver(api: APIRequestContext, tenant: string, chemins: { readonly creation: string; readonly liste: string },
   corps: Readonly<Record<string, unknown>>): Promise<string> {
@@ -282,193 +204,6 @@ export async function valeurFixe(cible: CatalogueCible, valeur: { readonly code:
   });
   if (![201, 409].includes(reponse.status())) throw new Error(`Correspondance refusée : ${String(reponse.status())}`);
   return id;
-}
-
-/** Désigne le catalogue du tenant pour un rôle de module (ex. `microbiologie.antibiotiques`, VM-05) ; redésigner le même est sans effet. */
-export async function designerCatalogue(api: APIRequestContext, tenant: string, role: string, catalogueId: string): Promise<void> {
-  const reponse = await api.post(`${ADRESSE_API}/api/v1/referentiels/designations`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { role, catalogueId },
-  });
-  if (reponse.status() !== 204) throw new Error(`Désignation refusée : ${String(reponse.status())} ${await reponse.text()}`);
-}
-
-/** Paramètres courants du laboratoire du tenant : un essai qui ne change qu'un catalogue garde le reste (codes d'observation). */
-export async function lireParametresLaboratoire(api: APIRequestContext, tenant: string): Promise<Readonly<Record<string, unknown>>> {
-  const reponse = await api.get(`${ADRESSE_API}/api/v1/laboratoire/parametres`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
-  if (reponse.status() !== 200) throw new Error(`Lecture refusée : ${String(reponse.status())} ${await reponse.text()}`);
-  return await reponse.json() as Readonly<Record<string, unknown>>;
-}
-
-/** Désigne les catalogues et les codes d'observation du laboratoire du tenant (ST-01 bis). */
-export async function designerLaboratoire(api: APIRequestContext, tenant: string, designation: Readonly<Record<string, unknown>>):
-Promise<void> {
-  const reponse = await api.post(`${ADRESSE_API}/api/v1/laboratoire/parametres`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: designation,
-  });
-  if (reponse.status() !== 204) throw new Error(`Désignation refusée : ${String(reponse.status())} ${await reponse.text()}`);
-}
-
-export interface ConnecteurDemande {
-  readonly code: string; readonly nom: string; readonly systemeSource: string; readonly installationId: string;
-  readonly typeDossier: string; readonly typeProvincial?: string;
-}
-
-/** Crée un connecteur par l'API (Arrange). */
-export async function creerConnecteur(api: APIRequestContext, tenant: string, demande: ConnecteurDemande): Promise<void> {
-  const reponse = await api.post(`${ADRESSE_API}/api/v1/integration/connecteurs`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: demande,
-  });
-  if (reponse.status() !== 201) throw new Error(`Connecteur refusé : ${String(reponse.status())} ${await reponse.text()}`);
-}
-
-/** Crée un patient portant ce NAM (Arrange) et renvoie son identifiant. */
-export async function creerPatientAuNam(api: APIRequestContext, tenant: string,
-  patient: { readonly nom: string; readonly prenom: string; readonly dateNaissance: string; readonly nam: string }): Promise<string> {
-  const reponse = await api.post(`${ADRESSE_API}/api/v1/patients`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` },
-    data: { nom: patient.nom, prenom: patient.prenom, dateNaissance: patient.dateNaissance,
-      identifiants: [{ codeType: "NAM", valeur: patient.nam }] },
-  });
-  if (reponse.status() !== 201) throw new Error(`Création du patient refusée : ${String(reponse.status())} ${await reponse.text()}`);
-  return ((await reponse.json()) as { id: string }).id;
-}
-
-const ANTIMICROBIENS = "/api/v1/pharmacie/antimicrobiens";
-
-/** Antimicrobien relu par l'API : historique des DDD (vérification d'un ajout). */
-export interface AntimicrobienLu { readonly historiqueDdd: readonly { readonly voie: string; readonly effetDu: string }[] }
-
-/** Relit un antimicrobien par l'API (Assert, VM-01). */
-export async function lireAntimicrobien(api: APIRequestContext, tenant: string, id: string): Promise<AntimicrobienLu> {
-  const reponse = await api.get(`${ADRESSE_API}${ANTIMICROBIENS}/${id}`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
-  if (reponse.status() !== 200) throw new Error(`Lecture de l'antimicrobien refusée : ${String(reponse.status())}`);
-  return (await reponse.json()) as AntimicrobienLu;
-}
-
-/**
- * Modifie l'abréviation d'un antimicrobien par l'API, comme une autre session (VM-01, CA-5) : version lue en ETag, renvoyée en
- * If-Match (ADR 0040). L'auteur est le sujet du jeton de développement.
- */
-export async function modifierAntimicrobienParAutreSession(api: APIRequestContext, tenant: string, id: string,
-  antimicrobien: { readonly libelle: string; readonly abreviation: string; readonly codeAtc: string }): Promise<void> {
-  const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
-  const lecture = await api.get(`${ADRESSE_API}${ANTIMICROBIENS}/${id}`, { headers: autorisation });
-  const version = lecture.headers()["etag"];
-  if (lecture.status() !== 200 || version === undefined) throw new Error(`Lecture refusée : ${String(lecture.status())}`);
-  const reponse = await api.put(`${ADRESSE_API}${ANTIMICROBIENS}/${id}`, { headers: { ...autorisation, "If-Match": version },
-    data: { libelles: { "fr-CA": antimicrobien.libelle }, abreviation: antimicrobien.abreviation, codeAtc: antimicrobien.codeAtc } });
-  if (reponse.status() !== 204) throw new Error(`Modification refusée : ${String(reponse.status())} ${await reponse.text()}`);
-}
-
-/** Prépare un antimicrobien par l'API (Arrange, VM-01) ; rend son identifiant. */
-export async function creerAntimicrobien(api: APIRequestContext, tenant: string,
-  antimicrobien: { readonly code: string; readonly libelle: string; readonly abreviation: string; readonly codeAtc: string }): Promise<string> {
-  const reponse = await api.post(`${ADRESSE_API}${ANTIMICROBIENS}`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` },
-    data: { code: antimicrobien.code, libelles: { "fr-CA": antimicrobien.libelle }, abreviation: antimicrobien.abreviation,
-      codeAtc: antimicrobien.codeAtc },
-  });
-  if (!reponse.ok()) throw new Error(`Création de l'antimicrobien refusée : ${String(reponse.status())}`);
-  return ((await reponse.json()) as { id: string }).id;
-}
-
-/** Définit une DDD datée par l'API (Arrange, VM-01-R) : voie et unité en codes des catalogues désignés. */
-export async function definirDdd(api: APIRequestContext, tenant: string, id: string,
-  ddd: { readonly voie: string; readonly quantite: number; readonly unite: string; readonly effetDu: string }): Promise<void> {
-  const reponse = await api.post(`${ADRESSE_API}${ANTIMICROBIENS}/${id}/ddd`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: ddd,
-  });
-  if (reponse.status() !== 204) throw new Error(`DDD refusée : ${String(reponse.status())} ${await reponse.text()}`);
-}
-
-/** Place l'antimicrobien sous surveillance à partir d'aujourd'hui (Arrange, VM-10 : seule une molécule surveillée est dépistée). */
-export async function placerSousSurveillance(api: APIRequestContext, tenant: string, id: string, aujourdhui: string): Promise<void> {
-  const reponse = await api.post(`${ADRESSE_API}${ANTIMICROBIENS}/${id}/surveillance`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { effetDu: aujourdhui },
-  });
-  if (reponse.status() !== 204) throw new Error(`Mise sous surveillance refusée : ${String(reponse.status())}`);
-}
-
-const REGLES = "/api/v1/decision/regles";
-
-/** Règle de dépistage et son premier brouillon, rédigés par l'administratrice de démonstration (Arrange, VM-10) ; rend son identifiant. */
-export async function creerRegleDepistage(api: APIRequestContext, tenant: string, regle: Readonly<Record<string, unknown>>): Promise<string> {
-  const reponse = await api.post(`${ADRESSE_API}${REGLES}`, { headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: regle });
-  if (reponse.status() !== 201) throw new Error(`Création de la règle refusée : ${String(reponse.status())} ${await reponse.text()}`);
-  return ((await reponse.json()) as { id: string }).id;
-}
-
-/** Approuve le premier brouillon par une autre personne que sa rédactrice (quatre yeux, VM-10), sur la version lue. */
-export async function approuverPremiereVersion(api: APIRequestContext, tenant: string, approbateur: string, regle: string): Promise<void> {
-  const autorisation = { Authorization: `Bearer ${jetonSujet(tenant, approbateur)}` };
-  const lecture = await api.get(`${ADRESSE_API}${REGLES}/${regle}`, { headers: autorisation });
-  const version = lecture.headers()["etag"];
-  if (lecture.status() !== 200 || version === undefined) throw new Error(`Lecture de la règle refusée : ${String(lecture.status())}`);
-  const reponse = await api.post(`${ADRESSE_API}${REGLES}/${regle}/versions/1/approbation`, { headers: { ...autorisation, "If-Match": version } });
-  if (reponse.status() !== 204) throw new Error(`Approbation refusée : ${String(reponse.status())} ${await reponse.text()}`);
-}
-
-/** Cas chirurgical saisi par l'administratrice de démonstration (Arrange, VM-11) : heures locales AAAA-MM-JJTHH:MM ; rend son identifiant. */
-export async function saisirChirurgie(api: APIRequestContext, tenant: string, cas: { readonly patientId: string;
-  readonly typeChirurgie: string; readonly incisionLe: string; readonly finLe: string }): Promise<string> {
-  const reponse = await api.post(`${ADRESSE_API}/api/v1/decision/chirurgies`, { headers: { Authorization: `Bearer ${jeton(tenant)}` },
-    data: cas });
-  if (reponse.status() !== 201) throw new Error(`Saisie de la chirurgie refusée : ${String(reponse.status())} ${await reponse.text()}`);
-  return ((await reponse.json()) as { id: string }).id;
-}
-
-interface DimensionsConsommationLues {
-  readonly installations: readonly { readonly code: string; readonly unites: readonly { readonly id: string; readonly code?: string }[] }[];
-}
-
-/** Identifiant d'une unité, lu dans les valeurs proposées aux filtres de la consommation (VM-07) : l'URL de l'écran le porte. */
-export async function uniteDeConsommation(api: APIRequestContext, tenant: string, lieu: { readonly installation: string;
-  readonly unite: string }): Promise<string> {
-  const reponse = await api.get(`${ADRESSE_API}/api/v1/consommation/dimensions`, { headers: { Authorization: `Bearer ${jeton(tenant)}` } });
-  if (reponse.status() !== 200) throw new Error(`Lecture des dimensions refusée : ${String(reponse.status())} ${await reponse.text()}`);
-  const dimensions = (await reponse.json()) as DimensionsConsommationLues;
-  const unite = dimensions.installations.find((installation) => installation.code === lieu.installation)?.unites
-    .find((candidate) => candidate.code === lieu.unite);
-  if (unite === undefined) throw new Error(`Unité ${lieu.unite} absente des dimensions de la consommation`);
-  return unite.id;
-}
-
-const LISTES_TRAVAIL = "/api/v1/listes-travail";
-
-/** Crée une liste de travail personnelle propre au tir (VM-09) ; rend son identifiant. */
-export async function creerListePersonnelle(api: APIRequestContext, tenant: string, nom: string): Promise<string> {
-  const reponse = await api.post(`${ADRESSE_API}${LISTES_TRAVAIL}`, { headers: { Authorization: `Bearer ${jeton(tenant)}` },
-    data: { nom, nature: "PERSONNELLE" } });
-  if (reponse.status() !== 201) throw new Error(`Création de la liste refusée : ${String(reponse.status())} ${await reponse.text()}`);
-  return ((await reponse.json()) as { id: string }).id;
-}
-
-/** Ajoute un usager à une liste de travail (VM-09), avec son annotation. */
-export async function inscrireUsagerListe(api: APIRequestContext, tenant: string, liste: string,
-  entree: { readonly patientId: string; readonly annotation: string }): Promise<void> {
-  const reponse = await api.post(`${ADRESSE_API}${LISTES_TRAVAIL}/${liste}/usagers`, {
-    headers: { Authorization: `Bearer ${jeton(tenant)}` }, data: { ...entree, estRetire: false } });
-  if (reponse.status() !== 201) throw new Error(`Ajout de l'usager refusé : ${String(reponse.status())} ${await reponse.text()}`);
-}
-
-interface SuiviLu { readonly estSuivi: boolean; readonly responsable?: string | null }
-interface DestinatairesLus { readonly elements: readonly { readonly id: string; readonly nom: string }[] }
-
-/**
- * Prépare le transfert du suivi (VM-09) : l'usager est pris en charge s'il ne l'est pas (le tenant de démonstration garde l'état
- * des tirs précédents), puis rend le nom d'une personne habilitée autre que le responsable courant, ou `null` s'il n'y en a aucune.
- */
-export async function destinataireDuTransfert(api: APIRequestContext, tenant: string, patient: string): Promise<string | null> {
-  const autorisation = { Authorization: `Bearer ${jeton(tenant)}` };
-  const chemin = `${ADRESSE_API}/api/v1/patients/${patient}/suivi`;
-  if (!((await (await api.get(chemin, { headers: autorisation })).json()) as SuiviLu).estSuivi) {
-    const prise = await api.post(chemin, { headers: autorisation, data: {} });
-    if (prise.status() !== 201) throw new Error(`Prise en charge refusée : ${String(prise.status())} ${await prise.text()}`);
-  }
-  const courant = ((await (await api.get(chemin, { headers: autorisation })).json()) as SuiviLu).responsable;
-  const reponse = await api.get(`${ADRESSE_API}/api/v1/suivi/destinataires?page=1&taille=100`, { headers: autorisation });
-  if (reponse.status() !== 200) throw new Error(`Lecture des destinataires refusée : ${String(reponse.status())}`);
-  return ((await reponse.json()) as DestinatairesLus).elements.find((personne) => personne.nom !== courant)?.nom ?? null;
 }
 
 /** Crée une recette (brouillon) au premier type de plat en vigueur du tenant ; rend son identifiant (VF-04b). */

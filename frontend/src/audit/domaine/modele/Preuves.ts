@@ -1,9 +1,9 @@
-/** Consultation sensible consignée (MT-09 c) : acteur, nature, patient et élément (identifiants internes), motif, moment. */
+/** Consultation sensible consignée (MT-09 c) : acteur, nature, personne et élément (identifiants internes), motif, moment. */
 export interface Consultation {
   readonly id: string;
   readonly acteur: string;
   readonly nature: string;
-  readonly patient: string;
+  readonly personne: string;
   readonly element: string;
   readonly motif: string | null;
   readonly horodatage: string;

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { Consultation } from "../../domaine/modele/Preuves";
 
-/** Consultations sensibles, de la plus récente à la plus ancienne : moment, acteur, nature, motif, patient (identifiant interne). */
+/** Consultations sensibles, de la plus récente à la plus ancienne : moment, acteur, nature, motif, personne (identifiant interne). */
 export function TableauConsultations({ consultations }: { readonly consultations: readonly Consultation[] }) {
   const { t, i18n } = useTranslation();
   const moment = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "medium" });
@@ -14,7 +14,7 @@ export function TableauConsultations({ consultations }: { readonly consultations
           <th scope="col">{t("audit.journal.acteur")}</th>
           <th scope="col">{t("audit.consultations.nature")}</th>
           <th scope="col">{t("audit.consultations.motif")}</th>
-          <th scope="col">{t("audit.consultations.patient")}</th>
+          <th scope="col">{t("audit.consultations.personne")}</th>
         </tr>
       </thead>
       <tbody>
@@ -24,7 +24,7 @@ export function TableauConsultations({ consultations }: { readonly consultations
             <td>{consultation.acteur}</td>
             <td>{t(`audit.consultations.natures.${consultation.nature}`, { defaultValue: consultation.nature })}</td>
             <td>{consultation.motif ?? "—"}</td>
-            <td><code>{consultation.patient}</code></td>
+            <td><code>{consultation.personne}</code></td>
           </tr>
         ))}
       </tbody>

@@ -18765,7 +18765,7 @@
           "nature" : {
             "type" : "string"
           },
-          "patient" : {
+          "personne" : {
             "type" : "string",
             "format" : "uuid"
           }

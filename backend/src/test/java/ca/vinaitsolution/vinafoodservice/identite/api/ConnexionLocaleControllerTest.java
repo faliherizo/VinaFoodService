@@ -504,7 +504,7 @@ class ConnexionLocaleControllerTest extends IntegrationPostgres {
     void doitReserverLaLectureDesParametresAuxLecteursDesAcces() throws Exception {
         // Act
         ResultActions reponse = mvc.perform(get("/api/v1/acces/connexion-locale")
-                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(tenant, "patient.lire")));
+                .header(HttpHeaders.AUTHORIZATION, Jetons.porteur(tenant, "recette.lire")));
 
         // Assert
         reponse.andExpect(status().isForbidden());

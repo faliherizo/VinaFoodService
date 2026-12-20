@@ -1,0 +1,22 @@
+{
+  "_description": "VF-54 — termes du domaine de la santé hérités du socle (ADR 0100), refusés dans les ressources de traduction. Expressions régulières, insensibles à la casse, cherchées dans la clé complète et dans le texte. Une exception nomme la clé exacte et son motif.",
+  "termes": [
+    "hl7",
+    "laborato(ire|ry)",
+    "pharmac",
+    "microbiolog",
+    "patient",
+    "antibio",
+    "antimicrob",
+    "sp[ée]cimen",
+    "clinique",
+    "clinical",
+    "\\bclinic\\b",
+    "assurance maladie",
+    "health insurance",
+    "renseignements? de santé",
+    "health information",
+    "difficile\\b"
+  ],
+  "exceptions": {}
+}

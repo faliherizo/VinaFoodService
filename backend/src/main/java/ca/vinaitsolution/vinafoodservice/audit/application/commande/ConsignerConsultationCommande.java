@@ -11,6 +11,6 @@ public record ConsignerConsultationCommande(LocataireId locataire, Acteur acteur
                                             Optional<String> motif) {
 
     /** Nature et éléments consultés. */
-    public record Objet(NatureConsultation nature, UUID patient, UUID element) {
+    public record Objet(NatureConsultation nature, UUID personne, UUID element) {
     }
 }

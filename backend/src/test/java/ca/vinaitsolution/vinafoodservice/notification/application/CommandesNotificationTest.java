@@ -51,7 +51,7 @@ class CommandesNotificationTest {
     @Test
     void doitPreparerUneNotificationParAdresseDesigneePourLeType() {
         // Arrange
-        definir(Map.of("ALERTE_PORTEUR", List.of(" vinafood@exemple.ca ", "garde@exemple.ca"), "MESSAGE_EN_EXCEPTION", List.of("hl7@exemple.ca")));
+        definir(Map.of("ALERTE_PORTEUR", List.of(" vinafood@exemple.ca ", "garde@exemple.ca"), "MESSAGE_EN_EXCEPTION", List.of("echanges@exemple.ca")));
 
         // Act
         int preparees = preparation().traiter(new PreparerNotificationsCommande(locataire, "ALERTE_PORTEUR"));
@@ -137,7 +137,7 @@ class CommandesNotificationTest {
     @Test
     void doitExpedierLesNotificationsEnAttenteAvecUnLienVersLaVue() {
         // Arrange
-        definir(Map.of("MESSAGE_EN_EXCEPTION", List.of("hl7@exemple.ca")));
+        definir(Map.of("MESSAGE_EN_EXCEPTION", List.of("echanges@exemple.ca")));
         preparation().traiter(new PreparerNotificationsCommande(locataire, "MESSAGE_EN_EXCEPTION"));
 
         // Act
@@ -145,7 +145,7 @@ class CommandesNotificationTest {
 
         // Assert
         assertThat(traitees).isEqualTo(1);
-        assertThat(envoyes).containsExactly(new CourrielVue("hl7@exemple.ca", "Sujet MESSAGE_EN_EXCEPTION",
+        assertThat(envoyes).containsExactly(new CourrielVue("echanges@exemple.ca", "Sujet MESSAGE_EN_EXCEPTION",
                 "https://vinafood.exemple.test/administration/integration"));
         assertThat(lister()).singleElement().satisfies(vue -> assertThat(vue.statut()).isEqualTo("ENVOYEE"));
     }

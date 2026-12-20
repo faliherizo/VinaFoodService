@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AnnuaireSecondFacteurControllerTest extends IntegrationPostgres {
 
     private static final String BON = "Annuaire-2026";
-    private static final String GROUPE = "cn=pharmaciens,ou=groupes,dc=demo,dc=local";
+    private static final String GROUPE = "cn=cuisiniers,ou=groupes,dc=demo,dc=local";
     private static final String ENROLEMENT = "/api/v1/connexion/second-facteur/enrolement";
     private static final String CONFIRMATION = ENROLEMENT + "/confirmation";
     private static final String MOT_DE_PASSE_RESSAISI = "{\"motDePasse\": \"" + BON + "\"}";

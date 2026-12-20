@@ -52,7 +52,7 @@ class SecuriteTest extends IntegrationPostgres {
     void doitRejeterUnJetonSansTenant() throws Exception {
         // Act
         ResultActions reponse = mvc.perform(get(UNITES).header(HttpHeaders.AUTHORIZATION,
-                Jetons.porteurSansLocataire("patient.lire")));
+                Jetons.porteurSansLocataire("recette.lire")));
 
         // Assert
         reponse.andExpect(status().isUnauthorized());
@@ -62,7 +62,7 @@ class SecuriteTest extends IntegrationPostgres {
     void doitRejeterUnJetonSansSujet() throws Exception {
         // Act
         ResultActions reponse = mvc.perform(get(UNITES).header(HttpHeaders.AUTHORIZATION,
-                Jetons.porteurSansSujet(UUID.randomUUID(), "patient.lire")));
+                Jetons.porteurSansSujet(UUID.randomUUID(), "recette.lire")));
 
         // Assert
         reponse.andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("commun.securite.non-authentifie"));

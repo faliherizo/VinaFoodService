@@ -22,7 +22,7 @@ export class PlateformeMemoire implements PlateformeGateway {
   catalogueModules: readonly ModuleLocataire[] = [
     { code: "identite", estSocle: true, estActif: true, dependances: [] },
     { code: "integration", estSocle: false, estActif: true, dependances: [] },
-    { code: "laboratoire", estSocle: false, estActif: true, dependances: ["integration"] },
+    { code: "menu", estSocle: false, estActif: true, dependances: ["integration"] },
   ];
   inactifs = new Map<string, readonly string[]>();
   /** Simule un refus de lecture des modules. */
@@ -89,7 +89,7 @@ export class PlateformeMemoire implements PlateformeGateway {
     if (demande === undefined) return Promise.reject(regle("locataire.destruction-introuvable"));
     if (demande.demandeur === this.operateur) return Promise.reject(regle("locataire.destruction-meme-personne"));
     this.destructions.set(id, { ...demande, attestation: { approbateur: this.operateur, executeeLe: "2026-11-12T21:00:00Z",
-      decompte: { "patient.patient": 3, "parcours.sejour": 1 }, total: 4, sauvegardesExpirentLe: "2026-12-17T21:00:00Z", empreinte: "a".repeat(64) } });
+      decompte: { "recette.recette": 3, "menu.cycle": 1 }, total: 4, sauvegardesExpirentLe: "2026-12-17T21:00:00Z", empreinte: "a".repeat(64) } });
     return Promise.resolve();
   }
 

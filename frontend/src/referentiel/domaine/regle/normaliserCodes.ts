@@ -1,4 +1,4 @@
-/** Code de catalogue : minuscules (ex. « classe-antibiotique »), sans espaces de bord. */
+/** Code de catalogue : minuscules (ex. « famille-aliments »), sans espaces de bord. */
 export function normaliserCodeCatalogue(saisie: string): string {
   return saisie.trim().toLowerCase();
 }

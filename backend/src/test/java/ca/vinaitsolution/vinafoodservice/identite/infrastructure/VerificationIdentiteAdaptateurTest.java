@@ -23,7 +23,7 @@ class VerificationIdentiteAdaptateurTest {
 
         // Act
         VerificationIdentite.Resultat resultat = adaptateur.verifier(new LocataireId(UUID.randomUUID()),
-                new VerificationIdentite.Preuve("pharmacienne", "oidc", "secret", Optional.empty()));
+                new VerificationIdentite.Preuve("cheffe", "oidc", "secret", Optional.empty()));
 
         // Assert
         assertThat(resultat).isEqualTo(VerificationIdentite.Resultat.INDISPONIBLE);
@@ -32,7 +32,7 @@ class VerificationIdentiteAdaptateurTest {
     @Test
     void doitTaireLeMotDePasseDeLaPreuve() {
         // Act
-        String texte = new VerificationIdentite.Preuve("pharmacienne", "locale", "secret", Optional.of("10.0.0.1")).toString();
+        String texte = new VerificationIdentite.Preuve("cheffe", "locale", "secret", Optional.of("10.0.0.1")).toString();
 
         // Assert
         assertThat(texte).doesNotContain("secret").contains("locale");

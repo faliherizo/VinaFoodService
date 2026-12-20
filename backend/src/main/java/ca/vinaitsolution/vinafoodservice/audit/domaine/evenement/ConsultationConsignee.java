@@ -10,12 +10,12 @@ import java.util.UUID;
  * Une consultation sensible vient d'être consignée (ST-12 a) : publiée après la consignation, pour la détection d'accès anormal.
  * Types neutres seulement ; jamais une valeur d'identifiant.
  */
-public record ConsultationConsignee(LocataireId locataire, String acteur, String nature, UUID patient) implements EvenementDomaine {
+public record ConsultationConsignee(LocataireId locataire, String acteur, String nature, UUID personne) implements EvenementDomaine {
 
     public ConsultationConsignee {
         Objects.requireNonNull(locataire, "locataire");
         Objects.requireNonNull(acteur, "acteur");
         Objects.requireNonNull(nature, "nature");
-        Objects.requireNonNull(patient, "patient");
+        Objects.requireNonNull(personne, "personne");
     }
 }

@@ -5,6 +5,6 @@
   "attendus": {
     "motifInvalide": "Indiquez le motif de l'export, de 5 à 500 caractères.",
     "prefixeFichier": "export-vinafood-",
-    "fichiersObligatoires": ["manifeste.json", "patient.patient.csv", "patient.identifiant_patient.csv"]
+    "fichiersObligatoires": ["manifeste.json", "recette.recette.csv", "organisation.installation.csv"]
   }
 }

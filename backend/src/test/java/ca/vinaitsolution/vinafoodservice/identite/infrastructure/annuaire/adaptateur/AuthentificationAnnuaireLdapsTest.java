@@ -150,9 +150,9 @@ class AuthentificationAnnuaireLdapsTest {
             sn: Trois
             userPassword: Annuaire-Essai-2026
 
-            dn: cn=pharmaciens,ou=groupes,dc=demo,dc=local
+            dn: cn=cuisiniers,ou=groupes,dc=demo,dc=local
             objectClass: groupOfNames
-            cn: pharmaciens
+            cn: cuisiniers
             member: cn=admin,dc=demo,dc=local
             member: uid=jtremblay,ou=utilisateurs,dc=demo,dc=local
 
@@ -304,13 +304,13 @@ class AuthentificationAnnuaireLdapsTest {
         return adaptateur.authentifier(TENANT, configuration(), new SujetUtilisateur(identifiant), new MotDePasse(motDePasse));
     }
 
-    /** Ajoute ou retire la personne du groupe des pharmaciens, par le compte d'administration de l'annuaire (en LDAPS). */
-    private static void membreDesPharmaciens(ModificationType type) throws Exception {
+    /** Ajoute ou retire la personne du groupe des cuisiniers, par le compte d'administration de l'annuaire (en LDAPS). */
+    private static void membreDesCuisiniers(ModificationType type) throws Exception {
         try (LDAPConnection admin = new LDAPConnection(AuthentificationAnnuaireLdapsAdaptateur.tls(
                 CertificatAutorite.lire(AnnuaireFabrique.AUTORITE.certificatPem()).certificats()), "localhost",
                 annuaire.getMappedPort(636))) {
             admin.bind("cn=admin,dc=demo,dc=local", ADMIN);
-            admin.modify("cn=pharmaciens,ou=groupes,dc=demo,dc=local",
+            admin.modify("cn=cuisiniers,ou=groupes,dc=demo,dc=local",
                     new Modification(type, "member", "uid=jtremblay,ou=utilisateurs,dc=demo,dc=local"));
         }
     }
@@ -323,7 +323,7 @@ class AuthentificationAnnuaireLdapsTest {
         // Assert
         assertThat(personne.orElseThrow().nom().valeur()).isEqualTo("uid=jtremblay,ou=utilisateurs,dc=demo,dc=local");
         assertThat(personne.orElseThrow().groupes()).extracting(NomDistinctif::valeur)
-                .containsExactly("cn=pharmaciens,ou=groupes,dc=demo,dc=local");
+                .containsExactly("cn=cuisiniers,ou=groupes,dc=demo,dc=local");
     }
 
     @Test
@@ -553,10 +553,10 @@ class AuthentificationAnnuaireLdapsTest {
                 VersionAgregat.INITIALE, new ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur("admin"), horloge.maintenant()));
         memoire.enregistrer(parametres, VersionAgregat.INITIALE);
         memoire.ajouter(new PlageReseauInterne(new PlageReseauId(UUID.randomUUID()), TENANT, PlageReseau.lire("127.0.0.0/8"), "Local"));
-        Role role = IdentiteFabrique.role(TENANT, "pharm", "pharmacie.lire");
+        Role role = IdentiteFabrique.role(TENANT, "cuis", "inventaire.lire");
         identite.ajouter(role);
         memoire.ajouter(new CorrespondanceGroupe(new CorrespondanceGroupeId(UUID.randomUUID()), TENANT,
-                new NomDistinctif("CN=Pharmaciens,OU=Groupes,DC=demo,DC=local"), role.id()));
+                new NomDistinctif("CN=Cuisiniers,OU=Groupes,DC=demo,DC=local"), role.id()));
         Utilisateur utilisateur = IdentiteFabrique.utilisateur(TENANT, "jtremblay");
         identite.ajouter(utilisateur);
         OuvrirSessionAnnuaireGestionnaire ouverture = new OuvrirSessionAnnuaireGestionnaire(new OuvrirSessionAnnuaireGestionnaire.Donnees(
@@ -574,13 +574,13 @@ class AuthentificationAnnuaireLdapsTest {
         OuvrirSessionAnnuaireCommande connexion = new OuvrirSessionAnnuaireCommande(new CodeOrganisation("essai"),
                 new SujetUtilisateur("jtremblay"), new MotDePasse(MOT_DE_PASSE), AdresseReseau.lire("127.0.0.1"));
         IssueConnexionVue premiere = ouverture.traiter(connexion);
-        membreDesPharmaciens(ModificationType.DELETE);
+        membreDesCuisiniers(ModificationType.DELETE);
 
         // Act
         Throwable seconde = catchThrowable(() -> ouverture.traiter(connexion));
 
         // Assert
-        membreDesPharmaciens(ModificationType.ADD);
+        membreDesCuisiniers(ModificationType.ADD);
         assertThat(premiere.session()).isPresent();
         assertThat(seconde).isInstanceOf(ConnexionRefusee.class);
         assertThat(memoire.rolesAnnuaire(TENANT, utilisateur.id())).isEmpty();

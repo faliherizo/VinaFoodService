@@ -12,7 +12,7 @@ if [ "${1:-}" = "--plateforme" ]; then
 else
   PORTEE=""; LOCATAIRE="${1:-0f3c2b1a-0000-4000-8000-00000000d3a0}"
 fi
-PERMISSIONS="${PERMISSIONS:-${2:-patient.lire,patient.creer,patient.identifiant.demasquer,referentiel.lire,referentiel.administrer,organisation.lire,organisation.administrer}}"
+PERMISSIONS="${PERMISSIONS:-${2:-referentiel.lire,referentiel.administrer,organisation.lire,organisation.administrer}}"
 b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
 MAINTENANT=$(date +%s)
 ENTETE=$(printf '{"alg":"HS256","typ":"JWT"}' | b64)

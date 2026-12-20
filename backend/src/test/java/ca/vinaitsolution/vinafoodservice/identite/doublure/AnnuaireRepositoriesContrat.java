@@ -77,7 +77,7 @@ public interface AnnuaireRepositoriesContrat {
     }
 
     private Role role(LocataireId locataire) {
-        Role role = IdentiteFabrique.role(locataire, "r" + UUID.randomUUID().toString().substring(0, 8), "pharmacie.lire");
+        Role role = IdentiteFabrique.role(locataire, "r" + UUID.randomUUID().toString().substring(0, 8), "inventaire.lire");
         roles().ajouter(role);
         return role;
     }
@@ -111,12 +111,12 @@ public interface AnnuaireRepositoriesContrat {
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         Role role = role(locataire);
         CorrespondanceGroupe correspondance = new CorrespondanceGroupe(new CorrespondanceGroupeId(UUID.randomUUID()), locataire,
-                new NomDistinctif("cn=pharmaciens,dc=exemple"), role.id());
+                new NomDistinctif("cn=cuisiniers,dc=exemple"), role.id());
         correspondances().ajouter(correspondance);
 
         // Act
         Throwable doublon = catchThrowable(() -> correspondances().ajouter(new CorrespondanceGroupe(
-                new CorrespondanceGroupeId(UUID.randomUUID()), locataire, new NomDistinctif("cn=pharmaciens,dc=exemple"), role.id())));
+                new CorrespondanceGroupeId(UUID.randomUUID()), locataire, new NomDistinctif("cn=cuisiniers,dc=exemple"), role.id())));
 
         // Assert
         assertThat(doublon).isInstanceOf(CorrespondanceExistante.class);
@@ -163,17 +163,17 @@ public interface AnnuaireRepositoriesContrat {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         Utilisateur utilisateur = utilisateur(locataire);
-        Role pharmacien = role(locataire);
-        Role infirmiere = role(locataire);
-        attributions().remplacer(locataire, utilisateur.id(), Set.of(pharmacien.id(), infirmiere.id()));
+        Role cuisinier = role(locataire);
+        Role plongeur = role(locataire);
+        attributions().remplacer(locataire, utilisateur.id(), Set.of(cuisinier.id(), plongeur.id()));
 
         // Act
         Set<ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.RoleId> retires = attributions().remplacer(locataire, utilisateur.id(),
-                Set.of(infirmiere.id()));
+                Set.of(plongeur.id()));
 
         // Assert
-        assertThat(retires).containsExactly(pharmacien.id());
-        assertThat(attributions().remplacer(locataire, utilisateur.id(), Set.of())).containsExactly(infirmiere.id());
+        assertThat(retires).containsExactly(cuisinier.id());
+        assertThat(attributions().remplacer(locataire, utilisateur.id(), Set.of())).containsExactly(plongeur.id());
     }
 
     @Test

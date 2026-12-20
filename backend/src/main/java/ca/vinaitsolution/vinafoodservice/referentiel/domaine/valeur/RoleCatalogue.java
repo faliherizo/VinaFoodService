@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 import java.util.regex.Pattern;
 
 /**
- * Rôle d'un catalogue désigné par le tenant pour un module (ex. {@code patient.sexe}, ST-13 bis) : défini par le code du module qui
+ * Rôle d'un catalogue désigné par le tenant pour un module (ex. {@code recette.allergene}, ST-13 bis) : défini par le code du module qui
  * le lit, jamais par le tenant ; le catalogue qui le joue est une donnée du tenant (ADR 0005).
  */
 public record RoleCatalogue(String valeur) {

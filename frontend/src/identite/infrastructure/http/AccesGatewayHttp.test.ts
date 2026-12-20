@@ -6,7 +6,7 @@ const ACCES = "/api/v1/acces";
 
 function gateway() {
   const http = new ClientHttpFactice({
-    [`${ACCES}/permissions`]: () => ["patient.lire"],
+    [`${ACCES}/permissions`]: () => ["recette.lire"],
     [`${ACCES}/roles`]: (corps?: unknown) => (corps === undefined ? [{ id: "r", code: "c", nom: "N", permissions: [] }] : { id: "r-2" }),
     [`${ACCES}/utilisateurs?page=2&taille=10`]: () => ({ elements: [], page: 2, taille: 20, total: 0, totalPages: 0 }),
     [`${ACCES}/utilisateurs`]: () => ({ id: "u-2" }),
@@ -74,7 +74,7 @@ describe("AccesGatewayHttp", () => {
       acces.listerInstallations()]);
 
     // Assert
-    expect(permissions).toEqual(["patient.lire"]);
+    expect(permissions).toEqual(["recette.lire"]);
     expect(roles).toHaveLength(1);
     expect(installations).toEqual([{ id: "i", code: "HULL", nom: "Hull" }]);
   });
@@ -84,7 +84,7 @@ describe("AccesGatewayHttp", () => {
     const { acces } = gateway();
 
     // Act
-    const ids = await Promise.all([acces.creerRole({ code: "c", nom: "N", permissions: ["patient.lire"] }),
+    const ids = await Promise.all([acces.creerRole({ code: "c", nom: "N", permissions: ["recette.lire"] }),
       acces.inscrireUtilisateur({ sujet: "j", nomAffiche: "Jeanne" })]);
 
     // Assert

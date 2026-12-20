@@ -6,12 +6,12 @@ const module = (code: string, estSocle = false) => ({ code, estSocle, estActif: 
 describe("modulesInactifs", () => {
   it("désactive les modules décochés hors socle, jamais un module du socle", () => {
     // Arrange
-    const modules = [module("laboratoire"), module("notification"), module("identite", true)];
+    const modules = [module("menu"), module("notification"), module("identite", true)];
 
     // Act
     const inactifs = modulesInactifs(modules, ["notification"]);
 
     // Assert
-    expect(inactifs).toEqual(["laboratoire"]);
+    expect(inactifs).toEqual(["menu"]);
   });
 });

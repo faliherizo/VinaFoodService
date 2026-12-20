@@ -10,8 +10,8 @@ import { rendreRoute } from "../../../test/rendu";
 import type { Role } from "../../domaine/modele/Acces";
 
 const CHEMIN = "/administration/annuaire";
-const PHARMACIEN: Role = { id: "r-1", code: "pharmacien", nom: "Pharmacien", permissions: ["patient.lire"] };
-const GROUPE = "CN=Pharmaciens,OU=Groupes,DC=exemple,DC=test";
+const CUISINIER: Role = { id: "r-1", code: "cuisinier", nom: "Cuisinier", permissions: ["recette.lire"] };
+const GROUPE = "CN=Cuisiniers,OU=Groupes,DC=exemple,DC=test";
 
 function administrateur(): ConfigurationMemoire {
   const configuration = new ConfigurationMemoire();
@@ -20,7 +20,7 @@ function administrateur(): ConfigurationMemoire {
 }
 
 function rendre(annuaire = new AnnuaireMemoire(), configuration = administrateur()) {
-  return { annuaire, ...rendreRoute(CHEMIN, { annuaire, configuration, acces: new AccesMemoire([PHARMACIEN]) }) };
+  return { annuaire, ...rendreRoute(CHEMIN, { annuaire, configuration, acces: new AccesMemoire([CUISINIER]) }) };
 }
 
 function modale(): HTMLElement {
@@ -167,9 +167,9 @@ describe("PageAnnuaire : groupes de l'annuaire → rôles (VM-06, CA-5)", () => 
   it("ajoute une correspondance, nommée par le rôle, après un DN refusé sous son champ", async () => {
     // Arrange
     const { utilisateur, container } = await ouvrir("Ajouter une correspondance");
-    expect(await within(modale()).findByRole("option", { name: "pharmacien — Pharmacien" })).toBeInTheDocument();
+    expect(await within(modale()).findByRole("option", { name: "cuisinier — Cuisinier" })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
-    await utilisateur.type(within(modale()).getByLabelText("Groupe (DN)"), "Pharmaciens");
+    await utilisateur.type(within(modale()).getByLabelText("Groupe (DN)"), "Cuisiniers");
     await utilisateur.selectOptions(within(modale()).getByLabelText("Rôle"), "r-1");
     await utilisateur.click(within(modale()).getByRole("button", { name: "Ajouter la correspondance" }));
     expect(await within(modale()).findByText(/Saisissez un nom distinctif valide/u)).toBeInTheDocument();
@@ -182,7 +182,7 @@ describe("PageAnnuaire : groupes de l'annuaire → rôles (VM-06, CA-5)", () => 
 
     // Assert
     const ligne = (await screen.findByRole("cell", { name: GROUPE })).closest("tr") ?? document.body;
-    expect(within(ligne).getByRole("cell", { name: "pharmacien — Pharmacien" })).toBeInTheDocument();
+    expect(within(ligne).getByRole("cell", { name: "cuisinier — Cuisinier" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
@@ -190,7 +190,7 @@ describe("PageAnnuaire : groupes de l'annuaire → rôles (VM-06, CA-5)", () => 
   it("annonce des rôles illisibles et ne propose alors aucun rôle", async () => {
     // Arrange
     const utilisateur = userEvent.setup();
-    const acces = new AccesMemoire([PHARMACIEN]);
+    const acces = new AccesMemoire([CUISINIER]);
     acces.listerRoles = () => Promise.reject(new ErreurApi(403, "commun.securite.acces-refuse", []));
     rendreRoute(CHEMIN, { annuaire: new AnnuaireMemoire(), configuration: administrateur(), acces });
 

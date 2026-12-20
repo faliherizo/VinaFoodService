@@ -1,23 +1,23 @@
 {
   "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
-  "cleConsigne": "readmissions",
-  "cheminConsigne": "/parcours/readmissions",
-  "ecranConsigne": "Réadmissions",
-  "consigneDemonstration": "Joindre l'équipe d'antibiogouvernance au poste 1234 avant de réviser une antibiothérapie au départ.",
-  "recherche": "réadmission",
+  "cleConsigne": "recettes",
+  "cheminConsigne": "/planification/recettes",
+  "ecranConsigne": "Bottin de recettes",
+  "consigneDemonstration": "Joindre la diététiste au poste 1234 avant d'activer une recette destinée à un menu adapté.",
+  "recherche": "bottin",
   "ajout": {
     "parLargeur": {
       "largeur-390": {
-        "cle": "patients",
-        "ecran": "Patients"
+        "cle": "cycles",
+        "ecran": "Cycles de menus"
       },
       "largeur-768": {
-        "cle": "sejours",
-        "ecran": "Séjours"
+        "cle": "contingents",
+        "ecran": "Contingents et cédules"
       },
       "largeur-1280": {
-        "cle": "laboratoire",
-        "ecran": "Laboratoire"
+        "cle": "catalogueDenrees",
+        "ecran": "Catalogue des denrées"
       },
       "largeur-1680": {
         "cle": "catalogues",
@@ -28,10 +28,10 @@
       "cle": "journal",
       "ecran": "Journal de configuration"
     },
-    "texte": "Vérifier l'identité du patient avec deux identifiants avant toute consultation.",
-    "libelleLien": "Procédure d'identification",
-    "lienInvalide": "http://intranet.exemple.ca/identification",
-    "lienValide": "https://intranet.exemple.ca/identification"
+    "texte": "Vérifier la date limite de consommation de chaque lot avant de le réceptionner.",
+    "libelleLien": "Procédure de réception",
+    "lienInvalide": "http://intranet.exemple.ca/reception",
+    "lienValide": "https://intranet.exemple.ca/reception"
   },
   "attendus": {
     "lienInvalide": "Indiquez une adresse https:// ou un chemin de l'application commençant par /."

@@ -29,8 +29,8 @@ public class ConsignerConsultationGestionnaire {
     public void traiter(ConsignerConsultationCommande commande) {
         ConsignerConsultationCommande.Objet objet = commande.objet();
         journal.ajouter(new ConsultationSensible(new ConsultationSensibleId(generateur.nouveau()), commande.locataire(),
-                commande.acteur(), new Consultation(objet.nature(), objet.patient(), objet.element(), commande.motif(),
+                commande.acteur(), new Consultation(objet.nature(), objet.personne(), objet.element(), commande.motif(),
                         horloge.maintenant())));
-        publicateur.publier(new ConsultationConsignee(commande.locataire(), commande.acteur().sujet(), objet.nature().name(), objet.patient()));
+        publicateur.publier(new ConsultationConsignee(commande.locataire(), commande.acteur().sujet(), objet.nature().name(), objet.personne()));
     }
 }

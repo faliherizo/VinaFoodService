@@ -7,7 +7,7 @@ import { AuditMemoire } from "../../../test/AuditMemoire";
 import { rendreRoute } from "../../../test/rendu";
 
 const consultation = (rang: number, acteur: string): Consultation => ({ id: `c-${String(rang)}`, acteur, nature: rang === 1
-  ? "EXPORT_NOMINATIF" : "DEMASQUAGE_IDENTIFIANT", patient: `p-${String(rang)}`, element: `e-${String(rang)}`,
+  ? "EXPORT_NOMINATIF" : "DEMASQUAGE_IDENTIFIANT", personne: `p-${String(rang)}`, element: `e-${String(rang)}`,
 motif: rang === 2 ? null : `Motif ${String(rang)}`, horodatage: "2026-11-12T15:00:00Z" });
 
 function memoire(): AuditMemoire {
@@ -88,8 +88,8 @@ describe("PagePreuves", () => {
     // Arrange
     const audit = new AuditMemoire();
     audit.attestation = { estConforme: false, roleSansContournement: false, inspecteLe: "2026-11-12T21:00:00Z",
-      tables: [{ table: "parcours.sejour", rlsActive: true, rlsForcee: false, politique: true, suppression: false },
-        { table: "patient.patient", rlsActive: true, rlsForcee: true, politique: true, suppression: false }] };
+      tables: [{ table: "menu.cycle", rlsActive: true, rlsForcee: false, politique: true, suppression: false },
+        { table: "recette.recette", rlsActive: true, rlsForcee: true, politique: true, suppression: false }] };
     const utilisateur = userEvent.setup();
     rendreRoute("/administration/preuves", { audit });
 

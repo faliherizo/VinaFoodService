@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Demande de disposition des archives échues d'une catégorie clinique ou de surveillance (MT-08 c, règle 4, CA-2) : exécutée seulement
+ * Demande de disposition des archives échues d'une catégorie protégée (MT-08 c, règle 4, CA-2) : exécutée seulement
  * après l'approbation d'une autre personne, une seule fois.
  */
 public final class Disposition {

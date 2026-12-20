@@ -5,7 +5,7 @@ import type {
   ParametresSession, Role, SaisieParametresSession, Utilisateur,
 } from "../identite/domaine/modele/Acces";
 
-const PERMISSIONS = ["organisation.lire", "patient.identifiant.demasquer", "patient.lire"];
+const PERMISSIONS = ["organisation.lire", "recette.lire", "referentiel.lire"];
 
 /** Doublure en mémoire : mêmes refus que l'API (400 par champ, 409, 404). */
 export class AccesMemoire implements AccesGateway {

@@ -18,17 +18,17 @@
       "corps": {}
     },
     {
-      "action": "consulter les séjours d'une installation",
+      "action": "consulter le bottin de recettes",
       "sujet": "approbateur-surveillance",
       "methode": "GET",
-      "chemin": "/api/v1/parcours/sejours?page=1&taille=20",
+      "chemin": "/api/v1/recette/recettes?page=1&taille=20",
       "statut": 403
     },
     {
-      "action": "consulter un patient",
+      "action": "créer un cycle de menus",
       "sujet": "approbateur-surveillance",
       "methode": "POST",
-      "chemin": "/api/v1/patients/recherches",
+      "chemin": "/api/v1/menu/cycles",
       "statut": 403,
       "corps": {}
     },

@@ -25,7 +25,7 @@ class AideDomaineTest {
 
     private static final LocataireId LOCATAIRE = new LocataireId(UUID.randomUUID());
     private static final CleEcran CAS = new CleEcran("cas");
-    private static final BlocAide.Paragraphe POSTE = new BlocAide.Paragraphe("Joindre l'équipe d'antibiogouvernance au poste 1234.");
+    private static final BlocAide.Paragraphe POSTE = new BlocAide.Paragraphe("Joindre la diététiste au poste 1234.");
 
     private static List<ErreurChamp> erreurs(Map<String, List<BlocAide>> blocs) {
         try {
@@ -37,7 +37,7 @@ class AideDomaineTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"cas", "patientsFiche", "eclosion.detail", "a-1"})
+    @ValueSource(strings = {"cas", "ficheRecette", "cycle.detail", "a-1"})
     void doitAdmettreUneCleDEcran(String cle) {
         // Act
         CleEcran ecran = new CleEcran(cle);

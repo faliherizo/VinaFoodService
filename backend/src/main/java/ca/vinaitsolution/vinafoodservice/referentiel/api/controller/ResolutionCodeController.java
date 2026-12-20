@@ -15,7 +15,7 @@ import java.util.Optional;
 
 /**
  * Traduction d'un code source en valeur du tenant (MT-04, CA-4) ; « sans correspondance » est une réponse 200, pas une erreur.
- * Le code source est un code de nomenclature (jamais un identifiant patient) : il peut figurer dans l'URL.
+ * Le code source est un code de nomenclature (jamais un identifiant de personne) : il peut figurer dans l'URL.
  */
 @RestController
 public class ResolutionCodeController {

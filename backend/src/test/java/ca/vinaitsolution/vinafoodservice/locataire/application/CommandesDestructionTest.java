@@ -68,7 +68,7 @@ class CommandesDestructionTest {
     private final DemanderDestructionGestionnaire demande = new DemanderDestructionGestionnaire(locataires, destructions, horloge);
     private final ApprouverDestructionGestionnaire approbation = new ApprouverDestructionGestionnaire(destructions, tenant -> {
         effaces.add(tenant);
-        return Map.of("patient.patient", 4L, "alerte.alerte", 1L);
+        return Map.of("recette.recette", 4L, "alerte.alerte", 1L);
     }, new ApprouverDestructionGestionnaire.Services(new TransactionDirecte(), horloge, contenu -> Integer.toHexString(contenu.length())
             .repeat(64).substring(0, 64), Duration.ofDays(35), publies::add));
 
@@ -149,7 +149,7 @@ class CommandesDestructionTest {
             assertThat(destruction.attestation()).get().satisfies(attestation -> {
                 assertThat(attestation.approbateur()).isEqualTo("operateur-b");
                 assertThat(attestation.total()).isEqualTo(5);
-                assertThat(attestation.decompte()).containsEntry("patient.patient", 4L);
+                assertThat(attestation.decompte()).containsEntry("recette.recette", 4L);
                 assertThat(attestation.sauvegardesExpirentLe()).isEqualTo(MAINTENANT.plus(Duration.ofDays(35)));
                 assertThat(attestation.empreinte()).hasSize(64);
             });

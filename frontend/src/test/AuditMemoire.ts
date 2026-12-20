@@ -40,7 +40,7 @@ export class AuditMemoire implements AuditGateway {
 
   consultationsFixees: Consultation[] = [];
   attestation: AttestationIsolement = { estConforme: true, roleSansContournement: true, inspecteLe: "2026-11-12T21:00:00Z",
-    tables: [{ table: "patient.patient", rlsActive: true, rlsForcee: true, politique: true, suppression: false }] };
+    tables: [{ table: "recette.recette", rlsActive: true, rlsForcee: true, politique: true, suppression: false }] };
   /** Simule un utilisateur sans la permission audit.preuves.exporter. */
   isolementRefuse = false;
   readonly dossiers: { readonly debut: string; readonly fin: string }[] = [];

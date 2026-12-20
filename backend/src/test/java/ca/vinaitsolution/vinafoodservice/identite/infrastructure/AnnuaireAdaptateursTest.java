@@ -152,7 +152,7 @@ class AnnuaireAdaptateursTest extends IntegrationPostgres implements AnnuaireRep
     void doitPaginerLesCorrespondancesEtLesPlagesDuTenant() {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
-        Role role = IdentiteFabrique.role(locataire, "r" + UUID.randomUUID().toString().substring(0, 8), "pharmacie.lire");
+        Role role = IdentiteFabrique.role(locataire, "r" + UUID.randomUUID().toString().substring(0, 8), "inventaire.lire");
         roles.ajouter(role);
         correspondances.ajouter(new CorrespondanceGroupe(new CorrespondanceGroupeId(UUID.randomUUID()), locataire,
                 new NomDistinctif("cn=b,dc=x"), role.id()));

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Offre } from "../modele/Locataire";
 import { entierSaisi, licencesEnSus, modulesPlaces, moisPrecedent, montantSaisi, placeDansOffre } from "./offres";
 
-const ESSENTIELLE: Offre = { id: "o-1", code: "essentielle", nom: "Essentielle", modulesInclus: ["integration"], modulesOptionnels: ["laboratoire"],
+const ESSENTIELLE: Offre = { id: "o-1", code: "essentielle", nom: "Essentielle", modulesInclus: ["integration"], modulesOptionnels: ["menu"],
   licencesIncluses: 10, plafondLicences: 15, tarif: { abonnement: 0, licenceEnSus: 0, modules: {} } };
 
 describe("règles des offres", () => {
@@ -22,8 +22,8 @@ describe("règles des offres", () => {
     expect(resultat).toBe(enSus);
   });
 
-  it.each([[ESSENTIELLE, "integration", "inclus"], [ESSENTIELLE, "laboratoire", "optionnel"], [ESSENTIELLE, "notification", "aucune"],
-    [null, "laboratoire", "aucune"]] as const)("situe un module dans l'offre (%#)", (offre, module, place) => {
+  it.each([[ESSENTIELLE, "integration", "inclus"], [ESSENTIELLE, "menu", "optionnel"], [ESSENTIELLE, "notification", "aucune"],
+    [null, "menu", "aucune"]] as const)("situe un module dans l'offre (%#)", (offre, module, place) => {
     // Act
     const resultat = placeDansOffre(offre, module);
 
@@ -33,13 +33,13 @@ describe("règles des offres", () => {
 
   it("regroupe les modules choisis par place", () => {
     // Arrange
-    const choix = new Map([["integration", "inclus"], ["laboratoire", "optionnel"], ["notification", "aucune"], ["parcours", "inclus"]]);
+    const choix = new Map([["integration", "inclus"], ["menu", "optionnel"], ["notification", "aucune"], ["recette", "inclus"]]);
 
     // Act
     const inclus = modulesPlaces(choix, "inclus");
 
     // Assert
-    expect(inclus).toEqual(["integration", "parcours"]);
+    expect(inclus).toEqual(["integration", "recette"]);
   });
 
   it.each([["", null], [" 12,50 ", 12.5], ["1250.00", 1250], ["douze", -1]])("lit le montant « %s »", (texte, attendu) => {

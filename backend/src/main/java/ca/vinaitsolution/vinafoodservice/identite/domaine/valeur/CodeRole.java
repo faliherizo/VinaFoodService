@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEcho
 
 import java.util.regex.Pattern;
 
-/** Code d'un rôle, unique dans le tenant (ex. {@code pharmacienne-atb}). */
+/** Code d'un rôle, unique dans le tenant (ex. {@code chef-cuisinier}). */
 public record CodeRole(String valeur) {
 
     static final String INVALIDE = "identite.role.code-invalide";

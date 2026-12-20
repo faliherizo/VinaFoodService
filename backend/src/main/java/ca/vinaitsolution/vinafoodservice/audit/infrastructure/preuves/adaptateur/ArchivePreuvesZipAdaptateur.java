@@ -28,7 +28,7 @@ import java.util.zip.ZipOutputStream;
 @Component
 public class ArchivePreuvesZipAdaptateur implements ArchivePreuves {
 
-    static final String ENTETE_CONSULTATIONS = "id,acteur,nature,patient_id,element_id,motif,horodatage\r\n";
+    static final String ENTETE_CONSULTATIONS = "id,acteur,nature,personne_id,element_id,motif,horodatage\r\n";
 
     private final JsonMapper json;
 
@@ -67,7 +67,7 @@ public class ArchivePreuvesZipAdaptateur implements ArchivePreuves {
 
     static byte[] consultations(List<ConsultationVue> consultations) {
         String lignes = consultations.stream().map(c -> String.join(",", c.id().toString(), champ(c.acteur()), c.nature(),
-                c.patient().toString(), c.element().toString(), champ(c.motif().orElse("")), c.horodatage().toString()) + "\r\n")
+                c.personne().toString(), c.element().toString(), champ(c.motif().orElse("")), c.horodatage().toString()) + "\r\n")
                 .collect(Collectors.joining());
         return (ENTETE_CONSULTATIONS + lignes).getBytes(StandardCharsets.UTF_8);
     }

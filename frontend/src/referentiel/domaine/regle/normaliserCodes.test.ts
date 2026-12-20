@@ -4,10 +4,10 @@ import { normaliserCodeCatalogue, normaliserCodeMajuscule } from "./normaliserCo
 describe("normaliserCodes", () => {
   it("met un code de catalogue en minuscules sans espaces de bord", () => {
     // Act
-    const code = normaliserCodeCatalogue("  Classe-Antibiotique ");
+    const code = normaliserCodeCatalogue("  Famille-Aliments ");
 
     // Assert
-    expect(code).toBe("classe-antibiotique");
+    expect(code).toBe("famille-aliments");
   });
 
   it("met un code de valeur ou de système en majuscules sans espaces de bord", () => {
