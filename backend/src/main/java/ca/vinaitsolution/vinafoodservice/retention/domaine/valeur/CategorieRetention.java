@@ -8,14 +8,17 @@ import java.util.Optional;
  * active en jours. Une catégorie de preuve garde au moins un an. Toute nouvelle catégorie exige aussi sa branche dans
  * {@code retention.archiver}, dans la liste de {@code retention.disposer}, et dans {@code retention.purger} si elle peut être détruite
  * directement (ADR 0015, ADR 0031). Une catégorie peut porter une durée par défaut, appliquée tant que le tenant n'a pas fixé la
- * sienne : c'est le cas du journal des accès (deux ans), journal de preuve qui ne doit ni disparaître avant un an ni croître sans fin.
+ * sienne : c'est le cas du journal des accès (deux ans), journal de preuve qui ne doit ni disparaître avant un an ni croître sans fin,
+ * et des avis d'alertes (90 jours, VF-56, ADR 0184), qui sans purge s'accumuleraient pour chaque abonné.
  */
 public enum CategorieRetention {
     /** Événements de sécurité clos (incident) : preuve protégée, l'échéance court depuis la clôture. */
     EVENEMENTS_SECURITE(FamilleConservation.SECURITE, 365, 3650),
     NOTIFICATIONS(FamilleConservation.ADMINISTRATIVE, 30, 3650),
     CONSULTATIONS_SENSIBLES(FamilleConservation.AUDIT, 365, 3650),
-    JOURNAL_ACCES(FamilleConservation.AUDIT, 365, 3650, 730);
+    JOURNAL_ACCES(FamilleConservation.AUDIT, 365, 3650, 730),
+    /** Avis d'alertes du module pilotage, lus ou non : l'échéance court depuis l'émission. */
+    AVIS_ALERTES(FamilleConservation.ADMINISTRATIVE, 7, 730, 90);
 
     /** Bornes de la durée d'archivage, toutes catégories. */
     public static final int ARCHIVAGE_MINIMUM = 30;

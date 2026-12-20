@@ -11,6 +11,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.AbonnesAlerte
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.AvisAlertesLecture;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUniquePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.SitesPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.AvisNonLusGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.LireAbonnementsRolesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.LireMesAbonnementsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.gestionnaire.MesAvisGestionnaire;
@@ -20,7 +21,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.port.AvisAlertesReposi
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Assemblage des abonnements et des avis d'alertes (VF-50, ADR 0178). */
+/** Assemblage des abonnements et des avis d'alertes (VF-50, ADR 0178) ; compteur des avis non lus (VF-56, ADR 0184). */
 @Configuration
 public class ConfigurationAbonnementsAlertes {
 
@@ -56,6 +57,11 @@ public class ConfigurationAbonnementsAlertes {
     @Bean
     MesAvisGestionnaire mesAvisGestionnaire(AvisAlertesLecture avis, SitesPilotage sites) {
         return new MesAvisGestionnaire(avis, sites);
+    }
+
+    @Bean
+    AvisNonLusGestionnaire avisNonLusGestionnaire(AvisAlertesLecture avis) {
+        return new AvisNonLusGestionnaire(avis);
     }
 
     @Bean

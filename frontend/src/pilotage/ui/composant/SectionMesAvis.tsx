@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import { useMarquerAvisLu, useMesAvis } from "../../application/cas-utilisation/useAbonnementsAlertes";
 import type { AvisAlerte } from "../../domaine/modele/Alerte";
 import { AVIS_PAR_PAGE } from "../../domaine/regle/abonnements";
+import { ANCRE_MES_AVIS } from "./IndicateurAvisNonLus";
 import type { FormatsAlertes } from "./useFormatsAlertes";
 
 interface ProprietesAvis {
@@ -31,6 +32,22 @@ function Avis({ avis, formats, enCours, onLu }: ProprietesAvis) {
   );
 }
 
+/**
+ * Amène le focus sur le titre de la section quand l'adresse vise son ancre (lien du compteur de l'en-tête, VF-56) : le routeur ne
+ * défile pas jusqu'à une ancre, et le focus dit au lecteur d'écran où il est arrivé. Une fois par navigation.
+ */
+function useFocusSurAncre(estPret: boolean) {
+  const { hash, key } = useLocation();
+  const titre = useRef<HTMLHeadingElement>(null);
+  const servie = useRef<string | null>(null);
+  useEffect(() => {
+    if (!estPret || hash !== `#${ANCRE_MES_AVIS}` || servie.current === key) return;
+    servie.current = key;
+    titre.current?.focus();
+  }, [estPret, hash, key]);
+  return titre;
+}
+
 /** Mes avis d'alertes (VF-50) : alertes nouvelles des cibles que je suis, avec un lien vers la liste filtrée. */
 export function SectionMesAvis({ formats }: { readonly formats: FormatsAlertes }) {
   const { t } = formats;
@@ -38,9 +55,10 @@ export function SectionMesAvis({ formats }: { readonly formats: FormatsAlertes }
   const avis = useMesAvis(page, AVIS_PAR_PAGE);
   const lecture = useMarquerAvisLu();
   const donnees = avis.data;
+  const titre = useFocusSurAncre(donnees !== undefined);
   return (
-    <section aria-labelledby="titre-mes-avis" aria-busy={avis.isPending || avis.isPlaceholderData}>
-      <h2 id="titre-mes-avis">{t("pilotage.alertes.avis.titre")}</h2>
+    <section id={ANCRE_MES_AVIS} aria-labelledby="titre-mes-avis" aria-busy={avis.isPending || avis.isPlaceholderData}>
+      <h2 id="titre-mes-avis" ref={titre} tabIndex={-1}>{t("pilotage.alertes.avis.titre")}</h2>
       {avis.isError && <AlerteErreur erreur={avis.error} />}
       {lecture.isError && <AlerteErreur erreur={lecture.error} />}
       {donnees !== undefined && (

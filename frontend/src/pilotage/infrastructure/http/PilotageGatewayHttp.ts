@@ -12,7 +12,7 @@ import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, Ref
 import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 import { versRecherche } from "../../domaine/regle/rapports";
 import type {
-  AbonnementsRolesDto, AlertesDto, DenreeAlerteDto, MesAbonnementsDto, MesAvisDto, ParametresAlertesDto,
+  AbonnementsRolesDto, AlertesDto, AvisNonLusDto, DenreeAlerteDto, MesAbonnementsDto, MesAvisDto, ParametresAlertesDto,
 } from "../dto/AlertesDto";
 import { versAbonnementsRoles, versDemandeAbonnement, versMesAbonnements, versPageAvis } from "../mappeur/mappeurAbonnements";
 import type { AnomaliesDto, ParametresAnomaliesDto } from "../dto/AnomaliesDto";
@@ -107,6 +107,10 @@ export class PilotageGatewayHttp implements PilotageGateway {
 
   async marquerAvisLu(id: string): Promise<void> {
     await this.http.envoyer<unknown>(`${ALERTES}/avis/${encodeURIComponent(id)}/lecture`);
+  }
+
+  async avisNonLus(): Promise<number> {
+    return (await this.http.lire<AvisNonLusDto>(`${ALERTES}/avis/non-lus`)).nonLus;
   }
 
 

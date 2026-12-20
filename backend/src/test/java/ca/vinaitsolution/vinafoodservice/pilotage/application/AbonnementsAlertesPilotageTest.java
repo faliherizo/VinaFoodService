@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.vue.RoleTenantVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.RemplacerMesAbonnementsCommande.CibleSaisie;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.EmettreAvisAlertesCommande;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.MarquerAvisLuCommande;
@@ -14,11 +15,13 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionna
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.AbonnementsRolesRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.AlertesRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.MesAbonnementsRequete;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.AvisNonLusRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.MesAvisRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SourceAlertes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.validator.AbonnementsValidation;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AbonnementsRolesVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.MesAbonnementsVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AvisNonLusVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.MesAvisVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SiteAbonnableVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.AvisAlerteIntrouvable;
@@ -370,6 +373,40 @@ class AbonnementsAlertesPilotageTest {
             assertThat(vue.nomSite()).isEmpty();
         });
         assertThatThrownBy(() -> banc.marquer().traiter(dAutrui)).isInstanceOf(AvisAlerteIntrouvable.class);
+    }
+
+    @Test
+    void doitCompterMesSeulsAvisNonLusPourLEnTete() {
+        // Arrange
+        UUID site = UUID.randomUUID();
+        AvisAlerte lu = new AvisAlerte(UUID.randomUUID(), "chef", new AvisAlerte.Objet("A", TypeAlerte.SURPLUS, site),
+                alertes.horloge.maintenant(), Optional.empty());
+        banc.avis.emettre(alertes.locataire, List.of(lu,
+                new AvisAlerte(UUID.randomUUID(), "chef", new AvisAlerte.Objet("B", TypeAlerte.SURPLUS, site), alertes.horloge.maintenant(),
+                        Optional.empty()),
+                new AvisAlerte(UUID.randomUUID(), "gerant", new AvisAlerte.Objet("A", TypeAlerte.SURPLUS, site),
+                        alertes.horloge.maintenant(), Optional.empty())));
+        banc.marquer().traiter(new MarquerAvisLuCommande(alertes.locataire, BancAlertes.CHEF, new AvisAlerteId(lu.id())));
+
+        // Act
+        AvisNonLusVue vue = banc.avisNonLus().traiter(new AvisNonLusRequete(alertes.locataire, BancAlertes.CHEF));
+
+        // Assert
+        assertThat(vue.nonLus()).isEqualTo(1);
+        assertThat(banc.avisNonLus().traiter(new AvisNonLusRequete(new LocataireId(UUID.randomUUID()), BancAlertes.CHEF)).nonLus())
+                .isZero();
+    }
+
+    @Test
+    void doitRefuserUnCompteDAvisNonLusNegatif() {
+        // Act & Assert
+        assertThatThrownBy(() -> new AvisNonLusVue(-1)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void doitRefuserUneRequeteDAvisNonLusSansLecteur() {
+        // Act & Assert
+        assertThatThrownBy(() -> new AvisNonLusRequete(alertes.locataire, null)).isInstanceOf(NullPointerException.class);
     }
 
     private long nonLus(String sujet) {

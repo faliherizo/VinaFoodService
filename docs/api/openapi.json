@@ -10041,6 +10041,25 @@
         "tags" : [ "avis-alertes-controller" ]
       }
     },
+    "/api/v1/pilotage/alertes/avis/non-lus" : {
+      "get" : {
+        "operationId" : "compterMesAvisAlertesNonLus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AvisNonLusReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Nombre de mes avis d'alertes non lus, pour l'en-tête (EF-47)",
+        "tags" : [ "avis-non-lus-controller" ]
+      }
+    },
     "/api/v1/pilotage/alertes/avis/{id}/lecture" : {
       "post" : {
         "operationId" : "marquerAvisAlerteLu",
@@ -17198,6 +17217,15 @@
           "recuLe" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "AvisNonLusReponse" : {
+        "type" : "object",
+        "properties" : {
+          "nonLus" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         }
       },
