@@ -2,7 +2,8 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 import type { PilotageGateway } from "../pilotage/application/port/PilotageGateway";
 import type {
-  AccuseAlerte, Alerte, DenreeAlerte, FiltresAlertes, PageAlertes, ParametresAlertes, SaisieParametresAlertes,
+  AbonnementsRoles, AccuseAlerte, Alerte, AvisAlerte, CibleAbonnement, DenreeAlerte, FiltresAlertes, MesAbonnements, PageAlertes,
+  PageAvis, ParametresAlertes, SaisieParametresAlertes,
 } from "../pilotage/domaine/modele/Alerte";
 import type {
   EvolutionCouts, FormatExport, LigneRapport, ParametresRapport, RapportCouts, ReferencesPilotage,
@@ -51,6 +52,21 @@ export function alerteDoublure(valeurs: Partial<Alerte> = {}): Alerte {
     nomSite: "Camp Lac-Vert", objetId: "l-1", nomObjet: "Farine tout usage", echeance: "2026-12-04",
     facteurs: [{ code: "PEREMPTION", valeur: "2026-12-04" }, { code: "JOURS_RESTANTS", valeur: "-1" }, { code: "UNITE", valeur: "KG" }],
     ecran: "LOTS", ...valeurs };
+}
+
+/** Abonnement de la doublure (VF-50) : date limite suivie au Camp Lac-Vert ; surplus et date limite lisibles au camp, budget à la cafétéria. */
+export const MES_ABONNEMENTS: MesAbonnements = { cibles: [{ siteId: "s-camp", type: "DATE_LIMITE" }],
+  sites: [{ id: "s-camp", nom: "Camp Lac-Vert", types: ["DATE_LIMITE", "SURPLUS"] }, { id: "s-caf", nom: "Cafétéria", types: ["BUDGET"] }] };
+
+/** Abonnements des rôles de la doublure : le chef suit les stocks critiques partout, le gérant rien. */
+export const ABONNEMENTS_ROLES: AbonnementsRoles = { sites: REFERENCES_PILOTAGE.sites, roles: [
+  { id: "r-chef", nom: "Chef cuisinier", cibles: [{ siteId: null, type: "INVENTAIRE_CRITIQUE" }] },
+  { id: "r-gerant", nom: "Gérant prestataire", cibles: [] }] };
+
+/** Avis de la doublure, à compléter : date limite au Camp Lac-Vert, non lu. */
+export function avisDoublure(valeurs: Partial<AvisAlerte> = {}): AvisAlerte {
+  return { id: "a-1", type: "DATE_LIMITE", siteId: "s-camp", nomSite: "Camp Lac-Vert", lien: "/alertes?site=s-camp&type=DATE_LIMITE",
+    emisLe: "2026-12-04T13:05:00Z", lu: false, ...valeurs };
 }
 
 /** Paramètres d'alertes de la doublure : réglages par défaut, un niveau critique de farine pour tous les sites, version 2. */
@@ -107,6 +123,13 @@ export interface DonneesPilotage {
   readonly parametresAlertes?: ParametresAlertes;
   readonly refusParametres?: Error;
   readonly denrees?: readonly DenreeAlerte[];
+  /** Abonnement, abonnements des rôles et avis servis (VF-50). */
+  readonly mesAbonnements?: MesAbonnements;
+  readonly abonnementsRoles?: AbonnementsRoles;
+  readonly avis?: readonly AvisAlerte[];
+  readonly panneAvis?: Error;
+  readonly refusAbonnement?: Error;
+  readonly panneAbonnements?: Error;
   /** Anomalies servies (paginées par la taille demandée), premier jour examiné et détecteurs indisponibles annoncés. */
   readonly anomalies?: readonly Anomalie[];
   readonly detecteursIndisponibles?: readonly string[];
@@ -147,6 +170,10 @@ export class PilotageMemoire implements PilotageGateway {
   readonly accuses: AccuseAlerte[] = [];
   readonly remplacements: { saisie: SaisieParametresAlertes; version: number }[] = [];
   readonly recherches: string[] = [];
+  readonly abonnements: (readonly CibleAbonnement[])[] = [];
+  readonly abonnementsDeRoles: { roleId: string; cibles: readonly CibleAbonnement[] }[] = [];
+  readonly demandesAvis: { page: number; taille: number }[] = [];
+  readonly lus = new Set<string>();
   readonly demandesAnomalies: { filtres: FiltresAnomalies; page: number; taille: number }[] = [];
   readonly traitements: TraitementAnomalie[] = [];
   readonly remplacementsAnomalies: { saisie: SaisieParametresAnomalies; version: number }[] = [];
@@ -234,6 +261,39 @@ export class PilotageMemoire implements PilotageGateway {
   remplacerParametresAnomalies(saisie: SaisieParametresAnomalies, version: number): Promise<void> {
     this.remplacementsAnomalies.push({ saisie, version });
     return this.donnees.refusParametresAnomalies === undefined ? Promise.resolve() : Promise.reject(this.donnees.refusParametresAnomalies);
+  }
+
+  mesAbonnements(): Promise<MesAbonnements> {
+    if (this.donnees.panneAbonnements !== undefined) return Promise.reject(this.donnees.panneAbonnements);
+    return Promise.resolve(this.donnees.mesAbonnements ?? MES_ABONNEMENTS);
+  }
+
+  remplacerMesAbonnements(cibles: readonly CibleAbonnement[]): Promise<void> {
+    this.abonnements.push(cibles);
+    return this.donnees.refusAbonnement === undefined ? Promise.resolve() : Promise.reject(this.donnees.refusAbonnement);
+  }
+
+  abonnementsRoles(): Promise<AbonnementsRoles> {
+    if (this.donnees.panneAbonnements !== undefined) return Promise.reject(this.donnees.panneAbonnements);
+    return Promise.resolve(this.donnees.abonnementsRoles ?? ABONNEMENTS_ROLES);
+  }
+
+  remplacerAbonnementsRole(roleId: string, cibles: readonly CibleAbonnement[]): Promise<void> {
+    this.abonnementsDeRoles.push({ roleId, cibles });
+    return this.donnees.refusAbonnement === undefined ? Promise.resolve() : Promise.reject(this.donnees.refusAbonnement);
+  }
+
+  mesAvis(page: number, taille: number): Promise<PageAvis> {
+    this.demandesAvis.push({ page, taille });
+    if (this.donnees.panneAvis !== undefined) return Promise.reject(this.donnees.panneAvis);
+    const avis = (this.donnees.avis ?? []).map((recu) => ({ ...recu, lu: recu.lu || this.lus.has(recu.id) }));
+    return Promise.resolve({ avis: avis.slice((page - 1) * taille, page * taille), page, total: avis.length,
+      totalPages: Math.max(1, Math.ceil(avis.length / taille)), nonLus: avis.filter((recu) => !recu.lu).length });
+  }
+
+  marquerAvisLu(id: string): Promise<void> {
+    this.lus.add(id);
+    return Promise.resolve();
   }
 
   denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]> {

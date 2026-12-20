@@ -1,0 +1,52 @@
+{
+  "_description": "Avis d'alertes par abonnement (VF-50, EF-47) : le camp ${camp} et la poitrine de poulet ${poulet} des jeux « prix-contrats » et « catalogue ». Le chef de cuisine suit les lots à utiliser en priorité sur tous ses sites. Valeurs fictives.",
+  "requetes": {
+    "mon abonnement": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes/abonnements/moi"
+    },
+    "mon abonnement à l'utilisation en priorité": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/abonnements/moi",
+      "corps": {
+        "cibles": [
+          { "type": "UTILISER_EN_PRIORITE" }
+        ]
+      }
+    },
+    "mon abonnement au surplus du camp": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/abonnements/moi",
+      "corps": {
+        "cibles": [
+          { "siteId": "${camp}", "type": "SURPLUS" }
+        ]
+      }
+    },
+    "mon abonnement à un site inconnu": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/abonnements/moi",
+      "corps": {
+        "cibles": [
+          { "siteId": "00000000-0000-4000-8000-000000000999", "type": "DATE_LIMITE" }
+        ]
+      }
+    },
+    "mes avis": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes/avis",
+      "retenir": {
+        "nom": "avis",
+        "chemin": "$.avis.elements[0].id"
+      }
+    },
+    "la lecture de mon avis": {
+      "methode": "POST",
+      "chemin": "/api/v1/pilotage/alertes/avis/${avis}/lecture"
+    },
+    "les abonnements des rôles": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes/abonnements/roles"
+    }
+  }
+}

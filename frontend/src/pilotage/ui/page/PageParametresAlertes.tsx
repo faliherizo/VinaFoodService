@@ -6,6 +6,7 @@ import { useAlertes, useParametresAlertes, useRemplacerParametresAlertes } from 
 import type { ParametresAlertes, ReglageAlerte } from "../../domaine/modele/Alerte";
 import { sansFiltre } from "../../domaine/regle/alertes";
 import { ChampAlerte } from "../composant/ChampAlerte";
+import { SectionAbonnementsRoles } from "../composant/SectionAbonnementsRoles";
 import { NiveauxCritiques, type NiveauSaisi } from "../composant/NiveauxCritiques";
 import { useFormatsAlertes, type FormatsAlertes } from "../composant/useFormatsAlertes";
 
@@ -91,7 +92,7 @@ function Formulaire({ parametres, formats, remplacement }: ProprietesFormulaire)
 
 /**
  * Seuils des alertes (VF-14 ; EF-47, maquette 23) : activation et seuil de chaque type, niveaux critiques par denrée et par site ;
- * versionnés (If-Match) et inscrits au journal de configuration.
+ * versionnés (If-Match) et inscrits au journal de configuration ; abonnements des rôles aux alertes (VF-50).
  */
 export function PageParametresAlertes() {
   const formats = useFormatsAlertes();
@@ -105,6 +106,7 @@ export function PageParametresAlertes() {
       {parametres.isPending && <p role="status">{t("commun.chargement")}</p>}
       {parametres.isError && <AlerteErreur erreur={parametres.error} />}
       {parametres.data !== undefined && <Formulaire key={parametres.data.version} parametres={parametres.data} formats={formats} remplacement={remplacement} />}
+      <SectionAbonnementsRoles formats={formats} />
     </main>
   );
 }

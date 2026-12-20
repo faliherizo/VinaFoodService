@@ -7,6 +7,8 @@ import { useFormatsAnomalies } from "./useFormatsAnomalies";
 export interface FormatsAlertes {
   readonly t: ReturnType<typeof useTranslation>["t"];
   readonly date: (iso: string) => string;
+  /** Instant écrit en date et heure locales (émission d'un avis, VF-50). */
+  readonly horodatage: (iso: string) => string;
   readonly facteur: (facteur: FacteurAlerte) => string;
   /** « Critique : Farine tout usage, date limite, Camp nord. » */
   readonly phrase: (alerte: Alerte) => string;
@@ -19,5 +21,6 @@ export function useFormatsAlertes(): FormatsAlertes {
   const { facteur } = useFormatsAnomalies();
   const phrase = (alerte: Alerte) => t("pilotage.alertes.phrase", { gravite: t(`pilotage.alertes.gravite.${alerte.gravite}`),
     nom: alerte.nomObjet, type: t(`pilotage.alertes.type.${alerte.type}`).toLocaleLowerCase(i18n.language), site: alerte.nomSite });
-  return { t, date, facteur, phrase };
+  const horodatage = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+  return { t, date, horodatage, facteur, phrase };
 }

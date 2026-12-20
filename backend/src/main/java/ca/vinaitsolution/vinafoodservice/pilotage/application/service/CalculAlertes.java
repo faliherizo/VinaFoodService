@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AlerteVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SiteAbonnableVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.SitePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.entite.ParametresAlertes;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.exception.SitePilotageIntrouvable;
@@ -67,6 +68,15 @@ public class CalculAlertes {
     @LectureComposeeBornee(borne = "≤ 200 sites ; une lecture par source, par site ≤ 100 échéances ou ≤ 6 000 positions ; ≤ 20 000 alertes")
     public ResultatAlertes alertesDesSites(LocataireId locataire, Set<UUID> sites) {
         return calculer(locataire, lisibles(locataire), sites::contains);
+    }
+
+    /**
+     * Types d'alerte que l'utilisateur peut suivre, site par site (VF-50) : un type l'est là où il lit l'une de ses sources ; seuls
+     * les sites où il en lit au moins un figurent, sans rien calculer.
+     */
+    public List<SiteAbonnableVue> lisibilite(LocataireId locataire) {
+        return lisibles(locataire).stream().map(site -> new SiteAbonnableVue(site.id(), site.nom(), sources.stream()
+                .filter(source -> autorise(source, site)).map(SourceAlertes::type).distinct().sorted().toList())).toList();
     }
 
     private List<SitePilotageVue> lisibles(LocataireId locataire) {

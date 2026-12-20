@@ -16,7 +16,8 @@ import java.util.Set;
  * de même, chaque type d'alerte n'est calculé que sur les sites où sa source est lisible, et seule une alerte lisible s'accuse
  * (ADR 0149). Les paramètres des alertes exigent leur configuration. Les anomalies de saisie (VF-31, ADR 0155) exigent leur
  * lecture, et chaque détecteur la lecture de sa source sur le site ; leur traitement est vérifié site par site, leurs paramètres
- * exigent leur configuration sur tout le tenant.
+ * exigent leur configuration sur tout le tenant. Chacun gère son abonnement aux alertes et lit ses seuls avis (VF-50, ADR 0178) ;
+ * les abonnements des rôles exigent la configuration des alertes.
  */
 @Component
 public class ReglesAccesPilotage implements ReglesAcces {
@@ -42,6 +43,11 @@ public class ReglesAccesPilotage implements ReglesAcces {
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry autorisations) {
         autorisations.requestMatchers(HttpMethod.GET, TABLEAU, ALERTES).authenticated()
                 .requestMatchers(HttpMethod.POST, ALERTES + "/accuses").authenticated()
+                .requestMatchers(HttpMethod.GET, ALERTES + "/abonnements/moi", ALERTES + "/avis").authenticated()
+                .requestMatchers(HttpMethod.PUT, ALERTES + "/abonnements/moi").authenticated()
+                .requestMatchers(HttpMethod.POST, ALERTES + "/avis/*/lecture").authenticated()
+                .requestMatchers(HttpMethod.GET, ALERTES + "/abonnements/roles").hasAuthority(CONFIGURER_ALERTES)
+                .requestMatchers(HttpMethod.PUT, ALERTES + "/abonnements/roles/*").hasAuthority(CONFIGURER_ALERTES)
                 .requestMatchers(HttpMethod.GET, ALERTES + "/parametres", ALERTES + "/denrees").hasAuthority(CONFIGURER_ALERTES)
                 .requestMatchers(HttpMethod.PUT, ALERTES + "/parametres").hasAuthority(CONFIGURER_ALERTES)
                 .requestMatchers(HttpMethod.GET, ANOMALIES).hasAuthority(LIRE_ANOMALIES)

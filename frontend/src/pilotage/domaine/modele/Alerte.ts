@@ -101,3 +101,55 @@ export interface DenreeAlerte {
   readonly nom: string;
   readonly uniteId: string | null;
 }
+
+/** Cible d'un abonnement aux alertes (VF-50) : un type, à un site ou à tous les sites lisibles (`siteId` nul). */
+export interface CibleAbonnement {
+  readonly siteId: string | null;
+  readonly type: TypeAlerte;
+}
+
+/** Site lisible et types dont la source y est lisible, donc qu'on peut y suivre. */
+export interface SiteAbonnable {
+  readonly id: string;
+  readonly nom: string;
+  readonly types: readonly TypeAlerte[];
+}
+
+/** Mon abonnement et ce que je peux suivre. */
+export interface MesAbonnements {
+  readonly cibles: readonly CibleAbonnement[];
+  readonly sites: readonly SiteAbonnable[];
+}
+
+/** Rôle du tenant et ses cibles d'abonnement. */
+export interface RoleAbonne {
+  readonly id: string;
+  readonly nom: string;
+  readonly cibles: readonly CibleAbonnement[];
+}
+
+/** Abonnements des rôles et sites du tenant. */
+export interface AbonnementsRoles {
+  readonly roles: readonly RoleAbonne[];
+  readonly sites: readonly SitePilotage[];
+}
+
+/** Avis d'une alerte nouvelle : type, site, lien vers la liste filtrée, émission et lecture ; rien d'autre de l'alerte. */
+export interface AvisAlerte {
+  readonly id: string;
+  readonly type: TypeAlerte;
+  readonly siteId: string;
+  readonly nomSite: string | null;
+  readonly lien: string;
+  readonly emisLe: string;
+  readonly lu: boolean;
+}
+
+/** Page de mes avis et nombre de non lus. */
+export interface PageAvis {
+  readonly avis: readonly AvisAlerte[];
+  readonly page: number;
+  readonly totalPages: number;
+  readonly total: number;
+  readonly nonLus: number;
+}

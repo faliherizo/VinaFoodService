@@ -1215,7 +1215,13 @@
       "integration.profil.envoi-invalide": "Choose how the secret is sent: Basic header or form body.",
       "integration.profil.collections-absentes": "Some collections of the OData profile are missing from the service metadata.",
       "finance.demande.canal-refuse": "Your organization does not allow answering requests through this channel.",
-      "finance.controle.reponse-demandes-invalide": "Choose who answers requests: the buyer, the supplier or both."
+      "finance.controle.reponse-demandes-invalide": "Choose who answers requests: the buyer, the supplier or both.",
+      "pilotage.abonnement.type-requis": "Choose the alert kind of each target.",
+      "pilotage.abonnement.type-illisible": "This alert kind cannot be followed on this site: its source is closed to you.",
+      "pilotage.abonnement.doublon": "The same target is checked twice.",
+      "pilotage.abonnement.trop-de-cibles": "A subscription has at most 50 targets.",
+      "pilotage.abonnement.role-introuvable": "This role does not exist in your organization.",
+      "pilotage.avis.introuvable": "This notice does not exist or is not addressed to you."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -8342,6 +8348,31 @@
         "ajouter": "Add {{nom}}",
         "enregistrer": "Save thresholds",
         "enregistres": "Thresholds saved."
+      },
+      "abonnement": {
+        "ouvrir": "Subscribe",
+        "titre": "Subscribe to alerts",
+        "explication": "Check the alert kinds to follow, on all your sites or site by site: each new alert sends you a notice in the application. No box checked: you are no longer subscribed.",
+        "tousLesSites": "All sites",
+        "aucunSite": "No site in your scope has alerts to follow.",
+        "enregistrer": "Save subscription",
+        "roles": "Subscriptions by role",
+        "explicationRoles": "Each active member of the role receives a notice of the checked new alerts, limited to the sites and sources they can read.",
+        "role": "Role",
+        "aucunRole": "The tenant has no role.",
+        "enregistrerRole": "Save the role's subscription",
+        "roleEnregistre": "Subscription of role {{role}} saved.",
+        "tousMesSites": "All my sites"
+      },
+      "avis": {
+        "titre": "My notices",
+        "phrase": "{{type}}, {{site}}, notified on {{date}}",
+        "voir": "View alerts",
+        "lu": "Read",
+        "marquerLu": "Mark as read",
+        "nonLus_zero": "No unread notice",
+        "nonLus_one": "{{count}} unread notice",
+        "nonLus_other": "{{count}} unread notices"
       }
     },
     "anomalies": {

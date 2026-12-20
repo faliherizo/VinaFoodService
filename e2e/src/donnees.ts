@@ -34,6 +34,7 @@ import vf07 from "../donnees/vf07-planification.json" with { type: "json" };
 import vf13 from "../donnees/vf13-production.json" with { type: "json" };
 import vf24 from "../donnees/vf24-rapports.json" with { type: "json" };
 import vf14 from "../donnees/vf14-alertes.json" with { type: "json" };
+import vf50 from "../donnees/vf50-abonnements-alertes.json" with { type: "json" };
 import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
@@ -600,6 +601,11 @@ export const VF14 = textes(vf14, "vf14");
 exiger(VF14.chemin === "/alertes", "vf14.chemin doit viser la liste des alertes");
 exiger(VF14.cheminParametres === "/administration/alertes", "vf14.cheminParametres doit viser les seuils des alertes");
 exiger(VF14.texteDenree.length >= 2, "vf14.texteDenree doit compter au moins deux caractères");
+
+/** VF-50 — abonnement aux alertes et avis : libellés de l'écran des alertes et de la section des rôles ; rien n'est enregistré. */
+export const VF50 = textes(vf50, "vf50");
+exiger(VF50.chemin === VF14.chemin, "vf50.chemin doit viser la liste des alertes");
+exiger(VF50.cheminParametres === VF14.cheminParametres, "vf50.cheminParametres doit viser les seuils des alertes");
 
 /**
  * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les

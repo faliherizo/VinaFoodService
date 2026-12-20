@@ -9737,6 +9737,143 @@
         "tags" : [ "alertes-pilotage-controller" ]
       }
     },
+    "/api/v1/pilotage/alertes/abonnements/moi" : {
+      "get" : {
+        "operationId" : "lireMesAbonnementsAlertes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MesAbonnementsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mes cibles d'abonnement aux alertes et les types suivis par site (EF-47)",
+        "tags" : [ "mes-abonnements-alertes-controller" ]
+      },
+      "put" : {
+        "operationId" : "remplacerMesAbonnementsAlertes",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AbonnementAlertesDemande"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Abonnement remplacé (liste vide : désabonnement)"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Type absent, inconnu ou non suivi sur le site visé, doublon, plus de 50 cibles"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site hors portée, inconnu ou d'un autre tenant"
+          }
+        },
+        "summary" : "Remplace toutes mes cibles d'abonnement aux alertes (EF-47)",
+        "tags" : [ "mes-abonnements-alertes-controller" ]
+      }
+    },
+    "/api/v1/pilotage/alertes/abonnements/roles" : {
+      "get" : {
+        "operationId" : "lireAbonnementsRolesAlertes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AbonnementsRolesReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rôles du tenant et leurs cibles d'abonnement aux alertes (EF-47)",
+        "tags" : [ "abonnements-roles-alertes-controller" ]
+      }
+    },
+    "/api/v1/pilotage/alertes/abonnements/roles/{roleId}" : {
+      "put" : {
+        "operationId" : "remplacerAbonnementsRoleAlertes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roleId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AbonnementAlertesDemande"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Abonnement du rôle remplacé, consigné au journal de configuration"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Type absent ou inconnu, doublon, plus de 50 cibles"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Configuration des alertes limitée à des sites"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Rôle ou site inconnu ou d'un autre tenant"
+          }
+        },
+        "summary" : "Remplace les cibles d'abonnement d'un rôle du tenant (EF-47)",
+        "tags" : [ "abonnements-roles-alertes-controller" ]
+      }
+    },
     "/api/v1/pilotage/alertes/accuses" : {
       "post" : {
         "operationId" : "accuserAlertePilotage",
@@ -9777,6 +9914,73 @@
         },
         "summary" : "Accuse une alerte lisible : vue, ou traitée avec un motif (EF-47)",
         "tags" : [ "alertes-pilotage-controller" ]
+      }
+    },
+    "/api/v1/pilotage/alertes/avis" : {
+      "get" : {
+        "operationId" : "listerMesAvisAlertes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "taille",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Pagination invalide"
+          }
+        },
+        "summary" : "Mes avis d'alertes, du plus récent au plus ancien, et le nombre de non lus (EF-47)",
+        "tags" : [ "avis-alertes-controller" ]
+      }
+    },
+    "/api/v1/pilotage/alertes/avis/{id}/lecture" : {
+      "post" : {
+        "operationId" : "marquerAvisAlerteLu",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Avis lu"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Avis inconnu, d'une autre personne ou d'un autre tenant"
+          }
+        },
+        "summary" : "Marque lu l'un de mes avis d'alertes (EF-47)",
+        "tags" : [ "avis-alertes-controller" ]
       }
     },
     "/api/v1/pilotage/alertes/denrees" : {
@@ -16276,6 +16480,17 @@
   },
   "components" : {
     "schemas" : {
+      "AbonnementAlertesDemande" : {
+        "type" : "object",
+        "properties" : {
+          "cibles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Cible"
+            }
+          }
+        }
+      },
       "AbonnementDemande" : {
         "type" : "object",
         "properties" : {
@@ -16294,6 +16509,23 @@
           },
           "offre" : {
             "$ref" : "#/components/schemas/OffreReponse"
+          }
+        }
+      },
+      "AbonnementsRolesReponse" : {
+        "type" : "object",
+        "properties" : {
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoleAbonneReponse"
+            }
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SitePilotageReponse"
+            }
           }
         }
       },
@@ -17573,6 +17805,30 @@
               "type" : "string",
               "format" : "uuid"
             }
+          }
+        }
+      },
+      "Cible" : {
+        "type" : "object",
+        "properties" : {
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CibleAbonnementReponse" : {
+        "type" : "object",
+        "properties" : {
+          "siteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string"
           }
         }
       },
@@ -22622,6 +22878,23 @@
           "suivant" : {
             "type" : "string",
             "format" : "date"
+          }
+        }
+      },
+      "MesAbonnementsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cibles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CibleAbonnementReponse"
+            }
+          },
+          "sites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SiteAbonnableReponse"
+            }
           }
         }
       },
@@ -29242,6 +29515,24 @@
           }
         }
       },
+      "RoleAbonneReponse" : {
+        "type" : "object",
+        "properties" : {
+          "cibles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CibleAbonnementReponse"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          }
+        }
+      },
       "RoleReponse" : {
         "type" : "object",
         "properties" : {
@@ -29940,6 +30231,24 @@
           "version" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }
+      },
+      "SiteAbonnableReponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nom" : {
+            "type" : "string"
+          },
+          "types" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },

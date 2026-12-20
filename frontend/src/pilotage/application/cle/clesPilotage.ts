@@ -17,6 +17,11 @@ export const clesPilotage = {
   pageAlertes: (locataire: string, filtres: FiltresAlertes, page: number, taille: number) =>
     ["pilotage", locataire, "alertes", "liste", filtres.siteId, filtres.type, filtres.gravite, filtres.etat, page, taille] as const,
   parametresAlertes: (locataire: string) => ["pilotage", locataire, "parametres-alertes"] as const,
+  /** Mon abonnement, les abonnements des rôles et mes avis, sous le préfixe des alertes (relus après un accusé). */
+  mesAbonnements: (locataire: string) => ["pilotage", locataire, "alertes", "abonnements", "moi"] as const,
+  abonnementsRoles: (locataire: string) => ["pilotage", locataire, "alertes", "abonnements", "roles"] as const,
+  avis: (locataire: string) => ["pilotage", locataire, "alertes", "avis"] as const,
+  pageAvis: (locataire: string, page: number, taille: number) => ["pilotage", locataire, "alertes", "avis", page, taille] as const,
   denreesAlertes: (locataire: string, texte: string) => ["pilotage", locataire, "parametres-alertes", "denrees", texte] as const,
   /** Préfixe de toutes les lectures d'anomalies du tenant, invalidées après un traitement. */
   anomalies: (locataire: string) => ["pilotage", locataire, "anomalies"] as const,
