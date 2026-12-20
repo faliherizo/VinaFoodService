@@ -11,12 +11,14 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.PermissionPilot
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * Portée d'un rapport (ADR 0101) : un site n'y entre que si l'utilisateur y lit les rapports <strong>et</strong> les coûts — un
  * rapport ne révèle aucun montant que l'écran du coût lui cacherait. L'organisation entière exige ces deux lectures sur tout le
- * tenant.
+ * tenant. Un rapport qui lit un autre module exige en plus la lecture de ce module sur le site (VF-51, {@link LecturesRapport}).
  */
 public record PorteePilotage(PorteeUtilisateur portee, SitesPilotage sites) {
 
@@ -26,12 +28,21 @@ public record PorteePilotage(PorteeUtilisateur portee, SitesPilotage sites) {
     }
 
     public List<SitePilotageVue> lisibles(LocataireId locataire) {
-        return sites.sites(locataire).stream().filter(site -> lisible(site.id())).toList();
+        return lisibles(locataire, Set.of());
+    }
+
+    /** Sites où l'utilisateur lit les rapports, les coûts et chacune de ces lectures supplémentaires. */
+    public List<SitePilotageVue> lisibles(LocataireId locataire, Set<String> lectures) {
+        return sites.sites(locataire).stream().filter(site -> lisible(site.id(), lectures)).toList();
     }
 
     public boolean organisationEntiere() {
-        return portee.installationsAutorisees(PermissionPilotage.LIRE.code()).isEmpty()
-                && portee.installationsAutorisees(CoutsPublies.PERMISSION_LECTURE).isEmpty();
+        return organisationEntiere(Set.of());
+    }
+
+    /** Les rapports, les coûts et ces lectures supplémentaires valent-ils sur tout le tenant ? */
+    public boolean organisationEntiere(Set<String> lectures) {
+        return exigees(lectures).allMatch(permission -> portee.installationsAutorisees(permission).isEmpty());
     }
 
     /**
@@ -40,7 +51,16 @@ public record PorteePilotage(PorteeUtilisateur portee, SitesPilotage sites) {
      * @throws SitePilotageIntrouvable si le site demandé est hors de la portée, inconnu ou d'un autre tenant
      */
     public List<SitePilotageVue> perimetre(LocataireId locataire, Optional<UUID> site) {
-        List<SitePilotageVue> lisibles = lisibles(locataire);
+        return perimetre(locataire, site, Set.of());
+    }
+
+    /**
+     * Le site demandé, sinon tous les sites lisibles, avec ces lectures supplémentaires.
+     *
+     * @throws SitePilotageIntrouvable si le site demandé est hors de la portée, inconnu ou d'un autre tenant
+     */
+    public List<SitePilotageVue> perimetre(LocataireId locataire, Optional<UUID> site, Set<String> lectures) {
+        List<SitePilotageVue> lisibles = lisibles(locataire, lectures);
         if (site.isEmpty()) {
             return lisibles;
         }
@@ -51,8 +71,11 @@ public record PorteePilotage(PorteeUtilisateur portee, SitesPilotage sites) {
         return demande;
     }
 
-    private boolean lisible(UUID site) {
-        return portee.autorise(PermissionPilotage.LIRE.code(), site.toString())
-                && portee.autorise(CoutsPublies.PERMISSION_LECTURE, site.toString());
+    private boolean lisible(UUID site, Set<String> lectures) {
+        return exigees(lectures).allMatch(permission -> portee.autorise(permission, site.toString()));
+    }
+
+    private static Stream<String> exigees(Set<String> lectures) {
+        return Stream.concat(Stream.of(PermissionPilotage.LIRE.code(), CoutsPublies.PERMISSION_LECTURE), lectures.stream());
     }
 }

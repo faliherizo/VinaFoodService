@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUnique
 import ca.vinaitsolution.vinafoodservice.pilotage.application.requete.EvolutionCoutsRequete;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.FaitRapport;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.LecturesRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ParametresRapport;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.PorteePilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.SerieEvolution;
@@ -51,8 +52,8 @@ public class EvolutionCoutsGestionnaire {
     }
 
     private EvolutionVue evolution(EvolutionCoutsRequete requete, SerieEvolution serie) {
-        Set<UUID> sites = portee.perimetre(requete.locataire(), requete.site()).stream().map(SitePilotageVue::id)
-                .collect(Collectors.toSet());
+        Set<UUID> sites = portee.perimetre(requete.locataire(), requete.site(), LecturesRapport.supplementaires(serie.rapport()))
+                .stream().map(SitePilotageVue::id).collect(Collectors.toSet());
         Periode derniere = serie.periodicite().periode(requete.jusquAu().orElseGet(horloge::aujourdhui));
         return new EvolutionVue(serie.rapport(), serie.periodicite(), IntStream.range(0, serie.nombre())
                 .mapToObj(rang -> serie.periodicite().decaler(derniere, rang - serie.nombre() + 1))

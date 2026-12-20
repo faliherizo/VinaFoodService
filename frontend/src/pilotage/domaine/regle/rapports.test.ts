@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { LigneRapport, Periodicite, RapportCouts } from "../modele/Rapport";
 import {
-  aDesDonnees, descripteurPeriode, jourIso, largeurBarre, parametresDemandes, parametresParDefaut, signe, valeurComparee, versRecherche,
+  aDesDonnees, axesDu, colonnesSimples, compareUnCoutUnitaire, descripteurPeriode, jourIso, largeurBarre, mesureDu, parametresDemandes,
+  parametresParDefaut, signe, valeurComparee, versRecherche,
 } from "./rapports";
+import { REFERENCES_PILOTAGE } from "../../../test/PilotageMemoire";
 
 const LIGNE: LigneRapport = { cle: "s", libelle: "Camp", montantA: 100, montantB: null, ecart: null, ecartPourcentage: null, quantiteA: 10,
   quantiteB: null, coutUnitaireA: 10, coutUnitaireB: null, ecartMoyenne: 0, partielA: false, partielB: false, attribution: null };
@@ -122,5 +124,52 @@ describe("règles des rapports de coûts", () => {
 
     // Assert
     expect(descripteur).toEqual(attendu);
+  });
+
+  it("compare un coût unitaire pour les portions servies et le coût par convive, un montant sinon (VF-51)", () => {
+    // Act
+    const comparees = (["SERVI", "PERTES", "ACHATS", "VALEUR_INVENTAIRE", "COUT_CONVIVE"] as const)
+      .map((type) => [compareUnCoutUnitaire(type), valeurComparee(type, COMPAREE), valeurComparee(type, LIGNE)]);
+
+    // Assert
+    expect(comparees).toEqual([[true, 12, 10], [false, 150, 100], [false, 150, 100], [false, 150, 100], [true, 12, 10]]);
+  });
+
+  it("nomme ce que compte la quantité de chaque rapport, et les colonnes qui en découlent (VF-51)", () => {
+    // Act
+    const mesures = (["SERVI", "PERTES", "ACHATS", "VALEUR_INVENTAIRE", "COUT_CONVIVE"] as const).map(mesureDu);
+
+    // Assert
+    expect(mesures).toEqual(["portions", "portions", "aucune", "aucune", "presences"]);
+    expect(colonnesSimples("SERVI")).toEqual(["montant", "portions", "coutUnitaire", "ecartMoyenne"]);
+    expect(colonnesSimples("COUT_CONVIVE")).toEqual(["montant", "presences", "coutParConvive", "ecartMoyenne"]);
+    expect(colonnesSimples("ACHATS")).toEqual(["montant"]);
+  });
+
+  it("n'offre pour un rapport que ses axes admis parmi ceux des références (VF-51)", () => {
+    // Arrange
+    const sansOrganisation = { ...REFERENCES_PILOTAGE, axes: REFERENCES_PILOTAGE.axes.filter((axe) => axe !== "ORGANISATION") };
+
+    // Act
+    const achats = axesDu(sansOrganisation, "ACHATS");
+
+    // Assert
+    expect(achats).toEqual(["RECETTE", "SITE", "PRESTATAIRE", "FOURNISSEUR", "FAMILLE"]);
+  });
+
+  it("n'offre à la valeur de l'inventaire que les axes d'un site (VF-51)", () => {
+    // Act
+    const valeur = axesDu(REFERENCES_PILOTAGE, "VALEUR_INVENTAIRE");
+
+    // Assert
+    expect(valeur).toEqual(["SITE", "PRESTATAIRE", "ORGANISATION"]);
+  });
+
+  it("n'offre aucun axe à un rapport inconnu du client", () => {
+    // Act
+    const axes = axesDu(REFERENCES_PILOTAGE, "INCONNU");
+
+    // Assert
+    expect(axes).toEqual([]);
   });
 });

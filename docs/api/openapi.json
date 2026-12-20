@@ -20582,6 +20582,10 @@
             "type" : "string",
             "format" : "date"
           },
+          "joursPresencesPrevues" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "methode" : {
             "type" : "string"
           },
@@ -28762,6 +28766,15 @@
             "type" : "array",
             "items" : {
               "type" : "string"
+            }
+          },
+          "axesParRapport" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
             }
           },
           "organisationEntiere" : {

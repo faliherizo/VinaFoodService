@@ -20,6 +20,7 @@ public final class ParametresRapportValidation {
     public static final String PERIODICITE_INVALIDE = "pilotage.rapport.periodicite-invalide";
     public static final String PERIODE_INVALIDE = "pilotage.rapport.periode-invalide";
     public static final String AXE_INVALIDE = "pilotage.rapport.axe-invalide";
+    public static final String AXE_INAPPLICABLE = "pilotage.rapport.axe-inapplicable";
     public static final String NOMBRE_INVALIDE = "pilotage.rapport.nombre-invalide";
     public static final int NOMBRE_MIN = 2;
     public static final int NOMBRE_MAX = 12;
@@ -35,6 +36,9 @@ public final class ParametresRapportValidation {
         Optional<AxeConsolidation> axe = valeur(erreurs, new Champ("axe", AXE_INVALIDE), demande.axe(), AxeConsolidation.values());
         if (demande.periodes().a().isEmpty()) {
             erreurs.ajouter("periodeA", PERIODE_INVALIDE);
+        }
+        if (rapport.isPresent() && axe.isPresent() && !rapport.get().admet(axe.get())) {
+            erreurs.ajouter("axe", AXE_INAPPLICABLE);
         }
         erreurs.verifier();
         Periodicite pas = periodicite.orElseThrow();

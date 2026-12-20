@@ -2,7 +2,10 @@ package ca.vinaitsolution.vinafoodservice.pilotage.api.dto;
 
 import java.time.LocalDate;
 
-/** Facteurs publiés du rapport (ADR 0104, 0128) ; repas dont la production, exclue des calculs, est écartée (VF-39). */
+/**
+ * Facteurs publiés du rapport (ADR 0104, 0128) ; repas dont la production, exclue des calculs, est écartée (VF-39) ; jours de site
+ * comptés en présences prévues faute de présences réelles (coût par convive, VF-51, ADR 0179).
+ */
 public record ExplicationReponse(String methode, LocalDate dateReferenceA, LocalDate dateReferenceB, int metsNonChiffres,
-                                 int pertesNonValorisees, int repasExclus) {
+                                 int pertesNonValorisees, int repasExclus, int joursPresencesPrevues) {
 }

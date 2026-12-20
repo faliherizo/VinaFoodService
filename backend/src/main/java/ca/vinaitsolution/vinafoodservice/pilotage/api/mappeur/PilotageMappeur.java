@@ -29,7 +29,10 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeRapport;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -77,7 +80,16 @@ public final class PilotageMappeur {
     public static ReferencesPilotageReponse references(ReferencesPilotageVue vue) {
         return new ReferencesPilotageReponse(vue.sites().stream().map(site -> new SitePilotageReponse(site.id(), site.nom())).toList(),
                 vue.organisationEntiere(), Arrays.stream(TypeRapport.values()).map(Enum::name).toList(),
-                Arrays.stream(Periodicite.values()).map(Enum::name).toList(), vue.axes().stream().map(Enum::name).toList());
+                Arrays.stream(Periodicite.values()).map(Enum::name).toList(), vue.axes().stream().map(Enum::name).toList(),
+                axesParRapport(vue));
+    }
+
+    /** Axes ouverts à l'utilisateur que chaque rapport admet (VF-51), dans l'ordre des axes ouverts. */
+    private static Map<String, List<String>> axesParRapport(ReferencesPilotageVue vue) {
+        Map<String, List<String>> parRapport = new LinkedHashMap<>();
+        Arrays.stream(TypeRapport.values()).forEach(rapport -> parRapport.put(rapport.name(),
+                vue.axes().stream().filter(rapport::admet).map(Enum::name).toList()));
+        return parRapport;
     }
 
     static LigneRapportReponse ligne(LigneRapportVue vue) {
@@ -99,7 +111,7 @@ public final class PilotageMappeur {
 
     private static ExplicationReponse explication(ExplicationVue vue) {
         return new ExplicationReponse(vue.methode(), vue.referenceA(), vue.referenceB().orElse(null), vue.lacunes().metsNonChiffres(),
-                vue.lacunes().pertesNonValorisees(), vue.lacunes().repasExclus());
+                vue.lacunes().pertesNonValorisees(), vue.lacunes().repasExclus(), vue.lacunes().joursPresencesPrevues());
     }
 
     private static PointEvolutionReponse point(PointEvolutionVue vue) {

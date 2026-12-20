@@ -67,6 +67,33 @@ class RenduRapportAdaptateurTest {
     }
 
     @Test
+    void doitNommerLesPresencesDuCoutParConviveEtLesJoursPrevus() {
+        // Arrange
+        banc.presences.cedule(banc.locataire, banc.camp, 5, LocalDate.of(2026, 9, 1));
+        RapportCoutsVue rapport = rapport("COUT_CONVIVE", "SITE", Optional.empty());
+
+        // Act
+        String csv = new String(rendu.csv(rapport, "fr-CA"), StandardCharsets.UTF_8);
+
+        // Assert
+        assertThat(csv).contains("Coût par convive", "Présences A", "Coût par convive A ($)",
+                        "Jours comptés en présences prévues (sans présence réelle);31")
+                .doesNotContain("Portions A");
+    }
+
+    @Test
+    void doitRendreLesAchatsEnMontantSeul() {
+        // Arrange
+        RapportCoutsVue rapport = rapport("ACHATS", "FOURNISSEUR", Optional.of(NOVEMBRE));
+
+        // Act
+        String csv = new String(rendu.csv(rapport, "en-CA"), StandardCharsets.UTF_8);
+
+        // Assert
+        assertThat(csv).contains("Period B").doesNotContain("Portions", "Attendance", "Cost per");
+    }
+
+    @Test
     void doitRendreUnPdfArchivable() {
         // Arrange
         banc.servir(banc.camp, OCTOBRE, poulet, "1");

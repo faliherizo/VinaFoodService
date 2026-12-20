@@ -1,5 +1,5 @@
-import type { LigneRapport, RapportCouts } from "../../domaine/modele/Rapport";
-import { signe } from "../../domaine/regle/rapports";
+import type { LigneRapport, RapportCouts, TypeRapport } from "../../domaine/modele/Rapport";
+import { colonnesSimples, signe } from "../../domaine/regle/rapports";
 import { MontantRapport, MontantSigne } from "./MontantRapport";
 import type { FormatsRapport } from "./useFormatsRapport";
 
@@ -50,16 +50,22 @@ function CellulesComparees({ ligne, formats, avecAttribution, periodes }: Propri
   );
 }
 
-function CellulesSimples({ ligne, formats }: { readonly ligne: LigneRapport; readonly formats: FormatsRapport }) {
+function CellulesSimples({ rapport, ligne, formats }: { readonly rapport: TypeRapport; readonly ligne: LigneRapport;
+  readonly formats: FormatsRapport }) {
   const { t } = formats;
+  const [, quantite, coutUnitaire] = colonnesSimples(rapport);
   return (
     <>
       <td data-libelle={t("pilotage.tableau.montant")}><MontantRapport valeur={ligne.montantA} formats={formats} estMinimum={ligne.partielA} /></td>
-      <td data-libelle={t("pilotage.tableau.portions")}>{formats.nombre(ligne.quantiteA)}</td>
-      <td data-libelle={t("pilotage.tableau.coutUnitaire")}>
-        <MontantRapport valeur={ligne.coutUnitaireA} formats={formats} estMinimum={ligne.partielA} />
-      </td>
-      <td data-libelle={t("pilotage.tableau.ecartMoyenne")}><MontantSigne valeur={ligne.ecartMoyenne} formats={formats} /></td>
+      {quantite !== undefined && coutUnitaire !== undefined && (
+        <>
+          <td data-libelle={t(`pilotage.tableau.${quantite}`)}>{formats.nombre(ligne.quantiteA)}</td>
+          <td data-libelle={t(`pilotage.tableau.${coutUnitaire}`)}>
+            <MontantRapport valeur={ligne.coutUnitaireA} formats={formats} estMinimum={ligne.partielA} />
+          </td>
+          <td data-libelle={t("pilotage.tableau.ecartMoyenne")}><MontantSigne valeur={ligne.ecartMoyenne} formats={formats} /></td>
+        </>
+      )}
     </>
   );
 }
@@ -68,7 +74,7 @@ function EnTetes({ rapport, formats, periodeA, periodeB }: { readonly rapport: R
   readonly periodeA: string; readonly periodeB: string }) {
   const { t } = formats;
   const colonnes = rapport.periodeB === null
-    ? ["montant", "portions", "coutUnitaire", "ecartMoyenne"].map((cle) => t(`pilotage.tableau.${cle}`))
+    ? colonnesSimples(rapport.rapport).map((cle) => t(`pilotage.tableau.${cle}`))
     : [periodeA, periodeB, t("pilotage.tableau.ecart"),
       ...(rapport.rapport === "SERVI" ? ["prix", "recettes", "ingredients"].map((cle) => t(`pilotage.tableau.${cle}`)) : [])];
   return (
@@ -96,7 +102,7 @@ export function TableauRapport({ rapport, formats }: Proprietes) {
     : t(avecAttribution ? "pilotage.tableau.attribution" : "pilotage.tableau.comparaison", { a: periodeA, b: periodeB });
   const cellules = (ligne: LigneRapport) => (compare ? <CellulesComparees ligne={ligne} formats={formats} avecAttribution={avecAttribution}
     periodes={[periodeA, periodeB]} />
-    : <CellulesSimples ligne={ligne} formats={formats} />);
+    : <CellulesSimples rapport={rapport.rapport} ligne={ligne} formats={formats} />);
   return (
     <table className="tableau-pilotage">
       <caption>{legende}</caption>

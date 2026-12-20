@@ -20,9 +20,17 @@ export const LIGNE_VIDE: LigneRapport = { cle: null, libelle: null, montantA: 0,
   quantiteA: 0, quantiteB: null, coutUnitaireA: null, coutUnitaireB: null, ecartMoyenne: null, partielA: false, partielB: false,
   attribution: null };
 
+const AXES_PRODUCTION = ["RECETTE", "MENU", "SITE", "PRESTATAIRE", "ORGANISATION"] as const;
+const AXES_SITE = ["SITE", "PRESTATAIRE", "ORGANISATION"] as const;
+
+/** Références de la doublure : les cinq rapports, chacun avec ses axes admis (VF-51). */
 export const REFERENCES_PILOTAGE: ReferencesPilotage = { sites: [{ id: "s-camp", nom: "Camp Lac-Vert" }, { id: "s-caf", nom: "Cafétéria" }],
-  organisationEntiere: true, rapports: ["SERVI", "PERTES"], periodicites: ["QUOTIDIENNE", "HEBDOMADAIRE", "MENSUELLE", "TRIMESTRIELLE",
-    "ANNUELLE"], axes: ["RECETTE", "MENU", "SITE", "PRESTATAIRE", "ORGANISATION"] };
+  organisationEntiere: true, rapports: ["SERVI", "PERTES", "ACHATS", "VALEUR_INVENTAIRE", "COUT_CONVIVE"],
+  periodicites: ["QUOTIDIENNE", "HEBDOMADAIRE", "MENSUELLE", "TRIMESTRIELLE", "ANNUELLE"],
+  axes: [...AXES_PRODUCTION, "FOURNISSEUR", "FAMILLE"],
+  axesParRapport: { SERVI: AXES_PRODUCTION, PERTES: AXES_PRODUCTION,
+    ACHATS: ["RECETTE", "SITE", "PRESTATAIRE", "ORGANISATION", "FOURNISSEUR", "FAMILLE"], VALEUR_INVENTAIRE: AXES_SITE,
+    COUT_CONVIVE: AXES_SITE } };
 
 const SEMAINE = { debut: "2026-11-30", fin: "2026-12-06" };
 
@@ -138,6 +146,8 @@ export interface DonneesPilotage {
   readonly parametresAnomalies?: ParametresAnomalies;
   /** Repas exclus des calculs annoncés par l'explication du rapport. */
   readonly repasExclus?: number;
+  /** Jours de site comptés en présences prévues, annoncés par l'explication du coût par convive (VF-51). */
+  readonly joursPresencesPrevues?: number;
   readonly panneParametresAnomalies?: Error;
   readonly refusParametresAnomalies?: Error;
 }
@@ -198,7 +208,8 @@ export class PilotageMemoire implements PilotageGateway {
       lignes: { elements: lignes.slice((page - 1) * TAILLE, page * TAILLE), page, totalPages: Math.max(1, Math.ceil(lignes.length / TAILLE)) },
       explication: { methode: "SEQUENTIELLE", dateReferenceA: periodeDe(parametres.periodicite, parametres.periodeA).fin,
         dateReferenceB: compare ? periodeDe(parametres.periodicite, parametres.periodeB).fin : null, metsNonChiffres: 1,
-        pertesNonValorisees: 2, repasExclus: this.donnees.repasExclus ?? 0 },
+        pertesNonValorisees: 2, repasExclus: this.donnees.repasExclus ?? 0,
+        joursPresencesPrevues: this.donnees.joursPresencesPrevues ?? 0 },
     });
   }
 
