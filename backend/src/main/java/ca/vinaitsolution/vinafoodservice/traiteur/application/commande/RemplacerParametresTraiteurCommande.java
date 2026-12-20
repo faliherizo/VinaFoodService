@@ -6,9 +6,9 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 
 import java.util.Objects;
 
-/** Remplacement du délai minimal du tenant sur la version lue (ADR 0040). */
+/** Remplacement du délai minimal et de l'avis au résident par courriel du tenant, sur la version lue (ADR 0040, ADR 0171). */
 public record RemplacerParametresTraiteurCommande(LocataireId locataire, VersionAgregat versionLue, Integer delaiMinimalHeures,
-                                                  Acteur auteur) {
+                                                  boolean estAvisCourrielActif, Acteur auteur) {
 
     public RemplacerParametresTraiteurCommande {
         Objects.requireNonNull(locataire, "locataire");

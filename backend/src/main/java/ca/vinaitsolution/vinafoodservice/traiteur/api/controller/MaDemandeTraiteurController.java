@@ -49,7 +49,8 @@ public class MaDemandeTraiteurController {
     }
 
     @PutMapping("/demandes/{id}")
-    @Operation(operationId = "modifierDemandeTraiteur", summary = "Modifie sa demande en examen ou répond à une précision (VF-30)")
+    @Operation(operationId = "modifierDemandeTraiteur", summary = "Modifie sa demande en examen ou répond à une précision ; "
+            + "l'adresse d'avis est remplacée ou retirée (VF-30, VF-43)")
     @ApiResponse(responseCode = "204", description = "Demande modifiée, de nouveau soumise")
     @ApiResponse(responseCode = "400", description = "Saisie invalide, nommée par champ", content = @Content(mediaType = PROBLEME,
             schema = @Schema(implementation = ProblemDetail.class)))
@@ -59,9 +60,10 @@ public class MaDemandeTraiteurController {
             schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<Void> modifierDemandeTraiteur(@PathVariable UUID id, @RequestBody BesoinTraiteurDemande demande) {
         modification.traiter(new ModifierDemandeCommande(contexte.locataireId(), utilisateur.acteur(), new DemandeId(id),
-                TraiteurApiMappeur.besoin(demande)));
+                TraiteurApiMappeur.besoin(demande), TraiteurApiMappeur.avis(demande)));
         return ResponseEntity.noContent().build();
     }
+
 
     @PostMapping("/demandes/{id}/annulation")
     @Operation(operationId = "annulerDemandeTraiteur", summary = "Annule sa demande ni refusée ni servie (VF-30)")

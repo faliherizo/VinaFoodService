@@ -10,12 +10,13 @@ const LIGNE = { factureId: "f1", factureNumero: "F-1", fournisseurId: "b", fourn
   demande: { id: "d1", numero: "CR-2026-0001", nature: "CREDIT", etat: "EMISE" } };
 const DEMANDE = { id: "d/1", numero: "CR-2026-0001", nature: "CREDIT", etat: "EMISE", fournisseurId: "b", fournisseurNom: "Boréal", siteId: "s",
   factureId: "f1", factureNumero: "F-1", montant: 48, devise: "CAD", preparee: { par: "c", le: "2026-11-26T14:00:00Z" }, version: 1 };
-const PARAMETRES = { tolerancePourcentage: 1, toleranceMontant: 5, seuilDoubleControle: null, version: 1 };
+const TOLERANCES = { tolerancePourcentage: 1, toleranceMontant: 5, seuilDoubleControle: null, version: 1 };
+const PARAMETRES = { ...TOLERANCES, reponseDemandes: "FOURNISSEUR" };
 
 function gateway() {
   const http = new ClientHttpFactice({
     [`${BASE}/controle-prix/references`]: () => ({ perimetre: "FOURNISSEUR", fournisseurs: [{ id: "b", nom: "Boréal" }], sites: [],
-      semaineCourante: "2026-W49", parametres: { ...PARAMETRES, devise: "CAD" } }),
+      semaineCourante: "2026-W49", parametres: { ...TOLERANCES, devise: "CAD" } }),
     [`${BASE}/controle-prix?semaine=2026-W48&fournisseurId=b&ecartsSeulement=true&page=2&taille=20`]: () => ({ semaine: "2026-W48",
       du: "2026-11-23", au: "2026-11-29", indicateurs: { facturesControlees: 1, lignesEnEcart: 1, montantEnEcart: 48 },
       lignes: { elements: [LIGNE, { ...LIGNE, denreeId: "e", demande: null, sourcePrix: null }], page: 2, taille: 20, total: 22, totalPages: 2 } }),
@@ -28,6 +29,9 @@ function gateway() {
     [`${BASE}/demandes/d%2F1`]: () => ({ demande: DEMANDE, motif: "Prix", lignes: [{ denreeId: "d", designation: "Saumon", montant: 48,
       facteurs: { prixConvenu: 19.8, prixFacture: 21, quantiteFacturee: 40, quantiteRecue: 40, sourcePrix: "CONTRAT", ecartPrix: 48, ecartQuantite: 0 } }],
     actes: { preparation: { par: "c", le: "2026-11-26T14:00:00Z" }, emission: null, reponse: null, reglement: null } }),
+    [`${BASE}/demandes/d3`]: () => ({ demande: { ...DEMANDE, id: "d3", etat: "REFUSEE" }, motif: "Prix", lignes: [],
+      actes: { preparation: { par: "c", le: "2026-11-26T14:00:00Z" }, emission: null, reponse: { par: "f", le: "2026-11-27T10:00:00Z",
+        acceptee: false, motifRefus: "Non", canal: "PORTAIL_FOURNISSEUR" }, reglement: null } }),
     [`${BASE}/demandes`]: () => ({ id: "d2", numero: "CH-2026-0001", nature: "CHARGE", montant: 30 }),
     [`${BASE}/demandes/d2/emission`]: () => undefined,
     [`${BASE}/demandes/d2/reponse`]: () => undefined,
@@ -90,6 +94,7 @@ describe("ControlePrixGatewayHttp", () => {
     const detail = await controle.lireDemande("d/1");
     expect(detail.lignes[0]?.facteurs.sourcePrix).toBe("CONTRAT");
     expect(detail.actes.emission).toBeNull();
+    expect((await controle.lireDemande("d3")).actes.reponse?.canal).toBe("PORTAIL_FOURNISSEUR");
   });
 
   it("prépare une demande et envoie ses transitions sur la version lue", async () => {
@@ -115,11 +120,11 @@ describe("ControlePrixGatewayHttp", () => {
     const { http, controle } = gateway();
 
     // Act
-    await controle.remplacerParametres({ tolerancePourcentage: "1,5", toleranceMontant: "5", seuilDoubleControle: "" }, 1);
+    await controle.remplacerParametres({ tolerancePourcentage: "1,5", toleranceMontant: "5", seuilDoubleControle: "", reponseDemandes: "ACHETEUR" }, 1);
 
     // Assert
     expect(http.appels.at(-1)).toEqual({ chemin: `PUT ${BASE}/controle-prix/parametres`,
-      corps: { tolerancePourcentage: 1.5, toleranceMontant: 5, seuilDoubleControle: null }, version: 1 });
+      corps: { tolerancePourcentage: 1.5, toleranceMontant: 5, seuilDoubleControle: null, reponseDemandes: "ACHETEUR" }, version: 1 });
     expect(await controle.lireParametres()).toEqual(PARAMETRES);
   });
 

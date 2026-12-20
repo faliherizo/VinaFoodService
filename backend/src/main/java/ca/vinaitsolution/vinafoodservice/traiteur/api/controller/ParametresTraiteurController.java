@@ -53,7 +53,7 @@ public class ParametresTraiteurController {
     }
 
     @GetMapping
-    @Operation(operationId = "lireParametresTraiteur", summary = "Délai minimal du tenant et sa version (VF-30)")
+    @Operation(operationId = "lireParametresTraiteur", summary = "Délai minimal, avis au résident par courriel et version (VF-30, VF-43)")
     @ApiResponse(responseCode = "200", description = "Paramètres ; 72 heures à la version 0 s'ils n'ont jamais été enregistrés",
             headers = @Header(name = HttpHeaders.ETAG, description = "Version courante, à renvoyer en If-Match",
                     schema = @Schema(type = "string", example = "\"0\"")))
@@ -64,7 +64,7 @@ public class ParametresTraiteurController {
     }
 
     @PutMapping
-    @Operation(operationId = "remplacerParametresTraiteur", summary = "Remplace le délai minimal, sur la version lue (VF-30)")
+    @Operation(operationId = "remplacerParametresTraiteur", summary = "Remplace le délai minimal et l'avis au résident, sur la version lue (VF-30, VF-43)")
     @ApiResponse(responseCode = "204", description = "Paramètres remplacés",
             headers = @Header(name = HttpHeaders.ETAG, description = "Nouvelle version",
                     schema = @Schema(type = "string", example = "\"1\"")))
@@ -82,7 +82,7 @@ public class ParametresTraiteurController {
                                                             @RequestBody ParametresTraiteurDemande demande) {
         VersionAgregat versionLue = VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond));
         long nouvelle = remplacement.traiter(new RemplacerParametresTraiteurCommande(contexte.locataireId(), versionLue,
-                demande.delaiMinimalHeures(), utilisateur.acteur())).version();
+                demande.delaiMinimalHeures(), Boolean.TRUE.equals(demande.avisCourrielResident()), utilisateur.acteur())).version();
         return ResponseEntity.noContent().header(HttpHeaders.ETAG, VersionTraducteur.etiquette(new VersionAgregat(nouvelle))).build();
     }
 }

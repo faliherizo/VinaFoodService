@@ -53,6 +53,7 @@ public class ParametresControleRepositoryAdaptateur implements ParametresControl
         int ecrites = ecriture.setParameter("locataire", parametres.locataire().valeur())
                 .setParameter("pourcentage", parametres.tolerance().pourcentage()).setParameter("montant", parametres.tolerance().montant())
                 .setParameter("seuil", parametres.seuil().montant().orElse(null))
+                .setParameter("reponseDemandes", parametres.reponseDemandes().name())
                 .setParameter("version", revision.version().numero()).setParameter("par", revision.auteur().orElseThrow().sujet())
                 .setParameter("le", revision.le()).executeUpdate();
         if (ecrites == 0) {

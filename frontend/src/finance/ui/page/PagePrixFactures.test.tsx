@@ -470,8 +470,8 @@ describe("PagePrixFactures — saisie d'une facture et paramètres", () => {
     await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer" }));
 
     // Assert
-    expect(controlePrix.parametres).toEqual([{ saisie: { tolerancePourcentage: "1", toleranceMontant: "5", seuilDoubleControle: "1000" },
-      version: 1 }]);
+    expect(controlePrix.parametres).toEqual([{ saisie: { tolerancePourcentage: "1", toleranceMontant: "5", seuilDoubleControle: "1000",
+      reponseDemandes: "LES_DEUX" }, version: 1 }]);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -480,7 +480,7 @@ describe("PagePrixFactures — saisie d'une facture et paramètres", () => {
     const utilisateur = userEvent.setup();
     const refus = new ErreurApi(400, "commun.validation.invalide", [{ champ: "tolerancePourcentage", code: "finance.controle.tolerance-invalide" }]);
     rendre({ ...contenuControlePrix(), refusParametres: refus, parametres: { tolerancePourcentage: 1, toleranceMontant: 5, seuilDoubleControle: 1000,
-      version: 2 } });
+      reponseDemandes: "LES_DEUX", version: 2 } });
     await utilisateur.click(await screen.findByRole("button", { name: "Paramètres de contrôle" }));
     const modale = await screen.findByRole("dialog", { name: "Paramètres du contrôle des prix" });
     expect(await within(modale).findByLabelText("Seuil de double contrôle ($)")).toHaveValue("1000");

@@ -53,12 +53,12 @@ public final class ControlePrixSql {
     /** Suivi d'une demande sur la version lue (ADR 0040) : 0 ligne si une autre écriture l'a dépassée. */
     public static final String MISE_A_JOUR_DEMANDE = "UPDATE finance.demande_ajustement SET etat = :etat, version = :version, "
             + "modifie_par = :par, modifie_le = :le, emise_par = :emisePar, emise_le = :emiseLe, reponse_par = :reponsePar, "
-            + "reponse_le = :reponseLe, motif_refus = :motifRefus, reglee_par = :regleePar, reglee_le = :regleeLe "
+            + "reponse_le = :reponseLe, reponse_canal = :reponseCanal, motif_refus = :motifRefus, reglee_par = :regleePar, reglee_le = :regleeLe "
             + "WHERE locataire_id = :locataire AND id = :id AND version = :versionLue";
 
     private static final String COLONNES_DEMANDE = "SELECT d.id, d.numero, d.nature, d.facture_id, d.fournisseur_id, d.site_id, d.devise, "
             + "d.motif, d.etat, d.version, d.preparee_par, d.preparee_le, d.modifie_par, d.modifie_le, d.emise_par, d.emise_le, "
-            + "d.reponse_par, d.reponse_le, d.motif_refus, d.reglee_par, d.reglee_le, f.numero, f.fournisseur_nom, d.montant "
+            + "d.reponse_par, d.reponse_le, d.motif_refus, d.reglee_par, d.reglee_le, f.numero, f.fournisseur_nom, d.montant, d.reponse_canal "
             + "FROM finance.demande_ajustement d JOIN finance.facture f ON f.locataire_id = d.locataire_id AND f.id = d.facture_id "
             + "WHERE d.locataire_id = :locataire ";
 
@@ -91,14 +91,15 @@ public final class ControlePrixSql {
             + "RETURNING c.dernier";
 
     public static final String PARAMETRES = "SELECT tolerance_pourcentage, tolerance_montant, seuil_double_controle, version, modifie_par, "
-            + "modifie_le FROM finance.parametres_controle WHERE locataire_id = :locataire";
+            + "modifie_le, reponse_demandes FROM finance.parametres_controle WHERE locataire_id = :locataire";
 
     public static final String INSERTION_PARAMETRES = "INSERT INTO finance.parametres_controle (locataire_id, tolerance_pourcentage, "
-            + "tolerance_montant, seuil_double_controle, version, modifie_par, modifie_le) VALUES (:locataire, :pourcentage, :montant, "
-            + ":seuil, :version, :par, :le) ON CONFLICT (locataire_id) DO NOTHING";
+            + "tolerance_montant, seuil_double_controle, version, modifie_par, modifie_le, reponse_demandes) VALUES (:locataire, :pourcentage, "
+            + ":montant, :seuil, :version, :par, :le, :reponseDemandes) ON CONFLICT (locataire_id) DO NOTHING";
 
     public static final String MISE_A_JOUR_PARAMETRES = "UPDATE finance.parametres_controle SET tolerance_pourcentage = :pourcentage, "
-            + "tolerance_montant = :montant, seuil_double_controle = :seuil, version = :version, modifie_par = :par, modifie_le = :le "
+            + "tolerance_montant = :montant, seuil_double_controle = :seuil, version = :version, modifie_par = :par, modifie_le = :le, "
+            + "reponse_demandes = :reponseDemandes "
             + "WHERE locataire_id = :locataire AND version = :versionLue";
 
     private ControlePrixSql() {

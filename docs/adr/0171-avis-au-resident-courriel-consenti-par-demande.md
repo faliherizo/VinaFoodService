@@ -25,7 +25,8 @@ courriel ou texto ?) reste sans réponse.
 ## Décision
 
 - **Activation par le tenant** : un paramètre versionné du traiteur, « avis au résident par courriel », désactivé par défaut. Il
-  est remplacé sous `If-Match`, inscrit au journal de configuration, sous la permission `traiteur.parametrer`.
+  est remplacé sous `If-Match`, sous la permission `traiteur.parametrer` ; l'auteur et l'instant du remplacement sont conservés
+  avec les paramètres (voir « Précisions de mise en œuvre »).
 - **Au dépôt d'une demande**, si le canal est activé, le résident peut donner une adresse courriel et cocher son consentement.
   - Une adresse sans consentement est refusée (`traiteur.avis.consentement-requis`) ;
   - une adresse alors que le canal est désactivé est refusée (`traiteur.avis.canal-inactif`).
@@ -40,8 +41,26 @@ courriel ou texto ?) reste sans réponse.
   - l'adresse est effacée de la demande dans la même transaction que son passage à un état final (refusée, servie, annulée) ;
   - la notification déjà préparée garde l'adresse jusqu'à son expédition, puis suit la rétention des notifications ;
   - la destruction et la portabilité du tenant couvrent la nouvelle colonne.
-- **Lecture** : seul le demandeur voit son adresse, dans le détail de sa demande ; le chef et le gestionnaire ne voient
-  qu'« avis par courriel : oui ou non ».
+- **Lecture** : seul le demandeur voit son adresse, sur la carte de sa demande dans « Mes demandes » ; le chef et le gestionnaire
+  ne voient qu'« avis par courriel : oui ou non ».
+
+## Précisions de mise en œuvre (VF-43)
+
+- **Trace du paramètre.** Le journal de configuration est réservé aux référentiels et à la configuration du socle (règle
+  `JournalConfigurationArchitectureTest`) : le traiteur n'y écrit pas. Le paramètre suit donc le même chemin que le délai minimal
+  (ADR 0145) : version, auteur et instant du dernier remplacement sont conservés avec les paramètres, et le conflit de version
+  nomme l'auteur.
+- **Retrait** : ressource propre, `DELETE /api/v1/traiteur/demandes/{id}/avis-courriel` (`traiteur.demander`, demandeur
+  seulement ; 204, 404 hors de ses demandes, 409 sur une demande finale). Une modification sans adresse la retire aussi.
+- **Désactivation du canal** : elle empêche de recueillir de nouvelles adresses ; les adresses déjà consenties sur des demandes en
+  cours restent honorées jusqu'à leur fin ou leur retrait (le consentement a été donné pour cette demande). Toute nouvelle saisie
+  d'adresse est alors refusée (`traiteur.avis.canal-inactif`), y compris à la modification : le résident qui modifie une telle
+  demande vide le champ, ce qui retire l'adresse ; l'écran lui montre donc le champ tant que la demande en porte une.
+- **Transaction unique** : le passage d'état, l'effacement de l'adresse et la préparation de la notification (écouteur
+  synchrone) sont écrits dans la même unité de travail (port `UniteDeTravail` du traiteur, comme en approvisionnement). Si la
+  notification échoue, la décision du chef est annulée et l'erreur lui est rendue.
+- **Garde en base** : la contrainte `demande_avis_final_ck` refuse une adresse sur une demande finale, en plus de l'invariant du
+  domaine.
 
 ## Conséquences
 

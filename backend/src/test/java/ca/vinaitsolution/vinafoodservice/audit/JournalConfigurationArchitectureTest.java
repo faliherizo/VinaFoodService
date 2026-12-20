@@ -29,6 +29,7 @@ class JournalConfigurationArchitectureTest {
             "AjouterCorrespondanceGestionnaire", "CreerPartenaireGestionnaire", "TerminerAffectationGestionnaire",
             "AjouterPlageGestionnaire", "AppliquerGabaritGestionnaire", "AppliquerLotGestionnaire", "ValiderLotGestionnaire",
             "ReglerConnecteurGestionnaire", "DefinirHotesAutorisesGestionnaire", "ReglerConnecteurComptableGestionnaire",
+            "RemplacerProfilODataGestionnaire",
             "DefinirCorrespondanceComptableGestionnaire", "RetirerCorrespondanceComptableGestionnaire",
             "AttribuerRoleGestionnaire", "ChangerEtatUtilisateurGestionnaire",
             "CloreEvenementGestionnaire", "CompleterRubriquesGestionnaire", "ConfigurerAnnuaireGestionnaire",

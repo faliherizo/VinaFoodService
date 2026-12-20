@@ -108,3 +108,19 @@ Livré avec [VF-42](../../stories/VF-42.md) (ADR 0170, permission `menu.consulte
 - **Cartes** : nom du plat, « Type : … » quand le mets est classé, « Allergènes : … » ou « Aucun allergène déclaré », et
   « Traces possibles : … » à part. Allergènes calculés des ingrédients de la version active de la recette.
 - **Lien « Demander un service de traiteur »** : affiché seulement avec `traiteur.demander`.
+
+## Écarts de la livraison VF-43 — avis par courriel
+
+Livré avec [VF-43](../../stories/VF-43.md) ([ADR 0171](../../adr/0171-avis-au-resident-courriel-consenti-par-demande.md),
+hypothèse Q-30). Remplace, quand le tenant l'active, la note « Avis au résident : aucun courriel » de VF-30.
+
+- **Paramètres du traiteur (modale du chef)** : case « Aviser les résidents par courriel », décochée par défaut, sous le délai
+  minimal, avec son aide (« Désactivé, aucune adresse n'est recueillie »). Enregistrée avec le délai, sur la version lue.
+- **Nouvelle demande et modification** : groupe « Avis par courriel (facultatif) » (`fieldset` + `legend`) sous les remarques,
+  affiché seulement si le tenant offre l'avis, ou si la demande modifiée porte déjà une adresse (pour pouvoir la vider). Champ
+  « Courriel pour être avisé » (type `email`), puis case « J'accepte de recevoir ces avis à cette adresse », **décochée à chaque
+  envoi** ; chaque aide dit ce que contient l'avis (un lien vers « Mes demandes », rien de la demande) et quand l'adresse est
+  effacée. Une adresse sans case cochée est refusée sur la case.
+- **Carte de « Mes demandes »** : ligne « Avis par courriel à … » et commande « Retirer l'adresse d'avis », tant que la demande
+  n'est ni refusée, ni servie, ni annulée ; le retrait est annoncé (`role="status"`).
+- **Détail côté chef** : ligne « Avis au résident par courriel : oui / non » — jamais l'adresse.

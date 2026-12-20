@@ -30,6 +30,11 @@ export function peutAnnuler(etat: EtatDemande): boolean {
   return peutModifier(etat) || etat === "ACCEPTEE";
 }
 
+/** Le résident retire l'adresse où il est avisé tant que la demande n'est pas finale (ADR 0171). */
+export function peutRetirerAvis(etat: EtatDemande, courrielAvis: string | null): boolean {
+  return courrielAvis !== null && peutAnnuler(etat);
+}
+
 /** Décisions permises au chef dans cet état (machine à états du serveur). */
 export function decisionsPermises(etat: EtatDemande): readonly Decision[] {
   if (etat === "SOUMISE") return ["ACCEPTER", "DEMANDER_PRECISION", "REFUSER"];

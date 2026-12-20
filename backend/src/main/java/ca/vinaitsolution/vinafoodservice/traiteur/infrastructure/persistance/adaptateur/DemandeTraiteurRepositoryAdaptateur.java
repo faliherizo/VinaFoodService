@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.traiteur.domaine.entite.DemandeTraiteur
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.port.DemandeTraiteurRepository;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.ArticlePropose;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.Besoin;
+import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.CourrielAvis;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.DemandeId;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.EtatDemandeTraiteur;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.Etape;
@@ -99,6 +100,7 @@ public class DemandeTraiteurRepositoryAdaptateur implements DemandeTraiteurRepos
                 .setParameter("message", demande.message().map(TexteBorne::valeur).orElse(null))
                 .setParameter("cout", acceptation.map(retenue -> retenue.cout().montant()).orElse(null))
                 .setParameter("partiel", acceptation.map(retenue -> retenue.cout().estPartiel()).orElse(null))
+                .setParameter("courriel", demande.avis().map(CourrielAvis::valeur).orElse(null))
                 .setParameter("version", demande.versionSuivante().numero()).executeUpdate();
     }
 

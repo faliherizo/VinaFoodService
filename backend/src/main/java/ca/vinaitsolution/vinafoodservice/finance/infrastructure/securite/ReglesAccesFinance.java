@@ -18,7 +18,9 @@ import java.util.Set;
  * l'approbation sont séparées ; le gérant prestataire saisit le prévisionnel hebdomadaire de ses sites ; les seuils d'alerte relèvent
  * du paramétrage. VF-41 : l'export du contrôle et la lecture des pièces jointes suivent la lecture du contrôle, leur dépôt sa saisie ;
  * la file de reprise des imputations budgétaires relève du paramétrage (fonction administrative). VF-44 : le référentiel des taux de
- * change (lecture et ajout) relève du paramétrage ; les paramètres (seuil, devise de tenue) se lisent aussi avec ce droit.
+ * change (lecture et ajout) relève du paramétrage ; les paramètres (seuil, devise de tenue) se lisent aussi avec ce droit. VF-46
+ * (ADR 0174) : la réponse à une demande admet la consignation par l'acheteur ou la réponse du fournisseur rattaché, sur ses seules
+ * demandes émises.
  */
 @Component
 public class ReglesAccesFinance implements ReglesAcces {
@@ -30,6 +32,7 @@ public class ReglesAccesFinance implements ReglesAcces {
     public static final String LIRE_CONTROLE = PermissionControlePrix.LIRE.code();
     public static final String SAISIR_CONTROLE = PermissionControlePrix.SAISIR.code();
     public static final String EMETTRE_DEMANDE = PermissionControlePrix.EMETTRE.code();
+    public static final String REPONDRE_DEMANDE = PermissionControlePrix.REPONDRE.code();
     public static final String LIRE_BUDGET = PermissionBudget.LIRE.code();
     public static final String SAISIR_BUDGET = PermissionBudget.SAISIR.code();
     public static final String APPROUVER_BUDGET = PermissionBudget.APPROUVER.code();
@@ -44,8 +47,8 @@ public class ReglesAccesFinance implements ReglesAcces {
 
     @Override
     public Set<String> permissions() {
-        return Set.of(LIRE, TRANSFERER, APPROUVER, PARAMETRER, LIRE_CONTROLE, SAISIR_CONTROLE, EMETTRE_DEMANDE, LIRE_BUDGET, SAISIR_BUDGET,
-                APPROUVER_BUDGET, SAISIR_PREVISIONNEL);
+        return Set.of(LIRE, TRANSFERER, APPROUVER, PARAMETRER, LIRE_CONTROLE, SAISIR_CONTROLE, EMETTRE_DEMANDE, REPONDRE_DEMANDE, LIRE_BUDGET,
+                SAISIR_BUDGET, APPROUVER_BUDGET, SAISIR_PREVISIONNEL);
     }
 
     /** Fonctions administratives (ENF-10, ADR 0111) : paramètres financiers du tenant, tolérances de contrôle des prix comprises. */
@@ -70,8 +73,8 @@ public class ReglesAccesFinance implements ReglesAcces {
                 .hasAuthority(LIRE_CONTROLE)
                 .requestMatchers(HttpMethod.POST, DEMANDES + "/*/pieces-jointes").hasAuthority(SAISIR_CONTROLE)
                 .requestMatchers(HttpMethod.GET, CONTROLE + "/commandes/*").hasAuthority(SAISIR_CONTROLE)
-                .requestMatchers(HttpMethod.POST, RACINE + "/factures", DEMANDES, DEMANDES + "/*/reponse", DEMANDES + "/*/reglement")
-                .hasAuthority(SAISIR_CONTROLE)
+                .requestMatchers(HttpMethod.POST, RACINE + "/factures", DEMANDES, DEMANDES + "/*/reglement").hasAuthority(SAISIR_CONTROLE)
+                .requestMatchers(HttpMethod.POST, DEMANDES + "/*/reponse").hasAnyAuthority(SAISIR_CONTROLE, REPONDRE_DEMANDE)
                 .requestMatchers(HttpMethod.POST, DEMANDES + "/*/emission").hasAuthority(EMETTRE_DEMANDE)
                 .requestMatchers(HttpMethod.GET, BUDGETS + "/imputations").hasAuthority(PARAMETRER)
                 .requestMatchers(HttpMethod.POST, BUDGETS + "/imputations/*/relance").hasAuthority(PARAMETRER)

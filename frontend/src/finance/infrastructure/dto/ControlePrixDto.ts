@@ -1,11 +1,15 @@
 import type { ConversionDto } from "./BudgetsDto";
 
 /** Contrats JSON de l'API du contrôle des prix facturés (docs/api/openapi.json), tels que reçus ou envoyés. */
-export interface ParametresControleDto {
+export interface TolerancesControleDto {
   readonly tolerancePourcentage: number;
   readonly toleranceMontant: number;
   readonly seuilDoubleControle: number | null;
   readonly version: number;
+}
+
+export interface ParametresControleDto extends TolerancesControleDto {
+  readonly reponseDemandes: string;
 }
 
 export interface ReferencesControleDto {
@@ -13,7 +17,7 @@ export interface ReferencesControleDto {
   readonly fournisseurs: readonly { readonly id: string; readonly nom: string }[];
   readonly sites: readonly { readonly id: string; readonly code: string; readonly nom: string }[];
   readonly semaineCourante: string;
-  readonly parametres: ParametresControleDto & { readonly devise: string };
+  readonly parametres: TolerancesControleDto & { readonly devise: string };
 }
 
 export interface LigneControleeDto {
@@ -103,7 +107,8 @@ export interface DetailDemandeDto {
     readonly facteurs: { readonly prixConvenu: number | null; readonly prixFacture: number; readonly quantiteFacturee: number;
       readonly quantiteRecue: number | null; readonly sourcePrix: string | null; readonly ecartPrix: number; readonly ecartQuantite: number } }[];
   readonly actes: { readonly preparation: ActeDto; readonly emission: ActeDto | null;
-    readonly reponse: (ActeDto & { readonly acceptee: boolean; readonly motifRefus: string | null }) | null; readonly reglement: ActeDto | null };
+    readonly reponse: (ActeDto & { readonly acceptee: boolean; readonly motifRefus: string | null; readonly canal: string }) | null;
+    readonly reglement: ActeDto | null };
 }
 
 export interface DemandeCreeeDto {

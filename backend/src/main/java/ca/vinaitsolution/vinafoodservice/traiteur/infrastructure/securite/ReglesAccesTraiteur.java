@@ -42,6 +42,7 @@ public class ReglesAccesTraiteur implements ReglesAcces {
                 .requestMatchers(HttpMethod.GET, RACINE + "/mes-demandes").hasAuthority(DEMANDER)
                 .requestMatchers(HttpMethod.POST, DEMANDES, DEMANDES + "/*/annulation").hasAuthority(DEMANDER)
                 .requestMatchers(HttpMethod.PUT, DEMANDES + "/*").hasAuthority(DEMANDER)
+                .requestMatchers(HttpMethod.DELETE, DEMANDES + "/*/avis-courriel").hasAuthority(DEMANDER)
                 .requestMatchers(HttpMethod.GET, DEMANDES, DEMANDES + "/*").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.POST, DEMANDES + "/*/decisions", DEMANDES + "/*/service", RACINE + "/estimations")
                 .hasAuthority(EXAMINER)

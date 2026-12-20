@@ -29,12 +29,23 @@ export interface SiteControle {
 }
 
 /** Tolérances du tenant et seuil au-delà duquel une autre personne émet la demande. */
-export interface ParametresControle {
+export interface TolerancesControle {
   readonly tolerancePourcentage: number;
   readonly toleranceMontant: number;
   /** `null` : aucun double contrôle. */
   readonly seuilDoubleControle: number | null;
   readonly version: number;
+}
+
+/** Qui répond aux demandes émises (VF-46, ADR 0174) : l'acheteur qui consigne, le fournisseur dans le portail, ou l'un et l'autre. */
+export const REPONSES_DEMANDES = ["LES_DEUX", "ACHETEUR", "FOURNISSEUR"] as const;
+export type ReponseDemandes = (typeof REPONSES_DEMANDES)[number];
+
+/** Canal d'une réponse, déterminé par le serveur : consignée par l'acheteur, ou donnée par le fournisseur dans le portail. */
+export type CanalReponse = "CONSIGNEE" | "PORTAIL_FOURNISSEUR";
+
+export interface ParametresControle extends TolerancesControle {
+  readonly reponseDemandes: ReponseDemandes;
 }
 
 export interface ReferencesControle {
@@ -43,7 +54,7 @@ export interface ReferencesControle {
   readonly sites: readonly SiteControle[];
   /** Semaine ISO du jour, `AAAA-Www`. */
   readonly semaineCourante: string;
-  readonly parametres: ParametresControle & { readonly devise: string };
+  readonly parametres: TolerancesControle & { readonly devise: string };
 }
 
 /** Demande qui porte déjà la ligne (non refusée). */
@@ -198,7 +209,7 @@ export interface DetailDemande {
   readonly actes: {
     readonly preparation: ActeDemande;
     readonly emission: ActeDemande | null;
-    readonly reponse: (ActeDemande & { readonly acceptee: boolean; readonly motifRefus: string | null }) | null;
+    readonly reponse: (ActeDemande & { readonly acceptee: boolean; readonly motifRefus: string | null; readonly canal: CanalReponse }) | null;
     readonly reglement: ActeDemande | null;
   };
 }
@@ -227,6 +238,7 @@ export interface SaisieParametresControle {
   readonly tolerancePourcentage: string;
   readonly toleranceMontant: string;
   readonly seuilDoubleControle: string;
+  readonly reponseDemandes: ReponseDemandes;
 }
 
 /** Pièce jointe d'une demande (VF-41) : bon de livraison, photo, courriel ; PDF, JPEG ou PNG, au plus cinq par demande. */

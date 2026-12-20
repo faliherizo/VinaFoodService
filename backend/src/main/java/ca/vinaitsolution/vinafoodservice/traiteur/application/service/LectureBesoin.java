@@ -3,12 +3,14 @@ package ca.vinaitsolution.vinafoodservice.traiteur.application.service;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.validator.ErreursValidation;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.AvisSaisiCommande;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.BesoinSaisiCommande;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.port.ReferencesTraiteur;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.vue.SiteTraiteurVue;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.entite.ParametresTraiteur;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.port.ParametresTraiteurRepository;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.Besoin;
+import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.CourrielAvis;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.DelaiMinimal;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.Moment;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.TexteBorne;
@@ -21,7 +23,8 @@ import java.util.UUID;
 
 /**
  * Valide le besoin saisi par le résident et rapporte toutes ses erreurs ensemble, par champ : type de service en vigueur du
- * catalogue désigné, jour et heure, délai minimal du tenant à l'heure du site, nombre de personnes et textes bornés.
+ * catalogue désigné, jour et heure, délai minimal du tenant à l'heure du site, nombre de personnes et textes bornés ; et l'adresse
+ * d'avis consentie, si le tenant a activé le canal (ADR 0171).
  */
 public record LectureBesoin(ReferencesTraiteur references, ParametresTraiteurRepository parametres, Horloge horloge) {
 
@@ -59,7 +62,19 @@ public record LectureBesoin(ReferencesTraiteur references, ParametresTraiteurRep
 
     /** Délai minimal du tenant, ou celui par défaut. */
     public DelaiMinimal delai(LocataireId locataire) {
-        return parametres.charger(locataire).orElseGet(() -> ParametresTraiteur.parDefaut(locataire)).delai();
+        return parametres(locataire).delai();
+    }
+
+    /**
+     * L'adresse d'avis (vide si aucune n'est saisie), si la saisie est valide ; sinon vide, l'erreur étant ajoutée à {@code erreurs}.
+     */
+    public Optional<Optional<CourrielAvis>> avis(LocataireId locataire, AvisSaisiCommande saisi, ErreursValidation erreurs) {
+        return erreurs.champ(() -> CourrielAvis.consentie(saisi.courriel(), saisi.consentement(),
+                parametres(locataire).estAvisCourrielActif()));
+    }
+
+    private ParametresTraiteur parametres(LocataireId locataire) {
+        return parametres.charger(locataire).orElseGet(() -> ParametresTraiteur.parDefaut(locataire));
     }
 
     private Optional<TypeTraiteurId> type(LocataireId locataire, Optional<UUID> saisi, ErreursValidation erreurs) {

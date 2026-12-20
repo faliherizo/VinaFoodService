@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionna
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionnaire.RemplacerParametresTraiteurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.commande.gestionnaire.ServirDemandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.port.ReferencesTraiteur;
+import ca.vinaitsolution.vinafoodservice.traiteur.application.port.UniteDeTravail;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.requete.gestionnaire.DemandeGestionnaire;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.requete.gestionnaire.DemandesSiteGestionnaire;
 import ca.vinaitsolution.vinafoodservice.traiteur.application.requete.gestionnaire.EstimerCoutGestionnaire;
@@ -34,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Banc d'essai du traiteur : un tenant, un site ouvert (la résidence), un type de service en vigueur, un mets chiffré et une denrée
@@ -51,7 +53,13 @@ public final class BancTraiteur {
     public final PorteeUtilisateur portee = permission -> Optional.ofNullable(restrictions.get(permission));
     public final Map<String, String> noms = new HashMap<>();
     public final AnnuaireAuteurs annuaire = (tenant, auteur) -> Optional.ofNullable(noms.get(auteur.sujet()));
-    public final EnvironnementTraiteur environnement = new EnvironnementTraiteur(horloge, UUID::randomUUID, publies::add);
+    /** Unités de travail exécutées : une écriture et ses événements en forment une seule. */
+    public final AtomicInteger unites = new AtomicInteger();
+    public final UniteDeTravail unite = travail -> {
+        unites.incrementAndGet();
+        travail.run();
+    };
+    public final EnvironnementTraiteur environnement = new EnvironnementTraiteur(horloge, UUID::randomUUID, publies::add, unite);
     public final PorteeTraiteur porteeTraiteur = new PorteeTraiteur(portee, sources);
     public final SiteId residence = sources.ouvrir("Résidence Nord");
     public final UUID buffet = sources.designer(ReferencesTraiteur.ROLE_TYPES, "BUFFET", true);
@@ -90,7 +98,7 @@ public final class BancTraiteur {
 
     public DeciderDemandeGestionnaire decider() {
         return new DeciderDemandeGestionnaire(demandes, porteeTraiteur, new DeciderDemandeGestionnaire.Services(preparation(),
-                new EstimationCout(sources)), horloge);
+                new EstimationCout(sources)), environnement);
     }
 
     public ServirDemandeGestionnaire servir() {

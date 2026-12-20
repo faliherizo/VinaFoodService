@@ -19,7 +19,8 @@ import java.util.Optional;
 
 /**
  * Référentiels d'une demande : types de service et unités désignés par le tenant, sites ouverts où l'utilisateur demande ou lit les
- * demandes (portée d'organisation), délai minimal du tenant, et rôles que le tenant n'a pas encore désignés.
+ * demandes (portée d'organisation), délai minimal du tenant, activation de l'avis au résident par courriel, et rôles que le tenant
+ * n'a pas encore désignés.
  */
 public class ReferencesTraiteurGestionnaire {
 
@@ -49,9 +50,10 @@ public class ReferencesTraiteurGestionnaire {
         }
         List<SiteTraiteurVue> ouverts = sites.sites(requete.locataire()).stream().filter(SiteTraiteurVue::estOuvert)
                 .filter(this::estDansLaPortee).toList();
-        int delai = parametres.parametres(requete.locataire()).map(ParametresTraiteurVue::delaiMinimalHeures)
-                .orElse(DelaiMinimal.PAR_DEFAUT);
-        return new ReferencesTraiteurVue(types.orElseGet(List::of), unites.orElseGet(List::of), ouverts, delai, manquants);
+        Optional<ParametresTraiteurVue> lus = parametres.parametres(requete.locataire());
+        return new ReferencesTraiteurVue(types.orElseGet(List::of), unites.orElseGet(List::of), ouverts,
+                lus.map(ParametresTraiteurVue::delaiMinimalHeures).orElse(DelaiMinimal.PAR_DEFAUT),
+                lus.map(ParametresTraiteurVue::avisCourrielResident).orElse(false), manquants);
     }
 
     private boolean estDansLaPortee(SiteTraiteurVue site) {

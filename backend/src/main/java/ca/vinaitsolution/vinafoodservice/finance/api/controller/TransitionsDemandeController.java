@@ -89,12 +89,17 @@ public class TransitionsDemandeController {
     }
 
     @PostMapping(DEMANDE + "/reponse")
-    @Operation(operationId = "consignerReponseDemandeAjustement", summary = "Consigne la réponse du fournisseur : acceptée, ou refusée avec motif")
-    @ApiResponse(responseCode = "204", description = "Réponse consignée")
+    @Operation(operationId = "consignerReponseDemandeAjustement", summary = "Consigne la réponse du fournisseur, ou la donne comme fournisseur "
+            + "dans le portail : acceptée, ou refusée avec motif ; le canal est déduit de la portée de l'appelant (ADR 0174)")
+    @ApiResponse(responseCode = "204", description = "Réponse enregistrée avec son canal ; l'événement ReponseFournisseurDonnee est publié")
     @ApiResponse(responseCode = "400", description = "Réponse manquante ou refus sans motif", content = @Content(mediaType = PROBLEME,
             schema = @Schema(implementation = ProblemDetail.class)))
-    @ApiResponse(responseCode = "409", description = "Transition invalide ou version dépassée", content = @Content(mediaType = PROBLEME,
-            schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "403", description = "Canal de réponse refusé par les paramètres du tenant (finance.demande.canal-refuse)",
+            content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Demande absente du tenant, hors portée, ou d'un autre fournisseur",
+            content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Transition invalide ou version dépassée (la première réponse l'emporte)",
+            content = @Content(mediaType = PROBLEME, schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<Void> consignerReponseDemandeAjustement(@PathVariable UUID id,
                                                                   @Parameter(in = ParameterIn.HEADER, name = VersionTraducteur.SI_CORRESPOND,
                                                                           required = true, description = DemandesAjustementController.VERSION_LUE)

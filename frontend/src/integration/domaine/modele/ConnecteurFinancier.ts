@@ -91,3 +91,31 @@ export interface LigneRejetee {
 }
 
 export type { PageListe };
+
+/** Stratégie OData dont le profil nomme les collections et les champs (VF-47, ADR 0175). */
+export const PROTOCOLE_ODATA = "sap-btp-odata";
+
+/** Collections OData lues ou écrites ; les lignes de facture sont une navigation développée des factures. */
+export type CollectionOData = "BUDGETS" | "FACTURES" | "LIGNES_FACTURE" | "PAIEMENTS" | "ENGAGEMENTS" | "DEMANDES";
+export const COLLECTIONS_ODATA: readonly CollectionOData[] = ["BUDGETS", "FACTURES", "LIGNES_FACTURE", "PAIEMENTS", "ENGAGEMENTS", "DEMANDES"];
+
+/** Champs logiques lus ou écrits par le connecteur, dont le tenant nomme l'équivalent distant. */
+export type ChampOData = "DOCUMENT" | "CENTRE_COUTS" | "EXERCICE" | "MONTANTS_MENSUELS" | "DEVISE" | "FOURNISSEUR" | "NUMERO_FACTURE"
+  | "DATE_FACTURE" | "COMMANDE" | "ARTICLE" | "QUANTITE" | "PRIX_NET" | "DATE_PAIEMENT" | "MONTANT" | "REFERENCE" | "NATURE"
+  | "DATE_IMPUTATION";
+export const CHAMPS_ODATA: readonly ChampOData[] = ["DOCUMENT", "CENTRE_COUTS", "EXERCICE", "MONTANTS_MENSUELS", "DEVISE", "FOURNISSEUR",
+  "NUMERO_FACTURE", "DATE_FACTURE", "COMMANDE", "ARTICLE", "QUANTITE", "PRIX_NET", "DATE_PAIEMENT", "MONTANT", "REFERENCE", "NATURE",
+  "DATE_IMPUTATION"];
+
+/** Envoi des identifiants du client au point de jeton : en-tête Basic, ou corps du formulaire. */
+export type EnvoiSecret = "BASIC" | "CORPS";
+export const ENVOIS_SECRET: readonly EnvoiSecret[] = ["BASIC", "CORPS"];
+
+/** Profil OData du connecteur : version 0 tant que le profil par défaut s'applique. */
+export interface ProfilOData {
+  readonly collections: Readonly<Record<CollectionOData, string>>;
+  readonly champs: Readonly<Record<ChampOData, string>>;
+  readonly filtreIncremental: string;
+  readonly envoiSecret: EnvoiSecret;
+  readonly version: number;
+}

@@ -1,9 +1,9 @@
 import type {
-  CapaciteComptable, ChargementComptable, ConnecteurFinancier, Correspondance, EnvoiComptable, EtatEnvoiComptable, LigneRejetee,
-  ReglageFinancier, SanteFinanciere, TypeChargement, TypeCorrespondance,
+  CapaciteComptable, ChargementComptable, ConnecteurFinancier, Correspondance, EnvoiComptable, EnvoiSecret,
+  EtatEnvoiComptable, LigneRejetee, ProfilOData, ReglageFinancier, SanteFinanciere, TypeChargement, TypeCorrespondance,
 } from "../../domaine/modele/ConnecteurFinancier";
 import type {
-  ChargementComptableDto, ConnecteurFinancierDto, CorrespondanceDto, EnvoiComptableDto, LigneRejeteeDto,
+  ChargementComptableDto, ConnecteurFinancierDto, CorrespondanceDto, EnvoiComptableDto, LigneRejeteeDto, ProfilODataDto,
 } from "../dto/ConnecteurFinancierDto";
 
 function versReglage(reglage: ConnecteurFinancierDto["reglage"]): ReglageFinancier {
@@ -47,4 +47,15 @@ export function versLigneRejetee(dto: LigneRejeteeDto): LigneRejetee {
 
 export function versCorrespondance(dto: CorrespondanceDto): Correspondance {
   return { type: dto.type as TypeCorrespondance, code: dto.code, interne: dto.interne };
+}
+
+export function versProfilOData(dto: ProfilODataDto): ProfilOData {
+  return { collections: dto.collections, champs: dto.champs, filtreIncremental: dto.filtreIncremental,
+    envoiSecret: dto.envoiSecret as EnvoiSecret, version: dto.version };
+}
+
+/** Corps du remplacement : la version voyage en If-Match, jamais dans le corps. */
+export function versCorpsProfilOData(profil: ProfilOData): Omit<ProfilODataDto, "version"> {
+  return { collections: profil.collections, champs: profil.champs, filtreIncremental: profil.filtreIncremental,
+    envoiSecret: profil.envoiSecret };
 }

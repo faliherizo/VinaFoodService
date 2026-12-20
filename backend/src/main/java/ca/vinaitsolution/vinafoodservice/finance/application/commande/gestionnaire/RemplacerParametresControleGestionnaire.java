@@ -7,11 +7,13 @@ import ca.vinaitsolution.vinafoodservice.finance.application.commande.RemplacerP
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.VersionEnregistreeVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.ParametresControleRepository;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseDemandes;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilDoubleControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ToleranceEcart;
 
 /**
- * Remplace les paramètres du contrôle des prix du tenant (tolérances, seuil de double contrôle) sur la version lue (ADR 0040) ; le
+ * Remplace les paramètres du contrôle des prix du tenant (tolérances, seuil de double contrôle, canaux de
+ * réponse aux demandes) sur la version lue (ADR 0040) ; le
  * remplacement est consigné au journal de configuration.
  */
 public class RemplacerParametresControleGestionnaire {
@@ -29,9 +31,10 @@ public class RemplacerParametresControleGestionnaire {
         RemplacerParametresControleCommande.Valeurs valeurs = commande.valeurs();
         ToleranceEcart tolerance = new ToleranceEcart(valeurs.tolerancePourcentage().orElse(null), valeurs.toleranceMontant().orElse(null));
         SeuilDoubleControle seuil = new SeuilDoubleControle(valeurs.seuilDoubleControle());
+        ReponseDemandes reponseDemandes = ReponseDemandes.de(valeurs.reponseDemandes());
         ParametresControle courants = parametres.charger(commande.locataire())
                 .orElseGet(() -> ParametresControle.parDefaut(commande.locataire()));
-        courants.remplacer(tolerance, seuil, new Modification(commande.versionLue(), commande.auteur(), horloge.maintenant()));
+        courants.remplacer(new ParametresControle.Reglages(tolerance, seuil, reponseDemandes), new Modification(commande.versionLue(), commande.auteur(), horloge.maintenant()));
         parametres.enregistrer(courants, commande.versionLue());
         return new VersionEnregistreeVue(courants.revision().version().numero());
     }

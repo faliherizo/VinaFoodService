@@ -9,7 +9,7 @@ const MA_DEMANDE = { id: "d1", siteId: "s", nomSite: "Camp Lac-Vert", typeTraite
 const DETAIL = { id: "d/1", siteId: "s", typeTraiteurId: "t", date: "2026-12-10", heure: "10:00", personnes: 18, lieu: "Salle B",
   etat: "ACCEPTEE", demandeeLe: "2026-12-03T14:12:00Z" };
 const SAISIE: SaisieDemande = { typeTraiteurId: "t", date: "2026-12-10", heure: "10:00", personnes: " 18 ", lieu: " Salle B ",
-  restrictions: "", remarques: "Café décaféiné" };
+  restrictions: "", remarques: "Café décaféiné", courrielAvis: "", consentementAvis: false };
 
 function gateway() {
   const http = new ClientHttpFactice({
@@ -20,12 +20,13 @@ function gateway() {
     [`${BASE}/demandes`]: () => ({ id: "d-nouvelle" }),
     [`PUT ${BASE}/demandes/d%2F1`]: () => undefined,
     [`${BASE}/demandes/d%2F1/annulation`]: () => undefined,
+    [`DELETE ${BASE}/demandes/d%2F1/avis-courriel`]: () => undefined,
     [`${BASE}/demandes?siteId=s&etats=SOUMISE&etats=PRECISION_DEMANDEE&page=1&taille=10`]: () => ({ page: 1, taille: 10, total: 1,
       elements: [{ id: "d1", typeTraiteurId: "t", date: "2026-12-10", heure: "10:00", personnes: 18, etat: "SOUMISE",
         demandeeLe: "2026-12-03T14:12:00Z" }] }),
     [`${BASE}/demandes/d%2F1`]: () => DETAIL,
     [`${BASE}/demandes/d%2F2`]: () => ({ ...DETAIL, id: "d/2", restrictions: "2 sans gluten", remarques: "Muffins", demandeur: "Alex Morin",
-      message: "Confirmé", coutEstime: { montant: 61.2, estPartiel: true },
+      message: "Confirmé", coutEstime: { montant: 61.2, estPartiel: true }, avisCourriel: true,
       proposition: [{ nature: "METS", objetId: "m", nom: "Muffins", quantite: 18 }, { nature: "DENREE", objetId: "c", nom: "Café",
         quantite: 1.5, uniteId: "u-kg" }],
       historique: [{ etat: "SOUMISE", le: "2026-12-03T14:12:00Z" }, { etat: "ACCEPTEE", le: "2026-12-04T09:00:00Z", message: "Confirmé" }] }),
@@ -34,7 +35,7 @@ function gateway() {
     [`${BASE}/estimations`]: () => ({ estPartiel: true }),
     [`${BASE}/mets?page=1&taille=10`]: () => ({ elements: [{ id: "m", nom: "Muffins" }], page: 1, taille: 10, total: 1 }),
     [`${BASE}/denrees?texte=caf%C3%A9`]: () => [{ id: "c", nom: "Café", unitePrincipaleId: "u-kg" }],
-    [`${BASE}/parametres`]: () => ({ delaiMinimalHeures: 72, version: 3 }),
+    [`${BASE}/parametres`]: () => ({ delaiMinimalHeures: 72, avisCourrielResident: true, version: 3 }),
     [`PUT ${BASE}/parametres`]: () => undefined,
   });
   return { http, traiteur: new TraiteurGatewayHttp(http) };
@@ -51,7 +52,7 @@ describe("TraiteurGatewayHttp", () => {
     // Assert
     expect(references).toEqual({ typesTraiteur: [{ id: "t", code: "PAUSE_CAFE", libelles: { "fr-CA": "Pause-café" }, estEnVigueur: true },
       { id: "r", code: "RETIRE", libelles: {}, estEnVigueur: false }], unites: [], sites: [{ id: "s", nom: "Camp Lac-Vert" }],
-    delaiMinimalHeures: 72, cataloguesManquants: [] });
+    delaiMinimalHeures: 72, avisCourrielResident: false, cataloguesManquants: [] });
   });
 
   it("lit une page des demandes du résident ; champs absents nuls, nombre de pages calculé", async () => {
@@ -64,7 +65,7 @@ describe("TraiteurGatewayHttp", () => {
     // Assert
     expect(page.totalPages).toBe(2);
     expect(page.total).toBe(12);
-    expect(page.elements[0]).toEqual({ ...MA_DEMANDE, restrictions: null, remarques: null, message: null });
+    expect(page.elements[0]).toEqual({ ...MA_DEMANDE, restrictions: null, remarques: null, message: null, courrielAvis: null });
     expect(page.elements[1]).toMatchObject({ restrictions: "2 sans gluten", remarques: "Muffins", message: "Délai trop court" });
   });
 
@@ -78,7 +79,29 @@ describe("TraiteurGatewayHttp", () => {
     // Assert
     expect(id).toBe("d-nouvelle");
     expect(http.appels[0]?.corps).toEqual({ siteId: "s", typeTraiteurId: "t", date: "2026-12-10", heure: "10:00", personnes: 18,
-      lieu: "Salle B", restrictions: null, remarques: "Café décaféiné" });
+      lieu: "Salle B", restrictions: null, remarques: "Café décaféiné", courrielAvis: null, consentementAvis: false });
+  });
+
+  it("dépose une demande avec l'adresse d'avis nettoyée et le consentement donné", async () => {
+    // Arrange
+    const { http, traiteur } = gateway();
+
+    // Act
+    await traiteur.deposer({ ...SAISIE, siteId: "s", courrielAvis: " alex@exemple.test ", consentementAvis: true });
+
+    // Assert
+    expect(http.appels[0]?.corps).toMatchObject({ courrielAvis: "alex@exemple.test", consentementAvis: true });
+  });
+
+  it("retire l'adresse d'avis d'une demande par sa ressource propre", async () => {
+    // Arrange
+    const { http, traiteur } = gateway();
+
+    // Act
+    await traiteur.retirerAvis("d/1");
+
+    // Assert
+    expect(http.appels).toEqual([{ chemin: `DELETE ${BASE}/demandes/d%2F1/avis-courriel`, corps: undefined }]);
   });
 
   it("modifie une demande sans site, puis l'annule", async () => {
@@ -90,7 +113,8 @@ describe("TraiteurGatewayHttp", () => {
 
     // Assert
     expect(http.appels[0]).toEqual({ chemin: `PUT ${BASE}/demandes/d%2F1`, corps: { typeTraiteurId: "t", date: "2026-12-10",
-      heure: "10:00", personnes: null, lieu: "Salle B", restrictions: null, remarques: "Café décaféiné" } });
+      heure: "10:00", personnes: null, lieu: "Salle B", restrictions: null, remarques: "Café décaféiné", courrielAvis: null,
+      consentementAvis: false } });
     await traiteur.annuler("d/1");
     expect(http.appels[1]?.chemin).toBe(`${BASE}/demandes/d%2F1/annulation`);
   });
@@ -104,7 +128,7 @@ describe("TraiteurGatewayHttp", () => {
 
     // Assert
     expect(page.elements).toEqual([{ id: "d1", typeTraiteurId: "t", date: "2026-12-10", heure: "10:00", personnes: 18, demandeur: null,
-      etat: "SOUMISE", demandeeLe: "2026-12-03T14:12:00Z" }]);
+      etat: "SOUMISE", demandeeLe: "2026-12-03T14:12:00Z", avisCourriel: false }]);
   });
 
   it("lit le détail minimal d'une demande", async () => {
@@ -116,7 +140,7 @@ describe("TraiteurGatewayHttp", () => {
 
     // Assert
     expect(detail).toEqual({ ...DETAIL, restrictions: null, remarques: null, demandeur: null, message: null, proposition: [],
-      coutEstime: null, historique: [] });
+      coutEstime: null, historique: [], avisCourriel: false });
   });
 
   it("lit le détail complet : proposition, coût figé, historique", async () => {
@@ -132,7 +156,8 @@ describe("TraiteurGatewayHttp", () => {
     expect(detail.coutEstime).toEqual({ montant: 61.2, estPartiel: true });
     expect(detail.historique).toEqual([{ etat: "SOUMISE", le: "2026-12-03T14:12:00Z", message: null },
       { etat: "ACCEPTEE", le: "2026-12-04T09:00:00Z", message: "Confirmé" }]);
-    expect(detail).toMatchObject({ restrictions: "2 sans gluten", remarques: "Muffins", demandeur: "Alex Morin", message: "Confirmé" });
+    expect(detail).toMatchObject({ restrictions: "2 sans gluten", remarques: "Muffins", demandeur: "Alex Morin", message: "Confirmé",
+      avisCourriel: true });
   });
 
   it("envoie une acceptation avec sa proposition, un refus avec son message seulement", async () => {
@@ -186,9 +211,10 @@ describe("TraiteurGatewayHttp", () => {
     const parametres = await traiteur.lireParametres();
 
     // Assert
-    expect(parametres).toEqual({ delaiMinimalHeures: 72, version: 3 });
-    await traiteur.remplacerParametres("48", 3);
-    expect(http.appels[1]).toEqual({ chemin: `PUT ${BASE}/parametres`, corps: { delaiMinimalHeures: 48 }, version: 3 });
+    expect(parametres).toEqual({ delaiMinimalHeures: 72, avisCourrielResident: true, version: 3 });
+    await traiteur.remplacerParametres({ delaiMinimalHeures: "48", avisCourrielResident: false }, 3);
+    expect(http.appels[1]).toEqual({ chemin: `PUT ${BASE}/parametres`, corps: { delaiMinimalHeures: 48, avisCourrielResident: false },
+      version: 3 });
   });
 
   it("tolère des listes absentes : références et page vides", async () => {
@@ -201,7 +227,8 @@ describe("TraiteurGatewayHttp", () => {
     const references = await traiteur.references();
 
     // Assert
-    expect(references).toEqual({ typesTraiteur: [], unites: [], sites: [], delaiMinimalHeures: 24, cataloguesManquants: [] });
+    expect(references).toEqual({ typesTraiteur: [], unites: [], sites: [], delaiMinimalHeures: 24, avisCourrielResident: false,
+      cataloguesManquants: [] });
     expect(await traiteur.mets(1)).toEqual({ elements: [], page: 1, totalPages: 1, total: 0 });
   });
 });

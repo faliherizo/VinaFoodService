@@ -17,6 +17,8 @@ public enum EtatDemandeTraiteur {
 
     private static final Set<EtatDemandeTraiteur> MODIFIABLES = Set.of(SOUMISE, PRECISION_DEMANDEE);
     private static final Set<EtatDemandeTraiteur> ANNULABLES = Set.of(SOUMISE, PRECISION_DEMANDEE, ACCEPTEE);
+    private static final Set<EtatDemandeTraiteur> FINALES = Set.of(REFUSEE, SERVIE, ANNULEE);
+    private static final Set<EtatDemandeTraiteur> AVISEES = Set.of(ACCEPTEE, REFUSEE, PRECISION_DEMANDEE, SERVIE);
 
     /** Le résident peut-il encore modifier sa demande ? */
     public boolean estModifiable() {
@@ -31,5 +33,15 @@ public enum EtatDemandeTraiteur {
     /** Le chef peut-il refuser la demande ? Une demande en attente d'une précision peut l'être, faute de réponse. */
     public boolean estRefusable() {
         return MODIFIABLES.contains(this);
+    }
+
+    /** La demande est-elle finale ? Plus rien ne la modifie, et l'adresse d'avis est effacée (ADR 0171). */
+    public boolean estFinale() {
+        return FINALES.contains(this);
+    }
+
+    /** Le résident est-il avisé du passage à cet état, quand une autre personne le fait (ADR 0171) ? */
+    public boolean estAvisee() {
+        return AVISEES.contains(this);
     }
 }

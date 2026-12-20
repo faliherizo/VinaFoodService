@@ -12,6 +12,9 @@ databaseChangeLog:
       file: unicite-demandes.sql
       relativeToChangelogFile: true
   - include:
+      file: reponse-portail-fournisseur.sql
+      relativeToChangelogFile: true
+  - include:
       file: devise-tenue.sql
       relativeToChangelogFile: true
   - include:

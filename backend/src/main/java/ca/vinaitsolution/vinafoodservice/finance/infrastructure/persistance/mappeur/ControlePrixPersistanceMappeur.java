@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.DemandeAjustemen
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.FactureFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CanalRepondant;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeRattachee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DemandeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
@@ -22,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseDemandes;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilDoubleControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
@@ -67,7 +69,7 @@ public final class ControlePrixPersistanceMappeur {
         Revision revision = new Revision(new VersionAgregat(((Number) colonnes[9]).longValue()),
                 Optional.of(new Acteur((String) colonnes[12])), (Instant) colonnes[13]);
         Optional<ReponseFournisseur> reponse = acte(colonnes, 16).map(acte -> new ReponseFournisseur(acte, colonnes[18] == null,
-                Optional.ofNullable((String) colonnes[18]).map(Justification::new)));
+                Optional.ofNullable((String) colonnes[18]).map(Justification::new), CanalRepondant.valueOf((String) colonnes[24])));
         return new DemandeAjustement(new DemandeAjustement.Identite(new DemandeId((UUID) colonnes[0]), locataire), entete, contenu,
                 new DemandeAjustement.Suivi(etat, revision, acte(colonnes, 14), reponse, acte(colonnes, 19)));
     }
@@ -85,9 +87,9 @@ public final class ControlePrixPersistanceMappeur {
 
     /** Paramètres du contrôle ({@code PARAMETRES}). */
     public static ParametresControle parametres(LocataireId locataire, Object[] colonnes) {
-        return new ParametresControle(locataire, new ToleranceEcart((BigDecimal) colonnes[0], (BigDecimal) colonnes[1]),
-                new SeuilDoubleControle(Optional.ofNullable((BigDecimal) colonnes[2])),
-                new Revision(new VersionAgregat(((Number) colonnes[3]).longValue()), Optional.of(new Acteur((String) colonnes[4])),
+        return new ParametresControle(locataire, new ParametresControle.Reglages(new ToleranceEcart((BigDecimal) colonnes[0],
+                (BigDecimal) colonnes[1]), new SeuilDoubleControle(Optional.ofNullable((BigDecimal) colonnes[2])),
+                ReponseDemandes.valueOf((String) colonnes[6])), new Revision(new VersionAgregat(((Number) colonnes[3]).longValue()), Optional.of(new Acteur((String) colonnes[4])),
                         (Instant) colonnes[5]));
     }
 }

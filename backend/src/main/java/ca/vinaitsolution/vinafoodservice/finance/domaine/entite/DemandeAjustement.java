@@ -7,9 +7,11 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Modification;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.DemandeChargeEmise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.DemandeCreditEmise;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.evenement.ReponseFournisseurDonnee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.EmissionParLAuteur;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.TransitionDemandeInvalide;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CanalRepondant;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DemandeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatAjustement;
@@ -184,20 +186,23 @@ public final class DemandeAjustement {
     }
 
     /**
-     * Émise → acceptée, ou refusée avec le motif du fournisseur.
+     * Émise → acceptée, ou refusée avec le motif du fournisseur, par le canal que le serveur a déterminé (ADR 0174). Rend l'événement à
+     * publier dans la même transaction.
      *
      * @throws TransitionDemandeInvalide si la demande n'est pas émise
      * @throws ValidationEchouee         sur {@code motif} pour un refus sans motif
      */
-    public void consignerReponse(boolean estAcceptee, Optional<Justification> motifRefus, Modification modification) {
+    public EvenementDomaine consignerReponse(boolean estAcceptee, Optional<Justification> motifRefus, CanalRepondant canal,
+                                             Modification modification) {
         Revision suivante = exigerEtat(EtatAjustement.EMISE, modification);
         if (!estAcceptee && motifRefus.isEmpty()) {
             throw ValidationEchouee.surLeChamp("motif", Justification.INVALIDE);
         }
-        ReponseFournisseur reponse = new ReponseFournisseur(new Acte(modification.auteur(), modification.le()), estAcceptee,
-                estAcceptee ? Optional.empty() : motifRefus);
+        Acte acte = new Acte(modification.auteur(), modification.le());
+        ReponseFournisseur reponse = new ReponseFournisseur(acte, estAcceptee, estAcceptee ? Optional.empty() : motifRefus, canal);
         suivi = new Suivi(estAcceptee ? EtatAjustement.ACCEPTEE : EtatAjustement.REFUSEE, suivante, suivi.emission(), Optional.of(reponse),
                 Optional.empty());
+        return new ReponseFournisseurDonnee(locataire, id.valeur(), entete.numero().valeur(), canal.name(), acte.le());
     }
 
     /** Acceptée → réglée : le crédit ou la charge est porté au compte du fournisseur. */

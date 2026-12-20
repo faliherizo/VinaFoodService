@@ -5,6 +5,7 @@ import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
 import { libelleTraduit } from "../../../commun/domaine/regle/libelleTraduit";
 import type { MaDemande, ReferencesTraiteur, SaisieDemande } from "../../domaine/modele/Traiteur";
 import { enVigueur } from "../../domaine/regle/traiteur";
+import { ChampsAvisCourriel } from "./ChampsAvisCourriel";
 import { ChampTraiteur } from "./ChampTraiteur";
 
 interface Proprietes {
@@ -39,21 +40,31 @@ function valeursDe(demande: MaDemande): ValeursInitiales {
     personnes: String(demande.personnes), lieu: demande.lieu, restrictions: demande.restrictions ?? "", remarques: demande.remarques ?? "" };
 }
 
-/** Formulaire en une colonne de la maquette 20 : type de service, date, heure, personnes, lieu, restrictions, remarques. */
+/** Saisie lue des champs du formulaire ; la case de consentement n'est transmise que cochée. */
+function saisieDe(donnees: FormData): SaisieDemande & { readonly siteId: string } {
+  return { siteId: valeurDuChamp(donnees, "siteId"), typeTraiteurId: valeurDuChamp(donnees, "typeTraiteurId"),
+    date: valeurDuChamp(donnees, "date"), heure: valeurDuChamp(donnees, "heure"), personnes: valeurDuChamp(donnees, "personnes"),
+    lieu: valeurDuChamp(donnees, "lieu"), restrictions: valeurDuChamp(donnees, "restrictions"),
+    remarques: valeurDuChamp(donnees, "remarques"), courrielAvis: valeurDuChamp(donnees, "courrielAvis"),
+    consentementAvis: donnees.get("consentementAvis") === "on" };
+}
+
+/**
+ * Formulaire en une colonne de la maquette 20 : type de service, date, heure, personnes, lieu, restrictions, remarques ; avis par
+ * courriel si le tenant l'offre, ou si une adresse est déjà donnée (elle reste modifiable et retirable).
+ */
 export function FormulaireDemande({ references, erreur, libelle, libelleEnvoi, enCours, demande, onSoumettre, children }: Proprietes) {
   const { t, i18n } = useTranslation();
   const soumettre = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
-    const donnees = new FormData(evenement.currentTarget);
-    onSoumettre({ siteId: valeurDuChamp(donnees, "siteId"), typeTraiteurId: valeurDuChamp(donnees, "typeTraiteurId"),
-      date: valeurDuChamp(donnees, "date"), heure: valeurDuChamp(donnees, "heure"), personnes: valeurDuChamp(donnees, "personnes"),
-      lieu: valeurDuChamp(donnees, "lieu"), restrictions: valeurDuChamp(donnees, "restrictions"),
-      remarques: valeurDuChamp(donnees, "remarques") });
+    onSoumettre(saisieDe(new FormData(evenement.currentTarget)));
   };
   const types = enVigueur(references.typesTraiteur).map((type) => ({ valeur: type.id,
     libelle: libelleTraduit(type.libelles, i18n.language, type.code) }));
   const initiales = demande === undefined ? VIDES : valeursDe(demande);
   const sites = references.sites.map((site) => ({ valeur: site.id, libelle: site.nom }));
+  const courrielInitial = demande?.courrielAvis ?? "";
+  const offreAvis = references.avisCourrielResident || courrielInitial !== "";
   return (
     <form onSubmit={soumettre} noValidate aria-label={libelle} className="formulaire-traiteur">
       {demande === undefined && (
@@ -73,6 +84,7 @@ export function FormulaireDemande({ references, erreur, libelle, libelleEnvoi, e
         aide={t("traiteur.demande.aideRestrictions")} valeurInitiale={initiales.restrictions} erreur={erreur} />
       <ChampTraiteur libelle={t("traiteur.demande.remarques")} nom="remarques" multiligne valeurInitiale={initiales.remarques}
         erreur={erreur} />
+      {offreAvis && <ChampsAvisCourriel erreur={erreur} courrielInitial={courrielInitial} />}
       <div className="actions colonne">
         <button type="submit" disabled={enCours}>{libelleEnvoi}</button>
         {children}

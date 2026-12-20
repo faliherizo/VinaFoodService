@@ -14,16 +14,21 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresContro
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.DemandeIntrouvable;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.DemandeAjustementRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.ParametresControleRepository;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CanalRepondant;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Justification;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PerimetreControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionControlePrix;
 
+import java.util.function.Supplier;
+
 /**
  * Fait avancer une demande de crédit ou de charge sur la version lue (VF-21 ; ADR 0147) : émission ({@code finance.controle.emettre},
  * événement publié dans la même unité de travail ; au-delà du seuil de double contrôle, par une autre personne que celle qui l'a
- * préparée), réponse du fournisseur et règlement ({@code finance.controle.saisir}). Une demande hors de la portée de la permission
- * n'existe pas pour l'appelant (404).
+ * préparée), réponse du fournisseur et règlement ({@code finance.controle.saisir}). La réponse admet aussi
+ * {@code finance.controle.repondre} (VF-46 ; ADR 0174) : son canal est déduit de la portée résolue — portail pour un appelant rattaché
+ * à un fournisseur, consignation sinon —, doit être admis par les paramètres du tenant, et l'événement de la réponse est publié. Une
+ * demande hors de la portée de la permission n'existe pas pour l'appelant (404).
  */
 public class FaireAvancerDemandeGestionnaire {
 
@@ -45,23 +50,13 @@ public class FaireAvancerDemandeGestionnaire {
     }
 
     public VersionEnregistreeVue traiter(FaireAvancerDemandeCommande commande) {
-        FaireAvancerDemandeCommande.Transition transition = commande.transition();
-        PermissionControlePrix permission = transition.etape() == FaireAvancerDemandeCommande.Etape.EMETTRE
-                ? PermissionControlePrix.EMETTRE : PermissionControlePrix.SAISIR;
-        PerimetreControle perimetre = services.portee().perimetre(permission);
-        DemandeAjustement demande = demandes.charger(commande.locataire(), commande.demande())
-                .filter(trouvee -> perimetre.couvre(trouvee.entete().origine().fournisseur(), trouvee.entete().origine().site()))
-                .filter(trouvee -> perimetre.nature() != PerimetreControle.Nature.FOURNISSEUR || trouvee.etat() != EtatAjustement.BROUILLON)
-                .orElseThrow(DemandeIntrouvable::new);
+        FaireAvancerDemandeCommande.Etape etape = commande.transition().etape();
+        PerimetreControle perimetre = services.portee().perimetre(permissionDe(etape));
+        DemandeAjustement demande = charger(commande, perimetre);
         Modification modification = new Modification(commande.versionLue(), commande.auteur(), services.horloge().maintenant());
-        return switch (transition.etape()) {
-            case EMETTRE -> emettre(demande, commande, modification);
-            case REPONDRE -> {
-                boolean estAcceptee = transition.acceptee().orElseThrow(() -> ValidationEchouee.surLeChamp("acceptee", REPONSE_INVALIDE));
-                demande.consignerReponse(estAcceptee, transition.motif().filter(texte -> !texte.isBlank()).map(Justification::new),
-                        modification);
-                yield enregistrer(demande, commande);
-            }
+        return switch (etape) {
+            case EMETTRE -> publier(demande, commande, () -> demande.emettre(modification, parametresDe(commande).seuil()));
+            case REPONDRE -> repondre(demande, commande, CanalRepondant.de(perimetre), modification);
             case REGLER -> {
                 demande.regler(modification);
                 yield enregistrer(demande, commande);
@@ -69,10 +64,40 @@ public class FaireAvancerDemandeGestionnaire {
         };
     }
 
-    private VersionEnregistreeVue emettre(DemandeAjustement demande, FaireAvancerDemandeCommande commande, Modification modification) {
-        ParametresControle courants = parametres.charger(commande.locataire())
-                .orElseGet(() -> ParametresControle.parDefaut(commande.locataire()));
-        EvenementDomaine evenement = demande.emettre(modification, courants.seuil());
+    /** La réponse se donne comme fournisseur ({@code repondre}) si la permission est détenue, sinon se consigne ({@code saisir}). */
+    private PermissionControlePrix permissionDe(FaireAvancerDemandeCommande.Etape etape) {
+        return switch (etape) {
+            case EMETTRE -> PermissionControlePrix.EMETTRE;
+            case REPONDRE -> services.portee().detient(PermissionControlePrix.REPONDRE) ? PermissionControlePrix.REPONDRE
+                    : PermissionControlePrix.SAISIR;
+            case REGLER -> PermissionControlePrix.SAISIR;
+        };
+    }
+
+    private DemandeAjustement charger(FaireAvancerDemandeCommande commande, PerimetreControle perimetre) {
+        return demandes.charger(commande.locataire(), commande.demande())
+                .filter(trouvee -> perimetre.couvre(trouvee.entete().origine().fournisseur(), trouvee.entete().origine().site()))
+                .filter(trouvee -> perimetre.nature() != PerimetreControle.Nature.FOURNISSEUR || trouvee.etat() != EtatAjustement.BROUILLON)
+                .orElseThrow(DemandeIntrouvable::new);
+    }
+
+    private VersionEnregistreeVue repondre(DemandeAjustement demande, FaireAvancerDemandeCommande commande, CanalRepondant canal,
+                                           Modification modification) {
+        FaireAvancerDemandeCommande.Transition transition = commande.transition();
+        boolean estAcceptee = transition.acceptee().orElseThrow(() -> ValidationEchouee.surLeChamp("acceptee", REPONSE_INVALIDE));
+        parametresDe(commande).reponseDemandes().exigerPermis(canal);
+        return publier(demande, commande, () -> demande.consignerReponse(estAcceptee,
+                transition.motif().filter(texte -> !texte.isBlank()).map(Justification::new), canal, modification));
+    }
+
+    private ParametresControle parametresDe(FaireAvancerDemandeCommande commande) {
+        return parametres.charger(commande.locataire()).orElseGet(() -> ParametresControle.parDefaut(commande.locataire()));
+    }
+
+    /** La transition, l'écriture et la publication de son événement forment une seule unité de travail. */
+    private VersionEnregistreeVue publier(DemandeAjustement demande, FaireAvancerDemandeCommande commande,
+                                          Supplier<EvenementDomaine> transition) {
+        EvenementDomaine evenement = transition.get();
         return services.unite().executer(() -> {
             VersionEnregistreeVue version = enregistrer(demande, commande);
             services.evenements().publier(evenement);

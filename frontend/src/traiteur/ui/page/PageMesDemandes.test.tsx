@@ -10,7 +10,8 @@ import type { MaDemande } from "../../domaine/modele/Traiteur";
 
 const EN_EXAMEN: MaDemande = { id: "d1", siteId: "s-lac", nomSite: "Camp Lac-Vert", typeTraiteurId: "t-pause", date: "2026-12-10",
   heure: "10:00", personnes: 18, lieu: "Salle de réunion B", restrictions: "2 sans gluten", remarques: null, etat: "SOUMISE", message: null,
-  demandeeLe: "2026-12-03T14:12:00Z" };
+  demandeeLe: "2026-12-03T14:12:00Z", courrielAvis: null };
+const AVISEE: MaDemande = { ...EN_EXAMEN, id: "d4", personnes: 12, courrielAvis: "alex@exemple.test" };
 const REFUSEE: MaDemande = { ...EN_EXAMEN, id: "d2", typeTraiteurId: "t-bbq", personnes: 60, lieu: "Terrain du camp", etat: "REFUSEE",
   message: "Délai trop court (72 h)" };
 const ACCEPTEE: MaDemande = { ...EN_EXAMEN, id: "d3", personnes: 30, etat: "ACCEPTEE", message: "Confirmé ; livraison à 9 h 45." };
@@ -91,6 +92,74 @@ describe("PageMesDemandes", () => {
     // Assert
     expect(await within(modale).findByText("Indiquez le lieu, en 120 caractères au plus.")).toBeInTheDocument();
     expect(within(modale).getByLabelText("Lieu (obligatoire)")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("montre l'adresse d'avis d'une demande en cours et la retire, ce qu'il annonce ; conforme", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, traiteur } = rendre({ mesDemandes: [AVISEE, { ...REFUSEE, courrielAvis: null }] });
+    const carte = await screen.findByRole("article", { name: "Pause-café · 12 pers." });
+    expect(carte).toHaveTextContent("Avis par courriel à alex@exemple.test");
+    expect(screen.queryAllByRole("button", { name: /Retirer l'adresse d'avis/ })).toHaveLength(1);
+    expect(await violations(container)).toEqual([]);
+
+    // Act
+    await utilisateur.click(within(carte).getByRole("button", { name: "Retirer l'adresse d'avis de la demande Pause-café · 12 pers." }));
+
+    // Assert
+    expect(await screen.findByText("Adresse retirée : vous ne recevrez plus d'avis par courriel pour cette demande.")).toBeInTheDocument();
+    expect(traiteur.retraitsAvis).toEqual(["d4"]);
+  });
+
+  it("dit pourquoi le retrait de l'adresse d'avis est refusé", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre({ mesDemandes: [AVISEE], pannes: { retraitAvis: new ErreurApi(409, "traiteur.demande.transition-invalide") } });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Retirer l'adresse d'avis de la demande Pause-café · 12 pers." }));
+
+    // Assert
+    expect(await screen.findByRole("alert")).toHaveTextContent("Cette demande a changé d'état entre-temps");
+  });
+
+  it("garde l'adresse déjà donnée à la modification et exige de nouveau le consentement", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { container, traiteur } = rendre({ mesDemandes: [AVISEE] });
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier la demande Pause-café · 12 pers." }));
+    const modale = await screen.findByRole("dialog", { name: "Modifier la demande" });
+    const groupe = within(modale).getByRole("group", { name: "Avis par courriel (facultatif)" });
+    expect(within(groupe).getByLabelText("Courriel pour être avisé")).toHaveValue("alex@exemple.test");
+    const consentement = within(groupe).getByRole("checkbox", { name: "J'accepte de recevoir ces avis à cette adresse" });
+    expect(consentement).not.toBeChecked();
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les modifications" }));
+    expect(await within(groupe).findByText("Cochez la case pour consentir à recevoir les avis, ou retirez l'adresse."))
+      .toBeInTheDocument();
+    expect(consentement).toHaveAttribute("aria-invalid", "true");
+    expect(consentement).toHaveAccessibleDescription(/Obligatoire si vous donnez une adresse.*Cochez la case/);
+    expect(await violations(container)).toEqual([]);
+    await utilisateur.click(consentement);
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer les modifications" }));
+
+    // Assert
+    await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
+    expect(traiteur.modifications[0]?.saisie).toMatchObject({ courrielAvis: "alex@exemple.test", consentementAvis: true });
+  });
+
+  it("n'offre pas l'avis par courriel à la modification lorsque l'organisation ne l'offre pas", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre();
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier la demande Pause-café · 18 pers." }));
+
+    // Assert
+    const modale = await screen.findByRole("dialog", { name: "Modifier la demande" });
+    expect(within(modale).queryByRole("group", { name: "Avis par courriel (facultatif)" })).toBeNull();
   });
 
   it("annule une demande acceptée après confirmation et l'annonce", async () => {

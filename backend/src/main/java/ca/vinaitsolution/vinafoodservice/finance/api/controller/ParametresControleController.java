@@ -61,9 +61,9 @@ public class ParametresControleController {
     }
 
     @PutMapping
-    @Operation(operationId = "remplacerParametresControlePrix", summary = "Remplace les tolérances d'écart et le seuil de double contrôle, sur la version lue")
+    @Operation(operationId = "remplacerParametresControlePrix", summary = "Remplace les tolérances d'écart, le seuil de double contrôle et les canaux de réponse aux demandes, sur la version lue")
     @ApiResponse(responseCode = "204", description = "Paramètres enregistrés ; nouvelle version en ETag")
-    @ApiResponse(responseCode = "400", description = "Tolérance ou seuil invalide", content = @Content(mediaType = PROBLEME,
+    @ApiResponse(responseCode = "400", description = "Tolérance, seuil ou canal de réponse invalide", content = @Content(mediaType = PROBLEME,
             schema = @Schema(implementation = ProblemDetail.class)))
     public ResponseEntity<Void> remplacerParametresControlePrix(@Parameter(in = ParameterIn.HEADER, name = VersionTraducteur.SI_CORRESPOND,
                                                                         required = true, description = "Version lue (ETag) : \"0\" la première fois")
@@ -73,7 +73,8 @@ public class ParametresControleController {
         long version = remplacement.traiter(new RemplacerParametresControleCommande(contexte.locataireId(),
                 VersionTraducteur.versionLue(Optional.ofNullable(siCorrespond)), new RemplacerParametresControleCommande.Valeurs(
                 Optional.ofNullable(demande.tolerancePourcentage()), Optional.ofNullable(demande.toleranceMontant()),
-                Optional.ofNullable(demande.seuilDoubleControle())), utilisateur.acteur())).version();
+                Optional.ofNullable(demande.seuilDoubleControle()), Optional.ofNullable(demande.reponseDemandes())),
+                utilisateur.acteur())).version();
         return ResponseEntity.noContent().header(HttpHeaders.ETAG, VersionTraducteur.etiquette(new VersionAgregat(version))).build();
     }
 }

@@ -1,0 +1,26 @@
+{
+  "tenant": "0f3c2b1a-0000-4000-8000-00000000d3a0",
+  "_demonstration": "Fournisseur du jeu de démonstration (Distribution Nord) et sa demande émise CR-2026-0001 (finance/demo.sql). Rien n'est écrit : le refus est ouvert puis abandonné, la demande reste émise.",
+  "fournisseurId": "6b2e0d7c-0000-4000-8000-0000000000e2",
+  "chemin": "/fournisseur/credits",
+  "demande": "CR-2026-0001",
+  "fournisseur": {
+    "role": { "gabaritCode": "e2e-fournisseur-credits-######", "nom": "Fournisseur (crédits, E2E)",
+      "permissions": ["finance.controle.lire", "finance.controle.repondre"] },
+    "gabaritSujet": "e2e-fournisseur-credits-######",
+    "nomAffiche": "Fournisseur E2E"
+  },
+  "libelles": {
+    "titre": "Mes crédits et charges",
+    "accepter": "Accepter CR-2026-0001",
+    "refuser": "Refuser CR-2026-0001",
+    "titreRefus": "Refuser la demande CR-2026-0001",
+    "motif": "Motif du refus",
+    "ouvrir": "Ouvrir CR-2026-0001",
+    "titreDemande": "Demande CR-2026-0001",
+    "fermer": "Fermer"
+  },
+  "textes": {
+    "motifRequis": "Saisissez un motif de 1 à 500 caractères"
+  }
+}

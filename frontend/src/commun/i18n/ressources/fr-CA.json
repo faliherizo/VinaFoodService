@@ -26,7 +26,8 @@
       "approvisionnement": "Approvisionnement",
       "site": "Site au quotidien",
       "finances": "Finances",
-      "resident": "Espace résident"
+      "resident": "Espace résident",
+      "fournisseur": "Espace fournisseur"
     },
     "tableau": {
       "indicateurs": "Indicateurs de la portée"
@@ -112,7 +113,8 @@
     "ongletsJournaux": "Journaux et anomalies",
     "seuilsAnomalies": "Seuils des anomalies",
     "parametresSynchronisation": "Durée hors ligne",
-    "menuDuJour": "Menu du jour"
+    "menuDuJour": "Menu du jour",
+    "creditsFournisseur": "Mes crédits et charges"
   },
   "commun": {
     "chargement": "Chargement…",
@@ -1174,6 +1176,9 @@
       "integration.comptable.type-chargement-invalide": "Type de chargement inconnu : BUDGETS, FACTURES ou PAIEMENTS",
       "integration.comptable.type-correspondance-invalide": "Type de correspondance inconnu : CENTRE_COUTS, FOURNISSEUR ou ARTICLE",
       "synchronisation.parametres.duree-invalide": "Indiquez une durée entière, en heures, comprise entre les bornes affichées.",
+      "traiteur.avis.courriel-invalide": "Indiquez une adresse courriel valide (254 caractères au plus) ou laissez le champ vide.",
+      "traiteur.avis.consentement-requis": "Cochez la case pour consentir à recevoir les avis, ou retirez l'adresse.",
+      "traiteur.avis.canal-inactif": "Les avis par courriel ne sont pas offerts par votre organisation : laissez le champ vide.",
       "finance.piece-jointe.requise": "Choisissez un fichier à joindre",
       "finance.piece-jointe.taille-invalide": "Joignez un fichier de 1 octet à 5 Mo",
       "finance.piece-jointe.format-invalide": "Joignez un fichier PDF, JPEG ou PNG",
@@ -1193,7 +1198,14 @@
       "finance.budget.devise-non-tenue": "Un budget se saisit dans la devise de tenue des livres",
       "finance.budget.periode-invalide": "La période doit tenir dans l'exercice, et sa fin suivre son début.",
       "finance.budget.periodes-chevauchantes": "Cette période chevauche celle du budget d'un autre prestataire pour ce site ; ajustez ses dates.",
-      "finance.budget.mois-hors-periode": "Ce mois est hors de la période de service : son montant doit être 0."
+      "finance.budget.mois-hors-periode": "Ce mois est hors de la période de service : son montant doit être 0.",
+      "integration.profil.nom-invalide": "Saisissez un identifiant OData : une lettre ou « _ », puis lettres, chiffres ou « _ », au plus 128 caractères.",
+      "integration.profil.champ-en-double": "Ce nom sert déjà à un autre champ de la même collection.",
+      "integration.profil.code-inconnu": "Collection ou champ inconnu du profil OData.",
+      "integration.profil.envoi-invalide": "Choisissez l'envoi du secret : en-tête Basic ou corps du formulaire.",
+      "integration.profil.collections-absentes": "Des collections du profil OData sont absentes des métadonnées du service.",
+      "finance.demande.canal-refuse": "Votre organisation ne permet pas de répondre aux demandes par ce canal.",
+      "finance.controle.reponse-demandes-invalide": "Choisissez qui répond aux demandes : l'acheteur, le fournisseur ou l'un et l'autre."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -2095,7 +2107,8 @@
       "essai": {
         "SUCCES": "Connexion au système comptable réussie.",
         "ECHEC": "Connexion au système comptable en échec.",
-        "REFUSE": "Connexion au système comptable refusée."
+        "REFUSE": "Connexion au système comptable refusée.",
+        "absentes": "Absentes : {{liste}}."
       },
       "chargement": {
         "type": {
@@ -2205,6 +2218,58 @@
           "motif": "Motif et correction"
         },
         "fermer": "Fermer la quarantaine"
+      },
+      "profil": {
+        "titre": "Profil OData",
+        "titreModale": "Modifier le profil OData",
+        "explication": "Noms que la plateforme comptable donne à ses collections et à ses champs. Modifiez-les si le service du système comptable les nomme autrement ; « Tester » vérifie ensuite que chaque collection existe.",
+        "modifier": "Modifier le profil OData",
+        "enregistrer": "Enregistrer le profil",
+        "version": "Version",
+        "parDefaut": "Profil par défaut",
+        "filtreIncremental": "Champ de dernière modification",
+        "envoiSecret": "Envoi du secret client",
+        "collections": "Collections",
+        "champs": "Champs",
+        "colonne": {
+          "logique": "Donnée",
+          "distant": "Nom dans le service"
+        },
+        "envoi": {
+          "BASIC": "En-tête HTTP Basic",
+          "CORPS": "Corps du formulaire"
+        },
+        "aide": {
+          "filtreIncremental": "Champ daté qui sert à ne lire que les modifications depuis le dernier chargement.",
+          "envoiSecret": "Selon ce qu'accepte le serveur de jetons OAuth 2.0 de la plateforme."
+        },
+        "collection": {
+          "BUDGETS": "Budgets",
+          "FACTURES": "Factures",
+          "LIGNES_FACTURE": "Lignes de facture (navigation)",
+          "PAIEMENTS": "Paiements",
+          "ENGAGEMENTS": "Engagements",
+          "DEMANDES": "Demandes de crédit ou de charge"
+        },
+        "champ": {
+          "DOCUMENT": "Document",
+          "CENTRE_COUTS": "Centre de coûts",
+          "EXERCICE": "Exercice",
+          "MONTANTS_MENSUELS": "Montants mensuels",
+          "DEVISE": "Devise",
+          "FOURNISSEUR": "Fournisseur",
+          "NUMERO_FACTURE": "Numéro de facture",
+          "DATE_FACTURE": "Date de la facture",
+          "COMMANDE": "Commande",
+          "ARTICLE": "Article",
+          "QUANTITE": "Quantité",
+          "PRIX_NET": "Prix net",
+          "DATE_PAIEMENT": "Date du paiement",
+          "MONTANT": "Montant",
+          "REFERENCE": "Référence",
+          "NATURE": "Nature",
+          "DATE_IMPUTATION": "Date d'imputation"
+        }
       }
     }
   },
@@ -2659,7 +2724,8 @@
       "EVENEMENT_SECURITE": "Événement de sécurité détecté",
       "COMPLICATION": "Complication saisie",
       "BON_DE_COMMANDE": "Bon de commande émis",
-      "DEMANDE_REMBOURSEMENT": "Demande de remboursement émise"
+      "DEMANDE_REMBOURSEMENT": "Demande de remboursement émise",
+      "REPONSE_FOURNISSEUR": "Réponse d'un fournisseur par le portail"
     },
     "aide": {
       "ALERTE_PORTEUR": "Une adresse par ligne, au plus 20. Prévenues à chaque alerte clinique émise.",
@@ -4370,6 +4436,21 @@
         "Seul un menu approuvé est affiché ; un jour sans menu approuvé l'indique.",
         "Les allergènes sont calculés à partir des ingrédients de chaque plat ; les traces possibles sont écrites à part.",
         "Le menu se consulte une semaine avant et après aujourd'hui."
+      ]
+    },
+    "creditsFournisseur": {
+      "titre": "Mes crédits et charges",
+      "objet": "Répondre aux demandes de crédit et de charge que le donneur d'ordre vous a émises à la suite du contrôle de vos factures.",
+      "etapes": [
+        "Par défaut, la liste montre les demandes émises qui attendent votre réponse ; choisissez un autre état pour revoir les demandes traitées.",
+        "Choisissez « Ouvrir » pour lire les lignes de la demande et les facteurs de chaque écart : prix convenu, prix facturé, quantités.",
+        "Choisissez « Accepter » si la demande est fondée : le donneur d'ordre en constatera ensuite le règlement.",
+        "Choisissez « Refuser » pour la contester : le motif est exigé et sera lu par l'acheteur."
+      ],
+      "notions": [
+        "Vous ne voyez que les demandes émises à votre nom ; une demande en préparation chez le donneur d'ordre n'apparaît pas.",
+        "La première réponse l'emporte : si l'acheteur a déjà consigné une réponse, la vôtre est refusée et la liste est relue.",
+        "Votre organisation cliente peut réserver la réponse à ses acheteurs ; le geste vous est alors refusé."
       ]
     }
   },
@@ -8745,7 +8826,9 @@
         "ANNULEE": "Message : {{message}}"
       },
       "modifier": "Modifier la demande {{objet}}",
-      "annuler": "Annuler la demande {{objet}}"
+      "annuler": "Annuler la demande {{objet}}",
+      "avis": "Avis par courriel à {{courriel}}",
+      "retirerAvis": "Retirer l'adresse d'avis de la demande {{objet}}"
     },
     "mesDemandes": {
       "titre": "Mes demandes",
@@ -8846,7 +8929,9 @@
       "remarques": "Remarques : {{remarques}}",
       "historique": "Historique de la demande",
       "etape": "{{etat}}, le {{instant}}",
-      "fermer": "Fermer le détail"
+      "fermer": "Fermer le détail",
+      "avisOui": "Avis au résident par courriel : oui",
+      "avisNon": "Avis au résident par courriel : non"
     },
     "parametres": {
       "ouvrir": "Paramètres",
@@ -8855,7 +8940,17 @@
       "delai": "Délai minimal en heures (obligatoire)",
       "aideDelai": "De 0 à 720 heures entre la demande et le service.",
       "enregistrer": "Enregistrer les paramètres",
-      "rappel": "Version courante : délai minimal de {{heures}} h. Votre saisie est conservée."
+      "rappel": "Version courante : délai minimal de {{heures}} h. Votre saisie est conservée.",
+      "avisCourriel": "Aviser les résidents par courriel",
+      "aideAvisCourriel": "Le résident peut alors donner, à chaque demande et avec son consentement, une adresse où être avisé. Désactivé, aucune adresse n'est recueillie."
+    },
+    "avis": {
+      "titre": "Avis par courriel (facultatif)",
+      "courriel": "Courriel pour être avisé",
+      "aideCourriel": "Vous recevrez un courriel quand le chef acceptera, refusera, vous demandera une précision ou servira votre demande. Il ne contient qu'un lien vers « Mes demandes ».",
+      "consentement": "J'accepte de recevoir ces avis à cette adresse",
+      "aideConsentement": "Obligatoire si vous donnez une adresse. Elle est effacée dès que la demande est terminée, et vous pouvez la retirer avant.",
+      "retire": "Adresse retirée : vous ne recevrez plus d'avis par courriel pour cette demande."
     }
   },
   "controlePrix": {
@@ -8990,7 +9085,8 @@
       "preparation": "Préparée par {{par}} le {{le}}",
       "emission": "Émise par {{par}} le {{le}}",
       "reponse": "Réponse consignée par {{par}} le {{le}}",
-      "reglement": "Règlement constaté par {{par}} le {{le}}"
+      "reglement": "Règlement constaté par {{par}} le {{le}}",
+      "reponsePortail": "Réponse donnée dans le portail par {{par}} le {{le}}"
     },
     "actions": {
       "emettre": "Émettre la demande",
@@ -9030,9 +9126,11 @@
       "aide": {
         "tolerancePourcentage": "De 0 à 100, deux décimales ; celle du contrat s'applique à un prix convenu au contrat.",
         "toleranceMontant": "De 0 à 100 000 $, au cent.",
-        "seuilDoubleControle": "Au-delà, une autre personne émet la demande ; vide : aucun double contrôle."
+        "seuilDoubleControle": "Au-delà, une autre personne émet la demande ; vide : aucun double contrôle.",
+        "reponseDemandes": "L'acheteur consigne la réponse reçue, le fournisseur répond dans son espace, ou l'un et l'autre (la première réponse l'emporte)."
       },
-      "enregistrer": "Enregistrer"
+      "enregistrer": "Enregistrer",
+      "reponseDemandes": "Qui répond aux demandes émises"
     },
     "annonce": {
       "facture": "Facture {{numero}} enregistrée.",
@@ -9050,7 +9148,12 @@
       "joindre": "Joindre la pièce",
       "telecharger": "Télécharger {{nom}}"
     },
-    "prixOrigine": "Origine : {{prix}} au taux {{taux}}"
+    "prixOrigine": "Origine : {{prix}} au taux {{taux}}",
+    "reponseDemandes": {
+      "LES_DEUX": "L'acheteur et le fournisseur",
+      "ACHETEUR": "L'acheteur seulement (consignation)",
+      "FOURNISSEUR": "Le fournisseur seulement (portail)"
+    }
   },
   "budgets": {
     "titre": "Budgets et information financière",
@@ -9380,6 +9483,23 @@
         "engage": "Engagé",
         "ecart": "Écart"
       }
+    }
+  },
+  "creditsFournisseur": {
+    "titre": "Mes crédits et charges",
+    "explication": "Demandes de crédit ou de charge émises à votre nom à la suite du contrôle de vos factures. Acceptez-les ou refusez-les avec un motif.",
+    "vide": "Aucune demande dans cet état.",
+    "accepter": "Accepter {{numero}}",
+    "refuser": "Refuser {{numero}}",
+    "refus": {
+      "titre": "Refuser la demande {{numero}}",
+      "motif": "Motif du refus",
+      "aide": "Requis, jusqu'à 500 caractères : il sera lu par l'acheteur.",
+      "confirmer": "Refuser {{numero}}"
+    },
+    "annonce": {
+      "acceptee": "Demande {{numero}} acceptée.",
+      "refusee": "Demande {{numero}} refusée."
     }
   }
 }

@@ -21,6 +21,7 @@ import ca.vinaitsolution.vinafoodservice.traiteur.domaine.entite.ParametresTrait
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.port.DemandeTraiteurRepository;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.port.ParametresTraiteurRepository;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.Besoin;
+import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.CourrielAvis;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.DelaiMinimal;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.DemandeId;
 import ca.vinaitsolution.vinafoodservice.traiteur.domaine.valeur.EtatDemandeTraiteur;
@@ -223,16 +224,18 @@ public interface DemandesTraiteurContrat {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         ParametresTraiteur parametres = ParametresTraiteur.parDefaut(locataire);
-        parametres.remplacer(new DelaiMinimal(48), new Modification(VersionAgregat.INITIALE, CHEF, MAINTENANT));
+        parametres.remplacer(reglages(48), new Modification(VersionAgregat.INITIALE, CHEF, MAINTENANT));
         parametres().enregistrer(parametres, VersionAgregat.INITIALE);
         ParametresTraiteur relus = parametres().charger(locataire).orElseThrow();
-        relus.remplacer(new DelaiMinimal(24), new Modification(new VersionAgregat(1), CHEF, PLUS_TARD));
+        relus.remplacer(new ParametresTraiteur.Reglages(new DelaiMinimal(24), true), new Modification(new VersionAgregat(1), CHEF,
+                PLUS_TARD));
 
         // Act
         parametres().enregistrer(relus, new VersionAgregat(1));
 
         // Assert
-        assertThat(lectureParametres().parametres(locataire)).contains(new ParametresTraiteurVue(24, 2));
+        assertThat(lectureParametres().parametres(locataire)).contains(new ParametresTraiteurVue(24, true, 2));
+        assertThat(parametres().charger(locataire).orElseThrow().estAvisCourrielActif()).isTrue();
         assertThat(parametres().charger(locataire).orElseThrow().revision().auteur()).contains(CHEF);
         assertThat(lectureParametres().parametres(new LocataireId(UUID.randomUUID()))).isEmpty();
     }
@@ -242,10 +245,10 @@ public interface DemandesTraiteurContrat {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         ParametresTraiteur premiers = ParametresTraiteur.parDefaut(locataire);
-        premiers.remplacer(new DelaiMinimal(48), new Modification(VersionAgregat.INITIALE, CHEF, MAINTENANT));
+        premiers.remplacer(reglages(48), new Modification(VersionAgregat.INITIALE, CHEF, MAINTENANT));
         parametres().enregistrer(premiers, VersionAgregat.INITIALE);
         ParametresTraiteur concurrents = ParametresTraiteur.parDefaut(locataire);
-        concurrents.remplacer(new DelaiMinimal(12), new Modification(VersionAgregat.INITIALE, RESIDENT, PLUS_TARD));
+        concurrents.remplacer(reglages(12), new Modification(VersionAgregat.INITIALE, RESIDENT, PLUS_TARD));
 
         // Act & Assert
         assertThatExceptionOfType(ModificationConcurrente.class).isThrownBy(() -> parametres().enregistrer(concurrents,
@@ -257,16 +260,61 @@ public interface DemandesTraiteurContrat {
         // Arrange
         LocataireId locataire = new LocataireId(UUID.randomUUID());
         ParametresTraiteur premiers = ParametresTraiteur.parDefaut(locataire);
-        premiers.remplacer(new DelaiMinimal(48), new Modification(VersionAgregat.INITIALE, CHEF, MAINTENANT));
+        premiers.remplacer(reglages(48), new Modification(VersionAgregat.INITIALE, CHEF, MAINTENANT));
         parametres().enregistrer(premiers, VersionAgregat.INITIALE);
         ParametresTraiteur relus = parametres().charger(locataire).orElseThrow();
-        relus.remplacer(new DelaiMinimal(24), new Modification(new VersionAgregat(1), CHEF, PLUS_TARD));
+        relus.remplacer(reglages(24), new Modification(new VersionAgregat(1), CHEF, PLUS_TARD));
         parametres().enregistrer(relus, new VersionAgregat(1));
-        ParametresTraiteur perimes = new ParametresTraiteur(locataire, new DelaiMinimal(6), premiers.revision());
+        ParametresTraiteur perimes = new ParametresTraiteur(locataire, reglages(6), premiers.revision());
 
         // Act & Assert
         assertThatExceptionOfType(ModificationConcurrente.class).isThrownBy(() -> parametres().enregistrer(perimes,
                 new VersionAgregat(1)));
     }
 
+    @Test
+    default void doitConserverLAdresseDAvisPuisLEffacerAuPassageAUnEtatFinal() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        DemandeTraiteur deposee = TraiteurFabrique.demande(locataire, new SiteId(UUID.randomUUID()));
+        deposee.definirAvis(Optional.of(new CourrielAvis("resident@exemple.ca")));
+        demandes().enregistrer(deposee);
+        DemandeTraiteur chargee = demandes().charger(locataire, deposee.identite().id()).orElseThrow();
+        Optional<CourrielAvis> avantRefus = chargee.avis();
+        Optional<String> lueParLeDemandeur = lecture().duDemandeur(locataire, RESIDENT, PREMIERE).elements().getFirst().courrielAvis();
+        chargee.refuser(texte("Complet"), CHEF, PLUS_TARD);
+
+        // Act
+        demandes().enregistrer(chargee);
+
+        // Assert
+        assertThat(avantRefus).contains(new CourrielAvis("resident@exemple.ca"));
+        assertThat(lueParLeDemandeur).contains("resident@exemple.ca");
+        assertThat(demandes().charger(locataire, deposee.identite().id()).orElseThrow().avis()).isEmpty();
+        assertThat(lecture().detail(locataire, deposee.identite().id()).orElseThrow().demande().courrielAvis()).isEmpty();
+    }
+
+    @Test
+    default void doitRetirerLAdresseDAvisDUneDemandeEnCours() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        DemandeTraiteur deposee = TraiteurFabrique.demande(locataire, new SiteId(UUID.randomUUID()));
+        deposee.definirAvis(Optional.of(new CourrielAvis("resident@exemple.ca")));
+        demandes().enregistrer(deposee);
+        DemandeTraiteur chargee = demandes().charger(locataire, deposee.identite().id()).orElseThrow();
+        chargee.definirAvis(Optional.empty());
+
+        // Act
+        demandes().enregistrer(chargee);
+
+        // Assert
+        DemandeTraiteur relue = demandes().charger(locataire, deposee.identite().id()).orElseThrow();
+        assertThat(relue.avis()).isEmpty();
+        assertThat(relue.etat()).isEqualTo(EtatDemandeTraiteur.SOUMISE);
+        assertThat(relue.versionChargee()).isEqualTo(new VersionAgregat(1));
+    }
+
+    private static ParametresTraiteur.Reglages reglages(int heures) {
+        return new ParametresTraiteur.Reglages(new DelaiMinimal(heures), false);
+    }
 }

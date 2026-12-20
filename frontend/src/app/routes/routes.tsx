@@ -66,6 +66,7 @@ import { BandeauSynchronisation } from "../../synchronisation/ui/composant/Bande
 import { PageParametresSynchronisation } from "../../synchronisation/ui/page/PageParametresSynchronisation";
 import { PageSynchronisation } from "../../synchronisation/ui/page/PageSynchronisation";
 import { PageRegistres } from "../../production/ui/page/PageRegistres";
+import { PageCreditsFournisseur } from "../../finance/ui/page/PageCreditsFournisseur";
 import { PagePrixFactures } from "../../finance/ui/page/PagePrixFactures";
 import { PageBudgets } from "../../finance/ui/page/PageBudgets";
 import { PageTransferts } from "../../finance/ui/page/PageTransferts";
@@ -107,6 +108,7 @@ const GROUPES: readonly GroupeNavigation[] = [
     { chemin: "/site/traiteur", libelle: "demandesTraiteur", permission: "traiteur.lire" }] },
   { cle: "resident", liens: [{ chemin: "/resident/menu-du-jour", libelle: "menuDuJour", permission: "menu.consulter-jour" },
     { chemin: "/resident/traiteur", libelle: "mesDemandesTraiteur", permission: "traiteur.demander" }] },
+  { cle: "fournisseur", liens: [{ chemin: "/fournisseur/credits", libelle: "creditsFournisseur", permission: "finance.controle.repondre" }] },
   { cle: "approvisionnement", liens: [{ chemin: "/approvisionnement/catalogue", libelle: "catalogueDenrees", permission: "catalogue.lire" },
     { chemin: "/approvisionnement/prix", libelle: "prixContrats", permission: "tarification.lire" },
     { chemin: "/approvisionnement/commandes", libelle: "commandes", permission: "approvisionnement.lire" },
@@ -568,6 +570,7 @@ export const routes: RouteObject[] = [
         handle: reperes("resident", "nouvelleDemandeTraiteur") },
       { path: "/finances/rapports", element: <PageRapportsCouts />, handle: reperes("finances", "rapportsCouts") },
       { path: "/finances/prix-factures", element: <PrixFactures />, handle: reperes("finances", "prixFactures") },
+      { path: "/fournisseur/credits", element: <PageCreditsFournisseur />, handle: reperes("fournisseur", "creditsFournisseur") },
       { path: "/finances/budgets", element: <Budgets />, handle: reperes("finances", "budgets") },
       { path: "/approvisionnement/catalogue", element: <CatalogueDenrees />, handle: reperes("approvisionnement", "catalogueDenrees") },
       { path: "/approvisionnement/catalogue/:id", element: <FicheDenree />,

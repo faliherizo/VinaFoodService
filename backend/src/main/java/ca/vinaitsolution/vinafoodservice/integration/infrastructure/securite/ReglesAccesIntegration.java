@@ -56,7 +56,9 @@ public class ReglesAccesIntegration implements ReglesAcces {
                 .requestMatchers(HttpMethod.GET, FINANCIER + "/connecteur", FINANCIER + "/protocoles", FINANCIER + "/correspondances",
                         FINANCIER + "/objets-internes", FINANCIER + "/envois", FINANCIER + "/chargements",
                         FINANCIER + "/chargements/*/rejets").hasAuthority(LIRE)
-                .requestMatchers(HttpMethod.PUT, FINANCIER + "/connecteur", FINANCIER + "/correspondances").hasAuthority(CONNECTER)
+                .requestMatchers(HttpMethod.GET, FINANCIER + "/connecteur/profil").hasAuthority(CONNECTER)
+                .requestMatchers(HttpMethod.PUT, FINANCIER + "/connecteur", FINANCIER + "/connecteur/profil", FINANCIER + "/correspondances")
+                .hasAuthority(CONNECTER)
                 .requestMatchers(HttpMethod.DELETE, FINANCIER + "/correspondances").hasAuthority(CONNECTER)
                 .requestMatchers(HttpMethod.POST, FINANCIER + "/connecteur/test", FINANCIER + "/chargements", FINANCIER + "/envois/*/relance")
                 .hasAuthority(CONNECTER)

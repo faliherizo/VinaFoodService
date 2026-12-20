@@ -166,5 +166,10 @@
     "integration.connecter",
     "integration.avis.lire",
     "organisation.lire"
+  ],
+  "fournisseur du portail": [
+    "organisation.lire",
+    "finance.controle.lire",
+    "finance.controle.repondre"
   ]
 }

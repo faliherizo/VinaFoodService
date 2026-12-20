@@ -3,16 +3,21 @@ import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { Pagination } from "../../../commun/ui/composant/Pagination";
 import {
-  useChargerDonneesComptables, useConnecteurFinancier, useCorrespondances, useRetirerCorrespondance, useTesterConnecteurFinancier,
+  useChargerDonneesComptables, useConnecteurFinancier, useCorrespondances, useProfilOData, useRetirerCorrespondance,
+  useTesterConnecteurFinancier,
 } from "../../application/cas-utilisation/useConnecteurFinancier";
-import { TYPES_CORRESPONDANCE, type ConnecteurFinancier, type Correspondance, type TypeCorrespondance } from "../../domaine/modele/ConnecteurFinancier";
+import {
+  PROTOCOLE_ODATA, TYPES_CORRESPONDANCE, type ConnecteurFinancier, type Correspondance, type TypeCorrespondance,
+} from "../../domaine/modele/ConnecteurFinancier";
 import { chargementsOfferts } from "../../domaine/regle/connecteurFinancier";
 import { ResumeConnecteurFinancier, TexteAnnonce, type Annonce } from "../composant/ResumeConnecteurFinancier";
+import { ResumeProfilOData } from "../composant/ResumeProfilOData";
 import { SectionChargementsComptables } from "../composant/SectionChargementsComptables";
 import { SectionEnvoisComptables } from "../composant/SectionEnvoisComptables";
 import { TableauCorrespondances } from "../composant/TableauCorrespondances";
 import { ModaleConnecteurFinancier } from "../modale/ModaleConnecteurFinancier";
 import { ModaleCorrespondance } from "../modale/ModaleCorrespondance";
+import { ModaleProfilOData } from "../modale/ModaleProfilOData";
 
 interface Proprietes {
   /** `integration.connecter` : réglage, essai, chargement, correspondances et relance proposés. */
@@ -122,8 +127,42 @@ function SectionCorrespondances({ peutConnecter }: Proprietes) {
 }
 
 /**
- * Onglet « Connecteur financier » (VF-27 ; EF-56, ENF-04) : connecteur, correspondances, boîte d'envoi comptable et chargements
- * avec leur quarantaine. Sans `integration.connecter`, tout se consulte et rien ne s'écrit.
+ * Profil OData du connecteur comptable (VF-47 ; EF-56, ENF-04 ; ADR 0175) : noms distants des collections et des champs, champ du
+ * filtre incrémental et envoi du secret. Proposé seulement pour la stratégie OData et à qui peut régler le connecteur.
+ */
+function SectionProfilOData({ peutConnecter }: { readonly peutConnecter: boolean }) {
+  const { t } = useTranslation();
+  const connecteur = useConnecteurFinancier();
+  const estOData = connecteur.data?.reglage.protocole === PROTOCOLE_ODATA;
+  if (!peutConnecter || !estOData) return null;
+  return <ContenuProfilOData titre={t("integration.financier.profil.titre")} />;
+}
+
+function ContenuProfilOData({ titre }: { readonly titre: string }) {
+  const { t } = useTranslation();
+  const profil = useProfilOData();
+  const [modifie, setModifie] = useState(false);
+  return (
+    <section aria-labelledby="titre-profil-odata">
+      <h2 id="titre-profil-odata">{titre}</h2>
+      <p>{t("integration.financier.profil.explication")}</p>
+      {profil.isError && <AlerteErreur erreur={profil.error} />}
+      {profil.isSuccess && (
+        <>
+          <div className="actions">
+            <button type="button" onClick={() => setModifie(true)}>{t("integration.financier.profil.modifier")}</button>
+          </div>
+          <ResumeProfilOData profil={profil.data} />
+          {modifie && <ModaleProfilOData profil={profil.data} onFermer={() => setModifie(false)} />}
+        </>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Onglet « Connecteur financier » (VF-27 ; EF-56, ENF-04) : connecteur, profil OData (VF-47), correspondances, boîte d'envoi
+ * comptable et chargements avec leur quarantaine. Sans `integration.connecter`, tout se consulte et rien ne s'écrit.
  */
 export function PageConnecteurFinancier({ peutConnecter }: Proprietes) {
   const { t } = useTranslation();
@@ -131,6 +170,7 @@ export function PageConnecteurFinancier({ peutConnecter }: Proprietes) {
     <>
       <p>{t("integration.financier.explication")}</p>
       <SectionConnecteurFinancier peutConnecter={peutConnecter} />
+      <SectionProfilOData peutConnecter={peutConnecter} />
       <SectionCorrespondances peutConnecter={peutConnecter} />
       <SectionEnvoisComptables peutConnecter={peutConnecter} />
       <SectionChargementsComptables />

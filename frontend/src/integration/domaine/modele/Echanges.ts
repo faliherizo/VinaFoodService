@@ -125,4 +125,6 @@ export interface ResultatTirage {
   readonly code: string | null;
   readonly lignes: number | null;
   readonly enQuarantaine: number | null;
+  /** Essai du connecteur comptable : collections du profil OData absentes des métadonnées (VF-47). */
+  readonly absentes?: readonly string[];
 }

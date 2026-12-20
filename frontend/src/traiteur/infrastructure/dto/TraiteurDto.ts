@@ -20,6 +20,7 @@ export interface ReferencesTraiteurDto {
   readonly unites?: readonly ReferenceTraiteurDto[] | null;
   readonly sites?: readonly SiteTraiteurDto[] | null;
   readonly delaiMinimalHeures: number;
+  readonly avisCourrielResident?: boolean | null;
   readonly cataloguesManquants?: readonly string[] | null;
 }
 
@@ -44,6 +45,7 @@ export interface MaDemandeDto {
   readonly etat: EtatDemandeDto;
   readonly message?: string | null;
   readonly demandeeLe: string;
+  readonly courrielAvis?: string | null;
 }
 
 export interface DemandeAExaminerDto {
@@ -55,6 +57,7 @@ export interface DemandeAExaminerDto {
   readonly demandeur?: string | null;
   readonly etat: EtatDemandeDto;
   readonly demandeeLe: string;
+  readonly avisCourriel?: boolean | null;
 }
 
 export interface LigneProposeeDto {
@@ -93,6 +96,7 @@ export interface DetailDemandeDto {
   readonly proposition?: readonly LigneProposeeDto[] | null;
   readonly coutEstime?: CoutEstimeDto | null;
   readonly historique?: readonly EtapeDemandeDto[] | null;
+  readonly avisCourriel?: boolean | null;
 }
 
 export interface MetsTraiteurDto {
@@ -108,6 +112,7 @@ export interface DenreeTraiteurDto {
 
 export interface ParametresTraiteurDto {
   readonly delaiMinimalHeures: number;
+  readonly avisCourrielResident?: boolean | null;
   readonly version: number;
 }
 

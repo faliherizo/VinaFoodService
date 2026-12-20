@@ -55,10 +55,11 @@ export const DETAIL_BROUILLON: DetailDemande = { ...DETAIL_EMISE, demande: DEMAN
 actes: { ...DETAIL_EMISE.actes, emission: null } };
 
 export const DETAIL_ACCEPTEE: DetailDemande = { ...DETAIL_EMISE, demande: DEMANDE_ACCEPTEE,
-  actes: { ...DETAIL_EMISE.actes, reponse: { par: "conseillere", le: "2026-11-27T10:00:00Z", acceptee: true, motifRefus: null } } };
+  actes: { ...DETAIL_EMISE.actes, reponse: { par: "conseillere", le: "2026-11-27T10:00:00Z", acceptee: true, motifRefus: null, canal: "CONSIGNEE" } } };
 
 export const DETAIL_REFUSEE: DetailDemande = { ...DETAIL_EMISE, demande: { ...DEMANDE_EMISE, id: "d4", numero: "CR-2026-0003", etat: "REFUSEE" },
-  actes: { ...DETAIL_EMISE.actes, reponse: { par: "conseillere", le: "2026-11-27T10:00:00Z", acceptee: false, motifRefus: "Prix révisé au contrat" } } };
+  actes: { ...DETAIL_EMISE.actes, reponse: { par: "fournisseur-boreal", le: "2026-11-27T10:00:00Z", acceptee: false, motifRefus: "Prix révisé au contrat",
+    canal: "PORTAIL_FOURNISSEUR" } } };
 
 export const COMMANDE: CommandeAFacturer = { commandeId: "c3", numero: "C-2026-0003", fournisseurId: "boreal", fournisseurNom: "Distribution Boréal",
   siteId: "camp", siteNom: "Camp nord", receptionAttestee: true, livreeLe: "2026-11-24", articles: [

@@ -100,3 +100,16 @@ GRANT USAGE ON SCHEMA traiteur TO ${role_application};
 GRANT SELECT, INSERT, UPDATE ON traiteur.demande, traiteur.parametres TO ${role_application};
 GRANT SELECT, INSERT ON traiteur.etape, traiteur.article_propose TO ${role_application};
 --rollback DROP SCHEMA traiteur CASCADE;
+
+--changeset vinafood:traiteur:002-avis-courriel-resident
+-- VF-43 (EF-57, ADR 0171) : avis au résident par courriel, consenti à chaque demande. Le tenant active le canal (désactivé par
+-- défaut) ; l'adresse donnée par le résident n'est portée que tant que la demande n'est pas finale : la contrainte refuse une adresse
+-- sur une demande refusée, servie ou annulée (effacement dans la transaction du passage à l'état final). Aucun droit nouveau : le
+-- rôle applicatif met déjà à jour ces deux tables.
+ALTER TABLE traiteur.demande ADD COLUMN courriel_avis VARCHAR(254);
+ALTER TABLE traiteur.demande ADD CONSTRAINT demande_avis_final_ck
+    CHECK (courriel_avis IS NULL OR etat NOT IN ('REFUSEE', 'SERVIE', 'ANNULEE'));
+ALTER TABLE traiteur.parametres ADD COLUMN avis_courriel_resident BOOLEAN NOT NULL DEFAULT false;
+--rollback ALTER TABLE traiteur.parametres DROP COLUMN avis_courriel_resident;
+--rollback ALTER TABLE traiteur.demande DROP CONSTRAINT demande_avis_final_ck;
+--rollback ALTER TABLE traiteur.demande DROP COLUMN courriel_avis;

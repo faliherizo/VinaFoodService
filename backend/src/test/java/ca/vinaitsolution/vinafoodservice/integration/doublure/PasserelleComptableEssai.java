@@ -24,7 +24,7 @@ public class PasserelleComptableEssai implements PasserelleComptable {
     private List<BudgetExterneVue> budgets = List.of();
     private List<FactureExterneVue> factures = List.of();
     private List<PaiementExterneVue> paiements = List.of();
-    private Optional<String> echec = Optional.empty();
+    private Optional<EchangeEchoue> echec = Optional.empty();
     private int appels;
 
     public PasserelleComptableEssai(String protocole, boolean reseau) {
@@ -39,7 +39,12 @@ public class PasserelleComptableEssai implements PasserelleComptable {
     }
 
     public void echouer(String code) {
-        echec = Optional.of(code);
+        echouer(new EchangeEchoue(code));
+    }
+
+    /** Échec programmé tel quel, par exemple des collections absentes nommées (VF-47). */
+    public void echouer(EchangeEchoue echecProgramme) {
+        echec = Optional.of(echecProgramme);
     }
 
     public List<EcritureSortanteVue> ecritures() {
@@ -96,8 +101,8 @@ public class PasserelleComptableEssai implements PasserelleComptable {
     private void appeler(Optional<Instant> instant) {
         appels++;
         depuis.add(instant);
-        echec.ifPresent(code -> {
-            throw new EchangeEchoue(code);
+        echec.ifPresent(programme -> {
+            throw programme;
         });
     }
 }

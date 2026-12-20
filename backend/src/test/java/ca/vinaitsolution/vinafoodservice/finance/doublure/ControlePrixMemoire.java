@@ -202,6 +202,7 @@ public final class ControlePrixMemoire implements FactureRepository, DemandeAjus
     }
 
     private static ParametresControle copie(ParametresControle source) {
-        return new ParametresControle(source.locataire(), source.tolerance(), source.seuil(), source.revision());
+        return new ParametresControle(source.locataire(), new ParametresControle.Reglages(source.tolerance(), source.seuil(),
+                source.reponseDemandes()), source.revision());
     }
 }
