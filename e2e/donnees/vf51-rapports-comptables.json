@@ -13,5 +13,6 @@
   "facteurs": "Facteurs du rapport",
   "methodeCoutConvive": "Coût par convive : valeur des denrées consommées",
   "graphiqueValeur": "Valeur de l'inventaire",
-  "exporterCsv": "Exporter en CSV"
+  "exporterCsv": "Exporter en CSV",
+  "moisAchats": "2026-11-01"
 }

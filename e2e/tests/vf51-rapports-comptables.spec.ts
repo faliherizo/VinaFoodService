@@ -15,9 +15,9 @@ function cheminCompare(rapport: string, axe: string): string {
   return `${VF51.chemin}?${parametres.toString()}`;
 }
 
-/** Rapport du mois en cours, sans comparaison. */
-function cheminSimple(rapport: string, axe: string): string {
-  const parametres = new URLSearchParams({ rapport, periodicite: "MENSUELLE", periodeA: premierDuMois(0), axe });
+/** Rapport d'un mois, sans comparaison : le mois en cours par défaut. */
+function cheminSimple(rapport: string, axe: string, periodeA: string = premierDuMois(0)): string {
+  const parametres = new URLSearchParams({ rapport, periodicite: "MENSUELLE", periodeA, axe });
   return `${VF51.chemin}?${parametres.toString()}`;
 }
 
@@ -46,7 +46,8 @@ test.describe("VF-51 — rapports comptables", () => {
 
   test("les achats du mois se présentent par fournisseur, en montant seul (EF-13)", async ({ page }) => {
     // Act
-    await page.goto(cheminSimple("ACHATS", "FOURNISSEUR"));
+    // Mois fixé par les données : la seule réception attestée de la démonstration est datée (30 novembre 2026).
+    await page.goto(cheminSimple("ACHATS", "FOURNISSEUR", VF51.moisAchats));
 
     // Assert
     await expect(page.getByRole("heading", { level: 2, name: new RegExp(VF51.achats) })).toBeVisible();

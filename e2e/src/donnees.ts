@@ -592,6 +592,7 @@ exiger(VF24.cheminAucuneDonnee.startsWith(`${VF24.chemin}?`), "vf24.cheminAucune
  */
 export const VF51 = textes(vf51, "vf51");
 exiger(VF51.chemin === VF24.chemin, "vf51.chemin doit viser l'écran des rapports");
+exiger(/^\d{4}-\d{2}-01$/u.test(VF51.moisAchats), "vf51.moisAchats doit être le premier jour d'un mois (AAAA-MM-01)");
 
 /**
  * VF-25 — tableaux de bord par profil : libellés de l'écran `/` ; l'utilisateur des tirs lit les rapports et les coûts sur tout le
