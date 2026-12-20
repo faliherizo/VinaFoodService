@@ -2,12 +2,20 @@ import { type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
 import { ChampFormulaire, valeurDuChamp } from "../../../commun/ui/composant/ChampFormulaire";
+import { ChampSelection } from "../../../commun/ui/composant/ChampSelection";
 import { ModaleDialogue } from "../../../commun/ui/composant/ModaleDialogue";
 import { useParametresControle, useRemplacerParametresControle } from "../../application/cas-utilisation/useControlePrix";
-import type { ParametresControle } from "../../domaine/modele/ControlePrix";
+import { REPONSES_DEMANDES, type ParametresControle, type ReponseDemandes } from "../../domaine/modele/ControlePrix";
 import { ErreursRestantes } from "../composant/ErreurDeChamp";
 
 const CHAMPS = ["tolerancePourcentage", "toleranceMontant", "seuilDoubleControle"] as const;
+const CHAMPS_ERREURS: readonly string[] = [...CHAMPS, "reponseDemandes"];
+
+/** Choix enregistré, ou le défaut si la valeur soumise n'est pas connue. */
+function reponseDemandesDe(formulaire: FormData): ReponseDemandes {
+  const valeur = valeurDuChamp(formulaire, "reponseDemandes");
+  return REPONSES_DEMANDES.find((choix) => choix === valeur) ?? "LES_DEUX";
+}
 
 /** Tolérances et seuil sur la version lue ; un seuil vide : aucun double contrôle. */
 function FormulaireParametres({ parametres, onFermer }: { readonly parametres: ParametresControle; readonly onFermer: () => void }) {
@@ -17,7 +25,8 @@ function FormulaireParametres({ parametres, onFermer }: { readonly parametres: P
     evenement.preventDefault();
     const formulaire = new FormData(evenement.currentTarget);
     remplacement.mutate({ saisie: { tolerancePourcentage: valeurDuChamp(formulaire, "tolerancePourcentage"),
-      toleranceMontant: valeurDuChamp(formulaire, "toleranceMontant"), seuilDoubleControle: valeurDuChamp(formulaire, "seuilDoubleControle") },
+      toleranceMontant: valeurDuChamp(formulaire, "toleranceMontant"), seuilDoubleControle: valeurDuChamp(formulaire, "seuilDoubleControle"),
+      reponseDemandes: reponseDemandesDe(formulaire) },
     version: parametres.version }, { onSuccess: onFermer });
   };
   const initiales = { tolerancePourcentage: String(parametres.tolerancePourcentage), toleranceMontant: String(parametres.toleranceMontant),
@@ -28,7 +37,10 @@ function FormulaireParametres({ parametres, onFermer }: { readonly parametres: P
         <ChampFormulaire key={champ} libelle={t(`controlePrix.parametres.${champ}`)} nom={champ} erreur={remplacement.error}
           aide={t(`controlePrix.parametres.aide.${champ}`)} valeurInitiale={initiales[champ]} />
       ))}
-      <ErreursRestantes erreur={remplacement.error} champs={(champ) => (CHAMPS as readonly string[]).includes(champ)} />
+      <ChampSelection libelle={t("controlePrix.parametres.reponseDemandes")} nom="reponseDemandes" erreur={remplacement.error}
+        aide={t("controlePrix.parametres.aide.reponseDemandes")} valeurInitiale={parametres.reponseDemandes}
+        options={REPONSES_DEMANDES.map((valeur) => ({ valeur, libelle: t(`controlePrix.reponseDemandes.${valeur}`) }))} />
+      <ErreursRestantes erreur={remplacement.error} champs={(champ) => CHAMPS_ERREURS.includes(champ)} />
       <div className="actions">
         <button type="submit" disabled={remplacement.isPending}>{t("controlePrix.parametres.enregistrer")}</button>
       </div>
@@ -36,7 +48,7 @@ function FormulaireParametres({ parametres, onFermer }: { readonly parametres: P
   );
 }
 
-/** Tolérances d'écart et seuil de double contrôle du tenant (`finance.parametrer`). */
+/** Tolérances d'écart, seuil de double contrôle et qui répond aux demandes émises (`finance.parametrer`). */
 export function ModaleParametresControle({ onFermer }: { readonly onFermer: () => void }) {
   const { t } = useTranslation();
   const parametres = useParametresControle();

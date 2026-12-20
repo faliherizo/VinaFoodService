@@ -62,7 +62,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-43](VF-43.md) | Avis au résident par courriel consenti, par demande de traiteur (hypothèse Q-30) | EF-57, ENF-12 | `traiteur`, `notification`, client | VF-30 | F | À faire ([ADR 0171](../adr/0171-avis-au-resident-courriel-consenti-par-demande.md)) |
 | [VF-44](VF-44.md) | Devise de tenue et taux de change datés ; conversion des factures étrangères (hypothèse Q-33) | EF-43, 51, 52 | `finance`, client | VF-22, VF-41 | F | À faire ([ADR 0172](../adr/0172-devise-de-tenue-et-taux-de-change-dates.md)) |
 | [VF-45](VF-45.md) | Changement de prestataire en cours d'exercice : budgets bornés à la période de service, attribution par date (hypothèse Q-34) | EF-51-53, ENF-24 | `finance`, `pilotage`, client | VF-44 | F | À faire ([ADR 0173](../adr/0173-budget-par-prestataire-borne-a-sa-periode-de-service.md)) |
-| [VF-46](VF-46.md) | Réponse du fournisseur aux demandes de crédit et de charge par le portail (hypothèse Q-31) | EF-43, ENF-24 | `finance`, `notification`, client | VF-41 | F | À faire ([ADR 0174](../adr/0174-reponse-du-fournisseur-par-le-portail.md)) |
+| [VF-46](VF-46.md) | Réponse du fournisseur aux demandes de crédit et de charge par le portail (hypothèse Q-31) | EF-43, ENF-24 | `finance`, `notification`, client | VF-41 | F | Fait ([ADR 0174](../adr/0174-reponse-du-fournisseur-par-le-portail.md)) |
 | [VF-47](VF-47.md) | Profil OData paramétrable du connecteur comptable (hypothèse Q-06) | EF-56, ENF-04 | `integration`, client | VF-41 | F | À faire ([ADR 0175](../adr/0175-profil-odata-parametrable-du-connecteur-comptable.md)) |
 
 ## Reste à faire

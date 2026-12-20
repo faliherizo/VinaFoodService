@@ -1,0 +1,12 @@
+{
+  "_description": "Réponse du fournisseur par le portail (VF-46 ; EF-43 ; ADR 0174) : rattachement d'un utilisateur du portail à Distribution Nord ou à un autre fournisseur, réponse à la demande émise, paramètre « qui répond » du tenant. Données fictives.",
+  "requetes": {
+    "le rattachement du portail à Distribution Nord": {"methode": "PUT", "chemin": "/api/v1/acces/utilisateurs/${portail}/organisation", "corps": {"partenaireId": "${fournisseur}"}},
+    "le rattachement du portail à Viandes du sud": {"methode": "PUT", "chemin": "/api/v1/acces/utilisateurs/${portail}/organisation", "corps": {"partenaireId": "${autre}"}},
+    "le refus de la demande par le portail": {"methode": "POST", "chemin": "/api/v1/finance/demandes/${demande}/reponse", "entetes": {"If-Match": "\"1\""}, "corps": {"acceptee": false, "motif": "Le prix de 95,50 $ figure à l'avenant du contrat"}},
+    "l'acceptation de la demande par le portail": {"methode": "POST", "chemin": "/api/v1/finance/demandes/${demande}/reponse", "entetes": {"If-Match": "\"1\""}, "corps": {"acceptee": true}},
+    "la réponse réservée à l'acheteur": {"methode": "PUT", "chemin": "/api/v1/finance/controle-prix/parametres", "entetes": {"If-Match": "\"0\""}, "corps": {"tolerancePourcentage": 0, "toleranceMontant": 0, "seuilDoubleControle": null, "reponseDemandes": "ACHETEUR"}},
+    "un canal de réponse inconnu": {"methode": "PUT", "chemin": "/api/v1/finance/controle-prix/parametres", "entetes": {"If-Match": "\"0\""}, "corps": {"tolerancePourcentage": 0, "toleranceMontant": 0, "seuilDoubleControle": null, "reponseDemandes": "TOUS"}},
+    "la lecture des paramètres du contrôle": {"methode": "GET", "chemin": "/api/v1/finance/controle-prix/parametres"}
+  }
+}

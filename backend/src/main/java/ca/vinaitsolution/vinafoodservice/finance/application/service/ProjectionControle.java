@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneControlee;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PerimetreControle;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseDemandes;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -28,9 +29,12 @@ import java.util.stream.Collectors;
  */
 public record ProjectionControle(ControlePrixLecture lecture, SitesFinance sites) {
 
-    /** Paramètres par défaut d'un tenant qui ne les a jamais enregistrés : aucune tolérance, aucun seuil de double contrôle. */
+    /**
+     * Paramètres par défaut d'un tenant qui ne les a jamais enregistrés : aucune tolérance, aucun seuil de double contrôle, l'acheteur et
+     * le fournisseur répondent aux demandes.
+     */
     public static final ParametresControleVue PAR_DEFAUT = new ParametresControleVue(new BigDecimal("0.00"), new BigDecimal("0.00"),
-            Optional.empty(), 0);
+            Optional.empty(), ReponseDemandes.PAR_DEFAUT.name(), 0);
 
     public ParametresControleVue parametres(LocataireId locataire) {
         return lecture.parametres(locataire).orElse(PAR_DEFAUT);

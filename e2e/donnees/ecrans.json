@@ -330,6 +330,11 @@
       "titre": "Menu du jour"
     },
     {
+      "nom": "Mes crédits et charges",
+      "chemin": "/fournisseur/credits",
+      "titre": "Mes crédits et charges"
+    },
+    {
       "nom": "Mes demandes de traiteur",
       "chemin": "/resident/traiteur",
       "titre": "Mes demandes"

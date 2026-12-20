@@ -25,7 +25,8 @@ function Resume({ detail }: { readonly detail: DetailDemande }) {
   const devise = useFormatDevise();
   const moment = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeStyle: "short" });
   const { demande, actes } = detail;
-  const dates = ([["preparation", actes.preparation], ["emission", actes.emission], ["reponse", actes.reponse], ["reglement", actes.reglement]] as const)
+  const reponse = actes.reponse?.canal === "PORTAIL_FOURNISSEUR" ? "reponsePortail" : "reponse";
+  const dates = ([["preparation", actes.preparation], ["emission", actes.emission], [reponse, actes.reponse], ["reglement", actes.reglement]] as const)
     .flatMap(([cle, acte]) => (acte === null ? [] : [{ cle, acte }]));
   return (
     <>

@@ -17,7 +17,9 @@ public enum TypeNotification {
     /** Bon de commande émis (EF-37, ADR 0122) : avis au courriel du canal du fournisseur, qui consulte le bon dans le portail. */
     BON_DE_COMMANDE("/approvisionnement/commandes", false),
     /** Demande de remboursement des retours d'une réception (EF-40, ADR 0130) : avis au courriel du canal du fournisseur. */
-    DEMANDE_REMBOURSEMENT("/approvisionnement/receptions", false);
+    DEMANDE_REMBOURSEMENT("/approvisionnement/receptions", false),
+    /** Réponse du fournisseur par le portail à une demande de crédit ou de charge (EF-43, ADR 0174) : avis aux destinataires désignés. */
+    REPONSE_FOURNISSEUR("/finances/prix-factures", true);
 
     private final String chemin;
     private final boolean estDesignable;

@@ -1,10 +1,11 @@
 import type {
-  ControleHebdomadaire, Demande, DemandeCreee, DetailDemande, EtatDemande, LigneControlee, NatureDemande, PageControle,
-  PerimetreControle, ReferencesControle, ReponseFournisseur, SaisieDemande, SaisieFacture, SaisieParametresControle, SourcePrix,
-  StatutLigneControlee,
+  CanalReponse, ControleHebdomadaire, Demande, DemandeCreee, DetailDemande, EtatDemande, LigneControlee, NatureDemande, PageControle,
+  ParametresControle, PerimetreControle, ReferencesControle, ReponseDemandes, ReponseFournisseur, SaisieDemande, SaisieFacture,
+  SaisieParametresControle, SourcePrix, StatutLigneControlee,
 } from "../../domaine/modele/ControlePrix";
 import type {
-  ControleHebdomadaireDto, DemandeCreeeDto, DemandeDto, DetailDemandeDto, LigneControleeDto, PageControleDto, ReferencesControleDto,
+  ControleHebdomadaireDto, DemandeCreeeDto, DemandeDto, DetailDemandeDto, LigneControleeDto, PageControleDto, ParametresControleDto,
+  ReferencesControleDto,
 } from "../dto/ControlePrixDto";
 import { nombreSaisi } from "./mappeurFinance";
 
@@ -38,7 +39,11 @@ export function versDemande(dto: DemandeDto): Demande {
 export function versDetailDemande(dto: DetailDemandeDto): DetailDemande {
   return { demande: versDemande(dto.demande), motif: dto.motif,
     lignes: dto.lignes.map((ligne) => ({ ...ligne, facteurs: { ...ligne.facteurs, sourcePrix: ligne.facteurs.sourcePrix as SourcePrix | null } })),
-    actes: { ...dto.actes } };
+    actes: { ...dto.actes, reponse: dto.actes.reponse === null ? null : { ...dto.actes.reponse, canal: dto.actes.reponse.canal as CanalReponse } } };
+}
+
+export function versParametresControle(dto: ParametresControleDto): ParametresControle {
+  return { ...dto, reponseDemandes: dto.reponseDemandes as ReponseDemandes };
 }
 
 export function versDemandeCreee(dto: DemandeCreeeDto): DemandeCreee {
@@ -61,5 +66,5 @@ export function versCorpsReponse(reponse: ReponseFournisseur): unknown {
 
 export function versCorpsParametres(saisie: SaisieParametresControle): unknown {
   return { tolerancePourcentage: nombreSaisi(saisie.tolerancePourcentage), toleranceMontant: nombreSaisi(saisie.toleranceMontant),
-    seuilDoubleControle: nombreSaisi(saisie.seuilDoubleControle) };
+    seuilDoubleControle: nombreSaisi(saisie.seuilDoubleControle), reponseDemandes: saisie.reponseDemandes };
 }

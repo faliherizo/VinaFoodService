@@ -27,6 +27,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PerimetreControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionControlePrix;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReceptionConstatee;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseDemandes;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SemaineIso;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilDoubleControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
@@ -288,17 +289,19 @@ class ValeursControlePrixTest {
         ParametresControle parametres = ParametresControle.parDefaut(new LocataireId(UUID.randomUUID()));
         ToleranceEcart tolerance = new ToleranceEcart(q("1"), q("5"));
         SeuilDoubleControle seuil = new SeuilDoubleControle(Optional.of(q("1000")));
+        ParametresControle.Reglages reglages = new ParametresControle.Reglages(tolerance, seuil, ReponseDemandes.ACHETEUR);
 
         // Act
-        parametres.remplacer(tolerance, seuil, modification(0, ACHETEUR));
+        parametres.remplacer(reglages, modification(0, ACHETEUR));
 
         // Assert
         assertThat(parametres.tolerance()).isEqualTo(tolerance);
         assertThat(parametres.seuil()).isEqualTo(seuil);
+        assertThat(parametres.reponseDemandes()).isEqualTo(ReponseDemandes.ACHETEUR);
         assertThat(parametres.revision().version().numero()).isEqualTo(1);
         assertThat(parametres.locataire()).isNotNull();
         assertThatExceptionOfType(ModificationConcurrente.class)
-                .isThrownBy(() -> parametres.remplacer(tolerance, seuil, modification(0, ACHETEUR)));
+                .isThrownBy(() -> parametres.remplacer(reglages, modification(0, ACHETEUR)));
     }
 
     @Test
@@ -314,6 +317,6 @@ class ValeursControlePrixTest {
                 "finance.demande.emission-par-l-auteur", "finance.facture.introuvable", "finance.demande.ligne-deja-demandee",
                 "finance.facture.numero-deja-saisi", "finance.demande.transition-invalide");
         assertThat(PermissionControlePrix.values()).extracting(PermissionControlePrix::code)
-                .containsExactly("finance.controle.lire", "finance.controle.saisir", "finance.controle.emettre");
+                .containsExactly("finance.controle.lire", "finance.controle.saisir", "finance.controle.emettre", "finance.controle.repondre");
     }
 }

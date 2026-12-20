@@ -52,6 +52,7 @@ import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
 import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json" };
 import vf41 from "../donnees/vf41-suites-finance.json" with { type: "json" };
 import vf42 from "../donnees/vf42-menu-du-jour.json" with { type: "json" };
+import vf46 from "../donnees/vf46-credits-fournisseur.json" with { type: "json" };
 import vf03 from "../donnees/vf03-prix-contrats.json" with { type: "json" };
 import vf03b from "../donnees/vf03b-portee-tarification.json" with { type: "json" };
 import vf04 from "../donnees/vf04-recettes.json" with { type: "json" };
@@ -1252,6 +1253,27 @@ exiger(VF41.imputations.elements.every((imputation) => imputation.reference.incl
 export const VF42 = textes(vf42, "vf42");
 exiger(VF42.chemin.startsWith("/resident/menu-du-jour?site="), "vf42.chemin : menu du jour d'un site désigné");
 exiger(VF42.site.includes("démonstration"), "vf42.site : site de démonstration, jamais un client");
+
+/**
+ * VF-46 — réponse du fournisseur par le portail (EF-43, ADR 0174) : un fournisseur rattaché à Distribution Nord lit sa demande émise
+ * de démonstration et ouvre le refus ; rien n'est écrit (le refus sans motif est retenu par le client, puis abandonné).
+ */
+export const VF46 = {
+  tenant: texte(vf46.tenant, "vf46.tenant"),
+  fournisseurId: texte(vf46.fournisseurId, "vf46.fournisseurId"),
+  chemin: texte(vf46.chemin, "vf46.chemin"),
+  demande: texte(vf46.demande, "vf46.demande"),
+  fournisseur: vf46.fournisseur,
+  libelles: textes(vf46.libelles, "vf46.libelles"),
+  textes: textes(vf46.textes, "vf46.textes"),
+} as const;
+exiger([VF46.tenant, VF46.fournisseurId].every((id) => /^[0-9a-f-]{36}$/.test(id)), "vf46 : identifiants en UUID");
+exiger(VF46.chemin.startsWith("/fournisseur/"), "vf46.chemin : écran de l'espace fournisseur");
+valeursAuGabarit(VF46.fournisseur.gabaritSujet);
+valeursAuGabarit(VF46.fournisseur.role.gabaritCode);
+exiger(VF46.fournisseur.role.permissions.includes("finance.controle.repondre"), "vf46.fournisseur : détient la réponse du portail");
+exiger(Object.values(VF46.libelles).filter((libelle) => libelle.endsWith(VF46.demande)).length >= 5,
+  "vf46.libelles : les commandes nomment la demande de démonstration");
 
 /* ---- VF-37 — exigences fonctionnelles du client : scénarios de validation pilotés par JSON (ADR 0165) ----
  *

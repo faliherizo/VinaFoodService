@@ -384,6 +384,78 @@ class ControlePrixControllerTest extends IntegrationPostgres {
         envoyer(get(pieces), lecteur).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(5));
     }
 
+    /** Jeton d'une personne rattachée au fournisseur donné (VF-46) : lecture du contrôle et réponse aux demandes émises à son nom. */
+    private String rattache(UUID fournisseur) {
+        String[] permissions = {"finance.controle.lire", "finance.controle.repondre"};
+        String jeton = Jetons.porteur(jeu.locataire, permissions);
+        proprietaire().sql("INSERT INTO identite.appartenance_organisation (locataire_id, utilisateur_id, partenaire_id) "
+                        + "SELECT locataire_id, id, :p FROM identite.utilisateur WHERE locataire_id = :l AND sujet = :s "
+                        + "ON CONFLICT (locataire_id, utilisateur_id) DO UPDATE SET partenaire_id = :p")
+                .param("l", jeu.locataire).param("p", fournisseur).param("s", Jetons.sujet(permissions)).update();
+        return jeton;
+    }
+
+    private String emise() throws Exception {
+        String demande = demandeEnEcart();
+        envoyer(post(DEMANDES + "/" + demande + "/emission").header(HttpHeaders.IF_MATCH, "\"0\""), verificatrice)
+                .andExpect(status().isNoContent());
+        return demande;
+    }
+
+    @Test
+    void doitLaisserLeFournisseurRepondreParLePortailASesSeulesDemandesEtAviserLesDestinataires() throws Exception {
+        // Arrange
+        proprietaire().sql("INSERT INTO notification.destinataires (locataire_id, par_type) VALUES (:l, "
+                + "'{\"REPONSE_FOURNISSEUR\": [\"achats@exemple.ca\"]}'::jsonb)").param("l", jeu.locataire).update();
+        String demande = emise();
+        String duSud = rattache(jeu.sud);
+        envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), duSud,
+                "{\"acceptee\": true}").andExpect(status().isNotFound());
+        String duNord = rattache(jeu.nord);
+
+        // Act
+        ResultActions reponse = envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), duNord,
+                "{\"acceptee\": false, \"motif\": \"Prix déjà crédité sur la facture suivante\"}");
+
+        // Assert
+        reponse.andExpect(status().isNoContent()).andExpect(header().string(HttpHeaders.ETAG, "\"2\""));
+        envoyer(post(DEMANDES + "/" + demande + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur, "{\"acceptee\": true}")
+                .andExpect(status().isConflict());
+        envoyer(get(DEMANDES + "/" + demande), duNord).andExpect(status().isOk())
+                .andExpect(jsonPath("$.demande.etat").value("REFUSEE"))
+                .andExpect(jsonPath("$.actes.reponse.canal").value("PORTAIL_FOURNISSEUR"))
+                .andExpect(jsonPath("$.actes.reponse.motifRefus").value("Prix déjà crédité sur la facture suivante"));
+        assertThat(proprietaire().sql("SELECT count(*) FROM notification.notification WHERE locataire_id = :l AND type = 'REPONSE_FOURNISSEUR'")
+                .param("l", jeu.locataire).query(Long.class).single()).isEqualTo(1L);
+    }
+
+    @Test
+    void doitConsignerLaReponseDeLAcheteurPuisAppliquerLeParametreDuTenant() throws Exception {
+        // Arrange
+        String consignee = emise();
+        envoyer(post(DEMANDES + "/" + consignee + "/reponse").header(HttpHeaders.IF_MATCH, "\"1\""), acheteur, "{\"acceptee\": true}")
+                .andExpect(status().isNoContent());
+        envoyer(put(CONTROLE + "/parametres").header(HttpHeaders.IF_MATCH, "\"0\""), acheteur,
+                "{\"tolerancePourcentage\": 0, \"toleranceMontant\": 0, \"reponseDemandes\": \"TOUS\"}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("reponseDemandes"));
+        envoyer(put(CONTROLE + "/parametres").header(HttpHeaders.IF_MATCH, "\"0\""), acheteur,
+                "{\"tolerancePourcentage\": 0, \"toleranceMontant\": 0, \"reponseDemandes\": \"ACHETEUR\"}")
+                .andExpect(status().isNoContent());
+        String duNord = rattache(jeu.nord);
+
+        // Act
+        ResultActions refus = envoyer(post(DEMANDES + "/" + consignee + "/reponse").header(HttpHeaders.IF_MATCH, "\"2\""), duNord,
+                "{\"acceptee\": false, \"motif\": \"Non\"}");
+
+        // Assert
+        refus.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("finance.demande.canal-refuse"));
+        envoyer(get(DEMANDES + "/" + consignee), lecteur).andExpect(jsonPath("$.actes.reponse.canal").value("CONSIGNEE"));
+        envoyer(get(CONTROLE + "/parametres"), lecteur).andExpect(status().isOk())
+                .andExpect(jsonPath("$.reponseDemandes").value("ACHETEUR"));
+        envoyer(post(DEMANDES + "/" + consignee + "/reponse").header(HttpHeaders.IF_MATCH, "\"2\""), lecteur, "{\"acceptee\": true}")
+                .andExpect(status().isForbidden());
+    }
+
     private ResultActions envoyer(MockHttpServletRequestBuilder requete, String jeton) throws Exception {
         return mvc.perform(requete.header(HttpHeaders.AUTHORIZATION, jeton));
     }
