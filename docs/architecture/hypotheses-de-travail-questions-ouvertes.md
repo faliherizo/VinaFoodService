@@ -35,6 +35,17 @@ est livrée sur la même méthode, sans attendre le client.
 |---|---|---|---|---|---|
 | Coût des services de traiteur | Un service servi sort ses denrées de l'inventaire au coût moyen pondéré, mais **rien n'atteint le budget** du site | La consommation du site sous-estime ce qu'il sert ; le coût d'un service reste inconnu du chef | **Imputation interne** au budget du site : valeur des sorties + forfait par personne du type (donnée du tenant, 0 par défaut), une fois par demande, après validation, file de reprise ; catégorie au choix du tenant (consommation, engagement, aucune) ; **aucune facture au résident** | Facturation au résident ou à un centre de coûts : nouvelle source de la finance abonnée au même événement ; aucune imputation : catégorie « aucune » | VF-48 · [ADR 0176](../adr/0176-imputation-interne-des-services-de-traiteur-servis.md) |
 
+## Suite de VF-39 : prix facturé comparé au prix convenu (VF-60)
+
+VF-39 laissait à confirmer la comparaison du prix **facturé** au prix convenu, en plus du prix reçu. Elle est livrée sur la même
+méthode, sans attendre le client.
+
+| Sujet | Constat dans le code | Risque si l'on attend | Hypothèse retenue | Si le client répond autrement | Story · ADR |
+|---|---|---|---|---|---|
+| Prix facturé contre prix convenu | Le contrôle « prix reçu hors intervalle » ne lit que le prix de substitution saisi à la réception ; le prix facturé n'est contrôlé que dans l'écran hebdomadaire du conseiller aux achats | Un prix facturé au-dessus de l'accord fausse les coûts sans paraître parmi les anomalies que le gestionnaire examine, justifie ou exclut | **Sixième contrôle de cohérence**, actif par défaut : chaque ligne de facture rapprochée d'une réception attestée et du **prix convenu au contrat** en vigueur le jour de la livraison (le même rapprochement que l'écran des prix facturés) ; anomalie au-delà de la tolérance en pourcentage du tenant (2 % par défaut, élargie par celle du contrat) **et** de la tolérance en montant de la ligne (0 par défaut) ; un prix de liste n'est pas comparé | Comparer aussi au prix de liste : un filtre à retirer dans le rapprochement ; autres tolérances : données du tenant ; aucun contrôle : le tenant désactive le type | VF-60 · [ADR 0187](../adr/0187-prix-facture-rapproche-du-prix-convenu-controle-de-coherence.md) |
+
+La **définition de la clôture de période** (VF-39 : mois civil du jour concerné, clos N jours après sa fin) reste à confirmer.
+
 ## Ce qui reste à confirmer avec le client
 
 Les questions Q-06, Q-30, Q-31, Q-33 et Q-34 restent ouvertes dans le fichier des questions. La réponse du client **confirme ou

@@ -2,10 +2,11 @@ import type { Anomalie, DecisionAnomalie, EcranAnomalie, EtatAnomalie, FiltresAn
 
 /** Types connus du client, dans l'ordre du catalogue. */
 export const TYPES_ANOMALIE: readonly TypeAnomalie[] = ["CORRECTIONS_REPETEES", "ECART_HORS_NORME", "SAISIE_INCOHERENTE", "MODIFICATION_TARDIVE",
-  "SERVI_SUPERIEUR_PRODUIT", "PERTE_SUPERIEURE_STOCK", "RECEPTION_SUPERIEURE_COMMANDE", "PRIX_RECU_HORS_INTERVALLE", "MODIFICATION_APRES_CLOTURE"];
+  "SERVI_SUPERIEUR_PRODUIT", "PERTE_SUPERIEURE_STOCK", "RECEPTION_SUPERIEURE_COMMANDE", "PRIX_RECU_HORS_INTERVALLE", "PRIX_FACTURE_HORS_CONVENU",
+  "MODIFICATION_APRES_CLOTURE"];
 export const ETATS_ANOMALIE: readonly EtatAnomalie[] = ["A_EXAMINER", "PRISE_EN_CHARGE", "JUSTIFIEE", "EXCLUE"];
 export const DECISIONS_ANOMALIE: readonly DecisionAnomalie[] = ["PRISE_EN_CHARGE", "JUSTIFIEE", "EXCLUE"];
-export const ECRANS_ANOMALIE: readonly EcranAnomalie[] = ["PRESENCES", "PRODUCTION", "INVENTAIRE", "PERTES", "RECEPTIONS"];
+export const ECRANS_ANOMALIE: readonly EcranAnomalie[] = ["PRESENCES", "PRODUCTION", "INVENTAIRE", "PERTES", "RECEPTIONS", "PRIX_FACTURES"];
 
 /** Anomalies par page de la liste. */
 export const ANOMALIES_PAR_PAGE = 20;
@@ -36,12 +37,31 @@ export function versAdresseAnomalies(filtres: FiltresAnomalies, page: number): R
   return Object.fromEntries(Object.entries(valeurs).filter(([, valeur]) => valeur !== ""));
 }
 
+const JOUR_MS = 86_400_000;
+
+/** Semaine ISO 8601 (`AAAA-Www`) d'un jour civil `AAAA-MM-JJ` : celle de son jeudi ; vide pour un jour mal formé. */
+export function semaineDuJour(jour: string): string {
+  if (!JOUR_CIVIL.test(jour)) return "";
+  const date = new Date(`${jour}T00:00:00Z`);
+  const rangJour = date.getUTCDay() === 0 ? 7 : date.getUTCDay();
+  date.setUTCDate(date.getUTCDate() + 4 - rangJour);
+  const numero = Math.ceil(((date.getTime() - Date.UTC(date.getUTCFullYear(), 0, 1)) / JOUR_MS + 1) / 7);
+  return `${String(date.getUTCFullYear())}-W${String(numero).padStart(2, "0")}`;
+}
+
+/** Contrôle des prix facturés de la semaine de la facture, écarts seulement (VF-60). */
+function cheminPrixFactures(jour: string): string {
+  const semaine = semaineDuJour(decodeURIComponent(jour));
+  return semaine === "" ? "/finances/prix-factures" : `/finances/prix-factures?semaine=${semaine}&ecarts=1`;
+}
+
 const ECRANS: Readonly<Record<EcranAnomalie, (site: string, jour: string) => string>> = {
   PRESENCES: () => "/planification/previsions",
   PRODUCTION: (site, jour) => `/site/journee?siteId=${site}&jour=${jour}`,
   INVENTAIRE: (site) => `/site/inventaire?site=${site}`,
   PERTES: (site) => `/site/inventaire?site=${site}`,
   RECEPTIONS: () => "/approvisionnement/receptions",
+  PRIX_FACTURES: (_site, jour) => cheminPrixFactures(jour),
 };
 
 /** Écran où corriger la donnée d'une anomalie, à son site et à son jour. */

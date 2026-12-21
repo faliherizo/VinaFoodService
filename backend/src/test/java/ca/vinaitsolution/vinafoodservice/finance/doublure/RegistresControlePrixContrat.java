@@ -27,6 +27,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Justification;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseDemandes;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltrePeriodeFactures;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SemaineIso;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilDoubleControle;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourcePrixConvenu;
@@ -158,6 +159,34 @@ public interface RegistresControlePrixContrat {
         assertThat(factures().deLaSemaine(locataire, new FiltreFactures(semaine, Optional.empty(), Optional.empty(), 2))).hasSize(2);
         assertThat(factures().deLaSemaine(locataire, new FiltreFactures(semaine, Optional.empty(), Optional.of(Set.of()), 10))).isEmpty();
         assertThat(factures().deLaSemaine(locataire(), new FiltreFactures(semaine, Optional.empty(), Optional.empty(), 10))).isEmpty();
+    }
+
+    @Test
+    default void doitLireLesFacturesDUnePeriodeAuxSeulsSitesDemandesEtBornees() {
+        // Arrange
+        LocataireId locataire = locataire();
+        ControlePrixFabrique.Destination nord = ControlePrixFabrique.Destination.nouvelle();
+        ControlePrixFabrique.Destination sud = ControlePrixFabrique.Destination.nouvelle();
+        FactureFournisseur premiere = saisie(locataire, "F-5001", nord);
+        FactureFournisseur veille = ControlePrixFabrique.facture(locataire, ControlePrixFabrique.entete("F-5002", JOUR.minusDays(1), nord),
+                List.of(ControlePrixFabrique.ligne(ControlePrixFabrique.denree(), "1", "1")));
+        factures().ajouter(veille);
+        factures().ajouter(ControlePrixFabrique.facture(locataire, ControlePrixFabrique.entete("F-5003", JOUR.minusDays(9), nord),
+                List.of(ControlePrixFabrique.ligne(ControlePrixFabrique.denree(), "1", "1"))));
+        saisie(locataire, "F-5004", sud);
+
+        // Act
+        List<FactureFournisseur> lues = factures().dansLaPeriode(locataire, new FiltrePeriodeFactures(JOUR.minusDays(1), JOUR,
+                Set.of(nord.site()), 10));
+
+        // Assert
+        assertThat(lues).extracting(FactureFournisseur::id).containsExactly(veille.id(), premiere.id());
+        assertThat(lues.getLast().lignes()).hasSize(2);
+        assertThat(factures().dansLaPeriode(locataire, new FiltrePeriodeFactures(JOUR.minusDays(1), JOUR, Set.of(nord.site()), 1)))
+                .extracting(FactureFournisseur::id).containsExactly(veille.id());
+        assertThat(factures().dansLaPeriode(locataire, new FiltrePeriodeFactures(JOUR.minusDays(1), JOUR, Set.of(), 10))).isEmpty();
+        assertThat(factures().dansLaPeriode(locataire(), new FiltrePeriodeFactures(JOUR.minusDays(1), JOUR, Set.of(nord.site()), 10)))
+                .isEmpty();
     }
 
     @Test

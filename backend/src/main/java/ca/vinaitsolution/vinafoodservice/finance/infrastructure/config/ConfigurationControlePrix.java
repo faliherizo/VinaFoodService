@@ -23,6 +23,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnair
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerDemandesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ReferencesControleGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ControleFactures;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.RapprochementPrixFactures;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.PorteeControle;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.TauxEnVigueur;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ProjectionControle;
@@ -51,6 +52,11 @@ public class ConfigurationControlePrix {
     @Bean
     ControleFactures controleFactures(CommandesFacturation commandes, PrixFacturation prix) {
         return new ControleFactures(commandes, prix);
+    }
+
+    @Bean
+    RapprochementPrixFactures rapprochementPrixFactures(FactureRepository factures, ControleFactures controle) {
+        return new RapprochementPrixFactures(factures, controle);
     }
 
     @Bean

@@ -1,0 +1,43 @@
+{
+  "_description": "Prix facturé hors du prix convenu (VF-60, EF-63) : réglage du sixième contrôle de cohérence par l'administration, tolérance en pourcentage puis en montant de la ligne, sur la version lue. Valeurs fictives.",
+  "requetes": {
+    "les paramètres des anomalies": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/anomalies/parametres"
+    },
+    "une tolérance de 3 % et de 25 sur la ligne": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/anomalies/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "reglages": [
+          {
+            "type": "PRIX_FACTURE_HORS_CONVENU",
+            "actif": true,
+            "seuil": 3,
+            "fenetre": 25
+          }
+        ]
+      }
+    },
+    "une tolérance en montant hors bornes": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/anomalies/parametres",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "reglages": [
+          {
+            "type": "PRIX_FACTURE_HORS_CONVENU",
+            "actif": true,
+            "seuil": 2,
+            "fenetre": 10001
+          }
+        ]
+      }
+    }
+  }
+}

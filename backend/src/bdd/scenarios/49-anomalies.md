@@ -114,7 +114,7 @@ Fonctionnalité: Anomalies de saisie et journal d'audit des saisies
     Quand « pilote » effectue « les paramètres des anomalies » du jeu « anomalies »
     Alors la réponse a le statut 200
     Et l'en-tête « ETag » vaut « "0" »
-    Et le champ « $.reglages » compte 9 éléments
+    Et le champ « $.reglages » compte 10 éléments
     Et le champ « $.reglages[0].seuil.parDefaut » vaut « 3 »
 
   Scénario: EF-63 — Un détecteur désactivé par l'administration ne signale plus rien

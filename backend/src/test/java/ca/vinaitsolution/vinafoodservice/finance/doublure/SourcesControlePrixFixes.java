@@ -55,6 +55,12 @@ public final class SourcesControlePrixFixes implements CommandesFacturation, Pri
                 tolerance)));
     }
 
+    /** Prix convenu au contrat nommé, avec sa tolérance, pour l'article de chaque ligne de la commande (VF-60). */
+    public void convenirAuContrat(CommandeFactureeVue commande, String montant, BigDecimal tolerance, String contrat) {
+        commande.articles().forEach(article -> prix.put(article.produit().articleId(), new PrixReference(new BigDecimal(montant),
+                SourcePrixConvenu.CONTRAT, Optional.of(tolerance), Optional.of(contrat))));
+    }
+
     public void nommer(FournisseurId fournisseur, String nom) {
         fournisseurs.put(fournisseur, nom);
     }

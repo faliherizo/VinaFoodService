@@ -58,11 +58,15 @@ class PrixFacturationAdaptateurTest extends IntegrationPostgres {
             assertThat(reference.prix()).isEqualByComparingTo("88");
             assertThat(reference.source()).isEqualTo(SourcePrixConvenu.CONTRAT);
             assertThat(reference.tolerancePourcentage()).hasValueSatisfying(tolerance -> assertThat(tolerance).isEqualByComparingTo("2"));
+            assertThat(reference.accord()).contains("CA-NORD");
+            assertThat(reference.estConvenu()).isTrue();
         });
         assertThat(references.get(jeu.laitNord)).satisfies(reference -> {
             assertThat(reference.prix()).isEqualByComparingTo("21.40");
             assertThat(reference.source()).isEqualTo(SourcePrixConvenu.LISTE_PRIX);
             assertThat(reference.tolerancePourcentage()).isEmpty();
+            assertThat(reference.accord()).isEmpty();
+            assertThat(reference.estConvenu()).isFalse();
         });
     }
 
@@ -73,7 +77,8 @@ class PrixFacturationAdaptateurTest extends IntegrationPostgres {
 
         // Assert
         assertThat(references).containsExactly(Map.entry(jeu.pouletNord,
-                new PrixReference(new BigDecimal("88.0000"), SourcePrixConvenu.CONTRAT, Optional.of(new BigDecimal("2.00")))));
+                new PrixReference(new BigDecimal("88.0000"), SourcePrixConvenu.CONTRAT, Optional.of(new BigDecimal("2.00")),
+                        Optional.of("CA-NORD"))));
     }
 
     @Test

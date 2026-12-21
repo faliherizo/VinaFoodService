@@ -55,6 +55,7 @@ import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf49 from "../donnees/vf49-reprise-inventaire.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
+import vf60 from "../donnees/vf60-prix-factures-anomalies.json" with { type: "json" };
 import vf39 from "../donnees/vf39-anomalies-seuils.json" with { type: "json" };
 import vf40 from "../donnees/vf40-registres-hors-ligne.json" with { type: "json" };
 import vf41 from "../donnees/vf41-suites-finance.json" with { type: "json" };
@@ -1281,6 +1282,29 @@ export const VF39 = {
 exiger(VF39.chemin === "/administration/anomalies/seuils", "vf39 : écran des seuils des anomalies");
 exiger(VF39.controles.includes(VF39.controlePrix), "vf39.controlePrix : un des contrôles listés");
 exiger(/^\d+$/.test(VF39.toleranceHorsBornes) && Number(VF39.toleranceHorsBornes) > 100, "vf39.toleranceHorsBornes : entier au-delà de 100 %");
+
+/**
+ * VF-60 — prix facturé hors du prix convenu (EF-63) : le contrôle se règle en pourcentage puis en montant de la ligne, et se filtre dans
+ * la liste des anomalies. Seul un montant hors bornes est soumis, refusé par champ : les paramètres du tenant restent intacts.
+ */
+export const VF60 = {
+  cheminSeuils: texte(vf60.cheminSeuils, "vf60.cheminSeuils"),
+  cheminAnomalies: texte(vf60.cheminAnomalies, "vf60.cheminAnomalies"),
+  titreSeuils: texte(vf60.titreSeuils, "vf60.titreSeuils"),
+  titreAnomalies: texte(vf60.titreAnomalies, "vf60.titreAnomalies"),
+  controle: texte(vf60.controle, "vf60.controle"),
+  tolerancePourcentage: texte(vf60.tolerancePourcentage, "vf60.tolerancePourcentage"),
+  toleranceMontant: texte(vf60.toleranceMontant, "vf60.toleranceMontant"),
+  bornesMontant: texte(vf60.bornesMontant, "vf60.bornesMontant"),
+  montantHorsBornes: texte(vf60.montantHorsBornes, "vf60.montantHorsBornes"),
+  enregistrer: texte(vf60.enregistrer, "vf60.enregistrer"),
+  erreurMontant: texte(vf60.erreurMontant, "vf60.erreurMontant"),
+  filtreType: texte(vf60.filtreType, "vf60.filtreType"),
+  type: texte(vf60.type, "vf60.type"),
+};
+exiger(VF60.cheminSeuils === "/administration/anomalies/seuils" && VF60.cheminAnomalies === "/administration/anomalies",
+  "vf60 : écrans des seuils et des anomalies");
+exiger(/^\d+$/.test(VF60.montantHorsBornes) && Number(VF60.montantHorsBornes) > 10_000, "vf60.montantHorsBornes : entier au-delà de 10 000");
 
 /**
  * VF-40 — registres hors ligne (EF-38, EF-58, ENF-15) et durée hors ligne du tenant : les registres du site viennent d'une route

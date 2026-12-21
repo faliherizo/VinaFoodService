@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { anomalieDoublure } from "../../../test/PilotageMemoire";
-import { cheminCorrection, cheminHistorique, estOuverte, exigeMotif, filtresAnomalies, formeFacteur, versAdresseAnomalies } from "./anomalies";
+import { cheminCorrection, cheminHistorique, estOuverte, exigeMotif, filtresAnomalies, formeFacteur, semaineDuJour, versAdresseAnomalies }
+  from "./anomalies";
 
 describe("règles des anomalies", () => {
   it("lit les filtres de l'adresse et ignore les valeurs inconnues ou mal formées", () => {
@@ -36,12 +37,35 @@ describe("règles des anomalies", () => {
   it.each([
     ["PERTES", "/site/inventaire?site=s%2F1"],
     ["RECEPTIONS", "/approvisionnement/receptions"],
+    ["PRIX_FACTURES", "/finances/prix-factures?semaine=2026-W48&ecarts=1"],
   ] as const)("mène l'écran %s à la saisie de sa donnée", (ecran, attendu) => {
     // Act
-    const chemin = cheminCorrection(anomalieDoublure({ ecran, siteId: "s/1" }));
+    const chemin = cheminCorrection(anomalieDoublure({ ecran, siteId: "s/1", jour: "2026-11-27" }));
 
     // Assert
     expect(chemin).toBe(attendu);
+  });
+
+  it.each([
+    ["2026-01-01", "2026-W01"],
+    ["2027-01-03", "2026-W53"],
+    ["2026-12-28", "2026-W53"],
+    ["2026-12-20", "2026-W51"],
+    ["20261220", ""],
+  ])("situe le jour %s dans la semaine ISO « %s »", (jour, attendue) => {
+    // Act
+    const semaine = semaineDuJour(jour);
+
+    // Assert
+    expect(semaine).toBe(attendue);
+  });
+
+  it("mène au contrôle des prix facturés sans semaine quand le jour est mal formé", () => {
+    // Act
+    const chemin = cheminCorrection(anomalieDoublure({ ecran: "PRIX_FACTURES", jour: "inconnu" }));
+
+    // Assert
+    expect(chemin).toBe("/finances/prix-factures");
   });
 
   it("mène à l'historique de la donnée, clé encodée", () => {

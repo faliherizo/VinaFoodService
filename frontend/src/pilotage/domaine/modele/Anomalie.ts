@@ -4,7 +4,7 @@ import type { SitePilotage } from "./Rapport";
 /** Types d'anomalie du catalogue (EF-63, ADR 0155) : chacun a son seuil, sa fenêtre et son activation, données du tenant. */
 export type TypeAnomalie = "CORRECTIONS_REPETEES" | "ECART_HORS_NORME" | "SAISIE_INCOHERENTE" | "MODIFICATION_TARDIVE"
   | "SERVI_SUPERIEUR_PRODUIT" | "PERTE_SUPERIEURE_STOCK" | "RECEPTION_SUPERIEURE_COMMANDE" | "PRIX_RECU_HORS_INTERVALLE"
-  | "MODIFICATION_APRES_CLOTURE";
+  | "PRIX_FACTURE_HORS_CONVENU" | "MODIFICATION_APRES_CLOTURE";
 
 /** État d'une anomalie pour le tenant : à examiner tant que personne ne l'a traitée ; le dernier traitement fait l'état. */
 export type EtatAnomalie = "A_EXAMINER" | "PRISE_EN_CHARGE" | "JUSTIFIEE" | "EXCLUE";
@@ -13,7 +13,7 @@ export type EtatAnomalie = "A_EXAMINER" | "PRISE_EN_CHARGE" | "JUSTIFIEE" | "EXC
 export type DecisionAnomalie = Exclude<EtatAnomalie, "A_EXAMINER">;
 
 /** Écran où corriger la donnée d'une anomalie. */
-export type EcranAnomalie = "PRESENCES" | "PRODUCTION" | "INVENTAIRE" | "PERTES" | "RECEPTIONS";
+export type EcranAnomalie = "PRESENCES" | "PRODUCTION" | "INVENTAIRE" | "PERTES" | "RECEPTIONS" | "PRIX_FACTURES";
 
 /** Anomalie détectée à la lecture : sa donnée, son site, son jour, sa gravité, ses facteurs (ADR 0104) et ce qu'elle peut fausser. */
 export interface Anomalie {
@@ -60,9 +60,12 @@ export interface TraitementAnomalie {
   readonly motif: string;
 }
 
-/** Unité d'un seuil ou d'une fenêtre d'anomalie ; SANS_OBJET : non réglable (le type n'a pas de fenêtre). */
+/**
+ * Unité d'un seuil ou d'une fenêtre d'anomalie ; MONTANT : tolérance en montant d'une ligne de facture (VF-60), second réglage du prix
+ * facturé ; SANS_OBJET : non réglable (le type n'a pas de fenêtre).
+ */
 export type UniteReglageAnomalie = "JOURS" | "PORTIONS" | "POURCENTAGE" | "CORRECTIONS" | "HEURES" | "DIXIEMES" | "PORTIONS_PAR_CONVIVE"
-  | "SANS_OBJET";
+  | "MONTANT" | "SANS_OBJET";
 
 /** Valeur réglée d'un seuil ou d'une fenêtre, son unité et ses bornes. */
 export interface BorneAnomalie {

@@ -12,6 +12,8 @@ public record ReglageAnomalie(TypeAnomalie type, boolean estActif, int seuil, in
 
     public static final String SEUIL_INVALIDE = "pilotage.anomalies.seuil-invalide";
     public static final String FENETRE_INVALIDE = "pilotage.anomalies.fenetre-invalide";
+    /** Second réglage en montant (VF-60, prix facturé) : l'erreur nomme ce qu'il faut corriger, un montant et non une fenêtre. */
+    public static final String MONTANT_INVALIDE = "pilotage.anomalies.montant-invalide";
 
     /** @throws ValidationEchouee si le seuil ou la fenêtre sort des bornes du type (les deux erreurs ensemble) */
     public ReglageAnomalie {
@@ -21,7 +23,7 @@ public record ReglageAnomalie(TypeAnomalie type, boolean estActif, int seuil, in
             erreurs.add(new ErreurChamp("seuil", SEUIL_INVALIDE));
         }
         if (!type.fenetre().admet(fenetre)) {
-            erreurs.add(new ErreurChamp("fenetre", FENETRE_INVALIDE));
+            erreurs.add(new ErreurChamp("fenetre", type.fenetre().unite() == UniteSeuil.MONTANT ? MONTANT_INVALIDE : FENETRE_INVALIDE));
         }
         if (!erreurs.isEmpty()) {
             throw new ValidationEchouee(erreurs);

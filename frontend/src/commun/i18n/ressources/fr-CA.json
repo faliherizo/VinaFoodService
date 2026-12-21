@@ -842,6 +842,7 @@
       "pilotage.anomalies.actif-requis": "Indiquez si le détecteur est activé.",
       "pilotage.anomalies.depuis-invalide": "Choisissez un jour d'au plus 30 jours en arrière, et pas dans le futur.",
       "pilotage.anomalies.fenetre-invalide": "Saisissez une fenêtre entière dans les bornes indiquées.",
+      "pilotage.anomalies.montant-invalide": "Saisissez un montant entier dans les bornes indiquées.",
       "pilotage.anomalies.hors-portee": "Les seuils de détection valent pour toute l'organisation : seule une personne qui les configure sur tous les sites peut les modifier.",
       "pilotage.anomalies.seuil-invalide": "Saisissez un seuil entier dans les bornes indiquées.",
       "pilotage.anomalies.type-en-double": "Chaque type d'anomalie n'a qu'un réglage.",
@@ -6424,6 +6425,14 @@
         "LIVREE": "Quantité livrée",
         "PRIX_CONVENU": "Prix convenu",
         "PRIX_RECU": "Prix reçu",
+        "FACTURE": "Facture",
+        "FOURNISSEUR": "Fournisseur",
+        "ACCORD": "Contrat",
+        "LIVREE_LE": "Livrée le",
+        "PRIX_FACTURE": "Prix facturé",
+        "QUANTITE_FACTUREE": "Quantité facturée",
+        "ECART_MONTANT": "Écart sur la ligne",
+        "TOLERANCE_MONTANT": "Tolérance (montant)",
         "CLOTURE_LE": "Période close le",
         "DELAI_CLOTURE_JOURS": "Délai de clôture (jours)",
         "EXERCICE": "Exercice",
@@ -6532,6 +6541,7 @@
         "PERTE_SUPERIEURE_STOCK": "Perte supérieure au stock",
         "RECEPTION_SUPERIEURE_COMMANDE": "Réception supérieure à la commande",
         "PRIX_RECU_HORS_INTERVALLE": "Prix reçu hors intervalle",
+        "PRIX_FACTURE_HORS_CONVENU": "Prix facturé hors prix convenu",
         "MODIFICATION_APRES_CLOTURE": "Modification après clôture"
       },
       "etat": {
@@ -6583,6 +6593,7 @@
           "HEURES": "Seuil (heures)",
           "DIXIEMES": "Seuil du score (dixièmes)",
           "PORTIONS_PAR_CONVIVE": "Seuil (portions par convive)",
+          "MONTANT": "Tolérance (montant)",
           "SANS_OBJET": "Seuil"
         },
         "fenetre": {
@@ -6593,6 +6604,7 @@
           "CORRECTIONS": "Fenêtre (corrections)",
           "DIXIEMES": "Fenêtre (dixièmes)",
           "PORTIONS_PAR_CONVIVE": "Fenêtre (portions par convive)",
+          "MONTANT": "Tolérance sur la ligne (montant)",
           "SANS_OBJET": "Fenêtre"
         },
         "bornes": "Entre {{minimum}} et {{maximum}} ; {{parDefaut}} par défaut.",
@@ -6605,6 +6617,7 @@
           "PERTE_SUPERIEURE_STOCK": "Une perte enregistrée au-delà du stock disponible de la denrée, de plus que la tolérance.",
           "RECEPTION_SUPERIEURE_COMMANDE": "Une quantité reçue au-delà de la quantité commandée, sans substitution, de plus que la tolérance.",
           "PRIX_RECU_HORS_INTERVALLE": "Un prix reçu qui s'écarte du prix convenu de plus que la tolérance, en hausse ou en baisse.",
+          "PRIX_FACTURE_HORS_CONVENU": "Une ligne de facture dont le prix s'écarte du prix convenu au contrat, au jour de la livraison, de plus que la tolérance en pourcentage (ou celle du contrat, si elle est plus large) et dont l'écart sur la ligne dépasse la tolérance en montant.",
           "MODIFICATION_APRES_CLOTURE": "Une saisie faite après la clôture de sa période : le mois du jour concerné, clos ce nombre de jours après sa fin."
         },
         "enregistrer": "Enregistrer les seuils",

@@ -60,15 +60,15 @@ Fonctionnalité: Exclusion effective des données et contrôles de cohérence
   Scénario: EF-63 — Les cinq contrôles de cohérence sont au catalogue, actifs, avec leurs bornes
     Quand « pilote » effectue « les paramètres des anomalies » du jeu « anomalies »
     Alors la réponse a le statut 200
-    Et le champ « $.reglages » compte 9 éléments
+    Et le champ « $.reglages » compte 10 éléments
     Et le champ « $.reglages[4].type » vaut « SERVI_SUPERIEUR_PRODUIT »
     Et le champ « $.reglages[4].actif » vaut « true »
     Et le champ « $.reglages[6].type » vaut « RECEPTION_SUPERIEURE_COMMANDE »
     Et le champ « $.reglages[6].seuil.parDefaut » vaut « 5 »
     Et le champ « $.reglages[7].seuil.unite » vaut « POURCENTAGE »
-    Et le champ « $.reglages[8].type » vaut « MODIFICATION_APRES_CLOTURE »
-    Et le champ « $.reglages[8].seuil.unite » vaut « JOURS »
-    Et le champ « $.reglages[8].fenetre.unite » vaut « SANS_OBJET »
+    Et le champ « $.reglages[9].type » vaut « MODIFICATION_APRES_CLOTURE »
+    Et le champ « $.reglages[9].seuil.unite » vaut « JOURS »
+    Et le champ « $.reglages[9].fenetre.unite » vaut « SANS_OBJET »
 
   Scénario: EF-63 — L'administration règle la tolérance des prix reçus, sur la version lue
     Quand « pilote » effectue « une tolérance de prix de 15 % » du jeu « controles-coherence »

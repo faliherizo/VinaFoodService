@@ -24,13 +24,16 @@ describe("PageParametresAnomalies", () => {
 
     // Assert
     expect(await screen.findByRole("group", { name: "Corrections répétées" })).toBeInTheDocument();
-    expect(screen.getAllByRole("group")).toHaveLength(3);
+    expect(screen.getAllByRole("group")).toHaveLength(4);
     expect(within(reglage("Corrections répétées")).getByLabelText("Seuil (corrections)")).toHaveValue("3");
     expect(within(reglage("Corrections répétées")).getByLabelText("Fenêtre (heures)")).toHaveValue("24");
     expect(within(reglage("Corrections répétées")).getByText("Entre 1 et 168 ; 24 par défaut.")).toBeInTheDocument();
     expect(within(reglage("Modification tardive")).getByLabelText("Activé")).not.toBeChecked();
     expect(within(reglage("Prix reçu hors intervalle")).getByLabelText("Tolérance (%)")).toHaveValue("10");
     expect(within(reglage("Prix reçu hors intervalle")).queryByLabelText(/Fenêtre/u)).not.toBeInTheDocument();
+    expect(within(reglage("Prix facturé hors prix convenu")).getByLabelText("Tolérance (%)")).toHaveValue("2");
+    expect(within(reglage("Prix facturé hors prix convenu")).getByLabelText("Tolérance sur la ligne (montant)")).toHaveValue("0");
+    expect(within(reglage("Prix facturé hors prix convenu")).getByText("Entre 0 et 10000 ; 0 par défaut.")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -45,6 +48,9 @@ describe("PageParametresAnomalies", () => {
     const fenetre = within(reglage("Corrections répétées")).getByLabelText("Fenêtre (heures)");
     await utilisateur.clear(fenetre);
     await utilisateur.type(fenetre, "48");
+    const montant = within(reglage("Prix facturé hors prix convenu")).getByLabelText("Tolérance sur la ligne (montant)");
+    await utilisateur.clear(montant);
+    await utilisateur.type(montant, "25");
 
     // Act
     await utilisateur.click(screen.getByRole("button", { name: "Enregistrer les seuils" }));
@@ -56,6 +62,7 @@ describe("PageParametresAnomalies", () => {
       { type: "CORRECTIONS_REPETEES", actif: true, seuil: "3", fenetre: "48" },
       { type: "MODIFICATION_TARDIVE", actif: true, seuil: "3", fenetre: "" },
       { type: "PRIX_RECU_HORS_INTERVALLE", actif: true, seuil: "15", fenetre: "" },
+      { type: "PRIX_FACTURE_HORS_CONVENU", actif: true, seuil: "2", fenetre: "25" },
     ]);
   });
 
