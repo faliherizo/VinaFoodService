@@ -81,7 +81,7 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 
 ## Reste à faire
 
-État au 20 décembre 2026 : 67 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b). Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 21 décembre 2026 : 71 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b). Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série. Les questions Q-06, Q-30, Q-31, Q-33 et Q-34 ne bloquent plus : VF-43 à VF-47
 les livrent sur des [hypothèses de travail](../architecture/hypotheses-de-travail-questions-ouvertes.md).
 
@@ -89,7 +89,6 @@ les livrent sur des [hypothèses de travail](../architecture/hypotheses-de-trava
 |---|---|
 | Prêtes (VF-34b faite) | Suites de VF-34b : présences prévues du tableau de bord et coûts du rapport lus pour tous les sites en une fois ; calcul asynchrone matérialisé des alertes et anomalies si le tir de recette à 200 sites l'exige (ADR 0163) ; tir de recette complet `vf34-charge` (50 puis 100 utilisateurs, 720 s) |
 | Prêtes | suites de VF-31 : export des anomalies (Q-39), rétention du journal des saisies (Q-38) ; suites de VF-39 : définition de la clôture de période à confirmer ; suites de VF-52 : part du budget du prestataire (portée datée de VF-45) ; suites de VF-56 : compteur des avis poussé à l'émission (aujourd'hui relu chaque minute), maquettes SVG du bandeau à régénérer |
-| Prête (VF-23 fusionnée) | suites de VF-49 : date d'ouverture saisie (Q-49-2) |
 | Prête (VF-49 fusionnée) | Suites de VF-49 : date d'ouverture saisie (Q-49-2) |
 | Lots D et E | Suites de VF-35 : portée du prestataire sur la liste des organisations partenaires (à arbitrer) ; suites de VF-54 : plans et générateurs JMeter (`perf/`) recalés sur les données alimentaires, famille de rétention `CLINIQUE` et fonctions des tables `intervention.*`, blocs CSS morts de santé, type d'avis `COMPLICATION` sans émetteur ; suites de VF-36 : expiration du seau des journaux d'accès, signature des images, balayage planifié, mise à jour automatisée des dépendances, révision de `02-architecture-logicielle.md` |
 
