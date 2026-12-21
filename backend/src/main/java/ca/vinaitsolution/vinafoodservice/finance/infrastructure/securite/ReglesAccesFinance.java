@@ -63,7 +63,8 @@ public class ReglesAccesFinance implements ReglesAcces {
         autorisations.requestMatchers(HttpMethod.GET, RACINE + "/references", RACINE + "/denrees", RACINE + "/mets", TRANSFERTS,
                         TRANSFERTS + "/*").hasAuthority(LIRE)
                 .requestMatchers(HttpMethod.GET, PARAMETRES).hasAnyAuthority(LIRE, PARAMETRER)
-                .requestMatchers(HttpMethod.POST, TRANSFERTS, TRANSFERTS + "/*/reception").hasAuthority(TRANSFERER)
+                .requestMatchers(HttpMethod.GET, RACINE + "/lots-transferables").hasAuthority(TRANSFERER)
+                .requestMatchers(HttpMethod.POST, TRANSFERTS, TRANSFERTS + "/*/reception", TRANSFERTS + "/*/annulation").hasAuthority(TRANSFERER)
                 .requestMatchers(HttpMethod.POST, TRANSFERTS + "/*/approbation", TRANSFERTS + "/*/refus").hasAuthority(APPROUVER)
                 .requestMatchers(HttpMethod.PUT, PARAMETRES, CONTROLE + "/parametres").hasAuthority(PARAMETRER)
                 .requestMatchers(HttpMethod.GET, TAUX_CHANGE).hasAuthority(PARAMETRER)

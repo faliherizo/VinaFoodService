@@ -25,14 +25,16 @@ export const RECU: Transfert = { ...EN_TRANSIT, id: "t3", numero: "T-2026-0003",
   chargeInterne: 7.2, contenu: { ...EN_TRANSIT.contenu, nombreLignes: 1 } };
 
 export const DETAIL_EN_TRANSIT: DetailTransfert = { transfert: EN_TRANSIT, lignes: [
-  { rang: 1, objetId: "farine", objetNom: "Farine tout usage", uniteId: "kg", quantite: 5, quantiteRecue: null, coutUnitaire: 1.8, valeur: 9 },
-  { rang: 2, objetId: "lait", objetNom: "Lait 2 %", uniteId: "kg", quantite: 2, quantiteRecue: null, coutUnitaire: 1.8, valeur: 3.6 }],
-actes: { envoi: { par: "chef-camp", le: "2026-12-04T14:00:00Z" }, decision: null, motifRefus: null, reception: null, motifEcart: null },
+  { rang: 1, objetId: "farine", objetNom: "Farine tout usage", uniteId: "kg", quantite: 5, quantiteRecue: null, coutUnitaire: 1.8, valeur: 9,
+    lots: [{ lotId: "lot-farine-1", numero: "F-1042", peremption: "2027-01-15", congeleLe: null, quantite: 5 }] },
+  { rang: 2, objetId: "lait", objetNom: "Lait 2 %", uniteId: "kg", quantite: 2, quantiteRecue: null, coutUnitaire: 1.8, valeur: 3.6, lots: [] }],
+actes: { envoi: { par: "chef-camp", le: "2026-12-04T14:00:00Z" }, decision: null, motifRefus: null, reception: null, motifEcart: null,
+  annulation: null, motifAnnulation: null },
 chargeInterne: null, version: 0 };
 
 export const DETAIL_A_APPROUVER: DetailTransfert = { ...DETAIL_EN_TRANSIT, transfert: A_APPROUVER, lignes: [
   { rang: 1, objetId: "poulet-creme", objetNom: "Poulet à la crème", uniteId: null, quantite: 300, quantiteRecue: null, coutUnitaire: 2.1,
-    valeur: 630 }] };
+    valeur: 630, lots: [] }] };
 
 export function contenuFinance(): DonneesFinance {
   return { references: REFERENCES_FINANCE, transferts: [EN_TRANSIT, A_APPROUVER, RECU], details: [DETAIL_EN_TRANSIT, DETAIL_A_APPROUVER],

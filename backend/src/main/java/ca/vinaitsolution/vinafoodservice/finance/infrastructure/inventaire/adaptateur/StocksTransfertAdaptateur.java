@@ -2,10 +2,13 @@ package ca.vinaitsolution.vinafoodservice.finance.infrastructure.inventaire.adap
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.StocksTransfert;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.LotStockVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.MouvementStockVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PositionStockVue;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.TransfertsInventaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.LotTransfertVue;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.MouvementTransfertVue;
 import org.springframework.stereotype.Component;
 
@@ -34,6 +37,11 @@ public class StocksTransfertAdaptateur implements StocksTransfert {
     }
 
     @Override
+    public List<LotStockVue> lots(LocataireId locataire, SiteId site, DenreeId denree) {
+        return inventaire.lots(locataire, new TransfertsInventaire.LotsDemandes(site.valeur().toString(), denree.valeur())).stream().map(StocksTransfertAdaptateur::lot).toList();
+    }
+
+    @Override
     public List<MouvementStockVue> sortir(LocataireId locataire, Jambe jambe) {
         return vues(inventaire.sortir(locataire, jambe(jambe)));
     }
@@ -43,14 +51,24 @@ public class StocksTransfertAdaptateur implements StocksTransfert {
         return vues(inventaire.entrer(locataire, jambe(jambe)));
     }
 
+    @Override
+    public List<MouvementStockVue> retourner(LocataireId locataire, Jambe jambe) {
+        return vues(inventaire.retourner(locataire, jambe(jambe)));
+    }
+
     private static TransfertsInventaire.Jambe jambe(Jambe jambe) {
         return new TransfertsInventaire.Jambe(jambe.site().valeur().toString(), jambe.transfert().valeur(), jambe.acte().par(),
                 jambe.acte().le(), jambe.lignes().stream().map(ligne -> new TransfertsInventaire.LigneJambe(ligne.denreeId(),
-                ligne.quantite(), ligne.coutUnitaire())).toList());
+                ligne.quantite(), ligne.coutUnitaire(), ligne.lots().stream().map(part -> new TransfertsInventaire.LotJambe(part.lot(),
+                part.quantite())).toList())).toList());
     }
 
     private static List<MouvementStockVue> vues(List<MouvementTransfertVue> ecrits) {
         return ecrits.stream().map(ecrit -> new MouvementStockVue(ecrit.denreeId(), ecrit.quantite(), ecrit.coutUnitaire(),
-                ecrit.valeur())).toList();
+                ecrit.valeur(), ecrit.lots().stream().map(StocksTransfertAdaptateur::lot).toList())).toList();
+    }
+
+    private static LotStockVue lot(LotTransfertVue lot) {
+        return new LotStockVue(lot.lot(), lot.numero(), lot.peremption(), lot.congeleLe(), lot.quantite());
     }
 }

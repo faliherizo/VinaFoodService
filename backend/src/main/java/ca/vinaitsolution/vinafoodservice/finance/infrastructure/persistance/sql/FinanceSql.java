@@ -15,8 +15,17 @@ public final class FinanceSql {
     /** Suivi d'un transfert sur la version lue (ADR 0040) : 0 ligne si une autre écriture l'a dépassée. */
     public static final String MISE_A_JOUR_TRANSFERT = "UPDATE finance.transfert SET etat = :etat, version = :version, "
             + "modifie_par = :par, modifie_le = :le, decide_par = :decidePar, decide_le = :decideLe, motif_refus = :motifRefus, "
-            + "expedie_le = :expedieLe, recu_par = :recuPar, recu_le = :recuLe, motif_ecart = :motifEcart "
+            + "expedie_le = :expedieLe, recu_par = :recuPar, recu_le = :recuLe, motif_ecart = :motifEcart, annule_par = :annulePar, "
+            + "annule_le = :annuleLe, motif_annulation = :motifAnnulation "
             + "WHERE locataire_id = :locataire AND id = :id AND version = :versionLue";
+
+    /** Parts de lots d'une ligne (VF-58) : remplacées en entier à chaque écriture du suivi. */
+    public static final String SUPPRESSION_LOTS = "DELETE FROM finance.lot_transfert WHERE locataire_id = :locataire "
+            + "AND transfert_id = :transfert";
+
+    public static final String INSERTION_LOT = "INSERT INTO finance.lot_transfert (locataire_id, transfert_id, rang, ordre, lot_id, "
+            + "numero, peremption, congele_le, quantite) VALUES (:locataire, :transfert, :rang, :ordre, :lot, :numero, :peremption, "
+            + ":congeleLe, :quantite)";
 
     /** Valorisation figée à l'expédition et quantité reçue d'une ligne. */
     public static final String MISE_A_JOUR_LIGNE = "UPDATE finance.ligne_transfert SET cout_unitaire = :cout, valeur = :valeur, "

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { DetailTransfert, SiteTransfert, Transfert, ValeurReference } from "../modele/Finance";
-import { aUnEcart, autreSite, estADecider, estARecevoir, libelleReference, nomSite } from "./transferts";
+import { aUnEcart, autreSite, estAAnnuler, estADecider, estARecevoir, libelleReference, nomSite } from "./transferts";
 
 const TRANSFERT: Transfert = { id: "t1", numero: "T-2026-0001", nature: "DENREES", siteEmetteurId: "camp", siteBeneficiaireId: "caf",
   typeChargeId: "type", etat: "EN_TRANSIT", valeur: 9, chargeInterne: null,
   contenu: { premierObjet: "Farine", premiereQuantite: 5, premiereUniteId: "kg", nombreLignes: 1 }, envoyeLe: "2026-12-04T14:00:00Z" };
 const DETAIL: DetailTransfert = { transfert: TRANSFERT, lignes: [{ rang: 1, objetId: "farine", objetNom: "Farine", uniteId: "kg", quantite: 5,
-  quantiteRecue: null, coutUnitaire: 1.8, valeur: 9 }], actes: { envoi: { par: "chef", le: "2026-12-04T14:00:00Z" }, decision: null,
-  motifRefus: null, reception: null, motifEcart: null }, chargeInterne: null, version: 0 };
+  quantiteRecue: null, coutUnitaire: 1.8, valeur: 9, lots: [] }], actes: { envoi: { par: "chef", le: "2026-12-04T14:00:00Z" }, decision: null,
+  motifRefus: null, reception: null, motifEcart: null, annulation: null, motifAnnulation: null }, chargeInterne: null, version: 0 };
 
 describe("règles des transferts intersites", () => {
   it("libelle une valeur dans la langue, puis en fr-CA, puis par son code", () => {
@@ -46,6 +46,16 @@ describe("règles des transferts intersites", () => {
     expect(estADecider({ ...TRANSFERT, etat: "A_APPROUVER" }, "camp")).toBe(true);
     expect(estADecider({ ...TRANSFERT, etat: "A_APPROUVER" }, "caf")).toBe(false);
     expect(estADecider(TRANSFERT, "camp")).toBe(false);
+  });
+
+  it("annule un transfert en transit depuis l'émetteur ou le bénéficiaire, jamais depuis un autre site ni dans un autre état", () => {
+    // Act
+    const annulables = [estAAnnuler(TRANSFERT, "camp"), estAAnnuler(TRANSFERT, "caf"), estAAnnuler(TRANSFERT, "ailleurs"),
+      estAAnnuler({ ...TRANSFERT, etat: "RECU" }, "camp"), estAAnnuler({ ...TRANSFERT, etat: "A_APPROUVER" }, "camp"),
+      estAAnnuler({ ...TRANSFERT, etat: "ANNULE" }, "caf")];
+
+    // Assert
+    expect(annulables).toEqual([true, true, false, false, false, false]);
   });
 
   it("repère un écart entre quantités envoyées et reçues", () => {

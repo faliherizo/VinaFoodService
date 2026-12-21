@@ -25,6 +25,14 @@ function gateway() {
     [`${BASE}/transferts/t2/approbation`]: () => undefined,
     [`${BASE}/transferts/t2/refus`]: () => undefined,
     [`${BASE}/transferts/t2/reception`]: () => undefined,
+    [`${BASE}/transferts/t2/annulation`]: () => undefined,
+    [`${BASE}/lots-transferables?siteId=camp&denreeId=farine`]: () => [{ lotId: "l1", numero: "F-1042", peremption: "2027-01-15",
+      congeleLe: null, quantite: 10 }],
+    [`${BASE}/transferts/t3`]: () => ({ transfert: { ...TRANSFERT, id: "t3", etat: "ANNULE", chargeInterne: null }, lignes: [{ rang: 1,
+      objetId: "farine", objetNom: "Farine", uniteId: "kg", quantite: 5, quantiteRecue: null, coutUnitaire: 1.8, valeur: 9,
+      lots: [{ lotId: "l1", numero: null, peremption: "2027-01-15", congeleLe: "2026-12-01", quantite: 5 }] }],
+    actes: { envoi: { par: "chef", le: "2026-12-04T14:00:00Z" }, decision: null, motifRefus: null, reception: null, motifEcart: null,
+      annulation: { par: "gerant", le: "2026-12-05T08:00:00Z" }, motifAnnulation: "Camion en panne" }, chargeInterne: null, version: 1 }),
     [`${BASE}/parametres`]: () => ({ seuilApprobation: null, version: 0 }),
     [`PUT ${BASE}/parametres`]: () => undefined,
   });
@@ -74,7 +82,7 @@ describe("FinanceGatewayHttp", () => {
     // Assert
     expect(cree).toEqual({ id: "t2", numero: "T-2026-0002", etat: "A_APPROUVER" });
     expect(http.appels.at(-1)).toEqual({ chemin: `${BASE}/transferts`, corps: { nature: "DENREES", siteEmetteurId: "camp",
-      siteBeneficiaireId: null, typeChargeId: "type", lignes: [{ objetId: "farine", quantite: 2.5 }, { objetId: null, quantite: null }] } });
+      siteBeneficiaireId: null, typeChargeId: "type", lignes: [{ objetId: "farine", quantite: 2.5, lots: [] }, { objetId: null, quantite: null, lots: [] }] } });
   });
 
   it("approuve, refuse et reçoit sur la version lue", async () => {
@@ -93,6 +101,32 @@ describe("FinanceGatewayHttp", () => {
     await finance.recevoir("t2", { quantitesRecues: ["4", ""], motif: "" }, 1);
     expect(http.appels.at(-1)).toEqual({ chemin: `${BASE}/transferts/t2/reception`, corps: { lignes: [{ quantiteRecue: 4 },
       { quantiteRecue: null }], motif: null }, version: 1 });
+  });
+
+  it("lit les lots d'une denrée, annule sur la version lue et relit les lots et l'annulation (VF-58)", async () => {
+    // Arrange
+    const { http, finance } = gateway();
+
+    // Act
+    const lots = await finance.listerLots("camp", "farine");
+
+    // Assert
+    expect(lots).toEqual([{ lotId: "l1", numero: "F-1042", peremption: "2027-01-15", congeleLe: null, quantite: 10 }]);
+    await finance.annuler("t2", " Camion en panne ", 0);
+    expect(http.appels.at(-1)).toEqual({ chemin: `${BASE}/transferts/t2/annulation`, corps: { motif: "Camion en panne" }, version: 0 });
+    await finance.annuler("t2", " ", 0);
+    expect(http.appels.at(-1)?.corps).toEqual({ motif: null });
+    const detail = await finance.lireTransfert("t3");
+    expect(detail.lignes[0]?.lots).toEqual([{ lotId: "l1", numero: null, peremption: "2027-01-15", congeleLe: "2026-12-01", quantite: 5 }]);
+    expect(detail.actes.annulation).toEqual({ par: "gerant", le: "2026-12-05T08:00:00Z" });
+    expect(detail.actes.motifAnnulation).toBe("Camion en panne");
+    const ancien = await finance.lireTransfert("t/1");
+    expect(ancien.lignes[0]?.lots).toEqual([]);
+    expect(ancien.actes.annulation).toBeNull();
+    expect(ancien.actes.motifAnnulation).toBeNull();
+    await finance.envoyer({ nature: "DENREES", siteEmetteurId: "camp", siteBeneficiaireId: "caf", typeChargeId: "type",
+      lignes: [{ objetId: "farine", quantite: "5", lots: [{ lotId: "l1", quantite: "4,5" }] }] });
+    expect(http.appels.at(-1)?.corps).toMatchObject({ lignes: [{ objetId: "farine", quantite: 5, lots: [{ lotId: "l1", quantite: 4.5 }] }] });
   });
 
   it("lit puis remplace le seuil d'approbation", async () => {

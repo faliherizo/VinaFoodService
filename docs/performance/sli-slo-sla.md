@@ -204,6 +204,8 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `POST /api/v1/finance/transferts/{id}/approbation` | E1 | 500 ms | à mesurer (plan `vf23`) — approbation à la version lue (`If-Match`) puis expédition sous le verrou du site émetteur (VF-23, EF-54) |
 | `POST /api/v1/finance/transferts/{id}/refus` | E1 | 500 ms | à mesurer (plan `vf23`) — refus motivé à la version lue (`If-Match`) (VF-23, EF-54) |
 | `POST /api/v1/finance/transferts/{id}/reception` | E1 | 500 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 586 éch.) : p95 245 ms ✔ — réception, entrée au coût d'expédition et charge interne (VF-23, EF-54) |
+| `POST /api/v1/finance/transferts/{id}/annulation` | E1 | 500 ms | à mesurer (plan `vf58`) — annulation motivée d'un transfert en transit à la version lue (`If-Match`) : retour des quantités et des lots à l'émetteur sous le verrou de son site, sans charge interne (VF-58, EF-54) |
+| `GET /api/v1/finance/lots-transferables` | L1 | 150 ms | à mesurer (plan `vf58`) — lots en stock d'une denrée au site émetteur, premier périmé d'abord, au plus 100 (VF-58, EF-54) |
 | `GET /api/v1/finance/parametres` | L1 | 150 ms | VF-34, 6 déc. 2026 : 10 util. (`vf23`, 1980 éch.) : p95 143 ms ✔ — seuil d'approbation des transferts et devise de tenue du tenant, avec leur version (VF-23, VF-44, EF-54, EF-51) |
 | `PUT /api/v1/finance/parametres` | E1 | 500 ms | à mesurer — remplacement du seuil à la version lue (`If-Match`), journal de configuration (VF-23, EF-54) |
 | `GET /api/v1/finance/controle-prix/references` | L2 | 300 ms | VF-34, 6 déc. 2026 : 10 util. (`vf21`, 4709 éch.) : p95 79 ms ✔ — périmètre, fournisseurs et sites filtrables, semaine ISO courante et tolérances (VF-21, EF-43) |

@@ -970,7 +970,12 @@
       "configuration.tableau.role-inconnu": "Ce rôle n'existe plus : décochez-le.",
       "configuration.tableau.profil-introuvable": "Ce profil n'existe plus : fermez la fenêtre pour relire la liste.",
       "configuration.tableau.profil-en-conflit": "Un autre profil porte déjà ce nom ou l'un de ces rôles.",
-      "approvisionnement.reception.lot-invalide": "Numéro de lot du fournisseur invalide : de 1 à 40 caractères (lettres, chiffres, espace, . _ / -), commençant par une lettre ou un chiffre."
+      "approvisionnement.reception.lot-invalide": "Numéro de lot du fournisseur invalide : de 1 à 40 caractères (lettres, chiffres, espace, . _ / -), commençant par une lettre ou un chiffre.",
+      "finance.transfert.lots-invalides": "Les lots désignés sont invalides : seules les denrées portent des lots, jusqu’à 100 par ligne.",
+      "finance.transfert.lot-invalide": "Choisissez un lot en stock, une seule fois par ligne.",
+      "finance.transfert.lots-excedent": "Les quantités des lots dépassent la quantité de la ligne.",
+      "finance.transfert.lot-insuffisant": "Le lot n’a plus assez de quantité disponible.",
+      "inventaire.transfert.lot-insuffisant": "Le lot n’a plus assez de quantité disponible au site émetteur."
     },
     "liste": {
       "filtrer": "Filtrer la liste",
@@ -1966,7 +1971,8 @@
       "natures": {
         "prevision_presence-reelle": "Présences réelles",
         "production_repas": "Production d'un repas",
-        "inventaire_compte": "Compte d'inventaire"
+        "inventaire_compte": "Compte d'inventaire",
+        "finance_transfert-annule": "Annulation d'un transfert"
       },
       "sansJour": "—",
       "sansValeur": "—",
@@ -6695,7 +6701,8 @@
       "A_APPROUVER": "À approuver",
       "EN_TRANSIT": "En transit",
       "RECU": "Reçu",
-      "REFUSE": "Refusé"
+      "REFUSE": "Refusé",
+      "ANNULE": "Annulé"
     },
     "portions": "portions",
     "aucuneCharge": "—",
@@ -6732,13 +6739,24 @@
       "quantiteDe": "Quantité — {{nom}}",
       "unite": "Unité : {{unite}}",
       "retirer": "Retirer {{nom}}",
-      "envoyer": "Envoyer le transfert"
+      "envoyer": "Envoyer le transfert",
+      "lots": "Lots — {{nom}}",
+      "aideLots": "Sans lot choisi, les lots qui périment le plus tôt sortent en premier.",
+      "aucunLot": "Aucun lot en stock pour cette denrée.",
+      "quantiteLot": "Quantité du lot {{lot}}",
+      "lotSansNumero": "sans numéro",
+      "lotDisponible": "{{quantite}} disponibles, péremption {{peremption}}",
+      "sansPeremption": "non précisée"
     },
     "detail": {
       "nature": "Nature",
       "emetteur": "Site émetteur",
       "beneficiaire": "Site bénéficiaire",
-      "valeur": "Valeur"
+      "valeur": "Valeur",
+      "lots": "Lots",
+      "lot": "Lot {{numero}} : {{quantite}}, péremption {{peremption}}",
+      "congele": "congelé le {{date}}",
+      "motifAnnulation": "Motif de l'annulation"
     },
     "decision": {
       "titre": "Approuver ou refuser le transfert {{numero}}",
@@ -6764,6 +6782,16 @@
       "montant": "Seuil ($)",
       "aide": "Vide : aucun transfert n'attend d'approbation.",
       "enregistrer": "Enregistrer"
+    },
+    "annuler": "Annuler {{numero}}",
+    "annulation": {
+      "titre": "Annuler le transfert {{numero}}",
+      "explication": "Le transfert n'a pas encore été reçu : les quantités et les lots reviennent à l'inventaire du site émetteur, et aucune charge interne n'est passée.",
+      "motif": "Motif de l'annulation",
+      "aideMotif": "Requis, jusqu'à 500 caractères.",
+      "confirmer": "Annuler le transfert",
+      "fermer": "Fermer sans annuler",
+      "annule": "Le transfert {{numero}} est annulé ; les quantités sont revenues au site émetteur."
     }
   },
   "quantites": {

@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroTransfert;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ObjetTransfere;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Quantite;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilApprobation;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SortieLigne;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TransfertId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TypeChargeInterneId;
@@ -20,6 +21,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Valorisation;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,7 +60,7 @@ public final class FinanceFabrique {
     /** Ligne de denrée de « quantite » unités au coût unitaire donné. */
     public static LigneTransfert ligne(int rang, String quantite, String cout) {
         return new LigneTransfert(rang, new ObjetTransfere(UUID.randomUUID(), "Farine tout usage", Optional.of(UUID.randomUUID())),
-                new Quantite(q(quantite)), Valorisation.de(q(quantite), q(cout)), Optional.empty());
+                new Quantite(q(quantite)), Valorisation.de(q(quantite), q(cout)), Optional.empty(), List.of());
     }
 
     /** Transfert de denrées envoyé par le chef, sous le seuil donné. */
@@ -89,8 +91,13 @@ public final class FinanceFabrique {
     /** Transfert en transit numéroté au rang donné. */
     public static TransfertIntersite enTransit(Numerote numerote, Itineraire itineraire) {
         TransfertIntersite transfert = transfert(numerote, itineraire, SeuilApprobation.AUCUN, List.of(ligne(1, "5", "1.80")));
-        transfert.expedier(List.of(Valorisation.de(q("5"), q("1.80"))), LE);
+        transfert.expedier(sorties(Valorisation.de(q("5"), q("1.80"))), LE);
         return transfert;
+    }
+
+    /** Sorties sans lot, une par valorisation, dans l'ordre des lignes. */
+    public static List<SortieLigne> sorties(Valorisation... valorisations) {
+        return Arrays.stream(valorisations).map(valeur -> new SortieLigne(valeur, List.of())).toList();
     }
 
     /** Seuil d'approbation de ce montant. */

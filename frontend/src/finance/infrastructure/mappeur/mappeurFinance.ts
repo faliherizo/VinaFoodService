@@ -1,7 +1,8 @@
 import type {
-  DetailTransfert, EtatTransfert, NatureTransfert, PageListe, ReferencesFinance, SaisieReception, SaisieTransfert, Transfert, TransfertCree,
+  DetailTransfert, EtatTransfert, LotTransfert, NatureTransfert, PageListe, ReferencesFinance, SaisieReception, SaisieTransfert, Transfert,
+  TransfertCree,
 } from "../../domaine/modele/Finance";
-import type { PageDto, ReferencesFinanceDto, TransfertCreeDto, TransfertDetailDto, TransfertDto } from "../dto/FinanceDto";
+import type { LotTransfertDto, PageDto, ReferencesFinanceDto, TransfertCreeDto, TransfertDetailDto, TransfertDto } from "../dto/FinanceDto";
 
 /** Un nombre saisi vide est envoyé `null` ; la virgule décimale est acceptée ; sinon tel quel, le serveur le contrôle. */
 export function nombreSaisi(saisie: string): number | null {
@@ -21,8 +22,13 @@ export function versTransfert(dto: TransfertDto): Transfert {
   return { ...dto, nature: dto.nature as NatureTransfert, etat: dto.etat as EtatTransfert, contenu: { ...dto.contenu } };
 }
 
+export function versLot(dto: LotTransfertDto): LotTransfert {
+  return { lotId: dto.lotId, numero: dto.numero, peremption: dto.peremption, congeleLe: dto.congeleLe, quantite: dto.quantite };
+}
+
 export function versDetail(dto: TransfertDetailDto): DetailTransfert {
-  return { transfert: versTransfert(dto.transfert), lignes: dto.lignes.map((ligne) => ({ ...ligne })), actes: { ...dto.actes },
+  return { transfert: versTransfert(dto.transfert), lignes: dto.lignes.map((ligne) => ({ ...ligne, lots: (ligne.lots ?? []).map(versLot) })),
+    actes: { ...dto.actes, annulation: dto.actes.annulation ?? null, motifAnnulation: dto.actes.motifAnnulation ?? null },
     chargeInterne: dto.chargeInterne, version: dto.version };
 }
 
@@ -37,7 +43,8 @@ export function versPage<D, M>(dto: PageDto<D>, conversion: (element: D) => M): 
 export function versDemandeTransfert(saisie: SaisieTransfert): unknown {
   return { nature: saisie.nature, siteEmetteurId: texteOuNull(saisie.siteEmetteurId), siteBeneficiaireId: texteOuNull(saisie.siteBeneficiaireId),
     typeChargeId: texteOuNull(saisie.typeChargeId),
-    lignes: saisie.lignes.map((ligne) => ({ objetId: texteOuNull(ligne.objetId), quantite: nombreSaisi(ligne.quantite) })) };
+    lignes: saisie.lignes.map((ligne) => ({ objetId: texteOuNull(ligne.objetId), quantite: nombreSaisi(ligne.quantite),
+      lots: (ligne.lots ?? []).map((lot) => ({ lotId: lot.lotId, quantite: nombreSaisi(lot.quantite) })) })) };
 }
 
 export function versDemandeReception(saisie: SaisieReception): unknown {

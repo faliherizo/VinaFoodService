@@ -19,12 +19,16 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.port.TransfertRepositor
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ChargeInterneId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatTransfert;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Itineraire;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LotTransfere;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Motif;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Quantite;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilApprobation;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SortieLigne;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TransfertId;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Valorisation;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -117,6 +121,69 @@ public interface RegistresFinanceContrat {
                     .isEqualTo(Optional.of(new Motif("Sac percé")));
             assertThat(relu.lignes().getFirst().quantiteRecue()).hasValueSatisfying(recue -> assertThat(recue.valeur())
                     .isEqualByComparingTo("4"));
+        });
+    }
+
+    /** Quantités à trois décimales, l'échelle des colonnes : un lot relu est égal au lot écrit. */
+    @Test
+    default void doitRelireLesLotsSortisAvecLeurTracabiliteDansLeurSeulTenant() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        TransfertIntersite transfert = FinanceFabrique.transfert(locataire, FinanceFabrique.itineraire(), SeuilApprobation.AUCUN,
+                List.of(ligne(1, "5", "1.80")));
+        LotTransfere congele = new LotTransfere(UUID.randomUUID(), new LotTransfere.Tracabilite(Optional.of("F-1042"),
+                Optional.of(LocalDate.parse("2027-01-15")), Optional.of(LocalDate.parse("2026-12-01"))), new Quantite(q("3.000")));
+        LotTransfere anonyme = new LotTransfere(UUID.randomUUID(), LotTransfere.Tracabilite.INCONNUE, new Quantite(q("2.000")));
+        transfert.expedier(List.of(new SortieLigne(Valorisation.de(q("5"), q("1.80")), List.of(congele, anonyme))), LE);
+
+        // Act
+        transferts().ajouter(transfert);
+
+        // Assert
+        assertThat(transferts().charger(locataire, transfert.id())).get()
+                .satisfies(relu -> assertThat(relu.lignes().getFirst().lots()).containsExactly(congele, anonyme));
+        assertThat(lecture().transfert(locataire, transfert.id()).orElseThrow().lignes()).singleElement().satisfies(ligne -> {
+            assertThat(ligne.lots()).extracting(lot -> lot.lot()).containsExactly(congele.lot(), anonyme.lot());
+            assertThat(ligne.lots().getFirst().numero()).contains("F-1042");
+            assertThat(ligne.lots().getFirst().peremption()).contains(LocalDate.parse("2027-01-15"));
+            assertThat(ligne.lots().getFirst().congeleLe()).contains(LocalDate.parse("2026-12-01"));
+            assertThat(ligne.lots().getFirst().quantite()).isEqualByComparingTo("3");
+            assertThat(ligne.lots().getLast().numero()).isEmpty();
+        });
+        assertThat(transferts().charger(FinanceFabrique.locataire(), transfert.id())).isEmpty();
+    }
+
+    @Test
+    default void doitEnregistrerLAnnulationEnTransitAvecSonMotifEtGarderSesLots() {
+        // Arrange
+        LocataireId locataire = FinanceFabrique.locataire();
+        TransfertIntersite transfert = FinanceFabrique.transfert(locataire, FinanceFabrique.itineraire(), SeuilApprobation.AUCUN,
+                List.of(ligne(1, "5", "1.80")));
+        LotTransfere lot = new LotTransfere(UUID.randomUUID(), LotTransfere.Tracabilite.INCONNUE, new Quantite(q("5.000")));
+        transfert.expedier(List.of(new SortieLigne(Valorisation.de(q("5"), q("1.80")), List.of(lot))), LE);
+        transferts().ajouter(transfert);
+        TransfertIntersite charge = transferts().charger(locataire, transfert.id()).orElseThrow();
+        charge.annuler(new Motif("Camion en panne"), modification(0, CHEF));
+
+        // Act
+        transferts().enregistrer(charge, VersionAgregat.INITIALE, Optional.empty());
+
+        // Assert
+        TransfertDetailVue detail = lecture().transfert(locataire, transfert.id()).orElseThrow();
+        assertThat(detail.version()).isEqualTo(1);
+        assertThat(detail.transfert().description().etat()).isEqualTo("ANNULE");
+        assertThat(detail.transfert().montants().chargeInterne()).isEmpty();
+        assertThat(detail.charge()).isEmpty();
+        assertThat(detail.actes().annulation().motif()).contains("Camion en panne");
+        assertThat(detail.actes().annulation().acte()).hasValueSatisfying(acte -> assertThat(acte.par()).isEqualTo(CHEF.sujet()));
+        assertThat(detail.actes().reception()).isEmpty();
+        assertThat(transferts().charger(locataire, transfert.id())).get().satisfies(relu -> {
+            assertThat(relu.etat()).isEqualTo(EtatTransfert.ANNULE);
+            assertThat(relu.suivi().annulation()).hasValueSatisfying(annulation -> {
+                assertThat(annulation.motif()).isEqualTo(new Motif("Camion en panne"));
+                assertThat(annulation.acte().par()).isEqualTo(CHEF);
+            });
+            assertThat(relu.lignes().getFirst().lots()).containsExactly(lot);
         });
     }
 

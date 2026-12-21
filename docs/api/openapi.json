@@ -5062,6 +5062,65 @@
         "tags" : [ "factures-controller" ]
       }
     },
+    "/api/v1/finance/lots-transferables" : {
+      "get" : {
+        "operationId" : "listerLotsTransferables",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "siteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "denreeId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LotTransfertReponse"
+                  }
+                }
+              }
+            },
+            "description" : "Lots en stock et leur quantité restante"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site ou denrée manquant"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Site absent du tenant ou hors de la portée d'envoi"
+          }
+        },
+        "summary" : "Lots en stock d'une denrée au site émetteur, premier périmé d'abord (au plus 100), que l'envoi d'un transfert peut désigner (VF-58)",
+        "tags" : [ "lots-transfert-controller" ]
+      }
+    },
     "/api/v1/finance/mets" : {
       "get" : {
         "operationId" : "listerMetsFinance",
@@ -5429,6 +5488,85 @@
         },
         "summary" : "Transfert, lignes, actes et charge interne ; la version est rendue en ETag",
         "tags" : [ "transferts-controller" ]
+      }
+    },
+    "/api/v1/finance/transferts/{id}/annulation" : {
+      "post" : {
+        "operationId" : "annulerTransfert",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Version lue (ETag du transfert)",
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnnulationTransfertDemande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Transfert annulé ; ses denrées et leurs lots sont revenus à l'inventaire de l'émetteur, sans charge interne"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Motif manquant ou trop long"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Transfert absent du tenant, ou aucun de ses deux sites dans la portée d'envoi"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Transfert qui n'est pas en transit (à approuver, reçu, refusé, annulé) ou version dépassée"
+          },
+          "428" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "En-tête If-Match manquant"
+          }
+        },
+        "summary" : "Annule un transfert en transit (émetteur) ou le refuse à l'arrivée (bénéficiaire), avec son motif, sur la version lue (VF-58)",
+        "tags" : [ "annulation-transfert-controller" ]
       }
     },
     "/api/v1/finance/transferts/{id}/approbation" : {
@@ -16880,11 +17018,17 @@
       "ActesTransfertReponse" : {
         "type" : "object",
         "properties" : {
+          "annulation" : {
+            "$ref" : "#/components/schemas/ActeTransfertReponse"
+          },
           "decision" : {
             "$ref" : "#/components/schemas/ActeTransfertReponse"
           },
           "envoi" : {
             "$ref" : "#/components/schemas/ActeTransfertReponse"
+          },
+          "motifAnnulation" : {
+            "type" : "string"
           },
           "motifEcart" : {
             "type" : "string"
@@ -17047,6 +17191,14 @@
             "type" : "number"
           },
           "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "AnnulationTransfertDemande" : {
+        "type" : "object",
+        "properties" : {
+          "motif" : {
             "type" : "string"
           }
         }
@@ -22635,6 +22787,12 @@
       "LigneEnvoiDemande" : {
         "type" : "object",
         "properties" : {
+          "lots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LotDesigneDemande"
+            }
+          },
           "objetId" : {
             "type" : "string",
             "format" : "uuid"
@@ -22913,6 +23071,12 @@
           "coutUnitaire" : {
             "type" : "number"
           },
+          "lots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LotTransfertReponse"
+            }
+          },
           "objetId" : {
             "type" : "string",
             "format" : "uuid"
@@ -23103,6 +23267,18 @@
           }
         }
       },
+      "LotDesigneDemande" : {
+        "type" : "object",
+        "properties" : {
+          "lotId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantite" : {
+            "type" : "number"
+          }
+        }
+      },
       "LotReponse" : {
         "type" : "object",
         "properties" : {
@@ -23206,6 +23382,29 @@
             "items" : {
               "$ref" : "#/components/schemas/ResultatSynchronisationReponse"
             }
+          }
+        }
+      },
+      "LotTransfertReponse" : {
+        "type" : "object",
+        "properties" : {
+          "congeleLe" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lotId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "peremption" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "quantite" : {
+            "type" : "number"
           }
         }
       },

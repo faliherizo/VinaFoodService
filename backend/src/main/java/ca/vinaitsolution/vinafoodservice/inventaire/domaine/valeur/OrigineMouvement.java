@@ -20,4 +20,13 @@ public record OrigineMouvement(TypeOrigine type, UUID id) {
         return new OrigineMouvement(TypeOrigine.TRAITEUR, UUID.nameUUIDFromBytes(("traiteur:" + demande + ":" + rang)
                 .getBytes(StandardCharsets.UTF_8)));
     }
+
+    /**
+     * Origine du retour d'un transfert annulé en transit au site émetteur (VF-58, ADR 0185) : dérivée du transfert, distincte de sa
+     * sortie, pour que le retour ne s'écrive qu'une fois par denrée.
+     */
+    public static OrigineMouvement retourTransfert(UUID transfert) {
+        return new OrigineMouvement(TypeOrigine.TRANSFERT, UUID.nameUUIDFromBytes(("retour-transfert:" + transfert)
+                .getBytes(StandardCharsets.UTF_8)));
+    }
 }

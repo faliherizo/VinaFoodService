@@ -10,9 +10,13 @@ import java.util.UUID;
 public record TransfertDetailVue(TransfertVue transfert, List<LigneTransfertVue> lignes, Actes actes, Optional<ChargeInterneVue> charge,
                                  long version) {
 
-    /** Ligne : rang, objet, quantité envoyée, coût unitaire, valeur, quantité reçue. */
+    /** Ligne : rang, objet, quantité envoyée, coût unitaire, valeur, quantité reçue ; lots désignés ou sortis (VF-58). */
     public record LigneTransfertVue(int rang, UUID objetId, String objetNom, Optional<UUID> uniteId, Quantites quantites,
-                                    Valeurs valeurs) {
+                                    Valeurs valeurs, List<LotStockVue> lots) {
+
+        public LigneTransfertVue {
+            lots = List.copyOf(lots);
+        }
     }
 
     /** Envoyée et reçue. */
@@ -23,9 +27,15 @@ public record TransfertDetailVue(TransfertVue transfert, List<LigneTransfertVue>
     public record Valeurs(BigDecimal coutUnitaire, BigDecimal valeur) {
     }
 
-    /** Qui a envoyé, décidé, reçu ; motifs d'un refus ou d'un écart. */
+    /** Qui a envoyé, décidé, reçu ; motifs d'un refus ou d'un écart ; qui a annulé et pourquoi (VF-58). */
     public record Actes(Acte envoi, Optional<Acte> decision, Optional<String> motifRefus, Optional<Acte> reception,
-                        Optional<String> motifEcart) {
+                        Optional<String> motifEcart, Annulation annulation) {
+    }
+
+    /** Annulation d'un transfert en transit : qui, quand et son motif ; vide pour un transfert jamais annulé. */
+    public record Annulation(Optional<Acte> acte, Optional<String> motif) {
+
+        public static final Annulation AUCUNE = new Annulation(Optional.empty(), Optional.empty());
     }
 
     /** Personne (sujet) et instant. */

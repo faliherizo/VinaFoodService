@@ -73,7 +73,7 @@ class EnvoyerTransfertTest {
             assertThat(sortie.site().valeur()).isEqualTo(camp.id());
             assertThat(sortie.transfert().valeur()).isEqualTo(cree.id());
             assertThat(sortie.acte().par()).isEqualTo(CHEF);
-            assertThat(sortie.lignes()).containsExactly(new StocksTransfert.LigneStock(farine.id(), q("5"), Optional.empty()));
+            assertThat(sortie.lignes()).containsExactly(new StocksTransfert.LigneStock(farine.id(), q("5"), Optional.empty(), List.of()));
         });
         TransfertIntersite envoye = banc.registres.charger(banc.locataire, new TransfertId(cree.id())).orElseThrow();
         assertThat(envoye.valeur()).isEqualByComparingTo("9.00");

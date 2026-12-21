@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { ReferencesFinance, Transfert } from "../../domaine/modele/Finance";
-import { autreSite, estADecider, estARecevoir, nomSite } from "../../domaine/regle/transferts";
+import { autreSite, estAAnnuler, estADecider, estARecevoir, nomSite } from "../../domaine/regle/transferts";
 import { useFormatMontant, useFormatQuantite } from "./useFormats";
 
 export interface ActionsTransfert {
@@ -8,6 +8,8 @@ export interface ActionsTransfert {
   readonly onRecevoir?: (transfert: Transfert) => void;
   /** Présente : un transfert du site émetteur qui attend l'approbation peut être approuvé ou refusé. */
   readonly onDecider?: (transfert: Transfert) => void;
+  /** Présente : un transfert en transit peut être annulé par l'émetteur ou refusé à l'arrivée par le bénéficiaire. */
+  readonly onAnnuler?: (transfert: Transfert) => void;
 }
 
 interface Proprietes {
@@ -35,15 +37,21 @@ function Contenu({ transfert, references }: { readonly transfert: Transfert; rea
 
 function Action({ transfert, siteId, actions }: { readonly transfert: Transfert; readonly siteId: string; readonly actions: ActionsTransfert }) {
   const { t } = useTranslation();
-  if (actions.onRecevoir !== undefined && estARecevoir(transfert, siteId)) {
-    const recevoir = actions.onRecevoir;
-    return <button type="button" onClick={() => recevoir(transfert)}>{t("finance.recevoir", { numero: transfert.numero })}</button>;
-  }
-  if (actions.onDecider !== undefined && estADecider(transfert, siteId)) {
-    const decider = actions.onDecider;
-    return <button type="button" onClick={() => decider(transfert)}>{t("finance.decider", { numero: transfert.numero })}</button>;
-  }
-  return null;
+  const boutons = [
+    { cle: "recevoir", action: estARecevoir(transfert, siteId) ? actions.onRecevoir : undefined },
+    { cle: "decider", action: estADecider(transfert, siteId) ? actions.onDecider : undefined },
+    { cle: "annuler", action: estAAnnuler(transfert, siteId) ? actions.onAnnuler : undefined },
+  ].flatMap(({ cle, action }) => (action === undefined ? [] : [{ cle, action }]));
+  if (boutons.length === 0) return null;
+  return (
+    <div className="actions-transfert">
+      {boutons.map(({ cle, action }) => (
+        <button key={cle} type="button" className={cle === "annuler" ? "bouton-danger" : undefined} onClick={() => action(transfert)}>
+          {t(`finance.${cle}`, { numero: transfert.numero })}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /** Transferts d'un site ; à 390 px, chaque ligne devient une carte où l'en-tête de colonne précède chaque valeur. */

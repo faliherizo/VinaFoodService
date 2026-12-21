@@ -73,7 +73,7 @@ public class EnvoyerTransfertGestionnaire {
         List<LigneTransfert> lignes = new ArrayList<>();
         for (int rang = 0; rang < envoi.lignes().size(); rang++) {
             EnvoiVerifie.LigneVerifiee ligne = envoi.lignes().get(rang);
-            lignes.add(new LigneTransfert(rang + 1, ligne.objet(), ligne.quantite(), estimees.get(rang), Optional.empty()));
+            lignes.add(new LigneTransfert(rang + 1, ligne.objet(), ligne.quantite(), estimees.get(rang), Optional.empty(), ligne.lots()));
         }
         return lignes;
     }

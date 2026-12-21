@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.TransfertVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TransfertId;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.ChargeInterneDepot;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.LigneTransfertDepot;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.LotTransfertDepot;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.ParametresFinanceDepot;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.TransfertDepot;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.jpa.ChargeInterneJpa;
@@ -42,7 +43,8 @@ public class LecturesFinanceAdaptateur implements TransfertLecture, ParametresFi
     private final PorteeLocataire portee;
 
     /** Dépôts lus. */
-    public record Depots(TransfertDepot transferts, LigneTransfertDepot lignes, ChargeInterneDepot charges, ParametresFinanceDepot parametres) {
+    public record Depots(TransfertDepot transferts, LigneTransfertDepot lignes, LotTransfertDepot lots, ChargeInterneDepot charges,
+                         ParametresFinanceDepot parametres) {
     }
 
     public LecturesFinanceAdaptateur(Depots depots, EntityManager entites, PorteeLocataire portee) {
@@ -83,8 +85,10 @@ public class LecturesFinanceAdaptateur implements TransfertLecture, ParametresFi
     public Optional<TransfertDetailVue> transfert(LocataireId locataire, TransfertId transfert) {
         portee.appliquer(locataire);
         return depots.transferts().findByLocataireIdAndId(locataire.valeur(), transfert.valeur()).map(ligne -> FinancePersistanceMappeur
-                .detail(ligne, depots.lignes().findByLocataireIdAndTransfertIdOrderByRang(locataire.valeur(), transfert.valeur()),
-                        depots.charges().findByLocataireIdAndTransfertId(locataire.valeur(), transfert.valeur())));
+                .detail(ligne, new FinancePersistanceMappeur.LignesLues(depots.lignes().findByLocataireIdAndTransfertIdOrderByRang(
+                        locataire.valeur(), transfert.valeur()), depots.lots().findByLocataireIdAndTransfertIdOrderByRangAscOrdreAsc(
+                        locataire.valeur(), transfert.valeur())), depots.charges().findByLocataireIdAndTransfertId(locataire.valeur(),
+                        transfert.valeur())));
     }
 
     @Override

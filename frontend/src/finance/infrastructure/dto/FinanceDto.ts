@@ -49,12 +49,22 @@ export interface ActeTransfertDto {
   readonly le: string;
 }
 
+export interface LotTransfertDto {
+  readonly lotId: string;
+  readonly numero: string | null;
+  readonly peremption: string | null;
+  readonly congeleLe: string | null;
+  readonly quantite: number;
+}
+
 export interface TransfertDetailDto {
   readonly transfert: TransfertDto;
   readonly lignes: readonly { readonly rang: number; readonly objetId: string; readonly objetNom: string; readonly uniteId: string | null;
-    readonly quantite: number; readonly quantiteRecue: number | null; readonly coutUnitaire: number; readonly valeur: number }[];
+    readonly quantite: number; readonly quantiteRecue: number | null; readonly coutUnitaire: number; readonly valeur: number;
+    readonly lots?: readonly LotTransfertDto[] | null }[];
   readonly actes: { readonly envoi: ActeTransfertDto; readonly decision: ActeTransfertDto | null; readonly motifRefus: string | null;
-    readonly reception: ActeTransfertDto | null; readonly motifEcart: string | null };
+    readonly reception: ActeTransfertDto | null; readonly motifEcart: string | null; readonly annulation?: ActeTransfertDto | null;
+    readonly motifAnnulation?: string | null };
   readonly chargeInterne: { readonly id: string; readonly montant: number; readonly typeChargeId: string; readonly inscriteLe: string } | null;
   readonly version: number;
 }

@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.AnnulerTransfertGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.DeciderTransfertGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.EnvoyerTransfertGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.RecevoirTransfertGestionnaire;
@@ -20,6 +21,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.TransfertLectu
 import ca.vinaitsolution.vinafoodservice.finance.application.port.UniteDeTravailFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.LireParametresFinanceGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.LireTransfertGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerLotsTransferablesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerMetsFinanceGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerTransfertsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.RechercherDenreesFinanceGestionnaire;
@@ -34,6 +36,7 @@ import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.adap
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.adaptateur.TransfertRepositoryAdaptateur;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.ChargeInterneDepot;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.LigneTransfertDepot;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.LotTransfertDepot;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.ParametresFinanceDepot;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.TransfertDepot;
 import jakarta.persistence.EntityManager;
@@ -45,14 +48,14 @@ import org.springframework.context.annotation.Configuration;
 public class ConfigurationFinance {
 
     @Bean
-    TransfertRepositoryAdaptateur.Depots depotsTransferts(TransfertDepot transferts, LigneTransfertDepot lignes) {
-        return new TransfertRepositoryAdaptateur.Depots(transferts, lignes);
+    TransfertRepositoryAdaptateur.Depots depotsTransferts(TransfertDepot transferts, LigneTransfertDepot lignes, LotTransfertDepot lots) {
+        return new TransfertRepositoryAdaptateur.Depots(transferts, lignes, lots);
     }
 
     @Bean
-    LecturesFinanceAdaptateur.Depots depotsLecturesFinance(TransfertDepot transferts, LigneTransfertDepot lignes, ChargeInterneDepot charges,
+    LecturesFinanceAdaptateur.Depots depotsLecturesFinance(TransfertRepositoryAdaptateur.Depots agregat, ChargeInterneDepot charges,
                                                            ParametresFinanceDepot parametres) {
-        return new LecturesFinanceAdaptateur.Depots(transferts, lignes, charges, parametres);
+        return new LecturesFinanceAdaptateur.Depots(agregat.transferts(), agregat.lignes(), agregat.lots(), charges, parametres);
     }
 
     @Bean
@@ -113,6 +116,19 @@ public class ConfigurationFinance {
                                                                 UniteDeTravailFinance unite, ServicesCommuns communs) {
         return new RecevoirTransfertGestionnaire(acces, valorisation,
                 new RecevoirTransfertGestionnaire.Services(communs.horloge(), unite, communs.identifiants(), communs.evenements()));
+    }
+
+    @Bean
+    AnnulerTransfertGestionnaire annulerTransfertGestionnaire(AccesTransferts acces, ValorisationTransferts valorisation,
+                                                              UniteDeTravailFinance unite, ServicesCommuns communs) {
+        return new AnnulerTransfertGestionnaire(acces, valorisation,
+                new AnnulerTransfertGestionnaire.Services(communs.horloge(), unite, communs.evenements()));
+    }
+
+    @Bean
+    ListerLotsTransferablesGestionnaire listerLotsTransferablesGestionnaire(StocksTransfert stocks, SitesFinance sites,
+                                                                            PorteeUtilisateur portee) {
+        return new ListerLotsTransferablesGestionnaire(stocks, sites, portee);
     }
 
     @Bean

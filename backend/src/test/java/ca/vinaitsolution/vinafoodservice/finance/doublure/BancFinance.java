@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.evenement.EvenementDomai
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.AnnulerTransfertGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.DeciderTransfertGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.EnvoyerTransfertGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.RecevoirTransfertGestionnaire;
@@ -11,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnai
 import ca.vinaitsolution.vinafoodservice.finance.application.port.UniteDeTravailFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.LireParametresFinanceGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.LireTransfertGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerLotsTransferablesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerMetsFinanceGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerTransfertsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.RechercherDenreesFinanceGestionnaire;
@@ -64,6 +66,15 @@ public final class BancFinance {
     public RecevoirTransfertGestionnaire recevoir() {
         return new RecevoirTransfertGestionnaire(acces, valorisation, new RecevoirTransfertGestionnaire.Services(horloge, unite, identifiants,
                 evenements::add));
+    }
+
+    public AnnulerTransfertGestionnaire annuler() {
+        return new AnnulerTransfertGestionnaire(acces, valorisation, new AnnulerTransfertGestionnaire.Services(horloge, unite,
+                evenements::add));
+    }
+
+    public ListerLotsTransferablesGestionnaire listerLots() {
+        return new ListerLotsTransferablesGestionnaire(sources, sources, portee);
     }
 
     public RemplacerParametresFinanceGestionnaire remplacerParametres() {

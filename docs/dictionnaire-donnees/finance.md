@@ -2,16 +2,18 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-21 table(s), 44 opération(s) d'API.
+22 table(s), 46 opération(s) d'API.
 
 ## Exigences servies
 
+- EF-34 — VF-58
+- EF-39 — VF-58
 - EF-43 — VF-21, VF-41, VF-44, VF-46
 - EF-47 — VF-41
 - EF-51 — VF-22, VF-41, VF-44, VF-45, VF-48, VF-52
 - EF-52 — VF-22, VF-44, VF-45, VF-52
 - EF-53 — VF-22, VF-45, VF-48, VF-52
-- EF-54 — VF-23, VF-48
+- EF-54 — VF-23, VF-48, VF-58
 - EF-56 — VF-27, VF-41
 - EF-57 — VF-48
 - EF-60 — VF-52
@@ -402,6 +404,33 @@ Index : `ligne_ajustement_en_cours_uk` unique (locataire_id, facture_id, denree_
 | `ligne_transfert_recue_ck` | vérification | `CHECK (quantite_recue IS NULL OR quantite_recue BETWEEN 0 AND quantite)` |
 | `ligne_transfert_valeur_ck` | vérification | `CHECK (cout_unitaire >= 0 AND valeur >= 0)` |
 
+### `finance.lot_transfert`
+
+- Créée par le changeset `vinafood:finance:vf58-transferts-lots-annulation` — ADR 0185, EF-34, EF-54, VF-58
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : DELETE, INSERT, SELECT
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `transfert_id` | UUID | oui |  |
+| `rang` | INTEGER | oui |  |
+| `ordre` | INTEGER | oui |  |
+| `lot_id` | UUID | oui |  |
+| `numero` | VARCHAR(40) | non |  |
+| `peremption` | DATE | non |  |
+| `congele_le` | DATE | non |  |
+| `quantite` | NUMERIC(14, 3) | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `lot_transfert_pk` | clé primaire | `PRIMARY KEY (locataire_id, transfert_id, rang, ordre)` |
+| `lot_transfert_ligne_fk` | clé étrangère | `FOREIGN KEY (locataire_id, transfert_id, rang) REFERENCES finance.ligne_transfert (locataire_id, transfert_id, rang)` |
+| `lot_transfert_lot_uk` | unicité | `UNIQUE (locataire_id, transfert_id, rang, lot_id)` |
+| `lot_transfert_ordre_ck` | vérification | `CHECK (ordre BETWEEN 1 AND 100)` |
+| `lot_transfert_quantite_ck` | vérification | `CHECK (quantite > 0 AND quantite <= 1000000)` |
+
 ### `finance.montant_budget`
 
 - Créée par le changeset `vinafood:finance:003-budgets-journal` — ADR 0159, ADR 0160, EF-51, EF-53, VF-22
@@ -607,7 +636,7 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/taux-change` ; `POST /ap
 
 ### `finance.transfert`
 
-- Créée par le changeset `vinafood:finance:001-transferts-charges-internes` — ADR 0134, ADR 0135, EF-54, VF-23
+- Créée par le changeset `vinafood:finance:001-transferts-charges-internes` — ADR 0134, ADR 0135, ADR 0185, EF-34, EF-54, VF-23, VF-58
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT, UPDATE
@@ -634,23 +663,27 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/taux-change` ; `POST /ap
 | `recu_par` | VARCHAR(255) | non |  |
 | `recu_le` | TIMESTAMPTZ | non |  |
 | `motif_ecart` | VARCHAR(500) | non |  |
+| `annule_par` | VARCHAR(255) | non |  |
+| `annule_le` | TIMESTAMPTZ | non |  |
+| `motif_annulation` | VARCHAR(500) | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `transfert_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 | `transfert_numero_uk` | unicité | `UNIQUE (locataire_id, numero)` |
 | `transfert_nature_ck` | vérification | `CHECK (nature IN ('DENREES', 'PRODUCTION_CENTRALISEE'))` |
-| `transfert_etat_ck` | vérification | `CHECK (etat IN ('A_APPROUVER', 'EN_TRANSIT', 'RECU', 'REFUSE'))` |
 | `transfert_sites_ck` | vérification | `CHECK (site_emetteur_id <> site_beneficiaire_id)` |
 | `transfert_version_ck` | vérification | `CHECK (version >= 0)` |
-| `transfert_expedition_ck` | vérification | `CHECK ((etat IN ('EN_TRANSIT', 'RECU')) = (expedie_le IS NOT NULL))` |
 | `transfert_refus_ck` | vérification | `CHECK ((etat = 'REFUSE') = (motif_refus IS NOT NULL))` |
 | `transfert_reception_ck` | vérification | `CHECK ((etat = 'RECU') = (recu_le IS NOT NULL) AND (recu_le IS NULL) = (recu_par IS NULL))` |
 | `transfert_decision_ck` | vérification | `CHECK ((decide_le IS NULL) = (decide_par IS NULL))` |
+| `transfert_etat_ck` | vérification | `CHECK (etat IN ('A_APPROUVER', 'EN_TRANSIT', 'RECU', 'REFUSE', 'ANNULE'))` |
+| `transfert_expedition_ck` | vérification | `CHECK ((etat IN ('EN_TRANSIT', 'RECU', 'ANNULE')) = (expedie_le IS NOT NULL))` |
+| `transfert_annulation_ck` | vérification | `CHECK ((etat = 'ANNULE') = (annule_le IS NOT NULL) AND (annule_le IS NULL) = (annule_par IS NULL) AND (annule_le IS NULL) = (motif_annulation IS NULL))` |
 
 Index : `transfert_emetteur_ix` (locataire_id, site_emetteur_id, envoye_le DESC, id) ; `transfert_beneficiaire_ix` (locataire_id, site_beneficiaire_id, envoye_le DESC, id)
 
-Opérations d'API qui la nomment : `GET /api/v1/finance/transferts` ; `POST /api/v1/finance/transferts` ; `GET /api/v1/finance/transferts/{id}` ; `POST /api/v1/finance/transferts/{id}/approbation` ; `POST /api/v1/finance/transferts/{id}/reception` ; `POST /api/v1/finance/transferts/{id}/refus`
+Opérations d'API qui la nomment : `GET /api/v1/finance/transferts` ; `POST /api/v1/finance/transferts` ; `GET /api/v1/finance/transferts/{id}` ; `POST /api/v1/finance/transferts/{id}/annulation` ; `POST /api/v1/finance/transferts/{id}/approbation` ; `POST /api/v1/finance/transferts/{id}/reception` ; `POST /api/v1/finance/transferts/{id}/refus`
 
 ## Opérations d'API du module
 
@@ -688,6 +721,7 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/transferts` ; `POST /api
 | POST | `/api/v1/finance/demandes/{id}/reponse` | `consignerReponseDemandeAjustement` |
 | GET | `/api/v1/finance/denrees` | `rechercherDenreesFinance` |
 | POST | `/api/v1/finance/factures` | `saisirFactureFournisseur` |
+| GET | `/api/v1/finance/lots-transferables` | `listerLotsTransferables` |
 | GET | `/api/v1/finance/mets` | `listerMetsFinance` |
 | GET | `/api/v1/finance/parametres` | `lireParametresFinance` |
 | PUT | `/api/v1/finance/parametres` | `remplacerParametresFinance` |
@@ -697,6 +731,7 @@ Opérations d'API qui la nomment : `GET /api/v1/finance/transferts` ; `POST /api
 | GET | `/api/v1/finance/transferts` | `listerTransferts` |
 | POST | `/api/v1/finance/transferts` | `envoyerTransfert` |
 | GET | `/api/v1/finance/transferts/{id}` | `lireTransfert` |
+| POST | `/api/v1/finance/transferts/{id}/annulation` | `annulerTransfert` |
 | POST | `/api/v1/finance/transferts/{id}/approbation` | `approuverTransfert` |
 | POST | `/api/v1/finance/transferts/{id}/reception` | `recevoirTransfert` |
 | POST | `/api/v1/finance/transferts/{id}/refus` | `refuserTransfert` |

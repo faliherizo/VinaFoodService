@@ -1,14 +1,14 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type { FinanceGateway } from "../../application/port/FinanceGateway";
 import type {
-  DetailTransfert, ObjetTransferable, PageListe, ParametresFinance, ReferencesFinance, SaisieReception, SaisieTransfert, SensTransferts,
+  DetailTransfert, LotTransfert, ObjetTransferable, PageListe, ParametresFinance, ReferencesFinance, SaisieReception, SaisieTransfert, SensTransferts,
   Transfert, TransfertCree,
 } from "../../domaine/modele/Finance";
 import type {
-  ObjetFinanceDto, PageDto, ParametresFinanceDto, ReferencesFinanceDto, TransfertCreeDto, TransfertDetailDto, TransfertDto,
+  LotTransfertDto, ObjetFinanceDto, PageDto, ParametresFinanceDto, ReferencesFinanceDto, TransfertCreeDto, TransfertDetailDto, TransfertDto,
 } from "../dto/FinanceDto";
 import {
-  nombreSaisi, versCree, versDemandeReception, versDemandeTransfert, versDetail, versPage, versReferences, versTransfert,
+  nombreSaisi, versCree, versDemandeReception, versDemandeTransfert, versDetail, versLot, versPage, versReferences, versTransfert,
 } from "../mappeur/mappeurFinance";
 
 const FINANCE = "/api/v1/finance";
@@ -65,6 +65,14 @@ export class FinanceGatewayHttp implements FinanceGateway {
 
   async recevoir(id: string, saisie: SaisieReception, version: number): Promise<void> {
     await this.http.envoyer<unknown>(chemin(id, "/reception"), versDemandeReception(saisie), version);
+  }
+
+  async annuler(id: string, motif: string, version: number): Promise<void> {
+    await this.http.envoyer<unknown>(chemin(id, "/annulation"), { motif: motif.trim() === "" ? null : motif.trim() }, version);
+  }
+
+  async listerLots(siteId: string, denreeId: string): Promise<readonly LotTransfert[]> {
+    return (await this.http.lire<readonly LotTransfertDto[]>(`${FINANCE}/lots-transferables?${requete({ siteId, denreeId })}`)).map(versLot);
   }
 
   async lireParametres(): Promise<ParametresFinance> {

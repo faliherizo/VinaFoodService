@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.ObjetFinanceReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.ReferencesFinanceReponse;
+import ca.vinaitsolution.vinafoodservice.finance.api.dto.LotTransfertReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.TransfertDemande;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.TransfertDetailReponse;
 import ca.vinaitsolution.vinafoodservice.finance.api.dto.TransfertReponse;
@@ -12,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.commande.EnvoyerTra
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ObjetFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ReferenceFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ReferencesFinanceVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.LotStockVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.TransfertDetailVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.TransfertVue;
 
@@ -49,8 +51,16 @@ public final class FinanceApiMappeur {
     public static List<EnvoyerTransfertCommande.Ligne> lignes(TransfertDemande demande) {
         return Optional.ofNullable(demande.lignes()).orElseGet(List::of).stream()
                 .filter(Objects::nonNull)
-                .map(ligne -> new EnvoyerTransfertCommande.Ligne(Optional.ofNullable(ligne.objetId()), Optional.ofNullable(ligne.quantite())))
+                .map(ligne -> new EnvoyerTransfertCommande.Ligne(Optional.ofNullable(ligne.objetId()), Optional.ofNullable(ligne.quantite()),
+                        Optional.ofNullable(ligne.lots()).orElseGet(List::of).stream().filter(Objects::nonNull)
+                                .map(lot -> new EnvoyerTransfertCommande.LotDesigne(Optional.ofNullable(lot.lotId()),
+                                        Optional.ofNullable(lot.quantite()))).toList()))
                 .toList();
+    }
+
+    public static LotTransfertReponse lot(LotStockVue lot) {
+        return new LotTransfertReponse(lot.lot(), lot.numero().orElse(null), lot.peremption().orElse(null), lot.congeleLe().orElse(null),
+                lot.quantite());
     }
 
     public static TransfertReponse transfert(TransfertVue vue) {
@@ -67,14 +77,16 @@ public final class FinanceApiMappeur {
         return new TransfertDetailReponse(transfert(vue.transfert()), vue.lignes().stream().map(FinanceApiMappeur::ligne).toList(),
                 new TransfertDetailReponse.ActesTransfertReponse(acte(actes.envoi()), actes.decision().map(FinanceApiMappeur::acte).orElse(null),
                         actes.motifRefus().orElse(null), actes.reception().map(FinanceApiMappeur::acte).orElse(null),
-                        actes.motifEcart().orElse(null)),
+                        actes.motifEcart().orElse(null), actes.annulation().acte().map(FinanceApiMappeur::acte).orElse(null),
+                        actes.annulation().motif().orElse(null)),
                 vue.charge().map(charge -> new TransfertDetailReponse.ChargeInterneReponse(charge.id(), charge.montant(),
                         charge.typeChargeId(), charge.inscriteLe())).orElse(null), vue.version());
     }
 
     private static TransfertDetailReponse.LigneTransfertReponse ligne(TransfertDetailVue.LigneTransfertVue ligne) {
         return new TransfertDetailReponse.LigneTransfertReponse(ligne.rang(), ligne.objetId(), ligne.objetNom(), ligne.uniteId().orElse(null),
-                ligne.quantites().envoyee(), ligne.quantites().recue().orElse(null), ligne.valeurs().coutUnitaire(), ligne.valeurs().valeur());
+                ligne.quantites().envoyee(), ligne.quantites().recue().orElse(null), ligne.valeurs().coutUnitaire(), ligne.valeurs().valeur(),
+                ligne.lots().stream().map(FinanceApiMappeur::lot).toList());
     }
 
     private static TransfertDetailReponse.ActeTransfertReponse acte(TransfertDetailVue.Acte acte) {

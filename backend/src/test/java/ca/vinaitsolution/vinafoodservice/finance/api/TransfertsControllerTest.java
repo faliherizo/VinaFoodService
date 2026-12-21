@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Transferts intersites de bout en bout sur PostgreSQL réel (VF-23, EF-54) : envoi, approbation par une autre personne, sortie et
  * entrée de nature TRANSFERT au coût moyen pondéré de l'émetteur, charge interne du bénéficiaire, production centralisée au coût de
- * revient, portée d'organisation et versions.
+ * revient, portée d'organisation et versions ; lots choisis à l'envoi, reçus au site bénéficiaire, annulation en transit (VF-58).
  */
 class TransfertsControllerTest extends IntegrationPostgres {
 
@@ -235,6 +235,103 @@ class TransfertsControllerTest extends IntegrationPostgres {
         envoyer(get(FINANCE + "/mets").param("taille", "50"), lecteur).andExpect(status().isOk())
                 .andExpect(jsonPath("$.elements[*].nom").value(hasItem("Sauté")));
         envoyer(get(FINANCE + "/denrees").param("texte", "f"), lecteur).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void doitEnvoyerUnLotChoisiPuisAnnulerLeTransfertEnTransitEtRendreLeLotALEmetteur() throws Exception {
+        // Arrange
+        UUID lot = lot("F-1042", "10");
+        envoyer(get(FINANCE + "/lots-transferables").param("siteId", jeu.site.toString()).param("denreeId", jeu.farine.toString()), gerant)
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].lotId").value(lot.toString()))
+                .andExpect(jsonPath("$[0].numero").value("F-1042")).andExpect(jsonPath("$[0].quantite").value(10.0));
+        String transfert = idCree(envoyer(post(TRANSFERTS), gerant, envoiAvecLot(lot, "4")));
+        envoyer(get(TRANSFERTS + "/" + transfert), lecteur).andExpect(jsonPath("$.lignes[0].lots[0].lotId").value(lot.toString()))
+                .andExpect(jsonPath("$.lignes[0].lots[0].numero").value("F-1042"))
+                .andExpect(jsonPath("$.lignes[0].lots[0].peremption").value("2027-01-15"));
+        envoyer(post(TRANSFERTS + "/" + transfert + "/annulation"), gerant, "{\"motif\": \"Camion en panne\"}")
+                .andExpect(status().isPreconditionRequired());
+        envoyer(post(TRANSFERTS + "/" + transfert + "/annulation").header(HttpHeaders.IF_MATCH, "\"0\""), gerant, "{}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("motif"));
+        envoyer(post(TRANSFERTS + "/" + transfert + "/annulation").header(HttpHeaders.IF_MATCH, "\"0\""), lecteur,
+                "{\"motif\": \"Camion en panne\"}").andExpect(status().isForbidden());
+        envoyer(post(TRANSFERTS + "/" + transfert + "/annulation").header(HttpHeaders.IF_MATCH, "\"0\""),
+                Jetons.porteur(UUID.randomUUID(), "finance.lire", "finance.transferer"), "{\"motif\": \"Camion en panne\"}")
+                .andExpect(status().isNotFound());
+
+        // Act
+        ResultActions annulation = envoyer(post(TRANSFERTS + "/" + transfert + "/annulation").header(HttpHeaders.IF_MATCH, "\"0\""),
+                gerant, "{\"motif\": \"Camion en panne\"}");
+
+        // Assert
+        annulation.andExpect(status().isNoContent()).andExpect(header().string(HttpHeaders.ETAG, "\"1\""));
+        envoyer(get(TRANSFERTS + "/" + transfert), lecteur).andExpect(jsonPath("$.transfert.etat").value("ANNULE"))
+                .andExpect(jsonPath("$.actes.motifAnnulation").value("Camion en panne"))
+                .andExpect(jsonPath("$.actes.annulation.par").value(Jetons.sujet("finance.lire", "finance.transferer")))
+                .andExpect(jsonPath("$.chargeInterne").value(nullValue()));
+        assertThat(restantDuLot(lot)).isEqualByComparingTo("10");
+        assertThat(stock(jeu.site)).isEqualByComparingTo("25");
+        envoyer(post(TRANSFERTS + "/" + transfert + "/annulation").header(HttpHeaders.IF_MATCH, "\"1\""), gerant,
+                "{\"motif\": \"Encore\"}").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("finance.transfert.transition-invalide"));
+    }
+
+    @Test
+    void doitRecevoirLesLotsAuSiteBeneficiaireAvecLeurNumeroEtLeurPeremption() throws Exception {
+        // Arrange
+        UUID lot = lot("F-2001", "6");
+        String transfert = idCree(envoyer(post(TRANSFERTS), gerant, envoiAvecLot(lot, "5")));
+
+        // Act
+        ResultActions reception = envoyer(post(TRANSFERTS + "/" + transfert + "/reception").header(HttpHeaders.IF_MATCH, "\"0\""), gerant,
+                "{\"lignes\": [{\"quantiteRecue\": 5}]}");
+
+        // Assert
+        reception.andExpect(status().isNoContent());
+        envoyer(get(FINANCE + "/lots-transferables").param("siteId", jeu.autreSite.toString()).param("denreeId", jeu.farine.toString()),
+                gerant).andExpect(status().isOk()).andExpect(jsonPath("$[0].numero").value("F-2001"))
+                .andExpect(jsonPath("$[0].peremption").value("2027-01-15")).andExpect(jsonPath("$[0].quantite").value(5.0));
+        assertThat(restantDuLot(lot)).isEqualByComparingTo("1");
+        envoyer(get(FINANCE + "/lots-transferables").param("siteId", jeu.site.toString()), gerant).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("denreeId"));
+        envoyer(get(FINANCE + "/lots-transferables").param("siteId", UUID.randomUUID().toString()).param("denreeId", jeu.farine.toString()),
+                gerant).andExpect(status().isNotFound());
+        envoyer(get(FINANCE + "/lots-transferables").param("siteId", jeu.site.toString()).param("denreeId", jeu.farine.toString()),
+                lecteur).andExpect(status().isForbidden());
+        envoyer(post(TRANSFERTS), gerant, envoiAvecLot(lot, "2")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].champ").value("lignes[0].lots[0].quantite"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("finance.transfert.lot-insuffisant"));
+    }
+
+    /** Lot de farine en stock au site émetteur, créé de la quantité donnée. */
+    private UUID lot(String numero, String quantite) {
+        UUID lot = UUID.randomUUID();
+        proprietaire().sql("""
+                INSERT INTO inventaire.lot (locataire_id, id, site_id, denree_id, unite_id, numero, peremption, cree_par, cree_le)
+                VALUES (:t, :id, :site, :farine, :kg, :numero, DATE '2027-01-15', 'essai', now() - interval '1 day')
+                """).param("t", jeu.locataire).param("id", lot).param("site", jeu.site).param("farine", jeu.farine).param("kg", jeu.kg)
+                .param("numero", numero).update();
+        proprietaire().sql("""
+                INSERT INTO inventaire.imputation_lot (locataire_id, lot_id, quantite, raison, auteur, survenu_le)
+                VALUES (:t, :lot, :quantite::numeric, 'CREATION', 'essai', now() - interval '1 day')
+                """).param("t", jeu.locataire).param("lot", lot).param("quantite", quantite).update();
+        return lot;
+    }
+
+    private BigDecimal restantDuLot(UUID lot) {
+        return proprietaire().sql("SELECT sum(quantite) FROM inventaire.imputation_lot WHERE locataire_id = :t AND lot_id = :lot")
+                .param("t", jeu.locataire).param("lot", lot).query(BigDecimal.class).single();
+    }
+
+    private BigDecimal stock(UUID site) {
+        return proprietaire().sql("SELECT sum(quantite) FROM inventaire.mouvement WHERE locataire_id = :t AND site_id = :site "
+                + "AND denree_id = :farine").param("t", jeu.locataire).param("site", site).param("farine", jeu.farine)
+                .query(BigDecimal.class).single();
+    }
+
+    private String envoiAvecLot(UUID lot, String quantite) {
+        return "{\"nature\": \"DENREES\", \"siteEmetteurId\": \"" + jeu.site + "\", \"siteBeneficiaireId\": \"" + jeu.autreSite
+                + "\", \"typeChargeId\": \"" + typeDenrees + "\", \"lignes\": [{\"objetId\": \"" + jeu.farine + "\", \"quantite\": 5, "
+                + "\"lots\": [{\"lotId\": \"" + lot + "\", \"quantite\": " + quantite + "}]}]}";
     }
 
     private List<Map<String, Object>> mouvements(String transfert) {

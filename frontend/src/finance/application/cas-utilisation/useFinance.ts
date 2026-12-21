@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSession } from "../../../commun/application/cas-utilisation/useSession";
 import type {
-  DetailTransfert, ObjetTransferable, PageListe, ParametresFinance, ReferencesFinance, SaisieReception, SaisieTransfert, SensTransferts,
+  DetailTransfert, LotTransfert, ObjetTransferable, PageListe, ParametresFinance, ReferencesFinance, SaisieReception, SaisieTransfert, SensTransferts,
   Transfert, TransfertCree,
 } from "../../domaine/modele/Finance";
 import { clesFinance } from "../cle/clesFinance";
@@ -92,6 +92,27 @@ export function useRecevoirTransfert(): UseMutationResult<void, Error, Reception
   const gateway = useFinanceGateway();
   const relire = useRelireFinance();
   return useMutation({ mutationFn: ({ id, version, saisie }: Reception) => gateway.recevoir(id, saisie, version), onSuccess: relire });
+}
+
+/** Lots en stock d'une denrée au site émetteur (VF-58) ; rien n'est demandé sans site ni denrée. */
+export function useLotsTransferables(siteId: string, denreeId: string, actif: boolean): UseQueryResult<readonly LotTransfert[]> {
+  const gateway = useFinanceGateway();
+  const session = useSession();
+  return useQuery({ queryKey: clesFinance.lots(session.locataire(), siteId, denreeId), queryFn: () => gateway.listerLots(siteId, denreeId),
+    enabled: actif && siteId !== "" && denreeId !== "" });
+}
+
+interface Annulation {
+  readonly id: string;
+  readonly version: number;
+  readonly motif: string;
+}
+
+/** Annule un transfert en transit ou le refuse à l'arrivée (VF-58). */
+export function useAnnulerTransfert(): UseMutationResult<void, Error, Annulation> {
+  const gateway = useFinanceGateway();
+  const relire = useRelireFinance();
+  return useMutation({ mutationFn: ({ id, version, motif }: Annulation) => gateway.annuler(id, motif, version), onSuccess: relire });
 }
 
 export function useRemplacerParametresFinance(): UseMutationResult<void, Error, { readonly seuil: string; readonly version: number }> {
