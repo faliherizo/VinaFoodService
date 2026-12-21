@@ -1,6 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot;
 
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.jpa.AbonnementAlerteJpa;
+import org.springframework.data.domain.Limit;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -13,8 +15,13 @@ public interface AbonnementsAlertesDepot extends Repository<AbonnementAlerteJpa,
 
     List<AbonnementAlerteJpa> findByLocataireIdAndAbonneNatureAndAbonne(UUID locataireId, String abonneNature, String abonne);
 
-    /** Cibles du tenant, par abonné, au plus {@code limite}. */
-    @Query(value = "SELECT * FROM pilotage.abonnement_alerte WHERE locataire_id = :locataire "
-            + "ORDER BY abonne_nature, abonne, type, site_id NULLS FIRST LIMIT :limite", nativeQuery = true)
-    List<AbonnementAlerteJpa> tous(@Param("locataire") UUID locataire, @Param("limite") int limite);
+    /** Cibles du tenant, par abonné. */
+    @Query("""
+            select a from AbonnementAlerteJpa a where a.locataireId = :locataire
+            order by a.abonneNature, a.abonne, a.type, a.siteId nulls first""")
+    List<AbonnementAlerteJpa> tous(@Param("locataire") UUID locataire, Limit limite);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from AbonnementAlerteJpa a where a.locataireId = :locataire and a.abonneNature = :nature and a.abonne = :abonne")
+    void effacer(@Param("locataire") UUID locataire, @Param("nature") String nature, @Param("abonne") String abonne);
 }

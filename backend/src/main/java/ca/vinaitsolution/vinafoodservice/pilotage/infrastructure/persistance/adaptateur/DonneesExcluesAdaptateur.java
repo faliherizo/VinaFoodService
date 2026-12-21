@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.DonneeExclue;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.TraitementsAnomaliesDepot;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,11 +15,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Données des repas exclues des calculs, publiées par le pilotage (VF-39, ADR 0167) : une requête native au texte fixe, sous la
+ * Données des repas exclues des calculs, publiées par le pilotage (VF-39, ADR 0167) : une requête au texte fixe, sous la
  * portée RLS du tenant, sur le dernier traitement de chaque anomalie ; la donnée visée se lit dans la clé de l'anomalie.
  */
 @Component
 public class DonneesExcluesAdaptateur implements DonneesExclues {
+
+    /** Une clé au-delà de la borne du port : un dépassement se refuse, il ne se tronque pas. */
+    private static final Limit UNE_DE_TROP = Limit.of(EXCLUSIONS_MAX + 1);
 
     private final TraitementsAnomaliesDepot depot;
     private final PorteeLocataire portee;
@@ -36,7 +40,8 @@ public class DonneesExcluesAdaptateur implements DonneesExclues {
             return List.of();
         }
         portee.appliquer(locataire);
-        List<String> cles = depot.exclues(locataire.valeur(), demande.sites(), demande.du().toString(), demande.au().toString());
+        List<String> cles = depot.exclues(locataire.valeur(), demande.sites(),
+                new TraitementsAnomaliesDepot.Periode(demande.du().toString(), demande.au().toString()), UNE_DE_TROP);
         if (cles.size() > EXCLUSIONS_MAX) {
             throw new IllegalArgumentException("au plus " + EXCLUSIONS_MAX + " données exclues par lecture");
         }

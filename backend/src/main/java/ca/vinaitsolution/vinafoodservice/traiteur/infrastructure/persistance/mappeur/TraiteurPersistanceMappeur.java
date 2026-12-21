@@ -35,10 +35,42 @@ import ca.vinaitsolution.vinafoodservice.traiteur.infrastructure.persistance.jpa
 import java.util.List;
 import java.util.Optional;
 
-/** Passage des lignes du service de traiteur aux agrégats et aux vues. */
+/** Passage des lignes du service de traiteur aux agrégats et aux vues, et des agrégats aux lignes. */
 public final class TraiteurPersistanceMappeur {
 
     private TraiteurPersistanceMappeur() {
+    }
+
+    /** Ligne de la demande à écrire, à sa prochaine version. */
+    public static DemandeTraiteurJpa jpa(DemandeTraiteur demande) {
+        DemandeTraiteur.Identite identite = demande.identite();
+        Besoin besoin = demande.besoin();
+        Optional<CoutEstime> cout = demande.acceptation().map(DemandeTraiteur.Acceptation::cout);
+        return new DemandeTraiteurJpa(new DemandeTraiteurJpa.Cle(identite.id().valeur(), identite.locataire().valeur(),
+                identite.site().valeur(), identite.demandeur().sujet()),
+                new DemandeTraiteurJpa.Besoin(besoin.type().valeur(), besoin.moment().jour(), besoin.moment().heure(), besoin.personnes(),
+                        besoin.lieu().valeur(), besoin.restrictions().map(TexteBorne::valeur).orElse(null),
+                        besoin.remarques().map(TexteBorne::valeur).orElse(null)),
+                new DemandeTraiteurJpa.Suivi(demande.etat().name(), demande.message().map(TexteBorne::valeur).orElse(null),
+                        cout.map(CoutEstime::montant).orElse(null), cout.map(CoutEstime::estPartiel).orElse(null),
+                        demande.versionSuivante().numero(), demande.etapes().getFirst().le(),
+                        demande.avis().map(CourrielAvis::valeur).orElse(null)));
+    }
+
+    public static EtapeDemandeJpa jpa(EtapeDemandeJpa.Cle cle, DemandeId demande, int rang, Etape etape) {
+        return new EtapeDemandeJpa(cle, demande.valeur(), new EtapeDemandeJpa.Contenu(rang, etape.etat().name(), etape.par().sujet(),
+                etape.le(), etape.message().map(TexteBorne::valeur).orElse(null)));
+    }
+
+    public static ArticleProposeJpa jpa(ArticleProposeJpa.Cle cle, DemandeId demande, int rang, ArticlePropose article) {
+        return new ArticleProposeJpa(cle, demande.valeur(), new ArticleProposeJpa.Contenu(rang, article.nature().name(),
+                article.objetId(), article.nom(), article.quantite(), article.uniteId().orElse(null)));
+    }
+
+    public static ParametresTraiteurJpa jpa(ParametresTraiteur parametres) {
+        Revision revision = parametres.revision();
+        return new ParametresTraiteurJpa(parametres.locataire().valeur(), new ParametresTraiteurJpa.Contenu(parametres.delai().heures(),
+                parametres.estAvisCourrielActif(), revision.version().numero(), revision.auteur().orElseThrow().sujet(), revision.le()));
     }
 
     /** Agrégat reconstitué de sa ligne, de son journal et de sa proposition (vide avant l'acceptation). */

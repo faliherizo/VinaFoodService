@@ -35,6 +35,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.port.AccusesAlertesRep
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.port.ParametresAlertesRepository;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.adaptateur.ParametresAlertesRepositoryAdaptateur;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.NiveauxCritiquesDepot;
+import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.ParametresAlertesDepot;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.ReglagesAlertesDepot;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -111,7 +112,8 @@ public class ConfigurationAlertes {
     }
 
     @Bean
-    ParametresAlertesRepositoryAdaptateur.Enfants enfantsParametresAlertes(ReglagesAlertesDepot reglages, NiveauxCritiquesDepot niveaux) {
-        return new ParametresAlertesRepositoryAdaptateur.Enfants(reglages, niveaux);
+    ParametresAlertesRepositoryAdaptateur.Depots depotsParametresAlertes(ParametresAlertesDepot parametres,
+                                                                         ReglagesAlertesDepot reglages, NiveauxCritiquesDepot niveaux) {
+        return new ParametresAlertesRepositoryAdaptateur.Depots(parametres, reglages, niveaux);
     }
 }

@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Entité JPA de {@code pilotage.niveau_critique} (ADR 0009), en lecture : niveau critique d'une denrée, d'un site ou de tous. */
+/** Entité JPA de {@code pilotage.niveau_critique} (ADR 0009) : niveau critique d'une denrée, d'un site ou de tous. */
 @Entity
 @Table(schema = "pilotage", name = "niveau_critique")
 @IdClass(NiveauCritiqueJpa.Cle.class)
@@ -33,6 +33,15 @@ public class NiveauCritiqueJpa {
     }
 
     protected NiveauCritiqueJpa() {
+    }
+
+    /** Site nul : niveau de tous les sites. */
+    public NiveauCritiqueJpa(Cle cle, UUID denreeId, UUID siteId, BigDecimal quantite) {
+        this.locataireId = cle.locataireId();
+        this.id = cle.id();
+        this.denreeId = denreeId;
+        this.siteId = siteId;
+        this.quantite = quantite;
     }
 
     public UUID denreeId() {

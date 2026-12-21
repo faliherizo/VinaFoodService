@@ -66,6 +66,10 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
 - **Ordre des textes et des UUID** : il dépend du SGBD et de sa collation. Un essai ne suppose pas l'ordre des UUID.
 - **Lectures après un verrou** : elles supposent `READ COMMITTED`. Ne pas élever l'isolation d'une transaction qui prend un
   `VerrouTransactionnel`.
+- **`split_part` et valeur composée** (« type:nature:site|jour|… ») : `substring(x.cle, locate('|', x.cle) + 1, 10)`. Portable, mais plus
+  lent qu'une colonne sur une grande table (VF-70 : environ deux fois).
+- **Remplacer en bloc puis réinsérer sous la même clé** : si la ligne a été lue dans la transaction, `persist` échoue. L'effacement HQL
+  porte `clearAutomatically = true`.
 - **Mesure** : une requête réécrite sur une table volumineuse repasse par `EXPLAIN` et par son tir JMeter (ENF-12).
 
 ## 4. Ajouter un SGBD

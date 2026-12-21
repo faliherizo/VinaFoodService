@@ -1,7 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot;
 
-import ca.vinaitsolution.vinafoodservice.commun.application.port.DonneesExclues;
+import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.enregistrement.DerniereDecisionEnregistrement;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.jpa.TraitementAnomalieJpa;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -14,21 +15,34 @@ import java.util.UUID;
 public interface TraitementsAnomaliesDepot extends Repository<TraitementAnomalieJpa, TraitementAnomalieJpa.Cle> {
 
     /** Dernier traitement de chaque clé demandée (le plus récent, puis le plus grand identifiant à instant égal). */
-    @Query(value = "SELECT DISTINCT ON (cle) * FROM pilotage.traitement_anomalie WHERE locataire_id = :locataire AND cle IN (:cles) "
-            + "ORDER BY cle, traite_le DESC, id DESC", nativeQuery = true)
-    List<TraitementAnomalieJpa> derniers(@Param("locataire") UUID locataire, @Param("cles") Collection<String> cles);
+    @Query("""
+            select new ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.enregistrement.DerniereDecisionEnregistrement(r.cle, r.decision)
+            from (select t.cle as cle, t.decision as decision,
+                    row_number() over (partition by t.cle order by t.traiteLe desc, t.id desc) as rang
+                  from TraitementAnomalieJpa t where t.locataireId = :locataire and t.cle in (:cles)) r
+            where r.rang = 1""")
+    List<DerniereDecisionEnregistrement> derniers(@Param("locataire") UUID locataire, @Param("cles") Collection<String> cles);
 
     /**
      * Clés des anomalies de ces sites dont le dernier traitement les exclut des calculs, sur une donnée de repas (présence ou
-     * production) dont le jour (« site|jour|type ») tombe dans la période ; une clé de plus que la borne du port publié, pour que
-     * l'adaptateur refuse un dépassement au lieu de tronquer.
+     * production) dont le jour tombe dans la période. La clé s'écrit « type:nature:site|jour|type de repas:repère » : la nature suit le
+     * premier deux-points, le jour (10 caractères) la première barre.
      */
-    @Query(value = "SELECT d.cle FROM (SELECT DISTINCT ON (cle) cle, decision FROM pilotage.traitement_anomalie "
-            + "WHERE locataire_id = :locataire AND site_id IN (:sites) AND split_part(cle, ':', 2) IN ('PRESENCE', 'PRODUCTION') "
-            + "AND split_part(split_part(cle, ':', 3), '|', 2) BETWEEN :du AND :au ORDER BY cle, traite_le DESC, id DESC) d "
-            + "WHERE d.decision = 'EXCLUE' ORDER BY d.cle LIMIT " + (DonneesExclues.EXCLUSIONS_MAX + 1), nativeQuery = true)
-    List<String> exclues(@Param("locataire") UUID locataire, @Param("sites") Collection<UUID> sites, @Param("du") String du,
-                         @Param("au") String au);
+    @Query("""
+            select r.cle
+            from (select t.cle as cle, t.decision as decision,
+                    row_number() over (partition by t.cle order by t.traiteLe desc, t.id desc) as rang
+                  from TraitementAnomalieJpa t
+                  where t.locataireId = :locataire and t.siteId in (:sites)
+                    and (substring(t.cle, locate(':', t.cle) + 1, 9) = 'PRESENCE:' or substring(t.cle, locate(':', t.cle) + 1, 11) = 'PRODUCTION:')
+                    and substring(t.cle, locate('|', t.cle) + 1, 10) between :#{#periode.du()} and :#{#periode.au()}) r
+            where r.rang = 1 and r.decision = 'EXCLUE' order by r.cle""")
+    List<String> exclues(@Param("locataire") UUID locataire, @Param("sites") Collection<UUID> sites, @Param("periode") Periode periode,
+                         Limit limite);
+
+    /** Bornes incluses, au format des jours portés par les clés (ISO 8601). */
+    record Periode(String du, String au) {
+    }
 
     TraitementAnomalieJpa save(TraitementAnomalieJpa traitement);
 }

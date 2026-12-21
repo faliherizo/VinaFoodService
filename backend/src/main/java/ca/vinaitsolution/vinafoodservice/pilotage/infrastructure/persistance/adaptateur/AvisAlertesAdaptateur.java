@@ -11,8 +11,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AvisAlerteId;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.AvisAlertesDepot;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.jpa.AvisAlerteJpa;
-import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.sql.AbonnementsAlertesSql;
-import jakarta.persistence.EntityManager;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,12 +28,10 @@ import java.util.Set;
 public class AvisAlertesAdaptateur implements AvisAlertesRepository, AvisAlertesLecture {
 
     private final AvisAlertesDepot depot;
-    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public AvisAlertesAdaptateur(AvisAlertesDepot depot, EntityManager entites, PorteeLocataire portee) {
+    public AvisAlertesAdaptateur(AvisAlertesDepot depot, PorteeLocataire portee) {
         this.depot = depot;
-        this.entites = entites;
         this.portee = portee;
     }
 
@@ -42,25 +39,22 @@ public class AvisAlertesAdaptateur implements AvisAlertesRepository, AvisAlertes
     @Transactional
     public List<AvisAlerte> emettre(LocataireId locataire, List<AvisAlerte> avis) {
         portee.appliquer(locataire);
-        return avis.stream().filter(emis -> entites.createNativeQuery(AbonnementsAlertesSql.INSERTION_AVIS)
-                .setParameter("locataire", locataire.valeur()).setParameter("id", emis.id()).setParameter("destinataire", emis.destinataire())
-                .setParameter("cle", emis.objet().cle()).setParameter("type", emis.objet().type().name())
-                .setParameter("site", emis.objet().site()).setParameter("le", emis.emisLe()).executeUpdate() == 1).toList();
+        return avis.stream().filter(emis -> depot.emettre(jpa(locataire, emis)) == 1).toList();
     }
 
     @Override
     @Transactional
     public boolean marquerLu(LocataireId locataire, AvisAlerteId avis, String destinataire, Instant le) {
         portee.appliquer(locataire);
-        return entites.createNativeQuery(AbonnementsAlertesSql.LECTURE_AVIS).setParameter("locataire", locataire.valeur())
-                .setParameter("id", avis.valeur()).setParameter("destinataire", destinataire).setParameter("le", le).executeUpdate() == 1;
+        return depot.marquerLu(locataire.valeur(), avis.valeur(), destinataire, le) == 1;
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<AvisAlerte> avis(LocataireId locataire, String destinataire, Pagination pagination) {
         portee.appliquer(locataire);
-        List<AvisAlerte> lus = depot.page(locataire.valeur(), destinataire, pagination.taille(), pagination.decalage()).stream()
+        List<AvisAlerte> lus = depot.page(locataire.valeur(), destinataire,
+                        PageRequest.of(pagination.page() - 1, pagination.taille())).stream()
                 .flatMap(ligne -> avis(ligne).stream()).toList();
         return new Page<>(lus, pagination.page(), pagination.taille(), depot.countByLocataireIdAndDestinataire(locataire.valeur(), destinataire));
     }
@@ -83,6 +77,11 @@ public class AvisAlertesAdaptateur implements AvisAlertesRepository, AvisAlertes
         }
         portee.appliquer(locataire);
         return Set.copyOf(depot.avisees(locataire.valeur(), destinataire, cles));
+    }
+
+    private static AvisAlerteJpa jpa(LocataireId locataire, AvisAlerte emis) {
+        return new AvisAlerteJpa(new AvisAlerteJpa.Cle(locataire.valeur(), emis.id()), emis.destinataire(),
+                new AvisAlerteJpa.Objet(emis.objet().cle(), emis.objet().type().name(), emis.objet().site()), emis.emisLe());
     }
 
     private static Optional<AvisAlerte> avis(AvisAlerteJpa ligne) {

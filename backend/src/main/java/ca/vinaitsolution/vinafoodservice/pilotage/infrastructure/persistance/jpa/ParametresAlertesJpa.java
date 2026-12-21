@@ -7,7 +7,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Entité JPA de {@code pilotage.parametres_alertes} (ADR 0009), en lecture : l'écriture est conditionnelle sur la version. */
+/** Entité JPA de {@code pilotage.parametres_alertes} (ADR 0009) : une ligne par tenant, écrite sur la version lue. */
 @Entity
 @Table(schema = "pilotage", name = "parametres_alertes")
 public class ParametresAlertesJpa {
@@ -22,6 +22,17 @@ public class ParametresAlertesJpa {
     private Instant modifieLe;
 
     protected ParametresAlertesJpa() {
+    }
+
+    public ParametresAlertesJpa(UUID locataireId, long version, String modifiePar, Instant modifieLe) {
+        this.locataireId = locataireId;
+        this.version = version;
+        this.modifiePar = modifiePar;
+        this.modifieLe = modifieLe;
+    }
+
+    public UUID locataireId() {
+        return locataireId;
     }
 
     public long version() {

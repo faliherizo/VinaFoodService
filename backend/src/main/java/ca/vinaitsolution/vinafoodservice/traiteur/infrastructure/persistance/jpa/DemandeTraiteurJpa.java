@@ -2,23 +2,27 @@ package ca.vinaitsolution.vinafoodservice.traiteur.infrastructure.persistance.jp
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.UUID;
 
-/** Entité JPA de {@code traiteur.demande} (ADR 0009), en lecture : l'écriture est conditionnelle sur la version (ADR 0040). */
+/** Entité JPA de {@code traiteur.demande} (ADR 0009), écrite sur la version chargée (ADR 0040). */
 @Entity
 @Table(schema = "traiteur", name = "demande")
+@IdClass(DemandeTraiteurJpa.Identifiant.class)
 public class DemandeTraiteurJpa {
 
     @Id
-    private UUID id;
-
     private UUID locataireId;
+
+    @Id
+    private UUID id;
 
     private UUID siteId;
 
@@ -52,6 +56,10 @@ public class DemandeTraiteurJpa {
 
     private String courrielAvis;
 
+    /** Clé composée. */
+    public record Identifiant(UUID locataireId, UUID id) implements Serializable {
+    }
+
     protected DemandeTraiteurJpa() {
     }
 
@@ -67,6 +75,27 @@ public class DemandeTraiteurJpa {
     /** État, dernier message, coût estimé, version, instant du dépôt et adresse d'avis consentie (ADR 0171). */
     public record Suivi(String etat, String message, BigDecimal coutEstime, Boolean coutPartiel, long version, Instant demandeeLe,
                         String courrielAvis) {
+    }
+
+    public DemandeTraiteurJpa(Cle cle, Besoin besoin, Suivi suivi) {
+        this.id = cle.id();
+        this.locataireId = cle.locataireId();
+        this.siteId = cle.siteId();
+        this.demandeur = cle.demandeur();
+        this.typeTraiteurId = besoin.typeTraiteurId();
+        this.jour = besoin.jour();
+        this.heure = besoin.heure();
+        this.personnes = besoin.personnes();
+        this.lieu = besoin.lieu();
+        this.restrictions = besoin.restrictions();
+        this.remarques = besoin.remarques();
+        this.etat = suivi.etat();
+        this.message = suivi.message();
+        this.coutEstime = suivi.coutEstime();
+        this.coutPartiel = suivi.coutPartiel();
+        this.version = suivi.version();
+        this.demandeeLe = suivi.demandeeLe();
+        this.courrielAvis = suivi.courrielAvis();
     }
 
     public Cle cle() {

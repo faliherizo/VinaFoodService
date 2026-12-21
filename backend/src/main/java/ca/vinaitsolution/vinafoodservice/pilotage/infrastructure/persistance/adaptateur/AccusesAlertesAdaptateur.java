@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.port.AccusesAlertesRep
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AccuseAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.EtatAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.AccusesAlertesDepot;
+import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.enregistrement.DerniereDecisionEnregistrement;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.jpa.AccuseAlerteJpa;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +50,6 @@ public class AccusesAlertesAdaptateur implements AccusesAlertesRepository, Accus
         }
         portee.appliquer(locataire);
         return depot.derniers(locataire.valeur(), cles).stream()
-                .collect(Collectors.toMap(AccuseAlerteJpa::cle, dernier -> EtatAlerte.valueOf(dernier.etat())));
+                .collect(Collectors.toMap(DerniereDecisionEnregistrement::cle, dernier -> EtatAlerte.valueOf(dernier.decision())));
     }
 }

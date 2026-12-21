@@ -12,9 +12,8 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAnomalie;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.ParametresAnomaliesDepot;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.ReglagesAnomaliesDepot;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.jpa.ParametresAnomaliesJpa;
-import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.sql.AnomaliesSql;
+import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.jpa.ReglageAnomalieJpa;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,22 +61,22 @@ public class ParametresAnomaliesRepositoryAdaptateur implements ParametresAnomal
     @Transactional
     public void enregistrer(ParametresAnomalies aEcrire, VersionAgregat versionLue) {
         portee.appliquer(aEcrire.locataire());
-        UUID locataire = aEcrire.locataire().valeur();
-        boolean estPremiere = versionLue.equals(VersionAgregat.INITIALE);
-        Query ecriture = entites.createNativeQuery(estPremiere ? AnomaliesSql.INSERTION_PARAMETRES : AnomaliesSql.MISE_A_JOUR_PARAMETRES);
-        if (!estPremiere) {
-            ecriture.setParameter("versionLue", versionLue.numero());
-        }
         Revision revision = aEcrire.revision();
-        int ecrites = ecriture.setParameter("locataire", locataire).setParameter("version", revision.version().numero())
-                .setParameter("par", revision.auteur().orElseThrow().sujet()).setParameter("le", revision.le()).executeUpdate();
+        ParametresAnomaliesJpa nouveaux = new ParametresAnomaliesJpa(aEcrire.locataire().valeur(), revision.version().numero(),
+                revision.auteur().orElseThrow().sujet(), revision.le());
+        int ecrites = versionLue.equals(VersionAgregat.INITIALE) ? parametres.inserer(nouveaux)
+                : parametres.mettreAJour(nouveaux, versionLue.numero());
         if (ecrites == 0) {
-            entites.clear();
             throw charger(aEcrire.locataire()).orElseGet(() -> ParametresAnomalies.parDefaut(aEcrire.locataire())).revision().concurrente();
         }
-        entites.createNativeQuery(AnomaliesSql.EFFACEMENT_REGLAGES).setParameter("locataire", locataire).executeUpdate();
-        aEcrire.reglages().forEach(reglage -> entites.createNativeQuery(AnomaliesSql.INSERTION_REGLAGE).setParameter("locataire", locataire)
-                .setParameter("type", reglage.type().name()).setParameter("actif", reglage.estActif())
-                .setParameter("seuil", reglage.seuil()).setParameter("fenetre", reglage.fenetre()).executeUpdate());
+        remplacerReglages(aEcrire);
+    }
+
+    private void remplacerReglages(ParametresAnomalies aEcrire) {
+        UUID locataire = aEcrire.locataire().valeur();
+        reglages.effacer(locataire);
+        aEcrire.reglages().forEach(reglage -> entites.persist(new ReglageAnomalieJpa(
+                new ReglageAnomalieJpa.Cle(locataire, reglage.type().name()), reglage.estActif(), reglage.seuil(), reglage.fenetre())));
+        entites.flush();
     }
 }

@@ -60,14 +60,6 @@ public class TraitementAnomalieJpa implements Persistable<TraitementAnomalieJpa.
         this.traiteLe = trace.le();
     }
 
-    public String cle() {
-        return cle;
-    }
-
-    public String decision() {
-        return decision;
-    }
-
     @Override
     public Cle getId() {
         return new Cle(locataireId, id);
