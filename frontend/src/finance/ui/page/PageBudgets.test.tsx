@@ -806,4 +806,19 @@ describe("PageBudgets — budgets, approbation, débours, journal, seuils", () =
     expect(await screen.findByRole("tab", { name: "Journal" })).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "Devises" })).not.toBeInTheDocument();
   });
+
+  it("annonce la devise de tenue et les taux en panne sans proposer de changer une devise non lue", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre({ ...contenuBudgets(), panneDevises: PANNE, panneListes: PANNE });
+
+    // Act
+    const panneau = await onglet(utilisateur, "Devises");
+
+    // Assert
+    await vi.waitFor(() => expect(within(panneau).getAllByRole("alert")).toHaveLength(2));
+    expect(within(panneau).queryByRole("button", { name: "Changer la devise de tenue" })).not.toBeInTheDocument();
+    expect(within(panneau).queryByRole("table")).not.toBeInTheDocument();
+    expect(await violations(panneau)).toEqual([]);
+  });
 });

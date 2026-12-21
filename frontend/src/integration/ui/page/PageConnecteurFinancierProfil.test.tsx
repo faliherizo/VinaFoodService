@@ -5,6 +5,7 @@ import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { CONNECTEUR_FINANCIER, ConnecteurFinancierMemoire } from "../../../test/ConnecteurFinancierMemoire";
 import { rendreRoute } from "../../../test/rendu";
+import type { ProfilOData } from "../../domaine/modele/ConnecteurFinancier";
 
 const CHEMIN = "/administration/connecteurs?onglet=financier";
 
@@ -95,5 +96,28 @@ describe("PageConnecteursReprise — profil OData du connecteur comptable (VF-47
     // Assert
     expect(await screen.findByText(/Des collections du profil OData sont absentes des métadonnées du service\. Absentes : Commitments, SupplierPayments\./))
       .toBeInTheDocument();
+  });
+
+  it("complète un champ que le profil lu ne nomme pas et change le filtre incrémental", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const connecteurFinancier = new ConnecteurFinancierMemoire();
+    const champs = Object.fromEntries(Object.entries(connecteurFinancier.profil.champs).filter(([code]) => code !== "CENTRE_COUTS"));
+    connecteurFinancier.profil = { ...connecteurFinancier.profil, champs: champs as ProfilOData["champs"] };
+    rendre(connecteurFinancier);
+    await utilisateur.click(await screen.findByRole("button", { name: "Modifier le profil OData" }));
+    const modale = within(screen.getByRole("dialog", { name: "Modifier le profil OData" }));
+    expect(modale.getByLabelText("Centre de coûts")).toHaveValue("");
+    await utilisateur.type(modale.getByLabelText("Centre de coûts"), "ZCostCenter");
+    const filtre = modale.getByDisplayValue("LastChangeDateTime");
+    await utilisateur.clear(filtre);
+    await utilisateur.type(filtre, "ZChangedAt");
+
+    // Act
+    await utilisateur.click(modale.getByRole("button", { name: "Enregistrer le profil" }));
+
+    // Assert
+    await expect.poll(() => connecteurFinancier.profil).toMatchObject({ filtreIncremental: "ZChangedAt",
+      champs: { CENTRE_COUTS: "ZCostCenter", DEVISE: "Currency" } });
   });
 });

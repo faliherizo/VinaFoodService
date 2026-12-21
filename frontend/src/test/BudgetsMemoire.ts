@@ -27,6 +27,7 @@ export interface DonneesBudgets {
   readonly panneConsommation?: Error;
   readonly pannePrevisionnel?: Error;
   readonly panneListes?: Error;
+  readonly panneDevises?: Error;
   readonly refusBudget?: Error;
   readonly refusApprobation?: Error;
   readonly refusDebours?: Error;
@@ -156,7 +157,7 @@ export class BudgetsMemoire implements BudgetsGateway {
   }
 
   lireDevises(): Promise<ParametresDevise> {
-    return Promise.resolve(this.donnees.devises ?? { deviseTenue: "CAD", seuilApprobation: null, version: 0 });
+    return rejet(this.donnees.panneDevises) ?? Promise.resolve(this.donnees.devises ?? { deviseTenue: "CAD", seuilApprobation: null, version: 0 });
   }
 
   remplacerDeviseTenue(devise: string, parametres: ParametresDevise): Promise<void> {

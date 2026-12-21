@@ -106,4 +106,33 @@ describe("PageCreditsFournisseur — réponse du fournisseur par le portail (EF-
     // Assert
     expect(await screen.findByText("Aucune demande dans cet état.")).toBeInTheDocument();
   });
+
+  it("garde la modale ouverte et relie au motif le refus du serveur, puis se referme sans répondre", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { controlePrix } = rendre({ ...contenuControlePrix(),
+      refusTransition: new ErreurApi(400, "commun.validation.invalide", [{ champ: "motif", code: "finance.demande.motif-invalide" }]) });
+    await utilisateur.click(await screen.findByRole("button", { name: "Refuser CR-2026-0001" }));
+    const modale = await screen.findByRole("dialog", { name: "Refuser la demande CR-2026-0001" });
+    await utilisateur.type(within(modale).getByLabelText("Motif du refus"), "Prix déjà crédité");
+    await utilisateur.click(within(modale).getByRole("button", { name: "Refuser CR-2026-0001" }));
+    expect(await within(modale).findAllByText("Saisissez un motif de 1 à 500 caractères")).toHaveLength(1);
+    expect(within(modale).getByLabelText("Motif du refus")).toHaveAttribute("aria-invalid", "true");
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Fermer" }));
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(controlePrix.transitions).toEqual([]);
+  });
+
+  it("annonce des demandes illisibles, sans tableau", async () => {
+    // Act
+    rendre({ ...contenuControlePrix(), panneDemandes: new ErreurApi(503, "commun.service-indisponible") });
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
 });

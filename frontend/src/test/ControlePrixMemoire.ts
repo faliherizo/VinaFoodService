@@ -27,6 +27,8 @@ export interface DonneesControlePrix {
   /** Pièces jointes par demande (VF-41). */
   readonly pieces?: Readonly<Record<string, readonly PieceJointe[]>>;
   readonly refusPiece?: Error;
+  readonly pannePieces?: Error;
+  readonly panneTelechargement?: Error;
   readonly panneExport?: Error;
 }
 
@@ -138,6 +140,7 @@ export class ControlePrixMemoire implements ControlePrixGateway {
   }
 
   listerPiecesJointes(demandeId: string): Promise<readonly PieceJointe[]> {
+    if (this.donnees.pannePieces !== undefined) return Promise.reject(this.donnees.pannePieces);
     return Promise.resolve([...(this.donnees.pieces?.[demandeId] ?? []), ...this.jointes.filter((jointe) => jointe.demandeId === demandeId)
       .map((jointe, rang) => ({ id: `jointe-${String(rang)}`, nom: jointe.nom, typeMedia: "application/pdf", taille: 1, empreinte: "0".repeat(64),
         deposeePar: "essai", deposeeLe: "2026-12-15T14:00:00Z" }))]);
@@ -150,6 +153,7 @@ export class ControlePrixMemoire implements ControlePrixGateway {
   }
 
   telechargerPiece(demandeId: string, pieceId: string): Promise<FichierTelecharge> {
+    if (this.donnees.panneTelechargement !== undefined) return Promise.reject(this.donnees.panneTelechargement);
     this.telechargees.push(`${demandeId}/${pieceId}`);
     return Promise.resolve({ nom: "piece.pdf", contenu: new Blob(["%PDF-"], { type: "application/pdf" }) });
   }

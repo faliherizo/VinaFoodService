@@ -504,4 +504,80 @@ describe("PagePrixFactures — saisie d'une facture et paramètres", () => {
     // Assert
     expect(await within(await screen.findByRole("dialog")).findByRole("alert")).toBeInTheDocument();
   });
+
+  it("refuse sur place un fichier vide, sans rien envoyer", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { controlePrix } = rendre();
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0001");
+    await utilisateur.upload(await within(modale).findByLabelText("Fichier à joindre"), new File([], "vide.pdf", { type: "application/pdf" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Joindre la pièce" }));
+
+    // Assert
+    expect(await within(modale).findByText("Joignez un fichier de 1 octet à 5 Mo")).toBeInTheDocument();
+    expect(controlePrix.jointes).toEqual([]);
+  });
+
+  it("relie au champ le refus du nom de fichier, écrit une seule fois", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre({ ...contenuControlePrix(),
+      refusPiece: new ErreurApi(400, "commun.validation.invalide", [{ champ: "nom", code: "finance.piece-jointe.nom-invalide" }]) });
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0001");
+    await utilisateur.upload(await within(modale).findByLabelText("Fichier à joindre"), new File(["%PDF-"], "nom.pdf", { type: "application/pdf" }));
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Joindre la pièce" }));
+
+    // Assert
+    expect(await within(modale).findAllByText(/Le nom du fichier doit compter de 1 à 120 caractères/u)).toHaveLength(1);
+    expect(within(modale).getByLabelText("Fichier à joindre")).toHaveAccessibleDescription(/Le nom du fichier doit compter/u);
+  });
+
+  it("annonce des pièces illisibles sans proposer d'en joindre", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre({ ...contenuControlePrix(), pannePieces: PANNE });
+
+    // Act
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0001");
+
+    // Assert
+    expect(await within(modale).findByRole("alert")).toBeInTheDocument();
+    expect(within(modale).queryByLabelText("Fichier à joindre")).not.toBeInTheDocument();
+  });
+
+  it("annonce un téléchargement échoué et garde la pièce dans la liste", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    rendre({ ...contenuControlePrix(), panneTelechargement: PANNE, pieces: { d1: [{ id: "p1", nom: "bon.pdf", typeMedia: "application/pdf",
+      taille: 2048, empreinte: "0".repeat(64), deposeePar: "essai", deposeeLe: "2026-12-15T14:00:00Z" }] } });
+    const modale = await ouvrirDemande(utilisateur, "CR-2026-0001");
+
+    // Act
+    await utilisateur.click(await within(modale).findByRole("button", { name: "Télécharger bon.pdf" }));
+
+    // Assert
+    expect(await within(modale).findByRole("alert")).toBeInTheDocument();
+    expect(within(modale).getByRole("button", { name: "Télécharger bon.pdf" })).toBeEnabled();
+  });
+
+  it("retient les deux canaux de réponse si la page soumet un choix inconnu", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const { controlePrix } = rendre();
+    await utilisateur.click(await screen.findByRole("button", { name: "Paramètres de contrôle" }));
+    const modale = await screen.findByRole("dialog", { name: "Paramètres du contrôle des prix" });
+    const choix = await within(modale).findByRole<HTMLSelectElement>("combobox");
+    choix.append(new Option("Inconnu", "INCONNU"));
+    choix.value = "INCONNU";
+
+    // Act
+    await utilisateur.click(within(modale).getByRole("button", { name: "Enregistrer" }));
+
+    // Assert
+    expect(controlePrix.parametres.map(({ saisie }) => saisie.reponseDemandes)).toEqual(["LES_DEUX"]);
+  });
 });
