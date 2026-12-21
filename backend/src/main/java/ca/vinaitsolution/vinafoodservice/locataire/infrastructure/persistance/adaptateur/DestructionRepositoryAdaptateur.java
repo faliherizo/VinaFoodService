@@ -8,8 +8,7 @@ import ca.vinaitsolution.vinafoodservice.locataire.domaine.port.DestructionRepos
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.Attestation;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.Effacement;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.MotifDestruction;
-import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.sql.LocataireSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.depot.DestructionDepot;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
@@ -25,7 +24,7 @@ import java.util.Optional;
 @Repository
 public class DestructionRepositoryAdaptateur implements DestructionRepository {
 
-    private final JdbcClient jdbc;
+    private final DestructionDepot depot;
     private final PorteePlateforme portee;
     private final JsonMapper json;
 
@@ -38,8 +37,8 @@ public class DestructionRepositoryAdaptateur implements DestructionRepository {
                                String empreinte) {
     }
 
-    public DestructionRepositoryAdaptateur(JdbcClient jdbc, PorteePlateforme portee, JsonMapper json) {
-        this.jdbc = jdbc;
+    public DestructionRepositoryAdaptateur(DestructionDepot depot, PorteePlateforme portee, JsonMapper json) {
+        this.depot = depot;
         this.portee = portee;
         this.json = json;
     }
@@ -48,8 +47,7 @@ public class DestructionRepositoryAdaptateur implements DestructionRepository {
     @Transactional(readOnly = true)
     public Optional<DemandeDestruction> charger(LocataireId locataire) {
         portee.appliquer();
-        return jdbc.sql(LocataireSql.DESTRUCTION).param("id", locataire.valeur()).query(String.class).optional()
-                .map(texte -> domaine(locataire, json.readValue(texte, Document.class)));
+        return depot.document(locataire.valeur()).map(texte -> domaine(locataire, json.readValue(texte, Document.class)));
     }
 
     @Override
@@ -69,8 +67,7 @@ public class DestructionRepositoryAdaptateur implements DestructionRepository {
         DemandeDestruction.Demande demande = destruction.demande();
         Document document = new Document(demande.demandeur().sujet(), demande.motif().texte(), demande.demandeeLe(),
                 destruction.attestation().map(DestructionRepositoryAdaptateur::document).orElse(null));
-        jdbc.sql(LocataireSql.ENREGISTRER_DESTRUCTION).param("id", demande.locataire().valeur()).param("destruction",
-                json.writeValueAsString(document)).update();
+        depot.enregistrer(demande.locataire().valeur(), json.writeValueAsString(document));
     }
 
     private static AttestationDocument document(Attestation attestation) {

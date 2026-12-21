@@ -47,6 +47,14 @@ public class RepasCycleJpa {
     protected RepasCycleJpa() {
     }
 
+    public RepasCycleJpa(Cle cle, List<UUID> choix) {
+        this.locataireId = cle.locataireId();
+        this.cycleId = cle.cycleId();
+        this.jour = cle.jour();
+        this.typeRepasId = cle.typeRepasId();
+        this.choix = List.copyOf(choix);
+    }
+
     public int jour() {
         return jour;
     }

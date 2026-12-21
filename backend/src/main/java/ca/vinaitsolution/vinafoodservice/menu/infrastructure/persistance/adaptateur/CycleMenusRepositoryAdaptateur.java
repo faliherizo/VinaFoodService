@@ -15,16 +15,17 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.CycleMenusDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.RepasCycleDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.CycleMenusJpa;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.ModificationMenuJpa;
+import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.RepasCycleJpa;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.mappeur.MenuPersistanceMappeur;
-import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.sql.MenuSql;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Spring Data JPA / Hibernate (ADR 0009) dans la portée du tenant : {@link PorteeLocataire} avant tout appel, dans la même
@@ -80,14 +81,11 @@ public class CycleMenusRepositoryAdaptateur implements CycleMenusRepository {
     @Transactional
     public void mettreAJour(CycleMenus cycle) {
         portee.appliquer(cycle.locataire());
-        int verrouille = entites.createQuery(MenuSql.VERROU_EXCEPTIONS).setParameter("locataire", cycle.locataire().valeur())
-                .setParameter("id", cycle.id().valeur()).setParameter("versionLue", cycle.revision().version().numero())
-                .setParameter("modifiables", MODIFIABLES).executeUpdate();
-        if (verrouille == 0) {
-            entites.clear();
+        CycleMenusJpa enregistrement = MenuPersistanceMappeur.enregistrement(cycle);
+        if (depot.prendreSiModifiable(enregistrement, MODIFIABLES) == 0) {
             throw refus(charger(cycle.locataire(), cycle.id()).orElse(cycle));
         }
-        entites.merge(MenuPersistanceMappeur.enregistrement(cycle));
+        entites.merge(enregistrement);
         entites.flush();
         entites.clear();
     }
@@ -104,8 +102,7 @@ public class CycleMenusRepositoryAdaptateur implements CycleMenusRepository {
     @Transactional
     public void enregistrer(CycleMenus cycle, VersionAgregat versionLue) {
         portee.appliquer(cycle.locataire());
-        if (ecrireSuivi(cycle, versionLue) == 0) {
-            entites.clear();
+        if (depot.enregistrerSuivi(MenuPersistanceMappeur.enregistrement(cycle), versionLue.numero()) == 0) {
             throw charger(cycle.locataire(), cycle.id()).orElse(cycle).revision().concurrente();
         }
         cycle.modifications().forEach(modification -> remplacer(cycle, modification));
@@ -113,40 +110,20 @@ public class CycleMenusRepositoryAdaptateur implements CycleMenusRepository {
         entites.clear();
     }
 
-    private int ecrireSuivi(CycleMenus cycle, VersionAgregat versionLue) {
-        CycleMenusJpa.Suivi suivi = MenuPersistanceMappeur.suivi(cycle);
-        return entites.createQuery(MenuSql.MISE_A_JOUR_CYCLE).setParameter("etat", cycle.etat().name())
-                .setParameter("version", suivi.version())
-                .setParameter("par", suivi.modification().map(CycleMenusJpa.Evenement::par).orElse(null))
-                .setParameter("le", suivi.modification().map(CycleMenusJpa.Evenement::le).orElse(null))
-                .setParameter("soumisPar", suivi.soumission().map(CycleMenusJpa.Evenement::par).orElse(null))
-                .setParameter("soumisLe", suivi.soumission().map(CycleMenusJpa.Evenement::le).orElse(null))
-                .setParameter("decidePar", suivi.decision().map(CycleMenusJpa.Evenement::par).orElse(null))
-                .setParameter("decideLe", suivi.decision().map(CycleMenusJpa.Evenement::le).orElse(null))
-                .setParameter("commentaire", suivi.commentaireRetour().orElse(null))
-                .setParameter("locataire", cycle.locataire().valeur()).setParameter("id", cycle.id().valeur())
-                .setParameter("versionLue", versionLue.numero()).executeUpdate();
-    }
-
     private void remplacer(CycleMenus cycle, ModificationMenu modification) {
-        repasVise(MenuSql.SUPPRESSION_REPAS, cycle, modification).executeUpdate();
-        List<RecetteId> apres = modification.changement().apres();
+        RepasCycleJpa.Cle vise = new RepasCycleJpa.Cle(cycle.locataire().valeur(), cycle.id().valeur(), modification.repas().jour(),
+                modification.repas().typeRepas().valeur());
+        List<UUID> apres = identifiants(modification.changement().apres());
+        repas.supprimer(vise);
         if (!apres.isEmpty()) {
-            repasVise(MenuSql.INSERTION_REPAS, cycle, modification).setParameter("choix", tableau(apres)).executeUpdate();
+            entites.persist(new RepasCycleJpa(vise, apres));
         }
-        repasVise(MenuSql.INSERTION_MODIFICATION, cycle, modification).setParameter("id", generateur.nouveau())
-                .setParameter("avant", tableau(modification.changement().avant())).setParameter("apres", tableau(apres))
-                .setParameter("motif", modification.motif().map(Motif::valeur).orElse(null))
-                .setParameter("auteur", modification.par().sujet()).setParameter("le", modification.le()).executeUpdate();
+        entites.persist(new ModificationMenuJpa(generateur.nouveau(), vise, new ModificationMenuJpa.Changement(
+                identifiants(modification.changement().avant()), apres, modification.motif().map(Motif::valeur), modification.par().sujet(),
+                modification.le())));
     }
 
-    private Query repasVise(String sql, CycleMenus cycle, ModificationMenu modification) {
-        return entites.createNativeQuery(sql).setParameter("locataire", cycle.locataire().valeur())
-                .setParameter("cycle", cycle.id().valeur()).setParameter("jour", modification.repas().jour())
-                .setParameter("typeRepas", modification.repas().typeRepas().valeur());
-    }
-
-    private static String tableau(List<RecetteId> mets) {
-        return MenuSql.tableau(mets.stream().map(RecetteId::valeur).toList());
+    private static List<UUID> identifiants(List<RecetteId> mets) {
+        return mets.stream().map(RecetteId::valeur).toList();
     }
 }

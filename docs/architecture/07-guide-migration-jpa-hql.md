@@ -33,6 +33,7 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
 | `(a, b) IN (unnest(:as), unnest(:bs))` | Lire sur `a in (:as)` et filtrer les couples en Java, ou table de travail | À étudier au cas par cas |
 | Colonne `uuid[]` | Aujourd'hui `@JdbcTypeCode(SqlTypes.ARRAY)` | Lecture et écriture portées par Hibernate ; chercher **dans** un tableau ne l'est pas : préférer une table fille (nouveau changeset) |
 | Colonne `jsonb` | `@JdbcTypeCode(SqlTypes.JSON)` sur un `String` ou un record | Portable si le document est lu entier. Filtrer sur un champ : le sortir en colonne |
+| Filtre sur un champ d'un document `jsonb` (`doc ->> 'champ' = :x`) | Colonne calculée par la base (`GENERATED ALWAYS AS (…) STORED`), attribut `insertable = false, updatable = false` | Reprise automatique des lignes existantes ; une version antérieure qui n'écrit que le document ne la laisse pas en retard (VF-69) |
 | `x::type`, `CAST(:p AS uuid)` | rien | Hibernate connaît le type par l'attribut comparé ou affecté, `null` compris |
 | `LIMIT :n` | paramètre `Limit` de Spring Data | `Pageable` si la liste est paginée avec total |
 | `FOR UPDATE SKIP LOCKED` | `@Lock(PESSIMISTIC_WRITE)` et `@QueryHints` de `ReservationFile` | Une seule racine dans le `from` : remplacer une jointure par `not exists`, sinon les deux tables sont verrouillées |
@@ -60,6 +61,18 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
   du conflit (VF-67 : le lien de réinitialisation est identifié par la personne, non par son empreinte).
 - **Requête native et `flush`** : elle vidait toute la session vers la base avant de s'exécuter ; une écriture HQL n'y envoie que les
   tables qu'elle cite. Une ligne parente encore en attente ferait échouer la clé étrangère : `@Modifying(flushAutomatically = true)`.
+- **Registre à lignes partagées entre fonctions** (`locataire.locataire` : suspension, modules, fournisseur, destruction) : ne pas charger
+  l'entité pour la modifier, la session réécrirait les colonnes des autres. Un `update` HQL par réglage, une projection par lecture.
+- **Adaptateur déplacé en paquet de dialecte** : `@DialectePostgresql` seul ne traduit plus les erreurs de l'`EntityManager` en
+  `DataAccessException` ; y joindre `@Repository`.
+- **Fonction de la base qui supprime des lignes** (destruction d'un tenant) : vider la session (`clear`) après l'appel.
+- **Suppression puis réinsertion d'une même clé** : suppression HQL avec `clearAutomatically = true`, puis `persist` ; sinon la session
+  peut tenir encore la ligne supprimée et refuse la nouvelle.
+- **Liste dans un `insert … values`** : Hibernate ne déduit pas le type d'un paramètre `List<UUID>` (`uuid[]` reçoit un `bytea`), alors
+  qu'il le fait dans un `update … set`. Passer un `UUID[]`, ou écrire par `persist`.
+- **Date facultative** : ni `cast(:du as LocalDate) is null` (`cannot cast type bytea to date` si elle est nulle), ni `:du is null`
+  (`could not determine data type`, si elle ne l'est pas) ne passent sur PostgreSQL. Fournir toujours les deux bornes et écrire
+  `between :du and :au` ; l'adaptateur remplace une borne absente par le premier ou le dernier jour représentable (0001, 9999).
 - **Unicité par index d'expression** (`coalesce(…)`) : HQL ne peut pas la citer ; `on conflict do nothing` sans cible, à éprouver sur
   chaque SGBD.
 - **Tranche à décalage quelconque** (SCIM `startIndex`) : `limit :n offset :d` en HQL ; `Pageable` ne sait que des multiples de la taille.
