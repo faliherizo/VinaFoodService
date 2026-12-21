@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionn
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.PermissionsEffectivesVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.EmettreAvisAlertesCommande;
@@ -11,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.LectureUnique
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.CalculAlertes;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.AlerteVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.entite.AbonnementAlertes;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.evenement.AvisAlertesEmis;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.port.AbonnementsAlertesRepository;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.port.AvisAlertesRepository;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Abonne;
@@ -36,7 +38,8 @@ import java.util.stream.Collectors;
  * reçoit un avis de chaque alerte encore nouvelle (aucun accusé) que l'une de ses cibles couvre, calculée sous ses propres
  * permissions par le calcul de la liste (VF-14, VF-34b), une fois par jeu de permissions distinct. Une alerte déjà avisée à ce
  * destinataire ne l'est plus ; au plus {@value #AVIS_PAR_DESTINATAIRE} avis par destinataire et par passage, les plus graves
- * d'abord, le reste au passage suivant.
+ * d'abord, le reste au passage suivant. Les destinataires d'au moins un avis ajouté sont publiés ({@link AvisAlertesEmis}) : leur
+ * résumé par courriel se prépare après la validation de l'émission (VF-59, ADR 0186).
  */
 public class EmettreAvisAlertesGestionnaire {
 
@@ -51,14 +54,23 @@ public class EmettreAvisAlertesGestionnaire {
         }
     }
 
-    /** Avis : déjà émis, à émettre, identifiants, horloge. */
-    public record Emission(AvisAlertesLecture lecture, AvisAlertesRepository avis, GenerateurIdentifiant identifiants, Horloge horloge) {
+    /** Avis : déjà émis, à émettre, et services de l'émission. */
+    public record Emission(AvisAlertesLecture lecture, AvisAlertesRepository avis, Services services) {
 
         public Emission {
             Objects.requireNonNull(lecture, "lecture");
             Objects.requireNonNull(avis, "avis");
+            Objects.requireNonNull(services, "services");
+        }
+    }
+
+    /** Identifiants, horloge, publication des destinataires avisés (résumé par courriel, VF-59). */
+    public record Services(GenerateurIdentifiant identifiants, Horloge horloge, PublicateurEvenements publicateur) {
+
+        public Services {
             Objects.requireNonNull(identifiants, "identifiants");
             Objects.requireNonNull(horloge, "horloge");
+            Objects.requireNonNull(publicateur, "publicateur");
         }
     }
 
@@ -81,13 +93,21 @@ public class EmettreAvisAlertesGestionnaire {
         Map<String, List<AbonnementAlertes>> parDestinataire = destinataires(locataire, abonnements.tous(locataire));
         Map<PermissionsEffectivesVue, List<String>> parPermissions = parDestinataire.keySet().stream().collect(
                 Collectors.groupingBy(sujet -> abonnes.permissions(locataire, sujet), LinkedHashMap::new, Collectors.toList()));
-        Instant le = emission.horloge().maintenant();
+        Instant le = emission.services().horloge().maintenant();
         List<AvisAlerte> avis = new ArrayList<>();
         parPermissions.forEach((permissions, sujets) -> {
             List<Alerte> nouvelles = nouvelles(locataire, permissions);
             sujets.forEach(sujet -> avis.addAll(avisDe(locataire, Map.entry(sujet, parDestinataire.get(sujet)), nouvelles, le)));
         });
-        return avis.isEmpty() ? 0 : emission.avis().emettre(locataire, avis);
+        if (avis.isEmpty()) {
+            return 0;
+        }
+        List<AvisAlerte> ajoutes = emission.avis().emettre(locataire, avis);
+        if (!ajoutes.isEmpty()) {
+            emission.services().publicateur().publier(new AvisAlertesEmis(locataire, ajoutes.stream().map(AvisAlerte::destinataire)
+                    .collect(Collectors.toSet())));
+        }
+        return ajoutes.size();
     }
 
     /** Abonnements qui valent pour chaque destinataire, par sujet (ordre stable). */
@@ -122,6 +142,6 @@ public class EmettreAvisAlertesGestionnaire {
         Set<String> dejaVues = new HashSet<>(emission.lecture().avisees(locataire, sujet,
                 couvertes.stream().map(Alerte::cle).collect(Collectors.toSet())));
         return couvertes.stream().filter(alerte -> dejaVues.add(alerte.cle())).limit(AVIS_PAR_DESTINATAIRE)
-                .map(alerte -> AvisAlerte.emettre(emission.identifiants().nouveau(), sujet, alerte, le)).toList();
+                .map(alerte -> AvisAlerte.emettre(emission.services().identifiants().nouveau(), sujet, alerte, le)).toList();
     }
 }

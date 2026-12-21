@@ -953,6 +953,11 @@
       "pilotage.abonnement.trop-de-cibles": "A subscription has at most 50 targets.",
       "pilotage.abonnement.role-introuvable": "This role does not exist in your organization.",
       "pilotage.avis.introuvable": "This notice does not exist or is not addressed to you.",
+      "pilotage.avis.courriel.choix-requis": "State whether you want to receive your notices by email.",
+      "pilotage.avis.courriel.consentement-requis": "Check the consent box to receive your notices by email.",
+      "pilotage.avis.courriel.langue-inconnue": "Choose French or English for the email.",
+      "pilotage.avis.courriel.adresse-inconnue": "Your account has no email address known to the platform: your notices stay in the application.",
+      "pilotage.avis.courriel.plafond-hors-bornes": "Enter a whole number of emails from 1 to 24.",
       "pilotage.indicateur.non-permis": "You do not have permission to read this indicator.",
       "pilotage.indicateur.budget-absent": "No budget has been entered for the sites in your scope.",
       "configuration.tableau.profil-nom-invalide": "Give the profile a name of 1 to 80 characters.",
@@ -6494,6 +6499,36 @@
         "nonLus_zero": "No unread notice",
         "nonLus_one": "{{count}} unread notice",
         "nonLus_other": "{{count}} unread notices"
+      },
+      "courriel": {
+        "titre": "Notices by email",
+        "explication": "Your notices always stay in the application. You can also receive a short email summary when new alerts you follow are raised.",
+        "sansAdresse": "Your account has no email address known to the platform: your notices stay in the application only.",
+        "adresse": "Your account's address: {{adresse}}",
+        "actif": "You receive an email summary in {{langue}}, with the consent you gave on {{date}}.",
+        "inactif": "You do not receive your notices by email.",
+        "retire": "Your consent was last withdrawn on {{date}}.",
+        "plafond_one": "At most {{count}} email per 24-hour period; beyond that, your notices stay in the application.",
+        "plafond_other": "At most {{count}} emails per 24-hour period; beyond that, your notices stay in the application.",
+        "finalite": "Purpose: letting you know, at your account's address, that new alert notices are waiting for you. The email contains no alert details nor any other information; it leads to “My notices”. You can withdraw your consent here at any time.",
+        "consentement": "I consent to receiving this email summary for the purpose described.",
+        "langue": "Email language",
+        "langues": {
+          "fr-CA": "French",
+          "en-CA": "English"
+        },
+        "activer": "Receive my notices by email",
+        "retirer": "Withdraw my consent",
+        "active": "Consent recorded: you will receive the email summary.",
+        "retiree": "Consent withdrawn: you will no longer receive emails.",
+        "plafondTenant": {
+          "titre": "Alert notices by email",
+          "explication": "Each person who consents receives at most this many summaries per 24-hour period; beyond that, their notices stay in the application.",
+          "libelle": "Emails per person per 24 hours",
+          "bornes": "Whole number from {{minimum}} to {{maximum}}.",
+          "enregistrer": "Save the limit",
+          "enregistre": "Limit saved."
+        }
       }
     },
     "anomalies": {

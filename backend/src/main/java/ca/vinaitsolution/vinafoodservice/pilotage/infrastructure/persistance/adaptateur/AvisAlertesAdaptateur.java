@@ -40,12 +40,12 @@ public class AvisAlertesAdaptateur implements AvisAlertesRepository, AvisAlertes
 
     @Override
     @Transactional
-    public int emettre(LocataireId locataire, List<AvisAlerte> avis) {
+    public List<AvisAlerte> emettre(LocataireId locataire, List<AvisAlerte> avis) {
         portee.appliquer(locataire);
-        return avis.stream().mapToInt(emis -> entites.createNativeQuery(AbonnementsAlertesSql.INSERTION_AVIS)
+        return avis.stream().filter(emis -> entites.createNativeQuery(AbonnementsAlertesSql.INSERTION_AVIS)
                 .setParameter("locataire", locataire.valeur()).setParameter("id", emis.id()).setParameter("destinataire", emis.destinataire())
                 .setParameter("cle", emis.objet().cle()).setParameter("type", emis.objet().type().name())
-                .setParameter("site", emis.objet().site()).setParameter("le", emis.emisLe()).executeUpdate()).sum();
+                .setParameter("site", emis.objet().site()).setParameter("le", emis.emisLe()).executeUpdate() == 1).toList();
     }
 
     @Override

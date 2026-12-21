@@ -6,8 +6,11 @@ import ca.vinaitsolution.vinafoodservice.notification.application.commande.Adres
 import ca.vinaitsolution.vinafoodservice.notification.domaine.entite.Notification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.port.NotificationRepository;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCourriel;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.TypeNotification;
+
+import java.util.Optional;
 
 /**
  * Prépare une notification pour l'adresse portée par l'événement (bon de commande émis, ADR 0122), dans sa transaction : la boîte
@@ -27,8 +30,10 @@ public class AdresserNotificationGestionnaire {
 
     public NotificationId traiter(AdresserNotificationCommande commande) {
         NotificationId id = new NotificationId(generateur.nouveau());
-        notifications.ajouter(Notification.preparer(new Notification.Identite(id, commande.locataire(),
-                TypeNotification.valueOf(commande.type()), new AdresseCourriel(commande.adresse()), horloge.maintenant())));
+        Notification.Identite identite = new Notification.Identite(id, commande.locataire(), TypeNotification.valueOf(commande.type()),
+                new AdresseCourriel(commande.adresse()), horloge.maintenant());
+        Optional<LangueCourriel> langue = commande.langue().flatMap(LangueCourriel::parEtiquette);
+        notifications.ajouter(langue.map(choisie -> Notification.preparer(identite, choisie)).orElseGet(() -> Notification.preparer(identite)));
         return id;
     }
 }

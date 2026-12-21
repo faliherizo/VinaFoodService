@@ -1,0 +1,34 @@
+{
+  "_description": "Canal courriel des avis d'alertes (VF-59, EF-47) : consentement explicite au résumé par courriel, retrait, plafond quotidien du tenant. Adresses fictives (domaine .example).",
+  "requetes": {
+    "mon canal d'avis": {
+      "methode": "GET",
+      "chemin": "/api/v1/pilotage/alertes/avis/canal"
+    },
+    "mon consentement au résumé en anglais": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/avis/canal",
+      "corps": { "courriel": true, "consentement": true, "langue": "en-CA" }
+    },
+    "ma demande de courriel sans consentement": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/avis/canal",
+      "corps": { "courriel": true, "consentement": false }
+    },
+    "le retrait de mon consentement": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/avis/canal",
+      "corps": { "courriel": false }
+    },
+    "le plafond d'un courriel par jour": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/avis/plafond-courriels",
+      "corps": { "plafondQuotidien": 1 }
+    },
+    "le plafond de trente courriels par jour": {
+      "methode": "PUT",
+      "chemin": "/api/v1/pilotage/alertes/avis/plafond-courriels",
+      "corps": { "plafondQuotidien": 30 }
+    }
+  }
+}

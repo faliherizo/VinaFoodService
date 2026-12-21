@@ -1,0 +1,15 @@
+{
+  "chemin": "/alertes",
+  "section": "Avis par courriel",
+  "consentement": "Je consens à recevoir ce résumé par courriel pour la finalité décrite.",
+  "langue": "Langue du courriel",
+  "activer": "Recevoir mes avis par courriel",
+  "consentementRequis": "Cochez la case de consentement pour recevoir vos avis par courriel.",
+  "sansAdresse": "Votre compte n'a pas d'adresse courriel connue de la plateforme",
+  "cheminParametres": "/administration/alertes",
+  "sectionPlafond": "Avis d'alertes par courriel",
+  "plafond": "Courriels par personne et par 24 heures",
+  "enregistrerPlafond": "Enregistrer le plafond",
+  "plafondHorsBornes": "Saisissez un nombre entier de courriels de 1 à 24.",
+  "plafondTropGrand": "25"
+}

@@ -7,31 +7,31 @@ Sources : changelogs Liquibase (`backend/src/main/resources/db/changelog/`, chan
 
 Chaque table est rattachée à son module (le dossier de son changelog), à la story et aux exigences citées par le changeset qui la crée, aux opérations d'API de son module dont un chemin la nomme, et aux écrans des stories du module. Ce rattachement par les noms est indicatif : le contrat d'API fait foi.
 
-**171 tables** dans 24 modules ; **448 opérations d'API** ; tables sans RLS forcée : 0.
+**173 tables** dans 24 modules ; **453 opérations d'API** ; tables sans RLS forcée : 0.
 
 | Module | Tables | Opérations d'API | Écrans | Exigences EF |
 |---|---|---|---|---|
-| [`approvisionnement`](approvisionnement.md) | 8 | 18 | 3 | 9 |
+| [`approvisionnement`](approvisionnement.md) | 8 | 18 | 3 | 15 |
 | [`audit`](audit.md) | 4 | 8 | 0 | 2 |
 | [`catalogue`](catalogue.md) | 5 | 10 | 1 | 7 |
-| [`configuration`](configuration.md) | 5 | 14 | 1 | 4 |
+| [`configuration`](configuration.md) | 5 | 14 | 1 | 5 |
 | [`cout`](cout.md) | 1 | 4 | 4 | 14 |
 | [`finance`](finance.md) | 21 | 44 | 3 | 9 |
 | [`identite`](identite.md) | 25 | 67 | 2 | 6 |
 | [`incident`](incident.md) | 2 | 6 | 0 | 0 |
-| [`integration`](integration.md) | 16 | 38 | 4 | 8 |
-| [`inventaire`](inventaire.md) | 8 | 21 | 3 | 19 |
+| [`integration`](integration.md) | 16 | 38 | 4 | 9 |
+| [`inventaire`](inventaire.md) | 8 | 21 | 3 | 23 |
 | [`locataire`](locataire.md) | 5 | 30 | 0 | 0 |
 | [`menu`](menu.md) | 8 | 34 | 4 | 18 |
 | [`notification`](notification.md) | 2 | 3 | 7 | 10 |
 | [`organisation`](organisation.md) | 6 | 18 | 1 | 4 |
-| [`pilotage`](pilotage.md) | 9 | 21 | 4 | 13 |
+| [`pilotage`](pilotage.md) | 11 | 26 | 4 | 13 |
 | [`portabilite`](portabilite.md) | 1 | 2 | 0 | 0 |
-| [`prevision`](prevision.md) | 7 | 17 | 6 | 10 |
+| [`prevision`](prevision.md) | 7 | 17 | 6 | 14 |
 | [`production`](production.md) | 4 | 12 | 2 | 7 |
 | [`recette`](recette.md) | 8 | 18 | 2 | 13 |
 | [`referentiel`](referentiel.md) | 5 | 19 | 1 | 1 |
-| [`retention`](retention.md) | 4 | 8 | 0 | 0 |
-| [`synchronisation`](synchronisation.md) | 2 | 5 | 6 | 2 |
+| [`retention`](retention.md) | 4 | 8 | 0 | 2 |
+| [`synchronisation`](synchronisation.md) | 2 | 5 | 6 | 5 |
 | [`tarification`](tarification.md) | 8 | 14 | 2 | 3 |
 | [`traiteur`](traiteur.md) | 7 | 17 | 1 | 10 |

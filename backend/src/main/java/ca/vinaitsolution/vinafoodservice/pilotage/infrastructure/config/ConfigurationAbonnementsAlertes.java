@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.config;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
+import ca.vinaitsolution.vinafoodservice.commun.application.port.PublicateurEvenements;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.EmettreAvisAlertesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.MarquerAvisLuGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.RemplacerAbonnementsRoleGestionnaire;
@@ -83,7 +84,13 @@ public class ConfigurationAbonnementsAlertes {
 
     @Bean
     EmettreAvisAlertesGestionnaire.Emission emissionAvisAlertes(AvisAlertesLecture lecture, AvisAlertesRepository avis,
-                                                                 GenerateurIdentifiant identifiants, Horloge horloge) {
-        return new EmettreAvisAlertesGestionnaire.Emission(lecture, avis, identifiants, horloge);
+                                                                 EmettreAvisAlertesGestionnaire.Services services) {
+        return new EmettreAvisAlertesGestionnaire.Emission(lecture, avis, services);
+    }
+
+    @Bean
+    EmettreAvisAlertesGestionnaire.Services servicesEmissionAvisAlertes(GenerateurIdentifiant identifiants, Horloge horloge,
+                                                                         PublicateurEvenements publicateur) {
+        return new EmettreAvisAlertesGestionnaire.Services(identifiants, horloge, publicateur);
     }
 }

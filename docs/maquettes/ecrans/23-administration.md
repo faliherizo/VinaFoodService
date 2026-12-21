@@ -174,3 +174,9 @@ Les seuils d'alertes (EF-47) sont livrés par VF-14 ([ADR 0149](../../adr/0149-a
 | Écart | Motif |
 |---|---|
 | La durée de vie hors ligne des données d'un site a son propre écran, `/administration/synchronisation` (« Durée hors ligne »), plutôt qu'une rubrique des paramètres de l'organisation | Permission administrative distincte (`synchronisation.parametrer`) et version propre (`If-Match`) ; l'effacement à la déconnexion est fixé par l'ADR 0153, le comptage à l'aveugle et la fréquence des prises restent aux paramètres de l'inventaire |
+
+## Écarts de la livraison VF-59
+
+| Écart | Motif |
+|---|---|
+| L'écran « Seuils des alertes » (`/administration/alertes`) porte une section **« Avis d'alertes par courriel »** : nombre de courriels par personne et par 24 heures, de 1 à 24 (4 sans réglage), « Enregistrer le plafond » | Le plafond borne les courriels d'avis consentis (VF-59, [ADR 0186](../../adr/0186-avis-d-alertes-par-courriel-nominatif-consenti-et-regroupe.md)) ; même permission `pilotage.alertes.configurer`, de portée tenant ; chaque changement est consigné au journal de configuration |

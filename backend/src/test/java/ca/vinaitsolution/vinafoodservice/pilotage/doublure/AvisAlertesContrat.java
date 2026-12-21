@@ -41,11 +41,11 @@ public interface AvisAlertesContrat {
         ecriture().emettre(locataire(), List.of(avis("A", "chef", site, LE)));
 
         // Act
-        int ajoutes = ecriture().emettre(locataire(), List.of(avis("A", "chef", site, LE.plusSeconds(60)), avis("A", "gerant", site, LE),
-                avis("B", "chef", site, LE.plusSeconds(120))));
+        List<AvisAlerte> ajoutes = ecriture().emettre(locataire(), List.of(avis("A", "chef", site, LE.plusSeconds(60)),
+                avis("A", "gerant", site, LE), avis("B", "chef", site, LE.plusSeconds(120))));
 
         // Assert
-        assertThat(ajoutes).isEqualTo(2);
+        assertThat(ajoutes).extracting(avis -> avis.destinataire() + "/" + avis.objet().cle()).containsExactly("gerant/A", "chef/B");
         assertThat(lecture().avisees(locataire(), "chef", Set.of("A", "B", "C"))).containsExactlyInAnyOrder("A", "B");
         assertThat(lecture().avisees(locataire(), "chef", Set.of())).isEmpty();
     }

@@ -24,7 +24,12 @@ public enum TypeNotification {
      * Changement d'état d'une demande de traiteur par une autre personne que le résident (ADR 0171) : avis à l'adresse qu'il a
      * consentie pour cette demande, qui mène à « Mes demandes ».
      */
-    DEMANDE_TRAITEUR("/resident/traiteur", false);
+    DEMANDE_TRAITEUR("/resident/traiteur", false),
+    /**
+     * Résumé des avis d'alertes nouveaux d'une personne qui l'a consenti (VF-59, ADR 0186) : à l'adresse nominative de son compte,
+     * dans sa langue, sans alerte, site ni nombre ; mène à « Mes avis ».
+     */
+    AVIS_ALERTES("/alertes#mes-avis", false);
 
     private final String chemin;
     private final boolean estDesignable;

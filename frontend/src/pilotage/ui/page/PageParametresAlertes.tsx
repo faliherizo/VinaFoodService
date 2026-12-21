@@ -7,6 +7,7 @@ import type { ParametresAlertes, ReglageAlerte } from "../../domaine/modele/Aler
 import { sansFiltre } from "../../domaine/regle/alertes";
 import { ChampAlerte } from "../composant/ChampAlerte";
 import { SectionAbonnementsRoles } from "../composant/SectionAbonnementsRoles";
+import { SectionPlafondCourriels } from "../composant/SectionPlafondCourriels";
 import { NiveauxCritiques, type NiveauSaisi } from "../composant/NiveauxCritiques";
 import { useFormatsAlertes, type FormatsAlertes } from "../composant/useFormatsAlertes";
 
@@ -107,6 +108,7 @@ export function PageParametresAlertes() {
       {parametres.isError && <AlerteErreur erreur={parametres.error} />}
       {parametres.data !== undefined && <Formulaire key={parametres.data.version} parametres={parametres.data} formats={formats} remplacement={remplacement} />}
       <SectionAbonnementsRoles formats={formats} />
+      <SectionPlafondCourriels formats={formats} />
     </main>
   );
 }

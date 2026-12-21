@@ -38,6 +38,7 @@ import vf14 from "../donnees/vf14-alertes.json" with { type: "json" };
 import vf50 from "../donnees/vf50-abonnements-alertes.json" with { type: "json" };
 import vf52 from "../donnees/vf52-profils-tableau-de-bord.json" with { type: "json" };
 import vf56 from "../donnees/vf56-avis-et-ordre.json" with { type: "json" };
+import vf59 from "../donnees/vf59-avis-par-courriel.json" with { type: "json" };
 import vf25 from "../donnees/vf25-tableaux-de-bord.json" with { type: "json" };
 import vf16 from "../donnees/vf16-previsions.json" with { type: "json" };
 import vf17 from "../donnees/vf17-popularite.json" with { type: "json" };
@@ -614,6 +615,9 @@ exiger(VF52.chemin === "/administration/tableau-de-bord", "vf52.chemin doit vise
 export const VF56 = textes(vf56, "vf56");
 exiger(VF56.cheminProfils === VF52.chemin, "vf56.cheminProfils doit viser l'écran « Tableau de bord de l'organisation »");
 exiger(VF56.cheminAvis === `${VF50.chemin}#mes-avis`, "vf56.cheminAvis doit viser la section « Mes avis » de la liste des alertes");
+export const VF59 = textes(vf59, "vf59");
+exiger(VF59.chemin === VF50.chemin, "vf59.chemin doit viser la liste des alertes");
+exiger(VF59.cheminParametres === VF50.cheminParametres, "vf59.cheminParametres doit viser les paramètres des alertes");
 
 /**
  * VF-16 — prévisions de présence : site, facteur et libellés du jeu de démonstration (prevision/presences-facteurs.sql) ; les

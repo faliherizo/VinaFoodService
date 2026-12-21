@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.notification.application.vue.Notificati
 import ca.vinaitsolution.vinafoodservice.notification.domaine.entite.Notification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.port.NotificationRepository;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCourriel;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.StatutNotification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.TypeNotification;
@@ -72,7 +73,8 @@ public class NotificationRepositoryAdaptateur implements NotificationRepository,
         Notification.Suivi suivi = notification.suivi();
         return new NotificationJpa(identite.id().valeur(), new NotificationJpa.Entete(identite.locataire().valeur(), identite.type().name(),
                 identite.destinataire().valeur()), identite.preparee(), new NotificationJpa.Suivi(suivi.statut().name(), suivi.tentatives(),
-                suivi.motif().orElse(null), suivi.traitee().orElse(null)));
+                suivi.motif().orElse(null), suivi.traitee().orElse(null))).enLangue(notification.langue().map(LangueCourriel::etiquette)
+                .orElse(null));
     }
 
     private static Notification domaine(NotificationJpa jpa) {
@@ -80,7 +82,7 @@ public class NotificationRepositoryAdaptateur implements NotificationRepository,
         return new Notification(new Notification.Identite(new NotificationId(jpa.id()), new LocataireId(jpa.locataireId()),
                 TypeNotification.valueOf(jpa.type()), new AdresseCourriel(jpa.destinataire()), jpa.preparee()),
                 new Notification.Suivi(StatutNotification.valueOf(suivi.statut()), suivi.tentatives(), Optional.ofNullable(suivi.motif()),
-                        Optional.ofNullable(suivi.traitee())));
+                        Optional.ofNullable(suivi.traitee())), Optional.ofNullable(jpa.langue()).flatMap(LangueCourriel::parEtiquette));
     }
 
     private static NotificationVue vue(NotificationJpa jpa) {

@@ -953,6 +953,11 @@
       "pilotage.abonnement.trop-de-cibles": "Un abonnement compte au plus 50 cibles.",
       "pilotage.abonnement.role-introuvable": "Ce rôle n'existe pas dans votre organisation.",
       "pilotage.avis.introuvable": "Cet avis n'existe pas ou ne vous est pas adressé.",
+      "pilotage.avis.courriel.choix-requis": "Indiquez si vous voulez recevoir vos avis par courriel.",
+      "pilotage.avis.courriel.consentement-requis": "Cochez la case de consentement pour recevoir vos avis par courriel.",
+      "pilotage.avis.courriel.langue-inconnue": "Choisissez le français ou l'anglais pour le courriel.",
+      "pilotage.avis.courriel.adresse-inconnue": "Votre compte n'a pas d'adresse courriel connue de la plateforme : vos avis restent dans l'application.",
+      "pilotage.avis.courriel.plafond-hors-bornes": "Saisissez un nombre entier de courriels de 1 à 24.",
       "pilotage.indicateur.non-permis": "Vous n'avez pas la permission de lire cet indicateur.",
       "pilotage.indicateur.budget-absent": "Aucun budget n'est saisi pour les sites de votre portée.",
       "configuration.tableau.profil-nom-invalide": "Donnez au profil un nom de 1 à 80 caractères.",
@@ -6494,6 +6499,36 @@
         "nonLus_zero": "Aucun avis non lu",
         "nonLus_one": "{{count}} avis non lu",
         "nonLus_other": "{{count}} avis non lus"
+      },
+      "courriel": {
+        "titre": "Avis par courriel",
+        "explication": "Vos avis restent toujours dans l'application. Vous pouvez aussi recevoir un court résumé par courriel quand de nouvelles alertes que vous suivez sont signalées.",
+        "sansAdresse": "Votre compte n'a pas d'adresse courriel connue de la plateforme : vos avis restent dans l'application seulement.",
+        "adresse": "Adresse de votre compte : {{adresse}}",
+        "actif": "Vous recevez un résumé par courriel en {{langue}}, avec votre consentement donné le {{date}}.",
+        "inactif": "Vous ne recevez pas vos avis par courriel.",
+        "retire": "Dernier retrait de votre consentement : {{date}}.",
+        "plafond_one": "Au plus {{count}} courriel par période de 24 heures ; au-delà, vos avis restent dans l'application.",
+        "plafond_other": "Au plus {{count}} courriels par période de 24 heures ; au-delà, vos avis restent dans l'application.",
+        "finalite": "Finalité : vous aviser, à l'adresse de votre compte, que de nouveaux avis d'alertes vous attendent. Le courriel ne contient ni le détail des alertes ni aucun autre renseignement ; il mène à « Mes avis ». Vous pouvez retirer votre consentement ici, à tout moment.",
+        "consentement": "Je consens à recevoir ce résumé par courriel pour la finalité décrite.",
+        "langue": "Langue du courriel",
+        "langues": {
+          "fr-CA": "français",
+          "en-CA": "anglais"
+        },
+        "activer": "Recevoir mes avis par courriel",
+        "retirer": "Retirer mon consentement",
+        "active": "Consentement enregistré : vous recevrez le résumé par courriel.",
+        "retiree": "Consentement retiré : vous ne recevrez plus de courriel.",
+        "plafondTenant": {
+          "titre": "Avis d'alertes par courriel",
+          "explication": "Chaque personne qui y consent reçoit au plus ce nombre de résumés par période de 24 heures ; au-delà, ses avis restent dans l'application.",
+          "libelle": "Courriels par personne et par 24 heures",
+          "bornes": "Nombre entier de {{minimum}} à {{maximum}}.",
+          "enregistrer": "Enregistrer le plafond",
+          "enregistre": "Plafond enregistré."
+        }
       }
     },
     "anomalies": {

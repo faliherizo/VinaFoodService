@@ -14,7 +14,7 @@
 - EF-41 — VF-10
 - EF-42 — VF-10
 - EF-43 — VF-46
-- EF-47 — VF-14
+- EF-47 — VF-14, VF-59
 - EF-57 — VF-43
 
 ## Écrans
@@ -51,7 +51,7 @@ Opérations d'API qui la nomment : `GET /api/v1/notifications/destinataires` ; `
 
 ### `notification.notification`
 
-- Créée par le changeset `vinafood:notification:001-destinataires-et-boite-envoi`
+- Créée par le changeset `vinafood:notification:001-destinataires-et-boite-envoi` — ADR 0186, VF-59
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT, UPDATE
@@ -67,11 +67,13 @@ Opérations d'API qui la nomment : `GET /api/v1/notifications/destinataires` ; `
 | `motif` | VARCHAR(40) | non |  |
 | `preparee` | TIMESTAMPTZ | oui |  |
 | `traitee` | TIMESTAMPTZ | non |  |
+| `langue` | VARCHAR(5) | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
 | `notification_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
 | `notification_tentatives_ck` | vérification | `CHECK (tentatives BETWEEN 0 AND 3)` |
+| `notification_langue_ck` | vérification | `CHECK (langue IS NULL OR langue IN ('fr-CA', 'en-CA'))` |
 
 Index : `notification_attente_ix` (locataire_id, preparee) WHERE statut = 'EN_ATTENTE' ; `notification_recentes_ix` (locataire_id, preparee DESC)
 

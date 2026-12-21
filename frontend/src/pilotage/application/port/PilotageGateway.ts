@@ -1,6 +1,6 @@
 import type {
-  AbonnementsRoles, AccuseAlerte, CibleAbonnement, DenreeAlerte, FiltresAlertes, MesAbonnements, PageAlertes, PageAvis,
-  ParametresAlertes, SaisieParametresAlertes,
+  AbonnementsRoles, AccuseAlerte, CanalAvis, ChoixCanalAvis, CibleAbonnement, DenreeAlerte, FiltresAlertes, MesAbonnements, PageAlertes,
+  PageAvis, ParametresAlertes, PlafondCourriels, SaisieParametresAlertes,
 } from "../../domaine/modele/Alerte";
 import type {
   FiltresAnomalies, PageAnomalies, ParametresAnomalies, SaisieParametresAnomalies, TraitementAnomalie,
@@ -44,6 +44,12 @@ export interface PilotageGateway {
   marquerAvisLu(id: string): Promise<void>;
   /** Nombre de mes avis non lus, pour l'en-tête de l'application (VF-56). */
   avisNonLus(): Promise<number>;
+  /** Canal de mes avis : adresse de mon compte, consentement au résumé par courriel, langue (VF-59). */
+  canalAvis(): Promise<CanalAvis>;
+  choisirCanalAvis(choix: ChoixCanalAvis): Promise<void>;
+  /** Plafond quotidien des courriels d'avis par personne, fixé par le tenant (VF-59). */
+  plafondCourriels(): Promise<PlafondCourriels>;
+  fixerPlafondCourriels(plafondQuotidien: number): Promise<void>;
   /** Page d'anomalies filtrées, de la plus grave à la moins grave. */
   anomalies(filtres: FiltresAnomalies, page: number, taille: number): Promise<PageAnomalies>;
   /** Traitement d'une anomalie (ajout seul). */
