@@ -17,6 +17,13 @@ const API = "http://localhost:8122";
 const CLIENT = process.env["VINAFOOD_E2E_CLIENT"] ?? "http://localhost:5191";
 const PILE_FOURNIE = process.env["VINAFOOD_E2E_API"] !== undefined && process.env["VINAFOOD_E2E_CLIENT"] !== undefined;
 /**
+ * La pile conteneurisée répond en HTTP sous un nom d'hôte : le navigateur y refuse `crypto.subtle` et le service worker, dont le mode
+ * hors ligne a besoin (ADR 0153). En exploitation, le client est servi en HTTPS ; ici, l'origine est déclarée sûre au navigateur.
+ */
+const ORIGINE = new URL(CLIENT);
+const ORIGINE_A_DECLARER = ORIGINE.protocol === "http:" && ORIGINE.hostname !== "localhost" && ORIGINE.hostname !== "127.0.0.1";
+const NAVIGATEUR = ORIGINE_A_DECLARER ? { launchOptions: { args: [`--unsafely-treat-insecure-origin-as-secure=${ORIGINE.origin}`] } } : {};
+/**
  * Suites lancées séparément (ADR 0166), choisies par `VINAFOOD_E2E_SUITE` : « ecrans » (accessibilité et géométrie de chaque
  * écran), « parcours » (specs des stories) ou « exigences » (scénarios par exigence fonctionnelle et porte de complétude, VF-37).
  * Sans valeur, toutes ; une valeur inconnue arrête le tir plutôt que de tout jouer.
@@ -37,7 +44,7 @@ export default defineConfig({
   ...(SUITE.testMatch === undefined ? {} : { testMatch: SUITE.testMatch }),
   fullyParallel: true,
   reporter: [["list"], ["html", { outputFolder: "rapport/html", open: "never" }], ["./src/rapport-exigences.ts"]],
-  use: { baseURL: CLIENT, trace: "retain-on-failure" },
+  use: { baseURL: CLIENT, trace: "retain-on-failure", ...NAVIGATEUR },
   projects: LARGEURS.map((largeur) => ({
     name: `largeur-${String(largeur)}`,
     use: { ...devices["Desktop Chrome"], viewport: { width: largeur, height: 900 } },

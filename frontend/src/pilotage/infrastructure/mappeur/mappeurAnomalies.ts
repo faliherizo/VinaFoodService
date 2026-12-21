@@ -34,8 +34,13 @@ export function versDemandeTraitement(traitement: TraitementAnomalie): unknown {
     ...(traitement.motif.trim() === "" ? {} : { motif: traitement.motif }) };
 }
 
-const UNITES: readonly UniteReglageAnomalie[] = ["JOURS", "PORTIONS", "POURCENTAGE", "CORRECTIONS", "HEURES", "DIXIEMES", "PORTIONS_PAR_CONVIVE",
-  "SANS_OBJET"];
+/**
+ * Exhaustif par construction : une unité ajoutée au modèle et oubliée ici ne compile pas. Une unité inconnue masque son champ, et
+ * l'enregistrement remet alors le réglage à zéro (tolérance en montant de VF-60, découverte par les essais e2e).
+ */
+const UNITES_CONNUES: Readonly<Record<UniteReglageAnomalie, true>> = { JOURS: true, PORTIONS: true, POURCENTAGE: true, CORRECTIONS: true,
+  HEURES: true, DIXIEMES: true, PORTIONS_PAR_CONVIVE: true, MONTANT: true, SANS_OBJET: true };
+const UNITES = Object.keys(UNITES_CONNUES) as readonly UniteReglageAnomalie[];
 
 function versBorne(dto: BorneAnomalieDto): BorneAnomalie {
   return { ...dto, unite: connue(UNITES, dto.unite, "SANS_OBJET") };

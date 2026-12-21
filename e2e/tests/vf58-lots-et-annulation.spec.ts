@@ -73,7 +73,8 @@ test.describe("VF-58 — lots dans les transferts et annulation d'un transfert e
     // Assert
     await expect(page.getByRole("status").filter({ hasText: VF58.textes.annule })).toContainText(numero);
     const envoyes = page.getByRole("tabpanel", { name: VF58.libelles.ongletEnvoyes });
-    await expect(envoyes.getByRole("row").filter({ has: page.getByRole("rowheader", { name: numero, exact: true }) }))
+    // À 390 px, l'en-tête de colonne écrit par la feuille de styles entre dans le nom de la cellule : pas de nom exact.
+    await expect(envoyes.getByRole("row").filter({ has: page.getByRole("rowheader", { name: numero }) }))
       .toContainText(VF58.textes.etatAnnule);
     await verifierConformite(page);
     await verifierSansSuperposition(page, "main");
