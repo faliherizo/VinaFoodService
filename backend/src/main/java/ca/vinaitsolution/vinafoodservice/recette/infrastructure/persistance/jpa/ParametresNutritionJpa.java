@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /**
  * Entité JPA de {@code recette.parametres_nutrition} (ADR 0009) : une ligne par tenant, écrite par insertion puis par mise à jour
- * conditionnelle sur la version lue (ADR 0040) ; lue seulement par JPA.
+ * conditionnelle sur la version lue (ADR 0040).
  */
 @Entity
 @Table(schema = "recette", name = "parametres_nutrition")
@@ -32,7 +32,23 @@ public class ParametresNutritionJpa {
     @Column(name = "modifie_le", nullable = false)
     private Instant modifieLe;
 
+    /** Version, auteur et instant de la dernière écriture. */
+    public record Revision(long version, String par, Instant le) {
+    }
+
     protected ParametresNutritionJpa() {
+    }
+
+    public ParametresNutritionJpa(UUID locataireId, UUID uniteMasseId, Revision revision) {
+        this.locataireId = locataireId;
+        this.uniteMasseId = uniteMasseId;
+        this.version = revision.version();
+        this.modifiePar = revision.par();
+        this.modifieLe = revision.le();
+    }
+
+    public Revision revision() {
+        return new Revision(version, modifiePar, modifieLe);
     }
 
     public UUID locataireId() {

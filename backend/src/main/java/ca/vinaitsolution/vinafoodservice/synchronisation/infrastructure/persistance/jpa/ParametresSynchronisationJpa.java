@@ -27,7 +27,27 @@ public class ParametresSynchronisationJpa {
 
     private Instant modifieLe;
 
+    /** Version, auteur et instant de la dernière écriture. */
+    public record Revision(long version, String par, Instant le) {
+    }
+
     protected ParametresSynchronisationJpa() {
+    }
+
+    public ParametresSynchronisationJpa(UUID locataireId, int dureeHorsLigneHeures, Revision revision) {
+        this.locataireId = locataireId;
+        this.dureeHorsLigneHeures = dureeHorsLigneHeures;
+        this.version = revision.version();
+        this.modifiePar = revision.par();
+        this.modifieLe = revision.le();
+    }
+
+    public UUID locataireId() {
+        return locataireId;
+    }
+
+    public Revision revision() {
+        return new Revision(version, modifiePar, modifieLe);
     }
 
     public int dureeHorsLigneHeures() {

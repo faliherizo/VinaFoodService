@@ -66,6 +66,14 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
 - **Ordre des textes et des UUID** : il dépend du SGBD et de sa collation. Un essai ne suppose pas l'ordre des UUID.
 - **Lectures après un verrou** : elles supposent `READ COMMITTED`. Ne pas élever l'isolation d'une transaction qui prend un
   `VerrouTransactionnel`.
+- **Insertion en HQL** : elle ne connaît que les attributs mappés. Une colonne `NOT NULL` sans valeur par défaut que l'entité ne lisait
+  pas (`recette.photo.ajoutee_par`) doit être mappée avant de retirer l'`INSERT` natif.
+- **Rang par groupe** : la sous-requête du `from` ne rend pas une entité. Nommer chaque colonne utile et construire la vue par
+  `select new` (`SurplusDepot.utilisablesDesSites`), plutôt que relire l'entité par une seconde jointure.
+- **Suppression bornée** : `delete … where id in (select … order by … limit :borne)` ; ni `delete` ni `update` n'acceptent `limit`.
+- **Deux agrégats d'une même ligne** : une sous-requête par agrégat dans le `select new`, jamais deux jointures, qui se multiplient. Une
+  somme sans ligne rend `null` : la remplacer par zéro en Java, à la construction de la vue.
+- **`sum` d'un entier** rend un `Long`.
 - **Mesure** : une requête réécrite sur une table volumineuse repasse par `EXPLAIN` et par son tir JMeter (ENF-12).
 
 ## 4. Ajouter un SGBD

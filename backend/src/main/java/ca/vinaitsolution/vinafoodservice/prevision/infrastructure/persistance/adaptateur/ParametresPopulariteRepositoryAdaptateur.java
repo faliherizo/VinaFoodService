@@ -8,9 +8,6 @@ import ca.vinaitsolution.vinafoodservice.prevision.domaine.port.ParametresPopula
 import ca.vinaitsolution.vinafoodservice.prevision.infrastructure.persistance.depot.ParametresPopulariteDepot;
 import ca.vinaitsolution.vinafoodservice.prevision.infrastructure.persistance.jpa.ParametresPopulariteJpa;
 import ca.vinaitsolution.vinafoodservice.prevision.infrastructure.persistance.mappeur.PopularitePersistanceMappeur;
-import ca.vinaitsolution.vinafoodservice.prevision.infrastructure.persistance.sql.PrevisionSql;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,12 +21,10 @@ import java.util.Optional;
 public class ParametresPopulariteRepositoryAdaptateur implements ParametresPopulariteRepository {
 
     private final ParametresPopulariteDepot depot;
-    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public ParametresPopulariteRepositoryAdaptateur(ParametresPopulariteDepot depot, EntityManager entites, PorteeLocataire portee) {
+    public ParametresPopulariteRepositoryAdaptateur(ParametresPopulariteDepot depot, PorteeLocataire portee) {
         this.depot = depot;
-        this.entites = entites;
         this.portee = portee;
     }
 
@@ -44,25 +39,15 @@ public class ParametresPopulariteRepositoryAdaptateur implements ParametresPopul
     @Transactional
     public void enregistrer(ParametresPopularite parametres, VersionAgregat versionLue) {
         portee.appliquer(parametres.locataire());
+        ParametresPopulariteJpa ligne = PopularitePersistanceMappeur.enregistrement(parametres);
         boolean estPremiere = versionLue.equals(VersionAgregat.INITIALE);
-        Query ecriture = entites.createNativeQuery(estPremiere ? PrevisionSql.INSERTION_PARAMETRES_POPULARITE
-                : PrevisionSql.MISE_A_JOUR_PARAMETRES_POPULARITE);
-        if (!estPremiere) {
-            ecriture.setParameter("versionLue", versionLue.numero());
-        }
-        ParametresPopulariteJpa.Reglage reglage = PopularitePersistanceMappeur.reglage(parametres);
-        ParametresPopulariteJpa.Revision revision = PopularitePersistanceMappeur.revision(parametres);
-        int ecrites = ecriture.setParameter("locataire", parametres.locataire().valeur()).setParameter("strategie", reglage.strategie())
-                .setParameter("fenetre", reglage.fenetreJours()).setParameter("saison", reglage.ecartSaisonJours())
-                .setParameter("minimum", reglage.minimumObservations()).setParameter("version", revision.version())
-                .setParameter("par", revision.par()).setParameter("le", revision.le()).executeUpdate();
+        int ecrites = estPremiere ? depot.inserer(ligne) : depot.mettreAJour(ligne, versionLue.numero());
         if (ecrites == 0) {
             throw concurrente(parametres.locataire());
         }
     }
 
     private RuntimeException concurrente(LocataireId locataire) {
-        entites.clear();
         return charger(locataire).orElseGet(() -> ParametresPopularite.parDefaut(locataire)).revision().concurrente();
     }
 }

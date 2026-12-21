@@ -11,7 +11,7 @@ import java.util.UUID;
 
 /**
  * Entité JPA de {@code production.production} (ADR 0009), en lecture : l'écriture passe par
- * {@code ProductionSql.ENREGISTREMENT_PRODUCTION}, seule à corriger une saisie sans course entre deux premières saisies.
+ * {@code ProductionDepot.enregistrer}, seule à corriger une saisie sans course entre deux premières saisies.
  */
 @Entity
 @Table(schema = "production", name = "production")
@@ -45,6 +45,22 @@ public class ProductionJpa {
     private Instant saisieLe;
 
     protected ProductionJpa() {
+    }
+
+    public ProductionJpa(Cle cle, Contenu contenu) {
+        this.id = cle.id();
+        this.locataireId = cle.locataireId();
+        this.siteId = cle.siteId();
+        this.jour = cle.jour();
+        this.typeRepasId = cle.typeRepasId();
+        this.recetteId = cle.recetteId();
+        this.nomMets = cle.nomMets();
+        this.planifiee = contenu.planifiee();
+        this.produite = contenu.produite();
+        this.servie = contenu.servie();
+        this.motifEcart = contenu.motifEcart();
+        this.saisiePar = contenu.saisiePar();
+        this.saisieLe = contenu.saisieLe();
     }
 
     /** Identifiants, repas et mets : ce qui ne change jamais. */

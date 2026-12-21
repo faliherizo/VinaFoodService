@@ -83,7 +83,7 @@ Un lot = un ou plusieurs modules, contrat inchangé et vert, nombre de requêtes
 | Lot | Modules (classes) | Difficulté |
 |---|---|---|
 | Fait (VF-63) | `organisation`, `notification`, `configuration`, verrous de `tarification`, `inventaire`, `menu`, `finance`, `integration` | — |
-| 1 | `incident` (1), `cout` (1), `synchronisation` (2), `prevision` (5), `production` (4), `recette` (2) | Faible : réglages d'une ligne par tenant, `on conflict` |
+| 1 (fait, VF-65) | `incident` (1), `cout` (1), `synchronisation` (2), `prevision` (5), `production` (4), `recette` (2) | Faible : réglages d'une ligne par tenant, `on conflict` |
 | 2 | `integration` (4), `identite` (19), `referentiel` (7), `tarification` (3), `audit` (7 sur 8) | Moyenne : files, `jsonb` en texte, projections nombreuses |
 | 3 | `locataire` (13 sur 14), `pilotage` (8), `traiteur` (3), `menu` (4) | Moyenne à forte : portée plateforme, `DISTINCT ON`, colonnes `uuid[]` |
 | 4 | `approvisionnement` (13), `inventaire` (11), `finance` (17) | Forte : agrégats, `FILTER`, numérotation `RETURNING`, listes en paramètre, budgets de performance |

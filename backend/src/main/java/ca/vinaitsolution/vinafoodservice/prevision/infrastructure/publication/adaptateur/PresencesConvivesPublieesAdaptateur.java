@@ -7,18 +7,16 @@ import ca.vinaitsolution.vinafoodservice.prevision.application.port.PresencesCon
 import ca.vinaitsolution.vinafoodservice.prevision.application.port.TypesPrevision;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.PresencesConvivesPublieesVue;
 import ca.vinaitsolution.vinafoodservice.prevision.application.vue.TypePrevisionVue;
-import ca.vinaitsolution.vinafoodservice.prevision.domaine.entite.Cedule;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.service.ConvivesSite;
-import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.CeduleId;
 import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.ContingentId;
-import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.Rotation;
-import ca.vinaitsolution.vinafoodservice.prevision.domaine.valeur.SiteId;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.prevision.infrastructure.persistance.depot.CeduleDepot;
+import ca.vinaitsolution.vinafoodservice.prevision.infrastructure.persistance.depot.PresenceReelleDepot;
+import ca.vinaitsolution.vinafoodservice.prevision.infrastructure.persistance.enregistrement.CeduleEffectifEnregistrement;
+import ca.vinaitsolution.vinafoodservice.prevision.infrastructure.persistance.enregistrement.PresencesJourEnregistrement;
+import ca.vinaitsolution.vinafoodservice.prevision.infrastructure.persistance.mappeur.PrevisionPersistanceMappeur;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
@@ -33,34 +31,23 @@ import java.util.stream.Collectors;
 /**
  * Implémente le port publié : une requête des présences réelles sommées par site et par jour, une des cédules des sites avec l'effectif
  * de leur contingent, puis le décompte du domaine ({@link ConvivesSite}) site par site, en mémoire. Les repas offerts chaque jour sont
- * les types de repas en vigueur du catalogue désigné. Requêtes au texte fixe et paramétrées ; la RLS isole le tenant, les requêtes
- * le filtrent aussi.
+ * les types de repas en vigueur du catalogue désigné. Requêtes en HQL (ADR 0189) ; la RLS isole le tenant, elles le filtrent
+ * aussi.
  */
 @Component
 public class PresencesConvivesPublieesAdaptateur implements PresencesConvivesPubliees {
 
-    static final String REELLES = "SELECT site_id, jour, SUM(nombre) AS nombre FROM prevision.presence_reelle "
-            + "WHERE locataire_id = :locataire AND site_id IN (:sites) AND jour BETWEEN :du AND :au GROUP BY site_id, jour";
-    static final String CEDULES = "SELECT c.id, c.contingent_id, c.site_id, c.jours_presents, c.jours_absents, c.premiere_arrivee, "
-            + "k.effectif FROM prevision.cedule c JOIN prevision.contingent k ON k.locataire_id = c.locataire_id "
-            + "AND k.id = c.contingent_id WHERE c.locataire_id = :locataire AND c.site_id IN (:sites) AND c.premiere_arrivee <= :au";
-
-    private final JdbcClient jdbc;
+    private final PresenceReelleDepot presences;
+    private final CeduleDepot cedules;
     private final PorteeLocataire portee;
     private final TypesPrevision types;
 
-    public PresencesConvivesPublieesAdaptateur(JdbcClient jdbc, PorteeLocataire portee, TypesPrevision types) {
-        this.jdbc = jdbc;
+    public PresencesConvivesPublieesAdaptateur(PresenceReelleDepot presences, CeduleDepot cedules, PorteeLocataire portee,
+                                               TypesPrevision types) {
+        this.presences = presences;
+        this.cedules = cedules;
         this.portee = portee;
         this.types = types;
-    }
-
-    /** Présence réelle d'un jour d'un site. */
-    private record Reelle(UUID site, LocalDate jour, int nombre) {
-    }
-
-    /** Cédule lue, l'effectif de son contingent. */
-    private record CeduleLue(Cedule cedule, int effectif) {
     }
 
     @Override
@@ -72,19 +59,17 @@ public class PresencesConvivesPublieesAdaptateur implements PresencesConvivesPub
             return Map.of();
         }
         portee.appliquer(locataire);
-        Map<UUID, Map<LocalDate, Integer>> reelles = jdbc.sql(REELLES).param("locataire", locataire.valeur())
-                .param("sites", demande.sites()).param("du", demande.du()).param("au", demande.au())
-                .query((ligne, rang) -> new Reelle(ligne.getObject("site_id", UUID.class), ligne.getObject("jour", LocalDate.class),
-                        ligne.getInt("nombre"))).list().stream()
-                .collect(Collectors.groupingBy(Reelle::site, Collectors.toMap(Reelle::jour, Reelle::nombre)));
-        Map<UUID, List<CeduleLue>> cedules = jdbc.sql(CEDULES).param("locataire", locataire.valeur()).param("sites", demande.sites())
-                .param("au", demande.au()).query((ligne, rang) -> cedule(locataire, ligne)).list().stream()
-                .collect(Collectors.groupingBy(lue -> lue.cedule().site().valeur()));
+        Map<UUID, Map<LocalDate, Integer>> reelles = presences.sommesParJour(locataire.valeur(),
+                        new PresenceReelleDepot.FenetreSites(demande.sites(), demande.du(), demande.au())).stream()
+                .collect(Collectors.groupingBy(PresencesJourEnregistrement::siteId, Collectors.toMap(PresencesJourEnregistrement::jour,
+                        jour -> Math.toIntExact(jour.nombre()))));
+        Map<UUID, List<CeduleEffectifEnregistrement>> parCedule = cedules.desSites(locataire.valeur(), demande.sites(), demande.au())
+                .stream().collect(Collectors.groupingBy(lue -> lue.cedule().siteId()));
         int repas = repasOfferts(locataire);
         Set<UUID> sites = new LinkedHashSet<>(reelles.keySet());
-        sites.addAll(cedules.keySet());
+        sites.addAll(parCedule.keySet());
         Map<UUID, PresencesConvivesPublieesVue> parSite = new LinkedHashMap<>();
-        sites.forEach(site -> parSite.put(site, decompte(cedules.getOrDefault(site, List.of()), repas, demande,
+        sites.forEach(site -> parSite.put(site, decompte(parCedule.getOrDefault(site, List.of()), repas, demande,
                 reelles.getOrDefault(site, Map.of()))));
         return parSite;
     }
@@ -98,11 +83,12 @@ public class PresencesConvivesPublieesAdaptateur implements PresencesConvivesPub
         }
     }
 
-    private static PresencesConvivesPublieesVue decompte(List<CeduleLue> lues, int repas, Demande demande,
+    private static PresencesConvivesPublieesVue decompte(List<CeduleEffectifEnregistrement> lues, int repas, Demande demande,
                                                          Map<LocalDate, Integer> reelles) {
         Map<ContingentId, Integer> effectifs = new HashMap<>();
-        lues.forEach(lue -> effectifs.put(lue.cedule().contingent(), lue.effectif()));
-        ConvivesSite.Decompte decompte = new ConvivesSite(lues.stream().map(CeduleLue::cedule).toList(), effectifs, repas)
+        lues.forEach(lue -> effectifs.put(new ContingentId(lue.cedule().contingentId()), lue.effectif()));
+        ConvivesSite.Decompte decompte = new ConvivesSite(lues.stream()
+                .map(lue -> PrevisionPersistanceMappeur.cedule(lue.cedule())).toList(), effectifs, repas)
                 .decompter(demande.du(), demande.au(), reelles);
         return new PresencesConvivesPublieesVue(decompte.reelles(), decompte.prevues(), decompte.joursPrevus());
     }
@@ -110,12 +96,5 @@ public class PresencesConvivesPublieesAdaptateur implements PresencesConvivesPub
     private int repasOfferts(LocataireId locataire) {
         return (int) types.types(locataire, TypesPrevision.ROLE_REPAS).orElse(List.of()).stream()
                 .filter(TypePrevisionVue::estEnVigueur).count();
-    }
-
-    private static CeduleLue cedule(LocataireId locataire, ResultSet ligne) throws SQLException {
-        return new CeduleLue(new Cedule(new CeduleId(ligne.getObject("id", UUID.class)), locataire, new Cedule.Affectation(
-                new ContingentId(ligne.getObject("contingent_id", UUID.class)), new SiteId(ligne.getObject("site_id", UUID.class))),
-                new Rotation(ligne.getInt("jours_presents"), ligne.getInt("jours_absents")),
-                ligne.getObject("premiere_arrivee", LocalDate.class)), ligne.getInt("effectif"));
     }
 }

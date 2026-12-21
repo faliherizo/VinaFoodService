@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /**
  * Entité JPA de {@code cout.bornes_intervalle} (ADR 0009) : une ligne par type de plat borné du tenant, écrite par insertion puis par
- * mise à jour conditionnelle sur la version lue (ADR 0040) ; lue seulement par JPA.
+ * mise à jour conditionnelle sur la version lue (ADR 0040).
  */
 @Entity
 @Table(schema = "cout", name = "bornes_intervalle")
@@ -47,7 +47,25 @@ public class BornesIntervalleJpa {
     public record Cle(UUID locataireId, UUID typePlatId) implements Serializable {
     }
 
+    /** Bornes basse et haute du coût par portion. */
+    public record Bornes(BigDecimal basse, BigDecimal haute) {
+    }
+
+    /** Version, auteur et instant de la dernière écriture. */
+    public record Revision(long version, String par, Instant le) {
+    }
+
     protected BornesIntervalleJpa() {
+    }
+
+    public BornesIntervalleJpa(Cle cle, Bornes bornes, Revision revision) {
+        this.locataireId = cle.locataireId();
+        this.typePlatId = cle.typePlatId();
+        this.borneBasse = bornes.basse();
+        this.borneHaute = bornes.haute();
+        this.version = revision.version();
+        this.modifiePar = revision.par();
+        this.modifieLe = revision.le();
     }
 
     public UUID locataireId() {

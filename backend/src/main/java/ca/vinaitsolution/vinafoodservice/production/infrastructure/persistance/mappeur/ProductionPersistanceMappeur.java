@@ -46,6 +46,23 @@ public final class ProductionPersistanceMappeur {
     private ProductionPersistanceMappeur() {
     }
 
+    public static ProductionJpa enregistrement(Production production) {
+        Production.Mets mets = production.mets();
+        QuantitesProduction quantites = production.quantites();
+        return new ProductionJpa(new ProductionJpa.Cle(production.id().valeur(), production.locataire().valeur(),
+                mets.repas().site().valeur(), mets.repas().jour(), mets.repas().type().valeur(), mets.recette().valeur(), mets.nom()),
+                new ProductionJpa.Contenu(quantites.planifiee().valeur(), quantites.produite().map(Quantite::valeur).orElse(null),
+                        quantites.servie().map(Quantite::valeur).orElse(null), production.motifEcart().map(Motif::valeur).orElse(null),
+                        production.saisie().par().sujet(), production.saisie().le()));
+    }
+
+    public static ParametresProductionJpa enregistrement(ParametresProduction parametres) {
+        Revision revision = parametres.revision();
+        return new ParametresProductionJpa(parametres.locataire().valeur(), new ParametresProductionJpa.Reglage(
+                parametres.reglage().seuil().pourcentage(), parametres.reglage().conservation().jours()),
+                new ParametresProductionJpa.Revision(revision.version().numero(), revision.auteur().orElseThrow().sujet(), revision.le()));
+    }
+
     public static Production production(ProductionJpa ligne) {
         ProductionJpa.Cle cle = ligne.cle();
         ProductionJpa.Contenu contenu = ligne.contenu();

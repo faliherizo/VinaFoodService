@@ -29,13 +29,17 @@ public final class PopularitePersistanceMappeur {
                 new Revision(new VersionAgregat(revision.version()), Optional.of(new Acteur(revision.par())), revision.le()));
     }
 
-    public static ParametresPopulariteJpa.Reglage reglage(ParametresPopularite parametres) {
+    public static ParametresPopulariteJpa enregistrement(ParametresPopularite parametres) {
+        return new ParametresPopulariteJpa(parametres.locataire().valeur(), reglage(parametres), revision(parametres));
+    }
+
+    private static ParametresPopulariteJpa.Reglage reglage(ParametresPopularite parametres) {
         ParametresPopularite.Reglage reglage = parametres.reglage();
         return new ParametresPopulariteJpa.Reglage(reglage.strategie().code(), reglage.fenetre().valeur(), reglage.saison().valeur(),
                 reglage.minimum().valeur());
     }
 
-    public static ParametresPopulariteJpa.Revision revision(ParametresPopularite parametres) {
+    private static ParametresPopulariteJpa.Revision revision(ParametresPopularite parametres) {
         Revision revision = parametres.revision();
         return new ParametresPopulariteJpa.Revision(revision.version().numero(), revision.auteur().orElseThrow().sujet(), revision.le());
     }

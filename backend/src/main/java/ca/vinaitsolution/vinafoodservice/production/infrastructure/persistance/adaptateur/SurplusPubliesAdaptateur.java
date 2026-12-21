@@ -69,9 +69,8 @@ public class SurplusPubliesAdaptateur implements SurplusPublies {
         }
         portee.appliquer(locataire);
         return depot.utilisablesDesSites(locataire.valeur(), lus, jour, maximum).stream().collect(Collectors.groupingBy(
-                ligne -> ligne.cle().siteId().toString(), LinkedHashMap::new, Collectors.mapping(ligne -> new SurplusPublieVue(
-                        ligne.cle().id(), ligne.cle().siteId(), ligne.contenu().nomMets(), new Quantite(ligne.contenu().portions()).valeur(),
-                        ligne.cle().jour(), ligne.contenu().utiliserAuPlusTard()), Collectors.toList())));
+                lu -> lu.siteId().toString(), LinkedHashMap::new, Collectors.mapping(lu -> new SurplusPublieVue(lu.id(), lu.siteId(),
+                        lu.nomMets(), new Quantite(lu.portions()).valeur(), lu.jour(), lu.utiliserAuPlusTard()), Collectors.toList())));
     }
 
     private static Optional<UUID> identifiant(String texte) {

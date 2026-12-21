@@ -11,7 +11,7 @@ import java.util.UUID;
 
 /**
  * Entité JPA de {@code prevision.presence_reelle} (ADR 0009), en lecture : l'écriture passe par
- * {@code PrevisionSql.ENREGISTREMENT_PRESENCE}, seule à corriger une saisie sans course entre deux premières saisies.
+ * {@code PresenceReelleDepot.enregistrer}, seule à corriger une saisie sans course entre deux premières saisies.
  */
 @Entity
 @Table(schema = "prevision", name = "presence_reelle")
@@ -42,6 +42,17 @@ public class PresenceReelleJpa {
     private Instant saisieLe;
 
     protected PresenceReelleJpa() {
+    }
+
+    public PresenceReelleJpa(Cle cle, Saisie saisie) {
+        this.id = cle.id();
+        this.locataireId = cle.locataireId();
+        this.siteId = cle.siteId();
+        this.jour = cle.jour();
+        this.typeRepasId = cle.typeRepasId();
+        this.nombre = saisie.nombre();
+        this.saisiePar = saisie.par();
+        this.saisieLe = saisie.le();
     }
 
     /** Identifiants et repas : ce qui ne change jamais. */

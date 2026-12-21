@@ -10,7 +10,7 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Ligne de {@code recette.photo} : métadonnées d'une photographie, lue seulement (les écritures sont natives). */
+/** Ligne de {@code recette.photo} : métadonnées d'une photographie ; les écritures passent par le dépôt, conditionnelles. */
 @Entity
 @Table(schema = "recette", name = "photo")
 @IdClass(PhotoRecetteJpa.Cle.class)
@@ -48,6 +48,12 @@ public class PhotoRecetteJpa {
     @Column(nullable = false)
     private long version;
 
+    @Column(name = "ajoutee_par", nullable = false, updatable = false)
+    private String ajouteePar;
+
+    @Column(name = "ajoutee_le", nullable = false, updatable = false)
+    private Instant ajouteeLe;
+
     @Column(name = "modifie_par", nullable = false)
     private String modifiePar;
 
@@ -58,7 +64,34 @@ public class PhotoRecetteJpa {
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
 
+    /** Rang dans l'album de la recette et texte de remplacement. */
+    public record Legende(UUID recetteId, int rang, String texteRemplacement) {
+    }
+
+    /** Image réencodée : type de média, dimensions en pixels, taille en octets. */
+    public record Image(String typeMedia, int largeur, int hauteur, int octets) {
+    }
+
+    /** Version, auteur et instant de la dernière écriture. */
+    public record Revision(long version, String par, Instant le) {
+    }
+
     protected PhotoRecetteJpa() {
+    }
+
+    public PhotoRecetteJpa(Cle cle, Legende legende, Image image, Revision revision) {
+        this.locataireId = cle.locataireId();
+        this.id = cle.id();
+        this.recetteId = legende.recetteId();
+        this.rang = legende.rang();
+        this.texteRemplacement = legende.texteRemplacement();
+        this.typeMedia = image.typeMedia();
+        this.largeur = image.largeur();
+        this.hauteur = image.hauteur();
+        this.octets = image.octets();
+        this.version = revision.version();
+        this.modifiePar = revision.par();
+        this.modifieLe = revision.le();
     }
 
     public UUID locataireId() {

@@ -10,9 +10,7 @@ import ca.vinaitsolution.vinafoodservice.synchronisation.domaine.port.Parametres
 import ca.vinaitsolution.vinafoodservice.synchronisation.domaine.valeur.DureeHorsLigne;
 import ca.vinaitsolution.vinafoodservice.synchronisation.infrastructure.persistance.depot.ParametresSynchronisationDepot;
 import ca.vinaitsolution.vinafoodservice.synchronisation.infrastructure.persistance.jpa.ParametresSynchronisationJpa;
-import ca.vinaitsolution.vinafoodservice.synchronisation.infrastructure.persistance.sql.SynchronisationSql;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,13 +24,11 @@ import java.util.Optional;
 public class ParametresSynchronisationRepositoryAdaptateur implements ParametresSynchronisationRepository {
 
     private final ParametresSynchronisationDepot depot;
-    private final EntityManager entites;
     private final PorteeLocataire portee;
 
     public ParametresSynchronisationRepositoryAdaptateur(ParametresSynchronisationDepot depot, EntityManager entites,
                                                          PorteeLocataire portee) {
         this.depot = depot;
-        this.entites = entites;
         this.portee = portee;
     }
 
@@ -47,18 +43,12 @@ public class ParametresSynchronisationRepositoryAdaptateur implements Parametres
     @Transactional
     public void enregistrer(ParametresSynchronisation parametres, VersionAgregat versionLue) {
         portee.appliquer(parametres.locataire());
-        boolean estPremiere = versionLue.equals(VersionAgregat.INITIALE);
-        Query ecriture = entites.createNativeQuery(estPremiere ? SynchronisationSql.INSERTION_PARAMETRES
-                : SynchronisationSql.MISE_A_JOUR_PARAMETRES);
-        if (!estPremiere) {
-            ecriture.setParameter("versionLue", versionLue.numero());
-        }
         Revision revision = parametres.revision();
-        int ecrites = ecriture.setParameter("locataire", parametres.locataire().valeur())
-                .setParameter("duree", parametres.duree().heures()).setParameter("version", revision.version().numero())
-                .setParameter("par", revision.auteur().orElseThrow().sujet()).setParameter("le", revision.le()).executeUpdate();
+        ParametresSynchronisationJpa ligne = new ParametresSynchronisationJpa(parametres.locataire().valeur(), parametres.duree().heures(),
+                new ParametresSynchronisationJpa.Revision(revision.version().numero(), revision.auteur().orElseThrow().sujet(), revision.le()));
+        boolean estPremiere = versionLue.equals(VersionAgregat.INITIALE);
+        int ecrites = estPremiere ? depot.inserer(ligne) : depot.mettreAJour(ligne, versionLue.numero());
         if (ecrites == 0) {
-            entites.clear();
             throw charger(parametres.locataire()).orElseGet(() -> ParametresSynchronisation.parDefaut(parametres.locataire()))
                     .revision().concurrente();
         }
