@@ -16,6 +16,7 @@ import ca.vinaitsolution.vinafoodservice.integration.doublure.CibleEssai;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -126,18 +127,20 @@ class RepriseVuesTest {
     void doitComparerDeuxDepotsEtDeuxFichiersParLeursOctets() {
         // Arrange
         byte[] octets = {1, 2};
-        ValiderLotCommande.Depot depot = new ValiderLotCommande.Depot(Optional.of("prix"), true, octets);
+        ValiderLotCommande.Depot depot = new ValiderLotCommande.Depot(Optional.of("prix"), true, Optional.empty(), octets);
         FichierRepriseVue fichier = new FichierRepriseVue("a.csv", "text/csv", octets);
 
         // Act
         octets[0] = 9;
 
         // Assert
-        assertThat(depot).isEqualTo(new ValiderLotCommande.Depot(Optional.of("prix"), true, new byte[] {1, 2})).hasSameHashCodeAs(
-                new ValiderLotCommande.Depot(Optional.of("prix"), true, new byte[] {1, 2}))
-                .isNotEqualTo(new ValiderLotCommande.Depot(Optional.of("prix"), false, new byte[] {1, 2}))
-                .isNotEqualTo(new ValiderLotCommande.Depot(Optional.empty(), true, new byte[] {1, 2}))
-                .isNotEqualTo(new ValiderLotCommande.Depot(Optional.of("prix"), true, new byte[] {1})).isNotEqualTo("autre");
+        assertThat(depot).isEqualTo(new ValiderLotCommande.Depot(Optional.of("prix"), true, Optional.empty(), new byte[] {1, 2})).hasSameHashCodeAs(
+                new ValiderLotCommande.Depot(Optional.of("prix"), true, Optional.empty(), new byte[] {1, 2}))
+                .isNotEqualTo(new ValiderLotCommande.Depot(Optional.of("prix"), false, Optional.empty(), new byte[] {1, 2}))
+                .isNotEqualTo(new ValiderLotCommande.Depot(Optional.empty(), true, Optional.empty(), new byte[] {1, 2}))
+                .isNotEqualTo(new ValiderLotCommande.Depot(Optional.of("prix"), true, Optional.empty(), new byte[] {1}))
+                .isNotEqualTo(new ValiderLotCommande.Depot(Optional.of("prix"), true, Optional.of(LocalDate.EPOCH), new byte[] {1, 2}))
+                .isNotEqualTo("autre");
         assertThat(depot.fichier()).containsExactly(1, 2);
         assertThat(depot.toString()).isEqualTo("Depot[Optional[prix], 2 octets]");
         assertThat(fichier).isEqualTo(new FichierRepriseVue("a.csv", "text/csv", new byte[] {1, 2}))

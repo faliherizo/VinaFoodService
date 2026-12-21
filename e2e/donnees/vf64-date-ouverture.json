@@ -1,0 +1,26 @@
+{
+  "chemin": "/administration/connecteurs?onglet=reprise",
+  "fichier": {
+    "nom": "inventaire-ouverture.csv",
+    "contenu": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nDEMO-CAMP;PRO-0001;5;KG;3,20;;E2E-VF64-0001;\n"
+  },
+  "libelles": {
+    "type": "Type de données (obligatoire)",
+    "typeOuverture": "Inventaire d'ouverture",
+    "typeDenrees": "Denrées",
+    "fichier": "Fichier CSV (obligatoire)",
+    "date": "Date d'ouverture (facultative)",
+    "valider": "Valider le lot",
+    "nouveauLot": "Nouveau lot de reprise"
+  },
+  "textes": {
+    "future": "La date d'ouverture ne peut pas être future",
+    "close": "La période de cette date d'ouverture est close",
+    "ouverture": "Ouverture du {}",
+    "verdict": "Lot L-"
+  },
+  "dates": {
+    "future": "2099-01-01",
+    "close": "2020-01-15"
+  }
+}

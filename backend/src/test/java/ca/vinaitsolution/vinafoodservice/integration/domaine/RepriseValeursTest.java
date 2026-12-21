@@ -17,6 +17,7 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -80,7 +81,7 @@ class RepriseValeursTest {
     void doitProtegerLeContenuDeposeContreToutChangementExterieur() {
         // Arrange
         byte[] fichier = "a;b".getBytes(StandardCharsets.UTF_8);
-        ContenuLot contenu = new ContenuLot(RepriseFabrique.DENREES, true, fichier);
+        ContenuLot contenu = new ContenuLot(RepriseFabrique.DENREES, true, Optional.empty(), fichier);
         fichier[0] = 'z';
 
         // Act
@@ -93,16 +94,17 @@ class RepriseValeursTest {
     @Test
     void doitComparerDeuxContenusParLeursOctets() {
         // Arrange
-        ContenuLot contenu = new ContenuLot(RepriseFabrique.DENREES, true, RepriseFabrique.FICHIER);
+        ContenuLot contenu = new ContenuLot(RepriseFabrique.DENREES, true, Optional.empty(), RepriseFabrique.FICHIER);
 
         // Act
-        ContenuLot meme = new ContenuLot(RepriseFabrique.DENREES, true, RepriseFabrique.FICHIER.clone());
+        ContenuLot meme = new ContenuLot(RepriseFabrique.DENREES, true, Optional.empty(), RepriseFabrique.FICHIER.clone());
 
         // Assert
         assertThat(meme).isEqualTo(contenu).hasSameHashCodeAs(contenu)
-                .isNotEqualTo(new ContenuLot(RepriseFabrique.DENREES, false, RepriseFabrique.FICHIER))
-                .isNotEqualTo(new ContenuLot(new TypeReprise("prix"), true, RepriseFabrique.FICHIER))
-                .isNotEqualTo(new ContenuLot(RepriseFabrique.DENREES, true, new byte[] {1}))
+                .isNotEqualTo(new ContenuLot(RepriseFabrique.DENREES, false, Optional.empty(), RepriseFabrique.FICHIER))
+                .isNotEqualTo(new ContenuLot(new TypeReprise("prix"), true, Optional.empty(), RepriseFabrique.FICHIER))
+                .isNotEqualTo(new ContenuLot(RepriseFabrique.DENREES, true, Optional.of(LocalDate.EPOCH), RepriseFabrique.FICHIER))
+                .isNotEqualTo(new ContenuLot(RepriseFabrique.DENREES, true, Optional.empty(), new byte[] {1}))
                 .isNotEqualTo("autre");
         assertThat(contenu.toString()).isEqualTo("ContenuLot[denrees, " + RepriseFabrique.FICHIER.length + " octets]");
     }

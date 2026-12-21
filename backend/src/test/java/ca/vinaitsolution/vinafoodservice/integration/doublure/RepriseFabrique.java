@@ -39,7 +39,7 @@ public final class RepriseFabrique {
     }
 
     public static LotReprise.Depot depot() {
-        return new LotReprise.Depot(new ContenuLot(DENREES, false, FICHIER), new Trace(AUTEUR, INSTANT));
+        return new LotReprise.Depot(new ContenuLot(DENREES, false, Optional.empty(), FICHIER), new Trace(AUTEUR, INSTANT));
     }
 
     public static VerdictLigne aAppliquer(int numero, String cle) {

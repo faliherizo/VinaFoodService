@@ -7191,6 +7191,15 @@
           "schema" : {
             "type" : "boolean"
           }
+        }, {
+          "description" : "Date d'ouverture des données reprises (types qui l'acceptent), AAAA-MM-JJ ; absente : le jour de l'application ; ni future ni dans une période close",
+          "in" : "query",
+          "name" : "dateOuverture",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
         } ],
         "responses" : {
           "201" : {
@@ -23336,6 +23345,10 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "dateOuverture" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "deposeLe" : {
             "type" : "string",
             "format" : "date-time"
@@ -32002,6 +32015,9 @@
       "TypeRepriseReponse" : {
         "type" : "object",
         "properties" : {
+          "accepteDateOuverture" : {
+            "type" : "boolean"
+          },
           "cleNaturelle" : {
             "type" : "string"
           },

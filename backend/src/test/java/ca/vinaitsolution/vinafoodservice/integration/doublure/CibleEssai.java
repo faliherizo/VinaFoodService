@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.vue.ColonneRepr
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ErreurRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.GabaritRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneRepriseVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.OptionsRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.VerdictRepriseVue;
 
 import java.util.ArrayList;
@@ -21,6 +22,8 @@ import java.util.Set;
 public class CibleEssai implements CibleReprise {
 
     public static final String TYPE = "essai";
+    /** Rang de la cible d'essai dont les données se datent (VF-64). */
+    public static final int RANG_DATE = 3;
     public static final String NOM_REQUIS = "essai.nom.requis";
 
     private final String type;
@@ -40,23 +43,24 @@ public class CibleEssai implements CibleReprise {
     @Override
     public GabaritRepriseVue gabarit() {
         return new GabaritRepriseVue(type, rang, List.of(new ColonneRepriseVue("code", "code", true),
-                new ColonneRepriseVue("nom", "name", true)), "code");
+                new ColonneRepriseVue("nom", "name", true)), "code", rang == RANG_DATE);
     }
 
     @Override
-    public List<VerdictRepriseVue> valider(LocataireId locataire, List<LigneRepriseVue> lignes, boolean activer) {
+    public List<VerdictRepriseVue> valider(LocataireId locataire, List<LigneRepriseVue> lignes, OptionsRepriseVue options) {
         return lignes.stream().map(ligne -> verdict(locataire, ligne)).toList();
     }
 
     @Override
-    public List<VerdictRepriseVue> appliquer(LocataireId locataire, List<LigneRepriseVue> lignes, boolean activer, Acteur auteur) {
+    public List<VerdictRepriseVue> appliquer(LocataireId locataire, List<LigneRepriseVue> lignes, OptionsRepriseVue options, Acteur auteur) {
         return lignes.stream().map(ligne -> {
             VerdictRepriseVue verdict = verdict(locataire, ligne);
             if (verdict.statut() != VerdictRepriseVue.Statut.A_APPLIQUER) {
                 return verdict;
             }
             ecrits.add(List.of(locataire, verdict.cle()));
-            journal.add(verdict.cle() + (activer ? " active" : "") + " par " + auteur.sujet());
+            journal.add(verdict.cle() + (options.activer() ? " active" : "")
+                    + options.dateOuverture().map(jour -> " ouvert le " + jour).orElse("") + " par " + auteur.sujet());
             return VerdictRepriseVue.appliquee(verdict.numero(), verdict.cle());
         }).toList();
     }

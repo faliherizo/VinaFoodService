@@ -5,7 +5,7 @@ import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { violations } from "../../../test/accessibilite";
 import { ConfigurationMemoire, TOUTES_PERMISSIONS } from "../../../test/ConfigurationMemoire";
 import { rendreRoute } from "../../../test/rendu";
-import { LOT_APPLIQUE, LOT_AVEC_ERREURS, RepriseMemoire, TYPE_DENREES } from "../../../test/RepriseMemoire";
+import { LOT_APPLIQUE, LOT_AVEC_ERREURS, RepriseMemoire, TYPE_DENREES, TYPE_OUVERTURE } from "../../../test/RepriseMemoire";
 import { TAILLE_MAXIMALE_FICHIER } from "../../domaine/modele/Reprise";
 
 const CHEMIN = "/administration/connecteurs?onglet=reprise";
@@ -58,7 +58,7 @@ describe("PageConnecteursReprise — lots et gabarits", () => {
 
   it("en anglais, nomme les colonnes du gabarit en anglais et un type inconnu par son code", async () => {
     // Arrange
-    const reprise = new RepriseMemoire({ types: [TYPE_DENREES, { type: "autre", colonnes: [], cleNaturelle: "x" }] });
+    const reprise = new RepriseMemoire({ types: [TYPE_DENREES, { type: "autre", colonnes: [], cleNaturelle: "x", accepteDateOuverture: false }] });
 
     // Act
     rendre(reprise, permissions(), "en-CA");
@@ -70,9 +70,7 @@ describe("PageConnecteursReprise — lots et gabarits", () => {
 
   it("propose le gabarit et le dépôt de l'inventaire d'ouverture publié par l'inventaire (VF-49)", async () => {
     // Arrange
-    const ouverture = { type: "inventaire-ouverture", cleNaturelle: "site+denree+numero_lot", colonnes: [
-      { nomFr: "site", nomEn: "site", obligatoire: true }, { nomFr: "denree", nomEn: "food_item", obligatoire: true }] };
-    const reprise = new RepriseMemoire({ types: [TYPE_DENREES, ouverture] });
+    const reprise = new RepriseMemoire({ types: [TYPE_DENREES, TYPE_OUVERTURE] });
 
     // Act
     rendre(reprise);
@@ -226,6 +224,87 @@ describe("PageConnecteursReprise — dépôt d'un lot", () => {
     // Assert
     expect(await screen.findByText(/Choisissez un type de données à reprendre/, { selector: ".erreur-champ" })).toBeInTheDocument();
     expect(screen.getByLabelText("Type de données (obligatoire)")).toHaveAttribute("aria-invalid", "true");
+  });
+});
+
+describe("PageConnecteursReprise — date d'ouverture (VF-64)", () => {
+  const DATE = "Date d'ouverture (facultative)";
+
+  /** Page ouverte sur le type inventaire d'ouverture, fichier choisi. */
+  async function preparer(reprise = new RepriseMemoire({ types: [TYPE_DENREES, TYPE_OUVERTURE] })) {
+    const utilisateur = userEvent.setup();
+    const rendu = rendre(reprise);
+    await utilisateur.selectOptions(await screen.findByLabelText("Type de données (obligatoire)"), "inventaire-ouverture");
+    await utilisateur.upload(screen.getByLabelText("Fichier CSV (obligatoire)"), fichier("site;denree\n", "ouverture.csv"));
+    return { ...rendu, utilisateur };
+  }
+
+  it("propose la date au seul type qui l'accepte", async () => {
+    // Arrange
+    const { utilisateur, container } = await preparer();
+    expect(await violations(container)).toEqual([]);
+    expect(screen.getByLabelText(DATE)).toHaveAccessibleDescription(/Sans date, l'ouverture est celle du jour de l'application/);
+
+    // Act
+    await utilisateur.selectOptions(screen.getByLabelText("Type de données (obligatoire)"), "denrees");
+
+    // Assert
+    expect(screen.queryByLabelText(DATE)).not.toBeInTheDocument();
+  });
+
+  it("transmet la date saisie et l'écrit dans la liste des lots", async () => {
+    // Arrange
+    const { utilisateur, reprise } = await preparer();
+    await utilisateur.type(screen.getByLabelText(DATE), "2026-11-28");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Valider le lot" }));
+
+    // Assert
+    expect(await screen.findByText("Ouverture du 2026-11-28")).toBeInTheDocument();
+    expect(reprise.depots[0]).toMatchObject({ type: "inventaire-ouverture", activer: false, dateOuverture: "2026-11-28" });
+  });
+
+  it("sans date, dépose le lot sans en inventer une", async () => {
+    // Arrange
+    const { utilisateur, reprise } = await preparer();
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Valider le lot" }));
+
+    // Assert
+    await waitFor(() => expect(reprise.depots[0]).toMatchObject({ dateOuverture: "" }));
+    expect(screen.queryByText(/Ouverture du/)).not.toBeInTheDocument();
+  });
+
+  it("affiche sur le champ le refus d'une période close, et l'audit reste vert", async () => {
+    // Arrange
+    const reprise = new RepriseMemoire({ types: [TYPE_OUVERTURE] });
+    vi.spyOn(reprise, "deposerLot").mockRejectedValue(new ErreurApi(400, "commun.validation.invalide",
+      [{ champ: "dateOuverture", code: "inventaire.reprise.date-ouverture.periode-close" }]));
+    const { utilisateur, container } = await preparer(reprise);
+    await utilisateur.type(screen.getByLabelText(DATE), "2026-10-01");
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Valider le lot" }));
+
+    // Assert
+    expect(await screen.findByText(/La période de cette date d'ouverture est close/, { selector: ".erreur-champ" })).toBeInTheDocument();
+    expect(screen.getByLabelText(DATE)).toHaveAttribute("aria-invalid", "true");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("refuse sans l'envoyer une date incomplète, que le navigateur rend vide", async () => {
+    // Arrange
+    const { utilisateur, reprise } = await preparer();
+    Object.defineProperty(screen.getByLabelText(DATE), "validity", { value: { badInput: true } });
+
+    // Act
+    await utilisateur.click(screen.getByRole("button", { name: "Valider le lot" }));
+
+    // Assert
+    expect(await screen.findByText("Le format de cette valeur est invalide.", { selector: ".erreur-champ" })).toBeInTheDocument();
+    expect(reprise.depots).toEqual([]);
   });
 });
 

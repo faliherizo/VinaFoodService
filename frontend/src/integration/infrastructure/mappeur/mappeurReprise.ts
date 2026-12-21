@@ -6,12 +6,13 @@ export function versPage<D, T>(dto: PageDto<D>, convertir: (element: D) => T): P
 }
 
 export function versType(dto: TypeRepriseDto): TypeReprise {
-  return { type: dto.type, colonnes: dto.colonnes.map((colonne) => ({ ...colonne })), cleNaturelle: dto.cleNaturelle };
+  return { type: dto.type, colonnes: dto.colonnes.map((colonne) => ({ ...colonne })), cleNaturelle: dto.cleNaturelle,
+    accepteDateOuverture: dto.accepteDateOuverture };
 }
 
 export function versLot(dto: LotRepriseDto): LotReprise {
-  return { id: dto.id, numero: dto.numero, type: dto.type, activer: dto.activer, etat: dto.etat, lignes: { ...dto.lignes },
-    deposeLe: dto.deposeLe, appliqueLe: dto.appliqueLe ?? null, applications: dto.applications, version: dto.version };
+  return { id: dto.id, numero: dto.numero, type: dto.type, activer: dto.activer, dateOuverture: dto.dateOuverture ?? null,
+    etat: dto.etat, lignes: { ...dto.lignes }, deposeLe: dto.deposeLe, appliqueLe: dto.appliqueLe ?? null, applications: dto.applications, version: dto.version };
 }
 
 export function versLigne(dto: LigneLotDto): LigneLot {

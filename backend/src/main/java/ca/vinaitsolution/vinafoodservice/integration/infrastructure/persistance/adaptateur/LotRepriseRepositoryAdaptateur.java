@@ -78,7 +78,7 @@ public class LotRepriseRepositoryAdaptateur implements LotRepriseRepository {
         portee.appliquer(lot.locataire());
         LotRepriseJpa.Cle cle = new LotRepriseJpa.Cle(lot.locataire().valeur(), lot.id().valeur());
         entites.persist(new LotRepriseJpa(cle, new LotRepriseJpa.Demande(lot.identite().numero(), lot.contenu().type().code(),
-                lot.contenu().activer()), trace(lot.depot()), etat(lot)));
+                lot.contenu().activer(), lot.contenu().dateOuverture().orElse(null)), trace(lot.depot()), etat(lot)));
         entites.flush();
         entites.persist(new FichierLotJpa(new FichierLotJpa.Cle(cle.locataireId(), cle.id()), lot.contenu().fichier()));
         lot.verdicts().forEach(verdict -> entites.persist(new LigneLotJpa(new LigneLotJpa.Cle(cle.locataireId(), cle.id(),
@@ -137,7 +137,8 @@ public class LotRepriseRepositoryAdaptateur implements LotRepriseRepository {
         Optional<Trace> application = suivi.applications() == 0 ? Optional.empty()
                 : Optional.of(new Trace(new Acteur(suivi.application().par()), suivi.application().le()));
         return LotReprise.reconstituer(new LotReprise.Identite(id, locataire, jpa.demande().numero()),
-                new LotReprise.Depot(new ContenuLot(new TypeReprise(jpa.demande().type()), jpa.demande().activer(), fichier.contenu()),
+                new LotReprise.Depot(new ContenuLot(new TypeReprise(jpa.demande().type()), jpa.demande().activer(),
+                        Optional.ofNullable(jpa.demande().dateOuverture()), fichier.contenu()),
                         new Trace(new Acteur(jpa.depot().par()), jpa.depot().le())),
                 new LotReprise.Suivi(application, suivi.applications(), new VersionAgregat(suivi.version())), verdicts);
     }

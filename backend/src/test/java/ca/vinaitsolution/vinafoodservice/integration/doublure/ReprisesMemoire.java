@@ -96,6 +96,7 @@ public class ReprisesMemoire implements LotRepriseRepository, LotRepriseLecture 
 
     private static LotRepriseVue vue(LotReprise lot) {
         return new LotRepriseVue(lot.id().valeur(), lot.identite().numero(), lot.contenu().type().code(), lot.contenu().activer(),
+                lot.contenu().dateOuverture(),
                 lot.etat().name(), new CompteursLotVue(lot.verdicts().size(), lot.nombre(StatutLigneReprise.A_APPLIQUER),
                 lot.nombre(StatutLigneReprise.INCHANGEE), lot.nombre(StatutLigneReprise.APPLIQUEE), lot.nombre(StatutLigneReprise.REJETEE)),
                 new LotRepriseVue.Instants(lot.depot().le(), lot.suivi().application().map(Trace::le), lot.suivi().applications()),

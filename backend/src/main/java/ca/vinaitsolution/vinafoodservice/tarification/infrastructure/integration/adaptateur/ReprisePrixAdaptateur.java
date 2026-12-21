@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.vue.ColonneRepr
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ErreurRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.GabaritRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneRepriseVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.OptionsRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.VerdictRepriseVue;
 import ca.vinaitsolution.vinafoodservice.tarification.application.commande.ChargerListePrixCommande;
 import ca.vinaitsolution.vinafoodservice.tarification.application.commande.gestionnaire.ChargerListePrixGestionnaire;
@@ -76,12 +77,12 @@ public class ReprisePrixAdaptateur implements CibleReprise {
     }
 
     @Override
-    public List<VerdictRepriseVue> valider(LocataireId locataire, List<LigneRepriseVue> lignes, boolean activer) {
+    public List<VerdictRepriseVue> valider(LocataireId locataire, List<LigneRepriseVue> lignes, OptionsRepriseVue options) {
         return controler(locataire, lignes).stream().map(Controle::verdict).toList();
     }
 
     @Override
-    public List<VerdictRepriseVue> appliquer(LocataireId locataire, List<LigneRepriseVue> lignes, boolean activer, Acteur auteur) {
+    public List<VerdictRepriseVue> appliquer(LocataireId locataire, List<LigneRepriseVue> lignes, OptionsRepriseVue options, Acteur auteur) {
         List<Controle> controles = controler(locataire, lignes);
         Map<Liste, List<Controle>> listes = controles.stream().filter(controle -> controle.verdict().statut()
                 == VerdictRepriseVue.Statut.A_APPLIQUER).collect(Collectors.groupingBy(Controle::liste, LinkedHashMap::new,

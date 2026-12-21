@@ -64,7 +64,7 @@ public final class RepriseMappeur {
     }
 
     public static LotRepriseReponse lot(LotRepriseVue lot) {
-        return new LotRepriseReponse(lot.id(), lot.numero(), lot.type(), lot.activer(), lot.etat(),
+        return new LotRepriseReponse(lot.id(), lot.numero(), lot.type(), lot.activer(), lot.dateOuverture().orElse(null), lot.etat(),
                 new LotRepriseReponse.CompteursLotRepriseReponse(lot.compteurs().lignes(), lot.compteurs().aAppliquer(),
                         lot.compteurs().inchangees(), lot.compteurs().appliquees(), lot.compteurs().rejetees()),
                 lot.instants().deposeLe(), lot.instants().appliqueLe().orElse(null), lot.instants().applications(), lot.version());
@@ -79,6 +79,6 @@ public final class RepriseMappeur {
     public static TypeRepriseReponse type(GabaritRepriseVue gabarit) {
         return new TypeRepriseReponse(gabarit.type(), gabarit.colonnes().stream().map(colonne ->
                 new TypeRepriseReponse.ColonneGabaritRepriseReponse(colonne.nomFr(), colonne.nomEn(), colonne.estObligatoire())).toList(),
-                gabarit.cleNaturelle());
+                gabarit.cleNaturelle(), gabarit.estDate());
     }
 }

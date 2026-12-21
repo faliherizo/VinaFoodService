@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -12,6 +13,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -40,6 +42,8 @@ class RepriseControllerTest extends IntegrationPostgres {
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
     private static final String DENREES = "code;nom;categorie;unite_principale\nREP-0001;Riz basmati;VIANDES;KG\nREP-0002;Orge;INCONNUE;KG\n";
 
+    @Autowired
+    private Clock horloge;
     private final UUID locataire = UUID.randomUUID();
     private final String administrateur = Jetons.porteur(locataire, "integration.lire", "integration.reprendre", "catalogue.lire",
             "catalogue.ecrire", "referentiel.lire", "referentiel.administrer", "tarification.lire", "tarification.charger");
@@ -58,7 +62,8 @@ class RepriseControllerTest extends IntegrationPostgres {
         // Assert
         reponse.andExpect(status().isOk()).andExpect(jsonPath("$[*].type").value(contains("denrees", "prix", "recettes", "inventaire-ouverture")))
                 .andExpect(jsonPath("$[0].colonnes[3].nomEn").value("main_unit"))
-                .andExpect(jsonPath("$[0].colonnes[0].obligatoire").value(true));
+                .andExpect(jsonPath("$[0].colonnes[0].obligatoire").value(true))
+                .andExpect(jsonPath("$[*].accepteDateOuverture").value(contains(false, false, false, true)));
     }
 
     @Test
@@ -181,6 +186,47 @@ class RepriseControllerTest extends IntegrationPostgres {
         assertThat(proprietaire().sql("SELECT sum(quantite) FROM inventaire.mouvement WHERE locataire_id = :l AND site_id = :s "
                 + "AND origine_type = 'REPRISE'").param("l", locataire).param("s", site).query(BigDecimal.class).single())
                 .isEqualByComparingTo("12.5");
+    }
+
+    @Test
+    void doitDaterLInventaireDOuvertureDuJourSaisiEtLeRelireAvecLeLot() throws Exception {
+        // Arrange
+        UUID site = siteEtDenree();
+        String jour = LocalDate.now(horloge).minusDays(2).toString();
+        String id = id(ouvrir(jour).andExpect(status().isCreated()).andExpect(jsonPath("$.dateOuverture").value(jour)));
+
+        // Act
+        ResultActions application = envoyer(post(LOTS + "/" + id + "/application").header(HttpHeaders.IF_MATCH, "\"0\""), ouvreur());
+
+        // Assert
+        application.andExpect(status().isOk()).andExpect(jsonPath("$.lignes.appliquees").value(1))
+                .andExpect(jsonPath("$.dateOuverture").value(jour));
+        assertThat(proprietaire().sql("SELECT CAST(survenu_le AT TIME ZONE 'America/Toronto' AS text) FROM inventaire.mouvement "
+                + "WHERE locataire_id = :l AND site_id = :s").param("l", locataire).param("s", site).query(String.class).single())
+                .isEqualTo(jour + " 00:00:00");
+    }
+
+    @Test
+    void doitRefuserUneDateDOuvertureFutureOuIllisibleSurSonChamp() throws Exception {
+        // Act
+        ResultActions future = ouvrir(LocalDate.now(horloge).plusDays(1).toString());
+
+        // Assert
+        future.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("dateOuverture"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("inventaire.reprise.date-ouverture.future"));
+        ouvrir("hier").andExpect(status().isBadRequest()).andExpect(jsonPath("$.erreurs[0].champ").value("dateOuverture"))
+                .andExpect(jsonPath("$.erreurs[0].code").value("commun.validation.format-invalide"));
+        envoyer(get(LOTS), administrateur).andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    void doitRefuserUneDateDOuvertureAUnTypeQuiNeSeDatePas() throws Exception {
+        // Act
+        ResultActions reponse = deposer("denrees&dateOuverture=2026-12-01", DENREES);
+
+        // Assert
+        reponse.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erreurs[0].code").value("integration.reprise.date-ouverture.sans-objet"));
     }
 
     @Test
@@ -311,6 +357,15 @@ class RepriseControllerTest extends IntegrationPostgres {
                         + "VALUES (:l, :id, 'REP-INV', 'Riz', :c, :u, 'essai')").param("l", locataire).param("id", UUID.randomUUID())
                 .param("c", UUID.randomUUID()).param("u", kg).update();
         return site;
+    }
+
+    private String ouvreur() {
+        return Jetons.porteur(locataire, "integration.lire", "integration.reprendre", "inventaire.ecrire");
+    }
+
+    private ResultActions ouvrir(String jour) throws Exception {
+        String csv = "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nCAMP-REP;REP-INV;12,5;KG;3,20;;;\n";
+        return envoyer(post(LOTS + "?type=inventaire-ouverture&dateOuverture=" + jour).contentType("text/csv").content(utf8(csv)), ouvreur());
     }
 
     private long denrees() {

@@ -8,6 +8,7 @@ import jakarta.persistence.Table;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /**
@@ -34,6 +35,9 @@ public class LotRepriseJpa {
 
     @Column(nullable = false, updatable = false)
     private boolean activer;
+
+    @Column(name = "date_ouverture", updatable = false)
+    private LocalDate dateOuverture;
 
     @Column(nullable = false)
     private String etat;
@@ -75,8 +79,8 @@ public class LotRepriseJpa {
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
 
-    /** Numéro, type de données et option d'activation, figés au dépôt. */
-    public record Demande(int numero, String type, boolean activer) {
+    /** Numéro, type de données, option d'activation et date d'ouverture ({@code null} si non saisie), figés au dépôt. */
+    public record Demande(int numero, String type, boolean activer, LocalDate dateOuverture) {
     }
 
     /** Auteur (sujet) et instant d'un dépôt ou d'une application. */
@@ -100,6 +104,7 @@ public class LotRepriseJpa {
         this.numero = demande.numero();
         this.type = demande.type();
         this.activer = demande.activer();
+        this.dateOuverture = demande.dateOuverture();
         this.deposePar = depot.par();
         this.deposeLe = depot.le();
         this.lignes = etat.lignes();
@@ -128,7 +133,7 @@ public class LotRepriseJpa {
     }
 
     public Demande demande() {
-        return new Demande(numero, type, activer);
+        return new Demande(numero, type, activer, dateOuverture);
     }
 
     public Trace depot() {

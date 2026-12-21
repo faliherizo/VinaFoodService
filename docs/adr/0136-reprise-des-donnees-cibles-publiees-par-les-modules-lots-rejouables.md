@@ -67,3 +67,15 @@ chaque ligne (colonne, code — jamais la valeur saisie), version d'agrégat ; r
   (`inventaire.infrastructure.integration.adaptateur.RepriseInventaireAdaptateur`, `TypeOrigine.REPRISE`). Clé naturelle : site,
   denrée et numéro de lot, d'où un identifiant d'origine dérivé (UUID nommé) que la contrainte `mouvement_origine_uk` rend unique.
   Un site qui porte déjà un mouvement d'une autre origine refuse l'ouverture (hypothèse Q-49-1 de [VF-49](../stories/VF-49.md)).
+- **Complément (VF-64, 21 déc. 2026)** : date d'ouverture facultative, saisie au dépôt et conservée avec le lot
+  (`lot_reprise.date_ouverture`).
+  - Le port `CibleReprise` reçoit les options du lot (`OptionsRepriseVue` : activation, date d'ouverture) au lieu du seul booléen ;
+    le gabarit publie si le type se date. Une option refusée lève `ValidationEchouee` : le lot n'est pas conservé.
+  - Écarté : une colonne de plus au fichier. Elle permettrait plusieurs dates pour un même site et changerait un gabarit déjà
+    distribué ; la date d'ouverture vaut pour tout le lot.
+  - La clé naturelle ne contient pas la date : recharger le même fichier à une autre date ne double rien.
+  - Période close : l'inventaire publie le port `PeriodesCloses`, `pilotage` l'implémente avec la clôture de l'ADR 0167 (mois civil et
+    délai du tenant). L'appel direct de `pilotage` par `inventaire` formerait un cycle. Cette clôture ne faisait que signaler ; elle
+    borne désormais aussi l'ouverture ([VF-64](../stories/VF-64.md), Q-64-1).
+  - Conséquence : un complément du même site porte la date de sa première ouverture, ou une date antérieure ; sans date, chargé un
+    autre jour, il est refusé (VF-49 l'acceptait ; Q-64-2).

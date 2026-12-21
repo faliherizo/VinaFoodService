@@ -44,7 +44,8 @@ export class RepriseGatewayHttp implements RepriseGateway {
   }
 
   async deposerLot(nouveau: NouveauLot): Promise<LotReprise> {
-    const parametres = requete({ type: nouveau.type, activer: nouveau.activer ? "true" : "false" });
+    const parametres = requete({ type: nouveau.type, activer: nouveau.activer ? "true" : "false",
+      dateOuverture: nouveau.dateOuverture });
     return versLot(await this.http.deposer<LotRepriseDto>(`${LOTS}?${parametres}`, nouveau.fichier, CSV));
   }
 

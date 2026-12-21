@@ -6,9 +6,9 @@ import java.util.Objects;
 
 /**
  * Gabarit d'un type de données repris (VF-29) : code du type (« denrees »…), rang d'affichage, colonnes dans l'ordre du fichier et
- * clé naturelle d'une ligne (ce qui rend un lot rejouable sans doublon).
+ * clé naturelle d'une ligne (ce qui rend un lot rejouable sans doublon). Un type daté accepte une date d'ouverture au dépôt (VF-64).
  */
-public record GabaritRepriseVue(String type, int rang, List<ColonneRepriseVue> colonnes, String cleNaturelle) {
+public record GabaritRepriseVue(String type, int rang, List<ColonneRepriseVue> colonnes, String cleNaturelle, boolean estDate) {
 
     public GabaritRepriseVue {
         Objects.requireNonNull(type, "type");
@@ -17,6 +17,11 @@ public record GabaritRepriseVue(String type, int rang, List<ColonneRepriseVue> c
         if (colonnes.isEmpty()) {
             throw new IllegalArgumentException("Un gabarit a au moins une colonne");
         }
+    }
+
+    /** Gabarit d'un type dont les données ne se datent pas. */
+    public GabaritRepriseVue(String type, int rang, List<ColonneRepriseVue> colonnes, String cleNaturelle) {
+        this(type, rang, colonnes, cleNaturelle, false);
     }
 
     /** En-têtes admis : fr-CA (qui fait foi), puis en-CA. */

@@ -1,0 +1,77 @@
+{
+  "_description": "Date d'ouverture de l'inventaire repris (VF-64) : 36 kg de poulet désossé à 5,00 $ le kg au camp Nord (CAMP-NORD, jeu « prix-contrats »), ouverts il y a deux jours ; un complément au lot L-2 daté d'hier ou du même jour ; une date future, une date d'une période close et une date sur un type qui ne se date pas. Valeurs fictives.",
+  "requetes": {
+    "l'ouverture d'il y a deux jours": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=inventaire-ouverture&dateOuverture=${aujourdhui-2}",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nCAMP-NORD;PRO-0001;36;KG;5,00;;;\n",
+      "retenir": "lot"
+    },
+    "la même ouverture datée d'hier": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=inventaire-ouverture&dateOuverture=${aujourdhui-1}",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nCAMP-NORD;PRO-0001;36;KG;5,00;;;\n",
+      "retenir": "lot"
+    },
+    "un complément daté d'hier": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=inventaire-ouverture&dateOuverture=${aujourdhui-1}",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nCAMP-NORD;PRO-0001;4;KG;5,00;;L-2;\n",
+      "retenir": "lot"
+    },
+    "un complément du même jour": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=inventaire-ouverture&dateOuverture=${aujourdhui-2}",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nCAMP-NORD;PRO-0001;4;KG;5,00;;L-2;\n",
+      "retenir": "lot"
+    },
+    "une ouverture future": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=inventaire-ouverture&dateOuverture=${aujourdhui+1}",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nCAMP-NORD;PRO-0001;36;KG;5,00;;;\n"
+    },
+    "une ouverture en période close": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=inventaire-ouverture&dateOuverture=${aujourdhui-70}",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\nCAMP-NORD;PRO-0001;36;KG;5,00;;;\n"
+    },
+    "des denrées datées": {
+      "methode": "POST",
+      "chemin": "/api/v1/integration/reprises/lots?type=denrees&dateOuverture=${aujourdhui}",
+      "entetes": {
+        "Content-Type": "text/csv"
+      },
+      "corps": "code;nom;categorie;unite_principale\nREP-1;Riz;VOLAILLES;KG\n"
+    },
+    "le bilan du jour d'ouverture": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/bilan?du=${aujourdhui-2}&au=${aujourdhui-2}"
+    },
+    "le bilan d'avant l'ouverture": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/bilan?du=${aujourdhui-9}&au=${aujourdhui-3}"
+    },
+    "le bilan d'après l'ouverture": {
+      "methode": "GET",
+      "chemin": "/api/v1/inventaire/sites/${camp}/bilan?du=${aujourdhui-1}&au=${aujourdhui}"
+    }
+  }
+}

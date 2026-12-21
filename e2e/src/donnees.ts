@@ -54,6 +54,7 @@ import vf53 from "../donnees/vf53-reception-avis.json" with { type: "json" };
 import vf55 from "../donnees/vf55-lot-fournisseur.json" with { type: "json" };
 import vf29 from "../donnees/vf29-reprise.json" with { type: "json" };
 import vf49 from "../donnees/vf49-reprise-inventaire.json" with { type: "json" };
+import vf64 from "../donnees/vf64-date-ouverture.json" with { type: "json" };
 import vf30 from "../donnees/vf30-traiteur.json" with { type: "json" };
 import vf31 from "../donnees/vf31-anomalies.json" with { type: "json" };
 import vf60 from "../donnees/vf60-prix-factures-anomalies.json" with { type: "json" };
@@ -1200,6 +1201,21 @@ exiger(VF49.chemin === VF29.chemin, "vf49.chemin : onglet de la reprise, comme v
 exiger(VF49.fichierSiteExploite.contenu.startsWith("site;denree;quantite;unite;cout_unitaire;lieu;numero_lot;peremption\n")
   && VF49.fichierSiteExploite.contenu.includes("DEMO-CAMP;"), "vf49.fichierSiteExploite : gabarit de l'ouverture, camp de démonstration exploité");
 exiger(Object.values(VF29.titres).slice(1).every((titre) => titre.includes("{}")), "vf29.titres : le lot est nommé par {}");
+
+/**
+ * VF-64 — date d'ouverture de l'inventaire repris : fichier FICTIF qui vise le camp de démonstration, déjà exploité ; ses lignes sont
+ * rejetées à chaque tir, rien n'est écrit au journal. Les dates refusées sont fixes et le restent quel que soit le jour du tir.
+ */
+export const VF64 = {
+  chemin: texte(vf64.chemin, "vf64.chemin"),
+  fichier: textes(vf64.fichier, "vf64.fichier"),
+  libelles: textes(vf64.libelles, "vf64.libelles"),
+  textes: textes(vf64.textes, "vf64.textes"),
+  dates: textes(vf64.dates, "vf64.dates"),
+};
+exiger(VF64.chemin === VF29.chemin, "vf64.chemin : onglet de la reprise, comme vf29");
+exiger(VF64.fichier.contenu.includes("DEMO-CAMP;"), "vf64.fichier : camp de démonstration exploité, jamais écrit");
+exiger(Object.values(VF64.dates).every((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)), "vf64.dates : AAAA-MM-JJ");
 
 /**
  * VF-27 — connecteur financier (EF-56, ENF-04) : connecteur « demonstration », correspondances, chargement en quarantaine et engagement
