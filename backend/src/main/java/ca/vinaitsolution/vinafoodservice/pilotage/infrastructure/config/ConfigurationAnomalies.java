@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.RolesActeurs;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.RemplacerParametresAnomaliesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.TraiterAnomalieGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ArticlesRecusPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PrixFacturesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.BilansMetsPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.DenreesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PertesStockPilotage;
@@ -74,8 +75,13 @@ public class ConfigurationAnomalies {
 
     @Bean
     SourcesControles sourcesControles(BilansMetsPilotage bilans, PertesStockPilotage pertes, DenreesPilotage denrees,
-                                      ArticlesRecusPilotage articles) {
-        return new SourcesControles(bilans, pertes, denrees, articles);
+                                      SourcesControles.Achats achats) {
+        return new SourcesControles(bilans, pertes, denrees, achats);
+    }
+
+    @Bean
+    SourcesControles.Achats achatsControles(ArticlesRecusPilotage articles, PrixFacturesPilotage factures) {
+        return new SourcesControles.Achats(articles, factures);
     }
 
     @Bean

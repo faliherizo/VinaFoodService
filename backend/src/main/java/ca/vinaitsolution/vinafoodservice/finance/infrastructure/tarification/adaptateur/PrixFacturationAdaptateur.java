@@ -36,7 +36,7 @@ public class PrixFacturationAdaptateur implements PrixFacturation {
         Map<UUID, PrixReference> prix = new HashMap<>();
         convenus.prixConvenus(locataire, new PrixConvenusPublies.Achat(achat.fournisseur().valeur(), achat.site().valeur(), achat.jour()),
                 articles).forEach((article, convenu) -> prix.put(article, new PrixReference(convenu.prix(), SourcePrixConvenu.CONTRAT,
-                Optional.of(convenu.tolerance()))));
+                Optional.of(convenu.tolerance()), Optional.of(convenu.numeroContrat()))));
         Set<UUID> sansContrat = articles.stream().filter(article -> !prix.containsKey(article)).collect(Collectors.toSet());
         if (!sansContrat.isEmpty()) {
             Map<UUID, BigDecimal> listes = tarifs.prixEnVigueur(locataire, sansContrat, achat.jour());

@@ -1,0 +1,15 @@
+{
+  "cheminSeuils": "/administration/anomalies/seuils",
+  "cheminAnomalies": "/administration/anomalies",
+  "titreSeuils": "Seuils des anomalies",
+  "titreAnomalies": "Anomalies de saisie",
+  "controle": "Prix facturé hors prix convenu",
+  "tolerancePourcentage": "Tolérance (%)",
+  "toleranceMontant": "Tolérance sur la ligne (montant)",
+  "bornesMontant": "Entre 0 et 10000 ; 0 par défaut.",
+  "montantHorsBornes": "10001",
+  "enregistrer": "Enregistrer les seuils",
+  "erreurMontant": "Saisissez un montant entier dans les bornes indiquées.",
+  "filtreType": "Type",
+  "type": "Prix facturé hors prix convenu"
+}

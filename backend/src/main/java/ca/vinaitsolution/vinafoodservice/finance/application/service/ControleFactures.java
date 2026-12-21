@@ -43,9 +43,7 @@ public record ControleFactures(CommandesFacturation commandes, PrixFacturation p
 
     /** Au plus {@value CommandesFacturation#COMMANDES_MAX} factures, dans leur ordre. */
     public List<FactureControlee> controler(LocataireId locataire, List<FactureFournisseur> factures, ToleranceEcart tolerance) {
-        Set<UUID> idsCommandes = factures.stream().map(facture -> facture.entete().commande().id()).collect(Collectors.toSet());
-        Map<UUID, CommandeFactureeVue> parId = commandes.commandes(locataire, idsCommandes).stream()
-                .collect(Collectors.toMap(CommandeFactureeVue::id, Function.identity()));
+        Map<UUID, CommandeFactureeVue> parId = commandesDe(locataire, factures);
         ControlePrix controle = new ControlePrix(tolerance);
         return factures.stream().map(facture -> {
             Optional<CommandeFactureeVue> commande = Optional.ofNullable(parId.get(facture.entete().commande().id()));
@@ -55,7 +53,14 @@ public record ControleFactures(CommandesFacturation commandes, PrixFacturation p
         }).toList();
     }
 
-    private static ReceptionConstatee reception(CommandeFactureeVue commande) {
+    /** Commandes réglées par ces factures (au plus {@value CommandesFacturation#COMMANDES_MAX}), par identifiant, lues en une fois. */
+    Map<UUID, CommandeFactureeVue> commandesDe(LocataireId locataire, List<FactureFournisseur> factures) {
+        Set<UUID> idsCommandes = factures.stream().map(facture -> facture.entete().commande().id()).collect(Collectors.toSet());
+        return commandes.commandes(locataire, idsCommandes).stream()
+                .collect(Collectors.toMap(CommandeFactureeVue::id, Function.identity()));
+    }
+
+    static ReceptionConstatee reception(CommandeFactureeVue commande) {
         if (!commande.estAttestee()) {
             return ReceptionConstatee.NON_ATTESTEE;
         }
@@ -65,7 +70,7 @@ public record ControleFactures(CommandesFacturation commandes, PrixFacturation p
         return new ReceptionConstatee(true, commande.livraison().map(CommandeFactureeVue.Livraison::livreeLe), recues);
     }
 
-    private Map<DenreeId, PrixReference> references(LocataireId locataire, FactureFournisseur facture, CommandeFactureeVue commande,
+    Map<DenreeId, PrixReference> references(LocataireId locataire, FactureFournisseur facture, CommandeFactureeVue commande,
                                                     LocalDate jour) {
         Map<UUID, UUID> articleParDenree = commande.articles().stream()
                 .collect(Collectors.toMap(CommandeFactureeVue.Article::denreeId, article -> article.produit().articleId()));

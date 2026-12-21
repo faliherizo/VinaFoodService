@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltreFactures;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltrePeriodeFactures;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,4 +29,7 @@ public interface FactureRepository {
 
     /** Factures datées dans la semaine du filtre, par date, fournisseur et numéro ; au plus {@code filtre.limite()}. */
     List<FactureFournisseur> deLaSemaine(LocataireId locataire, FiltreFactures filtre);
+
+    /** Factures datées dans la période du filtre, à ses sites, par date, fournisseur et numéro ; au plus {@code filtre.limite()}. */
+    List<FactureFournisseur> dansLaPeriode(LocataireId locataire, FiltrePeriodeFactures filtre);
 }

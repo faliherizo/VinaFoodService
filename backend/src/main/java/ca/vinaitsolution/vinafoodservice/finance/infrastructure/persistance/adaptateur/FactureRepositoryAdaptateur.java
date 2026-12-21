@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.port.FactureRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.Conversion;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltreFactures;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltrePeriodeFactures;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
@@ -100,6 +101,21 @@ public class FactureRepositoryAdaptateur implements FactureRepository {
                 .setParameter("tousSites", filtre.sites().isEmpty())
                 .setParameter("sites", filtre.sites().filter(sites -> !sites.isEmpty())
                         .map(sites -> sites.stream().map(SiteId::valeur).toList()).orElse(List.of(AUCUN)))
+                .setParameter("limite", filtre.limite()).getResultList();
+        return assembler(locataire, entetes);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<FactureFournisseur> dansLaPeriode(LocataireId locataire, FiltrePeriodeFactures filtre) {
+        if (filtre.sites().isEmpty()) {
+            return List.of();
+        }
+        portee.appliquer(locataire);
+        List<?> entetes = entites.createNativeQuery(ControlePrixSql.FACTURES_SEMAINE).setParameter("locataire", locataire.valeur())
+                .setParameter("du", filtre.du()).setParameter("au", filtre.au()).setParameter("tousFournisseurs", true)
+                .setParameter("fournisseur", AUCUN).setParameter("tousSites", false)
+                .setParameter("sites", filtre.sites().stream().map(SiteId::valeur).toList())
                 .setParameter("limite", filtre.limite()).getResultList();
         return assembler(locataire, entetes);
     }

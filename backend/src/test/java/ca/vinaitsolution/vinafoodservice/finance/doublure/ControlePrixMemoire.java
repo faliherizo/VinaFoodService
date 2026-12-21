@@ -27,6 +27,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroFacture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltreFactures;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FiltrePeriodeFactures;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.ControlePrixVueMappeur;
@@ -89,6 +90,16 @@ public final class ControlePrixMemoire implements FactureRepository, DemandeAjus
                         && !facture.entete().emission().date().isAfter(filtre.semaine().au()))
                 .filter(facture -> filtre.fournisseur().map(facture.entete().fournisseur()::equals).orElse(true))
                 .filter(facture -> filtre.sites().map(sites -> sites.contains(facture.entete().site())).orElse(true))
+                .sorted(Comparator.comparing((FactureFournisseur facture) -> facture.entete().emission().date())
+                        .thenComparing(facture -> facture.entete().fournisseurNom())
+                        .thenComparing(facture -> facture.entete().emission().numero().valeur()))
+                .limit(filtre.limite()).toList();
+    }
+
+    @Override
+    public List<FactureFournisseur> dansLaPeriode(LocataireId locataire, FiltrePeriodeFactures filtre) {
+        return factures.values().stream().filter(facture -> facture.locataire().equals(locataire))
+                .filter(facture -> filtre.retient(facture.entete().emission().date(), facture.entete().site()))
                 .sorted(Comparator.comparing((FactureFournisseur facture) -> facture.entete().emission().date())
                         .thenComparing(facture -> facture.entete().fournisseurNom())
                         .thenComparing(facture -> facture.entete().emission().numero().valeur()))

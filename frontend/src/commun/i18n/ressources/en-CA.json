@@ -842,6 +842,7 @@
       "pilotage.anomalies.actif-requis": "State whether the detector is on.",
       "pilotage.anomalies.depuis-invalide": "Choose a day at most 30 days back, and not in the future.",
       "pilotage.anomalies.fenetre-invalide": "Enter a whole-number window within the stated bounds.",
+      "pilotage.anomalies.montant-invalide": "Enter a whole amount within the stated bounds.",
       "pilotage.anomalies.hors-portee": "Detection thresholds apply to the whole organization: only someone who configures them on all sites can change them.",
       "pilotage.anomalies.seuil-invalide": "Enter a whole-number threshold within the stated bounds.",
       "pilotage.anomalies.type-en-double": "Each anomaly type has only one setting.",
@@ -6429,6 +6430,14 @@
         "LIVREE": "Quantity delivered",
         "PRIX_CONVENU": "Agreed price",
         "PRIX_RECU": "Received price",
+        "FACTURE": "Invoice",
+        "FOURNISSEUR": "Supplier",
+        "ACCORD": "Contract",
+        "LIVREE_LE": "Delivered on",
+        "PRIX_FACTURE": "Invoiced price",
+        "QUANTITE_FACTUREE": "Invoiced quantity",
+        "ECART_MONTANT": "Difference on the line",
+        "TOLERANCE_MONTANT": "Tolerance (amount)",
         "CLOTURE_LE": "Period closed on",
         "DELAI_CLOTURE_JOURS": "Closing delay (days)",
         "EXERCICE": "Fiscal year",
@@ -6567,6 +6576,7 @@
         "PERTE_SUPERIEURE_STOCK": "Loss above stock",
         "RECEPTION_SUPERIEURE_COMMANDE": "Receipt above order",
         "PRIX_RECU_HORS_INTERVALLE": "Received price out of range",
+        "PRIX_FACTURE_HORS_CONVENU": "Invoiced price outside agreed price",
         "MODIFICATION_APRES_CLOTURE": "Change after closing"
       },
       "etat": {
@@ -6618,6 +6628,7 @@
           "HEURES": "Threshold (hours)",
           "DIXIEMES": "Score threshold (tenths)",
           "PORTIONS_PAR_CONVIVE": "Threshold (portions per diner)",
+          "MONTANT": "Tolerance (amount)",
           "SANS_OBJET": "Threshold"
         },
         "fenetre": {
@@ -6628,6 +6639,7 @@
           "CORRECTIONS": "Window (corrections)",
           "DIXIEMES": "Window (tenths)",
           "PORTIONS_PAR_CONVIVE": "Window (portions per diner)",
+          "MONTANT": "Line tolerance (amount)",
           "SANS_OBJET": "Window"
         },
         "bornes": "Between {{minimum}} and {{maximum}}; {{parDefaut}} by default.",
@@ -6640,6 +6652,7 @@
           "PERTE_SUPERIEURE_STOCK": "A loss recorded beyond the available stock of the food item, by more than the tolerance.",
           "RECEPTION_SUPERIEURE_COMMANDE": "A quantity received beyond the quantity ordered, without substitution, by more than the tolerance.",
           "PRIX_RECU_HORS_INTERVALLE": "A received price that differs from the agreed price by more than the tolerance, up or down.",
+          "PRIX_FACTURE_HORS_CONVENU": "An invoice line whose price differs from the price agreed in the contract, on the delivery date, by more than the percentage tolerance (or the contract's, if wider) and whose difference on the line exceeds the amount tolerance.",
           "MODIFICATION_APRES_CLOTURE": "An entry made after its period closed: the month of the day concerned, closed this number of days after its end."
         },
         "enregistrer": "Save thresholds",

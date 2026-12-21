@@ -3,10 +3,12 @@ package ca.vinaitsolution.vinafoodservice.pilotage.application;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.ArticlesRecusPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.port.DenreesPilotage;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.port.PrixFacturesPilotage;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.ContexteDetection;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurAnomalies;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurModificationsApresCloture;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurPerteSuperieureStock;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurPrixFacturesHorsConvenu;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurPrixRecusHorsIntervalle;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurReceptionsExcedentaires;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.service.DetecteurServiSuperieurProduit;
@@ -17,7 +19,9 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.ArticleRecuPil
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.BilanMetsPilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.DenreePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.PerteStockPilotageVue;
+import ca.vinaitsolution.vinafoodservice.pilotage.application.vue.PrixFacturePilotageVue;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Alerte;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AnalyseFaussee;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.Anomalie;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.GraviteAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.NatureObjetAnomalie;
@@ -216,6 +220,63 @@ class DetecteursControlesTest {
         });
     }
 
+    private PrixFacturePilotageVue ligneFacturee(String facture, String tolerance) {
+        return new PrixFacturePilotageVue(new PrixFacturePilotageVue.Facture(UUID.randomUUID(), "F-2026-0042", HIER, "Distribution Nord",
+                "CF-2026-0042", HIER.minusDays(2)), farine, "Farine tout usage", new BigDecimal("3"),
+                new PrixFacturePilotageVue.Prix(new BigDecimal(facture), new BigDecimal("20"), new BigDecimal(tolerance), "CA-2026-014"));
+    }
+
+    private PrixFacturesPilotage factures(PrixFacturePilotageVue... lues) {
+        return (locataire, criteres) -> criteres.sites().contains(banc.camp) && criteres.du().equals(BancAnomalies.AUJOURDHUI.minusDays(13))
+                && criteres.au().equals(BancAnomalies.AUJOURDHUI) ? Map.of(banc.camp, List.of(lues)) : Map.of();
+    }
+
+    @Test
+    void doitSignalerUnPrixFactureHorsDuPrixConvenuAvecLeContratEtLaLivraison() {
+        // Arrange
+        PrixFacturePilotageVue horsConvenu = ligneFacturee("22", "1");
+        DetecteurPrixFacturesHorsConvenu detecteur = new DetecteurPrixFacturesHorsConvenu(factures(horsConvenu,
+                ligneFacturee("20.40", "1"), ligneFacturee("22", "15")));
+
+        // Act
+        List<Anomalie> anomalies = detecteur.detecter(contexte(TypeAnomalie.PRIX_FACTURE_HORS_CONVENU));
+
+        // Assert
+        assertThat(anomalies).singleElement().satisfies(anomalie -> {
+            assertThat(anomalie.type()).isEqualTo(TypeAnomalie.PRIX_FACTURE_HORS_CONVENU);
+            assertThat(anomalie.gravite()).isEqualTo(GraviteAlerte.CRITIQUE);
+            assertThat(anomalie.objet()).isEqualTo(new Anomalie.Objet(NatureObjetAnomalie.FACTURE, horsConvenu.cle(), "Farine tout usage"));
+            assertThat(anomalie.cle()).isEqualTo("PRIX_FACTURE_HORS_CONVENU:FACTURE:" + horsConvenu.facture().id() + "|" + farine
+                    + ":facture");
+            assertThat(anomalie.siteId()).isEqualTo(banc.camp);
+            assertThat(anomalie.jour()).isEqualTo(HIER);
+            assertThat(anomalie.faussees()).containsExactly(AnalyseFaussee.RAPPORTS_COUTS);
+            assertThat(anomalie.facteurs()).extracting(Alerte.Facteur::code).containsExactly("FACTURE", "FOURNISSEUR", "COMMANDE", "DENREE",
+                    "ACCORD", "LIVREE_LE", "PRIX_CONVENU", "PRIX_FACTURE", "QUANTITE_FACTUREE", "ECART_POURCENTAGE", "ECART_MONTANT",
+                    "TOLERANCE_POURCENTAGE", "TOLERANCE_MONTANT");
+            assertThat(facteurs(anomalie)).containsEntry("FACTURE", "F-2026-0042").containsEntry("FOURNISSEUR", "Distribution Nord")
+                    .containsEntry("COMMANDE", "CF-2026-0042").containsEntry("ACCORD", "CA-2026-014")
+                    .containsEntry("LIVREE_LE", HIER.minusDays(2).toString()).containsEntry("PRIX_CONVENU", "20")
+                    .containsEntry("PRIX_FACTURE", "22").containsEntry("QUANTITE_FACTUREE", "3").containsEntry("ECART_POURCENTAGE", "10")
+                    .containsEntry("ECART_MONTANT", "6").containsEntry("TOLERANCE_POURCENTAGE", "2")
+                    .containsEntry("TOLERANCE_MONTANT", "0");
+        });
+        assertThat(detecteur.code()).isEqualTo("prix-factures-hors-convenu");
+    }
+
+    @Test
+    void doitTolererUnEcartSurLaLigneSousLaToleranceEnMontantDuTenant() {
+        // Arrange
+        DetecteurPrixFacturesHorsConvenu detecteur = new DetecteurPrixFacturesHorsConvenu(factures(ligneFacturee("22", "1")));
+
+        // Act
+        List<Anomalie> anomalies = detecteur.detecter(contexte(new ReglageAnomalie(TypeAnomalie.PRIX_FACTURE_HORS_CONVENU, true, 2, 6)));
+
+        // Assert
+        assertThat(anomalies).isEmpty();
+        assertThat(detecteur.detecter(contexte(new ReglageAnomalie(TypeAnomalie.PRIX_FACTURE_HORS_CONVENU, true, 2, 5)))).hasSize(1);
+    }
+
     @Test
     void doitSignalerUneSaisieFaiteApresLaClotureDeSaPeriodeAvecLesRolesDeSonAuteur() {
         // Arrange
@@ -263,16 +324,18 @@ class DetecteursControlesTest {
     void doitInscrireLesControlesAuRegistreDansLOrdreDuCatalogue() {
         // Arrange
         SourcesControles sources = new SourcesControles((locataire, criteres) -> Map.of(), (locataire, criteres) -> Map.of(),
-                denrees(Map.of()), articles());
+                denrees(Map.of()), new SourcesControles.Achats(articles(), factures()));
 
         // Act
         List<DetecteurAnomalies> detecteurs = sources.detecteurs();
 
         // Assert
         assertThat(detecteurs).extracting(DetecteurAnomalies::type).containsExactly(TypeAnomalie.SERVI_SUPERIEUR_PRODUIT,
-                TypeAnomalie.PERTE_SUPERIEURE_STOCK, TypeAnomalie.RECEPTION_SUPERIEURE_COMMANDE, TypeAnomalie.PRIX_RECU_HORS_INTERVALLE);
+                TypeAnomalie.PERTE_SUPERIEURE_STOCK, TypeAnomalie.RECEPTION_SUPERIEURE_COMMANDE, TypeAnomalie.PRIX_RECU_HORS_INTERVALLE,
+                TypeAnomalie.PRIX_FACTURE_HORS_CONVENU);
         assertThat(detecteurs).extracting(DetecteurAnomalies::code).containsExactly("servi-superieur-produit", "perte-superieure-stock",
-                "reception-superieure-commande", "prix-recus-hors-intervalle");
+                "reception-superieure-commande", "prix-recus-hors-intervalle", "prix-factures-hors-convenu");
         assertThat(detecteurs.getFirst().permissions()).containsExactly(DetecteurAnomalies.LECTURE_PRODUCTION);
+        assertThat(detecteurs.getLast().permissions()).containsExactly("finance.controle.lire");
     }
 }

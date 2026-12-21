@@ -100,7 +100,10 @@ export const PARAMETRES_ALERTES: ParametresAlertes = {
 
 const SANS_FENETRE = { valeur: 0, unite: "SANS_OBJET", minimum: 0, maximum: 0, parDefaut: 0 } as const;
 
-/** Paramètres d'anomalies de la doublure : un type à fenêtre, un type sans fenêtre désactivé, un contrôle VF-39 ; version 3. */
+/**
+ * Paramètres d'anomalies de la doublure : un type à fenêtre, un type sans fenêtre désactivé, un contrôle VF-39, le prix facturé (VF-60,
+ * tolérance en montant pour second réglage) ; version 3.
+ */
 export const PARAMETRES_ANOMALIES: ParametresAnomalies = {
   reglages: [
     { type: "CORRECTIONS_REPETEES", actif: true, seuil: { valeur: 3, unite: "CORRECTIONS", minimum: 2, maximum: 20, parDefaut: 3 },
@@ -109,6 +112,8 @@ export const PARAMETRES_ANOMALIES: ParametresAnomalies = {
       fenetre: SANS_FENETRE },
     { type: "PRIX_RECU_HORS_INTERVALLE", actif: true, seuil: { valeur: 10, unite: "POURCENTAGE", minimum: 1, maximum: 100, parDefaut: 10 },
       fenetre: SANS_FENETRE },
+    { type: "PRIX_FACTURE_HORS_CONVENU", actif: true, seuil: { valeur: 2, unite: "POURCENTAGE", minimum: 0, maximum: 100, parDefaut: 2 },
+      fenetre: { valeur: 0, unite: "MONTANT", minimum: 0, maximum: 10000, parDefaut: 0 } },
   ],
   version: 3,
 };

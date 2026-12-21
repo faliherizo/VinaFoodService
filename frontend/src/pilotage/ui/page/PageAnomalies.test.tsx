@@ -188,6 +188,31 @@ describe("PageAnomalies", () => {
     expect(within(modale).getByRole("link", { name: "Corriger la donnée" })).toHaveAttribute("href", "/site/journee?siteId=s-caf&jour=2026-12-04");
   });
 
+  it("explique un prix facturé hors du prix convenu par ses facteurs et mène au contrôle des prix de sa semaine, sans violation", async () => {
+    // Arrange
+    const utilisateur = userEvent.setup();
+    const facture = anomalieDoublure({ cle: "PRIX_FACTURE_HORS_CONVENU:FACTURE:f-1|d-1:facture", type: "PRIX_FACTURE_HORS_CONVENU",
+      cleObjet: "f-1|d-1", nomObjet: "Poitrine de poulet", jour: "2026-12-14", ecran: "PRIX_FACTURES", faussees: ["RAPPORTS_COUTS"],
+      facteurs: [{ code: "FACTURE", valeur: "F-2026-0042" }, { code: "ACCORD", valeur: "CA-2026-014" },
+        { code: "LIVREE_LE", valeur: "2026-12-11" }, { code: "PRIX_CONVENU", valeur: "88" }, { code: "PRIX_FACTURE", valeur: "99" },
+        { code: "ECART_MONTANT", valeur: "33" }, { code: "TOLERANCE_MONTANT", valeur: "0" }] });
+    const { container } = rendre("/administration/anomalies", { anomalies: [facture] });
+
+    // Act
+    await utilisateur.click(await screen.findByRole("button", { name: /^Examiner Prix facturé hors prix convenu/u }));
+
+    // Assert
+    const modale = screen.getByRole("dialog", { name: "Examiner l'anomalie" });
+    expect(within(modale).getByText("Contrat")).toBeInTheDocument();
+    expect(within(modale).getByText("CA-2026-014")).toBeInTheDocument();
+    expect(within(modale).getByText("Prix facturé")).toBeInTheDocument();
+    expect(within(modale).getByText("Écart sur la ligne")).toBeInTheDocument();
+    expect(within(modale).getByText("Livrée le")).toBeInTheDocument();
+    expect(within(modale).getByRole("link", { name: "Corriger la donnée" }))
+      .toHaveAttribute("href", "/finances/prix-factures?semaine=2026-W51&ecarts=1");
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("traduit la règle d'une saisie incohérente et garde un code inconnu tel quel", async () => {
     // Arrange
     const utilisateur = userEvent.setup();

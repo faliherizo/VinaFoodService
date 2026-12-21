@@ -7,8 +7,8 @@ import java.util.Set;
 /**
  * Nature de la donnée qu'une anomalie vise, la nature de la saisie tracée qui la produit (EF-62) et l'écran où l'on corrige :
  * présence réelle d'un repas, production d'un repas (portions produites et servies), compte d'inventaire, perte d'une denrée au
- * stock, article reçu d'une commande (VF-39) ; et les analyses qu'une anomalie sur elle peut fausser. Pertes et réceptions ne sont pas
- * tracées au journal des saisies : leur nature n'y figure pas.
+ * stock, article reçu d'une commande (VF-39), ligne d'une facture fournisseur (VF-60) ; et les analyses qu'une anomalie sur elle peut fausser. Pertes et réceptions ne sont pas
+ * tracées au journal des saisies, ni les factures : leur nature n'y figure pas.
  */
 public enum NatureObjetAnomalie {
     PRESENCE("prevision.presence-reelle", EcranAnomalie.PRESENCES,
@@ -18,7 +18,8 @@ public enum NatureObjetAnomalie {
     COMPTE("inventaire.compte", EcranAnomalie.INVENTAIRE, Set.of(AnalyseFaussee.ECARTS_INVENTAIRE)),
     PERTE(EcranAnomalie.PERTES, Set.of(AnalyseFaussee.ECARTS_INVENTAIRE, AnalyseFaussee.RAPPORTS_COUTS)),
     RECEPTION(EcranAnomalie.RECEPTIONS, Set.of(AnalyseFaussee.ECARTS_INVENTAIRE, AnalyseFaussee.BESOINS_COMMANDES,
-            AnalyseFaussee.RAPPORTS_COUTS));
+            AnalyseFaussee.RAPPORTS_COUTS)),
+    FACTURE(EcranAnomalie.PRIX_FACTURES, Set.of(AnalyseFaussee.RAPPORTS_COUTS));
 
     private final Optional<String> saisie;
     private final EcranAnomalie ecran;

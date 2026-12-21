@@ -15,6 +15,11 @@ import java.util.Optional;
  * avant elle ; réception supérieure à la commande — une quantité livrée sans substitution au-delà de la quantité commandée, à N % près ;
  * prix reçu hors de l'intervalle — un prix livré qui s'écarte de plus de N % du prix convenu de la commande ; modification après
  * clôture — une saisie faite après la clôture de la période (le mois du jour concerné), close N jours après sa fin.
+ *
+ * <p>VF-60 (ADR 0187) : prix facturé hors du prix convenu — une ligne de facture rapprochée dont le prix unitaire s'écarte, en hausse
+ * ou en baisse, du prix convenu au contrat en vigueur le jour de la livraison de plus de N % (ou de la tolérance du contrat, si elle
+ * est plus large) <em>et</em> dont l'écart sur la ligne dépasse M unités de la devise de tenue. Le second réglage de ce type n'est pas
+ * une fenêtre mais cette tolérance en montant (unité {@link UniteSeuil#MONTANT}).
  */
 public enum TypeAnomalie {
     CORRECTIONS_REPETEES(new BornesSeuil(UniteSeuil.CORRECTIONS, 2, 20, 3), new BornesSeuil(UniteSeuil.HEURES, 1, 168, 24)),
@@ -25,6 +30,7 @@ public enum TypeAnomalie {
     PERTE_SUPERIEURE_STOCK(new BornesSeuil(UniteSeuil.POURCENTAGE, 0, 50, 0), BornesSeuil.SANS_OBJET),
     RECEPTION_SUPERIEURE_COMMANDE(new BornesSeuil(UniteSeuil.POURCENTAGE, 0, 100, 5), BornesSeuil.SANS_OBJET),
     PRIX_RECU_HORS_INTERVALLE(new BornesSeuil(UniteSeuil.POURCENTAGE, 1, 100, 10), BornesSeuil.SANS_OBJET),
+    PRIX_FACTURE_HORS_CONVENU(new BornesSeuil(UniteSeuil.POURCENTAGE, 0, 100, 2), new BornesSeuil(UniteSeuil.MONTANT, 0, 10_000, 0)),
     MODIFICATION_APRES_CLOTURE(new BornesSeuil(UniteSeuil.JOURS, 0, 60, 5), BornesSeuil.SANS_OBJET);
 
     private final BornesSeuil seuil;

@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.pilotage.domaine.politique;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.GraviteAlerte;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
  * Gravité des saisies incohérentes et des modifications tardives (EF-63) : invariants du domaine. Une saisie incohérente fausse à
@@ -31,6 +32,14 @@ public final class PolitiqueGraviteAnomalies {
     public static GraviteAlerte depassement(BigDecimal ecartPourcentage, int tolerance) {
         int critique = tolerance == 0 ? ECART_CRITIQUE_SANS_TOLERANCE : 3 * tolerance;
         return ecartPourcentage.compareTo(BigDecimal.valueOf(critique)) >= 0 ? GraviteAlerte.CRITIQUE : GraviteAlerte.AVERTISSEMENT;
+    }
+
+    /**
+     * Prix facturé hors du prix convenu (VF-60) : comme un dépassement, à la tolérance appliquée arrondie à l'entier supérieur — un
+     * écart qui atteint trois fois la tolérance (30 % sans tolérance) est critique.
+     */
+    public static GraviteAlerte prixFacture(BigDecimal ecartPourcentage, BigDecimal toleranceAppliquee) {
+        return depassement(ecartPourcentage, toleranceAppliquee.setScale(0, RoundingMode.CEILING).intValueExact());
     }
 
     public static GraviteAlerte apresCloture() {
