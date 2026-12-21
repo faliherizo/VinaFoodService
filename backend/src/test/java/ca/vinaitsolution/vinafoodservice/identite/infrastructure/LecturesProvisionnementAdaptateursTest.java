@@ -13,7 +13,7 @@ import ca.vinaitsolution.vinafoodservice.identite.doublure.ProvisionnementLectur
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Contrats des lectures de la fédération et du provisionnement contre les adaptateurs JdbcClient et PostgreSQL réel (ADR 0111). */
+/** Contrats des lectures de la fédération et du provisionnement contre les adaptateurs HQL et PostgreSQL réel (ADR 0111). */
 class LecturesProvisionnementAdaptateursTest extends IntegrationPostgres implements FederationLectureContrat, ProvisionnementLectureContrat {
 
     @Autowired

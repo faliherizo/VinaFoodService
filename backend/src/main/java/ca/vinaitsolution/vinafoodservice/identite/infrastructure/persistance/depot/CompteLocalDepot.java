@@ -21,9 +21,10 @@ public interface CompteLocalDepot extends JpaRepository<CompteLocalJpa, UUID> {
      * Génération en vigueur du compte local de ce sujet (révocation des sessions, ADR 0039) : seulement pour un utilisateur actif d'un
      * tenant dont la connexion locale est active ; sinon rien, et la session est refusée.
      */
-    @Query(value = "SELECT c.generation FROM identite.compte_local c JOIN identite.utilisateur u "
-            + "ON u.locataire_id = c.locataire_id AND u.id = c.utilisateur_id JOIN identite.parametres_connexion_locale p "
-            + "ON p.locataire_id = c.locataire_id WHERE c.locataire_id = :locataire AND u.sujet = :sujet AND u.est_actif "
-            + "AND p.est_active", nativeQuery = true)
+    @Query("""
+            select c.generation from CompteLocalJpa c
+            join UtilisateurJpa u on u.locataireId = c.locataireId and u.id = c.utilisateurId
+            join ParametresConnexionLocaleJpa p on p.locataireId = c.locataireId
+            where c.locataireId = :locataire and u.sujet = :sujet and u.estActif and p.estActive""")
     Optional<Integer> generationDuSujet(UUID locataire, String sujet);
 }

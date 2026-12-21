@@ -12,19 +12,20 @@ import java.util.UUID;
 /** Attributions de source {@code annuaire} (EF-31) : les attributions manuelles ne sont jamais lues ni touchées ici. */
 public interface AttributionAnnuaireDepot extends Repository<AttributionJpa, UUID> {
 
-    @Query(value = "SELECT role_id FROM identite.attribution WHERE locataire_id = :locataire AND utilisateur_id = :utilisateur "
-            + "AND source = 'annuaire'", nativeQuery = true)
+    @Query("select a.roleId from AttributionJpa a where a.locataireId = :locataire and a.utilisateurId = :utilisateur and a.source = 'annuaire'")
     List<UUID> roles(@Param("locataire") UUID locataire, @Param("utilisateur") UUID utilisateur);
 
-    @Modifying
-    @Query(value = "DELETE FROM identite.attribution WHERE locataire_id = :locataire AND utilisateur_id = :utilisateur "
-            + "AND role_id = :role AND source = 'annuaire'", nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            delete from AttributionJpa a where a.locataireId = :locataire and a.utilisateurId = :utilisateur and a.roleId = :role
+              and a.source = 'annuaire'""")
     int retirer(@Param("locataire") UUID locataire, @Param("utilisateur") UUID utilisateur, @Param("role") UUID role);
 
     /** Ajoute le rôle pour tout le tenant ; sans effet s'il est déjà attribué (manuellement ou par l'annuaire). */
-    @Modifying
-    @Query(value = "INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id, source) "
-            + "VALUES (:locataire, :id, :utilisateur, :role, 'annuaire') ON CONFLICT DO NOTHING", nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            insert into AttributionJpa (locataireId, id, utilisateurId, roleId, source)
+            values (:locataire, :id, :utilisateur, :role, 'annuaire') on conflict do nothing""")
     int ajouter(@Param("locataire") UUID locataire, @Param("id") UUID id, @Param("utilisateur") UUID utilisateur,
                 @Param("role") UUID role);
 }

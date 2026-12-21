@@ -4,8 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.RolesActeurs;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
-import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.sql.RolesActeursSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.depot.AttributionDepot;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,11 +18,11 @@ import java.util.Set;
 @Component
 public class RolesActeursAdaptateur implements RolesActeurs {
 
-    private final JdbcClient jdbc;
+    private final AttributionDepot attributions;
     private final PorteeLocataire portee;
 
-    public RolesActeursAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public RolesActeursAdaptateur(AttributionDepot attributions, PorteeLocataire portee) {
+        this.attributions = attributions;
         this.portee = portee;
     }
 
@@ -38,10 +37,8 @@ public class RolesActeursAdaptateur implements RolesActeurs {
         }
         portee.appliquer(locataire);
         Map<Acteur, List<String>> roles = new LinkedHashMap<>();
-        jdbc.sql(RolesActeursSql.ROLES).param("locataire", locataire.valeur())
-                .param("sujets", acteurs.stream().map(Acteur::sujet).toList())
-                .query((ligne, rang) -> Map.entry(new Acteur(ligne.getString("sujet")), ligne.getString("nom"))).list()
-                .forEach(role -> roles.computeIfAbsent(role.getKey(), cle -> new ArrayList<>()).add(role.getValue()));
+        attributions.rolesDesSujets(locataire.valeur(), acteurs.stream().map(Acteur::sujet).toList())
+                .forEach(role -> roles.computeIfAbsent(new Acteur(role.sujet()), cle -> new ArrayList<>()).add(role.nom()));
         roles.replaceAll((acteur, noms) -> List.copyOf(noms));
         return Map.copyOf(roles);
     }

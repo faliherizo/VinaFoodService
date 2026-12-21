@@ -18,16 +18,16 @@ public interface DefiSecondFacteurDepot extends Repository<DefiSecondFacteurJpa,
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<DefiSecondFacteurJpa> findVerrouilleByLocataireIdAndEmpreinte(UUID locataireId, String empreinte);
 
-    @Modifying
-    @Query(value = "DELETE FROM identite.defi_second_facteur WHERE locataire_id = :locataire AND empreinte = :empreinte",
-            nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("delete from DefiSecondFacteurJpa d where d.locataireId = :locataire and d.empreinte = :empreinte")
     int supprimer(@Param("locataire") UUID locataire, @Param("empreinte") String empreinte);
 
-    /** Défis expirés ou épuisés du tenant, par lot borné (index {@code defi_second_facteur_expire_ix}). */
-    @Modifying
-    @Query(value = "DELETE FROM identite.defi_second_facteur WHERE ctid IN (SELECT ctid FROM identite.defi_second_facteur "
-            + "WHERE locataire_id = :locataire AND (expire_le < :avant OR essais >= :essais) ORDER BY expire_le LIMIT :limite)",
-            nativeQuery = true)
+    /** Défis expirés ou épuisés du tenant, par lot borné, les plus anciens d'abord (index {@code defi_second_facteur_expire_ix}). */
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            delete from DefiSecondFacteurJpa d where d.locataireId = :locataire and d.empreinte in (
+              select e.empreinte from DefiSecondFacteurJpa e where e.locataireId = :locataire and (e.expireLe < :avant or e.essais >= :essais)
+              order by e.expireLe limit :limite)""")
     int supprimerEchus(@Param("locataire") UUID locataire, @Param("avant") Instant avant, @Param("essais") int essais,
                        @Param("limite") int limite);
 }

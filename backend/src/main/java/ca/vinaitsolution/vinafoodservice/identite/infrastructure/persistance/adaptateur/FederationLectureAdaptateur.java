@@ -8,12 +8,17 @@ import ca.vinaitsolution.vinafoodservice.identite.application.port.FederationLec
 import ca.vinaitsolution.vinafoodservice.identite.application.vue.EtatJetonScimVue;
 import ca.vinaitsolution.vinafoodservice.identite.application.vue.GroupeRolesVue;
 import ca.vinaitsolution.vinafoodservice.identite.application.vue.ProtectionAdministrationVue;
-import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.sql.ProvisionnementSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.depot.GroupeProvisionneDepot;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.depot.JetonScimDepot;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.depot.ProtectionAdministrationDepot;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.enregistrement.GroupeDenombreEnregistrement;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.enregistrement.LiaisonGroupeEnregistrement;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,11 +26,16 @@ import java.util.UUID;
 @Component
 public class FederationLectureAdaptateur implements FederationLecture {
 
-    private final JdbcClient jdbc;
+    private final JetonScimDepot jetons;
+    private final ProtectionAdministrationDepot protections;
+    private final GroupeProvisionneDepot groupes;
     private final PorteeLocataire portee;
 
-    public FederationLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public FederationLectureAdaptateur(JetonScimDepot jetons, ProtectionAdministrationDepot protections, GroupeProvisionneDepot groupes,
+                                       PorteeLocataire portee) {
+        this.jetons = jetons;
+        this.protections = protections;
+        this.groupes = groupes;
         this.portee = portee;
     }
 
@@ -33,35 +43,26 @@ public class FederationLectureAdaptateur implements FederationLecture {
     @Transactional(readOnly = true)
     public Optional<EtatJetonScimVue> jeton(LocataireId locataire) {
         portee.appliquer(locataire);
-        return jdbc.sql(ProvisionnementSql.JETON_CHARGER).param("locataire", locataire.valeur())
-                .query((ligne, rang) -> new EtatJetonScimVue(ligne.getTimestamp("emis_le").toInstant())).optional();
+        return jetons.etat(locataire.valeur());
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<GroupeRolesVue> groupes(LocataireId locataire, Pagination pagination) {
         portee.appliquer(locataire);
-        List<GroupeRolesVue> elements = jdbc.sql(ProvisionnementSql.GROUPES_PAGE).param("locataire", locataire.valeur())
-                .param("nom", null).param("externe", null).param("limite", pagination.taille())
-                .param("decalage", pagination.decalage())
-                .query((ligne, rang) -> new GroupeRolesVue(ligne.getObject("id", UUID.class), ligne.getString("nom"),
-                        ligne.getLong("membres"), roles(locataire, ligne.getObject("id", UUID.class)))).list();
-        long total = jdbc.sql(ProvisionnementSql.GROUPES_TOTAL).param("locataire", locataire.valeur()).param("nom", null)
-                .param("externe", null).query(Long.class).single();
-        return new Page<>(elements, pagination.page(), pagination.taille(), total);
+        org.springframework.data.domain.Page<GroupeDenombreEnregistrement> page = groupes.denombres(locataire.valeur(),
+                PageRequest.of(pagination.page() - 1, pagination.taille()));
+        List<UUID> identifiants = page.map(GroupeDenombreEnregistrement::id).getContent();
+        Map<UUID, List<UUID>> roles = identifiants.isEmpty() ? Map.of()
+                : LiaisonGroupeEnregistrement.parGroupe(groupes.rolesDes(locataire.valeur(), identifiants));
+        return new Page<>(page.map(groupe -> new GroupeRolesVue(groupe.id(), groupe.nom(), groupe.membres(),
+                roles.getOrDefault(groupe.id(), List.of()))).getContent(), pagination.page(), pagination.taille(), page.getTotalElements());
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<ProtectionAdministrationVue> protection(LocataireId locataire) {
         portee.appliquer(locataire);
-        return jdbc.sql(ProvisionnementSql.PROTECTION_CHARGER).param("locataire", locataire.valeur())
-                .query((ligne, rang) -> new ProtectionAdministrationVue(ligne.getBoolean("second_facteur_exige"),
-                        ligne.getString("preuve"))).optional();
-    }
-
-    private List<UUID> roles(LocataireId locataire, UUID groupe) {
-        return jdbc.sql(ProvisionnementSql.ROLES).param("locataire", locataire.valeur()).param("groupe", groupe)
-                .query(UUID.class).list();
+        return protections.vue(locataire.valeur());
     }
 }

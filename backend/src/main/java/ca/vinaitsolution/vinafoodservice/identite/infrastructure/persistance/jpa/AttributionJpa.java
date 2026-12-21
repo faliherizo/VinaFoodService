@@ -13,6 +13,8 @@ import java.util.UUID;
 @Table(schema = "identite", name = "attribution")
 public class AttributionJpa {
 
+    private static final String MANUELLE = "manuelle";
+
     @Id
     private UUID id;
 
@@ -28,6 +30,10 @@ public class AttributionJpa {
     @Column(name = "installation_id", updatable = false)
     private UUID installationId;
 
+    /** Qui pose l'attribution : une personne, l'annuaire (EF-31) ou la fédération (ADR 0111). */
+    @Column(name = "source", nullable = false, updatable = false)
+    private String source;
+
     protected AttributionJpa() {
     }
 
@@ -38,6 +44,7 @@ public class AttributionJpa {
         this.utilisateurId = attribution.cible().utilisateur().valeur();
         this.roleId = attribution.cible().role().valeur();
         this.installationId = attribution.portee().installation().orElse(null);
+        this.source = MANUELLE;
     }
 
     public UUID id() {

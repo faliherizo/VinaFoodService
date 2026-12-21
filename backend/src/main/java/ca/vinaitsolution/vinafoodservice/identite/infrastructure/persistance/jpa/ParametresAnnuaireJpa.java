@@ -8,7 +8,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Entité JPA de {@code identite.parametres_annuaire} (ADR 0045), lue ici ; écrite sur la version lue par requête native. */
+/** Entité JPA de {@code identite.parametres_annuaire} (ADR 0045), écrite seulement sur la version lue. */
 @Entity
 @Table(schema = "identite", name = "parametres_annuaire")
 public class ParametresAnnuaireJpa {
@@ -31,7 +31,7 @@ public class ParametresAnnuaireJpa {
     @Column(name = "certificat_autorite")
     private String certificatAutorite;
     @Column(name = "version", nullable = false)
-    private int version;
+    private long version;
     @Column(name = "modifie_par")
     private String modifiePar;
     @Column(name = "modifie_le", nullable = false)
@@ -72,7 +72,7 @@ public class ParametresAnnuaireJpa {
         return certificatAutorite;
     }
 
-    public int version() {
+    public long version() {
         return version;
     }
 

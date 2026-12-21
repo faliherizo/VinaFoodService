@@ -5,9 +5,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
 import java.util.UUID;
 
-/** Entité JPA de {@code identite.appartenance_organisation} (VF-01c) ; écrite par requêtes natives seulement. */
+/** Entité JPA de {@code identite.appartenance_organisation} (VF-01c) ; écrite par « insérer ou remplacer » seulement. */
 @Entity
 @Table(schema = "identite", name = "appartenance_organisation")
 public class AppartenanceOrganisationJpa {
@@ -19,6 +20,9 @@ public class AppartenanceOrganisationJpa {
     private UUID locataireId;
     @Column(name = "partenaire_id", nullable = false)
     private UUID partenaireId;
+
+    @Column(name = "modifie_le", insertable = false)
+    private Instant modifieLe;
 
     protected AppartenanceOrganisationJpa() {
     }

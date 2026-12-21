@@ -15,13 +15,14 @@ import java.util.UUID;
 public interface PlageReseauInterneDepot extends Repository<PlageReseauInterneJpa, UUID> {
 
     /** Insère la plage ; 0 si elle est déjà déclarée dans le tenant. */
-    @Modifying
-    @Query(value = "INSERT INTO identite.plage_reseau_interne (locataire_id, id, plage, libelle) "
-            + "VALUES (:locataire, :id, :plage, :libelle) ON CONFLICT (locataire_id, plage) DO NOTHING", nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            insert into PlageReseauInterneJpa (locataireId, id, plage, libelle) values (:locataire, :id, :plage, :libelle)
+            on conflict (locataireId, plage) do nothing""")
     int inserer(@Param("locataire") UUID locataire, @Param("id") UUID id, @Param("plage") String plage, @Param("libelle") String libelle);
 
-    @Modifying
-    @Query(value = "DELETE FROM identite.plage_reseau_interne WHERE locataire_id = :locataire AND id = :id", nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("delete from PlageReseauInterneJpa p where p.locataireId = :locataire and p.id = :id")
     int supprimer(@Param("locataire") UUID locataire, @Param("id") UUID id);
 
     List<PlageReseauInterneJpa> findFirst200ByLocataireIdOrderByPlage(UUID locataireId);

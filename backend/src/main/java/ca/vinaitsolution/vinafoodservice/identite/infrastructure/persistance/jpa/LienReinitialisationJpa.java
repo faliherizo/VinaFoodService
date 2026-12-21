@@ -13,15 +13,18 @@ import java.util.UUID;
 @Table(schema = "identite", name = "lien_reinitialisation")
 public class LienReinitialisationJpa {
 
+    /** Un lien au plus par compte : la personne identifie la ligne, l'empreinte change à chaque nouveau lien. */
     @Id
-    private String empreinte;
+    @Column(name = "utilisateur_id")
+    private UUID utilisateurId;
+
     @Column(name = "locataire_id", nullable = false, updatable = false)
     private UUID locataireId;
-    @Column(name = "utilisateur_id", nullable = false, updatable = false)
-    private UUID utilisateurId;
-    @Column(name = "emis_le", nullable = false, updatable = false)
+    @Column(name = "empreinte", nullable = false)
+    private String empreinte;
+    @Column(name = "emis_le", nullable = false)
     private Instant emisLe;
-    @Column(name = "expire_le", nullable = false, updatable = false)
+    @Column(name = "expire_le", nullable = false)
     private Instant expireLe;
 
     protected LienReinitialisationJpa() {

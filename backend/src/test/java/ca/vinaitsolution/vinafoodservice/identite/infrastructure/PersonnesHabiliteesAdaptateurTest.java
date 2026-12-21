@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.Set;
 import java.util.UUID;
 
-/** Contrat du port publié des personnes habilitées contre l'adaptateur SQL et PostgreSQL réel (RLS forcée). */
+/** Contrat du port publié des personnes habilitées contre l'adaptateur HQL et PostgreSQL réel (RLS forcée). */
 class PersonnesHabiliteesAdaptateurTest extends IntegrationPostgres implements PersonnesHabiliteesContrat {
 
     @Autowired

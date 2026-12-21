@@ -12,13 +12,15 @@ import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.IdentifiantExte
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.NomGroupe;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.NomUtilisateurScim;
 import ca.vinaitsolution.vinafoodservice.identite.domaine.valeur.UtilisateurId;
-import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.sql.ProvisionnementSql;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.depot.CompteProvisionneDepot;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.depot.GroupeProvisionneDepot;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.enregistrement.LiaisonGroupeEnregistrement;
+import ca.vinaitsolution.vinafoodservice.identite.infrastructure.persistance.jpa.GroupeProvisionneJpa;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,15 +31,13 @@ import java.util.UUID;
 @Component
 public class ProvisionnementLectureAdaptateur implements ProvisionnementLecture {
 
-    private static final RowMapper<UtilisateurProvisionneVue> UTILISATEUR = (ligne, rang) -> new UtilisateurProvisionneVue(
-            ligne.getObject("utilisateur_id", UUID.class), ligne.getString("nom_utilisateur"), ligne.getString("nom_affiche"),
-            ligne.getString("identifiant_externe"), ligne.getBoolean("est_actif"));
-
-    private final JdbcClient jdbc;
+    private final CompteProvisionneDepot comptes;
+    private final GroupeProvisionneDepot groupes;
     private final PorteeLocataire portee;
 
-    public ProvisionnementLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public ProvisionnementLectureAdaptateur(CompteProvisionneDepot comptes, GroupeProvisionneDepot groupes, PorteeLocataire portee) {
+        this.comptes = comptes;
+        this.groupes = groupes;
         this.portee = portee;
     }
 
@@ -45,8 +45,7 @@ public class ProvisionnementLectureAdaptateur implements ProvisionnementLecture 
     @Transactional(readOnly = true)
     public Optional<UtilisateurProvisionneVue> utilisateur(LocataireId locataire, UtilisateurId utilisateur) {
         portee.appliquer(locataire);
-        return jdbc.sql(ProvisionnementSql.UTILISATEUR).param("locataire", locataire.valeur()).param("utilisateur", utilisateur.valeur())
-                .query(UTILISATEUR).optional();
+        return comptes.vue(locataire.valeur(), utilisateur.valeur());
     }
 
     @Override
@@ -54,9 +53,8 @@ public class ProvisionnementLectureAdaptateur implements ProvisionnementLecture 
     public Page<UtilisateurProvisionneVue> utilisateurs(LocataireId locataire, CriteresScim criteres) {
         portee.appliquer(locataire);
         Filtre filtre = Filtre.de(criteres, NomUtilisateurScim.CHAMP);
-        List<UtilisateurProvisionneVue> elements = filtre.parametrer(jdbc.sql(ProvisionnementSql.UTILISATEURS_PAGE), locataire)
-                .param("limite", criteres.nombre()).param("decalage", criteres.decalage()).query(UTILISATEUR).list();
-        long total = filtre.parametrer(jdbc.sql(ProvisionnementSql.UTILISATEURS_TOTAL), locataire).query(Long.class).single();
+        List<UtilisateurProvisionneVue> elements = comptes.tranche(locataire.valeur(), filtre.nom(), filtre.externe(), criteres);
+        long total = comptes.nombre(locataire.valeur(), filtre.nom(), filtre.externe());
         return new Page<>(elements, criteres.debut(), criteres.nombre(), total);
     }
 
@@ -64,10 +62,8 @@ public class ProvisionnementLectureAdaptateur implements ProvisionnementLecture 
     @Transactional(readOnly = true)
     public Optional<GroupeProvisionneVue> groupe(LocataireId locataire, GroupeProvisionneId groupe) {
         portee.appliquer(locataire);
-        return jdbc.sql(ProvisionnementSql.GROUPE_CHARGER).param("locataire", locataire.valeur()).param("id", groupe.valeur())
-                .query((ligne, rang) -> new GroupeProvisionneVue(groupe.valeur(), ligne.getString("nom"),
-                        Optional.ofNullable(ligne.getString("identifiant_externe")), membres(locataire, groupe.valeur())))
-                .optional();
+        return groupes.findByLocataireIdAndId(locataire.valeur(), groupe.valeur())
+                .map(ligne -> vue(ligne, groupes.membres(locataire.valeur(), groupe.valeur())));
     }
 
     @Override
@@ -75,18 +71,16 @@ public class ProvisionnementLectureAdaptateur implements ProvisionnementLecture 
     public Page<GroupeProvisionneVue> groupes(LocataireId locataire, CriteresScim criteres) {
         portee.appliquer(locataire);
         Filtre filtre = Filtre.de(criteres, NomGroupe.CHAMP);
-        List<GroupeProvisionneVue> elements = filtre.parametrer(jdbc.sql(ProvisionnementSql.GROUPES_PAGE), locataire)
-                .param("limite", criteres.nombre()).param("decalage", criteres.decalage())
-                .query((ligne, rang) -> new GroupeProvisionneVue(ligne.getObject("id", UUID.class), ligne.getString("nom"),
-                        Optional.ofNullable(ligne.getString("identifiant_externe")),
-                        membres(locataire, ligne.getObject("id", UUID.class)))).list();
-        long total = filtre.parametrer(jdbc.sql(ProvisionnementSql.GROUPES_TOTAL), locataire).query(Long.class).single();
-        return new Page<>(elements, criteres.debut(), criteres.nombre(), total);
+        List<GroupeProvisionneJpa> lignes = groupes.tranche(locataire.valeur(), filtre.nom(), filtre.externe(), criteres);
+        Map<UUID, List<UUID>> membres = lignes.isEmpty() ? Map.of() : LiaisonGroupeEnregistrement.parGroupe(
+                groupes.membresDes(locataire.valeur(), lignes.stream().map(GroupeProvisionneJpa::id).toList()));
+        long total = groupes.nombre(locataire.valeur(), filtre.nom(), filtre.externe());
+        return new Page<>(lignes.stream().map(ligne -> vue(ligne, membres.getOrDefault(ligne.id(), List.of()))).toList(), criteres.debut(),
+                criteres.nombre(), total);
     }
 
-    private List<UUID> membres(LocataireId locataire, UUID groupe) {
-        return jdbc.sql(ProvisionnementSql.MEMBRES).param("locataire", locataire.valeur()).param("groupe", groupe)
-                .query(UUID.class).list();
+    private static GroupeProvisionneVue vue(GroupeProvisionneJpa ligne, List<UUID> membres) {
+        return new GroupeProvisionneVue(ligne.id(), ligne.nom(), Optional.ofNullable(ligne.identifiantExterne()), membres);
     }
 
     /** Valeurs du filtre d'égalité : nom (attribut propre à la ressource) ou identifiant externe ; nulles sans filtre. */
@@ -98,10 +92,6 @@ public class ProvisionnementLectureAdaptateur implements ProvisionnementLecture 
             String externe = criteres.filtre().filter(egalite -> egalite.attribut().equals(IdentifiantExterneScim.CHAMP))
                     .map(CriteresScim.Egalite::valeur).orElse(null);
             return new Filtre(nom, externe);
-        }
-
-        JdbcClient.StatementSpec parametrer(JdbcClient.StatementSpec requete, LocataireId locataire) {
-            return requete.param("locataire", locataire.valeur()).param("nom", nom).param("externe", externe);
         }
     }
 }

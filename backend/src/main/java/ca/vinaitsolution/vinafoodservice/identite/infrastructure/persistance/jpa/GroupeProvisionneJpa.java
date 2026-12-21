@@ -42,6 +42,10 @@ public class GroupeProvisionneJpa {
         this.identifiantExterne = nouvelIdentifiantExterne;
     }
 
+    public UUID id() {
+        return id;
+    }
+
     public String nom() {
         return nom;
     }
