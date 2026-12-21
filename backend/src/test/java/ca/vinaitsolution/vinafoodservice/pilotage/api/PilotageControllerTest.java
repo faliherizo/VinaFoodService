@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -14,10 +15,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,8 +41,11 @@ class PilotageControllerTest extends IntegrationPostgres {
     private static final String RAPPORTS = "/api/v1/pilotage/rapports/couts";
     private static final String CATALOGUES = "/api/v1/referentiels/catalogues";
 
-    private final LocalDate aujourdhui = LocalDate.now(ZoneOffset.UTC);
-    private final LocalDate moisPrecedent = aujourdhui.minusMonths(1);
+    /** Horloge de l'application (fuseau de la plateforme) : en UTC, le soir venu, « aujourd'hui » serait déjà le lendemain du rapport. */
+    @Autowired
+    private Clock horloge;
+    private LocalDate aujourdhui;
+    private LocalDate moisPrecedent;
     private CoutJeuEssai jeu;
     private String pilote;
     private String gerant;
@@ -49,6 +53,8 @@ class PilotageControllerTest extends IntegrationPostgres {
 
     @BeforeEach
     void preparer() throws Exception {
+        aujourdhui = LocalDate.now(horloge);
+        moisPrecedent = aujourdhui.minusMonths(1);
         jeu = new CoutJeuEssai(proprietaire()).preparer();
         pilote = Jetons.porteur(jeu.locataire, "pilotage.lire", "cout.lire", "referentiel.lire", "referentiel.administrer");
         gerant = Jetons.porteurLimite(jeu.locataire, jeu.site, "pilotage.lire", "cout.lire");
