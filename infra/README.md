@@ -12,6 +12,7 @@ sécurité : [10_securite.md](../docs/dossier-analyse/03_architecture/10_securit
 | `stockage.tf` | Seau des documents (privé, KMS, versionné, TLS seulement) et seau des journaux d'accès |
 | `calcul.tf` | ECS Fargate ARM64 : `api` (HTTP 8121) et `web` (nginx, relaie `/api` par Service Connect) |
 | `repartiteurs.tf` | ALB HTTPS (TLS 1.2/1.3) + WAF (règles gérées, limite par adresse) ; seul point d'entrée (récepteur MLLP hérité retiré, ADR 0164) |
+| `secrets_echanges.tf` | Secrets des connecteurs (VF-61, [ADR 0188](../docs/adr/0188-secrets-des-connecteurs-lus-a-chaud-au-coffre.md)) : clé KMS propre (rotation), lecture par la tâche de l'API limitée à `…/echanges/*` ; secrets déposés par l'exploitation ([procédure](../docs/exploitation/rotation-des-secrets-des-connecteurs.md)) |
 | `sauvegardes.tf` | AWS Backup (quotidienne 35 j, mensuelle 1 an), coffre verrouillé en production ; copie de chaque sauvegarde vers la relève ; avis d'échec |
 | `releve.tf` | Relève en veille réduite dans `ca-west-1` ([ADR 0110](../docs/adr/0110-releve-inter-regions-en-veille-reduite-et-bascule-decidee.md)) : clé KMS, VPC sans NAT, réplique de lecture chiffrée, seau des documents répliqué (RTC 15 min), coffre de sauvegarde |
 | `surveillance.tf` | Tableau d'exploitation ; alarmes SLO (budget d'erreurs), sonde synthétique depuis la relève, latence, saturation de l'API et de la base, retard de la réplique ; sujets SNS des deux régions, destinataires en variable sensible ([catalogue](../docs/exploitation/catalogue-alertes.md)) |

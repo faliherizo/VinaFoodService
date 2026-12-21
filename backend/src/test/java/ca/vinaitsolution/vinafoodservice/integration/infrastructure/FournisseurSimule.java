@@ -50,6 +50,7 @@ public final class FournisseurSimule implements AutoCloseable {
 
     private final HttpsServer serveur;
     private final Map<String, Reponse> reponses = new ConcurrentHashMap<>();
+    private final Map<String, String> autorisations = new ConcurrentHashMap<>();
     private final List<Recue> recues = new CopyOnWriteArrayList<>();
 
     public FournisseurSimule() {
@@ -96,6 +97,11 @@ public final class FournisseurSimule implements AutoCloseable {
         reponses.put("/v1" + chemin, reponse);
     }
 
+    /** Le chemin n'accepte plus que cet en-tête {@code Authorization} ; tout autre reçoit 401 (rotation du secret, VF-61). */
+    public void exiger(String chemin, String autorisation) {
+        autorisations.put("/v1" + chemin, autorisation);
+    }
+
     public List<Recue> recues() {
         return List.copyOf(recues);
     }
@@ -116,7 +122,9 @@ public final class FournisseurSimule implements AutoCloseable {
         });
         recues.add(new Recue(echange.getRequestMethod(), echange.getRequestURI().getPath(), entetes, corps,
                 Optional.ofNullable(echange.getRequestURI().getRawQuery()).orElse("")));
-        Reponse reponse = reponses.getOrDefault(echange.getRequestURI().getPath(), new Reponse(404, "{}", Duration.ZERO));
+        String exigee = autorisations.get(echange.getRequestURI().getPath());
+        Reponse reponse = exigee != null && !exigee.equals(entetes.get("Authorization")) ? new Reponse(401, "{}", Duration.ZERO)
+                : reponses.getOrDefault(echange.getRequestURI().getPath(), new Reponse(404, "{}", Duration.ZERO));
         attendre(reponse.delai());
         byte[] octets = reponse.corps().getBytes(StandardCharsets.UTF_8);
         echange.getResponseHeaders().add("Content-Type", "application/json");

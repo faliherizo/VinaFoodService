@@ -27,6 +27,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestion
 import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.ListerObjetsInternesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.ListerProtocolesComptablesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.requete.gestionnaire.ListerRejetsChargementGestionnaire;
+import ca.vinaitsolution.vinafoodservice.integration.application.service.SecretsConnecteurs;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.ExpeditionComptable;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.ImportComptable;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.PasserellesComptables;
@@ -45,7 +46,6 @@ import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientH
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientODataComptable;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.publication.adaptateur.DonneesComptablesAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.publication.adaptateur.EnvoisComptablesAdaptateur;
-import ca.vinaitsolution.vinafoodservice.integration.infrastructure.secret.SecretsConnecteurs;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.json.JsonMapper;

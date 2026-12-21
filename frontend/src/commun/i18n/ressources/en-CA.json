@@ -865,6 +865,7 @@
       "integration.echanges.capacite-non-offerte": "This connector does not handle this exchange",
       "integration.echanges.capacites-vides": "Choose at least one exchange handled by the connector",
       "integration.echanges.code-produit-invalide": "Invalid product code (1 to 40 printable characters)",
+      "integration.echanges.coffre-injoignable": "The secrets manager is unreachable; it will retry later",
       "integration.echanges.connecteur-introuvable": "This supplier has no connector set up",
       "integration.echanges.delai-depasse": "The supplier did not answer in time",
       "integration.echanges.disjoncteur-ouvert": "Connector suspended after repeated failures; it will retry later",
