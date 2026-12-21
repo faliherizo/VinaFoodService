@@ -7,7 +7,7 @@ import jakarta.persistence.Table;
 
 import java.util.UUID;
 
-/** Seuils propres au tenant, en lecture : l'écriture passe par l'upsert natif du dépôt (aucune course entre deux définitions). */
+/** Seuils propres au tenant, en lecture : l'écriture passe par le dépôt, « insérer ou remplacer » en une instruction (aucune course entre deux définitions). */
 @Entity
 @Table(schema = "incident", name = "seuils_detection")
 public class SeuilsDetectionJpa {

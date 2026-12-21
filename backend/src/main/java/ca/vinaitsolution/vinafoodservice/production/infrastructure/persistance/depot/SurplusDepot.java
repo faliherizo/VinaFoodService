@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.production.infrastructure.persistance.depot;
 
+import ca.vinaitsolution.vinafoodservice.production.application.vue.SurplusPublieVue;
 import ca.vinaitsolution.vinafoodservice.production.infrastructure.persistance.jpa.SurplusJpa;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,9 +28,15 @@ public interface SurplusDepot extends Repository<SurplusJpa, UUID> {
      * Surplus utilisables ce jour de plusieurs sites, en une requête (VF-34b, ADR 0163) : par site, les {@code maximum} premiers par
      * date limite croissante.
      */
-    @Query(value = "SELECT * FROM (SELECT s.*, ROW_NUMBER() OVER (PARTITION BY s.site_id ORDER BY s.utiliser_au_plus_tard, s.id) "
-            + "AS rang FROM production.surplus s WHERE s.locataire_id = :locataire AND s.site_id IN (:sites) AND s.jour <= :jour "
-            + "AND s.utiliser_au_plus_tard >= :jour) classes WHERE rang <= :maximum ORDER BY site_id, rang", nativeQuery = true)
-    List<SurplusJpa> utilisablesDesSites(@Param("locataire") UUID locataire, @Param("sites") Collection<UUID> sites,
-                                         @Param("jour") LocalDate jour, @Param("maximum") int maximum);
+    @Query("""
+            select new ca.vinaitsolution.vinafoodservice.production.application.vue.SurplusPublieVue(r.id, r.siteId, r.nomMets, r.portions, r.jour,
+              r.utiliserAuPlusTard)
+            from (select s.id as id, s.siteId as siteId, s.nomMets as nomMets, s.portions as portions, s.jour as jour,
+                    s.utiliserAuPlusTard as utiliserAuPlusTard,
+                    row_number() over (partition by s.siteId order by s.utiliserAuPlusTard, s.id) as rang
+                  from SurplusJpa s where s.locataireId = :locataire and s.siteId in :sites and s.jour <= :jour
+                    and s.utiliserAuPlusTard >= :jour) r
+            where r.rang <= :maximum order by r.siteId, r.rang""")
+    List<SurplusPublieVue> utilisablesDesSites(@Param("locataire") UUID locataire, @Param("sites") Collection<UUID> sites,
+                                               @Param("jour") LocalDate jour, @Param("maximum") int maximum);
 }

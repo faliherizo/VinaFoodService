@@ -32,14 +32,11 @@ public final class PresencesFacteursPersistanceMappeur {
     private PresencesFacteursPersistanceMappeur() {
     }
 
-    public static PresenceReelleJpa.Cle cle(PresenceReelle presence) {
+    public static PresenceReelleJpa enregistrement(PresenceReelle presence) {
         PresenceReelle.Repas repas = presence.repas();
-        return new PresenceReelleJpa.Cle(presence.id().valeur(), presence.locataire().valeur(), repas.site().valeur(), repas.jour(),
-                repas.type().valeur());
-    }
-
-    public static PresenceReelleJpa.Saisie saisie(PresenceReelle presence) {
-        return new PresenceReelleJpa.Saisie(presence.nombre().valeur(), presence.saisie().par().sujet(), presence.saisie().le());
+        return new PresenceReelleJpa(new PresenceReelleJpa.Cle(presence.id().valeur(), presence.locataire().valeur(), repas.site().valeur(),
+                repas.jour(), repas.type().valeur()), new PresenceReelleJpa.Saisie(presence.nombre().valeur(),
+                presence.saisie().par().sujet(), presence.saisie().le()));
     }
 
     public static PresenceReelle presence(PresenceReelleJpa ligne) {
@@ -75,12 +72,16 @@ public final class PresencesFacteursPersistanceMappeur {
                 new Revision(new VersionAgregat(revision.version()), Optional.of(new Acteur(revision.par())), revision.le()));
     }
 
-    public static ParametresPrevisionJpa.Reglage reglage(ParametresPrevision parametres) {
+    public static ParametresPrevisionJpa enregistrement(ParametresPrevision parametres) {
+        return new ParametresPrevisionJpa(parametres.locataire().valeur(), reglage(parametres), revision(parametres));
+    }
+
+    private static ParametresPrevisionJpa.Reglage reglage(ParametresPrevision parametres) {
         ParametresPrevision.Reglage reglage = parametres.reglage();
         return new ParametresPrevisionJpa.Reglage(reglage.strategie().code(), reglage.fenetre().valeur(), reglage.minimum().valeur());
     }
 
-    public static ParametresPrevisionJpa.Revision revision(ParametresPrevision parametres) {
+    private static ParametresPrevisionJpa.Revision revision(ParametresPrevision parametres) {
         Revision revision = parametres.revision();
         return new ParametresPrevisionJpa.Revision(revision.version().numero(), revision.auteur().orElseThrow().sujet(), revision.le());
     }

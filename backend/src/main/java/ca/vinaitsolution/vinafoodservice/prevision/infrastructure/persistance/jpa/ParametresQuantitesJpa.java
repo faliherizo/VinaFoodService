@@ -44,6 +44,17 @@ public class ParametresQuantitesJpa {
     protected ParametresQuantitesJpa() {
     }
 
+    public ParametresQuantitesJpa(UUID locataireId, Reglage reglage, Revision revision) {
+        this.locataireId = locataireId;
+        this.strategie = reglage.strategie();
+        this.fenetreJours = reglage.fenetreJours();
+        this.minimumObservations = reglage.minimumObservations();
+        this.deduireSurplus = reglage.deduireSurplus();
+        this.version = revision.version();
+        this.modifiePar = revision.par();
+        this.modifieLe = revision.le();
+    }
+
     /** Le réglage enregistré. */
     public record Reglage(String strategie, int fenetreJours, int minimumObservations, boolean deduireSurplus) {
     }

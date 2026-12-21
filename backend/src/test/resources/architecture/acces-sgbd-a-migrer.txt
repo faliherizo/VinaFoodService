@@ -27,9 +27,6 @@ audit.infrastructure.persistance.depot.TeteJournalConfigurationDepot
 audit.infrastructure.publication.adaptateur.ActiviteConsultationsAdaptateur
 audit.infrastructure.publication.adaptateur.SaisiesPublieesAdaptateur
 
-# cout
-cout.infrastructure.persistance.adaptateur.BornesIntervalleRepositoryAdaptateur
-
 # finance
 finance.infrastructure.persistance.adaptateur.BudgetRepositoryAdaptateur
 finance.infrastructure.persistance.adaptateur.BudgetsLectureAdaptateur
@@ -69,9 +66,6 @@ identite.infrastructure.persistance.depot.SecondFacteurDepot
 identite.infrastructure.publication.adaptateur.CourrielsNominatifsAdaptateur
 identite.infrastructure.publication.adaptateur.PersonnesHabiliteesAdaptateur
 identite.infrastructure.publication.adaptateur.RolesAttribuesAdaptateur
-
-# incident
-incident.infrastructure.persistance.depot.SeuilsDetectionDepot
 
 # integration
 integration.infrastructure.persistance.adaptateur.ConnecteurComptablePersistanceAdaptateur
@@ -127,23 +121,6 @@ pilotage.infrastructure.persistance.depot.TraitementsAnomaliesDepot
 # portabilite
 portabilite.infrastructure.archive.adaptateur.ArchiveTenantZipAdaptateur
 
-# prevision
-prevision.infrastructure.persistance.adaptateur.ParametresPopulariteRepositoryAdaptateur
-prevision.infrastructure.persistance.adaptateur.ParametresPrevisionRepositoryAdaptateur
-prevision.infrastructure.persistance.adaptateur.ParametresQuantitesRepositoryAdaptateur
-prevision.infrastructure.persistance.adaptateur.PresenceReelleRepositoryAdaptateur
-prevision.infrastructure.publication.adaptateur.PresencesConvivesPublieesAdaptateur
-
-# production
-production.infrastructure.persistance.adaptateur.ParametresProductionRepositoryAdaptateur
-production.infrastructure.persistance.adaptateur.ProductionRepositoryAdaptateur
-production.infrastructure.persistance.depot.SurplusDepot
-production.infrastructure.publication.adaptateur.BilansMetsPubliesAdaptateur
-
-# recette
-recette.infrastructure.persistance.adaptateur.AlbumPhotosRepositoryAdaptateur
-recette.infrastructure.persistance.adaptateur.ParametresNutritionRepositoryAdaptateur
-
 # referentiel
 referentiel.infrastructure.persistance.adaptateur.CatalogueLectureAdaptateur
 referentiel.infrastructure.persistance.adaptateur.CatalogueRepositoryAdaptateur
@@ -158,10 +135,6 @@ retention.infrastructure.persistance.adaptateur.ArchivageAdaptateur
 retention.infrastructure.persistance.adaptateur.ArchiveLectureAdaptateur
 retention.infrastructure.persistance.adaptateur.DestructionAdaptateur
 retention.infrastructure.persistance.depot.DureesRetentionDepot
-
-# synchronisation
-synchronisation.infrastructure.persistance.adaptateur.ParametresSynchronisationRepositoryAdaptateur
-synchronisation.infrastructure.persistance.depot.OperationSynchroniseeDepot
 
 # tarification
 tarification.infrastructure.persistance.adaptateur.ParametresTarificationRepositoryAdaptateur

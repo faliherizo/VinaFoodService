@@ -28,13 +28,17 @@ public final class QuantitesPersistanceMappeur {
                 new Revision(new VersionAgregat(revision.version()), Optional.of(new Acteur(revision.par())), revision.le()));
     }
 
-    public static ParametresQuantitesJpa.Reglage reglage(ParametresQuantites parametres) {
+    public static ParametresQuantitesJpa enregistrement(ParametresQuantites parametres) {
+        return new ParametresQuantitesJpa(parametres.locataire().valeur(), reglage(parametres), revision(parametres));
+    }
+
+    private static ParametresQuantitesJpa.Reglage reglage(ParametresQuantites parametres) {
         ParametresQuantites.Reglage reglage = parametres.reglage();
         return new ParametresQuantitesJpa.Reglage(reglage.strategie().code(), reglage.fenetre().valeur(), reglage.minimum().valeur(),
                 reglage.deduireSurplus());
     }
 
-    public static ParametresQuantitesJpa.Revision revision(ParametresQuantites parametres) {
+    private static ParametresQuantitesJpa.Revision revision(ParametresQuantites parametres) {
         Revision revision = parametres.revision();
         return new ParametresQuantitesJpa.Revision(revision.version().numero(), revision.auteur().orElseThrow().sujet(), revision.le());
     }

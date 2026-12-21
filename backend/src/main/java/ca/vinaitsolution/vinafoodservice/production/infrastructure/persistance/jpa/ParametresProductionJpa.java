@@ -28,6 +28,15 @@ public class ParametresProductionJpa {
     protected ParametresProductionJpa() {
     }
 
+    public ParametresProductionJpa(UUID locataireId, Reglage reglage, Revision revision) {
+        this.locataireId = locataireId;
+        this.seuilEcart = reglage.seuilEcart();
+        this.dureeConservation = reglage.dureeConservation();
+        this.version = revision.version();
+        this.modifiePar = revision.par();
+        this.modifieLe = revision.le();
+    }
+
     /** Seuil d'écart et durée de conservation. */
     public record Reglage(int seuilEcart, int dureeConservation) {
     }

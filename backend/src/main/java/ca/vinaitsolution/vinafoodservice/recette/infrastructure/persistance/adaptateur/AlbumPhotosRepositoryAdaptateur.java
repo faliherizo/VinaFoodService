@@ -17,9 +17,8 @@ import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.ReferencePhoto;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.valeur.TexteRemplacement;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.depot.PhotoRecetteDepot;
+import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.depot.RecetteDepot;
 import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.jpa.PhotoRecetteJpa;
-import ca.vinaitsolution.vinafoodservice.recette.infrastructure.persistance.sql.PhotoSql;
-import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,19 +26,19 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Photographies sur PostgreSQL (RLS forcée) : lecture par le dépôt, écritures natives conditionnelles. Un ajout dont le rang est
+ * Photographies du tenant (RLS forcée) : écritures conditionnelles en HQL (ADR 0189). Un ajout dont le rang est
  * déjà pris, ou un texte écrit sur une version dépassée, n'écrit aucune ligne et devient une modification concurrente (409).
  */
 @Repository
 public class AlbumPhotosRepositoryAdaptateur implements AlbumPhotosRepository, PhotosLecture {
 
     private final PhotoRecetteDepot depot;
-    private final EntityManager entites;
+    private final RecetteDepot recettes;
     private final PorteeLocataire portee;
 
-    public AlbumPhotosRepositoryAdaptateur(PhotoRecetteDepot depot, EntityManager entites, PorteeLocataire portee) {
+    public AlbumPhotosRepositoryAdaptateur(PhotoRecetteDepot depot, RecetteDepot recettes, PorteeLocataire portee) {
         this.depot = depot;
-        this.entites = entites;
+        this.recettes = recettes;
         this.portee = portee;
     }
 
@@ -54,17 +53,8 @@ public class AlbumPhotosRepositoryAdaptateur implements AlbumPhotosRepository, P
     @Transactional
     public void ajouter(PhotoRecette photo) {
         portee.appliquer(photo.locataire());
-        Revision revision = photo.revision();
-        int ecrites = entites.createNativeQuery(PhotoSql.INSERTION).setParameter("locataire", photo.locataire().valeur())
-                .setParameter("id", photo.id().valeur()).setParameter("recette", photo.recette().valeur())
-                .setParameter("rang", photo.rang().valeur()).setParameter("texte", photo.texte().valeur())
-                .setParameter("type", photo.image().format().typeMedia())
-                .setParameter("largeur", photo.image().dimensions().largeur())
-                .setParameter("hauteur", photo.image().dimensions().hauteur()).setParameter("octets", photo.image().octets())
-                .setParameter("version", revision.version().numero()).setParameter("par", sujet(revision))
-                .setParameter("le", revision.le()).executeUpdate();
-        if (ecrites == 0) {
-            throw revision.concurrente();
+        if (depot.inserer(enregistrement(photo)) == 0) {
+            throw photo.revision().concurrente();
         }
     }
 
@@ -72,15 +62,9 @@ public class AlbumPhotosRepositoryAdaptateur implements AlbumPhotosRepository, P
     @Transactional
     public void mettreAJour(PhotoRecette photo, VersionAgregat versionLue) {
         portee.appliquer(photo.locataire());
-        Revision revision = photo.revision();
-        int ecrites = entites.createNativeQuery(PhotoSql.MISE_A_JOUR_TEXTE).setParameter("texte", photo.texte().valeur())
-                .setParameter("version", revision.version().numero()).setParameter("par", sujet(revision))
-                .setParameter("le", revision.le()).setParameter("locataire", photo.locataire().valeur())
-                .setParameter("id", photo.id().valeur()).setParameter("versionLue", versionLue.numero()).executeUpdate();
-        if (ecrites == 0) {
-            entites.clear();
+        if (depot.modifierTexte(enregistrement(photo), versionLue.numero()) == 0) {
             throw depot.findByLocataireIdAndRecetteIdAndId(photo.locataire().valeur(), photo.recette().valeur(), photo.id().valeur())
-                    .map(ligne -> photo(ligne).revision()).orElse(revision).concurrente();
+                    .map(ligne -> photo(ligne).revision()).orElse(photo.revision()).concurrente();
         }
     }
 
@@ -88,16 +72,14 @@ public class AlbumPhotosRepositoryAdaptateur implements AlbumPhotosRepository, P
     @Transactional
     public void retirer(PhotoRecette photo) {
         portee.appliquer(photo.locataire());
-        entites.createNativeQuery(PhotoSql.RETRAIT).setParameter("locataire", photo.locataire().valeur())
-                .setParameter("id", photo.id().valeur()).executeUpdate();
+        depot.retirer(photo.locataire().valeur(), photo.id().valeur());
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<List<PhotoVue>> photos(LocataireId locataire, RecetteId recette) {
         portee.appliquer(locataire);
-        boolean existe = (Boolean) entites.createNativeQuery(PhotoSql.RECETTE_EXISTE).setParameter("locataire", locataire.valeur())
-                .setParameter("recette", recette.valeur()).getSingleResult();
+        boolean existe = recettes.existsByLocataireIdAndId(locataire.valeur(), recette.valeur());
         return existe ? Optional.of(lignes(locataire, recette).stream().map(AlbumPhotosRepositoryAdaptateur::vue).toList())
                 : Optional.empty();
     }
@@ -114,8 +96,15 @@ public class AlbumPhotosRepositoryAdaptateur implements AlbumPhotosRepository, P
         return depot.findByLocataireIdAndRecetteIdOrderByRang(locataire.valeur(), recette.valeur());
     }
 
-    private static String sujet(Revision revision) {
-        return revision.auteur().map(Acteur::sujet).orElseThrow();
+    private static PhotoRecetteJpa enregistrement(PhotoRecette photo) {
+        PhotoRecette.Image image = photo.image();
+        Revision revision = photo.revision();
+        return new PhotoRecetteJpa(new PhotoRecetteJpa.Cle(photo.locataire().valeur(), photo.id().valeur()),
+                new PhotoRecetteJpa.Legende(photo.recette().valeur(), photo.rang().valeur(), photo.texte().valeur()),
+                new PhotoRecetteJpa.Image(image.format().typeMedia(), image.dimensions().largeur(), image.dimensions().hauteur(),
+                        image.octets()),
+                new PhotoRecetteJpa.Revision(revision.version().numero(), revision.auteur().map(Acteur::sujet).orElseThrow(),
+                        revision.le()));
     }
 
     static PhotoRecette photo(PhotoRecetteJpa ligne) {

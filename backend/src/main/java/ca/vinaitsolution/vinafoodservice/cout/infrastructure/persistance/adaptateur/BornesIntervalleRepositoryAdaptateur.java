@@ -13,9 +13,6 @@ import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.Bornes;
 import ca.vinaitsolution.vinafoodservice.cout.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.cout.infrastructure.persistance.depot.BornesIntervalleDepot;
 import ca.vinaitsolution.vinafoodservice.cout.infrastructure.persistance.jpa.BornesIntervalleJpa;
-import ca.vinaitsolution.vinafoodservice.cout.infrastructure.persistance.sql.CoutSql;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,12 +29,10 @@ import java.util.Optional;
 public class BornesIntervalleRepositoryAdaptateur implements BornesIntervalleRepository, BornesLecture {
 
     private final BornesIntervalleDepot depot;
-    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public BornesIntervalleRepositoryAdaptateur(BornesIntervalleDepot depot, EntityManager entites, PorteeLocataire portee) {
+    public BornesIntervalleRepositoryAdaptateur(BornesIntervalleDepot depot, PorteeLocataire portee) {
         this.depot = depot;
-        this.entites = entites;
         this.portee = portee;
     }
 
@@ -62,22 +57,20 @@ public class BornesIntervalleRepositoryAdaptateur implements BornesIntervalleRep
     @Transactional
     public void enregistrer(BornesIntervalle bornes, VersionAgregat versionLue) {
         portee.appliquer(bornes.locataire());
+        BornesIntervalleJpa ligne = enregistrement(bornes);
         boolean estPremiere = versionLue.equals(VersionAgregat.INITIALE);
-        Query ecriture = entites.createNativeQuery(estPremiere ? CoutSql.INSERTION_BORNES : CoutSql.MISE_A_JOUR_BORNES);
-        if (!estPremiere) {
-            ecriture.setParameter("versionLue", versionLue.numero());
-        }
-        Revision revision = bornes.revision();
-        int ecrites = ecriture.setParameter("locataire", bornes.locataire().valeur())
-                .setParameter("typePlat", bornes.typePlat().valeur()).setParameter("basse", bornes.bornes().basse())
-                .setParameter("haute", bornes.bornes().haute()).setParameter("version", revision.version().numero())
-                .setParameter("par", revision.auteur().map(Acteur::sujet).orElseThrow()).setParameter("le", revision.le())
-                .executeUpdate();
+        int ecrites = estPremiere ? depot.inserer(ligne) : depot.mettreAJour(ligne, versionLue.numero());
         if (ecrites == 0) {
-            entites.clear();
             throw charger(bornes.locataire(), bornes.typePlat()).map(BornesIntervalle::revision)
                     .orElseGet(() -> new Revision(VersionAgregat.INITIALE, Optional.empty(), Instant.EPOCH)).concurrente();
         }
+    }
+
+    private static BornesIntervalleJpa enregistrement(BornesIntervalle bornes) {
+        Revision revision = bornes.revision();
+        return new BornesIntervalleJpa(new BornesIntervalleJpa.Cle(bornes.locataire().valeur(), bornes.typePlat().valeur()),
+                new BornesIntervalleJpa.Bornes(bornes.bornes().basse(), bornes.bornes().haute()), new BornesIntervalleJpa.Revision(
+                revision.version().numero(), revision.auteur().map(Acteur::sujet).orElseThrow(), revision.le()));
     }
 
     static BornesIntervalle bornes(BornesIntervalleJpa ligne) {

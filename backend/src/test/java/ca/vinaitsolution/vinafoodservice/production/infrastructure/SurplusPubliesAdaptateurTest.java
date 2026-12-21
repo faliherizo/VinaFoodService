@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.production.infrastructure;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.production.application.port.SurplusPublies;
 import ca.vinaitsolution.vinafoodservice.production.application.vue.SurplusPublieVue;
+import ca.vinaitsolution.vinafoodservice.production.domaine.valeur.Quantite;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -93,6 +94,32 @@ class SurplusPubliesAdaptateurTest extends IntegrationPostgres {
         assertThat(utilisables.get(site.toString())).extracting(SurplusPublieVue::id).containsExactly(surplus);
         assertThat(utilisables.get(chantier.toString())).singleElement()
                 .satisfies(vue -> assertThat(vue.utiliserAuPlusTard()).isEqualTo(JOUR.plusDays(2)));
+    }
+
+    @Test
+    void doitClasserLesSurplusDUnSiteParDateLimiteEnIgnorantLesPerimesLesFutursEtLesAutresTenants() {
+        // Arrange
+        UUID chantier = UUID.randomUUID();
+        inscrire(chantier, JOUR.plusDays(5));
+        inscrire(chantier, JOUR.plusDays(3));
+        inscrire(chantier, JOUR.plusDays(4));
+        inscrire(chantier, JOUR);
+
+        // Act
+        Map<String, List<SurplusPublieVue>> utilisables = publies.utilisablesDesSites(locataire, Set.of(chantier.toString()),
+                JOUR.plusDays(1), 2);
+
+        // Assert
+        assertThat(utilisables.get(chantier.toString())).extracting(SurplusPublieVue::utiliserAuPlusTard)
+                .containsExactly(JOUR.plusDays(3), JOUR.plusDays(4));
+        assertThat(utilisables.get(chantier.toString())).first().satisfies(vue -> {
+            assertThat(vue.siteId()).isEqualTo(chantier);
+            assertThat(vue.nomMets()).isEqualTo("Pâté chinois");
+            assertThat(vue.portions()).isEqualTo(new Quantite(BigDecimal.valueOf(4)).valeur());
+            assertThat(vue.jour()).isEqualTo(JOUR);
+        });
+        assertThat(publies.utilisablesDesSites(locataire, Set.of(chantier.toString()), JOUR.minusDays(1), 2)).isEmpty();
+        assertThat(publies.utilisablesDesSites(new LocataireId(UUID.randomUUID()), Set.of(chantier.toString()), JOUR, 2)).isEmpty();
     }
 
     @Test

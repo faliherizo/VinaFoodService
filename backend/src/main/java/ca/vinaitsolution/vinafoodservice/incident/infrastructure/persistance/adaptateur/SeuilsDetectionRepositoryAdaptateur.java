@@ -27,7 +27,7 @@ public class SeuilsDetectionRepositoryAdaptateur implements SeuilsDetectionRepos
     @Transactional(readOnly = true)
     public Optional<SeuilsDetection> charger(LocataireId locataire) {
         portee.appliquer(locataire);
-        return depot.findById(locataire.valeur()).map(jpa -> new SeuilsDetection(jpa.seuil(), Duration.ofMinutes(jpa.fenetreMinutes())));
+        return depot.findByLocataireId(locataire.valeur()).map(jpa -> new SeuilsDetection(jpa.seuil(), Duration.ofMinutes(jpa.fenetreMinutes())));
     }
 
     @Override

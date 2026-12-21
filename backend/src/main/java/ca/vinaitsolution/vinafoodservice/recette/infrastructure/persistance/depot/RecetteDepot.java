@@ -10,4 +10,6 @@ import java.util.UUID;
 public interface RecetteDepot extends Repository<RecetteJpa, RecetteJpa.Cle> {
 
     Optional<RecetteJpa> findByLocataireIdAndId(UUID locataireId, UUID id);
+
+    boolean existsByLocataireIdAndId(UUID locataireId, UUID id);
 }
