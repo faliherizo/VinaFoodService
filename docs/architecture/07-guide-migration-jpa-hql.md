@@ -54,6 +54,15 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
 - **`JdbcClient` et session** : `JdbcClient` ne déclenche pas le `flush`. Tant qu'un module mélange les deux, appeler `flush` avant une
   lecture JDBC.
 - **Paramètres nombreux** : passer l'entité et lire ses champs par SpEL (`:#{#site.revision().version()}`), quatre paramètres au plus.
+- **Filtre facultatif** (`:nom is null or lower(x.nom) = lower(:nom)`) : un paramètre nul passé seulement à une fonction n'a pas de type ;
+  PostgreSQL refuse (`lower(bytea)`), parfois selon la requête jouée avant. Écrire `cast(:nom as String)` à chaque emploi.
+- **« Insérer ou remplacer » qui change l'identifiant** : `do update set` ne doit pas viser l'attribut `@Id`. Prendre pour `@Id` la clé
+  du conflit (VF-67 : le lien de réinitialisation est identifié par la personne, non par son empreinte).
+- **Requête native et `flush`** : elle vidait toute la session vers la base avant de s'exécuter ; une écriture HQL n'y envoie que les
+  tables qu'elle cite. Une ligne parente encore en attente ferait échouer la clé étrangère : `@Modifying(flushAutomatically = true)`.
+- **Unicité par index d'expression** (`coalesce(…)`) : HQL ne peut pas la citer ; `on conflict do nothing` sans cible, à éprouver sur
+  chaque SGBD.
+- **Tranche à décalage quelconque** (SCIM `startIndex`) : `limit :n offset :d` en HQL ; `Pageable` ne sait que des multiples de la taille.
 - **Ordre des textes et des UUID** : il dépend du SGBD et de sa collation. Un essai ne suppose pas l'ordre des UUID.
 - **Lectures après un verrou** : elles supposent `READ COMMITTED`. Ne pas élever l'isolation d'une transaction qui prend un
   `VerrouTransactionnel`.

@@ -15,13 +15,14 @@ import java.util.UUID;
 public interface CorrespondanceGroupeDepot extends Repository<CorrespondanceGroupeJpa, UUID> {
 
     /** Insère la correspondance ; 0 si ce groupe donne déjà ce rôle dans le tenant. */
-    @Modifying
-    @Query(value = "INSERT INTO identite.correspondance_groupe (locataire_id, id, groupe, role_id) "
-            + "VALUES (:locataire, :id, :groupe, :role) ON CONFLICT (locataire_id, groupe, role_id) DO NOTHING", nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            insert into CorrespondanceGroupeJpa (locataireId, id, groupe, roleId) values (:locataire, :id, :groupe, :role)
+            on conflict (locataireId, groupe, roleId) do nothing""")
     int inserer(@Param("locataire") UUID locataire, @Param("id") UUID id, @Param("groupe") String groupe, @Param("role") UUID role);
 
-    @Modifying
-    @Query(value = "DELETE FROM identite.correspondance_groupe WHERE locataire_id = :locataire AND id = :id", nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("delete from CorrespondanceGroupeJpa c where c.locataireId = :locataire and c.id = :id")
     int supprimer(@Param("locataire") UUID locataire, @Param("id") UUID id);
 
     List<CorrespondanceGroupeJpa> findFirst500ByLocataireIdOrderByGroupe(UUID locataireId);

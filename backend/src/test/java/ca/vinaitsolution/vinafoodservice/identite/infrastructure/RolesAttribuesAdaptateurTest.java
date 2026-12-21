@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.identite.infrastructure;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RolesAttribues;
+import ca.vinaitsolution.vinafoodservice.commun.application.vue.RoleTenantVue;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
@@ -8,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -42,5 +44,50 @@ class RolesAttribuesAdaptateurTest extends IntegrationPostgres {
         assertThat(roles.rolesDe(new LocataireId(locataire), desactive)).isEmpty();
         assertThat(roles.rolesDe(new LocataireId(UUID.randomUUID()), actif)).isEmpty();
         assertThat(roles.rolesDe(new LocataireId(locataire), new Acteur("inconnu"))).isEmpty();
+    }
+
+    @Test
+    void doitListerLesRolesParNomEtLeursMembresActifsSansDoublon() {
+        // Arrange
+        UUID locataire = UUID.randomUUID();
+        UUID patisserie = role(locataire, "Pâtisserie");
+        UUID accueil = role(locataire, "Accueil");
+        inscrire(locataire, "actif", true);
+        inscrire(locataire, "double", true);
+        inscrire(locataire, "desactive", false);
+        attribuer(locataire, "actif", patisserie, null);
+        attribuer(locataire, "double", patisserie, null);
+        attribuer(locataire, "double", patisserie, UUID.randomUUID());
+        attribuer(locataire, "desactive", patisserie, null);
+
+        // Act
+        Map<UUID, Set<String>> membres = roles.membres(new LocataireId(locataire), Set.of(patisserie, accueil));
+
+        // Assert
+        assertThat(membres).isEqualTo(Map.of(patisserie, Set.of("actif", "double")));
+        assertThat(roles.roles(new LocataireId(locataire))).containsExactly(new RoleTenantVue(accueil, "Accueil"),
+                new RoleTenantVue(patisserie, "Pâtisserie"));
+        assertThat(roles.membres(new LocataireId(locataire), Set.of())).isEmpty();
+        assertThat(roles.membres(new LocataireId(UUID.randomUUID()), Set.of(patisserie))).isEmpty();
+        assertThat(roles.roles(new LocataireId(UUID.randomUUID()))).isEmpty();
+    }
+
+    private static UUID role(UUID locataire, String nom) {
+        UUID role = UUID.randomUUID();
+        proprietaire().sql("INSERT INTO identite.role (locataire_id, id, code, nom) VALUES (?, ?, ?, ?)")
+                .params(locataire, role, "r-" + role.toString().substring(0, 8), nom).update();
+        return role;
+    }
+
+    private static void inscrire(UUID locataire, String sujet, boolean actif) {
+        proprietaire().sql("INSERT INTO identite.utilisateur (locataire_id, id, sujet, nom_affiche, est_actif) VALUES (?, ?, ?, ?, ?)")
+                .params(locataire, UUID.randomUUID(), sujet, sujet, actif).update();
+    }
+
+    private static void attribuer(UUID locataire, String sujet, UUID role, UUID installation) {
+        proprietaire().sql("""
+                        INSERT INTO identite.attribution (locataire_id, id, utilisateur_id, role_id, installation_id)
+                        SELECT locataire_id, :i, id, :r, CAST(:site AS uuid) FROM identite.utilisateur WHERE locataire_id = :l AND sujet = :s""")
+                .param("i", UUID.randomUUID()).param("r", role).param("site", installation).param("l", locataire).param("s", sujet).update();
     }
 }

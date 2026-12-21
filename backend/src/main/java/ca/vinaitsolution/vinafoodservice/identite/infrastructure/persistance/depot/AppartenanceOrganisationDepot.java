@@ -12,21 +12,22 @@ import java.util.UUID;
 /** Appartenance des utilisateurs du tenant aux organisations partenaires (VF-01c). */
 public interface AppartenanceOrganisationDepot extends Repository<AppartenanceOrganisationJpa, UUID> {
 
-    @Modifying
-    @Query(value = "INSERT INTO identite.appartenance_organisation (locataire_id, utilisateur_id, partenaire_id) "
-            + "VALUES (:locataire, :utilisateur, :partenaire) ON CONFLICT (locataire_id, utilisateur_id) "
-            + "DO UPDATE SET partenaire_id = EXCLUDED.partenaire_id, modifie_le = now()", nativeQuery = true)
+    /** Insère ou remplace l'organisation de la personne en une instruction : deux premières désignations simultanées ne se heurtent pas. */
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            insert into AppartenanceOrganisationJpa (locataireId, utilisateurId, partenaireId) values (:locataire, :utilisateur, :partenaire)
+            on conflict (locataireId, utilisateurId) do update set partenaireId = excluded.partenaireId, modifieLe = instant""")
     int enregistrer(@Param("locataire") UUID locataire, @Param("utilisateur") UUID utilisateur, @Param("partenaire") UUID partenaire);
 
-    @Modifying
-    @Query(value = "DELETE FROM identite.appartenance_organisation WHERE locataire_id = :locataire AND utilisateur_id = :utilisateur",
-            nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("delete from AppartenanceOrganisationJpa a where a.locataireId = :locataire and a.utilisateurId = :utilisateur")
     int supprimer(@Param("locataire") UUID locataire, @Param("utilisateur") UUID utilisateur);
 
     Optional<AppartenanceOrganisationJpa> findByLocataireIdAndUtilisateurId(UUID locataireId, UUID utilisateurId);
 
-    @Query(value = "SELECT a.partenaire_id FROM identite.appartenance_organisation a JOIN identite.utilisateur u "
-            + "ON u.locataire_id = a.locataire_id AND u.id = a.utilisateur_id "
-            + "WHERE a.locataire_id = :locataire AND u.sujet = :sujet", nativeQuery = true)
+    @Query("""
+            select a.partenaireId from AppartenanceOrganisationJpa a
+            join UtilisateurJpa u on u.locataireId = a.locataireId and u.id = a.utilisateurId
+            where a.locataireId = :locataire and u.sujet = :sujet""")
     Optional<UUID> partenaireDuSujet(@Param("locataire") UUID locataire, @Param("sujet") String sujet);
 }

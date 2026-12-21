@@ -20,28 +20,23 @@ public interface SecondFacteurDepot extends Repository<SecondFacteurJpa, UUID> {
     Optional<SecondFacteurJpa> findVerrouilleByLocataireIdAndUtilisateurId(UUID locataireId, UUID utilisateurId);
 
     /** Supprime le second facteur ; ses codes de secours suivent (ON DELETE CASCADE). */
-    @Modifying
-    @Query(value = "DELETE FROM identite.second_facteur WHERE locataire_id = :locataire AND utilisateur_id = :utilisateur",
-            nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("delete from SecondFacteurJpa f where f.locataireId = :locataire and f.utilisateurId = :utilisateur")
     int supprimer(@Param("locataire") UUID locataire, @Param("utilisateur") UUID utilisateur);
 
-    @Modifying
-    @Query(value = "DELETE FROM identite.code_secours WHERE locataire_id = :locataire AND utilisateur_id = :utilisateur",
-            nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("delete from CodeSecoursJpa c where c.locataireId = :locataire and c.utilisateurId = :utilisateur")
     int supprimerCodes(@Param("locataire") UUID locataire, @Param("utilisateur") UUID utilisateur);
 
-    @Modifying
-    @Query(value = "INSERT INTO identite.code_secours (locataire_id, empreinte, utilisateur_id) VALUES (:locataire, :empreinte, "
-            + ":utilisateur)", nativeQuery = true)
+    @Modifying(flushAutomatically = true)
+    @Query("insert into CodeSecoursJpa (locataireId, empreinte, utilisateurId) values (:locataire, :empreinte, :utilisateur)")
     int insererCode(@Param("locataire") UUID locataire, @Param("utilisateur") UUID utilisateur, @Param("empreinte") String empreinte);
 
-    /** Consomme le code : DELETE dont une seule exécution concurrente réussit. */
-    @Modifying
-    @Query(value = "DELETE FROM identite.code_secours WHERE locataire_id = :locataire AND utilisateur_id = :utilisateur "
-            + "AND empreinte = :empreinte", nativeQuery = true)
+    /** Consomme le code : suppression dont une seule exécution concurrente réussit, le nombre de lignes tranche. */
+    @Modifying(flushAutomatically = true)
+    @Query("delete from CodeSecoursJpa c where c.locataireId = :locataire and c.utilisateurId = :utilisateur and c.empreinte = :empreinte")
     int consommerCode(@Param("locataire") UUID locataire, @Param("utilisateur") UUID utilisateur, @Param("empreinte") String empreinte);
 
-    @Query(value = "SELECT count(*) FROM identite.code_secours WHERE locataire_id = :locataire AND utilisateur_id = :utilisateur",
-            nativeQuery = true)
+    @Query("select count(*) from CodeSecoursJpa c where c.locataireId = :locataire and c.utilisateurId = :utilisateur")
     long compterCodes(@Param("locataire") UUID locataire, @Param("utilisateur") UUID utilisateur);
 }

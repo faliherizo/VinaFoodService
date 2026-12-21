@@ -22,9 +22,10 @@ public interface CompteAnnuaireDepot extends Repository<CompteAnnuaireJpa, UUID>
      * Génération en vigueur du compte d'annuaire de ce sujet (révocation des sessions, ADR 0045) : seulement pour un utilisateur actif
      * d'un tenant dont l'annuaire est actif ; sinon rien, et la session est refusée.
      */
-    @Query(value = "SELECT c.generation FROM identite.compte_annuaire c JOIN identite.utilisateur u "
-            + "ON u.locataire_id = c.locataire_id AND u.id = c.utilisateur_id JOIN identite.parametres_annuaire p "
-            + "ON p.locataire_id = c.locataire_id WHERE c.locataire_id = :locataire AND u.sujet = :sujet AND u.est_actif "
-            + "AND p.est_actif", nativeQuery = true)
+    @Query("""
+            select c.generation from CompteAnnuaireJpa c
+            join UtilisateurJpa u on u.locataireId = c.locataireId and u.id = c.utilisateurId
+            join ParametresAnnuaireJpa p on p.locataireId = c.locataireId
+            where c.locataireId = :locataire and u.sujet = :sujet and u.estActif and p.estActif""")
     Optional<Integer> generationDuSujet(UUID locataire, String sujet);
 }

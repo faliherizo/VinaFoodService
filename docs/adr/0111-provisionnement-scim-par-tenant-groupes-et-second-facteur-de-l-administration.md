@@ -72,7 +72,8 @@ Quatre questions structurantes se posent :
 
   Ce comportement est voulu : la source dit qui retire le rôle, et jamais un retrait n'efface ce qu'une autre source a posé. Un
   recalcul immédiat après un retrait manuel est un point ouvert de VF-26.
-- Les écritures passent par Spring Data JPA (ADR 0009) ; seules les recherches filtrées et paginées restent sur JdbcClient.
+- Les écritures passent par Spring Data JPA (ADR 0009) ; les recherches filtrées et paginées aussi depuis VF-67
+  ([ADR 0189](0189-portabilite-entre-sgbd-hql-et-ports-de-capacite.md)).
 
 ### 3. Protection de l'administration par le second facteur
 - Paramètre du tenant : « second facteur exigé pour l'administration », et la **preuve attendue** du fournisseur fédéré (par

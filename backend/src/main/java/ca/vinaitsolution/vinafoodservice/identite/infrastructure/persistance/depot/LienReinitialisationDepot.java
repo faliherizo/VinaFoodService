@@ -11,7 +11,7 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface LienReinitialisationDepot extends JpaRepository<LienReinitialisationJpa, String> {
+public interface LienReinitialisationDepot extends JpaRepository<LienReinitialisationJpa, UUID> {
 
     Optional<LienReinitialisationJpa> findByLocataireIdAndEmpreinte(UUID locataireId, String empreinte);
 
@@ -24,11 +24,12 @@ public interface LienReinitialisationDepot extends JpaRepository<LienReinitialis
 
     /** Un seul lien en cours par compte, même pour deux demandes simultanées : l'insertion remplace l'existant sans conflit. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query(value = "INSERT INTO identite.lien_reinitialisation (locataire_id, empreinte, utilisateur_id, emis_le, expire_le) "
-            + "VALUES (:#{#lien.locataire().valeur()}, :#{#lien.empreinte()}, :#{#lien.utilisateur().valeur()}, :#{#lien.emisLe()}, "
-            + ":#{#lien.expireLe()}) ON CONFLICT (locataire_id, utilisateur_id) "
-            + "DO UPDATE SET empreinte = EXCLUDED.empreinte, emis_le = EXCLUDED.emis_le, expire_le = EXCLUDED.expire_le",
-            nativeQuery = true)
+    @Query("""
+            insert into LienReinitialisationJpa (locataireId, utilisateurId, empreinte, emisLe, expireLe)
+            values (:#{#lien.locataire().valeur()}, :#{#lien.utilisateur().valeur()}, :#{#lien.empreinte()}, :#{#lien.emisLe()},
+              :#{#lien.expireLe()})
+            on conflict (locataireId, utilisateurId) do update set empreinte = excluded.empreinte, emisLe = excluded.emisLe,
+              expireLe = excluded.expireLe""")
     void remplacer(@Param("lien") LienReinitialisation lien);
 
     /** Liens échus du tenant, purgés à chaque émission (aucune empreinte inutile conservée). */

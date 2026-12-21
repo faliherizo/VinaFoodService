@@ -31,7 +31,7 @@ import java.util.stream.Stream;
 
 /**
  * Doublure des lectures de la fédération et du provisionnement (ADR 0111), sur les doublures d'écriture ; mêmes garanties que les
- * adaptateurs JdbcClient (suites de contrat) : tri sans égard à la casse, filtre d'égalité, tranche et total.
+ * adaptateurs HQL (suites de contrat) : tri sans égard à la casse, filtre d'égalité, tranche et total.
  */
 public final class LecturesProvisionnementMemoire implements FederationLecture, ProvisionnementLecture {
 
