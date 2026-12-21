@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TAILLE_MAXIMALE_FICHIER } from "../modele/Reprise";
-import { actionDuLot, estTropVolumineux, jourDe, numeroLot, proposeActivation } from "./reprise";
+import { actionDuLot, estTropVolumineux, jourDe, numeroLot, proposeActivation, proposeDateOuverture } from "./reprise";
 
 describe("règles de la reprise des données", () => {
   it("numérote un lot sur quatre chiffres", () => {
@@ -17,6 +17,18 @@ describe("règles de la reprise des données", () => {
 
     // Assert
     expect(actions).toEqual(["appliquer", "appliquer", "rejouer", "rejouer"]);
+  });
+
+  it("propose la date d'ouverture au type publié comme daté, à aucun autre", () => {
+    // Arrange
+    const type = { colonnes: [], cleNaturelle: "x" };
+    const types = [{ ...type, type: "denrees", accepteDateOuverture: false }, { ...type, type: "inventaire-ouverture", accepteDateOuverture: true }];
+
+    // Act
+    const propositions = ["denrees", "inventaire-ouverture", ""].map((choisi) => proposeDateOuverture(types, choisi));
+
+    // Assert
+    expect(propositions).toEqual([false, true, false]);
   });
 
   it("refuse un fichier de plus de 1 Mio, accepte la borne", () => {

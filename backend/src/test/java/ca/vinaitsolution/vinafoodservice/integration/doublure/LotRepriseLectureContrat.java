@@ -52,7 +52,7 @@ public interface LotRepriseLectureContrat {
         // Assert
         assertThat(page.total()).isEqualTo(2);
         assertThat(page.elements()).singleElement().satisfies(vue -> assertThat(vue).isEqualTo(new LotRepriseVue(second.id().valeur(),
-                2, "denrees", false, "VALIDE_AVEC_ERREURS", new CompteursLotVue(2, 1, 0, 0, 1),
+                2, "denrees", false, Optional.empty(), "VALIDE_AVEC_ERREURS", new CompteursLotVue(2, 1, 0, 0, 1),
                 new LotRepriseVue.Instants(RepriseFabrique.INSTANT, Optional.empty(), 0), 0)));
     }
 

@@ -1,12 +1,14 @@
 import { useId, useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AlerteErreur } from "../../../commun/ui/composant/AlerteErreur";
+import { ChampFormulaire } from "../../../commun/ui/composant/ChampFormulaire";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
 import { useDeposerLot } from "../../application/cas-utilisation/useReprise";
-import type { LotReprise, TypeReprise } from "../../domaine/modele/Reprise";
-import { estTropVolumineux, numeroLot, proposeActivation } from "../../domaine/regle/reprise";
+import type { LotReprise, NouveauLot, TypeReprise } from "../../domaine/modele/Reprise";
+import { estTropVolumineux, numeroLot, proposeActivation, proposeDateOuverture } from "../../domaine/regle/reprise";
 
 const TROP_VOLUMINEUX = "integration.fichier.trop-volumineux";
+const DATE_ILLISIBLE = "commun.validation.format-invalide";
 
 interface Proprietes {
   readonly types: readonly TypeReprise[];
@@ -20,7 +22,29 @@ function fichierDe(formulaire: HTMLFormElement): Blob {
   return champ.files?.item(0) ?? new Blob([]);
 }
 
-/** Message d'un champ : refus local (taille) ou erreur du serveur sur ce champ. */
+/** Refus prononcé avant l'envoi, sur son champ, sous la forme de ceux du serveur. */
+function refusLocal(champ: string, code: string): ErreurApi {
+  return new ErreurApi(400, "commun.validation.invalide", [{ champ, code }]);
+}
+
+/**
+ * Fichier trop lourd, ou date commencée et incomplète : le navigateur la rend vide, elle passerait pour « non saisie » et
+ * l'ouverture serait datée du jour de l'application à l'insu de la personne.
+ */
+function verifier(formulaire: HTMLFormElement, fichier: Blob): ErreurApi | null {
+  if (estTropVolumineux(fichier)) return refusLocal("fichier", TROP_VOLUMINEUX);
+  const date = formulaire.elements.namedItem("dateOuverture") as HTMLInputElement | null;
+  return date?.validity.badInput === true ? refusLocal("dateOuverture", DATE_ILLISIBLE) : null;
+}
+
+/** Dépôt lu sur le formulaire : une option absente de l'écran (type qui ne la propose pas) n'est pas demandée. */
+function depotDe(formulaire: HTMLFormElement, type: string, fichier: Blob): NouveauLot {
+  const activer = (formulaire.elements.namedItem("activer") as HTMLInputElement | null)?.checked === true;
+  const dateOuverture = (formulaire.elements.namedItem("dateOuverture") as HTMLInputElement | null)?.value ?? "";
+  return { type, activer: proposeActivation(type) && activer, dateOuverture, fichier };
+}
+
+/** Message d'un champ : refus local ou erreur du serveur sur ce champ. */
 function codeDuChamp(erreur: unknown, champ: string): string | undefined {
   return erreur instanceof ErreurApi ? erreur.erreurDuChamp(champ) : undefined;
 }
@@ -82,27 +106,33 @@ function Verdict({ lot, onConsulter }: { readonly lot: LotReprise; readonly onCo
   );
 }
 
+/** Date d'ouverture facultative d'un type daté (VF-64). */
+function ChampDateOuverture({ erreur }: { readonly erreur: unknown }) {
+  const { t } = useTranslation();
+  return (
+    <ChampFormulaire libelle={t("integration.reprise.depot.dateOuverture")} aide={t("integration.reprise.depot.aideDateOuverture")}
+      nom="dateOuverture" type="date" erreur={erreur} />
+  );
+}
+
 /**
- * Carte « Nouveau lot de reprise » (VF-29, EF-59) : type de données, fichier CSV du gabarit et, pour les recettes, leur
- * activation ; le lot est validé ligne par ligne sans rien écrire. Un fichier de plus de 1 Mio n'est pas envoyé.
+ * Carte « Nouveau lot de reprise » (VF-29, EF-59) : type de données, fichier CSV du gabarit, pour les recettes leur
+ * activation et, pour un type daté, la date d'ouverture (VF-64) ; le lot est validé ligne par ligne sans rien écrire. Un fichier de plus de 1 Mio n'est pas envoyé.
  */
 export function CarteNouveauLot({ types, onConsulter }: Proprietes) {
   const { t } = useTranslation();
   const depot = useDeposerLot();
   const [type, setType] = useState("");
-  const [refusLocal, setRefusLocal] = useState<string | undefined>(undefined);
+  const [refus, setRefus] = useState<ErreurApi | null>(null);
+  const erreur = refus ?? depot.error;
   const soumettre = (evenement: SyntheticEvent<HTMLFormElement>) => {
     evenement.preventDefault();
     const formulaire = evenement.currentTarget;
     const fichier = fichierDe(formulaire);
-    if (estTropVolumineux(fichier)) {
-      depot.reset();
-      setRefusLocal(TROP_VOLUMINEUX);
-      return;
-    }
-    setRefusLocal(undefined);
-    const activer = (formulaire.elements.namedItem("activer") as HTMLInputElement | null)?.checked === true;
-    depot.mutate({ type, activer: proposeActivation(type) && activer, fichier });
+    const refuse = verifier(formulaire, fichier);
+    setRefus(refuse);
+    if (refuse === null) depot.mutate(depotDe(formulaire, type, fichier));
+    else depot.reset();
   };
   return (
     <section aria-labelledby="titre-nouveau-lot" className="carte-chargement">
@@ -110,8 +140,9 @@ export function CarteNouveauLot({ types, onConsulter }: Proprietes) {
       <p>{t("integration.reprise.depot.explication")}</p>
       {depot.isError && <AlerteErreur erreur={depot.error} />}
       <form onSubmit={soumettre} noValidate>
-        <ChampType types={types} valeur={type} onChanger={setType} code={codeDuChamp(depot.error, "type")} />
-        <ChampFichier code={refusLocal ?? codeDuChamp(depot.error, "fichier")} />
+        <ChampType types={types} valeur={type} onChanger={setType} code={codeDuChamp(erreur, "type")} />
+        <ChampFichier code={codeDuChamp(erreur, "fichier")} />
+        {proposeDateOuverture(types, type) && <ChampDateOuverture erreur={erreur} />}
         {proposeActivation(type) && (
           <label className="case"><input name="activer" type="checkbox" />{t("integration.reprise.depot.activer")}</label>
         )}

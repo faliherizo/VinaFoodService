@@ -24,16 +24,19 @@ public record LigneOuverture(VerdictRepriseVue verdict, Optional<Entree> entree)
         Objects.requireNonNull(entree, "entree");
     }
 
-    /** Entrée d'ouverture : site, denrée, quantité et coût dans l'unité saisie, lot (peut-être sans numéro ni péremption), origine. */
+    /**
+     * Entrée d'ouverture : site, denrée, quantité et coût dans l'unité saisie, lot (peut-être sans numéro ni péremption), origine et
+     * moment de l'ouverture au site.
+     */
     public record Entree(SiteId site, DenreeId denree, QuantiteSaisie quantite, BigDecimal cout, CaracteristiquesLot lot,
-                  OrigineMouvement origine) {
+                         OrigineMouvement origine, Instant le) {
     }
 
     /** Commande d'entrée de la ligne ; exige une ligne valide. */
-    public EnregistrerMouvementCommande commande(LocataireId locataire, Acteur auteur, Instant le) {
+    public EnregistrerMouvementCommande commande(LocataireId locataire, Acteur auteur) {
         Entree valide = entree.orElseThrow();
         return new EnregistrerMouvementCommande(locataire, valide.site(), new EnregistrerMouvementCommande.Mouvement(valide.denree(),
                 NatureMouvement.ENTREE, valide.quantite(), Optional.of(valide.cout()), Optional.of(valide.lot())),
-                new EnregistrerMouvementCommande.Provenance(valide.origine(), auteur, le));
+                new EnregistrerMouvementCommande.Provenance(valide.origine(), auteur, valide.le()));
     }
 }

@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleRepri
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ColonneRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.GabaritRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneRepriseVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.OptionsRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.VerdictRepriseVue;
 import ca.vinaitsolution.vinafoodservice.recette.application.commande.ActiverBrouillonCommande;
 import ca.vinaitsolution.vinafoodservice.recette.application.commande.CreerRecetteCommande;
@@ -73,14 +74,14 @@ public class RepriseRecettesAdaptateur implements CibleReprise {
     }
 
     @Override
-    public List<VerdictRepriseVue> valider(LocataireId locataire, List<LigneRepriseVue> lignes, boolean activer) {
-        return controle(locataire, lignes, activer).verdicts(lignes);
+    public List<VerdictRepriseVue> valider(LocataireId locataire, List<LigneRepriseVue> lignes, OptionsRepriseVue options) {
+        return controle(locataire, lignes, options.activer()).verdicts(lignes);
     }
 
     @Override
-    public List<VerdictRepriseVue> appliquer(LocataireId locataire, List<LigneRepriseVue> lignes, boolean activer, Acteur auteur) {
-        ControleRecettes controle = controle(locataire, lignes, activer);
-        controle.aCreer().forEach(recette -> creer(locataire, recette, activer, auteur));
+    public List<VerdictRepriseVue> appliquer(LocataireId locataire, List<LigneRepriseVue> lignes, OptionsRepriseVue options, Acteur auteur) {
+        ControleRecettes controle = controle(locataire, lignes, options.activer());
+        controle.aCreer().forEach(recette -> creer(locataire, recette, options.activer(), auteur));
         return controle.verdicts(lignes).stream().map(verdict -> verdict.statut() == VerdictRepriseVue.Statut.A_APPLIQUER
                 ? VerdictRepriseVue.appliquee(verdict.numero(), verdict.cle()) : verdict).toList();
     }

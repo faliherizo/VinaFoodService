@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.GabaritRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneRepriseVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.OptionsRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.VerdictRepriseVue;
 
 import java.util.List;
@@ -22,9 +23,14 @@ public interface CibleReprise {
 
     GabaritRepriseVue gabarit();
 
-    /** Verdicts à appliquer, déjà présente ou rejetée ; aucune écriture. */
-    List<VerdictRepriseVue> valider(LocataireId locataire, List<LigneRepriseVue> lignes, boolean activer);
+    /**
+     * Verdicts à appliquer, déjà présente ou rejetée ; aucune écriture.
+     *
+     * @throws ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee sur l'option du lot que la cible refuse
+     *                                                                                      (le lot n'est alors pas conservé)
+     */
+    List<VerdictRepriseVue> valider(LocataireId locataire, List<LigneRepriseVue> lignes, OptionsRepriseVue options);
 
     /** Verdicts appliquée, déjà présente ou rejetée ; écrit par les commandes du module cible, dans la transaction de l'appelant. */
-    List<VerdictRepriseVue> appliquer(LocataireId locataire, List<LigneRepriseVue> lignes, boolean activer, Acteur auteur);
+    List<VerdictRepriseVue> appliquer(LocataireId locataire, List<LigneRepriseVue> lignes, OptionsRepriseVue options, Acteur auteur);
 }

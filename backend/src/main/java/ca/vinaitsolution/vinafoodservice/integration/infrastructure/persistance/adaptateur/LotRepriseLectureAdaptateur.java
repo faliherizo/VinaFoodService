@@ -118,7 +118,8 @@ public class LotRepriseLectureAdaptateur implements LotRepriseLecture {
     private static LotRepriseVue vue(LotRepriseJpa lot) {
         LotRepriseJpa.Etat etat = lot.etat();
         LotRepriseJpa.Suivi suivi = lot.suivi();
-        return new LotRepriseVue(lot.id(), lot.demande().numero(), lot.demande().type(), lot.demande().activer(), etat.etat(),
+        return new LotRepriseVue(lot.id(), lot.demande().numero(), lot.demande().type(), lot.demande().activer(),
+                Optional.ofNullable(lot.demande().dateOuverture()), etat.etat(),
                 new CompteursLotVue(etat.lignes(), etat.aAppliquer(), etat.inchangees(), etat.appliquees(), etat.rejetees()),
                 new LotRepriseVue.Instants(lot.depot().le(), Optional.ofNullable(suivi.application().le()), suivi.applications()),
                 suivi.version());

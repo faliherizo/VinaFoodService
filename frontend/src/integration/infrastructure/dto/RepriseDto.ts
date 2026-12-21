@@ -3,6 +3,7 @@ export interface TypeRepriseDto {
   readonly type: string;
   readonly colonnes: readonly { readonly nomFr: string; readonly nomEn: string; readonly obligatoire: boolean }[];
   readonly cleNaturelle: string;
+  readonly accepteDateOuverture: boolean;
 }
 
 export interface LotRepriseDto {
@@ -10,6 +11,7 @@ export interface LotRepriseDto {
   readonly numero: number;
   readonly type: string;
   readonly activer: boolean;
+  readonly dateOuverture?: string | null;
   readonly etat: "VALIDE" | "VALIDE_AVEC_ERREURS" | "REJETE" | "APPLIQUE";
   readonly lignes: { readonly total: number; readonly aAppliquer: number; readonly inchangees: number; readonly appliquees: number;
     readonly rejetees: number };

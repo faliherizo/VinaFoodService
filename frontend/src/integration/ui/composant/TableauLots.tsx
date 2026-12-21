@@ -24,7 +24,10 @@ function Rangee({ lot, colonnes, onConsulter, onAppliquer }: ProprietesRangee) {
   return (
     <tr>
       <td data-libelle={colonnes.lot}>{numero}</td>
-      <td data-libelle={colonnes.type}>{t(`integration.reprise.types.${lot.type}`, { defaultValue: lot.type })}</td>
+      <td data-libelle={colonnes.type}>
+        {t(`integration.reprise.types.${lot.type}`, { defaultValue: lot.type })}
+        {lot.dateOuverture !== null && <p>{t("integration.reprise.lots.ouvertLe", { date: lot.dateOuverture })}</p>}
+      </td>
       <td data-libelle={colonnes.depose}>{jourDe(lot.deposeLe, i18n.language)}</td>
       <td data-libelle={colonnes.lignes}>{lot.lignes.total}</td>
       <td data-libelle={colonnes.rejetees}>{lot.lignes.rejetees}</td>
@@ -45,7 +48,7 @@ function Rangee({ lot, colonnes, onConsulter, onAppliquer }: ProprietesRangee) {
   );
 }
 
-/** Lots de la page : type, jour du dépôt, lignes, rejetées et état écrits en texte ; « Rapport », puis « Appliquer » ou « Rejouer ». */
+/** Lots de la page : type, jour du dépôt, lignes, rejetées et état écrits en texte, date d'ouverture sous le type ; « Rapport », puis « Appliquer » ou « Rejouer ». */
 export function TableauLots({ lots, onConsulter, onAppliquer }: Proprietes) {
   const { t } = useTranslation();
   const colonnes: Colonnes = {

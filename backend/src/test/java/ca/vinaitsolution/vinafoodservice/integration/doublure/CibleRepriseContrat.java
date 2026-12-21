@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleReprise;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ErreurRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneRepriseVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.OptionsRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.VerdictRepriseVue;
 import org.junit.jupiter.api.Test;
 
@@ -39,10 +40,10 @@ public interface CibleRepriseContrat {
     @Test
     default void doitRendreUnVerdictParLigneDansLOrdreSansRienEcrire() {
         // Arrange
-        cible().valider(locataire(), lignesValides(), false);
+        cible().valider(locataire(), lignesValides(), OptionsRepriseVue.AUCUNE);
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible().valider(locataire(), lignesValides(), false);
+        List<VerdictRepriseVue> verdicts = cible().valider(locataire(), lignesValides(), OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts).extracting(VerdictRepriseVue::numero).containsExactly(2, 3);
@@ -52,10 +53,11 @@ public interface CibleRepriseContrat {
     @Test
     default void doitAppliquerLesLignesAAppliquerPuisLesDireDejaPresentes() {
         // Arrange
-        List<VerdictRepriseVue> appliques = cible().appliquer(locataire(), lignesValides(), false, RepriseFabrique.AUTEUR);
+        List<VerdictRepriseVue> appliques = cible().appliquer(locataire(), lignesValides(),
+                OptionsRepriseVue.AUCUNE, RepriseFabrique.AUTEUR);
 
         // Act
-        List<VerdictRepriseVue> revalides = cible().valider(locataire(), lignesValides(), false);
+        List<VerdictRepriseVue> revalides = cible().valider(locataire(), lignesValides(), OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(appliques).extracting(VerdictRepriseVue::statut).containsOnly(VerdictRepriseVue.Statut.APPLIQUEE);
@@ -65,10 +67,10 @@ public interface CibleRepriseContrat {
     @Test
     default void doitNeRienDupliquerQuandLeLotEstRejoue() {
         // Arrange
-        cible().appliquer(locataire(), lignesValides(), false, RepriseFabrique.AUTEUR);
+        cible().appliquer(locataire(), lignesValides(), OptionsRepriseVue.AUCUNE, RepriseFabrique.AUTEUR);
 
         // Act
-        List<VerdictRepriseVue> rejoues = cible().appliquer(locataire(), lignesValides(), false, RepriseFabrique.AUTEUR);
+        List<VerdictRepriseVue> rejoues = cible().appliquer(locataire(), lignesValides(), OptionsRepriseVue.AUCUNE, RepriseFabrique.AUTEUR);
 
         // Assert
         assertThat(rejoues).extracting(VerdictRepriseVue::statut).containsOnly(VerdictRepriseVue.Statut.INCHANGEE);
@@ -81,7 +83,7 @@ public interface CibleRepriseContrat {
         LigneRepriseVue illisible = new LigneRepriseVue(2, Map.of(), List.of(ErreurRepriseVue.surLaLigne("integration.ligne.colonnes")));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible().valider(locataire(), List.of(illisible), false);
+        List<VerdictRepriseVue> verdicts = cible().valider(locataire(), List.of(illisible), OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts).singleElement().satisfies(verdict -> {

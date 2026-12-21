@@ -1,16 +1,20 @@
 package ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.integration.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ErreurChamp;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ValidationEchouee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleReprise;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ColonneRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ErreurRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneRepriseVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.OptionsRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.VerdictRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.CibleRepriseContrat;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.RepriseFabrique;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.EnregistrerMouvementGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.SerialisationInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.SitesInventaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.service.CalendrierOuverture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.ContexteInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.EcritureMouvements;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.EnvironnementEcriture;
@@ -40,6 +44,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.doublure.MouvementRepository
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
@@ -53,6 +58,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 /**
  * Reprise de l'inventaire d'ouverture (VF-49, EF-59) sur doublures : contrat de la cible, puis chaque refus sur sa colonne, la
@@ -75,6 +81,9 @@ class RepriseInventaireTest implements CibleRepriseContrat {
             new ConversionsDenree(litre, Map.of()));
     private final MouvementRepositoryMemoire journal = new MouvementRepositoryMemoire();
     private final LotRepositoryMemoire lots = new LotRepositoryMemoire();
+    private final HorlogeReglable horloge = new HorlogeReglable(InventaireFabrique.LE);
+    /** Dernier jour des périodes que le tenant tient pour closes. */
+    private LocalDate closesJusquAu = LocalDate.of(2026, 10, 31);
     private final Map<String, Runnable> avantEcriture = new HashMap<>();
     private final RepriseInventaireAdaptateur cible = assembler();
 
@@ -103,6 +112,7 @@ class RepriseInventaireTest implements CibleRepriseContrat {
         assertThat(gabarit.type()).isEqualTo("inventaire-ouverture");
         assertThat(gabarit.rang()).isEqualTo(4);
         assertThat(gabarit.cleNaturelle()).isEqualTo("site+denree+numero_lot");
+        assertThat(gabarit.estDate()).isTrue();
         assertThat(gabarit.colonnes()).filteredOn(ColonneRepriseVue::estObligatoire).extracting(ColonneRepriseVue::nomFr)
                 .containsExactly("site", "denree", "quantite", "unite", "cout_unitaire");
     }
@@ -113,7 +123,7 @@ class RepriseInventaireTest implements CibleRepriseContrat {
         LigneRepriseVue fautive = ligne(2, "NULLE-PART", "INCONNUE", "0", "GALLON", "-1", "CF-1", "L".repeat(41), "2026-13-45");
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(fautive), false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(fautive), OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts).singleElement().satisfies(verdict -> {
@@ -133,7 +143,7 @@ class RepriseInventaireTest implements CibleRepriseContrat {
     void doitTenirPourInconnuUnSiteOuLUtilisateurNEcritPasLInventaire() {
         // Act
         List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(ligne(2, "INTERDIT", "EPI-3", "1", "KG", "2", "", "", "")),
-                false);
+                OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.getFirst().erreurs()).containsExactly(ErreurRepriseVue.surLaColonne("site", "inventaire.reprise.site-inconnu"));
@@ -146,7 +156,7 @@ class RepriseInventaireTest implements CibleRepriseContrat {
                 ligne(3, "CAMP", "EPI-3", "1", "L", "2", "", "", ""));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.get(0).erreurs()).containsExactly(ErreurRepriseVue.surLaColonne("denree", "inventaire.denree.inconnue"));
@@ -157,7 +167,7 @@ class RepriseInventaireTest implements CibleRepriseContrat {
     void doitRefuserUneQuantiteNulleUneFoisConvertie() {
         // Act
         List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(ligne(2, "CAMP", "EPI-3", "0.4", "G", "2", "", "", "")),
-                false);
+                OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.getFirst().erreurs()).containsExactly(
@@ -168,7 +178,7 @@ class RepriseInventaireTest implements CibleRepriseContrat {
     void doitRefuserUnCoutQuiDepasseLeMaximumParUnitePrincipale() {
         // Act
         List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(ligne(2, "CAMP", "EPI-3", "1000", "G", "2000", "", "", "")),
-                false);
+                OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.getFirst().erreurs()).containsExactly(ErreurRepriseVue.surLaColonne("cout_unitaire", "inventaire.cout.invalide"));
@@ -177,7 +187,8 @@ class RepriseInventaireTest implements CibleRepriseContrat {
     @Test
     void doitExigerLeCoutUnitaire() {
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(ligne(2, "CAMP", "EPI-3", "1", "KG", "", "", "", "")), false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(ligne(2, "CAMP", "EPI-3", "1", "KG", "", "", "", "")),
+                OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.getFirst().erreurs()).containsExactly(ErreurRepriseVue.surLaColonne("cout_unitaire", "inventaire.cout.requis"));
@@ -187,7 +198,8 @@ class RepriseInventaireTest implements CibleRepriseContrat {
     @ValueSource(strings = {"abc", "1e3", "1000001", "1.2.3"})
     void doitRefuserUnCoutIllisibleOuHorsBornes(String cout) {
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(ligne(2, "CAMP", "EPI-3", "1", "KG", cout, "", "", "")), false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(ligne(2, "CAMP", "EPI-3", "1", "KG", cout, "", "", "")),
+                OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.getFirst().erreurs()).containsExactly(ErreurRepriseVue.surLaColonne("cout_unitaire", "inventaire.cout.invalide"));
@@ -197,7 +209,7 @@ class RepriseInventaireTest implements CibleRepriseContrat {
     void doitAdmettreLaVirguleDecimaleEtUnCoutNul() {
         // Act
         List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(ligne(2, "CAMP", "EPI-3", "2,5", "KG", "0", "", "", "")),
-                false);
+                OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts).singleElement().extracting(VerdictRepriseVue::statut).isEqualTo(VerdictRepriseVue.Statut.A_APPLIQUER);
@@ -207,7 +219,7 @@ class RepriseInventaireTest implements CibleRepriseContrat {
     void doitRejeterUnLieuQuiNEstPasUnLieuDeStockageDuSite() {
         // Act
         List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(ligne(2, "CAMP", "EPI-3", "1", "KG", "2", "CF-9", "L-1", "")),
-                false);
+                OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.getFirst().erreurs()).containsExactly(ErreurRepriseVue.surLaColonne("lieu", "inventaire.lieu.inconnu"));
@@ -220,7 +232,7 @@ class RepriseInventaireTest implements CibleRepriseContrat {
                 ligne(3, "camp", "epi-3", "3", "KG", "2", "", "L-1", ""), ligne(4, "CAMP", "EPI-3", "3", "KG", "2", "", "L-2", ""));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts).extracting(VerdictRepriseVue::statut).containsExactly(VerdictRepriseVue.Statut.A_APPLIQUER,
@@ -236,7 +248,7 @@ class RepriseInventaireTest implements CibleRepriseContrat {
 
         // Act
         List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(ligne(2, "CAF", "EPI-3", "1", "KG", "2", "", "", ""),
-                ligne(3, "CAF", "EPI-3", "1", "KG", "2", "", "L-3", "")), false);
+                ligne(3, "CAF", "EPI-3", "1", "KG", "2", "", "L-3", "")), OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts).allSatisfy(verdict -> assertThat(verdict.erreurs())
@@ -246,11 +258,11 @@ class RepriseInventaireTest implements CibleRepriseContrat {
     @Test
     void doitDireDejaPresenteUneLigneRepriseMemeUneFoisLeSiteExploite() {
         // Arrange
-        cible.appliquer(locataire, lignesValides(), false, RepriseFabrique.AUTEUR);
+        cible.appliquer(locataire, lignesValides(), OptionsRepriseVue.AUCUNE, RepriseFabrique.AUTEUR);
         exploiter(camp);
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.appliquer(locataire, lignesValides(), false, RepriseFabrique.AUTEUR);
+        List<VerdictRepriseVue> verdicts = cible.appliquer(locataire, lignesValides(), OptionsRepriseVue.AUCUNE, RepriseFabrique.AUTEUR);
 
         // Assert
         assertThat(verdicts).extracting(VerdictRepriseVue::statut).containsOnly(VerdictRepriseVue.Statut.INCHANGEE);
@@ -259,14 +271,14 @@ class RepriseInventaireTest implements CibleRepriseContrat {
     @Test
     void doitEcrireUneEntreeRepriseParLigneAuCoutRepriseAvecSonLot() {
         // Act
-        cible.appliquer(locataire, lignesValides(), false, RepriseFabrique.AUTEUR);
+        cible.appliquer(locataire, lignesValides(), OptionsRepriseVue.AUCUNE, RepriseFabrique.AUTEUR);
 
         // Assert
         assertThat(journal.journal()).hasSize(2).allSatisfy(mouvement -> {
             assertThat(mouvement.demande().nature()).isEqualTo(NatureMouvement.ENTREE);
             assertThat(mouvement.demande().justification().origine()).get().extracting(OrigineMouvement::type).isEqualTo(TypeOrigine.REPRISE);
             assertThat(mouvement.ecriture().auteur()).isEqualTo(RepriseFabrique.AUTEUR);
-            assertThat(mouvement.ecriture().le()).isEqualTo(InventaireFabrique.LE);
+            assertThat(mouvement.ecriture().le()).isEqualTo("2026-12-01T05:00:00Z");
         });
         assertThat(journal.journal()).extracting(mouvement -> mouvement.demande().quantite())
                 .usingElementComparator(BigDecimal::compareTo).containsExactly(new BigDecimal("10"), new BigDecimal("20"));
@@ -283,14 +295,95 @@ class RepriseInventaireTest implements CibleRepriseContrat {
     void doitDireDejaPresenteUneEntreeQuUneApplicationConcurrenteVientDEcrire() {
         // Arrange
         List<LigneRepriseVue> ligne = List.of(lignesValides().getFirst());
-        avantEcriture.put("concurrente", () -> cible.appliquer(locataire, ligne, false, RepriseFabrique.AUTEUR));
+        avantEcriture.put("concurrente", () -> cible.appliquer(locataire, ligne, OptionsRepriseVue.AUCUNE, RepriseFabrique.AUTEUR));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.appliquer(locataire, ligne, false, RepriseFabrique.AUTEUR);
+        List<VerdictRepriseVue> verdicts = cible.appliquer(locataire, ligne, OptionsRepriseVue.AUCUNE, RepriseFabrique.AUTEUR);
 
         // Assert
         assertThat(verdicts).singleElement().extracting(VerdictRepriseVue::statut).isEqualTo(VerdictRepriseVue.Statut.INCHANGEE);
         assertThat(journal.journal()).hasSize(1);
+    }
+
+    @Test
+    void doitDaterLesMouvementsEtLeLotDuDebutDuJourDOuvertureAuSite() {
+        // Act
+        List<VerdictRepriseVue> verdicts = cible.appliquer(locataire, lignesValides(), ouverteLe("2026-11-28"), RepriseFabrique.AUTEUR);
+
+        // Assert
+        assertThat(verdicts).extracting(VerdictRepriseVue::statut).containsOnly(VerdictRepriseVue.Statut.APPLIQUEE);
+        assertThat(journal.journal()).hasSize(2).allSatisfy(mouvement -> assertThat(mouvement.ecriture().le())
+                .isEqualTo("2026-11-28T05:00:00Z"));
+        assertThat(lots.soldes(locataire, camp, new DenreeId(farine.id()))).singleElement().satisfies(solde -> assertThat(
+                lots.lot(locataire, solde.lot()).orElseThrow().creation().le()).isEqualTo("2026-11-28T05:00:00Z"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2026-12-02, inventaire.reprise.date-ouverture.future", "2026-10-31, inventaire.reprise.date-ouverture.periode-close"})
+    void doitRefuserAuDepotUneDateFutureOuDUnePeriodeCloseSurSonChamp(String jour, String code) {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> cible.valider(locataire, lignesValides(), ouverteLe(jour)))
+                .satisfies(refus -> assertThat(refus.erreurs()).containsExactly(new ErreurChamp("dateOuverture", code)));
+    }
+
+    @Test
+    void doitRejeterALApplicationLesLignesManquantesDUnePeriodeCloseDepuisLaValidation() {
+        // Arrange
+        cible.appliquer(locataire, List.of(lignesValides().getFirst()), ouverteLe("2026-11-28"), RepriseFabrique.AUTEUR);
+        closesJusquAu = LocalDate.of(2026, 11, 30);
+
+        // Act
+        List<VerdictRepriseVue> verdicts = cible.appliquer(locataire, lignesValides(), ouverteLe("2026-11-28"), RepriseFabrique.AUTEUR);
+
+        // Assert
+        assertThat(verdicts.get(0).statut()).isEqualTo(VerdictRepriseVue.Statut.INCHANGEE);
+        assertThat(verdicts.get(1).erreurs()).containsExactly(ErreurRepriseVue.surLaLigne("inventaire.reprise.date-ouverture.periode-close"));
+        assertThat(journal.journal()).hasSize(1);
+    }
+
+    @Test
+    void doitRejeterUneOuverturePosterieureAuPremierMouvementDuSiteSeulement() {
+        // Arrange
+        cible.appliquer(locataire, List.of(lignesValides().getFirst()), ouverteLe("2026-11-28"), RepriseFabrique.AUTEUR);
+        List<LigneRepriseVue> complement = List.of(lignesValides().getLast(), ligne(4, "CAF", "EPI-3", "1", "KG", "2", "", "", ""));
+
+        // Act
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, complement, ouverteLe("2026-11-29"));
+
+        // Assert
+        assertThat(verdicts.get(0).erreurs()).containsExactly(
+                ErreurRepriseVue.surLaColonne("site", "inventaire.reprise.date-ouverture.posterieure"));
+        assertThat(verdicts.get(1).statut()).isEqualTo(VerdictRepriseVue.Statut.A_APPLIQUER);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2026-11-28", "2026-11-20"})
+    void doitAdmettreUnComplementDuMemeJourOuAnterieur(String jour) {
+        // Arrange
+        cible.appliquer(locataire, List.of(lignesValides().getFirst()), ouverteLe("2026-11-28"), RepriseFabrique.AUTEUR);
+
+        // Act
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, List.of(lignesValides().getLast()), ouverteLe(jour));
+
+        // Assert
+        assertThat(verdicts).singleElement().extracting(VerdictRepriseVue::statut).isEqualTo(VerdictRepriseVue.Statut.A_APPLIQUER);
+    }
+
+    @Test
+    void doitDireDejaPresentesLesMemesLignesDeposeesAUneAutreDate() {
+        // Arrange
+        cible.appliquer(locataire, lignesValides(), ouverteLe("2026-11-28"), RepriseFabrique.AUTEUR);
+
+        // Act
+        List<VerdictRepriseVue> verdicts = cible.appliquer(locataire, lignesValides(), OptionsRepriseVue.AUCUNE, RepriseFabrique.AUTEUR);
+
+        // Assert
+        assertThat(verdicts).extracting(VerdictRepriseVue::statut).containsOnly(VerdictRepriseVue.Statut.INCHANGEE);
+        assertThat(journal.journal()).hasSize(2);
+    }
+
+    private static OptionsRepriseVue ouverteLe(String jour) {
+        return new OptionsRepriseVue(false, Optional.of(LocalDate.parse(jour)));
     }
 
     /** Valeurs dans l'ordre du gabarit : site, denree, quantite, unite, cout_unitaire, lieu, numero_lot, peremption. */
@@ -335,7 +428,8 @@ class RepriseInventaireTest implements CibleRepriseContrat {
         EnvironnementEcriture environnement = new EnvironnementEcriture(verrou(), ecriture, new HorlogeReglable(InventaireFabrique.LE),
                 UUID::randomUUID);
         return new RepriseInventaireAdaptateur(sources, journal, new EnregistrerMouvementGestionnaire(denrees, environnement,
-                new LotValidation(denrees, sources.lieux())), new HorlogeReglable(InventaireFabrique.LE));
+                new LotValidation(denrees, sources.lieux())), new CalendrierOuverture((lu, jour, aujourdhui) -> !jour.isAfter(closesJusquAu),
+                horloge));
     }
 
     /** Verrou du site ; une écriture concurrente préparée par l'essai a lieu juste avant le traitement, une seule fois. */

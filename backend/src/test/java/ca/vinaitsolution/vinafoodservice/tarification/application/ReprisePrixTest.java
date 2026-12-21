@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleReprise;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ErreurRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneRepriseVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.OptionsRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.VerdictRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.CibleRepriseContrat;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.fichier.adaptateur.LectureFichiersTabulairesAdaptateur;
@@ -71,7 +72,7 @@ class ReprisePrixTest implements CibleRepriseContrat {
                 ligne(3, FOURNISSEUR, "ZZ-9", "4", "2020-01-01"));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.getFirst().erreurs()).containsExactly(
@@ -89,7 +90,7 @@ class ReprisePrixTest implements CibleRepriseContrat {
         List<LigneRepriseVue> lignes = List.of(ligne(2, FOURNISSEUR, "DN-1", "4", JOUR), ligne(3, FOURNISSEUR, "DN-1", "5", JOUR));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.get(1).erreurs()).containsExactly(ErreurRepriseVue.surLaColonne("code_produit", "integration.reprise.doublon"));
@@ -102,7 +103,7 @@ class ReprisePrixTest implements CibleRepriseContrat {
         catalogue.enVigueur(CatalogueTarificationFixe.DN_2, "11");
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignesValides(), false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignesValides(), OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts).extracting(VerdictRepriseVue::statut).containsExactly(VerdictRepriseVue.Statut.INCHANGEE,
@@ -116,7 +117,7 @@ class ReprisePrixTest implements CibleRepriseContrat {
                 ligne(4, FOURNISSEUR, "DN-3", "6", TarificationFabrique.AUJOURDHUI.minusDays(1).toString()));
 
         // Act
-        cible.appliquer(locataire, lignes, false, TarificationFabrique.AUTEUR);
+        cible.appliquer(locataire, lignes, OptionsRepriseVue.AUCUNE, TarificationFabrique.AUTEUR);
 
         // Assert
         assertThat(charges).hasSize(2);

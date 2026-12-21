@@ -5,7 +5,9 @@ import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleRepri
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.EnregistrerMouvementGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.DenreesInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.LieuxInventaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.PeriodesCloses;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.ReferencesInventaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.service.CalendrierOuverture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.ContexteInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.MouvementRepository;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.integration.ControleOuverture;
@@ -24,8 +26,13 @@ public class ConfigurationRepriseInventaire {
     }
 
     @Bean
+    CalendrierOuverture calendrierOuverture(PeriodesCloses periodes, Horloge horloge) {
+        return new CalendrierOuverture(periodes, horloge);
+    }
+
+    @Bean
     CibleReprise repriseInventaire(ControleOuverture.Sources sources, MouvementRepository mouvements,
-                                   EnregistrerMouvementGestionnaire entrees, Horloge horloge) {
-        return new RepriseInventaireAdaptateur(sources, mouvements, entrees, horloge);
+                                   EnregistrerMouvementGestionnaire entrees, CalendrierOuverture calendrier) {
+        return new RepriseInventaireAdaptateur(sources, mouvements, entrees, calendrier);
     }
 }

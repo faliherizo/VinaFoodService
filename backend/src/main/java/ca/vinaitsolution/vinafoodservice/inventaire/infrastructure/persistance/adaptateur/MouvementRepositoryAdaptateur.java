@@ -24,6 +24,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Position;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.PriseId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.TypeOrigine;
+import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.depot.MouvementDepot;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.mappeur.LignesParSiteMappeur;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.sql.InventaireSql;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -51,10 +52,12 @@ import java.util.stream.Collectors;
 public class MouvementRepositoryAdaptateur implements MouvementRepository, MouvementsLecture {
 
     private final JdbcClient jdbc;
+    private final MouvementDepot depot;
     private final PorteeLocataire portee;
 
-    public MouvementRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
+    public MouvementRepositoryAdaptateur(JdbcClient jdbc, MouvementDepot depot, PorteeLocataire portee) {
         this.jdbc = jdbc;
+        this.depot = depot;
         this.portee = portee;
     }
 
@@ -93,6 +96,13 @@ public class MouvementRepositoryAdaptateur implements MouvementRepository, Mouve
         portee.appliquer(locataire);
         return jdbc.sql(InventaireSql.MOUVEMENT_HORS_ORIGINE).param("locataire", locataire.valeur()).param("site", site.valeur())
                 .param("origineType", origine.name()).query(Boolean.class).single();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Instant> premierMouvement(LocataireId locataire, SiteId site) {
+        portee.appliquer(locataire);
+        return depot.premierMouvement(locataire.valeur(), site.valeur());
     }
 
     @Override

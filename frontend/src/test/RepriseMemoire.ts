@@ -5,16 +5,20 @@ import type { LigneLot, LotReprise, NouveauLot, PageListe, StatutLigne, TypeRepr
 
 const TAILLE = 10;
 
-export const TYPE_DENREES: TypeReprise = { type: "denrees", cleNaturelle: "code", colonnes: [
+export const TYPE_DENREES: TypeReprise = { type: "denrees", cleNaturelle: "code", accepteDateOuverture: false, colonnes: [
   { nomFr: "code", nomEn: "code", obligatoire: true }, { nomFr: "nom", nomEn: "name", obligatoire: true },
   { nomFr: "categorie", nomEn: "category", obligatoire: true }, { nomFr: "unite_principale", nomEn: "main_unit", obligatoire: true }] };
-export const TYPE_RECETTES: TypeReprise = { type: "recettes", cleNaturelle: "recette", colonnes: [
+export const TYPE_RECETTES: TypeReprise = { type: "recettes", cleNaturelle: "recette", accepteDateOuverture: false, colonnes: [
   { nomFr: "recette", nomEn: "recipe", obligatoire: true }, { nomFr: "etape", nomEn: "step", obligatoire: false }] };
 
-export const LOT_AVEC_ERREURS: LotReprise = { id: "lot-12", numero: 12, type: "denrees", activer: false, etat: "VALIDE_AVEC_ERREURS",
+export const TYPE_OUVERTURE: TypeReprise = { type: "inventaire-ouverture", cleNaturelle: "site+denree+numero_lot",
+  accepteDateOuverture: true, colonnes: [{ nomFr: "site", nomEn: "site", obligatoire: true },
+    { nomFr: "denree", nomEn: "food_item", obligatoire: true }] };
+
+export const LOT_AVEC_ERREURS: LotReprise = { id: "lot-12", numero: 12, type: "denrees", activer: false, dateOuverture: null, etat: "VALIDE_AVEC_ERREURS",
   lignes: { total: 2, aAppliquer: 1, inchangees: 0, appliquees: 0, rejetees: 1 }, deposeLe: "2026-12-03T15:00:00Z", appliqueLe: null,
   applications: 0, version: 0 };
-export const LOT_APPLIQUE: LotReprise = { id: "lot-11", numero: 11, type: "recettes", activer: true, etat: "APPLIQUE",
+export const LOT_APPLIQUE: LotReprise = { id: "lot-11", numero: 11, type: "recettes", activer: true, dateOuverture: null, etat: "APPLIQUE",
   lignes: { total: 3, aAppliquer: 0, inchangees: 1, appliquees: 2, rejetees: 0 }, deposeLe: "2026-12-01T15:00:00Z",
   appliqueLe: "2026-12-01T16:00:00Z", applications: 1, version: 1 };
 
@@ -86,7 +90,8 @@ export class RepriseMemoire implements RepriseGateway {
       throw new ErreurApi(400, "commun.validation.invalide", [{ champ: "fichier", code: "integration.fichier.vide" }]);
     }
     this.depots.push(nouveau);
-    const lot = { ...this.prochainDepot, type: nouveau.type, activer: nouveau.activer };
+    const lot = { ...this.prochainDepot, type: nouveau.type, activer: nouveau.activer,
+      dateOuverture: nouveau.dateOuverture === "" ? null : nouveau.dateOuverture };
     this.lots = [lot, ...this.lots];
     return lot;
   }

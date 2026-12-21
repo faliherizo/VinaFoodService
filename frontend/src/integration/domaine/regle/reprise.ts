@@ -1,4 +1,4 @@
-import { TAILLE_MAXIMALE_FICHIER, type EtatLot } from "../modele/Reprise";
+import { TAILLE_MAXIMALE_FICHIER, type EtatLot, type TypeReprise } from "../modele/Reprise";
 
 /** Type dont les lignes reprises peuvent être activées dès l'application (sinon, elles restent en brouillon). */
 export const TYPE_ACTIVABLE = "recettes";
@@ -22,6 +22,11 @@ export function estTropVolumineux(fichier: Blob): boolean {
 
 export function proposeActivation(type: string): boolean {
   return type === TYPE_ACTIVABLE;
+}
+
+/** Le type choisi se date-t-il (VF-64) ? Le serveur le publie ; aucun type n'est nommé ici. */
+export function proposeDateOuverture(types: readonly TypeReprise[], type: string): boolean {
+  return types.some((publie) => publie.type === type && publie.accepteDateOuverture);
 }
 
 /** Jour d'un instant ISO dans la langue de l'interface (fr-CA et en-CA : AAAA-MM-JJ) ; l'instant illisible est rendu tel quel. */

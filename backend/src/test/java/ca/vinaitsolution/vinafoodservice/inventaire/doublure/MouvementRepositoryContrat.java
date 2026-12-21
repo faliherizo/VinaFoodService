@@ -15,9 +15,12 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.TypeOrigine;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Valorisation;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static ca.vinaitsolution.vinafoodservice.inventaire.domaine.InventaireFabrique.q;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -171,6 +174,24 @@ public interface MouvementRepositoryContrat {
         assertThat(mouvements().aUnMouvementHors(locataire, exploite, TypeOrigine.REPRISE)).isTrue();
         assertThat(mouvements().aUnMouvementHors(locataire, saisi, TypeOrigine.REPRISE)).isTrue();
         assertThat(mouvements().aUnMouvementHors(InventaireFabrique.locataire(), exploite, TypeOrigine.REPRISE)).isFalse();
+    }
+
+    @Test
+    default void doitRendreLInstantDuPlusAncienMouvementDuSite() {
+        // Arrange
+        LocataireId locataire = InventaireFabrique.locataire();
+        SiteId site = InventaireFabrique.site();
+        Stream.of(0, 3, 1).map(jours -> new Ecriture(locataire, site, InventaireFabrique.CHEF, InventaireFabrique.LE.minus(
+                Duration.ofDays(jours)))).forEach(ecriture -> mouvements().ajouter(InventaireFabrique.mouvement(ecriture,
+                entree(InventaireFabrique.denree(), TypeOrigine.REPRISE), new Valorisation(q("2"), q("2")))));
+
+        // Act
+        Optional<Instant> premier = mouvements().premierMouvement(locataire, site);
+
+        // Assert
+        assertThat(premier).contains(InventaireFabrique.LE.minus(Duration.ofDays(3)));
+        assertThat(mouvements().premierMouvement(locataire, InventaireFabrique.site())).isEmpty();
+        assertThat(mouvements().premierMouvement(InventaireFabrique.locataire(), site)).isEmpty();
     }
 
     private static DemandeMouvement entree(DenreeId denree, TypeOrigine type) {

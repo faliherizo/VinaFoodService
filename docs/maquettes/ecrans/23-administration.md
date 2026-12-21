@@ -59,6 +59,9 @@ rejeu avec `integration.reprendre`). Écarts assumés avec la maquette :
 - **Gabarits** : section dédiée, un bouton « Télécharger le gabarit … » par type, avec ses colonnes dans la langue de
   l'interface, plutôt qu'un seul bouton « Gabarit » à côté du formulaire (il faudrait d'abord choisir le type).
 - **Activation des recettes** : case « Activer les recettes reprises » proposée pour le seul type recettes (sinon, brouillons).
+- **Date d'ouverture** (VF-64) : champ date facultatif « Date d'ouverture », proposé pour les seuls types que l'API publie comme
+  datés (inventaire d'ouverture) ; aide sous l'intitulé, refus sur le champ. La liste des lots l'écrit sous le type (« Ouverture
+  du … »). Absent de la maquette, qui montre un lot de recettes.
 - **Verdict annoncé** (`role="status"`) après « Valider le lot » : état et compteurs, et « Rapport du lot … ». Le bandeau
   « erreur type » est remplacé par le rapport, où chaque erreur nomme sa colonne et dit quoi corriger.
 - **« Rejouer »** est offert sur un lot appliqué comme sur un lot rejeté (« Appliquer » sur un lot validé, avec ou sans

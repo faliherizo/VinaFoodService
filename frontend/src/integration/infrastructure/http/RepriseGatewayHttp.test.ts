@@ -13,7 +13,7 @@ function page<T>(elements: readonly T[]) {
 
 function gateway() {
   const http = new ClientHttpFactice({
-    [`${BASE}/types`]: () => [{ type: "denrees", colonnes: [{ nomFr: "code", nomEn: "code", obligatoire: true }], cleNaturelle: "code" }],
+    [`${BASE}/types`]: () => [{ type: "denrees", colonnes: [{ nomFr: "code", nomEn: "code", obligatoire: true }], cleNaturelle: "code", accepteDateOuverture: false }],
     [`${BASE}/types/denrees/gabarit`]: () => "code;nom",
     [`${BASE}/lots?page=2&taille=10`]: () => page([LOT_DTO]),
     [`${BASE}/lots/l%2F1`]: () => ({ ...LOT_DTO, appliqueLe: "2026-12-04T10:00:00Z", applications: 1, etat: "APPLIQUE" }),
@@ -22,6 +22,8 @@ function gateway() {
       erreurs: [{ colonne: "unite_principale", code: "catalogue.denree.unite-inconnue" }, { code: "integration.reprise.doublon" }] }]),
     [`DEPOT ${BASE}/lots?type=recettes&activer=true`]: () => LOT_DTO,
     [`DEPOT ${BASE}/lots?type=denrees&activer=false`]: () => LOT_DTO,
+    [`DEPOT ${BASE}/lots?type=inventaire-ouverture&activer=false&dateOuverture=2026-11-28`]: () => ({ ...LOT_DTO,
+      type: "inventaire-ouverture", dateOuverture: "2026-11-28" }),
     [`${BASE}/lots/l%2F1/application`]: () => ({ ...LOT_DTO, version: 1 }),
     [`${BASE}/lots/l%2F1/rapport.csv`]: () => "Ligne;Statut",
   });
@@ -37,7 +39,7 @@ describe("RepriseGatewayHttp", () => {
     const types = await reprise.listerTypes();
 
     // Assert
-    expect(types).toEqual([{ type: "denrees", colonnes: [{ nomFr: "code", nomEn: "code", obligatoire: true }], cleNaturelle: "code" }]);
+    expect(types).toEqual([{ type: "denrees", colonnes: [{ nomFr: "code", nomEn: "code", obligatoire: true }], cleNaturelle: "code", accepteDateOuverture: false }]);
   });
 
   it("télécharge le gabarit d'un type et le rapport d'un lot", async () => {
@@ -59,7 +61,7 @@ describe("RepriseGatewayHttp", () => {
     const lots = await reprise.listerLots(2);
 
     // Assert
-    expect(lots).toEqual({ elements: [{ ...LOT_DTO, appliqueLe: null }], page: 1, totalPages: 1, total: 1 });
+    expect(lots).toEqual({ elements: [{ ...LOT_DTO, appliqueLe: null, dateOuverture: null }], page: 1, totalPages: 1, total: 1 });
   });
 
   it("lit un lot appliqué", async () => {
@@ -91,13 +93,25 @@ describe("RepriseGatewayHttp", () => {
     const { http, reprise } = gateway();
 
     // Act
-    const lots = [await reprise.deposerLot({ type: "recettes", activer: true, fichier: new Blob(["recette;type_plat"]) }),
-      await reprise.deposerLot({ type: "denrees", activer: false, fichier: new Blob(["code"]) })];
+    const lots = [await reprise.deposerLot({ type: "recettes", activer: true, dateOuverture: "", fichier: new Blob(["recette;type_plat"]) }),
+      await reprise.deposerLot({ type: "denrees", activer: false, dateOuverture: "", fichier: new Blob(["code"]) })];
 
     // Assert
     expect(lots[0]?.numero).toBe(12);
     expect(http.appels[0]).toEqual({ chemin: `DEPOT ${BASE}/lots?type=recettes&activer=true`,
       corps: { typeMedia: "text/csv", texte: "recette;type_plat" } });
+  });
+
+  it("dépose la date d'ouverture saisie et la relit avec le lot (VF-64)", async () => {
+    // Arrange
+    const { reprise } = gateway();
+
+    // Act
+    const lot = await reprise.deposerLot({ type: "inventaire-ouverture", activer: false, dateOuverture: "2026-11-28",
+      fichier: new Blob(["site"]) });
+
+    // Assert
+    expect(lot.dateOuverture).toBe("2026-11-28");
   });
 
   it("applique un lot sur la version lue", async () => {

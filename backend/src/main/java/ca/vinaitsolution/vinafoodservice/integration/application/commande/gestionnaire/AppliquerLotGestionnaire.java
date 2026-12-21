@@ -10,6 +10,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.service.CiblesR
 import ca.vinaitsolution.vinafoodservice.integration.application.service.LectureLot;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.PorteeReprise;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneRepriseVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.OptionsRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.LotReprise;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.LotRepriseIntrouvable;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.LotRepriseRepository;
@@ -61,7 +62,8 @@ public class AppliquerLotGestionnaire {
         CibleReprise cible = cibles.exiger(lot.contenu().type());
         List<LigneRepriseVue> lignes = LectureLot.lignes(lot.contenu().fichier(), cible.gabarit());
         LotReprise applique = lot.appliquer(LectureLot.verdicts(lignes, cible.appliquer(commande.locataire(), lignes,
-                lot.contenu().activer(), commande.auteur())), new Trace(commande.auteur(), services.horloge().maintenant()));
+                new OptionsRepriseVue(lot.contenu().activer(), lot.contenu().dateOuverture()), commande.auteur())),
+                new Trace(commande.auteur(), services.horloge().maintenant()));
         services.lots().mettreAJour(applique, commande.versionLue());
         return applique.id();
     }

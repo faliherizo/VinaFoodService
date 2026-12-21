@@ -48,6 +48,7 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -65,12 +66,14 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 class RepriseGestionnairesTest {
 
     private static final byte[] FICHIER = "code;nom\nA;Alpha\nB;\n".getBytes(StandardCharsets.UTF_8);
+    private static final LocalDate OUVERTURE = LocalDate.of(2026, 11, 28);
     private static final UUID ID = UUID.fromString("00000000-0000-0000-0000-000000000029");
 
     private final LocataireId locataire = RepriseFabrique.locataire();
     private final ReprisesMemoire lots = new ReprisesMemoire();
     private final CibleEssai cible = new CibleEssai();
-    private final CiblesReprise cibles = new CiblesReprise(List.of(new CibleEssai("prix", 2), cible));
+    private final CibleEssai datee = new CibleEssai("ouverture", CibleEssai.RANG_DATE);
+    private final CiblesReprise cibles = new CiblesReprise(List.of(new CibleEssai("prix", 2), cible, datee));
     private final PorteeReprise toutLeTenant = new PorteeReprise(permission -> Optional.empty());
     private final PorteeReprise unSite = new PorteeReprise(permission -> Optional.of(Set.of(UUID.randomUUID())));
     private final Transaction transaction = new Transaction();
@@ -103,6 +106,37 @@ class RepriseGestionnairesTest {
 
         // Assert
         assertThat(transaction.executions).isEqualTo(1);
+    }
+
+    @Test
+    void doitConserverLaDateDOuvertureEtLaRendreALaCibleAChaqueApplication() {
+        // Arrange
+        LotRepriseId id = validation.traiter(depotDate("ouverture"));
+
+        // Act
+        application.traiter(new AppliquerLotCommande(locataire, id, VersionAgregat.INITIALE, RepriseFabrique.AUTEUR));
+
+        // Assert
+        assertThat(lots.verrouiller(locataire, id).orElseThrow().contenu().dateOuverture()).contains(OUVERTURE);
+        assertThat(datee.journal()).containsExactly("A ouvert le 2026-11-28 par " + RepriseFabrique.AUTEUR.sujet());
+    }
+
+    @Test
+    void doitRefuserUneDateDOuvertureAUnTypeQuiNeSeDatePas() {
+        // Act
+        Throwable refus = catchThrowable(() -> validation.traiter(depotDate(CibleEssai.TYPE)));
+
+        // Assert
+        assertThat(refus).isInstanceOfSatisfying(ValidationEchouee.class, echec -> assertThat(echec.erreurs()).containsExactly(
+                new ErreurChamp("dateOuverture", "integration.reprise.date-ouverture.sans-objet")));
+        assertThat(transaction.executions).isZero();
+    }
+
+    @Test
+    void doitRefuserUnTypeInconnuSansJugerSaDateDOuverture() {
+        // Act & Assert
+        assertThatExceptionOfType(ValidationEchouee.class).isThrownBy(() -> validation.traiter(depotDate("meteo")))
+                .satisfies(refus -> assertThat(refus.erreurs()).extracting(ErreurChamp::champ).containsExactly("type"));
     }
 
     @Test
@@ -159,7 +193,7 @@ class RepriseGestionnairesTest {
     void doitAppliquerUnLotEnUneTransactionAvecSonOptionEtSonAuteur() {
         // Arrange
         LotRepriseId id = validation.traiter(new ValiderLotCommande(locataire, new ValiderLotCommande.Depot(Optional.of(CibleEssai.TYPE),
-                true, FICHIER), RepriseFabrique.AUTEUR));
+                true, Optional.empty(), FICHIER), RepriseFabrique.AUTEUR));
         int avantApplication = transaction.executions;
 
         // Act
@@ -242,7 +276,7 @@ class RepriseGestionnairesTest {
         List<GabaritRepriseVue> types = new ListerTypesRepriseGestionnaire(cibles, toutLeTenant).traiter(new ListerTypesRepriseRequete());
 
         // Assert
-        assertThat(types).extracting(GabaritRepriseVue::type).containsExactly(CibleEssai.TYPE, "prix");
+        assertThat(types).extracting(GabaritRepriseVue::type).containsExactly(CibleEssai.TYPE, "prix", "ouverture");
     }
 
     @Test
@@ -331,7 +365,13 @@ class RepriseGestionnairesTest {
     }
 
     private ValiderLotCommande depot(Optional<String> type, byte[] fichier) {
-        return new ValiderLotCommande(locataire, new ValiderLotCommande.Depot(type, false, fichier), RepriseFabrique.AUTEUR);
+        return new ValiderLotCommande(locataire, new ValiderLotCommande.Depot(type, false, Optional.empty(), fichier),
+                RepriseFabrique.AUTEUR);
+    }
+
+    private ValiderLotCommande depotDate(String type) {
+        return new ValiderLotCommande(locataire, new ValiderLotCommande.Depot(Optional.of(type), false, Optional.of(OUVERTURE), FICHIER),
+                RepriseFabrique.AUTEUR);
     }
 
     /** Transaction d'essai : compte ses exécutions. */

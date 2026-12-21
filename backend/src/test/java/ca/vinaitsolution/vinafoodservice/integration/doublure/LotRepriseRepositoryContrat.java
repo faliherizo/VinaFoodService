@@ -5,8 +5,11 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.LotReprise;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.LotRepriseRepository;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ContenuLot;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.Trace;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,6 +35,22 @@ public interface LotRepriseRepositoryContrat {
 
         // Assert
         assertThat(relu).get().usingRecursiveComparison().isEqualTo(lot);
+    }
+
+    @Test
+    default void doitRelireLaDateDOuvertureSaisieAuDepot() {
+        // Arrange
+        LocalDate ouverture = LocalDate.of(2026, 11, 28);
+        LotReprise lot = LotReprise.valide(RepriseFabrique.identite(RepriseFabrique.locataire(), 1), new LotReprise.Depot(
+                new ContenuLot(RepriseFabrique.DENREES, false, Optional.of(ouverture), RepriseFabrique.FICHIER),
+                new Trace(RepriseFabrique.AUTEUR, RepriseFabrique.INSTANT)), List.of(RepriseFabrique.aAppliquer(2, "REP-1")));
+        depot().ajouter(lot);
+
+        // Act
+        Optional<LotReprise> relu = depot().verrouiller(lot.locataire(), lot.id());
+
+        // Assert
+        assertThat(relu).get().extracting(trouve -> trouve.contenu().dateOuverture()).isEqualTo(Optional.of(ouverture));
     }
 
     @Test

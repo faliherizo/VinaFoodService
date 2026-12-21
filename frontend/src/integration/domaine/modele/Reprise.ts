@@ -13,6 +13,8 @@ export interface TypeReprise {
   readonly type: string;
   readonly colonnes: readonly ColonneGabarit[];
   readonly cleNaturelle: string;
+  /** Le dépôt accepte une date d'ouverture (VF-64, inventaire d'ouverture). */
+  readonly accepteDateOuverture: boolean;
 }
 
 /** État d'un lot : validé (avec ou sans erreurs) avant toute application, appliqué ensuite, rejeté si aucune ligne n'est reprise. */
@@ -37,6 +39,8 @@ export interface LotReprise {
   readonly numero: number;
   readonly type: string;
   readonly activer: boolean;
+  /** Date d'ouverture saisie (AAAA-MM-JJ) ; nulle : le jour de l'application. */
+  readonly dateOuverture: string | null;
   readonly etat: EtatLot;
   readonly lignes: CompteursLot;
   readonly deposeLe: string;
@@ -65,10 +69,12 @@ export interface PageListe<T> {
   readonly total: number;
 }
 
-/** Dépôt d'un lot : type, activation des recettes reprises (type recettes seulement) et fichier CSV du gabarit. */
+/** Dépôt d'un lot : type, activation des recettes reprises (type recettes seulement), date d'ouverture (type daté) et fichier CSV du gabarit. */
 export interface NouveauLot {
   readonly type: string;
   readonly activer: boolean;
+  /** Vide : non saisie. */
+  readonly dateOuverture: string;
   readonly fichier: Blob;
 }
 

@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleReprise;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ErreurRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.LigneRepriseVue;
+import ca.vinaitsolution.vinafoodservice.integration.application.vue.OptionsRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.VerdictRepriseVue;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.CibleRepriseContrat;
 import ca.vinaitsolution.vinafoodservice.recette.application.commande.gestionnaire.ActiverBrouillonGestionnaire;
@@ -37,6 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Reprise des recettes (VF-29, EF-59) : contrat de la cible, regroupement des lignes par mets et activation, sur doublures. */
 class RepriseRecettesTest implements CibleRepriseContrat {
 
+    private static final OptionsRepriseVue ACTIVEES = new OptionsRepriseVue(true, Optional.empty());
     private static final String CASSEROLE = code(RecetteFabrique.CASSEROLE.valeur());
     private static final String KG = code(RecetteFabrique.KG.valeur());
     private static final String ML = code(RecetteFabrique.ML.valeur());
@@ -75,7 +77,7 @@ class RepriseRecettesTest implements CibleRepriseContrat {
                 ligne(3, "pâté chinois", "PRO-0005", "1", "Servir"));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.appliquer(locataire, lignes, true, RecetteFabrique.AUTEUR);
+        List<VerdictRepriseVue> verdicts = cible.appliquer(locataire, lignes, ACTIVEES, RecetteFabrique.AUTEUR);
 
         // Assert
         assertThat(verdicts).extracting(VerdictRepriseVue::statut).containsOnly(VerdictRepriseVue.Statut.APPLIQUEE);
@@ -93,7 +95,7 @@ class RepriseRecettesTest implements CibleRepriseContrat {
                 ligne(3, "Pâté chinois", "ZZZ-9", "1", ""));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.getFirst().erreurs()).containsExactly(ErreurRepriseVue.surLaLigne("recette.reprise.recette-rejetee"));
@@ -106,7 +108,7 @@ class RepriseRecettesTest implements CibleRepriseContrat {
         List<LigneRepriseVue> lignes = List.of(ligne(2, "Pâté chinois", "PRO-0001", "2", "Cuire"), ligne(3, "", "PRO-0001", "1", ""));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts).extracting(VerdictRepriseVue::statut).containsOnly(VerdictRepriseVue.Statut.REJETEE);
@@ -120,7 +122,7 @@ class RepriseRecettesTest implements CibleRepriseContrat {
         List<LigneRepriseVue> lignes = List.of(ligne(2, "Pâté chinois", "PRO-0001", "2", "Cuire"), new LigneRepriseVue(3, autre));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.get(1).erreurs()).contains(ErreurRepriseVue.surLaColonne("portions", "recette.reprise.fiche-incoherente"));
@@ -134,7 +136,7 @@ class RepriseRecettesTest implements CibleRepriseContrat {
         List<LigneRepriseVue> lignes = List.of(new LigneRepriseVue(2, sansConversion), ligne(3, "Pâté chinois", "", "", ""));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(verdicts.getFirst().erreurs()).contains(ErreurRepriseVue.surLaColonne("unite",
@@ -151,7 +153,7 @@ class RepriseRecettesTest implements CibleRepriseContrat {
                 saisie(4, Map.of("denree", "PRO-0001", "quantite", "-1", "unite", KG)));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, true);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, ACTIVEES);
 
         // Assert
         assertThat(codes(verdicts.getFirst())).contains("recette.type-plat.inconnu", "recette.ingredient.quantite-invalide",
@@ -168,7 +170,7 @@ class RepriseRecettesTest implements CibleRepriseContrat {
                 .mapToObj(numero -> ligne(numero, "Grand ragoût", "PRO-0001", "1", "Étape " + numero)).toList();
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, false);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, OptionsRepriseVue.AUCUNE);
 
         // Assert
         assertThat(codes(verdicts.getFirst())).contains("recette.etapes.trop-nombreuses");
@@ -184,7 +186,7 @@ class RepriseRecettesTest implements CibleRepriseContrat {
                 ligne(6, "Fond fictif", "PRO-0001", "1", ""));
 
         // Act
-        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, true);
+        List<VerdictRepriseVue> verdicts = cible.valider(locataire, lignes, ACTIVEES);
 
         // Assert
         assertThat(verdicts).extracting(VerdictRepriseVue::statut).containsExactly(VerdictRepriseVue.Statut.A_APPLIQUER,
