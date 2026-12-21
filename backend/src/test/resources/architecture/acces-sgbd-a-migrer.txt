@@ -91,15 +91,6 @@ menu.infrastructure.persistance.adaptateur.CycleMenusRepositoryAdaptateur
 menu.infrastructure.persistance.adaptateur.RegleCompositionRepositoryAdaptateur
 menu.infrastructure.publication.adaptateur.CyclesPubliesAdaptateur
 
-# pilotage
-pilotage.infrastructure.persistance.adaptateur.AbonnementsAlertesAdaptateur
-pilotage.infrastructure.persistance.adaptateur.AvisAlertesAdaptateur
-pilotage.infrastructure.persistance.adaptateur.ParametresAlertesRepositoryAdaptateur
-pilotage.infrastructure.persistance.adaptateur.ParametresAnomaliesRepositoryAdaptateur
-pilotage.infrastructure.persistance.depot.AbonnementsAlertesDepot
-pilotage.infrastructure.persistance.depot.AccusesAlertesDepot
-pilotage.infrastructure.persistance.depot.AvisAlertesDepot
-pilotage.infrastructure.persistance.depot.TraitementsAnomaliesDepot
 
 # portabilite
 portabilite.infrastructure.archive.adaptateur.ArchiveTenantZipAdaptateur
@@ -132,7 +123,3 @@ tarification.infrastructure.persistance.adaptateur.ParametresTarificationReposit
 tarification.infrastructure.persistance.adaptateur.PrixEnVigueurAdaptateur
 tarification.infrastructure.publication.adaptateur.PrixConvenusPubliesAdaptateur
 
-# traiteur
-traiteur.infrastructure.persistance.adaptateur.DemandeTraiteurRepositoryAdaptateur
-traiteur.infrastructure.persistance.adaptateur.ImputationTraiteurAdaptateur
-traiteur.infrastructure.persistance.adaptateur.ParametresTraiteurRepositoryAdaptateur

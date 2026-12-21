@@ -8,7 +8,7 @@ import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.util.UUID;
 
-/** Entité JPA de {@code pilotage.reglage_anomalie} (ADR 0009), en lecture : réglage d'un type d'anomalie du tenant. */
+/** Entité JPA de {@code pilotage.reglage_anomalie} (ADR 0009) : réglage d'un type d'anomalie du tenant. */
 @Entity
 @Table(schema = "pilotage", name = "reglage_anomalie")
 @IdClass(ReglageAnomalieJpa.Cle.class)
@@ -31,6 +31,14 @@ public class ReglageAnomalieJpa {
     }
 
     protected ReglageAnomalieJpa() {
+    }
+
+    public ReglageAnomalieJpa(Cle cle, boolean actif, int seuil, int fenetre) {
+        this.locataireId = cle.locataireId();
+        this.type = cle.type();
+        this.actif = actif;
+        this.seuil = seuil;
+        this.fenetre = fenetre;
     }
 
     public String type() {

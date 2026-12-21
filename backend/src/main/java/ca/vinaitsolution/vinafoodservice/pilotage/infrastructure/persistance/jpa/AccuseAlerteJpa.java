@@ -60,14 +60,6 @@ public class AccuseAlerteJpa implements Persistable<AccuseAlerteJpa.Cle> {
         this.accuseLe = trace.le();
     }
 
-    public String cle() {
-        return cle;
-    }
-
-    public String etat() {
-        return etat;
-    }
-
     @Override
     public Cle getId() {
         return new Cle(locataireId, id);

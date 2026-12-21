@@ -84,10 +84,11 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-65](VF-65.md) | Suite de VF-63, premier lot de migration : `incident`, `cout`, `synchronisation`, `prevision`, `production` et `recette` entièrement en JPA et HQL (15 classes retirées de la liste à cliquet) ; comportement inchangé | ENF-06, ENF-11, ENF-24 | les six modules | VF-63 | M | Fait (ADR 0189) |
 | [VF-67](VF-67.md) | Module `identite` en JPA et HQL (lot 2 de l'ADR 0189) : 19 classes migrées, garanties de sécurité éprouvées sous concurrence (liens, codes de secours, attributions), aucune requête de plus sur le chemin d'autorisation, listes de groupes sans requête par groupe | ENF-06, ENF-11, ENF-24 | `identite` | VF-63 | F | Fait (aucun changeset, aucune route, aucun ADR) |
 | [VF-68](VF-68.md) | Couverture par classe du serveur remise au-dessus de 96 % : décisions sans essai couvertes (bornes des lectures publiées, échec du courriel d'avis, fermeture du client HTTP, binaires de la finance), deux méthodes sans appelant retirées ; aucune exclusion, aucun comportement modifié | ENF-28 | `finance`, `pilotage`, `commun`, essais des autres modules | VF-59 | F | Fait (portes JaCoCo agrégées à confirmer en fin de série) |
+| [VF-70](VF-70.md) | Modules `pilotage` et `traiteur` en JPA et HQL : 11 classes migrées ; avis sans doublon, plafond de courriels par personne, imputation unique et écritures sur la version lue éprouvés sous concurrence ; états des alertes et données exclues en une requête quel que soit le nombre de sites | ENF-11, ENF-12, ENF-24 | `pilotage`, `traiteur` | VF-63 | F | Fait (aucun changeset, aucune route, aucun ADR) |
 
 ## Reste à faire
 
-État au 21 décembre 2026 : 77 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b). Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 21 décembre 2026 : 78 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b). Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série. Les questions Q-06, Q-30, Q-31, Q-33 et Q-34 ne bloquent plus : VF-43 à VF-47
 les livrent sur des [hypothèses de travail](../architecture/hypotheses-de-travail-questions-ouvertes.md).
 

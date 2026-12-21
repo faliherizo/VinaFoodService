@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.adaptateur;
 
+import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
@@ -11,8 +12,8 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.NatureAbonne;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.AbonnementsAlertesDepot;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.jpa.AbonnementAlerteJpa;
-import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.sql.AbonnementsAlertesSql;
 import jakarta.persistence.EntityManager;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,11 +34,14 @@ public class AbonnementsAlertesAdaptateur implements AbonnementsAlertesRepositor
 
     private final AbonnementsAlertesDepot depot;
     private final EntityManager entites;
+    private final GenerateurIdentifiant identifiants;
     private final PorteeLocataire portee;
 
-    public AbonnementsAlertesAdaptateur(AbonnementsAlertesDepot depot, EntityManager entites, PorteeLocataire portee) {
+    public AbonnementsAlertesAdaptateur(AbonnementsAlertesDepot depot, EntityManager entites, GenerateurIdentifiant identifiants,
+                                        PorteeLocataire portee) {
         this.depot = depot;
         this.entites = entites;
+        this.identifiants = identifiants;
         this.portee = portee;
     }
 
@@ -55,19 +59,20 @@ public class AbonnementsAlertesAdaptateur implements AbonnementsAlertesRepositor
         portee.appliquer(abonnement.locataire());
         UUID locataire = abonnement.locataire().valeur();
         Abonne abonne = abonnement.abonne();
-        entites.createNativeQuery(AbonnementsAlertesSql.EFFACEMENT_ABONNEMENT).setParameter("locataire", locataire)
-                .setParameter("nature", abonne.nature().name()).setParameter("abonne", abonne.reference()).executeUpdate();
-        abonnement.cibles().forEach(cible -> entites.createNativeQuery(AbonnementsAlertesSql.INSERTION_CIBLE)
-                .setParameter("locataire", locataire).setParameter("nature", abonne.nature().name())
-                .setParameter("abonne", abonne.reference()).setParameter("site", cible.site().map(UUID::toString).orElse(null))
-                .setParameter("type", cible.type().name()).setParameter("par", auteur.sujet()).setParameter("le", le).executeUpdate());
+        depot.effacer(locataire, abonne.nature().name(), abonne.reference());
+        abonnement.cibles().forEach(cible -> entites.persist(new AbonnementAlerteJpa(
+                new AbonnementAlerteJpa.Cle(locataire, identifiants.nouveau()),
+                new AbonnementAlerteJpa.Abonne(abonne.nature().name(), abonne.reference()),
+                new AbonnementAlerteJpa.Cible(cible.site().orElse(null), cible.type().name()),
+                new AbonnementAlerteJpa.Trace(auteur.sujet(), le))));
+        entites.flush();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<AbonnementAlertes> tous(LocataireId locataire) {
         portee.appliquer(locataire);
-        Map<Abonne, List<CibleAbonnement>> parAbonne = depot.tous(locataire.valeur(), CIBLES_LUES_MAX).stream()
+        Map<Abonne, List<CibleAbonnement>> parAbonne = depot.tous(locataire.valeur(), Limit.of(CIBLES_LUES_MAX)).stream()
                 .flatMap(ligne -> cible(ligne).map(cible -> Map.entry(abonne(ligne), cible)).stream())
                 .collect(Collectors.groupingBy(Map.Entry::getKey, LinkedHashMap::new,
                         Collectors.mapping(Map.Entry::getValue, Collectors.toList())));

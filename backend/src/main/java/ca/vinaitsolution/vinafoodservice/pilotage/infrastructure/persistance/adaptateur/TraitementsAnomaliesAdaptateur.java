@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.port.TraitementsAnomal
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.EtatAnomalie;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TraitementAnomalie;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.TraitementsAnomaliesDepot;
+import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.enregistrement.DerniereDecisionEnregistrement;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.jpa.TraitementAnomalieJpa;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +51,6 @@ public class TraitementsAnomaliesAdaptateur implements TraitementsAnomaliesRepos
         }
         portee.appliquer(locataire);
         return depot.derniers(locataire.valeur(), cles).stream()
-                .collect(Collectors.toMap(TraitementAnomalieJpa::cle, dernier -> EtatAnomalie.valueOf(dernier.decision())));
+                .collect(Collectors.toMap(DerniereDecisionEnregistrement::cle, dernier -> EtatAnomalie.valueOf(dernier.decision())));
     }
 }

@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Entité JPA de {@code pilotage.avis_alerte} (ADR 0009), en lecture : avis d'une alerte à un destinataire. */
+/** Entité JPA de {@code pilotage.avis_alerte} (ADR 0009) : avis d'une alerte à un destinataire ; seule sa lecture se modifie. */
 @Entity
 @Table(schema = "pilotage", name = "avis_alerte")
 @IdClass(AvisAlerteJpa.Cle.class)
@@ -37,7 +37,26 @@ public class AvisAlerteJpa {
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
 
+    /** Alerte visée : clé, type et site. */
+    public record Objet(String cle, String type, UUID siteId) {
+    }
+
     protected AvisAlerteJpa() {
+    }
+
+    /** Avis émis, pas encore lu. */
+    public AvisAlerteJpa(Cle identite, String destinataire, Objet objet, Instant emisLe) {
+        this.locataireId = identite.locataireId();
+        this.id = identite.id();
+        this.destinataire = destinataire;
+        this.cle = objet.cle();
+        this.type = objet.type();
+        this.siteId = objet.siteId();
+        this.emisLe = emisLe;
+    }
+
+    public UUID locataireId() {
+        return locataireId;
     }
 
     public UUID id() {

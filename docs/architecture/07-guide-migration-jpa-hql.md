@@ -74,6 +74,10 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
 - **Deux agrégats d'une même ligne** : une sous-requête par agrégat dans le `select new`, jamais deux jointures, qui se multiplient. Une
   somme sans ligne rend `null` : la remplacer par zéro en Java, à la construction de la vue.
 - **`sum` d'un entier** rend un `Long`.
+- **`split_part` et valeur composée** (« type:nature:site|jour|… ») : `substring(x.cle, locate('|', x.cle) + 1, 10)`. Portable, mais plus
+  lent qu'une colonne sur une grande table (VF-70 : environ deux fois).
+- **Remplacer en bloc puis réinsérer sous la même clé** : si la ligne a été lue dans la transaction, `persist` échoue. L'effacement HQL
+  porte `clearAutomatically = true`.
 - **Mesure** : une requête réécrite sur une table volumineuse repasse par `EXPLAIN` et par son tir JMeter (ENF-12).
 
 ## 4. Ajouter un SGBD
