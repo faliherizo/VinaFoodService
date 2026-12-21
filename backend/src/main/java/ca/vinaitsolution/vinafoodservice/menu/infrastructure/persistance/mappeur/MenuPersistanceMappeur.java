@@ -49,7 +49,7 @@ public final class MenuPersistanceMappeur {
     }
 
     /** Suivi du cycle tel qu'il s'enregistre : version, dernière modification, soumission, décision, commentaire. */
-    public static CycleMenusJpa.Suivi suivi(CycleMenus cycle) {
+    private static CycleMenusJpa.Suivi suivi(CycleMenus cycle) {
         Revision revision = cycle.revision();
         Validation validation = cycle.validation();
         return new CycleMenusJpa.Suivi(revision.version().numero(),

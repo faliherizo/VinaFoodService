@@ -3,8 +3,7 @@ package ca.vinaitsolution.vinafoodservice.locataire.infrastructure.publication.a
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PlafondLicences;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
-import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.sql.LocataireSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.depot.AccesFonctionnelDepot;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +16,11 @@ import java.util.Optional;
 @Component
 public class PlafondLicencesAdaptateur implements PlafondLicences {
 
-    private final JdbcClient jdbc;
+    private final AccesFonctionnelDepot depot;
     private final PorteeLocataire portee;
 
-    public PlafondLicencesAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public PlafondLicencesAdaptateur(AccesFonctionnelDepot depot, PorteeLocataire portee) {
+        this.depot = depot;
         this.portee = portee;
     }
 
@@ -29,6 +28,6 @@ public class PlafondLicencesAdaptateur implements PlafondLicences {
     @Transactional(readOnly = true)
     public Optional<Integer> plafond(LocataireId locataire) {
         portee.appliquer(locataire);
-        return jdbc.sql(LocataireSql.PLAFOND_LICENCES).param("id", locataire.valeur()).query(Integer.class).optional();
+        return depot.plafondLicences(locataire.valeur());
     }
 }

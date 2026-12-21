@@ -1,10 +1,9 @@
 package ca.vinaitsolution.vinafoodservice.locataire.infrastructure.publication.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.port.RegistreLocataires;
-import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.sql.LocataireSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.depot.LocataireDepot;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,11 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 public class RegistreLocatairesAdaptateur implements RegistreLocataires {
 
-    private final JdbcClient jdbc;
+    private final LocataireDepot depot;
     private final PorteeLocataire portee;
 
-    public RegistreLocatairesAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public RegistreLocatairesAdaptateur(LocataireDepot depot, PorteeLocataire portee) {
+        this.depot = depot;
         this.portee = portee;
     }
 
@@ -27,15 +26,13 @@ public class RegistreLocatairesAdaptateur implements RegistreLocataires {
     @Transactional(readOnly = true)
     public boolean estActif(LocataireId locataire) {
         portee.appliquer(locataire);
-        return jdbc.sql(LocataireSql.EST_ACTIF).param("id", locataire.valeur()).query(Boolean.class).optional()
-                .orElse(false);
+        return depot.existsByIdAndMotifSuspensionIsNull(locataire.valeur());
     }
 
     @Override
     @Transactional(readOnly = true)
     public boolean estAdministrateurInitial(LocataireId locataire, String sujet) {
         portee.appliquer(locataire);
-        return jdbc.sql(LocataireSql.EST_ADMINISTRATEUR_INITIAL).param("id", locataire.valeur()).param("sujet", sujet)
-                .query(Boolean.class).optional().orElse(false);
+        return depot.existsByIdAndAdministrateurInitial(locataire.valeur(), sujet);
     }
 }

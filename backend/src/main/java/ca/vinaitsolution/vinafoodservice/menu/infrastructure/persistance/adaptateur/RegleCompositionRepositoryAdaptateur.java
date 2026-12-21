@@ -23,9 +23,7 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypePlatId;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.TypeRepasId;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.RegleCompositionDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.RegleCompositionJpa;
-import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.sql.MenuSql;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,7 +64,8 @@ public class RegleCompositionRepositoryAdaptateur implements RegleCompositionRep
         if (depot.countByLocataireId(regle.locataire().valeur()) >= RegleComposition.PLAFOND) {
             throw new PlafondReglesAtteint();
         }
-        ecriture(MenuSql.INSERTION_REGLE, regle).executeUpdate();
+        entites.persist(enregistrement(regle));
+        entites.flush();
     }
 
     @Override
@@ -80,8 +79,7 @@ public class RegleCompositionRepositoryAdaptateur implements RegleCompositionRep
     @Transactional
     public void enregistrer(RegleComposition regle, VersionAgregat versionLue) {
         portee.appliquer(regle.locataire());
-        if (ecriture(MenuSql.MISE_A_JOUR_REGLE, regle).setParameter("versionLue", versionLue.numero()).executeUpdate() == 0) {
-            entites.clear();
+        if (depot.mettreAJour(enregistrement(regle), versionLue.numero()) == 0) {
             throw charger(regle.locataire(), regle.id()).orElse(regle).revision().concurrente();
         }
     }
@@ -104,21 +102,19 @@ public class RegleCompositionRepositoryAdaptateur implements RegleCompositionRep
                 .toList();
     }
 
-    private Query ecriture(String sql, RegleComposition regle) {
+    private static RegleCompositionJpa enregistrement(RegleComposition regle) {
         RegleComposition.Definition definition = regle.definition();
         ParametresRegle parametres = definition.parametres();
         Revision revision = regle.revision();
-        return entites.createNativeQuery(sql).setParameter("locataire", regle.locataire().valeur())
-                .setParameter("id", regle.id().valeur()).setParameter("strategie", definition.strategie().valeur())
-                .setParameter("familles", MenuSql.tableau(parametres.familles().stream().map(FamilleId::valeur).sorted().toList()))
-                .setParameter("premieres", MenuSql.tableau(parametres.accords().stream().map(accord -> accord.premiere().valeur()).toList()))
-                .setParameter("secondes", MenuSql.tableau(parametres.accords().stream().map(accord -> accord.seconde().valeur()).toList()))
-                .setParameter("seuil", parametres.seuil().map(String::valueOf).orElse(null))
-                .setParameter("typesRepas", MenuSql.tableau(parametres.typesRepas().stream().map(TypeRepasId::valeur).sorted().toList()))
-                .setParameter("typesPlat", MenuSql.tableau(parametres.typesPlat().stream().map(TypePlatId::valeur).sorted().toList()))
-                .setParameter("severite", definition.severite().name()).setParameter("estActive", definition.estActive())
-                .setParameter("version", revision.version().numero())
-                .setParameter("par", revision.auteur().map(Acteur::sujet).orElseThrow()).setParameter("le", revision.le());
+        return new RegleCompositionJpa(new RegleCompositionJpa.Cle(regle.locataire().valeur(), regle.id().valeur()),
+                new RegleCompositionJpa.Definition(definition.strategie().valeur(), definition.severite().name(), definition.estActive(),
+                        new RegleCompositionJpa.Revision(revision.version().numero(), revision.auteur().map(Acteur::sujet).orElseThrow(),
+                                revision.le())),
+                new RegleCompositionJpa.Parametres(parametres.familles().stream().map(FamilleId::valeur).sorted().toList(),
+                        parametres.accords().stream().map(accord -> accord.premiere().valeur()).toList(),
+                        parametres.accords().stream().map(accord -> accord.seconde().valeur()).toList(), parametres.seuil(),
+                        parametres.typesRepas().stream().map(TypeRepasId::valeur).sorted().toList(),
+                        parametres.typesPlat().stream().map(TypePlatId::valeur).sorted().toList()));
     }
 
     static RegleComposition regle(RegleCompositionJpa ligne) {

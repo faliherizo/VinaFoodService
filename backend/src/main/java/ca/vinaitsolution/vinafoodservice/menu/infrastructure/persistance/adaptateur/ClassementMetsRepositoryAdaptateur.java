@@ -14,9 +14,6 @@ import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.FamillesDuMets;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.valeur.RecetteId;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.depot.ClassementMetsDepot;
 import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.jpa.ClassementMetsJpa;
-import ca.vinaitsolution.vinafoodservice.menu.infrastructure.persistance.sql.MenuSql;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,12 +32,10 @@ import java.util.stream.Collectors;
 public class ClassementMetsRepositoryAdaptateur implements ClassementMetsRepository, ClassementsLecture {
 
     private final ClassementMetsDepot depot;
-    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public ClassementMetsRepositoryAdaptateur(ClassementMetsDepot depot, EntityManager entites, PorteeLocataire portee) {
+    public ClassementMetsRepositoryAdaptateur(ClassementMetsDepot depot, PorteeLocataire portee) {
         this.depot = depot;
-        this.entites = entites;
         this.portee = portee;
     }
 
@@ -55,20 +50,10 @@ public class ClassementMetsRepositoryAdaptateur implements ClassementMetsReposit
     @Transactional
     public void enregistrer(ClassementMets classement, VersionAgregat versionLue) {
         portee.appliquer(classement.locataire());
-        boolean estPremier = versionLue.equals(VersionAgregat.INITIALE);
-        Query ecriture = entites.createNativeQuery(estPremier ? MenuSql.INSERTION_CLASSEMENT : MenuSql.MISE_A_JOUR_CLASSEMENT);
-        if (!estPremier) {
-            ecriture.setParameter("versionLue", versionLue.numero());
-        }
-        Revision revision = classement.revision();
-        int ecrites = ecriture.setParameter("locataire", classement.locataire().valeur())
-                .setParameter("recette", classement.recette().valeur())
-                .setParameter("familles", MenuSql.tableau(classement.familles().familles().stream().map(FamilleId::valeur).sorted().toList()))
-                .setParameter("version", revision.version().numero())
-                .setParameter("par", revision.auteur().map(Acteur::sujet).orElseThrow()).setParameter("le", revision.le())
-                .executeUpdate();
+        ClassementMetsJpa enregistrement = enregistrement(classement);
+        int ecrites = versionLue.equals(VersionAgregat.INITIALE) ? depot.inserer(enregistrement)
+                : depot.mettreAJour(enregistrement, versionLue.numero());
         if (ecrites == 0) {
-            entites.clear();
             throw charger(classement.locataire(), classement.recette()).map(ClassementMets::revision)
                     .orElseGet(() -> new Revision(VersionAgregat.INITIALE, Optional.empty(), Instant.EPOCH)).concurrente();
         }
@@ -88,6 +73,13 @@ public class ClassementMetsRepositoryAdaptateur implements ClassementMetsReposit
             return List.of();
         }
         return depot.findByLocataireIdAndRecetteIdIn(locataire.valeur(), recettes.stream().map(RecetteId::valeur).toList());
+    }
+
+    private static ClassementMetsJpa enregistrement(ClassementMets classement) {
+        Revision revision = classement.revision();
+        return new ClassementMetsJpa(new ClassementMetsJpa.Cle(classement.locataire().valeur(), classement.recette().valeur()),
+                classement.familles().familles().stream().map(FamilleId::valeur).sorted().toList(),
+                new ClassementMetsJpa.Revision(revision.version().numero(), revision.auteur().map(Acteur::sujet).orElseThrow(), revision.le()));
     }
 
     static ClassementMets classement(ClassementMetsJpa ligne) {

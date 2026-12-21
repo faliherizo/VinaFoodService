@@ -3,9 +3,9 @@ package ca.vinaitsolution.vinafoodservice.locataire.infrastructure.publication.a
 import ca.vinaitsolution.vinafoodservice.commun.application.port.ModulesInactifs;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.depot.AccesFonctionnelDepot;
+import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.enregistrement.AccesFonctionnelEnregistrement;
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.mappeur.ListeModulesMappeur;
-import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.sql.LocataireSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,11 +18,11 @@ import java.util.Set;
 @Component
 public class ModulesInactifsAdaptateur implements ModulesInactifs {
 
-    private final JdbcClient jdbc;
+    private final AccesFonctionnelDepot depot;
     private final PorteeLocataire portee;
 
-    public ModulesInactifsAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public ModulesInactifsAdaptateur(AccesFonctionnelDepot depot, PorteeLocataire portee) {
+        this.depot = depot;
         this.portee = portee;
     }
 
@@ -30,8 +30,7 @@ public class ModulesInactifsAdaptateur implements ModulesInactifs {
     @Transactional(readOnly = true)
     public Set<String> modulesInactifs(LocataireId locataire) {
         portee.appliquer(locataire);
-        return jdbc.sql(LocataireSql.MODULES_INACTIFS).param("id", locataire.valeur()).query(String.class).optional()
-                .map(ListeModulesMappeur::codes)
+        return depot.acces(locataire.valeur()).map(AccesFonctionnelEnregistrement::modulesInactifs).map(ListeModulesMappeur::codes)
                 .orElse(Set.of());
     }
 }

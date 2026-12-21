@@ -16,7 +16,7 @@ Aucun écran rattaché (module sans interface propre ou socle).
 
 ### `locataire.locataire`
 
-- Créée par le changeset `vinafood:locataire:001-registre` — ADR 0011, ADR 0017, ADR 0019, ADR 0020, ADR 0036
+- Créée par le changeset `vinafood:locataire:001-registre` — ADR 0011, ADR 0017, ADR 0019, ADR 0020, ADR 0036, ADR 0189, VF-69
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid OR current_setting('app.portee', true) = 'plateforme')`, écriture `(current_setting('app.portee', true) = 'plateforme')`
 - Droits du rôle applicatif : INSERT, SELECT, UPDATE
@@ -36,6 +36,9 @@ Aucun écran rattaché (module sans interface propre ou socle).
 | `modules_inactifs` | TEXT[] | oui | '{}' |
 | `offre_id` | UUID | non |  |
 | `fournisseur_identite` | JSONB | non |  |
+| `fournisseur_emetteur` | TEXT | non |  |
+| `fournisseur_est_actif` | BOOLEAN | oui |  |
+| `fournisseur_est_visible` | BOOLEAN | oui |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -43,7 +46,7 @@ Aucun écran rattaché (module sans interface propre ou socle).
 | `locataire_code_uk` | unicité | `UNIQUE (code)` |
 | `locataire_offre_fk` | clé étrangère | `FOREIGN KEY (offre_id) REFERENCES plateforme.offre (offre_id)` |
 
-Index : `locataire_emetteur_uk` unique ((fournisseur_identite ->> 'emetteur'))
+Index : `locataire_emetteur_uk` unique ((fournisseur_identite ->> 'emetteur')) ; `locataire_fournisseur_emetteur_uk` unique (fournisseur_emetteur)
 
 Opérations d'API qui la nomment : `GET /api/v1/plateforme/locataires` ; `POST /api/v1/plateforme/locataires` ; `GET /api/v1/plateforme/locataires/{id}` ; `GET /api/v1/plateforme/locataires/{id}/abonnement` ; `POST /api/v1/plateforme/locataires/{id}/abonnement` ; `GET /api/v1/plateforme/locataires/{id}/destruction` ; `POST /api/v1/plateforme/locataires/{id}/destruction` ; `POST /api/v1/plateforme/locataires/{id}/destruction/approbation` ; `GET /api/v1/plateforme/locataires/{id}/fournisseur-identite` ; `POST /api/v1/plateforme/locataires/{id}/fournisseur-identite` ; `GET /api/v1/plateforme/locataires/{id}/licences/releves` ; `GET /api/v1/plateforme/locataires/{id}/modules` ; `POST /api/v1/plateforme/locataires/{id}/modules` ; `POST /api/v1/plateforme/locataires/{id}/reactivation` ; `POST /api/v1/plateforme/locataires/{id}/suspension`
 

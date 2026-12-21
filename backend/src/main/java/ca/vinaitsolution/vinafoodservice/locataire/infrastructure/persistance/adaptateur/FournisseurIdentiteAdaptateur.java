@@ -16,18 +16,17 @@ import ca.vinaitsolution.vinafoodservice.locataire.domaine.exception.EmetteurDej
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.exception.LocataireIntrouvable;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.port.FournisseurIdentiteRepository;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.CodeLocataire;
+import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.depot.FournisseurIdentiteDepot;
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.enregistrement.FournisseurIdentiteEnregistrement;
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.mappeur.FournisseurIdentiteMappeur;
-import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.sql.LocataireSql;
 import org.springframework.dao.DataAccessException;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Fournisseur d'identité dans la colonne {@code fournisseur_identite} du registre des tenants, en portée plateforme (ADR 0011) :
@@ -37,12 +36,12 @@ import java.util.UUID;
 public class FournisseurIdentiteAdaptateur implements FournisseurIdentiteRepository, FournisseurIdentiteLecture, FournisseursIdentite,
         OrganisationLecture {
 
-    private final JdbcClient jdbc;
+    private final FournisseurIdentiteDepot depot;
     private final PorteePlateforme portee;
     private final JsonMapper json;
 
-    public FournisseurIdentiteAdaptateur(JdbcClient jdbc, PorteePlateforme portee, JsonMapper json) {
-        this.jdbc = jdbc;
+    public FournisseurIdentiteAdaptateur(FournisseurIdentiteDepot depot, PorteePlateforme portee, JsonMapper json) {
+        this.depot = depot;
         this.portee = portee;
         this.json = json;
     }
@@ -52,8 +51,8 @@ public class FournisseurIdentiteAdaptateur implements FournisseurIdentiteReposit
     public void enregistrer(FournisseurIdentite fournisseur) {
         portee.appliquer();
         try {
-            int lignes = jdbc.sql(LocataireSql.ENREGISTRER_FOURNISSEUR).param("id", fournisseur.locataire().valeur())
-                    .param("fournisseur", json.writeValueAsString(FournisseurIdentiteMappeur.document(fournisseur))).update();
+            int lignes = depot.enregistrer(fournisseur.locataire().valeur(),
+                    json.writeValueAsString(FournisseurIdentiteMappeur.document(fournisseur)));
             if (lignes == 0) {
                 throw new LocataireIntrouvable();
             }
@@ -89,18 +88,16 @@ public class FournisseurIdentiteAdaptateur implements FournisseurIdentiteReposit
     @Transactional(readOnly = true)
     public Optional<FournisseurIdentiteVue> actifParEmetteur(String emetteur) {
         portee.appliquer();
-        return jdbc.sql(LocataireSql.FOURNISSEUR_PAR_EMETTEUR).param("emetteur", emetteur)
-                .query((ligne, rang) -> FournisseurIdentiteMappeur.vue(new LocataireId(ligne.getObject("locataire_id", UUID.class)),
-                        document(ligne.getString("fournisseur")))).optional();
+        return depot.actifParEmetteur(emetteur)
+                .map(ligne -> FournisseurIdentiteMappeur.vue(new LocataireId(ligne.locataire()), document(ligne.document())));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<OrganisationVue> parCode(CodeLocataire code) {
         portee.appliquer();
-        return jdbc.sql(LocataireSql.ORGANISATION_PAR_CODE).param("code", code.valeur())
-                .query((ligne, rang) -> FournisseurIdentiteMappeur.organisation(ligne.getString("code"), ligne.getString("nom"),
-                        document(ligne.getString("fournisseur")))).optional();
+        return depot.ouverteParCode(code.valeur())
+                .map(ligne -> FournisseurIdentiteMappeur.organisation(ligne.code(), ligne.nom(), document(ligne.document())));
     }
 
     @Override
@@ -108,12 +105,11 @@ public class FournisseurIdentiteAdaptateur implements FournisseurIdentiteReposit
     @ReferentielBorne
     public List<OrganisationListeeVue> visibles() {
         portee.appliquer();
-        return jdbc.sql(LocataireSql.ORGANISATIONS_VISIBLES).param("limite", ReferentielBorne.MAXIMUM)
-                .query((ligne, rang) -> new OrganisationListeeVue(ligne.getString("code"), ligne.getString("nom"))).list();
+        return depot.visibles(Limit.of(ReferentielBorne.MAXIMUM));
     }
 
     private Optional<FournisseurIdentiteEnregistrement> parIdentifiant(LocataireId locataire) {
-        return jdbc.sql(LocataireSql.FOURNISSEUR).param("id", locataire.valeur()).query(String.class).optional().map(this::document);
+        return depot.document(locataire.valeur()).map(this::document);
     }
 
     private FournisseurIdentiteEnregistrement document(String texte) {

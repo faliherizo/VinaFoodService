@@ -65,6 +65,20 @@ public class ModificationMenuJpa {
     protected ModificationMenuJpa() {
     }
 
+    /** Remplacement du repas désigné, sous cet identifiant. */
+    public ModificationMenuJpa(UUID id, RepasCycleJpa.Cle repas, Changement changement) {
+        this.locataireId = repas.locataireId();
+        this.id = id;
+        this.cycleId = repas.cycleId();
+        this.jour = repas.jour();
+        this.typeRepasId = repas.typeRepasId();
+        this.avant = List.copyOf(changement.avant());
+        this.apres = List.copyOf(changement.apres());
+        this.motif = changement.motif().orElse(null);
+        this.auteur = changement.auteur();
+        this.le = changement.le();
+    }
+
     public int jour() {
         return jour;
     }

@@ -7,17 +7,14 @@ import ca.vinaitsolution.vinafoodservice.locataire.domaine.entite.ModulesLocatai
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.port.ModulesLocataireRepository;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.CodeModule;
 import ca.vinaitsolution.vinafoodservice.locataire.domaine.valeur.OffreId;
+import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.depot.AccesFonctionnelDepot;
+import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.enregistrement.AccesFonctionnelEnregistrement;
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.mappeur.ListeModulesMappeur;
-import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.persistance.sql.LocataireSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -27,11 +24,11 @@ import java.util.stream.Collectors;
 @Repository
 public class ModulesLocataireRepositoryAdaptateur implements ModulesLocataireRepository, ModulesLocataireLecture {
 
-    private final JdbcClient jdbc;
+    private final AccesFonctionnelDepot depot;
     private final PorteePlateforme portee;
 
-    public ModulesLocataireRepositoryAdaptateur(JdbcClient jdbc, PorteePlateforme portee) {
-        this.jdbc = jdbc;
+    public ModulesLocataireRepositoryAdaptateur(AccesFonctionnelDepot depot, PorteePlateforme portee) {
+        this.depot = depot;
         this.portee = portee;
     }
 
@@ -39,31 +36,28 @@ public class ModulesLocataireRepositoryAdaptateur implements ModulesLocataireRep
     @Transactional(readOnly = true)
     public Optional<ModulesLocataire> charger(LocataireId locataire) {
         portee.appliquer();
-        return jdbc.sql(LocataireSql.ACCES_FONCTIONNEL).param("id", locataire.valeur())
-                .query((ligne, rang) -> acces(locataire, ligne)).optional();
+        return depot.acces(locataire.valeur()).map(ligne -> acces(locataire, ligne));
     }
 
-    private static ModulesLocataire acces(LocataireId locataire, ResultSet ligne) throws SQLException {
-        Set<CodeModule> inactifs = ListeModulesMappeur.codes(ligne.getString("inactifs")).stream().map(CodeModule::new)
+    private static ModulesLocataire acces(LocataireId locataire, AccesFonctionnelEnregistrement ligne) {
+        Set<CodeModule> inactifs = ListeModulesMappeur.codes(ligne.modulesInactifs()).stream().map(CodeModule::new)
                 .collect(Collectors.toSet());
-        return new ModulesLocataire(locataire, inactifs, Optional.ofNullable(ligne.getString("offre")).map(UUID::fromString).map(OffreId::new));
+        return new ModulesLocataire(locataire, inactifs, Optional.ofNullable(ligne.offre()).map(OffreId::new));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Set<String>> inactifs(LocataireId locataire) {
         portee.appliquer();
-        return jdbc.sql(LocataireSql.MODULES_INACTIFS).param("id", locataire.valeur()).query(String.class).optional()
-                .map(ListeModulesMappeur::codes);
+        return depot.acces(locataire.valeur()).map(AccesFonctionnelEnregistrement::modulesInactifs).map(ListeModulesMappeur::codes);
     }
 
     @Override
     @Transactional
     public void enregistrer(ModulesLocataire modules) {
         portee.appliquer();
-        jdbc.sql(LocataireSql.ENREGISTRER_MODULES_INACTIFS).param("id", modules.locataire().valeur())
-                .param("inactifs", ListeModulesMappeur.liste(modules.inactifs().stream().map(CodeModule::valeur).toList()))
-                .param("offre", modules.offre().map(offre -> offre.valeur().toString()).orElse(null))
-                .update();
+        depot.definir(modules.locataire().valeur(),
+                ListeModulesMappeur.colonne(modules.inactifs().stream().map(CodeModule::valeur).toList()),
+                modules.offre().map(OffreId::valeur).orElse(null));
     }
 }

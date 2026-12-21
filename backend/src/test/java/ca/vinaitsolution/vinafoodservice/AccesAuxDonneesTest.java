@@ -33,7 +33,9 @@ class AccesAuxDonneesTest {
     /** Nommés un à un : un paquet « dialecte » ouvert ailleurs ne suffit pas à échapper à la règle. */
     private static final Set<String> DIALECTES = Set.of(
             ArchitectureTest.RACINE + ".commun.infrastructure.locataire.dialecte.postgresql.adaptateur",
-            ArchitectureTest.RACINE + ".commun.infrastructure.persistance.dialecte.postgresql.adaptateur");
+            ArchitectureTest.RACINE + ".commun.infrastructure.persistance.dialecte.postgresql.adaptateur",
+            // Destruction d'un tenant : fonction de la base qui parcourt son catalogue (ADR 0017, lot 5 de l'ADR 0189).
+            ArchitectureTest.RACINE + ".locataire.infrastructure.persistance.dialecte.postgresql.adaptateur");
     /** Le nom d'un type couvre ses types imbriqués ({@code JdbcClient$StatementSpec}). */
     private static final List<String> ACCES_JDBC = List.of("org.springframework.jdbc.core.", "javax.sql.", "java.sql.Connection",
             "java.sql.Statement", "java.sql.PreparedStatement");

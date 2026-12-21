@@ -15,8 +15,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Entité JPA de {@code menu.regle_composition} (ADR 0009, 0119), lue seulement par JPA : insérée à la création, puis écrite par mise
- * à jour conditionnelle sur la version lue (ADR 0040), en SQL natif paramétré. Chaque paramètre est une colonne typée.
+ * Entité JPA de {@code menu.regle_composition} (ADR 0009, 0119) : insérée à la création, puis écrite par la seule mise à jour
+ * conditionnelle sur la version lue (ADR 0040) ; les colonnes ne sont donc pas modifiables par la session. Chaque paramètre est une
+ * colonne typée.
  */
 @Entity
 @Table(schema = "menu", name = "regle_composition")
@@ -89,6 +90,23 @@ public class RegleCompositionJpa {
     }
 
     protected RegleCompositionJpa() {
+    }
+
+    public RegleCompositionJpa(Cle cle, Definition definition, Parametres parametres) {
+        this.locataireId = cle.locataireId();
+        this.id = cle.id();
+        this.strategie = definition.strategie();
+        this.severite = definition.severite();
+        this.estActive = definition.estActive();
+        this.version = definition.revision().version();
+        this.modifiePar = definition.revision().modifiePar();
+        this.modifieLe = definition.revision().modifieLe();
+        this.familles = parametres.familles();
+        this.accordsPremiere = parametres.accordsPremiere();
+        this.accordsSeconde = parametres.accordsSeconde();
+        this.seuil = parametres.seuil().orElse(null);
+        this.typesRepas = parametres.typesRepas();
+        this.typesPlat = parametres.typesPlat();
     }
 
     public UUID locataireId() {
