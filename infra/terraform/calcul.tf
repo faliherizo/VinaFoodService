@@ -163,6 +163,7 @@ module "configuration_api" {
   cidr_annuaires            = var.cidr_annuaires
   cidr_vpc                  = var.cidr_vpc
   nombre_zones              = var.nombre_zones
+  prefixe_secrets_echanges  = local.prefixe_secrets_echanges
   secrets = {
     db_application           = aws_secretsmanager_secret.db_application.arn
     proprietaire             = aws_db_instance.principale.master_user_secret[0].secret_arn

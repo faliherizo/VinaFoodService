@@ -181,6 +181,33 @@ run "secrets_de_l_annuaire_et_du_second_facteur_lus_dans_le_coffre" {
   }
 }
 
+run "secrets_des_connecteurs_lus_a_chaud_sous_le_prefixe_de_l_environnement" {
+  command = plan
+  assert {
+    condition = alltrue([for paire in ["VINAFOOD_ECHANGES_COFFRE=aws",
+      "VINAFOOD_ECHANGES_COFFRE_PREFIXE=vinafood-donneur-ordre-demo-production/echanges",
+    "VINAFOOD_ECHANGES_COFFRE_REGION=ca-central-1"] : contains([for e in local.environnement_api : "${e.name}=${e.value}"], paire)])
+    error_message = "L'API lit les secrets des connecteurs à chaud dans Secrets Manager, sous le préfixe de l'environnement (ADR 0188)."
+  }
+  assert {
+    condition = local.lecture_secrets_echanges.Resource == (
+    "arn:aws:secretsmanager:ca-central-1:123456789012:secret:vinafood-donneur-ordre-demo-production/echanges/*")
+    error_message = "La tâche de l'API ne lit que les secrets des connecteurs de son environnement."
+  }
+  assert {
+    condition     = local.lecture_secrets_echanges.Action == ["secretsmanager:GetSecretValue"]
+    error_message = "Lecture seule des secrets des connecteurs : ni liste, ni écriture."
+  }
+  assert {
+    condition     = local.dechiffrement_secrets_echanges.StringEquals["kms:ViaService"] == "secretsmanager.ca-central-1.amazonaws.com"
+    error_message = "La clé des secrets des connecteurs ne déchiffre qu'à travers Secrets Manager."
+  }
+  assert {
+    condition     = aws_kms_key.secrets_echanges.enable_key_rotation
+    error_message = "La clé des secrets des connecteurs tourne chaque année."
+  }
+}
+
 run "annuaires_limites_aux_reseaux_declares" {
   command = plan
   variables {

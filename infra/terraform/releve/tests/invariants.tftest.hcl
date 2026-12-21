@@ -91,6 +91,19 @@ run "secrets_hors_definition_de_tache" {
   }
 }
 
+run "secrets_des_connecteurs_lus_dans_les_repliques" {
+  command = plan
+  assert {
+    condition     = contains([for e in local.environnement_api : "${e.name}=${e.value}"], "VINAFOOD_ECHANGES_COFFRE_PREFIXE=vinafood-donneur-ordre-demo-production/echanges")
+    error_message = "Les répliques des secrets des connecteurs gardent le nom de la région principale (ADR 0188)."
+  }
+  assert {
+    condition = local.lecture_secrets_echanges.Resource == (
+    "arn:aws:secretsmanager:ca-west-1:123456789012:secret:vinafood-donneur-ordre-demo-production/echanges/*")
+    error_message = "À la relève, la tâche de l'API ne lit que les répliques des secrets des connecteurs de son environnement."
+  }
+}
+
 run "mandataires_de_confiance_du_vpc_de_releve" {
   command = plan
   assert {

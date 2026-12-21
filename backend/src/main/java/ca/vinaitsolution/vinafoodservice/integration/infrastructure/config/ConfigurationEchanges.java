@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestio
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.TesterConnecteurGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.commande.gestionnaire.TirerListePrixGestionnaire;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.CibleListesPrix;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.CoffreSecrets;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.CommandesAttendues;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.ConnecteurFournisseur;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.ConnecteurLecture;
@@ -38,6 +39,7 @@ import ca.vinaitsolution.vinafoodservice.integration.application.service.Connect
 import ca.vinaitsolution.vinafoodservice.integration.application.service.ExpeditionBons;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.PorteeEchanges;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.RapprochementAvis;
+import ca.vinaitsolution.vinafoodservice.integration.application.service.SecretsConnecteurs;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.SuiviEchanges;
 import ca.vinaitsolution.vinafoodservice.integration.application.service.TirageListesPrix;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.politique.PolitiqueResilience;
@@ -51,32 +53,60 @@ import ca.vinaitsolution.vinafoodservice.integration.infrastructure.fournisseur.
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientHttpEchanges;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.json.adaptateur.ContenusBonsAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.json.adaptateur.LectureAvisLivraisonAdaptateur;
+import ca.vinaitsolution.vinafoodservice.integration.infrastructure.proprietes.ProprietesCoffreSecrets;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.proprietes.ProprietesEchanges;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.publication.adaptateur.AvisLivraisonPubliesAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.publication.adaptateur.EnvoisBonsAdaptateur;
-import ca.vinaitsolution.vinafoodservice.integration.infrastructure.secret.SecretsConnecteurs;
+import ca.vinaitsolution.vinafoodservice.integration.infrastructure.secret.adaptateur.CoffreSecretsAwsAdaptateur;
+import ca.vinaitsolution.vinafoodservice.integration.infrastructure.secret.adaptateur.CoffreSecretsLocalAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.signature.adaptateur.SignaturesAvisAdaptateur;
 import org.springframework.context.annotation.Bean;
+import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
+import software.amazon.awssdk.services.secretsmanager.SecretsManagerClientBuilder;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Assemblage des échanges fournisseurs (VF-28, ADR 0157 et 0158) : stratégies offertes (API REST JSON, démonstration), secrets du coffre,
- * client HTTP borné, services et gestionnaires. La cible des listes de prix et les commandes attendues sont publiées par la tarification
+ * Assemblage des échanges fournisseurs (VF-28, ADR 0157 et 0158) : stratégies offertes (API REST JSON, démonstration), secrets du coffre
+ * lus à chaud (VF-61, ADR 0188 : le coffre est une donnée de configuration, jamais une condition du code métier), client HTTP borné, services et gestionnaires. La cible des listes de prix et les commandes attendues sont publiées par la tarification
  * et l'approvisionnement ; integration n'en nomme aucune implémentation.
  */
 @Configuration
 public class ConfigurationEchanges {
 
+    static final Duration DELAI_COFFRE = Duration.ofSeconds(5);
+
     @Bean
-    SecretsConnecteurs secretsConnecteurs(ProprietesEchanges proprietes, JsonMapper json) {
-        return new SecretsConnecteurs(proprietes.secrets().isEmpty() ? Map.of()
-                : json.readValue(proprietes.secrets(), new TypeReference<Map<String, String>>() {
-                }));
+    CoffreSecrets coffreSecrets(ProprietesEchanges echanges, ProprietesCoffreSecrets coffre, JsonMapper json) {
+        return switch (coffre.type()) {
+            case LOCAL -> new CoffreSecretsLocalAdaptateur(echanges.secrets().isEmpty() ? Map.of()
+                    : json.readValue(echanges.secrets(), new TypeReference<Map<String, String>>() {
+                    }));
+            case AWS -> new CoffreSecretsAwsAdaptateur(clientSecretsManager(coffre), coffre.prefixe());
+        };
+    }
+
+    /**
+     * Justificatifs de la chaîne par défaut d'AWS (rôle de la tâche en exploitation), même transport que le stockage objet ; chaque
+     * lecture, reprises du SDK comprises, est bornée à {@code DELAI_COFFRE} : au-delà, le coffre est injoignable.
+     */
+    static SecretsManagerClient clientSecretsManager(ProprietesCoffreSecrets coffre) {
+        SecretsManagerClientBuilder construction = SecretsManagerClient.builder().region(Region.of(coffre.region()))
+                .httpClient(UrlConnectionHttpClient.create()).overrideConfiguration(reglage -> reglage.apiCallTimeout(DELAI_COFFRE));
+        coffre.pointAccesDeclare().ifPresent(construction::endpointOverride);
+        return construction.build();
+    }
+
+    @Bean
+    SecretsConnecteurs secretsConnecteurs(CoffreSecrets coffre, Horloge horloge, ProprietesCoffreSecrets proprietes) {
+        return new SecretsConnecteurs(coffre, horloge, new SecretsConnecteurs.Reglages(proprietes.garde(), proprietes.relectureMinimale()));
     }
 
     @Bean

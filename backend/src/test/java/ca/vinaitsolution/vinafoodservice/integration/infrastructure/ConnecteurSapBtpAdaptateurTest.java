@@ -28,7 +28,6 @@ import ca.vinaitsolution.vinafoodservice.integration.doublure.ProfilsODataMemoir
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.comptable.adaptateur.ConnecteurSapBtpAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientHttpEchanges;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientODataComptable;
-import ca.vinaitsolution.vinafoodservice.integration.infrastructure.secret.SecretsConnecteurs;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -49,6 +48,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.Assertions.tuple;
 
 /**
@@ -84,7 +84,7 @@ class ConnecteurSapBtpAdaptateurTest implements PasserelleComptableContrat {
     private final ProfilsODataMemoire profils = new ProfilsODataMemoire();
     private final ConnecteurSapBtpAdaptateur sap = new ConnecteurSapBtpAdaptateur(new ClientODataComptable(FournisseurSimule.client(
             new ClientHttpEchanges.Reglages(Duration.ofSeconds(2), Duration.ofSeconds(2), 1_000_000, true)),
-            new SecretsConnecteurs(Map.of(locataire.valeur() + "/comptable-essai", "client-essai:secret essai&=",
+            SecretsEssai.locaux(Map.of(locataire.valeur() + "/comptable-essai", "client-essai:secret essai&=",
                     locataire.valeur() + "/sans-separateur", "secret-seul")), hotes, JsonMapper.builder().build()), profils);
 
     ConnecteurSapBtpAdaptateurTest() {
@@ -226,6 +226,22 @@ class ConnecteurSapBtpAdaptateurTest implements PasserelleComptableContrat {
         // Act & Assert
         assertThatExceptionOfType(EchangeEchoue.class).isThrownBy(() -> sap.envoyer(connecteur, PasserelleComptableContrat.ecriture(
                 "ENGAGEMENT"))).satisfies(echec -> assertThat(echec.code()).isEqualTo(code));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"401", "403"})
+    void doitRelireLeSecretUneFoisQuandLeServeurDAutorisationLeRefuse(int statut) {
+        // Arrange
+        simule.programmer("/oauth/token", new FournisseurSimule.Reponse(statut, "{}", Duration.ZERO));
+        ConnecteurComptable connecteur = connecteurComptable();
+
+        // Act
+        Throwable echec = catchThrowable(() -> sap.tester(connecteur));
+
+        // Assert
+        assertThat(echec).isInstanceOfSatisfying(EchangeEchoue.class,
+                refus -> assertThat(refus.code()).isEqualTo(EchangeEchoue.AUTHENTIFICATION_REFUSEE));
+        assertThat(simule.recues()).extracting(FournisseurSimule.Recue::chemin).containsExactly("/v1/oauth/token", "/v1/oauth/token");
     }
 
     @ParameterizedTest

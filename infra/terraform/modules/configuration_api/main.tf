@@ -45,6 +45,15 @@ variable "region" {
   type = string
 }
 
+variable "prefixe_secrets_echanges" {
+  type        = string
+  description = "Préfixe des noms des secrets des connecteurs dans Secrets Manager, sans barre finale (VF-61, ADR 0188)"
+  validation {
+    condition     = can(regex("^[A-Za-z0-9/_+=.@-]+[^/]$", var.prefixe_secrets_echanges))
+    error_message = "Le préfixe des secrets des connecteurs ne finit pas par une barre oblique."
+  }
+}
+
 variable "secrets" {
   type = object({
     db_application           = string
@@ -86,6 +95,10 @@ output "environnement" {
     { name = "VINAFOOD_PHOTOS_STOCKAGE", value = "objet" },
     { name = "VINAFOOD_PHOTOS_SEAU", value = var.seau_documents },
     { name = "VINAFOOD_PHOTOS_REGION", value = var.region },
+    # VF-61 (ADR 0188) : secrets des connecteurs lus à chaud dans Secrets Manager (rotation sans redémarrage), sous ce préfixe.
+    { name = "VINAFOOD_ECHANGES_COFFRE", value = "aws" },
+    { name = "VINAFOOD_ECHANGES_COFFRE_PREFIXE", value = var.prefixe_secrets_echanges },
+    { name = "VINAFOOD_ECHANGES_COFFRE_REGION", value = var.region },
   ]
 }
 

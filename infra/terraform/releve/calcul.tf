@@ -56,6 +56,25 @@ resource "aws_iam_role" "tache_api" {
   })
 }
 
+# Secrets des connecteurs répliqués par l'exploitation dans la région de relève (VF-61, ADR 0188), chiffrés par la clé de relève.
+resource "aws_iam_role_policy" "tache_api_secrets_echanges" {
+  name = "secrets-echanges"
+  role = aws_iam_role.tache_api.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      local.lecture_secrets_echanges,
+      {
+        Sid       = "DechiffrementParSecretsManager"
+        Effect    = "Allow"
+        Action    = ["kms:Decrypt"]
+        Resource  = [data.aws_kms_alias.releve.target_key_arn]
+        Condition = { StringEquals = { "kms:ViaService" = "secretsmanager.${var.region}.amazonaws.com" } }
+      }
+    ]
+  })
+}
+
 resource "aws_iam_role_policy" "tache_api_documents" {
   name = "documents"
   role = aws_iam_role.tache_api.id
@@ -76,6 +95,13 @@ resource "aws_iam_role_policy" "tache_api_documents" {
 
 locals {
   secret_proprietaire = data.aws_db_instance.releve.master_user_secret[0].secret_arn
+  # Déclaration nommée : l'invariant (tests/) la lit au plan.
+  lecture_secrets_echanges = {
+    Sid      = "LectureDesSecretsDesConnecteurs"
+    Effect   = "Allow"
+    Action   = ["secretsmanager:GetSecretValue"]
+    Resource = "arn:aws:secretsmanager:${var.region}:${data.aws_caller_identity.courant.account_id}:secret:${local.prefixe}/echanges/*"
+  }
   journal = {
     logDriver = "awslogs"
     options = {
@@ -101,6 +127,8 @@ module "configuration_api" {
   # Lu du VPC de veille, jamais ressaisi : les mandataires de confiance et la garde SSRF en dépendent (ADR 0045, ADR 0058).
   cidr_vpc     = data.aws_vpc.releve.cidr_block
   nombre_zones = var.nombre_zones
+  # Les répliques gardent le nom du secret de la région principale (VF-61, ADR 0188) : même préfixe qu'en production.
+  prefixe_secrets_echanges = "${local.prefixe}/echanges"
   secrets = {
     db_application           = data.aws_secretsmanager_secret.application["db-application"].arn
     proprietaire             = local.secret_proprietaire

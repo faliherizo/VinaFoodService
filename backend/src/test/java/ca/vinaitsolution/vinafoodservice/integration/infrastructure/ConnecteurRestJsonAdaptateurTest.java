@@ -2,7 +2,9 @@ package ca.vinaitsolution.vinafoodservice.integration.infrastructure;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
+import ca.vinaitsolution.vinafoodservice.integration.application.port.CoffreSecrets;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.ConnecteurFournisseur;
+import ca.vinaitsolution.vinafoodservice.integration.application.service.SecretsConnecteurs;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ListePrixTireeVue;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.PrixTireVue;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.Connecteur;
@@ -15,32 +17,38 @@ import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.CodeProtocol
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.FrequenceTirage;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.HotesAutorises;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ReferenceSecret;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ValeurSecrete;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.VersionsSecret;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.ConnecteurFournisseurContrat;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.EchangesFabrique;
 import ca.vinaitsolution.vinafoodservice.integration.doublure.EchangesMemoire;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.fournisseur.adaptateur.ConnecteurRestJsonAdaptateur;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.http.ClientHttpEchanges;
-import ca.vinaitsolution.vinafoodservice.integration.infrastructure.secret.SecretsConnecteurs;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 /**
  * Stratégie API REST JSON générique (VF-28, ADR 0157) face au serveur fournisseur simulé : contrat du port, jeton porteur tiré du
- * coffre, clé d'idempotence du bon, hôte revérifié à l'appel, réponses refusées, illisibles ou trop longues, délai dépassé.
+ * coffre (relu une fois après un refus 401, VF-61), clé d'idempotence du bon, hôte revérifié à l'appel, réponses refusées, illisibles ou trop longues, délai dépassé.
  */
 class ConnecteurRestJsonAdaptateurTest implements ConnecteurFournisseurContrat {
 
@@ -58,7 +66,7 @@ class ConnecteurRestJsonAdaptateurTest implements ConnecteurFournisseurContrat {
     private final EchangesMemoire hotes = new EchangesMemoire();
     private final ConnecteurRestJsonAdaptateur rest = new ConnecteurRestJsonAdaptateur(FournisseurSimule.client(
             new ClientHttpEchanges.Reglages(Duration.ofSeconds(2), DELAI_REPONSE, 4096, true)),
-            new SecretsConnecteurs(Map.of(locataire.valeur() + "/fournisseur-essai", "jeton-essai")), hotes, JsonMapper.builder().build());
+            SecretsEssai.locaux(Map.of(locataire.valeur() + "/fournisseur-essai", "jeton-essai")), hotes, JsonMapper.builder().build());
 
     ConnecteurRestJsonAdaptateurTest() {
         hotes.enregistrer(ListeHotesAutorises.vide(locataire).remplacer(new HotesAutorises(Set.of("localhost")),
@@ -246,5 +254,71 @@ class ConnecteurRestJsonAdaptateurTest implements ConnecteurFournisseurContrat {
 
         // Assert
         assertThat(exige).isTrue();
+    }
+
+    @Test
+    void doitRelireLeSecretTourneAuCoffreEtRejouerLAppelApresUnRefus() {
+        // Arrange
+        AtomicReference<String> auCoffre = new AtomicReference<>("jeton-ancien");
+        AtomicInteger lectures = new AtomicInteger();
+        ConnecteurRestJsonAdaptateur tournant = adaptateur((locataireLu, reference) -> {
+            lectures.incrementAndGet();
+            return VersionsSecret.seule(new ValeurSecrete(auCoffre.get()));
+        });
+        Connecteur connecteur = connecteur();
+        tournant.tester(connecteur);
+        auCoffre.set("jeton-nouveau");
+        simule.exiger("/sante", "Bearer jeton-nouveau");
+
+        // Act
+        tournant.tester(connecteur);
+
+        // Assert
+        assertThat(simule.recues()).extracting(recue -> recue.entetes().get("Authorization"))
+                .containsExactly("Bearer jeton-ancien", "Bearer jeton-ancien", "Bearer jeton-nouveau");
+        assertThat(lectures).hasValue(2);
+    }
+
+    @Test
+    void doitEchouerApresUneSeuleRelectureQuandLeFournisseurRefuseEncore() {
+        // Arrange
+        AtomicInteger lectures = new AtomicInteger();
+        ConnecteurRestJsonAdaptateur refuse = adaptateur((locataireLu, reference) -> {
+            lectures.incrementAndGet();
+            return VersionsSecret.seule(new ValeurSecrete("jeton-perime"));
+        });
+        simule.exiger("/bons", "Bearer jeton-attendu");
+        Connecteur connecteur = connecteur();
+        EnvoiBon envoi = EchangesFabrique.envoi(locataire, connecteur.fournisseur(), UUID.randomUUID());
+
+        // Act
+        Throwable echec = catchThrowable(() -> refuse.envoyerBon(connecteur, envoi));
+
+        // Assert
+        assertThat(echec).isInstanceOfSatisfying(EchangeEchoue.class,
+                refus -> assertThat(refus.code()).isEqualTo(EchangeEchoue.REFUS_FOURNISSEUR));
+        assertThat(simule.recues()).hasSize(2);
+        assertThat(lectures).hasValue(2);
+    }
+
+    @Test
+    void doitRejouerUnRefus403CommeUnRefus401() {
+        // Arrange
+        simule.programmer("/sante", new FournisseurSimule.Reponse(403, "{}", Duration.ZERO));
+        Connecteur connecteur = connecteur();
+
+        // Act
+        Throwable echec = catchThrowable(() -> rest.tester(connecteur));
+
+        // Assert
+        assertThat(echec).isInstanceOfSatisfying(EchangeEchoue.class,
+                refus -> assertThat(refus.code()).isEqualTo(EchangeEchoue.REFUS_FOURNISSEUR));
+        assertThat(simule.recues()).hasSize(2);
+    }
+
+    private ConnecteurRestJsonAdaptateur adaptateur(CoffreSecrets coffre) {
+        return new ConnecteurRestJsonAdaptateur(FournisseurSimule.client(new ClientHttpEchanges.Reglages(Duration.ofSeconds(2),
+                DELAI_REPONSE, 4096, true)), new SecretsConnecteurs(coffre, new HorlogeReglable(Instant.parse("2026-12-20T12:00:00Z")),
+                SecretsEssai.REGLAGES), hotes, JsonMapper.builder().build());
     }
 }

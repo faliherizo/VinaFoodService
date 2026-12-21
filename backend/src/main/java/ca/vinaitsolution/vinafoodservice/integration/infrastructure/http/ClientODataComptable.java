@@ -1,13 +1,17 @@
 package ca.vinaitsolution.vinafoodservice.integration.infrastructure.http;
 
+import ca.vinaitsolution.vinafoodservice.integration.application.service.SecretsConnecteurs;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.ConnecteurComptable;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.ProfilOData;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.EchangeEchoue;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.SecretIntrouvable;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.exception.SecretRefuse;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.ListeHotesAutorisesRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.AdresseConnecteur;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.EnvoiSecret;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.NomOData;
-import ca.vinaitsolution.vinafoodservice.integration.infrastructure.secret.SecretsConnecteurs;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ReferenceSecret;
+import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ValeurSecrete;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -26,8 +30,8 @@ import java.util.Optional;
 
 /**
  * Client OData v4 de la plateforme d'intégration comptable (VF-27, ADR 0161 ; hypothèses H1 à H6, la spécification étant inconnue) :
- * jeton OAuth 2.0 « client credentials » obtenu à chaque opération (secret du coffre {@code client_id:client_secret}, envoyé en HTTP
- * Basic ou dans le corps selon le profil OData du tenant, VF-47, ADR 0175), URL et {@code $filter} composés des seuls noms validés du
+ * jeton OAuth 2.0 « client credentials » obtenu à chaque opération (secret du coffre {@code client_id:client_secret}, lu à chaud et
+ * relu une fois si le serveur d'autorisation le refuse par 401 ou 403, ADR 0188 ; envoyé en HTTP Basic ou dans le corps selon le profil OData du tenant, VF-47, ADR 0175), URL et {@code $filter} composés des seuls noms validés du
  * profil, valeurs encodées,
  * lectures paginées par {@code @odata.nextLink} sur le même hôte (au plus {@value #PAGES_MAXIMUM} pages et 5 000 lignes), écritures
  * idempotentes par l'en-tête {@value #IDEMPOTENCE}. Adresses revérifiées contre la liste du tenant à chaque appel ; ni jeton ni secret
@@ -111,14 +115,9 @@ public class ClientODataComptable {
 
     private Map<String, String> entetes(Session session) {
         ConnecteurComptable connecteur = session.connecteur();
-        String secret = connecteur.parametres().acces().secret().flatMap(reference -> secrets.secret(connecteur.locataire(), reference))
-                .filter(valeur -> valeur.indexOf(':') > 0).orElseThrow(() -> new EchangeEchoue(EchangeEchoue.SECRET_ABSENT));
+        ReferenceSecret reference = connecteur.parametres().acces().secret().orElseThrow(SecretIntrouvable::new);
         URI jeton = autorisee(connecteur, connecteur.parametres().acces().jeton());
-        ClientHttpEchanges.Reponse reponse = session.profil().envoiSecret() == EnvoiSecret.CORPS
-                ? client.appeler(jeton, Map.of("Content-Type", FORMULAIRE, "Accept", "application/json"), dansLeCorps(secret))
-                : client.appeler(jeton, Map.of("Authorization", "Basic " + Base64.getEncoder().encodeToString(
-                        secret.getBytes(StandardCharsets.UTF_8)), "Content-Type", FORMULAIRE, "Accept", "application/json"),
-                        OCTROI.getBytes(StandardCharsets.UTF_8));
+        ClientHttpEchanges.Reponse reponse = secrets.utiliser(connecteur.locataire(), reference, secret -> jeton(session, jeton, secret));
         if (!reponse.estReussie()) {
             throw new EchangeEchoue(EchangeEchoue.AUTHENTIFICATION_REFUSEE);
         }
@@ -127,6 +126,23 @@ public class ClientODataComptable {
             throw new EchangeEchoue(EchangeEchoue.REPONSE_ILLISIBLE);
         }
         return Map.of("Authorization", "Bearer " + acces.asString(), "Accept", "application/json");
+    }
+
+    /** Demande de jeton ; un refus 401 ou 403 désigne le secret, que l'appelant relit au coffre une fois. */
+    private ClientHttpEchanges.Reponse jeton(Session session, URI jeton, ValeurSecrete secret) {
+        String identifiants = secret.valeur();
+        if (identifiants.indexOf(':') <= 0) {
+            throw new SecretIntrouvable();
+        }
+        ClientHttpEchanges.Reponse reponse = session.profil().envoiSecret() == EnvoiSecret.CORPS
+                ? client.appeler(jeton, Map.of("Content-Type", FORMULAIRE, "Accept", "application/json"), dansLeCorps(identifiants))
+                : client.appeler(jeton, Map.of("Authorization", "Basic " + Base64.getEncoder().encodeToString(
+                        identifiants.getBytes(StandardCharsets.UTF_8)), "Content-Type", FORMULAIRE, "Accept", "application/json"),
+                        OCTROI.getBytes(StandardCharsets.UTF_8));
+        if (reponse.statut() == NON_AUTHENTIFIE || reponse.statut() == INTERDIT) {
+            throw new SecretRefuse(EchangeEchoue.AUTHENTIFICATION_REFUSEE);
+        }
+        return reponse;
     }
 
     /** Identifiants du client dans le formulaire (RFC 6749 § 2.3.1), chacun encodé. */

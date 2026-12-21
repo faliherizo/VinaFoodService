@@ -864,6 +864,7 @@
       "integration.echanges.capacite-non-offerte": "Ce connecteur n'assure pas cet échange",
       "integration.echanges.capacites-vides": "Choisissez au moins un échange assuré par le connecteur",
       "integration.echanges.code-produit-invalide": "Code produit invalide (1 à 40 caractères imprimables)",
+      "integration.echanges.coffre-injoignable": "Le gestionnaire de secrets est injoignable ; nouvel essai plus tard",
       "integration.echanges.connecteur-introuvable": "Ce fournisseur n'a pas de connecteur réglé",
       "integration.echanges.delai-depasse": "Le fournisseur n'a pas répondu dans le délai",
       "integration.echanges.disjoncteur-ouvert": "Connecteur suspendu après des échecs répétés ; nouvel essai plus tard",

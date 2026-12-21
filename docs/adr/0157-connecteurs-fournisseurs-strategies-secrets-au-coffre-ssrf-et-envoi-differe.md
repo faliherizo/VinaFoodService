@@ -58,7 +58,7 @@ appelle le fournisseur hors de toute transaction.
   - ~~**réassociation DNS** (TOCTOU) : l'hôte est résolu et contrôlé, puis le client HTTP du JDK résout à nouveau~~ — levé par
     l'[ADR 0181](0181-epinglage-de-l-adresse-resolue-des-appels-sortants.md) (VF-53) : l'adresse contrôlée est celle de la connexion ;
   - les secrets se fournissent par variable d'environnement : ajouter un secret exige un redéploiement (un gestionnaire de secrets
-    interrogé à chaud est une suite) ;
+    interrogé à chaud est une suite) — levée par l'[ADR 0188](0188-secrets-des-connecteurs-lus-a-chaud-au-coffre.md) (VF-61) ;
   - le bon part au plus une minute après l'émission (cadence du passage) ;
   - un tirage mis en quarantaine compte comme un succès du connecteur ; la quarantaine se lit dans la tarification et le tableau
     de bord.
