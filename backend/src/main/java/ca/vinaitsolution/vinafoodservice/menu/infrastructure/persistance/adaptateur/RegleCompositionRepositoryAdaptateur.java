@@ -5,6 +5,8 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.CleVerrou;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.VerrouTransactionnel;
 import ca.vinaitsolution.vinafoodservice.menu.application.port.ReglesLecture;
 import ca.vinaitsolution.vinafoodservice.menu.application.vue.RegleVue;
 import ca.vinaitsolution.vinafoodservice.menu.domaine.entite.RegleComposition;
@@ -39,24 +41,28 @@ import java.util.stream.IntStream;
 @Repository
 public class RegleCompositionRepositoryAdaptateur implements RegleCompositionRepository, ReglesLecture {
 
+    private static final String USAGE_VERROU = "menu.regle_composition";
+
     private final RegleCompositionDepot depot;
     private final EntityManager entites;
     private final PorteeLocataire portee;
+    private final VerrouTransactionnel verrou;
 
-    public RegleCompositionRepositoryAdaptateur(RegleCompositionDepot depot, EntityManager entites, PorteeLocataire portee) {
+    public RegleCompositionRepositoryAdaptateur(RegleCompositionDepot depot, EntityManager entites, PorteeLocataire portee,
+                                                VerrouTransactionnel verrou) {
         this.depot = depot;
         this.entites = entites;
         this.portee = portee;
+        this.verrou = verrou;
     }
 
     @Override
     @Transactional
     public void ajouter(RegleComposition regle) {
         portee.appliquer(regle.locataire());
-        // Verrou consultatif de transaction par tenant (libéré à la fin de la transaction) : le compte et l'insertion qui suivent
+        // Verrou applicatif de transaction par tenant (libéré à la fin de la transaction) : le compte et l'insertion qui suivent
         // sont sérialisés entre créations simultanées, sinon deux 30e règles passeraient le plafond (READ COMMITTED).
-        entites.createNativeQuery(MenuSql.VERROU_REGLES).setParameter("cle", MenuSql.CLE_VERROU_REGLES + regle.locataire().valeur())
-                .getResultList();
+        verrou.prendre(CleVerrou.duTenant(USAGE_VERROU, regle.locataire()));
         if (depot.countByLocataireId(regle.locataire().valeur()) >= RegleComposition.PLAFOND) {
             throw new PlafondReglesAtteint();
         }

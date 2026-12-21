@@ -1,6 +1,10 @@
 package ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance;
 
+import org.hibernate.exception.ConstraintViolationException;
+import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.dao.DuplicateKeyException;
 
 import java.sql.SQLException;
@@ -32,6 +36,21 @@ class ViolationUniciteTest {
 
         // Assert
         assertThat(unicite).isTrue();
+    }
+
+    /** L'état SQL varie d'un SGBD à l'autre ; la nature de la contrainte est lue par Hibernate (ADR 0189). */
+    @ParameterizedTest
+    @CsvSource({"UNIQUE, true", "FOREIGN_KEY, false"})
+    void doitReconnaitreLaContrainteDUniciteDUnAutreSgbd(ConstraintKind nature, boolean attendue) {
+        // Arrange
+        RuntimeException sqlServer = new IllegalStateException("flush",
+                new ConstraintViolationException("contrainte", new SQLException("doublon", "23000", 2627), nature, "region_code_uk"));
+
+        // Act
+        boolean unicite = ViolationUnicite.estEnCause(sqlServer);
+
+        // Assert
+        assertThat(unicite).isEqualTo(attendue);
     }
 
     @Test

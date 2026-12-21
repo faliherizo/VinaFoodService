@@ -77,9 +77,6 @@ public final class BudgetsSql {
     public static final String ECRITURE_INSCRITE = "SELECT EXISTS (SELECT 1 FROM finance.ecriture WHERE locataire_id = :locataire "
             + "AND source = :source AND fait_id = :fait AND nature = :nature AND site_id = :site)";
 
-    /** Verrou consultatif de transaction : sérialise les imputations d'une même commande ou les débours d'une même facture. */
-    public static final String VERROU = "SELECT pg_advisory_xact_lock(hashtextextended(:cle, 0))";
-
     public static final String INSCRIT_ACHAT = "SELECT COALESCE(SUM(montant) FILTER (WHERE nature = 'ENGAGEMENT'), 0), "
             + "COALESCE(SUM(montant) FILTER (WHERE nature = 'COMPTE_A_PAYER'), 0) FROM finance.ecriture "
             + "WHERE locataire_id = :locataire AND commande_id = :commande";

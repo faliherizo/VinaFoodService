@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinafoodservice.isolation;
 
-import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -11,10 +11,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 /** La portée du tenant n'existe que dans une transaction, et sans elle aucune ligne n'est visible (échec fermé). */
-class PorteeLocataireTest extends IntegrationPostgres {
+class PorteeLocataireTest extends IntegrationPostgres implements PorteeLocataireContrat {
 
     @Autowired
     private PorteeLocataire portee;
@@ -25,13 +24,22 @@ class PorteeLocataireTest extends IntegrationPostgres {
     @Autowired
     private TransactionTemplate transaction;
 
-    @Test
-    void doitExigerUneTransaction() {
-        // Arrange
-        LocataireId locataire = new LocataireId(UUID.randomUUID());
+    @Autowired
+    private EntityManager entites;
 
-        // Act & Assert
-        assertThatIllegalStateException().isThrownBy(() -> portee.appliquer(locataire));
+    @Override
+    public PorteeLocataire portee() {
+        return portee;
+    }
+
+    @Override
+    public TransactionTemplate transaction() {
+        return transaction;
+    }
+
+    @Override
+    public EntityManager entites() {
+        return entites;
     }
 
     @Test

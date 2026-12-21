@@ -68,6 +68,10 @@ springdoc:
 vinafood:
   # Fuseau de la plateforme ; le fuseau propre à chaque tenant arrive avec MT-01.
   fuseau-horaire: America/Toronto
+  # ADR 0189 : SGBD dont les adaptateurs de dialecte sont retenus (isolation du tenant, verrou applicatif). « postgresql » est le seul
+  # livré ; une autre valeur empêche le démarrage tant que ses adaptateurs n'existent pas (jamais de service sans isolation).
+  persistance:
+    sgbd: ${VINAFOOD_SGBD:postgresql}
   # Photographies de recette (VF-04b, ADR 0117) : fichiers sur le poste et en essai ; en exploitation, stockage objet dans le seau
   # privé de la région canadienne (VINAFOOD_PHOTOS_STOCKAGE=objet, VINAFOOD_PHOTOS_SEAU).
   photos:
@@ -226,6 +230,10 @@ logging:
   structured:
     format:
       console: ${VINAFOOD_JOURNAL_FORMAT:ecs}
+  # Hibernate écrit ici l'instruction refusée AVEC ses valeurs (noms, auteur), même pour un code déjà utilisé rendu en 409.
+  # L'exception se propage toujours : l'imprévu est journalisé une fois, par TraitementErreursController.
+  level:
+    org.hibernate.orm.jdbc.error: "off"
 
 # Détection d'accès anormal (ST-12 a) : seuils de la plateforme, remplacés par ceux que fixe le tenant.
 vinafood.securite.detection:

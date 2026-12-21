@@ -2,25 +2,28 @@ package ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistanc
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.ViolationUnicite;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.entite.Region;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.exception.CodeDejaUtilise;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.port.RegionRepository;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.RegionId;
-import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.sql.OrganisationSql;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.depot.RegionDepot;
+import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.mappeur.OrganisationPersistanceMappeur;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Régions sous la portée RLS du tenant : une région d'un autre tenant n'existe pas. */
+/** Régions en JPA (ADR 0009, 0189) sous la portée du tenant : une région d'un autre tenant n'existe pas. */
 @Repository
 public class RegionRepositoryAdaptateur implements RegionRepository {
 
-    private final JdbcClient jdbc;
+    private final RegionDepot depot;
+    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public RegionRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public RegionRepositoryAdaptateur(RegionDepot depot, EntityManager entites, PorteeLocataire portee) {
+        this.depot = depot;
+        this.entites = entites;
         this.portee = portee;
     }
 
@@ -29,11 +32,10 @@ public class RegionRepositoryAdaptateur implements RegionRepository {
     public void ajouter(Region region) {
         portee.appliquer(region.locataire());
         try {
-            jdbc.sql(OrganisationSql.INSERTION_REGION).param("locataire", region.locataire().valeur())
-                    .param("id", region.id().valeur()).param("code", region.description().code().valeur())
-                    .param("nom", region.description().nom().valeur()).update();
-        } catch (DuplicateKeyException exception) {
-            throw new CodeDejaUtilise(CodeDejaUtilise.REGION);
+            entites.persist(OrganisationPersistanceMappeur.jpa(region));
+            entites.flush();
+        } catch (RuntimeException erreur) {
+            throw ViolationUnicite.traduire(erreur, () -> new CodeDejaUtilise(CodeDejaUtilise.REGION));
         }
     }
 
@@ -41,7 +43,6 @@ public class RegionRepositoryAdaptateur implements RegionRepository {
     @Transactional(readOnly = true)
     public boolean existe(LocataireId locataire, RegionId region) {
         portee.appliquer(locataire);
-        return jdbc.sql(OrganisationSql.REGION_EXISTE).param("locataire", locataire.valeur()).param("id", region.valeur())
-                .query(Boolean.class).single();
+        return depot.existsByLocataireIdAndId(locataire.valeur(), region.valeur());
     }
 }

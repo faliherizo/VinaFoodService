@@ -2,6 +2,8 @@ package ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.ada
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.CleVerrou;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.VerrouTransactionnel;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.Ecriture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.JournalRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.RegularisationAchat;
@@ -22,17 +24,19 @@ import java.util.UUID;
 
 /**
  * Journal financier (Hibernate, requêtes natives ; ADR 0009, 0160) dans la portée du tenant : écritures en ajout seul, uniques par
- * fait, nature et site (une écriture rejouée est ignorée) ; verrous consultatifs de transaction par commande et par facture.
+ * fait, nature et site (une écriture rejouée est ignorée) ; verrous applicatifs de transaction par commande et par facture.
  */
 @Repository
 public class JournalRepositoryAdaptateur implements JournalRepository {
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
+    private final VerrouTransactionnel verrou;
 
-    public JournalRepositoryAdaptateur(EntityManager entites, PorteeLocataire portee) {
+    public JournalRepositoryAdaptateur(EntityManager entites, PorteeLocataire portee, VerrouTransactionnel verrou) {
         this.entites = entites;
         this.portee = portee;
+        this.verrou = verrou;
     }
 
     @Override
@@ -53,18 +57,18 @@ public class JournalRepositoryAdaptateur implements JournalRepository {
     @Override
     @Transactional
     public void verrouillerAchat(LocataireId locataire, CommandeId commande) {
-        verrouiller(locataire, "finance.achat:" + locataire.valeur() + ":" + commande.valeur());
+        verrouiller(locataire, CleVerrou.deLObjet("finance.achat", locataire, commande.valeur()));
     }
 
     @Override
     @Transactional
     public void verrouillerFacture(LocataireId locataire, FactureId facture) {
-        verrouiller(locataire, "finance.facture:" + locataire.valeur() + ":" + facture.valeur());
+        verrouiller(locataire, CleVerrou.deLObjet("finance.facture", locataire, facture.valeur()));
     }
 
-    private void verrouiller(LocataireId locataire, String cle) {
+    private void verrouiller(LocataireId locataire, CleVerrou cle) {
         portee.appliquer(locataire);
-        entites.createNativeQuery(BudgetsSql.VERROU).setParameter("cle", cle).getSingleResult();
+        verrou.prendre(cle);
     }
 
     @Override

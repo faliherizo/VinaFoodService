@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.tarification.infrastructure.config;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.VerrouTransactionnel;
 import ca.vinaitsolution.vinafoodservice.tarification.application.commande.gestionnaire.AccepterLignePrixGestionnaire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.commande.gestionnaire.ChargerListePrixGestionnaire;
 import ca.vinaitsolution.vinafoodservice.tarification.application.commande.gestionnaire.ConvenirPrixGestionnaire;
@@ -47,7 +48,6 @@ import ca.vinaitsolution.vinafoodservice.tarification.domaine.valeur.PerimetreTa
 import ca.vinaitsolution.vinafoodservice.tarification.infrastructure.integration.adaptateur.ListesPrixConnecteurAdaptateur;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -115,11 +115,11 @@ public class ConfigurationTarification {
      * précédent du verrou a validé.
      */
     @Bean
-    SerialisationChargements serialisationChargements(PlatformTransactionManager transactions, JdbcClient jdbc, PorteeLocataire portee,
+    SerialisationChargements serialisationChargements(PlatformTransactionManager transactions, VerrouTransactionnel verrou, PorteeLocataire portee,
                                                       ProprietesTarification proprietes) {
         TransactionTemplate transaction = new TransactionTemplate(transactions);
         transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
-        return new SerialisationChargementsAdaptateur(transaction, jdbc, portee, proprietes.attenteMaximaleChargement());
+        return new SerialisationChargementsAdaptateur(transaction, verrou, portee, proprietes.attenteMaximaleChargement());
     }
 
     @Bean

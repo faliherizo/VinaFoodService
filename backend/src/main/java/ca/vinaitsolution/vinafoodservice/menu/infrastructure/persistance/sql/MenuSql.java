@@ -36,12 +36,6 @@ public final class MenuSql {
     public static final String INSERTION_REPAS = "INSERT INTO menu.repas_cycle (locataire_id, cycle_id, jour, type_repas_id, choix) "
             + "VALUES (:locataire, :cycle, :jour, :typeRepas, CAST(:choix AS uuid[]))";
 
-    /** Préfixe de la clé du verrou consultatif des créations de règles d'un tenant (plafond, VF-08 revue). */
-    public static final String CLE_VERROU_REGLES = "menu.regle_composition:";
-
-    /** Verrou consultatif de transaction sur le hachage de la clé (tenant) : sérialise le compte et l'insertion d'une règle. */
-    public static final String VERROU_REGLES = "SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtextextended(:cle, 0))) AS verrou";
-
     /** Nouvelle règle, à la version 0. */
     public static final String INSERTION_REGLE = "INSERT INTO menu.regle_composition (locataire_id, id, strategie, familles, "
             + "accords_premiere, accords_seconde, seuil, types_repas, types_plat, severite, est_active, version, modifie_par, "

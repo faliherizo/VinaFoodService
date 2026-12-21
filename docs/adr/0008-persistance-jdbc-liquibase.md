@@ -1,6 +1,6 @@
 # ADR 0008 — Persistance `JdbcClient` + Liquibase, sans ORM
 
-- **Statut :** Accepté, **modifié par l'[ADR 0009](0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md)** (Spring Data JPA / Hibernate pour les nouvelles stories) · **Date :** 2026-11-09
+- **Statut :** **Remplacé par l'[ADR 0189](0189-portabilite-entre-sgbd-hql-et-ports-de-capacite.md)** (JPA et HQL partout ; Liquibase conservé) ; auparavant modifié par l'[ADR 0009](0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md) (Spring Data JPA / Hibernate pour les nouvelles stories) · **Date :** 2026-11-09
 
 ## Contexte
 L'isolation repose sur la RLS et sur des requêtes toujours filtrées par tenant ; les lectures sont des projections paginées.

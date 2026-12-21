@@ -1,6 +1,7 @@
 # ADR 0009 — Spring Data JPA (Hibernate) pour les adaptateurs de persistance des nouvelles stories
 
-- **Statut :** Accepté · **Date :** 2026-11-11 · **Modifie :** [ADR 0008](0008-persistance-jdbc-liquibase.md)
+- **Statut :** Accepté · **Date :** 2026-11-11 · **Modifie :** [ADR 0008](0008-persistance-jdbc-liquibase.md) · **Étendu par :**
+  [ADR 0189](0189-portabilite-entre-sgbd-hql-et-ports-de-capacite.md) (HQL pour les recherches dynamiques aussi ; plus de `JdbcClient` hors dialecte)
 
 ## Contexte
 L'ADR 0008 a retenu `JdbcClient` et du SQL écrit à la main. L'utilisateur a tranché le 11 novembre 2026 : les manipulations de

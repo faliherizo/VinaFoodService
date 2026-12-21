@@ -5,6 +5,8 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.CleVerrou;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.VerrouTransactionnel;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.LotReprise;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.port.LotRepriseRepository;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.valeur.ContenuLot;
@@ -38,8 +40,6 @@ import java.util.stream.IntStream;
 @Repository
 public class LotRepriseRepositoryAdaptateur implements LotRepriseRepository {
 
-    private static final String VERROU_NUMEROTATION =
-            "select count(*) from (select pg_advisory_xact_lock(hashtextextended(:cle, 0))) verrou";
     private static final String NUMERO_MAXIMAL = "select coalesce(max(l.numero), 0) from LotRepriseJpa l where l.locataireId = :locataire";
     private static final String LIGNES = """
             select l from LigneLotJpa l where l.locataireId = :locataire and l.lotId = :lot order by l.numero
@@ -50,14 +50,16 @@ public class LotRepriseRepositoryAdaptateur implements LotRepriseRepository {
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
+    private final VerrouTransactionnel verrou;
 
-    public LotRepriseRepositoryAdaptateur(EntityManager entites, PorteeLocataire portee) {
+    public LotRepriseRepositoryAdaptateur(EntityManager entites, PorteeLocataire portee, VerrouTransactionnel verrou) {
         this.entites = entites;
         this.portee = portee;
+        this.verrou = verrou;
     }
 
     /**
-     * Le numéro est lu sous un verrou consultatif de transaction propre au tenant ({@code pg_advisory_xact_lock}), tenu jusqu'à la
+     * Le numéro est lu sous un verrou applicatif de transaction propre au tenant ({@link VerrouTransactionnel}), tenu jusqu'à la
      * fin de la transaction de l'appelant : un second dépôt simultané attend que le premier ait validé son lot, puis lit le maximum
      * suivant (la transaction est en {@code READ COMMITTED}). Sans ce verrou, deux dépôts lisaient le même maximum et le second
      * heurtait {@code lot_reprise_numero_uk} (500). Le verrou ne protège donc que si la lecture et l'ajout partagent une transaction.
@@ -66,8 +68,7 @@ public class LotRepriseRepositoryAdaptateur implements LotRepriseRepository {
     @Transactional
     public int prochainNumero(LocataireId locataire) {
         portee.appliquer(locataire);
-        entites.createNativeQuery(VERROU_NUMEROTATION).setParameter("cle", "integration.lot_reprise:" + locataire.valeur())
-                .getSingleResult();
+        verrou.prendre(CleVerrou.duTenant("integration.lot_reprise", locataire));
         return Math.addExact(entites.createQuery(NUMERO_MAXIMAL, Integer.class).setParameter("locataire", locataire.valeur())
                 .getSingleResult(), 1);
     }
