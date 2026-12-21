@@ -55,10 +55,6 @@ public class LotTransfertJpa {
     protected LotTransfertJpa() {
     }
 
-    public UUID transfertId() {
-        return transfertId;
-    }
-
     public int rang() {
         return rang;
     }

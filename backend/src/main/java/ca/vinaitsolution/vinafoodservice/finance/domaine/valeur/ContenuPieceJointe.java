@@ -46,10 +46,14 @@ public final class ContenuPieceJointe {
 
     /** Empreinte SHA-256 en hexadécimal minuscule (64 caractères). */
     public static String empreinte(byte[] octets) {
+        return empreinte("SHA-256", octets);
+    }
+
+    /** Empreinte selon l'algorithme désigné ; un algorithme que la plateforme ne fournit pas est une erreur de configuration. */
+    static String empreinte(String algorithme, byte[] octets) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(octets));
+            return HexFormat.of().formatHex(MessageDigest.getInstance(algorithme).digest(octets));
         } catch (NoSuchAlgorithmException absent) {
-            // SHA-256 fait partie des algorithmes que toute plateforme Java doit fournir (MessageDigest).
             throw new IllegalStateException(absent);
         }
     }

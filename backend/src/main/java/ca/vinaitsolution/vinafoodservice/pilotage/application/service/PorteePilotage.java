@@ -46,15 +46,6 @@ public record PorteePilotage(PorteeUtilisateur portee, SitesPilotage sites) {
     }
 
     /**
-     * Le site demandé, sinon tous les sites lisibles.
-     *
-     * @throws SitePilotageIntrouvable si le site demandé est hors de la portée, inconnu ou d'un autre tenant
-     */
-    public List<SitePilotageVue> perimetre(LocataireId locataire, Optional<UUID> site) {
-        return perimetre(locataire, site, Set.of());
-    }
-
-    /**
      * Le site demandé, sinon tous les sites lisibles, avec ces lectures supplémentaires.
      *
      * @throws SitePilotageIntrouvable si le site demandé est hors de la portée, inconnu ou d'un autre tenant
