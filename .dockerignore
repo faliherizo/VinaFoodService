@@ -2,6 +2,9 @@
 *
 !e2e/
 !backend/outils/jeton-dev.sh
+!pentest/donnees/populations.json
+!docs/api/openapi.json
+!docs/stories/
 e2e/node_modules/
 e2e/rapport/
 e2e/test-results/
