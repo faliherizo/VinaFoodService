@@ -17,6 +17,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureTransfert;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NumeroTransfert;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Quantite;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilApprobation;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SortieLigne;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TransfertId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TypeChargeInterneId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Valorisation;
@@ -33,7 +34,7 @@ import java.util.function.Function;
  * Transfert intersites (EF-54 ; ADR 0134) : un site envoie des denrées ou des mets à un autre site du tenant. Au-delà du seuil du
  * tenant, il attend l'approbation d'une autre personne ; approuvé ou sous le seuil, il est expédié (sortie de l'inventaire de
  * l'émetteur, valeur figée) et voyage ; le bénéficiaire confirme les quantités reçues, motive un écart, et la réception inscrit la
- * charge interne. Chaque décision succède à la version lue (ADR 0040).
+ * charge interne ; en transit, il peut être annulé et revenir à l'émetteur (VF-58). Chaque décision succède à la version lue (ADR 0040).
  */
 public final class TransfertIntersite {
 
@@ -80,9 +81,18 @@ public final class TransfertIntersite {
         }
     }
 
-    /** État, version courante, moment de l'expédition, décision et réception. */
+    /** Annulation d'un transfert en transit (VF-58) : qui, quand, et son motif, exigé. */
+    public record Annulation(Acte acte, Motif motif) {
+
+        public Annulation {
+            Objects.requireNonNull(acte, "acte");
+            Objects.requireNonNull(motif, "motif");
+        }
+    }
+
+    /** État, version courante, moment de l'expédition, décision, réception et annulation. */
     public record Suivi(EtatTransfert etat, Revision revision, Optional<Instant> expedieLe, Decision decision,
-                        Optional<Reception> reception) {
+                        Optional<Reception> reception, Optional<Annulation> annulation) {
 
         public Suivi {
             Objects.requireNonNull(etat, "etat");
@@ -90,6 +100,7 @@ public final class TransfertIntersite {
             Objects.requireNonNull(expedieLe, "expedieLe");
             Objects.requireNonNull(decision, "decision");
             Objects.requireNonNull(reception, "reception");
+            Objects.requireNonNull(annulation, "annulation");
         }
     }
 
@@ -143,7 +154,7 @@ public final class TransfertIntersite {
         EtatTransfert etat = envoi.seuil().estDepassePar(somme(envoi.lignes(), ligne -> ligne.valorisation().valeur()))
                 ? EtatTransfert.A_APPROUVER : EtatTransfert.EN_TRANSIT;
         Suivi suivi = new Suivi(etat, Revision.initiale(envoi.par().par(), envoi.par().le()), Optional.empty(), Decision.AUCUNE,
-                Optional.empty());
+                Optional.empty(), Optional.empty());
         return new TransfertIntersite(id, locataire, entete, new Contenu(envoi.par(), suivi, envoi.lignes()));
     }
 
@@ -153,37 +164,39 @@ public final class TransfertIntersite {
     }
 
     /**
-     * Fige la valeur de chaque ligne, dans l'ordre, au moment où la marchandise quitte l'émetteur.
+     * Fige la valeur de chaque ligne, dans l'ordre, et les lots réellement sortis, au moment où la marchandise quitte l'émetteur.
      *
      * @throws TransitionInvalide si le transfert n'est pas à expédier
      */
-    public void expedier(List<Valorisation> figees, Instant le) {
+    public void expedier(List<SortieLigne> sorties, Instant le) {
         if (!estAExpedier()) {
             throw new TransitionInvalide();
         }
-        if (figees.size() != lignes.size()) {
-            throw new IllegalArgumentException("une valorisation par ligne est attendue");
+        if (sorties.size() != lignes.size()) {
+            throw new IllegalArgumentException("une sortie par ligne est attendue");
         }
         List<LigneTransfert> valorisees = new ArrayList<>();
         for (int rang = 0; rang < lignes.size(); rang++) {
-            valorisees.add(lignes.get(rang).valoriser(figees.get(rang)));
+            valorisees.add(lignes.get(rang).expedier(sorties.get(rang)));
         }
         lignes = List.copyOf(valorisees);
-        suivi = new Suivi(suivi.etat(), suivi.revision(), Optional.of(le), suivi.decision(), suivi.reception());
+        suivi = new Suivi(suivi.etat(), suivi.revision(), Optional.of(le), suivi.decision(), suivi.reception(), Optional.empty());
     }
 
     /** À approuver → en transit (à expédier), par une autre personne que celle qui l'a envoyé. */
     public void approuver(Modification modification) {
         Revision suivante = exigerDecision(modification);
         suivi = new Suivi(EtatTransfert.EN_TRANSIT, suivante, Optional.empty(),
-                new Decision(Optional.of(new Acte(modification.auteur(), modification.le())), Optional.empty()), Optional.empty());
+                new Decision(Optional.of(new Acte(modification.auteur(), modification.le())), Optional.empty()), Optional.empty(),
+                Optional.empty());
     }
 
     /** À approuver → refusé, avec son motif : rien ne sort de l'inventaire. */
     public void refuser(Motif motif, Modification modification) {
         Revision suivante = exigerDecision(modification);
         suivi = new Suivi(EtatTransfert.REFUSE, suivante, Optional.empty(),
-                new Decision(Optional.of(new Acte(modification.auteur(), modification.le())), Optional.of(motif)), Optional.empty());
+                new Decision(Optional.of(new Acte(modification.auteur(), modification.le())), Optional.of(motif)), Optional.empty(),
+                Optional.empty());
     }
 
     private Revision exigerDecision(Modification modification) {
@@ -206,13 +219,13 @@ public final class TransfertIntersite {
      */
     public ChargeInterne recevoir(ReceptionSaisie saisie, Modification modification, ChargeInterneId charge) {
         Revision suivante = suivi.revision().succeder(modification);
-        if (suivi.etat() != EtatTransfert.EN_TRANSIT || suivi.expedieLe().isEmpty()) {
+        if (!estEnTransit()) {
             throw new TransitionInvalide();
         }
         lignes = recues(saisie);
         Acte acte = new Acte(modification.auteur(), modification.le());
         suivi = new Suivi(EtatTransfert.RECU, suivante, suivi.expedieLe(), suivi.decision(),
-                Optional.of(new Reception(acte, saisie.motif())));
+                Optional.of(new Reception(acte, saisie.motif())), Optional.empty());
         Itineraire itineraire = entete.itineraire();
         return new ChargeInterne(charge, locataire, id, new ChargeInterne.Imputation(itineraire.beneficiaire(), itineraire.emetteur(),
                 entete.typeCharge()), valeurRecue(), acte);
@@ -238,6 +251,25 @@ public final class TransfertIntersite {
             throw new ValidationEchouee(erreurs);
         }
         return List.copyOf(recues);
+    }
+
+    /**
+     * En transit et expédié → annulé (VF-58, ADR 0185) : le transfert revient à l'inventaire de l'émetteur, sans charge interne. Le site
+     * émetteur l'annule, ou le site bénéficiaire le refuse à l'arrivée ; un transfert reçu ne s'annule plus.
+     *
+     * @throws TransitionInvalide si le transfert n'est pas en transit
+     */
+    public void annuler(Motif motif, Modification modification) {
+        Revision suivante = suivi.revision().succeder(modification);
+        if (!estEnTransit()) {
+            throw new TransitionInvalide();
+        }
+        suivi = new Suivi(EtatTransfert.ANNULE, suivante, suivi.expedieLe(), suivi.decision(), Optional.empty(),
+                Optional.of(new Annulation(new Acte(modification.auteur(), modification.le()), motif)));
+    }
+
+    private boolean estEnTransit() {
+        return suivi.etat() == EtatTransfert.EN_TRANSIT && suivi.expedieLe().isPresent();
     }
 
     /** Valeur envoyée : somme des lignes, au cent. */

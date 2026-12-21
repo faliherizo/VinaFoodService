@@ -1,7 +1,7 @@
 import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { FinanceGateway } from "../finance/application/port/FinanceGateway";
 import type {
-  DetailTransfert, ObjetTransferable, PageListe, ParametresFinance, ReferencesFinance, SaisieReception, SaisieTransfert, SensTransferts,
+  DetailTransfert, LotTransfert, ObjetTransferable, PageListe, ParametresFinance, ReferencesFinance, SaisieReception, SaisieTransfert, SensTransferts,
   Transfert, TransfertCree,
 } from "../finance/domaine/modele/Finance";
 
@@ -15,12 +15,17 @@ export interface DonneesFinance {
   readonly denrees?: readonly ObjetTransferable[];
   readonly mets?: readonly ObjetTransferable[];
   readonly parametres?: ParametresFinance;
+  /** Lots en stock par denrée (VF-58). */
+  readonly lots?: Readonly<Record<string, readonly LotTransfert[]>>;
+  /** La lecture des lots échoue de cette erreur. */
+  readonly panneLots?: Error;
   /** Les références ne se lisent pas. */
   readonly panneReferences?: Error;
   /** L'envoi, la décision ou la réception échouent de cette erreur. */
   readonly refusEnvoi?: Error;
   readonly refusDecision?: Error;
   readonly refusReception?: Error;
+  readonly refusAnnulation?: Error;
   /** Les listes de transferts, la lecture ou le remplacement des paramètres échouent de cette erreur. */
   readonly panneTransferts?: Error;
   readonly panneParametres?: Error;
@@ -49,6 +54,7 @@ export class FinanceMemoire implements FinanceGateway {
   readonly decisions: { readonly id: string; readonly version: number; readonly motifRefus?: string }[] = [];
   readonly receptions: { readonly id: string; readonly saisie: SaisieReception; readonly version: number }[] = [];
   readonly seuils: { readonly seuil: string; readonly version: number }[] = [];
+  readonly annulations: { readonly id: string; readonly motif: string; readonly version: number }[] = [];
   private transferts: Transfert[];
 
   constructor(private readonly donnees: DonneesFinance = {}) {
@@ -103,6 +109,21 @@ export class FinanceMemoire implements FinanceGateway {
     this.receptions.push({ id, saisie, version });
     this.changerEtat(id, "RECU");
     return Promise.resolve();
+  }
+
+  annuler(id: string, motif: string, version: number): Promise<void> {
+    if (this.donnees.refusAnnulation !== undefined) return Promise.reject(this.donnees.refusAnnulation);
+    if (motif.trim() === "") {
+      return Promise.reject(new ErreurApi(400, "commun.validation.invalide", [{ champ: "motif", code: "finance.transfert.motif-invalide" }]));
+    }
+    this.annulations.push({ id, motif, version });
+    this.changerEtat(id, "ANNULE");
+    return Promise.resolve();
+  }
+
+  listerLots(_siteId: string, denreeId: string): Promise<readonly LotTransfert[]> {
+    if (this.donnees.panneLots !== undefined) return Promise.reject(this.donnees.panneLots);
+    return Promise.resolve(this.donnees.lots?.[denreeId] ?? []);
   }
 
   lireParametres(): Promise<ParametresFinance> {

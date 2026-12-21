@@ -1,0 +1,38 @@
+{
+  "chemin": "/site/transferts",
+  "siteEmetteur": "DEMO-CAMP — Camp de démonstration",
+  "siteBeneficiaire": "DEMO-CAF — Cafétéria de démonstration",
+  "denree": "Farine tout usage",
+  "rechercheDenree": "Farine",
+  "lot": "F-2611",
+  "typeCharge": "Transfert de denrées",
+  "quantiteEnvoyee": "0,001",
+  "quantiteExcedentaire": "2",
+  "motif": "Essai de bout en bout : annulation en transit",
+  "libelles": {
+    "choixSite": "Site de travail",
+    "ongletEnvoyes": "Envoyés",
+    "nouveau": "Nouveau transfert",
+    "rechercher": "Rechercher une denrée",
+    "objet": "Denrée",
+    "ajouter": "Ajouter la ligne",
+    "destinataire": "Site destinataire",
+    "typeCharge": "Type de charge interne",
+    "quantite": "Quantité — Farine tout usage",
+    "lots": "Lots — Farine tout usage",
+    "quantiteLot": "Quantité du lot F-2611",
+    "envoyer": "Envoyer le transfert",
+    "annuler": "Annuler",
+    "titreAnnulation": "Annuler le transfert",
+    "motif": "Motif de l'annulation",
+    "confirmer": "Annuler le transfert"
+  },
+  "textes": {
+    "aideLots": "Sans lot choisi, les lots qui périment le plus tôt sortent en premier.",
+    "lotsExcedent": "Les quantités des lots dépassent la quantité de la ligne.",
+    "envoye": "envoyé : il est en transit.",
+    "motifInvalide": "Saisissez un motif de 1 à 500 caractères",
+    "annule": "est annulé ; les quantités sont revenues au site émetteur.",
+    "etatAnnule": "Annulé"
+  }
+}

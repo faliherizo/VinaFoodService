@@ -151,7 +151,7 @@ class DeciderEtRecevoirTransfertTest {
         assertThat(banc.sources.entrees()).singleElement().satisfies(entree -> {
             assertThat(entree.site().valeur()).isEqualTo(cafeteria.id());
             assertThat(entree.acte().par()).isEqualTo(GERANT);
-            assertThat(entree.lignes()).containsExactly(new StocksTransfert.LigneStock(farine.id(), q("4"), Optional.of(q("1.80"))));
+            assertThat(entree.lignes()).containsExactly(new StocksTransfert.LigneStock(farine.id(), q("4"), Optional.of(q("1.80")), List.of()));
         });
         TransfertDetailVue detail = banc.registres.transfert(banc.locataire, new TransfertId(transfert)).orElseThrow();
         assertThat(detail.transfert().description().etat()).isEqualTo("RECU");

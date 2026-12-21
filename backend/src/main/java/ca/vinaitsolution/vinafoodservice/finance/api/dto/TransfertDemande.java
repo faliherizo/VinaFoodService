@@ -11,7 +11,11 @@ import java.util.UUID;
 public record TransfertDemande(String nature, UUID siteEmetteurId, UUID siteBeneficiaireId, UUID typeChargeId,
                                List<LigneEnvoiDemande> lignes) {
 
-    /** Objet transféré et quantité. */
-    public record LigneEnvoiDemande(UUID objetId, BigDecimal quantite) {
+    /** Objet transféré, quantité et lots désignés d'une denrée (facultatifs : sinon premier périmé, premier sorti). */
+    public record LigneEnvoiDemande(UUID objetId, BigDecimal quantite, List<LotDesigneDemande> lots) {
+    }
+
+    /** Lot du site émetteur et quantité qui en sort. */
+    public record LotDesigneDemande(UUID lotId, BigDecimal quantite) {
     }
 }

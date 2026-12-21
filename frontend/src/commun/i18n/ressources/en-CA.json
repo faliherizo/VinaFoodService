@@ -964,7 +964,12 @@
       "configuration.tableau.role-inconnu": "This role no longer exists: uncheck it.",
       "configuration.tableau.profil-introuvable": "This profile no longer exists: close the window to reload the list.",
       "configuration.tableau.profil-en-conflit": "Another profile already has this name or one of these roles.",
-      "approvisionnement.reception.lot-invalide": "Invalid supplier lot number: 1 to 40 characters (letters, digits, space, . _ / -), starting with a letter or a digit."
+      "approvisionnement.reception.lot-invalide": "Invalid supplier lot number: 1 to 40 characters (letters, digits, space, . _ / -), starting with a letter or a digit.",
+      "finance.transfert.lots-invalides": "The designated lots are invalid: only food items carry lots, up to 100 per line.",
+      "finance.transfert.lot-invalide": "Choose a lot in stock, once per line.",
+      "finance.transfert.lots-excedent": "Lot quantities exceed the line quantity.",
+      "finance.transfert.lot-insuffisant": "The lot no longer has enough quantity available.",
+      "inventaire.transfert.lot-insuffisant": "The lot no longer has enough quantity available at the sending site."
     },
     "liste": {
       "filtrer": "Filter the list",
@@ -1960,7 +1965,8 @@
       "natures": {
         "prevision_presence-reelle": "Actual attendance",
         "production_repas": "Meal production",
-        "inventaire_compte": "Inventory count"
+        "inventaire_compte": "Inventory count",
+        "finance_transfert-annule": "Transfer cancellation"
       },
       "sansJour": "—",
       "sansValeur": "—",
@@ -6647,7 +6653,8 @@
       "A_APPROUVER": "To approve",
       "EN_TRANSIT": "In transit",
       "RECU": "Received",
-      "REFUSE": "Refused"
+      "REFUSE": "Refused",
+      "ANNULE": "Cancelled"
     },
     "portions": "portions",
     "aucuneCharge": "—",
@@ -6684,13 +6691,24 @@
       "quantiteDe": "Quantity — {{nom}}",
       "unite": "Unit: {{unite}}",
       "retirer": "Remove {{nom}}",
-      "envoyer": "Send the transfer"
+      "envoyer": "Send the transfer",
+      "lots": "Lots — {{nom}}",
+      "aideLots": "With no lot chosen, the lots expiring first are sent first.",
+      "aucunLot": "No lot in stock for this item.",
+      "quantiteLot": "Quantity of lot {{lot}}",
+      "lotSansNumero": "no number",
+      "lotDisponible": "{{quantite}} available, expiry {{peremption}}",
+      "sansPeremption": "not specified"
     },
     "detail": {
       "nature": "Type",
       "emetteur": "Sending site",
       "beneficiaire": "Receiving site",
-      "valeur": "Value"
+      "valeur": "Value",
+      "lots": "Lots",
+      "lot": "Lot {{numero}}: {{quantite}}, expiry {{peremption}}",
+      "congele": "frozen on {{date}}",
+      "motifAnnulation": "Reason for cancellation"
     },
     "decision": {
       "titre": "Approve or refuse transfer {{numero}}",
@@ -6716,6 +6734,16 @@
       "montant": "Threshold ($)",
       "aide": "Empty: no transfer awaits approval.",
       "enregistrer": "Save"
+    },
+    "annuler": "Cancel {{numero}}",
+    "annulation": {
+      "titre": "Cancel transfer {{numero}}",
+      "explication": "The transfer has not been received yet: quantities and lots return to the sending site inventory, and no internal charge is recorded.",
+      "motif": "Reason for cancellation",
+      "aideMotif": "Required, up to 500 characters.",
+      "confirmer": "Cancel the transfer",
+      "fermer": "Close without cancelling",
+      "annule": "Transfer {{numero}} is cancelled; quantities returned to the sending site."
     }
   },
   "quantites": {

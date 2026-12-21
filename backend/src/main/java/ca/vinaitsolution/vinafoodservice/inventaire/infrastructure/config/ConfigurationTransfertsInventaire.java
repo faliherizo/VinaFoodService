@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.config;
 
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.DenreesInventaire;
+import ca.vinaitsolution.vinafoodservice.inventaire.application.port.LotsLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.MouvementsLecture;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.TransfertsInventaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.service.EcritureTransferts;
@@ -19,7 +20,7 @@ public class ConfigurationTransfertsInventaire {
     }
 
     @Bean
-    TransfertsInventaire transfertsInventaire(MouvementsLecture mouvements, EcritureTransferts ecriture) {
-        return new TransfertsInventaireAdaptateur(mouvements, ecriture);
+    TransfertsInventaire transfertsInventaire(MouvementsLecture mouvements, LotsLecture lots, EcritureTransferts ecriture) {
+        return new TransfertsInventaireAdaptateur(new TransfertsInventaireAdaptateur.Lectures(mouvements, lots), ecriture);
     }
 }

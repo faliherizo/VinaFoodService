@@ -100,7 +100,7 @@ describe("PageTransferts", () => {
     // Assert
     expect(await screen.findByText("Transfert T-2026-0001 envoyé : il est en transit.")).toBeInTheDocument();
     expect(finance.envois).toEqual([{ nature: "DENREES", siteEmetteurId: "camp", siteBeneficiaireId: "caf", typeChargeId: "type-denrees",
-      lignes: [{ objetId: "farine", quantite: "2,5" }] }]);
+      lignes: [{ objetId: "farine", quantite: "2,5", lots: [] }] }]);
   });
 
   it("nomme les champs d'en-tête manquants d'un envoi de mets et retire une ligne", async () => {

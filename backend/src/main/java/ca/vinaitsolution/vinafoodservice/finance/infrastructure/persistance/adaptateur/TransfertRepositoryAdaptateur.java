@@ -10,10 +10,12 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.TransfertIntersi
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.TransfertRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneTransfert;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LotTransfere;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Motif;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Quantite;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TransfertId;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.LigneTransfertDepot;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.LotTransfertDepot;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.depot.TransfertDepot;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.FinancePersistanceMappeur;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.sql.FinanceSql;
@@ -25,24 +27,26 @@ import java.util.Optional;
 
 /**
  * Spring Data JPA / Hibernate (ADR 0009) dans la portée du tenant : insertions natives du transfert et de ses lignes ; suivi par une
- * mise à jour conditionnelle sur la version lue, puis la valorisation et la quantité reçue des lignes, puis la charge interne d'une
- * réception, dans la même transaction (ADR 0040, 0134).
+ * mise à jour conditionnelle sur la version lue, puis la valorisation et la quantité reçue des lignes, leurs parts de lots
+ * (remplacées, VF-58), puis la charge interne d'une réception, dans la même transaction (ADR 0040, 0134, 0185).
  */
 @Repository
 public class TransfertRepositoryAdaptateur implements TransfertRepository {
 
     private final TransfertDepot transferts;
     private final LigneTransfertDepot lignes;
+    private final LotTransfertDepot lots;
     private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    /** Les deux dépôts de l'agrégat. */
-    public record Depots(TransfertDepot transferts, LigneTransfertDepot lignes) {
+    /** Les trois dépôts de l'agrégat : transfert, lignes et parts de lots. */
+    public record Depots(TransfertDepot transferts, LigneTransfertDepot lignes, LotTransfertDepot lots) {
     }
 
     public TransfertRepositoryAdaptateur(Depots depots, EntityManager entites, PorteeLocataire portee) {
         this.transferts = depots.transferts();
         this.lignes = depots.lignes();
+        this.lots = depots.lots();
         this.entites = entites;
         this.portee = portee;
     }
@@ -65,6 +69,7 @@ public class TransfertRepositoryAdaptateur implements TransfertRepository {
                 .setParameter("unite", ligne.objet().uniteId().orElse(null)).setParameter("quantite", ligne.quantite().valeur())
                 .setParameter("cout", ligne.valorisation().coutUnitaire()).setParameter("valeur", ligne.valorisation().valeur())
                 .executeUpdate());
+        ecrireLots(transfert);
     }
 
     @Override
@@ -72,7 +77,8 @@ public class TransfertRepositoryAdaptateur implements TransfertRepository {
     public Optional<TransfertIntersite> charger(LocataireId locataire, TransfertId transfert) {
         portee.appliquer(locataire);
         return transferts.findByLocataireIdAndId(locataire.valeur(), transfert.valeur()).map(ligne -> FinancePersistanceMappeur
-                .transfert(ligne, lignes.findByLocataireIdAndTransfertIdOrderByRang(locataire.valeur(), transfert.valeur())));
+                .transfert(ligne, lignes.findByLocataireIdAndTransfertIdOrderByRang(locataire.valeur(), transfert.valeur()),
+                        lots.findByLocataireIdAndTransfertIdOrderByRangAscOrdreAsc(locataire.valeur(), transfert.valeur())));
     }
 
     @Override
@@ -84,6 +90,9 @@ public class TransfertRepositoryAdaptateur implements TransfertRepository {
             throw charger(transfert.locataire(), transfert.id()).map(TransfertIntersite::revision).orElse(transfert.revision()).concurrente();
         }
         transfert.lignes().forEach(ligne -> ecrireLigne(transfert, ligne));
+        entites.createNativeQuery(FinanceSql.SUPPRESSION_LOTS).setParameter("locataire", transfert.locataire().valeur())
+                .setParameter("transfert", transfert.id().valeur()).executeUpdate();
+        ecrireLots(transfert);
         charge.ifPresent(this::inscrire);
         entites.flush();
         entites.clear();
@@ -94,6 +103,7 @@ public class TransfertRepositoryAdaptateur implements TransfertRepository {
         TransfertIntersite.Suivi suivi = transfert.suivi();
         Optional<Acte> decision = suivi.decision().acte();
         Optional<Acte> reception = suivi.reception().map(TransfertIntersite.Reception::acte);
+        Optional<TransfertIntersite.Annulation> annulation = suivi.annulation();
         return entites.createNativeQuery(FinanceSql.MISE_A_JOUR_TRANSFERT).setParameter("etat", transfert.etat().name())
                 .setParameter("version", revision.version().numero()).setParameter("par", revision.auteur().map(Acteur::sujet).orElseThrow())
                 .setParameter("le", revision.le()).setParameter("decidePar", decision.map(acte -> acte.par().sujet()).orElse(null))
@@ -103,6 +113,9 @@ public class TransfertRepositoryAdaptateur implements TransfertRepository {
                 .setParameter("recuPar", reception.map(acte -> acte.par().sujet()).orElse(null))
                 .setParameter("recuLe", reception.map(Acte::le).orElse(null))
                 .setParameter("motifEcart", suivi.reception().flatMap(TransfertIntersite.Reception::motifEcart).map(Motif::valeur).orElse(null))
+                .setParameter("annulePar", annulation.map(annulee -> annulee.acte().par().sujet()).orElse(null))
+                .setParameter("annuleLe", annulation.map(annulee -> annulee.acte().le()).orElse(null))
+                .setParameter("motifAnnulation", annulation.map(annulee -> annulee.motif().valeur()).orElse(null))
                 .setParameter("locataire", transfert.locataire().valeur()).setParameter("id", transfert.id().valeur())
                 .setParameter("versionLue", versionLue.numero()).executeUpdate();
     }
@@ -113,6 +126,21 @@ public class TransfertRepositoryAdaptateur implements TransfertRepository {
                 .setParameter("recue", ligne.quantiteRecue().map(Quantite::valeur).orElse(null))
                 .setParameter("locataire", transfert.locataire().valeur()).setParameter("transfert", transfert.id().valeur())
                 .setParameter("rang", ligne.rang()).executeUpdate();
+    }
+
+    private void ecrireLots(TransfertIntersite transfert) {
+        transfert.lignes().forEach(ligne -> {
+            for (int ordre = 0; ordre < ligne.lots().size(); ordre++) {
+                LotTransfere lot = ligne.lots().get(ordre);
+                LotTransfere.Tracabilite tracabilite = lot.tracabilite();
+                entites.createNativeQuery(FinanceSql.INSERTION_LOT).setParameter("locataire", transfert.locataire().valeur())
+                        .setParameter("transfert", transfert.id().valeur()).setParameter("rang", ligne.rang()).setParameter("ordre", ordre + 1)
+                        .setParameter("lot", lot.lot()).setParameter("numero", tracabilite.numero().orElse(null))
+                        .setParameter("peremption", tracabilite.peremption().orElse(null))
+                        .setParameter("congeleLe", tracabilite.congeleLe().orElse(null))
+                        .setParameter("quantite", lot.quantite().valeur()).executeUpdate();
+            }
+        });
     }
 
     private void inscrire(ChargeInterne charge) {

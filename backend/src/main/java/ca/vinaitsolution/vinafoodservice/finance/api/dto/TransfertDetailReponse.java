@@ -9,14 +9,15 @@ import java.util.UUID;
 public record TransfertDetailReponse(TransfertReponse transfert, List<LigneTransfertReponse> lignes, ActesTransfertReponse actes,
                                      ChargeInterneReponse chargeInterne, long version) {
 
-    /** Ligne : objet, quantités envoyée et reçue, coût unitaire et valeur. */
+    /** Ligne : objet, quantités envoyée et reçue, coût unitaire et valeur ; lots désignés, puis sortis à l'expédition (VF-58). */
     public record LigneTransfertReponse(int rang, UUID objetId, String objetNom, UUID uniteId, BigDecimal quantite,
-                                        BigDecimal quantiteRecue, BigDecimal coutUnitaire, BigDecimal valeur) {
+                                        BigDecimal quantiteRecue, BigDecimal coutUnitaire, BigDecimal valeur, List<LotTransfertReponse> lots) {
     }
 
-    /** Envoi, décision et réception (personne, instant), motifs d'un refus ou d'un écart. */
+    /** Envoi, décision, réception et annulation (personne, instant), motifs d'un refus, d'un écart ou d'une annulation. */
     public record ActesTransfertReponse(ActeTransfertReponse envoi, ActeTransfertReponse decision, String motifRefus,
-                                        ActeTransfertReponse reception, String motifEcart) {
+                                        ActeTransfertReponse reception, String motifEcart, ActeTransfertReponse annulation,
+                                        String motifAnnulation) {
     }
 
     /** Personne (sujet) et instant. */

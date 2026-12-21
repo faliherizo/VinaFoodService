@@ -1,7 +1,7 @@
 import type { CriteresSaisies } from "../modele/Saisies";
 
-/** Natures de saisie tracées connues du client (présences réelles, production d'un repas, compte d'inventaire). */
-export const NATURES_SAISIE = ["prevision.presence-reelle", "production.repas", "inventaire.compte"] as const;
+/** Natures de saisie tracées connues du client (présences réelles, production d'un repas, compte d'inventaire, annulation d'un transfert). */
+export const NATURES_SAISIE = ["prevision.presence-reelle", "production.repas", "inventaire.compte", "finance.transfert-annule"] as const;
 
 /** Traces par page du journal des saisies. */
 export const SAISIES_PAR_PAGE = 20;

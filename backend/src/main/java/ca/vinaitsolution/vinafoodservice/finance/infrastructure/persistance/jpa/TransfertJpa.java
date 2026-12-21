@@ -78,6 +78,15 @@ public class TransfertJpa {
     @Column(name = "motif_ecart")
     private String motifEcart;
 
+    @Column(name = "annule_par")
+    private String annulePar;
+
+    @Column(name = "annule_le")
+    private Instant annuleLe;
+
+    @Column(name = "motif_annulation")
+    private String motifAnnulation;
+
     /** Clé composée. */
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
@@ -163,5 +172,17 @@ public class TransfertJpa {
 
     public String motifEcart() {
         return motifEcart;
+    }
+
+    public String annulePar() {
+        return annulePar;
+    }
+
+    public Instant annuleLe() {
+        return annuleLe;
+    }
+
+    public String motifAnnulation() {
+        return motifAnnulation;
     }
 }

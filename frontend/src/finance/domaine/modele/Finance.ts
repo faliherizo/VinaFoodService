@@ -1,8 +1,8 @@
 /** Nature d'un transfert : denrées sorties de l'inventaire, ou mets d'une production centralisée valorisés au coût de revient. */
 export type NatureTransfert = "DENREES" | "PRODUCTION_CENTRALISEE";
 
-/** État d'un transfert : l'approbation n'est demandée qu'au-delà du seuil du tenant. */
-export type EtatTransfert = "A_APPROUVER" | "EN_TRANSIT" | "RECU" | "REFUSE";
+/** État d'un transfert : l'approbation n'est demandée qu'au-delà du seuil du tenant ; annulé en transit, il est revenu à l'émetteur. */
+export type EtatTransfert = "A_APPROUVER" | "EN_TRANSIT" | "RECU" | "REFUSE" | "ANNULE";
 
 /** Onglet de la liste des transferts d'un site. */
 export type SensTransferts = "ENVOYES" | "RECUS" | "A_APPROUVER";
@@ -64,6 +64,15 @@ export interface Transfert {
   readonly envoyeLe: string;
 }
 
+/** Lot d'une denrée (VF-58) : en stock au site émetteur, ou part d'une ligne de transfert ; `null` quand l'information manque. */
+export interface LotTransfert {
+  readonly lotId: string;
+  readonly numero: string | null;
+  readonly peremption: string | null;
+  readonly congeleLe: string | null;
+  readonly quantite: number;
+}
+
 export interface LigneTransfert {
   readonly rang: number;
   readonly objetId: string;
@@ -73,6 +82,8 @@ export interface LigneTransfert {
   readonly quantiteRecue: number | null;
   readonly coutUnitaire: number;
   readonly valeur: number;
+  /** Lots désignés à l'envoi, puis ceux réellement sortis à l'expédition. */
+  readonly lots: readonly LotTransfert[];
 }
 
 export interface ActeTransfert {
@@ -89,6 +100,8 @@ export interface DetailTransfert {
     readonly motifRefus: string | null;
     readonly reception: ActeTransfert | null;
     readonly motifEcart: string | null;
+    readonly annulation: ActeTransfert | null;
+    readonly motifAnnulation: string | null;
   };
   readonly chargeInterne: { readonly id: string; readonly montant: number; readonly typeChargeId: string; readonly inscriteLe: string } | null;
   readonly version: number;
@@ -101,10 +114,17 @@ export interface PageListe<T> {
   readonly total: number;
 }
 
-/** Ligne saisie d'un envoi : quantité telle que tapée (le serveur la contrôle). */
+/** Lot désigné d'une ligne d'envoi : quantité telle que tapée. */
+export interface LotDesigne {
+  readonly lotId: string;
+  readonly quantite: string;
+}
+
+/** Ligne saisie d'un envoi : quantité telle que tapée (le serveur la contrôle) et lots désignés (aucun : premier périmé, premier sorti). */
 export interface LigneEnvoi {
   readonly objetId: string;
   readonly quantite: string;
+  readonly lots?: readonly LotDesigne[];
 }
 
 export interface SaisieTransfert {

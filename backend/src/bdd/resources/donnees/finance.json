@@ -1,5 +1,5 @@
 {
-  "_description": "Transactions intersites (VF-23 ; EF-54) : cafétéria, types de charge interne désignés, envois de denrées du camp à la cafétéria, seuil d'approbation, approbation par une autre personne, réception et charge interne. Données fictives. Contrôle des prix facturés (VF-21 ; EF-43) : facture du poulet reçu, contrôle de la semaine ISO, tolérances et seuil de double contrôle, demandes de crédit et de charge et leur cycle de vie.",
+  "_description": "Transactions intersites (VF-23 ; EF-54) : cafétéria, types de charge interne désignés, envois de denrées du camp à la cafétéria, seuil d'approbation, approbation par une autre personne, réception et charge interne. Données fictives. Contrôle des prix facturés (VF-21 ; EF-43) : facture du poulet reçu, contrôle de la semaine ISO, tolérances et seuil de double contrôle, demandes de crédit et de charge et leur cycle de vie. Lots dans les transferts et annulation en transit (VF-58 ; EF-54) : lots transférables, envoi d'un lot choisi, réception des lots à la cafétéria, annulation motivée.",
   "requetes": {
     "la cafétéria": {
       "methode": "POST",
@@ -478,6 +478,106 @@
     "les demandes émises": {
       "methode": "GET",
       "chemin": "/api/v1/finance/demandes?etat=EMISE"
+    },
+    "les lots transférables du poulet au camp": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/lots-transferables?siteId=${camp}&denreeId=${poulet}",
+      "retenir": {
+        "nom": "lotTardif",
+        "chemin": "$[1].lotId"
+      }
+    },
+    "les lots du poulet à la cafétéria": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/lots-transferables?siteId=${cafeteria}&denreeId=${poulet}"
+    },
+    "l'envoi de 6 kg de poulet du lot tardif à la cafétéria": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts",
+      "corps": {
+        "nature": "DENREES",
+        "siteEmetteurId": "${camp}",
+        "siteBeneficiaireId": "${cafeteria}",
+        "typeChargeId": "${typeDenrees}",
+        "lignes": [
+          {
+            "objetId": "${poulet}",
+            "quantite": 6,
+            "lots": [
+              {
+                "lotId": "${lotTardif}",
+                "quantite": 6
+              }
+            ]
+          }
+        ]
+      },
+      "retenir": "transfert"
+    },
+    "l'envoi de 9 kg de poulet pris au lot tardif": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts",
+      "corps": {
+        "nature": "DENREES",
+        "siteEmetteurId": "${camp}",
+        "siteBeneficiaireId": "${cafeteria}",
+        "typeChargeId": "${typeDenrees}",
+        "lignes": [
+          {
+            "objetId": "${poulet}",
+            "quantite": 9,
+            "lots": [
+              {
+                "lotId": "${lotTardif}",
+                "quantite": 9
+              }
+            ]
+          }
+        ]
+      },
+      "retenir": "transfert"
+    },
+    "la réception des 6 kg du lot tardif": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts/${transfert}/reception",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "lignes": [
+          {
+            "quantiteRecue": 6
+          }
+        ]
+      }
+    },
+    "l'annulation motivée du transfert": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts/${transfert}/annulation",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {
+        "motif": "Camion en panne au départ"
+      }
+    },
+    "l'annulation du transfert sans motif": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts/${transfert}/annulation",
+      "entetes": {
+        "If-Match": "\"0\""
+      },
+      "corps": {}
+    },
+    "l'annulation du transfert reçu": {
+      "methode": "POST",
+      "chemin": "/api/v1/finance/transferts/${transfert}/annulation",
+      "entetes": {
+        "If-Match": "\"1\""
+      },
+      "corps": {
+        "motif": "Trop tard"
+      }
     }
   }
 }

@@ -10,4 +10,5 @@ export const clesFinance = {
   transferts: (locataire: string, siteId: string, sens: SensTransferts, page: number) =>
     ["finance", locataire, "transferts", siteId, sens, page] as const,
   transfert: (locataire: string, id: string) => ["finance", locataire, "transfert", id] as const,
+  lots: (locataire: string, siteId: string, denreeId: string) => ["finance", locataire, "lots", siteId, denreeId] as const,
 };

@@ -880,6 +880,15 @@ svg.barre rect { fill: var(--primaire); }
 .resume-transfert dt { font-weight: 700; }
 .resume-transfert dd { margin: 0; overflow-wrap: anywhere; }
 .lignes-detail { margin: 0 0 var(--espace); padding-inline-start: 1.25rem; display: grid; gap: 0.25rem; }
+/* Lots d'un transfert (VF-58) : le choix occupe toute la ligne ; les commandes d'une ligne du tableau restent espacées de 8 px. */
+.ligne-transfert .lots-transfert { flex: 1 1 100%; min-width: 0; margin: 0; display: grid; gap: 0.5rem var(--espace);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.lots-transfert legend { font-weight: 700; padding: 0 0.25rem; }
+.lots-transfert > .aide, .lots-transfert > p, .lots-transfert > .alerte-erreur { grid-column: 1 / -1; margin: 0; }
+.lots-transfert .champ { min-width: 0; }
+.lots-transfert .champ input { width: 100%; max-width: none; }
+.lots-detail { margin: 0.25rem 0 0; padding-inline-start: 1.25rem; }
+.actions-transfert { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 @media (max-width: 36rem) {
   .resume-transfert { grid-template-columns: minmax(0, 1fr); }
   .resume-transfert dd { margin-bottom: 0.5rem; }

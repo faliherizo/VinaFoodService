@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.SiteFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.TransfertIntersite;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.exception.SiteIntrouvable;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Itineraire;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LotTransfere;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureTransfert;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ObjetTransfere;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PermissionFinance;
@@ -32,7 +33,8 @@ import java.util.stream.Collectors;
 /**
  * Vérifie un envoi, champ par champ : le site émetteur est dans la portée de {@code finance.transferer} (sinon 404, ADR 0101) et
  * ouvert ; le bénéficiaire est un autre site ouvert du tenant ; le type de charge est une valeur en vigueur du catalogue désigné ;
- * chaque ligne nomme une denrée ou un mets connu et actif, une seule fois, avec une quantité valide.
+ * chaque ligne nomme une denrée ou un mets connu et actif, une seule fois, avec une quantité valide et, pour une denrée, ses lots
+ * désignés (VF-58).
  */
 public class VerificationEnvoi {
 
@@ -109,8 +111,10 @@ public class VerificationEnvoi {
             Optional<ObjetFinanceVue> objet = saisie.objet().filter(vus::add).map(connus::get).filter(ObjetFinanceVue::estActif);
             Optional<Quantite> quantite = saisie.quantite().filter(valeur -> Quantite.estValide(valeur, false)).map(Quantite::new);
             signaler(rang, objet.isEmpty(), quantite.isEmpty(), erreurs);
+            List<LotTransfere> lots = VerificationLotsDesignes.verifier(new VerificationLotsDesignes.Ligne("lignes[" + rang + "]",
+                    saisie.lots(), quantite, nature.toucheLInventaire()), erreurs);
             objet.ifPresent(trouve -> quantite.ifPresent(valeur -> lignes.add(new EnvoiVerifie.LigneVerifiee(
-                    new ObjetTransfere(trouve.id(), trouve.nom(), trouve.uniteId()), valeur))));
+                    new ObjetTransfere(trouve.id(), trouve.nom(), trouve.uniteId()), valeur, lots))));
         }
         return lignes;
     }

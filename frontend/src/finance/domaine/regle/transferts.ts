@@ -28,6 +28,11 @@ export function estADecider(transfert: Transfert, siteId: string): boolean {
   return transfert.etat === "A_APPROUVER" && transfert.siteEmetteurId === siteId;
 }
 
+/** Un transfert en transit s'annule depuis l'un ou l'autre de ses sites : l'émetteur l'annule, le bénéficiaire le refuse à l'arrivée. */
+export function estAAnnuler(transfert: Transfert, siteId: string): boolean {
+  return transfert.etat === "EN_TRANSIT" && (transfert.siteEmetteurId === siteId || transfert.siteBeneficiaireId === siteId);
+}
+
 /** Une quantité reçue lisible diffère de la quantité envoyée : le motif devient requis. */
 export function aUnEcart(detail: DetailTransfert, saisie: SaisieReception): boolean {
   return detail.lignes.some((ligne, rang) => {

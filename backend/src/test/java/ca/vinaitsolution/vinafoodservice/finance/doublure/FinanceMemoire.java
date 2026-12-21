@@ -9,6 +9,7 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.ParametresFina
 import ca.vinaitsolution.vinafoodservice.finance.application.port.TransfertLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ChargeInterneVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresFinanceVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.LotStockVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.TransfertDetailVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.TransfertVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ChargeInterne;
@@ -138,11 +139,15 @@ public final class FinanceMemoire implements TransfertRepository, NumerosTransfe
         TransfertIntersite.Suivi suivi = transfert.suivi();
         TransfertDetailVue.Actes actes = new TransfertDetailVue.Actes(acte(transfert.envoi()), suivi.decision().acte().map(FinanceMemoire::acte),
                 suivi.decision().motifRefus().map(Motif::valeur), suivi.reception().map(reception -> acte(reception.acte())),
-                suivi.reception().flatMap(TransfertIntersite.Reception::motifEcart).map(Motif::valeur));
+                suivi.reception().flatMap(TransfertIntersite.Reception::motifEcart).map(Motif::valeur),
+                new TransfertDetailVue.Annulation(suivi.annulation().map(annulation -> acte(annulation.acte())),
+                        suivi.annulation().map(annulation -> annulation.motif().valeur())));
         List<TransfertDetailVue.LigneTransfertVue> lignes = transfert.lignes().stream().map(ligne -> new TransfertDetailVue.LigneTransfertVue(
                 ligne.rang(), ligne.objet().id(), ligne.objet().nom(), ligne.objet().uniteId(),
                 new TransfertDetailVue.Quantites(ligne.quantite().valeur(), ligne.quantiteRecue().map(Quantite::valeur)),
-                new TransfertDetailVue.Valeurs(ligne.valorisation().coutUnitaire(), ligne.valorisation().valeur()))).toList();
+                new TransfertDetailVue.Valeurs(ligne.valorisation().coutUnitaire(), ligne.valorisation().valeur()),
+                ligne.lots().stream().map(lot -> new LotStockVue(lot.lot(), lot.tracabilite().numero(), lot.tracabilite().peremption(),
+                        lot.tracabilite().congeleLe(), lot.quantite().valeur())).toList())).toList();
         return new TransfertDetailVue(vue(transfert), lignes, actes, charge(transfert).map(charge -> new ChargeInterneVue(charge.id().valeur(),
                 charge.montant(), charge.imputation().type().valeur(), charge.inscrite().le())), transfert.revision().version().numero());
     }

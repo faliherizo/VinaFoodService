@@ -76,6 +76,7 @@ import vf08 from "../donnees/vf08-menus.json" with { type: "json" };
 import vf11 from "../donnees/vf11-inventaire.json" with { type: "json" };
 import vf12 from "../donnees/vf12-lots-congelation.json" with { type: "json" };
 import vf23 from "../donnees/vf23-transferts.json" with { type: "json" };
+import vf58 from "../donnees/vf58-lots-et-annulation.json" with { type: "json" };
 import vf21 from "../donnees/vf21-prix-factures.json" with { type: "json" };
 import vf22 from "../donnees/vf22-budgets.json" with { type: "json" };
 import vf15 from "../donnees/vf15-synchronisation.json" with { type: "json" };
@@ -1035,6 +1036,31 @@ exiger([VF23.transfertRecu, VF23.transfertAApprouver].every((numero) => /^T-\d{4
 exiger(VF23.denree.startsWith(VF23.rechercheDenree) && VF23.rechercheDenree.length >= 2, "vf23.rechercheDenree : début du nom, 2 caractères au moins");
 exiger(VF23.libelles.decider.endsWith(VF23.transfertAApprouver) && VF23.libelles.titreDecision.endsWith(VF23.transfertAApprouver),
   "vf23 : la décision nomme le transfert à approuver");
+
+/**
+ * VF-58 — lots dans les transferts et annulation en transit (EF-54) : le lot de farine F-2611 du camp de démonstration
+ * (inventaire/demo.sql). L'envoi incomplet est refusé par le serveur sans rien sortir ; l'envoi de 0,001 kg est aussitôt annulé, ce
+ * qui rend la quantité et le lot au camp : seul un transfert annulé s'ajoute au jeu de démonstration.
+ */
+export const VF58 = {
+  chemin: texte(vf58.chemin, "vf58.chemin"),
+  siteEmetteur: texte(vf58.siteEmetteur, "vf58.siteEmetteur"),
+  siteBeneficiaire: texte(vf58.siteBeneficiaire, "vf58.siteBeneficiaire"),
+  denree: texte(vf58.denree, "vf58.denree"),
+  rechercheDenree: texte(vf58.rechercheDenree, "vf58.rechercheDenree"),
+  lot: texte(vf58.lot, "vf58.lot"),
+  typeCharge: texte(vf58.typeCharge, "vf58.typeCharge"),
+  quantiteEnvoyee: texte(vf58.quantiteEnvoyee, "vf58.quantiteEnvoyee"),
+  quantiteExcedentaire: texte(vf58.quantiteExcedentaire, "vf58.quantiteExcedentaire"),
+  motif: texte(vf58.motif, "vf58.motif"),
+  libelles: textes(vf58.libelles, "vf58.libelles"),
+  textes: textes(vf58.textes, "vf58.textes"),
+};
+exiger(VF58.chemin === VF23.chemin, "vf58 : même écran que VF-23");
+exiger([VF58.siteEmetteur, VF58.siteBeneficiaire].every((site) => site.startsWith("DEMO-")) && VF58.siteEmetteur !== VF58.siteBeneficiaire,
+  "vf58 : deux sites de démonstration distincts, jamais un nom de client");
+exiger(VF58.denree.startsWith(VF58.rechercheDenree) && VF58.rechercheDenree.length >= 2, "vf58.rechercheDenree : début du nom, 2 caractères au moins");
+exiger(VF58.libelles.quantiteLot.endsWith(VF58.lot) && VF58.libelles.lots.endsWith(VF58.denree), "vf58 : libellés du lot et de la denrée");
 
 /**
  * VF-21 — contrôle des prix facturés du jeu de démonstration (finance/demo.sql) : la facture F-2026-0001 de la commande C-2026-0003,

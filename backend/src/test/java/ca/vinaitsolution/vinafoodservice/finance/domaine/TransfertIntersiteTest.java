@@ -17,6 +17,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneTransfert;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Motif;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Quantite;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilApprobation;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SortieLigne;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Valorisation;
 import org.junit.jupiter.api.Test;
 
@@ -97,7 +98,7 @@ class TransfertIntersiteTest {
         TransfertIntersite transfert = FinanceFabrique.transfert(locataire, itineraire, SeuilApprobation.AUCUN, List.of(ligne(1, "5", "1")));
 
         // Act
-        transfert.expedier(List.of(Valorisation.de(q("5"), q("1.80"))), LE);
+        transfert.expedier(FinanceFabrique.sorties(Valorisation.de(q("5"), q("1.80"))), LE);
 
         // Assert
         assertThat(transfert.valeur()).isEqualByComparingTo("9.00");
@@ -110,7 +111,7 @@ class TransfertIntersiteTest {
     void doitRefuserUneSecondeExpedition() {
         // Arrange
         TransfertIntersite transfert = FinanceFabrique.enTransit(locataire, itineraire);
-        List<Valorisation> figees = List.of(Valorisation.de(q("5"), q("1")));
+        List<SortieLigne> figees = FinanceFabrique.sorties(Valorisation.de(q("5"), q("1")));
 
         // Act & Assert
         assertThatExceptionOfType(TransitionInvalide.class).isThrownBy(() -> transfert.expedier(figees, LE));
@@ -120,7 +121,7 @@ class TransfertIntersiteTest {
     void doitExigerUneValorisationParLigneALExpedition() {
         // Arrange
         TransfertIntersite transfert = FinanceFabrique.transfert(locataire, itineraire, SeuilApprobation.AUCUN, List.of(ligne(1, "5", "1")));
-        List<Valorisation> aucune = Collections.emptyList();
+        List<SortieLigne> aucune = Collections.emptyList();
 
         // Act & Assert
         assertThatIllegalArgumentException().isThrownBy(() -> transfert.expedier(aucune, LE));
@@ -236,7 +237,7 @@ class TransfertIntersiteTest {
         // Arrange
         TransfertIntersite transfert = FinanceFabrique.transfert(locataire, itineraire, SeuilApprobation.AUCUN,
                 List.of(ligne(1, "5", "1"), ligne(2, "5", "1"), ligne(3, "5", "1")));
-        transfert.expedier(List.of(Valorisation.de(q("5"), q("1")), Valorisation.de(q("5"), q("1")), Valorisation.de(q("5"), q("1"))), LE);
+        transfert.expedier(FinanceFabrique.sorties(Valorisation.de(q("5"), q("1")), Valorisation.de(q("5"), q("1")), Valorisation.de(q("5"), q("1"))), LE);
         TransfertIntersite.ReceptionSaisie saisie = new TransfertIntersite.ReceptionSaisie(List.of(new Quantite(q("6")),
                 new Quantite(q("-1")), new Quantite(q("3"))), Optional.empty());
         Modification modification = modification(0, GERANT);

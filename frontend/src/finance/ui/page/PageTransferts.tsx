@@ -9,6 +9,7 @@ import { ChoixSiteTransferts } from "../composant/ChoixSiteTransferts";
 import { PanneauTransferts } from "../composant/PanneauTransferts";
 import type { ActionsTransfert } from "../composant/TableauTransferts";
 import { useFormatMontant } from "../composant/useFormats";
+import { ModaleAnnulation } from "../modale/ModaleAnnulation";
 import { ModaleDecision } from "../modale/ModaleDecision";
 import { ModaleNouveauTransfert } from "../modale/ModaleNouveauTransfert";
 import { ModaleReception } from "../modale/ModaleReception";
@@ -24,16 +25,27 @@ interface Proprietes {
 }
 
 type Modale = { readonly nature: "nouveau" } | { readonly nature: "seuil" } | { readonly nature: "reception"; readonly id: string }
-  | { readonly nature: "decision"; readonly id: string };
+  | { readonly nature: "decision"; readonly id: string } | { readonly nature: "annulation"; readonly id: string };
+
+/** Suites d'une modale réussie : le transfert envoyé, ou le numéro du transfert annulé. */
+interface Suites {
+  readonly onEnvoye: (cree: TransfertCree) => void;
+  readonly onAnnule: (numero: string) => void;
+  readonly onFermer: () => void;
+}
 
 const AUCUNE_REFERENCE: ReferencesFinance = { typesCharge: [], unites: [], sites: [], seuilApprobation: null, cataloguesManquants: [] };
 
-function ModaleOuverte({ modale, siteId, references, onEnvoye, onFermer }: { readonly modale: Modale | null; readonly siteId: string;
-  readonly references: ReferencesFinance; readonly onEnvoye: (cree: TransfertCree) => void; readonly onFermer: () => void }) {
+function ModaleOuverte({ modale, siteId, references, suites }: { readonly modale: Modale | null; readonly siteId: string;
+  readonly references: ReferencesFinance; readonly suites: Suites }) {
   if (modale === null) return null;
+  const { onEnvoye, onAnnule, onFermer } = suites;
   if (modale.nature === "nouveau") return <ModaleNouveauTransfert siteId={siteId} references={references} onEnvoye={onEnvoye} onFermer={onFermer} />;
   if (modale.nature === "seuil") return <ModaleSeuil onFermer={onFermer} />;
   if (modale.nature === "reception") return <ModaleReception transfertId={modale.id} references={references} onFermer={onFermer} />;
+  if (modale.nature === "annulation") {
+    return <ModaleAnnulation transfertId={modale.id} references={references} onAnnule={onAnnule} onFermer={onFermer} />;
+  }
   return <ModaleDecision transfertId={modale.id} references={references} onFermer={onFermer} />;
 }
 
@@ -64,10 +76,11 @@ function TransfertsDuSite({ siteId, references, peutApprouver, actions }: { read
   return <Onglets libelle={t("finance.onglets")} onglets={[...onglets, ...decision]} />;
 }
 
-/** Actions de ligne offertes selon les permissions : recevoir (finance.transferer), décider (finance.approuver). */
+/** Actions de ligne offertes selon les permissions : recevoir et annuler (finance.transferer), décider (finance.approuver). */
 function actionsPermises(peutTransferer: boolean, peutApprouver: boolean, ouvrir: (modale: Modale) => void): ActionsTransfert {
   return {
-    ...(peutTransferer ? { onRecevoir: (transfert: Transfert) => ouvrir({ nature: "reception", id: transfert.id }) } : {}),
+    ...(peutTransferer ? { onRecevoir: (transfert: Transfert) => ouvrir({ nature: "reception", id: transfert.id }),
+      onAnnuler: (transfert: Transfert) => ouvrir({ nature: "annulation", id: transfert.id }) } : {}),
     ...(peutApprouver ? { onDecider: (transfert: Transfert) => ouvrir({ nature: "decision", id: transfert.id }) } : {}),
   };
 }
@@ -84,21 +97,23 @@ function BoutonsBarre({ peutEnvoyer, peutParametrer, onOuvrir }: { readonly peut
   );
 }
 
-/** Transactions intersites (VF-23, EF-54 ; maquette 19) : transferts du site, envoi, approbation, réception et charge interne. */
+/** Transactions intersites (VF-23, VF-58, EF-54 ; maquette 19) : transferts du site, envoi avec lots, approbation, réception, annulation en transit. */
 export function PageTransferts({ peutTransferer, peutApprouver, peutParametrer }: Proprietes) {
   const { t } = useTranslation();
   const [parametres, setParametres] = useSearchParams();
   const siteId = parametres.get("site") ?? "";
   const [modale, setModale] = useState<Modale | null>(null);
-  const [envoye, setEnvoye] = useState<TransfertCree | null>(null);
+  const [annonce, setAnnonce] = useState("");
   const lecture = useReferencesFinance();
   const references = lecture.data ?? AUCUNE_REFERENCE;
   const estEmetteur = references.sites.some((site) => site.id === siteId && site.emetteur && site.actif);
   const actions = actionsPermises(peutTransferer, peutApprouver, setModale);
-  const surEnvoi = (cree: TransfertCree) => {
-    setEnvoye(cree);
+  const annoncer = (message: string) => {
+    setAnnonce(message);
     setModale(null);
   };
+  const suites: Suites = { onEnvoye: (cree) => annoncer(t(`finance.envoye.${cree.etat}`, { numero: cree.numero })),
+    onAnnule: (numero) => annoncer(t("finance.annulation.annule", { numero })), onFermer: () => setModale(null) };
   return (
     <main>
       <h1>{t("finance.titre")}</h1>
@@ -109,10 +124,10 @@ export function PageTransferts({ peutTransferer, peutApprouver, peutParametrer }
         <ChoixSiteTransferts sites={references.sites} siteId={siteId} onChoisir={(id) => setParametres(id === "" ? {} : { site: id })} />
         <BoutonsBarre peutEnvoyer={peutTransferer && estEmetteur} peutParametrer={peutParametrer} onOuvrir={setModale} />
       </div>
-      {envoye !== null && <p role="status">{t(`finance.envoye.${envoye.etat}`, { numero: envoye.numero })}</p>}
+      {annonce !== "" && <p role="status">{annonce}</p>}
       {siteId === "" ? <p>{t("finance.invitationSite")}</p>
         : <TransfertsDuSite key={siteId} siteId={siteId} references={references} peutApprouver={peutApprouver} actions={actions} />}
-      <ModaleOuverte modale={modale} siteId={siteId} references={references} onEnvoye={surEnvoi} onFermer={() => setModale(null)} />
+      <ModaleOuverte modale={modale} siteId={siteId} references={references} suites={suites} />
     </main>
   );
 }

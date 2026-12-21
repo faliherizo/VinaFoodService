@@ -9,11 +9,13 @@ import ca.vinaitsolution.vinafoodservice.finance.application.port.ReferencesFina
 import ca.vinaitsolution.vinafoodservice.finance.application.port.SitesFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.StocksTransfert;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CoutMetsVue;
+import ca.vinaitsolution.vinafoodservice.finance.application.vue.LotStockVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.MouvementStockVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ObjetFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.PositionStockVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ReferenceFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.SiteFinanceVue;
+import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 
 import java.math.BigDecimal;
@@ -43,6 +45,8 @@ public final class SourcesFinanceFixes implements StocksTransfert, CoutsTransfer
     private final Map<UUID, CoutMetsVue> couts = new HashMap<>();
     private final List<Jambe> sorties = new ArrayList<>();
     private final List<Jambe> entrees = new ArrayList<>();
+    private final List<Jambe> retours = new ArrayList<>();
+    private final Map<String, List<LotStockVue>> lots = new HashMap<>();
 
     public SiteFinanceVue site(String code, boolean estActif) {
         SiteFinanceVue site = new SiteFinanceVue(UUID.randomUUID(), code, "Site " + code, estActif);
@@ -76,6 +80,18 @@ public final class SourcesFinanceFixes implements StocksTransfert, CoutsTransfer
         couts.put(recette, new CoutMetsVue(recette, new BigDecimal(coutParPortion), estPartiel));
     }
 
+    /** Lot en stock d'une denrée au site ; la sortie rend la traçabilité des lots désignés. */
+    public LotStockVue loter(UUID site, UUID denree, String numero, String quantite) {
+        LotStockVue lot = new LotStockVue(UUID.randomUUID(), Optional.of(numero), Optional.of(LocalDate.of(2027, 1, 15)),
+                Optional.empty(), new BigDecimal(quantite));
+        lots.computeIfAbsent(site + "/" + denree, cle -> new ArrayList<>()).add(lot);
+        return lot;
+    }
+
+    public List<Jambe> retours() {
+        return List.copyOf(retours);
+    }
+
     public List<Jambe> sorties() {
         return List.copyOf(sorties);
     }
@@ -91,18 +107,37 @@ public final class SourcesFinanceFixes implements StocksTransfert, CoutsTransfer
     }
 
     @Override
+    public List<LotStockVue> lots(LocataireId locataire, SiteId site, DenreeId denree) {
+        return List.copyOf(lots.getOrDefault(site.valeur() + "/" + denree.valeur(), List.of()));
+    }
+
+    @Override
     public List<MouvementStockVue> sortir(LocataireId locataire, Jambe jambe) {
         sorties.add(jambe);
         return jambe.lignes().stream().map(ligne -> {
             PositionStockVue position = positions.get(jambe.site().valeur() + "/" + ligne.denreeId());
+            List<LotStockVue> enStock = lots(locataire, jambe.site(), new DenreeId(ligne.denreeId()));
+            List<LotStockVue> sortis = ligne.lots().stream().map(part -> enStock.stream().filter(lot -> lot.lot().equals(part.lot()))
+                    .findFirst().map(lot -> new LotStockVue(lot.lot(), lot.numero(), lot.peremption(), lot.congeleLe(), part.quantite()))
+                    .orElseThrow()).toList();
             return new MouvementStockVue(ligne.denreeId(), ligne.quantite(), position.coutMoyen(),
-                    ligne.quantite().multiply(position.coutMoyen()).setScale(4, RoundingMode.HALF_UP));
+                    ligne.quantite().multiply(position.coutMoyen()).setScale(4, RoundingMode.HALF_UP), sortis);
         }).toList();
+    }
+
+    @Override
+    public List<MouvementStockVue> retourner(LocataireId locataire, Jambe jambe) {
+        retours.add(jambe);
+        return entrees(jambe);
     }
 
     @Override
     public List<MouvementStockVue> entrer(LocataireId locataire, Jambe jambe) {
         entrees.add(jambe);
+        return entrees(jambe);
+    }
+
+    private static List<MouvementStockVue> entrees(Jambe jambe) {
         return jambe.lignes().stream().map(ligne -> new MouvementStockVue(ligne.denreeId(), ligne.quantite(), ligne.coutUnitaire().orElseThrow(),
                 ligne.quantite().multiply(ligne.coutUnitaire().orElseThrow()))).toList();
     }
