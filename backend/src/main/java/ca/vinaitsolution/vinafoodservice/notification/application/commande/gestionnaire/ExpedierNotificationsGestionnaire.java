@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.notification.application.port.Expediteu
 import ca.vinaitsolution.vinafoodservice.notification.application.port.RedactionNotification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.entite.Notification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.port.NotificationRepository;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
 
 import java.util.List;
 
@@ -40,7 +41,8 @@ public class ExpedierNotificationsGestionnaire {
 
     private void expedier(Notification notification) {
         Notification.Identite identite = notification.identite();
-        switch (expediteur.expedier(redaction.rediger(identite.type().name(), identite.type().chemin(), identite.destinataire().valeur()))) {
+        switch (expediteur.expedier(redaction.rediger(identite.type().name(), identite.type().chemin(), identite.destinataire().valeur(),
+                notification.langue().map(LangueCourriel::etiquette)))) {
             case ENVOYE -> notification.envoyee(horloge.maintenant());
             case ECHEC_PASSAGER -> notification.echouee(ECHEC_PASSAGER, horloge.maintenant());
             case CANAL_NON_CONFIGURE -> notification.abandonnee(CANAL_NON_CONFIGURE, horloge.maintenant());

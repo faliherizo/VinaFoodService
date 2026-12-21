@@ -207,4 +207,46 @@ class CommandesNotificationTest {
         return new ListerNotificationsGestionnaire(notifications).traiter(new ListerNotificationsRequete(locataire, new Pagination(1, 20)))
                 .elements();
     }
+
+    @Test
+    void doitRedigerLeCourrielDansLaLangueChoisieParLeDestinataire() {
+        // Arrange
+        List<Optional<String>> langues = new ArrayList<>();
+        RedactionNotification parLangue = new RedactionNotification() {
+            @Override
+            public CourrielVue rediger(String type, String chemin, String destinataire) {
+                return new CourrielVue(destinataire, "bilingue", chemin);
+            }
+
+            @Override
+            public CourrielVue rediger(String type, String chemin, String destinataire, Optional<String> langue) {
+                langues.add(langue);
+                return new CourrielVue(destinataire, langue.orElse("bilingue"), chemin);
+            }
+        };
+        AdresserNotificationGestionnaire adressage = new AdresserNotificationGestionnaire(notifications, UUID::randomUUID,
+                NotificationFabrique.horloge());
+        adressage.traiter(new AdresserNotificationCommande(locataire, "AVIS_ALERTES", "chef@exemple.ca", Optional.of("en-CA")));
+        adressage.traiter(new AdresserNotificationCommande(locataire, "AVIS_ALERTES", "gerant@exemple.ca", Optional.of("xx-XX")));
+
+        // Act
+        new ExpedierNotificationsGestionnaire(notifications, parLangue, courriel -> {
+            envoyes.add(courriel);
+            return ExpediteurCourriel.Resultat.ENVOYE;
+        }, NotificationFabrique.horloge()).traiter(new ExpedierNotificationsCommande(locataire));
+
+        // Assert
+        assertThat(langues).containsExactlyInAnyOrder(Optional.of("en-CA"), Optional.empty());
+        assertThat(envoyes).extracting(CourrielVue::sujet).containsExactlyInAnyOrder("en-CA", "bilingue");
+        assertThat(envoyes).extracting(CourrielVue::corps).containsOnly("/alertes#mes-avis");
+    }
+
+    @Test
+    void doitRedigerBilingueUneRedactionQuiNeConnaitPasLesLangues() {
+        // Act
+        CourrielVue courriel = redaction.rediger("AVIS_ALERTES", "/alertes#mes-avis", "chef@exemple.ca", Optional.of("en-CA"));
+
+        // Assert
+        assertThat(courriel).isEqualTo(new CourrielVue("chef@exemple.ca", "Sujet AVIS_ALERTES", "https://vinafood.exemple.test/alertes#mes-avis"));
+    }
 }

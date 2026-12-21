@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.notification.domaine.entite;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCourriel;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.StatutNotification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.TypeNotification;
@@ -12,13 +13,15 @@ import java.util.Optional;
 
 /**
  * Notification de la boîte d'envoi (MT-08 a, règles 2 et 4) : type et destinataire seulement, jamais une donnée de l'événement.
- * Au plus {@value #TENTATIVES_MAXIMALES} tentatives ; un canal non configuré la met en échec sans attendre.
+ * Au plus {@value #TENTATIVES_MAXIMALES} tentatives ; un canal non configuré la met en échec sans attendre. Une langue choisie par
+ * le destinataire (VF-59) rend le courriel unilingue.
  */
 public final class Notification {
 
     public static final int TENTATIVES_MAXIMALES = 3;
 
     private final Identite identite;
+    private final Optional<LangueCourriel> langue;
     private Suivi suivi;
 
     /** Identifiant, tenant, type, destinataire et moment de la préparation. */
@@ -46,12 +49,22 @@ public final class Notification {
     }
 
     public Notification(Identite identite, Suivi suivi) {
+        this(identite, suivi, Optional.empty());
+    }
+
+    public Notification(Identite identite, Suivi suivi, Optional<LangueCourriel> langue) {
         this.identite = Objects.requireNonNull(identite, "identite");
         this.suivi = Objects.requireNonNull(suivi, "suivi");
+        this.langue = Objects.requireNonNull(langue, "langue");
     }
 
     public static Notification preparer(Identite identite) {
         return new Notification(identite, Suivi.INITIAL);
+    }
+
+    /** Notification rédigée dans la seule langue choisie par son destinataire. */
+    public static Notification preparer(Identite identite, LangueCourriel langue) {
+        return new Notification(identite, Suivi.INITIAL, Optional.of(langue));
     }
 
     public void envoyee(Instant le) {
@@ -80,5 +93,9 @@ public final class Notification {
 
     public Suivi suivi() {
         return suivi;
+    }
+
+    public Optional<LangueCourriel> langue() {
+        return langue;
     }
 }

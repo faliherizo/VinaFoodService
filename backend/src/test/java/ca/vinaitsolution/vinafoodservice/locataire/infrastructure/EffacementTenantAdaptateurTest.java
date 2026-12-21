@@ -37,9 +37,13 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
     private static final List<String> TABLES_ANOMALIES = List.of("audit.trace_saisie", "pilotage.traitement_anomalie",
             "pilotage.reglage_anomalie", "pilotage.parametres_anomalies");
 
-    /** Paramètres, accusés, abonnements et avis des alertes : détruits avec le tenant et repris dans son export (VF-50). */
+    /**
+     * Paramètres, accusés, abonnements et avis des alertes (VF-50) ; canaux courriel consentis et plafond des courriels (VF-59) :
+     * détruits avec le tenant et repris dans son export.
+     */
     private static final List<String> TABLES_ALERTES = List.of("pilotage.parametres_alertes", "pilotage.reglage_alerte",
-            "pilotage.niveau_critique", "pilotage.accuse_alerte", "pilotage.abonnement_alerte", "pilotage.avis_alerte");
+            "pilotage.niveau_critique", "pilotage.accuse_alerte", "pilotage.abonnement_alerte", "pilotage.avis_alerte",
+            "pilotage.canal_courriel_avis", "pilotage.parametres_courriels_avis");
 
     @Autowired
     private EffacementTenant effacement;
@@ -200,7 +204,7 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
                 """).param("l", locataire).update();
     }
 
-    /** Réglage et niveau critique des alertes, accusé, abonnement d'un chef et avis émis (VF-14, VF-50). */
+    /** Réglage et niveau critique des alertes, accusé, abonnement d'un chef, avis émis, consentement et plafond (VF-14, VF-50, VF-59). */
     private static void alertesSuivies(UUID locataire) {
         UUID site = UUID.randomUUID();
         proprietaire().sql("""
@@ -224,6 +228,14 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
                 INSERT INTO pilotage.avis_alerte (locataire_id, id, destinataire, cle, type, site_id, emis_le)
                 VALUES (:l, gen_random_uuid(), 'chef', 'SURPLUS:SURPLUS:objet:repere', 'SURPLUS', :s, now())
                 """).param("l", locataire).param("s", site).update();
+        proprietaire().sql("""
+                INSERT INTO pilotage.canal_courriel_avis (locataire_id, id, destinataire, consenti_le, langue, finalite, envois)
+                VALUES (:l, gen_random_uuid(), 'chef', now(), 'fr-CA', 'pilotage.avis-alertes.courriel.v1', 0)
+                """).param("l", locataire).update();
+        proprietaire().sql("""
+                INSERT INTO pilotage.parametres_courriels_avis (locataire_id, plafond_quotidien, modifie_par, modifie_le)
+                VALUES (:l, 2, 'essai', now())
+                """).param("l", locataire).update();
     }
 
     private static void suspendre(UUID locataire) {

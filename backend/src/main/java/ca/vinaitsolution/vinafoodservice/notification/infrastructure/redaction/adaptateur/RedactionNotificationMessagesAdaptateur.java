@@ -7,6 +7,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Courriel bilingue (fr-CA puis en-CA, langues de la plateforme) tiré de {@code messages*.properties} : texte générique du type et lien
@@ -34,6 +35,18 @@ public class RedactionNotificationMessagesAdaptateur implements RedactionNotific
         String sujet = texte(cle + ".sujet", FRANCAIS, lien) + " / " + texte(cle + ".sujet", ANGLAIS, lien);
         String corps = texte(cle + ".corps", FRANCAIS, lien) + SEPARATEUR + texte(cle + ".corps", ANGLAIS, lien);
         return new CourrielVue(destinataire, sujet, corps);
+    }
+
+    /** Langue choisie par le destinataire (VF-59) : sujet et corps dans cette seule langue ; une langue inconnue reste bilingue. */
+    @Override
+    public CourrielVue rediger(String type, String chemin, String destinataire, Optional<String> langue) {
+        Optional<Locale> choisie = langue.map(Locale::forLanguageTag).filter(locale -> locale.equals(FRANCAIS) || locale.equals(ANGLAIS));
+        if (choisie.isEmpty()) {
+            return rediger(type, chemin, destinataire);
+        }
+        String lien = proprietes.adresseApplication() + chemin;
+        String cle = "notification.courriel." + type;
+        return new CourrielVue(destinataire, texte(cle + ".sujet", choisie.get(), lien), texte(cle + ".corps", choisie.get(), lien));
     }
 
     private String texte(String cle, Locale langue, String lien) {

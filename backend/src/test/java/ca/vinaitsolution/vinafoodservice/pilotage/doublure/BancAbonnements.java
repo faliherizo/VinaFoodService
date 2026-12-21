@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinafoodservice.pilotage.doublure;
 
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.PermissionsEffectivesVue;
 import ca.vinaitsolution.vinafoodservice.commun.application.vue.RoleTenantVue;
+import ca.vinaitsolution.vinafoodservice.commun.domaine.evenement.EvenementDomaine;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.EmettreAvisAlertesGestionnaire;
 import ca.vinaitsolution.vinafoodservice.pilotage.application.commande.gestionnaire.MarquerAvisLuGestionnaire;
@@ -36,6 +37,8 @@ public final class BancAbonnements {
     public final Map<UUID, Set<String>> membres = new HashMap<>();
     public final Map<String, PermissionsEffectivesVue> permissionsParSujet = new HashMap<>();
     public int calculs;
+    /** Événements publiés par l'émission (destinataires avisés, VF-59). */
+    public final List<EvenementDomaine> publies = new ArrayList<>();
 
     public BancAbonnements(BancAlertes alertes) {
         this.alertes = alertes;
@@ -98,7 +101,8 @@ public final class BancAbonnements {
 
     public EmettreAvisAlertesGestionnaire emettre() {
         return new EmettreAvisAlertesGestionnaire(abonnements, abonnes(), new EmettreAvisAlertesGestionnaire.Calcul(alertes.calcul(),
-                alertes.lecture), new EmettreAvisAlertesGestionnaire.Emission(avis, avis, UUID::randomUUID, alertes.horloge));
+                alertes.lecture), new EmettreAvisAlertesGestionnaire.Emission(avis, avis,
+                new EmettreAvisAlertesGestionnaire.Services(UUID::randomUUID, alertes.horloge, publies::add)));
     }
 
     public MesAvisGestionnaire mesAvis() {

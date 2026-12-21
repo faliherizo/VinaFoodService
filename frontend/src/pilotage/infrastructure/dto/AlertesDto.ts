@@ -66,3 +66,20 @@ export interface MesAvisDto {
   };
   readonly nonLus: number;
 }
+
+/** Canal de mes avis tel que l'API le rend (VF-59). */
+export interface CanalAvisDto {
+  readonly adresse?: string | null;
+  readonly courriel?: boolean;
+  readonly consentiLe?: string | null;
+  readonly retireLe?: string | null;
+  readonly langue?: string;
+  readonly plafondQuotidien?: number;
+}
+
+/** Plafond quotidien des courriels d'avis tel que l'API le rend (VF-59). */
+export interface PlafondCourrielsDto {
+  readonly plafondQuotidien: number;
+  readonly minimum: number;
+  readonly maximum: number;
+}

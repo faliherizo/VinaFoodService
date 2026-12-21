@@ -40,3 +40,10 @@ GRANT SELECT, INSERT, UPDATE ON notification.notification TO ${role_application}
 --rollback DROP TABLE notification.notification;
 --rollback DROP TABLE notification.destinataires;
 --rollback DROP SCHEMA notification;
+
+--changeset vinafood:notification:002-langue-du-courriel
+-- VF-59 (ADR 0186) : langue d'un courriel adressé à une personne qui l'a choisie (avis d'alertes) ; nulle, le courriel reste
+-- bilingue (fr-CA puis en-CA), comme les autres types.
+ALTER TABLE notification.notification ADD COLUMN langue VARCHAR(5);
+ALTER TABLE notification.notification ADD CONSTRAINT notification_langue_ck CHECK (langue IS NULL OR langue IN ('fr-CA', 'en-CA'));
+--rollback ALTER TABLE notification.notification DROP COLUMN langue;

@@ -153,3 +153,33 @@ export interface PageAvis {
   readonly total: number;
   readonly nonLus: number;
 }
+
+/** Langue du résumé par courriel des avis (VF-59). */
+export type LangueAvis = "fr-CA" | "en-CA";
+
+/**
+ * Canal de mes avis (VF-59) : les avis restent dans l'application ; résumé par courriel consenti ou non, à l'adresse nominative de
+ * mon compte (nulle s'il n'en a pas), dans ma langue, au plus le plafond quotidien du tenant.
+ */
+export interface CanalAvis {
+  readonly adresse: string | null;
+  readonly courriel: boolean;
+  readonly consentiLe: string | null;
+  readonly retireLe: string | null;
+  readonly langue: LangueAvis;
+  readonly plafondQuotidien: number;
+}
+
+/** Choix transmis : le courriel exige le consentement explicite coché. */
+export interface ChoixCanalAvis {
+  readonly courriel: boolean;
+  readonly consentement: boolean;
+  readonly langue: LangueAvis;
+}
+
+/** Plafond quotidien des courriels d'avis par personne, et ses bornes (VF-59). */
+export interface PlafondCourriels {
+  readonly plafondQuotidien: number;
+  readonly minimum: number;
+  readonly maximum: number;
+}

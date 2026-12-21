@@ -309,6 +309,10 @@ Chaque opération de l'OpenAPI a une ligne ici : `ContratApiDocumentationTest` (
 | `PUT /api/v1/pilotage/alertes/abonnements/moi` | E1 | 500 ms | à mesurer (fin de semaine, `vf50`) — ≤ 50 cibles validées puis remplacées en une transaction (VF-50, ADR 0178) |
 | `GET /api/v1/pilotage/alertes/avis` | L2 | 300 ms | à mesurer (fin de semaine, `vf50`) — une page de ≤ 100 avis du destinataire (index destinataire, émission) et le compte des non lus (VF-50) |
 | `GET /api/v1/pilotage/alertes/avis/non-lus` | L1 | 150 ms | à mesurer (fin de semaine, `vf56`) — un compte sur l'index partiel des avis non lus du destinataire ; lu par l'en-tête de chaque écran, au plus une fois par minute et par session visible, puis après chaque avis marqué lu (VF-56, ADR 0184) |
+| `GET /api/v1/pilotage/alertes/avis/canal` | L1 | 150 ms | à mesurer (fin de semaine, `vf59`) — le canal de la personne (clé unique tenant, destinataire), l'adresse de son compte local relue (une requête indexée) et le plafond du tenant ; lu à l'ouverture de la liste des alertes (VF-59, ADR 0186) |
+| `PUT /api/v1/pilotage/alertes/avis/canal` | E1 | 500 ms | à mesurer — consentement ou retrait : une lecture de l'adresse et une écriture du canal de la personne (VF-59, ADR 0186) |
+| `GET /api/v1/pilotage/alertes/avis/plafond-courriels` | L1 | 150 ms | à mesurer — une ligne de paramètres du tenant, défaut de 4 sans ligne (VF-59, ADR 0186) |
+| `PUT /api/v1/pilotage/alertes/avis/plafond-courriels` | E1 | 500 ms | à mesurer — une écriture et une entrée au journal de configuration (VF-59, ADR 0186) |
 | `POST /api/v1/pilotage/alertes/avis/{id}/lecture` | E1 | 500 ms | à mesurer (fin de semaine, `vf50`) — une mise à jour conditionnelle de l'avis du destinataire (VF-50) |
 | `GET /api/v1/pilotage/alertes/abonnements/roles` | L2 | 300 ms | à mesurer (fin de semaine, `vf50`) — ≤ 200 rôles, ≤ 200 sites, ≤ 10 000 cibles (VF-50) |
 | `PUT /api/v1/pilotage/alertes/abonnements/roles/{roleId}` | E1 | 500 ms | à mesurer (fin de semaine, `vf50`) — ≤ 50 cibles remplacées et une entrée au journal de configuration (VF-50, ADR 0178) |

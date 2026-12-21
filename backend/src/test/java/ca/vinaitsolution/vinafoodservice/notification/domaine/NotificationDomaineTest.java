@@ -4,6 +4,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.entite.Destinataires;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.entite.Notification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCourriel;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.PermissionNotification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.StatutNotification;
@@ -13,12 +14,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static ca.vinaitsolution.vinafoodservice.notification.doublure.NotificationFabrique.MAINTENANT;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -199,5 +202,41 @@ class NotificationDomaineTest {
     void doitRefuserUnSuiviIncomplet() {
         // Act & Assert
         assertThatNullPointerException().isThrownBy(() -> new Notification.Suivi(StatutNotification.EN_ATTENTE, 0, Optional.empty(), null));
+    }
+
+    @Test
+    void doitPreparerUneNotificationDansLaLangueChoisieOuBilingue() {
+        // Arrange
+        Notification.Identite identite = NotificationFabrique.preparee(LOCATAIRE, "a@exemple.ca", MAINTENANT).identite();
+
+        // Act
+        Notification unilingue = Notification.preparer(identite, LangueCourriel.FR_CA);
+
+        // Assert
+        assertThat(unilingue.langue()).contains(LangueCourriel.FR_CA);
+        assertThat(unilingue.suivi()).isEqualTo(Notification.Suivi.INITIAL);
+        assertThat(Notification.preparer(identite).langue()).isEmpty();
+        assertThatNullPointerException().isThrownBy(() -> new Notification(identite, Notification.Suivi.INITIAL, null));
+    }
+
+    @Test
+    void doitReconnaitreLesLanguesDeLaPlateformeSeulement() {
+        // Act
+        List<Optional<LangueCourriel>> langues = Stream.of("en-CA", "fr-CA", "es-MX").map(LangueCourriel::parEtiquette).toList();
+
+        // Assert
+        assertThat(langues).containsExactly(Optional.of(LangueCourriel.EN_CA), Optional.of(LangueCourriel.FR_CA), Optional.empty());
+        assertThat(LangueCourriel.EN_CA.etiquette()).isEqualTo("en-CA");
+    }
+
+    @Test
+    void doitAdresserLesAvisDAlertesSansDesignationVersMesAvis() {
+        // Act
+        TypeNotification type = TypeNotification.AVIS_ALERTES;
+
+        // Assert
+        assertThat(type.estDesignable()).isFalse();
+        assertThat(type.chemin()).isEqualTo("/alertes#mes-avis");
+        assertThat(TypeNotification.designable("AVIS_ALERTES")).isEmpty();
     }
 }

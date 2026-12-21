@@ -119,4 +119,69 @@ describe("PilotageGatewayHttp — abonnements et avis d'alertes", () => {
     // Assert
     expect(nonLus).toBe(4);
   });
+
+  it("lit mon canal d'avis", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      "/api/v1/pilotage/alertes/avis/canal": () => ({ adresse: "chef@exemple.ca", courriel: true, consentiLe: "2026-12-20T15:00:00Z",
+        retireLe: null, langue: "en-CA", plafondQuotidien: 6 }),
+    });
+
+    // Act
+    const canal = await new PilotageGatewayHttp(http).canalAvis();
+
+    // Assert
+    expect(canal).toEqual({ adresse: "chef@exemple.ca", courriel: true, consentiLe: "2026-12-20T15:00:00Z", retireLe: null, langue: "en-CA",
+      plafondQuotidien: 6 });
+  });
+
+  it("tient un canal sans adresse ni langue connue pour l'application seule, en français", async () => {
+    // Arrange
+    const vide = new ClientHttpFactice({ "/api/v1/pilotage/alertes/avis/canal": () => ({ langue: "es-MX" }) });
+
+    // Act
+    const defaut = await new PilotageGatewayHttp(vide).canalAvis();
+
+    // Assert
+    expect(defaut).toEqual({ adresse: null, courriel: false, consentiLe: null, retireLe: null, langue: "fr-CA", plafondQuotidien: 4 });
+  });
+
+  it("transmet mon choix de canal", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "PUT /api/v1/pilotage/alertes/avis/canal": () => undefined });
+
+    // Act
+    await new PilotageGatewayHttp(http).choisirCanalAvis({ courriel: true, consentement: true, langue: "fr-CA" });
+
+    // Assert
+    expect(http.appels.map((appel) => [appel.chemin, appel.corps])).toEqual([
+      ["PUT /api/v1/pilotage/alertes/avis/canal", { courriel: true, consentement: true, langue: "fr-CA" }],
+    ]);
+  });
+
+  it("lit le plafond du tenant", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({
+      "/api/v1/pilotage/alertes/avis/plafond-courriels": () => ({ plafondQuotidien: 4, minimum: 1, maximum: 24 }),
+    });
+
+    // Act
+    const plafond = await new PilotageGatewayHttp(http).plafondCourriels();
+
+    // Assert
+    expect(plafond).toEqual({ plafondQuotidien: 4, minimum: 1, maximum: 24 });
+  });
+
+  it("transmet le plafond du tenant", async () => {
+    // Arrange
+    const http = new ClientHttpFactice({ "PUT /api/v1/pilotage/alertes/avis/plafond-courriels": () => undefined });
+
+    // Act
+    await new PilotageGatewayHttp(http).fixerPlafondCourriels(6);
+
+    // Assert
+    expect(http.appels.map((appel) => [appel.chemin, appel.corps])).toEqual([
+      ["PUT /api/v1/pilotage/alertes/avis/plafond-courriels", { plafondQuotidien: 6 }],
+    ]);
+  });
 });

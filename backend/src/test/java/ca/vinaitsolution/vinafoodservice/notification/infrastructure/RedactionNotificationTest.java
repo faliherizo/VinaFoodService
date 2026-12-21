@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
 import java.time.Duration;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -50,6 +53,40 @@ class RedactionNotificationTest {
         assertThat(courriel.corps()).contains("https://vinafood.exemple.test/resident/traiteur").contains("L'état de votre demande")
                 .contains("« Mes demandes »").contains("aucun détail de la demande").contains("no request details")
                 .doesNotContain("{0}").doesNotContain("''");
+    }
+
+    @Test
+    void doitRedigerLeResumeDesAvisEnFrancaisSeulementSansDetailDesAlertes() {
+        // Act
+        CourrielVue francais = redaction.rediger("AVIS_ALERTES", "/alertes#mes-avis", "chef@exemple.ca", Optional.of("fr-CA"));
+
+        // Assert
+        assertThat(francais.sujet()).isEqualTo("VinaFoodService — vous avez de nouveaux avis d'alertes");
+        assertThat(francais.corps()).contains("https://vinafood.exemple.test/alertes#mes-avis").contains("« Mes avis »")
+                .contains("retirer ce consentement").contains("aucun détail des alertes").doesNotContain("Review them")
+                .doesNotContain("{0}").doesNotContain("''");
+    }
+
+    @Test
+    void doitRedigerLeResumeDesAvisEnAnglaisSeulement() {
+        // Act
+        CourrielVue anglais = redaction.rediger("AVIS_ALERTES", "/alertes#mes-avis", "chef@exemple.ca", Optional.of("en-CA"));
+
+        // Assert
+        assertThat(anglais.sujet()).isEqualTo("VinaFoodService — you have new alert notices");
+        assertThat(anglais.corps()).contains("“My notices”").contains("no alert details").doesNotContain("Consultez");
+    }
+
+    @Test
+    void doitRedigerBilingueSansLangueOuDansUneLangueInconnue() {
+        // Act
+        List<CourrielVue> courriels = Stream.of(Optional.<String>empty(), Optional.of("es-MX"))
+                .map(langue -> redaction.rediger("AVIS_ALERTES", "/alertes#mes-avis", "chef@exemple.ca", langue)).toList();
+
+        // Assert
+        assertThat(courriels.getFirst().sujet()).isEqualTo("VinaFoodService — vous avez de nouveaux avis d'alertes / VinaFoodService — "
+                + "you have new alert notices");
+        assertThat(courriels.getLast()).isEqualTo(courriels.getFirst());
     }
 
     private static ResourceBundleMessageSource messages() {

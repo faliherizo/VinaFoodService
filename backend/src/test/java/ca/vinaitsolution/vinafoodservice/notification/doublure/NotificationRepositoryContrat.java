@@ -7,6 +7,10 @@ import ca.vinaitsolution.vinafoodservice.notification.application.port.Notificat
 import ca.vinaitsolution.vinafoodservice.notification.application.vue.NotificationVue;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.entite.Notification;
 import ca.vinaitsolution.vinafoodservice.notification.domaine.port.NotificationRepository;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.AdresseCourriel;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.LangueCourriel;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.NotificationId;
+import ca.vinaitsolution.vinafoodservice.notification.domaine.valeur.TypeNotification;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -66,5 +70,23 @@ public interface NotificationRepositoryContrat {
             assertThat(vue.type()).isEqualTo("ALERTE_PORTEUR");
         });
         assertThat(lecture().lister(new LocataireId(UUID.randomUUID()), new Pagination(1, 10)).total()).isZero();
+    }
+
+    @Test
+    default void doitGarderLaLangueChoisieParLeDestinataire() {
+        // Arrange
+        LocataireId locataire = new LocataireId(UUID.randomUUID());
+        Notification unilingue = Notification.preparer(new Notification.Identite(new NotificationId(UUID.randomUUID()), locataire,
+                TypeNotification.AVIS_ALERTES, new AdresseCourriel("chef@exemple.ca"), MAINTENANT), LangueCourriel.EN_CA);
+        notifications().ajouter(unilingue);
+        notifications().ajouter(NotificationFabrique.preparee(locataire, "bilingue@exemple.ca", MAINTENANT.plusSeconds(60)));
+        unilingue.echouee("echec-passager", MAINTENANT);
+        notifications().mettreAJour(unilingue);
+
+        // Act
+        List<Notification> enAttente = notifications().enAttente(locataire, 10);
+
+        // Assert
+        assertThat(enAttente).extracting(Notification::langue).containsExactly(Optional.of(LangueCourriel.EN_CA), Optional.empty());
     }
 }

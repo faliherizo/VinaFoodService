@@ -34,6 +34,9 @@ public class NotificationJpa {
     @Column(nullable = false)
     private Instant preparee;
 
+    /** Langue choisie par le destinataire (VF-59) ; nulle : courriel bilingue. */
+    private String langue;
+
     @Embedded
     private Suivi suivi;
 
@@ -80,6 +83,16 @@ public class NotificationJpa {
 
     public Instant preparee() {
         return preparee;
+    }
+
+    public String langue() {
+        return langue;
+    }
+
+    /** Langue choisie par le destinataire ; nulle : courriel bilingue. */
+    public NotificationJpa enLangue(String choisie) {
+        this.langue = choisie;
+        return this;
     }
 
     public Suivi suivi() {

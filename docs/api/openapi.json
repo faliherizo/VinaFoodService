@@ -10048,6 +10048,64 @@
         "tags" : [ "avis-alertes-controller" ]
       }
     },
+    "/api/v1/pilotage/alertes/avis/canal" : {
+      "get" : {
+        "operationId" : "lireMonCanalAvisAlertes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CanalAvisReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Canal de mes avis d'alertes : adresse, consentement, langue (EF-47)",
+        "tags" : [ "canal-avis-controller" ]
+      },
+      "put" : {
+        "operationId" : "choisirMonCanalAvisAlertes",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CanalAvisDemande"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Canal enregistré : consentement donné ou retiré"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Choix absent, consentement non coché, langue inconnue"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Aucune adresse courriel nominative connue du compte"
+          }
+        },
+        "summary" : "Consent au résumé de mes avis par courriel, ou le retire (EF-47)",
+        "tags" : [ "canal-avis-controller" ]
+      }
+    },
     "/api/v1/pilotage/alertes/avis/non-lus" : {
       "get" : {
         "operationId" : "compterMesAvisAlertesNonLus",
@@ -10065,6 +10123,64 @@
         },
         "summary" : "Nombre de mes avis d'alertes non lus, pour l'en-tête (EF-47)",
         "tags" : [ "avis-non-lus-controller" ]
+      }
+    },
+    "/api/v1/pilotage/alertes/avis/plafond-courriels" : {
+      "get" : {
+        "operationId" : "lirePlafondCourrielsAvis",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlafondCourrielsReponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Plafond quotidien des courriels d'avis par personne (EF-47)",
+        "tags" : [ "plafond-courriels-avis-controller" ]
+      },
+      "put" : {
+        "operationId" : "fixerPlafondCourrielsAvis",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlafondCourrielsDemande"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Plafond fixé, consigné au journal de configuration"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Plafond absent ou hors des bornes"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Configuration des alertes limitée à des sites"
+          }
+        },
+        "summary" : "Fixe le plafond quotidien des courriels d'avis par personne (EF-47)",
+        "tags" : [ "plafond-courriels-avis-controller" ]
       }
     },
     "/api/v1/pilotage/alertes/avis/{id}/lecture" : {
@@ -17734,6 +17850,46 @@
             "items" : {
               "$ref" : "#/components/schemas/JourCalendrierReponse"
             }
+          }
+        }
+      },
+      "CanalAvisDemande" : {
+        "type" : "object",
+        "properties" : {
+          "consentement" : {
+            "type" : "boolean"
+          },
+          "courriel" : {
+            "type" : "boolean"
+          },
+          "langue" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CanalAvisReponse" : {
+        "type" : "object",
+        "properties" : {
+          "adresse" : {
+            "type" : "string"
+          },
+          "consentiLe" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "courriel" : {
+            "type" : "boolean"
+          },
+          "langue" : {
+            "type" : "string"
+          },
+          "plafondQuotidien" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "retireLe" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         }
       },
@@ -27250,6 +27406,32 @@
           },
           "typeMedia" : {
             "type" : "string"
+          }
+        }
+      },
+      "PlafondCourrielsDemande" : {
+        "type" : "object",
+        "properties" : {
+          "plafondQuotidien" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "PlafondCourrielsReponse" : {
+        "type" : "object",
+        "properties" : {
+          "maximum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minimum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "plafondQuotidien" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

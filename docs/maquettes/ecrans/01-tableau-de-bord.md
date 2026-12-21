@@ -117,3 +117,12 @@ bandeau portable.
 | Maquette | Livraison | Motif |
 |---|---|---|
 | Bandeau : site, personne, « Aide », « Déconnexion » | Lien bordé **« n avis non lus »** avant « Aide », vers la section « Mes avis » de la liste des alertes (le focus s'y place) ; région `aria-live` polie ; « Aucun avis non lu » à zéro ; rien en cas d'échec de lecture. Absent de la console de la plateforme | Le client veut voir ses avis sans ouvrir la liste (Q-56). Le bandeau passe à la ligne sur un écran étroit (tablette, téléphone) plutôt que de recouvrir le titre. |
+
+## Écarts de la livraison VF-59
+
+La livraison VF-59 ajoute l'avis par courriel consenti (EF-47, ENF-05,
+[ADR 0186](../../adr/0186-avis-d-alertes-par-courriel-nominatif-consenti-et-regroupe.md)). La liste des alertes n'a pas de maquette dédiée : la section suit le modèle de « Mes avis ».
+
+| Maquette | Livraison | Motif |
+|---|---|---|
+| Liste `/alertes` : tableau des alertes, « Mes avis » (VF-50) | Section **« Avis par courriel »** sous « Mes avis » : adresse du compte, finalité, case de consentement décochée par défaut (liée à la finalité), langue du courriel, « Recevoir mes avis par courriel » ; une fois consenti, date du consentement, plafond du tenant et « Retirer mon consentement » ; compte sans adresse : explication seule ; résultat annoncé dans une région polie | Loi 25 : finalité lisible avant le choix, consentement manifeste, retrait aussi simple que l'acceptation (Q-55). Une colonne sur téléphone, cibles de 44 px. |

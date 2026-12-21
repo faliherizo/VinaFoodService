@@ -1,7 +1,7 @@
 import type { ClientHttp } from "../../../commun/application/port/ClientHttp";
 import type {
-  AbonnementsRoles, AccuseAlerte, CibleAbonnement, DenreeAlerte, FiltresAlertes, MesAbonnements, PageAlertes, PageAvis,
-  ParametresAlertes, SaisieParametresAlertes,
+  AbonnementsRoles, AccuseAlerte, CanalAvis, ChoixCanalAvis, CibleAbonnement, DenreeAlerte, FiltresAlertes, MesAbonnements, PageAlertes,
+  PageAvis, ParametresAlertes, PlafondCourriels, SaisieParametresAlertes,
 } from "../../domaine/modele/Alerte";
 import type {
   FiltresAnomalies, PageAnomalies, ParametresAnomalies, SaisieParametresAnomalies, TraitementAnomalie,
@@ -12,8 +12,10 @@ import type { EvolutionCouts, FormatExport, ParametresRapport, RapportCouts, Ref
 import type { ChoixTableau, TableauDeBordPilotage } from "../../domaine/modele/TableauDeBord";
 import { versRecherche } from "../../domaine/regle/rapports";
 import type {
-  AbonnementsRolesDto, AlertesDto, AvisNonLusDto, DenreeAlerteDto, MesAbonnementsDto, MesAvisDto, ParametresAlertesDto,
+  AbonnementsRolesDto, AlertesDto, AvisNonLusDto, CanalAvisDto, DenreeAlerteDto, MesAbonnementsDto, MesAvisDto, ParametresAlertesDto,
+  PlafondCourrielsDto,
 } from "../dto/AlertesDto";
+import { versCanalAvis } from "../mappeur/mappeurCanalAvis";
 import { versAbonnementsRoles, versDemandeAbonnement, versMesAbonnements, versPageAvis } from "../mappeur/mappeurAbonnements";
 import type { AnomaliesDto, ParametresAnomaliesDto } from "../dto/AnomaliesDto";
 import type { EvolutionCoutsDto, RapportCoutsDto, ReferencesPilotageDto, TableauDeBordPilotageDto } from "../dto/PilotageDto";
@@ -111,6 +113,22 @@ export class PilotageGatewayHttp implements PilotageGateway {
 
   async avisNonLus(): Promise<number> {
     return (await this.http.lire<AvisNonLusDto>(`${ALERTES}/avis/non-lus`)).nonLus;
+  }
+
+  async canalAvis(): Promise<CanalAvis> {
+    return versCanalAvis(await this.http.lire<CanalAvisDto>(`${ALERTES}/avis/canal`));
+  }
+
+  async choisirCanalAvis(choix: ChoixCanalAvis): Promise<void> {
+    await this.http.remplacer<unknown>(`${ALERTES}/avis/canal`, choix);
+  }
+
+  async plafondCourriels(): Promise<PlafondCourriels> {
+    return this.http.lire<PlafondCourrielsDto>(`${ALERTES}/avis/plafond-courriels`);
+  }
+
+  async fixerPlafondCourriels(plafondQuotidien: number): Promise<void> {
+    await this.http.remplacer<unknown>(`${ALERTES}/avis/plafond-courriels`, { plafondQuotidien });
   }
 
 

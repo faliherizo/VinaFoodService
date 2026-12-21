@@ -23,17 +23,17 @@ public final class AvisAlertesMemoire implements AvisAlertesRepository, AvisAler
     private final Map<LocataireId, List<AvisAlerte>> parTenant = new HashMap<>();
 
     @Override
-    public int emettre(LocataireId locataire, List<AvisAlerte> avis) {
+    public List<AvisAlerte> emettre(LocataireId locataire, List<AvisAlerte> avis) {
         List<AvisAlerte> duTenant = parTenant.computeIfAbsent(locataire, cle -> new ArrayList<>());
-        int ajoutes = 0;
+        List<AvisAlerte> ajoutes = new ArrayList<>();
         for (AvisAlerte emis : avis) {
             if (duTenant.stream().noneMatch(present -> present.objet().cle().equals(emis.objet().cle())
                     && present.destinataire().equals(emis.destinataire()))) {
                 duTenant.add(emis);
-                ajoutes++;
+                ajoutes.add(emis);
             }
         }
-        return ajoutes;
+        return List.copyOf(ajoutes);
     }
 
     @Override

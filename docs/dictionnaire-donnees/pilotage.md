@@ -2,7 +2,7 @@
 
 > Généré par `scripts/generer_dictionnaire_donnees.py` — ne pas modifier à la main.
 
-9 table(s), 22 opération(s) d'API.
+11 table(s), 26 opération(s) d'API.
 
 ## Exigences servies
 
@@ -11,7 +11,7 @@
 - EF-15 — VF-24, VF-51
 - EF-16 — VF-24, VF-51
 - EF-43 — VF-41
-- EF-47 — VF-14, VF-41, VF-50, VF-56
+- EF-47 — VF-14, VF-41, VF-50, VF-56, VF-59
 - EF-51 — VF-41, VF-52
 - EF-52 — VF-52
 - EF-53 — VF-52
@@ -107,6 +107,33 @@ Index : `accuse_alerte_cle_ix` (locataire_id, cle, accuse_le DESC, id)
 
 Index : `avis_alerte_destinataire_ix` (locataire_id, destinataire, emis_le DESC, id) ; `avis_alerte_emission_ix` (locataire_id, emis_le) ; `avis_alerte_non_lus_ix` (locataire_id, destinataire) WHERE lu_le IS NULL
 
+### `pilotage.canal_courriel_avis`
+
+- Créée par le changeset `vinafood:pilotage:006-canal-courriel-avis-alertes` — ADR 0186, EF-47, ENF-05, VF-59
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `id` | UUID | oui |  |
+| `destinataire` | VARCHAR(255) | oui |  |
+| `consenti_le` | TIMESTAMPTZ | non |  |
+| `langue` | VARCHAR(5) | non |  |
+| `finalite` | VARCHAR(60) | non |  |
+| `retire_le` | TIMESTAMPTZ | non |  |
+| `periode_debut` | TIMESTAMPTZ | non |  |
+| `envois` | INTEGER | oui | 0 |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `canal_courriel_avis_pk` | clé primaire | `PRIMARY KEY (locataire_id, id)` |
+| `canal_courriel_avis_destinataire_uk` | unicité | `UNIQUE (locataire_id, destinataire)` |
+| `canal_courriel_avis_consentement_ck` | vérification | `CHECK ((consenti_le IS NULL) = (langue IS NULL) AND (consenti_le IS NULL) = (finalite IS NULL))` |
+| `canal_courriel_avis_langue_ck` | vérification | `CHECK (langue IS NULL OR langue IN ('fr-CA', 'en-CA'))` |
+| `canal_courriel_avis_envois_ck` | vérification | `CHECK (envois >= 0)` |
+
 ### `pilotage.niveau_critique`
 
 - Créée par le changeset `vinafood:pilotage:001-alertes` — ADR 0040, ADR 0149, ADR 0150, EF-47, VF-14
@@ -167,6 +194,25 @@ Index : `niveau_critique_denree_site_uk` unique (locataire_id, denree_id, COALES
 |---|---|---|
 | `parametres_anomalies_pk` | clé primaire | `PRIMARY KEY (locataire_id)` |
 | `parametres_anomalies_version_ck` | vérification | `CHECK (version >= 1)` |
+
+### `pilotage.parametres_courriels_avis`
+
+- Créée par le changeset `vinafood:pilotage:006-canal-courriel-avis-alertes` — ADR 0186, EF-47, ENF-05, VF-59
+- Sécurité au niveau des lignes : activée et **forcée**
+  - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
+- Droits du rôle applicatif : INSERT, SELECT, UPDATE
+
+| Colonne | Type | Obligatoire | Défaut |
+|---|---|---|---|
+| `locataire_id` | UUID | oui |  |
+| `plafond_quotidien` | INTEGER | oui |  |
+| `modifie_par` | VARCHAR(255) | oui |  |
+| `modifie_le` | TIMESTAMPTZ | oui |  |
+
+| Contrainte | Nature | Définition |
+|---|---|---|
+| `parametres_courriels_avis_pk` | clé primaire | `PRIMARY KEY (locataire_id)` |
+| `parametres_courriels_avis_plafond_ck` | vérification | `CHECK (plafond_quotidien BETWEEN 1 AND 24)` |
 
 ### `pilotage.reglage_alerte`
 
@@ -246,7 +292,11 @@ Index : `traitement_anomalie_cle_ix` (locataire_id, cle, traite_le DESC, id) ; `
 | PUT | `/api/v1/pilotage/alertes/abonnements/roles/{roleId}` | `remplacerAbonnementsRoleAlertes` |
 | POST | `/api/v1/pilotage/alertes/accuses` | `accuserAlertePilotage` |
 | GET | `/api/v1/pilotage/alertes/avis` | `listerMesAvisAlertes` |
+| GET | `/api/v1/pilotage/alertes/avis/canal` | `lireMonCanalAvisAlertes` |
+| PUT | `/api/v1/pilotage/alertes/avis/canal` | `choisirMonCanalAvisAlertes` |
 | GET | `/api/v1/pilotage/alertes/avis/non-lus` | `compterMesAvisAlertesNonLus` |
+| GET | `/api/v1/pilotage/alertes/avis/plafond-courriels` | `lirePlafondCourrielsAvis` |
+| PUT | `/api/v1/pilotage/alertes/avis/plafond-courriels` | `fixerPlafondCourrielsAvis` |
 | POST | `/api/v1/pilotage/alertes/avis/{id}/lecture` | `marquerAvisAlerteLu` |
 | GET | `/api/v1/pilotage/alertes/denrees` | `rechercherDenreesAlertes` |
 | GET | `/api/v1/pilotage/alertes/parametres` | `lireParametresAlertes` |

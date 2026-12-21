@@ -37,6 +37,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancAbonnements;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancAlertes;
 import org.junit.jupiter.api.BeforeEach;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.evenement.AvisAlertesEmis;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -246,6 +247,21 @@ class AbonnementsAlertesPilotageTest {
 
         // Assert
         assertThat(second).isZero();
+    }
+
+    @Test
+    void doitPublierLesSeulsDestinatairesDAvisAjoutesPourLeurResumeParCourriel() {
+        // Arrange
+        perime(alertes.camp, "Farine tout usage");
+        banc.permissionsParSujet.put("chef", BancAbonnements.lecteur(LECTURES, Optional.empty()));
+        banc.remplacerMiens().traiter(miennes(cible(Optional.of(alertes.camp), "DATE_LIMITE")));
+        banc.emettre().traiter(new EmettreAvisAlertesCommande(alertes.locataire));
+
+        // Act
+        banc.emettre().traiter(new EmettreAvisAlertesCommande(alertes.locataire));
+
+        // Assert
+        assertThat(banc.publies).containsExactly(new AvisAlertesEmis(alertes.locataire, Set.of("chef")));
     }
 
     @Test

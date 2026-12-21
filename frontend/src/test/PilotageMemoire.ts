@@ -2,8 +2,8 @@ import { ErreurApi } from "../commun/domaine/erreur/ErreursApi";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 import type { PilotageGateway } from "../pilotage/application/port/PilotageGateway";
 import type {
-  AbonnementsRoles, AccuseAlerte, Alerte, AvisAlerte, CibleAbonnement, DenreeAlerte, FiltresAlertes, MesAbonnements, PageAlertes,
-  PageAvis, ParametresAlertes, SaisieParametresAlertes,
+  AbonnementsRoles, AccuseAlerte, Alerte, AvisAlerte, CanalAvis, ChoixCanalAvis, CibleAbonnement, DenreeAlerte, FiltresAlertes,
+  MesAbonnements, PageAlertes, PageAvis, ParametresAlertes, PlafondCourriels, SaisieParametresAlertes,
 } from "../pilotage/domaine/modele/Alerte";
 import type {
   EvolutionCouts, FormatExport, LigneRapport, ParametresRapport, RapportCouts, ReferencesPilotage,
@@ -72,6 +72,13 @@ export const ABONNEMENTS_ROLES: AbonnementsRoles = { sites: REFERENCES_PILOTAGE.
   { id: "r-chef", nom: "Chef cuisinier", cibles: [{ siteId: null, type: "INVENTAIRE_CRITIQUE" }] },
   { id: "r-gerant", nom: "Gérant prestataire", cibles: [] }] };
 
+/** Canal de la doublure (VF-59) : sans adresse, donc sans courriel possible. */
+export const CANAL_AVIS: CanalAvis = { adresse: null, courriel: false, consentiLe: null, retireLe: null, langue: "fr-CA",
+  plafondQuotidien: 4 };
+
+/** Plafond de la doublure (VF-59) : 4 par défaut, de 1 à 24. */
+export const PLAFOND_COURRIELS: PlafondCourriels = { plafondQuotidien: 4, minimum: 1, maximum: 24 };
+
 /** Avis de la doublure, à compléter : date limite au Camp Lac-Vert, non lu. */
 export function avisDoublure(valeurs: Partial<AvisAlerte> = {}): AvisAlerte {
   return { id: "a-1", type: "DATE_LIMITE", siteId: "s-camp", nomSite: "Camp Lac-Vert", lien: "/alertes?site=s-camp&type=DATE_LIMITE",
@@ -139,6 +146,11 @@ export interface DonneesPilotage {
   readonly panneAvis?: Error;
   /** Le compteur des avis non lus de l'en-tête échoue de cette erreur (VF-56). */
   readonly panneCompteurAvis?: Error;
+  /** Canal de mes avis servi (VF-59) : sans adresse et sans courriel par défaut. */
+  readonly canalAvis?: CanalAvis;
+  readonly refusCanal?: Error;
+  readonly plafondCourriels?: PlafondCourriels;
+  readonly refusPlafond?: Error;
   readonly refusAbonnement?: Error;
   readonly panneAbonnements?: Error;
   /** Anomalies servies (paginées par la taille demandée), premier jour examiné et détecteurs indisponibles annoncés. */
@@ -189,6 +201,9 @@ export class PilotageMemoire implements PilotageGateway {
   readonly lus = new Set<string>();
   /** Lectures du compteur de l'en-tête (VF-56) : une relecture suit chaque « Marquer comme lu ». */
   lecturesCompteurAvis = 0;
+  /** Choix du canal et plafonds transmis (VF-59). */
+  readonly choixCanal: ChoixCanalAvis[] = [];
+  readonly plafonds: number[] = [];
   readonly demandesAnomalies: { filtres: FiltresAnomalies; page: number; taille: number }[] = [];
   readonly traitements: TraitementAnomalie[] = [];
   readonly remplacementsAnomalies: { saisie: SaisieParametresAnomalies; version: number }[] = [];
@@ -316,6 +331,32 @@ export class PilotageMemoire implements PilotageGateway {
     this.lecturesCompteurAvis++;
     if (this.donnees.panneCompteurAvis !== undefined) return Promise.reject(this.donnees.panneCompteurAvis);
     return Promise.resolve((this.donnees.avis ?? []).filter((recu) => !recu.lu && !this.lus.has(recu.id)).length);
+  }
+
+  canalAvis(): Promise<CanalAvis> {
+    const canal = this.donnees.canalAvis ?? CANAL_AVIS;
+    const dernier = this.choixCanal.at(-1);
+    if (dernier === undefined) return Promise.resolve(canal);
+    return Promise.resolve({ ...canal, courriel: dernier.courriel, langue: dernier.langue,
+      consentiLe: dernier.courriel ? "2026-12-20T15:00:00Z" : null, retireLe: dernier.courriel ? canal.retireLe : "2026-12-20T15:05:00Z" });
+  }
+
+  choisirCanalAvis(choix: ChoixCanalAvis): Promise<void> {
+    if (this.donnees.refusCanal !== undefined) return Promise.reject(this.donnees.refusCanal);
+    this.choixCanal.push(choix);
+    return Promise.resolve();
+  }
+
+  plafondCourriels(): Promise<PlafondCourriels> {
+    const plafond = this.donnees.plafondCourriels ?? PLAFOND_COURRIELS;
+    const dernier = this.plafonds.at(-1);
+    return Promise.resolve(dernier === undefined ? plafond : { ...plafond, plafondQuotidien: dernier });
+  }
+
+  fixerPlafondCourriels(plafondQuotidien: number): Promise<void> {
+    if (this.donnees.refusPlafond !== undefined) return Promise.reject(this.donnees.refusPlafond);
+    this.plafonds.push(plafondQuotidien);
+    return Promise.resolve();
   }
 
   denreesAlertes(texte: string): Promise<readonly DenreeAlerte[]> {
