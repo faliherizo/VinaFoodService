@@ -298,6 +298,10 @@ Voir [03-design-ux-accessibilite.md](../architecture/03-design-ux-accessibilite.
 ## 9. Flux de travail
 
 - Branche par récit (`VF-123-reaffecter-unite`), demande de fusion avec la **définition de terminé** cochée.
+- **Fusion** : dans `develop` seulement (`git merge --no-ff`), jamais directement dans `main`. Après chaque fusion poussée, toute
+  branche autre que `develop` et `main` déjà fusionnée dans `develop` est supprimée **en local et sur le dépôt distant**
+  (`git branch --merged develop`, `git branch -r --merged origin/develop`, puis `git branch -d` et `git push origin --delete`),
+  worktree retiré d'abord. Une branche encore en cours (worktree actif, commits non fusionnés) est conservée.
 - Messages de commit : impératif, en français, référence du récit (`VF-123 Réaffecter une unité à une division`).
 - Décision structurante = **ADR** (format MADR) dans `docs/adr/`, numéroté, avec options écartées et conséquences.
 
