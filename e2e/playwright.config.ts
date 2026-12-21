@@ -18,11 +18,12 @@ const CLIENT = process.env["VINAFOOD_E2E_CLIENT"] ?? "http://localhost:5191";
 const PILE_FOURNIE = process.env["VINAFOOD_E2E_API"] !== undefined && process.env["VINAFOOD_E2E_CLIENT"] !== undefined;
 /**
  * La pile conteneurisée répond en HTTP sous un nom d'hôte : le navigateur y refuse `crypto.subtle` et le service worker, dont le mode
- * hors ligne a besoin (ADR 0153). En exploitation, le client est servi en HTTPS ; ici, l'origine est déclarée sûre au navigateur.
+ * hors ligne a besoin (ADR 0153). En exploitation, le client est servi en HTTPS ; ici, l'origine est déclarée sûre au navigateur
+ * (canal « chromium » : la version allégée, prise par défaut sans fenêtre, ignore cette option).
  */
 const ORIGINE = new URL(CLIENT);
 const ORIGINE_A_DECLARER = ORIGINE.protocol === "http:" && ORIGINE.hostname !== "localhost" && ORIGINE.hostname !== "127.0.0.1";
-const NAVIGATEUR = ORIGINE_A_DECLARER ? { launchOptions: { args: [`--unsafely-treat-insecure-origin-as-secure=${ORIGINE.origin}`] } } : {};
+const NAVIGATEUR = ORIGINE_A_DECLARER ? { channel: "chromium", launchOptions: { args: [`--unsafely-treat-insecure-origin-as-secure=${ORIGINE.origin}`] } } : {};
 /**
  * Suites lancées séparément (ADR 0166), choisies par `VINAFOOD_E2E_SUITE` : « ecrans » (accessibilité et géométrie de chaque
  * écran), « parcours » (specs des stories) ou « exigences » (scénarios par exigence fonctionnelle et porte de complétude, VF-37).
