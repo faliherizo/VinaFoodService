@@ -6,14 +6,18 @@
 
 ## Exigences servies
 
-- EF-09 — VF-03, VF-28
-- EF-37 — VF-28
-- EF-41 — VF-28
+- EF-09 — VF-03, VF-28, VF-61
+- EF-31 — VF-64
+- EF-33 — VF-64
+- EF-34 — VF-64
+- EF-37 — VF-28, VF-61
+- EF-39 — VF-53
+- EF-41 — VF-28, VF-53, VF-61
 - EF-43 — VF-03, VF-41
 - EF-47 — VF-41
 - EF-51 — VF-41
 - EF-56 — VF-27, VF-41, VF-47
-- EF-59 — VF-29
+- EF-59 — VF-29, VF-64
 
 ## Écrans
 
@@ -53,7 +57,7 @@
 | `avis_livraison_numero_uk` | unicité | `UNIQUE (locataire_id, fournisseur_id, numero)` |
 | `avis_livraison_lignes_ck` | vérification | `CHECK (nombre_lignes BETWEEN 1 AND 500 AND octet_length(lignes) <= 262144)` |
 
-Index : `avis_livraison_recents_ix` (locataire_id, recu_le DESC, id) ; `avis_livraison_commande_ix` (locataire_id, numero_commande)
+Index : `avis_livraison_recents_ix` (locataire_id, recu_le DESC, id) ; `avis_livraison_commande_ix` (locataire_id, numero_commande) ; `avis_livraison_par_commande_ix` (locataire_id, commande_id, recu_le DESC, id DESC)
 
 Opérations d'API qui la nomment : `GET /api/v1/integration/avis-livraison` ; `POST /api/v1/integration/avis-livraison` ; `GET /api/v1/integration/avis-livraison/{id}`
 
@@ -395,7 +399,7 @@ Index : `ligne_lot_statut_ix` (locataire_id, lot_id, statut, numero)
 
 ### `integration.lot_reprise`
 
-- Créée par le changeset `vinafood:integration:001-lots-de-reprise` — ADR 0136, EF-59, VF-29
+- Créée par le changeset `vinafood:integration:001-lots-de-reprise` — ADR 0136, EF-59, VF-29, VF-64
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT, UPDATE (etat, a_appliquer, inchangees, appliquees, rejetees, applique_par, applique_le, applications, version)
@@ -419,6 +423,7 @@ Index : `ligne_lot_statut_ix` (locataire_id, lot_id, statut, numero)
 | `applique_le` | TIMESTAMPTZ | non |  |
 | `applications` | INTEGER | oui |  |
 | `version` | BIGINT | oui |  |
+| `date_ouverture` | DATE | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|

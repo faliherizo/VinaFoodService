@@ -1,12 +1,16 @@
 {
   "openapi" : "3.1.0",
   "info" : {
-    "title" : "OpenAPI definition",
-    "version" : "v0"
+    "description" : "API REST de VinaFoodService (JSON, UTF-8), une par version majeure sous `/api/v1`.\n\n**Sécurité** — Chaque opération exige un jeton OAuth 2.0 dans l'en-tête `Authorization: Bearer`. Le tenant et les droits viennent du jeton, jamais de la requête ; un objet d'un autre tenant rend 404. Seules les opérations d'ouverture de session et le dépôt d'un avis de livraison signé (HMAC) se passent du jeton.\n\n**Erreurs** — Format `application/problem+json` (RFC 9457) : `code` stable, `erreurs` par champ, `instance` à citer au soutien.\n\n**Limites** — Une collection rend au plus 100 éléments par page (`taille`, `page`). Les routes d'ouverture de session sont limitées en fréquence : au-delà, 429 et l'en-tête `Retry-After` en secondes.\n\n**Écritures concurrentes** — Une modification rappelle la version lue (`ETag`) dans `If-Match` : 428 si elle manque, 409 si elle est dépassée.",
+    "title" : "API de VinaFoodService",
+    "version" : "v1"
   },
   "servers" : [ {
     "url" : "http://localhost",
     "description" : "Generated server url"
+  } ],
+  "security" : [ {
+    "jeton" : [ ]
   } ],
   "paths" : {
     "/api/v1/acces/annuaire" : {
@@ -32621,6 +32625,14 @@
             "format" : "int32"
           }
         }
+      }
+    },
+    "securitySchemes" : {
+      "jeton" : {
+        "bearerFormat" : "JWT",
+        "description" : "Jeton d'accès émis par le fournisseur d'identité du client ou par la connexion locale",
+        "scheme" : "bearer",
+        "type" : "http"
       }
     }
   }

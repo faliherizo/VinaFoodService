@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-13 (rapports par période et consolidation), EF-14 (comparaison entre sites et entre périodes), EF-15 (évolution dans le temps et attribution des variations), EF-16 (export) — [VF-24](../../../docs/stories/VF-24.md) | [`pilotage.json`](../resources/donnees/pilotage.json), [`production.json`](../resources/donnees/production.json), [`recettes.json`](../resources/donnees/recettes.json), [`prix-contrats.json`](../resources/donnees/prix-contrats.json), [`catalogue.json`](../resources/donnees/catalogue.json) | `EtapesRequetes`, `EtapesCommunes` |
+| EF-13 (rapports par période), EF-14 (consolidation par recette, menu ou site), EF-15 (comparaison entre périodes), EF-16 (évolution dans le temps, attribution des variations et export) — [VF-24](../../../docs/stories/VF-24.md) | [`pilotage.json`](../resources/donnees/pilotage.json), [`production.json`](../resources/donnees/production.json), [`recettes.json`](../resources/donnees/recettes.json), [`prix-contrats.json`](../resources/donnees/prix-contrats.json), [`catalogue.json`](../resources/donnees/catalogue.json) | `EtapesRequetes`, `EtapesCommunes` |
 
 **Ce que le client attend.** Le gestionnaire produit, pour une période choisie (jour, semaine, mois, trimestre, année), le coût
 des portions servies ou la valeur des pertes, consolidé par recette, par menu, par site, par prestataire ou pour l'organisation
@@ -33,7 +33,7 @@ Fonctionnalité: Rapports de coûts
     Et « chef de cuisine » a effectué « la production du dîner d'hier » du jeu « production »
 ```
 
-## Périodes et consolidation (EF-13)
+## Périodes et consolidation (EF-13, EF-14)
 
 ```gherkin
   Scénario: EF-13 — Le rapport du mois, consolidé par recette, nomme sa méthode
@@ -44,7 +44,7 @@ Fonctionnalité: Rapports de coûts
     Et le champ « $.lignes.elements[0].libelle » vaut « Poulet à la crème »
     Et le champ « $.explication.methode » vaut « SEQUENTIELLE »
 
-  Scénario: EF-13 — Consolidé par menu, la ligne porte le type de repas désigné par le tenant
+  Scénario: EF-14 — Consolidé par menu, la ligne porte le type de repas désigné par le tenant
     Quand « gestionnaire de contrats » effectue « le rapport du mois par menu » du jeu « pilotage »
     Alors la réponse a le statut 200
     Et le champ « $.lignes.elements[0].libelle » vaut « Dîner »
@@ -56,14 +56,17 @@ Fonctionnalité: Rapports de coûts
     Et l'erreur nomme le champ « axe » avec le code « pilotage.rapport.axe-invalide »
 ```
 
-## Comparaison et attribution (EF-14, EF-15)
+## Comparaison, portée et évolution (EF-14, EF-15, EF-16)
 
 ```gherkin
-  Scénario: EF-14 — Le mois se compare à une autre période, écart attribué
+  Scénario: EF-15 — Le mois se compare à une autre période, écart attribué
     Quand « gestionnaire de contrats » effectue « le rapport du mois par site comparé au mois précédent » du jeu « pilotage »
     Alors la réponse a le statut 200
     Et le champ « $.lignes.elements » compte 1 élément
     Et le champ « $.lignes.elements[0].libelle » vaut « Camp Nord »
+    Et le champ « $.lignes.elements[0].montantA » vaut « 37.5 »
+    Et le champ « $.lignes.elements[0].montantB » vaut « 0 »
+    Et le champ « $.lignes.elements[0].ecart » vaut « -37.5 »
 
   Scénario: EF-14 — Un rapport se restreint à un site de la portée
     Quand « chef de cuisine » effectue « le rapport du mois pour le camp » du jeu « pilotage »
@@ -74,7 +77,7 @@ Fonctionnalité: Rapports de coûts
     Quand « gestionnaire de contrats » effectue « le rapport d'un site inconnu » du jeu « pilotage »
     Alors la réponse a le statut 404
 
-  Scénario: EF-15 — L'évolution rend six périodes, de la plus ancienne à la plus récente
+  Scénario: EF-16 — L'évolution rend six périodes, de la plus ancienne à la plus récente
     Quand « gestionnaire de contrats » effectue « l'évolution des six derniers mois » du jeu « pilotage »
     Alors la réponse a le statut 200
     Et le champ « $.points » compte 6 éléments

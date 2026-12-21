@@ -10,10 +10,10 @@
 - EF-14 — VF-51
 - EF-15 — VF-51
 - EF-16 — VF-51
-- EF-31 — VF-11
+- EF-31 — VF-11, VF-64
 - EF-32 — VF-11
-- EF-33 — VF-10, VF-11, VF-49
-- EF-34 — VF-12, VF-49, VF-55, VF-58
+- EF-33 — VF-10, VF-11, VF-49, VF-64
+- EF-34 — VF-12, VF-49, VF-55, VF-58, VF-64
 - EF-35 — VF-11
 - EF-38 — VF-40, VF-55
 - EF-39 — VF-10, VF-55, VF-58
@@ -26,7 +26,7 @@
 - EF-54 — VF-23, VF-48, VF-58
 - EF-57 — VF-48
 - EF-58 — VF-40
-- EF-59 — VF-49
+- EF-59 — VF-49, VF-64
 - EF-62 — VF-39
 - EF-63 — VF-39
 

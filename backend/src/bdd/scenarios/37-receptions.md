@@ -115,7 +115,7 @@ Fonctionnalité: Réception des commandes et inventaire
     Quand « chef de cuisine » effectue « l'attestation de la réception sans constat » du jeu « receptions »
     Alors la réponse est refusée avec le code « approvisionnement.reception.articles-a-constater »
 
-  Scénario: EF-40 — L'attestation met en inventaire ce qui est gardé et demande le remboursement des retours
+  Scénario: EF-40, EF-42 — L'attestation met en inventaire ce qui est gardé et demande le remboursement des retours
     Étant donné « conseiller aux achats » a effectué « le canal courriel de Distribution Nord » du jeu « commandes »
     Et « chef de cuisine » a effectué « le commencement de la réception » du jeu « receptions »
     Et « chef de cuisine » a effectué « la moitié du poulet retournée pour mauvaise qualité » du jeu « receptions »

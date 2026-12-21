@@ -22,7 +22,7 @@ Fonctionnalité: Droits, sécurité, traçabilité et cycle de vie des données
 Les statuts attendus découlent des permissions de chaque profil ([`profils.json`](../resources/donnees/profils.json)).
 
 ```gherkin
-  Plan du Scénario: Chaque profil n'accède qu'aux opérations que son rôle permet
+  Plan du Scénario: ENF-11 — Chaque profil n'accède qu'aux opérations que son rôle permet
     Quand « <profil> » tente l'opération « <opération> »
     Alors l'opération est « <verdict> »
 
@@ -44,7 +44,7 @@ Les statuts attendus découlent des permissions de chaque profil ([`profils.json
 ## Attribution et révocation (ENF-09, ENF-11)
 
 ```gherkin
-  Scénario: Un rôle attribué par la pilote donne ses droits, retirés à la révocation
+  Scénario: ENF-09 — Un rôle attribué par la pilote donne ses droits, retirés à la révocation
     Étant donné la pilote crée le rôle du jeu, inscrit l'utilisateur du jeu et lui attribue ce rôle
     Quand l'utilisateur du jeu tente l'opération « consulter les sites »
     Alors l'opération est « accordée »
@@ -52,7 +52,7 @@ Les statuts attendus découlent des permissions de chaque profil ([`profils.json
     Et l'utilisateur du jeu tente l'opération « consulter les sites »
     Alors l'opération est « refusée »
 
-  Scénario: Un utilisateur désactivé perd ses droits
+  Scénario: ENF-09 — Un utilisateur désactivé perd ses droits
     Étant donné la pilote crée le rôle du jeu, inscrit l'utilisateur du jeu et lui attribue ce rôle
     Quand la pilote désactive l'utilisateur
     Et l'utilisateur du jeu tente l'opération « consulter les sites »
@@ -62,7 +62,7 @@ Les statuts attendus découlent des permissions de chaque profil ([`profils.json
 ## Journalisation (ENF-18)
 
 ```gherkin
-  Scénario: Une modification de configuration est journalisée dans un journal intègre
+  Scénario: ENF-18 — Une modification de configuration est journalisée dans un journal intègre
     Quand la pilote crée un catalogue
     Alors le journal de configuration consigne la création, avec son acteur, et sa chaîne est intègre
 ```
@@ -70,17 +70,17 @@ Les statuts attendus découlent des permissions de chaque profil ([`profils.json
 ## Conservation et portabilité (ENF-18, ENF-32)
 
 ```gherkin
-  Scénario: Les durées de conservation sont fixées par le donneur d'ordre
+  Scénario: ENF-18 — Les durées de conservation sont fixées par le donneur d'ordre
     Quand la pilote fixe les durées de conservation du jeu
     Alors la réponse a le statut 204
     Et la politique de conservation présente ces durées
 
-  Scénario: Une durée hors des bornes de la plateforme est refusée
+  Scénario: ENF-18 — Une durée hors des bornes de la plateforme est refusée
     Quand la pilote fixe une durée de conservation hors des bornes de la plateforme
     Alors la réponse a le statut 400
     Et la réponse est refusée avec le code « retention.duree-hors-bornes »
 
-  Scénario: Le donneur d'ordre extrait toutes ses données, et la demande est consignée
+  Scénario: ENF-32 — Le donneur d'ordre extrait toutes ses données, et la demande est consignée
     Quand la pilote demande l'export complet des données du tenant avec un motif
     Alors une archive ZIP est rendue et la demande figure au registre des exports, avec son motif
 ```

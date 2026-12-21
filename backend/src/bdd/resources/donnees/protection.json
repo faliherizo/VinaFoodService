@@ -1,0 +1,102 @@
+{
+  "_description": "Protections de l'API à l'exécution (ENF-25, ENF-27, ENF-28, ENF-29) : en-têtes exigés de toute réponse, route jamais déclarée, événement de sécurité suivi jusqu'à sa clôture. Valeurs fictives.",
+  "entetes": {
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Cross-Origin-Embedder-Policy": "require-corp",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate"
+  },
+  "requetes": {
+    "une route jamais déclarée": {
+      "methode": "GET",
+      "chemin": "/api/v1/route-jamais-declaree"
+    },
+    "un corps illisible": {
+      "methode": "POST",
+      "chemin": "/api/v1/regions",
+      "corps": "{\"code\": "
+    },
+    "l'émission du jeton SCIM": {
+      "methode": "POST",
+      "chemin": "/api/v1/acces/scim/jeton",
+      "retenir": {
+        "nom": "jetonScim",
+        "chemin": "$.jeton"
+      }
+    },
+    "un catalogue créé": {
+      "methode": "POST",
+      "chemin": "/api/v1/referentiels/catalogues",
+      "corps": {
+        "code": "trace-essai",
+        "libelles": {
+          "fr-CA": "Catalogue de la trace"
+        }
+      }
+    },
+    "la vérification du journal": {
+      "methode": "GET",
+      "chemin": "/api/v1/audit/configuration/verification"
+    },
+    "un seuil de trois démasquages par heure": {
+      "methode": "POST",
+      "chemin": "/api/v1/securite/seuils",
+      "corps": {
+        "seuil": 3,
+        "fenetreMinutes": 60
+      }
+    },
+    "le destinataire des avis de sécurité": {
+      "methode": "POST",
+      "chemin": "/api/v1/notifications/destinataires",
+      "corps": {
+        "destinataires": {
+          "EVENEMENT_SECURITE": [
+            "securite@exemple.ca"
+          ]
+        }
+      }
+    },
+    "le registre des événements": {
+      "methode": "GET",
+      "chemin": "/api/v1/securite/evenements",
+      "retenir": {
+        "nom": "evenement",
+        "chemin": "$.elements[0].id"
+      }
+    },
+    "les avis préparés": {
+      "methode": "GET",
+      "chemin": "/api/v1/notifications"
+    },
+    "les rubriques de l'événement": {
+      "methode": "POST",
+      "chemin": "/api/v1/securite/evenements/${evenement}/rubriques",
+      "corps": {
+        "renseignementsVises": "Identifiants de 4 dossiers",
+        "circonstances": "Session partagée",
+        "periodeDebut": "2026-11-12T20:00:00Z",
+        "periodeFin": "2026-11-12T21:00:00Z",
+        "priseConnaissance": "2026-11-12T21:00:00Z",
+        "personnesConcernees": 4,
+        "personnesAuQuebec": 4,
+        "mesures": "Compte suspendu"
+      }
+    },
+    "la clôture de l'événement": {
+      "methode": "POST",
+      "chemin": "/api/v1/securite/evenements/${evenement}/cloture",
+      "corps": {
+        "causes": "Session partagée",
+        "actions": "Compte suspendu",
+        "mesuresPreventives": "Verrouillage automatique"
+      }
+    },
+    "l'événement": {
+      "methode": "GET",
+      "chemin": "/api/v1/securite/evenements/${evenement}"
+    }
+  }
+}

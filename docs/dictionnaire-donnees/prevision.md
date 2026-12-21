@@ -6,6 +6,10 @@
 
 ## Exigences servies
 
+- EF-13 — VF-51
+- EF-14 — VF-51
+- EF-15 — VF-51
+- EF-16 — VF-51
 - EF-17 — VF-07
 - EF-19 — VF-07
 - EF-23 — VF-17

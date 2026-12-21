@@ -6,10 +6,11 @@
 
 ## Exigences servies
 
+- EF-47 — VF-56
 - EF-51 — VF-52
 - EF-52 — VF-52
 - EF-53 — VF-52
-- EF-60 — VF-25, VF-52
+- EF-60 — VF-25, VF-52, VF-56
 
 ## Écrans
 
