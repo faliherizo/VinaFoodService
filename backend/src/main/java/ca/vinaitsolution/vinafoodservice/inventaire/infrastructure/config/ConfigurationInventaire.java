@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdent
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.VerrouTransactionnel;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.AjusterInventaireGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.CommencerPriseGestionnaire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.commande.gestionnaire.CompterGestionnaire;
@@ -70,7 +71,6 @@ import ca.vinaitsolution.vinafoodservice.inventaire.application.port.Congelation
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.publication.adaptateur.CongelationsHorsLigneAdaptateur;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -94,10 +94,10 @@ public class ConfigurationInventaire {
 
     /** Transaction dédiée en {@code READ COMMITTED} : la position lue après le verrou voit les écritures du détenteur précédent. */
     @Bean
-    SerialisationInventaire serialisationInventaire(PlatformTransactionManager transactions, JdbcClient jdbc, PorteeLocataire portee) {
+    SerialisationInventaire serialisationInventaire(PlatformTransactionManager transactions, VerrouTransactionnel verrou, PorteeLocataire portee) {
         TransactionTemplate transaction = new TransactionTemplate(transactions);
         transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
-        return new SerialisationInventaireAdaptateur(transaction, jdbc, portee, ATTENTE_VERROU);
+        return new SerialisationInventaireAdaptateur(transaction, verrou, portee, ATTENTE_VERROU);
     }
 
     @Bean

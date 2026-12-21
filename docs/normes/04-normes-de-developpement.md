@@ -42,6 +42,9 @@ Détail et justification : [architecture](../architecture/02-architecture-logici
 | Un adaptateur de persistance | `infrastructure.persistance.adaptateur` | `…Adaptateur` |
 | Une forme persistée | `infrastructure.persistance.enregistrement` | `…Enregistrement` |
 | Une conversion persistance | `infrastructure.persistance.mappeur` | `…Mappeur` |
+| Une entité JPA | `infrastructure.persistance.jpa` | `…Jpa` |
+| Un dépôt Spring Data (HQL) | `infrastructure.persistance.depot` | `…Depot` |
+| Le code propre à un SGBD (`commun` seulement) | `infrastructure.<capacité>.dialecte.<sgbd>.adaptateur` | `…<Sgbd>Adaptateur` |
 | Un adaptateur externe | `infrastructure.<externe>.{client, dto, mappeur, adaptateur}` | `…Client`, `…Mappeur`, `…Adaptateur` |
 | Des règles d'accès | `infrastructure.securite` | `ReglesAcces…` |
 | Un écouteur d'événement | `infrastructure.evenement` | `…Ecouteur` |
@@ -91,7 +94,7 @@ Ils s'appliquent aux deux langages. Le tableau dit **comment** chacun se traduit
 - **Exceptions métier typées** avec `code` stable ; jamais de code d'erreur en retour, jamais de `null` silencieux : `Optional` en retour de lecture, exception typée sinon. Pas de `catch` vide ni de `catch (Exception)` hors du gestionnaire d'erreurs global.
 - **Horloge, identifiants, aléatoire injectés** (`Horloge`, `GenerateurIdentifiant`) ; ni `now()` ni `randomUUID()` dans le domaine ou l'application (ArchUnit règle 7).
 - Pas de `static` mutable ni de singleton maison ; injection par **constructeur** uniquement (pas d'injection par champ).
-- **SQL** : paramètres nommés `JdbcClient` uniquement, jamais de concaténation ; tri via liste blanche.
+- **Accès aux données** ([ADR 0189](../adr/0189-portabilite-entre-sgbd-hql-et-ports-de-capacite.md)) : Spring Data JPA et **HQL** seulement, paramètres nommés, jamais de concaténation, tri via liste blanche. Ni `JdbcClient`, ni `JdbcTemplate`, ni requête native, sauf dans les paquets de dialecte ; les classes antérieures sont nommées dans une liste qui ne fait que raccourcir (`AccesAuxDonneesTest`, bloquant). Verrou applicatif : `VerrouTransactionnel` ; lot de file : `ReservationFile`. Recettes de conversion : [guide de migration](../architecture/07-guide-migration-jpa-hql.md).
 - `var` autorisé si le type est évident à la lecture de la ligne.
 - Flux (`Stream`) courts et lisibles ; au-delà de 4 opérations, extraire des méthodes nommées.
 - Outils : Checkstyle (bloquant), ArchUnit (bloquant). *NullAway et SpotBugs (`SQL_INJECTION`) ne sont pas encore configurés : ces deux règles relèvent de la revue jusqu'à leur ajout.*
@@ -137,6 +140,7 @@ Ils s'appliquent aux deux langages. Le tableau dit **comment** chacun se traduit
 |---|---|
 | Ports `…Repository` / `…Lecture` reçoivent un `LocataireId` ; agrégats portent leur `LocataireId` | ArchUnit (règle 9) |
 | Pas de `static` mutable ni de `ThreadLocal` applicatif : port `ContexteLocataire` | ArchUnit (règle 10) |
+| Portée du tenant posée par `PorteeLocataire` au début de chaque transaction ; mécanisme de la base choisi par configuration, démarrage refusé sans lui | `PorteeLocataireContrat` · `ChoixDuDialecteTest` |
 | Toute table métier : `locataire_id NOT NULL`, RLS `FORCE`, unicités et index incluant `locataire_id` | test d'inspection du catalogue PostgreSQL |
 | Ressource d'un autre locataire → 404 | suite d'isolation (API + JDBC) |
 | Aucun texte utilisateur dans le code Java ; parité des clés `messages_*.properties` | ArchUnit (règle 11) · test de parité |

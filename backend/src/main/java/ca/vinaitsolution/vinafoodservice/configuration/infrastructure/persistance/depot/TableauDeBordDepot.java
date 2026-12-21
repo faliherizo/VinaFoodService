@@ -13,7 +13,6 @@ public interface TableauDeBordDepot extends JpaRepository<TableauDeBordJpa, UUID
 
     /** Crée la ligne du tenant si elle manque : deux premières définitions concurrentes n'en insèrent qu'une. */
     @Modifying
-    @Query(value = "INSERT INTO configuration.tableau_de_bord (locataire_id) VALUES (:locataire) ON CONFLICT (locataire_id) DO NOTHING",
-            nativeQuery = true)
+    @Query("insert into TableauDeBordJpa (locataireId) values (:locataire) on conflict (locataireId) do nothing")
     void initialiser(@Param("locataire") UUID locataire);
 }

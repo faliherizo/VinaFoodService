@@ -2,6 +2,8 @@ package ca.vinaitsolution.vinafoodservice.inventaire.infrastructure;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.VerrouTransactionnel;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.dialecte.postgresql.adaptateur.VerrouTransactionnelPostgresqlAdaptateur;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.StocksTheoriques;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.StockTheoriqueVue;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.InventaireFabrique;
@@ -46,7 +48,8 @@ class InventaireInfrastructureTest extends IntegrationPostgres {
     @Autowired
     private PlatformTransactionManager transactions;
     @Autowired
-    private JdbcClient jdbc;
+    private VerrouTransactionnel verrous;
+
     @Autowired
     private PorteeLocataire portee;
     @Autowired
@@ -159,7 +162,7 @@ class InventaireInfrastructureTest extends IntegrationPostgres {
         TransactionTemplate transaction = new TransactionTemplate(transactions);
 
         // Act & Assert
-        assertThatThrownBy(() -> new SerialisationInventaireAdaptateur(transaction, jdbc, portee, Duration.ZERO))
+        assertThatThrownBy(() -> new SerialisationInventaireAdaptateur(transaction, verrous, portee, Duration.ZERO))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -211,7 +214,7 @@ class InventaireInfrastructureTest extends IntegrationPostgres {
     }
 
     private SerialisationInventaireAdaptateur serialisationAttendant(Duration attente) {
-        return new SerialisationInventaireAdaptateur(new TransactionTemplate(transactions), jdbc, portee, attente);
+        return new SerialisationInventaireAdaptateur(new TransactionTemplate(transactions), verrous, portee, attente);
     }
 
     /** Sérialisation dont la requête du verrou échoue avec {@code refus} ; les autres requêtes vont à la base. */
@@ -224,8 +227,8 @@ class InventaireInfrastructureTest extends IntegrationPostgres {
                     case "getConnection" -> connexionRefusantLeVerrou((Connection) methode.invoke(source, arguments), refus);
                     default -> methode.invoke(source, arguments);
                 });
-        return new SerialisationInventaireAdaptateur(new TransactionTemplate(transactions), JdbcClient.create(defaillante), portee,
-                Duration.ofMillis(50));
+        return new SerialisationInventaireAdaptateur(new TransactionTemplate(transactions),
+                new VerrouTransactionnelPostgresqlAdaptateur(JdbcClient.create(defaillante)), portee, Duration.ofMillis(50));
     }
 
     private static Connection connexionRefusantLeVerrou(Connection connexion, SQLException refus) {

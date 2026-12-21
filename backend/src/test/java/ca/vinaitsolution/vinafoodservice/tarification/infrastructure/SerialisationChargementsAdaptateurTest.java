@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.tarification.infrastructure;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.VerrouTransactionnel;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.tarification.application.port.SerialisationChargements;
 import ca.vinaitsolution.vinafoodservice.tarification.domaine.entite.ParametresTarification;
@@ -50,6 +51,9 @@ class SerialisationChargementsAdaptateurTest extends IntegrationPostgres impleme
     private JdbcClient jdbc;
 
     @Autowired
+    private VerrouTransactionnel verrous;
+
+    @Autowired
     private PorteeLocataire portee;
 
     @Autowired
@@ -59,7 +63,7 @@ class SerialisationChargementsAdaptateurTest extends IntegrationPostgres impleme
     public SerialisationChargements serialisation(Duration attente) {
         TransactionTemplate transaction = new TransactionTemplate(transactions);
         transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
-        return new SerialisationChargementsAdaptateur(transaction, jdbc, portee, attente);
+        return new SerialisationChargementsAdaptateur(transaction, verrous, portee, attente);
     }
 
     @Override

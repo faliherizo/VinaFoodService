@@ -1,5 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance;
 
+import org.hibernate.exception.ConstraintViolationException;
+import org.hibernate.exception.ConstraintViolationException.ConstraintKind;
 import org.springframework.dao.DuplicateKeyException;
 
 import java.sql.SQLException;
@@ -7,7 +9,8 @@ import java.util.function.Supplier;
 
 /**
  * Violation d'unicité, quelle que soit la couche qui l'enveloppe (ADR 0009) : {@link DuplicateKeyException} de Spring JDBC,
- * ou {@link SQLException} d'état {@value #UNICITE} (PostgreSQL) sous l'exception d'Hibernate.
+ * contrainte qu'Hibernate reconnaît comme une unicité quel que soit le SGBD (ADR 0189), ou {@link SQLException} d'état
+ * {@value #UNICITE} (PostgreSQL).
  */
 public final class ViolationUnicite {
 
@@ -19,6 +22,7 @@ public final class ViolationUnicite {
     public static boolean estEnCause(Throwable erreur) {
         for (Throwable cause = erreur; cause != null; cause = cause.getCause()) {
             if (cause instanceof DuplicateKeyException
+                    || cause instanceof ConstraintViolationException contrainte && contrainte.getKind() == ConstraintKind.UNIQUE
                     || cause instanceof SQLException sql && UNICITE.equals(sql.getSQLState())) {
                 return true;
             }

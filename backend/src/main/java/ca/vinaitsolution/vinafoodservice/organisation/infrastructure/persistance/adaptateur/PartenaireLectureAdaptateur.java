@@ -7,9 +7,10 @@ import ca.vinaitsolution.vinafoodservice.organisation.application.port.Partenair
 import ca.vinaitsolution.vinafoodservice.organisation.application.vue.AffectationVue;
 import ca.vinaitsolution.vinafoodservice.organisation.application.vue.PartenaireVue;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.PartenaireId;
-import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.mappeur.PartenaireLigneMappeur;
-import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.sql.PartenaireSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.depot.AffectationSiteDepot;
+import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.depot.PartenaireDepot;
+import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.mappeur.PartenairePersistanceMappeur;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,15 +20,19 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Projections des partenaires et de leurs affectations, sous la portée RLS du tenant. */
+/** Projections des partenaires et de leurs affectations, sous la portée du tenant ; une requête par liste. */
 @Repository
 public class PartenaireLectureAdaptateur implements PartenaireLecture {
 
-    private final JdbcClient jdbc;
+    private static final Limit BORNE = Limit.of(ReferentielBorne.MAXIMUM);
+
+    private final PartenaireDepot partenaires;
+    private final AffectationSiteDepot affectations;
     private final PorteeLocataire portee;
 
-    public PartenaireLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public PartenaireLectureAdaptateur(PartenaireDepot partenaires, AffectationSiteDepot affectations, PorteeLocataire portee) {
+        this.partenaires = partenaires;
+        this.affectations = affectations;
         this.portee = portee;
     }
 
@@ -35,33 +40,29 @@ public class PartenaireLectureAdaptateur implements PartenaireLecture {
     @Transactional(readOnly = true)
     public List<PartenaireVue> partenaires(LocataireId locataire) {
         portee.appliquer(locataire);
-        return jdbc.sql(PartenaireSql.PARTENAIRES).param("locataire", locataire.valeur()).param("limite", ReferentielBorne.MAXIMUM)
-                .query((ligne, rang) -> PartenaireLigneMappeur.vue(ligne)).list();
+        return partenaires.findByLocataireIdOrderByDescriptionCode(locataire.valeur(), BORNE).stream().map(PartenairePersistanceMappeur::vue)
+                .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<PartenaireVue> partenaire(LocataireId locataire, PartenaireId partenaire) {
         portee.appliquer(locataire);
-        return jdbc.sql(PartenaireSql.PARTENAIRE).param("locataire", locataire.valeur()).param("id", partenaire.valeur())
-                .query((ligne, rang) -> PartenaireLigneMappeur.vue(ligne)).optional();
+        return partenaires.findByLocataireIdAndId(locataire.valeur(), partenaire.valeur()).map(PartenairePersistanceMappeur::vue);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<AffectationVue> affectations(LocataireId locataire, PartenaireId partenaire, LocalDate aujourdhui) {
         portee.appliquer(locataire);
-        return jdbc.sql(PartenaireSql.AFFECTATIONS).param("locataire", locataire.valeur()).param("partenaire", partenaire.valeur())
-                .param("limite", ReferentielBorne.MAXIMUM)
-                .query((ligne, rang) -> PartenaireLigneMappeur.affectationVue(ligne, aujourdhui)).list();
+        return affectations.duPartenaire(locataire.valeur(), partenaire.valeur(), BORNE).stream()
+                .map(affectation -> PartenairePersistanceMappeur.vue(affectation, aujourdhui)).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public Set<UUID> sitesDesservis(LocataireId locataire, PartenaireId partenaire, LocalDate aujourdhui) {
         portee.appliquer(locataire);
-        return Set.copyOf(jdbc.sql(PartenaireSql.SITES_DESSERVIS).param("locataire", locataire.valeur())
-                .param("partenaire", partenaire.valeur()).param("jour", aujourdhui).param("limite", ReferentielBorne.MAXIMUM)
-                .query(UUID.class).list());
+        return Set.copyOf(affectations.sitesDesservis(locataire.valeur(), partenaire.valeur(), aujourdhui, BORNE));
     }
 }

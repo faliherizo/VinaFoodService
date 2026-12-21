@@ -8,9 +8,11 @@ import ca.vinaitsolution.vinafoodservice.organisation.application.vue.Installati
 import ca.vinaitsolution.vinafoodservice.organisation.application.vue.LieuStockageVue;
 import ca.vinaitsolution.vinafoodservice.organisation.application.vue.RegionVue;
 import ca.vinaitsolution.vinafoodservice.organisation.domaine.valeur.InstallationId;
-import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.mappeur.OrganisationLigneMappeur;
-import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.sql.OrganisationSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.depot.InstallationDepot;
+import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.depot.LieuStockageDepot;
+import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.depot.RegionDepot;
+import ca.vinaitsolution.vinafoodservice.organisation.infrastructure.persistance.mappeur.OrganisationPersistanceMappeur;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,14 +20,21 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+/** Projections de la structure du tenant, une requête par liste (aucune association JPA, donc aucun chargement par ligne). */
 @Repository
 public class InstallationLectureAdaptateur implements InstallationLecture {
 
-    private final JdbcClient jdbc;
+    private static final Limit BORNE = Limit.of(ReferentielBorne.MAXIMUM);
+
+    private final InstallationDepot installations;
+    private final LieuStockageDepot lieux;
+    private final RegionDepot regions;
     private final PorteeLocataire portee;
 
-    public InstallationLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public InstallationLectureAdaptateur(InstallationDepot installations, LieuStockageDepot lieux, RegionDepot regions, PorteeLocataire portee) {
+        this.installations = installations;
+        this.lieux = lieux;
+        this.regions = regions;
         this.portee = portee;
     }
 
@@ -34,18 +43,16 @@ public class InstallationLectureAdaptateur implements InstallationLecture {
     @Transactional(readOnly = true)
     public List<InstallationVue> lister(LocataireId locataire, LocalDate aujourdhui) {
         portee.appliquer(locataire);
-        return jdbc.sql(OrganisationSql.LISTE).param("locataire", locataire.valeur()).param("jour", aujourdhui)
-                .param("limite", ReferentielBorne.MAXIMUM)
-                .query((ligne, rang) -> OrganisationLigneMappeur.vue(ligne)).list();
+        return installations.findByLocataireIdOrderByDescriptionCode(locataire.valeur(), BORNE).stream()
+                .map(site -> OrganisationPersistanceMappeur.vue(site, aujourdhui)).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<InstallationVue> parIdentifiant(LocataireId locataire, InstallationId id, LocalDate aujourdhui) {
         portee.appliquer(locataire);
-        return jdbc.sql(OrganisationSql.VUE_PAR_IDENTIFIANT).param("locataire", locataire.valeur())
-                .param("jour", aujourdhui).param("id", id.valeur())
-                .query((ligne, rang) -> OrganisationLigneMappeur.vue(ligne)).optional();
+        return installations.findByLocataireIdAndId(locataire.valeur(), id.valeur())
+                .map(site -> OrganisationPersistanceMappeur.vue(site, aujourdhui));
     }
 
     @Override
@@ -53,9 +60,8 @@ public class InstallationLectureAdaptateur implements InstallationLecture {
     @Transactional(readOnly = true)
     public List<LieuStockageVue> lieuxStockage(LocataireId locataire, InstallationId installation) {
         portee.appliquer(locataire);
-        return jdbc.sql(OrganisationSql.LIEUX_STOCKAGE).param("locataire", locataire.valeur())
-                .param("installation", installation.valeur()).param("limite", ReferentielBorne.MAXIMUM)
-                .query((ligne, rang) -> OrganisationLigneMappeur.lieuStockage(ligne)).list();
+        return lieux.findByLocataireIdAndInstallationIdOrderByDescriptionCode(locataire.valeur(), installation.valeur(), BORNE).stream()
+                .map(OrganisationPersistanceMappeur::vue).toList();
     }
 
     @Override
@@ -63,7 +69,7 @@ public class InstallationLectureAdaptateur implements InstallationLecture {
     @Transactional(readOnly = true)
     public List<RegionVue> regions(LocataireId locataire) {
         portee.appliquer(locataire);
-        return jdbc.sql(OrganisationSql.REGIONS).param("locataire", locataire.valeur()).param("limite", ReferentielBorne.MAXIMUM)
-                .query((ligne, rang) -> OrganisationLigneMappeur.region(ligne)).list();
+        return regions.findByLocataireIdOrderByDescriptionCode(locataire.valeur(), BORNE).stream().map(OrganisationPersistanceMappeur::vue)
+                .toList();
     }
 }

@@ -9,7 +9,7 @@
 
 | Projet | Technologie | Rôle |
 |---|---|---|
-| `backend/` | Java 25, Spring Boot 4.1, Maven, `JdbcClient`, Liquibase | API REST, monolithe modulaire, paquet racine `ca.vinaitsolution.vinafoodservice` |
+| `backend/` | Java 25, Spring Boot 4.1, Maven, Spring Data JPA (HQL), Liquibase | API REST, monolithe modulaire, paquet racine `ca.vinaitsolution.vinafoodservice` |
 | `frontend/` | React 19, TypeScript strict, Vite, TanStack Query, react-i18next, React Router | Portail web et console d'administration du tenant |
 | `e2e/` | Playwright + axe-core | Parcours, accessibilité, 4 largeurs ; aucune donnée métier en dur (`donnees/*.json`) |
 | `docker-compose.yml` | PostgreSQL 17 | Base locale ; rôles `vinafood_proprietaire` (migrations) et `vinafood_application` (API, soumise à la RLS) |
@@ -104,20 +104,30 @@ façon **synchrone** : si la consignation échoue, la valeur démasquée n'est p
 |---|---|
 | Tenant de la requête = revendication `locataire` du jeton validé | `ValidateurLocataire` (rejet à la validation), `ContexteLocataireJetonAdaptateur` |
 | Tenant porté par chaque agrégat et reçu par chaque port de données | `LocataireId`, règle 9 d'ArchUnit |
-| RLS : portée transactionnelle `app.locataire_id` | `PorteeLocataire`, politiques `isolation_locataire` (Liquibase) |
+| RLS : portée transactionnelle `app.locataire_id` | `PorteeLocataire` (adaptateur PostgreSQL), politiques `isolation_locataire` (Liquibase) |
 | Rôle applicatif non propriétaire, sans `BYPASSRLS` | `docker/postgres/initdb`, `InspectionCatalogueTest` |
 | Autre tenant → 404 | `RessourceIntrouvable` ; tests `doitIsoler…` |
 | Clés de cache client préfixées du tenant | `clesPatient`, `clesReferentiel` |
 
 ## 5. Persistance
 
-`JdbcClient` et SQL explicite ([ADR 0008](../adr/0008-persistance-jdbc-liquibase.md)) : requêtes dans `…Sql`, conversion ligne ⇄
-enregistrement ⇄ agrégat/vue dans `…Mappeur`, paramètres nommés seulement, tri par liste blanche. Un schéma et un changelog
-Liquibase par module ; contexte `demo` pour le profil local (types d'identifiant du tenant fictif), aucune donnée client versionnée.
+**Spring Data JPA et HQL** ([ADR 0009](../adr/0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md),
+[ADR 0189](../adr/0189-portabilite-entre-sgbd-hql-et-ports-de-capacite.md)) : entités `…Jpa` et dépôts `…Depot` en infrastructure,
+conversion entité ⇄ agrégat ou vue dans `…Mappeur`, `ddl-auto: none`. Un schéma et un changelog Liquibase par module ; contexte `demo`
+pour le profil local, aucune donnée client versionnée.
 
-> **Tranché le 11 novembre 2026 ([ADR 0009](../adr/0009-spring-data-jpa-pour-les-nouveaux-adaptateurs.md)) :** les nouveaux
-> adaptateurs (depuis le module `identite`) passent par **Spring Data JPA + Hibernate 7** (entités `…Jpa` en infrastructure, dépôts `…Depot`,
-> `ddl-auto: none`) ; les modules livrés restent en `JdbcClient` jusqu'à leur migration.
+Ce que HQL ne sait pas dire passe par un port de `commun.infrastructure`, implanté par SGBD et retenu par
+`vinafood.persistance.sgbd` :
+
+| Port | Rôle | PostgreSQL |
+|---|---|---|
+| `PorteeLocataire` | Tenant de la transaction, lu par l'isolation de la base | `set_config` et RLS forcée |
+| `PorteePlateforme` | Registre des tenants visible par la console de l'éditeur | `set_config` et politique d'exception |
+| `VerrouTransactionnel` | Verrou applicatif par clé, libéré avec la transaction | `pg_advisory_xact_lock` |
+
+Les modules livrés avant cette règle gardent `JdbcClient` ou des requêtes natives jusqu'à leur lot de migration ; leurs classes sont
+nommées dans `backend/src/test/resources/architecture/acces-sgbd-a-migrer.txt`, liste qui ne fait que raccourcir
+([guide de migration](07-guide-migration-jpa-hql.md)).
 
 ## 6. Configuration dynamique et identifiants patient
 

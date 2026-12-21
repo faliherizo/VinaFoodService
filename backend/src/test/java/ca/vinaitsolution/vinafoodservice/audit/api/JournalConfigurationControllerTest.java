@@ -4,11 +4,13 @@ import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.UUID;
@@ -35,6 +37,9 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
     private static final String JOURNAL = "/api/v1/audit/configuration";
     private final UUID locataire = UUID.randomUUID();
     private static final String AIDES = "/api/v1/configuration/aides";
+    /** Le journal borne ses jours à l'horloge de l'application : en UTC, l'essai échouait après 19 h à Montréal. */
+    @Autowired
+    private Clock horloge;
     private final String administrateur = Jetons.porteur(locataire, "referentiel.lire", "referentiel.administrer",
             "configuration.administrer", "audit.configuration.lire", "audit.configuration.exporter");
     private final String sujet = Jetons.sujet("referentiel.lire", "referentiel.administrer", "configuration.administrer",
@@ -57,7 +62,7 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
                 .andExpect(jsonPath("$.elements[1].domaine").value("referentiel.catalogue.creer"))
                 .andExpect(jsonPath("$.elements[1].objet").value(catalogue)).andExpect(jsonPath("$.elements[1].version").value(1))
                 .andExpect(jsonPath("$.elements[1].acteur").value(sujet));
-        lire(administrateur, JOURNAL + "?famille=referentiel.catalogue&debut=" + LocalDate.now() + "&fin=" + LocalDate.now())
+        lire(administrateur, JOURNAL + "?famille=referentiel.catalogue&debut=" + LocalDate.now(horloge) + "&fin=" + LocalDate.now(horloge))
                 .andExpect(jsonPath("$.total").value(1));
     }
 
@@ -118,7 +123,7 @@ class JournalConfigurationControllerTest extends IntegrationPostgres {
     void doitExporterLaPreuveEtJournaliserLExport() throws Exception {
         // Arrange
         catalogue("programme");
-        String periode = "\"debut\": \"" + LocalDate.now().minusDays(1) + "\", \"fin\": \"" + LocalDate.now() + "\"";
+        String periode = "\"debut\": \"" + LocalDate.now(horloge).minusDays(1) + "\", \"fin\": \"" + LocalDate.now(horloge) + "\"";
 
         // Act
         ResultActions reponse = envoyer(administrateur, JOURNAL + "/exports", "{" + periode + ", \"format\": \"csv\"}");

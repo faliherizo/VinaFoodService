@@ -1,26 +1,12 @@
 package ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire;
 
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-
 /**
- * Portée de la console plateforme (ADR 0011) : rend visible tout le registre des tenants, et lui seul (la politique RLS des
- * autres tables l'ignore). Portée transaction. Réservée au module {@code locataire} (règle ArchUnit).
+ * Portée de la console plateforme (ADR 0011) : rend visible tout le registre des tenants, et lui seul (les règles d'isolation des
+ * autres tables l'ignorent), pour la seule transaction en cours. Réservée au module {@code locataire} (règle ArchUnit) ; mécanisme
+ * propre à chaque SGBD (ADR 0189).
  */
-@Component
-public class PorteePlateforme {
+public interface PorteePlateforme {
 
-    private final JdbcClient jdbc;
-
-    public PorteePlateforme(JdbcClient jdbc) {
-        this.jdbc = jdbc;
-    }
-
-    public void appliquer() {
-        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
-            throw new IllegalStateException("La portée plateforme exige une transaction");
-        }
-        jdbc.sql("SELECT set_config('app.portee', 'plateforme', true)").query().singleRow();
-    }
+    /** @throws IllegalStateException hors transaction */
+    void appliquer();
 }
