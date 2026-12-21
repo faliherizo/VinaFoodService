@@ -6,7 +6,10 @@
 
 ## Exigences servies
 
-- EF-38 — VF-15, VF-40
+- EF-34 — VF-55
+- EF-38 — VF-15, VF-40, VF-55
+- EF-39 — VF-55
+- EF-41 — VF-55
 - EF-58 — VF-15, VF-40
 
 ## Écrans

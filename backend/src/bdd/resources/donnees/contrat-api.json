@@ -1,0 +1,31 @@
+{
+  "_description": "Contrat publié de l'API (ENF-03) : opérations servies sans jeton, avec leur motif — la liste est fermée, toute autre opération doit refuser — et points que la présentation du contrat annonce à l'intégrateur.",
+  "operationsPubliques": {
+    "GET /api/v1/connexion/modes": "Modes de connexion d'une organisation, lus avant la connexion",
+    "GET /api/v1/connexion/organisations": "Choix de l'organisation à la page de connexion",
+    "GET /api/v1/connexion/organisations/{code}": "Organisation désignée par l'adresse de connexion",
+    "GET /api/v1/connexion/locale/politique": "Règles du mot de passe, affichées avant sa saisie",
+    "GET /api/v1/developpement/profils": "Profils de démonstration : route absente hors du poste et des essais",
+    "POST /api/v1/connexion/annuaire/sessions": "Ouverture de session par l'annuaire",
+    "POST /api/v1/connexion/locale/mot-de-passe": "Nouveau mot de passe",
+    "POST /api/v1/connexion/locale/reinitialisations": "Demande de réinitialisation",
+    "POST /api/v1/connexion/locale/sessions": "Ouverture de session locale",
+    "POST /api/v1/connexion/second-facteur": "Second facteur, avant la session",
+    "POST /api/v1/developpement/sessions": "Session de démonstration : route absente hors du poste et des essais",
+    "POST /api/v1/integration/avis-livraison": "Avis de livraison d'un fournisseur, authentifié par sa signature HMAC et non par un jeton"
+  },
+  "annonces": [
+    "Authorization: Bearer",
+    "RFC 9457",
+    "100 éléments par page",
+    "429",
+    "Retry-After",
+    "If-Match"
+  ],
+  "requetes": {
+    "une page de 101 éléments": {
+      "methode": "GET",
+      "chemin": "/api/v1/recette/recettes?taille=101"
+    }
+  }
+}

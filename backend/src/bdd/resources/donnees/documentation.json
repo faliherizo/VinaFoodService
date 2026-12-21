@@ -1,0 +1,40 @@
+{
+  "_description": "Documentation remise au client (ENF-01, ENF-06, ENF-07, ENF-22) : service de l'hébergeur décrit pour chaque famille de ressources du déploiement, et sujets que l'index de la documentation doit couvrir.",
+  "services": {
+    "aws_ecs_": "ECS Fargate",
+    "aws_service_discovery_": "ECS Fargate",
+    "aws_db_": "RDS for PostgreSQL",
+    "aws_s3_": "| S3 |",
+    "aws_kms_": "| KMS |",
+    "aws_secretsmanager_": "| Secrets Manager |",
+    "aws_lb": "Application Load Balancer",
+    "aws_wafv2_": "Application Load Balancer, WAF",
+    "aws_backup_": "| AWS Backup |",
+    "aws_cloudwatch_": "CloudWatch",
+    "aws_synthetics_": "Synthetics",
+    "aws_sns_": "SNS",
+    "aws_iam_": "IAM",
+    "aws_vpc": "VPC",
+    "aws_subnet": "VPC",
+    "aws_route": "VPC",
+    "aws_internet_gateway": "VPC",
+    "aws_nat_gateway": "VPC",
+    "aws_eip": "VPC",
+    "aws_security_group": "VPC",
+    "aws_flow_log": "VPC"
+  },
+  "sujetsDocumentes": [
+    "notes-de-version.md",
+    "glossaire.md",
+    "maquettes/README.md",
+    "architecture/composantes-tierces.md",
+    "dictionnaire-donnees/README.md",
+    "api/openapi.json",
+    "exploitation/lieux-des-donnees.md",
+    "exploitation/plan-de-releve.md",
+    "exploitation/procedure-severites.md",
+    "exploitation/catalogue-alertes.md",
+    "securite/politique-de-securite.md",
+    "performance/sli-slo-sla.md"
+  ]
+}

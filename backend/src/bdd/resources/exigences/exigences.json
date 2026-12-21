@@ -1,0 +1,150 @@
+{
+  "_description": "Identifiants des exigences du client (sans leur texte, gardé hors du dépôt) et liste nominative de celles qu'aucun scénario ne peut prouver, en tout ou en partie (partielle), avec le motif et la preuve réelle. Porte : CouvertureDesExigencesTest (VF-62).",
+  "identifiants": ["EF-01", "EF-02", "EF-03", "EF-04", "EF-05", "EF-06", "EF-07", "EF-08", "EF-09", "EF-10", "EF-11", "EF-12", "EF-13", "EF-14", "EF-15", "EF-16", "EF-17", "EF-18", "EF-19", "EF-20", "EF-21", "EF-22", "EF-23", "EF-24", "EF-25", "EF-26", "EF-27", "EF-28", "EF-29", "EF-30", "EF-31", "EF-32", "EF-33", "EF-34", "EF-35", "EF-36", "EF-37", "EF-38", "EF-39", "EF-40", "EF-41", "EF-42", "EF-43", "EF-44", "EF-45", "EF-46", "EF-47", "EF-48", "EF-49", "EF-50", "EF-51", "EF-52", "EF-53", "EF-54", "EF-55", "EF-56", "EF-57", "EF-58", "EF-59", "EF-60", "EF-61", "EF-62", "EF-63", "EF-64", "ENF-01", "ENF-02", "ENF-03", "ENF-04", "ENF-05", "ENF-06", "ENF-07", "ENF-08", "ENF-09", "ENF-10", "ENF-11", "ENF-12", "ENF-13", "ENF-14", "ENF-15", "ENF-16", "ENF-17", "ENF-18", "ENF-19", "ENF-20", "ENF-21", "ENF-22", "ENF-23", "ENF-24", "ENF-25", "ENF-26", "ENF-27", "ENF-28", "ENF-29", "ENF-30", "ENF-31", "ENF-32", "ENF-33", "ENF-34", "ENF-35"],
+  "horsExecution": [
+    {
+      "id": "ENF-01",
+      "partielle": true,
+      "motif": "Les scénarios prouvent que chaque ressource déployée et chaque module sont décrits. L'exactitude d'une vue d'architecture et des flux entre composantes se juge en revue, pas à l'exécution ; docs/architecture/02-architecture-logicielle.md décrit encore un module du socle d'origine et reste à récrire.",
+      "preuves": [
+        "docs/architecture/composantes-tierces.md",
+        "docs/dictionnaire-donnees/README.md"
+      ],
+      "preuveHorsDepot": "Vues d'architecture remises au client avec la proposition."
+    },
+    {
+      "id": "ENF-02",
+      "partielle": true,
+      "motif": "Les scénarios prouvent que le code déployable n'admet que des régions canadiennes. L'autorisation écrite du client avant tout autre lieu est un acte contractuel, qu'aucun essai ne peut constater.",
+      "preuves": [
+        "docs/exploitation/lieux-des-donnees.md"
+      ],
+      "preuveHorsDepot": "Autorisation écrite du client, au dossier du contrat."
+    },
+    {
+      "id": "ENF-13",
+      "partielle": true,
+      "motif": "Les scénarios prouvent les moyens (deux zones, disjoncteur de déploiement, sonde externe aux cinq minutes). Le taux atteint et les heures de soutien ne se mesurent qu'en exploitation, sur des mois.",
+      "preuves": [
+        "docs/performance/sli-slo-sla.md"
+      ]
+    },
+    {
+      "id": "ENF-14",
+      "partielle": true,
+      "motif": "Les scénarios prouvent les moyens déclarés (réplique, sauvegardes copiées, seuil d'alarme). Les délais réels de reprise se mesurent en exercice annuel dans le nuage, contre une infrastructure vivante.",
+      "preuves": [
+        "docs/exploitation/plan-de-releve.md",
+        "docs/exploitation/exercice-de-releve.md"
+      ],
+      "preuveHorsDepot": "Rapport du premier exercice : à produire après le déploiement de la production."
+    },
+    {
+      "id": "ENF-19",
+      "partielle": false,
+      "motif": "La gravité d'un incident, son escalade et les délais de prise en charge sont un processus humain : aucun comportement du logiciel ne les constate.",
+      "preuves": [
+        "docs/exploitation/procedure-severites.md",
+        "docs/exploitation/billetterie.md"
+      ]
+    },
+    {
+      "id": "ENF-20",
+      "partielle": true,
+      "motif": "Les scénarios prouvent que l'image n'est construite qu'après les contrôles, étiquetée par sa révision et accompagnée de son inventaire. La promotion entre environnements et la signature des images ne sont pas encore automatisées.",
+      "preuves": [
+        ".github/workflows/devsecops.yml",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "ENF-21",
+      "partielle": false,
+      "motif": "La cadence des versions et l'évolution prévue du produit sont un engagement dans le temps, que seul l'historique des versions démontre.",
+      "preuves": [
+        "docs/notes-de-version.md"
+      ],
+      "preuveHorsDepot": "Feuille de route remise au client."
+    },
+    {
+      "id": "ENF-23",
+      "partielle": false,
+      "motif": "Un cadre de gouvernance de la sécurité est un ensemble de politiques adoptées et révisées par l'organisation ; un essai n'en constaterait que la présence.",
+      "preuves": [
+        "docs/securite/politique-de-securite.md",
+        "docs/securite/registre-des-risques.md",
+        "docs/securite/cadre-de-controles.md"
+      ]
+    },
+    {
+      "id": "ENF-25",
+      "partielle": true,
+      "motif": "Les scénarios prouvent les règles du pare-feu applicatif et les protections de l'API. La résistance à un déni de service distribué et l'intervention des opérateurs dépendent du fournisseur infonuagique.",
+      "preuves": [
+        "docs/exploitation/surveillance-preventive.md",
+        "docs/architecture/composantes-tierces.md"
+      ],
+      "preuveHorsDepot": "Engagements publiés du fournisseur infonuagique."
+    },
+    {
+      "id": "ENF-26",
+      "partielle": false,
+      "motif": "Des politiques de sécurité et un plan de continuité mis à l'essai sont des actes de l'organisation ; les moyens techniques de la relève sont éprouvés sous ENF-14.",
+      "preuves": [
+        "docs/securite/politique-de-securite.md",
+        "docs/exploitation/plan-de-releve.md",
+        "docs/exploitation/exercice-de-releve.md"
+      ],
+      "preuveHorsDepot": "Compte rendu du premier exercice de continuité."
+    },
+    {
+      "id": "ENF-28",
+      "partielle": true,
+      "motif": "Les scénarios prouvent les contrôles automatisés de la chaîne et l'intégrité du journal. Un test d'intrusion par un tiers et la correction de ses constats se démontrent par son rapport.",
+      "preuves": [
+        ".github/workflows/devsecops.yml",
+        "docs/securite/cadre-de-controles.md"
+      ],
+      "preuveHorsDepot": "Rapport du test d'intrusion, conservé hors du dépôt public."
+    },
+    {
+      "id": "ENF-29",
+      "partielle": true,
+      "motif": "Les scénarios prouvent le registre des événements, leur suivi et leur clôture. L'avis au client dans le délai convenu et le rapport périodique sont des gestes de l'exploitation.",
+      "preuves": [
+        "docs/exploitation/procedure-severites.md",
+        "docs/securite/politique-de-securite.md"
+      ]
+    },
+    {
+      "id": "ENF-30",
+      "partielle": false,
+      "motif": "Une attestation de sécurité est délivrée par un auditeur indépendant après une période d'observation : aucun essai ne la remplace.",
+      "preuves": [
+        "docs/securite/plan-soc2.md",
+        "docs/securite/cadre-de-controles.md"
+      ],
+      "preuveHorsDepot": "Rapport d'attestation : pas encore obtenu."
+    },
+    {
+      "id": "ENF-31",
+      "partielle": false,
+      "motif": "La provenance des composantes et des sous-traitants s'établit par une déclaration signée de l'entreprise. Le dépôt n'en tient que l'inventaire.",
+      "preuves": [
+        "docs/architecture/composantes-tierces.md",
+        "docs/exploitation/lieux-des-donnees.md"
+      ],
+      "preuveHorsDepot": "Déclaration signée : à produire au dépôt de l'offre."
+    },
+    {
+      "id": "ENF-33",
+      "partielle": false,
+      "motif": "L'accessibilité est une propriété de l'interface dans un navigateur : l'API ne la montre pas. Elle est contrôlée écran par écran par la suite de bout en bout (axe-core, clavier, superposition).",
+      "preuves": [
+        "e2e/tests/ecrans.spec.ts",
+        "e2e/src/conformite.ts",
+        "e2e/donnees/ecrans.json"
+      ]
+    }
+  ]
+}

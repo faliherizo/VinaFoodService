@@ -84,7 +84,7 @@ Fonctionnalité: Bottin de recettes
     Et le champ « $.typesPlat[0].id » vaut « ${casserole} »
     Et le champ « $.modesCuisson[0].code » vaut « FOUR »
 
-  Scénario: EF-04 — Le brouillon complet porte le rendement tiré des pertes, le maintien et les ustensiles
+  Scénario: EF-04, EF-06 — Le brouillon complet porte le rendement tiré des pertes, le maintien et les ustensiles
     Étant donné « conseillère en alimentation » a effectué « le brouillon complet » du jeu « recettes »
     Quand « chef de cuisine » effectue « la lecture de la version 1 » du jeu « recettes »
     Alors la réponse a le statut 200

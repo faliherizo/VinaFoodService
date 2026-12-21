@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-11 (coût prévisionnel des menus), EF-18 (composition des menus selon des règles), EF-20 (menus non redondants et balancés), EF-21 (validation par la gestion de contrats), EF-22 (traçabilité des modifications), EF-27 (coût du cycle par convive) — [VF-08](../../../docs/stories/VF-08.md) | [`menus.json`](../resources/donnees/menus.json), [`cout-de-revient.json`](../resources/donnees/cout-de-revient.json), [`prix-contrats.json`](../resources/donnees/prix-contrats.json), [`recettes.json`](../resources/donnees/recettes.json), [`catalogue.json`](../resources/donnees/catalogue.json) | `EtapesRequetes`, `EtapesCommunes` |
+| EF-11 (coût prévisionnel du cycle, par convive), EF-18 (composition des repas du cycle et validation par la gestion de contrats), EF-20 (règles de composition : répétition, classement par familles), EF-27 (modification d'un repas, tracée) ; la non-redondance, l'harmonie et l'équilibre de coût (EF-20, EF-21, EF-22) sont éprouvés par le [scénario 76](76-regles-de-composition.md) — [VF-08](../../../docs/stories/VF-08.md) | [`menus.json`](../resources/donnees/menus.json), [`cout-de-revient.json`](../resources/donnees/cout-de-revient.json), [`prix-contrats.json`](../resources/donnees/prix-contrats.json), [`recettes.json`](../resources/donnees/recettes.json), [`catalogue.json`](../resources/donnees/catalogue.json) | `EtapesRequetes`, `EtapesCommunes` |
 
 **Ce que le client attend.** La conseillère en alimentation compose, pour chaque jour du cycle et chaque type de repas, les mets
 offerts tirés du bottin. Les règles de composition que le tenant choisit parmi les stratégies offertes (non-redondance, harmonie,
@@ -35,7 +35,7 @@ Fonctionnalité: Menus d'un cycle, règles de composition et validation
     Et « conseillère en alimentation » a effectué « le cycle d'une semaine au camp » du jeu « menus »
 ```
 
-## Composition des menus (EF-18, EF-22)
+## Composition des menus (EF-18, EF-27)
 
 ```gherkin
   Scénario: EF-18 — Le dîner composé rend la nouvelle version du cycle
@@ -82,7 +82,7 @@ Fonctionnalité: Menus d'un cycle, règles de composition et validation
     Quand « conseillère en alimentation » d'un autre tenant effectue « le dîner du jour 1 » du jeu « menus »
     Alors la réponse a le statut 404
 
-  Scénario: EF-22 — Chaque modification d'un repas est tracée avec son motif
+  Scénario: EF-27 — Chaque modification d'un repas est tracée avec son motif
     Étant donné « conseillère en alimentation » a effectué « le dîner du jour 1 » du jeu « menus »
     Quand « gestionnaire de contrats » effectue « l'historique du cycle » du jeu « menus »
     Alors la réponse a le statut 200
@@ -145,17 +145,17 @@ Fonctionnalité: Menus d'un cycle, règles de composition et validation
     Et l'erreur nomme le champ « familles » avec le code « menu.mets.famille-en-double »
 ```
 
-## Validation par la gestion de contrats (EF-21)
+## Validation par la gestion de contrats (EF-18)
 
 ```gherkin
-  Scénario: EF-21 — La gestion de contrats approuve le cycle soumis
+  Scénario: EF-18 — La gestion de contrats approuve le cycle soumis
     Étant donné « conseillère en alimentation » a effectué « le dîner du jour 1 » du jeu « menus »
     Et « conseillère en alimentation » a effectué « la soumission du cycle composé » du jeu « menus »
     Quand « gestionnaire de contrats » effectue « l'approbation du cycle soumis » du jeu « menus »
     Alors la réponse a le statut 204
     Et l'en-tête « ETag » vaut « "3" »
 
-  Scénario: EF-21 — Le cycle retourné porte le commentaire de la gestion de contrats
+  Scénario: EF-18 — Le cycle retourné porte le commentaire de la gestion de contrats
     Étant donné « conseillère en alimentation » a effectué « le dîner du jour 1 » du jeu « menus »
     Et « conseillère en alimentation » a effectué « la soumission du cycle composé » du jeu « menus »
     Et « gestionnaire de contrats » a effectué « le retour du cycle soumis » du jeu « menus »
@@ -163,29 +163,29 @@ Fonctionnalité: Menus d'un cycle, règles de composition et validation
     Alors le champ « $.etat » vaut « RETOURNE »
     Et le champ « $.validation.commentaire » vaut « Varier le dîner du jour 1. »
 
-  Scénario: EF-21 — Un retour sans commentaire est refusé sur son champ
+  Scénario: EF-18 — Un retour sans commentaire est refusé sur son champ
     Étant donné « conseillère en alimentation » a effectué « le dîner du jour 1 » du jeu « menus »
     Et « conseillère en alimentation » a effectué « la soumission du cycle composé » du jeu « menus »
     Quand « gestionnaire de contrats » effectue « le retour sans commentaire » du jeu « menus »
     Alors la réponse a le statut 400
     Et l'erreur nomme le champ « commentaire » avec le code « menu.cycle.commentaire-invalide »
 
-  Scénario: EF-21 — Un cycle vide ne peut pas être soumis
+  Scénario: EF-18 — Un cycle vide ne peut pas être soumis
     Quand « conseillère en alimentation » effectue « la soumission du cycle vide » du jeu « menus »
     Alors la réponse a le statut 409
     Et la réponse est refusée avec le code « menu.cycle.vide »
 
-  Scénario: EF-21 — La conseillère ne valide pas les cycles
+  Scénario: EF-18 — La conseillère ne valide pas les cycles
     Étant donné « conseillère en alimentation » a effectué « le dîner du jour 1 » du jeu « menus »
     Et « conseillère en alimentation » a effectué « la soumission du cycle composé » du jeu « menus »
     Quand « conseillère en alimentation » effectue « l'approbation du cycle soumis » du jeu « menus »
     Alors la réponse a le statut 403
 ```
 
-## Coût prévisionnel (EF-11, EF-27)
+## Coût prévisionnel (EF-11)
 
 ```gherkin
-  Scénario: EF-27 — Le coût du cycle par convive suit le prix du fournisseur du site
+  Scénario: EF-11 — Le coût du cycle par convive suit le prix du fournisseur du site
     Étant donné « conseillère en alimentation » a effectué « le dîner du jour 1 » du jeu « menus »
     Quand « gestionnaire de contrats » effectue « le coût prévisionnel du cycle » du jeu « menus »
     Alors la réponse a le statut 200

@@ -2,7 +2,7 @@
 
 | Exigences couvertes | Jeu de données | Étapes |
 |---|---|---|
-| EF-45 (production planifiée, produite et servie, écart motivé), EF-46 (surplus et durée de conservation), EF-50 (pertes classées par catégorie et cause, valorisées), EF-63 (avertissement d'une perte qui dépasse la production) — [VF-13](../../../docs/stories/VF-13.md) | [`production.json`](../resources/donnees/production.json), [`recettes.json`](../resources/donnees/recettes.json), [`prix-contrats.json`](../resources/donnees/prix-contrats.json), [`catalogue.json`](../resources/donnees/catalogue.json) | `EtapesRequetes`, `EtapesCommunes` |
+| EF-45 (production planifiée, produite et servie, écart motivé ; registre des surplus et durée de conservation), EF-46 (registre des pertes par catégorie), EF-50 (causes des pertes), EF-63 (avertissement d'une perte qui dépasse la production) — [VF-13](../../../docs/stories/VF-13.md) | [`production.json`](../resources/donnees/production.json), [`recettes.json`](../resources/donnees/recettes.json), [`prix-contrats.json`](../resources/donnees/prix-contrats.json), [`catalogue.json`](../resources/donnees/catalogue.json) | `EtapesRequetes`, `EtapesCommunes` |
 
 **Ce que le client attend.** Le chef de cuisine inscrit, pour chaque repas du site, les portions planifiées, produites puis
 servies de chaque mets ; un écart entre le planifié et le produit qui dépasse le seuil fixé par le tenant exige un motif. Les
@@ -89,10 +89,10 @@ Fonctionnalité: Production planifiée, produite, servie ; surplus et pertes
     Et l'erreur nomme le champ « siteId » avec le code « production.production.site-inconnu »
 ```
 
-## Surplus (EF-46)
+## Surplus (EF-45)
 
 ```gherkin
-  Scénario: EF-46 — Le surplus rangé est utilisable jusqu'à la limite de conservation, sans réemploi proposé
+  Scénario: EF-45 — Le surplus rangé est utilisable jusqu'à la limite de conservation, sans réemploi proposé
     Étant donné « chef de cuisine » a effectué « le surplus de poulet à la chambre froide » du jeu « production »
     Quand « chef de cuisine » effectue « les surplus utilisables hier » du jeu « production »
     Alors la réponse a le statut 200
@@ -102,10 +102,10 @@ Fonctionnalité: Production planifiée, produite, servie ; surplus et pertes
     Et le champ « $.elements[0].reemploi » vaut « AUCUN_PROPOSE »
 ```
 
-## Pertes (EF-50, EF-63)
+## Pertes (EF-46, EF-50, EF-63)
 
 ```gherkin
-  Scénario: EF-50 — La perte classée est valorisée au coût de revient pour qui lit les coûts
+  Scénario: EF-46, EF-50 — La perte classée est valorisée au coût de revient pour qui lit les coûts
     Étant donné « chef de cuisine » a effectué « la production du dîner d'hier » du jeu « production »
     Et « chef de cuisine » a effectué « la perte de 3 portions » du jeu « production »
     Quand « chef de cuisine » effectue « les pertes d'hier » du jeu « production »
@@ -122,13 +122,13 @@ Fonctionnalité: Production planifiée, produite, servie ; surplus et pertes
     Et le champ « $.elements[0].quantite » vaut « 3 »
     Et le champ « $.elements[0].valeur » vaut « null »
 
-  Scénario: EF-50 — Une catégorie que le tenant n'a pas désignée est refusée sur son champ
+  Scénario: EF-46 — Une catégorie que le tenant n'a pas désignée est refusée sur son champ
     Étant donné « pilote » a effectué « une catégorie retirée » du jeu « production »
     Quand « chef de cuisine » effectue « la perte classée dans une catégorie retirée » du jeu « production »
     Alors la réponse a le statut 400
     Et l'erreur nomme le champ « categorieId » avec le code « production.perte.categorie-inconnue »
 
-  Scénario: EF-50 — La perte corrigée est remplacée dans le registre, jamais modifiée
+  Scénario: EF-46 — La perte corrigée est remplacée dans le registre, jamais modifiée
     Étant donné « chef de cuisine » a effectué « la production du dîner d'hier » du jeu « production »
     Et « chef de cuisine » a effectué « la perte de 3 portions » du jeu « production »
     Et « chef de cuisine » a effectué « la correction de la perte à 2 portions » du jeu « production »

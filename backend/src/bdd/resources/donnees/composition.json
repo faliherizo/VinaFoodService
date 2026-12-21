@@ -1,0 +1,63 @@
+{
+  "_description": "Règles de composition et recommandations (VF-62) : un second mets « plus cher » (${roti}), un mets d'un autre type (${grille}) et un mets qui demande une denrée de plus (${rizPoulet}), classés, servis et composés au cycle ${cycle} du camp pour violer puis respecter chaque règle. Valeurs fictives.",
+  "requetes": {
+    "le poulet rôti": [
+      {"methode": "POST", "chemin": "/api/v1/recette/recettes", "corps": {"nom": "Poulet rôti", "typePlatId": "${casserole}", "portionsBase": 10}, "retenir": "roti"},
+      {"methode": "PUT", "chemin": "/api/v1/recette/recettes/${roti}/brouillon", "entetes": {"If-Match": "\"0\""}, "corps": {"portionsBase": 10, "portion": {"valeur": 0.2, "uniteId": "${kg}"}, "pertePreparation": 0, "perteCuisson": 0, "modeCuissonId": "${four}", "tempsPreparation": 10, "tempsCuisson": 40, "temperatureCuisson": 180, "ingredients": [{"denreeId": "${poulet}", "quantite": 2.0, "uniteId": "${kg}"}], "etapes": ["Cuire au four."]}},
+      {"methode": "POST", "chemin": "/api/v1/recette/recettes/${roti}/brouillon/activation", "entetes": {"If-Match": "\"1\""}}
+    ],
+    "le type de plat Grillade": {"methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${typesPlat}/valeurs", "corps": {"code": "GRILLADE", "libelles": {"fr-CA": "Grillade"}, "effetDu": "2020-01-01"}, "retenir": "grillade"},
+    "le poulet grillé, d'un autre type de plat": [
+      {"methode": "POST", "chemin": "/api/v1/recette/recettes", "corps": {"nom": "Poulet grillé", "typePlatId": "${grillade}", "portionsBase": 10}, "retenir": "grille"},
+      {"methode": "PUT", "chemin": "/api/v1/recette/recettes/${grille}/brouillon", "entetes": {"If-Match": "\"0\""}, "corps": {"portionsBase": 10, "portion": {"valeur": 0.2, "uniteId": "${kg}"}, "pertePreparation": 0, "perteCuisson": 0, "modeCuissonId": "${four}", "tempsPreparation": 10, "tempsCuisson": 40, "temperatureCuisson": 180, "ingredients": [{"denreeId": "${poulet}", "quantite": 2.0, "uniteId": "${kg}"}], "etapes": ["Cuire au four."]}},
+      {"methode": "POST", "chemin": "/api/v1/recette/recettes/${grille}/brouillon/activation", "entetes": {"If-Match": "\"1\""}}
+    ],
+    "le riz au poulet, qui demande une denrée de plus": [
+      {"methode": "POST", "chemin": "/api/v1/catalogue/denrees", "corps": {"code": "cer-0001", "nom": "Riz à grain long", "categorieId": "${viandes}", "unitePrincipaleId": "${kg}"}, "retenir": "riz"},
+      {"methode": "POST", "chemin": "/api/v1/recette/recettes", "corps": {"nom": "Riz au poulet", "typePlatId": "${casserole}", "portionsBase": 10}, "retenir": "rizPoulet"},
+      {"methode": "PUT", "chemin": "/api/v1/recette/recettes/${rizPoulet}/brouillon", "entetes": {"If-Match": "\"0\""}, "corps": {"portionsBase": 10, "portion": {"valeur": 0.2, "uniteId": "${kg}"}, "pertePreparation": 0, "perteCuisson": 0, "modeCuissonId": "${four}", "tempsPreparation": 10, "tempsCuisson": 40, "temperatureCuisson": 180, "ingredients": [{"denreeId": "${poulet}", "quantite": 1.0, "uniteId": "${kg}"}, {"denreeId": "${riz}", "quantite": 1.0, "uniteId": "${kg}"}], "etapes": ["Cuire au four."]}},
+      {"methode": "POST", "chemin": "/api/v1/recette/recettes/${rizPoulet}/brouillon/activation", "entetes": {"If-Match": "\"1\""}}
+    ],
+    "les bornes qui rendent la casserole chère": {"methode": "PUT", "chemin": "/api/v1/couts/intervalles/${casserole}", "entetes": {"If-Match": "\"0\""}, "corps": {"borneBasse": 0.4, "borneHaute": 0.6}},
+    "la famille des féculents": {"methode": "POST", "chemin": "/api/v1/referentiels/catalogues/${familles}/valeurs", "corps": {"code": "FECULENT", "libelles": {"fr-CA": "Féculent"}, "effetDu": "2020-01-01"}, "retenir": "feculent"},
+    "les deux mets classés dans la famille du poulet": [
+      {"methode": "PUT", "chemin": "/api/v1/menu/mets/${recette}/familles", "entetes": {"If-Match": "\"0\""}, "corps": {"familles": ["${poulet}"]}},
+      {"methode": "PUT", "chemin": "/api/v1/menu/mets/${roti}/familles", "entetes": {"If-Match": "\"0\""}, "corps": {"familles": ["${poulet}"]}}
+    ],
+    "les deux mets classés dans deux familles": [
+      {"methode": "PUT", "chemin": "/api/v1/menu/mets/${recette}/familles", "entetes": {"If-Match": "\"0\""}, "corps": {"familles": ["${poulet}"]}},
+      {"methode": "PUT", "chemin": "/api/v1/menu/mets/${roti}/familles", "entetes": {"If-Match": "\"0\""}, "corps": {"familles": ["${feculent}"]}}
+    ],
+    "la règle de non-redondance sur le poulet": {"methode": "POST", "chemin": "/api/v1/menu/regles", "corps": {"strategie": "non-redondance", "parametres": {"familles": ["${poulet}"]}, "severite": "BLOQUANTE", "estActive": true}},
+    "la règle d'harmonie entre les deux familles": {"methode": "POST", "chemin": "/api/v1/menu/regles", "corps": {"strategie": "harmonie", "parametres": {"accords": [{"premiere": "${poulet}", "seconde": "${feculent}"}]}, "severite": "BLOQUANTE", "estActive": true}},
+    "la règle d'un seul mets plus cher par repas": {"methode": "POST", "chemin": "/api/v1/menu/regles", "corps": {"strategie": "equilibre-cout", "parametres": {"seuil": 1}, "severite": "BLOQUANTE", "estActive": true}},
+    "la règle de popularité d'au moins 20 %": {"methode": "POST", "chemin": "/api/v1/menu/regles", "corps": {"strategie": "popularite-minimale", "parametres": {"seuil": 20}, "severite": "BLOQUANTE", "estActive": true}},
+    "les deux mets au même dîner": {"methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": {"If-Match": "\"0\""}, "corps": {"jour": 1, "typeRepasId": "${diner}", "choix": ["${recette}", "${roti}"]}},
+    "les deux mets à deux dîners différents": [
+      {"methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": {"If-Match": "\"0\""}, "corps": {"jour": 1, "typeRepasId": "${diner}", "choix": ["${recette}"]}},
+      {"methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": {"If-Match": "\"1\""}, "corps": {"jour": 2, "typeRepasId": "${diner}", "choix": ["${roti}"]}}
+    ],
+    "la crème et le grillé au même dîner": {"methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": {"If-Match": "\"0\""}, "corps": {"jour": 1, "typeRepasId": "${diner}", "choix": ["${recette}", "${grille}"]}},
+    "la crème aujourd'hui, le riz au poulet demain": [
+      {"methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": {"If-Match": "\"0\""}, "corps": {"jour": 1, "typeRepasId": "${diner}", "choix": ["${recette}"]}},
+      {"methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": {"If-Match": "\"1\""}, "corps": {"jour": 2, "typeRepasId": "${diner}", "choix": ["${rizPoulet}"]}}
+    ],
+    "le poulet rôti au dîner de demain": {"methode": "PUT", "chemin": "/api/v1/menu/cycles/${cycle}/repas", "entetes": {"If-Match": "\"0\""}, "corps": {"jour": 2, "typeRepasId": "${diner}", "choix": ["${roti}"]}},
+    "cinq dîners où le grillé est délaissé": [
+      {"methode": "PUT", "chemin": "/api/v1/production/productions", "corps": {"siteId": "${camp}", "jour": "${aujourdhui-1}", "typeRepasId": "${diner}", "lignes": [{"recetteId": "${recette}", "planifiee": 100, "produite": 100, "servie": 90}, {"recetteId": "${grille}", "planifiee": 100, "produite": 100, "servie": 10}]}},
+      {"methode": "PUT", "chemin": "/api/v1/production/productions", "corps": {"siteId": "${camp}", "jour": "${aujourdhui-2}", "typeRepasId": "${diner}", "lignes": [{"recetteId": "${recette}", "planifiee": 100, "produite": 100, "servie": 90}, {"recetteId": "${grille}", "planifiee": 100, "produite": 100, "servie": 10}]}},
+      {"methode": "PUT", "chemin": "/api/v1/production/productions", "corps": {"siteId": "${camp}", "jour": "${aujourdhui-3}", "typeRepasId": "${diner}", "lignes": [{"recetteId": "${recette}", "planifiee": 100, "produite": 100, "servie": 90}, {"recetteId": "${grille}", "planifiee": 100, "produite": 100, "servie": 10}]}},
+      {"methode": "PUT", "chemin": "/api/v1/production/productions", "corps": {"siteId": "${camp}", "jour": "${aujourdhui-4}", "typeRepasId": "${diner}", "lignes": [{"recetteId": "${recette}", "planifiee": 100, "produite": 100, "servie": 90}, {"recetteId": "${grille}", "planifiee": 100, "produite": 100, "servie": 10}]}},
+      {"methode": "PUT", "chemin": "/api/v1/production/productions", "corps": {"siteId": "${camp}", "jour": "${aujourdhui-5}", "typeRepasId": "${diner}", "lignes": [{"recetteId": "${recette}", "planifiee": 100, "produite": 100, "servie": 90}, {"recetteId": "${grille}", "planifiee": 100, "produite": 100, "servie": 10}]}}
+    ],
+    "trois dîners où le rôti est délaissé": [
+      {"methode": "PUT", "chemin": "/api/v1/production/productions", "corps": {"siteId": "${camp}", "jour": "${aujourdhui-1}", "typeRepasId": "${diner}", "lignes": [{"recetteId": "${recette}", "planifiee": 100, "produite": 100, "servie": 90}, {"recetteId": "${roti}", "planifiee": 100, "produite": 100, "servie": 10}]}},
+      {"methode": "PUT", "chemin": "/api/v1/production/productions", "corps": {"siteId": "${camp}", "jour": "${aujourdhui-2}", "typeRepasId": "${diner}", "lignes": [{"recetteId": "${recette}", "planifiee": 100, "produite": 100, "servie": 90}, {"recetteId": "${roti}", "planifiee": 100, "produite": 100, "servie": 10}]}},
+      {"methode": "PUT", "chemin": "/api/v1/production/productions", "corps": {"siteId": "${camp}", "jour": "${aujourdhui-3}", "typeRepasId": "${diner}", "lignes": [{"recetteId": "${recette}", "planifiee": 100, "produite": 100, "servie": 90}, {"recetteId": "${roti}", "planifiee": 100, "produite": 100, "servie": 10}]}}
+    ],
+    "les contrôles du cycle": {"methode": "GET", "chemin": "/api/v1/menu/cycles/${cycle}/controles"},
+    "la soumission du cycle": {"methode": "POST", "chemin": "/api/v1/menu/cycles/${cycle}/soumission", "entetes": {"If-Match": "\"1\""}},
+    "les propositions d'ingrédients communs": {"methode": "GET", "chemin": "/api/v1/menu/cycles/${cycle}/recommandations?strategie=ingredients-communs&date=${aujourdhui}&horizonJours=7"},
+    "les propositions de mets appréciés": {"methode": "GET", "chemin": "/api/v1/menu/cycles/${cycle}/recommandations?strategie=mets-apprecies&date=${aujourdhui}&horizonJours=7"}
+  }
+}

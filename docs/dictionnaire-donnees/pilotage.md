@@ -10,7 +10,7 @@
 - EF-14 — VF-24, VF-51
 - EF-15 — VF-24, VF-51
 - EF-16 — VF-24, VF-51
-- EF-43 — VF-41
+- EF-43 — VF-41, VF-60
 - EF-47 — VF-14, VF-41, VF-50, VF-56, VF-59
 - EF-51 — VF-41, VF-52
 - EF-52 — VF-52
@@ -18,7 +18,7 @@
 - EF-56 — VF-41
 - EF-60 — VF-25, VF-52, VF-56
 - EF-62 — VF-31, VF-39
-- EF-63 — VF-31, VF-39
+- EF-63 — VF-31, VF-39, VF-60
 
 ## Écrans
 

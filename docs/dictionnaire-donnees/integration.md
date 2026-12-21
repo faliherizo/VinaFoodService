@@ -6,9 +6,10 @@
 
 ## Exigences servies
 
-- EF-09 — VF-03, VF-28
-- EF-37 — VF-28
-- EF-41 — VF-28
+- EF-09 — VF-03, VF-28, VF-61
+- EF-37 — VF-28, VF-61
+- EF-39 — VF-53
+- EF-41 — VF-28, VF-53, VF-61
 - EF-43 — VF-03, VF-41
 - EF-47 — VF-41
 - EF-51 — VF-41
@@ -53,7 +54,7 @@
 | `avis_livraison_numero_uk` | unicité | `UNIQUE (locataire_id, fournisseur_id, numero)` |
 | `avis_livraison_lignes_ck` | vérification | `CHECK (nombre_lignes BETWEEN 1 AND 500 AND octet_length(lignes) <= 262144)` |
 
-Index : `avis_livraison_recents_ix` (locataire_id, recu_le DESC, id) ; `avis_livraison_commande_ix` (locataire_id, numero_commande)
+Index : `avis_livraison_recents_ix` (locataire_id, recu_le DESC, id) ; `avis_livraison_commande_ix` (locataire_id, numero_commande) ; `avis_livraison_par_commande_ix` (locataire_id, commande_id, recu_le DESC, id DESC)
 
 Opérations d'API qui la nomment : `GET /api/v1/integration/avis-livraison` ; `POST /api/v1/integration/avis-livraison` ; `GET /api/v1/integration/avis-livraison/{id}`
 

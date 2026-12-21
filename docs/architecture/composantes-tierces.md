@@ -31,6 +31,7 @@ couvrent ces services.
 | AWS Backup | Sauvegardes quotidiennes et mensuelles, coffre verrouillé, copie vers la relève | Sauvegarde du site |
 | CloudWatch, Synthetics, SNS | Journaux, métriques, alarmes, sonde de disponibilité, avis d'exploitation | Prometheus (règles fournies : [surveillance préventive](../exploitation/surveillance-preventive.md)) |
 | Certificate Manager | Certificats TLS | — |
+| VPC, IAM | Réseau privé, passerelles, groupes de sécurité ; rôles à moindre privilège | Réseau et comptes de service du site |
 
 ## 3. Services de tiers en dehors de l'hébergeur
 
@@ -69,7 +70,7 @@ des images livrées.
 | **Liquibase** | 5.0.4 | **FSL-1.1-ALv2** | Migrations du schéma (voir § 6) |
 | springdoc-openapi | 3.1.1 | Apache-2.0 | Contrat OpenAPI |
 | Micrometer (registre Prometheus) | 1.17.3 | Apache-2.0 | Métriques |
-| AWS SDK for Java v2 (S3) | 2.60.0 | Apache-2.0 | Stockage des documents |
+| AWS SDK for Java v2 (S3, Secrets Manager) | 2.60.0 | Apache-2.0 | Stockage des documents ; secrets des connecteurs lus au coffre |
 | UnboundID LDAP SDK | 7.0.5 | Apache-2.0 (au choix) | Annuaire LDAPS |
 | Bouncy Castle (bcprov, bcpkix) | 1.87 | Bouncy Castle (de type MIT) | Cryptographie |
 | Apache PDFBox | 3.0.8 | Apache-2.0 | Bons de commande PDF |
@@ -333,6 +334,7 @@ composantes. Instantané du 6 décembre 2026 ; la nomenclature CycloneDX de l'im
 | `software.amazon.awssdk:retries` | 2.60.0 | Apache-2.0 |
 | `software.amazon.awssdk:s3` | 2.60.0 | Apache-2.0 |
 | `software.amazon.awssdk:sdk-core` | 2.60.0 | Apache-2.0 |
+| `software.amazon.awssdk:secretsmanager` | 2.60.0 | Apache-2.0 |
 | `software.amazon.awssdk:third-party-jackson-core` | 2.60.0 | Apache-2.0 |
 | `software.amazon.awssdk:url-connection-client` | 2.60.0 | Apache-2.0 |
 | `software.amazon.awssdk:utils-lite` | 2.60.0 | Apache-2.0 |

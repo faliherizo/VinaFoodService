@@ -9,7 +9,8 @@ d'analyse tenu hors du dépôt public).
 src/bdd/
 ├── scenarios/      un fichier Markdown par fonctionnalité : exigences couvertes, préparation, intention, blocs ```gherkin exécutables
 ├── resources/
-│   └── donnees/    jeux de données JSON : profils, requêtes, corps (aucune valeur métier dans le code des étapes)
+│   ├── donnees/    jeux de données JSON : profils, requêtes, corps (aucune valeur métier dans le code des étapes)
+│   └── exigences/  identifiants des exigences, et liste de celles qu'aucun scénario ne prouve (motif et preuve)
 └── java/ca/vinaitsolution/vinafoodservice/bdd/
     ├── ScenariosBddTest.java   suite JUnit Platform qui lance Cucumber
     ├── socle/                  extraction Markdown → Gherkin, contexte Spring, état du scénario, API, profils, jeux de données,
@@ -70,6 +71,20 @@ réponse pour les vérifications qui suivent.
   story a au moins un scénario, **refus compris** (permission absente, autre tenant, saisie invalide nommant le champ).
 - Toute nouvelle fonctionnalité est ajoutée au tableau ci-dessous et nommée dans la fiche de sa story (`docs/stories/VF-xx.md`).
 
+## Porte des exigences
+
+`CouvertureDesExigencesTest` (suite d'architecture, VF-62) échoue si une exigence `EF-01` à `EF-64` ou `ENF-01` à `ENF-35` :
+
+- n'est nommée par le titre d'aucun scénario et n'a pas d'entrée dans [`exigences.json`](resources/exigences/exigences.json) ;
+- n'est nommée que par des scénarios de refus (l'exigence est citée, jamais exercée) ;
+- a une entrée qu'un scénario contredit, au motif trop court, ou dont une preuve n'existe pas dans le dépôt.
+
+Une entrée `partielle` complète des scénarios : elle dit ce qu'ils ne prouvent pas. Une entrée entière remplace un scénario : on ne
+simule pas un essai pour une propriété que l'exécution ne montre pas (attestation d'un auditeur, processus humain, propriété de
+l'interface). Le texte des exigences reste hors du dépôt public : la liste n'en porte que les identifiants.
+
+La porte lit les titres, pas l'intention : un titre qui nomme la mauvaise exigence passe. La relecture reste nécessaire.
+
 ## Exécuter
 
 ```bash
@@ -96,12 +111,12 @@ Rapports : `target/bdd/rapport.html` (lisible) et `target/bdd/rapport.json`.
 | [21-catalogue-denrees](scenarios/21-catalogue-denrees.md) | Catalogue des denrées : fiche, catalogues désignés, allergènes, valeurs nutritives et valeurs quotidiennes, conversions, articles des fournisseurs, retrait ; édition concurrente, isolement et refus | EF-29, EF-30, ENF-05, ENF-24 | VF-02 |
 | [22-modification-site](scenarios/22-modification-site.md) | Modification d'un site sur la version lue (409 nommant l'autrice, 428), site fermé figé, fermeture qui termine les affectations ouvertes ; isolement et refus | EF-61, ENF-05, ENF-24 | VF-01d |
 | [24-prix-et-contrats](scenarios/24-prix-et-contrats.md) | Prix et contrats : liste de prix CSV appliquée, période de vigueur, quarantaine d'une variation (acceptation, rejet motivé), seuil du tenant, fichier rejeté avec rapport par ligne, contrats, sites et prix convenus ; édition concurrente, isolement et refus | EF-09, EF-43, ENF-05, ENF-24 | VF-03 |
-| [25-recettes](scenarios/25-recettes.md) | Bottin de recettes : un mets, une recette, une version active ; brouillon complet (rendement, maintien, ustensiles), allergènes calculés des denrées, refus nommant les champs, version incomplète, nouvelle version qui remplace l'active, mise à l'échelle ; proposer sans activer, édition concurrente, isolement | EF-01, EF-03 à EF-06, ENF-05, ENF-11, ENF-24 | VF-04 |
+| [25-recettes](scenarios/25-recettes.md) | Bottin de recettes : un mets, une recette, une version active ; brouillon complet (rendement, maintien, ustensiles), allergènes calculés des denrées, refus nommant les champs, version incomplète, nouvelle version qui remplace l'active, mise à l'échelle ; proposer sans activer, édition concurrente, isolement | EF-01, EF-03 à EF-07, ENF-05, ENF-11, ENF-24 | VF-04 |
 | [26-licences-historisees](scenarios/26-licences-historisees.md) | Licences historisées : relevé quotidien ajouté à l'historique, second passage du jour sans effet, période vide, période inversée refusée, lecture par la console ; moindre privilège et isolement | ENF-11, ENF-16, ENF-24 | VF-32 |
 | [27-portee-tarification](scenarios/27-portee-tarification.md) | Portée de la tarification : le fournisseur rattaché voit et charge ses seules listes, sans contrats ni seuil en écriture ; le chef de site d'un prestataire lit les prix et contrats des fournisseurs sous contrat sur son site, sans charger ; périmètre rendu par les références | EF-09, EF-52, ENF-11, ENF-24 | VF-03b |
 | [28-gabarits-recettes](scenarios/28-gabarits-recettes.md) | Gabarits de recette : une composante (la protéine) se remplace par une denrée de la même catégorie, à sa quantité ; la variante choisie est mise à l'échelle et ses allergènes recalculés sans créer de recette ; substitut d'une autre catégorie, choix non prévu ou mal formé refusés ; substitut retiré bloquant l'activation | EF-02, EF-03, EF-05 | VF-05 |
 | [30-valeur-nutritive](scenarios/30-valeur-nutritive.md) | Valeur nutritive de la recette : unité « gramme » désignée par le tenant (verrou de version, portée de tout le tenant), valeur par portion arrondie pour l'étiquette, variante recalculée sans créer de recette, denrée sans valeurs nommée et jamais comptée à 0 ; autre tenant, version inconnue et lecture sans permission refusés | EF-30, EF-02 | VF-05b |
-| [31-menus-regles-validation](scenarios/31-menus-regles-validation.md) | Menus d'un cycle : repas composés sur la version lue, règles de composition par stratégie (redondance, harmonie, balance), contrôles nommant leurs facteurs, soumission, approbation ou retour par une autre personne que l'auteur, historique des modifications, coût prévisionnel par convive jamais compté à 0 $ | EF-11, EF-18, EF-20, EF-21, EF-22, EF-27 | VF-08 |
+| [31-menus-regles-validation](scenarios/31-menus-regles-validation.md) | Menus d'un cycle : repas composés sur la version lue, règles de composition (répétition, classement par familles ; les autres stratégies : scénario 76), contrôles nommant leurs facteurs, soumission, approbation ou retour par une autre personne que l'auteur, historique des modifications, coût prévisionnel par convive jamais compté à 0 $ | EF-11, EF-18, EF-20, EF-27 | VF-08 |
 | [34-production-surplus-pertes](scenarios/34-production-surplus-pertes.md) | Production planifiée, produite et servie avec écart motivé au-delà du seuil du tenant, surplus rangé et utilisable jusqu'à sa limite de conservation, pertes classées par catégorie et cause désignées, valorisées pour qui lit les coûts, corrigées une seule fois, dépassement de la production à confirmer | EF-45, EF-46, EF-50, EF-63 | VF-13 |
 | [33-inventaire](scenarios/33-inventaire.md) | Inventaire théorique, ajustements motivés, prises d'inventaire, valeur et bilan | EF-31, EF-32, EF-33, EF-35 | VF-11 |
 | [37-receptions](scenarios/37-receptions.md) | Réception des commandes : bon de livraison, constats de qualité et de conformité, retours motivés et substitutions, attestation du chef qui fige la réception, entrée en inventaire au prix convenu, demande de remboursement au canal du fournisseur ; production et pertes de denrées retirées de l'inventaire théorique | EF-39, EF-40, EF-41, EF-42, EF-33 | VF-10 |
@@ -125,3 +140,8 @@ Rapports : `target/bdd/rapport.html` (lisible) et `target/bdd/rapport.json`.
 | [72-compteur-et-conservation-des-avis](scenarios/72-compteur-et-conservation-des-avis.md) | Compteur des avis d'alertes non lus pour l'en-tête, remis à jour après lecture, propre à chaque personne ; conservation des avis : 90 jours sans durée du tenant, durée du tenant prévalant, durée de moins d'une semaine refusée | EF-47, ENF-05 | VF-56 |
 | [74-avis-alertes-par-courriel](scenarios/74-avis-alertes-par-courriel.md) | Résumé des avis d'alertes par courriel : consentement explicite exigé, un seul courriel par passage dans la langue choisie, retrait qui arrête les envois, plafond quotidien du tenant borné ; moindre privilège | EF-47, ENF-05, ENF-11 | VF-59 |
 | [75-prix-facture-hors-prix-convenu](scenarios/75-prix-facture-hors-prix-convenu.md) | Sixième contrôle de cohérence « prix facturé hors prix convenu » : au catalogue, actif, réglé en pourcentage puis en montant de la ligne sur la version lue ; montant hors bornes refusé et nommé comme un montant | EF-63, EF-43 | VF-60 |
+| [76-regles-de-composition](scenarios/76-regles-de-composition.md) | Règles de composition exercées, violées puis respectées : même base au même repas, accords, un seul plat « plus cher », popularité minimale ; mets apprécié ou réutilisant les denrées proposé avec ses facteurs | EF-20, EF-21, EF-22, EF-24, EF-26, EF-49 | VF-62 |
+| [77-contrat-de-l-api](scenarios/77-contrat-de-l-api.md) | Contrat publié de l'API : authentification, erreurs et limites annoncées, chaque opération demandée sans jeton, page et fréquence bornées | ENF-03 | VF-62 |
+| [78-documentation-et-composantes](scenarios/78-documentation-et-composantes.md) | Documentation confrontée au produit : services de l'hébergeur, bibliothèques et licences, dictionnaire contre la base réelle, index et aide bilingue | ENF-01, ENF-06, ENF-07, ENF-22 | VF-62 |
+| [79-exploitation-declaree](scenarios/79-exploitation-declaree.md) | Déploiement et chaîne d'intégration versionnés : régions canadiennes, disponibilité, relève, alertes cataloguées, pare-feu, chiffrement, images tracées, contrôles bloquants | ENF-02, ENF-13, ENF-14, ENF-17, ENF-20, ENF-25, ENF-27, ENF-28 | VF-62 |
+| [80-protections-a-l-execution](scenarios/80-protections-a-l-execution.md) | En-têtes, route non déclarée, erreur sans détail technique, jeton absent de la base, journal altéré dénoncé, accès anormal suivi jusqu'à son rapport | ENF-25, ENF-27, ENF-28, ENF-29 | VF-62 |

@@ -6,12 +6,18 @@
 
 ## Exigences servies
 
+- EF-13 — VF-51
+- EF-14 — VF-51
+- EF-15 — VF-51
+- EF-16 — VF-51
 - EF-33 — VF-10
+- EF-34 — VF-55
 - EF-36 — VF-09
 - EF-37 — VF-09
-- EF-39 — VF-10
+- EF-38 — VF-55
+- EF-39 — VF-10, VF-53, VF-55
 - EF-40 — VF-10
-- EF-41 — VF-10
+- EF-41 — VF-10, VF-53, VF-55
 - EF-42 — VF-10
 - EF-62 — VF-39
 - EF-63 — VF-39
@@ -111,7 +117,7 @@ Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `
 
 ### `approvisionnement.constat_reception`
 
-- Créée par le changeset `vinafood:approvisionnement:003-receptions` — ADR 0130, EF-39, EF-42, VF-10
+- Créée par le changeset `vinafood:approvisionnement:003-receptions` — ADR 0130, EF-39, EF-41, EF-42, VF-10, VF-55
 - Sécurité au niveau des lignes : activée et **forcée**
   - politique `isolation_locataire` : lecture `(locataire_id = NULLIF(current_setting('app.locataire_id', true), '')::uuid)`, écriture sous la même condition
 - Droits du rôle applicatif : INSERT, SELECT
@@ -132,6 +138,7 @@ Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `
 | `peremption_le` | DATE | non |  |
 | `saisi_par` | VARCHAR(255) | oui |  |
 | `saisi_le` | TIMESTAMPTZ | oui |  |
+| `numero_lot` | VARCHAR(40) | non |  |
 
 | Contrainte | Nature | Définition |
 |---|---|---|
@@ -140,6 +147,7 @@ Opérations d'API qui la nomment : `GET /api/v1/approvisionnement/commandes` ; `
 | `constat_reception_quantites_ck` | vérification | `CHECK (rang >= 1 AND quantite_livree BETWEEN 0 AND 99999 AND quantite_retournee >= 0 AND quantite_retournee <= quantite_livree)` |
 | `constat_reception_retour_ck` | vérification | `CHECK ((quantite_retournee > 0) = (motif_retour_id IS NOT NULL))` |
 | `constat_reception_substitution_ck` | vérification | `CHECK ((substitution IS NULL) = (substitution_acceptee IS NULL) AND (substitution IS NOT NULL OR prix_substitution IS NULL) AND (prix_substitution IS NULL OR prix_substitution > 0) AND (substitution_acceptee IS NOT FALSE OR quantite_retournee = quantite_livree))` |
+| `constat_reception_numero_lot_ck` | vérification | `CHECK (numero_lot IS NULL OR numero_lot ~ '^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,39}$')` |
 
 ### `approvisionnement.demande_remboursement`
 
