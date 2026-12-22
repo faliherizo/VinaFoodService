@@ -37,6 +37,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancAbonnements;
 import ca.vinaitsolution.vinafoodservice.pilotage.doublure.BancAlertes;
 import org.junit.jupiter.api.BeforeEach;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.evenement.AvisAlerteLu;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.evenement.AvisAlertesEmis;
 import org.junit.jupiter.api.Test;
 
@@ -389,6 +390,51 @@ class AbonnementsAlertesPilotageTest {
             assertThat(vue.nomSite()).isEmpty();
         });
         assertThatThrownBy(() -> banc.marquer().traiter(dAutrui)).isInstanceOf(AvisAlerteIntrouvable.class);
+    }
+
+    @Test
+    void doitPublierLaLectureDeMonAvisPourLeCompteurDeMesAutresOnglets() {
+        // Arrange
+        AvisAlerte avis = new AvisAlerte(UUID.randomUUID(), "chef", new AvisAlerte.Objet("A", TypeAlerte.SURPLUS, UUID.randomUUID()),
+                alertes.horloge.maintenant(), Optional.empty());
+        banc.avis.emettre(alertes.locataire, List.of(avis));
+
+        // Act
+        banc.marquer().traiter(new MarquerAvisLuCommande(alertes.locataire, BancAlertes.CHEF, new AvisAlerteId(avis.id())));
+
+        // Assert
+        assertThat(banc.publies).containsExactly(new AvisAlerteLu(alertes.locataire, BancAlertes.CHEF.sujet()));
+    }
+
+    @Test
+    void doitAccepterSansRienPublierLaLectureDUnAvisDejaLu() {
+        // Arrange
+        AvisAlerte avis = new AvisAlerte(UUID.randomUUID(), "chef", new AvisAlerte.Objet("A", TypeAlerte.SURPLUS, UUID.randomUUID()),
+                alertes.horloge.maintenant(), Optional.empty());
+        banc.avis.emettre(alertes.locataire, List.of(avis));
+        MarquerAvisLuCommande lecture = new MarquerAvisLuCommande(alertes.locataire, BancAlertes.CHEF, new AvisAlerteId(avis.id()));
+        banc.marquer().traiter(lecture);
+        banc.publies.clear();
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.marquer().traiter(lecture));
+
+        // Assert
+        assertThat(refus).isNull();
+        assertThat(banc.publies).isEmpty();
+    }
+
+    @Test
+    void doitNeRienPublierQuandLAvisEstIntrouvable() {
+        // Arrange
+        MarquerAvisLuCommande inconnu = new MarquerAvisLuCommande(alertes.locataire, BancAlertes.CHEF, new AvisAlerteId(UUID.randomUUID()));
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.marquer().traiter(inconnu));
+
+        // Assert
+        assertThat(refus).isInstanceOf(AvisAlerteIntrouvable.class);
+        assertThat(banc.publies).isEmpty();
     }
 
     @Test

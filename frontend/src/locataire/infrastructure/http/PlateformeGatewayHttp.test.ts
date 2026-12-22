@@ -61,6 +61,7 @@ describe("PlateformeGatewayHttp", () => {
       supprimer: () => Promise.reject(new Error("inattendu")),
       deposer: () => Promise.reject(new Error("inattendu")),
       telecharger: () => Promise.reject(new Error("inattendu")),
+      ecouter: () => Promise.reject(new Error("inattendu")),
     };
     const plateforme = new PlateformeGatewayHttp(refus);
 

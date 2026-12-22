@@ -37,7 +37,7 @@ public final class BancAbonnements {
     public final Map<UUID, Set<String>> membres = new HashMap<>();
     public final Map<String, PermissionsEffectivesVue> permissionsParSujet = new HashMap<>();
     public int calculs;
-    /** Événements publiés par l'émission (destinataires avisés, VF-59). */
+    /** Événements publiés par l'émission (destinataires avisés, VF-59) et par la lecture d'un avis (VF-77). */
     public final List<EvenementDomaine> publies = new ArrayList<>();
 
     public BancAbonnements(BancAlertes alertes) {
@@ -114,7 +114,7 @@ public final class BancAbonnements {
     }
 
     public MarquerAvisLuGestionnaire marquer() {
-        return new MarquerAvisLuGestionnaire(avis, alertes.horloge);
+        return new MarquerAvisLuGestionnaire(avis, alertes.horloge, publies::add);
     }
 
     /** Permissions de lecture des sources : tout le tenant, ou ces seuls sites. */

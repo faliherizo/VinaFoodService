@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3"><hashTree><TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="VF-77 — flux du compteur des avis non lus (SSE) : ouverture, premier nombre poussé, fermeture ; aucune écriture (jeu « volume »)" enabled="true"><boolProp name="TestPlan.functional_mode">false</boolProp><boolProp name="TestPlan.serialize_threadgroups">false</boolProp></TestPlan><hashTree><HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="En-têtes" enabled="true"><collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header"><stringProp name="Header.name">Authorization</stringProp><stringProp name="Header.value">Bearer ${__P(jeton)}</stringProp></elementProp><elementProp name="" elementType="Header"><stringProp name="Header.name">Content-Type</stringProp><stringProp name="Header.value">application/json</stringProp></elementProp><elementProp name="" elementType="Header"><stringProp name="Header.name">Accept-Language</stringProp><stringProp name="Header.value">fr-CA</stringProp></elementProp></collectionProp></HeaderManager><hashTree/><ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Onglets ouverts (flux du compteur de l'en-tête)" enabled="true"><stringProp name="ThreadGroup.on_sample_error">continue</stringProp><elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController"><boolProp name="LoopController.continue_forever">false</boolProp><stringProp name="LoopController.loops">-1</stringProp></elementProp><stringProp name="ThreadGroup.num_threads">${__P(fils,5)}</stringProp><stringProp name="ThreadGroup.ramp_time">10</stringProp><boolProp name="ThreadGroup.scheduler">true</boolProp><stringProp name="ThreadGroup.duration">${__P(duree,120)}</stringProp><stringProp name="ThreadGroup.delay"></stringProp></ThreadGroup><hashTree><JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="GET /api/v1/pilotage/alertes/avis/non-lus/flux (premier nombre)" enabled="true"><stringProp name="scriptLanguage">groovy</stringProp><stringProp name="parameters"></stringProp><stringProp name="filename"></stringProp><stringProp name="cacheKey">true</stringProp><stringProp name="script">import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+def adresse = 'http://' + props.getProperty('hote', 'localhost') + ':' + props.getProperty('port', '8121')
+def requete = HttpRequest.newBuilder(URI.create(adresse + '/api/v1/pilotage/alertes/avis/non-lus/flux'))
+        .header('Authorization', 'Bearer ' + props.getProperty('jeton')).header('Accept', 'text/event-stream')
+        .header('Accept-Language', 'fr-CA').timeout(Duration.ofSeconds(10)).build()
+def client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+SampleResult.sampleStart()
+def reponse = client.send(requete, HttpResponse.BodyHandlers.ofLines())
+def lignes = reponse.body()
+def recu = reponse.statusCode() == 200 &amp;&amp; lignes.limit(20).anyMatch { it.startsWith('event:non-lus') }
+lignes.close()
+SampleResult.sampleEnd()
+SampleResult.setSuccessful(recu)
+SampleResult.setResponseCode(String.valueOf(reponse.statusCode()))
+SampleResult.setResponseMessage(recu ? 'premier nombre recu' : 'aucun nombre')
+</stringProp></JSR223Sampler><hashTree/></hashTree></hashTree></hashTree></jmeterTestPlan>

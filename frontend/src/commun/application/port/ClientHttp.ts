@@ -1,5 +1,11 @@
 import type { FichierTelecharge } from "../../domaine/modele/FichierTelecharge";
 
+/** Événement nommé d'un flux `text/event-stream` : son nom (`message` s'il n'en a pas) et sa donnée, telle que reçue. */
+export interface EvenementFlux {
+  readonly nom: string;
+  readonly donnees: string;
+}
+
 /** Transport HTTP vers l'API : seuls les adaptateurs de `infrastructure/http` l'utilisent. */
 export interface ClientHttp {
   lire<T>(chemin: string): Promise<T>;
@@ -19,4 +25,10 @@ export interface ClientHttp {
   supprimer(chemin: string): Promise<void>;
   /** Fichier rendu par l'API : lu (GET) sans corps, demandé (POST) avec un corps. */
   telecharger(chemin: string, corps?: unknown): Promise<FichierTelecharge>;
+  /**
+   * Flux d'événements (GET, `text/event-stream`) lu avec le jeton porteur comme toute requête, jamais dans l'adresse (ADR 0194) :
+   * chaque événement porteur d'une donnée est rendu à `surEvenement`, dans l'ordre. La promesse se résout quand le serveur ferme le
+   * flux et se rejette sur un refus (`ErreurApi`), une coupure ou l'interruption par `signal`.
+   */
+  ecouter(chemin: string, surEvenement: (evenement: EvenementFlux) => void, signal: AbortSignal): Promise<void>;
 }

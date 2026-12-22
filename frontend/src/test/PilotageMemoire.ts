@@ -192,6 +192,11 @@ function periodeDe(periodicite: ParametresRapport["periodicite"], jour: string):
 }
 
 /** Doublure en mémoire de l'API du pilotage : mémorise les demandes, rend les lignes fournies par pages de 20. */
+interface FluxTenu {
+  readonly surNombre: (nombre: number) => void;
+  readonly fin: (erreur?: Error) => void;
+}
+
 export class PilotageMemoire implements PilotageGateway {
   readonly demandes: { parametres: ParametresRapport; page: number }[] = [];
   readonly exports: { parametres: ParametresRapport; format: FormatExport }[] = [];
@@ -206,6 +211,10 @@ export class PilotageMemoire implements PilotageGateway {
   readonly lus = new Set<string>();
   /** Lectures du compteur de l'en-tête (VF-56) : une relecture suit chaque « Marquer comme lu ». */
   lecturesCompteurAvis = 0;
+  /** Ouvertures du flux du compteur (VF-77) ; un flux reste ouvert jusqu'à son interruption ou `couperFlux`. */
+  ouverturesFlux = 0;
+  private readonly flux = new Set<FluxTenu>();
+  private refusFlux: Error | undefined;
   /** Choix du canal et plafonds transmis (VF-59). */
   readonly choixCanal: ChoixCanalAvis[] = [];
   readonly plafonds: number[] = [];
@@ -336,6 +345,39 @@ export class PilotageMemoire implements PilotageGateway {
     this.lecturesCompteurAvis++;
     if (this.donnees.panneCompteurAvis !== undefined) return Promise.reject(this.donnees.panneCompteurAvis);
     return Promise.resolve((this.donnees.avis ?? []).filter((recu) => !recu.lu && !this.lus.has(recu.id)).length);
+  }
+
+  suivreAvisNonLus(surNombre: (nombre: number) => void, signal: AbortSignal): Promise<void> {
+    this.ouverturesFlux++;
+    if (this.refusFlux !== undefined) return Promise.reject(this.refusFlux);
+    return new Promise((resoudre, rejeter) => {
+      const tenu: FluxTenu = { surNombre, fin: (erreur) => {
+        this.flux.delete(tenu);
+        if (erreur === undefined) resoudre(); else rejeter(erreur);
+      } };
+      this.flux.add(tenu);
+      signal.addEventListener("abort", () => { tenu.fin(); });
+    });
+  }
+
+  /** Chaque ouverture suivante du flux du compteur échoue de cette erreur. */
+  refuserFlux(erreur: Error): void {
+    this.refusFlux = erreur;
+  }
+
+  /** Flux du compteur encore ouverts. */
+  fluxOuverts(): number {
+    return this.flux.size;
+  }
+
+  /** Le serveur pousse ce nombre à chaque flux ouvert. */
+  pousserNonLus(nombre: number): void {
+    this.flux.forEach((tenu) => { tenu.surNombre(nombre); });
+  }
+
+  /** Le serveur ferme chaque flux ouvert : normalement, ou sur cette erreur. */
+  couperFlux(erreur?: Error): void {
+    [...this.flux].forEach((tenu) => { tenu.fin(erreur); });
   }
 
   canalAvis(): Promise<CanalAvis> {

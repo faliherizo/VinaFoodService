@@ -66,8 +66,8 @@ public class ConfigurationAbonnementsAlertes {
     }
 
     @Bean
-    MarquerAvisLuGestionnaire marquerAvisLuGestionnaire(AvisAlertesRepository avis, Horloge horloge) {
-        return new MarquerAvisLuGestionnaire(avis, horloge);
+    MarquerAvisLuGestionnaire marquerAvisLuGestionnaire(AvisAlertesRepository avis, Horloge horloge, PublicateurEvenements publicateur) {
+        return new MarquerAvisLuGestionnaire(avis, horloge, publicateur);
     }
 
     @Bean

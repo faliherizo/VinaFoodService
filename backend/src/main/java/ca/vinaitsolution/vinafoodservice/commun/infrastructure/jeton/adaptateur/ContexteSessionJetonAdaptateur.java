@@ -12,7 +12,7 @@ import java.util.Set;
 
 /**
  * Session lue dans le jeton vérifié : instant d'authentification ({@code auth_time}, secondes ou instant déjà converti), méthode
- * ({@code methode}) et méthodes vérifiées ({@code amr}, ADR 0045).
+ * ({@code methode}), méthodes vérifiées ({@code amr}, ADR 0045) et expiration ({@code exp}, ADR 0194).
  */
 @Component
 public class ContexteSessionJetonAdaptateur implements ContexteSession {
@@ -43,5 +43,10 @@ public class ContexteSessionJetonAdaptateur implements ContexteSession {
     @Override
     public Set<String> preuves() {
         return RevendicationsJeton.preuves(AuthentificationCourante.jeton());
+    }
+
+    @Override
+    public Optional<Instant> expireLe() {
+        return Optional.ofNullable(AuthentificationCourante.jeton().getExpiresAt());
     }
 }

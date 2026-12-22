@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.AvisAlertesLe
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.port.AvisAlertesRepository;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AvisAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AvisAlerteId;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.LectureAvis;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -37,16 +38,19 @@ public final class AvisAlertesMemoire implements AvisAlertesRepository, AvisAler
     }
 
     @Override
-    public boolean marquerLu(LocataireId locataire, AvisAlerteId avis, String destinataire, Instant le) {
+    public LectureAvis marquerLu(LocataireId locataire, AvisAlerteId avis, String destinataire, Instant le) {
         List<AvisAlerte> duTenant = parTenant.getOrDefault(locataire, new ArrayList<>());
         for (int rang = 0; rang < duTenant.size(); rang++) {
             AvisAlerte present = duTenant.get(rang);
             if (present.id().equals(avis.valeur()) && present.destinataire().equals(destinataire)) {
+                if (present.estLu()) {
+                    return LectureAvis.DEJA_LU;
+                }
                 duTenant.set(rang, present.lu(le));
-                return true;
+                return LectureAvis.LU;
             }
         }
-        return false;
+        return LectureAvis.INTROUVABLE;
     }
 
     @Override

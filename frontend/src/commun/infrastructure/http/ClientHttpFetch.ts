@@ -1,7 +1,7 @@
-import type { ClientHttp } from "../../application/port/ClientHttp";
+import type { ClientHttp, EvenementFlux } from "../../application/port/ClientHttp";
 import type { Session } from "../../application/port/Session";
 import type { FichierTelecharge } from "../../domaine/modele/FichierTelecharge";
-import { ErreurApi, type ConflitVersion, type ErreurDeChamp } from "../../domaine/erreur/ErreursApi";
+import { ErreurApi, RefusDebit, type ConflitVersion, type ErreurDeChamp } from "../../domaine/erreur/ErreursApi";
 
 interface ProblemeDto {
   readonly code?: string;
@@ -28,6 +28,38 @@ export function nomDuFichier(disposition: string | null): string {
 }
 
 const NON_AUTHENTIFIE = 401;
+const TROP_DE_REQUETES = 429;
+const EVENEMENT_PAR_DEFAUT = "message";
+const FIN_DE_TRAME = /\r?\n\r?\n/u;
+const FIN_DE_LIGNE = /\r?\n/u;
+
+/** Trames complètes d'un tampon `text/event-stream` (séparées par une ligne vide) et le reste, encore incomplet. */
+export function decouperTrames(tampon: string): { readonly trames: readonly string[]; readonly reste: string } {
+  const morceaux = tampon.split(FIN_DE_TRAME);
+  return { trames: morceaux.slice(0, -1), reste: morceaux.at(-1) ?? "" };
+}
+
+/**
+ * Événement d'une trame : champs `event` et `data` (plusieurs lignes `data` jointes par un saut de ligne) ; commentaire (`:`) et
+ * champ inconnu ignorés ; une trame sans donnée (battement) ne produit rien.
+ */
+export function lireTrame(trame: string): EvenementFlux | null {
+  let nom = EVENEMENT_PAR_DEFAUT;
+  const donnees: string[] = [];
+  for (const ligne of trame.split(FIN_DE_LIGNE)) {
+    const separateur = ligne.indexOf(":");
+    const champ = separateur < 0 ? ligne : ligne.slice(0, separateur);
+    const valeur = separateur < 0 ? "" : ligne.slice(separateur + 1).replace(/^ /u, "");
+    if (champ === "event") nom = valeur;
+    if (champ === "data") donnees.push(valeur);
+  }
+  return donnees.length === 0 ? null : { nom, donnees: donnees.join("\n") };
+}
+
+/** Délai d'un en-tête `Retry-After` exprimé en secondes, en millisecondes ; `null` sans en-tête ou s'il n'est pas un entier. */
+export function reessayerDans(entete: string | null): number | null {
+  return entete !== null && /^\d+$/u.test(entete.trim()) ? Number(entete.trim()) * 1_000 : null;
+}
 
 /** En-tête `If-Match` de la version lue (étiquette forte, ADR 0040), s'il y en a une. */
 function siCorrespond(version: number | undefined): RequestInit {
@@ -70,6 +102,18 @@ export class ClientHttpFetch implements ClientHttp {
     return { nom: nomDuFichier(reponse.headers.get("Content-Disposition")), contenu: await reponse.blob() };
   }
 
+  async ecouter(chemin: string, surEvenement: (evenement: EvenementFlux) => void, signal: AbortSignal): Promise<void> {
+    const reponse = await this.transmettre(chemin, { method: "GET", headers: { Accept: "text/event-stream" }, signal });
+    if (reponse.body === null) return;
+    const lecteur = reponse.body.pipeThrough(new TextDecoderStream()).getReader();
+    let tampon = "";
+    for (let morceau = await lecteur.read(); !morceau.done; morceau = await lecteur.read()) {
+      const { trames, reste } = decouperTrames(tampon + morceau.value);
+      tampon = reste;
+      trames.map(lireTrame).forEach((evenement) => { if (evenement !== null) surEvenement(evenement); });
+    }
+  }
+
   private async executer<T>(chemin: string, requete: RequestInit): Promise<T> {
     const reponse = await this.transmettre(chemin, requete);
     // Un succès sans corps (204, ou 201 dont l'adresse est dans Location) ne se lit pas comme du JSON.
@@ -97,6 +141,9 @@ export class ClientHttpFetch implements ClientHttp {
 
   private static async probleme(reponse: Response): Promise<ErreurApi> {
     const probleme = (await reponse.json().catch(() => ({}))) as ProblemeDto;
-    return new ErreurApi(reponse.status, probleme.code ?? CODE_INCONNU, probleme.erreurs ?? [], conflitDe(probleme));
+    const code = probleme.code ?? CODE_INCONNU;
+    const attente = reponse.status === TROP_DE_REQUETES ? reessayerDans(reponse.headers.get("Retry-After")) : null;
+    if (attente !== null) return new RefusDebit(code, attente);
+    return new ErreurApi(reponse.status, code, probleme.erreurs ?? [], conflitDe(probleme));
   }
 }

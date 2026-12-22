@@ -34,3 +34,11 @@ export class ErreurApi extends Error {
     return this.erreurs.filter((erreur) => erreur.champ === champ).map((erreur) => erreur.code);
   }
 }
+
+/** Refus pour débit (429) dont le serveur fixe l'attente avant un nouvel essai (`Retry-After`, VF-77). */
+export class RefusDebit extends ErreurApi {
+  constructor(code: string, readonly reessayerDansMs: number) {
+    super(429, code);
+    this.name = "RefusDebit";
+  }
+}

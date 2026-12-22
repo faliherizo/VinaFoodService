@@ -180,6 +180,19 @@ class AbonnementsAlertesControllerTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitAccepterDeNouveauLaLectureDUnAvisDejaLu() throws Exception {
+        // Arrange
+        String id = premierAvis();
+        envoyer(post(AVIS + "/" + id + "/lecture"), lecteur, "").andExpect(status().isNoContent());
+
+        // Act
+        ResultActions relecture = envoyer(post(AVIS + "/" + id + "/lecture"), lecteur, "");
+
+        // Assert
+        relecture.andExpect(status().isNoContent());
+    }
+
+    @Test
     void doitCompterMesAvisNonLusPourLEnTeteEtLeRemettreAZeroApresLecture() throws Exception {
         // Arrange
         String id = premierAvis();

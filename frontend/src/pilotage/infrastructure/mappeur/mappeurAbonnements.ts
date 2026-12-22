@@ -2,7 +2,7 @@ import type {
   AbonnementsRoles, AvisAlerte, CibleAbonnement, MesAbonnements, PageAvis, TypeAlerte,
 } from "../../domaine/modele/Alerte";
 import { estTypeAlerte } from "../../domaine/regle/alertes";
-import type { AbonnementsRolesDto, CibleAbonnementDto, MesAbonnementsDto, MesAvisDto } from "../dto/AlertesDto";
+import type { AbonnementsRolesDto, AvisNonLusDto, CibleAbonnementDto, MesAbonnementsDto, MesAvisDto } from "../dto/AlertesDto";
 
 /** Cibles reçues ; un type que le client ne connaît pas est ignoré. */
 function versCibles(cibles: readonly CibleAbonnementDto[] | undefined): CibleAbonnement[] {
@@ -21,6 +21,12 @@ export function versMesAbonnements(dto: MesAbonnementsDto): MesAbonnements {
 export function versAbonnementsRoles(dto: AbonnementsRolesDto): AbonnementsRoles {
   return { roles: (dto.roles ?? []).map((role) => ({ id: role.id, nom: role.nom, cibles: versCibles(role.cibles) })),
     sites: (dto.sites ?? []).map((site) => ({ id: site.id, nom: site.nom ?? "" })) };
+}
+
+/** Nombre poussé par le flux du compteur (VF-77) : un entier positif ou nul ; toute autre valeur est ignorée (`null`). */
+export function versNombreNonLus(dto: Partial<AvisNonLusDto> | null): number | null {
+  const nombre = dto?.nonLus;
+  return typeof nombre === "number" && Number.isInteger(nombre) && nombre >= 0 ? nombre : null;
 }
 
 export function versPageAvis(dto: MesAvisDto): PageAvis {
