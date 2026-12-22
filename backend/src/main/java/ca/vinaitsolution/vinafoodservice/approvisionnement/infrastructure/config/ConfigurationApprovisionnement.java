@@ -48,8 +48,12 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.NumerosC
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.CalculBesoins;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.service.PreparationLignes;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.adaptateur.CommandeRepositoryAdaptateur;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.adaptateur.ReceptionRepositoryAdaptateur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.CommandeDepot;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.ConstatReceptionDepot;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.LigneCommandeDepot;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.ReceptionDepot;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.RemboursementDepot;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.Horloge;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
@@ -67,6 +71,12 @@ public class ConfigurationApprovisionnement {
     @Bean
     CommandeRepositoryAdaptateur.Depots depotsCommande(CommandeDepot commandes, LigneCommandeDepot lignes) {
         return new CommandeRepositoryAdaptateur.Depots(commandes, lignes);
+    }
+
+    @Bean
+    ReceptionRepositoryAdaptateur.Depots depotsReception(ReceptionDepot receptions, ConstatReceptionDepot constats,
+                                                         RemboursementDepot remboursements, LigneCommandeDepot lignes) {
+        return new ReceptionRepositoryAdaptateur.Depots(receptions, constats, remboursements, lignes);
     }
 
     @Bean

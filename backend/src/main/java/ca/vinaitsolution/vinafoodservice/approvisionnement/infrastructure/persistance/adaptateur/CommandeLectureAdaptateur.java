@@ -10,13 +10,11 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persis
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.LigneCommandeDepot;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.CommandeJpa;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.mappeur.ApprovisionnementPersistanceMappeur;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.sql.ApprovisionnementSql;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,11 +30,25 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Projections des commandes (ADR 0003) : page filtrée par les critères (clauses fixes, paramètres liés), bilans des commandes de la
- * page en une requête ; détail et lignes lus sans l'agrégat.
+ * Projections des commandes (ADR 0003) en HQL (ADR 0189) : page filtrée par les critères (clauses fixes, paramètres liés), bilans des
+ * commandes de la page en une requête ; détail et lignes lus sans l'agrégat.
  */
 @Repository
 public class CommandeLectureAdaptateur implements CommandeLecture {
+
+    /** Nombre de lignes et montant (somme des lignes arrondies au cent) des commandes d'une page. */
+    private static final String BILANS = """
+            select l.commandeId, count(l), sum(round(l.commandee * l.prix, 2)) from LigneCommandeJpa l
+            where l.locataireId = :locataire and l.commandeId in (:commandes) group by l.commandeId
+            """;
+    /** Liste des commandes : clauses fixes ajoutées selon les filtres présents, paramètres liés. */
+    private static final String COMMANDES = "from CommandeJpa c where c.locataireId = :locataire";
+    private static final String FILTRE_SITE = " and c.siteId = :site";
+    private static final String FILTRE_SITES = " and c.siteId in :sites";
+    private static final String FILTRE_FOURNISSEUR = " and c.fournisseurId = :fournisseur";
+    private static final String FILTRE_ETAT = " and c.etat = :etat";
+    private static final String FILTRE_RATTACHE = " and c.fournisseurId = :rattache and c.etat = 'ENVOYEE'";
+    private static final String ORDRE = " order by c.prepareLe desc, c.id asc";
 
     private final CommandeDepot commandes;
     private final LigneCommandeDepot lignes;
@@ -58,8 +70,8 @@ public class CommandeLectureAdaptateur implements CommandeLecture {
             return new Page<>(List.of(), pagination.page(), pagination.taille(), 0);
         }
         Requete requete = requete(locataire, criteres);
-        long total = requete.lier(entites.createQuery("SELECT count(c) " + requete.jpql(), Long.class)).getSingleResult();
-        List<CommandeJpa> page = requete.lier(entites.createQuery("SELECT c " + requete.jpql() + ApprovisionnementSql.ORDRE,
+        long total = requete.lier(entites.createQuery("select count(c) " + requete.jpql(), Long.class)).getSingleResult();
+        List<CommandeJpa> page = requete.lier(entites.createQuery("select c " + requete.jpql() + ORDRE,
                 CommandeJpa.class)).setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
         Map<UUID, Object[]> bilans = bilans(locataire, page);
         return new Page<>(page.stream().map(ligne -> vue(ligne, bilans.get(ligne.id()))).toList(), pagination.page(),
@@ -76,10 +88,8 @@ public class CommandeLectureAdaptateur implements CommandeLecture {
         if (page.isEmpty()) {
             return bilans;
         }
-        Query requete = entites.createNativeQuery(ApprovisionnementSql.BILANS).setParameter("locataire", locataire.valeur())
-                .setParameter("commandes", page.stream().map(CommandeJpa::id).toList());
-        for (Object resultat : requete.getResultList()) {
-            Object[] colonnes = (Object[]) resultat;
+        for (Object[] colonnes : entites.createQuery(BILANS, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("commandes", page.stream().map(CommandeJpa::id).toList()).getResultList()) {
             bilans.put((UUID) colonnes[0], colonnes);
         }
         return bilans;
@@ -95,19 +105,19 @@ public class CommandeLectureAdaptateur implements CommandeLecture {
     }
 
     private static Requete requete(LocataireId locataire, CriteresCommandes criteres) {
-        StringBuilder jpql = new StringBuilder(ApprovisionnementSql.COMMANDES);
+        StringBuilder jpql = new StringBuilder(COMMANDES);
         List<Consumer<TypedQuery<?>>> liaisons = new ArrayList<>();
         liaisons.add(requete -> requete.setParameter("locataire", locataire.valeur()));
         CriteresCommandes.Filtres filtres = criteres.filtres();
-        filtres.site().ifPresent(site -> ajouter(jpql, liaisons, ApprovisionnementSql.FILTRE_SITE, requete -> requete.setParameter("site", site.valeur())));
-        filtres.fournisseur().ifPresent(fournisseur -> ajouter(jpql, liaisons, ApprovisionnementSql.FILTRE_FOURNISSEUR,
+        filtres.site().ifPresent(site -> ajouter(jpql, liaisons, FILTRE_SITE, requete -> requete.setParameter("site", site.valeur())));
+        filtres.fournisseur().ifPresent(fournisseur -> ajouter(jpql, liaisons, FILTRE_FOURNISSEUR,
                 requete -> requete.setParameter("fournisseur", fournisseur.valeur())));
-        filtres.etat().ifPresent(etat -> ajouter(jpql, liaisons, ApprovisionnementSql.FILTRE_ETAT, requete -> requete.setParameter("etat", etat.name())));
+        filtres.etat().ifPresent(etat -> ajouter(jpql, liaisons, FILTRE_ETAT, requete -> requete.setParameter("etat", etat.name())));
         if (criteres.fournisseurRattache().isPresent()) {
             UUID rattache = criteres.fournisseurRattache().get().valeur();
-            ajouter(jpql, liaisons, ApprovisionnementSql.FILTRE_RATTACHE, requete -> requete.setParameter("rattache", rattache));
+            ajouter(jpql, liaisons, FILTRE_RATTACHE, requete -> requete.setParameter("rattache", rattache));
         } else {
-            criteres.sites().ifPresent(sites -> ajouter(jpql, liaisons, ApprovisionnementSql.FILTRE_SITES,
+            criteres.sites().ifPresent(sites -> ajouter(jpql, liaisons, FILTRE_SITES,
                     requete -> requete.setParameter("sites", sites.stream().map(SiteId::valeur).toList())));
         }
         return new Requete(jpql.toString(), liaisons);

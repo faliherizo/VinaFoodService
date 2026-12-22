@@ -7,20 +7,20 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Articl
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Attestation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.BonLivraison;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.CommandeId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatSaisi;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DemandeRemboursement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FournisseurId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifRetourId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroCommandeFournisseur;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroLotFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ReceptionId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.RetourFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SiteId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Substitution;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.ConstatReceptionDepot;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.LigneCommandeDepot;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.ReceptionDepot;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.RemboursementDepot;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.enregistrement.ReceptionEnregistrement;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.ReceptionJpa;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.mappeur.ReceptionPersistanceMappeur;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.sql.ReceptionSql;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
@@ -30,23 +30,39 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Hibernate (ADR 0009, requêtes natives) dans la portée du tenant : en-tête de la réception sur la version lue, constats, demande de
- * remboursement et retours en ajout seul (ADR 0130). La demande porte l'identifiant de sa réception (une au plus par réception).
+ * JPA et HQL (ADR 0009, 0189) dans la portée du tenant : en-tête de la réception sur la version lue, constats, demande de remboursement
+ * et retours en ajout seul (ADR 0130). La demande porte l'identifiant de sa réception (une au plus par réception). Le suivi n'est écrit
+ * que par une mise à jour HQL qui ne cite que les colonnes que le rôle applicatif peut modifier.
  */
 @Repository
 public class ReceptionRepositoryAdaptateur implements ReceptionRepository {
 
-    private static final String LOCATAIRE = "locataire";
+    /** Suivi de la réception sur la version lue (ADR 0040) : 0 ligne si une autre écriture l'a dépassée. */
+    private static final String MISE_A_JOUR_RECEPTION = """
+            update ReceptionJpa r set r.etat = :etat, r.version = :version, r.modifiePar = :par, r.modifieLe = :le,
+            r.attesteePar = :attesteePar, r.attesteeLe = :attesteeLe
+            where r.locataireId = :locataire and r.id = :id and r.version = :versionLue
+            """;
 
+    private final Depots depots;
     private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public ReceptionRepositoryAdaptateur(EntityManager entites, PorteeLocataire portee) {
+    /** Dépôts de la réception, de ses constats, de sa demande de remboursement et des lignes de sa commande (articles attendus). */
+    public record Depots(ReceptionDepot receptions, ConstatReceptionDepot constats, RemboursementDepot remboursements,
+                         LigneCommandeDepot lignes) {
+    }
+
+    public ReceptionRepositoryAdaptateur(Depots depots, EntityManager entites, PorteeLocataire portee) {
+        this.depots = depots;
         this.entites = entites;
         this.portee = portee;
     }
@@ -55,42 +71,35 @@ public class ReceptionRepositoryAdaptateur implements ReceptionRepository {
     @Transactional
     public void ajouter(Reception reception) {
         portee.appliquer(reception.locataire());
-        Reception.Entete entete = reception.entete();
-        entites.createNativeQuery(ReceptionSql.INSERTION_RECEPTION).setParameter(LOCATAIRE, reception.locataire().valeur())
-                .setParameter("id", reception.id().valeur()).setParameter("commande", entete.origine().commande().valeur())
-                .setParameter("bon", entete.bon().numero().numero()).setParameter("livreLe", entete.bon().livreLe())
-                .setParameter("etat", reception.etat().name()).setParameter("version", reception.revision().version().numero())
-                .setParameter("par", entete.commencee().par().sujet()).setParameter("le", entete.commencee().le()).executeUpdate();
+        ReceptionJpa entete = ReceptionPersistanceMappeur.entite(reception);
+        entites.persist(entete);
+        entites.flush();
+        // Le suivi s'écrit en HQL : une entité restée en session y serait périmée.
+        entites.detach(entete);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Reception> charger(LocataireId locataire, CommandeId commande) {
         portee.appliquer(locataire);
-        List<?> entetes = entites.createNativeQuery(ReceptionSql.RECEPTION).setParameter(LOCATAIRE, locataire.valeur())
-                .setParameter("commande", commande.valeur()).getResultList();
-        return entetes.stream().findFirst().map(ligne -> reception(locataire, commande, (Object[]) ligne));
+        return depots.receptions().deLaCommande(locataire.valeur(), commande.valeur()).map(entete -> reception(locataire, commande, entete));
     }
 
-    private Reception reception(LocataireId locataire, CommandeId commande, Object[] colonnes) {
-        UUID id = (UUID) colonnes[0];
-        List<ArticleAttendu> articles = entites.createNativeQuery(ReceptionSql.ARTICLES).setParameter(LOCATAIRE, locataire.valeur())
-                .setParameter("commande", commande.valeur()).getResultList().stream()
-                .map(ligne -> ReceptionPersistanceMappeur.article((Object[]) ligne)).toList();
-        List<ConstatSaisi> constats = entites.createNativeQuery(ReceptionSql.DERNIERS_CONSTATS).setParameter(LOCATAIRE, locataire.valeur())
-                .setParameter("reception", id).getResultList().stream()
-                .map(ligne -> ReceptionPersistanceMappeur.constat((Object[]) ligne)).toList();
-        Reception.Origine origine = new Reception.Origine(commande, new NumeroCommandeFournisseur((String) colonnes[11]),
-                new SiteId((UUID) colonnes[12]), new FournisseurId((UUID) colonnes[13]));
-        Reception.Bon bon = new Reception.Bon(new BonLivraison((String) colonnes[1]),
-                ReceptionPersistanceMappeur.jour(colonnes[2]));
-        Acte commencee = new Acte(new Acteur((String) colonnes[5]), ReceptionPersistanceMappeur.instant(colonnes[6]));
-        Revision revision = new Revision(new VersionAgregat(((Number) colonnes[4]).longValue()), Optional.of(new Acteur((String) colonnes[7])),
-                ReceptionPersistanceMappeur.instant(colonnes[8]));
-        Optional<Acte> attestee = Optional.ofNullable((String) colonnes[9])
-                .map(par -> new Acte(new Acteur(par), ReceptionPersistanceMappeur.instant(colonnes[10])));
-        return new Reception(new ReceptionId(id), locataire, new Reception.Entete(origine, bon, articles, commencee),
-                new Reception.Suivi(EtatReception.valueOf((String) colonnes[3]), revision, attestee, constats));
+    private Reception reception(LocataireId locataire, CommandeId commande, ReceptionEnregistrement entete) {
+        ReceptionJpa ligne = entete.reception();
+        List<ArticleAttendu> articles = depots.lignes()
+                .findByLocataireIdAndCommandeIdAndCommandeeGreaterThanOrderByDenreeNomAscDenreeIdAsc(locataire.valeur(), commande.valeur(),
+                        BigDecimal.ZERO).stream().map(ReceptionPersistanceMappeur::article).toList();
+        List<ConstatSaisi> constats = depots.constats().derniers(locataire.valeur(), ligne.id()).stream()
+                .map(ReceptionPersistanceMappeur::constat).toList();
+        Reception.Origine origine = new Reception.Origine(commande, new NumeroCommandeFournisseur(entete.numero()),
+                new SiteId(entete.siteId()), new FournisseurId(entete.fournisseurId()));
+        Reception.Bon bon = new Reception.Bon(new BonLivraison(ligne.bon().numero()), ligne.bon().livreLe());
+        Acte commencee = new Acte(new Acteur(ligne.commenceePar()), ligne.commenceeLe());
+        Revision revision = new Revision(new VersionAgregat(ligne.version()), Optional.of(new Acteur(ligne.modifiePar())), ligne.modifieLe());
+        Optional<Acte> attestee = Optional.ofNullable(ligne.attesteePar()).map(par -> new Acte(new Acteur(par), ligne.attesteeLe()));
+        return new Reception(new ReceptionId(ligne.id()), locataire, new Reception.Entete(origine, bon, articles, commencee),
+                new Reception.Suivi(EtatReception.valueOf(ligne.etat()), revision, attestee, constats));
     }
 
     @Override
@@ -104,52 +113,45 @@ public class ReceptionRepositoryAdaptateur implements ReceptionRepository {
             throw charger(reception.locataire(), reception.entete().origine().commande()).map(Reception::revision)
                     .orElse(reception.revision()).concurrente();
         }
-        reception.nouveauxConstats().forEach(constat -> ajouterConstat(reception, constat));
+        ajouterConstats(reception);
+        entites.flush();
         reception.nouvelleAttestation().ifPresent(attestation -> {
             ecrireSuivi(reception, reception.revision().version(), EtatReception.ATTESTEE, Optional.of(attestation.par()));
             attestation.demande().ifPresent(demande -> ajouterDemande(reception, attestation, demande));
         });
+        // Une entité lue plus tôt dans la transaction serait périmée : la relecture doit voir la base.
+        entites.flush();
+        entites.clear();
     }
 
     private int ecrireSuivi(Reception reception, VersionAgregat versionLue, EtatReception etat, Optional<Acte> attestee) {
         Revision revision = reception.revision();
-        return entites.createNativeQuery(ReceptionSql.MISE_A_JOUR_RECEPTION).setParameter("etat", etat.name())
+        return entites.createQuery(MISE_A_JOUR_RECEPTION).setParameter("etat", etat.name())
                 .setParameter("version", revision.version().numero()).setParameter("par", revision.auteur().map(Acteur::sujet).orElseThrow())
                 .setParameter("le", revision.le()).setParameter("attesteePar", attestee.map(acte -> acte.par().sujet()).orElse(null))
                 .setParameter("attesteeLe", attestee.map(Acte::le).orElse(null))
-                .setParameter(LOCATAIRE, reception.locataire().valeur()).setParameter("id", reception.id().valeur())
+                .setParameter("locataire", reception.locataire().valeur()).setParameter("id", reception.id().valeur())
                 .setParameter("versionLue", versionLue.numero()).executeUpdate();
     }
 
-    private void ajouterConstat(Reception reception, ConstatSaisi saisi) {
-        ConstatArticle constat = saisi.constat();
-        Optional<Substitution> substitution = constat.substitution();
-        entites.createNativeQuery(ReceptionSql.INSERTION_CONSTAT).setParameter(LOCATAIRE, reception.locataire().valeur())
-                .setParameter("reception", reception.id().valeur()).setParameter("denree", saisi.denree().valeur())
-                .setParameter("livree", constat.livree().valeur()).setParameter("retournee", constat.retournee())
-                .setParameter("motif", constat.retour().map(retour -> retour.motif().valeur()).orElse(null))
-                .setParameter("substitution", substitution.map(Substitution::description).orElse(null))
-                .setParameter("prixSubstitution", substitution.flatMap(Substitution::prix).orElse(null))
-                .setParameter("acceptee", substitution.map(Substitution::estAcceptee).orElse(null))
-                .setParameter("peremption", constat.peremption().orElse(null))
-                .setParameter("lot", constat.lot().map(NumeroLotFournisseur::valeur).orElse(null)).setParameter("par", saisi.saisie().par().sujet())
-                .setParameter("le", saisi.saisie().le()).executeUpdate();
+    /**
+     * Chaque constat prend le rang suivant de sa denrée (journal en ajout seul). Le suivi vient d'être écrit sur la version lue : il
+     * tient le verrou de la réception, aucune autre écriture ne peut prendre un rang entre la lecture du maximum et l'insertion.
+     */
+    private void ajouterConstats(Reception reception) {
+        Map<UUID, Integer> rangs = new HashMap<>();
+        for (ConstatSaisi saisi : reception.nouveauxConstats()) {
+            UUID denree = saisi.denree().valeur();
+            int rang = rangs.computeIfAbsent(denree, cle -> depots.constats().rangMaximal(reception.locataire().valeur(),
+                    reception.id().valeur(), cle)) + 1;
+            rangs.put(denree, rang);
+            entites.persist(ReceptionPersistanceMappeur.entite(reception, saisi, rang));
+        }
     }
 
+    /** La demande, puis ses retours : l'ordre d'insertion suit celui des appels (clé étrangère des retours). */
     private void ajouterDemande(Reception reception, Attestation attestation, DemandeRemboursement demande) {
-        UUID id = reception.id().valeur();
-        entites.createNativeQuery(ReceptionSql.INSERTION_DEMANDE).setParameter(LOCATAIRE, reception.locataire().valeur())
-                .setParameter("id", id).setParameter("reception", id).setParameter("numero", demande.numero().valeur())
-                .setParameter("montant", demande.montant()).setParameter("par", attestation.par().par().sujet())
-                .setParameter("le", attestation.par().le()).executeUpdate();
-        demande.retours().forEach(retour -> ajouterRetour(reception.locataire(), id, retour));
-    }
-
-    private void ajouterRetour(LocataireId locataire, UUID demande, RetourFournisseur retour) {
-        MotifRetourId motif = retour.retour().motif();
-        entites.createNativeQuery(ReceptionSql.INSERTION_RETOUR).setParameter(LOCATAIRE, locataire.valeur())
-                .setParameter("demande", demande).setParameter("denree", retour.denree().valeur()).setParameter("nom", retour.nom())
-                .setParameter("motif", motif.valeur()).setParameter("quantite", retour.retour().quantite().valeur())
-                .setParameter("prix", retour.prix()).setParameter("montant", retour.montant()).executeUpdate();
+        entites.persist(ReceptionPersistanceMappeur.entite(reception, attestation, demande));
+        demande.retours().forEach(retour -> entites.persist(ReceptionPersistanceMappeur.entite(reception, retour)));
     }
 }

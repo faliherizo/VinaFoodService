@@ -11,7 +11,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** Entité JPA de {@code approvisionnement.commande} (ADR 0009), lue seulement : les écritures sont natives et conditionnelles sur la version lue (ADR 0040). */
+/**
+ * Entité JPA de {@code approvisionnement.commande} (ADR 0009, 0189) : insérée par {@code persist} ; son suivi n'est écrit que par une
+ * mise à jour HQL conditionnelle sur la version lue (ADR 0040), qui ne cite que les colonnes que le rôle applicatif peut modifier.
+ */
 @Entity
 @Table(schema = "approvisionnement", name = "commande")
 @IdClass(CommandeJpa.Cle.class)
@@ -83,7 +86,37 @@ public class CommandeJpa {
     public record Cle(UUID locataireId, UUID id) implements Serializable {
     }
 
+    /** Numéro, site, fournisseur et état. */
+    public record Entete(String numero, UUID siteId, UUID fournisseurId, String etat) {
+    }
+
+    /** Période des besoins et jour de livraison prévu. */
+    public record Livraison(LocalDate periodeDu, LocalDate periodeAu, LocalDate livraisonLe) {
+    }
+
+    /** Version, auteur et instant de la préparation (aussi ceux de la dernière modification). */
+    public record Preparation(long version, String par, Instant le) {
+    }
+
     protected CommandeJpa() {
+    }
+
+    /** Commande préparée : ni soumission, ni décision, ni envoi. */
+    public CommandeJpa(Cle cle, Entete entete, Livraison livraison, Preparation preparation) {
+        this.locataireId = cle.locataireId();
+        this.id = cle.id();
+        this.numero = entete.numero();
+        this.siteId = entete.siteId();
+        this.fournisseurId = entete.fournisseurId();
+        this.etat = entete.etat();
+        this.periodeDu = livraison.periodeDu();
+        this.periodeAu = livraison.periodeAu();
+        this.livraisonLe = livraison.livraisonLe();
+        this.version = preparation.version();
+        this.preparePar = preparation.par();
+        this.prepareLe = preparation.le();
+        this.modifiePar = preparation.par();
+        this.modifieLe = preparation.le();
     }
 
     public UUID locataireId() {

@@ -1,7 +1,6 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.port.NumerosCommandeRepository;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.sql.ApprovisionnementSql;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import jakarta.persistence.EntityManager;
@@ -9,12 +8,25 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Compteur des numéros de commande : insertion ou incrément atomique de la ligne (tenant, année), qui sérialise deux préparations
- * simultanées. Le rang est réservé dans sa propre transaction : une préparation qui échoue ensuite laisse un rang inutilisé (trou
- * admis, jamais un doublon).
+ * Compteur des numéros de commande, une ligne par tenant et par année, en HQL (ADR 0189 : {@code RETURNING} n'y existe pas). La ligne
+ * est avancée par une mise à jour, qui en prend le verrou jusqu'à la fin de la transaction : une seconde préparation attend, puis avance
+ * le compteur validé. Le premier numéro de l'année crée la ligne ; deux créations simultanées se départagent sur la clé primaire, la
+ * seconde attend la première puis avance la ligne créée. Le rang est relu dans la transaction qui l'a réservé : jamais un doublon. Une
+ * préparation annulée rend son rang ; une préparation qui échoue après la validation de sa réservation laisse un trou (admis).
  */
 @Repository
 public class NumerosCommandeRepositoryAdaptateur implements NumerosCommandeRepository {
+
+    private static final String AVANCER = """
+            update CompteurCommandeJpa c set c.dernier = c.dernier + 1 where c.locataireId = :locataire and c.annee = :annee
+            """;
+    private static final String CREER = """
+            insert into CompteurCommandeJpa (locataireId, annee, dernier) values (:locataire, :annee, 1)
+            on conflict (locataireId, annee) do nothing
+            """;
+    private static final String DERNIER = """
+            select c.dernier from CompteurCommandeJpa c where c.locataireId = :locataire and c.annee = :annee
+            """;
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
@@ -28,7 +40,17 @@ public class NumerosCommandeRepositoryAdaptateur implements NumerosCommandeRepos
     @Transactional
     public int prochain(LocataireId locataire, int annee) {
         portee.appliquer(locataire);
-        return ((Number) entites.createNativeQuery(ApprovisionnementSql.PROCHAIN_NUMERO).setParameter("locataire", locataire.valeur())
-                .setParameter("annee", annee).getSingleResult()).intValue();
+        if (ecrire(AVANCER, locataire, annee) == 0) {
+            if (ecrire(CREER, locataire, annee) == 1) {
+                return 1;
+            }
+            ecrire(AVANCER, locataire, annee);
+        }
+        return entites.createQuery(DERNIER, Integer.class).setParameter("locataire", locataire.valeur()).setParameter("annee", annee)
+                .getSingleResult();
+    }
+
+    private int ecrire(String requete, LocataireId locataire, int annee) {
+        return entites.createQuery(requete).setParameter("locataire", locataire.valeur()).setParameter("annee", annee).executeUpdate();
     }
 }

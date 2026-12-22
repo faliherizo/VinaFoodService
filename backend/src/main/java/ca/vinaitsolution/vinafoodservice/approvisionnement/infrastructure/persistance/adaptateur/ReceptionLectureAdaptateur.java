@@ -7,8 +7,9 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Comman
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatSaisi;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.EtatReception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.RetourFournisseur;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.DemandeRemboursementJpa;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.ReceptionJpa;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.mappeur.ReceptionPersistanceMappeur;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.sql.ReceptionSql;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -17,7 +18,6 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,16 +25,20 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Projections des réceptions par requêtes natives dans la portée du tenant (ADR 0003). */
+/** Projections des réceptions en JPA et HQL dans la portée du tenant (ADR 0003, 0189). */
 @Repository
 public class ReceptionLectureAdaptateur implements ReceptionLecture {
 
-    private static final String LOCATAIRE = "locataire";
+    private static final String ETATS = """
+            select r.commandeId, r.etat from ReceptionJpa r where r.locataireId = :locataire and r.commandeId in (:commandes)
+            """;
 
+    private final ReceptionRepositoryAdaptateur.Depots depots;
     private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public ReceptionLectureAdaptateur(EntityManager entites, PorteeLocataire portee) {
+    public ReceptionLectureAdaptateur(ReceptionRepositoryAdaptateur.Depots depots, EntityManager entites, PorteeLocataire portee) {
+        this.depots = depots;
         this.entites = entites;
         this.portee = portee;
     }
@@ -43,33 +47,25 @@ public class ReceptionLectureAdaptateur implements ReceptionLecture {
     @Transactional(readOnly = true)
     public Optional<ReceptionVue> reception(LocataireId locataire, CommandeId commande) {
         portee.appliquer(locataire);
-        List<?> entetes = entites.createNativeQuery(ReceptionSql.RECEPTION).setParameter(LOCATAIRE, locataire.valeur())
-                .setParameter("commande", commande.valeur()).getResultList();
-        return entetes.stream().findFirst().map(ligne -> vue(locataire, (Object[]) ligne));
+        return depots.receptions().deLaCommande(locataire.valeur(), commande.valeur()).map(entete -> vue(locataire, entete.reception()));
     }
 
-    private ReceptionVue vue(LocataireId locataire, Object[] colonnes) {
-        UUID id = (UUID) colonnes[0];
-        List<ConstatSaisi> constats = entites.createNativeQuery(ReceptionSql.DERNIERS_CONSTATS).setParameter(LOCATAIRE, locataire.valeur())
-                .setParameter("reception", id).getResultList().stream()
-                .map(ligne -> ReceptionPersistanceMappeur.constat((Object[]) ligne)).toList();
-        ReceptionVue.Suivi suivi = new ReceptionVue.Suivi(EtatReception.valueOf((String) colonnes[3]), ((Number) colonnes[4]).longValue(),
-                new Acte(new Acteur((String) colonnes[5]), ReceptionPersistanceMappeur.instant(colonnes[6])),
-                Optional.ofNullable((String) colonnes[9]).map(par -> new Acte(new Acteur(par), ReceptionPersistanceMappeur.instant(colonnes[10]))));
-        return new ReceptionVue(id, new ReceptionVue.Bon((String) colonnes[1], ReceptionPersistanceMappeur.jour(colonnes[2])), suivi,
-                constats, remboursement(locataire, id));
+    private ReceptionVue vue(LocataireId locataire, ReceptionJpa ligne) {
+        List<ConstatSaisi> constats = depots.constats().derniers(locataire.valeur(), ligne.id()).stream()
+                .map(ReceptionPersistanceMappeur::constat).toList();
+        ReceptionVue.Suivi suivi = new ReceptionVue.Suivi(EtatReception.valueOf(ligne.etat()), ligne.version(),
+                new Acte(new Acteur(ligne.commenceePar()), ligne.commenceeLe()),
+                Optional.ofNullable(ligne.attesteePar()).map(par -> new Acte(new Acteur(par), ligne.attesteeLe())));
+        return new ReceptionVue(ligne.id(), new ReceptionVue.Bon(ligne.bon().numero(), ligne.bon().livreLe()), suivi, constats,
+                remboursement(locataire, ligne.id()));
     }
 
     private Optional<ReceptionVue.RemboursementVue> remboursement(LocataireId locataire, UUID reception) {
-        List<?> demandes = entites.createNativeQuery(ReceptionSql.DEMANDE).setParameter(LOCATAIRE, locataire.valeur())
-                .setParameter("reception", reception).getResultList();
-        return demandes.stream().findFirst().map(ligne -> {
-            Object[] colonnes = (Object[]) ligne;
-            List<RetourFournisseur> retours = entites.createNativeQuery(ReceptionSql.RETOURS).setParameter(LOCATAIRE, locataire.valeur())
-                    .setParameter("demande", colonnes[0]).getResultList().stream()
-                    .map(retour -> ReceptionPersistanceMappeur.retour((Object[]) retour)).toList();
-            return new ReceptionVue.RemboursementVue((String) colonnes[1], (BigDecimal) colonnes[2],
-                    ReceptionPersistanceMappeur.instant(colonnes[3]), retours);
+        return depots.remboursements().findByLocataireIdAndReceptionId(locataire.valeur(), reception).map(demande -> {
+            List<RetourFournisseur> retours = depots.remboursements().retours(locataire.valeur(), demande.id()).stream()
+                    .map(ReceptionPersistanceMappeur::retour).toList();
+            DemandeRemboursementJpa.Montant montant = demande.montant();
+            return new ReceptionVue.RemboursementVue(montant.numero(), montant.montant(), demande.emiseLe(), retours);
         });
     }
 
@@ -82,9 +78,8 @@ public class ReceptionLectureAdaptateur implements ReceptionLecture {
             return etats;
         }
         portee.appliquer(locataire);
-        for (Object resultat : entites.createNativeQuery(ReceptionSql.ETATS).setParameter(LOCATAIRE, locataire.valeur())
+        for (Object[] colonnes : entites.createQuery(ETATS, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("commandes", commandes.stream().map(CommandeId::valeur).toList()).getResultList()) {
-            Object[] colonnes = (Object[]) resultat;
             etats.put(new CommandeId((UUID) colonnes[0]), EtatReception.valueOf((String) colonnes[1]));
         }
         return etats;

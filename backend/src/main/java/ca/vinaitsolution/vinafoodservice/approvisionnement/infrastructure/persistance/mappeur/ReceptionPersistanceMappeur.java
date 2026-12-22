@@ -1,9 +1,12 @@
 package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.mappeur;
 
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.entite.Reception;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ArticleAttendu;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Attestation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatArticle;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.ConstatSaisi;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DemandeRemboursement;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.MotifRetourId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.NumeroLotFournisseur;
@@ -12,51 +15,83 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Retour
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.RetourFournisseur;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Substitution;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.ConstatReceptionJpa;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.DemandeRemboursementJpa;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.LigneCommandeJpa;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.ReceptionJpa;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.RetourJpa;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Colonnes natives des réceptions → valeurs du domaine (les colonnes sont lues dans l'ordre de {@code ReceptionSql}). */
+/** Entités JPA des réceptions ⇄ valeurs du domaine (ADR 0130, 0189). */
 public final class ReceptionPersistanceMappeur {
 
     private ReceptionPersistanceMappeur() {
     }
 
-    /** {@code ARTICLES} : denrée, nom, unité, facteur, commandée, prix. */
-    public static ArticleAttendu article(Object[] colonnes) {
-        return new ArticleAttendu(new DenreeId((UUID) colonnes[0]), (String) colonnes[1], new UniteId((UUID) colonnes[2]),
-                (BigDecimal) colonnes[3], new ArticleAttendu.Commande((BigDecimal) colonnes[4], (BigDecimal) colonnes[5]));
+    /** Ligne commandée → article attendu à la réception. */
+    public static ArticleAttendu article(LigneCommandeJpa ligne) {
+        return new ArticleAttendu(new DenreeId(ligne.denreeId()), ligne.denreeNom(), new UniteId(ligne.uniteId()), ligne.facteur(),
+                new ArticleAttendu.Commande(ligne.commandee(), ligne.prix()));
     }
 
-    /** {@code DERNIERS_CONSTATS} ; le numéro de lot du fournisseur (VF-55) vient en dernier. */
-    public static ConstatSaisi constat(Object[] colonnes) {
-        BigDecimal retournee = (BigDecimal) colonnes[2];
-        Optional<Retour> retour = Optional.ofNullable((UUID) colonnes[3])
-                .map(motif -> new Retour(new MotifRetourId(motif), new QuantiteRecue(retournee)));
-        Optional<Substitution> substitution = Optional.ofNullable((String) colonnes[4])
-                .map(description -> new Substitution(description, Optional.ofNullable((BigDecimal) colonnes[5]), (Boolean) colonnes[6]));
-        ConstatArticle constat = new ConstatArticle(new QuantiteRecue((BigDecimal) colonnes[1]), retour, substitution,
-                Optional.ofNullable(colonnes[7]).map(ReceptionPersistanceMappeur::jour),
-                Optional.ofNullable((String) colonnes[10]).map(NumeroLotFournisseur::new));
-        return new ConstatSaisi(new DenreeId((UUID) colonnes[0]), constat, new Acte(new Acteur((String) colonnes[8]),
-                instant(colonnes[9])));
+    /** Constat enregistré → constat saisi ; le numéro de lot du fournisseur (VF-55) est facultatif. */
+    public static ConstatSaisi constat(ConstatReceptionJpa ligne) {
+        ConstatReceptionJpa.Quantites quantites = ligne.quantites();
+        ConstatReceptionJpa.Substitution produit = ligne.substitution();
+        ConstatReceptionJpa.Saisie saisie = ligne.saisie();
+        Optional<Retour> retour = Optional.ofNullable(quantites.motifRetourId())
+                .map(motif -> new Retour(new MotifRetourId(motif), new QuantiteRecue(quantites.retournee())));
+        Optional<Substitution> substitution = Optional.ofNullable(produit.description())
+                .map(description -> new Substitution(description, Optional.ofNullable(produit.prix()), produit.acceptee()));
+        ConstatArticle constat = new ConstatArticle(new QuantiteRecue(quantites.livree()), retour, substitution,
+                Optional.ofNullable(saisie.peremptionLe()), Optional.ofNullable(saisie.numeroLot()).map(NumeroLotFournisseur::new));
+        return new ConstatSaisi(new DenreeId(ligne.denreeId()), constat, new Acte(new Acteur(saisie.par()), saisie.le()));
     }
 
-    /** {@code RETOURS} : denrée, nom, motif, quantité, prix. */
-    public static RetourFournisseur retour(Object[] colonnes) {
-        return new RetourFournisseur(new DenreeId((UUID) colonnes[0]), (String) colonnes[1], new Retour(new MotifRetourId((UUID) colonnes[2]),
-                new QuantiteRecue((BigDecimal) colonnes[3])), (BigDecimal) colonnes[4]);
+    /** Retour enregistré → retour au fournisseur. */
+    public static RetourFournisseur retour(RetourJpa ligne) {
+        RetourJpa.Rendu rendu = ligne.rendu();
+        return new RetourFournisseur(new DenreeId(ligne.denreeId()), ligne.denreeNom(), new Retour(new MotifRetourId(rendu.motifRetourId()),
+                new QuantiteRecue(rendu.quantite())), rendu.prix());
     }
 
-    public static LocalDate jour(Object colonne) {
-        return (LocalDate) colonne;
+    /** Réception commencée → ligne à insérer. */
+    public static ReceptionJpa entite(Reception reception) {
+        Reception.Entete entete = reception.entete();
+        return new ReceptionJpa(new ReceptionJpa.Cle(reception.locataire().valeur(), reception.id().valeur()),
+                entete.origine().commande().valeur(), new ReceptionJpa.Bon(entete.bon().numero().numero(), entete.bon().livreLe()),
+                new ReceptionJpa.Debut(reception.etat().name(), reception.revision().version().numero(), entete.commencee().par().sujet(),
+                        entete.commencee().le()));
     }
 
-    public static Instant instant(Object colonne) {
-        return (Instant) colonne;
+    /** Constat saisi → ligne à insérer au rang donné. */
+    public static ConstatReceptionJpa entite(Reception reception, ConstatSaisi saisi, int rang) {
+        ConstatArticle constat = saisi.constat();
+        Optional<Substitution> substitution = constat.substitution();
+        return new ConstatReceptionJpa(new ConstatReceptionJpa.Cle(reception.locataire().valeur(), reception.id().valeur(),
+                saisi.denree().valeur(), rang),
+                new ConstatReceptionJpa.Quantites(constat.livree().valeur(), constat.retournee(),
+                        constat.retour().map(retour -> retour.motif().valeur()).orElse(null)),
+                new ConstatReceptionJpa.Substitution(substitution.map(Substitution::description).orElse(null),
+                        substitution.flatMap(Substitution::prix).orElse(null), substitution.map(Substitution::estAcceptee).orElse(null)),
+                new ConstatReceptionJpa.Saisie(constat.peremption().orElse(null), constat.lot().map(NumeroLotFournisseur::valeur).orElse(null),
+                        saisi.saisie().par().sujet(), saisi.saisie().le()));
+    }
+
+    /** Demande de remboursement → ligne à insérer, identifiée par sa réception, émise à l'attestation. */
+    public static DemandeRemboursementJpa entite(Reception reception, Attestation attestation, DemandeRemboursement demande) {
+        UUID id = reception.id().valeur();
+        return new DemandeRemboursementJpa(new DemandeRemboursementJpa.Cle(reception.locataire().valeur(), id), id,
+                new DemandeRemboursementJpa.Montant(demande.numero().valeur(), demande.montant()),
+                new DemandeRemboursementJpa.Emission(attestation.par().par().sujet(), attestation.par().le()));
+    }
+
+    /** Retour de la demande → ligne à insérer. */
+    public static RetourJpa entite(Reception reception, RetourFournisseur retour) {
+        return new RetourJpa(new RetourJpa.Cle(reception.locataire().valeur(), reception.id().valeur(), retour.denree().valeur()), retour.nom(),
+                new RetourJpa.Rendu(retour.retour().motif().valeur(), retour.retour().quantite().valeur(), retour.prix(), retour.montant()));
     }
 }

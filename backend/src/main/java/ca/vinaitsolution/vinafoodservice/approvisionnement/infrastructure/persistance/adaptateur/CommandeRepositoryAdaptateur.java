@@ -9,8 +9,9 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.LigneC
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Validation;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.CommandeDepot;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.LigneCommandeDepot;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.CommandeJpa;
+import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.LigneCommandeJpa;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.mappeur.ApprovisionnementPersistanceMappeur;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.sql.ApprovisionnementSql;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
@@ -20,15 +21,30 @@ import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
- * Spring Data JPA / Hibernate (ADR 0009) dans la portée du tenant ({@link PorteeLocataire} avant tout appel, dans la même
- * transaction) : insertions natives de la commande et de ses lignes ; suivi par une mise à jour conditionnelle sur la version lue,
- * puis les quantités commandées qui ont changé, dans la même transaction (ADR 0040, 0122).
+ * Spring Data JPA / Hibernate (ADR 0009, 0189) dans la portée du tenant ({@link PorteeLocataire} avant tout appel, dans la même
+ * transaction) : la commande puis ses lignes insérées par {@code persist} ; suivi par une mise à jour HQL conditionnelle sur la version
+ * lue, puis les quantités commandées qui ont changé, dans la même transaction (ADR 0040, 0122). Les mises à jour HQL ne citent que les
+ * colonnes que le rôle applicatif peut modifier.
  */
 @Repository
 public class CommandeRepositoryAdaptateur implements CommandeRepository {
+
+    /** Suivi d'une commande sur la version lue (ADR 0040) : 0 ligne si une autre écriture l'a dépassée. */
+    private static final String MISE_A_JOUR_COMMANDE = """
+            update CommandeJpa c set c.etat = :etat, c.version = :version, c.modifiePar = :par, c.modifieLe = :le,
+            c.soumisPar = :soumisPar, c.soumisLe = :soumisLe, c.decidePar = :decidePar, c.decideLe = :decideLe,
+            c.commentaireRetour = :commentaire, c.envoyeeLe = :envoyeeLe
+            where c.locataireId = :locataire and c.id = :id and c.version = :versionLue
+            """;
+    /** Quantité commandée d'une ligne dont la valeur a changé (le déclencheur refuse toute ligne d'une commande non brouillon). */
+    private static final String MISE_A_JOUR_LIGNE = """
+            update LigneCommandeJpa l set l.commandee = :commandee
+            where l.locataireId = :locataire and l.commandeId = :commande and l.denreeId = :denree and l.commandee <> :commandee
+            """;
 
     private final CommandeDepot commandes;
     private final LigneCommandeDepot lignes;
@@ -46,31 +62,20 @@ public class CommandeRepositoryAdaptateur implements CommandeRepository {
         this.portee = portee;
     }
 
+    /** La commande, puis ses lignes : l'ordre d'insertion suit celui des appels (clé étrangère des lignes). */
     @Override
     @Transactional
     public void ajouter(CommandeFournisseur commande) {
         portee.appliquer(commande.locataire());
-        CommandeFournisseur.Entete entete = commande.entete();
-        entites.createNativeQuery(ApprovisionnementSql.INSERTION_COMMANDE).setParameter("locataire", commande.locataire().valeur())
-                .setParameter("id", commande.id().valeur()).setParameter("numero", entete.numero().valeur())
-                .setParameter("site", entete.site().valeur()).setParameter("fournisseur", entete.fournisseur().valeur())
-                .setParameter("du", entete.livraison().periode().du()).setParameter("au", entete.livraison().periode().au())
-                .setParameter("livraison", entete.livraison().prevueLe()).setParameter("etat", commande.etat().name())
-                .setParameter("version", commande.revision().version().numero()).setParameter("par", commande.preparation().par().sujet())
-                .setParameter("le", commande.preparation().le()).executeUpdate();
-        commande.lignes().forEach(ligne -> inserer(commande, ligne));
-    }
-
-    private void inserer(CommandeFournisseur commande, LigneCommandeFournisseur ligne) {
-        LigneCommandeFournisseur.Article article = ligne.article();
-        entites.createNativeQuery(ApprovisionnementSql.INSERTION_LIGNE).setParameter("locataire", commande.locataire().valeur())
-                .setParameter("commande", commande.id().valeur()).setParameter("denree", article.denree().valeur())
-                .setParameter("nom", article.nom()).setParameter("unite", article.unite().valeur()).setParameter("article", article.id().valeur())
-                .setParameter("code", article.conditionnement().codeProduit()).setParameter("format", article.conditionnement().format())
-                .setParameter("facteur", article.conditionnement().facteur()).setParameter("menus", ligne.besoin().menus())
-                .setParameter("stock", ligne.besoin().stock()).setParameter("attente", ligne.besoin().enAttente())
-                .setParameter("proposee", ligne.proposee()).setParameter("commandee", ligne.commandee().valeur())
-                .setParameter("prix", ligne.prix()).executeUpdate();
+        CommandeJpa entete = ApprovisionnementPersistanceMappeur.entite(commande);
+        List<LigneCommandeJpa> contenu = commande.lignes().stream().map(ligne -> ApprovisionnementPersistanceMappeur.entite(commande, ligne))
+                .toList();
+        entites.persist(entete);
+        contenu.forEach(entites::persist);
+        entites.flush();
+        // Les suivis s'écrivent en HQL : une entité restée en session y serait périmée.
+        entites.detach(entete);
+        contenu.forEach(entites::detach);
     }
 
     @Override
@@ -89,9 +94,8 @@ public class CommandeRepositoryAdaptateur implements CommandeRepository {
             entites.clear();
             throw charger(commande.locataire(), commande.id()).map(CommandeFournisseur::revision).orElse(commande.revision()).concurrente();
         }
-        commande.lignes().forEach(ligne -> entites.createNativeQuery(ApprovisionnementSql.MISE_A_JOUR_LIGNE)
-                .setParameter("locataire", commande.locataire().valeur()).setParameter("commande", commande.id().valeur())
-                .setParameter("denree", ligne.denree().valeur()).setParameter("commandee", ligne.commandee().valeur()).executeUpdate());
+        commande.lignes().forEach(ligne -> ecrireQuantite(commande, ligne));
+        // Une entité lue plus tôt dans la transaction serait périmée : la relecture doit voir la base.
         entites.flush();
         entites.clear();
     }
@@ -99,7 +103,7 @@ public class CommandeRepositoryAdaptateur implements CommandeRepository {
     private int ecrireSuivi(CommandeFournisseur commande, VersionAgregat versionLue) {
         Revision revision = commande.revision();
         Validation validation = commande.suivi().validation();
-        return entites.createNativeQuery(ApprovisionnementSql.MISE_A_JOUR_COMMANDE).setParameter("etat", commande.etat().name())
+        return entites.createQuery(MISE_A_JOUR_COMMANDE).setParameter("etat", commande.etat().name())
                 .setParameter("version", revision.version().numero()).setParameter("par", revision.auteur().map(Acteur::sujet).orElseThrow())
                 .setParameter("le", revision.le())
                 .setParameter("soumisPar", validation.soumission().map(acte -> acte.par().sujet()).orElse(null))
@@ -110,5 +114,11 @@ public class CommandeRepositoryAdaptateur implements CommandeRepository {
                 .setParameter("envoyeeLe", commande.suivi().envoyeeLe().orElse(null))
                 .setParameter("locataire", commande.locataire().valeur()).setParameter("id", commande.id().valeur())
                 .setParameter("versionLue", versionLue.numero()).executeUpdate();
+    }
+
+    private void ecrireQuantite(CommandeFournisseur commande, LigneCommandeFournisseur ligne) {
+        entites.createQuery(MISE_A_JOUR_LIGNE).setParameter("locataire", commande.locataire().valeur())
+                .setParameter("commande", commande.id().valeur()).setParameter("denree", ligne.denree().valeur())
+                .setParameter("commandee", ligne.commandee().valeur()).executeUpdate();
     }
 }

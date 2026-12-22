@@ -10,7 +10,10 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/** Entité JPA de {@code approvisionnement.ligne_commande} (ADR 0009), lue seulement : instantané d'une ligne à la préparation ; seule la quantité commandée change, tant que la commande est un brouillon. */
+/**
+ * Entité JPA de {@code approvisionnement.ligne_commande} (ADR 0009, 0189) : instantané d'une ligne à la préparation, inséré par
+ * {@code persist} ; seule la quantité commandée change, par une mise à jour HQL, tant que la commande est un brouillon.
+ */
 @Entity
 @Table(schema = "approvisionnement", name = "ligne_commande")
 @IdClass(LigneCommandeJpa.Cle.class)
@@ -68,7 +71,38 @@ public class LigneCommandeJpa {
     public record Cle(UUID locataireId, UUID commandeId, UUID denreeId) implements Serializable {
     }
 
+    /** Nom figé de la denrée et son unité principale. */
+    public record Denree(String nom, UUID uniteId) {
+    }
+
+    /** Article retenu : identifiant, code produit, format et facteur de conversion. */
+    public record Article(UUID articleId, String codeProduit, String format, BigDecimal facteur) {
+    }
+
+    /** Besoin des menus, stock et quantité en attente au calcul ; quantités proposée et commandée, prix convenu. */
+    public record Quantites(BigDecimal besoinMenus, BigDecimal stock, BigDecimal enAttente, BigDecimal proposee, BigDecimal commandee,
+                            BigDecimal prix) {
+    }
+
     protected LigneCommandeJpa() {
+    }
+
+    public LigneCommandeJpa(Cle cle, Denree denree, Article article, Quantites quantites) {
+        this.locataireId = cle.locataireId();
+        this.commandeId = cle.commandeId();
+        this.denreeId = cle.denreeId();
+        this.denreeNom = denree.nom();
+        this.uniteId = denree.uniteId();
+        this.articleId = article.articleId();
+        this.codeProduit = article.codeProduit();
+        this.format = article.format();
+        this.facteur = article.facteur();
+        this.besoinMenus = quantites.besoinMenus();
+        this.stock = quantites.stock();
+        this.enAttente = quantites.enAttente();
+        this.proposee = quantites.proposee();
+        this.commandee = quantites.commandee();
+        this.prix = quantites.prix();
     }
 
     public UUID denreeId() {
