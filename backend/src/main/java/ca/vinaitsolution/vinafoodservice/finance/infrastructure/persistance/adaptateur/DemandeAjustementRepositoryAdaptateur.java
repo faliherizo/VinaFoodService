@@ -18,7 +18,6 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Justification;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseFournisseur;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.ControlePrixPersistanceMappeur;
-import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.sql.ControlePrixSql;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,13 +30,50 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Demandes de crédit ou de charge (Hibernate, requêtes natives ; ADR 0009) dans la portée du tenant : en-tête et lignes insérés à la
- * préparation (lignes en ajout seul), suivi mis à jour sur la version lue (ADR 0040) ; 0 ligne écrite ⇒ la révision courante nomme
- * son auteur. Une ligne déjà en cours dans une autre demande viole l'index unique partiel : refus métier (ADR 0169) ; un refus du
- * fournisseur libère les lignes.
+ * Demandes de crédit ou de charge (HQL, ADR 0189) dans la portée du tenant : en-tête et lignes insérés à la préparation (lignes en
+ * ajout seul), suivi mis à jour sur la version lue (ADR 0040) ; 0 ligne écrite ⇒ la révision courante nomme son auteur. Une ligne déjà
+ * en cours dans une autre demande viole l'index unique partiel : refus métier (ADR 0169) ; un refus du fournisseur libère les lignes.
  */
 @Repository
 public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementRepository {
+
+    /** Colonnes d'une demande et de sa facture d'origine, dans l'ordre que lit {@link ControlePrixPersistanceMappeur#demande}. */
+    static final String COLONNES_DEMANDE = """
+            select d.id, d.numero, d.nature, d.factureId, d.fournisseurId, d.siteId, d.devise, d.motif, d.etat, d.version, d.prepareePar,
+                   d.prepareeLe, d.modifiePar, d.modifieLe, d.emisePar, d.emiseLe, d.reponsePar, d.reponseLe, d.motifRefus, d.regleePar,
+                   d.regleeLe, f.numero, f.fournisseurNom, d.montant, d.reponseCanal
+            from DemandeAjustementJpa d join FactureJpa f on f.locataireId = d.locataireId and f.id = d.factureId
+            where d.locataireId = :locataire""";
+    static final String DEMANDE = COLONNES_DEMANDE + " and d.id = :id";
+    private static final String INSERTION_DEMANDE = """
+            insert into DemandeAjustementJpa (locataireId, id, numero, nature, factureId, fournisseurId, siteId, devise, montant, motif,
+                                              etat, version, prepareePar, prepareeLe, modifiePar, modifieLe)
+            values (:locataire, :id, :numero, :nature, :facture, :fournisseur, :site, :devise, :montant, :motif, :etat, :version, :par,
+                    :le, :par, :le)""";
+    /** Ligne figée, en cours tant que sa demande n'est pas refusée : l'index unique partiel refuse une seconde ligne en cours. */
+    private static final String INSERTION_LIGNE = """
+            insert into LigneAjustementJpa (locataireId, demandeId, rang, denreeId, designation, ecart, prixConvenu, sourcePrix,
+                                            prixFacture, quantiteFacturee, quantiteRecue, ecartPrix, ecartQuantite, factureId, enCours)
+            values (:locataire, :demande, :rang, :denree, :designation, :ecart, :prixConvenu, :source, :prixFacture, :quantiteFacturee,
+                    :quantiteRecue, :ecartPrix, :ecartQuantite, :facture, true)""";
+    /** Une demande refusée libère ses lignes (ADR 0169). */
+    private static final String LIBERATION_LIGNES = """
+            update LigneAjustementJpa l set l.enCours = false
+            where l.locataireId = :locataire and l.demandeId = :demande and l.enCours = true""";
+    /** Suivi d'une demande sur la version lue (ADR 0040) : 0 ligne si une autre écriture l'a dépassée. */
+    private static final String MISE_A_JOUR = """
+            update DemandeAjustementJpa d set d.etat = :etat, d.version = :version, d.modifiePar = :par, d.modifieLe = :le,
+                   d.emisePar = :emisePar, d.emiseLe = :emiseLe, d.reponsePar = :reponsePar, d.reponseLe = :reponseLe,
+                   d.reponseCanal = :reponseCanal, d.motifRefus = :motifRefus, d.regleePar = :regleePar, d.regleeLe = :regleeLe
+            where d.locataireId = :locataire and d.id = :id and d.version = :versionLue""";
+    private static final String LIGNES = """
+            select l.denreeId, l.designation, l.ecart, l.prixConvenu, l.sourcePrix, l.prixFacture, l.quantiteFacturee, l.quantiteRecue,
+                   l.ecartPrix, l.ecartQuantite
+            from LigneAjustementJpa l where l.locataireId = :locataire and l.demandeId = :demande order by l.rang""";
+    private static final String DENREES_DEMANDEES = """
+            select l.denreeId from LigneAjustementJpa l
+            join DemandeAjustementJpa d on d.locataireId = l.locataireId and d.id = l.demandeId
+            where l.locataireId = :locataire and d.factureId = :facture and d.etat <> 'REFUSEE'""";
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
@@ -53,7 +89,7 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
         portee.appliquer(demande.locataire());
         DemandeAjustement.Entete entete = demande.entete();
         Revision revision = demande.revision();
-        entites.createNativeQuery(ControlePrixSql.INSERTION_DEMANDE).setParameter("locataire", demande.locataire().valeur())
+        entites.createQuery(INSERTION_DEMANDE).setParameter("locataire", demande.locataire().valeur())
                 .setParameter("id", demande.id().valeur()).setParameter("numero", entete.numero().valeur())
                 .setParameter("nature", entete.nature().name()).setParameter("facture", entete.origine().facture().valeur())
                 .setParameter("fournisseur", entete.origine().fournisseur().valeur()).setParameter("site", entete.origine().site().valeur())
@@ -70,7 +106,7 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
     }
 
     private void inserer(DemandeAjustement demande, int rang, LigneAjustement ligne) {
-        entites.createNativeQuery(ControlePrixSql.INSERTION_LIGNE_AJUSTEMENT).setParameter("locataire", demande.locataire().valeur())
+        entites.createQuery(INSERTION_LIGNE).setParameter("locataire", demande.locataire().valeur())
                 .setParameter("demande", demande.id().valeur()).setParameter("rang", rang).setParameter("denree", ligne.denree().valeur())
                 .setParameter("designation", ligne.designation()).setParameter("ecart", ligne.ecart())
                 .setParameter("prixConvenu", ligne.facteurs().prix().convenu()).setParameter("source", ligne.facteurs().prix().source().name())
@@ -85,15 +121,14 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
     @Transactional(readOnly = true)
     public Optional<DemandeAjustement> charger(LocataireId locataire, DemandeId demande) {
         portee.appliquer(locataire);
-        List<?> entetes = entites.createNativeQuery(ControlePrixSql.DEMANDE).setParameter("locataire", locataire.valeur())
+        List<Object[]> entetes = entites.createQuery(DEMANDE, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("id", demande.valeur()).getResultList();
         if (entetes.isEmpty()) {
             return Optional.empty();
         }
-        List<?> lignes = entites.createNativeQuery(ControlePrixSql.LIGNES_AJUSTEMENT).setParameter("locataire", locataire.valeur())
+        List<Object[]> lignes = entites.createQuery(LIGNES, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("demande", demande.valeur()).getResultList();
-        return Optional.of(ControlePrixPersistanceMappeur.demande(locataire, (Object[]) entetes.getFirst(),
-                lignes.stream().map(Object[].class::cast).toList()));
+        return Optional.of(ControlePrixPersistanceMappeur.demande(locataire, entetes.getFirst(), lignes));
     }
 
     @Override
@@ -102,7 +137,7 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
         portee.appliquer(demande.locataire());
         DemandeAjustement.Suivi suivi = demande.suivi();
         Optional<Acte> reponse = suivi.reponse().map(ReponseFournisseur::acte);
-        int ecrites = entites.createNativeQuery(ControlePrixSql.MISE_A_JOUR_DEMANDE).setParameter("etat", demande.etat().name())
+        int ecrites = entites.createQuery(MISE_A_JOUR).setParameter("etat", demande.etat().name())
                 .setParameter("version", suivi.revision().version().numero())
                 .setParameter("par", suivi.revision().auteur().map(Acteur::sujet).orElseThrow()).setParameter("le", suivi.revision().le())
                 .setParameter("emisePar", sujet(suivi.emission())).setParameter("emiseLe", suivi.emission().map(Acte::le).orElse(null))
@@ -117,7 +152,7 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
             throw charger(demande.locataire(), demande.id()).map(DemandeAjustement::revision).orElse(demande.revision()).concurrente();
         }
         if (demande.etat() == EtatAjustement.REFUSEE) {
-            entites.createNativeQuery(ControlePrixSql.LIBERATION_LIGNES).setParameter("locataire", demande.locataire().valeur())
+            entites.createQuery(LIBERATION_LIGNES).setParameter("locataire", demande.locataire().valeur())
                     .setParameter("demande", demande.id().valeur()).executeUpdate();
         }
     }
@@ -130,8 +165,7 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
     @Transactional(readOnly = true)
     public Set<DenreeId> denreesDemandees(LocataireId locataire, FactureId facture) {
         portee.appliquer(locataire);
-        List<?> denrees = entites.createNativeQuery(ControlePrixSql.DENREES_DEMANDEES).setParameter("locataire", locataire.valeur())
-                .setParameter("facture", facture.valeur()).getResultList();
-        return denrees.stream().map(UUID.class::cast).map(DenreeId::new).collect(Collectors.toSet());
+        return entites.createQuery(DENREES_DEMANDEES, UUID.class).setParameter("locataire", locataire.valeur())
+                .setParameter("facture", facture.valeur()).getResultList().stream().map(DenreeId::new).collect(Collectors.toSet());
     }
 }

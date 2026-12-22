@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FaitBudgetaire;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ImputationEnEchecId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureEcriture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourceEcriture;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.jpa.ImputationEnEchecJpa;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -19,7 +20,7 @@ import java.util.UUID;
 /**
  * Colonnes de la file de reprise (VF-41) ↔ imputation en échec. Un fait d'achat porte sa commande et, pour une facture, le numéro et
  * la date de la pièce ; des écritures directes portent référence, date d'effet, devise et lignes. Ordre des colonnes :
- * {@code ImputationsSql.COLONNES}.
+ * celui de la projection HQL de {@code ImputationsEnEchecAdaptateur}.
  */
 public final class ImputationsPersistanceMappeur {
 
@@ -72,5 +73,17 @@ public final class ImputationsPersistanceMappeur {
                 (UUID) colonnes[3], Optional.ofNullable((String) colonnes[5])), new ImputationEnEchecVue.Suivi((String) colonnes[8],
                 ((Number) colonnes[9]).intValue(), Optional.ofNullable((Instant) colonnes[10]), (String) colonnes[11],
                 (Instant) colonnes[12], Optional.ofNullable((Instant) colonnes[13])));
+    }
+
+    /** Identifiant d'une imputation réservée. */
+    public static UUID identifiant(ImputationEnEchecJpa imputation) {
+        return imputation.id();
+    }
+
+    /** Colonnes d'une imputation réservée, dans l'ordre de la lecture, son prochain essai repoussé de la durée du bail. */
+    public static Object[] colonnes(ImputationEnEchecJpa imputation, Instant repousse) {
+        return new Object[] {imputation.id(), imputation.genre(), imputation.source(), imputation.faitId(), imputation.commandeId(),
+            imputation.reference(), imputation.dateEffet(), imputation.devise(), imputation.etat(), imputation.essais(), repousse,
+            imputation.dernierCode(), imputation.consigneeLe(), imputation.repriseLe()};
     }
 }

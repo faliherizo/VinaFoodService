@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Lignes natives des budgets → agrégat {@link Budget} et vues de lecture. */
+/** Tuples HQL des budgets → agrégat {@link Budget} et vues de lecture. */
 public final class BudgetsPersistanceMappeur {
 
     private BudgetsPersistanceMappeur() {

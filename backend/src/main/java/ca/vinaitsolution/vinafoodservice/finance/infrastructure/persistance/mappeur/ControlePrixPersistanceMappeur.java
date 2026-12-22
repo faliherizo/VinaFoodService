@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Lignes natives du contrôle des prix → agrégats du domaine (colonnes dans l'ordre des requêtes de {@code ControlePrixSql}). */
+/** Tuples HQL du contrôle des prix → agrégats du domaine (colonnes dans l'ordre des projections des adaptateurs). */
 public final class ControlePrixPersistanceMappeur {
 
     private ControlePrixPersistanceMappeur() {

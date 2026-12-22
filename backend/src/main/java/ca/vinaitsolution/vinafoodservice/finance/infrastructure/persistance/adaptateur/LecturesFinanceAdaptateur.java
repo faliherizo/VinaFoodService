@@ -20,7 +20,6 @@ import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.jpa.
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.jpa.LigneTransfertJpa;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.jpa.TransfertJpa;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.FinancePersistanceMappeur;
-import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.sql.FinanceSql;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +36,13 @@ import java.util.stream.Collectors;
  * les lignes et les charges de la page en deux requêtes ; détail lu sans l'agrégat.
  */
 public class LecturesFinanceAdaptateur implements TransfertLecture, ParametresFinanceLecture {
+
+    /** Liste des transferts d'un site : clause du sens choisie parmi les constantes, paramètres liés. */
+    private static final String TRANSFERTS = "FROM TransfertJpa t WHERE t.locataireId = :locataire";
+    private static final String SENS_ENVOYES = " AND t.siteEmetteurId = :site";
+    private static final String SENS_RECUS = " AND t.siteBeneficiaireId = :site";
+    private static final String SENS_A_APPROUVER = " AND t.siteEmetteurId = :site AND t.etat = 'A_APPROUVER'";
+    private static final String ORDRE = " ORDER BY t.envoyeLe DESC, t.id ASC";
 
     private final Depots depots;
     private final EntityManager entites;
@@ -57,13 +63,13 @@ public class LecturesFinanceAdaptateur implements TransfertLecture, ParametresFi
     @Transactional(readOnly = true)
     public Page<TransfertVue> transferts(LocataireId locataire, CriteresTransferts criteres, Pagination pagination) {
         portee.appliquer(locataire);
-        String jpql = FinanceSql.TRANSFERTS + switch (criteres.sens()) {
-            case ENVOYES -> FinanceSql.SENS_ENVOYES;
-            case RECUS -> FinanceSql.SENS_RECUS;
-            case A_APPROUVER -> FinanceSql.SENS_A_APPROUVER;
+        String jpql = TRANSFERTS + switch (criteres.sens()) {
+            case ENVOYES -> SENS_ENVOYES;
+            case RECUS -> SENS_RECUS;
+            case A_APPROUVER -> SENS_A_APPROUVER;
         };
         long total = lier(entites.createQuery("SELECT count(t) " + jpql, Long.class), locataire, criteres).getSingleResult();
-        List<TransfertJpa> page = lier(entites.createQuery("SELECT t " + jpql + FinanceSql.ORDRE, TransfertJpa.class), locataire, criteres)
+        List<TransfertJpa> page = lier(entites.createQuery("SELECT t " + jpql + ORDRE, TransfertJpa.class), locataire, criteres)
                 .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
         List<UUID> identifiants = page.stream().map(TransfertJpa::id).toList();
         Map<UUID, List<LigneTransfertJpa>> lignes = identifiants.isEmpty() ? Map.of() : depots.lignes()

@@ -23,9 +23,8 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureAjustement
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.ControlePrixPersistanceMappeur;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.ControlePrixVueMappeur;
-import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.sql.ControlePrixSql;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,9 +35,29 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Projections du contrôle des prix (requêtes natives paramétrées, sous la RLS du tenant ; ADR 0003, 0009). */
+/** Projections du contrôle des prix (HQL paramétré, sous la RLS du tenant ; ADR 0003, 0189). */
 @Component
 public class ControlePrixLectureAdaptateur implements ControlePrixLecture {
+
+    private static final String FILTRE_DEMANDES = """
+             and (:tousEtats = true or d.etat = :etat) and (:tousFournisseurs = true or d.fournisseurId = :fournisseur)
+            and (:tousSites = true or d.siteId in (:sites)) and (:sansBrouillons = false or d.etat <> 'BROUILLON')""";
+    private static final String DEMANDES = DemandeAjustementRepositoryAdaptateur.COLONNES_DEMANDE + FILTRE_DEMANDES
+            + " order by d.prepareeLe desc, d.numero";
+    private static final String NOMBRE_DEMANDES = "select count(*) from DemandeAjustementJpa d where d.locataireId = :locataire"
+            + FILTRE_DEMANDES;
+    private static final String LIGNES_DEMANDEES = """
+            select d.factureId, l.denreeId, d.id, d.numero, d.nature, d.etat from LigneAjustementJpa l
+            join DemandeAjustementJpa d on d.locataireId = l.locataireId and d.id = l.demandeId
+            where l.locataireId = :locataire and d.factureId in (:factures) and d.etat <> 'REFUSEE'""";
+    /** Dernier nom retenu de chaque fournisseur facturé : l'ancien {@code DISTINCT ON} devient un rang par groupe. */
+    private static final String FOURNISSEURS = """
+            select r.fournisseurId, r.fournisseurNom from (
+                select f.fournisseurId as fournisseurId, f.fournisseurNom as fournisseurNom,
+                       row_number() over (partition by f.fournisseurId order by f.saisieLe desc, f.id) as rang
+                from FactureJpa f where f.locataireId = :locataire) r
+            where r.rang = 1 order by r.fournisseurId""";
+    private static final int FOURNISSEURS_MAXIMUM = 200;
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
@@ -62,28 +81,26 @@ public class ControlePrixLectureAdaptateur implements ControlePrixLecture {
             return List.of();
         }
         portee.appliquer(locataire);
-        List<?> lignes = entites.createNativeQuery(ControlePrixSql.LIGNES_DEMANDEES).setParameter("locataire", locataire.valeur())
-                .setParameter("factures", factures.stream().map(FactureId::valeur).toList()).getResultList();
-        return lignes.stream().map(Object[].class::cast).map(colonnes -> new LigneDemandeeVue((UUID) colonnes[0], (UUID) colonnes[1],
-                (UUID) colonnes[2], (String) colonnes[3], NatureAjustement.valueOf((String) colonnes[4]),
-                EtatAjustement.valueOf((String) colonnes[5]))).toList();
+        return entites.createQuery(LIGNES_DEMANDEES, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("factures", factures.stream().map(FactureId::valeur).toList()).getResultList().stream()
+                .map(colonnes -> new LigneDemandeeVue((UUID) colonnes[0], (UUID) colonnes[1], (UUID) colonnes[2], (String) colonnes[3],
+                        NatureAjustement.valueOf((String) colonnes[4]), EtatAjustement.valueOf((String) colonnes[5]))).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<DemandeVue> demandes(LocataireId locataire, CriteresDemandes criteres, Pagination pagination) {
         portee.appliquer(locataire);
-        long total = ((Number) filtrer(entites.createNativeQuery(ControlePrixSql.NOMBRE_DEMANDES), locataire, criteres).getSingleResult())
-                .longValue();
-        List<?> lignes = filtrer(entites.createNativeQuery(ControlePrixSql.DEMANDES), locataire, criteres)
-                .setParameter("taille", pagination.taille()).setParameter("decalage", pagination.decalage()).getResultList();
-        List<DemandeVue> demandes = lignes.stream().map(Object[].class::cast)
+        long total = filtrer(entites.createQuery(NOMBRE_DEMANDES, Long.class), locataire, criteres).getSingleResult();
+        List<Object[]> lignes = filtrer(entites.createQuery(DEMANDES, Object[].class), locataire, criteres)
+                .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
+        List<DemandeVue> demandes = lignes.stream()
                 .map(colonnes -> ControlePrixVueMappeur.demande(ControlePrixPersistanceMappeur.demande(locataire, colonnes, List.of()),
                         facture(colonnes), (BigDecimal) colonnes[23])).toList();
         return new Page<>(demandes, pagination.page(), pagination.taille(), total);
     }
 
-    private static Query filtrer(Query requete, LocataireId locataire, CriteresDemandes criteres) {
+    private static <T> TypedQuery<T> filtrer(TypedQuery<T> requete, LocataireId locataire, CriteresDemandes criteres) {
         return requete.setParameter("locataire", locataire.valeur())
                 .setParameter("tousEtats", criteres.etat().isEmpty())
                 .setParameter("etat", criteres.etat().map(EtatAjustement::name).orElse(""))
@@ -99,10 +116,10 @@ public class ControlePrixLectureAdaptateur implements ControlePrixLecture {
     @Transactional(readOnly = true)
     public Optional<DemandeDetailVue> demande(LocataireId locataire, DemandeId demande) {
         portee.appliquer(locataire);
-        List<?> entetes = entites.createNativeQuery(ControlePrixSql.DEMANDE).setParameter("locataire", locataire.valeur())
-                .setParameter("id", demande.valeur()).getResultList();
-        return entetes.stream().map(Object[].class::cast).findFirst().flatMap(colonnes -> registres.demandes().charger(locataire, demande)
-                .map(chargee -> ControlePrixVueMappeur.detail(chargee, facture(colonnes))));
+        return entites.createQuery(DemandeAjustementRepositoryAdaptateur.DEMANDE, Object[].class)
+                .setParameter("locataire", locataire.valeur()).setParameter("id", demande.valeur()).getResultList().stream().findFirst()
+                .flatMap(colonnes -> registres.demandes().charger(locataire, demande)
+                        .map(chargee -> ControlePrixVueMappeur.detail(chargee, facture(colonnes))));
     }
 
     private static ControlePrixVueMappeur.Facture facture(Object[] colonnes) {
@@ -120,9 +137,9 @@ public class ControlePrixLectureAdaptateur implements ControlePrixLecture {
     @ReferentielBorne
     public List<FournisseurFactureVue> fournisseurs(LocataireId locataire) {
         portee.appliquer(locataire);
-        List<?> lignes = entites.createNativeQuery(ControlePrixSql.FOURNISSEURS_FACTURES).setParameter("locataire", locataire.valeur())
-                .getResultList();
-        return lignes.stream().map(Object[].class::cast).map(colonnes -> new FournisseurFactureVue((UUID) colonnes[0], (String) colonnes[1]))
+        return entites.createQuery(FOURNISSEURS, Object[].class).setParameter("locataire", locataire.valeur())
+                .setMaxResults(FOURNISSEURS_MAXIMUM).getResultList().stream()
+                .map(colonnes -> new FournisseurFactureVue((UUID) colonnes[0], (String) colonnes[1]))
                 .sorted(Comparator.comparing(FournisseurFactureVue::nom).thenComparing(FournisseurFactureVue::id)).toList();
     }
 }

@@ -66,6 +66,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -390,6 +391,31 @@ class LecturesFinancePostgresTest extends IntegrationPostgres {
     }
 
     @Test
+    void doitDepartagerDeuxFacturesSaisiesAuMemeInstantParLeurIdentifiant() {
+        // Arrange
+        UUID fournisseur = UUID.randomUUID();
+        facturer(UUID.fromString("00000000-0000-0000-0000-000000000002"), fournisseur, "Nom de la seconde (fictif)");
+        facturer(UUID.fromString("00000000-0000-0000-0000-000000000001"), fournisseur, "Nom de la première (fictif)");
+
+        // Act
+        List<FournisseurFactureVue> fournisseurs = lectureControle.fournisseurs(locataire);
+
+        // Assert
+        assertThat(fournisseurs).singleElement().extracting(FournisseurFactureVue::nom).isEqualTo("Nom de la première (fictif)");
+    }
+
+    /** Facture d'identifiant fixé, saisie au même instant que les autres ({@link #LE}). */
+    private void facturer(UUID id, UUID fournisseur, String nom) {
+        proprietaire().sql("""
+                INSERT INTO finance.facture (locataire_id, id, numero, date_facture, fournisseur_id, fournisseur_nom, site_id, commande_id,
+                                             commande_numero, devise, saisie_par, saisie_le, devise_tenue, taux, taux_date_effet)
+                VALUES (:locataire, :id, :numero, :jour, :fournisseur, :nom, :site, :commande, 'C-2026-0009', 'CAD', 'essai', :le, 'CAD', 1,
+                        :jour)""").param("locataire", locataire.valeur()).param("id", id).param("numero", "F-" + id.toString().substring(30))
+                .param("jour", LUNDI).param("fournisseur", fournisseur).param("nom", nom).param("site", site.valeur())
+                .param("commande", UUID.randomUUID()).param("le", Timestamp.from(LE)).update();
+    }
+
+    @Test
     void doitLireLesFacturesDUneSemaineEtLeursLignesEnDeuxRequetes() {
         // Arrange
         ControlePrixFabrique.Destination destination = ControlePrixFabrique.Destination.nouvelle();
@@ -421,7 +447,7 @@ class LecturesFinancePostgresTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitReserverLesImputationsDuesEtLeursLignesEnTroisRequetesAuPlus() {
+    void doitReserverLesImputationsDuesEtLeursLignesEnTroisRequetes() {
         // Arrange
         imputations.consigner(ImputationEnEchec.consigner(new ImputationEnEchecId(UUID.randomUUID()), locataire,
                 new FaitBudgetaire.Achat(UUID.randomUUID(), SourceEcriture.RECEPTION, UUID.randomUUID(), Optional.empty()),
@@ -432,7 +458,7 @@ class LecturesFinancePostgresTest extends IntegrationPostgres {
         imputations.reserverDues(locataire, LE.plus(Duration.ofHours(1)), Duration.ofMinutes(5), 50);
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(3);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(3);
     }
 
     @Test

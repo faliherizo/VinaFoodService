@@ -13,8 +13,8 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourceTaux;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxChangeId;
-import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.sql.TauxChangeSql;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,11 +25,23 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Référentiel des taux de change du tenant (VF-44 ; ADR 0172) : ajout seul, lectures sous la portée du tenant (RLS). */
+/** Référentiel des taux de change du tenant (VF-44 ; ADR 0172, 0189) : ajout seul en HQL, lectures sous la portée du tenant (RLS). */
 @Repository
 public class TauxChangeAdaptateur implements TauxChangeRepository, TauxChangeLecture {
 
     private static final String AUCUNE = "";
+    private static final String INSERTION = """
+            insert into TauxChangeJpa (locataireId, id, devise, dateEffet, taux, source, saisiPar, saisiLe)
+            values (:locataire, :id, :devise, :date, :taux, :source, :par, :le)""";
+    private static final String COLONNES = "select t.id, t.devise, t.dateEffet, t.taux, t.source, t.saisiPar, t.saisiLe ";
+    /** Taux de la date d'effet la plus récente qui ne dépasse pas le jour, pour une devise. */
+    private static final String CANDIDATS = COLONNES + """
+            from TauxChangeJpa t where t.locataireId = :locataire and t.devise = :devise and t.dateEffet = (
+                select max(m.dateEffet) from TauxChangeJpa m where m.locataireId = :locataire and m.devise = :devise
+                and m.dateEffet <= :jour)""";
+    private static final String FILTRE = " from TauxChangeJpa t where t.locataireId = :locataire and (:toutesDevises = true or t.devise = :devise)";
+    private static final String NOMBRE = "select count(*)" + FILTRE;
+    private static final String PAGE = COLONNES + FILTRE + " order by t.dateEffet desc, t.saisiLe desc, t.id";
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
@@ -43,7 +55,7 @@ public class TauxChangeAdaptateur implements TauxChangeRepository, TauxChangeLec
     @Transactional
     public void ajouter(TauxChange taux) {
         portee.appliquer(taux.locataire());
-        entites.createNativeQuery(TauxChangeSql.INSERTION).setParameter("locataire", taux.locataire().valeur())
+        entites.createQuery(INSERTION).setParameter("locataire", taux.locataire().valeur())
                 .setParameter("id", taux.id().valeur()).setParameter("devise", taux.devise().code())
                 .setParameter("date", taux.dateEffet()).setParameter("taux", taux.taux())
                 .setParameter("source", taux.origine().source().name()).setParameter("par", taux.origine().ajout().par().sujet())
@@ -54,23 +66,24 @@ public class TauxChangeAdaptateur implements TauxChangeRepository, TauxChangeLec
     @Transactional(readOnly = true)
     public List<TauxChange> candidats(LocataireId locataire, Devise devise, LocalDate jour) {
         portee.appliquer(locataire);
-        List<?> lignes = entites.createNativeQuery(TauxChangeSql.CANDIDATS).setParameter("locataire", locataire.valeur())
-                .setParameter("devise", devise.code()).setParameter("jour", jour).getResultList();
-        return lignes.stream().map(Object[].class::cast).map(colonnes -> taux(locataire, colonnes)).toList();
+        return entites.createQuery(CANDIDATS, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("devise", devise.code()).setParameter("jour", jour).getResultList().stream()
+                .map(colonnes -> taux(locataire, colonnes)).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<TauxChangeVue> taux(LocataireId locataire, Optional<Devise> devise, Pagination pagination) {
         portee.appliquer(locataire);
-        long total = ((Number) entites.createNativeQuery(TauxChangeSql.NOMBRE).setParameter("locataire", locataire.valeur())
-                .setParameter("toutesDevises", devise.isEmpty()).setParameter("devise", devise.map(Devise::code).orElse(AUCUNE))
-                .getSingleResult()).longValue();
-        List<?> lignes = entites.createNativeQuery(TauxChangeSql.PAGE).setParameter("locataire", locataire.valeur())
-                .setParameter("toutesDevises", devise.isEmpty()).setParameter("devise", devise.map(Devise::code).orElse(AUCUNE))
-                .setParameter("taille", pagination.taille()).setParameter("decalage", pagination.decalage()).getResultList();
-        return new Page<>(lignes.stream().map(Object[].class::cast).map(TauxChangeAdaptateur::vue).toList(), pagination.page(),
-                pagination.taille(), total);
+        long total = filtrer(entites.createQuery(NOMBRE, Long.class), locataire, devise).getSingleResult();
+        List<Object[]> lignes = filtrer(entites.createQuery(PAGE, Object[].class), locataire, devise)
+                .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
+        return new Page<>(lignes.stream().map(TauxChangeAdaptateur::vue).toList(), pagination.page(), pagination.taille(), total);
+    }
+
+    private static <T> TypedQuery<T> filtrer(TypedQuery<T> requete, LocataireId locataire, Optional<Devise> devise) {
+        return requete.setParameter("locataire", locataire.valeur()).setParameter("toutesDevises", devise.isEmpty())
+                .setParameter("devise", devise.map(Devise::code).orElse(AUCUNE));
     }
 
     private static TauxChange taux(LocataireId locataire, Object[] colonnes) {
