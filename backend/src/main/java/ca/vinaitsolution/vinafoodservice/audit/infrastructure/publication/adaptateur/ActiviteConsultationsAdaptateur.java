@@ -2,28 +2,31 @@ package ca.vinaitsolution.vinafoodservice.audit.infrastructure.publication.adapt
 
 import ca.vinaitsolution.vinafoodservice.audit.application.port.ActiviteConsultations;
 import ca.vinaitsolution.vinafoodservice.audit.application.vue.ActiviteActeurVue;
-import ca.vinaitsolution.vinafoodservice.audit.infrastructure.persistance.sql.ConsultationSensibleSql;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Timestamp;
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.util.Map;
 import java.util.Optional;
 
-/** Activité d'un acteur lue au journal des consultations (ST-12 a), sous la RLS du tenant ; se joint à la transaction appelante. */
+/**
+ * Activité d'un acteur lue au journal des consultations (ST-12 a) en une requête HQL, sous la portée du tenant ; se joint à la
+ * transaction appelante.
+ */
 @Component
 public class ActiviteConsultationsAdaptateur implements ActiviteConsultations {
 
-    private final JdbcClient jdbc;
+    static final String ACTIVITE = """
+            select count(*), count(distinct c.personneId), min(c.horodatage) from ConsultationSensibleJpa c
+            where c.locataireId = :locataire and c.acteur = :acteur and c.nature = :nature and c.horodatage >= :depuis""";
+
+    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public ActiviteConsultationsAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public ActiviteConsultationsAdaptateur(EntityManager entites, PorteeLocataire portee) {
+        this.entites = entites;
         this.portee = portee;
     }
 
@@ -31,9 +34,8 @@ public class ActiviteConsultationsAdaptateur implements ActiviteConsultations {
     @Transactional(readOnly = true)
     public ActiviteActeurVue activite(LocataireId locataire, String acteur, String nature, Instant depuis) {
         portee.appliquer(locataire);
-        return jdbc.sql(ConsultationSensibleSql.ACTIVITE).params(Map.of("locataire", locataire.valeur(), "acteur", acteur, "nature", nature,
-                "depuis", Timestamp.from(depuis))).query((ligne, rang) -> new ActiviteActeurVue(ligne.getLong("consultations"),
-                ligne.getLong("personnes"), Optional.ofNullable(ligne.getObject("premiere", OffsetDateTime.class)).map(OffsetDateTime::toInstant)))
-                .single();
+        Object[] ligne = entites.createQuery(ACTIVITE, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("acteur", acteur).setParameter("nature", nature).setParameter("depuis", depuis).getSingleResult();
+        return new ActiviteActeurVue((Long) ligne[0], (Long) ligne[1], Optional.ofNullable((Instant) ligne[2]));
     }
 }

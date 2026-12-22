@@ -6,6 +6,9 @@ import ca.vinaitsolution.vinafoodservice.audit.domaine.port.TracesSaisiesReposit
 import ca.vinaitsolution.vinafoodservice.audit.doublure.TracesSaisiesContrat;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -33,22 +36,19 @@ class SaisiesPublieesAdaptateurTest extends IntegrationPostgres {
     private SaisiesPubliees publiees;
     @Autowired
     private TracesSaisiesRepository traces;
+    @Autowired
+    private EntityManagerFactory fabrique;
     private final LocataireId locataire = new LocataireId(UUID.randomUUID());
     private final UUID camp = UUID.randomUUID();
+    private final UUID chantier = UUID.randomUUID();
 
     @Test
     void doitPublierLesSaisiesDeChaqueSiteSurLaFenetreDeLaPlusAncienneALaPlusRecente() {
         // Arrange
-        UUID chantier = UUID.randomUUID();
-        traces.ajouter(locataire, TracesSaisiesContrat.trace("prevision.presence-reelle", Optional.of(camp), "b", LE));
-        traces.ajouter(locataire, TracesSaisiesContrat.trace("prevision.presence-reelle", Optional.of(camp), "a", LE.minusSeconds(60)));
-        traces.ajouter(locataire, TracesSaisiesContrat.trace("prevision.presence-reelle", Optional.of(camp), "hors", LE.plusSeconds(60)));
-        traces.ajouter(locataire, TracesSaisiesContrat.trace("prevision.presence-reelle", Optional.of(chantier), "c", LE));
-        traces.ajouter(locataire, TracesSaisiesContrat.trace("prevision.presence-reelle", Optional.of(UUID.randomUUID()), "x", LE));
+        saisiesDeTroisSites();
 
         // Act
-        Map<String, List<SaisiePublieeVue>> saisies = publiees.saisies(locataire, new SaisiesPubliees.Fenetre(Set.of(camp.toString(),
-                chantier.toString()), LE.minusSeconds(3_600), LE.plusSeconds(1)));
+        Map<String, List<SaisiePublieeVue>> saisies = publiees.saisies(locataire, fenetreDesDeuxSites());
 
         // Assert
         assertThat(saisies).containsOnlyKeys(camp.toString(), chantier.toString());
@@ -58,6 +58,36 @@ class SaisiesPublieesAdaptateurTest extends IntegrationPostgres {
         assertThat(premiere.valeur()).hasValueSatisfying(valeur -> assertThat(valeur).isEqualByComparingTo("152.5"));
         assertThat(premiere.jour()).isPresent();
         assertThat(premiere.auteur().sujet()).isEqualTo("chef");
+    }
+
+    @Test
+    void doitPublierLesSaisiesDeTousLesSitesEnUneRequete() {
+        // Arrange
+        saisiesDeTroisSites();
+        Statistics mesures = fabrique.unwrap(SessionFactory.class).getStatistics();
+        mesures.setStatisticsEnabled(true);
+        mesures.clear();
+
+        // Act
+        publiees.saisies(locataire, fenetreDesDeuxSites());
+
+        // Assert
+        long requetes = mesures.getPrepareStatementCount();
+        mesures.setStatisticsEnabled(false);
+        assertThat(requetes).isOne();
+    }
+
+    /** Camp : « a », « b » dans la fenêtre et « hors » après ; chantier : « c » ; un troisième site non demandé : « x ». */
+    private void saisiesDeTroisSites() {
+        traces.ajouter(locataire, TracesSaisiesContrat.trace("prevision.presence-reelle", Optional.of(camp), "b", LE));
+        traces.ajouter(locataire, TracesSaisiesContrat.trace("prevision.presence-reelle", Optional.of(camp), "a", LE.minusSeconds(60)));
+        traces.ajouter(locataire, TracesSaisiesContrat.trace("prevision.presence-reelle", Optional.of(camp), "hors", LE.plusSeconds(60)));
+        traces.ajouter(locataire, TracesSaisiesContrat.trace("prevision.presence-reelle", Optional.of(chantier), "c", LE));
+        traces.ajouter(locataire, TracesSaisiesContrat.trace("prevision.presence-reelle", Optional.of(UUID.randomUUID()), "x", LE));
+    }
+
+    private SaisiesPubliees.Fenetre fenetreDesDeuxSites() {
+        return new SaisiesPubliees.Fenetre(Set.of(camp.toString(), chantier.toString()), LE.minusSeconds(3_600), LE.plusSeconds(1));
     }
 
     @Test

@@ -5,6 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Paginatio
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.ReservationFile;
 import ca.vinaitsolution.vinafoodservice.integration.application.critere.CriteresAvis;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.EchangeLecture;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.AvisResumeVue;
@@ -27,6 +28,7 @@ import ca.vinaitsolution.vinafoodservice.integration.infrastructure.persistance.
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.persistance.jpa.EnvoiBonJpa;
 import ca.vinaitsolution.vinafoodservice.integration.infrastructure.persistance.mappeur.EchangesPersistanceMappeur;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,25 +43,26 @@ import java.util.UUID;
 
 /**
  * Boîte d'envoi des bons, avis reçus et journal des échanges en JPA (ADR 0009), dans la portée du tenant. L'ajout d'un envoi ou d'un
- * avis déjà présent ne fait rien ({@code ON CONFLICT DO NOTHING}) : il n'interrompt jamais la transaction de l'appelant. La réservation
- * des envois dus saute ceux qu'une autre instance tient ({@code FOR UPDATE SKIP LOCKED}).
+ * avis déjà présent ne fait rien ({@code on conflict do nothing} en HQL) : il n'interrompt jamais la transaction de l'appelant. La réservation
+ * des envois dus saute ceux qu'une autre instance tient ({@link ReservationFile}).
  */
 @Repository
 public class EchangesPersistanceAdaptateur implements EnvoiBonRepository, AvisLivraisonRepository, EchangeRepository, EchangeLecture {
 
     static final String PROGRAMMER = """
-            INSERT INTO integration.envoi_bon (locataire_id, id, fournisseur_id, commande_id, numero_commande, contenu, etat, essais,
-                                               prochain_essai, dernier_code, programme_le, envoye_le)
-            VALUES (:locataire, :id, :fournisseur, :commande, :numero, :contenu, :etat, :essais, :prochain, NULL, :programme, NULL)
-            ON CONFLICT (locataire_id, commande_id) DO NOTHING""";
+            insert into EnvoiBonJpa (locataireId, id, fournisseurId, commandeId, numeroCommande, contenu, etat, essais, prochainEssai,
+                                     programmeLe)
+            values (:locataire, :id, :fournisseur, :commande, :numero, :contenu, :etat, :essais, :prochain, :programme)
+            on conflict (locataireId, commandeId) do nothing""";
+    /** Une seule racine verrouillée ; les lignes qu'une autre instance tient sont sautées ({@link ReservationFile}). */
     static final String DUS = """
-            SELECT * FROM integration.envoi_bon WHERE locataire_id = :locataire AND etat = 'EN_ATTENTE' AND prochain_essai <= :maintenant
-            ORDER BY prochain_essai, id LIMIT :limite FOR UPDATE SKIP LOCKED""";
+            select e from EnvoiBonJpa e where e.locataireId = :locataire and e.etat = 'EN_ATTENTE' and e.prochainEssai <= :maintenant
+            order by e.prochainEssai, e.id""";
     static final String AJOUTER_AVIS = """
-            INSERT INTO integration.avis_livraison (locataire_id, id, fournisseur_id, numero, commande_id, numero_commande, site_id,
-                                                    livraison_prevue, nombre_lignes, lignes, recu_le)
-            VALUES (:locataire, :id, :fournisseur, :numero, :commande, :numeroCommande, :site, :livraison, :nombre, :lignes, :recu)
-            ON CONFLICT (locataire_id, fournisseur_id, numero) DO NOTHING""";
+            insert into AvisLivraisonJpa (locataireId, id, fournisseurId, numero, commandeId, numeroCommande, siteId, livraisonPrevue,
+                                          nombreLignes, lignes, recuLe)
+            values (:locataire, :id, :fournisseur, :numero, :commande, :numeroCommande, :site, :livraison, :nombre, :lignes, :recu)
+            on conflict (locataireId, fournisseurId, numero) do nothing""";
     private static final String PAR_NUMERO = """
             select a from AvisLivraisonJpa a where a.locataireId = :locataire and a.fournisseurId = :fournisseur and a.numero = :numero""";
     private static final String DERNIER_PAR_COMMANDE = """
@@ -89,7 +92,7 @@ public class EchangesPersistanceAdaptateur implements EnvoiBonRepository, AvisLi
     public boolean programmer(EnvoiBon envoi) {
         portee.appliquer(envoi.locataire());
         EnvoiBon.Destination destination = envoi.destination();
-        return entites.createNativeQuery(PROGRAMMER).setParameter("locataire", envoi.locataire().valeur())
+        return entites.createQuery(PROGRAMMER).setParameter("locataire", envoi.locataire().valeur())
                 .setParameter("id", envoi.id().valeur()).setParameter("fournisseur", destination.fournisseur().valeur())
                 .setParameter("commande", destination.commande()).setParameter("numero", destination.numeroCommande())
                 .setParameter("contenu", destination.contenu()).setParameter("etat", envoi.suivi().etat().name())
@@ -99,11 +102,11 @@ public class EchangesPersistanceAdaptateur implements EnvoiBonRepository, AvisLi
 
     @Override
     @Transactional
-    @SuppressWarnings("unchecked")
     public List<EnvoiBon> reserver(LocataireId locataire, Instant maintenant, Duration bail, int limite) {
         portee.appliquer(locataire);
-        List<EnvoiBonJpa> dus = entites.createNativeQuery(DUS, EnvoiBonJpa.class).setParameter("locataire", locataire.valeur())
-                .setParameter("maintenant", maintenant).setParameter("limite", limite).getResultList();
+        List<EnvoiBonJpa> dus = entites.createQuery(DUS, EnvoiBonJpa.class).setParameter("locataire", locataire.valeur())
+                .setParameter("maintenant", maintenant).setMaxResults(limite).setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .setHint(ReservationFile.DELAI_VERROU, ReservationFile.SAUTER_TENUES).getResultList();
         dus.forEach(du -> du.suivre(new EnvoiBonJpa.Suivi(du.suivi().etat(), du.suivi().essais(), maintenant.plus(bail),
                 du.suivi().dernierCode(), du.suivi().envoyeLe())));
         entites.flush();
@@ -132,7 +135,7 @@ public class EchangesPersistanceAdaptateur implements EnvoiBonRepository, AvisLi
     public boolean ajouter(AvisLivraison avis) {
         portee.appliquer(avis.locataire());
         AvisLivraison.Rattachement rattachement = avis.rattachement();
-        return entites.createNativeQuery(AJOUTER_AVIS).setParameter("locataire", avis.locataire().valeur())
+        return entites.createQuery(AJOUTER_AVIS).setParameter("locataire", avis.locataire().valeur())
                 .setParameter("id", avis.id().valeur()).setParameter("fournisseur", rattachement.fournisseur().valeur())
                 .setParameter("numero", avis.contenu().numero().valeur()).setParameter("commande", rattachement.commande())
                 .setParameter("numeroCommande", avis.contenu().numeroCommande()).setParameter("site", rattachement.site())

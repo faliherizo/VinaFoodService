@@ -6,6 +6,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationCo
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.ReservationFile;
 import ca.vinaitsolution.vinafoodservice.integration.application.port.ConnecteurLecture;
 import ca.vinaitsolution.vinafoodservice.integration.application.vue.ConnecteurVue;
 import ca.vinaitsolution.vinafoodservice.integration.domaine.entite.Connecteur;
@@ -38,17 +39,21 @@ import java.util.stream.Collectors;
 /**
  * Connecteurs, santé et hôtes autorisés en JPA (ADR 0009), dans la portée du tenant. Le réglage est relu sous verrou de ligne avant
  * d'être remplacé sur la version lue ; la réservation des tirages saute les connecteurs qu'une autre instance tient déjà
- * ({@code FOR UPDATE SKIP LOCKED}). Le tableau de bord se lit en trois requêtes par page.
+ * ({@link ReservationFile}). Le tableau de bord se lit en trois requêtes par page.
  */
 @Repository
 public class ConnecteursPersistanceAdaptateur implements ConnecteurRepository, ListeHotesAutorisesRepository, ConnecteurLecture {
 
+    /**
+     * Tirages de prix dus : connecteur actif, planifié, sans santé ou dont le prochain tirage est passé. La santé est lue par un
+     * {@code not exists} et non par une jointure : seule la ligne du connecteur est verrouillée ({@link ReservationFile}).
+     */
     static final String TIRAGES_DUS = """
-            SELECT c.* FROM integration.connecteur_fournisseur c
-            LEFT JOIN integration.sante_connecteur s ON s.locataire_id = c.locataire_id AND s.fournisseur_id = c.fournisseur_id
-            WHERE c.locataire_id = :locataire AND c.actif AND c.frequence_heures > 0 AND c.capacites LIKE '%PRIX%'
-              AND (s.prochain_tirage IS NULL OR s.prochain_tirage <= :maintenant)
-            ORDER BY c.fournisseur_id LIMIT :limite FOR UPDATE OF c SKIP LOCKED""";
+            select c from ConnecteurJpa c
+            where c.locataireId = :locataire and c.actif = true and c.frequenceHeures > 0 and c.capacites like '%PRIX%'
+              and not exists (select 1 from SanteConnecteurJpa s where s.locataireId = c.locataireId and s.fournisseurId = c.fournisseurId
+                and s.prochainTirage > :maintenant)
+            order by c.fournisseurId""";
     private static final String CONNECTEURS = """
             select c from ConnecteurJpa c where c.locataireId = :locataire order by c.modifieLe desc, c.fournisseurId""";
     private static final String NOMBRE = "select count(c) from ConnecteurJpa c where c.locataireId = :locataire";
@@ -109,11 +114,11 @@ public class ConnecteursPersistanceAdaptateur implements ConnecteurRepository, L
 
     @Override
     @Transactional
-    @SuppressWarnings("unchecked")
     public List<Connecteur> reserverTirages(LocataireId locataire, Instant maintenant, Duration bail, int limite) {
         portee.appliquer(locataire);
-        List<ConnecteurJpa> dus = entites.createNativeQuery(TIRAGES_DUS, ConnecteurJpa.class).setParameter("locataire", locataire.valeur())
-                .setParameter("maintenant", maintenant).setParameter("limite", limite).getResultList();
+        List<ConnecteurJpa> dus = entites.createQuery(TIRAGES_DUS, ConnecteurJpa.class).setParameter("locataire", locataire.valeur())
+                .setParameter("maintenant", maintenant).setMaxResults(limite).setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .setHint(ReservationFile.DELAI_VERROU, ReservationFile.SAUTER_TENUES).getResultList();
         dus.forEach(du -> {
             SanteConnecteurJpa existante = entites.find(SanteConnecteurJpa.class, du.cle());
             SanteConnecteur sante = existante == null ? SanteConnecteur.NEUVE : EchangesPersistanceMappeur.sante(existante.etat());
