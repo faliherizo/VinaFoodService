@@ -1,4 +1,4 @@
-import type { ClientHttp } from "../commun/application/port/ClientHttp";
+import type { ClientHttp, EvenementFlux } from "../commun/application/port/ClientHttp";
 import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelecharge";
 
 /**
@@ -8,7 +8,20 @@ import type { FichierTelecharge } from "../commun/domaine/modele/FichierTelechar
 export class ClientHttpFactice implements ClientHttp {
   readonly appels: { chemin: string; corps?: unknown; version?: number }[] = [];
 
-  constructor(private readonly reponses: Readonly<Record<string, (corps?: unknown) => unknown>>) {}
+  constructor(
+    private readonly reponses: Readonly<Record<string, (corps?: unknown) => unknown>>,
+    private readonly flux: Readonly<Record<string, readonly EvenementFlux[]>> = {},
+  ) {}
+
+  /** Flux d'événements, préfixé « FLUX » : rend les événements prévus pour le chemin, puis se termine comme si le serveur fermait. */
+  ecouter(chemin: string, surEvenement: (evenement: EvenementFlux) => void, signal: AbortSignal): Promise<void> {
+    this.appels.push({ chemin: `FLUX ${chemin}` });
+    const evenements = this.flux[chemin];
+    if (evenements === undefined) return Promise.reject(new Error(`Flux inattendu : ${chemin}`));
+    if (signal.aborted) return Promise.reject(new DOMException("interrompu", "AbortError"));
+    evenements.forEach(surEvenement);
+    return Promise.resolve();
+  }
 
   lire<T>(chemin: string): Promise<T> {
     return this.repondre<T>(chemin);

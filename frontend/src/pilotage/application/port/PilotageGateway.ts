@@ -44,6 +44,11 @@ export interface PilotageGateway {
   marquerAvisLu(id: string): Promise<void>;
   /** Nombre de mes avis non lus, pour l'en-tête de l'application (VF-56). */
   avisNonLus(): Promise<number>;
+  /**
+   * Suit le nombre de mes avis non lus, poussé à chaque avis émis ou lu (VF-77, ADR 0194) : chaque nombre reçu est rendu à `surNombre`.
+   * Se résout quand le serveur ferme le flux, se rejette sur un refus ou une coupure ; `signal` l'interrompt.
+   */
+  suivreAvisNonLus(surNombre: (nombre: number) => void, signal: AbortSignal): Promise<void>;
   /** Canal de mes avis : adresse de mon compte, consentement au résumé par courriel, langue (VF-59). */
   canalAvis(): Promise<CanalAvis>;
   choisirCanalAvis(choix: ChoixCanalAvis): Promise<void>;

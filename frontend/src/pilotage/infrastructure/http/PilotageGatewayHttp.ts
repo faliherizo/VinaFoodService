@@ -16,7 +16,9 @@ import type {
   PlafondCourrielsDto,
 } from "../dto/AlertesDto";
 import { versCanalAvis } from "../mappeur/mappeurCanalAvis";
-import { versAbonnementsRoles, versDemandeAbonnement, versMesAbonnements, versPageAvis } from "../mappeur/mappeurAbonnements";
+import {
+  versAbonnementsRoles, versDemandeAbonnement, versMesAbonnements, versNombreNonLus, versPageAvis,
+} from "../mappeur/mappeurAbonnements";
 import type { AnomaliesDto, ParametresAnomaliesDto } from "../dto/AnomaliesDto";
 import type { EvolutionCoutsDto, RapportCoutsDto, ReferencesPilotageDto, TableauDeBordPilotageDto } from "../dto/PilotageDto";
 import { versEvolution, versRapport, versReferences } from "../mappeur/mappeurPilotage";
@@ -30,6 +32,8 @@ const PILOTAGE = "/api/v1/pilotage";
 const RAPPORT = `${PILOTAGE}/rapports/couts`;
 const ALERTES = `${PILOTAGE}/alertes`;
 const ANOMALIES = `${PILOTAGE}/anomalies`;
+/** Événement du flux du compteur des avis non lus (VF-77) ; les autres événements sont ignorés. */
+const EVENEMENT_NON_LUS = "non-lus";
 /** Lignes par page : celles que le graphique de comparaison montre sans défilement. */
 const TAILLE = "20";
 
@@ -113,6 +117,13 @@ export class PilotageGatewayHttp implements PilotageGateway {
 
   async avisNonLus(): Promise<number> {
     return (await this.http.lire<AvisNonLusDto>(`${ALERTES}/avis/non-lus`)).nonLus;
+  }
+
+  suivreAvisNonLus(surNombre: (nombre: number) => void, signal: AbortSignal): Promise<void> {
+    return this.http.ecouter(`${ALERTES}/avis/non-lus/flux`, (evenement) => {
+      const nombre = evenement.nom === EVENEMENT_NON_LUS ? versNombreNonLus(JSON.parse(evenement.donnees) as AvisNonLusDto) : null;
+      if (nombre !== null) surNombre(nombre);
+    }, signal);
   }
 
   async canalAvis(): Promise<CanalAvis> {

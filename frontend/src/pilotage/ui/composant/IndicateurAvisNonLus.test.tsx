@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
@@ -59,6 +59,22 @@ describe("IndicateurAvisNonLus — compteur de l'en-tête (VF-56)", () => {
     // Assert
     expect(await within(enTete()).findByRole("link", { name: "Aucun avis non lu" })).toBeInTheDocument();
     expect(pilotage.lecturesCompteurAvis).toBeGreaterThan(lectures);
+  });
+
+  it("dit le nombre poussé par le serveur sans attendre la relecture, sans violation (VF-77)", async () => {
+    // Arrange
+    const { pilotage, container } = rendre("/aide");
+    await within(enTete()).findByRole("link", { name: "2 avis non lus" });
+    const lectures = pilotage.lecturesCompteurAvis;
+
+    // Act
+    act(() => { pilotage.pousserNonLus(3); });
+
+    // Assert
+    const lien = await within(enTete()).findByRole("link", { name: "3 avis non lus" });
+    expect(lien.parentElement).toHaveAttribute("aria-live", "polite");
+    expect(pilotage.lecturesCompteurAvis).toBe(lectures);
+    expect(await violations(container)).toEqual([]);
   });
 
   it("dit qu'aucun avis n'est à lire", async () => {
