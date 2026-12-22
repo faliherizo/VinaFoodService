@@ -1,7 +1,8 @@
-package ca.vinaitsolution.vinafoodservice.retention.infrastructure.persistance.adaptateur;
+package ca.vinaitsolution.vinafoodservice.retention.infrastructure.persistance.dialecte.postgresql.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.dialecte.DialectePostgresql;
 import ca.vinaitsolution.vinafoodservice.retention.application.port.Archivage;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -11,9 +12,15 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
-/** Archivage et disposition par les seules fonctions {@code retention.archiver} et {@code retention.disposer} (ADR 0031). */
+/**
+ * Archivage et disposition par les seules fonctions {@code retention.archiver} et {@code retention.disposer} (ADR 0031). Propre à
+ * PostgreSQL (ADR 0189, lot 5) : chaque fonction copie dans l'archive puis supprime en une instruction, avec les droits de son
+ * propriétaire ; le rôle applicatif n'a aucun {@code DELETE}. HQL ne sait ni appeler une fonction qui écrit, ni prendre d'autres
+ * droits. {@code @Repository} garde la traduction des erreurs de la base en {@code DataAccessException}.
+ */
 @Repository
-public class ArchivageAdaptateur implements Archivage {
+@DialectePostgresql
+public class ArchivagePostgresqlAdaptateur implements Archivage {
 
     private static final String ARCHIVER = "SELECT retention.archiver(:categorie, :locataire, :avant, :limite)";
     private static final String DISPOSER = "SELECT retention.disposer(:categorie, :locataire, :avant, :limite)";
@@ -21,7 +28,7 @@ public class ArchivageAdaptateur implements Archivage {
     private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public ArchivageAdaptateur(EntityManager entites, PorteeLocataire portee) {
+    public ArchivagePostgresqlAdaptateur(EntityManager entites, PorteeLocataire portee) {
         this.entites = entites;
         this.portee = portee;
     }

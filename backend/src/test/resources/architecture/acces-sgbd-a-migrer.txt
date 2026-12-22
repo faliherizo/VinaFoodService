@@ -2,11 +2,6 @@
 # Liste à cliquet (AccesAuxDonneesTest) : elle ne fait que raccourcir. Retirer la ligne d'une classe migrée ; n'en ajouter aucune.
 # Marche à suivre : docs/architecture/07-guide-migration-jpa-hql.md
 
-# audit
-audit.infrastructure.isolement.adaptateur.InspectionIsolementAdaptateur
-
-# cout
-
 # finance
 finance.infrastructure.persistance.adaptateur.BudgetRepositoryAdaptateur
 finance.infrastructure.persistance.adaptateur.BudgetsLectureAdaptateur
@@ -25,22 +20,3 @@ finance.infrastructure.persistance.adaptateur.PiecesJointesAdaptateur
 finance.infrastructure.persistance.adaptateur.PrevisionnelRepositoryAdaptateur
 finance.infrastructure.persistance.adaptateur.TauxChangeAdaptateur
 finance.infrastructure.persistance.adaptateur.TransfertRepositoryAdaptateur
-
-# incident
-
-# portabilite
-portabilite.infrastructure.archive.adaptateur.ArchiveTenantZipAdaptateur
-
-# prevision
-
-# production
-
-# recette
-
-# retention
-retention.infrastructure.persistance.adaptateur.ArchivageAdaptateur
-retention.infrastructure.persistance.adaptateur.ArchiveLectureAdaptateur
-retention.infrastructure.persistance.adaptateur.DestructionAdaptateur
-retention.infrastructure.persistance.depot.DureesRetentionDepot
-
-# synchronisation

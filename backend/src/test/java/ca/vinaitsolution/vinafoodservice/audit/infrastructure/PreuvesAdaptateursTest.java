@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinafoodservice.audit.application.vue.ConsultationVue;
 import ca.vinaitsolution.vinafoodservice.audit.application.vue.DossierPreuvesVue;
 import ca.vinaitsolution.vinafoodservice.audit.application.vue.FichierJournalVue;
 import ca.vinaitsolution.vinafoodservice.audit.application.vue.TableIsolementVue;
-import ca.vinaitsolution.vinafoodservice.audit.infrastructure.isolement.adaptateur.InspectionIsolementAdaptateur;
+import ca.vinaitsolution.vinafoodservice.audit.infrastructure.isolement.dialecte.postgresql.adaptateur.InspectionIsolementPostgresqlAdaptateur;
 import ca.vinaitsolution.vinafoodservice.audit.infrastructure.preuves.adaptateur.ArchivePreuvesZipAdaptateur;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.junit.jupiter.api.Test;
@@ -42,7 +42,7 @@ class PreuvesAdaptateursTest extends IntegrationPostgres {
     private static final Instant MAINTENANT = Instant.parse("2026-11-12T21:00:00Z");
 
     @Autowired
-    private InspectionIsolementAdaptateur inspection;
+    private InspectionIsolementPostgresqlAdaptateur inspection;
 
     @Autowired
     private ArchivePreuvesZipAdaptateur archive;

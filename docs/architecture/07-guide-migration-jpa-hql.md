@@ -119,11 +119,36 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
   pas une sous-requête corrélée `(select sum(…) …) > 0` dans le `where`, que PostgreSQL exécute une fois par ligne (VF-72 : trois
   fois plus lent sur 2 000 lots).
 - **Mesure** : une requête réécrite sur une table volumineuse repasse par `EXPLAIN` et par son tir JMeter (ENF-12).
+- **Création d'une ligne par tenant en HQL avec colonnes JSON** (`retention.politique`) : `insert into X (cle, doc) values (:cle, '{}')
+  on conflict (cle) do nothing` ; sur PostgreSQL, le littéral texte est accepté pour une colonne `jsonb` (VF-74 ; à éprouver sur un autre SGBD). Nommer les colonnes
+  obligatoires avec la valeur de leur défaut, plutôt que de compter sur le défaut du schéma de chaque SGBD.
+- **Contenu `jsonb` relu tel que la base le texte** (`contenu::text`) : attribut `String` en `@JdbcTypeCode(SqlTypes.JSON)`, rendu à
+  l'identique (forme normalisée de la base, VF-74). Une liste qui n'en a pas besoin le projette sans lui (`select new`).
+
+## 3 bis. Migrer ou déplacer en dialecte (lot 5, VF-74)
+
+On **migre** en HQL quand la requête ne cite que des tables mappées et que le rôle applicatif a les droits de ce qu'elle fait. On
+**déplace** l'adaptateur, tel quel, dans `<module>.infrastructure.….dialecte.<sgbd>.adaptateur`, derrière son port existant, quand
+elle :
+
+- lit le **catalogue** du SGBD (`pg_class`, `pg_policy`, `pg_roles` : attestation d'isolement) ;
+- **parcourt des tables que le code ne connaît pas** (export du tenant, destruction d'un tenant) : HQL ne connaît que les entités ;
+- **compte sur la RLS au lieu de filtrer** (`SELECT * FROM t` de l'export) ;
+- appelle une **fonction de la base qui écrit avec d'autres droits** (`SECURITY DEFINER` : archivage, disposition, purge ; le rôle
+  applicatif n'a aucun `DELETE`). Un `select f()` qui modifie des lignes est refusé par SQL Server et Oracle : ce n'est pas du HQL
+  portable, même écrit par `function(…)`.
+
+Règles du déplacement : nom `…<Sgbd>Adaptateur`, `@Dialecte<Sgbd>` (jamais une condition du code), `@Repository` en plus si
+l'adaptateur passe par l'`EntityManager` ; paquet ajouté **nommément** à `AccesAuxDonneesTest` ; un essai de contexte vérifie qu'un
+autre SGBD ne reçoit pas l'adaptateur (`ChoixDuDialecteCapacitesSgbdTest`). Le texte SQL qui n'a qu'un appelant entre dans l'adaptateur
+(`CatalogueExportSql` supprimée) : une classe `…Sql` doit résider dans `persistance.sql`, hors du dialecte. Un second SGBD écrit son
+propre adaptateur et ses fonctions (ADR 0189 §4) ; l'écriture des fichiers (`EntreeEmpreinte`, `Csv`) reste commune.
 
 ## 4. Ajouter un SGBD
 
 1. Vérifier qu'il offre une isolation par ligne tenue par la base (ADR 0189 §3) ; sinon, ne pas aller plus loin sans ADR.
-2. Écrire son annotation (`@Dialecte…`) et trois adaptateurs, dans des paquets `…dialecte.<sgbd>.adaptateur` à ajouter à
+2. Écrire son annotation (`@Dialecte…`) et trois adaptateurs (portées, verrou), puis ceux du lot 5 (effacement d'un tenant,
+   archivage, destruction, inspection du catalogue, export), dans des paquets `…dialecte.<sgbd>.adaptateur` à ajouter à
    `AccesAuxDonneesTest`.
 3. Exécuter `PorteeLocataireContrat`, `VerrouTransactionnelContrat` et les contrats des modules contre un conteneur de ce SGBD.
 4. Écrire son changelog maître (ADR 0189 §4) et les fonctions du lot 5.
