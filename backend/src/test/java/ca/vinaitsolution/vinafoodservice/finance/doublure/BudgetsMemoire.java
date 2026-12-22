@@ -200,11 +200,19 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .filter(budget -> criteres.site().filter(site -> !site.equals(budget.affectation().site())).isEmpty())
                 .filter(budget -> dansLaPortee(criteres.portee(), budget.affectation().site()))
                 .filter(budget -> criteres.etat().filter(etat -> etat != budget.etat()).isEmpty())
+                .filter(budget -> criteres.prestataire().map(budget.affectation().prestataire().id().valeur()::equals).orElse(true))
                 .sorted(Comparator.comparing((Budget budget) -> budget.affectation().exercice().annee()).reversed()
                         .thenComparing(budget -> budget.affectation().site().valeur().toString())
                         .thenComparing(budget -> budget.affectation().periode().du()))
                 .map(BudgetsPersistanceMappeur::vue).toList();
         return page(retenus, pagination);
+    }
+
+    /** Part d'un prestataire (ADR 0195) : la date du site tombe dans la période d'un de ses budgets ; tout, sans prestataire. */
+    private boolean dansLaPart(LocataireId locataire, Optional<UUID> prestataire, SiteId site, LocalDate jour) {
+        return prestataire.map(attendu -> budgets.values().stream().anyMatch(budget -> budget.locataire().equals(locataire)
+                && budget.affectation().site().equals(site) && budget.affectation().prestataire().id().valeur().equals(attendu)
+                && budget.affectation().periode().contient(jour))).orElse(true);
     }
 
     private static boolean dansLaPortee(Optional<Set<SiteId>> portee, SiteId site) {
@@ -281,6 +289,7 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .filter(ecriture -> criteres.site().filter(site -> !site.equals(ecriture.imputation().site())).isEmpty())
                 .filter(ecriture -> dansLaPortee(criteres.portee(), ecriture.imputation().site()))
                 .filter(ecriture -> criteres.nature().filter(nature -> nature != ecriture.mouvement().nature()).isEmpty())
+                .filter(ecriture -> dansLaPart(locataire, criteres.prestataire(), ecriture.imputation().site(), ecriture.imputation().date()))
                 .sorted(Comparator.comparing((Ecriture ecriture) -> ecriture.imputation().date())
                         .thenComparing(ecriture -> ecriture.inscrite().le()).reversed())
                 .map(ecriture -> new EcritureVue(ecriture.id().valeur(), new EcritureVue.Lieu(ecriture.imputation().site().valeur(), ""),
@@ -304,6 +313,7 @@ public final class BudgetsMemoire implements BudgetRepository, JournalRepository
                 .filter(facture -> criteres.exercice().contient(facture.entete().emission().date()))
                 .filter(facture -> criteres.site().filter(site -> !site.equals(facture.entete().site())).isEmpty())
                 .filter(facture -> dansLaPortee(criteres.portee(), facture.entete().site()))
+                .filter(facture -> dansLaPart(locataire, criteres.prestataire(), facture.entete().site(), facture.entete().emission().date()))
                 .sorted(Comparator.comparing((FactureFournisseur facture) -> facture.entete().emission().date()).reversed()
                         .thenComparing(facture -> facture.entete().emission().numero().valeur()))
                 .map(facture -> new CompteAPayerVue(facture.id().valeur(), new CompteAPayerVue.Piece(

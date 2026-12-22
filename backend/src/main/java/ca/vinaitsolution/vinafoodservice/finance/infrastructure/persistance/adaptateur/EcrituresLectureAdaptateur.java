@@ -40,9 +40,17 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
             + " group by e.dateEffet, e.nature";
     private static final String CUMULS_PAR_SITE_ET_JOUR = "select e.siteId, e.dateEffet, e.nature, sum(e.montant)" + FENETRE
             + " group by e.siteId, e.dateEffet, e.nature order by e.siteId, e.dateEffet";
+    /**
+     * Part d'un prestataire (ADR 0195) : une date du site couverte par la période d'un de ses budgets. Le drapeau court-circuite la
+     * sous-requête pour le donneur d'ordre ; l'unicité {@code (locataire_id, site_id, exercice, prestataire_id)} la borne.
+     */
+    private static final String PART_PRESTATAIRE = """
+            (:toutPrestataire = true or exists (select p.id from BudgetJpa p where p.locataireId = %1$s.locataireId
+             and p.siteId = %1$s.siteId and p.prestataireId = :prestataire and %1$s.%2$s between p.periodeDu and p.periodeAu))""";
     private static final String FILTRE_ECRITURES = """
              where e.locataireId = :locataire and e.dateEffet between :du and :au and (:tousSites = true or e.siteId = :site)
-            and (:toutePortee = true or e.siteId in (:portee)) and (:toutesNatures = true or e.nature = :nature)""";
+            and (:toutePortee = true or e.siteId in (:portee)) and (:toutesNatures = true or e.nature = :nature)
+            and """ + PART_PRESTATAIRE.formatted("e", "dateEffet");
     private static final String NOMBRE_ECRITURES = "select count(*) from EcritureJpa e" + FILTRE_ECRITURES;
     /** Montant d'origine d'une facture : somme de ses lignes dans sa devise, arrondies au cent une à une. */
     private static final String MONTANT_ORIGINE = """
@@ -58,7 +66,8 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
             + FILTRE_ECRITURES + " order by e.dateEffet desc, e.inscriteLe desc, e.id";
     private static final String FILTRE_COMPTES = """
              from FactureJpa f where f.locataireId = :locataire and f.dateFacture between :du and :au
-            and (:tousSites = true or f.siteId = :site) and (:toutePortee = true or f.siteId in (:portee))""";
+            and (:tousSites = true or f.siteId = :site) and (:toutePortee = true or f.siteId in (:portee))
+            and """ + PART_PRESTATAIRE.formatted("f", "dateFacture");
     private static final String NOMBRE_COMPTES = "select count(*)" + FILTRE_COMPTES;
     /** Comptes à payer dans la devise de tenue ; pour une facture étrangère, sa devise, son montant d'origine, le taux et sa date. */
     private static final String COMPTES = """
@@ -152,7 +161,9 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
                 .setParameter("tousSites", criteres.site().isEmpty())
                 .setParameter("site", criteres.site().map(SiteId::valeur).orElse(BudgetsLectureAdaptateur.AUCUN))
                 .setParameter("toutePortee", criteres.portee().isEmpty())
-                .setParameter("portee", BudgetsLectureAdaptateur.ids(criteres.portee()));
+                .setParameter("portee", BudgetsLectureAdaptateur.ids(criteres.portee()))
+                .setParameter("toutPrestataire", criteres.prestataire().isEmpty())
+                .setParameter("prestataire", criteres.prestataire().orElse(BudgetsLectureAdaptateur.AUCUN));
     }
 
     @Override

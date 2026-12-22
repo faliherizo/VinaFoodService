@@ -146,9 +146,9 @@ public class ConfigurationBudgets {
 
     @Bean
     PrevisionnelHebdomadaireGestionnaire previsionnelHebdomadaireGestionnaire(SourcesPrevisionnel sources,
-                                                                              SitesBudgets sites, EcrituresLecture ecritures,
+                                                                              SitesBudgets sites, LecturesBudgets lectures,
                                                                               ServicesBudgets services) {
-        return new PrevisionnelHebdomadaireGestionnaire(sources, sites, ecritures, contexte(services));
+        return new PrevisionnelHebdomadaireGestionnaire(sources, sites, lectures, contexte(services));
     }
 
     @Bean

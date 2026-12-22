@@ -29,6 +29,11 @@ public class PorteeUtilisateurJetonAdaptateur implements PorteeUtilisateur {
         return effectives().flatMap(PermissionsEffectivesVue::fournisseur).map(UUID::toString);
     }
 
+    @Override
+    public Optional<UUID> prestataireRattache() {
+        return effectives().flatMap(PermissionsEffectivesVue::prestataire);
+    }
+
     private static Optional<PermissionsEffectivesVue> effectives() {
         Authentication authentification = SecurityContextHolder.getContext().getAuthentication();
         return authentification != null && authentification.getDetails() instanceof PermissionsEffectivesVue effectives

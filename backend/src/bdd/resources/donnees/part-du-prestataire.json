@@ -1,0 +1,135 @@
+{
+  "_description": "Part du budget du prestataire (VF-75, ADR 0195) : un relais desservi par l'entrant depuis un mois jusqu'au 1er janvier 2099, par le sortant au premier semestre 2099, puis de nouveau par l'entrant. Un budget 2099 par prestataire. Le gérant prestataire est rattaché à l'entrant. Identifiants retenus : ${relais}, ${sortant}, ${entrant}, ${budgetSortant}, ${gerant}. Valeurs fictives.",
+  "requetes": {
+    "le relais partagé par deux prestataires en 2099": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/installations",
+        "corps": {
+          "code": "RELAIS-LAC",
+          "nom": "Relais du lac",
+          "activeDu": "${aujourdhui-30}"
+        },
+        "retenir": "relais"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires",
+        "corps": {
+          "code": "SAVEURS-SUD",
+          "nom": "Saveurs du sud",
+          "nature": "PRESTATAIRE"
+        },
+        "retenir": "sortant"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires",
+        "corps": {
+          "code": "RELEVE-NORD",
+          "nom": "Relève du nord",
+          "nature": "PRESTATAIRE"
+        },
+        "retenir": "entrant"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires/${entrant}/affectations",
+        "corps": {
+          "installationId": "${relais}",
+          "debut": "${aujourdhui-30}",
+          "fin": "2099-01-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires/${sortant}/affectations",
+        "corps": {
+          "installationId": "${relais}",
+          "debut": "2099-01-01",
+          "fin": "2099-07-01"
+        }
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/organisations-partenaires/${entrant}/affectations",
+        "corps": {
+          "installationId": "${relais}",
+          "debut": "2099-07-01"
+        }
+      }
+    ],
+    "les budgets 2099 des deux prestataires": [
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/finance/budgets",
+        "corps": {
+          "siteId": "${relais}",
+          "prestataireId": "${sortant}",
+          "exercice": 2099,
+          "montants": [
+            3000,
+            3000,
+            3000,
+            3000,
+            3000,
+            3000,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "retenir": "budgetSortant"
+      },
+      {
+        "methode": "POST",
+        "chemin": "/api/v1/finance/budgets",
+        "corps": {
+          "siteId": "${relais}",
+          "prestataireId": "${entrant}",
+          "exercice": 2099,
+          "montants": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6000,
+            6000,
+            6000,
+            6000,
+            6000,
+            6000
+          ]
+        }
+      }
+    ],
+    "le rattachement du gérant à l'entrant": {
+      "methode": "PUT",
+      "chemin": "/api/v1/acces/utilisateurs/${gerant}/organisation",
+      "corps": {
+        "partenaireId": "${entrant}"
+      }
+    },
+    "les budgets 2099": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets?exercice=2099"
+    },
+    "le budget du sortant": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/${budgetSortant}"
+    },
+    "la consommation 2099 du relais": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/consommation?exercice=2099&siteId=${relais}&frequence=ANNUELLE"
+    },
+    "la consommation 2099 du relais pour le sortant": {
+      "methode": "GET",
+      "chemin": "/api/v1/finance/budgets/consommation?exercice=2099&siteId=${relais}&prestataireId=${sortant}&frequence=ANNUELLE"
+    }
+  }
+}

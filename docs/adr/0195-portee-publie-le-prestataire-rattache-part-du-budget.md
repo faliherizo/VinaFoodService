@@ -57,7 +57,7 @@ C'est une fuite entre organisations (ENF-24) et un écart à EF-52 (« donner au
 | Saisie d'un budget | pour son prestataire seulement | 400 `finance.budget.prestataire-non-affecte` (même réponse qu'un prestataire non affecté : aucun oracle) |
 | Consommation (écran des budgets) | ses budgets, et les seules écritures que leurs périodes couvrent ; ni le non attribué, ni le total du site ; un site sans budget à lui a un réalisé et un engagé nuls | un filtre `prestataire` qui le désigne rend une liste vide |
 | Journal des écritures, comptes à payer | les écritures et factures datées dans la période d'un de ses budgets du site | absentes |
-| Prévisionnel hebdomadaire | le réalisé des jours couverts par ses budgets ; les saisies des semaines qui touchent une de ses périodes | absentes |
+| Prévisionnel hebdomadaire | le réalisé des jours couverts par ses budgets ; les saisies des semaines où il desservait le site (ses affectations : une saisie est l'acte du prestataire qui dessert, même sans budget) | absentes |
 | Références de l'écran | lui seul comme prestataire, sur ses sites | absent |
 | Consommation publiée (indicateur `BUDGET`, alertes et avis de budget) | la somme de ses budgets approuvés et des écritures qu'ils couvrent ; facteurs `BUDGET_ANNUEL`, `BUDGET_AU_JOUR`, `REALISE`, `ENGAGE`, `DISPONIBLE` de sa part ; `SITES_SANS_BUDGET` compte les sites de sa portée sans budget approuvé à lui | absent |
 

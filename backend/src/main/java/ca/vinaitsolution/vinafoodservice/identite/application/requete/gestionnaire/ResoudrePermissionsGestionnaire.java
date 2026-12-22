@@ -46,7 +46,8 @@ public class ResoudrePermissionsGestionnaire {
         PermissionsEffectivesVue base = attribuees.orElseGet(PermissionsEffectivesVue::aucune);
         Set<String> toutLeTenant = new HashSet<>(base.toutLeTenant());
         toutLeTenant.addAll(Set.of(LIRE, ADMINISTRER));
-        return Optional.of(new PermissionsEffectivesVue(toutLeTenant, base.parInstallation(), base.fournisseur()));
+        return Optional.of(new PermissionsEffectivesVue(toutLeTenant, base.parInstallation(), base.fournisseur(),
+                base.prestataire()));
     }
 
     /**
@@ -60,10 +61,15 @@ public class ResoudrePermissionsGestionnaire {
                 .orElse(permissions);
     }
 
-    /** Un utilisateur d'un fournisseur porte son fournisseur, qui ouvre ses seules données (ADR 0139). */
+    /**
+     * Un utilisateur d'un fournisseur porte son fournisseur, qui ouvre ses seules données (ADR 0139) ; celui de toute autre organisation
+     * — un prestataire, seule autre nature, ou une organisation inconnue, qui ne dessert alors aucun site — porte son prestataire, qui
+     * limite ses lectures du budget à sa part (ADR 0195).
+     */
     private PermissionsEffectivesVue rattachees(ResoudrePermissionsRequete requete, OrganisationPartenaireId organisation,
                                                 PermissionsEffectivesVue restreintes) {
         return organisations.estFournisseur(requete.locataire(), organisation)
-                ? restreintes.rattacheesAuFournisseur(organisation.valeur()) : restreintes;
+                ? restreintes.rattacheesAuFournisseur(organisation.valeur())
+                : restreintes.rattacheesAuPrestataire(organisation.valeur());
     }
 }

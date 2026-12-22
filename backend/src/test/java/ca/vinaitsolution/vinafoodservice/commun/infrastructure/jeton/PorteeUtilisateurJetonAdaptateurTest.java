@@ -125,4 +125,32 @@ class PorteeUtilisateurJetonAdaptateurTest {
         // Assert
         assertThat(detenue).isFalse();
     }
+
+    @Test
+    void doitPublierLePrestataireRattacheDesPermissionsResolues() {
+        // Arrange
+        UUID prestataire = UUID.randomUUID();
+        TestingAuthenticationToken authentification = new TestingAuthenticationToken("sujet", "jeton");
+        authentification.setDetails(new PermissionsEffectivesVue(Set.of(), Map.of("finance.budget.lire", Set.of()))
+                .rattacheesAuPrestataire(prestataire));
+        SecurityContextHolder.getContext().setAuthentication(authentification);
+
+        // Act
+        Optional<UUID> rattache = portee.prestataireRattache();
+
+        // Assert
+        assertThat(rattache).contains(prestataire);
+    }
+
+    @Test
+    void doitNeRattacherAucunPrestataireSansPermissionsResolues() {
+        // Arrange
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("sujet", "jeton"));
+
+        // Act
+        Optional<UUID> rattache = portee.prestataireRattache();
+
+        // Assert
+        assertThat(rattache).isEmpty();
+    }
 }

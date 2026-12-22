@@ -2217,6 +2217,17 @@ VF45 = plan("VF-45 — changement de prestataire : consommation de l'exercice at
                      "&prestataireId=${__UUID()}", "200")
            + requete("GET /api/v1/finance/budgets", BUDGETS_VF22 + "?exercice=2026&siteId=" + SITE_VF11 + "&page=1&taille=20", "200",
                      enfants=contenu_attendu('"periodeDu"'))),
+    # VF-75 (ADR 0195) : part du prestataire rattaché — consommation attribuée à ses seuls budgets, journal filtré par un exists
+    # corrélé sur les périodes de ses budgets. Aucun fil par défaut : le jeton doit être celui d'une personne rattachée à un
+    # prestataire qui détient finance.budget.lire (-JfilsPrestataire=2 -JjetonChefSite=…).
+    groupe("Gérant d'un prestataire (sa part : consommation, journal, budgets ; jeton jetonChefSite)", "${__P(filsPrestataire,0)}",
+           "${__P(duree,120)}",
+           jeton_de("jetonChefSite", "Jeton du gérant du prestataire")
+           + requete("GET /api/v1/finance/budgets/consommation", BUDGETS_VF22 + "/consommation?exercice=2026&frequence=MENSUELLE", "200",
+                     enfants=contenu_attendu('"parts"'))
+           + requete("GET /api/v1/finance/budgets/ecritures", BUDGETS_VF22 + "/ecritures?exercice=2026&page=1&taille=20", "200",
+                     enfants=contenu_attendu('"elements"'))
+           + requete("GET /api/v1/finance/budgets", BUDGETS_VF22 + "?exercice=2026&page=1&taille=20", "200")),
 ])
 
 SYNCHRONISATION = "/api/v1/synchronisation"

@@ -83,4 +83,56 @@ class PermissionsEffectivesVueTest {
         assertThat(effectives.detient("tarification.lire")).isTrue();
         assertThat(effectives.detient("tarification.ecrire")).isFalse();
     }
+
+    @Test
+    void doitGarderLePrestataireRattacheAuFilDesRestrictions() {
+        // Arrange
+        UUID prestataire = UUID.randomUUID();
+        PermissionsEffectivesVue rattachees = new PermissionsEffectivesVue(Set.of("finance.budget.lire", "identite.lire"), Map.of())
+                .rattacheesAuPrestataire(prestataire);
+
+        // Act
+        PermissionsEffectivesVue restreintes = rattachees.sans(permission -> permission.startsWith("identite.")).restreintesA(Set.of(CAMP));
+
+        // Assert
+        assertThat(restreintes.prestataire()).contains(prestataire);
+        assertThat(restreintes.fournisseur()).isEmpty();
+        assertThat(restreintes.installationsAutorisees("finance.budget.lire")).contains(Set.of(CAMP));
+    }
+
+    @Test
+    void doitGarderLePrestataireQuandLeFournisseurEstRattache() {
+        // Arrange
+        UUID prestataire = UUID.randomUUID();
+        UUID fournisseur = UUID.randomUUID();
+        PermissionsEffectivesVue rattachees = new PermissionsEffectivesVue(Set.of(), Map.of()).rattacheesAuPrestataire(prestataire);
+
+        // Act
+        PermissionsEffectivesVue deux = rattachees.rattacheesAuFournisseur(fournisseur);
+
+        // Assert
+        assertThat(deux.prestataire()).contains(prestataire);
+        assertThat(deux.fournisseur()).contains(fournisseur);
+    }
+
+    @Test
+    void doitTenirUnPrestataireNulPourAbsent() {
+        // Act
+        PermissionsEffectivesVue effectives = new PermissionsEffectivesVue(Set.of(), Map.of(), Optional.empty(), null);
+
+        // Assert
+        assertThat(effectives.prestataire()).isEmpty();
+    }
+
+    @Test
+    void doitDistinguerDeuxPrestatairesAuxMemesPermissions() {
+        // Arrange
+        PermissionsEffectivesVue base = new PermissionsEffectivesVue(Set.of(), Map.of("finance.budget.lire", Set.of(CAMP)));
+
+        // Act
+        boolean egales = base.rattacheesAuPrestataire(UUID.randomUUID()).equals(base.rattacheesAuPrestataire(UUID.randomUUID()));
+
+        // Assert
+        assertThat(egales).isFalse();
+    }
 }

@@ -12,7 +12,8 @@ import java.util.UUID;
  * Port publié par la finance (VF-41, ADR 0169) : consommation au jour du budget approuvé de chaque site demandé, pour l'exercice du
  * jour, calculée comme l'écran des budgets (EF-51). Un site sans budget approuvé, inconnu ou d'un autre tenant ne rend rien. Une
  * lecture pour tous les sites (ADR 0163), au plus {@value #SITES_MAX} ; la portée est celle de l'appelant, qui ne passe que les
- * sites où la personne lit les budgets.
+ * sites où la personne lit les budgets. Pour une personne rattachée à un prestataire, la consommation est sa seule part (ADR 0195) :
+ * ses budgets approuvés et les écritures que leurs périodes couvrent ; un site où il n'a aucun budget approuvé ne rend rien.
  */
 public interface ConsommationBudgetsPubliee {
 

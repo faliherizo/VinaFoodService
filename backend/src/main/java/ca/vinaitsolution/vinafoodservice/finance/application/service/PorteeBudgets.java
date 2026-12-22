@@ -12,7 +12,8 @@ import java.util.stream.Collectors;
 
 /**
  * Portée des budgets lue dans les permissions effectives de la requête (ADR 0101) : tout le tenant (vide), ou les sites où la permission
- * vaut — ceux que dessert le prestataire de la personne. Une permission qui ne vaut nulle part est refusée (échec fermé).
+ * vaut — ceux que dessert le prestataire de la personne. Une permission qui ne vaut nulle part est refusée (échec fermé). Une personne
+ * rattachée à un prestataire ne voit, sur ces sites, que la part de son prestataire (ADR 0195).
  */
 public record PorteeBudgets(PorteeUtilisateur portee) {
 
@@ -26,6 +27,19 @@ public record PorteeBudgets(PorteeUtilisateur portee) {
             throw new BudgetHorsPortee();
         }
         return installations.map(ids -> ids.stream().map(SiteId::new).collect(Collectors.toUnmodifiableSet()));
+    }
+
+    /**
+     * Prestataire auquel la personne est rattachée (ADR 0195) : ses lectures du budget se limitent à sa part ; vide pour le donneur
+     * d'ordre, qui voit le site entier.
+     */
+    public Optional<UUID> prestataire() {
+        return portee.prestataireRattache();
+    }
+
+    /** Le budget de ce prestataire est-il de la part de la personne : tous pour le donneur d'ordre, les siens pour un prestataire ? */
+    public boolean voit(UUID prestataireDuBudget) {
+        return prestataire().map(prestataireDuBudget::equals).orElse(true);
     }
 
     /** La permission vaut-elle sur ce site ? */

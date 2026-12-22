@@ -44,7 +44,8 @@ public class ReferencesBudgetsGestionnaire {
     public ReferencesBudgetsVue traiter(ReferencesBudgetsRequete requete) {
         Optional<Set<SiteId>> portee = services.portee().sites(PermissionBudget.LIRE);
         LocalDate aujourdhui = services.horloge().aujourdhui();
-        List<ReferencesBudgetsVue.SiteReferenceVue> retenus = sites.sites(requete.locataire(), portee, aujourdhui);
+        List<ReferencesBudgetsVue.SiteReferenceVue> retenus = sites.sites(requete.locataire(), portee, services.portee().prestataire(),
+                aujourdhui);
         Map<UUID, PrestataireSiteFinanceVue> prestataires = retenus.stream().flatMap(site -> site.prestataire().stream())
                 .collect(Collectors.toMap(PrestataireSiteFinanceVue::prestataireId, Function.identity(), (premier, second) -> premier));
         ParametresBudgetVue parametres = lectures.budgets().parametres(requete.locataire()).orElse(ParametresBudgetVue.PAR_DEFAUT);

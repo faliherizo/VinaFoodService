@@ -130,8 +130,9 @@ public class SaisirBudgetGestionnaire {
     }
 
     /** Le prestataire demandé, s'il a desservi le site pendant au moins un jour de la période. */
+    /** Le prestataire demandé, affecté au site pendant la période ; pour une personne d'un prestataire, le sien seulement (ADR 0195). */
     private AffectationFinanceVue prestataire(SaisirBudgetCommande commande, Valeurs valeurs) {
-        return commande.saisie().prestataire().flatMap(demande -> sources.prestataires().affectations(commande.locataire(),
+        return commande.saisie().prestataire().filter(services.portee()::voit).flatMap(demande -> sources.prestataires().affectations(commande.locataire(),
                         valeurs.exercice()).stream()
                         .filter(affecte -> affecte.siteId().equals(valeurs.site().valeur()) && affecte.prestataireId().equals(demande)
                                 && affecte.periode().chevauche(valeurs.demandee()))

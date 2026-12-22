@@ -3,13 +3,19 @@ package ca.vinaitsolution.vinafoodservice.finance.doublure;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinafoodservice.commun.application.port.PorteeUtilisateur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
+import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ApprouverBudgetGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.ImputerAchatGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.InscrireEcrituresGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirBudgetGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.commande.gestionnaire.SaisirPrevisionnelGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.UniteDeTravailFinance;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ConsulterConsommationGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.LireBudgetGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerBudgetsGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ListerEcrituresGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.ReferencesBudgetsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.finance.application.requete.gestionnaire.PrevisionnelHebdomadaireGestionnaire;
+import ca.vinaitsolution.vinafoodservice.finance.application.service.AccesBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.ContexteBudgets;
 import ca.vinaitsolution.vinafoodservice.finance.application.service.DeviseTenue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresFinanceVue;
@@ -40,6 +46,7 @@ public final class BancBudgets {
     public final SourcesBudgetsFixes sources = new SourcesBudgetsFixes();
     public final HorlogeReglable horloge = new HorlogeReglable(LE);
     private final Map<String, Optional<Set<UUID>>> portees = new HashMap<>();
+    private Optional<UUID> prestataireRattache = Optional.empty();
     private final GenerateurIdentifiant identifiants = UUID::randomUUID;
     private final UniteDeTravailFinance unite = Supplier::get;
     private String deviseTenue = "CAD";
@@ -54,7 +61,17 @@ public final class BancBudgets {
         public Optional<String> fournisseurRattache() {
             return Optional.empty();
         }
+
+        @Override
+        public Optional<UUID> prestataireRattache() {
+            return prestataireRattache;
+        }
     });
+
+    /** La personne est rattachée à ce prestataire (ADR 0195) : ses lectures du budget se limitent à sa part. */
+    public void rattacherAuPrestataire(UUID prestataire) {
+        prestataireRattache = Optional.of(prestataire);
+    }
 
     /** Restreint la permission aux seuls sites nommés (aucun : la permission ne vaut nulle part). */
     public void restreindre(PermissionBudget permission, UUID... sites) {
@@ -92,8 +109,32 @@ public final class BancBudgets {
                 new ContexteBudgets(portee, horloge, tenue));
     }
 
+    public ListerBudgetsGestionnaire lister() {
+        return new ListerBudgetsGestionnaire(registres, new SitesBudgets(sources, sources), portee);
+    }
+
+    public LireBudgetGestionnaire lire() {
+        return new LireBudgetGestionnaire(registres, new SitesBudgets(sources, sources), portee);
+    }
+
+    public ListerEcrituresGestionnaire ecritures() {
+        return new ListerEcrituresGestionnaire(registres, new SitesBudgets(sources, sources), new ContexteBudgets(portee, horloge, tenue));
+    }
+
+    public ReferencesBudgetsGestionnaire references() {
+        return new ReferencesBudgetsGestionnaire(new SitesBudgets(sources, sources), lectures(), new ContexteBudgets(portee, horloge, tenue));
+    }
+
+    public ApprouverBudgetGestionnaire approuver() {
+        return new ApprouverBudgetGestionnaire(new AccesBudgets(registres, portee), horloge);
+    }
+
+    private LecturesBudgets lectures() {
+        return new LecturesBudgets(registres, registres, locataire -> FraicheurComptableFinanceVue.SANS_CONNECTEUR);
+    }
+
     public PrevisionnelHebdomadaireGestionnaire previsionnel() {
         return new PrevisionnelHebdomadaireGestionnaire(new SourcesPrevisionnel(sources, sources, sources), new SitesBudgets(sources, sources),
-                registres, new ContexteBudgets(portee, horloge, tenue));
+                lectures(), new ContexteBudgets(portee, horloge, tenue));
     }
 }
