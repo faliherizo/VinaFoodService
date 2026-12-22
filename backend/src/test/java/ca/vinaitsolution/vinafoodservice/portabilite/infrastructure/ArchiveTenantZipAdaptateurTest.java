@@ -10,7 +10,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -73,6 +75,32 @@ class ArchiveTenantZipAdaptateurTest extends IntegrationPostgres {
         assertThat(manifeste.get("avertissement").asString()).contains("aucune valeur n'est neutralisée");
         manifeste.get("fichiers").forEach(fichier -> assertThat(fichier.get("sha256").asString()).isEqualTo(sha256(fichiers.get(
                 fichier.get("fichier").asString()))));
+    }
+
+    @Test
+    void doitExporterEnBase64LesOctetsDuFichierDUnLotDeReprise() throws Exception {
+        // Arrange
+        UUID locataire = UUID.randomUUID();
+        UUID lot = UUID.randomUUID();
+        byte[] octets = {0, 1, (byte) 0xC3, (byte) 0xA9, (byte) 0xFF, 0x3B, 0x0A, 0x22};
+        lotDeReprise(locataire, lot, octets);
+        ByteArrayOutputStream sortie = new ByteArrayOutputStream();
+
+        // Act
+        archive.ecrire(new LocataireId(locataire), sortie);
+
+        // Assert
+        assertThat(new String(TenantExporte.fichiers(sortie.toByteArray()).get("integration.fichier_lot.csv"), StandardCharsets.UTF_8))
+                .isEqualTo("locataire_id,lot_id,contenu\r\n" + locataire + "," + lot + "," + Base64.getEncoder().encodeToString(octets) + "\r\n");
+    }
+
+    private static void lotDeReprise(UUID locataire, UUID lot, byte[] octets) {
+        proprietaire().sql("INSERT INTO integration.lot_reprise (locataire_id, id, numero, type, activer, etat, lignes, a_appliquer, "
+                + "inchangees, appliquees, rejetees, depose_par, depose_le, applications, version) "
+                + "VALUES (:l, :id, 1, 'denrees', false, 'VALIDE', 1, 1, 0, 0, 0, 'essai', now(), 0, 0)")
+                .param("l", locataire).param("id", lot).update();
+        proprietaire().sql("INSERT INTO integration.fichier_lot (locataire_id, lot_id, contenu) VALUES (:l, :id, :octets)")
+                .param("l", locataire).param("id", lot).param("octets", octets).update();
     }
 
     private static String sha256(byte[] contenu) {
