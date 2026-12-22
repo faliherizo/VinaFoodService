@@ -88,10 +88,11 @@ Exigences : [fonctionnelles](../dossier-analyse/02_exigences/01_exigences_foncti
 | [VF-69](VF-69.md) | Modules `locataire` et `menu` en JPA et HQL (lot 3 de l'ADR 0189) : 18 classes migrées, registre des tenants sans rien de plus visible, réglages d'une même ligne qui ne s'écrasent pas, refus des écritures simultanées éprouvé ; destruction d'un tenant en paquet de dialecte | ENF-11, ENF-24 | `locataire`, `menu` | VF-63 | F | Fait (un changeset additif, aucune route, aucun ADR) |
 | [VF-70](VF-70.md) | Modules `pilotage` et `traiteur` en JPA et HQL : 11 classes migrées ; avis sans doublon, plafond de courriels par personne, imputation unique et écritures sur la version lue éprouvés sous concurrence ; états des alertes et données exclues en une requête quel que soit le nombre de sites | ENF-11, ENF-12, ENF-24 | `pilotage`, `traiteur` | VF-63 | F | Fait (aucun changeset, aucune route, aucun ADR) |
 | [VF-71](VF-71.md) | Module `approvisionnement` en JPA et HQL (lot 4 de l'ADR 0189, première partie) : 13 classes migrées ; numérotation des commandes sans doublon éprouvée sous concurrence (une réservation annulée rend son rang) ; constats, canal et suivi écrits sur la version lue ; nombre de requêtes des listes vérifié | ENF-11, ENF-12, ENF-24 (EF-36, EF-37, EF-39 à EF-42 inchangées) | `approvisionnement` | VF-63 | F | Fait (aucun changeset, aucune route, aucun ADR) |
+| [VF-72](VF-72.md) | Module `inventaire` en JPA et HQL (lot 4 de l'ADR 0189, deuxième partie) : 11 classes migrées, conversion par mappeur ; journal, lots, congélation en ajout seul (`@Immutable`) ; prise unique en cours, terminaison unique et réglage sur la version lue éprouvés sous concurrence ; dernier coût entrant, stock avant perte, départages et nombre de requêtes vérifiés ; EXPLAIN consigné | ENF-11, ENF-12, ENF-24 (EF-31 à 35, EF-44 inchangées) | `inventaire` | VF-63 | F | Fait (aucun changeset, aucune route, aucun ADR) |
 
 ## Reste à faire
 
-État au 22 décembre 2026 : 81 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b). Les portes lentes (`mvn verify`, `npm run verifier`,
+État au 22 décembre 2026 : 82 stories faites (dont VF-00a, stabilisée, et le correctif VF-34b). Les portes lentes (`mvn verify`, `npm run verifier`,
 e2e aux 4 largeurs) se jouent une fois en fin de série. Les questions Q-06, Q-30, Q-31, Q-33 et Q-34 ne bloquent plus : VF-43 à VF-47
 les livrent sur des [hypothèses de travail](../architecture/hypotheses-de-travail-questions-ouvertes.md).
 
