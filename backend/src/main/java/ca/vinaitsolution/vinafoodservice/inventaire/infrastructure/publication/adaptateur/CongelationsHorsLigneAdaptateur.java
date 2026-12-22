@@ -42,8 +42,9 @@ import java.util.UUID;
  */
 public class CongelationsHorsLigneAdaptateur implements CongelationsHorsLigne {
 
-    static final String SORTIE_CONCURRENTE = "SELECT auteur, retire_le FROM inventaire.retrait_congelation WHERE locataire_id = "
-            + ":locataire AND congelation_id = :congelation AND auteur <> :auteur ORDER BY retire_le DESC LIMIT 1";
+    static final String SORTIE_CONCURRENTE = """
+            select r.auteur, r.retireLe from RetraitCongelationJpa r
+            where r.locataireId = :locataire and r.congelationId = :congelation and r.auteur <> :auteur order by r.retireLe desc""";
 
     private final Lectures lectures;
     private final Commandes commandes;
@@ -106,9 +107,9 @@ public class CongelationsHorsLigneAdaptateur implements CongelationsHorsLigne {
     @Transactional
     public void sortir(LocataireId locataire, Sortie sortie, Acteur auteur) {
         portee.appliquer(locataire);
-        List<?> concurrentes = entites.createNativeQuery(SORTIE_CONCURRENTE).setParameter("locataire", locataire.valeur())
-                .setParameter("congelation", sortie.congelationId()).setParameter("auteur", auteur.sujet()).getResultList();
-        concurrentes.stream().map(ligne -> (Object[]) ligne)
+        List<Object[]> concurrentes = entites.createQuery(SORTIE_CONCURRENTE, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("congelation", sortie.congelationId()).setParameter("auteur", auteur.sujet()).setMaxResults(1).getResultList();
+        concurrentes.stream()
                 .filter(colonnes -> sortie.luLe().map(((Instant) colonnes[1])::isAfter).orElse(true))
                 .findFirst().ifPresent(colonnes -> {
                     throw new ModificationConcurrente(Optional.of((String) colonnes[0]), (Instant) colonnes[1]);

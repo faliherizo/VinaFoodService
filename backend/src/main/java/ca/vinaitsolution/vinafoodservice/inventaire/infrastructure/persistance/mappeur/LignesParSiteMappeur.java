@@ -2,8 +2,6 @@ package ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.
 
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,8 +22,9 @@ public final class LignesParSiteMappeur {
         return sites.stream().map(SiteId::valeur).toList();
     }
 
-    public static SiteId site(ResultSet ligne) throws SQLException {
-        return new SiteId(ligne.getObject("site_id", UUID.class));
+    /** Le site d'une ligne de projection : la colonne lue est un {@link UUID}. */
+    public static SiteId site(Object colonne) {
+        return new SiteId((UUID) colonne);
     }
 
     public static <T> Map<SiteId, List<T>> regrouper(List<Map.Entry<SiteId, T>> lignes) {

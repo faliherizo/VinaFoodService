@@ -12,7 +12,6 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.ParametresInven
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DelaiEcheance;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SeuilEcart;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.depot.ParametresInventaireDepot;
-import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.sql.InventaireSql;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
@@ -21,11 +20,19 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Paramètres de l'inventaire écrits sur la version lue (ADR 0040) : insertion sur la version 0 (sans effet si la ligne existe),
+ * Paramètres de l'inventaire écrits sur la version lue (ADR 0040) en HQL (ADR 0189) : insertion sur la version 0 (sans effet si la ligne existe),
  * sinon mise à jour conditionnelle ; 0 ligne écrite ⇒ la révision courante nomme son auteur.
  */
 @Repository
 public class ParametresInventaireRepositoryAdaptateur implements ParametresInventaireRepository, ParametresInventaireLecture {
+
+    private static final String INSERTION = """
+            insert into ParametresInventaireJpa (locataireId, seuilEcart, comptageAveugle, delaiEcheance, version, modifiePar, modifieLe)
+            values (:locataire, :seuil, :aveugle, :delai, :version, :par, :le) on conflict (locataireId) do nothing""";
+    private static final String MISE_A_JOUR = """
+            update ParametresInventaireJpa p set p.seuilEcart = :seuil, p.comptageAveugle = :aveugle, p.delaiEcheance = :delai,
+              p.version = :version, p.modifiePar = :par, p.modifieLe = :le
+            where p.locataireId = :locataire and p.version = :versionLue""";
 
     private final ParametresInventaireDepot depot;
     private final EntityManager entites;
@@ -61,7 +68,7 @@ public class ParametresInventaireRepositoryAdaptateur implements ParametresInven
     public void enregistrer(ParametresInventaire parametres, VersionAgregat versionLue) {
         portee.appliquer(parametres.locataire());
         boolean estPremiere = versionLue.equals(VersionAgregat.INITIALE);
-        Query ecriture = entites.createNativeQuery(estPremiere ? InventaireSql.INSERTION_PARAMETRES : InventaireSql.MISE_A_JOUR_PARAMETRES);
+        Query ecriture = entites.createQuery(estPremiere ? INSERTION : MISE_A_JOUR);
         if (!estPremiere) {
             ecriture.setParameter("versionLue", versionLue.numero());
         }
