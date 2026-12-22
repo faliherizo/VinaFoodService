@@ -28,22 +28,6 @@ finance.infrastructure.persistance.adaptateur.TransfertRepositoryAdaptateur
 
 # incident
 
-# inventaire
-inventaire.infrastructure.persistance.adaptateur.CongelationRepositoryAdaptateur
-inventaire.infrastructure.persistance.adaptateur.LotRepositoryAdaptateur
-inventaire.infrastructure.persistance.adaptateur.MouvementRepositoryAdaptateur
-inventaire.infrastructure.persistance.adaptateur.MouvementsOrigineLectureAdaptateur
-inventaire.infrastructure.persistance.adaptateur.ParametresInventaireRepositoryAdaptateur
-inventaire.infrastructure.persistance.adaptateur.PriseInventaireRepositoryAdaptateur
-inventaire.infrastructure.publication.adaptateur.ComptesHorsLigneAdaptateur
-inventaire.infrastructure.publication.adaptateur.CongelationsHorsLigneAdaptateur
-inventaire.infrastructure.publication.adaptateur.PertesStockPublieesAdaptateur
-inventaire.infrastructure.publication.adaptateur.SortiesTraiteurPublieesAdaptateur
-inventaire.infrastructure.publication.adaptateur.ValorisationInventairePublieeAdaptateur
-
-
-
-
 # portabilite
 portabilite.infrastructure.archive.adaptateur.ArchiveTenantZipAdaptateur
 

@@ -764,7 +764,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         mouvements.position(locataire, site, farine);
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
@@ -778,7 +778,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         mouvements.positions(locataire, site);
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
@@ -792,7 +792,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         lectureMouvements.positionsDesSites(locataire, Set.of(site, autreSite));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
@@ -806,7 +806,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         lectureMouvements.stocks(locataire);
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
@@ -821,7 +821,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
                 Optional.of(T0.plusSeconds(120))), new Pagination(1, 1));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(2);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(2);
     }
 
     @Test
@@ -835,7 +835,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         lectureMouvements.bilan(locataire, site, new CriteresMouvements(Optional.empty(), Optional.empty(), Optional.empty()));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
@@ -849,7 +849,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         lectureLots.lots(locataire, site, new CriteresLots(Optional.empty(), Optional.empty(), Optional.empty()), new Pagination(1, 1));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(2);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(2);
     }
 
     @Test
@@ -863,7 +863,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         lectureLots.lotsAEcheance(locataire, Set.of(site, autreSite), JOUR, 2);
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
@@ -878,7 +878,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         lectureCongelations.congelations(locataire, site, true, new Pagination(1, 1));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(2);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(2);
     }
 
     @Test
@@ -892,7 +892,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         lectureCongelations.congelationsAEcheance(locataire, Set.of(site, autreSite), JOUR.plusMonths(3), 2);
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
@@ -906,7 +906,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         lecturePrises.prises(locataire, site, new Pagination(1, 1));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(2);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(2);
     }
 
     @Test
@@ -919,7 +919,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         horsLigne.priseEnCours(locataire, site.valeur().toString());
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).as("prise, lignes, denrées du catalogue").isLessThanOrEqualTo(3);
+        assertThat(mesures.getPrepareStatementCount()).as("prise, lignes, denrées du catalogue").isEqualTo(3);
     }
 
     @Test
@@ -933,7 +933,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         lecturePrises.derniersComptagesDesSites(locataire, Set.of(site, autreSite));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
@@ -948,7 +948,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
                 T0.plus(1, ChronoUnit.DAYS)));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
@@ -962,7 +962,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
         valorisation.valeurs(locataire, Set.of(site.valeur(), autreSite.valeur()), T0.plusSeconds(120));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     @Test
@@ -977,7 +977,7 @@ class LecturesInventairePostgresTest extends IntegrationPostgres {
                 T0.plusSeconds(120)));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     // --- Outils ---

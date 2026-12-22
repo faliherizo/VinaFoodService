@@ -3,7 +3,6 @@ package ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.LectureComposeeBornee;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
-import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.CongelationsLecture;
@@ -12,29 +11,21 @@ import ca.vinaitsolution.vinafoodservice.inventaire.domaine.entite.Congelation;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.entite.RetraitCongelation;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.port.CongelationRepository;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.CongelationId;
-import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DenreeId;
-import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DureeConservation;
-import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DureeId;
-import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Ecriture;
-import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.Emplacement;
-import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.LieuId;
-import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.LotId;
-import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.ProduitCongele;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.SurplusId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.TypeProduitCongele;
-import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.UniteId;
+import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.jpa.CongelationJpa;
+import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.jpa.RetraitCongelationJpa;
+import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.mappeur.InventairePersistanceMappeur;
 import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.mappeur.LignesParSiteMappeur;
-import ca.vinaitsolution.vinafoodservice.inventaire.infrastructure.persistance.sql.LotsSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,86 +33,114 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Registre de congélation et retraits dans {@code inventaire.congelation} et {@code inventaire.retrait_congelation} (ADR 0133) :
- * INSERT seulement ; ce qui reste au congélateur se calcule en SQL (lot congelé, ou quantité moins retraits) ; RLS forcée.
+ * Registre de congélation et retraits dans {@code inventaire.congelation} et {@code inventaire.retrait_congelation} (ADR 0133) en HQL
+ * (ADR 0189) : ajout seul par {@code persist} ; ce qui reste au congélateur se calcule à la lecture (lot congelé, ou quantité moins
+ * retraits) ; RLS forcée.
  */
 @Repository
 public class CongelationRepositoryAdaptateur implements CongelationRepository, CongelationsLecture {
 
-    private final JdbcClient jdbc;
+    /** Restant : celui du lot congelé pour une denrée ; la quantité moins les retraits pour un surplus. */
+    private static final String RESTANTE = """
+            case when c.typeProduit = 'DENREE'
+              then (select coalesce(sum(i.quantite), 0) from ImputationLotJpa i where i.locataireId = c.locataireId and i.lotId = c.lotId)
+              else c.quantite - (select coalesce(sum(r.quantite), 0) from RetraitCongelationJpa r
+                where r.locataireId = c.locataireId and r.congelationId = c.id)
+            end""";
+    /** Colonnes lues, dans l'ordre de {@link #vue(Object[])}. */
+    private static final List<String> COLONNES = List.of("c.id", "c.siteId", "c.typeProduit", "c.nomProduit", "c.denreeId", "c.lotId",
+            "l.numero", "c.surplusId", "c.quantite", RESTANTE, "c.uniteId", "c.congeleLe", "c.dureeId", "c.dureeCode",
+            "c.utiliserAuPlusTard", "c.lieuId", "c.nomLieu", "c.precisionEmplacement", "c.auteur", "c.enregistreLe");
+    private static final String INSCRIPTIONS = " from CongelationJpa c left join LotJpa l on l.locataireId = c.locataireId "
+            + "and l.id = c.lotId where c.locataireId = :locataire";
+    private static final String DU_SITE = " and c.siteId = :site";
+    private static final String AU_CONGELATEUR = " and (" + RESTANTE + ") > 0";
+    private static final String ORDRE = "c.utiliserAuPlusTard, c.enregistreLe, c.id";
+    /**
+     * Inscriptions encore au congélateur de plusieurs sites dont la date limite tombe au plus tard à l'horizon (VF-34b, ADR 0163) :
+     * par site, les {@code :parSite} premières à échéance, en une requête.
+     */
+    private static final String CONGELATIONS_A_ECHEANCE_DES_SITES = """
+            select k.id, k.siteId, k.typeProduit, k.nomProduit, k.denreeId, k.lotId, k.numeroLot, k.surplusId, k.quantite, k.restante,
+              k.uniteId, k.congeleLe, k.dureeId, k.dureeCode, k.utiliserAuPlusTard, k.lieuId, k.nomLieu, k.precisionEmplacement,
+              k.auteur, k.enregistreLe
+            from (select c.id as id, c.siteId as siteId, c.typeProduit as typeProduit, c.nomProduit as nomProduit,
+                c.denreeId as denreeId, c.lotId as lotId, l.numero as numeroLot, c.surplusId as surplusId, c.quantite as quantite,
+                (%1$s) as restante, c.uniteId as uniteId, c.congeleLe as congeleLe, c.dureeId as dureeId, c.dureeCode as dureeCode,
+                c.utiliserAuPlusTard as utiliserAuPlusTard, c.lieuId as lieuId, c.nomLieu as nomLieu,
+                c.precisionEmplacement as precisionEmplacement, c.auteur as auteur, c.enregistreLe as enregistreLe,
+                row_number() over (partition by c.siteId order by %2$s) as rang
+              %3$s and c.siteId in (:sites) and c.utiliserAuPlusTard <= :horizon%4$s) k
+            where k.rang <= :parSite
+            order by k.siteId, k.rang""".formatted(RESTANTE, ORDRE, INSCRIPTIONS, AU_CONGELATEUR);
+    private static final String RETIRE = """
+            select sum(r.quantite) from RetraitCongelationJpa r where r.locataireId = :locataire and r.congelationId = :congelation""";
+    private static final String CONGELE_DU_SURPLUS = """
+            select sum(c.quantite) from CongelationJpa c where c.locataireId = :locataire and c.surplusId = :surplus""";
+
+    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public CongelationRepositoryAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public CongelationRepositoryAdaptateur(EntityManager entites, PorteeLocataire portee) {
+        this.entites = entites;
         this.portee = portee;
     }
 
     @Override
     @Transactional
     public void ajouter(Congelation congelation) {
-        Ecriture ecriture = congelation.ecriture();
-        portee.appliquer(ecriture.locataire());
-        ProduitCongele produit = congelation.produit();
-        Congelation.Conservation conservation = congelation.conservation();
-        Emplacement emplacement = congelation.emplacement();
-        jdbc.sql(LotsSql.AJOUT_CONGELATION).param("locataire", ecriture.locataire().valeur()).param("id", congelation.id().valeur())
-                .param("site", ecriture.site().valeur()).param("type", produit.type().name()).param("nom", produit.nom())
-                .param("denree", produit.denree().map(DenreeId::valeur).orElse(null))
-                .param("lot", produit.lot().map(LotId::valeur).orElse(null))
-                .param("surplus", produit.surplus().map(SurplusId::valeur).orElse(null))
-                .param("quantite", congelation.quantite().valeur())
-                .param("unite", congelation.quantite().unite().map(UniteId::valeur).orElse(null))
-                .param("congeleLe", conservation.congeleLe()).param("duree", conservation.duree().valeur())
-                .param("dureeCode", conservation.dureeConservation().periode().toString()).param("lieu", emplacement.lieu().valeur())
-                .param("nomLieu", emplacement.nomLieu()).param("precision", emplacement.precision().orElse(null))
-                .param("limite", congelation.utiliserAuPlusTard()).param("auteur", ecriture.auteur().sujet())
-                .param("le", MouvementRepositoryAdaptateur.horodatage(ecriture.le())).update();
+        portee.appliquer(congelation.ecriture().locataire());
+        CongelationJpa ligne = InventairePersistanceMappeur.entite(congelation);
+        entites.persist(ligne);
+        entites.flush();
+        entites.detach(ligne);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Congelation> congelation(LocataireId locataire, CongelationId congelation) {
         portee.appliquer(locataire);
-        return jdbc.sql(LotsSql.CONGELATION).param("locataire", locataire.valeur()).param("id", congelation.valeur())
-                .query((ligne, rang) -> congelation(locataire, ligne)).optional();
+        return Optional.ofNullable(entites.find(CongelationJpa.class, new CongelationJpa.Cle(locataire.valeur(), congelation.valeur())))
+                .map(InventairePersistanceMappeur::congelation);
     }
 
     @Override
     @Transactional
     public void retirer(RetraitCongelation retrait) {
-        Ecriture ecriture = retrait.ecriture();
-        portee.appliquer(ecriture.locataire());
-        jdbc.sql(LotsSql.AJOUT_RETRAIT).param("locataire", ecriture.locataire().valeur()).param("id", retrait.id())
-                .param("congelation", retrait.congelation().valeur()).param("quantite", retrait.quantite())
-                .param("auteur", ecriture.auteur().sujet()).param("le", MouvementRepositoryAdaptateur.horodatage(ecriture.le())).update();
+        portee.appliquer(retrait.ecriture().locataire());
+        RetraitCongelationJpa ligne = InventairePersistanceMappeur.entite(retrait);
+        entites.persist(ligne);
+        entites.flush();
+        entites.detach(ligne);
     }
 
     @Override
     @Transactional(readOnly = true)
     public BigDecimal retire(LocataireId locataire, CongelationId congelation) {
         portee.appliquer(locataire);
-        return jdbc.sql(LotsSql.RETIRE).param("locataire", locataire.valeur()).param("congelation", congelation.valeur())
-                .query(BigDecimal.class).single();
+        return somme(entites.createQuery(RETIRE, BigDecimal.class).setParameter("locataire", locataire.valeur())
+                .setParameter("congelation", congelation.valeur()));
     }
 
     @Override
     @Transactional(readOnly = true)
     public BigDecimal congeleDuSurplus(LocataireId locataire, SurplusId surplus) {
         portee.appliquer(locataire);
-        return jdbc.sql(LotsSql.CONGELE_DU_SURPLUS).param("locataire", locataire.valeur()).param("surplus", surplus.valeur())
-                .query(BigDecimal.class).single();
+        return somme(entites.createQuery(CONGELE_DU_SURPLUS, BigDecimal.class).setParameter("locataire", locataire.valeur())
+                .setParameter("surplus", surplus.valeur()));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<CongelationLueVue> congelations(LocataireId locataire, SiteId site, boolean seulementAuCongelateur, Pagination pagination) {
         portee.appliquer(locataire);
-        long total = jdbc.sql(LotsSql.COMPTE_CONGELATIONS).param("locataire", locataire.valeur()).param("site", site.valeur())
-                .param("seulementAuCongelateur", seulementAuCongelateur).query(Long.class).single();
-        List<CongelationLueVue> elements = jdbc.sql(LotsSql.CONGELATIONS).param("locataire", locataire.valeur())
-                .param("site", site.valeur()).param("seulementAuCongelateur", seulementAuCongelateur)
-                .param("taille", pagination.taille()).param("decalage", pagination.decalage())
-                .query((ligne, rang) -> vue(ligne)).list();
+        String filtre = INSCRIPTIONS + DU_SITE + (seulementAuCongelateur ? AU_CONGELATEUR : "");
+        long total = entites.createQuery("select count(*)" + filtre, Long.class).setParameter("locataire", locataire.valeur())
+                .setParameter("site", site.valeur()).getSingleResult();
+        List<CongelationLueVue> elements = entites.createQuery("select " + String.join(", ", COLONNES) + filtre + " order by " + ORDRE,
+                        Object[].class).setParameter("locataire", locataire.valeur()).setParameter("site", site.valeur())
+                .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList().stream()
+                .map(CongelationRepositoryAdaptateur::vue).toList();
         return new Page<>(elements, pagination.page(), pagination.taille(), total);
     }
 
@@ -134,39 +153,25 @@ public class CongelationRepositoryAdaptateur implements CongelationRepository, C
             return Map.of();
         }
         portee.appliquer(locataire);
-        return LignesParSiteMappeur.regrouper(jdbc.sql(LotsSql.CONGELATIONS_A_ECHEANCE_DES_SITES).param("locataire", locataire.valeur())
-                .param("sites", LignesParSiteMappeur.identifiants(sites)).param("horizon", auPlusTard).param("parSite", parSite)
-                .query((ligne, rang) -> Map.entry(LignesParSiteMappeur.site(ligne), vue(ligne))).list());
+        return LignesParSiteMappeur.regrouper(entites.createQuery(CONGELATIONS_A_ECHEANCE_DES_SITES, Object[].class)
+                .setParameter("locataire", locataire.valeur()).setParameter("sites", LignesParSiteMappeur.identifiants(sites))
+                .setParameter("horizon", auPlusTard).setParameter("parSite", parSite).getResultList().stream()
+                .map(ligne -> Map.entry(LignesParSiteMappeur.site(ligne[1]), vue(ligne))).toList());
     }
 
-    private static Congelation congelation(LocataireId locataire, ResultSet ligne) throws SQLException {
-        Ecriture ecriture = new Ecriture(locataire, new SiteId(ligne.getObject("site_id", UUID.class)), new Acteur(ligne.getString("auteur")),
-                ligne.getObject("enregistre_le", OffsetDateTime.class).toInstant());
-        TypeProduitCongele type = TypeProduitCongele.valueOf(ligne.getString("type_produit"));
-        ProduitCongele produit = new ProduitCongele(type, ligne.getString("nom_produit"), uuid(ligne, "denree_id").map(DenreeId::new),
-                uuid(ligne, "lot_id").map(LotId::new), uuid(ligne, "surplus_id").map(SurplusId::new));
-        Congelation.Conservation conservation = new Congelation.Conservation(ligne.getObject("congele_le", LocalDate.class),
-                new DureeId(ligne.getObject("duree_id", UUID.class)), DureeConservation.lire(ligne.getString("duree_code")).orElseThrow());
-        return new Congelation(new CongelationId(ligne.getObject("id", UUID.class)), ecriture, produit,
-                new Congelation.Quantite(ligne.getBigDecimal("quantite"), uuid(ligne, "unite_id").map(UniteId::new)), conservation,
-                new Emplacement(new LieuId(ligne.getObject("lieu_id", UUID.class)), ligne.getString("nom_lieu"),
-                        Optional.ofNullable(ligne.getString("precision_emplacement"))));
+    /** Somme d'aucune ligne : zéro. */
+    private static BigDecimal somme(TypedQuery<BigDecimal> requete) {
+        return Optional.ofNullable(requete.getSingleResult()).orElse(BigDecimal.ZERO);
     }
 
-    private static CongelationLueVue vue(ResultSet ligne) throws SQLException {
-        return new CongelationLueVue(ligne.getObject("id", UUID.class),
-                new CongelationLueVue.Produit(TypeProduitCongele.valueOf(ligne.getString("type_produit")), ligne.getString("nom_produit"),
-                        uuid(ligne, "denree_id"), uuid(ligne, "lot_id"), Optional.ofNullable(ligne.getString("numero_lot")),
-                        uuid(ligne, "surplus_id")),
-                new CongelationLueVue.Quantites(ligne.getBigDecimal("quantite"), ligne.getBigDecimal("restante"), uuid(ligne, "unite_id")),
-                new CongelationLueVue.Conservation(ligne.getObject("congele_le", LocalDate.class), ligne.getObject("duree_id", UUID.class),
-                        ligne.getString("duree_code"), ligne.getObject("utiliser_au_plus_tard", LocalDate.class)),
-                new CongelationLueVue.Emplacement(ligne.getObject("lieu_id", UUID.class), ligne.getString("nom_lieu"),
-                        Optional.ofNullable(ligne.getString("precision_emplacement"))),
-                new CongelationLueVue.Trace(ligne.getString("auteur"), ligne.getObject("enregistre_le", OffsetDateTime.class).toInstant()));
-    }
-
-    private static Optional<UUID> uuid(ResultSet ligne, String colonne) throws SQLException {
-        return Optional.ofNullable(ligne.getObject(colonne, UUID.class));
+    private static CongelationLueVue vue(Object[] ligne) {
+        return new CongelationLueVue((UUID) ligne[0],
+                new CongelationLueVue.Produit(TypeProduitCongele.valueOf((String) ligne[2]), (String) ligne[3],
+                        Optional.ofNullable((UUID) ligne[4]), Optional.ofNullable((UUID) ligne[5]), Optional.ofNullable((String) ligne[6]),
+                        Optional.ofNullable((UUID) ligne[7])),
+                new CongelationLueVue.Quantites((BigDecimal) ligne[8], (BigDecimal) ligne[9], Optional.ofNullable((UUID) ligne[10])),
+                new CongelationLueVue.Conservation((LocalDate) ligne[11], (UUID) ligne[12], (String) ligne[13], (LocalDate) ligne[14]),
+                new CongelationLueVue.Emplacement((UUID) ligne[15], (String) ligne[16], Optional.ofNullable((String) ligne[17])),
+                new CongelationLueVue.Trace((String) ligne[18], (Instant) ligne[19]));
     }
 }

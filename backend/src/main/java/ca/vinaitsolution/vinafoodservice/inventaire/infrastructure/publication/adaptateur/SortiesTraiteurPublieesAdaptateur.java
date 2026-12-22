@@ -5,7 +5,7 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.OrigineMouvement;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.TypeOrigine;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,14 +22,15 @@ import java.util.stream.IntStream;
 @Component
 public class SortiesTraiteurPublieesAdaptateur implements SortiesTraiteurPubliees {
 
-    static final String VALEUR = "SELECT COALESCE(-sum(valeur), 0) FROM inventaire.mouvement WHERE locataire_id = :locataire "
-            + "AND site_id = :site AND origine_type = :type AND origine_id IN (:origines)";
+    static final String VALEUR = """
+            select sum(m.valeur) from MouvementJpa m
+            where m.locataireId = :locataire and m.siteId = :site and m.origineType = :type and m.origineId in (:origines)""";
 
-    private final JdbcClient jdbc;
+    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public SortiesTraiteurPublieesAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public SortiesTraiteurPublieesAdaptateur(EntityManager entites, PorteeLocataire portee) {
+        this.entites = entites;
         this.portee = portee;
     }
 
@@ -45,8 +46,9 @@ public class SortiesTraiteurPublieesAdaptateur implements SortiesTraiteurPubliee
         portee.appliquer(locataire);
         List<UUID> origines = IntStream.range(0, service.articles())
                 .mapToObj(rang -> OrigineMouvement.traiteur(service.demande(), rang).id()).toList();
-        BigDecimal valeur = jdbc.sql(VALEUR).param("locataire", locataire.valeur()).param("site", service.site())
-                .param("type", TypeOrigine.TRAITEUR.name()).param("origines", origines).query(BigDecimal.class).single();
-        return valeur.max(BigDecimal.ZERO);
+        BigDecimal sortie = entites.createQuery(VALEUR, BigDecimal.class).setParameter("locataire", locataire.valeur())
+                .setParameter("site", service.site()).setParameter("type", TypeOrigine.TRAITEUR.name()).setParameter("origines", origines)
+                .getSingleResult();
+        return sortie == null ? BigDecimal.ZERO : sortie.negate().max(BigDecimal.ZERO);
     }
 }

@@ -42,6 +42,11 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
 | `starts_with(x, :p)` (préfixe) | `x like :motif escape '!'`, motif = préfixe dont `!`, `%` et `_` sont échappés par `!`, suivi de `%` | Échapper `!` en premier. Sans échappement, `_` et `%` d'une valeur saisie deviennent des jokers (VF-66, famille du journal de configuration) |
 | `EXISTS (SELECT 1 …)` | `existsBy…` dérivé | |
 | Jointure entre tables sans association | `from A a join B b on b.locataireId = a.locataireId and b.id = a.bId` | Toujours joindre aussi sur le tenant |
+| `(ARRAY_AGG(x ORDER BY d DESC) FILTER (WHERE c))[1]` (dernier d'un groupe, dans un agrégat) | sous-requête scalaire dans le `select` groupé : `(select e.x from E e where … e.g = m.g and c order by e.d desc, e.id desc limit 1)` | Corréler sur la colonne groupée ; `null` si aucune ligne ne répond (VF-72, dernier coût entrant) |
+| `SUM(x) OVER (… ORDER BY d, id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)` | `sum(x) over (partition by … order by d, id) - x` | Exact si l'ordre est total (identifiant en dernier) : le cadre par défaut s'arrête à la ligne courante |
+| `SIGN(x)::int` | `sign(x)` | Lire le résultat en `Number` |
+| `EXISTS` d'un filtre quelconque | `select 1 … ` + `setMaxResults(1).getResultList().isEmpty()` | S'arrête à la première ligne, comme `EXISTS` |
+| `id UUID DEFAULT gen_random_uuid()` non lu | identifiant tiré par `GenerateurIdentifiant`, puis `persist` | La valeur par défaut reste au schéma pour une version antérieure |
 
 ## 3. Pièges
 
@@ -103,6 +108,16 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
   de la base dépend de l'ordre (constat refusé après l'attestation), `flush` explicite avant l'`update`.
 - **Entité insérée puis suivie en HQL dans la même transaction** : `detach` après le `flush` de l'insertion, `flush` puis `clear` après
   les `update` ; sinon une relecture rend l'entité périmée de la session.
+- **Refus attendu d'une contrainte** (lot inconnu, prise déjà en cours) : `persist` puis `flush` **dans** le `try`. Hibernate 7 y lève
+  directement sa `ConstraintViolationException` (sous-classe de `PersistenceException`, `getKind()` dit la nature de la contrainte),
+  pas une `DataIntegrityViolationException` : Spring ne la traduit qu'à la sortie du `@Repository`. `ViolationUnicite.traduire` pour une unicité (VF-72).
+- **`SELECT … FOR UPDATE` puis `UPDATE … WHERE etat = …`** : un seul `update` conditionnel ; 0 ligne écrite rend le refus. Il prend le
+  même verrou et la seconde transaction réévalue la condition sur la version validée (VF-72, terminaison d'une prise).
+- **Filtres facultatifs nombreux** (période, denrée, numéro) : ajouter au texte la clause fixe de chaque critère présent, et ne lier
+  que ses paramètres ; aucun `cast(:p as …) is null`, aucune borne fictive (VF-72).
+- **Compte des groupes retenus par un `having`** (lots en stock) : `select count(*) from (select l.id … group by l.id having …) x`,
+  pas une sous-requête corrélée `(select sum(…) …) > 0` dans le `where`, que PostgreSQL exécute une fois par ligne (VF-72 : trois
+  fois plus lent sur 2 000 lots).
 - **Mesure** : une requête réécrite sur une table volumineuse repasse par `EXPLAIN` et par son tir JMeter (ENF-12).
 
 ## 4. Ajouter un SGBD

@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.inventaire.application.port.DenreesInve
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.DenreeInventaireVue;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.PriseHorsLigneVue;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.DenreeId;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.EtatPrise;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.PriseId;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.QuantiteSaisie;
 import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.UniteId;
@@ -29,18 +30,20 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Prise en cours d'un site lue sous la RLS du tenant ; le compte rejoué passe par la commande du module. Avant de compter, la ligne
+ * Prise en cours d'un site lue en HQL (ADR 0189) sous la RLS du tenant ; le compte rejoué passe par la commande du module. Avant de compter, la ligne
  * est relue : comptée par une autre personne après la lecture de la tablette, elle est rendue en conflit (ADR 0102), jamais écrasée.
  */
 @Component
 public class ComptesHorsLigneAdaptateur implements ComptesHorsLigne {
 
-    static final String PRISE = "SELECT id, commencee_le FROM inventaire.prise WHERE locataire_id = :locataire AND site_id = :site "
-            + "AND etat = 'EN_COURS'";
-    static final String LIGNES = "SELECT denree_id, quantite, comptee_le FROM inventaire.ligne_comptage "
-            + "WHERE locataire_id = :locataire AND prise_id = :prise ORDER BY denree_id";
-    static final String COMPTE = "SELECT comptee_par, comptee_le FROM inventaire.ligne_comptage WHERE locataire_id = :locataire "
-            + "AND prise_id = :prise AND denree_id = :denree AND comptee_le IS NOT NULL";
+    static final String PRISE = """
+            select p.id, p.commenceeLe from PriseJpa p where p.locataireId = :locataire and p.siteId = :site and p.etat = :enCours""";
+    static final String LIGNES = """
+            select l.denreeId, l.quantite, l.compteeLe from LigneComptageJpa l
+            where l.locataireId = :locataire and l.priseId = :prise order by l.denreeId""";
+    static final String COMPTE = """
+            select l.compteePar, l.compteeLe from LigneComptageJpa l
+            where l.locataireId = :locataire and l.priseId = :prise and l.denreeId = :denree and l.compteeLe is not null""";
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
@@ -64,19 +67,19 @@ public class ComptesHorsLigneAdaptateur implements ComptesHorsLigne {
             return Optional.empty();
         }
         portee.appliquer(locataire);
-        List<?> prises = entites.createNativeQuery(PRISE).setParameter("locataire", locataire.valeur()).setParameter("site", site.get())
-                .getResultList();
-        return prises.stream().findFirst().map(ligne -> (Object[]) ligne).map(colonnes -> new PriseHorsLigneVue((UUID) colonnes[0],
-                (Instant) colonnes[1], lignes(locataire, (UUID) colonnes[0])));
+        List<Object[]> prises = entites.createQuery(PRISE, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("site", site.get()).setParameter("enCours", EtatPrise.EN_COURS.name()).getResultList();
+        return prises.stream().findFirst().map(colonnes -> new PriseHorsLigneVue((UUID) colonnes[0], (Instant) colonnes[1],
+                lignes(locataire, (UUID) colonnes[0])));
     }
 
     @Override
     @Transactional
     public void compter(LocataireId locataire, Compte compte, Acteur auteur) {
         portee.appliquer(locataire);
-        List<?> inscrits = entites.createNativeQuery(COMPTE).setParameter("locataire", locataire.valeur())
+        List<Object[]> inscrits = entites.createQuery(COMPTE, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("prise", compte.priseId()).setParameter("denree", compte.denreeId()).getResultList();
-        inscrits.stream().map(ligne -> (Object[]) ligne)
+        inscrits.stream()
                 .filter(colonnes -> !auteur.sujet().equals(colonnes[0]))
                 .filter(colonnes -> compte.luLe().map(((Instant) colonnes[1])::isAfter).orElse(true))
                 .findFirst().ifPresent(colonnes -> {
@@ -89,8 +92,8 @@ public class ComptesHorsLigneAdaptateur implements ComptesHorsLigne {
     }
 
     private List<PriseHorsLigneVue.LigneHorsLigne> lignes(LocataireId locataire, UUID prise) {
-        List<Object[]> lignes = entites.createNativeQuery(LIGNES).setParameter("locataire", locataire.valeur()).setParameter("prise", prise)
-                .getResultList().stream().map(ligne -> (Object[]) ligne).toList();
+        List<Object[]> lignes = entites.createQuery(LIGNES, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("prise", prise).getResultList();
         Map<DenreeId, DenreeInventaireVue> connues = denrees.denrees(locataire, lignes.stream()
                 .map(colonnes -> new DenreeId((UUID) colonnes[0])).collect(Collectors.toSet()));
         return lignes.stream().filter(colonnes -> connues.containsKey(new DenreeId((UUID) colonnes[0]))).map(colonnes -> {

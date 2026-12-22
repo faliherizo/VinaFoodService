@@ -5,13 +5,13 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.port.PertesStockPubliees;
 import ca.vinaitsolution.vinafoodservice.inventaire.application.vue.PerteStockPublieeVue;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.inventaire.domaine.valeur.NatureMouvement;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,24 +20,30 @@ import java.util.stream.Collectors;
 
 /**
  * Implémente le port publié : le stock qui précède chaque mouvement est la somme glissante des mouvements antérieurs de la même
- * denrée au site (ordre de survenue, puis identifiant) ; une perte de la période qui le dépasse est rendue. Requête au texte fixe et
- * paramétrée ; la RLS isole le tenant, la requête le filtre aussi.
+ * denrée au site (ordre de survenue, puis identifiant) ; une perte de la période qui le dépasse est rendue. Requête HQL au texte fixe
+ * et paramétrée (ADR 0189) ; la RLS isole le tenant, la requête le filtre aussi.
  */
 @Component
 public class PertesStockPublieesAdaptateur implements PertesStockPubliees {
 
-    static final String PERTES = "SELECT site_id, id, denree_id, survenu_le, -quantite AS perdue, stock_avant FROM ("
-            + "SELECT site_id, id, denree_id, nature, quantite, survenu_le, COALESCE(SUM(quantite) OVER (PARTITION BY site_id, denree_id "
-            + "ORDER BY survenu_le, id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0) AS stock_avant "
-            + "FROM inventaire.mouvement WHERE locataire_id = :locataire AND site_id IN (:sites) AND survenu_le < :jusqua) m "
-            + "WHERE nature = 'PERTE' AND survenu_le >= :depuis AND -quantite > stock_avant "
-            + "ORDER BY site_id, survenu_le, id LIMIT :limite";
+    /**
+     * Stock avant chaque mouvement : somme cumulée de la denrée au site, ordre total (survenue, identifiant), moins le mouvement
+     * lui-même — la même valeur que le cadre {@code ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING}, sans cadre explicite.
+     */
+    static final String PERTES = """
+            select m.siteId, m.id, m.denreeId, m.survenuLe, m.quantite, m.stockAvant from (
+              select x.siteId as siteId, x.id as id, x.denreeId as denreeId, x.nature as nature, x.quantite as quantite,
+                x.survenuLe as survenuLe,
+                sum(x.quantite) over (partition by x.siteId, x.denreeId order by x.survenuLe, x.id) - x.quantite as stockAvant
+              from MouvementJpa x where x.locataireId = :locataire and x.siteId in (:sites) and x.survenuLe < :jusqua) m
+            where m.nature = :perte and m.survenuLe >= :depuis and m.quantite + m.stockAvant < 0
+            order by m.siteId, m.survenuLe, m.id""";
 
-    private final JdbcClient jdbc;
+    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public PertesStockPublieesAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public PertesStockPublieesAdaptateur(EntityManager entites, PorteeLocataire portee) {
+        this.entites = entites;
         this.portee = portee;
     }
 
@@ -53,9 +59,10 @@ public class PertesStockPublieesAdaptateur implements PertesStockPubliees {
             return Map.of();
         }
         portee.appliquer(locataire);
-        List<Lue> lues = jdbc.sql(PERTES).param("locataire", locataire.valeur()).param("sites", demande.sites())
-                .param("depuis", Timestamp.from(demande.depuis())).param("jusqua", Timestamp.from(demande.jusqua()))
-                .param("limite", PERTES_MAX + 1).query((ligne, rang) -> lue(ligne)).list();
+        List<Lue> lues = entites.createQuery(PERTES, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("sites", List.copyOf(demande.sites())).setParameter("perte", NatureMouvement.PERTE.name())
+                .setParameter("depuis", demande.depuis()).setParameter("jusqua", demande.jusqua()).setMaxResults(PERTES_MAX + 1)
+                .getResultList().stream().map(PertesStockPublieesAdaptateur::lue).toList();
         if (lues.size() > PERTES_MAX) {
             throw new IllegalArgumentException("au plus " + PERTES_MAX + " pertes par lecture");
         }
@@ -63,9 +70,8 @@ public class PertesStockPublieesAdaptateur implements PertesStockPubliees {
                 Collectors.toList())));
     }
 
-    private static Lue lue(ResultSet ligne) throws SQLException {
-        return new Lue(ligne.getObject("site_id", UUID.class), new PerteStockPublieeVue(ligne.getObject("id", UUID.class),
-                ligne.getObject("denree_id", UUID.class), ligne.getTimestamp("survenu_le").toInstant(), ligne.getBigDecimal("perdue"),
-                ligne.getBigDecimal("stock_avant")));
+    private static Lue lue(Object[] ligne) {
+        return new Lue((UUID) ligne[0], new PerteStockPublieeVue((UUID) ligne[1], (UUID) ligne[2], (Instant) ligne[3],
+                ((BigDecimal) ligne[4]).negate(), (BigDecimal) ligne[5]));
     }
 }
