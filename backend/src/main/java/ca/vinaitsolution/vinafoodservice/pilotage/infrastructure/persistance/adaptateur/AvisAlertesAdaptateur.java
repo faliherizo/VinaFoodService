@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.AvisAlertesLe
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.port.AvisAlertesRepository;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AvisAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AvisAlerteId;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.LectureAvis;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.depot.AvisAlertesDepot;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.persistance.jpa.AvisAlerteJpa;
@@ -44,9 +45,12 @@ public class AvisAlertesAdaptateur implements AvisAlertesRepository, AvisAlertes
 
     @Override
     @Transactional
-    public boolean marquerLu(LocataireId locataire, AvisAlerteId avis, String destinataire, Instant le) {
+    public LectureAvis marquerLu(LocataireId locataire, AvisAlerteId avis, String destinataire, Instant le) {
         portee.appliquer(locataire);
-        return depot.marquerLu(locataire.valeur(), avis.valeur(), destinataire, le) == 1;
+        if (depot.marquerLu(locataire.valeur(), avis.valeur(), destinataire, le) == 1) {
+            return LectureAvis.LU;
+        }
+        return depot.estAuDestinataire(locataire.valeur(), avis.valeur(), destinataire) ? LectureAvis.DEJA_LU : LectureAvis.INTROUVABLE;
     }
 
     @Override

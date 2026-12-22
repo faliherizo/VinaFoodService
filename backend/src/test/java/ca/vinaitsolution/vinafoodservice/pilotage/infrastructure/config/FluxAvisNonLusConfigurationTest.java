@@ -8,19 +8,37 @@ import ca.vinaitsolution.vinafoodservice.pilotage.doublure.RecepteurFluxMemoire;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.flux.adaptateur.FluxAvisNonLusAdaptateur;
 import ca.vinaitsolution.vinafoodservice.pilotage.infrastructure.proprietes.ProprietesFluxAvis;
 import ca.vinaitsolution.vinafoodservice.support.HorlogeReglable;
+import ca.vinaitsolution.vinafoodservice.support.Recepteurs;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.scheduling.config.ScheduledTaskRegistrar;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Réglages du flux du compteur (VF-77, ADR 0194) : valeurs par défaut, et battement planifié à la cadence réglée. */
+/** Réglages du flux du compteur (VF-77, ADR 0194) : valeurs par défaut, battement sur son propre fil, qui survit à un échec. */
 class FluxAvisNonLusConfigurationTest {
 
     private final ConfigurationFluxAvisNonLus configuration = new ConfigurationFluxAvisNonLus();
+    private final List<AutoCloseable> fils = new ArrayList<>();
+
+    @AfterEach
+    void arreterLesBattements() {
+        fils.forEach(FluxAvisNonLusConfigurationTest::arreter);
+    }
+
+    private static void arreter(AutoCloseable fil) {
+        try {
+            fil.close();
+        } catch (Exception echec) {
+            throw new IllegalStateException(echec);
+        }
+    }
 
     @Test
     void doitPrendreLesValeursParDefautQuandRienNEstRegle() {
@@ -60,25 +78,41 @@ class FluxAvisNonLusConfigurationTest {
     }
 
     @Test
-    void doitPlanifierLeBattementALaCadenceReglee() {
+    void doitBattreSurSonPropreFilALaCadenceReglee() {
         // Arrange
-        ProprietesFluxAvis proprietes = new ProprietesFluxAvis(Duration.ofSeconds(10), 2, 3);
-        FluxAvisNonLusAdaptateur flux = configuration.fluxAvisNonLus(sources(), new DiffusionEntreInstancesMemoire(), proprietes);
-        ScheduledTaskRegistrar registre = new ScheduledTaskRegistrar();
+        ProprietesFluxAvis proprietes = new ProprietesFluxAvis(Duration.ofMillis(50), 2, 3);
+        FluxAvisNonLusAdaptateur flux = configuration.fluxAvisNonLus(sources(registre()), new DiffusionEntreInstancesMemoire(), proprietes);
+        RecepteurFluxMemoire recepteur = new RecepteurFluxMemoire();
+        flux.ouvrir(new LocataireId(UUID.randomUUID()), "chef", Instant.parse("2026-12-22T15:15:00Z"), recepteur);
 
         // Act
-        configuration.battementFluxAvisNonLus(flux, proprietes).configureTasks(registre);
+        fils.add(configuration.battementFluxAvisNonLus(flux, proprietes));
 
         // Assert
-        assertThat(registre.getFixedDelayTaskList()).singleElement()
-                .satisfies(tache -> assertThat(tache.getIntervalDuration()).isEqualTo(Duration.ofSeconds(10)));
+        assertThat(Recepteurs.attendre(() -> recepteur.battements.get() >= 2)).isTrue();
+    }
+
+    @Test
+    void doitContinuerDeBattreApresUnBattementEnEchec() {
+        // Arrange
+        AtomicInteger releves = new AtomicInteger();
+        ProprietesFluxAvis proprietes = new ProprietesFluxAvis(Duration.ofMillis(50), 2, 3);
+        FluxAvisNonLusAdaptateur flux = configuration.fluxAvisNonLus(sources(registreEnPanne(releves)), new DiffusionEntreInstancesMemoire(),
+                proprietes);
+        flux.ouvrir(new LocataireId(UUID.randomUUID()), "chef", Instant.parse("2026-12-22T15:15:00Z"), new RecepteurFluxMemoire());
+
+        // Act
+        fils.add(configuration.battementFluxAvisNonLus(flux, proprietes));
+
+        // Assert
+        assertThat(Recepteurs.attendre(() -> releves.get() >= 2)).isTrue();
     }
 
     @Test
     void doitInscrireLesFluxALaDiffusionDesSignaux() {
         // Arrange
         DiffusionEntreInstancesMemoire diffusion = new DiffusionEntreInstancesMemoire();
-        FluxAvisNonLusAdaptateur flux = configuration.fluxAvisNonLus(sources(), diffusion, new ProprietesFluxAvis(null, 0, 0));
+        FluxAvisNonLusAdaptateur flux = configuration.fluxAvisNonLus(sources(registre()), diffusion, new ProprietesFluxAvis(null, 0, 0));
         configuration.ecouteFluxAvisNonLus(flux);
         RecepteurFluxMemoire recepteur = new RecepteurFluxMemoire();
         flux.ouvrir(new LocataireId(UUID.randomUUID()), "chef", Instant.parse("2026-12-22T15:15:00Z"), recepteur);
@@ -104,8 +138,24 @@ class FluxAvisNonLusConfigurationTest {
         };
     }
 
-    private FluxAvisNonLusAdaptateur.Sources sources() {
-        return configuration.sourcesFluxAvisNonLus(new AvisAlertesMemoire(), registre(),
+    /** Registre dont chaque relevé échoue, et qui compte ses relevés. */
+    private static RegistreLocataires registreEnPanne(AtomicInteger releves) {
+        return new RegistreLocataires() {
+            @Override
+            public boolean estActif(LocataireId locataire) {
+                releves.incrementAndGet();
+                throw new IllegalStateException("registre d'essai en panne");
+            }
+
+            @Override
+            public boolean estAdministrateurInitial(LocataireId locataire, String sujet) {
+                return false;
+            }
+        };
+    }
+
+    private FluxAvisNonLusAdaptateur.Sources sources(RegistreLocataires registre) {
+        return configuration.sourcesFluxAvisNonLus(new AvisAlertesMemoire(), registre,
                 new HorlogeReglable(Instant.parse("2026-12-22T15:00:00Z")));
     }
 }

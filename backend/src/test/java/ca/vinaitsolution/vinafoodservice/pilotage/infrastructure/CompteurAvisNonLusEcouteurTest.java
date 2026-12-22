@@ -22,7 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Signal du compteur après la validation d'une émission ou d'une lecture (VF-77, ADR 0194) : un signal par destinataire, dans une
- * transaction propre ; un échec est journalisé sans sujet et n'interrompt pas l'appelant.
+ * transaction propre ; le sujet n'y passe qu'en empreinte ; un signal invalide est écarté seul ; un échec est journalisé sans sujet et
+ * n'interrompt pas l'appelant.
  */
 class CompteurAvisNonLusEcouteurTest {
 
@@ -38,7 +39,7 @@ class CompteurAvisNonLusEcouteurTest {
         ecouteur.emis(new AvisAlertesEmis(TENANT, Set.of("chef", "gerant")));
 
         // Assert
-        assertThat(diffusion.publies).containsExactlyInAnyOrder(TENANT.valeur() + " chef", TENANT.valeur() + " gerant");
+        assertThat(diffusion.publies).containsExactlyInAnyOrder(signal("chef"), signal("gerant"));
     }
 
     @Test
@@ -47,7 +48,7 @@ class CompteurAvisNonLusEcouteurTest {
         ecouteur.lu(new AvisAlerteLu(TENANT, "chef"));
 
         // Assert
-        assertThat(diffusion.publies).containsExactly(TENANT.valeur() + " chef");
+        assertThat(diffusion.publies).containsExactly(signal("chef"));
     }
 
     @Test
@@ -60,22 +61,74 @@ class CompteurAvisNonLusEcouteurTest {
     }
 
     @Test
-    void doitJournaliserLEchecSansLeSujetNiInterrompreLAppelant() {
+    void doitEcarterLeSeulSignalInvalideEtSignalerLesAutresDestinataires() {
         // Arrange
-        String sujetTropLong = "chef-".repeat(DiffusionEntreInstances.OCTETS_MAX);
+        DiffusionEntreInstancesMemoire acceptes = new DiffusionEntreInstancesMemoire();
+        CompteurAvisNonLusEcouteur refusantChef = new CompteurAvisNonLusEcouteur(flux(new RefusDuChef(acceptes)), transactions);
         JournalCapture capture = JournalCapture.de(CompteurAvisNonLusEcouteur.class);
 
         // Act
-        ecouteur.lu(new AvisAlerteLu(TENANT, sujetTropLong));
+        refusantChef.emis(new AvisAlertesEmis(TENANT, Set.of("chef", "gerant")));
 
         // Assert
         capture.close();
-        assertThat(diffusion.publies).isEmpty();
+        assertThat(acceptes.publies).containsExactly(signal("gerant"));
+        assertThat(transactions.validees).isEqualTo(1);
         assertThat(capture.lignes()).singleElement().satisfies(ligne -> assertThat(ligne.getFormattedMessage())
                 .contains(TENANT.valeur().toString(), "IllegalArgumentException").doesNotContain("chef"));
     }
 
-    private static FluxAvisNonLusAdaptateur flux(DiffusionEntreInstancesMemoire diffusion) {
+    @Test
+    void doitJournaliserLEchecDuLotSansLeSujetNiInterrompreLAppelant() {
+        // Arrange
+        CompteurAvisNonLusEcouteur enPanne = new CompteurAvisNonLusEcouteur(flux(new DiffusionEnPanne()), transactions);
+        JournalCapture capture = JournalCapture.de(CompteurAvisNonLusEcouteur.class);
+
+        // Act
+        enPanne.lu(new AvisAlerteLu(TENANT, "chef"));
+
+        // Assert
+        capture.close();
+        assertThat(capture.lignes()).singleElement().satisfies(ligne -> assertThat(ligne.getFormattedMessage())
+                .contains(TENANT.valeur().toString(), "IllegalStateException").doesNotContain("chef"));
+    }
+
+    private static String signal(String destinataire) {
+        return TENANT.valeur() + " " + FluxAvisNonLusAdaptateur.empreinte(TENANT, destinataire);
+    }
+
+    /** Diffusion qui refuse, avant la base, le signal du chef, et transmet les autres. */
+    private record RefusDuChef(DiffusionEntreInstances suite) implements DiffusionEntreInstances {
+
+        @Override
+        public void publier(String canal, String message) {
+            if (message.equals(signal("chef"))) {
+                throw new IllegalArgumentException("message refusé");
+            }
+            suite.publier(canal, message);
+        }
+
+        @Override
+        public Ecoute ecouter(String canal, Recepteur recepteur) {
+            return suite.ecouter(canal, recepteur);
+        }
+    }
+
+    /** Diffusion dont la base est injoignable. */
+    private static final class DiffusionEnPanne implements DiffusionEntreInstances {
+
+        @Override
+        public void publier(String canal, String message) {
+            throw new IllegalStateException("base injoignable");
+        }
+
+        @Override
+        public Ecoute ecouter(String canal, Recepteur recepteur) {
+            return () -> { };
+        }
+    }
+
+    private static FluxAvisNonLusAdaptateur flux(DiffusionEntreInstances diffusion) {
         RegistreLocataires registre = new RegistreLocataires() {
             @Override
             public boolean estActif(LocataireId locataire) {

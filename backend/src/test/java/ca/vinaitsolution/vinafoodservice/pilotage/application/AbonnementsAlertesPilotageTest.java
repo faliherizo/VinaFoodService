@@ -407,6 +407,24 @@ class AbonnementsAlertesPilotageTest {
     }
 
     @Test
+    void doitAccepterSansRienPublierLaLectureDUnAvisDejaLu() {
+        // Arrange
+        AvisAlerte avis = new AvisAlerte(UUID.randomUUID(), "chef", new AvisAlerte.Objet("A", TypeAlerte.SURPLUS, UUID.randomUUID()),
+                alertes.horloge.maintenant(), Optional.empty());
+        banc.avis.emettre(alertes.locataire, List.of(avis));
+        MarquerAvisLuCommande lecture = new MarquerAvisLuCommande(alertes.locataire, BancAlertes.CHEF, new AvisAlerteId(avis.id()));
+        banc.marquer().traiter(lecture);
+        banc.publies.clear();
+
+        // Act
+        Throwable refus = catchThrowable(() -> banc.marquer().traiter(lecture));
+
+        // Assert
+        assertThat(refus).isNull();
+        assertThat(banc.publies).isEmpty();
+    }
+
+    @Test
     void doitNeRienPublierQuandLAvisEstIntrouvable() {
         // Arrange
         MarquerAvisLuCommande inconnu = new MarquerAvisLuCommande(alertes.locataire, BancAlertes.CHEF, new AvisAlerteId(UUID.randomUUID()));

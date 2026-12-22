@@ -130,12 +130,37 @@ class FluxAvisNonLusAdaptateurTest implements FluxAvisNonLusContrat {
     }
 
     @Test
-    void doitPublierUnSignalParDestinataireSansNombre() {
+    void doitPublierUnSignalParDestinataireSansNombreNiSujetEnClair() {
+        // Arrange
+        String attendu = TENANT.valeur() + " " + FluxAvisNonLusAdaptateur.empreinte(TENANT, "chef");
+
         // Act
         instance.signaler(TENANT, Set.of("chef"));
 
         // Assert
-        assertThat(diffusion.publies).containsExactly(TENANT.valeur() + " chef");
+        assertThat(diffusion.publies).singleElement().satisfies(signal -> assertThat(signal).isEqualTo(attendu).doesNotContain("chef"));
+    }
+
+    @Test
+    void doitDonnerAuMemeSujetUneEmpreinteDifferenteDansChaqueTenant() {
+        // Act
+        List<String> empreintes = List.of(FluxAvisNonLusAdaptateur.empreinte(TENANT, "chef"), FluxAvisNonLusAdaptateur.empreinte(AUTRE, "chef"),
+                FluxAvisNonLusAdaptateur.empreinte(TENANT, "gerant"));
+
+        // Assert
+        assertThat(empreintes).doesNotHaveDuplicates().allSatisfy(empreinte -> assertThat(empreinte).hasSize(43).doesNotContain("chef"));
+    }
+
+    @Test
+    void doitIgnorerUnSignalDontLEmpreinteNeDesignePersonneIci() {
+        // Arrange
+        RecepteurFluxMemoire recepteur = ouvrir(TENANT, "chef");
+
+        // Act
+        instance.recevoir(TENANT.valeur() + " chef");
+
+        // Assert
+        assertThat(recepteur.nombres).containsExactly(0L);
     }
 
     @Test

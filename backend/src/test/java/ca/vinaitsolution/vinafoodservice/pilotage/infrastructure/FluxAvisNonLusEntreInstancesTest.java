@@ -64,7 +64,8 @@ class FluxAvisNonLusEntreInstancesTest extends IntegrationPostgres {
     @BeforeEach
     void demarrerLaSecondeInstance() {
         Jetons.inscrire(tenant.valeur());
-        diffusion = new DiffusionEntreInstancesPostgresqlAdaptateur(jdbc, source, Duration.ofMillis(50), Duration.ofMillis(200));
+        diffusion = new DiffusionEntreInstancesPostgresqlAdaptateur(jdbc, source, horloge,
+                new DiffusionEntreInstancesPostgresqlAdaptateur.Reglages(Duration.ofMillis(50), Duration.ofMillis(200), Duration.ofSeconds(30)));
         seconde = new FluxAvisNonLusAdaptateur(new FluxAvisNonLusAdaptateur.Sources(lecture, registre, horloge), diffusion,
                 new FluxAvisNonLusAdaptateur.Limites(5, 10));
         Recepteurs.Memoire prete = new Recepteurs.Memoire();

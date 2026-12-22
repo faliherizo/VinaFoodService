@@ -18,7 +18,8 @@ import java.util.Set;
 /**
  * Compteur des avis non lus poussé (VF-77, ADR 0194) : après la validation d'une émission ou d'une lecture, le changement est signalé
  * à toutes les instances, dans une transaction propre ({@code REQUIRES_NEW}) que la base livre à sa validation. Un échec n'annule ni
- * l'avis ni sa lecture : le compteur reste relu chaque minute ; il est journalisé (tenant et type d'exception, jamais un sujet).
+ * l'avis ni sa lecture : le compteur reste relu chaque minute ; il est journalisé (tenant et type d'exception, jamais un sujet). Un
+ * signal refusé avant d'atteindre la base (message invalide) est écarté seul : les autres destinataires du lot sont signalés.
  */
 @Component
 public class CompteurAvisNonLusEcouteur {
@@ -46,10 +47,19 @@ public class CompteurAvisNonLusEcouteur {
 
     private void signaler(LocataireId locataire, Set<String> destinataires) {
         try {
-            transaction.executeWithoutResult(statut -> flux.signaler(locataire, destinataires));
+            transaction.executeWithoutResult(statut -> destinataires.forEach(destinataire -> signaler(locataire, destinataire)));
         } catch (RuntimeException echec) {
             JOURNAL.warn("Signal du compteur des avis en échec pour le tenant {} ({})", locataire.valeur(),
                     echec.getClass().getSimpleName());
+        }
+    }
+
+    private void signaler(LocataireId locataire, String destinataire) {
+        try {
+            flux.signaler(locataire, Set.of(destinataire));
+        } catch (IllegalArgumentException invalide) {
+            JOURNAL.warn("Signal du compteur des avis écarté pour le tenant {} ({})", locataire.valeur(),
+                    invalide.getClass().getSimpleName());
         }
     }
 }

@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.AvisAlertesLe
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.port.AvisAlertesRepository;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AvisAlerte;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.AvisAlerteId;
+import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.LectureAvis;
 import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 import org.junit.jupiter.api.Test;
 
@@ -81,10 +82,10 @@ public interface AvisAlertesContrat {
         ecriture().marquerLu(locataire(), new AvisAlerteId(avis.id()), "chef", LE.plusSeconds(60));
 
         // Act
-        boolean relu = ecriture().marquerLu(locataire(), new AvisAlerteId(avis.id()), "chef", LE.plusSeconds(120));
+        LectureAvis relu = ecriture().marquerLu(locataire(), new AvisAlerteId(avis.id()), "chef", LE.plusSeconds(120));
 
         // Assert
-        assertThat(relu).isTrue();
+        assertThat(relu).isEqualTo(LectureAvis.DEJA_LU);
         assertThat(lecture().avis(locataire(), "chef", new Pagination(1, 20)).elements().getFirst().luLe())
                 .contains(LE.plusSeconds(60));
     }
@@ -95,10 +96,10 @@ public interface AvisAlertesContrat {
         AvisAlerte avis = emis();
 
         // Act
-        boolean dAutrui = ecriture().marquerLu(locataire(), new AvisAlerteId(avis.id()), "gerant", LE);
+        LectureAvis dAutrui = ecriture().marquerLu(locataire(), new AvisAlerteId(avis.id()), "gerant", LE);
 
         // Assert
-        assertThat(dAutrui).isFalse();
+        assertThat(dAutrui).isEqualTo(LectureAvis.INTROUVABLE);
         assertThat(lecture().nonLus(locataire(), "chef")).isEqualTo(1);
     }
 
@@ -108,10 +109,10 @@ public interface AvisAlertesContrat {
         emis();
 
         // Act
-        boolean inconnu = ecriture().marquerLu(locataire(), new AvisAlerteId(UUID.randomUUID()), "chef", LE);
+        LectureAvis inconnu = ecriture().marquerLu(locataire(), new AvisAlerteId(UUID.randomUUID()), "chef", LE);
 
         // Assert
-        assertThat(inconnu).isFalse();
+        assertThat(inconnu).isEqualTo(LectureAvis.INTROUVABLE);
     }
 
     @Test
@@ -120,10 +121,10 @@ public interface AvisAlertesContrat {
         AvisAlerte avis = emis();
 
         // Act
-        boolean autreTenant = ecriture().marquerLu(autreLocataire(), new AvisAlerteId(avis.id()), "chef", LE);
+        LectureAvis autreTenant = ecriture().marquerLu(autreLocataire(), new AvisAlerteId(avis.id()), "chef", LE);
 
         // Assert
-        assertThat(autreTenant).isFalse();
+        assertThat(autreTenant).isEqualTo(LectureAvis.INTROUVABLE);
         assertThat(lecture().nonLus(locataire(), "chef")).isEqualTo(1);
     }
 

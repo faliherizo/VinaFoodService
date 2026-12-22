@@ -39,11 +39,17 @@ public interface AvisAlertesDepot extends Repository<AvisAlerteJpa, AvisAlerteJp
             on conflict (locataireId, cle, destinataire) do nothing""")
     int emettre(@Param("avis") AvisAlerteJpa avis);
 
-    /** Garde l'instant de la première lecture ; 0 ligne si l'avis n'est pas celui du destinataire. */
+    /** Marque lu l'avis non lu du destinataire ; 0 ligne s'il est déjà lu, inconnu ou d'une autre personne. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
-            update AvisAlerteJpa a set a.luLe = coalesce(a.luLe, :le)
-            where a.locataireId = :locataire and a.id = :id and a.destinataire = :destinataire""")
+            update AvisAlerteJpa a set a.luLe = :le
+            where a.locataireId = :locataire and a.id = :id and a.destinataire = :destinataire and a.luLe is null""")
     int marquerLu(@Param("locataire") UUID locataire, @Param("id") UUID id, @Param("destinataire") String destinataire,
                   @Param("le") Instant le);
+
+    /** Vrai si l'avis est celui du destinataire (lu ou non). */
+    @Query("""
+            select count(a) > 0 from AvisAlerteJpa a
+            where a.locataireId = :locataire and a.id = :id and a.destinataire = :destinataire""")
+    boolean estAuDestinataire(@Param("locataire") UUID locataire, @Param("id") UUID id, @Param("destinataire") String destinataire);
 }

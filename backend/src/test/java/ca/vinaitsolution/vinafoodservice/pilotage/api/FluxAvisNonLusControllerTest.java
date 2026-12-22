@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinafoodservice.pilotage.domaine.valeur.TypeAlerte;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import ca.vinaitsolution.vinafoodservice.support.Jetons;
 import ca.vinaitsolution.vinafoodservice.support.Recepteurs;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -22,6 +23,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.io.UnsupportedEncodingException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -41,8 +43,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Flux du compteur de mes avis non lus de bout en bout sur PostgreSQL réel (VF-77, ADR 0194) : nombre envoyé à l'ouverture, poussé à
- * l'émission par le passage des avis et à la lecture dans un autre onglet, à la seule personne de son tenant ; refus sans jeton, au-delà
- * de la limite par personne, et pour un jeton de la plateforme.
+ * l'émission par le passage des avis et à la lecture dans un autre onglet, à la seule personne de son tenant ; refus sans jeton et
+ * au-delà de la limite par personne. Chaque flux ouvert est fermé en fin d'essai.
  */
 class FluxAvisNonLusControllerTest extends IntegrationPostgres {
 
@@ -61,6 +63,13 @@ class FluxAvisNonLusControllerTest extends IntegrationPostgres {
     private final UUID tenant = UUID.randomUUID();
     private final String chef = Jetons.porteurSujet(tenant, "chef-vf77");
     private final String gerant = Jetons.porteurSujet(tenant, "gerant-vf77");
+    private final List<MvcResult> ouverts = new ArrayList<>();
+
+    @AfterEach
+    void fermerLesFlux() {
+        ouverts.stream().filter(flux -> flux.getRequest().isAsyncStarted())
+                .forEach(flux -> flux.getRequest().getAsyncContext().complete());
+    }
 
     @Test
     void doitEnvoyerMonNombreDAvisNonLusDesLOuverture() throws Exception {
@@ -77,7 +86,7 @@ class FluxAvisNonLusControllerTest extends IntegrationPostgres {
     @Test
     void doitOuvrirUnFluxDEvenementsQueNiLeNavigateurNiNginxNeRetiennent() throws Exception {
         // Act
-        ResultActions flux = mvc.perform(get(FLUX).header(HttpHeaders.AUTHORIZATION, chef));
+        ResultActions flux = demander(chef);
 
         // Assert
         flux.andExpect(status().isOk()).andExpect(request().asyncStarted())
@@ -180,7 +189,14 @@ class FluxAvisNonLusControllerTest extends IntegrationPostgres {
     }
 
     private MvcResult ouvrir(String jeton) throws Exception {
-        return mvc.perform(get(FLUX).header(HttpHeaders.AUTHORIZATION, jeton)).andExpect(request().asyncStarted()).andReturn();
+        return demander(jeton).andExpect(request().asyncStarted()).andReturn();
+    }
+
+    /** Demande le flux et le retient, pour le fermer en fin d'essai. */
+    private ResultActions demander(String jeton) throws Exception {
+        ResultActions demande = mvc.perform(get(FLUX).header(HttpHeaders.AUTHORIZATION, jeton));
+        ouverts.add(demande.andReturn());
+        return demande;
     }
 
     private List<UUID> emettre(UUID locataire, String destinataire, int nombre) {

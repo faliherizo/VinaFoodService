@@ -9,7 +9,11 @@ import ca.vinaitsolution.vinafoodservice.pilotage.application.port.FluxAvisNonLu
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,13 +26,14 @@ import java.util.stream.Stream;
 
 /**
  * Flux du compteur des avis non lus tenus par cette instance (VF-77, ADR 0194). Un avis émis ou lu est signalé à toutes les instances
- * par {@link DiffusionEntreInstances} (tenant et sujet, sans nombre) ; chaque instance qui tient un flux de cette personne recompte
+ * par {@link DiffusionEntreInstances} (tenant et empreinte du sujet, sans nombre : le sujet ne passe pas en clair par la base) ;
+ * chaque instance qui tient un flux de cette personne recompte
  * ({@link AvisAlertesLecture#nonLus}, portée du tenant) et le pousse. Au (r)établissement de l'écoute, les signaux perdus sont
  * rattrapés en recomptant tous les flux. Le battement ferme les flux échus et ceux d'un tenant qui n'est plus actif.
  */
 public class FluxAvisNonLusAdaptateur implements FluxAvisNonLus, DiffusionEntreInstances.Recepteur {
 
-    /** Canal de la diffusion entre instances ; un message vaut {@code <tenant> <sujet>}. */
+    /** Canal de la diffusion entre instances ; un message vaut {@code <tenant> <empreinte du sujet>}. */
     public static final String CANAL = "vinafood_avis_non_lus";
     private static final Logger JOURNAL = LoggerFactory.getLogger(FluxAvisNonLusAdaptateur.class);
     private static final char SEPARATEUR = ' ';
@@ -53,7 +58,12 @@ public class FluxAvisNonLusAdaptateur implements FluxAvisNonLus, DiffusionEntreI
         }
     }
 
-    private record Personne(LocataireId locataire, String destinataire) {
+    /** Personne suivie ; son empreinte est celle du signal qui la désigne. */
+    private record Personne(LocataireId locataire, String destinataire, String empreinte) {
+
+        Personne(LocataireId locataire, String destinataire) {
+            this(locataire, destinataire, FluxAvisNonLusAdaptateur.empreinte(locataire, destinataire));
+        }
     }
 
     private final Sources sources;
@@ -74,7 +84,22 @@ public class FluxAvisNonLusAdaptateur implements FluxAvisNonLus, DiffusionEntreI
 
     /** Signale à toutes les instances que le nombre de ces destinataires a changé. */
     public void signaler(LocataireId locataire, Set<String> destinataires) {
-        destinataires.forEach(destinataire -> diffusion.publier(CANAL, locataire.valeur().toString() + SEPARATEUR + destinataire));
+        destinataires.forEach(destinataire -> diffusion.publier(CANAL,
+                locataire.valeur().toString() + SEPARATEUR + empreinte(locataire, destinataire)));
+    }
+
+    /**
+     * Empreinte du sujet dans un signal : SHA-256 du tenant et du sujet, en Base64 URL sans remplissage. Le tenant sale l'empreinte
+     * (une même personne a une empreinte différente dans chaque tenant) ; aucune clé n'est à partager entre les instances.
+     */
+    public static String empreinte(LocataireId locataire, String destinataire) {
+        try {
+            byte[] octets = MessageDigest.getInstance("SHA-256")
+                    .digest((locataire.valeur() + "\n" + destinataire).getBytes(StandardCharsets.UTF_8));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(octets);
+        } catch (NoSuchAlgorithmException absent) {
+            throw new IllegalStateException("SHA-256 absent de la plateforme Java", absent);
+        }
     }
 
     @Override
@@ -105,7 +130,7 @@ public class FluxAvisNonLusAdaptateur implements FluxAvisNonLus, DiffusionEntreI
             JOURNAL.warn("Signal du compteur des avis mal formé, ignoré");
             return;
         }
-        pousser(new Personne(locataire.get(), message.substring(separateur + 1)));
+        designee(locataire.get(), message.substring(separateur + 1)).ifPresent(this::pousser);
     }
 
     @Override
@@ -139,11 +164,16 @@ public class FluxAvisNonLusAdaptateur implements FluxAvisNonLus, DiffusionEntreI
         synchronized (flux) {
             siens = flux.getOrDefault(personne, List.of());
         }
-        if (siens.isEmpty()) {
-            return;
-        }
         long nombre = compter(personne);
         siens.forEach(courant -> courant.envoyer(nombre));
+    }
+
+    /** Personne suivie ici que le signal désigne ; aucune si personne ne la suit sur cette instance. */
+    private Optional<Personne> designee(LocataireId locataire, String empreinte) {
+        synchronized (flux) {
+            return flux.keySet().stream()
+                    .filter(personne -> personne.locataire().equals(locataire) && personne.empreinte().equals(empreinte)).findFirst();
+        }
     }
 
     private long compter(Personne personne) {
