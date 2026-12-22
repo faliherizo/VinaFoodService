@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persi
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.LigneCommandeJpa;
 import org.springframework.data.repository.Repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -10,4 +11,9 @@ import java.util.UUID;
 public interface LigneCommandeDepot extends Repository<LigneCommandeJpa, LigneCommandeJpa.Cle> {
 
     List<LigneCommandeJpa> findByLocataireIdAndCommandeIdOrderByDenreeNomAscDenreeIdAsc(UUID locataireId, UUID commandeId);
+
+    /** Articles attendus à la réception : lignes commandées au-delà du seuil (zéro), par nom. */
+    List<LigneCommandeJpa> findByLocataireIdAndCommandeIdAndCommandeeGreaterThanOrderByDenreeNomAscDenreeIdAsc(UUID locataireId,
+                                                                                                             UUID commandeId,
+                                                                                                             BigDecimal seuil);
 }

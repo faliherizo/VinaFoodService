@@ -91,6 +91,17 @@ Liste des classes à migrer : `backend/src/test/resources/architecture/acces-sgb
   lent qu'une colonne sur une grande table (VF-70 : environ deux fois).
 - **Remplacer en bloc puis réinsérer sous la même clé** : si la ligne a été lue dans la transaction, `persist` échoue. L'effacement HQL
   porte `clearAutomatically = true`.
+- **Compteur `INSERT … ON CONFLICT DO UPDATE … RETURNING`** : `update … set n = n + 1` (verrou de la ligne), sinon `insert … on conflict
+  do nothing` du premier rang, sinon (création simultanée perdue) un second `update` ; puis relire `n` dans la même transaction
+  (VF-71, `NumerosCommandeRepositoryAdaptateur`).
+- **Dernière ligne par groupe dans une jointure** (`JOIN LATERAL … ORDER BY rang DESC LIMIT 1`) : joindre avec
+  `k.rang = (select max(d.rang) … corrélé)` dans le `on`, `left join` si la ligne peut manquer ; valable si `rang` est unique dans le
+  groupe (clé primaire).
+- **`bool_or(x is not null)`** : `count(x) > 0` en Java.
+- **Insertions puis écriture HQL d'une autre table** : l'`update` HQL ne vide vers la base que les tables qu'il cite. Si un déclencheur
+  de la base dépend de l'ordre (constat refusé après l'attestation), `flush` explicite avant l'`update`.
+- **Entité insérée puis suivie en HQL dans la même transaction** : `detach` après le `flush` de l'insertion, `flush` puis `clear` après
+  les `update` ; sinon une relecture rend l'entité périmée de la session.
 - **Mesure** : une requête réécrite sur une table volumineuse repasse par `EXPLAIN` et par son tir JMeter (ENF-12).
 
 ## 4. Ajouter un SGBD

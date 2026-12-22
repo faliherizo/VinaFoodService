@@ -14,13 +14,20 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Décompte publié des commandes par site : une requête agrégée, paramétrée, sous la RLS du tenant (index {@code commande_attente_ix}). */
+/**
+ * Décompte publié des commandes par site : une requête HQL agrégée, paramétrée, sous la RLS du tenant (index
+ * {@code commande_attente_ix}) ; {@code count(case when … then 1 end)} au lieu de {@code FILTER} (ADR 0189).
+ */
 @Component
 public class CommandesPublieesAdaptateur implements CommandesPubliees {
 
-    static final String DECOMPTES = "SELECT site_id, count(*) FILTER (WHERE etat = 'A_VALIDER'), "
-            + "count(*) FILTER (WHERE etat = 'ENVOYEE' AND livraison_le >= :aujourdhui) FROM approvisionnement.commande "
-            + "WHERE locataire_id = :locataire AND site_id IN (:sites) AND etat IN ('A_VALIDER', 'ENVOYEE') GROUP BY site_id";
+    static final String DECOMPTES = """
+            select c.siteId, count(case when c.etat = 'A_VALIDER' then 1 end),
+              count(case when c.etat = 'ENVOYEE' and c.livraisonLe >= :aujourdhui then 1 end)
+            from CommandeJpa c
+            where c.locataireId = :locataire and c.siteId in (:sites) and c.etat in ('A_VALIDER', 'ENVOYEE')
+            group by c.siteId
+            """;
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
@@ -41,14 +48,12 @@ public class CommandesPublieesAdaptateur implements CommandesPubliees {
             return List.of();
         }
         portee.appliquer(locataire);
-        List<?> lignes = entites.createNativeQuery(DECOMPTES).setParameter("locataire", locataire.valeur())
-                .setParameter("sites", List.copyOf(sites)).setParameter("aujourdhui", aujourdhui).getResultList();
-        return lignes.stream().map(CommandesPublieesAdaptateur::decompte)
-                .filter(decompte -> decompte.aValider() + decompte.envoyees() > 0).toList();
+        return entites.createQuery(DECOMPTES, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("sites", List.copyOf(sites)).setParameter("aujourdhui", aujourdhui).getResultList().stream()
+                .map(CommandesPublieesAdaptateur::decompte).filter(decompte -> decompte.aValider() + decompte.envoyees() > 0).toList();
     }
 
-    private static CommandesSitePublieesVue decompte(Object ligne) {
-        Object[] colonnes = (Object[]) ligne;
+    private static CommandesSitePublieesVue decompte(Object[] colonnes) {
         return new CommandesSitePublieesVue((UUID) colonnes[0], ((Number) colonnes[1]).longValue(), ((Number) colonnes[2]).longValue());
     }
 }

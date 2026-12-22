@@ -8,7 +8,6 @@ import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.Adress
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.depot.CanalFournisseurDepot;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.jpa.CanalFournisseurJpa;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.sql.ApprovisionnementSql;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.exception.ModificationConcurrente;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
@@ -23,11 +22,20 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Canaux d'envoi écrits sur la version lue (ADR 0040) : insertion sur la version 0 (sans effet si la ligne existe), sinon mise à jour
- * conditionnelle ; 0 ligne écrite ⇒ la version courante nomme son auteur.
+ * Canaux d'envoi écrits sur la version lue (ADR 0040) en HQL (ADR 0189) : insertion sur la version 0 (sans effet si la ligne existe),
+ * sinon mise à jour conditionnelle ; 0 ligne écrite ⇒ la version courante nomme son auteur.
  */
 @Repository
 public class CanalFournisseurRepositoryAdaptateur implements CanalFournisseurRepository, CanalFournisseurLecture {
+
+    private static final String INSERTION = """
+            insert into CanalFournisseurJpa (locataireId, fournisseurId, courriel, version, modifiePar, modifieLe)
+            values (:locataire, :fournisseur, :courriel, :version, :par, :le) on conflict (locataireId, fournisseurId) do nothing
+            """;
+    private static final String MISE_A_JOUR = """
+            update CanalFournisseurJpa c set c.courriel = :courriel, c.version = :version, c.modifiePar = :par, c.modifieLe = :le
+            where c.locataireId = :locataire and c.fournisseurId = :fournisseur and c.version = :versionLue
+            """;
 
     private final CanalFournisseurDepot depot;
     private final EntityManager entites;
@@ -52,7 +60,7 @@ public class CanalFournisseurRepositoryAdaptateur implements CanalFournisseurRep
     public void enregistrer(CanalFournisseur canal, VersionAgregat versionLue) {
         portee.appliquer(canal.locataire());
         boolean estPremier = versionLue.equals(VersionAgregat.INITIALE);
-        Query ecriture = entites.createNativeQuery(estPremier ? ApprovisionnementSql.INSERTION_CANAL : ApprovisionnementSql.MISE_A_JOUR_CANAL);
+        Query ecriture = entites.createQuery(estPremier ? INSERTION : MISE_A_JOUR);
         if (!estPremier) {
             ecriture.setParameter("versionLue", versionLue.numero());
         }

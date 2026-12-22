@@ -3,7 +3,6 @@ package ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persi
 import ca.vinaitsolution.vinafoodservice.approvisionnement.application.port.QuantitesEnAttente;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.DenreeId;
 import ca.vinaitsolution.vinafoodservice.approvisionnement.domaine.valeur.SiteId;
-import ca.vinaitsolution.vinafoodservice.approvisionnement.infrastructure.persistance.sql.ApprovisionnementSql;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import jakarta.persistence.EntityManager;
@@ -16,9 +15,22 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Quantités en attente lues dans les commandes envoyées du site (une requête agrégée par denrée), en unité principale. */
+/** Quantités en attente lues dans les commandes envoyées du site (une requête HQL agrégée par denrée), en unité principale. */
 @Repository
 public class QuantitesEnAttenteAdaptateur implements QuantitesEnAttente {
+
+    /**
+     * Commandes envoyées du site livrées entre aujourd'hui et la fin de la période (ADR 0122), quantité commandée × facteur de
+     * l'article ; une commande dont la réception est attestée est soldée (VF-10, ADR 0130).
+     */
+    private static final String EN_ATTENTE = """
+            select l.denreeId, sum(l.commandee * l.facteur) from LigneCommandeJpa l
+            join CommandeJpa c on c.locataireId = l.locataireId and c.id = l.commandeId
+            where c.locataireId = :locataire and c.siteId = :site and c.etat = 'ENVOYEE' and c.livraisonLe between :du and :au
+            and l.denreeId in (:denrees) and not exists (select 1 from ReceptionJpa r
+            where r.locataireId = c.locataireId and r.commandeId = c.id and r.etat = 'ATTESTEE')
+            group by l.denreeId
+            """;
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
@@ -36,10 +48,9 @@ public class QuantitesEnAttenteAdaptateur implements QuantitesEnAttente {
             return attendues;
         }
         portee.appliquer(locataire);
-        for (Object resultat : entites.createNativeQuery(ApprovisionnementSql.EN_ATTENTE).setParameter("locataire", locataire.valeur())
+        for (Object[] colonnes : entites.createQuery(EN_ATTENTE, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("site", site.valeur()).setParameter("du", echeance.aujourdhui()).setParameter("au", echeance.periode().au())
                 .setParameter("denrees", denrees.stream().map(DenreeId::valeur).toList()).getResultList()) {
-            Object[] colonnes = (Object[]) resultat;
             attendues.put(new DenreeId((UUID) colonnes[0]), (BigDecimal) colonnes[1]);
         }
         return attendues;

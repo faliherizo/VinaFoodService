@@ -32,10 +32,33 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-/** Lignes de la base ⇄ agrégat d'une commande et projections de lecture (ADR 0003 : les lectures ne passent pas par l'agrégat). */
+/** Entités JPA ⇄ agrégat d'une commande et projections de lecture (ADR 0003 : les lectures ne passent pas par l'agrégat). */
 public final class ApprovisionnementPersistanceMappeur {
 
     private ApprovisionnementPersistanceMappeur() {
+    }
+
+    /** Commande préparée → ligne à insérer. */
+    public static CommandeJpa entite(CommandeFournisseur commande) {
+        CommandeFournisseur.Entete entete = commande.entete();
+        CommandeFournisseur.Livraison livraison = entete.livraison();
+        return new CommandeJpa(new CommandeJpa.Cle(commande.locataire().valeur(), commande.id().valeur()),
+                new CommandeJpa.Entete(entete.numero().valeur(), entete.site().valeur(), entete.fournisseur().valeur(), commande.etat().name()),
+                new CommandeJpa.Livraison(livraison.periode().du(), livraison.periode().au(), livraison.prevueLe()),
+                new CommandeJpa.Preparation(commande.revision().version().numero(), commande.preparation().par().sujet(),
+                        commande.preparation().le()));
+    }
+
+    /** Ligne de la commande → ligne à insérer. */
+    public static LigneCommandeJpa entite(CommandeFournisseur commande, LigneCommandeFournisseur ligne) {
+        LigneCommandeFournisseur.Article article = ligne.article();
+        Conditionnement conditionnement = article.conditionnement();
+        return new LigneCommandeJpa(new LigneCommandeJpa.Cle(commande.locataire().valeur(), commande.id().valeur(), article.denree().valeur()),
+                new LigneCommandeJpa.Denree(article.nom(), article.unite().valeur()),
+                new LigneCommandeJpa.Article(article.id().valeur(), conditionnement.codeProduit(), conditionnement.format(),
+                        conditionnement.facteur()),
+                new LigneCommandeJpa.Quantites(ligne.besoin().menus(), ligne.besoin().stock(), ligne.besoin().enAttente(), ligne.proposee(),
+                        ligne.commandee().valeur(), ligne.prix()));
     }
 
     public static CommandeFournisseur commande(CommandeJpa ligne, List<LigneCommandeJpa> lignes) {

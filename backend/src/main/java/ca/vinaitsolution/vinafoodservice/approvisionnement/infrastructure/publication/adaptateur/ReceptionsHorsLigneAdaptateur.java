@@ -29,24 +29,28 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Réceptions en cours d'un site lues sous la RLS du tenant (deux requêtes paramétrées), chacune avec ce que l'avis de livraison le plus
+ * Réceptions en cours d'un site lues sous la RLS du tenant (deux requêtes HQL paramétrées, ADR 0189), chacune avec ce que l'avis de livraison le plus
  * récent de sa commande annonce par article (port publié du module integration, VF-55) ; le constat rejoué passe par la commande du
  * module, qui applique la portée, la validation et le verrou optimiste.
  */
 @Component
 public class ReceptionsHorsLigneAdaptateur implements ReceptionsHorsLigne {
 
-    static final String RECEPTIONS = "SELECT c.id, c.numero, r.bon_livraison, r.livree_le, r.version FROM approvisionnement.reception r "
-            + "JOIN approvisionnement.commande c ON c.locataire_id = r.locataire_id AND c.id = r.commande_id "
-            + "WHERE r.locataire_id = :locataire AND c.site_id = :site AND r.etat = 'EN_COURS' ORDER BY r.commencee_le, c.id "
-            + "LIMIT :limite";
-    static final String ARTICLES = "SELECT l.commande_id, l.denree_id, l.denree_nom, l.format, l.commandee, d.quantite_livree, "
-            + "l.code_produit "
-            + "FROM approvisionnement.ligne_commande l JOIN approvisionnement.reception r ON r.locataire_id = l.locataire_id "
-            + "AND r.commande_id = l.commande_id LEFT JOIN LATERAL (SELECT k.quantite_livree FROM approvisionnement.constat_reception k "
-            + "WHERE k.locataire_id = r.locataire_id AND k.reception_id = r.id AND k.denree_id = l.denree_id ORDER BY k.rang DESC LIMIT 1) d "
-            + "ON true WHERE l.locataire_id = :locataire AND l.commande_id IN (:commandes) AND l.commandee > 0 "
-            + "ORDER BY l.denree_nom, l.denree_id";
+    static final String RECEPTIONS = """
+            select c.id, c.numero, r.bonLivraison, r.livreeLe, r.version
+            from ReceptionJpa r join CommandeJpa c on c.locataireId = r.locataireId and c.id = r.commandeId
+            where r.locataireId = :locataire and c.siteId = :site and r.etat = 'EN_COURS' order by r.commenceeLe, c.id
+            """;
+    /** Dernier constat de chaque article par sous-requête corrélée, au lieu d'une jointure latérale (ADR 0189). */
+    static final String ARTICLES = """
+            select l.commandeId, l.denreeId, l.denreeNom, l.format, l.commandee, k.quantiteLivree, l.codeProduit
+            from LigneCommandeJpa l join ReceptionJpa r on r.locataireId = l.locataireId and r.commandeId = l.commandeId
+            left join ConstatReceptionJpa k on k.locataireId = r.locataireId and k.receptionId = r.id and k.denreeId = l.denreeId
+              and k.rang = (select max(d.rang) from ConstatReceptionJpa d
+                where d.locataireId = r.locataireId and d.receptionId = r.id and d.denreeId = l.denreeId)
+            where l.locataireId = :locataire and l.commandeId in (:commandes) and l.commandee > 0
+            order by l.denreeNom, l.denreeId
+            """;
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
@@ -71,13 +75,13 @@ public class ReceptionsHorsLigneAdaptateur implements ReceptionsHorsLigne {
             return List.of();
         }
         portee.appliquer(locataire);
-        List<?> receptions = entites.createNativeQuery(RECEPTIONS).setParameter("locataire", locataire.valeur())
-                .setParameter("site", site.get()).setParameter("limite", RECEPTIONS_MAX).getResultList();
+        List<Object[]> receptions = entites.createQuery(RECEPTIONS, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("site", site.get()).setMaxResults(RECEPTIONS_MAX).getResultList();
         if (receptions.isEmpty()) {
             return List.of();
         }
         Map<UUID, List<ReceptionHorsLigneVue.ArticleHorsLigne>> articles = articles(locataire, receptions);
-        return receptions.stream().map(ligne -> reception((Object[]) ligne, articles)).toList();
+        return receptions.stream().map(ligne -> reception(ligne, articles)).toList();
     }
 
     @Override
@@ -91,13 +95,13 @@ public class ReceptionsHorsLigneAdaptateur implements ReceptionsHorsLigne {
                 Optional.empty(), new ConstaterArticleCommande.Tracabilite(saisie.peremption(), saisie.lot())), new VersionAgregat(constat.versionLue()), auteur)).version();
     }
 
-    private Map<UUID, List<ReceptionHorsLigneVue.ArticleHorsLigne>> articles(LocataireId locataire, List<?> receptions) {
-        List<UUID> commandes = receptions.stream().map(ligne -> (UUID) ((Object[]) ligne)[0]).toList();
+    private Map<UUID, List<ReceptionHorsLigneVue.ArticleHorsLigne>> articles(LocataireId locataire, List<Object[]> receptions) {
+        List<UUID> commandes = receptions.stream().map(ligne -> (UUID) ligne[0]).toList();
         Map<UUID, Optional<AvisDetailVue>> annonces = commandes.stream().collect(Collectors.toMap(commande -> commande,
                 commande -> avis.dernierPourCommande(locataire, new CommandeAviseeVue(commande))));
-        List<?> lignes = entites.createNativeQuery(ARTICLES).setParameter("locataire", locataire.valeur())
+        List<Object[]> lignes = entites.createQuery(ARTICLES, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("commandes", commandes).getResultList();
-        return lignes.stream().map(ligne -> (Object[]) ligne).collect(Collectors.groupingBy(colonnes -> (UUID) colonnes[0],
+        return lignes.stream().collect(Collectors.groupingBy(colonnes -> (UUID) colonnes[0],
                 Collectors.mapping(colonnes -> article(colonnes, annonces.get((UUID) colonnes[0])), Collectors.toList())));
     }
 
