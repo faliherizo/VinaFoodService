@@ -46,8 +46,8 @@ public class CommandesAttenduesAdaptateur implements CommandesAttendues {
     public Optional<CommandeAttendueVue> commande(LocataireId locataire, CommandeRechercheeVue recherche) {
         portee.appliquer(locataire);
         return entites.createQuery(COMMANDE, Object[].class).setParameter("locataire", locataire.valeur())
-                .setParameter("fournisseur", recherche.fournisseur()).setParameter("numero", recherche.numero()).getResultStream()
-                .findFirst().map(commande -> attendue(locataire, recherche.numero(), commande));
+                .setParameter("fournisseur", recherche.fournisseur()).setParameter("numero", recherche.numero()).setMaxResults(1)
+                .getResultList().stream().findFirst().map(commande -> attendue(locataire, recherche.numero(), commande));
     }
 
     private CommandeAttendueVue attendue(LocataireId locataire, String numero, Object[] commande) {

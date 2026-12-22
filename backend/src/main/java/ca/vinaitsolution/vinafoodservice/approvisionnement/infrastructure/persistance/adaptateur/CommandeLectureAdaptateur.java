@@ -38,7 +38,7 @@ public class CommandeLectureAdaptateur implements CommandeLecture {
 
     /** Nombre de lignes et montant (somme des lignes arrondies au cent) des commandes d'une page. */
     private static final String BILANS = """
-            select l.commandeId, count(l), sum(round(l.commandee * l.prix, 2)) from LigneCommandeJpa l
+            select l.commandeId, count(*), sum(round(l.commandee * l.prix, 2)) from LigneCommandeJpa l
             where l.locataireId = :locataire and l.commandeId in (:commandes) group by l.commandeId
             """;
     /** Liste des commandes : clauses fixes ajoutées selon les filtres présents, paramètres liés. */
@@ -70,7 +70,7 @@ public class CommandeLectureAdaptateur implements CommandeLecture {
             return new Page<>(List.of(), pagination.page(), pagination.taille(), 0);
         }
         Requete requete = requete(locataire, criteres);
-        long total = requete.lier(entites.createQuery("select count(c) " + requete.jpql(), Long.class)).getSingleResult();
+        long total = requete.lier(entites.createQuery("select count(*) " + requete.jpql(), Long.class)).getSingleResult();
         List<CommandeJpa> page = requete.lier(entites.createQuery("select c " + requete.jpql() + ORDRE,
                 CommandeJpa.class)).setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
         Map<UUID, Object[]> bilans = bilans(locataire, page);

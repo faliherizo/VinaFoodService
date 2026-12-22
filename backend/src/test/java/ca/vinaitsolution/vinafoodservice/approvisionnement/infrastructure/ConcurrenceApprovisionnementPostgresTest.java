@@ -32,6 +32,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.stream.IntStream;
 
 import static ca.vinaitsolution.vinafoodservice.support.DeuxTransactions.simultanees;
@@ -46,6 +48,8 @@ class ConcurrenceApprovisionnementPostgresTest extends IntegrationPostgres {
 
     private static final int APPELS = 8;
     private static final int PAR_APPEL = 5;
+    private static final long ATTENTE_MILLISECONDES = 500;
+    private static final long DELAI_SECONDES = 60;
     private static final Acteur AUTRE = new Acteur("autre-chef");
     private static final Instant LE = Instant.parse("2026-12-05T15:00:00Z");
 
@@ -96,7 +100,17 @@ class ConcurrenceApprovisionnementPostgresTest extends IntegrationPostgres {
 
         // Assert
         assertThat(second.join()).isEqualTo(2);
-        assertThat(numeros.prochain(locataire, 2027)).isEqualTo(3);
+        assertThat(compteur(2027)).isEqualTo(2);
+    }
+
+    @Test
+    void doitRendreLePremierNumeroAuSecondQuandLaPremiereCreationEstAnnulee() {
+        // Act
+        CompletableFuture<Integer> second = secondePendantUnePremiereAnnulee(2030);
+
+        // Assert
+        assertThat(second.join()).isEqualTo(1);
+        assertThat(compteur(2030)).isEqualTo(1);
     }
 
     @Test
@@ -113,7 +127,7 @@ class ConcurrenceApprovisionnementPostgresTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitRendreLeRangDUnePreparationAnnuleeSansDoublon() {
+    void doitRendreLeRangDUneReservationAnnulee() {
         // Arrange
         numeros.prochain(locataire, 2029);
 
@@ -124,7 +138,7 @@ class ConcurrenceApprovisionnementPostgresTest extends IntegrationPostgres {
         });
 
         // Assert
-        assertThat(numeros.prochain(locataire, 2029)).isEqualTo(2);
+        assertThat(compteur(2029)).isEqualTo(1);
     }
 
     @Test
@@ -152,11 +166,13 @@ class ConcurrenceApprovisionnementPostgresTest extends IntegrationPostgres {
         Reception copie = receptions.charger(locataire, reception.entete().origine().commande()).orElseThrow();
 
         // Act
-        CompletableFuture<Void> second = simultanees(transaction, () -> constater(reception, "1"), () -> constater(copie, "2"));
+        CompletableFuture<Void> second = simultanees(transaction, () -> constater(reception, "1", CommandeFabrique.CHEF),
+                () -> constater(copie, "2", AUTRE));
 
         // Assert
         assertThatExceptionOfType(CompletionException.class).isThrownBy(second::join).havingCause()
-                .isInstanceOf(ModificationConcurrente.class);
+                .isInstanceOfSatisfying(ModificationConcurrente.class,
+                        refus -> assertThat(refus.sujetAuteur()).contains(CommandeFabrique.CHEF.sujet()));
         Reception relue = receptions.charger(locataire, reception.entete().origine().commande()).orElseThrow();
         assertThat(relue.suivi().constats()).singleElement()
                 .satisfies(constat -> assertThat(constat.constat().livree().valeur()).isEqualByComparingTo("1"));
@@ -194,8 +210,9 @@ class ConcurrenceApprovisionnementPostgresTest extends IntegrationPostgres {
         return null;
     }
 
-    private Void constater(Reception reception, String livree) {
-        reception.constater(CommandeFabrique.POULET, ReceptionFabrique.conforme(livree), ReceptionFabrique.par(0));
+    private Void constater(Reception reception, String livree, Acteur par) {
+        reception.constater(CommandeFabrique.POULET, ReceptionFabrique.conforme(livree),
+                new Modification(VersionAgregat.INITIALE, par, ReceptionFabrique.RECUE));
         receptions.enregistrer(reception, VersionAgregat.INITIALE);
         return null;
     }
@@ -204,6 +221,23 @@ class ConcurrenceApprovisionnementPostgresTest extends IntegrationPostgres {
         canaux.enregistrer(CanalFournisseur.regler(locataire, fournisseur, Optional.of(new AdresseCourriel("bons@fournisseur.example")),
                 new Modification(VersionAgregat.INITIALE, par, LE)), VersionAgregat.INITIALE);
         return null;
+    }
+
+    /** Dernier rang validé du compteur, lu par le propriétaire (hors de l'adaptateur, sans réserver de numéro). */
+    private int compteur(int annee) {
+        return proprietaire().sql("SELECT dernier FROM approvisionnement.compteur_commande WHERE locataire_id = :locataire AND annee = :annee")
+                .param("locataire", locataire.valeur()).param("annee", annee).query(Integer.class).single();
+    }
+
+    /** Première création de l'année tenue puis annulée pendant qu'une seconde attend ; rend l'issue de la seconde. */
+    private CompletableFuture<Integer> secondePendantUnePremiereAnnulee(int annee) {
+        return transaction.execute(statut -> {
+            numeros.prochain(locataire, annee);
+            CompletableFuture<Integer> seconde = CompletableFuture.supplyAsync(() -> numeros.prochain(locataire, annee));
+            assertThatExceptionOfType(TimeoutException.class).isThrownBy(() -> seconde.get(ATTENTE_MILLISECONDES, TimeUnit.MILLISECONDS));
+            statut.setRollbackOnly();
+            return seconde;
+        }).orTimeout(DELAI_SECONDES, TimeUnit.SECONDS);
     }
 
     private static List<Integer> lire(Future<List<Integer>> resultat) {

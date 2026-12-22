@@ -2,8 +2,6 @@
 # Liste à cliquet (AccesAuxDonneesTest) : elle ne fait que raccourcir. Retirer la ligne d'une classe migrée ; n'en ajouter aucune.
 # Marche à suivre : docs/architecture/07-guide-migration-jpa-hql.md
 
-# approvisionnement
-
 # audit
 audit.infrastructure.isolement.adaptateur.InspectionIsolementAdaptateur
 audit.infrastructure.persistance.adaptateur.ConsultationLectureAdaptateur

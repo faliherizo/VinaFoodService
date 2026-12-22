@@ -166,11 +166,13 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
     void doitLireLeDernierConstatDeChaqueArticleDansLaReception() {
         // Arrange
         Reception reception = attestee(envoyee());
+        mesures.clear();
 
         // Act
         ReceptionVue vue = lectureReceptions.reception(locataire, reception.entete().origine().commande()).orElseThrow();
 
         // Assert
+        assertThat(mesures.getPrepareStatementCount()).as("en-tête, derniers constats, demande, retours").isEqualTo(4);
         assertThat(vue.constats()).extracting(ConstatSaisi::denree).containsExactly(CommandeFabrique.POULET, CommandeFabrique.LAIT);
         assertThat(vue.constats().getFirst().constat().retournee()).isEqualByComparingTo("0.5");
         assertThat(vue.remboursement()).isPresent();
@@ -192,8 +194,30 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
         assertThat(lus.get(0).montant()).isEqualByComparingTo("89.50");
         assertThat(lus.get(0).nomDenree()).isEqualTo("Poitrine de poulet");
         assertThat(lus.get(1).montant()).isEqualByComparingTo("49.00");
-        assertThat(achats.achats(locataire, new AchatsPublies.Demande(Set.of(site.valeur()), LUNDI.plusDays(1), LUNDI))).isEmpty();
-        assertThat(achats.achats(locataire, new AchatsPublies.Demande(Set.of(), LUNDI, LUNDI))).isEmpty();
+    }
+
+    @Test
+    void doitNeRienAcheterSurUnePeriodeInversee() {
+        // Arrange
+        attestee(envoyee());
+
+        // Act
+        List<AchatPublieVue> lus = achats.achats(locataire, new AchatsPublies.Demande(Set.of(site.valeur()), LUNDI.plusDays(1), LUNDI));
+
+        // Assert
+        assertThat(lus).isEmpty();
+    }
+
+    @Test
+    void doitNeRienAcheterSansSite() {
+        // Arrange
+        attestee(envoyee());
+
+        // Act
+        List<AchatPublieVue> lus = achats.achats(locataire, new AchatsPublies.Demande(Set.of(), LUNDI, LUNDI));
+
+        // Assert
+        assertThat(lus).isEmpty();
     }
 
     @Test
@@ -221,17 +245,24 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
         ArticleRecuPublieVue lait = articles.get(1);
         assertThat(lait.prix().estSubstitue()).isTrue();
         assertThat(lait.prix().recu()).hasValueSatisfying(prix -> assertThat(prix).isEqualByComparingTo("24.5"));
-        assertThat(articlesRecus.articles(locataire, new ArticlesRecusPublies.Demande(Set.of(), LUNDI, LUNDI))).isEmpty();
+    }
+
+    @Test
+    void doitNeLireAucunArticleRecuSansSite() {
+        // Arrange
+        attestee(envoyee());
+
+        // Act
+        Map<UUID, List<ArticleRecuPublieVue>> lus = articlesRecus.articles(locataire, new ArticlesRecusPublies.Demande(Set.of(), LUNDI, LUNDI));
+
+        // Assert
+        assertThat(lus).isEmpty();
     }
 
     @Test
     void doitDecompterLesCommandesParSiteEnUneRequete() {
         // Arrange
-        CommandeFournisseur aValider = ajoutee();
-        aValider.soumettre(new Modification(VersionAgregat.INITIALE, CommandeFabrique.CHEF, ReceptionFabrique.ENVOYEE));
-        commandes.enregistrer(aValider, VersionAgregat.INITIALE);
-        envoyee();
-        ajoutee();
+        aValiderEnvoyeeEtBrouillon();
         mesures.clear();
 
         // Act
@@ -240,8 +271,18 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
         // Assert
         assertThat(decomptes).containsExactly(new CommandesSitePublieesVue(site.valeur(), 1, 1));
         assertThat(mesures.getPrepareStatementCount()).isOne();
-        assertThat(commandesPubliees.decomptes(locataire, Set.of(site.valeur()), LUNDI.plusDays(1)))
-                .containsExactly(new CommandesSitePublieesVue(site.valeur(), 1, 0));
+    }
+
+    @Test
+    void doitNePlusCompterUneCommandeEnvoyeeDontLaLivraisonEstPassee() {
+        // Arrange
+        aValiderEnvoyeeEtBrouillon();
+
+        // Act
+        List<CommandesSitePublieesVue> decomptes = commandesPubliees.decomptes(locataire, Set.of(site.valeur()), LUNDI.plusDays(1));
+
+        // Assert
+        assertThat(decomptes).containsExactly(new CommandesSitePublieesVue(site.valeur(), 1, 0));
     }
 
     @Test
@@ -321,15 +362,36 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
             assertThat(vue.articles().get(0).livree()).isEmpty();
             assertThat(vue.articles().get(1).livree()).hasValueSatisfying(livree -> assertThat(livree).isEqualByComparingTo("1"));
         });
-        assertThat(horsLigne.enCours(locataire, "pas-un-uuid")).isEmpty();
-        assertThat(horsLigne.enCours(locataire, UUID.randomUUID().toString())).isEmpty();
     }
 
     @Test
-    void doitTrouverLaCommandeAttendueDuFournisseurSeulementSiElleEstEnvoyee() {
+    void doitNeTelechargerAucuneReceptionPourUnSiteMalForme() {
+        // Arrange
+        receptions.ajouter(new ReceptionFabrique().commencer(envoyee()));
+
+        // Act
+        List<ReceptionHorsLigneVue> lues = horsLigne.enCours(locataire, "pas-un-uuid");
+
+        // Assert
+        assertThat(lues).isEmpty();
+    }
+
+    @Test
+    void doitNeTelechargerAucuneReceptionPourUnSiteSansReceptionEnCours() {
+        // Arrange
+        receptions.ajouter(new ReceptionFabrique().commencer(envoyee()));
+
+        // Act
+        List<ReceptionHorsLigneVue> lues = horsLigne.enCours(locataire, UUID.randomUUID().toString());
+
+        // Assert
+        assertThat(lues).isEmpty();
+    }
+
+    @Test
+    void doitTrouverLaCommandeEnvoyeeAttendueParLeFournisseur() {
         // Arrange
         CommandeFournisseur commande = envoyee();
-        CommandeFournisseur brouillon = ajoutee();
 
         // Act
         CommandeAttendueVue attendue = attendues.commande(locataire,
@@ -340,10 +402,41 @@ class LecturesApprovisionnementPostgresTest extends IntegrationPostgres {
         assertThat(attendue.site()).isEqualTo(site.valeur());
         assertThat(attendue.lignes()).extracting(LigneCommandeeVue::denree).containsExactly("Lait 2 %", "Poitrine de poulet");
         assertThat(attendue.lignes()).extracting(LigneCommandeeVue::codeProduit).containsExactly("N-16", "N-18");
-        assertThat(attendues.commande(locataire, new CommandeRechercheeVue(fournisseur.valeur(), brouillon.entete().numero().valeur())))
-                .isEmpty();
-        assertThat(attendues.commande(locataire, new CommandeRechercheeVue(UUID.randomUUID(), commande.entete().numero().valeur())))
-                .isEmpty();
+    }
+
+    @Test
+    void doitNeJamaisAttendreUnBrouillon() {
+        // Arrange
+        CommandeFournisseur brouillon = ajoutee();
+
+        // Act
+        Optional<CommandeAttendueVue> attendue = attendues.commande(locataire,
+                new CommandeRechercheeVue(fournisseur.valeur(), brouillon.entete().numero().valeur()));
+
+        // Assert
+        assertThat(attendue).isEmpty();
+    }
+
+    @Test
+    void doitNeJamaisAttendreLaCommandeDUnAutreFournisseur() {
+        // Arrange
+        CommandeFournisseur commande = envoyee();
+
+        // Act
+        Optional<CommandeAttendueVue> attendue = attendues.commande(locataire,
+                new CommandeRechercheeVue(UUID.randomUUID(), commande.entete().numero().valeur()));
+
+        // Assert
+        assertThat(attendue).isEmpty();
+    }
+
+    /** Au site : une commande soumise à la validation, une envoyée (livrée lundi), un brouillon. */
+    private void aValiderEnvoyeeEtBrouillon() {
+        CommandeFournisseur aValider = ajoutee();
+        aValider.soumettre(new Modification(VersionAgregat.INITIALE, CommandeFabrique.CHEF, ReceptionFabrique.ENVOYEE));
+        commandes.enregistrer(aValider, VersionAgregat.INITIALE);
+        envoyee();
+        ajoutee();
     }
 
     private CommandeFournisseur ajoutee() {
