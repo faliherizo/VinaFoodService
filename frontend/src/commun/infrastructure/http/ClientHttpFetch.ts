@@ -1,7 +1,7 @@
 import type { ClientHttp, EvenementFlux } from "../../application/port/ClientHttp";
 import type { Session } from "../../application/port/Session";
 import type { FichierTelecharge } from "../../domaine/modele/FichierTelecharge";
-import { ErreurApi, type ConflitVersion, type ErreurDeChamp } from "../../domaine/erreur/ErreursApi";
+import { ErreurApi, RefusDebit, type ConflitVersion, type ErreurDeChamp } from "../../domaine/erreur/ErreursApi";
 
 interface ProblemeDto {
   readonly code?: string;
@@ -28,6 +28,7 @@ export function nomDuFichier(disposition: string | null): string {
 }
 
 const NON_AUTHENTIFIE = 401;
+const TROP_DE_REQUETES = 429;
 const EVENEMENT_PAR_DEFAUT = "message";
 const FIN_DE_TRAME = /\r?\n\r?\n/u;
 const FIN_DE_LIGNE = /\r?\n/u;
@@ -53,6 +54,11 @@ export function lireTrame(trame: string): EvenementFlux | null {
     if (champ === "data") donnees.push(valeur);
   }
   return donnees.length === 0 ? null : { nom, donnees: donnees.join("\n") };
+}
+
+/** Délai d'un en-tête `Retry-After` exprimé en secondes, en millisecondes ; `null` sans en-tête ou s'il n'est pas un entier. */
+export function reessayerDans(entete: string | null): number | null {
+  return entete !== null && /^\d+$/u.test(entete.trim()) ? Number(entete.trim()) * 1_000 : null;
 }
 
 /** En-tête `If-Match` de la version lue (étiquette forte, ADR 0040), s'il y en a une. */
@@ -135,6 +141,9 @@ export class ClientHttpFetch implements ClientHttp {
 
   private static async probleme(reponse: Response): Promise<ErreurApi> {
     const probleme = (await reponse.json().catch(() => ({}))) as ProblemeDto;
-    return new ErreurApi(reponse.status, probleme.code ?? CODE_INCONNU, probleme.erreurs ?? [], conflitDe(probleme));
+    const code = probleme.code ?? CODE_INCONNU;
+    const attente = reponse.status === TROP_DE_REQUETES ? reessayerDans(reponse.headers.get("Retry-After")) : null;
+    if (attente !== null) return new RefusDebit(code, attente);
+    return new ErreurApi(reponse.status, code, probleme.erreurs ?? [], conflitDe(probleme));
   }
 }

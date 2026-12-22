@@ -18,6 +18,12 @@ function enTete(): HTMLElement {
   return bandeau;
 }
 
+function parent(element: HTMLElement): HTMLElement {
+  const region = element.parentElement;
+  if (region === null) throw new Error("région absente");
+  return region;
+}
+
 describe("IndicateurAvisNonLus — compteur de l'en-tête (VF-56)", () => {
   it("dit le nombre de mes avis non lus dans un lien vers « Mes avis », annoncé poliment, sans violation", async () => {
     // Act
@@ -75,6 +81,26 @@ describe("IndicateurAvisNonLus — compteur de l'en-tête (VF-56)", () => {
     expect(lien.parentElement).toHaveAttribute("aria-live", "polite");
     expect(pilotage.lecturesCompteurAvis).toBe(lectures);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("n'annonce rien quand le même nombre est poussé de nouveau (VF-77)", async () => {
+    // Arrange
+    const { pilotage } = rendre("/aide");
+    const region = parent(await within(enTete()).findByRole("link", { name: "2 avis non lus" }));
+    const changements: MutationRecord[] = [];
+    new MutationObserver((recus) => { changements.push(...recus); })
+      .observe(region, { childList: true, subtree: true, characterData: true, attributes: true });
+
+    // Act
+    await act(async () => {
+      pilotage.pousserNonLus(2);
+      pilotage.pousserNonLus(2);
+      await new Promise((fin) => { setTimeout(fin, 50); }); // le cache avise ses observateurs au tour suivant
+    });
+
+    // Assert
+    expect(changements).toEqual([]);
+    expect(within(region).getByRole("link")).toHaveTextContent("2 avis non lus");
   });
 
   it("dit qu'aucun avis n'est à lire", async () => {

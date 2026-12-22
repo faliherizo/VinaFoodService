@@ -26,6 +26,14 @@ describe("attenteReconnexion — reprise du flux du compteur (VF-77)", () => {
     expect(attentes).toEqual([60_000, 60_000]);
   });
 
+  it("n'attend jamais moins que le délai imposé par le serveur", () => {
+    // Act
+    const attentes = [attenteReconnexion(0, 0, 60_000), attenteReconnexion(3, 1, 1_000), attenteReconnexion(0, 0, null)];
+
+    // Assert
+    expect(attentes).toEqual([60_000, 8_000, 500]);
+  });
+
   it("borne le tirage au hasard et un rang négatif", () => {
     // Act
     const attentes = [attenteReconnexion(-3, -1), attenteReconnexion(0, 7)];

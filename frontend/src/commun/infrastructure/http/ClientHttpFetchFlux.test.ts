@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { EvenementFlux } from "../../application/port/ClientHttp";
-import { ErreurApi } from "../../domaine/erreur/ErreursApi";
-import { ClientHttpFetch, decouperTrames, lireTrame } from "./ClientHttpFetch";
+import { ErreurApi, RefusDebit } from "../../domaine/erreur/ErreursApi";
+import { ClientHttpFetch, decouperTrames, lireTrame, reessayerDans } from "./ClientHttpFetch";
 
 import { SessionFactice } from "../../../test/SessionFactice";
 
@@ -72,6 +72,18 @@ describe("ClientHttpFetch.ecouter — flux text/event-stream (VF-77)", () => {
     expect(erreur).toEqual(new ErreurApi(429, "pilotage.avis.flux-sature"));
   });
 
+  it("rend le délai Retry-After d'un refus pour débit", async () => {
+    // Arrange
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ code: "pilotage.avis.flux-sature" }),
+      { status: 429, headers: { "Retry-After": "60" } }));
+
+    // Act
+    const erreur = await client(transport).ecouter("/api/v1/flux", () => undefined, new AbortController().signal).catch((e: unknown) => e);
+
+    // Assert
+    expect(erreur).toEqual(new RefusDebit("pilotage.avis.flux-sature", 60_000));
+  });
+
   it("ferme la session quand le jeton est refusé à l'ouverture du flux", async () => {
     // Arrange
     const session = new SessionFactice({ jeton: "jeton-abc", locataire: "tenant-a", portee: "locataire", permissionsPlateforme: [] });
@@ -82,6 +94,16 @@ describe("ClientHttpFetch.ecouter — flux text/event-stream (VF-77)", () => {
 
     // Assert
     expect(session.motifFermeture()).toBe("expiree");
+  });
+});
+
+describe("reessayerDans — en-tête Retry-After (VF-77)", () => {
+  it("lit un délai en secondes et ignore une date ou une absence", () => {
+    // Act
+    const delais = [reessayerDans(" 5 "), reessayerDans("Wed, 21 Oct 2026 07:28:00 GMT"), reessayerDans(null)];
+
+    // Assert
+    expect(delais).toEqual([5_000, null, null]);
   });
 });
 

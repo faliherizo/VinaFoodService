@@ -2,7 +2,7 @@ import { focusManager, onlineManager } from "@tanstack/react-query";
 import { act, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ErreurApi } from "../../../commun/domaine/erreur/ErreursApi";
+import { ErreurApi, RefusDebit } from "../../../commun/domaine/erreur/ErreursApi";
 import { avisDoublure, PilotageMemoire } from "../../../test/PilotageMemoire";
 import { rendreDansApplication } from "../../../test/rendu";
 import { useAvisNonLus } from "./useAbonnementsAlertes";
@@ -100,6 +100,22 @@ describe("useFluxAvisNonLus — compteur poussé par le serveur (VF-77)", () => 
     // Assert
     expect([avantPremiereAttente, apresPremiereAttente, avantSecondeAttente]).toEqual([1, 2, 2]);
     expect(pilotage.ouverturesFlux).toBe(3);
+  });
+
+  it("attend le délai Retry-After d'un refus pour débit avant de rouvrir", async () => {
+    // Arrange
+    const { pilotage } = await rendre();
+    const sature = new RefusDebit("pilotage.avis.flux-sature", 60_000);
+    act(() => { pilotage.refuserFlux(sature); pilotage.couperFlux(sature); });
+    await avancer(59_999);
+    const avant = pilotage.ouverturesFlux;
+
+    // Act
+    await avancer(1);
+
+    // Assert
+    expect(avant).toBe(1);
+    expect(pilotage.ouverturesFlux).toBe(2);
   });
 
   it("revient à l'attente la plus courte dès qu'un nombre est reçu", async () => {
