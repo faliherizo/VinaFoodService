@@ -14,7 +14,8 @@ import java.util.UUID;
  * Entité JPA de {@code finance.imputation_en_echec} (ADR 0189) : fait budgétaire en échec, un seul par source et fait
  * (ADR 0169) ; seul le suivi s'écrit ensuite, limité aux colonnes accordées. Chargée seulement par la réservation des essais dus,
  * en {@code PESSIMISTIC_WRITE} avec saut des lignes tenues, puis détachée ; jamais modifiée en session : écrite par des
- * instructions HQL.
+ * instructions HQL. Pas {@code @Immutable} : le suivi s'écrit par des instructions {@code update} HQL, que Hibernate refuse ou
+ * signale sur une entité immuable ({@code hibernate.query.immutable_entity_update_query_handling_mode}).
  */
 @Entity
 @Table(schema = "finance", name = "imputation_en_echec")

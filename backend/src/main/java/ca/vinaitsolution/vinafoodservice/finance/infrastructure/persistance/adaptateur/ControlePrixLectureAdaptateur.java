@@ -21,6 +21,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FournisseurId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.enregistrement.DemandeEnregistrement;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.ControlePrixPersistanceMappeur;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.ControlePrixVueMappeur;
 import jakarta.persistence.EntityManager;
@@ -28,7 +29,6 @@ import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -92,11 +92,11 @@ public class ControlePrixLectureAdaptateur implements ControlePrixLecture {
     public Page<DemandeVue> demandes(LocataireId locataire, CriteresDemandes criteres, Pagination pagination) {
         portee.appliquer(locataire);
         long total = filtrer(entites.createQuery(NOMBRE_DEMANDES, Long.class), locataire, criteres).getSingleResult();
-        List<Object[]> lignes = filtrer(entites.createQuery(DEMANDES, Object[].class), locataire, criteres)
+        List<DemandeEnregistrement> lignes = filtrer(entites.createQuery(DEMANDES, DemandeEnregistrement.class), locataire, criteres)
                 .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
         List<DemandeVue> demandes = lignes.stream()
-                .map(colonnes -> ControlePrixVueMappeur.demande(ControlePrixPersistanceMappeur.demande(locataire, colonnes, List.of()),
-                        facture(colonnes), (BigDecimal) colonnes[23])).toList();
+                .map(lue -> ControlePrixVueMappeur.demande(ControlePrixPersistanceMappeur.demande(locataire, lue, List.of()),
+                        facture(lue), lue.montant())).toList();
         return new Page<>(demandes, pagination.page(), pagination.taille(), total);
     }
 
@@ -116,14 +116,14 @@ public class ControlePrixLectureAdaptateur implements ControlePrixLecture {
     @Transactional(readOnly = true)
     public Optional<DemandeDetailVue> demande(LocataireId locataire, DemandeId demande) {
         portee.appliquer(locataire);
-        return entites.createQuery(DemandeAjustementRepositoryAdaptateur.DEMANDE, Object[].class)
+        return entites.createQuery(DemandeAjustementRepositoryAdaptateur.DEMANDE, DemandeEnregistrement.class)
                 .setParameter("locataire", locataire.valeur()).setParameter("id", demande.valeur()).getResultList().stream().findFirst()
-                .flatMap(colonnes -> registres.demandes().charger(locataire, demande)
-                        .map(chargee -> ControlePrixVueMappeur.detail(chargee, facture(colonnes))));
+                .flatMap(lue -> registres.demandes().charger(locataire, demande)
+                        .map(chargee -> ControlePrixVueMappeur.detail(chargee, facture(lue))));
     }
 
-    private static ControlePrixVueMappeur.Facture facture(Object[] colonnes) {
-        return new ControlePrixVueMappeur.Facture((String) colonnes[21], (String) colonnes[22]);
+    private static ControlePrixVueMappeur.Facture facture(DemandeEnregistrement lue) {
+        return new ControlePrixVueMappeur.Facture(lue.factureNumero(), lue.fournisseurNom());
     }
 
     @Override

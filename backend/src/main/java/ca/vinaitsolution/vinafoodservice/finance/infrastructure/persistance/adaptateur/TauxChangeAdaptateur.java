@@ -2,28 +2,22 @@ package ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.ada
 
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Page;
 import ca.vinaitsolution.vinafoodservice.commun.application.pagination.Pagination;
-import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.TauxChangeLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.TauxChangeVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.TauxChange;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.TauxChangeRepository;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Acte;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SourceTaux;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.TauxChangeId;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.TauxChangePersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /** Référentiel des taux de change du tenant (VF-44 ; ADR 0172, 0189) : ajout seul en HQL, lectures sous la portée du tenant (RLS). */
 @Repository
@@ -68,7 +62,7 @@ public class TauxChangeAdaptateur implements TauxChangeRepository, TauxChangeLec
         portee.appliquer(locataire);
         return entites.createQuery(CANDIDATS, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("devise", devise.code()).setParameter("jour", jour).getResultList().stream()
-                .map(colonnes -> taux(locataire, colonnes)).toList();
+                .map(colonnes -> TauxChangePersistanceMappeur.taux(locataire, colonnes)).toList();
     }
 
     @Override
@@ -78,28 +72,11 @@ public class TauxChangeAdaptateur implements TauxChangeRepository, TauxChangeLec
         long total = filtrer(entites.createQuery(NOMBRE, Long.class), locataire, devise).getSingleResult();
         List<Object[]> lignes = filtrer(entites.createQuery(PAGE, Object[].class), locataire, devise)
                 .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
-        return new Page<>(lignes.stream().map(TauxChangeAdaptateur::vue).toList(), pagination.page(), pagination.taille(), total);
+        return new Page<>(lignes.stream().map(TauxChangePersistanceMappeur::vue).toList(), pagination.page(), pagination.taille(), total);
     }
 
     private static <T> TypedQuery<T> filtrer(TypedQuery<T> requete, LocataireId locataire, Optional<Devise> devise) {
         return requete.setParameter("locataire", locataire.valeur()).setParameter("toutesDevises", devise.isEmpty())
                 .setParameter("devise", devise.map(Devise::code).orElse(AUCUNE));
-    }
-
-    private static TauxChange taux(LocataireId locataire, Object[] colonnes) {
-        return new TauxChange(new TauxChangeId((UUID) colonnes[0]), locataire, new Devise(((String) colonnes[1]).strip()),
-                (LocalDate) colonnes[2], (BigDecimal) colonnes[3], new TauxChange.Origine(SourceTaux.valueOf((String) colonnes[4]),
-                new Acte(new Acteur((String) colonnes[5]), (Instant) colonnes[6])));
-    }
-
-    private static TauxChangeVue vue(Object[] colonnes) {
-        return new TauxChangeVue((UUID) colonnes[0], ((String) colonnes[1]).strip(), (LocalDate) colonnes[2],
-                sansZerosInutiles((BigDecimal) colonnes[3]), (String) colonnes[4], (String) colonnes[5], (Instant) colonnes[6]);
-    }
-
-    /** Taux sans les zéros de remplissage de la colonne (1.3500000000 → 1.35), jamais en notation exponentielle (10, pas 1E+1). */
-    static BigDecimal sansZerosInutiles(BigDecimal taux) {
-        BigDecimal reduit = taux.stripTrailingZeros();
-        return reduit.scale() < 0 ? reduit.setScale(0) : reduit;
     }
 }

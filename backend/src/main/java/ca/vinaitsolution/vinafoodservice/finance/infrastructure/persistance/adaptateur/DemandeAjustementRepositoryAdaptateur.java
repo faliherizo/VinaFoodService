@@ -17,6 +17,7 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Justification;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.LigneAjustement;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.ReponseFournisseur;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.enregistrement.DemandeEnregistrement;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.ControlePrixPersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -37,11 +38,11 @@ import java.util.stream.IntStream;
 @Repository
 public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementRepository {
 
-    /** Colonnes d'une demande et de sa facture d'origine, dans l'ordre que lit {@link ControlePrixPersistanceMappeur#demande}. */
+    /** Demande et sa facture d'origine, projetées en {@link DemandeEnregistrement} (ordre de ses composantes). */
     static final String COLONNES_DEMANDE = """
-            select d.id, d.numero, d.nature, d.factureId, d.fournisseurId, d.siteId, d.devise, d.motif, d.etat, d.version, d.prepareePar,
+            select new ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.enregistrement.DemandeEnregistrement(d.id, d.numero, d.nature, d.factureId, d.fournisseurId, d.siteId, d.devise, d.motif, d.etat, d.version, d.prepareePar,
                    d.prepareeLe, d.modifiePar, d.modifieLe, d.emisePar, d.emiseLe, d.reponsePar, d.reponseLe, d.motifRefus, d.regleePar,
-                   d.regleeLe, f.numero, f.fournisseurNom, d.montant, d.reponseCanal
+                   d.regleeLe, f.numero, f.fournisseurNom, d.montant, d.reponseCanal)
             from DemandeAjustementJpa d join FactureJpa f on f.locataireId = d.locataireId and f.id = d.factureId
             where d.locataireId = :locataire""";
     static final String DEMANDE = COLONNES_DEMANDE + " and d.id = :id";
@@ -121,7 +122,7 @@ public class DemandeAjustementRepositoryAdaptateur implements DemandeAjustementR
     @Transactional(readOnly = true)
     public Optional<DemandeAjustement> charger(LocataireId locataire, DemandeId demande) {
         portee.appliquer(locataire);
-        List<Object[]> entetes = entites.createQuery(DEMANDE, Object[].class).setParameter("locataire", locataire.valeur())
+        List<DemandeEnregistrement> entetes = entites.createQuery(DEMANDE, DemandeEnregistrement.class).setParameter("locataire", locataire.valeur())
                 .setParameter("id", demande.valeur()).getResultList();
         if (entetes.isEmpty()) {
             return Optional.empty();

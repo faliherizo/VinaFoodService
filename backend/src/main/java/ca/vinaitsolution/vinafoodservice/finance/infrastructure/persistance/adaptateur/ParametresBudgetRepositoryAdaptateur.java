@@ -1,20 +1,17 @@
 package ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.adaptateur;
 
-import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Revision;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.VersionAgregat;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.ParametresBudgetRepository;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SeuilsBudget;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.BudgetsPersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -48,9 +45,7 @@ public class ParametresBudgetRepositoryAdaptateur implements ParametresBudgetRep
     public Optional<ParametresBudget> charger(LocataireId locataire) {
         portee.appliquer(locataire);
         return entites.createQuery(LECTURE, Object[].class).setParameter("locataire", locataire.valeur()).getResultList().stream()
-                .findFirst().map(colonnes -> new ParametresBudget(locataire, new SeuilsBudget((BigDecimal) colonnes[0],
-                        (BigDecimal) colonnes[1]), new Revision(new VersionAgregat(((Number) colonnes[2]).longValue()),
-                        Optional.of(new Acteur((String) colonnes[3])), (Instant) colonnes[4])));
+                .findFirst().map(colonnes -> BudgetsPersistanceMappeur.parametres(locataire, colonnes));
     }
 
     @Override

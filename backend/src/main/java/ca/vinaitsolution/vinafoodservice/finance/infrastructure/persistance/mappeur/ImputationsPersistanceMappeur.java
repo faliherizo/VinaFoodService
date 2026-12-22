@@ -51,21 +51,40 @@ public final class ImputationsPersistanceMappeur {
 
     public static ImputationEnEchec imputation(LocataireId locataire, Object[] colonnes, List<FaitBudgetaire.Ligne> lignes) {
         return ImputationEnEchec.reconstituer(new ImputationEnEchecId((UUID) colonnes[0]), locataire,
-                new ImputationEnEchec.Consignation(fait(colonnes, lignes), (Instant) colonnes[12]), new ImputationEnEchec.Suivi(EtatReprise.valueOf((String) colonnes[8]),
+                new ImputationEnEchec.Consignation(fait(new Fait((String) colonnes[1], (String) colonnes[2], (UUID) colonnes[3],
+                        (UUID) colonnes[4]), new Piece((String) colonnes[5], (LocalDate) colonnes[6], (String) colonnes[7]), lignes),
+                        (Instant) colonnes[12]), new ImputationEnEchec.Suivi(EtatReprise.valueOf((String) colonnes[8]),
                         ((Number) colonnes[9]).intValue(), Optional.ofNullable((Instant) colonnes[10]), (String) colonnes[11],
                         Optional.ofNullable((Instant) colonnes[13])));
     }
 
-    private static FaitBudgetaire fait(Object[] colonnes, List<FaitBudgetaire.Ligne> lignes) {
-        SourceEcriture source = SourceEcriture.valueOf((String) colonnes[2]);
-        UUID fait = (UUID) colonnes[3];
-        Optional<String> reference = Optional.ofNullable((String) colonnes[5]);
-        if (ACHAT.equals(colonnes[1])) {
-            return new FaitBudgetaire.Achat((UUID) colonnes[4], source, fait,
-                    reference.map(numero -> new FaitBudgetaire.Piece(numero, (LocalDate) colonnes[6])));
+    /** Imputation réservée, son prochain essai repoussé de la durée du bail. */
+    public static ImputationEnEchec imputation(LocataireId locataire, ImputationEnEchecJpa imputation, Instant repousse,
+                                               List<FaitBudgetaire.Ligne> lignes) {
+        return ImputationEnEchec.reconstituer(new ImputationEnEchecId(imputation.id()), locataire, new ImputationEnEchec.Consignation(
+                fait(new Fait(imputation.genre(), imputation.source(), imputation.faitId(), imputation.commandeId()),
+                        new Piece(imputation.reference(), imputation.dateEffet(), imputation.devise()), lignes), imputation.consigneeLe()),
+                new ImputationEnEchec.Suivi(EtatReprise.valueOf(imputation.etat()), imputation.essais(), Optional.of(repousse),
+                        imputation.dernierCode(), Optional.ofNullable(imputation.repriseLe())));
+    }
+
+    /** Genre, source, identifiant et commande d'un fait lu. */
+    private record Fait(String genre, String source, UUID id, UUID commande) {
+    }
+
+    /** Référence, date d'effet et devise d'un fait lu, chacune facultative selon le genre. */
+    private record Piece(String reference, LocalDate date, String devise) {
+    }
+
+    private static FaitBudgetaire fait(Fait lu, Piece piece, List<FaitBudgetaire.Ligne> lignes) {
+        SourceEcriture source = SourceEcriture.valueOf(lu.source());
+        Optional<String> reference = Optional.ofNullable(piece.reference());
+        if (ACHAT.equals(lu.genre())) {
+            return new FaitBudgetaire.Achat(lu.commande(), source, lu.id(),
+                    reference.map(numero -> new FaitBudgetaire.Piece(numero, piece.date())));
         }
-        return new FaitBudgetaire.Ecritures(source, fait, new FaitBudgetaire.Reference(reference.orElseThrow(), (LocalDate) colonnes[6],
-                colonnes[7].toString().strip()), lignes);
+        return new FaitBudgetaire.Ecritures(source, lu.id(), new FaitBudgetaire.Reference(reference.orElseThrow(), piece.date(),
+                piece.devise().strip()), lignes);
     }
 
     public static ImputationEnEchecVue vue(Object[] colonnes) {
@@ -73,17 +92,5 @@ public final class ImputationsPersistanceMappeur {
                 (UUID) colonnes[3], Optional.ofNullable((String) colonnes[5])), new ImputationEnEchecVue.Suivi((String) colonnes[8],
                 ((Number) colonnes[9]).intValue(), Optional.ofNullable((Instant) colonnes[10]), (String) colonnes[11],
                 (Instant) colonnes[12], Optional.ofNullable((Instant) colonnes[13])));
-    }
-
-    /** Identifiant d'une imputation réservée. */
-    public static UUID identifiant(ImputationEnEchecJpa imputation) {
-        return imputation.id();
-    }
-
-    /** Colonnes d'une imputation réservée, dans l'ordre de la lecture, son prochain essai repoussé de la durée du bail. */
-    public static Object[] colonnes(ImputationEnEchecJpa imputation, Instant repousse) {
-        return new Object[] {imputation.id(), imputation.genre(), imputation.source(), imputation.faitId(), imputation.commandeId(),
-            imputation.reference(), imputation.dateEffet(), imputation.devise(), imputation.etat(), imputation.essais(), repousse,
-            imputation.dernierCode(), imputation.consigneeLe(), imputation.repriseLe()};
     }
 }

@@ -13,6 +13,8 @@ import java.util.UUID;
 /**
  * Entité JPA de {@code finance.revision_budget} (ADR 0189) : révision d'un budget, en ajout seul ; seule l'approbation s'écrit
  * ensuite (droits par colonne). Jamais chargée ni modifiée en session : écrite par des instructions HQL, lue par projection.
+ * Pas {@code @Immutable} : l'approbation est une instruction {@code update} HQL, que Hibernate refuse ou signale sur une entité
+ * immuable ({@code hibernate.query.immutable_entity_update_query_handling_mode}).
  */
 @Entity
 @Table(schema = "finance", name = "revision_budget")

@@ -1,22 +1,18 @@
 package ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.adaptateur;
 
-import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.Acteur;
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.PieceJointe;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.PiecesJointesRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.DemandeId;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FormatPieceJointe;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NomPieceJointe;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.PieceJointeId;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.ControlePrixPersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /** Pièces jointes des demandes (HQL, ADR 0189 ; VF-41) en ajout seul, dans la portée du tenant. */
 @Repository
@@ -67,7 +63,7 @@ public class PiecesJointesAdaptateur implements PiecesJointesRepository {
         portee.appliquer(locataire);
         return entites.createQuery(LISTE, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("demande", demande.valeur()).getResultList().stream()
-                .map(colonnes -> piece(locataire, demande, colonnes)).toList();
+                .map(colonnes -> ControlePrixPersistanceMappeur.piece(locataire, demande, colonnes)).toList();
     }
 
     @Override
@@ -76,13 +72,6 @@ public class PiecesJointesAdaptateur implements PiecesJointesRepository {
         portee.appliquer(locataire);
         return entites.createQuery(PIECE, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("demande", demande.valeur()).setParameter("id", piece.valeur()).getResultList().stream()
-                .map(colonnes -> piece(locataire, demande, colonnes)).findFirst();
-    }
-
-    private static PieceJointe piece(LocataireId locataire, DemandeId demande, Object[] colonnes) {
-        return new PieceJointe(locataire, demande, new PieceJointeId((UUID) colonnes[0]), new PieceJointe.Fichier(
-                new NomPieceJointe((String) colonnes[1]), FormatPieceJointe.parTypeMedia((String) colonnes[2]).orElseThrow(),
-                ((Number) colonnes[3]).intValue(), colonnes[4].toString()), new PieceJointe.Depot(new Acteur((String) colonnes[5]),
-                (Instant) colonnes[6]));
+                .map(colonnes -> ControlePrixPersistanceMappeur.piece(locataire, demande, colonnes)).findFirst();
     }
 }

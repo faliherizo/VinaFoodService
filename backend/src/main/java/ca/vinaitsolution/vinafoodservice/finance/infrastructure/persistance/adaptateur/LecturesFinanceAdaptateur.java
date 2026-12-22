@@ -38,11 +38,11 @@ import java.util.stream.Collectors;
 public class LecturesFinanceAdaptateur implements TransfertLecture, ParametresFinanceLecture {
 
     /** Liste des transferts d'un site : clause du sens choisie parmi les constantes, paramètres liés. */
-    private static final String TRANSFERTS = "FROM TransfertJpa t WHERE t.locataireId = :locataire";
-    private static final String SENS_ENVOYES = " AND t.siteEmetteurId = :site";
-    private static final String SENS_RECUS = " AND t.siteBeneficiaireId = :site";
-    private static final String SENS_A_APPROUVER = " AND t.siteEmetteurId = :site AND t.etat = 'A_APPROUVER'";
-    private static final String ORDRE = " ORDER BY t.envoyeLe DESC, t.id ASC";
+    private static final String TRANSFERTS = "from TransfertJpa t where t.locataireId = :locataire";
+    private static final String SENS_ENVOYES = " and t.siteEmetteurId = :site";
+    private static final String SENS_RECUS = " and t.siteBeneficiaireId = :site";
+    private static final String SENS_A_APPROUVER = " and t.siteEmetteurId = :site and t.etat = 'A_APPROUVER'";
+    private static final String ORDRE = " order by t.envoyeLe desc, t.id asc";
 
     private final Depots depots;
     private final EntityManager entites;
@@ -68,8 +68,8 @@ public class LecturesFinanceAdaptateur implements TransfertLecture, ParametresFi
             case RECUS -> SENS_RECUS;
             case A_APPROUVER -> SENS_A_APPROUVER;
         };
-        long total = lier(entites.createQuery("SELECT count(t) " + jpql, Long.class), locataire, criteres).getSingleResult();
-        List<TransfertJpa> page = lier(entites.createQuery("SELECT t " + jpql + ORDRE, TransfertJpa.class), locataire, criteres)
+        long total = lier(entites.createQuery("select count(*) " + jpql, Long.class), locataire, criteres).getSingleResult();
+        List<TransfertJpa> page = lier(entites.createQuery("select t " + jpql + ORDRE, TransfertJpa.class), locataire, criteres)
                 .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
         List<UUID> identifiants = page.stream().map(TransfertJpa::id).toList();
         Map<UUID, List<LigneTransfertJpa>> lignes = identifiants.isEmpty() ? Map.of() : depots.lignes()

@@ -9,7 +9,6 @@ import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresEcr
 import ca.vinaitsolution.vinafoodservice.finance.application.critere.CriteresFenetre;
 import ca.vinaitsolution.vinafoodservice.finance.application.port.EcrituresLecture;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CompteAPayerVue;
-import ca.vinaitsolution.vinafoodservice.finance.application.vue.ConversionVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteJourVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.CumulSiteVue;
@@ -18,13 +17,13 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrevisionnelSai
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.NatureEcriture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SemaineIso;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.JournalPersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -129,25 +128,12 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
         long total = natures(filtrer(entites.createQuery(NOMBRE_ECRITURES, Long.class), locataire, criteres), criteres).getSingleResult();
         List<Object[]> lignes = natures(filtrer(entites.createQuery(ECRITURES, Object[].class), locataire, criteres), criteres)
                 .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
-        return new Page<>(lignes.stream().map(EcrituresLectureAdaptateur::ecriture).toList(), pagination.page(), pagination.taille(), total);
+        return new Page<>(lignes.stream().map(JournalPersistanceMappeur::ecriture).toList(), pagination.page(), pagination.taille(), total);
     }
 
     private static <T> TypedQuery<T> natures(TypedQuery<T> requete, CriteresEcritures criteres) {
         return requete.setParameter("toutesNatures", criteres.nature().isEmpty())
                 .setParameter("nature", criteres.nature().map(NatureEcriture::name).orElse(""));
-    }
-
-    private static EcritureVue ecriture(Object[] colonnes) {
-        return new EcritureVue((UUID) colonnes[0], new EcritureVue.Lieu((UUID) colonnes[1], ""), (LocalDate) colonnes[2],
-                new EcritureVue.Montant((String) colonnes[3], (BigDecimal) colonnes[4], ((String) colonnes[5]).strip()),
-                new EcritureVue.Origine((String) colonnes[6], (String) colonnes[7]), (Instant) colonnes[8], conversion(colonnes, 9));
-    }
-
-    /** Conversion lue à partir de cette colonne (devise, montant d'origine, taux, date d'effet) ; absente sans devise d'origine. */
-    private static Optional<ConversionVue> conversion(Object[] colonnes, int premiere) {
-        return Optional.ofNullable((String) colonnes[premiere]).map(devise -> new ConversionVue(devise.strip(),
-                (BigDecimal) colonnes[premiere + 1], TauxChangeAdaptateur.sansZerosInutiles((BigDecimal) colonnes[premiere + 2]),
-                (LocalDate) colonnes[premiere + 3]));
     }
 
     @Override
@@ -157,15 +143,7 @@ public class EcrituresLectureAdaptateur implements EcrituresLecture {
         long total = filtrer(entites.createQuery(NOMBRE_COMPTES, Long.class), locataire, criteres).getSingleResult();
         List<Object[]> lignes = filtrer(entites.createQuery(COMPTES, Object[].class), locataire, criteres)
                 .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
-        return new Page<>(lignes.stream().map(EcrituresLectureAdaptateur::compte).toList(), pagination.page(), pagination.taille(), total);
-    }
-
-    private static CompteAPayerVue compte(Object[] colonnes) {
-        String deviseTenue = ((String) colonnes[5]).strip();
-        BigDecimal debourse = colonnes[7] == null ? BigDecimal.ZERO : (BigDecimal) colonnes[7];
-        return new CompteAPayerVue((UUID) colonnes[0], new CompteAPayerVue.Piece((String) colonnes[1], (LocalDate) colonnes[2],
-                (String) colonnes[3]), new EcritureVue.Lieu((UUID) colonnes[4], ""), (BigDecimal) colonnes[6], debourse, deviseTenue,
-                conversion(colonnes, 8).filter(trouvee -> !trouvee.devise().equals(deviseTenue)));
+        return new Page<>(lignes.stream().map(JournalPersistanceMappeur::compte).toList(), pagination.page(), pagination.taille(), total);
     }
 
     private static <T> TypedQuery<T> filtrer(TypedQuery<T> requete, LocataireId locataire, CriteresEcritures criteres) {

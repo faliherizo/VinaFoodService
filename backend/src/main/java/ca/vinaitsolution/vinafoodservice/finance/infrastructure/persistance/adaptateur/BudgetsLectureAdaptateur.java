@@ -11,14 +11,12 @@ import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetDetailVue
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetExerciceVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.BudgetVue;
 import ca.vinaitsolution.vinafoodservice.finance.application.vue.ParametresBudgetVue;
-import ca.vinaitsolution.vinafoodservice.finance.application.vue.PrestataireSiteFinanceVue;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.ParametresBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.BudgetRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.ParametresBudgetRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.BudgetId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.EtatBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Exercice;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.RepartitionBudget;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.BudgetsPersistanceMappeur;
 import jakarta.persistence.EntityManager;
@@ -26,7 +24,6 @@ import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -94,16 +91,7 @@ public class BudgetsLectureAdaptateur implements BudgetsLecture {
         long total = filtrer(entites.createQuery(NOMBRE_BUDGETS, Long.class), locataire, criteres).getSingleResult();
         List<Object[]> lignes = filtrer(entites.createQuery(BUDGETS, Object[].class), locataire, criteres)
                 .setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
-        return new Page<>(lignes.stream().map(BudgetsLectureAdaptateur::budget).toList(), pagination.page(), pagination.taille(), total);
-    }
-
-    private static BudgetVue budget(Object[] colonnes) {
-        boolean estApprouve = (Boolean) colonnes[8];
-        return new BudgetVue((UUID) colonnes[0], new BudgetVue.Lieu((UUID) colonnes[1], "", (UUID) colonnes[2], (String) colonnes[3],
-                BudgetsPersistanceMappeur.periode(colonnes[11], colonnes[12])),
-                ((Number) colonnes[4]).intValue(), (estApprouve ? EtatBudget.APPROUVE : EtatBudget.BROUILLON).name(),
-                new BudgetVue.Revisions(((Number) colonnes[6]).intValue(), Optional.ofNullable((Number) colonnes[10]).map(Number::intValue)),
-                (BigDecimal) colonnes[9], ((String) colonnes[5]).strip(), ((Number) colonnes[7]).longValue());
+        return new Page<>(lignes.stream().map(BudgetsPersistanceMappeur::ligne).toList(), pagination.page(), pagination.taille(), total);
     }
 
     private static <T> TypedQuery<T> filtrer(TypedQuery<T> requete, LocataireId locataire, CriteresBudgets criteres) {
@@ -139,16 +127,7 @@ public class BudgetsLectureAdaptateur implements BudgetsLecture {
                 .setParameter("exercice", exercice.annee()).getResultList();
         Map<UUID, List<Object[]>> parBudget = new LinkedHashMap<>();
         lignes.forEach(ligne -> parBudget.computeIfAbsent((UUID) ligne[0], id -> new ArrayList<>()).add(ligne));
-        return parBudget.values().stream().map(BudgetsLectureAdaptateur::exercice).toList();
-    }
-
-    private static BudgetExerciceVue exercice(List<Object[]> lignes) {
-        Object[] premiere = lignes.getFirst();
-        Optional<RepartitionBudget> approuve = Optional.of(lignes).filter(toutes -> premiere[5] != null)
-                .map(toutes -> new RepartitionBudget(toutes.stream().map(ligne -> (BigDecimal) ligne[6]).toList()));
-        return new BudgetExerciceVue((UUID) premiere[0], (UUID) premiere[1], new PrestataireSiteFinanceVue((UUID) premiere[1],
-                (UUID) premiere[2], (String) premiere[3]), Boolean.TRUE.equals(premiere[4]) ? EtatBudget.APPROUVE : EtatBudget.BROUILLON,
-                approuve, BudgetsPersistanceMappeur.periode(premiere[7], premiere[8]));
+        return parBudget.values().stream().map(BudgetsPersistanceMappeur::exercice).toList();
     }
 
     @Override

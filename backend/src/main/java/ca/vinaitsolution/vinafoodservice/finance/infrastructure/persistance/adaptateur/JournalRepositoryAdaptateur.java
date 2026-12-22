@@ -8,10 +8,9 @@ import ca.vinaitsolution.vinafoodservice.finance.domaine.entite.Ecriture;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.port.JournalRepository;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.service.RegularisationAchat;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.CommandeId;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.Devise;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.FactureId;
-import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SiteId;
 import ca.vinaitsolution.vinafoodservice.finance.domaine.valeur.SoldeFacture;
+import ca.vinaitsolution.vinafoodservice.finance.infrastructure.persistance.mappeur.JournalPersistanceMappeur;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * Journal financier (HQL, ADR 0160, 0189) dans la portée du tenant : écritures en ajout seul, uniques par fait, nature et site (une
@@ -101,11 +99,7 @@ public class JournalRepositoryAdaptateur implements JournalRepository {
         portee.appliquer(locataire);
         Object[] sommes = entites.createQuery(INSCRIT_ACHAT, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("commande", commande.valeur()).getSingleResult();
-        return new RegularisationAchat.Inscrit(ouZero(sommes[0]), ouZero(sommes[1]));
-    }
-
-    private static BigDecimal ouZero(Object somme) {
-        return somme == null ? BigDecimal.ZERO : (BigDecimal) somme;
+        return new RegularisationAchat.Inscrit(JournalPersistanceMappeur.ouZero(sommes[0]), JournalPersistanceMappeur.ouZero(sommes[1]));
     }
 
     @Override
@@ -132,7 +126,6 @@ public class JournalRepositoryAdaptateur implements JournalRepository {
         portee.appliquer(locataire);
         return entites.createQuery(SOLDE, Object[].class).setParameter("locataire", locataire.valeur())
                 .setParameter("facture", facture.valeur()).getResultList().stream().findFirst()
-                .map(colonnes -> new SoldeFacture((String) colonnes[0], new SiteId((UUID) colonnes[1]),
-                        new Devise(((String) colonnes[2]).strip()), (BigDecimal) colonnes[3], ouZero(colonnes[4])));
+                .map(JournalPersistanceMappeur::solde);
     }
 }

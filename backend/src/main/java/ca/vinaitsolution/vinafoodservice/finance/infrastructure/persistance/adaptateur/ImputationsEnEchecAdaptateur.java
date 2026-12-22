@@ -160,25 +160,30 @@ public class ImputationsEnEchecAdaptateur implements ImputationsEnEchecRepositor
             return List.of();
         }
         Instant repousse = maintenant.plus(bail);
-        List<UUID> ids = dues.stream().map(ImputationsPersistanceMappeur::identifiant).toList();
-        List<Object[]> entetes = dues.stream().map(due -> ImputationsPersistanceMappeur.colonnes(due, repousse)).toList();
+        List<UUID> ids = dues.stream().map(ImputationEnEchecJpa::id).toList();
         entites.createQuery(REPOUSSER).setParameter("bail", repousse).setParameter("locataire", locataire.valeur())
                 .setParameter("ids", ids).executeUpdate();
         dues.forEach(entites::detach);
-        return reconstituer(locataire, entetes).stream().sorted(Comparator.comparing(ImputationEnEchec::consigneeLe)).toList();
+        Map<UUID, List<FaitBudgetaire.Ligne>> ecritures = lignes(locataire, ids);
+        return dues.stream().map(due -> ImputationsPersistanceMappeur.imputation(locataire, due, repousse,
+                ecritures.getOrDefault(due.id(), List.of()))).sorted(Comparator.comparing(ImputationEnEchec::consigneeLe)).toList();
     }
 
     private List<ImputationEnEchec> reconstituer(LocataireId locataire, List<Object[]> entetes) {
         if (entetes.isEmpty()) {
             return List.of();
         }
-        Map<UUID, List<FaitBudgetaire.Ligne>> ecritures = entites.createQuery(LIGNES, Object[].class)
-                .setParameter("locataire", locataire.valeur())
-                .setParameter("imputations", entetes.stream().map(colonnes -> (UUID) colonnes[0]).toList()).getResultList().stream()
-                .collect(Collectors.groupingBy(colonnes -> (UUID) colonnes[0],
-                        Collectors.mapping(ImputationsPersistanceMappeur::ligne, Collectors.toList())));
+        Map<UUID, List<FaitBudgetaire.Ligne>> ecritures = lignes(locataire, entetes.stream().map(colonnes -> (UUID) colonnes[0]).toList());
         return entetes.stream().map(colonnes -> ImputationsPersistanceMappeur.imputation(locataire, colonnes,
                 ecritures.getOrDefault((UUID) colonnes[0], List.of()))).toList();
+    }
+
+    /** Lignes des imputations désignées, en une lecture, groupées par imputation et dans l'ordre de leur rang. */
+    private Map<UUID, List<FaitBudgetaire.Ligne>> lignes(LocataireId locataire, List<UUID> imputations) {
+        return entites.createQuery(LIGNES, Object[].class).setParameter("locataire", locataire.valeur())
+                .setParameter("imputations", imputations).getResultList().stream()
+                .collect(Collectors.groupingBy(colonnes -> (UUID) colonnes[0],
+                        Collectors.mapping(ImputationsPersistanceMappeur::ligne, Collectors.toList())));
     }
 
     @Override
