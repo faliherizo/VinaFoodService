@@ -9,7 +9,7 @@ import ca.vinaitsolution.vinafoodservice.portabilite.application.port.ArchiveTen
 import ca.vinaitsolution.vinafoodservice.portabilite.application.port.ExportLecture;
 import ca.vinaitsolution.vinafoodservice.portabilite.application.requete.gestionnaire.ListerExportsGestionnaire;
 import ca.vinaitsolution.vinafoodservice.portabilite.domaine.port.RegistreExportsRepository;
-import ca.vinaitsolution.vinafoodservice.portabilite.infrastructure.archive.adaptateur.ArchiveTenantZipAdaptateur;
+import ca.vinaitsolution.vinafoodservice.portabilite.infrastructure.archive.dialecte.postgresql.adaptateur.ArchiveTenantZipPostgresqlAdaptateur;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.json.JsonMapper;
@@ -18,8 +18,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class ConfigurationPortabilite {
 
     @Bean
-    ArchiveTenantZipAdaptateur.Dependances dependancesArchive(PorteeLocataire portee, Horloge horloge, JsonMapper json) {
-        return new ArchiveTenantZipAdaptateur.Dependances(portee, horloge, json);
+    ArchiveTenantZipPostgresqlAdaptateur.Dependances dependancesArchive(PorteeLocataire portee, Horloge horloge, JsonMapper json) {
+        return new ArchiveTenantZipPostgresqlAdaptateur.Dependances(portee, horloge, json);
     }
 
     @Bean

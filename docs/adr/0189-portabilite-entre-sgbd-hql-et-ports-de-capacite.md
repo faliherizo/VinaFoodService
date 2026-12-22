@@ -72,7 +72,7 @@ contraintes de mêmes noms, règles d'isolation, droits, fonctions et déclenche
 pour chaque SGBD pris en charge. Aucun schéma de second SGBD n'est créé ici.
 
 ### 5. Cliquet
-`AccesAuxDonneesTest` (suite d'architecture) refuse tout accès direct hors des deux paquets de dialecte, nommés un à un, et hors de la
+`AccesAuxDonneesTest` (suite d'architecture) refuse tout accès direct hors des paquets de dialecte, nommés un à un (deux à l'origine, six après le lot 5), et hors de la
 liste nominative `backend/src/test/resources/architecture/acces-sgbd-a-migrer.txt` (131 classes). Il échoue si une classe **s'ajoute**
 et si une classe **migrée y reste**.
 
@@ -87,7 +87,7 @@ Un lot = un ou plusieurs modules, contrat inchangé et vert, nombre de requêtes
 | 2 | `integration` (4), `identite` (19), `referentiel` (7), `tarification` (3), `audit` (7 sur 8) | Moyenne : files, `jsonb` en texte, projections nombreuses |
 | 3 | `locataire` (13 sur 14), `pilotage` (8), `traiteur` (3), `menu` (4) | Moyenne à forte : portée plateforme, `DISTINCT ON`, colonnes `uuid[]` |
 | 4 | `approvisionnement` (13), `inventaire` (11), `finance` (17) | Forte : agrégats, `FILTER`, numérotation `RETURNING`, listes en paramètre, budgets de performance |
-| 5 | `retention` (4), et ce qui restera propre au SGBD : inspection du catalogue (`audit`), destruction d'un tenant (`locataire`), archivage et purge (`retention`), export (`portabilite`) | À déplacer en paquets de dialecte, derrière leurs ports existants |
+| 5 (fait, VF-69 et VF-74) | `retention` (4), et ce qui restera propre au SGBD : inspection du catalogue (`audit`), destruction d'un tenant (`locataire`), archivage et purge (`retention`), export (`portabilite`) | Lecture de l'archive et durées migrées en HQL ; le reste déplacé en paquets de dialecte, derrière leurs ports existants |
 
 ## Conséquences
 

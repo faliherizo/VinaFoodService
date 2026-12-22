@@ -26,7 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Lecture de l'archive contre PostgreSQL réel (VF-74), jouée avant et après la réécriture en HQL : valeurs, ordre et départage à
  * instant égal, pagination, filtre de catégorie, isolement, contenu tel que la base le texte. Le nombre de requêtes est celui
- * qu'Hibernate prépare : l'ancien accès par {@code JdbcClient} y échappait, le filet joué avant n'en bornait donc que le maximum.
+ * qu'Hibernate prépare : l'ancien accès par {@code JdbcClient} y échappait, le filet joué avant n'en bornait donc que le maximum ; il
+ * est exact après la réécriture.
  */
 class ArchiveLecturePostgresTest extends IntegrationPostgres {
 
@@ -177,7 +178,7 @@ class ArchiveLecturePostgresTest extends IntegrationPostgres {
     }
 
     @Test
-    void doitLireUnePageDeLArchiveEnDeuxRequetesAuPlus() {
+    void doitLireUnePageDeLArchiveEnDeuxRequetes() {
         // Arrange
         document(locataire, UUID.randomUUID(), notification(ARCHIVE));
         document(locataire, UUID.randomUUID(), notification(ARCHIVE.minusSeconds(60)));
@@ -187,11 +188,11 @@ class ArchiveLecturePostgresTest extends IntegrationPostgres {
         archive.lister(new LocataireId(locataire), Optional.of(NOTIFICATIONS), new Pagination(1, 1));
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(2);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(2);
     }
 
     @Test
-    void doitLireUnContenuEnUneRequeteAuPlus() {
+    void doitLireUnContenuEnUneRequete() {
         // Arrange
         UUID document = document(locataire, UUID.randomUUID(), notification(ARCHIVE));
         mesures.clear();
@@ -200,7 +201,7 @@ class ArchiveLecturePostgresTest extends IntegrationPostgres {
         archive.contenu(new LocataireId(locataire), document.toString());
 
         // Assert
-        assertThat(mesures.getPrepareStatementCount()).isLessThanOrEqualTo(1);
+        assertThat(mesures.getPrepareStatementCount()).isEqualTo(1);
     }
 
     /** Famille, catégorie, source et moment de l'archivage d'un document. */

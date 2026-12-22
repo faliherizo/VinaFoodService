@@ -4,7 +4,6 @@ import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.locataire.application.port.EffacementTenant;
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.empreinte.adaptateur.EmpreinteAttestationAdaptateur;
 import ca.vinaitsolution.vinafoodservice.locataire.infrastructure.proprietes.ProprietesSauvegardes;
-import ca.vinaitsolution.vinafoodservice.portabilite.infrastructure.persistance.sql.CatalogueExportSql;
 import ca.vinaitsolution.vinafoodservice.portabilite.support.TenantExporte;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.entite.Recette;
 import ca.vinaitsolution.vinafoodservice.recette.domaine.port.RecetteRepository;
@@ -34,6 +33,10 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 class EffacementTenantAdaptateurTest extends IntegrationPostgres {
 
     /** Journal des saisies et anomalies : détruits avec le tenant et repris dans son export (VF-39). */
+    /** Tables à {@code locataire_id} du catalogue, celles que l'export parcourt : une table détruite doit aussi y être exportée. */
+    private static final String TABLES_DU_TENANT = "SELECT c.table_schema || '.' || c.table_name FROM information_schema.columns c "
+            + "JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name "
+            + "WHERE c.column_name = 'locataire_id' AND t.table_type = 'BASE TABLE' AND c.table_schema NOT IN ('public', 'locataire')";
     private static final List<String> TABLES_ANOMALIES = List.of("audit.trace_saisie", "pilotage.traitement_anomalie",
             "pilotage.reglage_anomalie", "pilotage.parametres_anomalies");
 
@@ -109,7 +112,7 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
         Map<String, Long> decompte = effacement.effacer(new LocataireId(detruit));
 
         // Assert
-        assertThat(proprietaire().sql(CatalogueExportSql.TABLES_DU_TENANT).query(String.class).list()).containsAll(TABLES_ANOMALIES);
+        assertThat(proprietaire().sql(TABLES_DU_TENANT).query(String.class).list()).containsAll(TABLES_ANOMALIES);
         assertThat(decompte).containsEntry("audit.trace_saisie", 1L).containsEntry("pilotage.traitement_anomalie", 1L)
                 .containsEntry("pilotage.reglage_anomalie", 1L).containsEntry("pilotage.parametres_anomalies", 1L);
         assertThat(TABLES_ANOMALIES).allSatisfy(table -> assertThat(compter(table, detruit)).as(table).isZero());
@@ -127,7 +130,7 @@ class EffacementTenantAdaptateurTest extends IntegrationPostgres {
         Map<String, Long> decompte = effacement.effacer(new LocataireId(detruit));
 
         // Assert
-        assertThat(applicatif.sql(CatalogueExportSql.TABLES_DU_TENANT).query(String.class).list()).containsAll(TABLES_ALERTES);
+        assertThat(applicatif.sql(TABLES_DU_TENANT).query(String.class).list()).containsAll(TABLES_ALERTES);
         assertThat(TABLES_ALERTES).allSatisfy(table -> assertThat(decompte).as(table).containsEntry(table, 1L));
         assertThat(TABLES_ALERTES).allSatisfy(table -> assertThat(compter(table, detruit)).as(table).isZero());
     }

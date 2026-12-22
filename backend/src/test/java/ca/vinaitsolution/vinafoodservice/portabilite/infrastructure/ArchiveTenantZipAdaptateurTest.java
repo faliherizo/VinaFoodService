@@ -1,7 +1,7 @@
 package ca.vinaitsolution.vinafoodservice.portabilite.infrastructure;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
-import ca.vinaitsolution.vinafoodservice.portabilite.infrastructure.archive.adaptateur.ArchiveTenantZipAdaptateur;
+import ca.vinaitsolution.vinafoodservice.portabilite.infrastructure.archive.dialecte.postgresql.adaptateur.ArchiveTenantZipPostgresqlAdaptateur;
 import ca.vinaitsolution.vinafoodservice.portabilite.support.TenantExporte;
 import ca.vinaitsolution.vinafoodservice.support.IntegrationPostgres;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ class ArchiveTenantZipAdaptateurTest extends IntegrationPostgres {
     private static final String MARQUEUR = "cate-85041299";
 
     @Autowired
-    private ArchiveTenantZipAdaptateur archive;
+    private ArchiveTenantZipPostgresqlAdaptateur archive;
 
     @Autowired
     private JsonMapper json;
@@ -48,7 +48,7 @@ class ArchiveTenantZipAdaptateurTest extends IntegrationPostgres {
 
         // Assert
         TreeSet<String> couvertes = new TreeSet<>(exportees);
-        couvertes.addAll(ArchiveTenantZipAdaptateur.EXCLUSIONS.keySet());
+        couvertes.addAll(ArchiveTenantZipPostgresqlAdaptateur.EXCLUSIONS.keySet());
         assertThat(couvertes).containsAll(catalogue).contains("referentiel.catalogue", "notification.notification", "retention.purge");
     }
 

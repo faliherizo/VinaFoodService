@@ -7,26 +7,36 @@ import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeL
 import ca.vinaitsolution.vinafoodservice.retention.application.port.ArchiveLecture;
 import ca.vinaitsolution.vinafoodservice.retention.application.vue.ContenuArchiveVue;
 import ca.vinaitsolution.vinafoodservice.retention.application.vue.DocumentArchiveVue;
-import ca.vinaitsolution.vinafoodservice.retention.infrastructure.persistance.sql.ArchiveSql;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import ca.vinaitsolution.vinafoodservice.retention.infrastructure.persistance.jpa.ArchiveDocumentJpa;
+import ca.vinaitsolution.vinafoodservice.retention.infrastructure.persistance.mappeur.ArchivePersistanceMappeur;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Archive du tenant en lecture (MT-08 c) : liste paginée sans contenu, contenu d'un document à la demande. */
+/**
+ * Archive du tenant en lecture (MT-08 c), en HQL (ADR 0189) : liste paginée projetée sans le contenu, du plus récemment archivé au plus
+ * ancien, égalité tranchée par l'identifiant ; contenu d'un document relu par sa clé.
+ */
 @Repository
 public class ArchiveLectureAdaptateur implements ArchiveLecture {
 
-    private final JdbcClient jdbc;
+    private static final String FILTRE = " from ArchiveDocumentJpa d where d.locataireId = :locataire";
+    private static final String CATEGORIE = " and d.categorie = :categorie";
+    private static final String DENOMBREMENT = "select count(*)" + FILTRE;
+    private static final String LISTE = "select new " + DocumentArchiveVue.class.getName()
+            + "(d.id, d.famille, d.categorie, d.sourceId, d.referenceLe, d.archiveLe)" + FILTRE;
+    private static final String ORDRE = " order by d.archiveLe desc, d.id";
+
+    private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public ArchiveLectureAdaptateur(JdbcClient jdbc, PorteeLocataire portee) {
-        this.jdbc = jdbc;
+    public ArchiveLectureAdaptateur(EntityManager entites, PorteeLocataire portee) {
+        this.entites = entites;
         this.portee = portee;
     }
 
@@ -34,29 +44,24 @@ public class ArchiveLectureAdaptateur implements ArchiveLecture {
     @Transactional(readOnly = true)
     public Page<DocumentArchiveVue> lister(LocataireId locataire, Optional<String> categorie, Pagination pagination) {
         portee.appliquer(locataire);
-        String filtre = categorie.isPresent() ? ArchiveSql.CATEGORIE : "";
-        long total = parametres(jdbc.sql(ArchiveSql.DENOMBREMENT + filtre), locataire, categorie).query(Long.class).single();
-        return new Page<>(parametres(jdbc.sql(ArchiveSql.LISTE + filtre + ArchiveSql.PAGE), locataire, categorie)
-                .param("limite", pagination.taille()).param("decalage", (pagination.page() - 1) * pagination.taille())
-                .query((ligne, rang) -> document(ligne)).list(), pagination.page(), pagination.taille(), total);
+        String filtre = categorie.isPresent() ? CATEGORIE : "";
+        long total = parametres(entites.createQuery(DENOMBREMENT + filtre, Long.class), locataire, categorie).getSingleResult();
+        List<DocumentArchiveVue> elements = parametres(entites.createQuery(LISTE + filtre + ORDRE, DocumentArchiveVue.class), locataire,
+                categorie).setFirstResult(pagination.decalage()).setMaxResults(pagination.taille()).getResultList();
+        return new Page<>(elements, pagination.page(), pagination.taille(), total);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<ContenuArchiveVue> contenu(LocataireId locataire, String document) {
         portee.appliquer(locataire);
-        return jdbc.sql(ArchiveSql.CONTENU).param("locataire", locataire.valeur()).param("document", UUID.fromString(document))
-                .query((ligne, rang) -> new ContenuArchiveVue(document(ligne), ligne.getString("contenu"))).optional();
+        return Optional.ofNullable(entites.find(ArchiveDocumentJpa.class, new ArchiveDocumentJpa.Cle(locataire.valeur(),
+                UUID.fromString(document)))).map(ArchivePersistanceMappeur::contenu);
     }
 
-    private static JdbcClient.StatementSpec parametres(JdbcClient.StatementSpec requete, LocataireId locataire, Optional<String> categorie) {
-        JdbcClient.StatementSpec complete = requete.param("locataire", locataire.valeur());
-        return categorie.map(valeur -> complete.param("categorie", valeur)).orElse(complete);
-    }
-
-    private static DocumentArchiveVue document(ResultSet ligne) throws SQLException {
-        return new DocumentArchiveVue(ligne.getObject("id", UUID.class), ligne.getString("famille"), ligne.getString("categorie"),
-                ligne.getObject("source_id", UUID.class), ligne.getObject("reference_le", OffsetDateTime.class).toInstant(),
-                ligne.getObject("archive_le", OffsetDateTime.class).toInstant());
+    private static <T> TypedQuery<T> parametres(TypedQuery<T> requete, LocataireId locataire, Optional<String> categorie) {
+        requete.setParameter("locataire", locataire.valeur());
+        categorie.ifPresent(valeur -> requete.setParameter("categorie", valeur));
+        return requete;
     }
 }

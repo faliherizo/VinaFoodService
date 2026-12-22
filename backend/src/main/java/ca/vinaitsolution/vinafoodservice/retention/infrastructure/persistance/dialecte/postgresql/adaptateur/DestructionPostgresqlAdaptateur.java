@@ -1,7 +1,8 @@
-package ca.vinaitsolution.vinafoodservice.retention.infrastructure.persistance.adaptateur;
+package ca.vinaitsolution.vinafoodservice.retention.infrastructure.persistance.dialecte.postgresql.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.commun.domaine.valeur.LocataireId;
 import ca.vinaitsolution.vinafoodservice.commun.infrastructure.locataire.PorteeLocataire;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.dialecte.DialectePostgresql;
 import ca.vinaitsolution.vinafoodservice.retention.application.port.Destruction;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
@@ -11,14 +12,19 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
-/** Destruction par la seule fonction {@code retention.purger} (ADR 0015) : le rôle applicatif n'a aucun DELETE. */
+/**
+ * Destruction par la seule fonction {@code retention.purger} (ADR 0015) : le rôle applicatif n'a aucun DELETE. Propre à PostgreSQL
+ * (ADR 0189, lot 5) : la fonction supprime avec les droits de son propriétaire. {@code @Repository} garde la traduction des erreurs
+ * de la base en {@code DataAccessException}.
+ */
 @Repository
-public class DestructionAdaptateur implements Destruction {
+@DialectePostgresql
+public class DestructionPostgresqlAdaptateur implements Destruction {
 
     private final EntityManager entites;
     private final PorteeLocataire portee;
 
-    public DestructionAdaptateur(EntityManager entites, PorteeLocataire portee) {
+    public DestructionPostgresqlAdaptateur(EntityManager entites, PorteeLocataire portee) {
         this.entites = entites;
         this.portee = portee;
     }

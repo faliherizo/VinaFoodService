@@ -1,19 +1,20 @@
-package ca.vinaitsolution.vinafoodservice.audit.infrastructure.isolement.adaptateur;
+package ca.vinaitsolution.vinafoodservice.audit.infrastructure.isolement.dialecte.postgresql.adaptateur;
 
 import ca.vinaitsolution.vinafoodservice.audit.application.port.InspectionIsolement;
 import ca.vinaitsolution.vinafoodservice.audit.application.vue.TableIsolementVue;
 import ca.vinaitsolution.vinafoodservice.commun.application.annotation.ReferentielBorne;
+import ca.vinaitsolution.vinafoodservice.commun.infrastructure.persistance.dialecte.DialectePostgresql;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 /**
  * Isolement lu dans le catalogue PostgreSQL avec le rôle applicatif lui-même (MT-09 c, règle 2) : ce que la base applique réellement,
- * non ce que la documentation affirme.
+ * non ce que la documentation affirme. Propre à PostgreSQL (ADR 0189, lot 5) : {@code pg_class}, {@code pg_policy},
+ * {@code pg_roles} ; chaque SGBD a son catalogue.
  */
-@Component
-public class InspectionIsolementAdaptateur implements InspectionIsolement {
+@DialectePostgresql
+public class InspectionIsolementPostgresqlAdaptateur implements InspectionIsolement {
 
     static final String TABLES = "SELECT n.nspname || '.' || c.relname AS nom, c.relrowsecurity AS active, c.relforcerowsecurity AS forcee, "
             + "EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid) AS politique, has_table_privilege(c.oid, 'DELETE') AS suppression "
@@ -25,7 +26,7 @@ public class InspectionIsolementAdaptateur implements InspectionIsolement {
 
     private final JdbcClient jdbc;
 
-    public InspectionIsolementAdaptateur(JdbcClient jdbc) {
+    public InspectionIsolementPostgresqlAdaptateur(JdbcClient jdbc) {
         this.jdbc = jdbc;
     }
 

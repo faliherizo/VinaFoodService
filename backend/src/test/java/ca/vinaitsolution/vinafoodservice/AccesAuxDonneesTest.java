@@ -35,7 +35,12 @@ class AccesAuxDonneesTest {
             ArchitectureTest.RACINE + ".commun.infrastructure.locataire.dialecte.postgresql.adaptateur",
             ArchitectureTest.RACINE + ".commun.infrastructure.persistance.dialecte.postgresql.adaptateur",
             // Destruction d'un tenant : fonction de la base qui parcourt son catalogue (ADR 0017, lot 5 de l'ADR 0189).
-            ArchitectureTest.RACINE + ".locataire.infrastructure.persistance.dialecte.postgresql.adaptateur");
+            ArchitectureTest.RACINE + ".locataire.infrastructure.persistance.dialecte.postgresql.adaptateur",
+            // Archivage, disposition et destruction : fonctions de la base qui suppriment avec les droits de leur propriétaire (ADR 0015,
+            // ADR 0031) ; inspection du catalogue ; export qui parcourt le catalogue sous la RLS (ADR 0016). Lot 5 de l'ADR 0189 (VF-74).
+            ArchitectureTest.RACINE + ".retention.infrastructure.persistance.dialecte.postgresql.adaptateur",
+            ArchitectureTest.RACINE + ".audit.infrastructure.isolement.dialecte.postgresql.adaptateur",
+            ArchitectureTest.RACINE + ".portabilite.infrastructure.archive.dialecte.postgresql.adaptateur");
     /** Le nom d'un type couvre ses types imbriqués ({@code JdbcClient$StatementSpec}). */
     private static final List<String> ACCES_JDBC = List.of("org.springframework.jdbc.core.", "javax.sql.", "java.sql.Connection",
             "java.sql.Statement", "java.sql.PreparedStatement");
